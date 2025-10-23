@@ -194,8 +194,8 @@ include 'php/fun-opd.php';
               </button>
 
 
-  <button class="nav-link mb-1" id="v-delivery-tab" data-bs-toggle="pill"
-                data-bs-target="#v-delivery" type="button" role="tab" aria-controls="v-delivery" aria-selected="false">
+              <button class="nav-link mb-1" id="v-delivery-tab" data-bs-toggle="pill" data-bs-target="#v-delivery"
+                type="button" role="tab" aria-controls="v-delivery" aria-selected="false">
                 Delivery
               </button>
 
@@ -205,15 +205,15 @@ include 'php/fun-opd.php';
               </button>
 
 
-              
-    <button class="nav-link mb-1" id="v-postnatals-tab" data-bs-toggle="pill"
-                data-bs-target="#v-postnatals" type="button" role="tab" aria-controls="v-postnatals" aria-selected="false">
+
+              <button class="nav-link mb-1" id="v-postnatals-tab" data-bs-toggle="pill" data-bs-target="#v-postnatals"
+                type="button" role="tab" aria-controls="v-postnatals" aria-selected="false">
                 Postnatal Consultation
               </button>
 
 
-    <button class="nav-link mb-1" id="v-discharge-tab" data-bs-toggle="pill"
-                data-bs-target="#v-discharge" type="button" role="tab" aria-controls="v-discharge" aria-selected="false">
+              <button class="nav-link mb-1" id="v-discharge-tab" data-bs-toggle="pill" data-bs-target="#v-discharge"
+                type="button" role="tab" aria-controls="v-discharge" aria-selected="false">
                 Discharge
               </button>
 
@@ -231,25 +231,31 @@ include 'php/fun-opd.php';
                 </div>
               </div>
 
-              <div class="tab-pane fade" id="v-discharge" role="tabpanel" aria-labelledby="v-discharge-tab" style="height: auto;">
+              <div class="tab-pane fade" id="v-discharge" role="tabpanel" aria-labelledby="v-discharge-tab"
+                style="height: auto;">
                 <section class="questions"><?php include '../labour-guide/discharge.php' ?></section>
               </div>
 
-               <div class="tab-pane fade" id="v-postnatals" role="tabpanel" aria-labelledby="v-postnatals-tab" style="height: auto;">
+              <div class="tab-pane fade" id="v-postnatals" role="tabpanel" aria-labelledby="v-postnatals-tab"
+                style="height: auto;">
                 <section class="questions"><?php include '../labour-guide/postnatals.php' ?></section>
               </div>
-      
-              <div class="tab-pane fade" id="v-mother" role="tabpanel" aria-labelledby="v-mother-tab" style="height: auto;">
+
+              <div class="tab-pane fade" id="v-mother" role="tabpanel" aria-labelledby="v-mother-tab"
+                style="height: auto;">
                 <section class="questions"><?php include './mother_dashboard.php' ?></section>
               </div>
 
-              <div class="tab-pane fade" id="v-mothers-details" role="tabpanel" aria-labelledby="v-mothers-details-tab" style="height: auto;">
+              <div class="tab-pane fade" id="v-mothers-details" role="tabpanel" aria-labelledby="v-mothers-details-tab"
+                style="height: auto;">
                 <section class="questions"><?php include '../labour-guide/mothers-details.php' ?></section>
               </div>
- <div class="tab-pane fade" id="v-hospital" role="tabpanel" aria-labelledby="v-hospital-tab" style="height: auto;">
+              <div class="tab-pane fade" id="v-hospital" role="tabpanel" aria-labelledby="v-hospital-tab"
+                style="height: auto;">
                 <section class="questions"><?php include '../labour-guide/hospitalization.php' ?></section>
               </div>
-<div class="tab-pane fade" id="v-delivery" role="tabpanel" aria-labelledby="v-delivery-tab" style="height: auto;">
+              <div class="tab-pane fade" id="v-delivery" role="tabpanel" aria-labelledby="v-delivery-tab"
+                style="height: auto;">
                 <section class="questions"><?php include '../labour-guide/delivery.php' ?></section>
               </div>
               <div class="tab-pane fade" id="v-newborn" role="tabpanel" aria-labelledby="v-newborn-tab"
@@ -274,186 +280,186 @@ include 'php/fun-opd.php';
 </body>
 
 <script>
-(() => {
-  console.log("✅ Autosave script initialized");
+  (() => {
+    console.log("✅ Autosave script initialized");
 
-  const patientIdEl = document.getElementById('patient_id');
-  const patientId = patientIdEl ? patientIdEl.value : null;
+    const patientIdEl = document.getElementById('patient_id');
+    const patientId = patientIdEl ? patientIdEl.value : null;
 
-  const entryIdEl = document.getElementById('entry_id');
-  const saveBadge = document.getElementById('saveBadge');
-  const toastContainer = document.getElementById('toastContainer');
-  const ENDPOINT = new URL('../labour-guide/save_field_maternity.php', window.location.href).toString();
+    const entryIdEl = document.getElementById('entry_id');
+    const saveBadge = document.getElementById('saveBadge');
+    const toastContainer = document.getElementById('toastContainer');
+    const ENDPOINT = new URL('../labour-guide/save_field_maternity.php', window.location.href).toString();
 
-  if (!entryIdEl) {
-    console.error("❌ Missing #entry_id element. Aborting autosave.");
-    return;
-  }
-  if (!patientId) {
-    console.error("❌ Missing #patient_id value. Autosave will not work.");
-  }
-  if (!toastContainer) {
-    console.warn("⚠️ Toast container #toastContainer not found. Toasts will not be shown.");
-  }
+    if (!entryIdEl) {
+      console.error("❌ Missing #entry_id element. Aborting autosave.");
+      return;
+    }
+    if (!patientId) {
+      console.error("❌ Missing #patient_id value. Autosave will not work.");
+    }
+    if (!toastContainer) {
+      console.warn("⚠️ Toast container #toastContainer not found. Toasts will not be shown.");
+    }
 
-  const entryId = entryIdEl.value;
-  const autosaveInputs = document.querySelectorAll('.autosave');
-  const totalFields = autosaveInputs.length;
+    const entryId = entryIdEl.value;
+    const autosaveInputs = document.querySelectorAll('.autosave');
+    const totalFields = autosaveInputs.length;
 
-  const touchedFields = new Set();
-  const savedData = {};
+    const touchedFields = new Set();
+    const savedData = {};
 
-  // Utility: Calculate EDD from LMP (+280 days)
-  const calculateEDD = (lmpDateStr) => {
-    const lmpDate = new Date(lmpDateStr);
-    if (isNaN(lmpDate)) return '';
-    lmpDate.setDate(lmpDate.getDate() + 280);
-    return lmpDate.toISOString().split('T')[0];
-  };
+    // Utility: Calculate EDD from LMP (+280 days)
+    const calculateEDD = (lmpDateStr) => {
+      const lmpDate = new Date(lmpDateStr);
+      if (isNaN(lmpDate)) return '';
+      lmpDate.setDate(lmpDate.getDate() + 280);
+      return lmpDate.toISOString().split('T')[0];
+    };
 
-  // Utility: Calculate Gestational Age in weeks from LMP to today
-  const calculateGestationalAgeWeeks = (lmpStr) => {
-    if (!lmpStr) return '';
-    const lmpDate = new Date(lmpStr);
-    if (isNaN(lmpDate)) return '';
+    // Utility: Calculate Gestational Age in weeks from LMP to today
+    const calculateGestationalAgeWeeks = (lmpStr) => {
+      if (!lmpStr) return '';
+      const lmpDate = new Date(lmpStr);
+      if (isNaN(lmpDate)) return '';
 
-    const today = new Date();
-    const diffTime = today - lmpDate;  // milliseconds difference
-    if (diffTime < 0) return ''; // LMP can't be in the future
+      const today = new Date();
+      const diffTime = today - lmpDate;  // milliseconds difference
+      if (diffTime < 0) return ''; // LMP can't be in the future
 
-    const diffDays = diffTime / (1000 * 60 * 60 * 24);
-    const weeks = Math.floor(diffDays / 7);
-    return weeks.toString();
-  };
+      const diffDays = diffTime / (1000 * 60 * 60 * 24);
+      const weeks = Math.floor(diffDays / 7);
+      return weeks.toString();
+    };
 
-  const showToast = (message, type = 'success') => {
-    if (!toastContainer) return;
-    const toast = document.createElement('div');
-    toast.className = `toast align-items-center text-bg-${type} border-0 show m-1`;
-    toast.setAttribute('role', 'alert');
-    toast.innerHTML = `
+    const showToast = (message, type = 'success') => {
+      if (!toastContainer) return;
+      const toast = document.createElement('div');
+      toast.className = `toast align-items-center text-bg-${type} border-0 show m-1`;
+      toast.setAttribute('role', 'alert');
+      toast.innerHTML = `
     <div class="d-flex">
       <div class="toast-body">${message}</div>
       <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
     </div>`;
-    toastContainer.appendChild(toast);
-    setTimeout(() => toast.remove(), 3000);
-  };
+      toastContainer.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    };
 
-  const updateBadge = (text, type) => {
-    if (!saveBadge) return;
-    saveBadge.textContent = text;
-    saveBadge.className = `badge bg-${type}`;
-  };
+    const updateBadge = (text, type) => {
+      if (!saveBadge) return;
+      saveBadge.textContent = text;
+      saveBadge.className = `badge bg-${type}`;
+    };
 
-  const saveField = async (field, value) => {
-    if (!patientId) {
-      console.warn("🚨 Cannot save: patient ID is missing.");
-      return;
-    }
-
-    console.log(`💾 Saving: ${field} =`, value);
-
-    try {
-      const response = await fetch(ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          patient_id: patientId,
-          field: field,
-          value: value
-        })
-      });
-
-      const result = await response.json();
-      console.log("📬 Server response:", result);
-
-      if (result.ok) {
-        updateBadge('Saved', 'success');
-        savedData[field] = value;
-        showToast(`Saved: ${field}`, 'success');
-      } else {
-        updateBadge('Error', 'danger');
-        showToast(`Failed to save ${field}: ${result.error || 'Unknown error'}`, 'danger');
-      }
-    } catch (err) {
-      console.error("🚨 Save failed:", err);
-      updateBadge('Error', 'danger');
-      showToast('Network or server error while saving.', 'danger');
-    }
-  };
-
-  const checkIfAllTouched = () => {
-    if (touchedFields.size === totalFields) {
-      console.log("🎉 All fields have been interacted with. Saved data summary:");
-      console.table(savedData);
-    }
-  };
-
-  autosaveInputs.forEach(input => {
-    const field = input.dataset.field;
-    if (!field) {
-      console.warn("⚠️ Skipping element without data-field attribute:", input);
-      return;
-    }
-
-    input.addEventListener('blur', async () => {
-      touchedFields.add(field);
-
-      let value;
-      if (input.type === 'checkbox') {
-        value = input.checked ? '1' : '0';
-      } else if (input.type === 'radio') {
-        if (!input.checked) return;
-        value = input.value;
-      } else {
-        value = input.value.trim();
+    const saveField = async (field, value) => {
+      if (!patientId) {
+        console.warn("🚨 Cannot save: patient ID is missing.");
+        return;
       }
 
-      if (value !== '') {
-        await saveField(field, value);
+      console.log(`💾 Saving: ${field} =`, value);
 
-        if (field === 'lmp') {
-          const edd = calculateEDD(value);
-          const eddInput = document.getElementById('edd');
-          if (edd && eddInput) {
-            eddInput.value = edd;
-            setTimeout(() => eddInput.dispatchEvent(new Event('blur')), 50);
-          }
+      try {
+        const response = await fetch(ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            patient_id: patientId,
+            field: field,
+            value: value
+          })
+        });
 
-          const gestAgeWeeks = calculateGestationalAgeWeeks(value);
-          const gestAgeInput = document.getElementById('gestational_age_weeks');
-          if (gestAgeWeeks && gestAgeInput) {
-            gestAgeInput.value = gestAgeWeeks;
-            setTimeout(() => gestAgeInput.dispatchEvent(new Event('blur')), 50);
-          }
+        const result = await response.json();
+        console.log("📬 Server response:", result);
+
+        if (result.ok) {
+          updateBadge('Saved', 'success');
+          savedData[field] = value;
+          showToast(`Saved: ${field}`, 'success');
+        } else {
+          updateBadge('Error', 'danger');
+          showToast(`Failed to save ${field}: ${result.error || 'Unknown error'}`, 'danger');
         }
-      } else {
-        console.warn(`⚠️ Field "${field}" is empty on blur.`);
+      } catch (err) {
+        console.error("🚨 Save failed:", err);
+        updateBadge('Error', 'danger');
+        showToast('Network or server error while saving.', 'danger');
       }
-      checkIfAllTouched();
+    };
+
+    const checkIfAllTouched = () => {
+      if (touchedFields.size === totalFields) {
+        console.log("🎉 All fields have been interacted with. Saved data summary:");
+        console.table(savedData);
+      }
+    };
+
+    autosaveInputs.forEach(input => {
+      const field = input.dataset.field;
+      if (!field) {
+        console.warn("⚠️ Skipping element without data-field attribute:", input);
+        return;
+      }
+
+      input.addEventListener('blur', async () => {
+        touchedFields.add(field);
+
+        let value;
+        if (input.type === 'checkbox') {
+          value = input.checked ? '1' : '0';
+        } else if (input.type === 'radio') {
+          if (!input.checked) return;
+          value = input.value;
+        } else {
+          value = input.value.trim();
+        }
+
+        if (value !== '') {
+          await saveField(field, value);
+
+          if (field === 'lmp') {
+            const edd = calculateEDD(value);
+            const eddInput = document.getElementById('edd');
+            if (edd && eddInput) {
+              eddInput.value = edd;
+              setTimeout(() => eddInput.dispatchEvent(new Event('blur')), 50);
+            }
+
+            const gestAgeWeeks = calculateGestationalAgeWeeks(value);
+            const gestAgeInput = document.getElementById('gestational_age_weeks');
+            if (gestAgeWeeks && gestAgeInput) {
+              gestAgeInput.value = gestAgeWeeks;
+              setTimeout(() => gestAgeInput.dispatchEvent(new Event('blur')), 50);
+            }
+          }
+        } else {
+          console.warn(`⚠️ Field "${field}" is empty on blur.`);
+        }
+        checkIfAllTouched();
+      });
     });
-  });
 
-  window.addEventListener('DOMContentLoaded', () => {
-    const lmpInput = document.getElementById('lmp');
-    const eddInput = document.getElementById('edd');
-    const gestAgeInput = document.getElementById('gestational_age_weeks');
+    window.addEventListener('DOMContentLoaded', () => {
+      const lmpInput = document.getElementById('lmp');
+      const eddInput = document.getElementById('edd');
+      const gestAgeInput = document.getElementById('gestational_age_weeks');
 
-    if (lmpInput && lmpInput.value) {
-      const edd = calculateEDD(lmpInput.value);
-      if (edd && eddInput) {
-        eddInput.value = edd;
-        setTimeout(() => eddInput.dispatchEvent(new Event('blur')), 50);
+      if (lmpInput && lmpInput.value) {
+        const edd = calculateEDD(lmpInput.value);
+        if (edd && eddInput) {
+          eddInput.value = edd;
+          setTimeout(() => eddInput.dispatchEvent(new Event('blur')), 50);
+        }
+        const gestAgeWeeks = calculateGestationalAgeWeeks(lmpInput.value);
+        if (gestAgeWeeks && gestAgeInput) {
+          gestAgeInput.value = gestAgeWeeks;
+          setTimeout(() => gestAgeInput.dispatchEvent(new Event('blur')), 50);
+        }
       }
-      const gestAgeWeeks = calculateGestationalAgeWeeks(lmpInput.value);
-      if (gestAgeWeeks && gestAgeInput) {
-        gestAgeInput.value = gestAgeWeeks;
-        setTimeout(() => gestAgeInput.dispatchEvent(new Event('blur')), 50);
-      }
-    }
-  });
-})();
+    });
+  })();
 </script>
 <script>
   document.querySelectorAll('.autosave').forEach(input => {
@@ -507,31 +513,132 @@ include 'php/fun-opd.php';
 
   document.addEventListener('DOMContentLoaded', updateLaborJsonInput);
 </script>
+<!-- newborn -->
 <script>
-  function saveToServer() {
-  const data = JSON.parse(localStorage.getItem('maternity_form_data'));
-  
-  fetch('/your-api-endpoint/save_maternity', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  })
-  .then(res => res.json())
-  .then(response => {
-    console.log('Saved to server:', response);
-  })
-  .catch(err => {
-    console.error('Save error:', err);
+  // Debounce helper
+  function debounce(func, wait) {
+    let timeout;
+    return function (...args) {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => func.apply(this, args), wait);
+    };
+  }
+
+  // Save form data locally and send to server
+  function saveFormData() {
+    const data = {};
+
+    document.querySelectorAll('.autosave').forEach(input => {
+      const tableRow = input.closest('tr');
+      const table = input.closest('table');
+
+      if (table && table.id) {
+        // If input inside a table, group data by table id and row index
+        if (!data[table.id]) data[table.id] = [];
+        const rowIndex = Array.from(table.tBodies[0].rows).indexOf(tableRow);
+        if (!data[table.id][rowIndex]) data[table.id][rowIndex] = {};
+        data[table.id][rowIndex][input.getAttribute('data-field')] = input.value;
+      } else {
+        // Regular inputs outside tables
+        data[input.getAttribute('data-field')] = input.value;
+      }
+    });
+
+    // Save to localStorage
+    localStorage.setItem('maternity_form_data', JSON.stringify(data));
+    console.log('Autosaved locally:', data);
+
+    // Send to server
+    saveToServer(data);
+  }
+
+  function saveToServer(data) {
+    fetch('../labour-guide/save_field_maternity.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    })
+      .then(res => res.json())
+      .then(response => {
+        console.log('Saved to server:', response);
+      })
+      .catch(err => {
+        console.error('Save error:', err);
+      });
+  }
+
+  // Debounced version to avoid excessive server calls
+  const debouncedSave = debounce(saveFormData, 500);
+
+  // Attach autosave listeners to inputs/selects with .autosave class
+  function attachAutosaveListeners() {
+    document.querySelectorAll('.autosave').forEach(input => {
+      input.removeEventListener('input', debouncedSave); // avoid duplicates
+      input.addEventListener('input', debouncedSave);
+    });
+  }
+
+  // On page load, attach listeners
+  document.addEventListener('DOMContentLoaded', () => {
+    attachAutosaveListeners();
   });
-}
-
 </script>
+<!-- discharge -->
+ <script>
+  // Debounce function to limit how often save triggers
+  function debounce(fn, delay) {
+    let timeout;
+    return function (...args) {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => fn.apply(this, args), delay);
+    };
+  }
 
+  // Save form data locally and send to server
+  function saveFormData() {
+    const data = {};
+    // Select all inputs and textareas with data-field attribute
+    document.querySelectorAll('[data-field]').forEach(el => {
+      data[el.getAttribute('data-field')] = el.value;
+    });
 
+    // Save locally
+    localStorage.setItem('maternity_form_data', JSON.stringify(data));
+    console.log('Autosaved locally:', data);
 
+    // Send to server
+    fetch('../labour-guide/save_field_maternity.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    })
+    .then(res => res.json())
+    .then(resp => console.log('Saved to server:', resp))
+    .catch(err => console.error('Save error:', err));
+  }
 
+  // Debounced version (500ms)
+  const debouncedSave = debounce(saveFormData, 500);
 
+  // Attach listeners on page load
+  window.addEventListener('DOMContentLoaded', () => {
+    // Prefill saved data
+    const savedData = localStorage.getItem('maternity_form_data');
+    if (savedData) {
+      const data = JSON.parse(savedData);
+      Object.keys(data).forEach(key => {
+        const el = document.querySelector(`[data-field="${key}"]`);
+        if (el) el.value = data[key];
+      });
+    }
 
+    // Attach input/change events for autosave
+    document.querySelectorAll('[data-field]').forEach(el => {
+      el.removeEventListener('input', debouncedSave); // prevent duplicates
+      el.addEventListener('input', debouncedSave);
+    });
+  });
+</script>
 
 
 <script src="js/navbar.js"></script>
