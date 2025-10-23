@@ -1,17 +1,7 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ANC Contact Information</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
 
-<body class="bg-light py-4">
-
-<div class="container">
+<div class="container-fluid my-4">
   <div class="card shadow-sm">
-    <div class="card-header bg-info text-white">
+    <div class="card-header bg-info text-dark">
       <h5 class="mb-0">Information on ANC Contacts</h5>
     </div>
 
@@ -21,7 +11,7 @@
         <!-- Visit Type -->
         <div class="col-md-6">
           <label class="form-label">Visit Type</label>
-          <select id="visitType" class="form-select" onchange="toggleHealthConcern()" required>
+          <select id="visitType" class="form-control" onchange="toggleHealthConcern()" required>
             <option value="">Choose...</option>
             <option>Routine ANC Checkup (Standard)</option>
             <option>Visit due to Health Concern (Non-standard)</option>
@@ -38,7 +28,7 @@
         <!-- Visit -->
         <div class="col-md-6">
           <label class="form-label">Visit</label>
-          <select class="form-select" required>
+          <select class="form-control" required>
             <option value="">Choose...</option>
             <option>First visit</option>
             <option>Second visit</option>
@@ -66,14 +56,14 @@
         <!-- Practitioner Info -->
         <div class="col-md-6">
           <label class="form-label">Healthcare Practitioner</label>
-          <select class="form-select">
+          <select class="form-control">
             <option>Dynamically populated based on logged-in user</option>
           </select>
         </div>
 
         <div class="col-md-6">
           <label class="form-label">Practitioner Name</label>
-          <select class="form-select">
+          <select class="form-control">
             <option>Dynamically populated based on logged-in user</option>
           </select>
         </div>
@@ -81,7 +71,7 @@
         <!-- Risky Pregnancy -->
         <div class="col-md-6">
           <label class="form-label">Is the pregnancy considered risky?</label>
-          <select class="form-select" required>
+          <select class="form-control" required>
             <option value="">Choose...</option>
             <option>Yes</option>
             <option>No</option>
@@ -92,7 +82,7 @@
         <!-- Consultation Type -->
         <div class="col-md-6">
           <label class="form-label">Consultation Type</label>
-          <select class="form-select">
+          <select class="form-control">
             <option value="">Choose...</option>
             <option>Consultation by nurse A1</option>
             <option>Consultation by nurse A2</option>
@@ -127,7 +117,7 @@
         <!-- Ultrasound -->
         <div class="col-md-6">
           <label class="form-label">Ultrasound Performed?</label>
-          <select id="ultrasound" class="form-select" onchange="toggleUltrasoundDetails()">
+          <select id="ultrasound" class="form-control" onchange="toggleUltrasoundDetails()">
             <option value="">Choose...</option>
             <option>Yes</option>
             <option>No</option>
@@ -143,7 +133,7 @@
         <!-- Pregnancy Location -->
         <div class="col-md-6">
           <label class="form-label">Pregnancy location</label>
-          <select class="form-select">
+          <select class="form-control">
             <option value="">Choose...</option>
             <option>Intrauterine</option>
             <option>Ectopic</option>
@@ -166,7 +156,7 @@
         <!-- Fetal Presentation -->
         <div class="col-md-6">
           <label class="form-label">Fetal presentation</label>
-          <select class="form-select">
+          <select class="form-control">
             <option value="">Choose...</option>
             <option>Cephalic</option>
             <option>Breech</option>
@@ -178,7 +168,7 @@
         <!-- Placental Location -->
         <div class="col-md-6">
           <label class="form-label">Placental Location</label>
-          <select class="form-select">
+          <select class="form-control">
             <option value="">Choose...</option>
             <option>Fundal</option>
             <option>Anterior</option>
@@ -203,7 +193,7 @@
         <!-- Fetal Heart Activity -->
         <div class="col-md-6">
           <label class="form-label">Fetal heart activity</label>
-          <select id="fhrStatus" class="form-select" onchange="toggleFHRDetails()">
+          <select id="fhrStatus" class="form-control" onchange="toggleFHRDetails()">
             <option value="">Choose...</option>
             <option>Yes</option>
             <option>No</option>
@@ -272,6 +262,3 @@
     }
   }
 </script>
-
-</body>
-</html>
