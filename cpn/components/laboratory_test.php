@@ -1,4 +1,4 @@
- <?php
+<?php
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
@@ -10,15 +10,66 @@ error_reporting(E_ALL);
 <title>Baseline Laboratory Test</title>
 <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
 <style>
-body { background-color: #f8f9fa; font-family: Arial, sans-serif; font-size: 0.75rem; padding: 20px; }
-.card { border-radius: 1rem; background-color: #f5f5f5; padding: 15px 20px; margin: auto; height: 600px; display: flex; flex-direction: column; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-.card-header { background-color: #e0e0e0; border-radius: 0.5rem; padding: 6px 12px; font-weight: 600; color: #333; margin-bottom: 10px; font-size: 0.85rem; }
-
-.section-title { font-weight: 600; color: #0056b3; margin-top: 15px; margin-bottom: 5px; border-bottom: 1px solid #ccc; padding-bottom: 2px; font-size: 0.8rem; }
-.form-inline-group { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 5px; }
-.form-inline-group .form-group { flex: 1; min-width: 100px; }
-select.form-control, input.form-control { font-size: 0.7rem; padding: 2px 4px; }
-.btn-primary { font-size: 0.75rem; padding: 4px 10px; }
+body {
+    background-color: #f8f9fa;
+    font-family: Arial, sans-serif;
+    font-size: 1rem; /* medium font size */
+    padding: 20px;
+}
+.card {
+    border-radius: 1rem;
+    background-color: #f5f5f5;
+    padding: 15px 20px;
+    margin: auto;
+    height: 600px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.card-header {
+    background-color: #e0e0e0;
+    border-radius: 0.5rem;
+    padding: 8px 14px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 10px;
+    font-size: 1.05rem;
+}
+.scrollable-section {
+    overflow-y: auto;
+    flex-grow: 1;
+    padding-right: 5px;
+}
+.section-title {
+    font-weight: 600;
+    color: #0056b3;
+    margin-top: 15px;
+    margin-bottom: 5px;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 2px;
+    font-size: 1rem;
+}
+.form-inline-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 5px;
+}
+.form-inline-group .form-group {
+    flex: 1;
+    min-width: 100px;
+}
+select.form-control, input.form-control {
+    font-size: 1rem; /* medium font size */
+    padding: 6px 8px;
+}
+label {
+    font-size: 1rem;
+}
+.btn-primary {
+    font-size: 1rem;
+    padding: 6px 12px;
+}
 </style>
 </head>
 <body>
@@ -26,8 +77,6 @@ select.form-control, input.form-control { font-size: 0.7rem; padding: 2px 4px; }
 <div class="card">
     <?php
     echo "<div class='card-header'>Baseline Laboratory Test</div>";
-
-
     echo "<div class='scrollable-section'>";
     echo "<form method='POST'>";
 
@@ -39,7 +88,7 @@ select.form-control, input.form-control { font-size: 0.7rem; padding: 2px 4px; }
     echo "<div class='form-inline-group'>";
     foreach ($rapid_tests as $test) {
         $name = strtolower(str_replace(' ', '_', $test));
-        echo "<div class='form-group'><label style='font-size:0.7rem;'>$test</label>";
+        echo "<div class='form-group'><label>$test</label>";
         echo "<select name='$name' class='form-control form-control-sm' required>";
         foreach ($rapid_options as $val => $text) {
             echo "<option value='$val'>$text</option>";
@@ -127,7 +176,6 @@ select.form-control, input.form-control { font-size: 0.7rem; padding: 2px 4px; }
     foreach($blood_groups as $bg){ echo "<option>$bg</option>"; }
     echo "</select></div>";
 
-   
     echo "</form></div>";
     ?>
 </div>

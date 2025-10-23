@@ -3,7 +3,6 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
-// Questions array
 $questions = [
     "History of premature delivery?",
     "History of macrosomic baby (≥ 4 kg)?",
@@ -27,23 +26,30 @@ $questions = [
 <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
 <style>
 body {
-    font-size: 0.8rem;
+    font-size: 1rem; /* Medium font size */
     background: #f8f9fa;
-    padding: 20px;
+    padding: 30px;
     font-family: Arial, sans-serif;
 }
 
 .card {
     border-radius: 1rem;
-    background: #f5f5f5;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    background: #ffffff;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
     border: none;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding: 20px;
+    width: auto;
 }
 
 .card-header {
     background: #e0e0e0;
     font-weight: 600;
+    font-size: 1.2rem;
     color: #333;
+    border-radius: 0.8rem 0.8rem 0 0;
+    padding: 12px 20px;
 }
 
 .questions {
@@ -53,66 +59,78 @@ body {
 .form-row {
     display: flex;
     justify-content: space-between;
-    gap: 15px;
-    margin-bottom: 10px;
+    gap: 20px;
+    margin-bottom: 16px;
 }
 
 .form-group {
     flex: 1;
     display: flex;
     flex-direction: column;
+    width: 100%;
 }
 
 label {
     font-weight: 500;
-    margin-bottom: 3px;
-    font-size: 0.75rem;
+    margin-bottom: 6px;
+    font-size: 1rem;
 }
 
 select {
-    font-size: 0.75rem;
-    padding: 2px 5px;
-    border-radius: 4px;
-    border: 1px solid #ccc;
-    height: 28px;
+    font-size: 1rem;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #bbb;
     width: 100%;
+    height: 38px;
 }
 
 textarea {
-    font-size: 0.75rem;
+    font-size: 1rem;
     border-radius: 6px;
-    border: 1px solid #ccc;
-    padding: 6px;
+    border: 1px solid #bbb;
+    padding: 10px;
     width: 100%;
     resize: none;
-    height: 70px;
+    height: 90px;
 }
 
 .table-container {
-    margin-top: 15px;
+    margin-top: 25px;
 }
 
 table {
-    font-size: 0.75rem;
+    font-size: 1rem;
+    text-align: center;
 }
 
-  .feedback {
-      margin-top: 400px;
-    }
+input.form-control-sm {
+    font-size: 1rem;
+    height: 38px;
+}
+
+.btn-sm {
+    font-size: 1rem;
+    padding: 6px 12px;
+}
+
+.feedback {
+    margin-top: 30px;
+}
 </style>
 </head>
 <body>
 <div class="container">
-<div class="card p-3 shadow-sm">
+<div class="card">
     <div class="card-header">Pregnancy History</div>
 
     <div class="questions">
     <form method="POST">
         <?php
-        // Render 3 questions per row
-        for ($i = 0; $i < count($questions); $i += 3) {
+        // Render 2 questions per row
+        for ($i = 0; $i < count($questions); $i += 2) {
             echo '<div class="form-row">';
-            for ($j = 0; $j < 3; $j++) {
+            for ($j = 0; $j < 2; $j++) {
                 if (!isset($questions[$i + $j])) break;
                 $q = $questions[$i + $j];
                 $qid = "q" . ($i + $j + 1);
@@ -130,7 +148,7 @@ table {
         }
         ?>
         
-        <div class="form-group mt-3">
+        <div class="form-group mt-4">
             <label for="general_comment">Additional Comments</label>
             <textarea name="general_comment" id="general_comment" placeholder="Enter any additional notes here..."></textarea>
         </div>
@@ -138,7 +156,7 @@ table {
     </div>
 
     <div class="table-container">
-        <table class="table table-bordered table-sm mb-0 text-center">
+        <table class="table table-bordered mb-0">
             <thead class="thead-light">
                 <tr>
                     <th>No.</th>
@@ -160,7 +178,7 @@ table {
                     echo "<tr>";
                     echo "<td>$r</td>";
                     foreach (['pregnancy_no','baby_count','gest_age','delivery_mode','hypertension','bleeding','outcome','weight','child_alive','child_death'] as $name) {
-                        $width = in_array($name, ['pregnancy_no','baby_count','weight','child_alive','child_death']) ? 60 : 80;
+                        $width = in_array($name, ['pregnancy_no','baby_count','weight','child_alive','child_death']) ? 100 : 140;
                         $step = ($name === 'weight') ? " step='0.1'" : "";
                         $type = in_array($name, ['pregnancy_no','baby_count','weight']) ? 'number' : 'text';
                         echo "<td><input type='$type'$step name='{$name}[]' class='form-control form-control-sm' style='width:{$width}px;'></td>";
@@ -170,7 +188,7 @@ table {
                 ?>
             </tbody>
         </table>
-        <button type="button" class="btn btn-primary btn-sm mt-2" onclick="addRow()">Add Row</button>
+        <button type="button" class="btn btn-primary btn-sm mt-3" onclick="addRow()">Add Row</button>
     </div>
 </div>
 </div>
@@ -181,18 +199,19 @@ function addRow(){
     let rowCount = table.rows.length + 1;
     let row = table.insertRow();
     row.innerHTML = `<td>${rowCount}</td>
-        <td><input type="number" name="pregnancy_no[]" class="form-control form-control-sm" style="width:60px;"></td>
-        <td><input type="number" name="baby_count[]" class="form-control form-control-sm" style="width:60px;"></td>
-        <td><input type="text" name="gest_age[]" class="form-control form-control-sm" style="width:80px;"></td>
-        <td><input type="text" name="delivery_mode[]" class="form-control form-control-sm" style="width:80px;"></td>
-        <td><input type="text" name="hypertension[]" class="form-control form-control-sm" style="width:60px;"></td>
-        <td><input type="text" name="bleeding[]" class="form-control form-control-sm" style="width:60px;"></td>
-        <td><input type="text" name="outcome[]" class="form-control form-control-sm" style="width:80px;"></td>
-        <td><input type="number" step="0.1" name="weight[]" class="form-control form-control-sm" style="width:60px;"></td>
-        <td><input type="text" name="child_alive[]" class="form-control form-control-sm" style="width:60px;"></td>
-        <td><input type="text" name="child_death[]" class="form-control form-control-sm" style="width:60px;"></td>`;
+        <td><input type="number" name="pregnancy_no[]" class="form-control form-control-sm" style="width:100px;"></td>
+        <td><input type="number" name="baby_count[]" class="form-control form-control-sm" style="width:100px;"></td>
+        <td><input type="text" name="gest_age[]" class="form-control form-control-sm" style="width:140px;"></td>
+        <td><input type="text" name="delivery_mode[]" class="form-control form-control-sm" style="width:140px;"></td>
+        <td><input type="text" name="hypertension[]" class="form-control form-control-sm" style="width:100px;"></td>
+        <td><input type="text" name="bleeding[]" class="form-control form-control-sm" style="width:100px;"></td>
+        <td><input type="text" name="outcome[]" class="form-control form-control-sm" style="width:140px;"></td>
+        <td><input type="number" step="0.1" name="weight[]" class="form-control form-control-sm" style="width:100px;"></td>
+        <td><input type="text" name="child_alive[]" class="form-control form-control-sm" style="width:100px;"></td>
+        <td><input type="text" name="child_death[]" class="form-control form-control-sm" style="width:100px;"></td>`;
 }
 </script>
+
 <div id="feedback" class="feedback"></div>
 </body>
 </html>

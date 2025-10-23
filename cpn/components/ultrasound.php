@@ -18,7 +18,7 @@ $placenta_locations = ['Fundal', 'Anterior', 'Posterior', 'Low-lying', 'Placenta
     body {
         background-color: #f4f4f4;
         font-family: Arial, sans-serif;
-        font-size: 0.8rem;
+        font-size: 1rem;
         color: #333;
         padding: 20px;
         height: 500px;
