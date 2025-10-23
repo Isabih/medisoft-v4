@@ -1,16 +1,7 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Information on Provider</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light py-4">
 
-<div class="container">
+<div class="container-fluid my-4">
   <div class="card shadow-sm">
-    <div class="card-header bg-info text-white">
+    <div class="card-header bg-info text-secondary">
       <h5 class="mb-0">Information on Provider</h5>
     </div>
     <div class="card-body">
@@ -19,7 +10,7 @@
         <!-- Healthcare Practitioner -->
         <div class="col-md-6">
           <label for="hcpID" class="form-label">Healthcare Practitioner (ID / Title)</label>
-          <select id="hcpID" class="form-select" required>
+          <select id="hcpID" class="form-control" required>
             <option value="">Select Practitioner ID...</option>
             <!-- These options should be dynamically loaded based on logged-in user -->
           </select>
@@ -29,7 +20,7 @@
         <!-- Practitioner Name -->
         <div class="col-md-6">
           <label for="hcpName" class="form-label">Practitioner Name</label>
-          <select id="hcpName" class="form-select" required>
+          <select id="hcpName" class="form-control" required>
             <option value="">Select Practitioner Name...</option>
             <!-- Dynamically populated -->
           </select>
@@ -39,7 +30,7 @@
         <!-- Catchment Area -->
         <div class="col-md-6">
           <label for="catchment" class="form-label">Catchment Area</label>
-          <select id="catchment" class="form-select" required>
+          <select id="catchment" class="form-control" required>
             <option value="">Select Catchment Area...</option>
             <option>Zone</option>
             <option>Hor Zone</option>
@@ -82,6 +73,3 @@
       </option>`;
   });
 </script>
-
-</body>
-</html>
