@@ -66,13 +66,7 @@
         <option value="2">based on Logged in User</option>
     </select>
             </div>
-
-</div>
-          </div>
-          
-          <div class="card-body">
-			<div class="row g-3">
-				 <div class="col-md-6">
+             <div class="col-md-6">
               <label class="form-label">Healthcare practitioner’s ID or title:s</label>
               <select select class="form-control mb-2" required>
         <option value="1">Dynamically Populated </option>
@@ -80,7 +74,7 @@
     </select>
             </div>
 
-            	 <div class="col-md-6">
+             <div class="col-md-6">
               <label class="form-label">Is the pregnancy considered risky?</label>
               <select select class="form-control mb-2" required>
         <option value="y">yes </option>
@@ -88,7 +82,6 @@
         <option value="un">Unkwon</option>
     </select>
             </div>
-
              <div class="col-md-6">
               <label class="form-label">Consultation Type</label>
               <select select class="form-control mb-2" required>
@@ -99,6 +92,17 @@
         <option value="un">Consultation by doctor</option>
     </select>
             </div>
+
+</div>
+          </div>
+          
+          <div class="card-body">
+			<div class="row g-3">
+				
+
+            	
+
+            
 </div>
 		</div>
 	</div>

@@ -65,14 +65,7 @@ include __DIR__ . '/php/fun-opd.php';
 	<script src="js/opd.js"></script>
 	<title>Medisoft CPN</title>
 	<style>
-		body {
-			margin: 0;
-			padding: 0;
-			background-image: url('../img/31.jpg');
-			background-size: cover;
-			background-attachment: fixed;
-			font-family: 'Arial', sans-serif;
-		}
+		
 
 		.input_vitals {
 			width: 55px;
@@ -441,12 +434,12 @@ include __DIR__ . '/php/fun-opd.php';
 								aria-labelledby="v-GroupName8Div-tab" style="height: 320px;">
 								<?php
 								require_once __DIR__ . '/components/observation.php'; ?>
-							</div><!-- Hidden current entry id (set after first insert) -->
+							</div><!-- Hidden current entry id (set after first insert) 
 
 							<div class="tab-pane fade" id="v-pills-settings" role="tabpanel"
 								aria-labelledby="v-pills-settings-tab" style="height: 320px; ">...</div>
 							<div class="border border-danger mt-5 shadow rounded ">
-								<?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
+								<?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>-->
 							</div>
 						</div>
 					</div>

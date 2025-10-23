@@ -26,7 +26,7 @@ $client_id = $_GET['client_id'] ?? '';
         <input type="date" class="form-control" id="vac_date2" name="vac_date2" required>
         <div class="invalid-feedback">Please provide the TD3 date.</div>
       </div>
-    </div>
+    
   </form>
 
   <div id="feedback" class="mt-4"></div>
