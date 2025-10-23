@@ -60,8 +60,8 @@ $placenta_locations = ['Fundal', 'Anterior', 'Posterior', 'Low-lying', 'Placenta
 <div class="container-fluid py-4">
 	<!-- Hidden current entry id (set after first insert) -->
 	<input type="hidden" id="entry_id" value="">
+<div class="card mb-4">
 
-	<div>
 		<div class="card-header d-flex align-items-center justify-content-between">
 			<span>ULTRASOUND REPORT</span>
 		</div>

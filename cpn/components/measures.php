@@ -41,15 +41,15 @@ error_reporting(E_ALL);
                     <table class="table table-bordered ">
                         <thead class="thead-light">
                             <tr>
-                                <th>Number of Contacts</th>
+                                <th>Number of<br> Contacts</br></th>
                                 <th>Iron</th>
                                 <th>Mebendazole</th>
-                                <th>Tetanus & Diphtheria</th>
+                                <th>Tetanus <br>&</br> Diphtheria</th>
                                 <th>Calcium</th>
                                 <th> Mosquito Net</th>
-                                <th> Urinary Infection</th>
+                                <th> Urinary <br>Infection</br></th>
                                 <th>RDV</th>
-                                <th>Name of Health Provider</th>
+                                <th>Name of <br>Health Provider</br></th>
                                 <th>Signature</th>
                             </tr>
                         </thead>

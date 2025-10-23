@@ -16,19 +16,21 @@ error_reporting(E_ALL);
         body {
             background-color: #f8f9fa;
             font-family: Arial, sans-serif;
-            font-size: 1rem;
+            font-size: 0.5rem;
             padding: 20px;
         }
 
-        .card {
-            border-radius: 1rem;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
-            background: #ffffff;
-            overflow: hidden;
-            height: 85vh; /* Full page height */
-            display: flex;
-            flex-direction: column;
-        }
+  .card {
+    border-radius: 1rem;
+    background: #ffffff;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    border: none;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    width: 100%; /* Full width */
+}
+
 
         .card-header {
             background-color: #e0e0e0;

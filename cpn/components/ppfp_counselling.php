@@ -64,7 +64,7 @@
                 </select>
               </summary>
             </details>
-          </div>
+          
         </div>
       </section>
       <div id="feedback" class="feedback"></div>
