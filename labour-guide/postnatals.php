@@ -61,7 +61,7 @@
 					<tr>
 						<input type="text" id="client_id" value="<?php echo $_GET['client_id']; ?>">
 						<input type="text" id="user_id" value="<?php echo $_SESSION['user_id']; ?>">
-						
+
 						<td><input type="number" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
@@ -299,6 +299,40 @@
 						.catch(err => console.error('Error:', err));
 				}
 			}, true);
+
+			// Load existing data
+			document.addEventListener('DOMContentLoaded', function() {
+				const clientId = document.getElementById('client_id').value;
+				alert(clientId);
+				if (!clientId) return;
+
+				fetch('../labour-guide/get_cpon_data.php?client_id=' + clientId)
+					.then(res => res.json())
+					.then(rows => {
+						if (!Array.isArray(rows)) return;
+						rows.forEach(item => {
+							const sectionSpan = [...document.querySelectorAll('.card-header span')]
+								.find(span => span.innerText === item.section);
+							if (!sectionSpan) return;
+
+							const table = sectionSpan.closest('.card').querySelector('tbody');
+							const newRow = table.rows[0].cloneNode(true);
+
+							const inputs = newRow.querySelectorAll('input');
+							newRow.dataset.id = item.id;
+							inputs[0].value = item.id;
+							inputs[1].value = item.complaint || '';
+							inputs[2].value = item.cpon1 || '';
+							inputs[3].value = item.cpon2 || '';
+							inputs[4].value = item.cpon3 || '';
+							inputs[5].value = item.cpon4 || '';
+							if (inputs[6]) inputs[6].value = item.comments || '';
+
+							table.appendChild(newRow);
+						});
+					})
+					.catch(err => console.error('Error loading data:', err));
+			});
 		</script>
 
 
