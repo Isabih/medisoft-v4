@@ -30,7 +30,6 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 				<!-- Top info -->
 				<div class="col-md-3">
 					<label class="form-label">Patient ID</label>
-					<!-- <input class="form-control autosave" data-field="patient_id" type="text" value="<?= htmlspecialchars($patient_id) ?>" placeholder="E.g. hospital ID"> -->
 					<input type="hidden" id="patient_id" value="<?= htmlspecialchars($patient_id) ?>">
 					<input class="form-control" type="text" value="<?= htmlspecialchars($patient_id) ?>" disabled>
 				</div>
