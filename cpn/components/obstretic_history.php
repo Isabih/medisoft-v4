@@ -921,8 +921,8 @@ document.addEventListener("DOMContentLoaded", () => {
               <label class="form-label">Swelling of the hands and face</label>
             </div>
           </div>		 
-		</div>
-	</div>
+		
+	
 
 
 
