@@ -260,30 +260,7 @@ include __DIR__ . '/php/fun-opd.php';
 
 							<button class="nav-link mb-1" id="v-GroupName1Div-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupName1Div" type="button" role="tab"
-								aria-controls="v-GroupName1Div" aria-selected="false">Obstretic History</button>
-
-							<button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill"
-								data-bs-target="#v-GroupName2Div" type="button" role="tab"
-								aria-controls="v-GroupName2Div" aria-selected="false">Accompaniment</button>
-
-							<button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
-								data-bs-target="#v-GroupName3Div" type="button" role="tab"
-								aria-controls="v-GroupName3Div" aria-selected="false">Contact</button>
-
-
-
-
-							
-
-							
-
-							
-							
-
-							<button class="nav-link mb-1" id="v-GroupName8Div-tab" data-bs-toggle="pill"
-								data-bs-target="#v-GroupName8Div" type="button" role="tab"
-								aria-controls="v-GroupName8Div" aria-selected="false">
-								Observation</button>
+								aria-controls="v-GroupName1Div" aria-selected="false">Antenatal care</button>	
 						</div>
 
 						<div class="tab-content ml-3 bg-white p-2 rounded" id="v-pills-tabContent" style="width: 80%;">
