@@ -106,7 +106,7 @@
 					</div>
 					<div class="col-md-6">
 						<label class="form-label">History of present illness</label>
-						<textarea class="form-control" rows="3"></textarea>
+						<textarea class="form-control autosave" rows="3" data-field=""></textarea>
 					</div>
 				</div>
 			</div>
@@ -153,17 +153,18 @@
 							</option>
 						</select>
 					</div>
+
+					<div class="col-md-6">
+						<label class="form-label">Medical History</label>
+						<textarea class="form-control autosave" rows="3"
+							data-field="medical_history"><?= htmlspecialchars($labor['medical_history'] ?? '') ?></textarea>
+					</div>
 					<div class="col-md-6" id="alcohol_tobacco_comment_group" style="display: none;">
 						<label class="form-label">Alcohol and Tobacco Consumption Comment</label>
 						<textarea class="form-control autosave" rows="3" id="alcohol_tobacco_comment"
 							data-field="alcohol_tobacco_comment">
 							<?= htmlspecialchars($labor['alcohol_tobacco_comment'] ?? '') ?>
 						</textarea>
-					</div>
-					<div class="col-md-6">
-						<label class="form-label">Medical History</label>
-						<textarea class="form-control autosave" rows="3"
-							data-field="medical_history"><?= htmlspecialchars($labor['medical_history'] ?? '') ?></textarea>
 					</div>
 					<div class="col-md-6">
 						<label class="form-label">STI Screening</label>
@@ -193,82 +194,88 @@
 				</div>
 			</div>
 
-			<div class="card-body">
-				<div class="row g-3">
-					<div class="col-md-6">
-						<label class="form-label">HBV Result *</label>
-						<select class="form-control autosave" data-field="hbv_result">
-							<option value="">-- Select --</option>
-							<option value="positive" <?= ($labor['hbv_result'] ?? '') === 'positive' ? 'selected' : '' ?>>
-								Positive
-							</option>
-							<option value="negative" <?= ($labor['hbv_result'] ?? '') === 'negative' ? 'selected' : '' ?>>
-								Negative</option>
-							<option value="not done" <?= ($labor['hbv_result'] ?? '') === 'not done' ? 'selected' : '' ?>>
-								Not done</option>
-						</select>
-					</div>
-					<div class="col-md-6">
-						<label class="form-label">Any Allergy?</label>
-						<select class="form-control autosave show-conditional" id="any_allergy" data-field="any_allergy"
-							data-target="which_allergy_container">
-							<option value="">-- Select --</option>
-							<option value="yes" <?= ($labor['any_allergy'] ?? '') === 'yes' ? 'selected' : '' ?>>Yes
-							</option>
-							<option value="no" <?= ($labor['any_allergy'] ?? '') === 'no' ? 'selected' : '' ?>>No</option>
-						</select>
-					</div>
+			<!-- ================== ALLERGY SECTION ================== -->
+			<div class="card mb-3">
+				<div class="card-header">
+					<h6 class="mb-0">Allergies & HBV Result</h6>
+				</div>
 
-					<div class="col-md-6" id="which_allergy_container" style="display:none;">
-						<label class="form-label">If Yes, Which?</label>
-						<input type="text" class="form-control autosave" data-field="which_allergy"
-							value="<?= htmlspecialchars($labor['which_allergy'] ?? '') ?>">
+				<div class="card-body">
+					<div class="row g-3">
+
+						<!-- Any Allergy -->
+						<div class="col-md-6">
+							<label for="any_allergy" class="form-label">Any Allergy?</label>
+							<select id="any_allergy" class="form-control autosave show-conditional"
+								data-field="any_allergy" data-target="which_allergy_container">
+								<option value="">-- Select --</option>
+								<option value="yes" <?= ($labor['any_allergy'] ?? '') === 'yes' ? 'selected' : '' ?>>Yes
+								</option>
+								<option value="no" <?= ($labor['any_allergy'] ?? '') === 'no' ? 'selected' : '' ?>>No
+								</option>
+							</select>
+						</div>
+
+
+						<!-- HBV Result -->
+						<div class="col-md-6">
+							<label for="hbv_result" class="form-label">HBV Result <span
+									class="text-danger">*</span></label>
+							<select id="hbv_result" class="form-control autosave" data-field="hbv_result">
+								<option value="">-- Select --</option>
+								<option value="positive" <?= ($labor['hbv_result'] ?? '') === 'positive' ? 'selected' : '' ?>>Positive</option>
+								<option value="negative" <?= ($labor['hbv_result'] ?? '') === 'negative' ? 'selected' : '' ?>>Negative</option>
+								<option value="not done" <?= ($labor['hbv_result'] ?? '') === 'not done' ? 'selected' : '' ?>>Not done</option>
+							</select>
+						</div>
+						
+						<!-- If Yes, Which Allergy -->
+						<div class="col-md-6" id="which_allergy_container" style="display: none;">
+							<label for="which_allergy" class="form-label">If Yes, Which?</label>
+							<input type="text" id="which_allergy" class="form-control autosave"
+								data-field="which_allergy"
+								value="<?= htmlspecialchars($labor['which_allergy'] ?? '') ?>"
+								placeholder="Specify the allergy">
+						</div>
+
 					</div>
 				</div>
 			</div>
 
-			<div class="card-body">
-				<div class="row g-3">
-					<!-- ANY ALLERGY -->
-					<div class="col-md-6">
-						<label class="form-label">Any Allergy?</label>
-						<select class="form-control autosave show-conditional" id="any_allergy" data-field="any_allergy"
-							data-target="which_allergy_container">
-							<option value="">-- Select --</option>
-							<option value="yes" <?= ($labor['any_allergy'] ?? '') === 'yes' ? 'selected' : '' ?>>Yes
-							</option>
-							<option value="no" <?= ($labor['any_allergy'] ?? '') === 'no' ? 'selected' : '' ?>>No</option>
-						</select>
+			<!-- ================== FAMILY PLANNING SECTION ================== -->
+			<div class="card mb-3">
+				<div class="card-header">
+					<h6 class="mb-0">Family Planning</h6>
+				</div>
+
+				<div class="card-body">
+					<div class="row g-3">
+
+						<!-- Any Family Planning -->
+						<div class="col-md-6">
+							<label for="family_planning" class="form-label">Any Family Planning Methods?</label>
+							<select id="family_planning" class="form-control autosave show-conditional"
+								data-field="family_planning" data-target="which_method_container">
+								<option value="">-- Select --</option>
+								<option value="yes" <?= ($labor['family_planning'] ?? '') === 'yes' ? 'selected' : '' ?>>
+									Yes</option>
+								<option value="no" <?= ($labor['family_planning'] ?? '') === 'no' ? 'selected' : '' ?>>No
+								</option>
+							</select>
+						</div>
+
+						<!-- If Yes, Which Method -->
+						<div class="col-md-6" id="which_method_container" style="display: none;">
+							<label for="which_method" class="form-label">If Yes, Which Method?</label>
+							<input type="text" id="which_method" class="form-control autosave" data-field="which_method"
+								value="<?= htmlspecialchars($labor['which_method'] ?? '') ?>"
+								placeholder="Specify the method">
+						</div>
+
 					</div>
-
-					<div class="col-md-6" id="which_allergy_container" style="display: none;">
-						<label class="form-label">If Yes, Which?</label>
-						<input type="text" class="form-control autosave" data-field="which_allergy"
-							value="<?= htmlspecialchars($labor['which_allergy'] ?? '') ?>">
-					</div>
-
-
-					<!-- ANY FAMILY PLANNING -->
-					<div class="col-md-6">
-						<label class="form-label">Any Family Planning Methods?</label>
-						<select class="form-control autosave show-conditional" id="family_planning"
-							data-field="family_planning" data-target="which_method_container">
-							<option value="">-- Select --</option>
-							<option value="yes" <?= ($labor['family_planning'] ?? '') === 'yes' ? 'selected' : '' ?>>Yes
-							</option>
-							<option value="no" <?= ($labor['family_planning'] ?? '') === 'no' ? 'selected' : '' ?>>No
-							</option>
-						</select>
-					</div>
-
-					<div class="col-md-6" id="which_method_container" style="display: none;">
-						<label class="form-label">If Yes, Which Method?</label>
-						<input type="text" class="form-control autosave" data-field="which_method"
-							value="<?= htmlspecialchars($labor['which_method'] ?? '') ?>">
-					</div>
-
 				</div>
 			</div>
+
 
 
 			<input type="hidden" class="autosave" data-field="gyne_exam_json" id="gyne_exam_json"
@@ -705,7 +712,7 @@
 							<div class="col-md-5">
 								<label class="form-label">observation</label>
 								<textarea class="form-control autosave" data-field="maternity_comment"
-						rows="3"></textarea>
+									rows="3"></textarea>
 							</div>
 							<div class="col-12 text-end mt-3">
 								<button type="button" class="btn btn-success btn-sm"
