@@ -268,10 +268,34 @@
 
 						<!-- If Yes, Which Method -->
 						<div class="col-md-6" id="which_method_container" style="display: none;">
+							<!-- <div class="col-md-6"> -->
 							<label for="which_method" class="form-label">If Yes, Which Method?</label>
-							<input type="text" id="which_method" class="form-control autosave" data-field="which_method"
-								value="<?= htmlspecialchars($labor['which_method'] ?? '') ?>"
-								placeholder="Specify the method">
+							<select id="which_method" class="form-control autosave show-conditional"
+								data-field="which_method" data-target="which_method_container">
+								<option value="">-- Select --</option>
+								<option value="pills" <?= ($labor['which_method'] ?? '') === 'pills' ? 'selected' : '' ?>>
+									Pills</option>
+								<option value="implants" <?= ($labor['which_method'] ?? '') === 'implants' ? 'selected' : '' ?>>Implants
+								</option>
+								<option value="cycle beads" <?= ($labor['which_method'] ?? '') === 'cycle beads' ? 'selected' : '' ?>>Cycle beads
+								</option>
+								<option value="injectables" <?= ($labor['which_method'] ?? '') === 'injectables' ? 'selected' : '' ?>>Injectables
+								</option>
+								<option value="IUD" <?= ($labor['which_method'] ?? '') === 'IUD' ? 'selected' : '' ?>>IUD
+								</option>
+								<option value="natural method" <?= ($labor['which_method'] ?? '') === 'Natural Method' ? 'selected' : '' ?>>Natural Method
+								</option>
+								<option value="Condom" <?= ($labor['which_method'] ?? '') === 'Condom' ? 'selected' : '' ?>>Condom
+								</option>
+								<option value="CCV" <?= ($labor['which_method'] ?? '') === 'CCV' ? 'selected' : '' ?>>CCV
+								</option>
+								<option value="LAM" <?= ($labor['which_method'] ?? '') === 'LAM' ? 'selected' : '' ?>>LAM
+								</option>
+								<option value="others" <?= ($labor['which_method'] ?? '') === 'others' ? 'selected' : '' ?>>Others
+								</option>
+							</select>
+						</div>
+							
 						</div>
 
 					</div>
