@@ -24,165 +24,179 @@ $questions = [
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <title>Pregnancy History</title>
-    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body {
-            font-size: 0.8rem;
-            background: #f8f9fa;
-        }
+<meta charset="UTF-8">
+<title>Pregnancy History</title>
+<link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+<style>
+body {
+    font-size: 0.8rem;
+    background: #f8f9fa;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+}
 
-        .card {
-            border-radius: 1rem;
-            margin-bottom: 20px;
-        }
+.card {
+    border-radius: 1rem;
+    background: #f5f5f5;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    border: none;
+}
 
-        .questions {
-            max-height: 250px;
-            overflow-y: auto;
-            margin-bottom: 10px;
-        }
+.card-header {
+    background: #e0e0e0;
+    font-weight: 600;
+    color: #333;
+}
 
-        .question-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 5px;
-            gap: 5px;
-        }
+.questions {
+    padding: 10px 15px;
+}
 
-        .radio-group {
-            display: flex;
-            gap: 10px;
-        }
+.form-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 10px;
+}
 
-        input[type="text"] {
-            font-size: 0.8rem;
-        }
+.form-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
 
-        .table-container {
-            max-height: 550px;
-            overflow-y: auto;
-        }
+label {
+    font-weight: 500;
+    margin-bottom: 3px;
+    font-size: 0.75rem;
+}
 
-        table {
-            font-size: 0.8rem;
-        }
-    </style>
+select {
+    font-size: 0.75rem;
+    padding: 2px 5px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    height: 28px;
+    width: 100%;
+}
+
+textarea {
+    font-size: 0.75rem;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    padding: 6px;
+    width: 100%;
+    resize: none;
+    height: 70px;
+}
+
+.table-container {
+    margin-top: 15px;
+}
+
+table {
+    font-size: 0.75rem;
+}
+
+  .feedback {
+      margin-top: 400px;
+    }
+</style>
 </head>
 
 <body>
-    <div class="container">
+<div class="container">
+<div class="card p-3 shadow-sm">
+    <div class="card-header">Pregnancy History</div>
 
-        <div class="card p-3 ">
-            <div class="card-header font-weight-bold">Pregnancy History</div>
-            <?php
-
-            $stmt = $db->prepare("SELECT * FROM cpns WHERE client_id = ?");
-            $stmt->execute([$client_id]);
-            $savedAnswers = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
-            ?>
-            <div class="questions">
-                <form method="POST" id="pregnancyQuestions">
-                    <input type="hidden" name="client_id" value="<?= htmlspecialchars($client_id) ?>">
-                    <?php foreach ($questions as $label => $name): ?>
-                        <div class="question-row">
-                            <span><?= htmlspecialchars($label) ?></span>
-                            <div class="radio-group">
-                                <?php foreach (['Y', 'N'] as $opt): ?>
-                                    <?php
-                                    $checked = (isset($savedAnswers[$name]) && $savedAnswers[$name] === $opt) ? 'checked' : '';
-                                    ?>
-                                    <div class="form-check form-check-inline">
-                                        <input class="form-check-input" type="radio" name="<?= htmlspecialchars($name) ?>"
-                                            value="<?= $opt ?>" <?= $checked ?>>
-                                        <label class="form-check-label"><?= $opt ?></label>
-                                    </div>
-                                <?php endforeach; ?>
-                            </div>
-                        </div>
-                    <?php endforeach; ?>
-
-                </form>
-
-            </div>
-
-            <div class="table-container">
-                <table class="table table-bordered table-sm mb-0">
-                    <thead class="thead-light text-center">
-                        <tr>
-                            <th>No.</th>
-                            <th>Pregnancy No.</th>
-                            <th>Number of Babies in utero</th>
-                            <th>Gestational Age at Birth</th>
-                            <th>Mode of Delivery</th>
-                            <th>Hypertension Disorders</th>
-                            <th>Antepartum or Postpartum Bleeding</th>
-                            <th>Outcome of Pregnancy</th>
-                            <th>Weight at Birth (kg)</th>
-                            <th>Child Alive Now</th>
-                            <th>Child Death Time (Months)</th>
-                        </tr>
-                    </thead>
-                    <?php
-                    $stmt = $db->prepare("SELECT pregnancy_no, baby_count, gest_age, delivery_mode, hypertension, bleeding, outcome, weight, child_alive, child_death FROM pregnancy_history WHERE client_id = ?");
-                    $stmt->execute([$client_id]);
-                    $pregRows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-                    ?>
-
-                    <tbody id="pregTable">
-                        <?php if (count($pregRows) > 0): ?>
-                            <?php foreach ($pregRows as $i => $row): ?>
-                                <tr>
-                                    <td><?= $i + 1 ?></td>
-                                    <?php
-                                    $fields = ['pregnancy_no', 'baby_count', 'gest_age', 'delivery_mode', 'hypertension', 'bleeding', 'outcome', 'weight', 'child_alive', 'child_death'];
-                                    foreach ($fields as $field):
-                                        $width = in_array($field, ['pregnancy_no', 'baby_count', 'weight', 'child_alive', 'child_death']) ? 60 : 80;
-                                        $step = ($field === 'weight') ? " step='0.1'" : "";
-                                        $type = in_array($field, ['pregnancy_no', 'baby_count', 'weight']) ? 'number' : 'text';
-                                        $value = htmlspecialchars($row[$field]);
-                                        ?>
-                                        <td><input type="<?= $type ?>" <?= $step ?> name="<?= $field ?>[]" value="<?= $value ?>"
-                                                class="form-control form-control-sm" style="width:<?= $width ?>px;"></td>
-                                    <?php endforeach; ?>
-                                </tr>
-                            <?php endforeach; ?>
-                        <?php else: ?>
-                            <!-- Output 1 empty row if no data -->
-                            <tr>
-                                <td>1</td>
-                                <td><input type="number" name="pregnancy_no[]" class="form-control form-control-sm"
-                                        style="width:60px;"></td>
-                                <td><input type="number" name="baby_count[]" class="form-control form-control-sm"
-                                        style="width:60px;"></td>
-                                <td><input type="text" name="gest_age[]" class="form-control form-control-sm"
-                                        style="width:80px;"></td>
-                                <td><input type="text" name="delivery_mode[]" class="form-control form-control-sm"
-                                        style="width:80px;"></td>
-                                <td><input type="text" name="hypertension[]" class="form-control form-control-sm"
-                                        style="width:60px;"></td>
-                                <td><input type="text" name="bleeding[]" class="form-control form-control-sm"
-                                        style="width:60px;"></td>
-                                <td><input type="text" name="outcome[]" class="form-control form-control-sm"
-                                        style="width:80px;"></td>
-                                <td><input type="number" step="0.1" name="weight[]" class="form-control form-control-sm"
-                                        style="width:60px;"></td>
-                                <td><input type="text" name="child_alive[]" class="form-control form-control-sm"
-                                        style="width:60px;"></td>
-                                <td><input type="text" name="child_death[]" class="form-control form-control-sm"
-                                        style="width:60px;"></td>
-                            </tr>
-                        <?php endif; ?>
-                    </tbody>
-
-                </table>
-                <button type="button" class="btn btn-primary btn-sm mt-1" onclick="addRow()">Add Row</button>
-            </div>
+    <div class="questions">
+    <form method="POST">
+        <?php
+        // Render 3 questions per row
+        for ($i = 0; $i < count($questions); $i += 3) {
+            echo '<div class="form-row">';
+            for ($j = 0; $j < 3; $j++) {
+                if (!isset($questions[$i + $j])) break;
+                $q = $questions[$i + $j];
+                $qid = "q" . ($i + $j + 1);
+                echo '<div class="form-group">';
+                echo "<label for='$qid'>" . ($i + $j + 1) . ". $q</label>";
+                echo "<select name='$qid' id='$qid' class='form-control form-control-sm'>
+                        <option value=''>-- Select --</option>
+                        <option value='Yes'>Yes</option>
+                        <option value='No'>No</option>
+                        <option value='Unknown'>Unknown</option>
+                      </select>";
+                echo '</div>';
+            }
+            echo '</div>';
+        }
+        ?>
+        
+        <div class="form-group mt-3">
+            <label for="general_comment">Additional Comments</label>
+            <textarea name="general_comment" id="general_comment" placeholder="Enter any additional notes here..."></textarea>
         </div>
-
+    </form>
     </div>
+
+    <div class="table-container">
+        <table class="table table-bordered table-sm mb-0 text-center">
+            <thead class="thead-light">
+                <tr>
+                    <th>No.</th>
+                    <th>Pregnancy No.</th>
+                    <th>Babies in Utero</th>
+                    <th>Gestational Age</th>
+                    <th>Delivery Mode</th>
+                    <th>Hypertension Disorders</th>
+                    <th>Ante/Postpartum Bleeding</th>
+                    <th>Outcome</th>
+                    <th>Birth Weight (kg)</th>
+                    <th>Child Alive Now</th>
+                    <th>Child Death Time (Months)</th>
+                </tr>
+            </thead>
+            <tbody id="pregTable">
+                <?php
+                for ($r = 1; $r <= 1; $r++) {
+                    echo "<tr>";
+                    echo "<td>$r</td>";
+                    foreach (['pregnancy_no','baby_count','gest_age','delivery_mode','hypertension','bleeding','outcome','weight','child_alive','child_death'] as $name) {
+                        $width = in_array($name, ['pregnancy_no','baby_count','weight','child_alive','child_death']) ? 60 : 80;
+                        $step = ($name === 'weight') ? " step='0.1'" : "";
+                        $type = in_array($name, ['pregnancy_no','baby_count','weight']) ? 'number' : 'text';
+                        echo "<td><input type='$type'$step name='{$name}[]' class='form-control form-control-sm' style='width:{$width}px;'></td>";
+                    }
+                    echo "</tr>";
+                }
+                ?>
+            </tbody>
+        </table>
+        <button type="button" class="btn btn-primary btn-sm mt-2" onclick="addRow()">Add Row</button>
+    </div>
+</div>
+</div>
+
+<script>
+function addRow(){
+    let table = document.getElementById('pregTable');
+    let rowCount = table.rows.length + 1;
+    let row = table.insertRow();
+    row.innerHTML = `<td>${rowCount}</td>
+        <td><input type="number" name="pregnancy_no[]" class="form-control form-control-sm" style="width:60px;"></td>
+        <td><input type="number" name="baby_count[]" class="form-control form-control-sm" style="width:60px;"></td>
+        <td><input type="text" name="gest_age[]" class="form-control form-control-sm" style="width:80px;"></td>
+        <td><input type="text" name="delivery_mode[]" class="form-control form-control-sm" style="width:80px;"></td>
+        <td><input type="text" name="hypertension[]" class="form-control form-control-sm" style="width:60px;"></td>
+        <td><input type="text" name="bleeding[]" class="form-control form-control-sm" style="width:60px;"></td>
+        <td><input type="text" name="outcome[]" class="form-control form-control-sm" style="width:80px;"></td>
+        <td><input type="number" step="0.1" name="weight[]" class="form-control form-control-sm" style="width:60px;"></td>
+        <td><input type="text" name="child_alive[]" class="form-control form-control-sm" style="width:60px;"></td>
+        <td><input type="text" name="child_death[]" class="form-control form-control-sm" style="width:60px;"></td>`;
+}
+</script>
+<div id="feedback" class="feedback"></div>
 </body>
 
 </html>

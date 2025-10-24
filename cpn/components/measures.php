@@ -47,27 +47,29 @@ if ($client_id) {
             <form id="preventiveChecklist">
                 <input type="hidden" name="client_id" value="<?= htmlspecialchars($client_id) ?>">
 
-                <table class="table table-bordered">
-                    <thead class="thead-light">
-                        <tr>
-                            <th>Number of Contacts</th>
-                            <th>Iron</th>
-                            <th>Mebendazole</th>
-                            <th>Tetanus & Diphtheria</th>
-                            <th>Calcium</th>
-                            <th>Mosquito Net</th>
-                            <th>Urinary Infection</th>
-                            <th>RDV</th>
-                            <th>Name of Health Provider</th>
-                            <th>Signature</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>
-                                <input type="radio" name="r1_contacts" value="1" <?= ($entry['r1_contacts'] ?? '') == '1' ? 'checked' : '' ?>> 1
-                                <input type="radio" name="r1_contacts" value="2" <?= ($entry['r1_contacts'] ?? '') == '2' ? 'checked' : '' ?>> 2
-                            </td>
+    <div class="container">
+        <div>
+            <div class="card-header">
+                <h5 class="mb-0">Preventive Measures</h5>
+            </div>
+            <div class="card-body">
+                <form id="preventiveChecklist">
+                    <table class="table table-bordered ">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Number of Contacts</th>
+                                <th>Iron</th>
+                                <th>Mebendazole</th>
+                                <th>Tetanus & Diphtheria</th>
+                                <th>Calcium</th>
+                                <th> Mosquito Net</th>
+                                <th> Urinary Infection</th>
+                                <th>RDV</th>
+                                <th>Name of Health Provider</th>
+                                <th>Signature</th>
+                            </tr>
+                        </thead>
+                        <tbody>
                             <?php
                             $radios = ['r1_iron','r1_mebendazole','r1_td','r1_calcium','r1_mosquito','r1_urinary'];
                             foreach ($radios as $field) {

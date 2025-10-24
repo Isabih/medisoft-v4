@@ -1023,8 +1023,8 @@ ini_set('display_errors', 1);
               <div class="row ml-3 ">
                 <div class="col-3 border-0" style="border:3px solid #000;">Gender</div>
                 <div class="col-4 border-0" style="border:3px solid #000;">
-                  Male <?php getnewborn_option('gender', 'M', $client_id, $date); ?>
-                  Female <?php getnewborn_option('gender', 'F', $client_id, $date); ?>
+                  Male <?php getnewborn_option('gender', 'Male', $client_id, $date); ?>
+                  Female <?php getnewborn_option('gender', 'Female', $client_id, $date); ?>
                 </div>
                 <div class="col-4 border-0" style="border:3px solid #000;">Weight:
                   <?php getinput('weight_kg', $client_id, $date) ?></div>
@@ -1386,11 +1386,11 @@ ini_set('display_errors', 1);
                   Yes <?php getnewborn_option('social_network', 'Y', $client_id, $date); ?>
                   No <?php getnewborn_option('social_network', 'N', $client_id, $date); ?></div>
                 <div class="col-12 border-0" style="border:3px solid #000;">☐ HIV catch-up
-                  negative <?php getnewborn_option('hiv_catchup', 'N', $client_id, $date); ?>/
-                  positive <?php getnewborn_option('hiv_catchup', 'P', $client_id, $date); ?></div>
+                  negative <?php getnewborn_option('hiv_catchup', 'negative', $client_id, $date); ?>/
+                  positive <?php getnewborn_option('hiv_catchup', 'positive', $client_id, $date); ?></div>
                 <div class="col-12 border-0" style="border:3px solid #000;">☐ RPR catch-up
-                  negative <?php getnewborn_option('rpr_catchup', 'N', $client_id, $date); ?>/
-                  positive <?php getnewborn_option('rpr_catchup', 'P', $client_id, $date); ?></div>
+                  negative <?php getnewborn_option('rpr_catchup', 'negative', $client_id, $date); ?>/
+                  positive <?php getnewborn_option('rpr_catchup', 'positive', $client_id, $date); ?></div>
                 <div class="col-12 border-0 h6" style="border:3px solid #000;">Prevention/Treatment/Referral:</div>
                 <div class="col-12 border-0" style="border:3px solid #000;"> ☐ FP method received:
                   Yes <?php getnewborn_option('fp_method_received', 'Y', $client_id, $date); ?>
@@ -1445,8 +1445,7 @@ ini_set('display_errors', 1);
                   Yes <?php getnewborn_option('baby_medications_home', 'Y', $client_id, $date); ?>
                   No <?php getnewborn_option('baby_medications_home', 'N', $client_id, $date); ?>
                 </div>
-                <div class="col-12 border-0" style="border:3px solid #000;">T°<font color=black size=+1>
-                    <?= getvital(5, $client_id, $date, 5); ?></font>;
+                <div class="col-12 border-0" style="border:3px solid #000;">T°<?php getinput('baby_temperature', $client_id, $date) ?></font>;
                   HR <?php getinput('baby_respirations', $client_id, $date) ?>bpm;
                   Respirations <?php getinput('baby_respirations', $client_id, $date) ?>bpm;
                   Weight:<?php getinput('baby_weight', $client_id, $date) ?>kg
