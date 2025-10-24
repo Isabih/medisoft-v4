@@ -26,6 +26,21 @@ $patient = $db->prepare("
 ");
 $patient->execute([':pid' => $patient_id]);
 $patient = $patient->fetch(PDO::FETCH_ASSOC);
+// data from address tables
+$add = $db->prepare("SELECT hc FROM address WHERE address_id = 1");
+$add->execute();
+$address = $add->fetch(PDO::FETCH_ASSOC);
+// logged-in user
+session_start();
+
+if (!isset($_SESSION['user_id'])) {
+    // not logged in
+    header('Location: login.php');
+    exit;
+}
+
+$userId   = $_SESSION['user_id'];
+$username = $_SESSION['name'];
 
 ?>
 
@@ -49,11 +64,12 @@ $patient = $patient->fetch(PDO::FETCH_ASSOC);
         <div class="col-md-6">
           <label class="form-label">Admission Date</label>
           <input type="date" id="admission_date" name="admission_date" class="form-control autosave"
-            data-field="admission_date"
-            value="<?= isset($labor['admission_date']) ? htmlspecialchars(date('Y-m-d', strtotime($labor['admission_date']))) : '' ?>"
-            placeholder="Enter Admission Date">
+            data-field="admission_date" value="<?= isset($labor['admission_date']) && !empty($labor['admission_date'])
+              ? htmlspecialchars(date('Y-m-d', strtotime($labor['admission_date'])))
+              : date('Y-m-d') ?>" placeholder="Enter Admission Date">
           <p>Africa/Kigali</p>
         </div>
+
       </div>
       <div class="row mb-3">
         <div class="col-md-6">
@@ -77,7 +93,7 @@ $patient = $patient->fetch(PDO::FETCH_ASSOC);
         <div class="col-md-6">
           <label class="form-label">Facility</label>
           <input type="text" class="form-control autosave" data-field="facility"
-            value="<?= htmlspecialchars($labor['facility'] ?? '') ?>" placeholder="Enter Facility Name">
+            value="<?= htmlspecialchars($address['hc'] ?? '') ?>" placeholder="Enter Facility Name">
         </div>
       </div>
 
@@ -89,7 +105,7 @@ $patient = $patient->fetch(PDO::FETCH_ASSOC);
         </div>
         <div class="col-md-6">
           <label class="form-label">Healthcare Practitioner ID</label>
-          <input type="text" class="form-control autosave" data-field="hcp_id" value="<?= $labor['hcp_id'] ?>"
+          <input type="text" class="form-control autosave" data-field="hcp_id" value="<?= $userId ?>"
             placeholder="Enter Practitioner ID">
         </div>
       </div>
@@ -102,7 +118,7 @@ $patient = $patient->fetch(PDO::FETCH_ASSOC);
         <div class="col-md-6">
           <label class="form-label">Practitioner Names</label>
           <input type="text" class="form-control autosave" data-field="practitioner_name"
-            value="<?= htmlspecialchars($labor['practitioner_name'] ?? '') ?>" placeholder="Enter Practitioner Names">
+            value="<?= htmlspecialchars($username ?? '') ?>" placeholder="Enter Practitioner Names">
         </div>
       </div>
 
@@ -294,18 +310,19 @@ $patient = $patient->fetch(PDO::FETCH_ASSOC);
             <option value="No" <?= (isset($labor['vaginal_discharge']) && $labor['vaginal_discharge'] === 'No') ? 'selected' : '' ?>>No</option>
           </select>
         </div>
-        <div class="form-group col-md-6" id="specify_discharge_group" style="display: none;">
-          <label class="form-label" for="specify_discharge">If Yes, Specify</label>
-          <textarea class="form-control autosave" data-field="specify_discharge" id="specify_discharge" rows="2">
-    <?= htmlspecialchars($labor['specify_discharge'] ?? '') ?>
-  </textarea>
-        </div>
-
         <div class="form-group col-md-6">
           <label class="form-label">Number of Premature Births</label>
           <input type="text" class="form-control autosave" data-field="number_premature" placeholder="Premature births"
             value="<?= htmlspecialchars($labor['number_premature'] ?? '') ?>">
         </div>
+        <div class="form-group col-md-6" id="specify_discharge_group" style="display: none;">
+          <label class="form-label" for="specify_discharge">If Yes, Specify</label>
+          <textarea class="form-control autosave" data-field="specify_discharge" id="specify_discharge" rows="2">
+            <?= htmlspecialchars($labor['specify_discharge'] ?? '') ?>
+          </textarea>
+        </div>
+
+
 
         <div class="form-group col-md-6">
           <label class="form-label">Number of Stillbirths</label>
