@@ -104,162 +104,288 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
         value='<?= htmlspecialchars(json_encode($newborns)) ?>'>
 
       <!-- Newborn Add/Edit Form (hidden initially) -->
-      <div id="newbornAddForm"
-        style="display:none; margin-top:20px; border:1px solid #ccc; padding:15px; border-radius:5px;">
-        <h5 id="formTitle">Add Newborn Record</h5>
-        <div class="row g-3">
-          <div class="col-md-2">
-            <label for="nb_no" class="form-label">No.</label>
-            <input type="number" id="nb_no" class="form-control" min="0" step="1" />
-          </div>
-          <div class="col-md-3">
-            <label for="nb_names" class="form-label">Names</label>
-            <input type="text" id="nb_names" class="form-control" />
-          </div>
-          <div class="col-md-2">
-            <label for="nb_sex" class="form-label">Sex</label>
-            <select id="nb_sex" class="form-control">
-              <option value="">-- Select Sex --</option>
-              <option value="male">Male</option>
-              <option value="female">Female</option>
-              <option value="other">Other</option>
-              <option value="unknown">Unknown</option>
-            </select>
-          </div>
-          <div class="col-md-3">
-            <label for="nb_state" class="form-label">State of the newborn</label>
-            <select id="nb_state" class="form-control">
-              <option value="">-- Select State --</option>
-              <option value="alive">Alive</option>
-              <option value="deceased">Deceased</option>
-              <option value="unknown">Unknown</option>
-            </select>
-          </div>
-          <div class="col-md-1">
-            <label for="nb_height" class="form-label">Height (cm)</label>
-            <input type="number" id="nb_height" class="form-control" step="0.1" min="0" />
-          </div>
-          <div class="col-md-1">
-            <label for="nb_weight" class="form-label">Weight (kg)</label>
-            <input type="number" id="nb_weight" class="form-control" step="0.1" min="0" />
-          </div>
-          <div class="col-md-1">
-            <label for="p name" class="form-label">Patient name</label>
-            <input type="text" id="p name" class="form-control" />
-          </div>
-          <div class="col-md-1">
-            <label for="p name" class="form-label">state of new born</label>
-            <select id="nb_state" class="form-control">
-              <option value="">-- Select State --</option>
-              <option value="alive">Newborn Alive</option>
-              <option value="deceased">Still born</option>
-            </select>
-          </div>
-          <div class="col-md-1">
-            <label for="p name" class="form-label">APGAR 1 min</label>
-            <input type="text" id="p name" class="form-control" />
-          </div>
-          <div class="col-md-1">
-            <label for="p name" class="form-label">APGAR 5 Mins</label>
-            <input type="text" id="p name" class="form-control" />
-          </div>
-          <div class="col-md-1">
-            <label for="p name" class="form-label">APGAR 10 Mins</label>
-            <input type="text" id="p name" class="form-control" />
-          </div>
-          <div class="col-md-1">
-            <label for="p name" class="form-label">Outcome of a live newborn</label>
-            <input type="text" id="p name" class="form-control" />
-          </div>
-          <div class="col-md-1">
-            <label for="p name" class="form-label">Outcome of a live newborn</label>
-            <select id="nb_state" class="form-control">
-              <option value="">-- Select State --</option>
-              <option value="yes">Yes</option>
-              <option value="no">No</option>
-            </select>
-          </div>
-          <div class="col-md-1">
-            <label for="p name" class="form-label">Cry at birth</label>
-            <select id="nb_state" class="form-control">
-              <option value="">-- Select State --</option>
-              <option value="yes">Yes</option>
-              <option value="no">No</option>
-            </select>
-          </div>
-          <div class="col-md-1">
-            <label for="p name" class="form-label">Resuscitatations actions taken</label>
-            <select id="nb_state" class="form-control">
-              <option value="">-- Select State --</option>
-              <option value="yes">Yes</option>
-              <option value="no">No</option>
-            </select>
-          </div>
-          <div class="col-md-1">
-            <label for="p name" class="form-label">Resuscitated and cried within 5 minutes</label>
-            <select id="nb_state" class="form-control">
-              <option value="">-- Select State --</option>
-              <option value="yes">Yes</option>
-              <option value="no">No</option>
-            </select>
-          </div>
-          <div class="col-md-1">
-            <label for="p name" class="form-label">Head circumference</label>
-            <input type="text" id="p name" class="form-control" />
-          </div>
-          <div class="col-md-1">
-            <label for="p name" class="form-label">Weight at birth (gram)</label>
-            <input type="text" id="p name" class="form-control" />
-          </div>
-          <div class="col-md-1">
-            <label for="p name" class="form-label">Congenital malformations</label>
-            <select id="nb_state" class="form-control">
-              <option value="">-- Select State --</option>
-              <option value="yes">Yes</option>
-              <option value="no">No</option>
-            </select>
-          </div>
-          <div class="col-md-1">
-            <label for="p name" class="form-label">Cleft palate or Cleft lip</label>
-            <select id="nb_state" class="form-control">
-              <option value="">-- Select State --</option>
-              <option value="yes">Yes</option>
-              <option value="no">No</option>
-            </select>
-          </div>
-          <div class="col-md-1">
-            <label for="p name" class="form-label">reastfed within 1 hour after delivery</label>
-            <select id="nb_state" class="form-control">
-              <option value="">-- Select State --</option>
-              <option value="yes">Yes</option>
-              <option value="no">No</option>
-            </select>
-          </div>
-          <div class="col-md-1">
-            <label for="p name" class="form-label">Administered Vitamin K after delivery</label>
-            <select id="nb_state" class="form-control">
-              <option value="">-- Select State --</option>
-              <option value="yes">Yes</option>
-              <option value="no">No</option>
-            </select>
-          </div>
-          <div class="col-md-1">
-            <label for="p name" class="form-label">Placed under observation for 24 hours</label>
-            <select id="nb_state" class="form-control">
-              <option value="">-- Select State --</option>
-              <option value="yes">Yes</option>
-              <option value="no">No</option>
-            </select>
-          </div>
-
-
+      <!-- ==================== NEWBORN RECORD FORM ==================== -->
+      <div id="newbornAddForm" class="card mt-4" style="display:none;">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+          <h5 class="mb-0" id="formTitle">Add Newborn Record</h5>
         </div>
 
-        <div class="mt-3 text-end">
-          <button id="saveNewbornRecordBtn" class="btn btn-success btn-sm">Save</button>
-          <button id="cancelNewbornFormBtn" class="btn btn-secondary btn-sm">Cancel</button>
+        <div class="card-body">
+          <form id="newbornForm">
+            <div class="row g-3">
+
+              <!-- 1. Delivery Info -->
+              <div class="col-12">
+                <h6 class="text-primary border-bottom pb-1">Delivery Information</h6>
+              </div>
+
+              <div class="col-md-4">
+                <label for="delivery_time" class="form-label">Date and Time of Delivery</label>
+                <input type="datetime-local" id="delivery_time" class="form-control">
+              </div>
+
+              <div class="col-md-4">
+                <label for="patient_name" class="form-label">Mother / Patient Name</label>
+                <input type="text" id="patient_name" class="form-control" placeholder="Enter mother name">
+              </div>
+
+              <div class="col-md-2">
+                <label for="nb_no" class="form-label">Newborn No.</label>
+                <input type="number" id="nb_no" class="form-control" min="0" step="1">
+              </div>
+
+              <div class="col-md-2">
+                <label for="nb_names" class="form-label">Newborn Name</label>
+                <input type="text" id="nb_names" class="form-control" placeholder="Enter newborn name">
+              </div>
+
+              <!-- 2. Basic Info -->
+              <div class="col-12 mt-3">
+                <h6 class="text-primary border-bottom pb-1">Basic Information</h6>
+              </div>
+
+              <div class="col-md-2">
+                <label for="nb_sex" class="form-label">Sex</label>
+                <select id="nb_sex" class="form-control">
+                  <option value="">-- Select --</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                  <option value="other">Other</option>
+                  <option value="unknown">Unknown</option>
+                </select>
+              </div>
+
+              <div class="col-md-2">
+                <label for="nb_state" class="form-label">State at Birth</label>
+                <select id="nb_state" class="form-control">
+                  <option value="">-- Select --</option>
+                  <option value="alive">Alive</option>
+                  <option value="stillborn">Stillborn</option>
+                  <option value="unknown">Unknown</option>
+                </select>
+              </div>
+
+              <!-- Conditional Fields for Stillborn -->
+              <div class="col-md-3" id="conditionAtBirthContainer" style="display:none;">
+                <label for="condition_at_birth" class="form-label">Condition at Birth</label>
+                <select id="condition_at_birth" class="form-control">
+                  <option value="">-- Select --</option>
+                  <option value="fresh">Fresh</option>
+                  <option value="macerated">Macerated</option>
+                </select>
+              </div>
+
+              <div class="col-md-4" id="deathWithin30MinContainer" style="display:none;">
+                <label for="death_within_30min" class="form-label">Death at birth of live newborn within 30
+                  minutes</label>
+                <select id="death_within_30min" class="form-control">
+                  <option value="">-- Select --</option>
+                  <option value="no">No</option>
+                  <option value="yes">Yes</option>
+                </select>
+              </div>
+
+              <!-- 3. Physical Measurements -->
+              <div class="col-12 mt-3">
+                <h6 class="text-primary border-bottom pb-1">Physical Measurements</h6>
+              </div>
+
+              <div class="col-md-2">
+                <label for="nb_height" class="form-label">Height (cm)</label>
+                <input type="number" id="nb_height" class="form-control" step="0.1" min="0">
+              </div>
+
+              <div class="col-md-2">
+                <label for="nb_weight" class="form-label">Weight (kg)</label>
+                <input type="number" id="nb_weight" class="form-control" step="0.1" min="0">
+              </div>
+
+              <div class="col-md-2">
+                <label for="nb_birth_weight" class="form-label">Birth Weight (g)</label>
+                <input type="number" id="nb_birth_weight" class="form-control" step="1" min="0">
+              </div>
+
+              <div class="col-md-2">
+                <label for="nb_head_circumference" class="form-label">Head Circumference (cm)</label>
+                <input type="number" id="nb_head_circumference" class="form-control" step="0.1" min="0">
+              </div>
+
+              <!-- 4. Apgar Scores -->
+              <div class="col-12 mt-3">
+                <h6 class="text-primary border-bottom pb-1">Apgar Scores</h6>
+              </div>
+
+              <div class="col-md-2">
+                <label for="apgar_1" class="form-label">1 min</label>
+                <input type="number" id="apgar_1" class="form-control" min="0" max="10">
+              </div>
+
+              <div class="col-md-2">
+                <label for="apgar_5" class="form-label">5 mins</label>
+                <input type="number" id="apgar_5" class="form-control" min="0" max="10">
+              </div>
+
+              <div class="col-md-2">
+                <label for="apgar_10" class="form-label">10 mins</label>
+                <input type="number" id="apgar_10" class="form-control" min="0" max="10">
+              </div>
+
+              <!-- 5. Outcomes & Care -->
+              <div class="col-12 mt-3">
+                <h6 class="text-primary border-bottom pb-1">Outcomes & Care</h6>
+              </div>
+
+              <div class="col-md-3">
+                <label for="outcome_live" class="form-label">Outcome of a Live Newborn</label>
+                <select id="outcome_live" class="form-control">
+                  <option value="">-- Select --</option>
+                  <option value="healthy">Healthy</option>
+                  <option value="complication">With Complications</option>
+                  <option value="referred">Referred</option>
+                </select>
+              </div>
+
+              <div class="col-md-3">
+                <label for="cry_birth" class="form-label">Cried at Birth</label>
+                <select id="cry_birth" class="form-control">
+                  <option value="">-- Select --</option>
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+
+              <div class="col-md-3">
+                <label for="resuscitation" class="form-label">Resuscitation Actions Taken</label>
+                <select id="resuscitation" class="form-control">
+                  <option value="">-- Select --</option>
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+
+              <div class="col-md-3">
+                <label for="resuscitated" class="form-label">Resuscitated & Cried within 5 mins</label>
+                <select id="resuscitated" class="form-control">
+                  <option value="">-- Select --</option>
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+
+              <!-- 6. Post-delivery Care -->
+              <div class="col-12 mt-3">
+                <h6 class="text-primary border-bottom pb-1">Post-delivery Care</h6>
+              </div>
+
+              <div class="col-md-3">
+                <label for="congenital_malformations" class="form-label">Congenital Malformations</label>
+                <select id="congenital_malformations" class="form-control">
+                  <option value="">-- Select --</option>
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+
+              <div class="col-md-6" id="congenitalSpecifyContainer" style="display:none;">
+                <label for="congenital_specify" class="form-label">Specify Malformations</label>
+                <textarea id="congenital_specify" class="form-control" rows="2"
+                  placeholder="Describe the malformations"></textarea>
+              </div>
+
+              <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                  const congenitalSelect = document.getElementById('congenital_malformations');
+                  const specifyContainer = document.getElementById('congenitalSpecifyContainer');
+
+                  congenitalSelect.addEventListener('change', function () {
+                    if (this.value === 'yes') {
+                      specifyContainer.style.display = 'block';
+                    } else {
+                      specifyContainer.style.display = 'none';
+                    }
+                  });
+                });
+              </script>
+
+
+              <div class="col-md-3">
+                <label for="cleft" class="form-label">Cleft Palate / Lip</label>
+                <select id="cleft" class="form-control">
+                  <option value="">-- Select --</option>
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+
+              <div class="col-md-3">
+                <label for="breastfed" class="form-label">Breastfed within 1 Hour</label>
+                <select id="breastfed" class="form-control">
+                  <option value="">-- Select --</option>
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+
+              <div class="col-md-3">
+                <label for="vitamin_k" class="form-label">Administered Vitamin K after delivery</label>
+                <select id="vitamin_k" class="form-control">
+                  <option value="">-- Select --</option>
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+
+              <div class="col-md-3">
+                <label for="observation" class="form-label">Placed under observation for 24 hours</label>
+                <select id="observation" class="form-control">
+                  <option value="">-- Select --</option>
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label for="cry" class="form-label">Cry at birth</label>
+                <select id="cry" class="form-control">
+                  <option value="">-- Select --</option>
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="mt-4 text-end">
+              <button type="button" id="saveNewbornRecordBtn" class="btn btn-success btn-sm px-3">
+                <i class="bi bi-save"></i> Save Record
+              </button>
+              <button type="button" id="cancelNewbornFormBtn" class="btn btn-secondary btn-sm px-3">
+                <i class="bi bi-x-circle"></i> Cancel
+              </button>
+            </div>
+          </form>
         </div>
       </div>
+
+      <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          const nbState = document.getElementById('nb_state');
+          const conditionContainer = document.getElementById('conditionAtBirthContainer');
+          const deathContainer = document.getElementById('deathWithin30MinContainer');
+
+          nbState.addEventListener('change', function () {
+            if (this.value === 'stillborn') {
+              conditionContainer.style.display = 'block';
+              deathContainer.style.display = 'block';
+            } else {
+              conditionContainer.style.display = 'none';
+              deathContainer.style.display = 'none';
+            }
+          });
+        });
+      </script>
+
+
     </div>
 
     <script>
@@ -505,51 +631,55 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
         </div> -->
 
         <div class="col-md-6">
-  <label class="form-label">HIV Testing During Labor</label>
-  <select class="form-control autosave" id="hiv_testing" data-field="hiv_testing" name="hiv_testing" onchange="toggleHivExtraFields()">
-    <option value="">-- Select --</option>
-    <option value="negative" <?= (isset($labor['hiv_testing']) && $labor['hiv_testing'] === 'negative') ? 'selected' : '' ?>>Negative</option>
-    <option value="positive" <?= (isset($labor['hiv_testing']) && $labor['hiv_testing'] === 'positive') ? 'selected' : '' ?>>Positive</option>
-  </select>
-</div>
+          <label class="form-label">HIV Testing During Labor</label>
+          <select class="form-control autosave" id="hiv_testing" data-field="hiv_testing" name="hiv_testing"
+            onchange="toggleHivExtraFields()">
+            <option value="">-- Select --</option>
+            <option value="negative" <?= (isset($labor['hiv_testing']) && $labor['hiv_testing'] === 'negative') ? 'selected' : '' ?>>Negative</option>
+            <option value="positive" <?= (isset($labor['hiv_testing']) && $labor['hiv_testing'] === 'positive') ? 'selected' : '' ?>>Positive</option>
+          </select>
+        </div>
 
-<div id="hivExtraFields" style="display: <?= (isset($labor['hiv_testing']) && $labor['hiv_testing'] === 'positive') ? 'block' : 'none' ?>; margin-top:15px;">
-  <!-- <div class="col-md-6 mb-3">
+        <div id="hivExtraFields"
+          style="display: <?= (isset($labor['hiv_testing']) && $labor['hiv_testing'] === 'positive') ? 'block' : 'none' ?>; margin-top:15px;">
+          <!-- <div class="col-md-6 mb-3">
     <label class="form-label">Newborn exposed to HIV</label>
     <input type="text" class="form-control autosave" name="newborn_exposed_to_hiv" value="<?= htmlspecialchars($labor['newborn_exposed_to_hiv'] ?? '') ?>" />
   </div> -->
 
-  <div class="col-md-6 mb-3">
-    <label class="form-label">AZT+NVP syrup</label>
-    <input type="text" class="form-control autosave" name="azt_nvp_syrup" value="<?= htmlspecialchars($labor['azt_nvp_syrup'] ?? '') ?>" />
-  </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">AZT+NVP syrup</label>
+            <input type="text" class="form-control autosave" name="azt_nvp_syrup"
+              value="<?= htmlspecialchars($labor['azt_nvp_syrup'] ?? '') ?>" />
+          </div>
 
-  <div class="col-md-6 mb-3">
-    <label class="form-label">Service of follow up notified</label>
-    <select class="form-control autosave" name="service_follow_up_notified">
-      <option value="">-- Select --</option>
-      <option value="yes" <?= (isset($labor['service_follow_up_notified']) && $labor['service_follow_up_notified'] === 'yes') ? 'selected' : '' ?>>Yes</option>
-      <option value="no" <?= (isset($labor['service_follow_up_notified']) && $labor['service_follow_up_notified'] === 'no') ? 'selected' : '' ?>>No</option>
-    </select>
-  </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Service of follow up notified</label>
+            <select class="form-control autosave" name="service_follow_up_notified">
+              <option value="">-- Select --</option>
+              <option value="yes" <?= (isset($labor['service_follow_up_notified']) && $labor['service_follow_up_notified'] === 'yes') ? 'selected' : '' ?>>Yes</option>
+              <option value="no" <?= (isset($labor['service_follow_up_notified']) && $labor['service_follow_up_notified'] === 'no') ? 'selected' : '' ?>>No</option>
+            </select>
+          </div>
 
-  <div class="col-md-6 mb-3">
-    <label class="form-label">Place of Postnatal follow up</label>
-    <input type="text" class="form-control autosave" name="place_postnatal_follow_up" value="<?= htmlspecialchars($labor['place_postnatal_follow_up'] ?? '') ?>" />
-  </div>
-</div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Place of Postnatal follow up</label>
+            <input type="text" class="form-control autosave" name="place_postnatal_follow_up"
+              value="<?= htmlspecialchars($labor['place_postnatal_follow_up'] ?? '') ?>" />
+          </div>
+        </div>
 
-<script>
-  function toggleHivExtraFields() {
-    const hivSelect = document.getElementById('hiv_testing');
-    const extraFieldsDiv = document.getElementById('hivExtraFields');
-    extraFieldsDiv.style.display = hivSelect.value === 'positive' ? 'block' : 'none';
-  }
+        <script>
+          function toggleHivExtraFields() {
+            const hivSelect = document.getElementById('hiv_testing');
+            const extraFieldsDiv = document.getElementById('hivExtraFields');
+            extraFieldsDiv.style.display = hivSelect.value === 'positive' ? 'block' : 'none';
+          }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    toggleHivExtraFields();
-  });
-</script>
+          document.addEventListener('DOMContentLoaded', () => {
+            toggleHivExtraFields();
+          });
+        </script>
 
 
         <div class="col-md-6">
@@ -564,17 +694,18 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
             <option value="yes" <?= (isset($labor['previous_pregnancy_info']) && $labor['previous_pregnancy_info'] === 'yes') ? 'selected' : '' ?>>Yes</option>
             <option value="no" <?= (isset($labor['previous_pregnancy_info']) && $labor['previous_pregnancy_info'] === 'no') ? 'selected' : '' ?>>No</option>
           </select>
-          
-          
+
+
         </div>
         <div class="col-md-6">
           <label class="form-label">Previous Pregnancy-related Pathologies</label>
-          <select class="form-control autosave" data-field="previous_pregnancy_pathologies" name="previous_pregnancy_pathologies">
+          <select class="form-control autosave" data-field="previous_pregnancy_pathologies"
+            name="previous_pregnancy_pathologies">
             <option value="">-- Select --</option>
             <option value="yes" <?= (isset($labor['previous_pregnancy_pathologies']) && $labor['previous_pregnancy_pathologies'] === 'yes') ? 'selected' : '' ?>>Yes</option>
             <option value="no" <?= (isset($labor['previous_pregnancy_pathologies']) && $labor['previous_pregnancy_pathologies'] === 'no') ? 'selected' : '' ?>>No</option>
           </select>
-          
+
         </div>
         <div class="col-md-6">
           <label class="form-label">History of Newborn Death</label>
@@ -583,7 +714,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
             <option value="yes" <?= (isset($labor['history_newborn_death']) && $labor['history_newborn_death'] === 'yes') ? 'selected' : '' ?>>Yes</option>
             <option value="no" <?= (isset($labor['history_newborn_death']) && $labor['history_newborn_death'] === 'no') ? 'selected' : '' ?>>No</option>
           </select>
-          
+
         </div>
         <div class="col-md-6">
           <label class="form-label">VDRL and Syphilis Tests During Pregnancy</label>
@@ -592,7 +723,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
             <option value="yes" <?= (isset($labor['vdrl_syphilis_tests']) && $labor['vdrl_syphilis_tests'] === 'yes') ? 'selected' : '' ?>>Yes</option>
             <option value="no" <?= (isset($labor['vdrl_syphilis_tests']) && $labor['vdrl_syphilis_tests'] === 'no') ? 'selected' : '' ?>>No</option>
           </select>
-          
+
         </div>
         <div class="col-md-6">
           <label class="form-label">Antenatal Consultations (last pregnancy)</label>
@@ -601,7 +732,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
             <option value="yes" <?= (isset($labor['antenatal_consultations']) && $labor['antenatal_consultations'] === 'yes') ? 'selected' : '' ?>>Yes</option>
             <option value="no" <?= (isset($labor['antenatal_consultations']) && $labor['antenatal_consultations'] === 'no') ? 'selected' : '' ?>>No</option>
           </select>
-          
+
         </div>
         <div class="col-md-6">
           <label class="form-label">Late Postpartum Complications (Mother)</label>
@@ -610,7 +741,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
             <option value="yes" <?= (isset($labor['late_postpartum_mother']) && $labor['late_postpartum_mother'] === 'yes') ? 'selected' : '' ?>>Yes</option>
             <option value="no" <?= (isset($labor['late_postpartum_mother']) && $labor['late_postpartum_mother'] === 'no') ? 'selected' : '' ?>>No</option>
           </select>
-          
+
         </div>
         <div class="col-md-6">
           <label class="form-label">Tetanus Vaccination Up-to-date</label>
@@ -627,7 +758,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
             <option value="yes" <?= (isset($labor['late_postpartum_newborn']) && $labor['late_postpartum_newborn'] === 'yes') ? 'selected' : '' ?>>Yes</option>
             <option value="no" <?= (isset($labor['late_postpartum_newborn']) && $labor['late_postpartum_newborn'] === 'no') ? 'selected' : '' ?>>No</option>
           </select>
-          
+
         </div>
         <div class="col-md-6">
           <label class="form-label">Family Planning Method Received</label>
