@@ -305,12 +305,13 @@
 
 
 
-<input type="hidden" class="autosave" data-field="gyne_exam_json" id="gyne_exam_json"
-				value="<?= htmlspecialchars($labor['gyne_exam_json'] ?? '') ?>">
+
 
 <div class="card mb-4">
 	
 			<div class="card-header d-flex align-items-center justify-content-between" id="gyneAddForm">
+				<input type="hidden" class="autosave" data-field="gyne_exam_json" id="gyne_exam_json"
+				value="<?= htmlspecialchars($labor['gyne_exam_json'] ?? '') ?>">
 				<span id="formTitle">Add Gynecological Exam Record</span>
 			</div>
 			<div class="card-body">
@@ -406,23 +407,13 @@
 							data-field="foetus_presentation">
 					</div>
 	
-					<div >
+					<div ><br>
 								<button type="button" class="btn btn-success btn-sm" id="saveGyneRecordBtn">Save</button>
 						<button type="button" class="btn btn-secondary btn-sm" id="cancelGyneFormBtn">Cancel</button>
 					</div>
 				</div>
 			</div>
 
-
-
-		
-					
-					
-					
-
-					
-					
-				
 
 
 			<!-- ==================== NEW SECTION ==================== -->
