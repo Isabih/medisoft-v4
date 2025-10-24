@@ -461,7 +461,9 @@ include 'php/fun-opd.php';
     });
   })();
 </script>
+<!-- hospitalization -->
 <script>
+ function bindAutosaveListeners() {
   document.querySelectorAll('.autosave').forEach(input => {
     if (!input.dataset.bound) {
       input.dataset.bound = "true"; // prevent re-binding
@@ -491,6 +493,14 @@ include 'php/fun-opd.php';
       });
     }
   });
+}
+
+// Bind on page load
+document.addEventListener('DOMContentLoaded', () => {
+  bindAutosaveListeners();
+  updateTableJsonFields();
+});
+
 </script>
 <script>
   function updateLaborJsonInput() {

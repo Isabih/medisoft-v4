@@ -161,15 +161,24 @@ $patient = $patient->fetch(PDO::FETCH_ASSOC);
       <div class="row g-3">
         <div class="form-group col-md-6">
           <label class="form-label" for="area">Catchment Area</label>
-          <input type="text" id="area" class="form-control autosave" data-field="area"
-            placeholder="Enter catchment area" value="<?= htmlspecialchars($labor['area'] ?? '') ?>">
+          <select id="area" name="area" class="form-control autosave" data-field="area">
+            <option value="">-- Select --</option>
+            <option value="Z" <?= (isset($labor['area']) && $labor['area'] === 'Z') ? 'selected' : '' ?>>Z</option>
+            <option value="Hors Zone" <?= (isset($labor['area']) && $labor['area'] === 'Hors Zone') ? 'selected' : '' ?>>
+              Hors Zone</option>
+          </select>
         </div>
 
         <div class="form-group col-md-6">
           <label class="form-label" for="asm">Admitted Accompanied by ASM</label>
-          <input type="text" id="asm" class="form-control autosave" data-field="asm" placeholder="Enter ASM name"
-            value="<?= htmlspecialchars($labor['asm'] ?? '') ?>">
+          <select id="asm" name="asm" class="form-control autosave" data-field="asm">
+            <option value="">-- Select --</option>
+            <option value="Yes" <?= (isset($labor['asm']) && $labor['asm'] === 'Yes') ? 'selected' : '' ?>>Yes</option>
+            <option value="No" <?= (isset($labor['asm']) && $labor['asm'] === 'No') ? 'selected' : '' ?>>
+              No</option>
+          </select>
         </div>
+
       </div>
 
 
@@ -212,14 +221,14 @@ $patient = $patient->fetch(PDO::FETCH_ASSOC);
           <label for="foetus">Foetus Presentation</label>
           <select id="foetus" name="foetus" class="form-control autosave" data-field="foetus">
             <option value="">-- Select presentation --</option>
-            <option value="cephalic" <?= (isset($labor['foetus']) && $labor['foetus'] === 'cephalic') ? 'selected' : '' ?>>
-              Cephalic</option>
-            <option value="breech" <?= (isset($labor['foetus']) && $labor['foetus'] === 'breech') ? 'selected' : '' ?>>
-              Breech</option>
-            <option value="shoulder" <?= (isset($labor['foetus']) && $labor['foetus'] === 'shoulder') ? 'selected' : '' ?>>
-              Shoulder</option>
-            <option value="compound" <?= (isset($labor['foetus']) && $labor['foetus'] === 'compound') ? 'selected' : '' ?>>
-              Compound</option>
+            <option value="cephalique" <?= (isset($labor['foetus']) && $labor['foetus'] === 'cephalique') ? 'selected' : '' ?>>
+              Cephalique</option>
+            <option value="siege" <?= (isset($labor['foetus']) && $labor['foetus'] === 'siege') ? 'selected' : '' ?>>
+              Siege</option>
+            <option value="transverse" <?= (isset($labor['foetus']) && $labor['foetus'] === 'transverse') ? 'selected' : '' ?>>
+              Transverse</option>
+            <option value="inconnu" <?= (isset($labor['foetus']) && $labor['foetus'] === 'inconnu') ? 'selected' : '' ?>>
+              Inconnu</option>
           </select>
         </div>
 
@@ -235,6 +244,7 @@ $patient = $patient->fetch(PDO::FETCH_ASSOC);
             <option value="">-- Select --</option>
             <option value="positive" <?= (isset($labor['hiv_status_admission']) && $labor['hiv_status_admission'] === 'positive') ? 'selected' : '' ?>>Positive</option>
             <option value="negative" <?= (isset($labor['hiv_status_admission']) && $labor['hiv_status_admission'] === 'negative') ? 'selected' : '' ?>>Negative</option>
+            <option value="not done" <?= (isset($labor['hiv_status_admission']) && $labor['hiv_status_admission'] === 'not done') ? 'selected' : '' ?>>Not Done</option>
           </select>
         </div>
 
@@ -246,6 +256,7 @@ $patient = $patient->fetch(PDO::FETCH_ASSOC);
             <option value="">-- Select --</option>
             <option value="positive" <?= (isset($labor['hiv_status_partner']) && $labor['hiv_status_partner'] === 'positive') ? 'selected' : '' ?>>Positive</option>
             <option value="negative" <?= (isset($labor['hiv_status_partner']) && $labor['hiv_status_partner'] === 'negative') ? 'selected' : '' ?>>Negative</option>
+            <option value="not done" <?= (isset($labor['hiv_status_partner']) && $labor['hiv_status_partner'] === 'not done') ? 'selected' : '' ?>>Not Done</option>
           </select>
         </div>
 
@@ -258,13 +269,13 @@ $patient = $patient->fetch(PDO::FETCH_ASSOC);
 
 
         <div class="form-group col-md-6">
-          <label for="pregnancy_terms">Terms of Pregnancy</label>
+          <label for="pregnancy_terms">Term of Pregnancy</label>
           <select id="pregnancy_terms" name="pregnancy_terms" class="form-control autosave"
             data-field="pregnancy_terms">
             <option value="">-- Select --</option>
-            <option value="preterm" <?= (isset($labor['pregnancy_terms']) && $labor['pregnancy_terms'] === 'preterm') ? 'selected' : '' ?>>Preterm</option>
-            <option value="term" <?= (isset($labor['pregnancy_terms']) && $labor['pregnancy_terms'] === 'term') ? 'selected' : '' ?>>Term</option>
-            <option value="postterm" <?= (isset($labor['pregnancy_terms']) && $labor['pregnancy_terms'] === 'postterm') ? 'selected' : '' ?>>Postterm</option>
+            <option value="term 37 - 42 weeks" <?= (isset($labor['pregnancy_terms']) && $labor['pregnancy_terms'] === 'term 37 - 42 weeks') ? 'selected' : '' ?>>Term Delivery(37 - 42 Weeks)</option>
+            <option value="premature < weeks" <?= (isset($labor['pregnancy_terms']) && $labor['pregnancy_terms'] === 'premature < weeks') ? 'selected' : '' ?>>Premature( < 37 Weeks)</option>
+            <option value="post term > 42 weeks" <?= (isset($labor['pregnancy_terms']) && $labor['pregnancy_terms'] === 'post term > 42 weeks') ? 'selected' : '' ?>>Post Term ( > 42 Weeks)</option>
           </select>
         </div>
         <div class="form-group col-md-6">
@@ -276,8 +287,18 @@ $patient = $patient->fetch(PDO::FETCH_ASSOC);
 
         <div class="form-group col-md-6">
           <label class="form-label">Any Vaginal Discharge</label>
-          <input type="text" class="form-control autosave" data-field="vaginal_discharge" placeholder="Discharge"
-            value="<?= htmlspecialchars($labor['vaginal_discharge'] ?? '') ?>">
+          <select id="vaginal_discharge" name="vaginal_discharge" class="form-control autosave"
+            data-field="vaginal_discharge">
+            <option value="">-- Select --</option>
+            <option value="Yes" <?= (isset($labor['vaginal_discharge']) && $labor['vaginal_discharge'] === 'Yes') ? 'selected' : '' ?>>Yes</option>
+            <option value="No" <?= (isset($labor['vaginal_discharge']) && $labor['vaginal_discharge'] === 'No') ? 'selected' : '' ?>>No</option>
+          </select>
+        </div>
+        <div class="form-group col-md-6" id="specify_discharge_group" style="display: none;">
+          <label class="form-label" for="specify_discharge">If Yes, Specify</label>
+          <textarea class="form-control autosave" data-field="specify_discharge" id="specify_discharge" rows="2">
+    <?= htmlspecialchars($labor['specify_discharge'] ?? '') ?>
+  </textarea>
         </div>
 
         <div class="form-group col-md-6">
@@ -319,6 +340,26 @@ $patient = $patient->fetch(PDO::FETCH_ASSOC);
           if (dobInput.value) {
             dobInput.dispatchEvent(new Event('change'));
           }
+        });
+      </script>
+      <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          const dischargeSelect = document.getElementById('vaginal_discharge');
+          const specifyGroup = document.getElementById('specify_discharge_group');
+
+          function toggleSpecify() {
+            if (dischargeSelect.value === 'Yes') {
+              specifyGroup.style.display = 'block';
+            } else {
+              specifyGroup.style.display = 'none';
+            }
+          }
+
+          // Run once on page load (to handle pre-filled data)
+          toggleSpecify();
+
+          // Run whenever the user changes the dropdown
+          dischargeSelect.addEventListener('change', toggleSpecify);
         });
       </script>
       <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

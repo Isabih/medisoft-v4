@@ -108,6 +108,38 @@ $maternity = $maternity->fetch(PDO::FETCH_ASSOC);
         </div>
       </div>
     </div>
+    <div class="card mb-4">
+		<div class="card-header d-flex align-items-center justify-content-between">
+			<span>Progress Note</span>
+		</div>
+		<div class="card-body">
+			<table id="Table11">
+				<thead>
+					<tr>
+						<th>No.</th>
+						<th>Datetime</th>
+						<th>Practitioner Name</th>
+						<th>Subjective</th>
+						<th>Objective</th>
+						<!-- <th>CPoN 4</th>
+						<th>comments</th> -->
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td><input type="number" class="form-control"></td>
+            <td><input type="datetime-local" class="form-control"></td>
+						<td><input type="text" class="form-control"></td>
+						<td><input type="text" class="form-control"></td>
+						<td><input type="text" class="form-control"></td>
+						<!-- <td><input type="text" class="form-control"></td>
+						<td><input type="text" class="form-control"></td> -->
+					</tr>
+				</tbody>
+			</table>
+			<button class="add-row-btn" onclick="addRow('Table11')">Add Row</button>
+		</div>
+	</div>
   </div>
 </body>
 
