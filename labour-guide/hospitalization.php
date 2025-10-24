@@ -195,11 +195,13 @@
 			</div>
 
 			<!-- ================== ALLERGY SECTION ================== -->
-			<div class="card mb-3">
-				<div class="card-header">
-					<h6 class="mb-0">Allergies & HBV Result</h6>
-				</div>
+			<div class="card mb-4">
 
+			
+			<div class="card-header d-flex align-items-center justify-content-between">
+				<span>Allergies & HBV Result</span>
+			</div>
+				
 				<div class="card-body">
 					<div class="row g-3">
 
@@ -238,9 +240,9 @@
 								placeholder="Specify the allergy">
 						</div>
 
-					</div>
 				</div>
-			</div>
+			</div>	
+			
 
 			<!-- ================== FAMILY PLANNING SECTION ================== -->
 			<div class="card mb-3">
@@ -274,104 +276,129 @@
 
 					</div>
 				</div>
-			</div>
+			</div></div>
+</div>
 
 
 
-			<input type="hidden" class="autosave" data-field="gyne_exam_json" id="gyne_exam_json"
+<input type="hidden" class="autosave" data-field="gyne_exam_json" id="gyne_exam_json"
 				value="<?= htmlspecialchars($labor['gyne_exam_json'] ?? '') ?>">
 
-			<!-- Expanded Add/Edit Form -->
-			<div id="gyneAddForm" style="display: none; margin-top: 20px;">
-				<h5 id="formTitle">Add Gynecological Exam Record</h5>
+<div class="card mb-4">
+	
+			<div class="card-header d-flex align-items-center justify-content-between" id="gyneAddForm">
+				<span id="formTitle">Add Gynecological Exam Record</span>
+			</div>
+			<div class="card-body">
 				<div class="row g-3">
-
-					<!-- Core Fields -->
-					<div class="col-md-2">
+					<div class="col-md-6">
 						<label class="form-label">No.</label>
 						<input type="number" id="gyne_no" class="form-control autosave" data-field="gyne_no">
+
 					</div>
-					<div class="col-md-2">
+					<div class="col-md-6">
 						<label class="form-label">SFH</label>
 						<input type="text" id="sfh" class="form-control autosave" data-field="sfh">
 					</div>
-					<div class="col-md-2">
+
+					<div class="col-md-6">
 						<label class="form-label">FHR</label>
 						<input type="text" id="fhr" class="form-control autosave" data-field="fhr">
 					</div>
-					<div class="col-md-2">
+					<div class="col-md-6">
 						<label class="form-label">Duration (Seconds)</label>
 						<input type="text" id="duration" class="form-control autosave" data-field="duration">
 					</div>
-					<div class="col-md-2">
+
+					<div class="col-md-6">
 						<label class="form-label">Number in 10 Min</label>
 						<input type="number" id="number_in_10" class="form-control autosave" data-field="number_in_10">
 					</div>
-					<div class="col-md-2">
+
+					
+					<div class="col-md-6">
 						<label class="form-label">Membrane Rupture Time</label>
 						<input type="datetime-local" id="measurement_time" class="form-control autosave"
 							data-field="measurement_time">
 					</div>
 
-					<!-- Extended Fields -->
-					<div class="col-md-3">
+					
+					<div class="col-md-6">
 						<label class="form-label">Pelvic Examination</label>
 						<input type="text" id="pelvic_examination" class="form-control autosave"
 							data-field="pelvic_examination">
 					</div>
-					<div class="col-md-3">
+					<div class="col-md-6">
 						<label class="form-label">Observe Subpubic Angle</label>
 						<input type="text" id="observe_subpublic_angle" class="form-control autosave"
 							data-field="observe_subpublic_angle">
 					</div>
-					<div class="col-md-3">
+					<div class="col-md-6">
 						<label class="form-label">Cervical Position</label>
 						<input type="text" id="cervical_position" class="form-control autosave"
 							data-field="cervical_position">
 					</div>
-					<div class="col-md-3">
+
+					<div class="col-md-6">
 						<label class="form-label">Cervical Consistency</label>
 						<input type="text" id="cervical_consistency" class="form-control autosave"
 							data-field="cervical_consistency">
 					</div>
-					<div class="col-md-3">
+
+					<div class="col-md-6">
 						<label class="form-label">Cervical Dilatation (cm)</label>
 						<input type="text" id="cervical_dilatation_cm" class="form-control autosave"
 							data-field="cervical_dilatation_cm">
 					</div>
-					<div class="col-md-3">
-						<label class="form-label">Head Descent (0-5)</label>
+
+					<div class="col-md-6">
+							<label class="form-label">Head Descent (0-5)</label>
 						<input type="text" id="head_descent_0_5" class="form-control autosave"
 							data-field="head_descent_0_5">
 					</div>
-					<div class="col-md-3">
-						<label class="form-label">Molding/Caput Formation (0-3)</label>
+
+					<div class="col-md-6">
+							<label class="form-label">Molding/Caput Formation (0-3)</label>
 						<input type="text" id="molding_caput_formation" class="form-control autosave"
 							data-field="molding_caput_formation">
 					</div>
-					<div class="col-md-3">
-						<label class="form-label">Sacral Promontory</label>
+
+					<div class="col-md-6">
+							<label class="form-label">Sacral Promontory</label>
 						<input type="text" id="sacral_promontory" class="form-control autosave"
 							data-field="sacral_promontory">
 					</div>
-					<div class="col-md-3">
-						<label class="form-label">Coccygeal Mobility</label>
+
+
+					<div class="col-md-6">
+							<label class="form-label">Coccygeal Mobility</label>
 						<input type="text" id="coccygeal_mobility" class="form-control autosave"
 							data-field="coccygeal_mobility">
 					</div>
-					<div class="col-md-3">
-						<label class="form-label">Foetus Presentation</label>
+
+					<div class="col-md-6">
+							<label class="form-label">Foetus Presentation</label>
 						<input type="text" id="foetus_presentation" class="form-control autosave"
 							data-field="foetus_presentation">
 					</div>
-
-					<div class="col-12 text-end mt-3">
-						<button type="button" class="btn btn-success btn-sm" id="saveGyneRecordBtn">Save</button>
+	
+					<div >
+								<button type="button" class="btn btn-success btn-sm" id="saveGyneRecordBtn">Save</button>
 						<button type="button" class="btn btn-secondary btn-sm" id="cancelGyneFormBtn">Cancel</button>
 					</div>
 				</div>
 			</div>
 
+
+
+		
+					
+					
+					
+
+					
+					
+				
 
 
 			<!-- ==================== NEW SECTION ==================== -->
