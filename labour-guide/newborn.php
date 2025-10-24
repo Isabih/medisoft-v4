@@ -59,103 +59,325 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
     <div class="card-header d-flex align-items-center justify-content-between">
       <span>Newborn Details</span>
     </div>
+    <?php
+    // Example: get the data (replace with your DB code)
+    $newborns = []; // default empty
+    if (isset($patient_id)) {
+      $stmt = $pdo->prepare("SELECT newborn_no, newborn_names, newborn_sex, newborn_state, newborn_height_cm, newborn_weight_kg FROM maternity WHERE patient_id = :patient_id ORDER BY newborn_no ASC");
+      $stmt->execute(['patient_id' => $patient_id]);
+      $newborns = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+    ?>
+
     <div class="card-body">
-      <table id="Table">
+      <table id="newbornTable" class="table table-bordered">
         <thead>
           <tr>
             <th>No.</th>
             <th>Names</th>
             <th>Sex</th>
             <th>State of the newborn</th>
-            <th>Height(cm)</th>
-            <th>Weight(kg)</th>
+            <th>Height (cm)</th>
+            <th>Weight (kg)</th>
           </tr>
         </thead>
-        <tbody>
-          <?php
-          $stmt = $pdo->prepare("SELECT newborn_no, newborn_names, newborn_sex, newborn_state, newborn_height_cm, newborn_weight_kg 
-                           FROM maternity 
-                           WHERE patient_id = :patient_id
-                           ORDER BY newborn_no ASC");
-          $stmt->execute(['patient_id' => $patient_id]);
-
-          // Fetch all newborns as an associative array
-          $newborns = $stmt->fetchAll(PDO::FETCH_ASSOC);
-          ?>
-          <?php if (!empty($newborns) && is_array($newborns)): ?>
-            <?php foreach ($newborns as $newborn): ?>
+        <tbody id="newbornTableBody">
+          <?php if (!empty($newborns)): ?>
+            <?php foreach ($newborns as $nb): ?>
               <tr>
-                <td>
-                  <input type="number" class="form-control autosave" data-field="newborn_no" step="1" min="0"
-                    value="<?= htmlspecialchars($newborn['newborn_no'] ?? '') ?>" />
-                </td>
-                <td>
-                  <input type="text" class="form-control autosave" data-field="newborn_names"
-                    value="<?= htmlspecialchars($newborn['newborn_names'] ?? '') ?>" />
-                </td>
-                <td>
-                  <select class="form-control autosave" data-field="newborn_sex">
-                    <option value="">-- Select Sex --</option>
-                    <option value="male" <?= (isset($newborn['newborn_sex']) && $newborn['newborn_sex'] === 'male') ? 'selected' : '' ?>>Male</option>
-                    <option value="female" <?= (isset($newborn['newborn_sex']) && $newborn['newborn_sex'] === 'female') ? 'selected' : '' ?>>Female</option>
-                    <option value="other" <?= (isset($newborn['newborn_sex']) && $newborn['newborn_sex'] === 'other') ? 'selected' : '' ?>>Other</option>
-                    <option value="unknown" <?= (isset($newborn['newborn_sex']) && $newborn['newborn_sex'] === 'unknown') ? 'selected' : '' ?>>Unknown</option>
-                  </select>
-                </td>
-                <td>
-                  <select class="form-control autosave" data-field="newborn_state">
-                    <option value="">-- Select State --</option>
-                    <option value="alive" <?= (isset($newborn['newborn_state']) && $newborn['newborn_state'] === 'alive') ? 'selected' : '' ?>>Alive</option>
-                    <option value="deceased" <?= (isset($newborn['newborn_state']) && $newborn['newborn_state'] === 'deceased') ? 'selected' : '' ?>>Deceased</option>
-                    <option value="unknown" <?= (isset($newborn['newborn_state']) && $newborn['newborn_state'] === 'unknown') ? 'selected' : '' ?>>Unknown</option>
-                  </select>
-                </td>
-                <td>
-                  <input type="number" step="0.1" min="0" class="form-control autosave" data-field="newborn_height_cm"
-                    value="<?= htmlspecialchars($newborn['newborn_height_cm'] ?? '') ?>" />
-                </td>
-                <td>
-                  <input type="number" step="0.1" min="0" class="form-control autosave" data-field="newborn_weight_kg"
-                    value="<?= htmlspecialchars($newborn['newborn_weight_kg'] ?? '') ?>" />
-                </td>
+                <td><?= htmlspecialchars($nb['newborn_no']) ?></td>
+                <td><?= htmlspecialchars($nb['newborn_names']) ?></td>
+                <td><?= htmlspecialchars($nb['newborn_sex']) ?></td>
+                <td><?= htmlspecialchars($nb['newborn_state']) ?></td>
+                <td><?= htmlspecialchars($nb['newborn_height_cm']) ?></td>
+                <td><?= htmlspecialchars($nb['newborn_weight_kg']) ?></td>
               </tr>
             <?php endforeach; ?>
-          <?php else: ?>
-            <tr>
-              <td>
-                <input type="number" class="form-control autosave" data-field="newborn_no" step="1" min="0"
-                  value="<?= htmlspecialchars($labor['newborn_no'] ?? '') ?>" />
-              </td>
-              <td><input type="text" class="form-control autosave" data-field="newborn_names" /></td>
-              <td>
-                <select class="form-control autosave" data-field="newborn_sex">
-                  <option value="">-- Select Sex --</option>
-                  <option value="male">Male</option>
-                  <option value="female">Female</option>
-                  <option value="other">Other</option>
-                  <option value="unknown">Unknown</option>
-                </select>
-              </td>
-              <td>
-                <select class="form-control autosave" data-field="newborn_state">
-                  <option value="">-- Select State --</option>
-                  <option value="alive">Alive</option>
-                  <option value="deceased">Deceased</option>
-                  <option value="unknown">Unknown</option>
-                </select>
-              </td>
-              <td><input type="number" step="0.1" min="0" class="form-control autosave" data-field="newborn_height_cm" />
-              </td>
-              <td><input type="number" step="0.1" min="0" class="form-control autosave" data-field="newborn_weight_kg" />
-              </td>
-            </tr>
           <?php endif; ?>
         </tbody>
-
-
       </table>
-      <button class="add-row-btn" onclick="addRow('Table')">Add Row</button>
+
+      <button id="showNewbornFormBtn" class="btn btn-primary btn-sm mt-2">Add Row</button>
+
+      <!-- Hidden input to store JSON data -->
+      <input type="hidden" id="newborn_json" name="newborn_json"
+        value='<?= htmlspecialchars(json_encode($newborns)) ?>'>
+
+      <!-- Newborn Add/Edit Form (hidden initially) -->
+      <div id="newbornAddForm"
+        style="display:none; margin-top:20px; border:1px solid #ccc; padding:15px; border-radius:5px;">
+        <h5 id="formTitle">Add Newborn Record</h5>
+        <div class="row g-3">
+          <div class="col-md-2">
+            <label for="nb_no" class="form-label">No.</label>
+            <input type="number" id="nb_no" class="form-control" min="0" step="1" />
+          </div>
+          <div class="col-md-3">
+            <label for="nb_names" class="form-label">Names</label>
+            <input type="text" id="nb_names" class="form-control" />
+          </div>
+          <div class="col-md-2">
+            <label for="nb_sex" class="form-label">Sex</label>
+            <select id="nb_sex" class="form-control">
+              <option value="">-- Select Sex --</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+              <option value="unknown">Unknown</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label for="nb_state" class="form-label">State of the newborn</label>
+            <select id="nb_state" class="form-control">
+              <option value="">-- Select State --</option>
+              <option value="alive">Alive</option>
+              <option value="deceased">Deceased</option>
+              <option value="unknown">Unknown</option>
+            </select>
+          </div>
+          <div class="col-md-1">
+            <label for="nb_height" class="form-label">Height (cm)</label>
+            <input type="number" id="nb_height" class="form-control" step="0.1" min="0" />
+          </div>
+          <div class="col-md-1">
+            <label for="nb_weight" class="form-label">Weight (kg)</label>
+            <input type="number" id="nb_weight" class="form-control" step="0.1" min="0" />
+          </div>
+          <div class="col-md-1">
+            <label for="p name" class="form-label">Patient name</label>
+            <input type="text" id="p name" class="form-control" />
+          </div>
+          <div class="col-md-1">
+            <label for="p name" class="form-label">state of new born</label>
+            <select id="nb_state" class="form-control">
+              <option value="">-- Select State --</option>
+              <option value="alive">Newborn Alive</option>
+              <option value="deceased">Still born</option>
+            </select>
+          </div>
+          <div class="col-md-1">
+            <label for="p name" class="form-label">APGAR 1 min</label>
+            <input type="text" id="p name" class="form-control" />
+          </div>
+          <div class="col-md-1">
+            <label for="p name" class="form-label">APGAR 5 Mins</label>
+            <input type="text" id="p name" class="form-control" />
+          </div>
+          <div class="col-md-1">
+            <label for="p name" class="form-label">APGAR 10 Mins</label>
+            <input type="text" id="p name" class="form-control" />
+          </div>
+          <div class="col-md-1">
+            <label for="p name" class="form-label">Outcome of a live newborn</label>
+            <input type="text" id="p name" class="form-control" />
+          </div>
+          <div class="col-md-1">
+            <label for="p name" class="form-label">Outcome of a live newborn</label>
+            <select id="nb_state" class="form-control">
+              <option value="">-- Select State --</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+          <div class="col-md-1">
+            <label for="p name" class="form-label">Cry at birth</label>
+            <select id="nb_state" class="form-control">
+              <option value="">-- Select State --</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+          <div class="col-md-1">
+            <label for="p name" class="form-label">Resuscitatations actions taken</label>
+            <select id="nb_state" class="form-control">
+              <option value="">-- Select State --</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+          <div class="col-md-1">
+            <label for="p name" class="form-label">Resuscitated and cried within 5 minutes</label>
+            <select id="nb_state" class="form-control">
+              <option value="">-- Select State --</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+          <div class="col-md-1">
+            <label for="p name" class="form-label">Head circumference</label>
+            <input type="text" id="p name" class="form-control" />
+          </div>
+          <div class="col-md-1">
+            <label for="p name" class="form-label">Weight at birth (gram)</label>
+            <input type="text" id="p name" class="form-control" />
+          </div>
+          <div class="col-md-1">
+            <label for="p name" class="form-label">Congenital malformations</label>
+            <select id="nb_state" class="form-control">
+              <option value="">-- Select State --</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+          <div class="col-md-1">
+            <label for="p name" class="form-label">Cleft palate or Cleft lip</label>
+            <select id="nb_state" class="form-control">
+              <option value="">-- Select State --</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+          <div class="col-md-1">
+            <label for="p name" class="form-label">reastfed within 1 hour after delivery</label>
+            <select id="nb_state" class="form-control">
+              <option value="">-- Select State --</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+          <div class="col-md-1">
+            <label for="p name" class="form-label">Administered Vitamin K after delivery</label>
+            <select id="nb_state" class="form-control">
+              <option value="">-- Select State --</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+          <div class="col-md-1">
+            <label for="p name" class="form-label">Placed under observation for 24 hours</label>
+            <select id="nb_state" class="form-control">
+              <option value="">-- Select State --</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+
+
+        </div>
+
+        <div class="mt-3 text-end">
+          <button id="saveNewbornRecordBtn" class="btn btn-success btn-sm">Save</button>
+          <button id="cancelNewbornFormBtn" class="btn btn-secondary btn-sm">Cancel</button>
+        </div>
+      </div>
     </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const showBtn = document.getElementById('showNewbornFormBtn');
+        const cancelBtn = document.getElementById('cancelNewbornFormBtn');
+        const formDiv = document.getElementById('newbornAddForm');
+        const saveBtn = document.getElementById('saveNewbornRecordBtn');
+        const tableBody = document.getElementById('newbornTableBody');
+        const hiddenInput = document.getElementById('newborn_json');
+        const formTitle = document.getElementById('formTitle');
+
+        const fields = ['nb_no', 'nb_names', 'nb_sex', 'nb_state', 'nb_height', 'nb_weight'];
+
+        let editIndex = null;
+
+        // Show add form
+        showBtn.addEventListener('click', () => {
+          formTitle.textContent = 'Add Newborn Record';
+          editIndex = null;
+          clearForm();
+          formDiv.style.display = 'block';
+          showBtn.style.display = 'none';
+        });
+
+        // Cancel form
+        cancelBtn.addEventListener('click', () => {
+          formDiv.style.display = 'none';
+          showBtn.style.display = 'inline-block';
+          editIndex = null;
+        });
+
+        // Clear form inputs
+        function clearForm() {
+          fields.forEach(id => {
+            document.getElementById(id).value = '';
+          });
+        }
+
+        // Fill form with data
+        function fillForm(record) {
+          document.getElementById('nb_no').value = record.newborn_no || '';
+          document.getElementById('nb_names').value = record.newborn_names || '';
+          document.getElementById('nb_sex').value = record.newborn_sex || '';
+          document.getElementById('nb_state').value = record.newborn_state || '';
+          document.getElementById('nb_height').value = record.newborn_height_cm || '';
+          document.getElementById('nb_weight').value = record.newborn_weight_kg || '';
+        }
+
+        // Render a row for the table
+        function renderRow(record) {
+          return `
+        <td>${record.newborn_no || ''}</td>
+        <td>${record.newborn_names || ''}</td>
+        <td>${record.newborn_sex || ''}</td>
+        <td>${record.newborn_state || ''}</td>
+        <td>${record.newborn_height_cm || ''}</td>
+        <td>${record.newborn_weight_kg || ''}</td>
+      `;
+        }
+
+        // Save button handler
+        saveBtn.addEventListener('click', () => {
+          const record = {
+            newborn_no: document.getElementById('nb_no').value.trim(),
+            newborn_names: document.getElementById('nb_names').value.trim(),
+            newborn_sex: document.getElementById('nb_sex').value,
+            newborn_state: document.getElementById('nb_state').value,
+            newborn_height_cm: document.getElementById('nb_height').value.trim(),
+            newborn_weight_kg: document.getElementById('nb_weight').value.trim(),
+          };
+
+          let data = hiddenInput.value ? JSON.parse(hiddenInput.value) : [];
+
+          if (editIndex !== null) {
+            // update
+            data[editIndex] = record;
+            const tr = tableBody.children[editIndex];
+            tr.innerHTML = renderRow(record);
+          } else {
+            // add new
+            data.push(record);
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = renderRow(record);
+            tableBody.appendChild(newRow);
+            attachRowClick(newRow, data.length - 1);
+          }
+
+          hiddenInput.value = JSON.stringify(data);
+          hiddenInput.dispatchEvent(new Event('change'));
+
+          clearForm();
+          formDiv.style.display = 'none';
+          showBtn.style.display = 'inline-block';
+          editIndex = null;
+        });
+
+        // Attach click event to row for editing
+        function attachRowClick(row, index) {
+          row.addEventListener('click', () => {
+            let data = hiddenInput.value ? JSON.parse(hiddenInput.value) : [];
+            if (!data[index]) return;
+
+            editIndex = index;
+            formTitle.textContent = 'Edit Newborn Record';
+            fillForm(data[index]);
+            formDiv.style.display = 'block';
+            showBtn.style.display = 'none';
+          });
+        }
+
+        // Attach to existing rows on page load
+        Array.from(tableBody.children).forEach((row, i) => {
+          attachRowClick(row, i);
+        });
+      });
+    </script>
+
   </div>
   <div class="card mb-4">
     <div class="card-header d-flex align-items-center justify-content-between">
@@ -217,20 +439,119 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
       <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label">RPR Result</label>
-          <select class="form-control autosave" data-field="rpr_result" name="rpr_result">
+          <select class="form-control autosave" id="rpr_result" data-field="rpr_result" name="rpr_result"
+            onchange="toggleRprExtraFields()">
             <option value="">-- Select --</option>
             <option value="negative" <?= (isset($labor['rpr_result']) && $labor['rpr_result'] === 'negative') ? 'selected' : '' ?>>Negative</option>
             <option value="positive" <?= (isset($labor['rpr_result']) && $labor['rpr_result'] === 'positive') ? 'selected' : '' ?>>Positive</option>
           </select>
         </div>
-        <div class="col-md-6">
+
+        <div id="rprExtraFields"
+          style="display: <?= (isset($labor['rpr_result']) && $labor['rpr_result'] === 'positive') ? 'block' : 'none' ?>; margin-top:15px;">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Mother’s TRACNET</label>
+            <input type="text" class="form-control autosave" name="mothers_tracnet"
+              value="<?= htmlspecialchars($labor['mothers_tracnet'] ?? '') ?>" />
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">ARV initiated during labor?</label>
+            <select class="form-control autosave" name="arv_initiated_during_labor">
+              <option value="">-- Select --</option>
+              <option value="yes" <?= (isset($labor['arv_initiated_during_labor']) && $labor['arv_initiated_during_labor'] === 'yes') ? 'selected' : '' ?>>Yes</option>
+              <option value="no" <?= (isset($labor['arv_initiated_during_labor']) && $labor['arv_initiated_during_labor'] === 'no') ? 'selected' : '' ?>>No</option>
+            </select>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">TDF/ABC+3TC/DTG (SD) During Labor</label>
+            <input type="text" class="form-control autosave" name="tdf_abc_3tc_dtg"
+              value="<?= htmlspecialchars($labor['tdf_abc_3tc_dtg'] ?? '') ?>" />
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">ARV Initiation Date</label>
+            <input type="date" class="form-control autosave" name="arv_initiation_date"
+              value="<?= htmlspecialchars($labor['arv_initiation_date'] ?? '') ?>" />
+          </div>
+        </div>
+
+        <script>
+          function toggleRprExtraFields() {
+            const rprSelect = document.getElementById('rpr_result');
+            const extraFieldsDiv = document.getElementById('rprExtraFields');
+            if (rprSelect.value === 'positive') {
+              extraFieldsDiv.style.display = 'block';
+            } else {
+              extraFieldsDiv.style.display = 'none';
+            }
+          }
+
+          // On page load, ensure correct visibility (in case of pre-selected value)
+          document.addEventListener('DOMContentLoaded', () => {
+            toggleRprExtraFields();
+          });
+        </script>
+
+        <!-- <div class="col-md-6">
           <label class="form-label">HIV Testing During Labor</label>
-          <select class="form-control autosave" data-field="hiv_testing" name="hiv_testing">
+          <select class="form-control autosave" id="hiv_testing" data-field="hiv_testing" name="hiv_testing"
+            onchange="toggleHivExtraFields()">
             <option value="">-- Select --</option>
             <option value="negative" <?= (isset($labor['hiv_testing']) && $labor['hiv_testing'] === 'negative') ? 'selected' : '' ?>>Negative</option>
             <option value="positive" <?= (isset($labor['hiv_testing']) && $labor['hiv_testing'] === 'positive') ? 'selected' : '' ?>>Positive</option>
           </select>
-        </div>
+        </div> -->
+
+        <div class="col-md-6">
+  <label class="form-label">HIV Testing During Labor</label>
+  <select class="form-control autosave" id="hiv_testing" data-field="hiv_testing" name="hiv_testing" onchange="toggleHivExtraFields()">
+    <option value="">-- Select --</option>
+    <option value="negative" <?= (isset($labor['hiv_testing']) && $labor['hiv_testing'] === 'negative') ? 'selected' : '' ?>>Negative</option>
+    <option value="positive" <?= (isset($labor['hiv_testing']) && $labor['hiv_testing'] === 'positive') ? 'selected' : '' ?>>Positive</option>
+  </select>
+</div>
+
+<div id="hivExtraFields" style="display: <?= (isset($labor['hiv_testing']) && $labor['hiv_testing'] === 'positive') ? 'block' : 'none' ?>; margin-top:15px;">
+  <!-- <div class="col-md-6 mb-3">
+    <label class="form-label">Newborn exposed to HIV</label>
+    <input type="text" class="form-control autosave" name="newborn_exposed_to_hiv" value="<?= htmlspecialchars($labor['newborn_exposed_to_hiv'] ?? '') ?>" />
+  </div> -->
+
+  <div class="col-md-6 mb-3">
+    <label class="form-label">AZT+NVP syrup</label>
+    <input type="text" class="form-control autosave" name="azt_nvp_syrup" value="<?= htmlspecialchars($labor['azt_nvp_syrup'] ?? '') ?>" />
+  </div>
+
+  <div class="col-md-6 mb-3">
+    <label class="form-label">Service of follow up notified</label>
+    <select class="form-control autosave" name="service_follow_up_notified">
+      <option value="">-- Select --</option>
+      <option value="yes" <?= (isset($labor['service_follow_up_notified']) && $labor['service_follow_up_notified'] === 'yes') ? 'selected' : '' ?>>Yes</option>
+      <option value="no" <?= (isset($labor['service_follow_up_notified']) && $labor['service_follow_up_notified'] === 'no') ? 'selected' : '' ?>>No</option>
+    </select>
+  </div>
+
+  <div class="col-md-6 mb-3">
+    <label class="form-label">Place of Postnatal follow up</label>
+    <input type="text" class="form-control autosave" name="place_postnatal_follow_up" value="<?= htmlspecialchars($labor['place_postnatal_follow_up'] ?? '') ?>" />
+  </div>
+</div>
+
+<script>
+  function toggleHivExtraFields() {
+    const hivSelect = document.getElementById('hiv_testing');
+    const extraFieldsDiv = document.getElementById('hivExtraFields');
+    extraFieldsDiv.style.display = hivSelect.value === 'positive' ? 'block' : 'none';
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    toggleHivExtraFields();
+  });
+</script>
+
+
         <div class="col-md-6">
           <label class="form-label">Mother's TRACNET</label>
           <input type="text" class="form-control autosave" data-field="mothers_tracnet" name="mothers_tracnet"
@@ -238,34 +559,58 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
         </div>
         <div class="col-md-6">
           <label class="form-label">Information Related to Previous Pregnancy</label>
-          <input type="text" class="form-control autosave" data-field="previous_pregnancy_info"
-            name="previous_pregnancy_info" value="<?= htmlspecialchars($labor['previous_pregnancy_info'] ?? '') ?>">
+          <select class="form-control autosave" data-field="previous_pregnancy_info" name="previous_pregnancy_info">
+            <option value="">-- Select --</option>
+            <option value="yes" <?= (isset($labor['previous_pregnancy_info']) && $labor['previous_pregnancy_info'] === 'yes') ? 'selected' : '' ?>>Yes</option>
+            <option value="no" <?= (isset($labor['previous_pregnancy_info']) && $labor['previous_pregnancy_info'] === 'no') ? 'selected' : '' ?>>No</option>
+          </select>
+          
+          
         </div>
         <div class="col-md-6">
           <label class="form-label">Previous Pregnancy-related Pathologies</label>
-          <input type="text" class="form-control autosave" data-field="previous_pregnancy_pathologies"
-            name="previous_pregnancy_pathologies"
-            value="<?= htmlspecialchars($labor['previous_pregnancy_pathologies'] ?? '') ?>">
+          <select class="form-control autosave" data-field="previous_pregnancy_pathologies" name="previous_pregnancy_pathologies">
+            <option value="">-- Select --</option>
+            <option value="yes" <?= (isset($labor['previous_pregnancy_pathologies']) && $labor['previous_pregnancy_pathologies'] === 'yes') ? 'selected' : '' ?>>Yes</option>
+            <option value="no" <?= (isset($labor['previous_pregnancy_pathologies']) && $labor['previous_pregnancy_pathologies'] === 'no') ? 'selected' : '' ?>>No</option>
+          </select>
+          
         </div>
         <div class="col-md-6">
           <label class="form-label">History of Newborn Death</label>
-          <input type="text" class="form-control autosave" data-field="history_newborn_death"
-            name="history_newborn_death" value="<?= htmlspecialchars($labor['history_newborn_death'] ?? '') ?>">
+          <select class="form-control autosave" data-field="history_newborn_death" name="history_newborn_death">
+            <option value="">-- Select --</option>
+            <option value="yes" <?= (isset($labor['history_newborn_death']) && $labor['history_newborn_death'] === 'yes') ? 'selected' : '' ?>>Yes</option>
+            <option value="no" <?= (isset($labor['history_newborn_death']) && $labor['history_newborn_death'] === 'no') ? 'selected' : '' ?>>No</option>
+          </select>
+          
         </div>
         <div class="col-md-6">
           <label class="form-label">VDRL and Syphilis Tests During Pregnancy</label>
-          <input type="text" class="form-control autosave" data-field="vdrl_syphilis_tests" name="vdrl_syphilis_tests"
-            value="<?= htmlspecialchars($labor['vdrl_syphilis_tests'] ?? '') ?>">
+          <select class="form-control autosave" data-field="vdrl_syphilis_tests" name="vdrl_syphilis_tests">
+            <option value="">-- Select --</option>
+            <option value="yes" <?= (isset($labor['vdrl_syphilis_tests']) && $labor['vdrl_syphilis_tests'] === 'yes') ? 'selected' : '' ?>>Yes</option>
+            <option value="no" <?= (isset($labor['vdrl_syphilis_tests']) && $labor['vdrl_syphilis_tests'] === 'no') ? 'selected' : '' ?>>No</option>
+          </select>
+          
         </div>
         <div class="col-md-6">
           <label class="form-label">Antenatal Consultations (last pregnancy)</label>
-          <input type="text" class="form-control autosave" data-field="antenatal_consultations"
-            name="antenatal_consultations" value="<?= htmlspecialchars($labor['antenatal_consultations'] ?? '') ?>">
+          <select class="form-control autosave" data-field="antenatal_consultations" name="antenatal_consultations">
+            <option value="">-- Select --</option>
+            <option value="yes" <?= (isset($labor['antenatal_consultations']) && $labor['antenatal_consultations'] === 'yes') ? 'selected' : '' ?>>Yes</option>
+            <option value="no" <?= (isset($labor['antenatal_consultations']) && $labor['antenatal_consultations'] === 'no') ? 'selected' : '' ?>>No</option>
+          </select>
+          
         </div>
         <div class="col-md-6">
           <label class="form-label">Late Postpartum Complications (Mother)</label>
-          <input type="text" class="form-control autosave" data-field="late_postpartum_mother"
-            name="late_postpartum_mother" value="<?= htmlspecialchars($labor['late_postpartum_mother'] ?? '') ?>">
+          <select class="form-control autosave" data-field="late_postpartum_mother" name="late_postpartum_mother">
+            <option value="">-- Select --</option>
+            <option value="yes" <?= (isset($labor['late_postpartum_mother']) && $labor['late_postpartum_mother'] === 'yes') ? 'selected' : '' ?>>Yes</option>
+            <option value="no" <?= (isset($labor['late_postpartum_mother']) && $labor['late_postpartum_mother'] === 'no') ? 'selected' : '' ?>>No</option>
+          </select>
+          
         </div>
         <div class="col-md-6">
           <label class="form-label">Tetanus Vaccination Up-to-date</label>
@@ -277,8 +622,12 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
         </div>
         <div class="col-md-6">
           <label class="form-label">Late Postpartum Complications (Newborn)</label>
-          <input type="text" class="form-control autosave" data-field="late_postpartum_newborn"
-            name="late_postpartum_newborn" value="<?= htmlspecialchars($labor['late_postpartum_newborn'] ?? '') ?>">
+          <select class="form-control autosave" data-field="late_postpartum_mother" name="late_postpartum_mother">
+            <option value="">-- Select --</option>
+            <option value="yes" <?= (isset($labor['late_postpartum_newborn']) && $labor['late_postpartum_newborn'] === 'yes') ? 'selected' : '' ?>>Yes</option>
+            <option value="no" <?= (isset($labor['late_postpartum_newborn']) && $labor['late_postpartum_newborn'] === 'no') ? 'selected' : '' ?>>No</option>
+          </select>
+          
         </div>
         <div class="col-md-6">
           <label class="form-label">Family Planning Method Received</label>
@@ -323,6 +672,9 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
               <th>Temperature</th>
               <th>Breast</th>
               <th>Respiratory Rate</th>
+              <th>Paleur Conjoctive</th>
+              <th>Pertes</th>
+              <th>Observation</th>
             </tr>
           </thead>
           <tbody>
@@ -346,8 +698,24 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
                       value="<?= htmlspecialchars($record['postpartum_temperature'] ?? '') ?>" step="any" />
                   </td>
                   <td>
-                    <input type="text" class="form-control autosave" data-field="postpartum_breast"
-                      value="<?= htmlspecialchars($record['postpartum_breast'] ?? '') ?>" />
+                    <select id="nb_sex" class="form-control">
+                      <option value="">-- Select Sex --</option>
+                      <option value="colostrum">colostrum</option>
+                      <option value="no">no colostrum</option>
+
+                    </select>
+                  </td>
+                  <td>
+                    <input type="text" class="form-control autosave" data-field="postpartum_resp_rate"
+                      value="<?= htmlspecialchars($record['postpartum_resp_rate'] ?? '') ?>" />
+                  </td>
+                  <td>
+                    <select id="nb_sex" class="form-control">
+                      <option value="">-- Select Sex --</option>
+                      <option value="yes">yes</option>
+                      <option value="no">no</option>
+
+                    </select>
                   </td>
                   <td>
                     <input type="text" class="form-control autosave" data-field="postpartum_resp_rate"
@@ -357,31 +725,49 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
               <?php endforeach; ?>
             <?php else: ?>
               <tr>
-                  <td>
-                    <input type="number" class="form-control autosave" data-field="postpartum_no"
-                      value="<?= htmlspecialchars($labor['postpartum_no'] ?? '') ?>" step="1" min="0" />
-                  </td>
-                  <td>
-                    <input type="date" class="form-control autosave" data-field="postpartum_done_on"
-                      value="<?= htmlspecialchars($labor['postpartum_done_on'] ?? '') ?>" />
-                  </td>
-                  <td>
-                    <input type="text" class="form-control autosave" data-field="postpartum_heart_rate"
-                      value="<?= htmlspecialchars($labor['postpartum_heart_rate'] ?? '') ?>" />
-                  </td>
-                  <td>
-                    <input type="number" class="form-control autosave" data-field="postpartum_temperature"
-                      value="<?= htmlspecialchars($labor['postpartum_temperature'] ?? '') ?>" step="any" />
-                  </td>
-                  <td>
-                    <input type="text" class="form-control autosave" data-field="postpartum_breast"
-                      value="<?= htmlspecialchars($labor['postpartum_breast'] ?? '') ?>" />
-                  </td>
-                  <td>
-                    <input type="text" class="form-control autosave" data-field="postpartum_resp_rate"
-                      value="<?= htmlspecialchars($labor['postpartum_resp_rate'] ?? '') ?>" />
-                  </td>
-                </tr>
+                <td>
+                  <input type="number" class="form-control autosave" data-field="postpartum_no"
+                    value="<?= htmlspecialchars($labor['postpartum_no'] ?? '') ?>" step="1" min="0" />
+                </td>
+                <td>
+                  <input type="date" class="form-control autosave" data-field="postpartum_done_on"
+                    value="<?= htmlspecialchars($labor['postpartum_done_on'] ?? '') ?>" />
+                </td>
+                <td>
+                  <input type="text" class="form-control autosave" data-field="postpartum_heart_rate"
+                    value="<?= htmlspecialchars($labor['postpartum_heart_rate'] ?? '') ?>" />
+                </td>
+                <td>
+                  <input type="number" class="form-control autosave" data-field="postpartum_temperature"
+                    value="<?= htmlspecialchars($labor['postpartum_temperature'] ?? '') ?>" step="any" />
+                </td>
+                <td>
+                  <select id="nb_sex" class="form-control">
+                    <option value="">-- Select --</option>
+                    <option value="colostrum">colostrum</option>
+                    <option value="no">no colostrum</option>
+                </td>
+                </td>
+                <td>
+                  <input type="text" class="form-control autosave" data-field="postpartum_resp_rate"
+                    value="<?= htmlspecialchars($labor['postpartum_resp_rate'] ?? '') ?>" />
+                </td>
+                <td>
+                  <select id="nb_sex" class="form-control">
+                    <option value="">-- Select --</option>
+                    <option value="Yes">yes</option>
+                    <option value="no">no</option>
+                </td>
+                <td>
+                  <input type="text" class="form-control autosave" data-field="postpartum_paleur"
+                    value="<?= htmlspecialchars($labor['postpartum_paleur'] ?? '') ?>" />
+                </td>
+
+                <td>
+                  <input type="text" class="form-control autosave" data-field="postpartum_observation"
+                    value="<?= htmlspecialchars($labor['postpartum_observation'] ?? '') ?>" />
+                </td>
+              </tr>
             <?php endif; ?>
           </tbody>
         </table>
@@ -403,6 +789,8 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
                 <th>Temperature</th>
                 <th>Respiration Rate</th>
                 <th>Conjunctive/Mucosa</th>
+                <th>Ambilic</th>
+                <th>Observation</th>
               </tr>
             </thead>
             <tbody>
@@ -437,31 +825,39 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
                 <?php endforeach; ?>
               <?php else: ?>
                 <tr>
-                    <td>
-                      <input type="number" class="form-control autosave" data-field="postnatal_no"
-                        value="<?= htmlspecialchars($labor['postnatal_no'] ?? '') ?>" step="1" min="0" />
-                    </td>
-                    <td>
-                      <input type="date" class="form-control autosave" data-field="postnatal_done_on"
-                        value="<?= htmlspecialchars($labor['postnatal_done_on'] ?? '') ?>" />
-                    </td>
-                    <td>
-                      <input type="text" class="form-control autosave" data-field="postnatal_fc"
-                        value="<?= htmlspecialchars($labor['postnatal_fc'] ?? '') ?>" />
-                    </td>
-                    <td>
-                      <input type="number" class="form-control autosave" data-field="postnatal_temperature"
-                        value="<?= htmlspecialchars($labor['postnatal_temperature'] ?? '') ?>" step="any" />
-                    </td>
-                    <td>
-                      <input type="text" class="form-control autosave" data-field="postnatal_resp_rate"
-                        value="<?= htmlspecialchars($labor['postnatal_resp_rate'] ?? '') ?>" />
-                    </td>
-                    <td>
-                      <input type="text" class="form-control autosave" data-field="postnatal_conjunctive"
-                        value="<?= htmlspecialchars($labor['postnatal_conjunctive'] ?? '') ?>" />
-                    </td>
-                  </tr>
+                  <td>
+                    <input type="number" class="form-control autosave" data-field="postnatal_no"
+                      value="<?= htmlspecialchars($labor['postnatal_no'] ?? '') ?>" step="1" min="0" />
+                  </td>
+                  <td>
+                    <input type="date" class="form-control autosave" data-field="postnatal_done_on"
+                      value="<?= htmlspecialchars($labor['postnatal_done_on'] ?? '') ?>" />
+                  </td>
+                  <td>
+                    <input type="text" class="form-control autosave" data-field="postnatal_fc"
+                      value="<?= htmlspecialchars($labor['postnatal_fc'] ?? '') ?>" />
+                  </td>
+                  <td>
+                    <input type="number" class="form-control autosave" data-field="postnatal_temperature"
+                      value="<?= htmlspecialchars($labor['postnatal_temperature'] ?? '') ?>" step="any" />
+                  </td>
+                  <td>
+                    <input type="text" class="form-control autosave" data-field="postnatal_resp_rate"
+                      value="<?= htmlspecialchars($labor['postnatal_resp_rate'] ?? '') ?>" />
+                  </td>
+                  <td>
+                    <input type="text" class="form-control autosave" data-field="postnatal_conjunctive"
+                      value="<?= htmlspecialchars($labor['postnatal_conjunctive'] ?? '') ?>" />
+                  </td>
+                  <td>
+                    <input type="text" class="form-control autosave" data-field="postnatal_conjunctive"
+                      value="<?= htmlspecialchars($labor['ambilic'] ?? '') ?>" />
+                  </td>
+                  <td>
+                    <input type="text" class="form-control autosave" data-field="postnatal_conjunctive"
+                      value="<?= htmlspecialchars($labor['observation'] ?? '') ?>" />
+                  </td>
+                </tr>
               <?php endif; ?>
             </tbody>
           </table>
