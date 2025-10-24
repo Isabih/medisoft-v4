@@ -195,11 +195,13 @@
 			</div>
 
 			<!-- ================== ALLERGY SECTION ================== -->
-			<div class="card mb-3">
-				<div class="card-header">
-					<h6 class="mb-0">Allergies & HBV Result</h6>
-				</div>
+			<div class="card mb-4">
 
+			
+			<div class="card-header d-flex align-items-center justify-content-between">
+				<span>Allergies & HBV Result</span>
+			</div>
+				
 				<div class="card-body">
 					<div class="row g-3">
 
@@ -238,9 +240,9 @@
 								placeholder="Specify the allergy">
 						</div>
 
-					</div>
 				</div>
-			</div>
+			</div>	
+			
 
 			<!-- ================== FAMILY PLANNING SECTION ================== -->
 			<div class="card mb-3">
