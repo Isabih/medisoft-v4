@@ -1,17 +1,7 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Health Education</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
 
-<body class="bg-light py-4">
-
-<div class="container">
+<div class="container-fluid my-4">
   <div class="card shadow-sm">
-    <div class="card-header bg-info text-white">
+    <div class="card-header bg-info text-dark">
       <h5 class="mb-0">Health Education</h5>
     </div>
 
@@ -144,5 +134,3 @@
   }
 </script>
 
-</body>
-</html>

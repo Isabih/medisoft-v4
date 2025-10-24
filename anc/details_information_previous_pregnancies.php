@@ -1,16 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Detailed Information on Previous Pregnancies</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light py-4">
-
-<div class="container">
+<div class="container-fluid my-4">
   <div class="card shadow-sm">
-    <div class="card-header bg-warning text-dark">
+    <div class="card-header bg-info text-dark">
       <h5 class="mb-0">Detailed Information on Previous Pregnancies</h5>
     </div>
 
@@ -20,18 +10,18 @@
         <!-- History of Premature Delivery -->
         <div class="col-md-6">
           <label class="form-label">History of premature delivery (< 37 weeks)</label>
-          <select class="form-select" required>
-            <option value="">Choose...</option>
-            <option>Yes</option>
-            <option>No</option>
-            <option>Unknown</option>
-          </select>
+              <select class="form-control" required>
+                <option value="">Choose...</option>
+                <option>Yes</option>
+                <option>No</option>
+                <option>Unknown</option>
+              </select>
         </div>
 
         <!-- History of Macrosomia -->
         <div class="col-md-6">
           <label class="form-label">History of macrosomia (≥ 4 kg)</label>
-          <select class="form-select" required>
+          <select class="form-control" required>
             <option value="">Choose...</option>
             <option>Yes</option>
             <option>No</option>
@@ -42,7 +32,7 @@
         <!-- History of Congenital Malformation -->
         <div class="col-md-6">
           <label class="form-label">History of congenital fetal malformation</label>
-          <select class="form-select" required>
+          <select class="form-control" required>
             <option value="">Choose...</option>
             <option>Yes</option>
             <option>No</option>
@@ -53,7 +43,7 @@
         <!-- Hypertension Disorders -->
         <div class="col-md-6">
           <label class="form-label">History of hypertension disorders (e.g., pre-eclampsia)</label>
-          <select class="form-select" required>
+          <select class="form-control" required>
             <option value="">Choose...</option>
             <option>Yes</option>
             <option>No</option>
@@ -64,7 +54,7 @@
         <!-- Previous Cesarean Section -->
         <div class="col-md-6">
           <label class="form-label">Previous cesarean section</label>
-          <select class="form-select" required>
+          <select class="form-control" required>
             <option value="">Choose...</option>
             <option>Yes</option>
             <option>No</option>
@@ -75,7 +65,7 @@
         <!-- Multiple Pregnancy -->
         <div class="col-md-6">
           <label class="form-label">Any history of multiple pregnancy (twins or more)?</label>
-          <select class="form-select" required>
+          <select class="form-control" required>
             <option value="">Choose...</option>
             <option>Yes</option>
             <option>No</option>
@@ -86,7 +76,7 @@
         <!-- Stillbirth or Neonatal Death -->
         <div class="col-md-6">
           <label class="form-label">History of stillbirth or neonatal death</label>
-          <select class="form-select" required>
+          <select class="form-control" required>
             <option value="">Choose...</option>
             <option>Yes</option>
             <option>No</option>
@@ -97,7 +87,7 @@
         <!-- Antepartum/Postpartum Bleeding -->
         <div class="col-md-6">
           <label class="form-label">History of antepartum or postpartum bleeding</label>
-          <select class="form-select" required>
+          <select class="form-control" required>
             <option value="">Choose...</option>
             <option>Yes</option>
             <option>No</option>
@@ -108,7 +98,7 @@
         <!-- Recurrent Pregnancy Loss -->
         <div class="col-md-6">
           <label class="form-label">Recurrent pregnancy loss (≥ 3 miscarriages)</label>
-          <select class="form-select" required>
+          <select class="form-control" required>
             <option value="">Choose...</option>
             <option>Yes</option>
             <option>No</option>
@@ -119,7 +109,7 @@
         <!-- Family Planning Use -->
         <div class="col-md-6">
           <label for="fpUse" class="form-label">Use of family planning before this pregnancy?</label>
-          <select id="fpUse" class="form-select" onchange="toggleSection('fpUse','fpMethods')" required>
+          <select id="fpUse" class="form-control" onchange="toggleSection('fpUse','fpMethods')" required>
             <option value="">Choose...</option>
             <option>Yes</option>
             <option>No</option>
@@ -130,7 +120,7 @@
         <!-- Specify Family Planning Method -->
         <div class="col-md-6" id="fpMethods" style="display:none;">
           <label class="form-label">Specify Family Planning Method</label>
-          <select class="form-select">
+          <select class="form-control">
             <option value="">Select method...</option>
             <option>Oral contraceptives</option>
             <option>Injectables</option>
@@ -145,17 +135,17 @@
         <!-- Low birth weight history -->
         <div class="col-md-6">
           <label class="form-label">History of term newborn < 2.5 kg</label>
-          <select class="form-select" required>
-            <option value="">Choose...</option>
-            <option>Yes</option>
-            <option>No</option>
-            <option>Unknown</option>
-          </select>
+              <select class="form-control" required>
+                <option value="">Choose...</option>
+                <option>Yes</option>
+                <option>No</option>
+                <option>Unknown</option>
+              </select>
         </div>
 
         <!-- Submit -->
         <div class="col-12 text-end mt-3">
-          <button type="submit" class="btn btn-warning text-dark px-4">Save</button>
+          <button type="submit" class="btn btn-info text-white px-4">Save</button>
         </div>
 
       </form>
@@ -172,6 +162,3 @@
     target.style.display = trigger.value === "Yes" ? "block" : "none";
   }
 </script>
-
-</body>
-</html>
