@@ -578,13 +578,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Debounced version to avoid excessive server calls
-  const debouncedSave = debounce(saveFormData, 500);
+  const debouncedSaves = debounce(saveFormData, 500);
 
   // Attach autosave listeners to inputs/selects with .autosave class
   function attachAutosaveListeners() {
     document.querySelectorAll('.autosave').forEach(input => {
-      input.removeEventListener('input', debouncedSave); // avoid duplicates
-      input.addEventListener('input', debouncedSave);
+      input.removeEventListener('input', debouncedSaves); // avoid duplicates
+      input.addEventListener('input', debouncedSaves);
     });
   }
 
@@ -592,9 +592,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('DOMContentLoaded', () => {
     attachAutosaveListeners();
   });
-</script>
-<!-- discharge -->
- <script>
+
   // Debounce function to limit how often save triggers
   function debounce(fn, delay) {
     let timeout;
