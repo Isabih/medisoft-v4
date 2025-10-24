@@ -65,7 +65,14 @@ include __DIR__ . '/php/fun-opd.php';
 	<script src="js/opd.js"></script>
 	<title>Medisoft CPN</title>
 	<style>
-		
+		body {
+			margin: 0;
+			padding: 0;
+			background-image: url('../img/31.jpg');
+			background-size: cover;
+			background-attachment: fixed;
+			font-family: 'Arial', sans-serif;
+		}
 
 		.input_vitals {
 			width: 55px;
@@ -116,17 +123,17 @@ include __DIR__ . '/php/fun-opd.php';
 												"&client=" + client +
 												"&service=" + service +
 												"&type=radio",
-											success: function (response) {
+											success: function(response) {
 												console.log("NAC selection updated: " + response.message);
 											},
-											error: function (jXHR, textStatus, errorThrown) {
+											error: function(jXHR, textStatus, errorThrown) {
 												alert("Error updating NAC selection: " + errorThrown);
 											}
 										});
 									}
 
 									// On page load, retrieve the existing NAC selection and pre-check the radio button.
-									$(document).ready(function () {
+									$(document).ready(function() {
 										$.ajax({
 											url: base_url + "APIs/opd/updateNACSelection.php",
 											type: "GET",
@@ -134,14 +141,14 @@ include __DIR__ . '/php/fun-opd.php';
 												"&date=" + "<?= $date_opd ?>" +
 												"&client=" + "<?= $code ?>" +
 												"&service=" + "<?= $service ?>",
-											success: function (response) {
+											success: function(response) {
 												if (response.status === 'success' && response
 													.selected !== null) {
 													$("input[name='nac_selection'][id='pcm" + response
 														.selected + "']").prop("checked", true);
 												}
 											},
-											error: function (jXHR, textStatus, errorThrown) {
+											error: function(jXHR, textStatus, errorThrown) {
 												console.log("Error retrieving NAC selection: " +
 													errorThrown);
 											}
@@ -161,7 +168,7 @@ include __DIR__ . '/php/fun-opd.php';
 											client: clientId,
 											service: serviceId,
 											date: date
-										}, function (response) {
+										}, function(response) {
 											console.log("CHW transfer updated:", response);
 										});
 									}
@@ -172,14 +179,14 @@ include __DIR__ . '/php/fun-opd.php';
 											client: clientId,
 											service: serviceId,
 											date: date
-										}, function (response) {
+										}, function(response) {
 											if (response.status === 'success') {
 												document.getElementById('chwCheckbox').checked = response.chwTransfer;
 											}
 										});
 									}
 
-									$(document).ready(function () {
+									$(document).ready(function() {
 										fetchChwTransfer();
 									});
 								</script>
@@ -249,76 +256,29 @@ include __DIR__ . '/php/fun-opd.php';
 							<button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill"
 								data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home"
 								aria-selected="true">Consultation (drugs,acts,diag,..)</button>
-								
 
-								<button class="nav-link mb-1" id="v-GroupName1Div-tab" data-bs-toggle="pill"
+
+							<button class="nav-link mb-1" id="v-GroupName1Div-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupName1Div" type="button" role="tab"
 								aria-controls="v-GroupName1Div" aria-selected="false">Obstretic History</button>
 
-<button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill"
+							<button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupName2Div" type="button" role="tab"
 								aria-controls="v-GroupName2Div" aria-selected="false">Accompaniment</button>
 
-								<button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
+							<button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupName3Div" type="button" role="tab"
 								aria-controls="v-GroupName3Div" aria-selected="false">Contact</button>
- 
-<button class="nav-link mb-1" id="v-GroupName5Div-tab" data-bs-toggle="pill"
-								data-bs-target="#v-GroupName5Div" type="button" role="tab"
-								aria-controls="v-GroupName5Div" aria-selected="false">PPFP Counselling</button>
-
-
-<button class="nav-link mb-1" id="v-ultrasound-tab" data-bs-toggle="pill"
-								data-bs-target="#v-ultrasound" type="button" role="tab"
-								aria-controls="v-ultrasound" aria-selected="false">Ultra Sound Report</button>
-
-<button class="nav-link mb-1" id="v-ultrasound2-tab" data-bs-toggle="pill"
-								data-bs-target="#v-ultrasound2" type="button" role="tab"
-								aria-controls="v-ultrasound2" aria-selected="false">Ultra sound (2)</button>
-
-								<button class="nav-link mb-1" id="v-ultrasound3-tab" data-bs-toggle="pill"
-								data-bs-target="#v-ultrasound3" type="button" role="tab"
-								aria-controls="v-ultrasound3" aria-selected="false">Ultra sound (3)</button>
-								
-								<button class="nav-link mb-1" id="v-health-education-tab" data-bs-toggle="pill"
-								data-bs-target="#v-health-education" type="button" role="tab"
-								aria-controls="v-health-education" aria-selected="false">Health Education</button>
-
-	<button class="nav-link mb-1" id="v-GroupName6Div-tab" data-bs-toggle="pill"
-								data-bs-target="#v-GroupName6Div" type="button" role="tab"
-								aria-controls="v-GroupName6Div" aria-selected="false">Vaccination</button>
-
-								<button class="nav-link mb-1" id="v-pregnant-woman-tab" data-bs-toggle="pill"
-								data-bs-target="#v-pregnant-woman" type="button" role="tab"
-								aria-controls="v-pregnant-woman" aria-selected="false">pregnant woman</button>
-
-
-								<button class="nav-link mb-1" id="v-pregnant-woman2-tab" data-bs-toggle="pill"
-								data-bs-target="#v-pregnant-woman2" type="button" role="tab"
-								aria-controls="v-pregnant-woman2" aria-selected="false">considaration of
-								pregancy</button>
-
-								<button class="nav-link mb-1" id="v-measures-tab" data-bs-toggle="pill"
-								data-bs-target="#v-measures" type="button" role="tab" aria-controls="v-measures"
-								aria-selected="false">Preventive Measures</button>
-
-									<button class="nav-link mb-1" id="v-lab-tab" data-bs-toggle="pill" data-bs-target="#v-lab"
-								type="button" role="tab" aria-controls="v-lab" aria-selected="false">laboratory
-								test</button>
-								<button class="nav-link mb-1" id="v-support-tab" data-bs-toggle="pill"
-								data-bs-target="#v-support" type="button" role="tab" aria-controls="v-support"
-								aria-selected="false">support</button>
 
 
 
 
-							<div class="nav-link mb-1">
-								<?php include_once(__DIR__ . '/components/itbn.php'); ?>
-							</div>
-							<button class="nav-link mb-1" id="v-GroupName7Div-tab" data-bs-toggle="pill"
-								data-bs-target="#v-GroupName7Div" type="button" role="tab"
-								aria-controls="v-GroupName7Div" aria-selected="false">
-								HIV Testing</button>
+							
+
+							
+
+							
+							
 
 							<button class="nav-link mb-1" id="v-GroupName8Div-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupName8Div" type="button" role="tab"
@@ -333,13 +293,6 @@ include __DIR__ . '/php/fun-opd.php';
 								require_once __DIR__ . '/../app/views/manage_consult.php';
 								?>
 							</div>
-
-
-
-
-
-						
-
 
 							<div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"
 								aria-labelledby="v-GroupName1Div-tab" style="height: 320px;">
@@ -378,7 +331,6 @@ include __DIR__ . '/php/fun-opd.php';
 								<?php
 								require_once __DIR__ . '/components/pregnant_woman.php'; ?>
 							</div>
-
 
 							<div class="tab-pane fade" id="v-pregnant-woman2" role="tabpanel"
 								aria-labelledby="v-pregnant-woman2-tab" style="height: 320px;">
@@ -422,9 +374,6 @@ include __DIR__ . '/php/fun-opd.php';
 								<?php
 								require_once __DIR__ . '/components/support.php'; ?>
 							</div>
-
-
-
 							<div class="tab-pane fade" id="v-GroupName7Div" role="tabpanel"
 								aria-labelledby="v-GroupName7Div-tab" style="height: 320px;">
 								<?php
@@ -434,12 +383,12 @@ include __DIR__ . '/php/fun-opd.php';
 								aria-labelledby="v-GroupName8Div-tab" style="height: 320px;">
 								<?php
 								require_once __DIR__ . '/components/observation.php'; ?>
-							</div><!-- Hidden current entry id (set after first insert) 
+							</div>
 
 							<div class="tab-pane fade" id="v-pills-settings" role="tabpanel"
 								aria-labelledby="v-pills-settings-tab" style="height: 320px; ">...</div>
 							<div class="border border-danger mt-5 shadow rounded ">
-								<?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>-->
+								<?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
 							</div>
 						</div>
 					</div>
@@ -453,7 +402,7 @@ include __DIR__ . '/php/fun-opd.php';
 <script src="../app/views/js/manage_orders.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-	document.addEventListener('DOMContentLoaded', function () {
+	document.addEventListener('DOMContentLoaded', function() {
 		const tabButtons = document.querySelectorAll('#v-pills-tab button');
 		const tabContent = document.getElementById('v-pills-tabContent');
 		const urlParams = new URLSearchParams(window.location.search);
@@ -506,7 +455,7 @@ include __DIR__ . '/php/fun-opd.php';
 
 		// Add event listener for tab clicks
 		tabButtons.forEach(button => {
-			button.addEventListener('click', function () {
+			button.addEventListener('click', function() {
 				const targetTabId = this.getAttribute('data-bs-target').substring(1); // remove #
 				localStorage.setItem('activeTabId', targetTabId);
 			});
