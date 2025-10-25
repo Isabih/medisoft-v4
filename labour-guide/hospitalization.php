@@ -553,6 +553,8 @@ const membranesSelect = document.getElementById('membranesSelect');
 const ruptureDetails  = document.getElementById('ruptureDetails');
 const examModalEl     = document.getElementById('examModal');
 const examModal       = new bootstrap.Modal(examModalEl);
+const examTitleEl     = document.getElementById('examModalLabel');
+const addExamBtn      = document.getElementById('addExamBtn');
 
 /* ===========================================================
    DOM refs – Surveillance
@@ -563,6 +565,14 @@ const membranesSelect2  = document.getElementById('membranesSelect2');
 const ruptureDetails2   = document.getElementById('ruptureDetails2');
 const survModalEl       = document.getElementById('survModal');
 const survModal         = new bootstrap.Modal(survModalEl);
+const survTitleEl       = document.getElementById('survModalLabel');
+const addSurvBtn        = document.getElementById('addSurvBtn');
+
+/* ===========================================================
+   Edit state trackers
+   =========================================================== */
+let currentEditGyneId = null;  // stores the item.id if editing, else null
+let currentEditSurvId = null;
 
 /* ===========================================================
    Show/hide rupture sections
@@ -574,7 +584,7 @@ membranesSelect.addEventListener('change',  toggleRuptureDetails);
 membranesSelect2.addEventListener('change', toggleRuptureDetails2);
 
 /* ===========================================================
-   Row builders
+   Row builders (with Edit/Delete actions)
    =========================================================== */
 const gyneRow = (exam, index) => `
   <tr data-id="${exam.id}">
@@ -585,7 +595,8 @@ const gyneRow = (exam, index) => `
     <td>${exam.duration ?? ''}</td>
     <td>${exam.num10 ?? ''}</td>
     <td>${exam.membranes ?? ''}</td>
-    <td>
+    <td class="text-nowrap">
+      <button type="button" class="btn btn-sm btn-outline-primary js-edit-gyne">Edit</button>
       <button type="button" class="btn btn-sm btn-outline-danger js-delete-gyne">Delete</button>
     </td>
   </tr>`;
@@ -600,7 +611,8 @@ const survRow = (rec, index) => `
     <td>${rec.temp ?? ''}</td>
     <td>${rec.pulse ?? ''}</td>
     <td>${rec.membranes ?? ''}</td>
-    <td>
+    <td class="text-nowrap">
+      <button type="button" class="btn btn-sm btn-outline-primary js-edit-surv">Edit</button>
       <button type="button" class="btn btn-sm btn-outline-danger js-delete-surv">Delete</button>
     </td>
   </tr>`;
@@ -618,37 +630,128 @@ function renderSurv() {
 }
 
 /* ===========================================================
-   Deletes (event delegation)
+   Helpers to fill/clear forms (Gyne / Surv)
+   =========================================================== */
+function clearGyneForm() {
+  examForm.reset();
+  toggleRuptureDetails();
+}
+function fillGyneForm(item) {
+  examForm.querySelector('[name="sfh"]').value  = item.sfh ?? '';
+  examForm.querySelector('[name="fhr"]').value  = item.fhr ?? '';
+  examForm.querySelector('[name="duration"]').value = item.duration ?? '';
+  examForm.querySelector('[name="num10"]').value    = item.num10 ?? '';
+  examForm.querySelector('[name="membranes"]').value = item.membranes ?? '';
+  toggleRuptureDetails();
+  examForm.querySelector('[name="amniotic_color"]').value    = item.amniotic_color ?? '';
+  examForm.querySelector('[name="rupture_time"]').value      = item.rupture_time ?? '';
+  examForm.querySelector('[name="amniotic_odor"]').value     = item.amniotic_odor ?? '';
+  examForm.querySelector('[name="amniotic_quantity"]').value = item.amniotic_quantity ?? '';
+  examForm.querySelector('[name="inspection"]').value        = item.inspection ?? '';
+  examForm.querySelector('[name="subpubic"]').value          = item.subpubic ?? '';
+  examForm.querySelector('[name="cervical_position"]').value = item.cervical_position ?? '';
+  examForm.querySelector('[name="head_descent"]').value      = item.head_descent ?? '';
+  examForm.querySelector('[name="cervical_consistency"]').value = item.cervical_consistency ?? '';
+  examForm.querySelector('[name="molding"]').value           = item.molding ?? '';
+  examForm.querySelector('[name="dilatation"]').value        = item.dilatation ?? '';
+  examForm.querySelector('[name="promontory"]').value        = item.promontory ?? '';
+  examForm.querySelector('[name="foetus_presentation"]').value = item.foetus_presentation ?? '';
+  examForm.querySelector('[name="coccygeal_mobility"]').value  = item.coccygeal_mobility ?? '';
+}
+
+function clearSurvForm() {
+  survForm.reset();
+  toggleRuptureDetails2();
+}
+function fillSurvForm(item) {
+  survForm.querySelector('[name="done_on"]').value = item.done_on ?? '';
+  survForm.querySelector('[name="bp_sys"]').value  = item.bp_sys ?? '';
+  survForm.querySelector('[name="bp_dia"]').value  = item.bp_dia ?? '';
+  survForm.querySelector('[name="temp"]').value    = item.temp ?? '';
+  survForm.querySelector('[name="pulse"]').value   = item.pulse ?? '';
+  survForm.querySelector('[name="membranes"]').value = item.membranes ?? '';
+  toggleRuptureDetails2();
+  survForm.querySelector('[name="amniotic_color"]').value    = item.amniotic_color ?? '';
+  survForm.querySelector('[name="rupture_time"]').value      = item.rupture_time ?? '';
+  survForm.querySelector('[name="amniotic_odor"]').value     = item.amniotic_odor ?? '';
+  survForm.querySelector('[name="amniotic_quantity"]').value = item.amniotic_quantity ?? '';
+}
+
+/* ===========================================================
+   Event delegation: Delete + Edit buttons
    =========================================================== */
 examTableBody.addEventListener('click', (e) => {
-  const btn = e.target.closest('.js-delete-gyne');
-  if (!btn) return;
-  const tr = btn.closest('tr');
-  const id = tr?.getAttribute('data-id');
-  const items = getJson(keyGyne(patientId)).filter(x => String(x.id) !== String(id));
-  setJson(keyGyne(patientId), items);
-  renderGyne();
+  const tr  = e.target.closest('tr');
+  const id  = tr?.getAttribute('data-id');
+
+  // Delete
+  if (e.target.closest('.js-delete-gyne')) {
+    const items = getJson(keyGyne(patientId)).filter(x => String(x.id) !== String(id));
+    setJson(keyGyne(patientId), items);
+    renderGyne();
+    return;
+  }
+
+  // Edit
+  if (e.target.closest('.js-edit-gyne')) {
+    const items = getJson(keyGyne(patientId));
+    const item  = items.find(x => String(x.id) === String(id));
+    if (!item) return;
+    currentEditGyneId = item.id;
+    fillGyneForm(item);
+    examTitleEl.textContent = 'Edit Gynecological Exam';
+    examModal.show();
+  }
 });
 
 survTableBody.addEventListener('click', (e) => {
-  const btn = e.target.closest('.js-delete-surv');
-  if (!btn) return;
-  const tr = btn.closest('tr');
-  const id = tr?.getAttribute('data-id');
-  const items = getJson(keySurv(patientId)).filter(x => String(x.id) !== String(id));
-  setJson(keySurv(patientId), items);
-  renderSurv();
+  const tr  = e.target.closest('tr');
+  const id  = tr?.getAttribute('data-id');
+
+  // Delete
+  if (e.target.closest('.js-delete-surv')) {
+    const items = getJson(keySurv(patientId)).filter(x => String(x.id) !== String(id));
+    setJson(keySurv(patientId), items);
+    renderSurv();
+    return;
+  }
+
+  // Edit
+  if (e.target.closest('.js-edit-surv')) {
+    const items = getJson(keySurv(patientId));
+    const item  = items.find(x => String(x.id) === String(id));
+    if (!item) return;
+    currentEditSurvId = item.id;
+    fillSurvForm(item);
+    survTitleEl.textContent = 'Edit Maternity Surveillance Record';
+    survModal.show();
+  }
 });
 
 /* ===========================================================
-   Saves
+   Add buttons reset to "Add" mode
+   =========================================================== */
+addExamBtn.addEventListener('click', () => {
+  currentEditGyneId = null;
+  examTitleEl.textContent = 'Add Gynecological Exam';
+  clearGyneForm();
+});
+
+addSurvBtn.addEventListener('click', () => {
+  currentEditSurvId = null;
+  survTitleEl.textContent = 'Add Maternity Surveillance Record';
+  clearSurvForm();
+});
+
+/* ===========================================================
+   Form Saves (Add or Edit)
    =========================================================== */
 examForm.addEventListener('submit', (e) => {
   e.preventDefault();
   const fd = new FormData(examForm);
 
   const item = {
-    id: Date.now(),
+    id: currentEditGyneId ?? Date.now(),
     sfh:  fd.get('sfh')?.trim() || null,
     fhr:  fd.get('fhr')?.trim() || null,
     duration: fd.get('duration') || null,
@@ -678,12 +781,15 @@ examForm.addEventListener('submit', (e) => {
   }
 
   const items = getJson(keyGyne(patientId));
-  items.push(item);
-  setJson(keyGyne(patientId), items);
+  const idx   = items.findIndex(x => String(x.id) === String(item.id));
+  if (idx >= 0) items[idx] = item; // update
+  else items.push(item);           // add
 
+  setJson(keyGyne(patientId), items);
   renderGyne();
-  examForm.reset();
-  toggleRuptureDetails();
+
+  currentEditGyneId = null;
+  clearGyneForm();
   examModal.hide();  // close modal after save
 });
 
@@ -692,7 +798,7 @@ survForm.addEventListener('submit', (e) => {
   const fd = new FormData(survForm);
 
   const rec = {
-    id: Date.now(),
+    id: currentEditSurvId ?? Date.now(),
     done_on: fd.get('done_on') || null,
     bp_sys:  fd.get('bp_sys')  || null,
     bp_dia:  fd.get('bp_dia')  || null,
@@ -712,12 +818,15 @@ survForm.addEventListener('submit', (e) => {
   }
 
   const items = getJson(keySurv(patientId));
-  items.push(rec);
-  setJson(keySurv(patientId), items);
+  const idx   = items.findIndex(x => String(x.id) === String(rec.id));
+  if (idx >= 0) items[idx] = rec; // update
+  else items.push(rec);           // add
 
+  setJson(keySurv(patientId), items);
   renderSurv();
-  survForm.reset();
-  toggleRuptureDetails2();
+
+  currentEditSurvId = null;
+  clearSurvForm();
   survModal.hide(); // close modal after save
 });
 
@@ -747,8 +856,10 @@ function setupConditionalFields() {
   });
 }
 
+/* ===========================================================
+   Initial render & UI init
+   =========================================================== */
 document.addEventListener('DOMContentLoaded', () => {
-  // Initial renders
   renderGyne();
   renderSurv();
 
