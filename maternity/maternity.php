@@ -216,6 +216,11 @@ include 'php/fun-opd.php';
                 type="button" role="tab" aria-controls="v-discharge" aria-selected="false">
                 Discharge
               </button>
+            <!--progress Note-->
+              <button class="nav-link mb-1" id="v-pronote-tab" data-bs-toggle="pill" data-bs-target="#v-pronote"
+                type="button" role="tab" aria-controls="v-pronote" aria-selected="false">
+                progress Note
+              </button>
 
               <div id="fpFeedFeedback" class="mini-feedback mt-2"></div>
             </div>
@@ -266,6 +271,10 @@ include 'php/fun-opd.php';
                 style="height: auto;">
                 <section class="questions"><?php include '../labour-guide/postnatal.php' ?></section>
               </div>
+              <div class="tab-pane fade" id="v-pronote" role="tabpanel" aria-labelledby="v-pronote-tab"
+                style="height: auto;">
+                <section class="questions"><?php include '../labour-guide/progress_note.php' ?></section>
+                </div>
               <div class="border border-danger mt-5 shadow rounded">
                 <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
               </div>
