@@ -98,6 +98,8 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
       </table>
 
       <button id="showNewbornFormBtn" class="btn btn-primary btn-sm mt-2">Add Row</button>
+      <input type="hidden" id="patient_id" value="<?= htmlspecialchars($patient_id ?? '') ?>">
+
 
       <!-- Hidden input to store JSON data -->
       <input type="hidden" id="newborn_json" name="newborn_json"
@@ -367,42 +369,196 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
         </div>
       </div>
 
-      <script>
-        document.addEventListener('DOMContentLoaded', function () {
-          const nbState = document.getElementById('nb_state');
-          const conditionContainer = document.getElementById('conditionAtBirthContainer');
-          const deathContainer = document.getElementById('deathWithin30MinContainer');
 
-          nbState.addEventListener('change', function () {
-            if (this.value === 'stillborn') {
-              conditionContainer.style.display = 'block';
-              deathContainer.style.display = 'block';
-            } else {
-              conditionContainer.style.display = 'none';
-              deathContainer.style.display = 'none';
-            }
-          });
-        });
-      </script>
 
 
     </div>
 
     <script>
       document.addEventListener('DOMContentLoaded', () => {
+        // ---------- Storage namespace ----------
+        const patientId = document.getElementById('patient_id')?.value || 'unknown';
+        const STORAGE_KEY = (pid) => `newborns::${pid}`;
+
+        const getNewborns = () => {
+          try { return JSON.parse(localStorage.getItem(STORAGE_KEY(patientId))) || []; }
+          catch { return []; }
+        };
+        const setNewborns = (arr) => {
+          localStorage.setItem(STORAGE_KEY(patientId), JSON.stringify(arr || []));
+        };
+
+        // ---------- DOM refs ----------
         const showBtn = document.getElementById('showNewbornFormBtn');
         const cancelBtn = document.getElementById('cancelNewbornFormBtn');
         const formDiv = document.getElementById('newbornAddForm');
         const saveBtn = document.getElementById('saveNewbornRecordBtn');
         const tableBody = document.getElementById('newbornTableBody');
-        const hiddenInput = document.getElementById('newborn_json');
         const formTitle = document.getElementById('formTitle');
+        const seedInput = document.getElementById('newborn_json'); // PHP seed
 
-        const fields = ['nb_no', 'nb_names', 'nb_sex', 'nb_state', 'nb_height', 'nb_weight'];
+        // form fields
+        const f = {
+          nb_no: document.getElementById('nb_no'),
+          nb_names: document.getElementById('nb_names'),
+          nb_sex: document.getElementById('nb_sex'),
+          nb_state: document.getElementById('nb_state'),
+          nb_height: document.getElementById('nb_height'),
+          nb_weight: document.getElementById('nb_weight'),
+          // optional/extra fields (kept for completeness; stored but not shown in table)
+          delivery_time: document.getElementById('delivery_time'),
+          patient_name: document.getElementById('patient_name'),
+          nb_birth_weight: document.getElementById('nb_birth_weight'),
+          nb_head_circumference: document.getElementById('nb_head_circumference'),
+          apgar_1: document.getElementById('apgar_1'),
+          apgar_5: document.getElementById('apgar_5'),
+          apgar_10: document.getElementById('apgar_10'),
+          outcome_live: document.getElementById('outcome_live'),
+          cry_birth: document.getElementById('cry_birth'),
+          resuscitation: document.getElementById('resuscitation'),
+          resuscitated: document.getElementById('resuscitated'),
+          congenital_malformations: document.getElementById('congenital_malformations'),
+          congenital_specify: document.getElementById('congenital_specify'),
+          cleft: document.getElementById('cleft'),
+          breastfed: document.getElementById('breastfed'),
+          vitamin_k: document.getElementById('vitamin_k'),
+          observation: document.getElementById('observation'),
+          cry: document.getElementById('cry'),
+          condition_at_birth: document.getElementById('condition_at_birth'),
+          death_within_30min: document.getElementById('death_within_30min')
+        };
 
+        // conditional sections already present in your markup
+        const conditionContainer = document.getElementById('conditionAtBirthContainer');
+        const deathContainer = document.getElementById('deathWithin30MinContainer');
+        const congenitalSelect = document.getElementById('congenital_malformations');
+        const congenitalSpecifyContainer = document.getElementById('congenitalSpecifyContainer');
+
+        // ---------- helpers ----------
         let editIndex = null;
 
-        // Show add form
+        const clearForm = () => {
+          Object.values(f).forEach(el => { if (el) el.value = ''; });
+          // reset select defaults (optional)
+          ['nb_sex', 'nb_state', 'outcome_live', 'cry_birth', 'resuscitation', 'resuscitated', 'congenital_malformations',
+            'cleft', 'breastfed', 'vitamin_k', 'observation', 'cry', 'death_within_30min', 'condition_at_birth'
+          ].forEach(k => { if (f[k]) f[k].value = ''; });
+
+          // hide conditional blocks
+          if (conditionContainer) conditionContainer.style.display = 'none';
+          if (deathContainer) deathContainer.style.display = 'none';
+          if (congenitalSpecifyContainer) congenitalSpecifyContainer.style.display = 'none';
+        };
+
+        const fillForm = (r) => {
+          f.nb_no.value = r.newborn_no ?? '';
+          f.nb_names.value = r.newborn_names ?? '';
+          f.nb_sex.value = r.newborn_sex ?? '';
+          f.nb_state.value = r.newborn_state ?? '';
+          f.nb_height.value = r.newborn_height_cm ?? '';
+          f.nb_weight.value = r.newborn_weight_kg ?? '';
+
+          // extra fields
+          if (f.delivery_time) f.delivery_time.value = r.delivery_time ?? '';
+          if (f.patient_name) f.patient_name.value = r.patient_name ?? '';
+          if (f.nb_birth_weight) f.nb_birth_weight.value = r.nb_birth_weight ?? '';
+          if (f.nb_head_circumference) f.nb_head_circumference.value = r.nb_head_circumference ?? '';
+          if (f.apgar_1) f.apgar_1.value = r.apgar_1 ?? '';
+          if (f.apgar_5) f.apgar_5.value = r.apgar_5 ?? '';
+          if (f.apgar_10) f.apgar_10.value = r.apgar_10 ?? '';
+          if (f.outcome_live) f.outcome_live.value = r.outcome_live ?? '';
+          if (f.cry_birth) f.cry_birth.value = r.cry_birth ?? '';
+          if (f.resuscitation) f.resuscitation.value = r.resuscitation ?? '';
+          if (f.resuscitated) f.resuscitated.value = r.resuscitated ?? '';
+          if (f.congenital_malformations) f.congenital_malformations.value = r.congenital_malformations ?? '';
+          if (f.congenital_specify) f.congenital_specify.value = r.congenital_specify ?? '';
+          if (f.cleft) f.cleft.value = r.cleft ?? '';
+          if (f.breastfed) f.breastfed.value = r.breastfed ?? '';
+          if (f.vitamin_k) f.vitamin_k.value = r.vitamin_k ?? '';
+          if (f.observation) f.observation.value = r.observation ?? '';
+          if (f.cry) f.cry.value = r.cry ?? '';
+          if (f.condition_at_birth) f.condition_at_birth.value = r.condition_at_birth ?? '';
+          if (f.death_within_30min) f.death_within_30min.value = r.death_within_30min ?? '';
+
+          // show/hide stillborn specifics
+          toggleStillborn();
+          // show/hide congenital specify
+          toggleCongenitalSpecify();
+        };
+
+        const toRecord = () => {
+          return {
+            // table columns
+            newborn_no: (f.nb_no.value || '').trim(),
+            newborn_names: (f.nb_names.value || '').trim(),
+            newborn_sex: f.nb_sex.value || '',
+            newborn_state: f.nb_state.value || '',
+            newborn_height_cm: (f.nb_height.value || '').trim(),
+            newborn_weight_kg: (f.nb_weight.value || '').trim(),
+            // extra fields
+            delivery_time: f.delivery_time?.value || '',
+            patient_name: f.patient_name?.value || '',
+            nb_birth_weight: f.nb_birth_weight?.value || '',
+            nb_head_circumference: f.nb_head_circumference?.value || '',
+            apgar_1: f.apgar_1?.value || '',
+            apgar_5: f.apgar_5?.value || '',
+            apgar_10: f.apgar_10?.value || '',
+            outcome_live: f.outcome_live?.value || '',
+            cry_birth: f.cry_birth?.value || '',
+            resuscitation: f.resuscitation?.value || '',
+            resuscitated: f.resuscitated?.value || '',
+            congenital_malformations: f.congenital_malformations?.value || '',
+            congenital_specify: f.congenital_specify?.value || '',
+            cleft: f.cleft?.value || '',
+            breastfed: f.breastfed?.value || '',
+            vitamin_k: f.vitamin_k?.value || '',
+            observation: f.observation?.value || '',
+            cry: f.cry?.value || '',
+            condition_at_birth: f.condition_at_birth?.value || '',
+            death_within_30min: f.death_within_30min?.value || ''
+          };
+        };
+
+        const rowHtml = (r) => `
+    <td>${r.newborn_no || ''}</td>
+    <td>${r.newborn_names || ''}</td>
+    <td>${r.newborn_sex || ''}</td>
+    <td>${r.newborn_state || ''}</td>
+    <td>${r.newborn_height_cm || ''}</td>
+    <td>${r.newborn_weight_kg || ''}</td>
+  `;
+
+        const renderTable = () => {
+          const data = getNewborns();
+          tableBody.innerHTML = '';
+          data.forEach((rec, i) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = rowHtml(rec);
+            // click to edit
+            tr.addEventListener('click', () => {
+              editIndex = i;
+              formTitle.textContent = 'Edit Newborn Record';
+              fillForm(rec);
+              formDiv.style.display = 'block';
+              showBtn.style.display = 'none';
+            });
+            tableBody.appendChild(tr);
+          });
+        };
+
+        // ---------- seed from PHP once if LS empty ----------
+        (function seedFromPhpIfEmpty() {
+          const existing = getNewborns();
+          if (existing.length) return;
+          try {
+            const phpData = seedInput?.value ? JSON.parse(seedInput.value) : [];
+            if (Array.isArray(phpData) && phpData.length) {
+              setNewborns(phpData);
+            }
+          } catch (_) { /* ignore */ }
+        })();
+
+        // ---------- UI: show/cancel form ----------
         showBtn.addEventListener('click', () => {
           formTitle.textContent = 'Add Newborn Record';
           editIndex = null;
@@ -411,71 +567,31 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
           showBtn.style.display = 'none';
         });
 
-        // Cancel form
         cancelBtn.addEventListener('click', () => {
           formDiv.style.display = 'none';
           showBtn.style.display = 'inline-block';
           editIndex = null;
         });
 
-        // Clear form inputs
-        function clearForm() {
-          fields.forEach(id => {
-            document.getElementById(id).value = '';
-          });
-        }
-
-        // Fill form with data
-        function fillForm(record) {
-          document.getElementById('nb_no').value = record.newborn_no || '';
-          document.getElementById('nb_names').value = record.newborn_names || '';
-          document.getElementById('nb_sex').value = record.newborn_sex || '';
-          document.getElementById('nb_state').value = record.newborn_state || '';
-          document.getElementById('nb_height').value = record.newborn_height_cm || '';
-          document.getElementById('nb_weight').value = record.newborn_weight_kg || '';
-        }
-
-        // Render a row for the table
-        function renderRow(record) {
-          return `
-        <td>${record.newborn_no || ''}</td>
-        <td>${record.newborn_names || ''}</td>
-        <td>${record.newborn_sex || ''}</td>
-        <td>${record.newborn_state || ''}</td>
-        <td>${record.newborn_height_cm || ''}</td>
-        <td>${record.newborn_weight_kg || ''}</td>
-      `;
-        }
-
-        // Save button handler
+        // ---------- Save (add or update) ----------
         saveBtn.addEventListener('click', () => {
-          const record = {
-            newborn_no: document.getElementById('nb_no').value.trim(),
-            newborn_names: document.getElementById('nb_names').value.trim(),
-            newborn_sex: document.getElementById('nb_sex').value,
-            newborn_state: document.getElementById('nb_state').value,
-            newborn_height_cm: document.getElementById('nb_height').value.trim(),
-            newborn_weight_kg: document.getElementById('nb_weight').value.trim(),
-          };
-
-          let data = hiddenInput.value ? JSON.parse(hiddenInput.value) : [];
+          const rec = toRecord();
+          const data = getNewborns();
 
           if (editIndex !== null) {
-            // update
-            data[editIndex] = record;
-            const tr = tableBody.children[editIndex];
-            tr.innerHTML = renderRow(record);
+            data[editIndex] = rec;
           } else {
-            // add new
-            data.push(record);
-            const newRow = document.createElement('tr');
-            newRow.innerHTML = renderRow(record);
-            tableBody.appendChild(newRow);
-            attachRowClick(newRow, data.length - 1);
+            data.push(rec);
           }
 
-          hiddenInput.value = JSON.stringify(data);
-          hiddenInput.dispatchEvent(new Event('change'));
+          setNewborns(data);
+          renderTable();
+
+          // keep hidden input in sync only if you still need it server-side later
+          if (seedInput) {
+            seedInput.value = JSON.stringify(data);
+            seedInput.dispatchEvent(new Event('change'));
+          }
 
           clearForm();
           formDiv.style.display = 'none';
@@ -483,26 +599,34 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
           editIndex = null;
         });
 
-        // Attach click event to row for editing
-        function attachRowClick(row, index) {
-          row.addEventListener('click', () => {
-            let data = hiddenInput.value ? JSON.parse(hiddenInput.value) : [];
-            if (!data[index]) return;
-
-            editIndex = index;
-            formTitle.textContent = 'Edit Newborn Record';
-            fillForm(data[index]);
-            formDiv.style.display = 'block';
-            showBtn.style.display = 'none';
-          });
+        // ---------- conditionals ----------
+        function toggleStillborn() {
+          if (!f.nb_state) return;
+          const isStillborn = f.nb_state.value === 'stillborn';
+          if (conditionContainer) conditionContainer.style.display = isStillborn ? 'block' : 'none';
+          if (deathContainer) deathContainer.style.display = isStillborn ? 'block' : 'none';
+          if (!isStillborn) {
+            if (f.condition_at_birth) f.condition_at_birth.value = '';
+            if (f.death_within_30min) f.death_within_30min.value = '';
+          }
+        }
+        function toggleCongenitalSpecify() {
+          if (!congenitalSelect || !congenitalSpecifyContainer) return;
+          const show = congenitalSelect.value === 'yes';
+          congenitalSpecifyContainer.style.display = show ? 'block' : 'none';
+          if (!show && f.congenital_specify) f.congenital_specify.value = '';
         }
 
-        // Attach to existing rows on page load
-        Array.from(tableBody.children).forEach((row, i) => {
-          attachRowClick(row, i);
-        });
+        if (f.nb_state) f.nb_state.addEventListener('change', toggleStillborn);
+        if (congenitalSelect) congenitalSelect.addEventListener('change', toggleCongenitalSpecify);
+
+        // ---------- initial render ----------
+        renderTable();
+        toggleStillborn();
+        toggleCongenitalSpecify();
       });
     </script>
+
 
   </div>
   <div class="card mb-4">
