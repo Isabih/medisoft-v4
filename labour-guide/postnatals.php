@@ -51,17 +51,23 @@
 					</tr>
 				</thead>
 				<tbody>
+					<?php function mother_exam($complaint){ ?>
 					<tr>
 						<td><input type="number" class="form-control"></td>
+						<td><input type="text" class="form-control" value="<?=$complaint?>"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
 					</tr>
+					<?php } 
+					mother_exam('Conslttation Date');
+					
+					?>
 				</tbody>
 			</table>
-			<button class="add-row-btn" onclick="addRow('Table6')">Add Row</button>
+		
 	</div>
 </div>
 
@@ -85,18 +91,25 @@
 					</tr>
 				</thead>
 				<tbody>
+					<?php function vital_sign($complaint){ ?>
 					<tr>
 						<td><input type="number" class="form-control"></td>
+						<td><input type="text" class="form-control" value="<?=$complaint?>"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
-                        <td><input type="text" class="form-control"></td>
 					</tr>
+					<?php } 
+					vital_sign('Weight');
+					vital_sign('Pulse');
+					vital_sign('Blood Pressure');
+					vital_sign('Temperature');
+					?>
 				</tbody>
 			</table>
-			<button class="add-row-btn" onclick="addRow('Table7')">Add Row</button>
+			
 	</div></div>
 
 
@@ -119,18 +132,25 @@
 					</tr>
 				</thead>
 				<tbody>
+					<?php function general_state($complaint){ ?>
 					<tr>
 						<td><input type="number" class="form-control"></td>
+						<td><input type="text" class="form-control" value="<?=$complaint?>"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
-                        <td><input type="text" class="form-control"></td>
 					</tr>
+					<?php } 
+					general_state('Psychological state');
+					general_state('The breasts/lactation');
+					general_state('condition of the lower limbs');
+					general_state('coloration of the conjunctiva');
+					?>
 				</tbody>
 			</table>
-			<button class="add-row-btn" onclick="addRow('Table8')">Add Row</button>
+			
 	</div></div>
 
 
@@ -154,18 +174,25 @@
 					</tr>
 				</thead>
 				<tbody>
+					<?php function abdominal_exam($complaint){ ?>
 					<tr>
 						<td><input type="number" class="form-control"></td>
+						<td><input type="text" class="form-control" value="<?=$complaint?>"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
-                        <td><input type="text" class="form-control"></td>
 					</tr>
+					<?php } 
+					abdominal_exam('uterus');
+					abdominal_exam('Abdominal wall');
+					abdominal_exam('Organomegaly');
+					
+					?>
 				</tbody>
 			</table>
-			<button class="add-row-btn" onclick="addRow('Table9')">Add Row</button>
+			
 	</div>
 </div>
 
@@ -188,18 +215,29 @@
 					</tr>
 				</thead>
 				<tbody>
+					<?php function genital_exam($complaint){ ?>
 					<tr>
 						<td><input type="number" class="form-control"></td>
+						<td><input type="text" class="form-control" value="<?=$complaint?>"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
-                        <td><input type="text" class="form-control"></td>
 					</tr>
+					<?php } 
+					genital_exam('Lochia');
+					genital_exam('search for genital prolapse');
+					genital_exam('presence of danger signs');
+					genital_exam('urinary incontinence');
+					genital_exam('perineal scar');
+					
+
+					?>
+				</tbody>
 				</tbody>
 			</table>
-			<button class="add-row-btn" onclick="addRow('Table10')">Add Row</button>
+			
 	</div>
 </div>
 
@@ -222,29 +260,30 @@
 					</tr>
 				</thead>
 				<tbody>
+					<?php function screening($complaint){ ?>
 					<tr>
 						<td><input type="number" class="form-control"></td>
+						<td><input type="text" class="form-control" value="<?=$complaint?>"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
-                        <td><input type="text" class="form-control"></td>
 					</tr>
+					<?php } 
+					screening('Anemia (Hb value)');
+					screening('MUAC');
+					screening('Iron /folic acid supplementation');
+	
+					
+
+					?>
 				</tbody>
 			</table>
-			<button class="add-row-btn" onclick="addRow('Table11')">Add Row</button>
+			
 	</div>
 
 
 
-    <script>
-function addRow(tableId) {
-  const table = document.getElementById(tableId).getElementsByTagName('tbody')[0];
-  const newRow = table.rows[0].cloneNode(true);
-  newRow.querySelectorAll('input').forEach(input => input.value = '');
-  table.appendChild(newRow);
-}
-</script>
 </body>
 </html>
