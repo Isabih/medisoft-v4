@@ -447,7 +447,8 @@
 
 					<div class="modal-footer">
 						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-						<button type="submit" form="examForm" class="btn btn-success">Save</button>
+						<button type="submit" form="examForm" class="btn btn-success"
+							data-bs-dismiss="modal">Save</button>
 					</div>
 				</div>
 			</div>
@@ -519,145 +520,145 @@
 									<input type="number" class="form-control" name="fhr" placeholder="fhr">
 								</div>
 
-								<!-- ===================== STATE OF MEMBRANES ===================== -->
-								<div class="card-header mt-3">
-									<h6 class="mb-0">State of Membranes</h6>
-								</div>
-
-								<div class="col-md-4">
-									<label class="form-label">State of Membranes</label>
-									<select class="form-control" name="membranes" id="membranesSelect2">
-										<option value="">Select</option>
-										<option value="Intact">Intact</option>
-										<option value="Ruptured">Ruptured</option>
-									</select>
+								<div class="modal-footer">
+									<button type="button" class="btn btn-secondary"
+										data-bs-dismiss="modal">Cancel</button>
+									<button type="submit" form="survForm" class="btn btn-success"
+										data-bs-dismiss="modal">Save</button>
 								</div>
 							</div>
-
-							<!-- Rupture Details -->
-							<div id="ruptureDetails2" class="row g-3 mt-2" style="display:none;">
-								<div class="col-md-6">
-									<label class="form-label">Color of Amniotic Liquid</label>
-									<select class="form-control" name="amniotic_color">
-										<option value="">Select</option>
-										<option>Clear</option>
-										<option>Meconium</option>
-										<option>Blood</option>
-									</select>
-								</div>
-								<div class="col-md-6">
-									<label class="form-label">Date & Time of Membrane Rupture</label>
-									<input type="datetime-local" class="form-control" name="rupture_time">
-								</div>
-								<div class="col-md-6">
-									<label class="form-label">Odor of Amniotic Liquid</label>
-									<select class="form-control" name="amniotic_odor">
-										<option value="">Select</option>
-										<option>Normal / None</option>
-										<option>Foul / Offensive</option>
-										<option>Meconium Odor</option>
-									</select>
-								</div>
-								<div class="col-md-6">
-									<label class="form-label">Quantity of Amniotic Liquid</label>
-									<select class="form-control" name="amniotic_quantity">
-										<option value="">Select</option>
-										<option>Normal</option>
-										<option>Hydraminius</option>
-										<option>Oligaminius</option>
-									</select>
-								</div>
-							</div>
-
-							<!-- ===================== VAGINAL EXAMS ===================== -->
-							<div class="card-header mt-4">
-								<h6 class="mb-0">Vaginal Exams</h6>
-							</div>
-
-							<div class="row g-3 mt-2">
-								<div class="col-md-4">
-									<label class="form-label">Molding / Caput Formation (0–3)</label>
-									<input type="number" class="form-control" name="molding" min="0" max="3"
-										placeholder="0–3">
-								</div>
-								<div class="col-md-4">
-									<label class="form-label">Head Descent (0–5)</label>
-									<input type="number" class="form-control" name="head_descent" min="0" max="5"
-										placeholder="0–5">
-								</div>
-								<div class="col-md-4">
-									<label class="form-label">Cervical Dilation (cm)</label>
-									<input type="number" class="form-control" name="cervical_dilation" step="0.5"
-										placeholder="cm">
-								</div>
-							</div>
-
-							<!-- ===================== UTERINE CONTRACTIONS ===================== -->
-							<div class="card-header mt-4">
-								<h6 class="mb-0">Uterine Contractions</h6>
-							</div>
-
-							<div class="row g-3 mt-2">
-								<div class="col-md-4">
-									<label class="form-label">Frequency (per 10 mins)</label>
-									<input type="number" class="form-control" name="contraction_frequency"
-										placeholder="e.g. 3">
-								</div>
-								<div class="col-md-4">
-									<label class="form-label">Duration (seconds)</label>
-									<input type="number" class="form-control" name="contraction_duration"
-										placeholder="e.g. 40">
-								</div>
-								<div class="col-md-4">
-									<label class="form-label">Intensity</label>
-									<select class="form-control" name="contraction_intensity">
-										<option value="">Select</option>
-										<option>Mild</option>
-										<option>Moderate</option>
-										<option>Strong</option>
-									</select>
-								</div>
-							</div>
-
-							<!-- ===================== OBSERVATION ONLY ===================== -->
-							<div class="card-header mt-4">
-								<h6 class="mb-0">Observation Only</h6>
-							</div>
-
-							<div class="row g-3 mt-2">
-								<div class="col-md-12">
-									<label class="form-label">Observations / Notes</label>
-									<textarea class="form-control" name="observations" rows="3"
-										placeholder="Enter your observations here..."></textarea>
-								</div>
-							</div>
-
-						</form>
-					</div>
-
-
-
-					<div class="modal-footer">
-						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-						<button type="submit" form="survForm" class="btn btn-success">Save</button>
 					</div>
 				</div>
-			</div>
-		</div>
 
-		<!-- Comments -->
-		<div class="card-header d-flex align-items-center justify-content-between">
-			<span>Comments</span>
-		</div>
-		<div class="card-body">
-			<div class="row g-3">
+				<div class="col-md-4">
+					<label class="form-label">State of Membranes</label>
+					<select class="form-control" name="membranes" id="membranesSelect2">
+						<option value="">Select</option>
+						<option value="Intact">Intact</option>
+						<option value="Ruptured">Ruptured</option>
+					</select>
+				</div>
+			</div>
+
+			<!-- Rupture Details -->
+			<div id="ruptureDetails2" class="row g-3 mt-2" style="display:none;">
 				<div class="col-md-6">
-					<label class="form-label">Add a comment</label>
-					<textarea class="form-control autosave" data-field="maternity_comment"
-						rows="3"><?= htmlspecialchars($labor['maternity_comment'] ?? '') ?></textarea>
+					<label class="form-label">Color of Amniotic Liquid</label>
+					<select class="form-control" name="amniotic_color">
+						<option value="">Select</option>
+						<option>Clear</option>
+						<option>Meconium</option>
+						<option>Blood</option>
+					</select>
+				</div>
+				<div class="col-md-6">
+					<label class="form-label">Date & Time of Membrane Rupture</label>
+					<input type="datetime-local" class="form-control" name="rupture_time">
+				</div>
+				<div class="col-md-6">
+					<label class="form-label">Odor of Amniotic Liquid</label>
+					<select class="form-control" name="amniotic_odor">
+						<option value="">Select</option>
+						<option>Normal / None</option>
+						<option>Foul / Offensive</option>
+						<option>Meconium Odor</option>
+					</select>
+				</div>
+				<div class="col-md-6">
+					<label class="form-label">Quantity of Amniotic Liquid</label>
+					<select class="form-control" name="amniotic_quantity">
+						<option value="">Select</option>
+						<option>Normal</option>
+						<option>Hydraminius</option>
+						<option>Oligaminius</option>
+					</select>
 				</div>
 			</div>
+
+			<!-- ===================== VAGINAL EXAMS ===================== -->
+			<div class="card-header mt-4">
+				<h6 class="mb-0">Vaginal Exams</h6>
+			</div>
+
+			<div class="row g-3 mt-2">
+				<div class="col-md-4">
+					<label class="form-label">Molding / Caput Formation (0–3)</label>
+					<input type="number" class="form-control" name="molding" min="0" max="3" placeholder="0–3">
+				</div>
+				<div class="col-md-4">
+					<label class="form-label">Head Descent (0–5)</label>
+					<input type="number" class="form-control" name="head_descent" min="0" max="5" placeholder="0–5">
+				</div>
+				<div class="col-md-4">
+					<label class="form-label">Cervical Dilation (cm)</label>
+					<input type="number" class="form-control" name="cervical_dilation" step="0.5" placeholder="cm">
+				</div>
+			</div>
+
+			<!-- ===================== UTERINE CONTRACTIONS ===================== -->
+			<div class="card-header mt-4">
+				<h6 class="mb-0">Uterine Contractions</h6>
+			</div>
+
+			<div class="row g-3 mt-2">
+				<div class="col-md-4">
+					<label class="form-label">Frequency (per 10 mins)</label>
+					<input type="number" class="form-control" name="contraction_frequency" placeholder="e.g. 3">
+				</div>
+				<div class="col-md-4">
+					<label class="form-label">Duration (seconds)</label>
+					<input type="number" class="form-control" name="contraction_duration" placeholder="e.g. 40">
+				</div>
+				<div class="col-md-4">
+					<label class="form-label">Intensity</label>
+					<select class="form-control" name="contraction_intensity">
+						<option value="">Select</option>
+						<option>Mild</option>
+						<option>Moderate</option>
+						<option>Strong</option>
+					</select>
+				</div>
+			</div>
+
+			<!-- ===================== OBSERVATION ONLY ===================== -->
+			<div class="card-header mt-4">
+				<h6 class="mb-0">Observation Only</h6>
+			</div>
+
+			<div class="row g-3 mt-2">
+				<div class="col-md-12">
+					<label class="form-label">Observations / Notes</label>
+					<textarea class="form-control" name="observations" rows="3"
+						placeholder="Enter your observations here..."></textarea>
+				</div>
+			</div>
+
+			</form>
 		</div>
+
+
+
+		<div class="modal-footer">
+			<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+			<button type="submit" form="survForm" class="btn btn-success">Save</button>
+		</div>
+	</div>
+	</div>
+	</div>
+
+	<!-- Comments -->
+	<div class="card-header d-flex align-items-center justify-content-between">
+		<span>Comments</span>
+	</div>
+	<div class="card-body">
+		<div class="row g-3">
+			<div class="col-md-6">
+				<label class="form-label">Add a comment</label>
+				<textarea class="form-control autosave" data-field="maternity_comment"
+					rows="3"><?= htmlspecialchars($labor['maternity_comment'] ?? '') ?></textarea>
+			</div>
+		</div>
+	</div>
 	</div>
 
 	<!-- Bootstrap JS (single include) -->
