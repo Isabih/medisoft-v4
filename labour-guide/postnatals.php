@@ -91,15 +91,21 @@
 					</tr>
 				</thead>
 				<tbody>
+					<?php function vital_sign($complaint){ ?>
 					<tr>
 						<td><input type="number" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
+						<td><input type="text" class="form-control" value="<?=$complaint?>"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
 						<td><input type="text" class="form-control"></td>
 					</tr>
+					<?php } 
+					vital_sign('Weight');
+					vital_sign('Pulse');
+					vital_sign('Blood Pressure');
+					?>
 				</tbody>
 			</table>
 			<button class="add-row-btn" onclick="addRow('Table7')">Add Row</button>
