@@ -197,11 +197,11 @@
 			<!-- ================== ALLERGY SECTION ================== -->
 			<div class="card mb-4">
 
-			
-			<div class="card-header d-flex align-items-center justify-content-between">
-				<span>Allergies & HBV Result</span>
-			</div>
-				
+
+				<div class="card-header d-flex align-items-center justify-content-between">
+					<span>Allergies & HBV Result</span>
+				</div>
+
 				<div class="card-body">
 					<div class="row g-3">
 
@@ -240,139 +240,374 @@
 								placeholder="Specify the allergy">
 						</div>
 
-				</div>
-			</div>	
-			
-
-			<!-- ================== FAMILY PLANNING SECTION ================== -->
-			<div class="card mb-3">
-				<div class="card-header">
-					<h6 class="mb-0">Family Planning</h6>
+					</div>
 				</div>
 
-				<div class="card-body">
-					<div class="row g-3">
 
-						<!-- Any Family Planning -->
-						<div class="col-md-6">
-							<label for="family_planning" class="form-label">Any Family Planning Methods?</label>
-							<select id="family_planning" class="form-control autosave show-conditional"
-								data-field="family_planning" data-target="which_method_container">
-								<option value="">-- Select --</option>
-								<option value="yes" <?= ($labor['family_planning'] ?? '') === 'yes' ? 'selected' : '' ?>>
-									Yes</option>
-								<option value="no" <?= ($labor['family_planning'] ?? '') === 'no' ? 'selected' : '' ?>>No
-								</option>
-							</select>
-						</div>
+				<!-- ================== FAMILY PLANNING SECTION ================== -->
+				<div class="card mb-3">
+					<div class="card-header">
+						<h6 class="mb-0">Family Planning</h6>
+					</div>
 
-						<!-- If Yes, Which Method -->
-						<div class="col-md-6" id="which_method_container" style="display: none;">
-							<!-- <div class="col-md-6"> -->
-							<label for="which_method" class="form-label">If Yes, Which Method?</label>
-							<select id="which_method" class="form-control autosave show-conditional"
-								data-field="which_method" data-target="which_method_container">
-								<option value="">-- Select --</option>
-								<option value="pills" <?= ($labor['which_method'] ?? '') === 'pills' ? 'selected' : '' ?>>
-									Pills</option>
-								<option value="implants" <?= ($labor['which_method'] ?? '') === 'implants' ? 'selected' : '' ?>>Implants
-								</option>
-								<option value="cycle beads" <?= ($labor['which_method'] ?? '') === 'cycle beads' ? 'selected' : '' ?>>Cycle beads
-								</option>
-								<option value="injectables" <?= ($labor['which_method'] ?? '') === 'injectables' ? 'selected' : '' ?>>Injectables
-								</option>
-								<option value="IUD" <?= ($labor['which_method'] ?? '') === 'IUD' ? 'selected' : '' ?>>IUD
-								</option>
-								<option value="natural method" <?= ($labor['which_method'] ?? '') === 'Natural Method' ? 'selected' : '' ?>>Natural Method
-								</option>
-								<option value="Condom" <?= ($labor['which_method'] ?? '') === 'Condom' ? 'selected' : '' ?>>Condom
-								</option>
-								<option value="CCV" <?= ($labor['which_method'] ?? '') === 'CCV' ? 'selected' : '' ?>>CCV
-								</option>
-								<option value="LAM" <?= ($labor['which_method'] ?? '') === 'LAM' ? 'selected' : '' ?>>LAM
-								</option>
-								<option value="others" <?= ($labor['which_method'] ?? '') === 'others' ? 'selected' : '' ?>>Others
-								</option>
-							</select>
+					<div class="card-body">
+						<div class="row g-3">
+
+							<!-- Any Family Planning -->
+							<div class="col-md-6">
+								<label for="family_planning" class="form-label">Any Family Planning Methods?</label>
+								<select id="family_planning" class="form-control autosave show-conditional"
+									data-field="family_planning" data-target="which_method_container">
+									<option value="">-- Select --</option>
+									<option value="yes" <?= ($labor['family_planning'] ?? '') === 'yes' ? 'selected' : '' ?>>
+										Yes</option>
+									<option value="no" <?= ($labor['family_planning'] ?? '') === 'no' ? 'selected' : '' ?>>
+										No
+									</option>
+								</select>
+							</div>
+
+							<!-- If Yes, Which Method -->
+							<div class="col-md-6" id="which_method_container" style="display: none;">
+								<!-- <div class="col-md-6"> -->
+								<label for="which_method" class="form-label">If Yes, Which Method?</label>
+								<select id="which_method" class="form-control autosave show-conditional"
+									data-field="which_method" data-target="which_method_container">
+									<option value="">-- Select --</option>
+									<option value="pills" <?= ($labor['which_method'] ?? '') === 'pills' ? 'selected' : '' ?>>
+										Pills</option>
+									<option value="implants" <?= ($labor['which_method'] ?? '') === 'implants' ? 'selected' : '' ?>>Implants
+									</option>
+									<option value="cycle beads" <?= ($labor['which_method'] ?? '') === 'cycle beads' ? 'selected' : '' ?>>Cycle beads
+									</option>
+									<option value="injectables" <?= ($labor['which_method'] ?? '') === 'injectables' ? 'selected' : '' ?>>Injectables
+									</option>
+									<option value="IUD" <?= ($labor['which_method'] ?? '') === 'IUD' ? 'selected' : '' ?>>
+										IUD
+									</option>
+									<option value="natural method" <?= ($labor['which_method'] ?? '') === 'Natural Method' ? 'selected' : '' ?>>Natural Method
+									</option>
+									<option value="Condom" <?= ($labor['which_method'] ?? '') === 'Condom' ? 'selected' : '' ?>>Condom
+									</option>
+									<option value="CCV" <?= ($labor['which_method'] ?? '') === 'CCV' ? 'selected' : '' ?>>
+										CCV
+									</option>
+									<option value="LAM" <?= ($labor['which_method'] ?? '') === 'LAM' ? 'selected' : '' ?>>
+										LAM
+									</option>
+									<option value="others" <?= ($labor['which_method'] ?? '') === 'others' ? 'selected' : '' ?>>Others
+									</option>
+								</select>
+							</div>
+
 						</div>
 
 					</div>
+				</div>
+				<!-- Card -->
+				<div class="card mb-3">
+					<div class="card-header d-flex justify-content-between align-items-center">
+						<h6 class="mb-0">Gynecological Exams</h6>
+						<button id="addExamBtn" class="btn btn-sm btn-primary" data-bs-toggle="modal"
+							data-bs-target="#examModal">
+							Add Row
+						</button>
+					</div>
+					<div class="card-body">
+						<table class="table table-bordered table-sm text-center" id="examTable">
+							<thead>
+								<tr>
+									<th><input type="checkbox" /></th>
+									<th>No.</th>
+									<th>SFH</th>
+									<th>FHR</th>
+									<th>Duration (sec)</th>
+									<th>Number in 10 Min</th>
+									<th>State of Membranes</th>
+									<th>Actions</th>
+								</tr>
+							</thead>
+							<tbody></tbody>
+						</table>
+					</div>
+				</div>
 
-				</div>
-			</div>
-			<!-- Card -->
-			<div class="card mb-3">
-				<div class="card-header d-flex justify-content-between align-items-center">
-					<h6 class="mb-0">Gynecological Exams</h6>
-					<button id="addExamBtn" class="btn btn-sm btn-primary" data-bs-toggle="modal"
-						data-bs-target="#examModal">
-						Add Row
-					</button>
-				</div>
-				<div class="card-body">
-					<table class="table table-bordered table-sm text-center" id="examTable">
-						<thead>
-							<tr>
-								<th><input type="checkbox" /></th>
-								<th>No.</th>
-								<th>SFH</th>
-								<th>FHR</th>
-								<th>Duration (sec)</th>
-								<th>Number in 10 Min</th>
-								<th>State of Membranes</th>
-								<th>Actions</th>
-							</tr>
-						</thead>
-						<tbody></tbody>
-					</table>
-				</div>
-			</div>
+				<!-- Modal -->
+				<div class="modal fade" id="examModal" tabindex="-1" aria-labelledby="examModalLabel"
+					aria-hidden="true">
+					<div class="modal-dialog modal-xl modal-dialog-scrollable">
+						<div class="modal-content">
+							<div class="modal-header">
+								<h5 class="modal-title" id="examModalLabel">Add Gynecological Exam</h5>
+								<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+							</div>
+							<div class="modal-body">
+								<form id="examForm">
+									<div class="row g-3">
+										<!-- SFH & FHR -->
+										<div class="col-md-6">
+											<label class="form-label">SFH</label>
+											<input type="text" class="form-control" name="sfh">
+										</div>
+										<div class="col-md-6">
+											<label class="form-label">FHR</label>
+											<input type="text" class="form-control" name="fhr">
+										</div>
 
-			<!-- Modal -->
-			<div class="modal fade" id="examModal" tabindex="-1" aria-labelledby="examModalLabel" aria-hidden="true">
-				<div class="modal-dialog modal-xl modal-dialog-scrollable">
-					<div class="modal-content">
-						<div class="modal-header">
-							<h5 class="modal-title" id="examModalLabel">Add Gynecological Exam</h5>
-							<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+										<!-- Uterine Contractions -->
+										<div class="col-12 mt-3"><strong>Uterine Contractions</strong></div>
+										<div class="col-md-6">
+											<label class="form-label">Duration of each (Seconds)</label>
+											<input type="number" class="form-control" name="duration">
+										</div>
+										<div class="col-md-6">
+											<label class="form-label">Number in 10 Minutes</label>
+											<input type="number" class="form-control" name="num10">
+										</div>
+
+										<!-- State of Membranes -->
+										<div class="col-12 mt-3"><strong>State of Membranes</strong></div>
+										<div class="col-md-6">
+											<label class="form-label">State</label>
+											<select class="form-control" name="membranes" id="membranesSelect">
+												<option value="">Select</option>
+												<option value="Intact">Intact</option>
+												<option value="Ruptured">Ruptured</option>
+											</select>
+										</div>
+
+										<!-- Hidden Rupture Details -->
+										<div id="ruptureDetails" class="row g-3 mt-2" style="display: none;">
+											<div class="col-md-6">
+												<label class="form-label">Color of Amniotic Liquid</label>
+												<select class="form-control" name="amniotic_color">
+													<option value="">Select</option>
+													<option>Clear</option>
+													<option>Meconium</option>
+													<option>Blood</option>
+												</select>
+											</div>
+											<div class="col-md-6">
+												<label class="form-label">Date & Time of Membrane Rupture</label>
+												<input type="datetime-local" class="form-control" name="rupture_time">
+											</div>
+											<div class="col-md-6">
+												<label class="form-label">Odor of Amniotic Liquid</label>
+												<select class="form-control" name="amniotic_odor">
+													<option value="">Select</option>
+													<option>Normal / None</option>
+													<option>Foul / Offensive</option>
+													<option>Meconium Odor</option>
+												</select>
+											</div>
+											<div class="col-md-6">
+												<label class="form-label">Quantity of Amniotic Liquid</label>
+												<select class="form-control" name="amniotic_quantity">
+													<option value="">Select</option>
+													<option>Normal</option>
+													<option>Hydraminius</option>
+													<option>Oligaminius</option>
+												</select>
+											</div>
+										</div>
+
+										<!-- Pelvic Examination -->
+										<div class="col-12 mt-3"><strong>Pelvic Examination</strong></div>
+										<div class="col-md-6">
+											<label class="form-label">Inspection</label>
+											<input type="text" class="form-control" name="inspection">
+										</div>
+										<div class="col-md-6">
+											<label class="form-label">Observe the Subpubic Angle</label>
+											<input type="text" class="form-control" name="subpubic">
+										</div>
+
+										<!-- Vaginal Exams -->
+										<div class="col-12 mt-3"><strong>Vaginal Exams</strong></div>
+										<div class="col-md-6">
+											<label class="form-label">Cervical Position</label>
+											<select class="form-control" name="cervical_position">
+												<option value="">Select</option>
+												<option>Anterior</option>
+												<option>Mid-position</option>
+												<option>Posterior</option>
+											</select>
+										</div>
+										<div class="col-md-6">
+											<label class="form-label">Head Descent (0-5)</label>
+											<input type="number" class="form-control" name="head_descent" min="0"
+												max="5">
+										</div>
+										<div class="col-md-6">
+											<label class="form-label">Cervical Consistency</label>
+											<select class="form-control" name="cervical_consistency">
+												<option value="">Select</option>
+												<option>Soft</option>
+												<option>Medium</option>
+												<option>Firm</option>
+											</select>
+										</div>
+										<div class="col-md-6">
+											<label class="form-label">Molding / Caput Formation (0-3)</label>
+											<input type="number" class="form-control" name="molding" min="0" max="3">
+										</div>
+										<div class="col-md-6">
+											<label class="form-label">Cervical Dilatation (cm)</label>
+											<input type="number" class="form-control" name="dilatation" step="0.1">
+										</div>
+										<div class="col-md-6">
+											<label class="form-label">Sacral Promontory</label>
+											<input type="text" class="form-control" name="promontory">
+										</div>
+										<div class="col-md-6">
+
+											<label class="form-label">Foetus Presentation</label>
+											<select class="form-control" name="foetus_presentation">
+												<option value="">Select</option>
+												<option>Cephalique</option>
+												<option>Siege</option>
+												<option>Transverse</option>
+												<option>Other</option>
+											</select>
+											<!-- <input type="text" class="form-control" name="foetus_presentation"> -->
+										</div>
+										<div class="col-md-6">
+											<label class="form-label">Coccygeal Mobility</label>
+											<select class="form-control" name="coccygeal_mobility">
+												<option value="">Select</option>
+												<option>Mobile</option>
+												<option>Immobile</option>
+											</select>
+										</div>
+									</div>
+								</form>
+							</div>
+
+							<div class="modal-footer">
+								<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+								<button type="submit" form="examForm" class="btn btn-success">Save</button>
+							</div>
 						</div>
-						<div class="modal-body">
-							<form id="examForm">
-								<div class="row g-3">
-									<!-- SFH & FHR -->
-									<div class="col-md-6">
-										<label class="form-label">SFH</label>
-										<input type="text" class="form-control" name="sfh">
-									</div>
-									<div class="col-md-6">
-										<label class="form-label">FHR</label>
-										<input type="text" class="form-control" name="fhr">
+					</div>
+				</div>
+
+				<!-- Bootstrap JS -->
+				<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+				<!-- gynecological -->
+				<script>
+					const examForm = document.getElementById('examForm');
+					const examTableBody = document.querySelector('#examTable tbody');
+					const membranesSelect = document.getElementById('membranesSelect');
+					const ruptureDetails = document.getElementById('ruptureDetails');
+					const modal = document.getElementById('examModal');
+					const modalInstance = new bootstrap.Modal(modal);
+
+					// Show/hide rupture details
+					membranesSelect.addEventListener('change', () => {
+						ruptureDetails.style.display = membranesSelect.value === 'Ruptured' ? 'flex' : 'none';
+					});
+
+					// Add row to table on save
+					examForm.addEventListener('submit', (e) => {
+						e.preventDefault();
+						const formData = new FormData(examForm);
+						const rowNumber = examTableBody.rows.length + 1;
+
+						const newRow = `
+					<tr>
+						<td><input type="checkbox"></td>
+						<td>${rowNumber}</td>
+						<td>${formData.get('sfh')}</td>
+						<td>${formData.get('fhr')}</td>
+						<td>${formData.get('duration')}</td>
+						<td>${formData.get('num10')}</td>
+						<td>${formData.get('membranes')}</td>
+						<td><button class="btn btn-sm btn-outline-primary">Edit</button></td>
+					</tr>
+					`;
+
+						examTableBody.insertAdjacentHTML('beforeend', newRow);
+						examForm.reset();
+						ruptureDetails.style.display = 'none';
+						modalInstance.hide();
+					});
+				</script>
+				<!-- Card -->
+				<div class="card mb-3">
+					<div class="card-header d-flex justify-content-between align-items-center">
+						<h6 class="mb-0">Maternity Surveillance</h6>
+						<button id="addSurvBtn" class="btn btn-sm btn-primary" data-bs-toggle="modal"
+							data-bs-target="#survModal">
+							Add Row
+						</button>
+					</div>
+					<div class="card-body">
+						<table class="table table-bordered table-sm text-center" id="survTable">
+							<thead>
+								<tr>
+									<th><input type="checkbox" /></th>
+									<th>No.</th>
+									<th>Done On</th>
+									<th>Blood Pressure (Sys)</th>
+									<th>Blood Pressure (Dia)</th>
+									<th>Temperature (°C)</th>
+									<th>Heart Rate / Pulse</th>
+									<th>State of Membranes</th>
+									<th>Actions</th>
+								</tr>
+							</thead>
+							<tbody></tbody>
+						</table>
+					</div>
+				</div>
+
+				<!-- Modal -->
+				<div class="modal fade" id="survModal" tabindex="-1" aria-labelledby="survModalLabel"
+					aria-hidden="true">
+					<div class="modal-dialog modal-xl modal-dialog-scrollable">
+						<div class="modal-content">
+							<div class="modal-header">
+								<h5 class="modal-title" id="survModalLabel">Add Maternity Surveillance Record</h5>
+								<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+							</div>
+
+							<div class="modal-body">
+								<form id="survForm">
+									<div class="row g-3">
+										<div class="col-md-4">
+											<label class="form-label">Done On</label>
+											<input type="datetime-local" class="form-control" name="done_on">
+										</div>
+										<div class="col-md-4">
+											<label class="form-label">Blood Pressure (Systolic)</label>
+											<input type="number" class="form-control" name="bp_sys" placeholder="mmHg">
+										</div>
+										<div class="col-md-4">
+											<label class="form-label">Blood Pressure (Diastolic)</label>
+											<input type="number" class="form-control" name="bp_dia" placeholder="mmHg">
+										</div>
+										<div class="col-md-4">
+											<label class="form-label">Temperature (°C)</label>
+											<input type="number" step="0.1" class="form-control" name="temp"
+												placeholder="e.g. 37.2">
+										</div>
+										<div class="col-md-4">
+											<label class="form-label">Heart Rate / Pulse</label>
+											<input type="number" class="form-control" name="pulse" placeholder="bpm">
+										</div>
+
+										<div class="col-md-4">
+											<label class="form-label">State of Membranes</label>
+											<select class="form-control" name="membranes" id="membranesSelect2">
+												<option value="">Select</option>
+												<option value="Intact">Intact</option>
+												<option value="Ruptured">Ruptured</option>
+											</select>
+										</div>
 									</div>
 
-									<!-- Uterine Contractions -->
-									<div class="col-12 mt-3"><strong>Uterine Contractions</strong></div>
-									<div class="col-md-6">
-										<label class="form-label">Duration of each (Seconds)</label>
-										<input type="number" class="form-control" name="duration">
-									</div>
-									<div class="col-md-6">
-										<label class="form-label">Number in 10 Minutes</label>
-										<input type="number" class="form-control" name="num10">
-									</div>
-
-									<!-- State of Membranes -->
-									<div class="col-12 mt-3"><strong>State of Membranes</strong></div>
-									<div class="col-md-6">
-										<label class="form-label">State</label>
-										<select class="form-control" name="membranes" id="membranesSelect">
-											<option value="">Select</option>
-											<option value="Intact">Intact</option>
-											<option value="Ruptured">Ruptured</option>
-										</select>
-									</div>
-
-									<!-- Hidden Rupture Details -->
-									<div id="ruptureDetails" class="row g-3 mt-2" style="display: none;">
+									<!-- Hidden rupture details -->
+									<div id="ruptureDetails2" class="row g-3 mt-2" style="display: none;">
 										<div class="col-md-6">
 											<label class="form-label">Color of Amniotic Liquid</label>
 											<select class="form-control" name="amniotic_color">
@@ -405,347 +640,121 @@
 											</select>
 										</div>
 									</div>
+								</form>
+							</div>
 
-									<!-- Pelvic Examination -->
-									<div class="col-12 mt-3"><strong>Pelvic Examination</strong></div>
-									<div class="col-md-6">
-										<label class="form-label">Inspection</label>
-										<input type="text" class="form-control" name="inspection">
-									</div>
-									<div class="col-md-6">
-										<label class="form-label">Observe the Subpubic Angle</label>
-										<input type="text" class="form-control" name="subpubic">
-									</div>
-
-									<!-- Vaginal Exams -->
-									<div class="col-12 mt-3"><strong>Vaginal Exams</strong></div>
-									<div class="col-md-6">
-										<label class="form-label">Cervical Position</label>
-										<select class="form-control" name="cervical_position">
-											<option value="">Select</option>
-											<option>Anterior</option>
-											<option>Mid-position</option>
-											<option>Posterior</option>
-										</select>
-									</div>
-									<div class="col-md-6">
-										<label class="form-label">Head Descent (0-5)</label>
-										<input type="number" class="form-control" name="head_descent" min="0" max="5">
-									</div>
-									<div class="col-md-6">
-										<label class="form-label">Cervical Consistency</label>
-										<select class="form-control" name="cervical_consistency">
-											<option value="">Select</option>
-											<option>Soft</option>
-											<option>Medium</option>
-											<option>Firm</option>
-										</select>
-									</div>
-									<div class="col-md-6">
-										<label class="form-label">Molding / Caput Formation (0-3)</label>
-										<input type="number" class="form-control" name="molding" min="0" max="3">
-									</div>
-									<div class="col-md-6">
-										<label class="form-label">Cervical Dilatation (cm)</label>
-										<input type="number" class="form-control" name="dilatation" step="0.1">
-									</div>
-									<div class="col-md-6">
-										<label class="form-label">Sacral Promontory</label>
-										<input type="text" class="form-control" name="promontory">
-									</div>
-									<div class="col-md-6">
-
-										<label class="form-label">Foetus Presentation</label>
-										<select class="form-control" name="foetus_presentation">
-												<option value="">Select</option>
-												<option>Cephalique</option>
-												<option>Siege</option>
-												<option>Transverse</option>
-												<option>Other</option>
-											</select>
-										<!-- <input type="text" class="form-control" name="foetus_presentation"> -->
-									</div>
-									<div class="col-md-6">
-										<label class="form-label">Coccygeal Mobility</label>
-										<select class="form-control" name="coccygeal_mobility">
-											<option value="">Select</option>
-											<option>Mobile</option>
-											<option>Immobile</option>
-										</select>
-									</div>
-								</div>
-							</form>
-						</div>
-
-						<div class="modal-footer">
-							<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-							<button type="submit" form="examForm" class="btn btn-success">Save</button>
+							<div class="modal-footer">
+								<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+								<button type="submit" form="survForm" class="btn btn-success">Save</button>
+							</div>
 						</div>
 					</div>
 				</div>
+
+				<!-- Bootstrap JS -->
+				<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+				<script>
+					const survForm = document.getElementById('survForm');
+					const survTableBody = document.querySelector('#survTable tbody');
+					const membranesSelect2 = document.getElementById('membranesSelect2');
+					const ruptureDetails2 = document.getElementById('ruptureDetails2');
+					const survModal = document.getElementById('survModal');
+					const survModalInstance = new bootstrap.Modal(survModal);
+
+					// show/hide rupture fields
+					membranesSelect2.addEventListener('change', () => {
+						ruptureDetails2.style.display = membranesSelect2.value === 'Ruptured' ? 'flex' : 'none';
+					});
+
+					// add row
+					survForm.addEventListener('submit', (e) => {
+						e.preventDefault();
+						const formData = new FormData(survForm);
+						const rowNumber = survTableBody.rows.length + 1;
+
+						const newRow = `
+	  <tr>
+		<td><input type="checkbox"></td>
+		<td>${rowNumber}</td>
+		<td>${formData.get('done_on') || ''}</td>
+		<td>${formData.get('bp_sys') || ''}</td>
+		<td>${formData.get('bp_dia') || ''}</td>
+		<td>${formData.get('temp') || ''}</td>
+		<td>${formData.get('pulse') || ''}</td>
+		<td>${formData.get('membranes') || ''}</td>
+		<td><button class="btn btn-sm btn-outline-primary">Edit</button></td>
+	  </tr>
+	`;
+
+						survTableBody.insertAdjacentHTML('beforeend', newRow);
+						survForm.reset();
+						ruptureDetails2.style.display = 'none';
+						survModalInstance.hide();
+					});
+				</script>
+
 			</div>
-
-			<!-- Bootstrap JS -->
-			<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<!-- gynecological -->
-			<script>
-				const examForm = document.getElementById('examForm');
-				const examTableBody = document.querySelector('#examTable tbody');
-				const membranesSelect = document.getElementById('membranesSelect');
-				const ruptureDetails = document.getElementById('ruptureDetails');
-				const modal = document.getElementById('examModal');
-				const modalInstance = new bootstrap.Modal(modal);
-
-				// Show/hide rupture details
-				membranesSelect.addEventListener('change', () => {
-					ruptureDetails.style.display = membranesSelect.value === 'Ruptured' ? 'flex' : 'none';
-				});
-
-				// Add row to table on save
-				examForm.addEventListener('submit', (e) => {
-					e.preventDefault();
-					const formData = new FormData(examForm);
-					const rowNumber = examTableBody.rows.length + 1;
-
-					const newRow = `
-					<tr>
-						<td><input type="checkbox"></td>
-						<td>${rowNumber}</td>
-						<td>${formData.get('sfh')}</td>
-						<td>${formData.get('fhr')}</td>
-						<td>${formData.get('duration')}</td>
-						<td>${formData.get('num10')}</td>
-						<td>${formData.get('membranes')}</td>
-						<td><button class="btn btn-sm btn-outline-primary">Edit</button></td>
-					</tr>
-					`;
-
-					examTableBody.insertAdjacentHTML('beforeend', newRow);
-					examForm.reset();
-					ruptureDetails.style.display = 'none';
-					modalInstance.hide();
-				});
-			</script>
-			<!-- Card -->
-<div class="card mb-3">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <h6 class="mb-0">Maternity Surveillance</h6>
-    <button id="addSurvBtn" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#survModal">
-      Add Row
-    </button>
-  </div>
-  <div class="card-body">
-    <table class="table table-bordered table-sm text-center" id="survTable">
-      <thead>
-        <tr>
-          <th><input type="checkbox" /></th>
-          <th>No.</th>
-          <th>Done On</th>
-          <th>Blood Pressure (Sys)</th>
-          <th>Blood Pressure (Dia)</th>
-          <th>Temperature (°C)</th>
-          <th>Heart Rate / Pulse</th>
-          <th>State of Membranes</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    </table>
-  </div>
-</div>
-
-<!-- Modal -->
-<div class="modal fade" id="survModal" tabindex="-1" aria-labelledby="survModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-xl modal-dialog-scrollable">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="survModalLabel">Add Maternity Surveillance Record</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-
-      <div class="modal-body">
-        <form id="survForm">
-          <div class="row g-3">
-            <div class="col-md-4">
-              <label class="form-label">Done On</label>
-              <input type="datetime-local" class="form-control" name="done_on">
-            </div>
-            <div class="col-md-4">
-              <label class="form-label">Blood Pressure (Systolic)</label>
-              <input type="number" class="form-control" name="bp_sys" placeholder="mmHg">
-            </div>
-            <div class="col-md-4">
-              <label class="form-label">Blood Pressure (Diastolic)</label>
-              <input type="number" class="form-control" name="bp_dia" placeholder="mmHg">
-            </div>
-            <div class="col-md-4">
-              <label class="form-label">Temperature (°C)</label>
-              <input type="number" step="0.1" class="form-control" name="temp" placeholder="e.g. 37.2">
-            </div>
-            <div class="col-md-4">
-              <label class="form-label">Heart Rate / Pulse</label>
-              <input type="number" class="form-control" name="pulse" placeholder="bpm">
-            </div>
-
-            <div class="col-md-4">
-              <label class="form-label">State of Membranes</label>
-              <select class="form-control" name="membranes" id="membranesSelect2">
-                <option value="">Select</option>
-                <option value="Intact">Intact</option>
-                <option value="Ruptured">Ruptured</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Hidden rupture details -->
-          <div id="ruptureDetails2" class="row g-3 mt-2" style="display: none;">
-            <div class="col-md-6">
-              <label class="form-label">Color of Amniotic Liquid</label>
-              <select class="form-control" name="amniotic_color">
-                <option value="">Select</option>
-                <option>Clear</option>
-                <option>Meconium</option>
-                <option>Blood</option>
-              </select>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Date & Time of Membrane Rupture</label>
-              <input type="datetime-local" class="form-control" name="rupture_time">
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Odor of Amniotic Liquid</label>
-              <select class="form-control" name="amniotic_odor">
-                <option value="">Select</option>
-                <option>Normal / None</option>
-                <option>Foul / Offensive</option>
-                <option>Meconium Odor</option>
-              </select>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Quantity of Amniotic Liquid</label>
-              <select class="form-control" name="amniotic_quantity">
-                <option value="">Select</option>
-                <option>Normal</option>
-                <option>Hydraminius</option>
-                <option>Oligaminius</option>
-              </select>
-            </div>
-          </div>
-        </form>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="submit" form="survForm" class="btn btn-success">Save</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Bootstrap JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-
-<script>
-  const survForm = document.getElementById('survForm');
-  const survTableBody = document.querySelector('#survTable tbody');
-  const membranesSelect2 = document.getElementById('membranesSelect2');
-  const ruptureDetails2 = document.getElementById('ruptureDetails2');
-  const survModal = document.getElementById('survModal');
-  const survModalInstance = new bootstrap.Modal(survModal);
-
-  // show/hide rupture fields
-  membranesSelect2.addEventListener('change', () => {
-    ruptureDetails2.style.display = membranesSelect2.value === 'Ruptured' ? 'flex' : 'none';
-  });
-
-  // add row
-  survForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const formData = new FormData(survForm);
-    const rowNumber = survTableBody.rows.length + 1;
-
-    const newRow = `
-      <tr>
-        <td><input type="checkbox"></td>
-        <td>${rowNumber}</td>
-        <td>${formData.get('done_on') || ''}</td>
-        <td>${formData.get('bp_sys') || ''}</td>
-        <td>${formData.get('bp_dia') || ''}</td>
-        <td>${formData.get('temp') || ''}</td>
-        <td>${formData.get('pulse') || ''}</td>
-        <td>${formData.get('membranes') || ''}</td>
-        <td><button class="btn btn-sm btn-outline-primary">Edit</button></td>
-      </tr>
-    `;
-
-    survTableBody.insertAdjacentHTML('beforeend', newRow);
-    survForm.reset();
-    ruptureDetails2.style.display = 'none';
-    survModalInstance.hide();
-  });
-</script>
-
 		</div>
-	</div>
-	<script>
-		function addRow(tableId) {
-			const table = document.getElementById(tableId);
-			const tbody = table.querySelector('tbody');
+		<script>
+			function addRow(tableId) {
+				const table = document.getElementById(tableId);
+				const tbody = table.querySelector('tbody');
 
-			const newRow = document.createElement('tr');
-			const colCount = table.querySelector('thead tr').children.length;
+				const newRow = document.createElement('tr');
+				const colCount = table.querySelector('thead tr').children.length;
 
-			const keysMap = {
-				gyneTable: ['gyne_no', 'sfh', 'fhr', 'duration', 'number_in_10', 'measurement_time'],
-				maternityTable: ['mat_no', 'done_on', 'bp_systolic', 'bp_diastolic', 'temperature', 'pulse']
-			};
-			const keys = keysMap[tableId];
+				const keysMap = {
+					gyneTable: ['gyne_no', 'sfh', 'fhr', 'duration', 'number_in_10', 'measurement_time'],
+					maternityTable: ['mat_no', 'done_on', 'bp_systolic', 'bp_diastolic', 'temperature', 'pulse']
+				};
+				const keys = keysMap[tableId];
 
-			for (let i = 0; i < colCount; i++) {
-				const td = document.createElement('td');
-				const input = document.createElement('input');
-				input.className = 'form-control autosave';  // Add autosave class here
-				input.dataset.field = keys[i];              // Add data-field attribute here
+				for (let i = 0; i < colCount; i++) {
+					const td = document.createElement('td');
+					const input = document.createElement('input');
+					input.className = 'form-control autosave';  // Add autosave class here
+					input.dataset.field = keys[i];              // Add data-field attribute here
 
-				// Set input types based on column and table
-				if (tableId === 'gyneTable' && i === 5) {
-					input.type = 'datetime-local';
-					input.name = 'measurement_time[]';
-				} else if (tableId === 'maternityTable' && i === 1) {
-					input.type = 'datetime-local';
-					input.name = 'done_on[]';
-				} else {
-					input.type = i === 0 || i === 4 || i === 2 || i === 3 || i === 5 ? 'number' : 'text';
-					input.name = '';
+					// Set input types based on column and table
+					if (tableId === 'gyneTable' && i === 5) {
+						input.type = 'datetime-local';
+						input.name = 'measurement_time[]';
+					} else if (tableId === 'maternityTable' && i === 1) {
+						input.type = 'datetime-local';
+						input.name = 'done_on[]';
+					} else {
+						input.type = i === 0 || i === 4 || i === 2 || i === 3 || i === 5 ? 'number' : 'text';
+						input.name = '';
+					}
+
+					td.appendChild(input);
+					newRow.appendChild(td);
 				}
+				tbody.appendChild(newRow);
 
-				td.appendChild(input);
-				newRow.appendChild(td);
+				// Re-bind autosave event listeners on the new inputs
+				bindAutosaveListeners();
+
+				updateTableJsonFields();
 			}
-			tbody.appendChild(newRow);
 
-			// Re-bind autosave event listeners on the new inputs
-			bindAutosaveListeners();
+		</script>
 
-			updateTableJsonFields();
-		}
+		<div class="card-header d-flex align-items-center justify-content-between">
+			<span>Comments</span>
+		</div>
 
-	</script>
-
-	<div class="card-header d-flex align-items-center justify-content-between">
-		<span>Comments</span>
-	</div>
-
-	<!-- Comment -->
-	<div class="card-body">
-		<div class="row g-3">
-			<div class="col-md-6">
-				<label class="form-label">Add a comment</label>
-				<textarea class="form-control autosave" data-field="maternity_comment"
-					rows="3"><?= htmlspecialchars($labor['maternity_comment'] ?? '') ?></textarea>
+		<!-- Comment -->
+		<div class="card-body">
+			<div class="row g-3">
+				<div class="col-md-6">
+					<label class="form-label">Add a comment</label>
+					<textarea class="form-control autosave" data-field="maternity_comment"
+						rows="3"><?= htmlspecialchars($labor['maternity_comment'] ?? '') ?></textarea>
+				</div>
 			</div>
 		</div>
-	</div>
 </body>
 
 </html>
@@ -850,8 +859,10 @@
 	}
 </script>
 <script>
+document.addEventListener('DOMContentLoaded', function () {
+
+	// ========== 1. Generic Conditional Fields ==========
 	function setupConditionalFields() {
-		// Find all selects with the .show-conditional class
 		document.querySelectorAll('.show-conditional').forEach(select => {
 			const targetId = select.dataset.target;
 			const target = document.getElementById(targetId);
@@ -866,59 +877,54 @@
 					target.style.display = 'none';
 					if (input) {
 						input.value = ''; // Clear input when hidden
-						input.dispatchEvent(new Event('input')); // Trigger autosave update
+						input.dispatchEvent(new Event('input')); // Trigger autosave if needed
 					}
 				}
 			}
 
-			// Bind change event
 			select.addEventListener('change', toggleVisibility);
-
-			// Run once on load to reflect pre-filled data
-			toggleVisibility();
+			toggleVisibility(); // Run once on page load
 		});
 	}
+	setupConditionalFields();
 
-	// Initialize after DOM is ready
-	document.addEventListener('DOMContentLoaded', setupConditionalFields);
-</script>
-<script>
-	document.addEventListener('DOMContentLoaded', function () {
-		const alcoholSelect = document.getElementById('alcohol_tobacco');
-		const commentGroup = document.getElementById('alcohol_tobacco_comment_group');
 
+	// ========== 2. Alcohol/Tobacco Comment Toggle ==========
+	const alcoholSelect = document.getElementById('alcohol_tobacco');
+	const commentGroup = document.getElementById('alcohol_tobacco_comment_group');
+
+	if (alcoholSelect && commentGroup) {
 		function toggleComment() {
-			if (alcoholSelect.value === 'yes') {
-				commentGroup.style.display = 'block';
-			} else {
-				commentGroup.style.display = 'none';
-			}
+			commentGroup.style.display = (alcoholSelect.value === 'yes') ? 'block' : 'none';
 		}
-
-		// Run on page load (in case user already selected "yes")
-		toggleComment();
-
-		// Listen for dropdown changes
 		alcoholSelect.addEventListener('change', toggleComment);
-	});
-</script>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
+		toggleComment();
+	}
+
+
+	// ========== 3. Family Planning Method Toggle ==========
 	const familyPlanningSelect = document.getElementById('family_planning');
 	const whichMethodContainer = document.getElementById('which_method_container');
 
-	function toggleWhichMethod() {
-		if (familyPlanningSelect.value === 'yes') {
-			whichMethodContainer.style.display = 'block';
-		} else {
-			whichMethodContainer.style.display = 'none';
+	if (familyPlanningSelect && whichMethodContainer) {
+		function toggleWhichMethod() {
+			whichMethodContainer.style.display = (familyPlanningSelect.value === 'yes') ? 'block' : 'none';
 		}
+		familyPlanningSelect.addEventListener('change', toggleWhichMethod);
+		toggleWhichMethod();
 	}
 
-	// Run on page load (for preselected values)
-	toggleWhichMethod();
 
-	// Run when user changes selection
-	familyPlanningSelect.addEventListener('change', toggleWhichMethod);
+	// ========== 4. Auto-set "Done On" Datetime ==========
+	const doneOnInput = document.querySelector('input[name="done_on"]');
+	if (doneOnInput) {
+		const now = new Date();
+		const localDatetime = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+			.toISOString()
+			.slice(0, 16);
+		doneOnInput.value = localDatetime;
+	}
+
 });
 </script>
+
