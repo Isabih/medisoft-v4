@@ -19,6 +19,7 @@ $client = mysqli_fetch_assoc(mysqli_query(
   "SELECT * FROM patients WHERE patient_id = '" . mysqli_real_escape_string($link, $client_id) . "' LIMIT 1"
 ));
 
+
 $district_name = '';
 if ($client && isset($client['district'])) {
   $district_q = sprintf(
@@ -63,6 +64,7 @@ $consult_sql = "SELECT o.*, a.act
   LEFT JOIN acts a ON CAST(o.item AS UNSIGNED) = a.act_id
   WHERE $base_where AND o.type = 'Consultation' $date_condition
 ";
+// echo $consult_sql;
 $consult_q = mysqli_query($link, $consult_sql);
 while ($row = mysqli_fetch_assoc($consult_q)) {
   $cost = ((float)$row['quantity']) * ((float)$row['unityp']);
@@ -339,14 +341,15 @@ if (!empty($client['insurance_id'])) {
         </div>
         <div class="compact-row">
           <span class="label">Département:</span>
-          <span class="value"><?= $client['department_aff'] ?? '' ?></span>
+          <!-- <span class="value"><?= $client['department_aff'] ?? '' ?></span> -->
         </div>
       </div>
     </div>
 
     <div class="compact-row">
       <span class="label">Lieu d'Affectation:</span>
-      <span class="value"><?= $district_name ?></span>
+      <span class="value"><?= $client['famille'] ?? '' ?></span>
+      <!-- <span class="value"><?= $district_name ?></span> -->
     </div>
 
     <div class="beneficiary-row">
@@ -384,6 +387,7 @@ if (!empty($client['insurance_id'])) {
               echo '<div class="service-item">';
               echo '<span class="item-count">' . $count . '.</span>';
               echo htmlspecialchars($item['desc']);
+              echo '(Unit: '. number_format($item['unit_price'],2) .'Rwf x' .$item['qty'].')';
               echo '<span class="item-price">(' . number_format($item['cost'], 2) . ' RWF)</span>';
               echo '</div>';
               $count++;
@@ -416,6 +420,8 @@ if (!empty($client['insurance_id'])) {
               echo '<div class="service-item">';
               echo '<span class="item-count">' . $count . '.</span>';
               echo htmlspecialchars($item['desc']);
+              
+              echo '(Unit: '. number_format($item['unit_price'],2) .'Rwf x' .$item['qty'].')';
               echo '<span class="item-price">(' . number_format($item['cost'], 2) . ' RWF)</span>';
               echo '</div>';
               $count++;
@@ -448,6 +454,8 @@ if (!empty($client['insurance_id'])) {
               echo '<div class="service-item">';
               echo '<span class="item-count">' . $count . '.</span>';
               echo htmlspecialchars($item['desc']);
+              
+              echo '(Unit: '. number_format($item['unit_price'],2) .'Rwf x' .$item['qty'].')';
               echo '<span class="item-price">(' . number_format($item['cost'], 2) . ' RWF)</span>';
               echo '</div>';
               $count++;
@@ -480,6 +488,8 @@ if (!empty($client['insurance_id'])) {
               echo '<div class="service-item">';
               echo '<span class="item-count">' . $count . '.</span>';
               echo htmlspecialchars($item['desc']);
+              
+              echo '(Unit: '. number_format($item['unit_price'],2) .'Rwf x' .$item['qty'].')';
               echo '<span class="item-price">(' . number_format($item['cost'], 2) . ' RWF)</span>';
               echo '</div>';
               $count++;
@@ -512,6 +522,8 @@ if (!empty($client['insurance_id'])) {
               echo '<div class="service-item">';
               echo '<span class="item-count">' . $count . '.</span>';
               echo htmlspecialchars($item['desc']);
+              
+              echo '(Unit: '. number_format($item['unit_price'],2) .'Rwf x' .$item['qty'].')';
               echo '<span class="item-price">(' . number_format($item['cost'], 2) . ' RWF)</span>';
               echo '</div>';
               $count++;
@@ -580,7 +592,8 @@ if (!empty($client['insurance_id'])) {
 
           <!-- Beneficiary Signature -->
           <div class="signature-section" style="flex: 1; min-width: 250px;">
-            <span class="label">Bénéficiaire:</span><br>
+            <span class="label">Bénéficiaire:</span><span class="value"><?= $client['beneficiary'] ?? '' ?></span><br>
+            <!-- <span class="value"><?= $client['beneficiary'] ?? '' ?></span> -->
             <?php if (!empty($beneficiary_signature_img)): ?>
               <img src="<?= $beneficiary_signature_img ?>" alt="Bénéficiaire Signature" style="height: 60px;">
             <?php endif; ?>

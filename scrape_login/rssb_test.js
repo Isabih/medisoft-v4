@@ -628,7 +628,7 @@ async function run(cid,id,age,name,nurse,date,telephone,diag,consu,conso,lab,med
 
     if(consu.length > 0){     
         for (let i = 0; i < consu.length; i++) {
-        await page.type('input[placeholder="Imiti, ibikoresho na serivise"]', consu[i]);    
+        await page.type('input[placeholder="Imiti, ibikoresho na serivise"]', consu[i].act);    
         await page.waitForTimeout(2000);      
               await page.waitForSelector('.results-container.pt-6');
               await page.evaluate(() => {
@@ -638,6 +638,9 @@ async function run(cid,id,age,name,nurse,date,telephone,diag,consu,conso,lab,med
                   lis.click();
                 }
               });
+        await page.focus('input[placeholder="Umubare"]');
+        await page.keyboard.press('Backspace');
+        await page.type('input[placeholder="Umubare"]', ""+consu[i].quantity+"");  
         await page.click('.w-full.flex.product-details-footer.items-center.justify-end.mt-2 button');
         await page.waitForTimeout(1000);    
       };      
@@ -645,7 +648,7 @@ async function run(cid,id,age,name,nurse,date,telephone,diag,consu,conso,lab,med
 
     if(lab.length > 0){     
         for (let i = 0; i < lab.length; i++) {
-        await page.type('input[placeholder="Imiti, ibikoresho na serivise"]', lab[i]);    
+        await page.type('input[placeholder="Imiti, ibikoresho na serivise"]', lab[i].act);    
         await page.waitForTimeout(2000);      
               await page.waitForSelector('.results-container.pt-6');
               await page.evaluate(() => {
@@ -655,6 +658,8 @@ async function run(cid,id,age,name,nurse,date,telephone,diag,consu,conso,lab,med
                   lis.click();
                 }
               });
+        await page.type('input[placeholder="Umubare"]', lab[0].quantity);              
+        await page.focus('.text-segoe-regular.outline-none.flex-1');
         await page.click('.w-full.flex.product-details-footer.items-center.justify-end.mt-2 button');
         await page.waitForTimeout(1000);    
       };      
@@ -673,7 +678,8 @@ async function run(cid,id,age,name,nurse,date,telephone,diag,consu,conso,lab,med
                 }
               });
               console.log('ok now:'+i);      
-          // await page.type('input[placeholder="Umubare"]', hosp[0].quantity);         
+            // await page.type('input[placeholder="Umubare"]', hosp[0].quantity);         
+            await page.type('input[placeholder="Umubare"]', '1');         
             await page.focus('.text-segoe-regular.outline-none.flex-1');
             for (let j = 0; j < 10; j++) {
               await page.keyboard.press('Backspace');
@@ -681,7 +687,7 @@ async function run(cid,id,age,name,nurse,date,telephone,diag,consu,conso,lab,med
             await page.type('.text-segoe-regular.outline-none.flex-1', hosp[1][i]);  
           
           await page.waitForTimeout(1000);
-          await page.click('.sc-gKAaxO.cSlqpn.button-text.mt-3.btn.btn--primary.btn--sm');          
+          await page.click('.sc-gKAaxO.fkxAUH.button-text.mt-3.btn.btn--primary.btn--sm');          
         }  
       // await page.click('.w-full.flex.product-details-footer.items-center.justify-end.mt-2 button');
       // await page.waitForTimeout(1000);        

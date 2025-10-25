@@ -105,7 +105,7 @@
           }
 
           $lab = [];
-          $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='laboratoire' AND orders.date='$date' AND orders.insured=1 AND deleted = 0";
+          $products = "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='laboratoire' AND orders.date='$date' AND orders.insured=1 AND deleted = 0";
           $retval = mysqli_query($link, $products);
           if (!$retval) {
             die('Could not get data: ' . mysqli_error($link));
@@ -115,7 +115,7 @@
             $ab = $row['act'];
             $qttyl = $row['quantity'];
             // $lab.=' '.$ab;
-            array_push($lab, $ab);
+            array_push($lab, $row);
           }
           // print_r($lab);
 
@@ -163,11 +163,11 @@
           }
 
           $consu = [];
-          $res = mysqli_query($link, "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='consultation' AND orders.date='$date' AND orders.insured=1 AND deleted = 0");
-          while ($row_med = mysqli_fetch_array($res)) {
+          $res = mysqli_query($link, "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='consultation' AND orders.date='$date' AND orders.insured=1 AND deleted = 0");
+          while ($row_med = mysqli_fetch_array($res, MYSQLI_ASSOC)) {
             $consu1 = $row_med['act'];
             $qttycu = $row_med['quantity'];
-            array_push($consu, $consu1);
+            array_push($consu, $row_med);
           }
 
           $amb_a2 = [];
