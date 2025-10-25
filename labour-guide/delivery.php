@@ -167,6 +167,22 @@ $hypertensiveDisorders = json_decode($labor['hypertensive_disorders_json'] ?? '{
           'Other'
         ], $laborData['postpartum_mother'] ?? '');
 
+        renderSelect('Cause Of Cause of PPH (if known)', 'pph_cause', [
+          'Utery Atony',
+          'Retained Placenta / tissue',
+          'Genital track Trauma (lacerations, rupture)',
+          'Coagulopathy',
+          'Other'
+        ], $laborData['pph_cause'] ?? '');
+        ?>
+        <!-- Hidden textarea for "Other" cause -->
+        <div id="pph_cause_other_container" class="col-md-6 mt-2" style="display:none;">
+          <label class="form-label">Specify Other Cause</label>
+          <textarea class="form-control autosave" name="pph_cause_other" rows="3"
+            placeholder="Describe the other cause of PPH"><?= htmlspecialchars($laborData['pph_cause_other'] ?? '') ?></textarea>
+        </div>
+        <?php
+
         renderSelect('Complications to the newborn (within 24 hrs)', 'newborn_complications', [
           'None',
           'Birth Asphyxia',
@@ -263,14 +279,23 @@ $hypertensiveDisorders = json_decode($labor['hypertensive_disorders_json'] ?? '{
         ?>
 
 
-       
+
 
         <?php
-        renderInput(
+
+        renderSelect(
           'Calibrated Drapes Used to Assess the bleeding after delivery',
           'calibrated_drapes',
+          ['Yes', 'No'],
           $pph['calibrated_drapes'] ?? ''
-        );
+        ); ?>
+        <!-- Hidden input (shown only if 'Yes' is selected) -->
+        <div id="blood_loss_container" class="col-md-6 mt-2" style="display:none;">
+          <label class="form-label">Write the quantity of blood loss (mls)</label>
+          <input type="number" class="form-control autosave" name="blood_loss_quantity"
+            value="<?= $pph['blood_loss_quantity'] ?? '' ?>" placeholder="Enter quantity in mL" min="0" step="1">
+        </div>
+        <?php
 
         renderSelect(
           'Did the woman diagnosed as having Postpartum hemorrhage?',
@@ -290,16 +315,18 @@ $hypertensiveDisorders = json_decode($labor['hypertensive_disorders_json'] ?? '{
           'Management given (Select all that apply)',
           'pph_management',
           [
-            'Uterine Massage',
-            'Oxytocin administration',
-            'Tranexamic acid administration',
-            'Intravenous Fluids',
-            'Non-pneumatic anti shock garment',
-            'Uterine packing',
-            'Referral',
-            'B-Lynch suture',
-            'Hysterectomy',
-            'Other'
+            'Uterotonics – Oxytocin',
+            'Uterotonics – Carbetocin',
+            'Uterotonics – Cytotec',
+            'Tranexamic Acid',
+            'Uterine massage',
+            'Uterine Revision',
+            'Manual removal of placenta',
+            'Intrauterine Ballon Tamponade',
+            'Non-Pneumatic Anti-Shock Garment',
+            'Repair of lacerations',
+            'Blood transfusion',
+            'Referral to higher facility'
           ],
           $pph['pph_management'] ?? ''
         );
@@ -324,7 +351,20 @@ $hypertensiveDisorders = json_decode($labor['hypertensive_disorders_json'] ?? '{
       <div class="row g-3">
         <?php
         renderSelect('Type of Hypertensive Disorder', 'hypertensive_type', [' Chronic Hypertension (Pre-existing)', 'Gestational Hypertension (after 20 weeks, no proteinuria)', ' Pre-eclampsia(Hypertension + protenuria/organ involvement)', 'Eclampsia(hypertension + convulsions)', 'HELLP Syndrome', 'other'], $hypertensive['hypertensive_type'] ?? '');
-        renderSelect('Proteinuria at Diagnosis (if tested)', 'proteinuria', [' None', ' + ', ' ++ ', ' +++ ', 'Not tested'], $hypertensive['proteinuria'] ?? '');
+        ?>
+        <!-- Hidden input for "Other" specification -->
+        <div id="hypertensive_other_container" class="col-md-6 mt-2" style="display:none;">
+          <label class="form-label">Specify Other Hypertensive Disorder</label>
+          <input type="text" class="form-control autosave" name="hypertensive_other"
+            value="<?= htmlspecialchars($hypertensive['hypertensive_other'] ?? '') ?>" placeholder="Please specify">
+        </div>
+        <?php
+        renderInput(
+          'Proteinuria at Diagnosis (if tested)',
+          'proteinuria',
+          $hypertensive['proteinuria'] ?? '',
+          'datetime-local'
+        );
 
         renderInput('Time of Diagnosis', 'diagnosis_time', $hypertensive['diagnosis_time'] ?? '');
         renderSelect('Symptoms Present', 'symptoms_present', [' Headache', ' Blurred Vision / visual disturbances ', ' Epigastric pain ', ' Convulsions ', 'swelling (edema)', 'other'], $hypertensive['symptoms_present'] ?? '');
@@ -495,6 +535,49 @@ $hypertensiveDisorders = json_decode($labor['hypertensive_disorders_json'] ?? '{
 </script>
 <script>
   document.addEventListener('DOMContentLoaded', function () {
+    const typeSelect = document.querySelector('select[name="hypertensive_type"]');
+    const otherContainer = document.getElementById('hypertensive_other_container');
+    const otherInput = otherContainer?.querySelector('input[name="hypertensive_other"]');
+
+    function toggleHypertensiveOther() {
+      if (typeSelect && typeSelect.value.toLowerCase().trim() === 'other') {
+        otherContainer.style.display = 'block';
+      } else {
+        otherContainer.style.display = 'none';
+        if (otherInput) otherInput.value = ''; // clear if hidden
+      }
+    }
+
+    if (typeSelect && otherContainer) {
+      typeSelect.addEventListener('change', toggleHypertensiveOther);
+      toggleHypertensiveOther(); // run once on load for prefilled data
+    }
+  });
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const causeSelect = document.querySelector('select[name="pph_cause"]');
+    const otherContainer = document.getElementById('pph_cause_other_container');
+    const otherTextarea = otherContainer?.querySelector('textarea[name="pph_cause_other"]');
+
+    function toggleOtherCause() {
+      if (causeSelect && causeSelect.value === 'Other') {
+        otherContainer.style.display = 'block';
+      } else {
+        otherContainer.style.display = 'none';
+        if (otherTextarea) otherTextarea.value = ''; // clear when hidden
+      }
+    }
+
+    if (causeSelect && otherContainer) {
+      causeSelect.addEventListener('change', toggleOtherCause);
+      toggleOtherCause(); // run on page load (handles pre-filled data)
+    }
+  });
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
     const modeSelect = document.querySelector('select[name="mode_delivery"]');
     const deliveryTimeContainer = document.getElementById('delivery_time_container');
     const deliveryTimeInput = deliveryTimeContainer?.querySelector('input[name="delivery_time"]');
@@ -522,7 +605,27 @@ $hypertensiveDisorders = json_decode($labor['hypertensive_disorders_json'] ?? '{
     }
   });
 </script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const drapesSelect = document.querySelector('select[name="calibrated_drapes"]');
+    const bloodLossContainer = document.getElementById('blood_loss_container');
+    const bloodLossInput = bloodLossContainer?.querySelector('input[name="blood_loss_quantity"]');
 
+    function toggleBloodLossInput() {
+      if (drapesSelect && drapesSelect.value === 'Yes') {
+        bloodLossContainer.style.display = 'block';
+      } else {
+        bloodLossContainer.style.display = 'none';
+        if (bloodLossInput) bloodLossInput.value = ''; // clear if hidden
+      }
+    }
+
+    if (drapesSelect && bloodLossContainer) {
+      drapesSelect.addEventListener('change', toggleBloodLossInput);
+      toggleBloodLossInput(); // run once on page load (handles pre-filled data)
+    }
+  });
+</script>
 <script>
   document.addEventListener('DOMContentLoaded', function () {
     const inductionSelect = document.querySelector('select[name="induction"]');

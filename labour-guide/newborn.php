@@ -902,8 +902,27 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
         <div class="col-md-6" id="insurance_specify_container"
           style="display: <?= (isset($labor['family_planning_method']) && $labor['family_planning_method'] === 'yes') ? 'block' : 'none' ?>;">
           <label class="form-label">Specify</label>
-          <input type="text" class="form-control autosave" data-field="insurance_specify" name="insurance_specify"
-            value="<?= htmlspecialchars($labor['insurance_specify'] ?? '') ?>">
+          <select id="which_method" class="form-control autosave" data-field="which_method">
+							<option value="">-- Select --</option>
+							<option value="pills" <?= ($labor['which_method'] ?? '') === 'pills' ? 'selected' : '' ?>>Pills
+							</option>
+							<option value="implants" <?= ($labor['which_method'] ?? '') === 'implants' ? 'selected' : '' ?>>Implants</option>
+							<option value="cycle beads" <?= ($labor['which_method'] ?? '') === 'cycle beads' ? 'selected' : '' ?>>Cycle beads</option>
+							<option value="injectables" <?= ($labor['which_method'] ?? '') === 'injectables' ? 'selected' : '' ?>>Injectables</option>
+							<option value="IUD" <?= ($labor['which_method'] ?? '') === 'IUD' ? 'selected' : '' ?>>IUD
+							</option>
+							<option value="natural method" <?= ($labor['which_method'] ?? '') === 'Natural Method' ? 'selected' : '' ?>>Natural Method</option>
+							<option value="Condom" <?= ($labor['which_method'] ?? '') === 'Condom' ? 'selected' : '' ?>>
+								Condom</option>
+							<option value="CCV" <?= ($labor['which_method'] ?? '') === 'CCV' ? 'selected' : '' ?>>CCV
+							</option>
+							<option value="LAM" <?= ($labor['which_method'] ?? '') === 'LAM' ? 'selected' : '' ?>>LAM
+							</option>
+							<option value="others" <?= ($labor['which_method'] ?? '') === 'others' ? 'selected' : '' ?>>
+								Others</option>
+						</select>
+          <!-- <input type="text" class="form-control autosave" data-field="insurance_specify" name="insurance_specify"
+            value="<?= htmlspecialchars($labor['insurance_specify'] ?? '') ?>"> -->
         </div>
         <div class="col-md-6">
           <label class="form-label">Infant Feeding Choice</label>
@@ -913,8 +932,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
             <option value="breastfeeding" <?= (isset($labor['infant_feeding_choice']) && $labor['infant_feeding_choice'] === 'breastfeeding') ? 'selected' : '' ?>>Breastfeeding</option>
             <option value="no" <?= (isset($labor['infant_feeding_choice']) && $labor['infant_feeding_choice'] === 'no') ? 'selected' : '' ?>>No</option>
           </select>
-          <input type="text" class="form-control autosave" data-field="infant_feeding_choice"
-            name="infant_feeding_choice" value="<?= htmlspecialchars($labor['infant_feeding_choice'] ?? '') ?>">
+          
         </div>
       </div>
     </div>
