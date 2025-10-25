@@ -907,6 +907,12 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
         </div>
         <div class="col-md-6">
           <label class="form-label">Infant Feeding Choice</label>
+          <select id="infant_feeding_choice" class="form-control autosave" data-field="infant_feeding_choice"
+            name="infant_feeding_choice">
+            <option value="">-- Select --</option>
+            <option value="breastfeeding" <?= (isset($labor['infant_feeding_choice']) && $labor['infant_feeding_choice'] === 'breastfeeding') ? 'selected' : '' ?>>Breastfeeding</option>
+            <option value="no" <?= (isset($labor['infant_feeding_choice']) && $labor['infant_feeding_choice'] === 'no') ? 'selected' : '' ?>>No</option>
+          </select>
           <input type="text" class="form-control autosave" data-field="infant_feeding_choice"
             name="infant_feeding_choice" value="<?= htmlspecialchars($labor['infant_feeding_choice'] ?? '') ?>">
         </div>
