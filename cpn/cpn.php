@@ -443,7 +443,7 @@ include __DIR__ . '/php/fun-opd.php';
 <script src="../app/views/js/manage_orders.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-	document.addEventListener('DOMContentLoaded', function() {
+	document.addEventListener('DOMContentLoaded', function () {
 		const tabButtons = document.querySelectorAll('#v-pills-tab button');
 		const tabContent = document.getElementById('v-pills-tabContent');
 		const urlParams = new URLSearchParams(window.location.search);
@@ -496,7 +496,7 @@ include __DIR__ . '/php/fun-opd.php';
 
 		// Add event listener for tab clicks
 		tabButtons.forEach(button => {
-			button.addEventListener('click', function() {
+			button.addEventListener('click', function () {
 				const targetTabId = this.getAttribute('data-bs-target').substring(1); // remove #
 				localStorage.setItem('activeTabId', targetTabId);
 			});

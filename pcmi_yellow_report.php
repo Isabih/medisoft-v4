@@ -104,7 +104,8 @@
             <?php
             require('link.php');
             $i = 0;
-            $query1 = "SELECT DISTINCT evaluations_yellow.client_id,evaluations_yellow.date FROM evaluations_yellow ORDER BY evaluations_yellow.id ASC";
+            $query1 = "SELECT DISTINCT evaluations_yellow.client_id,evaluations_yellow.date 
+            FROM evaluations_yellow ORDER BY evaluations_yellow.date ASC";
             $result1 = mysqli_query($link, $query1);
             while ($row1 = mysqli_fetch_array($result1)) {
                 $code = $row1['client_id'];
