@@ -273,7 +273,7 @@ include 'php/fun-opd.php';
               </div>
               <div class="tab-pane fade" id="v-pronote" role="tabpanel" aria-labelledby="v-pronote-tab"
                 style="height: auto;">
-                <section class="questions">nnnn<?php include '../labour-guide/progress_note.php' ?></section>
+                <section class="questions"><?php include '../labour-guide/progress_note.php' ?></section>
                 </div>
               <div class="border border-danger mt-5 shadow rounded">
                 <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>

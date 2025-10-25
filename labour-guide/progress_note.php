@@ -1,55 +1,7 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Progress Note Form</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-  <style>
-    body {
-      background-color: #f8f9fa;
-      padding: 30px;
-    }
-    .card {
-      border-radius: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    }
-    textarea {
-      resize: vertical;
-    }
-  </style>
-</head>
-<body>
 
-<div class="container">
+<div class="container-fluid">
 
   <!-- ✅ Added button group from progress_note.php -->
-  <div class="d-flex justify-content-end align-items-center gap-2 mb-3">
-    <button type="button" class="btn btn-danger d-flex align-items-center">
-      <i class="bi bi-trash me-1"></i> Delete
-    </button>
-
-    <button type="button" class="btn btn-outline-secondary">Insert Below</button>
-    <button type="button" class="btn btn-outline-secondary">Insert Above</button>
-
-    <button type="button" class="btn btn-outline-secondary d-flex align-items-center">
-      <i class="bi bi-files me-1"></i> Duplicate
-    </button>
-
-    <div class="btn-group">
-      <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-        Move
-      </button>
-      <ul class="dropdown-menu dropdown-menu-end">
-        <li><a class="dropdown-item" href="#">Move Up</a></li>
-        <li><a class="dropdown-item" href="#">Move Down</a></li>
-      </ul>
-    </div>
-  </div>
-
-  <h3 class="mb-4">Editing Row #1</h3>
-
   <div class="card p-4 mb-4">
     <form id="progressForm">
       <div class="row mb-3">
@@ -127,6 +79,3 @@
 
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
