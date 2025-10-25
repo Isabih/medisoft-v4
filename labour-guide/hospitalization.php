@@ -447,8 +447,7 @@
 
 					<div class="modal-footer">
 						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-						<button type="submit" form="examForm" class="btn btn-success"
-							data-bs-dismiss="modal">Save</button>
+						<button type="submit" form="examForm" class="btn btn-success" data-bs-dismiss="modal">Save</button>
 					</div>
 				</div>
 			</div>
@@ -635,37 +634,28 @@
 
 						</form>
 					</div>
+
 					<div class="modal-footer">
 						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-						<button type="submit" form="survForm" class="btn btn-success">Save</button>
+						<button type="submit" form="survForm" class="btn btn-success" data-bs-dismiss="modal">Save</button>
 					</div>
-
 				</div>
-
-			</div>
-
-		</div>
-
-
-	</div>
-	</div>
-	<!-- Comments -->
-	<div class="card-header d-flex align-items-center justify-content-between">
-		<span>Comments</span>
-	</div>
-	<div class="card-body">
-		<div class="row g-3">
-			<div class="col-md-6">
-				<label class="form-label">Add a comment</label>
-				<textarea class="form-control autosave" data-field="maternity_comment"
-					rows="3"><?= htmlspecialchars($labor['maternity_comment'] ?? '') ?></textarea>
 			</div>
 		</div>
-	</div>
-	</div>
 
-
-
+		<!-- Comments -->
+		<div class="card-header d-flex align-items-center justify-content-between">
+			<span>Comments</span>
+		</div>
+		<div class="card-body">
+			<div class="row g-3">
+				<div class="col-md-6">
+					<label class="form-label">Add a comment</label>
+					<textarea class="form-control autosave" data-field="maternity_comment"
+						rows="3"><?= htmlspecialchars($labor['maternity_comment'] ?? '') ?></textarea>
+				</div>
+			</div>
+		</div>
 	</div>
 
 	<!-- Bootstrap JS (single include) -->
