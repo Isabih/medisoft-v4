@@ -424,7 +424,7 @@
 										<select class="form-control" name="cervical_position">
 											<option value="">Select</option>
 											<option>Anterior</option>
-											<option>Mid</option>
+											<option>Mid-position</option>
 											<option>Posterior</option>
 										</select>
 									</div>
@@ -454,15 +454,23 @@
 										<input type="text" class="form-control" name="promontory">
 									</div>
 									<div class="col-md-6">
+
 										<label class="form-label">Foetus Presentation</label>
-										<input type="text" class="form-control" name="foetus_presentation">
+										<select class="form-control" name="foetus_presentation">
+												<option value="">Select</option>
+												<option>Cephalique</option>
+												<option>Siege</option>
+												<option>Transverse</option>
+												<option>Other</option>
+											</select>
+										<!-- <input type="text" class="form-control" name="foetus_presentation"> -->
 									</div>
 									<div class="col-md-6">
 										<label class="form-label">Coccygeal Mobility</label>
 										<select class="form-control" name="coccygeal_mobility">
 											<option value="">Select</option>
-											<option>Normal</option>
-											<option>Reduced</option>
+											<option>Mobile</option>
+											<option>Immobile</option>
 										</select>
 									</div>
 								</div>
@@ -893,4 +901,24 @@
 		// Listen for dropdown changes
 		alcoholSelect.addEventListener('change', toggleComment);
 	});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+	const familyPlanningSelect = document.getElementById('family_planning');
+	const whichMethodContainer = document.getElementById('which_method_container');
+
+	function toggleWhichMethod() {
+		if (familyPlanningSelect.value === 'yes') {
+			whichMethodContainer.style.display = 'block';
+		} else {
+			whichMethodContainer.style.display = 'none';
+		}
+	}
+
+	// Run on page load (for preselected values)
+	toggleWhichMethod();
+
+	// Run when user changes selection
+	familyPlanningSelect.addEventListener('change', toggleWhichMethod);
+});
 </script>
