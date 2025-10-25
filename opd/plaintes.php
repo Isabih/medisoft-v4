@@ -3,11 +3,11 @@ session_start();
 include(__DIR__ . '/../link.php');
 
 // Inputs
-$code     = $_REQUEST['client_id'] ?? null;
-$service  = $_REQUEST['service'] ?? null;
-$uid      = $_SESSION['user_id'] ?? null;
+$code = $_REQUEST['client_id'] ?? null;
+$service = $_REQUEST['service'] ?? null;
+$uid = $_SESSION['user_id'] ?? null;
 
-$ind_id   = 9;
+$ind_id = 9;
 $date_sql = date('Y-m-d');
 
 // // Guard: require essential params + session user
@@ -21,7 +21,7 @@ $date_sql = date('Y-m-d');
 if (isset($_GET['mode']) && $_GET['mode'] === 'fetch') {
   header('Content-Type: application/json');
   $q_raw = $_GET['q'] ?? '';
-  $like  = '%' . strtolower(mysqli_real_escape_string($link, $q_raw)) . '%';
+  $like = '%' . strtolower(mysqli_real_escape_string($link, $q_raw)) . '%';
 
   $sql = "SELECT DISTINCT plainte FROM plaintes WHERE LOWER(plainte) LIKE ? ORDER BY plainte ASC LIMIT 10";
   $stmt = mysqli_prepare($link, $sql);
@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
   // echo $code . '---' . $service . '---' . $uid;
   header('Content-Type: application/json');
   $comment = trim($_POST['comment'] ?? '');
-  $mode    = $_POST['mode'];
+  $mode = $_POST['mode'];
   if ($comment === '') {
     echo json_encode(['status' => 'error', 'message' => 'Empty comment']);
     exit;
@@ -127,40 +127,51 @@ $initial = getInitialPlaintes($link, $code, $date_sql, $ind_id);
 
 // fallback: last available plaintes (ignoring date)
 if (empty($initial)) {
-  // fetch available plaintes from evaluations_old and plaintes table
-  
-  $sql = "SELECT DISTINCT p.plainte
-            FROM evaluations_old eo
-            JOIN plaintes p ON eo.value = p.id
-            WHERE eo.client_id = ? AND eo.indicator_id = ?
-            ORDER BY p.plainte ASC LIMIT 10";
+  // Step 1: Try fetching plaintes from evaluations_old first
+  $sql_eval = "
+      SELECT DISTINCT p.plainte
+      FROM evaluations_old e
+      LEFT JOIN plaintes p ON e.value = p.id
+      WHERE e.client_id = ? AND e.indicator_id = ?
+      ORDER BY p.plainte ASC
+      LIMIT 10
+  ";
 
-  $stmt = mysqli_prepare($link, $sql);
-  mysqli_stmt_bind_param($stmt, "si", $code, $ind_id);
-  mysqli_stmt_execute($stmt);
-  $res = mysqli_stmt_get_result($stmt);
+  $stmt_eval = mysqli_prepare($link, $sql_eval);
+  mysqli_stmt_bind_param($stmt_eval, "ii", $code, $ind_id); // assuming $code = client_id
+  mysqli_stmt_execute($stmt_eval);
+  $res_eval = mysqli_stmt_get_result($stmt_eval);
 
-  while ($row = mysqli_fetch_assoc($res)) {
-    $initial[] = $row['plainte'];
+  while ($row = mysqli_fetch_assoc($res_eval)) {
+    if (!empty($row['plainte'])) {
+      $initial[] = $row['plainte'];
+    }
+  }
+
+  // Step 2: If nothing found in evaluations_old, try fetching from vital_sign
+  if (empty($initial)) {
+    $sql_vital = "
+        SELECT DISTINCT p.plainte
+        FROM vital_sign vs
+        LEFT JOIN plaintes p ON vs.value = p.id
+        WHERE vs.patient_id = ? AND vs.vital_id = ?
+        ORDER BY p.plainte ASC
+        LIMIT 10
+    ";
+
+    $stmt_vital = mysqli_prepare($link, $sql_vital);
+    mysqli_stmt_bind_param($stmt_vital, "ii", $code, $ind_id);
+    mysqli_stmt_execute($stmt_vital);
+    $res_vital = mysqli_stmt_get_result($stmt_vital);
+
+    while ($row = mysqli_fetch_assoc($res_vital)) {
+      if (!empty($row['plainte'])) {
+        $initial[] = $row['plainte'];
+      }
+    }
   }
 }
-if (empty($initial)) {
-  $sql = "SELECT DISTINCT p.plainte
-            FROM vital_sign vs
-            LEFT JOIN plaintes p ON vs.value = p.id
-            WHERE vs.patient_id = ? AND vs.vital_id = ?
-            ORDER BY p.plainte ASC
-            LIMIT 10";
 
-  $stmt = mysqli_prepare($link, $sql);
-  mysqli_stmt_bind_param($stmt, "si", $code, $ind_id);
-  mysqli_stmt_execute($stmt);
-  $res = mysqli_stmt_get_result($stmt);
-
-  while ($row = mysqli_fetch_assoc($res)) {
-    $initial[] = $row['plainte'];
-  }
-}
 ?>
 
 <!-- HTML -->
@@ -179,7 +190,7 @@ if (empty($initial)) {
 <!-- JS -->
 <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
 <script>
-  (function() {
+  (function () {
     const baseParams = {
       client_id: '<?= addslashes($code) ?>',
       service: '<?= addslashes($service) ?>',
@@ -217,7 +228,7 @@ if (empty($initial)) {
         direction: 'asc'
       }],
       preload: true,
-      load: function(query, callback) {
+      load: function (query, callback) {
         const params = new URLSearchParams(baseParams);
         params.set('mode', 'fetch');
         if (query.length) params.set('q', query);
@@ -229,7 +240,7 @@ if (empty($initial)) {
       items: <?= json_encode($initial) ?>,
       onItemAdd: value => send('insert', value),
       onItemRemove: value => send('delete', value),
-      onFocus: function() {
+      onFocus: function () {
         this.load('');
       }
     });
