@@ -101,20 +101,50 @@ $hypertensiveDisorders = json_decode($labor['hypertensive_disorders_json'] ?? '{
         // ----------------------------------------------------
         //  SECTION 2: Delivery Details
         // ----------------------------------------------------
-        renderInput('Date and time of delivery', 'delivery_time', $laborData['delivery_time'] ?? '', 'datetime-local');
+        // renderInput('Date and time of delivery', 'delivery_time', $laborData['delivery_time'] ?? '', 'datetime-local');
         renderInput('Time Zone', 'time_zone', $laborData['time_zone'] ?? '');
         renderSelect('Received Intravenous Antibiotics for obstetrical infections', 'antibiotics', ['yes', 'no'], $laborData['antibiotics'] ?? '');
         renderSelect('Use of medical or mechanical induction of labor', 'induction', ['yes', 'no'], $laborData['induction'] ?? '');
-        renderInput('Qualification of the provider', 'provider', $laborData['provider'] ?? '');
+        ?>
+        <div id="induction_specify_container" class="col-md-6 mt-2" style="display:none;">
+          <label class="form-label">Specify Induction Method</label>
+          <input type="text" class="form-control autosave" name="induction_specify"
+            value="<?= $laborData['induction_specify'] ?? '' ?>"
+            placeholder="e.g. Oxytocin, Foley catheter, Misoprostol">
+        </div>
+        <?php
+        renderSelect(
+          'Qualification of the provider',
+          'provider',
+          ['Doctor', 'Nurse', 'Mid Wife', 'Other'],
+          $laborData['provider'] ?? ''
+        );
+        ?>
+        <div id="provider_other_container" class="col-md-6 mt-2" style="display:none;">
+          <label class="form-label">Specify Provider</label>
+          <input type="text" class="form-control autosave" name="provider_other"
+            value="<?= $laborData['provider_other'] ?? '' ?>" placeholder="Please specify provider">
+        </div>
+        <?php
 
         // ----------------------------------------------------
         //  SECTION 3: Delivery Mode and Location
         // ----------------------------------------------------
-        renderSelect('Mode of delivery', 'mode_delivery', [
-          'Vaginal birth',
-          'C-section',
-          'Assisted vaginal delivery'
-        ], $laborData['mode_delivery'] ?? '');
+        renderSelect(
+          'Mode of delivery',
+          'mode_delivery',
+          ['SVD', 'DVD', 'C', 'Instrumental Delivery'],
+          $laborData['mode_delivery'] ?? ''
+        );
+        ?>
+        <!-- Hidden datetime input (shows only after selecting mode) -->
+        <div id="delivery_time_container" class="col-md-6 mt-2" style="display:none;">
+          <label class="form-label">Date and Time of Delivery</label>
+          <input type="datetime-local" class="form-control autosave" name="delivery_time"
+            value="<?= $laborData['delivery_time'] ?? '' ?>">
+        </div>
+
+        <?php
 
         renderSelect('Delivery location', 'location', [
           'Home',
@@ -176,7 +206,7 @@ $hypertensiveDisorders = json_decode($labor['hypertensive_disorders_json'] ?? '{
         renderSelect('Oxytocin immediately after birth', 'oxytocin_after', ['yes', 'no'], $laborData['oxytocin_after'] ?? '');
         renderSelect('Post Abortion Care', 'post_abortion', ['yes', 'no'], $laborData['post_abortion'] ?? '');
         ?>
-        
+
 
 
 
@@ -216,14 +246,70 @@ $hypertensiveDisorders = json_decode($labor['hypertensive_disorders_json'] ?? '{
     <div class="card-body">
       <div class="row g-3">
         <?php
-        renderSelect('Uterotonics used in active management of the third stage of labor', 'uterotonics_used', ['Oxytocin', 'Carbetocin', 'Cytotec (Misoprostol)', 'None'], $pph['uterotonics_used'] ?? '');
-        renderSelect('Placenta Delivery', 'placenta_delivery', ['Spontaneous', 'Assisted', ' Manually removed'], $pph['placenta_delivery'] ?? '');
-        renderInput('Calibrated Drapes Used to Assess the bleeding after delivery', 'calibrated_drapes', $pph['calibrated_drapes'] ?? '');
-        renderSelect('Did the woman diagnosed as having Postpartum hemorrhage?', 'pph_diagnosed', ['Yes', 'No'], $pph['pph_diagnosed'] ?? '');
-        renderSelect('Cause of PPH (if known)', 'pph_cause', ['Uterine Atony', 'Retained placenta / tissue', ' Coagulopaty', 'other'], $pph['pph_cause'] ?? '');
-        renderSelect('Management given (Select all that apply)', 'pph_management', ['Uterine Massage', 'Oxytocin administration', ' Tranexamic acid administration', 'Intravenous Fluids', 'Non-pneumatic anti shock garment', 'Uterine packing', 'Referral', 'B-Lynch suture', 'Hysterectomy', 'other'], $pph['pph_management'] ?? '');
+        renderSelect(
+          'Uterotonics used in active management of the third stage of labor',
+          'uterotonics_used',
+          ['Oxytocin', 'Carbetocin', 'Cytotec (Misoprostol)', 'None'],
+          $pph['uterotonics_used'] ?? ''
+        );
 
-        renderInput('Time of PPH data entry', 'pph_time', $pph['pph_time'] ?? '', 'datetime-local');
+        // Placenta Delivery select
+        renderSelect(
+          'Placenta Delivery',
+          'placenta_delivery',
+          ['Spontaneous', 'Assisted', 'Manually removed'],
+          $pph['placenta_delivery'] ?? ''
+        );
+        ?>
+
+
+       
+
+        <?php
+        renderInput(
+          'Calibrated Drapes Used to Assess the bleeding after delivery',
+          'calibrated_drapes',
+          $pph['calibrated_drapes'] ?? ''
+        );
+
+        renderSelect(
+          'Did the woman diagnosed as having Postpartum hemorrhage?',
+          'pph_diagnosed',
+          ['Yes', 'No'],
+          $pph['pph_diagnosed'] ?? ''
+        );
+
+        renderSelect(
+          'Cause of PPH (if known)',
+          'pph_cause',
+          ['Uterine Atony', 'Retained placenta / tissue', 'Coagulopathy', 'Other'],
+          $pph['pph_cause'] ?? ''
+        );
+
+        renderSelect(
+          'Management given (Select all that apply)',
+          'pph_management',
+          [
+            'Uterine Massage',
+            'Oxytocin administration',
+            'Tranexamic acid administration',
+            'Intravenous Fluids',
+            'Non-pneumatic anti shock garment',
+            'Uterine packing',
+            'Referral',
+            'B-Lynch suture',
+            'Hysterectomy',
+            'Other'
+          ],
+          $pph['pph_management'] ?? ''
+        );
+
+        renderInput(
+          'Time of PPH data entry',
+          'pph_time',
+          $pph['pph_time'] ?? '',
+          'datetime-local'
+        );
         ?>
       </div>
     </div>
@@ -329,7 +415,27 @@ $hypertensiveDisorders = json_decode($labor['hypertensive_disorders_json'] ?? '{
 
 
 </div>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const providerSelect = document.querySelector('select[name="provider"]');
+    const otherContainer = document.getElementById('provider_other_container');
+    const otherInput = otherContainer?.querySelector('input[name="provider_other"]');
 
+    function toggleOtherProvider() {
+      if (providerSelect && providerSelect.value === 'Other') {
+        otherContainer.style.display = 'block';
+      } else {
+        otherContainer.style.display = 'none';
+        if (otherInput) otherInput.value = ''; // clear if hidden
+      }
+    }
+
+    if (providerSelect && otherContainer) {
+      providerSelect.addEventListener('change', toggleOtherProvider);
+      toggleOtherProvider(); // run once on load (handles pre-filled data)
+    }
+  });
+</script>
 <!-- JSON Autosave Script -->
 <script>
   function bindJsonAutosave(formSelector, hiddenInputId) {
@@ -386,4 +492,55 @@ $hypertensiveDisorders = json_decode($labor['hypertensive_disorders_json'] ?? '{
     toggleNoTermReason();
   });
 
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const modeSelect = document.querySelector('select[name="mode_delivery"]');
+    const deliveryTimeContainer = document.getElementById('delivery_time_container');
+    const deliveryTimeInput = deliveryTimeContainer?.querySelector('input[name="delivery_time"]');
+
+    function toggleDeliveryTime() {
+      if (modeSelect && modeSelect.value) {
+        deliveryTimeContainer.style.display = 'block';
+        // Auto-fill with current datetime if empty
+        if (deliveryTimeInput && !deliveryTimeInput.value) {
+          const now = new Date();
+          const localDatetime = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+            .toISOString()
+            .slice(0, 16);
+          deliveryTimeInput.value = localDatetime;
+        }
+      } else {
+        deliveryTimeContainer.style.display = 'none';
+        if (deliveryTimeInput) deliveryTimeInput.value = '';
+      }
+    }
+
+    if (modeSelect && deliveryTimeContainer) {
+      modeSelect.addEventListener('change', toggleDeliveryTime);
+      toggleDeliveryTime(); // run on load for pre-filled data
+    }
+  });
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const inductionSelect = document.querySelector('select[name="induction"]');
+    const specifyContainer = document.getElementById('induction_specify_container');
+    const specifyInput = specifyContainer?.querySelector('input[name="induction_specify"]');
+
+    function toggleInductionSpecify() {
+      if (inductionSelect && inductionSelect.value === 'yes') {
+        specifyContainer.style.display = 'block';
+      } else {
+        specifyContainer.style.display = 'none';
+        if (specifyInput) specifyInput.value = ''; // clear when hidden
+      }
+    }
+
+    if (inductionSelect && specifyContainer) {
+      inductionSelect.addEventListener('change', toggleInductionSpecify);
+      toggleInductionSpecify(); // run once on load for prefilled data
+    }
+  });
 </script>

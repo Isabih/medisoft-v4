@@ -54,24 +54,31 @@
 						<th>CPoN 2</th>
 						<th>CPoN 3</th>
 						<th>CPoN 4</th>
+
 					</tr>
 				</thead>
 				<tbody>
-					<tr>
-						<input type="hidden" id="client_id" value="<?php echo $_GET['client_id']; ?>">
-						<input type="hidden" id="user_id" value="<?php echo $_SESSION['user_id']; ?>">
-						<td><input type="number" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-					</tr>
+					<?php function mother_exam($complaint)
+					{ ?>
+						<tr>
+							<td><input type="number" class="form-control"></td>
+							<td><input type="text" class="form-control" value="<?= $complaint ?>"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+						</tr>
+					<?php }
+					mother_exam('Conslttation Date');
+
+					?>
 				</tbody>
 			</table>
-			<button class="add-row-btn" onclick="addRow('Table6')">Add Row</button>
+
 		</div>
 	</div>
+
 
 	<div class="card mb-4">
 		<div class="card-header d-flex align-items-center justify-content-between">
@@ -88,23 +95,33 @@
 						<th>CPoN 3</th>
 						<th>CPoN 4</th>
 						<th>comments</th>
+
 					</tr>
 				</thead>
 				<tbody>
-					<tr>
-						<td><input type="number" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-					</tr>
+					<?php function vital_sign($complaint)
+					{ ?>
+						<tr>
+							<td><input type="number" class="form-control"></td>
+							<td><input type="text" class="form-control" value="<?= $complaint ?>"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+						</tr>
+					<?php }
+					vital_sign('Weight');
+					vital_sign('Pulse');
+					vital_sign('Blood Pressure');
+					vital_sign('Temperature');
+					?>
 				</tbody>
 			</table>
-			<button class="add-row-btn" onclick="addRow('Table7')">Add Row</button>
+
 		</div>
 	</div>
+
 
 	<div class="card mb-4">
 		<div class="card-header d-flex align-items-center justify-content-between">
@@ -125,20 +142,31 @@
 					</tr>
 				</thead>
 				<tbody>
-					<tr>
-						<td><input type="number" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-					</tr>
+					<?php function general_state($complaint)
+					{ ?>
+						<tr>
+							<td><input type="number" class="form-control"></td>
+							<td><input type="text" class="form-control" value="<?= $complaint ?>"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+						</tr>
+					<?php }
+					general_state('Psychological state');
+					general_state('The breasts/lactation');
+					general_state('condition of the lower limbs');
+					general_state('position at the breast');
+					general_state('coloration of the conjunctiva');
+					?>
 				</tbody>
 			</table>
-			<button class="add-row-btn" onclick="addRow('Table8')">Add Row</button>
+
 		</div>
 	</div>
+
+
 
 	<div class="card mb-4">
 		<div class="card-header d-flex align-items-center justify-content-between">
@@ -155,21 +183,30 @@
 						<th>CPoN 3</th>
 						<th>CPoN 4</th>
 						<th>comments</th>
+
 					</tr>
 				</thead>
 				<tbody>
-					<tr>
-						<td><input type="number" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-					</tr>
+					<?php function abdominal_exam($complaint)
+					{ ?>
+						<tr>
+							<td><input type="number" class="form-control"></td>
+							<td><input type="text" class="form-control" value="<?= $complaint ?>"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+						</tr>
+					<?php }
+					abdominal_exam('uterus');
+					abdominal_exam('Abdominal wall');
+					abdominal_exam('Organomegaly');
+
+					?>
 				</tbody>
 			</table>
-			<button class="add-row-btn" onclick="addRow('Table9')">Add Row</button>
+
 		</div>
 	</div>
 
@@ -188,27 +225,40 @@
 						<th>CPoN 3</th>
 						<th>CPoN 4</th>
 						<th>comments</th>
+
 					</tr>
 				</thead>
 				<tbody>
-					<tr>
-						<td><input type="number" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-					</tr>
+					<?php function genital_exam($complaint)
+					{ ?>
+						<tr>
+							<td><input type="number" class="form-control"></td>
+							<td><input type="text" class="form-control" value="<?= $complaint ?>"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+						</tr>
+					<?php }
+					genital_exam('Lochia');
+					genital_exam('search for genital prolapse');
+					genital_exam('presence of danger signs');
+					genital_exam('urinary incontinence');
+					genital_exam('perineal scar');
+
+
+					?>
+				</tbody>
 				</tbody>
 			</table>
-			<button class="add-row-btn" onclick="addRow('Table10')">Add Row</button>
+
 		</div>
 	</div>
 
 	<div class="card mb-4">
 		<div class="card-header d-flex align-items-center justify-content-between">
-			<span>Screening</span>
+			<span>screening</span>
 		</div>
 		<div class="card-body">
 			<table id="Table11">
@@ -221,110 +271,128 @@
 						<th>CPoN 3</th>
 						<th>CPoN 4</th>
 						<th>comments</th>
+
 					</tr>
 				</thead>
 				<tbody>
-					<tr>
-						<td><input type="number" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-						<td><input type="text" class="form-control"></td>
-					</tr>
+					<?php function screening($complaint)
+					{ ?>
+						<tr>
+							<td><input type="number" class="form-control"></td>
+							<td><input type="text" class="form-control" value="<?= $complaint ?>"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+						</tr>
+					<?php }
+					screening('Anemia (Hb value)');
+					screening('MUAC');
+					screening('Iron /folic acid supplementation');
+
+
+
+					?>
 				</tbody>
 			</table>
-			<button class="add-row-btn" onclick="addRow('Table11')">Add Row</button>
+
 		</div>
 	</div>
-	
-	<script>
-		function addRow(tableId) {
-			const table = document.getElementById(tableId).getElementsByTagName('tbody')[0];
-			const newRow = table.rows[0].cloneNode(true);
-			newRow.querySelectorAll('input').forEach(input => input.value = '');
-			newRow.removeAttribute('data-id'); // no record yet
-			table.appendChild(newRow);
-		}
 
-		// Save row on blur
-		document.addEventListener('blur', function(e) {
-			if (e.target.tagName === 'INPUT') {
-				const row = e.target.closest('tr');
-				if (!row) return;
 
-				const table = e.target.closest('table');
-				const section = table.parentElement.parentElement.querySelector('.card-header span').innerText;
-				const inputs = row.querySelectorAll('input');
-				const clientId = document.getElementById('client_id').value;
-				const userId = document.getElementById('user_id').value;
+	<div class="card mb-4">
+		<div class="card-header d-flex align-items-center justify-content-between">
+			<span>Counselling</span>
+		</div>
+		<div class="card-body">
+			<table id="Table11">
+				<thead>
+					<tr>
+						<th>No.</th>
+						<th>Complaint</th>
+						<th>CPoN 1</th>
+						<th>CPoN 2</th>
+						<th>CPoN 3</th>
+						<th>CPoN 4</th>
+						<th>comments</th>
 
-				const data = {
-					id: row.dataset.id || '',
-					section: section,
-					complaint: inputs[1]?.value || '',
-					cpon1: inputs[2]?.value || '',
-					cpon2: inputs[3]?.value || '',
-					cpon3: inputs[4]?.value || '',
-					cpon4: inputs[5]?.value || '',
-					comments: inputs[6]?.value || '',
-					client_id: clientId,
-					user_id: userId
-				};
+					</tr>
+				</thead>
+				<tbody>
+					<?php function counselling($complaint)
+					{ ?>
+						<tr>
+							<td><input type="number" class="form-control"></td>
+							<td><input type="text" class="form-control" value="<?= $complaint ?>"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+						</tr>
+					<?php }
+					counselling('Respected exclusive breastfeeding');
+					counselling('The mother received one of the methods of PFPP**');
+					counselling('Danger signs (Mother and newborn)');
+					counselling('Hygiene and care of the newborn');
+					counselling('Nutrition and breastfeeding evaluation');
+					counselling('sexuality and family planning');
 
-				// send data
-				fetch('../labour-guide/save_cpon.php', {
-						method: 'POST',
-						headers: {
-							'Content-Type': 'application/x-www-form-urlencoded'
-						},
-						body: new URLSearchParams(data)
-					})
-					.then(res => res.text())
-					.then(id => {
-						if (!row.dataset.id && !id.startsWith("error")) {
-							row.dataset.id = id; // assign database ID to the row
-						}
-						console.log('Saved ID:', id);
-					})
-					.catch(err => console.error('Error:', err));
-			}
-		}, true);
 
-		// Load existing data
-		document.addEventListener('DOMContentLoaded', function() {
-			const clientId = document.getElementById('client_id').value;
-			if (!clientId) return;
 
-			fetch('../labour-guide/get_cpon_data.php?client_id=' + clientId)
-				.then(res => res.json())
-				.then(rows => {
-					if (!Array.isArray(rows)) return;
-					rows.forEach(item => {
-						const sectionSpan = [...document.querySelectorAll('.card-header span')]
-							.find(span => span.innerText === item.section);
-						if (!sectionSpan) return;
+					?>
+				</tbody>
+			</table>
 
-						const table = sectionSpan.closest('.card').querySelector('tbody');
-						const newRow = table.rows[0].cloneNode(true);
+		</div>
+	</div>
 
-						const inputs = newRow.querySelectorAll('input');
-						newRow.dataset.id = item.id;
-						inputs[0].value = item.id;
-						inputs[1].value = item.complaint || '';
-						inputs[2].value = item.cpon1 || '';
-						inputs[3].value = item.cpon2 || '';
-						inputs[4].value = item.cpon3 || '';
-						inputs[5].value = item.cpon4 || '';
-						if (inputs[6]) inputs[6].value = item.comments || '';
+	<div class="card mb-4">
+		<div class="card-header d-flex align-items-center justify-content-between">
+			<span>Newborn Exams</span>
+		</div>
+		<div class="card-body">
+			<table id="Table11">
+				<thead>
+					<tr>
+						<th>No.</th>
+						<th>Complaint</th>
+						<th>CPoN 1</th>
+						<th>CPoN 2</th>
+						<th>CPoN 3</th>
+						<th>CPoN 4</th>
+						<th>comments</th>
 
-						table.appendChild(newRow);
-					});
-				})
-				.catch(err => console.error('Error loading data:', err));
-		});
-	</script>
+					</tr>
+				</thead>
+				<tbody>
+					<?php function newborn_exams($complaint)
+					{ ?>
+						<tr>
+							<td><input type="number" class="form-control"></td>
+							<td><input type="text" class="form-control" value="<?= $complaint ?>"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+						</tr>
+					<?php }
+					newborn_exams('weight');
+					newborn_exams('Temperature');
+					newborn_exams('Head circumference');
+					newborn_exams('Height');
+
+
+
+
+					?>
+				</tbody>
+			</table>
+
+		</div>
+	</div>
 
 
 </body>
