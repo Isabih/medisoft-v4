@@ -135,18 +135,20 @@ $date      = $_GET['date'] ?? date('Y-m-d');
   };
 
   function getData() {
-    return {
-      client_id: document.getElementById("client_id_delivery").value || "",
-      service: document.getElementById("service_delivery").value || null,
-      // record_date: document.getElementById("record_date_delivery").value || null,  // ← REMOVED - PHP handles this automatically
-      
-      delivery_mode: form.delivery_mode.value || null,
-      delivery_location: form.querySelector('input[name="delivery_location"]:checked')?.value || null,
-      complications: form.complications.value || null,
-      episiotomy: form.querySelector('input[name="episiotomy"]:checked')?.value || null,
-      provider: form.querySelector('input[name="provider"]:checked')?.value || null,
-      oxytocin_post_birth: form.querySelector('input[name="oxytocin_post_birth"]:checked')?.value || null
-    };
+      return {
+        client_id: document.getElementById("client_id_delivery").value || "",
+        service: document.getElementById("service_delivery").value || null,
+        // record_date: document.getElementById("record_date_delivery").value || null,  // ← REMOVED - PHP handles this automatically
+
+        delivery_mode: form.delivery_mode.value || null,
+        placenta_delivery: form.placenta_delivery.value || null,
+        placenta_time: form.placenta_time.value || null,
+        delivery_location: form.querySelector('input[name="delivery_location"]:checked')?.value || null,
+        complications: form.complications.value || null,
+        episiotomy: form.querySelector('input[name="episiotomy"]:checked')?.value || null,
+        provider: form.querySelector('input[name="provider"]:checked')?.value || null,
+        oxytocin_post_birth: form.querySelector('input[name="oxytocin_post_birth"]:checked')?.value || null
+      };
   }
 
   // Function to get client ID dynamically
@@ -247,14 +249,16 @@ $date      = $_GET['date'] ?? date('Y-m-d');
   // Function to populate form with data
   function populateForm(data) {
     // Map API field names to form field names
-    const fieldMap = {
-      'delivery_mode': 'delivery_mode',
-      'delivery_location': 'delivery_location', 
-      'complications': 'complications',
-      'episiotomy': 'episiotomy',
-      'provider': 'provider',
-      'oxytocin_post_birth': 'oxytocin_post_birth'
-    };
+      const fieldMap = {
+        'delivery_mode': 'delivery_mode',
+        'placenta_delivery': 'placenta_delivery',
+        'placenta_time': 'placenta_time',
+        'delivery_location': 'delivery_location',
+        'complications': 'complications',
+        'episiotomy': 'episiotomy',
+        'provider': 'provider',
+        'oxytocin_post_birth': 'oxytocin_post_birth'
+      };
 
     // Populate form fields
     Object.entries(fieldMap).forEach(([apiField, formField]) => {

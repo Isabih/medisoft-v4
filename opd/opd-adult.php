@@ -145,71 +145,104 @@ include __DIR__ . '/php/fun-opd.php';
             $period = date('F-Y', strtotime($date));
             ?>
           </div>
-          <div class="col-md-12 rounded" style="background-color: #6be3e9;">
-            <div class="row my-1 h6 bg-light border border-light p-2 rounded">
-              <?php include 'zone.php'; ?>
-c                NC:
-                <input type="radio" name="nac_selection" id="pcm2" onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                AC:
-                <input type="radio" name="nac_selection" id="pcm3" onclick="updateNACSelection(3, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                <script>
-                  // Function to update NAC selection via API.
-                  function updateNACSelection(selectedValue, date, client, service) {
-                    $.ajax({
-                      url: base_url + "APIs/opd/updateNACSelection.php",
-                      type: "GET",
-                      data: "value=" + selectedValue +
-                        "&date=" + date +
-                        "&client=" + client +
-                        "&service=" + service +
-                        "&type=radio",
-                      success: function (response) {
-                        console.log("NAC selection updated: " + response.message);
-                      },
-                      error: function (jXHR, textStatus, errorThrown) {
-                        alert("Error updating NAC selection: " + errorThrown);
-                      }
-                    });
-                  }
-  
-                  // On page load, retrieve the existing NAC selection and pre-check the radio button.
-                  $(document).ready(function () {
-                    $.ajax({
-                      url: base_url + "APIs/opd/updateNACSelection.php",
-                      type: "GET",
-                      data: "action=get" +
-                        "&date=" + "<?= $date_opd ?>" +
-                        "&client=" + "<?= $code ?>" +
-                        "&service=" + "<?= $service ?>",
-                      success: function (response) {
-                        if (response.status === 'success' && response
-                          .selected !== null) {
-                          $("input[name='nac_selection'][id='pcm" + response
-                            .selected + "']").prop("checked", true);
-                        }
-                      },
-                      error: function (jXHR, textStatus, errorThrown) {
-                        console.log("Error retrieving NAC selection: " +
-                          errorThrown);
-                      }
-                    });
-                  });
-                </script>
-              </div>
-              <?php include 'input_vitals.php'; ?>
-              <div class="col-md-2 py-2 pl-4">
-                Transferée par CHW:
-                Oui
-                <?= check_box($link, 1, '', $code, $date, $service); ?>
-              </div>
-            </div>
-          </div>
-          <div class="row m-2 d-flex justify-content-between align-items-center rounded">
-            <?php include __DIR__ . '/./plaintes.php' ?>
-            <div class="col-md-5 p-2 rounded text-center">
-              <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
-            </div>
-          </div>
+					<div class="col-md-12 rounded" style="background-color: #6be3e9;">
+						<div class="row my-1 h6 bg-light border border-light p-2 rounded">
+							<?php include 'zone.php'; ?>
+							<div class="col-md-1 py-2 pl-4">
+								NC:
+								<input type="radio" name="nac_selection" id="pcm2"
+									onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
+								AC:
+								<input type="radio" name="nac_selection" id="pcm3"
+									onclick="updateNACSelection(3, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
+								<script>
+									// Function to update NAC selection via API.
+									function updateNACSelection(selectedValue, date, client, service) {
+										$.ajax({
+											url: base_url + "APIs/opd/updateNACSelection.php",
+											type: "GET",
+											data: "value=" + selectedValue +
+												"&date=" + date +
+												"&client=" + client +
+												"&service=" + service +
+												"&type=radio",
+											success: function(response) {
+												console.log("NAC selection updated: " + response.message);
+											},
+											error: function(jXHR, textStatus, errorThrown) {
+												alert("Error updating NAC selection: " + errorThrown);
+											}
+										});
+									}
+
+									// On page load, retrieve the existing NAC selection and pre-check the radio button.
+									$(document).ready(function() {
+										$.ajax({
+											url: base_url + "APIs/opd/updateNACSelection.php",
+											type: "GET",
+											data: "action=get" +
+												"&date=" + "<?= $date_opd ?>" +
+												"&client=" + "<?= $code ?>" +
+												"&service=" + "<?= $service ?>",
+											success: function(response) {
+												if (response.status === 'success' && response
+													.selected !== null) {
+													$("input[name='nac_selection'][id='pcm" + response
+														.selected + "']").prop("checked", true);
+												}
+											},
+											error: function(jXHR, textStatus, errorThrown) {
+												console.log("Error retrieving NAC selection: " +
+													errorThrown);
+											}
+										});
+									});
+								</script>
+							</div>
+							<?php include 'input_vitals.php'; ?>
+							<div class="col-md-2 py-2 pl-4">
+								Transferée par CHW:
+								Oui
+								<input type="checkbox" id="chwCheckbox" onchange="updateChwTransfer(this.checked)" />
+								<script>
+									function updateChwTransfer(checked) {
+										$.get(base_url + `APIs/pcm/updateChwTransfer.php`, {
+											value: checked ? 1 : 0,
+											client: clientId,
+											service: serviceId,
+											date: date
+										}, function(response) {
+											console.log("CHW transfer updated:", response);
+										});
+									}
+
+									function fetchChwTransfer() {
+										$.get(base_url + `APIs/pcm/updateChwTransfer.php`, {
+											action: 'get',
+											client: clientId,
+											service: serviceId,
+											date: date
+										}, function(response) {
+											if (response.status === 'success') {
+												document.getElementById('chwCheckbox').checked = response.chwTransfer;
+											}
+										});
+									}
+
+									$(document).ready(function() {
+										fetchChwTransfer();
+									});
+								</script>
+
+							</div>
+						</div>
+					</div>
+					<div class="row m-2 d-flex justify-content-between align-items-center rounded">
+						<?php include __DIR__ . '/./plaintes.php' ?>
+						<div class="col-md-5 p-2 rounded text-center">
+							<?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
+						</div>
+					</div>
         </div>
         <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel" aria-hidden="true">
           <!-- doctor's note -->
