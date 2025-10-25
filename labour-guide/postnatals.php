@@ -146,6 +146,7 @@
 					general_state('Psychological state');
 					general_state('The breasts/lactation');
 					general_state('condition of the lower limbs');
+					general_state('position at the breast');
 					general_state('coloration of the conjunctiva');
 					?>
 				</tbody>
@@ -241,9 +242,9 @@
 	</div>
 </div>
 
-    <div class="card mb-4">
+<div class="card mb-4">
 		<div class="card-header d-flex align-items-center justify-content-between">
-			<span>Screening</span>
+			<span>screening</span>
 		</div>
 		<div class="card-body">
 			<table id="Table11">
@@ -281,8 +282,97 @@
 				</tbody>
 			</table>
 			
-	</div>
+	</div></div>
 
+
+<div class="card mb-4">
+		<div class="card-header d-flex align-items-center justify-content-between">
+			<span>Counselling</span>
+		</div>
+		<div class="card-body">
+			<table id="Table11">
+				<thead>
+					<tr>
+						 <th>No.</th>
+            <th>Complaint</th>
+            <th>CPoN 1</th>
+            <th>CPoN 2</th>
+            <th>CPoN 3</th>
+            <th>CPoN 4</th>
+            <th>comments</th>
+            
+					</tr>
+				</thead>
+				<tbody>
+					<?php function counselling($complaint){ ?>
+					<tr>
+						<td><input type="number" class="form-control"></td>
+						<td><input type="text" class="form-control" value="<?=$complaint?>"></td>
+						<td><input type="text" class="form-control"></td>
+						<td><input type="text" class="form-control"></td>
+						<td><input type="text" class="form-control"></td>
+						<td><input type="text" class="form-control"></td>
+						<td><input type="text" class="form-control"></td>
+					</tr>
+					<?php } 
+					counselling('Respected exclusive breastfeeding');
+					counselling('The mother received one of the methods of PFPP**');
+					counselling('Danger signs (Mother and newborn)');
+					counselling('Hygiene and care of the newborn');
+					counselling('Nutrition and breastfeeding evaluation');
+					counselling('sexuality and family planning');
+	
+					
+
+					?>
+				</tbody>
+			</table>
+			
+	</div></div>
+
+<div class="card mb-4">
+		<div class="card-header d-flex align-items-center justify-content-between">
+			<span>Newborn Exams</span>
+		</div>
+		<div class="card-body">
+			<table id="Table11">
+				<thead>
+					<tr>
+						 <th>No.</th>
+            <th>Complaint</th>
+            <th>CPoN 1</th>
+            <th>CPoN 2</th>
+            <th>CPoN 3</th>
+            <th>CPoN 4</th>
+            <th>comments</th>
+            
+					</tr>
+				</thead>
+				<tbody>
+					<?php function newborn_exams($complaint){ ?>
+					<tr>
+						<td><input type="number" class="form-control"></td>
+						<td><input type="text" class="form-control" value="<?=$complaint?>"></td>
+						<td><input type="text" class="form-control"></td>
+						<td><input type="text" class="form-control"></td>
+						<td><input type="text" class="form-control"></td>
+						<td><input type="text" class="form-control"></td>
+						<td><input type="text" class="form-control"></td>
+					</tr>
+					<?php } 
+					newborn_exams('weight');
+					newborn_exams('Temperature');
+					newborn_exams('Head circumference');
+					newborn_exams('Height');
+					
+
+					
+
+					?>
+				</tbody>
+			</table>
+			
+	</div></div>
 
 
 </body>
