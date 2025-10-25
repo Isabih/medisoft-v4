@@ -1,27 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Progress Note Form</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <style>
-    body {
-      background-color: #f8f9fa;
-      padding: 30px;
-    }
-    .card {
-      border-radius: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    }
-    textarea {
-      resize: vertical;
-    }
-  </style>
-</head>
-<body>
 
-<div class="container">
+<div class="container-fluid">
      <div class="col-md-6">
   <button type="submit" class="btn btn-secondary">Submit</button> &nbsp;
      <button type="submit" class="btn btn-secondary">Submit</button> &nbsp;
@@ -111,5 +89,3 @@
 </div>
 
 
-</body>
-</html>
