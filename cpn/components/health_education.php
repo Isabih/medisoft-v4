@@ -36,18 +36,10 @@ error_reporting(E_ALL);
 
 <body>
 
-<<<<<<< HEAD
-    <div class="container my-3">
-        <div >
-            <!-- Header triggers collapse -->
-            <div class="card-header" data-toggle="collapse" data-target="#checklistBody" aria-expanded="true" aria-controls="checklistBody">
-                <h4 class="mb-0">Health & Supportive Care Checklist <span class="float-right">&#9660;</span></h4>
-=======
     <div class="container my-1">
         <div>
             <div class="card-header">
                 <h4 class="mb-0">Health & Supportive Care Checklist</h4>
->>>>>>> 6dac98517275706624937ba66db5936e981d5422
             </div>
 
             <!-- Collapsible body -->
