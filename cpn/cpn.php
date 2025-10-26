@@ -260,62 +260,62 @@ include __DIR__ . '/php/fun-opd.php';
 
 							<button class="nav-link mb-1" id="v-GroupName1Div-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupName1Div" type="button" role="tab"
-								aria-controls="v-GroupName1Div" aria-selected="false">Antenatal care</button>	
+								aria-controls="v-GroupName1Div" aria-selected="false">Antenatal care</button>
 
-								<button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill"
+							<button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupName2Div" type="button" role="tab"
-								aria-controls="v-GroupName2Div" aria-selected="false">Pregnant woman</button>	
+								aria-controls="v-GroupName2Div" aria-selected="false">Pregnant woman</button>
 
 
-								<button class="nav-link mb-1" id="v-GroupNameBDiv-tab" data-bs-toggle="pill"
+							<button class="nav-link mb-1" id="v-GroupNameBDiv-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupNameBDiv" type="button" role="tab"
-								aria-controls="v-GroupNameBDiv" aria-selected="false">Previous Pregancy</button>	
+								aria-controls="v-GroupNameBDiv" aria-selected="false">Previous Pregancy</button>
 
 
 
-								<button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
+							<button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupName3Div" type="button" role="tab"
-								aria-controls="v-GroupName3Div" aria-selected="false">Anc contanct</button>	
+								aria-controls="v-GroupName3Div" aria-selected="false">Anc contanct</button>
 
 
-								<button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill"
+							<button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupName4Div" type="button" role="tab"
-								aria-controls="v-GroupName4Div" aria-selected="false">Antenatal Consultation</button>	
+								aria-controls="v-GroupName4Div" aria-selected="false">Antenatal Consultation</button>
 
 
-								<button class="nav-link mb-1" id="v-GroupName5Div-tab" data-bs-toggle="pill"
+							<button class="nav-link mb-1" id="v-GroupName5Div-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupName5Div" type="button" role="tab"
-								aria-controls="v-GroupName5Div" aria-selected="false">Vaccination Records</button>	
+								aria-controls="v-GroupName5Div" aria-selected="false">Vaccination Records</button>
 
 
-								<button class="nav-link mb-1" id="v-GroupName6Div-tab" data-bs-toggle="pill"
+							<button class="nav-link mb-1" id="v-GroupName6Div-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupName6Div" type="button" role="tab"
-								aria-controls="v-GroupName6Div" aria-selected="false">Vital signs</button>	
+								aria-controls="v-GroupName6Div" aria-selected="false">Vital signs</button>
 
 
 
-								<button class="nav-link mb-1" id="v-GroupName7Div-tab" data-bs-toggle="pill"
+							<button class="nav-link mb-1" id="v-GroupName7Div-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupName7Div" type="button" role="tab"
-								aria-controls="v-GroupName7Div" aria-selected="false">Laboratory Exam</button>	
+								aria-controls="v-GroupName7Div" aria-selected="false">Laboratory Exam</button>
 
 
 
-								<button class="nav-link mb-1" id="v-GroupName8Div-tab" data-bs-toggle="pill"
+							<button class="nav-link mb-1" id="v-GroupName8Div-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupName8Div" type="button" role="tab"
-								aria-controls="v-GroupName8Div" aria-selected="false">Preventive Measures</button>	
+								aria-controls="v-GroupName8Div" aria-selected="false">Preventive Measures</button>
 
 
 
-								<button class="nav-link mb-1" id="v-GroupName9Div-tab" data-bs-toggle="pill"
+							<button class="nav-link mb-1" id="v-GroupName9Div-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupName9Div" type="button" role="tab"
 								aria-controls="v-GroupName9Div" aria-selected="false">Healthy Education</button>
-								
-								<button class="nav-link mb-1" id="v-GroupNameADiv-tab" data-bs-toggle="pill"
+
+							<button class="nav-link mb-1" id="v-GroupNameADiv-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupNameADiv" type="button" role="tab"
 								aria-controls="v-GroupNameADiv" aria-selected="false">Discharge</button>
 
 						</div>
-						
+
 
 						<div class="tab-content ml-3 bg-white p-2 rounded" id="v-pills-tabContent" style="width: 80%;">
 							<div class="tab-pane fade show mr-5 active" id="v-pills-home" role="tabpanel"
@@ -336,15 +336,15 @@ include __DIR__ . '/php/fun-opd.php';
 								<?php
 								require_once __DIR__ . '/components/pregnant_woman.php'; ?>
 							</div>
-							
+
 
 							<div class="tab-pane fade" id="v-GroupName3Div" role="tabpanel"
 								aria-labelledby="v-GroupName3Div-tab" style="height: 320px;">
 								<?php
 								require_once __DIR__ . '/components/anc_contact.php'; ?>
 							</div>
-							
-				<div class="tab-pane fade" id="v-GroupName4Div" role="tabpanel"
+
+							<div class="tab-pane fade" id="v-GroupName4Div" role="tabpanel"
 								aria-labelledby="v-GroupName4Div-tab" style="height: 320px;">
 								<?php
 								require_once __DIR__ . '/components/antenatal_consultation.php'; ?>
@@ -364,7 +364,7 @@ include __DIR__ . '/php/fun-opd.php';
 							</div>
 
 
-								<div class="tab-pane fade" id="v-GroupName7Div" role="tabpanel"
+							<div class="tab-pane fade" id="v-GroupName7Div" role="tabpanel"
 								aria-labelledby="v-GroupName7Div-tab" style="height: 320px;">
 								<?php
 								require_once __DIR__ . '/components/laboratory_exam.php'; ?>
@@ -380,20 +380,20 @@ include __DIR__ . '/php/fun-opd.php';
 							</div>
 
 
-								<div class="tab-pane fade" id="v-GroupName9Div" role="tabpanel"
+							<div class="tab-pane fade" id="v-GroupName9Div" role="tabpanel"
 								aria-labelledby="v-GroupName9Div-tab" style="height: 320px;">
 								<?php
 								require_once __DIR__ . '/components/healthy_education.php'; ?>
 							</div>
 
-								<div class="tab-pane fade" id="v-GroupNameADiv" role="tabpanel"
+							<div class="tab-pane fade" id="v-GroupNameADiv" role="tabpanel"
 								aria-labelledby="v-GroupNameADiv-tab" style="height: 320px;">
 								<?php
 								require_once __DIR__ . '/components/discharge.php'; ?>
 							</div>
 
 
-	
+
 							<div class="tab-pane fade" id="v-pills-settings" role="tabpanel"
 								aria-labelledby="v-pills-settings-tab" style="height: 320px; ">...</div>
 							<div class="border border-danger mt-5 shadow rounded ">
