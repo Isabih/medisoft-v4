@@ -393,6 +393,57 @@
 
 		</div>
 	</div>
+	<div class="card mb-4">
+		<div class="card-header d-flex align-items-center justify-content-between">
+			<span>General examination to look for signs of danger</span>
+		</div>
+		<div class="card-body">
+			<table id="Table11">
+				<thead>
+					<tr>
+						<th>No.</th>
+						<th>Complaint</th>
+						<th>CPoN 1</th>
+						<th>CPoN 2</th>
+						<th>CPoN 3</th>
+						<th>CPoN 4</th>
+						<th>comments</th>
+
+					</tr>
+				</thead>
+				<tbody>
+					<?php function general_exams($complaint)
+					{ ?>
+						<tr>
+							<td><input type="number" class="form-control"></td>
+							<td><input type="text" class="form-control" value="<?= $complaint ?>"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+							<td><input type="text" class="form-control"></td>
+						</tr>
+					<?php }
+					general_exams('Umbilical cord');
+					general_exams('Fontanelle');
+					general_exams('Abdomen (Distension,..)');
+					general_exams('Mucosa, conjunctiva');
+					general_exams('Signs of danger present');
+					general_exams('Chlorhexidine for umbilical cord care');
+					general_exams('Neurological examination (Alert or lethargic)');
+					general_exams('Skin');
+					general_exams('State of the anus');
+					general_exams('Urine output');
+
+
+
+
+					?>
+				</tbody>
+			</table>
+
+		</div>
+	</div>
 
 
 </body>
