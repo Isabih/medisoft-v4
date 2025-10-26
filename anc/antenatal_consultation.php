@@ -1,146 +1,156 @@
-      <div class="card mb-4 shadow-sm">
-        <div class="card-header d-flex align-items-center justify-content-between">
-          <span class="fw-bold small">Antenatal Consultation</span>
-        </div>
+<script>
+// ===== Helper utilities (no markup changes needed) =====
+(function () {
+  // Make all controls larger (keeps your original look)
+  document.querySelectorAll('.card .form-control')
+    .forEach(el => el.classList.add('form-control-lg'));
 
-        <div class="card-body">
-          <div class="row g-3">
+  // Find the .col-md-6 wrapper by label text (case-insensitive, partial ok)
+  function colByLabelContains(substr) {
+    const cols = document.querySelectorAll('.card .col-md-6');
+    const s = substr.trim().toLowerCase();
+    for (const col of cols) {
+      const lab = col.querySelector('label.form-label');
+      if (lab && lab.textContent.trim().toLowerCase().includes(s)) {
+        return col;
+      }
+    }
+    return null;
+  }
 
-            <!-- LMP -->
-            <div class="col-md-6">
-              <label for="lmp" class="form-label">LMP (Last Menstrual Period)</label>
-              <input type="date" id="lmp" class="form-control" required>
-              <small class="form-text text-muted">
-                Must be ≤ today and not earlier than 42 weeks before today.
-              </small>
-            </div>
+  // Get select/input under a .col-md-6 matched by label text
+  function getSelectUnder(substr) {
+    const col = colByLabelContains(substr);
+    return col ? col.querySelector('select.form-control') : null;
+  }
+  function getInputUnder(substr) {
+    const col = colByLabelContains(substr);
+    return col ? col.querySelector('input.form-control') : null;
+  }
 
-            <!-- EDD -->
-            <div class="col-md-6">
-              <label for="edd" class="form-label">EDD (Expected Due Date)</label>
-              <input type="date" id="edd" class="form-control" required readonly>
-              <small class="form-text text-muted">
-                Must be ≥ today and not more than 42 weeks in the future.
-              </small>
-            </div>
+  // Show/Hide a full .col-md-6 block
+  function showCol(col, show) {
+    if (!col) return;
+    col.classList.toggle('d-none', !show);
+    // When hiding, clear values and remove required
+    if (!show) {
+      const sel = col.querySelector('select');
+      const inp = col.querySelector('input, textarea');
+      if (sel) { sel.selectedIndex = 0; sel.removeAttribute('required'); }
+      if (inp) { inp.value = ''; inp.removeAttribute('required'); }
+    }
+  }
 
-            <!-- Pregnancy Weeks -->
-            <div class="col-md-6">
-              <label for="pregWeeks" class="form-label">Pregnancy Week(s)</label>
-              <input type="text" id="pregWeeks" class="form-control" readonly>
-            </div>
+  // Toggle requirement for an input/select
+  function setRequired(el, isRequired) {
+    if (!el) return;
+    if (isRequired) el.setAttribute('required', 'required');
+    else el.removeAttribute('required');
+  }
 
-            <!-- Ultrasound -->
-            <div class="col-md-6">
-              <label for="ultrasoundSelect" class="form-label">Ultrasound</label>
-              <select id="ultrasoundSelect" class="form-control mb-2" required>
-                <option value="">Select...</option>
-                <option value="y">Yes</option>
-                <option value="n">No</option>
-                <option value="un">Unknown</option>
-              </select>
-            </div>
+  // ===== Wire dependencies based on YOUR labels =====
 
-            <!-- GROUP: Ultrasound Details (hidden by default) -->
-            <div id="ultrasoundDetails" style="display: none;">
-              <div class="col-md-6">
-                <label class="form-label">Ultrasound Results</label>
-                <input type="text" class="form-control">
-              </div>
+  // 1) "Is the patient currently taking any medication?" -> show the next "Please specify medication the patient is currently taking"
+  const anyMedSel = getSelectUnder('Is the patient currently taking any medication');
+  const anyMedCol = colByLabelContains('Please specify medication the patient is currently taking');
+  const anyMedInput = getInputUnder('Please specify medication the patient is currently taking');
 
-              <div class="col-md-6">
-                <label class="form-label">Pregnancy Location</label>
-                <select class="form-control mb-2" required>
-                  <option value="">Select...</option>
-                  <option value="intrauterine">Intrauterine</option>
-                  <option value="ectopic">Ectopic</option>
-                  <option value="not-visualised">Not visualised</option>
-                </select>
-              </div>
+  function applyAnyMed() {
+    const on = anyMedSel && anyMedSel.value === 'y';
+    showCol(anyMedCol, on);
+    setRequired(anyMedInput, on); // require only when shown
+  }
 
-              <div class="col-md-6">
-                <label class="form-label">Ultrasound Comment</label>
-                <input type="text" class="form-control">
-              </div>
+  // 2) Diabetes group
+  const diabHistSel  = getSelectUnder('Does the patient have a history of diabetes');
+  const diabOnMedsSel = getSelectUnder('Does the patient currently taking medication to control their blood glucose');
+  const diabSpecCol  = colByLabelContains('Please specify medication the patient is currently taking for diabetes');
+  const diabSpecInp  = getInputUnder('Please specify medication the patient is currently taking for diabetes');
+  // The on-meds select sits in its own col:
+  const diabOnMedsCol = colByLabelContains('Does the patient currently taking medication to control their blood glucose');
 
-              <div class="col-md-6">
-                <label class="form-label">Estimated Fetal Weight Data</label>
-                <input type="number" class="form-control">
-              </div>
+  function applyDiabetes() {
+    const hasDiab = diabHistSel && diabHistSel.value === 'y';
+    // Show/Hide both diabetes detail columns as a group
+    showCol(diabOnMedsCol, hasDiab);
+    showCol(diabSpecCol, hasDiab);
+    if (!hasDiab) return;
 
-              <div class="col-md-6">
-                <label class="form-label">Number of Fetuses</label>
-                <input type="number" class="form-control">
-              </div>
+    const onMeds = diabOnMedsSel && diabOnMedsSel.value === 'y';
+    setRequired(diabSpecInp, onMeds);
+    if (!onMeds) { if (diabSpecInp) diabSpecInp.value = ''; }
+  }
 
-              <div class="col-md-6">
-                <label class="form-label">Fetal Presentation</label>
-                <select class="form-control mb-2" required>
-                  <option value="">Select...</option>
-                  <option value="cephalic">Cephalic</option>
-                  <option value="breech">Breech</option>
-                  <option value="transverse">Transverse</option>
-                  <option value="oblique">Oblique</option>
-                </select>
-              </div>
+  // 3) Hypertension group
+  const htnHistSel   = getSelectUnder('currently have or have a history of hypertension');
+  const htnOnMedsCol = colByLabelContains('Does the patient currently taking medication to control their blood pressure');
+  const htnOnMedsSel = getSelectUnder('Does the patient currently taking medication to control their blood pressure');
+  const htnSpecCol   = colByLabelContains('Please specify medication ');
+  const htnSpecInp   = getInputUnder('Please specify medication ');
 
-              <div class="col-md-6">
-                <label class="form-label">Placental Location</label>
-                <select class="form-control mb-2" required>
-                  <option value="">Select...</option>
-                  <option value="fundal">Fundal</option>
-                  <option value="anterior">Anterior</option>
-                  <option value="posterior">Posterior</option>
-                  <option value="low-lying">Low-Lying</option>
-                  <option value="previa">Placenta Previa</option>
-                </select>
-              </div>
+  function applyHTN() {
+    const hasHTN = htnHistSel && htnHistSel.value === 'y';
+    showCol(htnOnMedsCol, hasHTN);
+    showCol(htnSpecCol,   hasHTN);
+    if (!hasHTN) return;
 
-              <div class="col-md-6">
-                <label class="form-label">Crown Rump Length</label>
-                <input type="text" class="form-control">
-              </div>
-            </div>
-          </div>
-        </div>
+    const onMeds = htnOnMedsSel && htnOnMedsSel.value === 'y';
+    setRequired(htnSpecInp, onMeds);
+    if (!onMeds) { if (htnSpecInp) htnSpecInp.value = ''; }
+  }
 
-        <div class="card-body">
-          <div class="row g-3">
-            <div class="col-md-6">
-              <label class="form-label">Amniotic fluid Index</label>
-              <input type="number" class="form-control">
-            </div>
+  // 4) Heart disease group
+  const heartHistSel = getSelectUnder('Does the patient have a history of heart disease');
+  const heartTypeCol = colByLabelContains('Please specify the type of heart diseases');
+  const heartMedsCol = colByLabelContains('Please specify medication the patient is currently taking for heart disease');
+  const heartMedsInp = getInputUnder('Please specify medication the patient is currently taking for heart disease');
 
-            <div class="col-md-6">
-              <label class="form-label">Fetal heart activity</label>
-              <select class="form-control mb-2" required>
-                <option value="un"></option>
-                <option value="y">Yes</option>
-                <option value="n">No</option>
-                <option value="un">Unknown</option>
-              </select>
-            </div>
+  function applyHeart() {
+    const hasHeart = heartHistSel && heartHistSel.value === 'y';
+    showCol(heartTypeCol, hasHeart);
+    showCol(heartMedsCol, hasHeart);
+    // Medication for heart disease is optional unless you want it tied to another "on meds" select
+    setRequired(heartMedsInp, false);
+  }
 
-            <div class="col-md-6">
-              <label class="form-label">Specify FHR</label>
-              <input type="number" class="form-control">
-            </div>
+  // 5) Allergies
+  const allergySel = getSelectUnder('Does the patient have any known medical allergies');
+  const allergyCol = colByLabelContains('Specify the allergies the patient currently have or had');
+  const allergyInp = getInputUnder('Specify the allergies the patient currently have or had');
 
-            <div class="col-md-6">
-              <label class="form-label">Estimated Gestational age</label>
-              <input type="number" class="form-control">
-            </div>
+  function applyAllergy() {
+    const hasAllergy = allergySel && allergySel.value === 'y';
+    showCol(allergyCol, hasAllergy);
+    setRequired(allergyInp, hasAllergy);
+  }
 
+  // ===== Initial state: hide detail sections by default =====
+  // (They’ll open when the main select becomes "Yes")
+  [anyMedCol, diabOnMedsCol, diabSpecCol, htnOnMedsCol, htnSpecCol, heartTypeCol, heartMedsCol, allergyCol]
+    .forEach(col => col && col.classList.add('d-none'));
 
-            <div class="col-md-6">
-              <label class="form-label">Ultrasound Due date (EDD)</label>
-              <input type="date" class="form-control">
-            </div>
+  // ===== Wire change listeners =====
+  if (anyMedSel) anyMedSel.addEventListener('change', applyAnyMed);
+  if (diabHistSel) diabHistSel.addEventListener('change', applyDiabetes);
+  if (diabOnMedsSel) diabOnMedsSel.addEventListener('change', applyDiabetes);
+  if (htnHistSel) htnHistSel.addEventListener('change', applyHTN);
+  if (htnOnMedsSel) htnOnMedsSel.addEventListener('change', applyHTN);
+  if (heartHistSel) heartHistSel.addEventListener('change', applyHeart);
+  if (allergySel) allergySel.addEventListener('change', applyAllergy);
 
+  // Run once on load to set correct visibility if values exist
+  applyAnyMed();
+  applyDiabetes();
+  applyHTN();
+  applyHeart();
+  applyAllergy();
 
-
-
-          </div>
-
-        </div>
-      </div>
+  // ===== Optional: light validation aid (keeps your format) =====
+  // Make empty first option read as invalid in required selects
+  document.querySelectorAll('.card select[required]').forEach(sel => {
+    sel.addEventListener('change', () => {
+      sel.classList.toggle('is-invalid', !sel.value);
+    });
+  });
+})();
+</script>
