@@ -1,8 +1,9 @@
-<?php // anc_danger_signs.php — row per sign, per visit ?>
+<?php // anc_danger_signs.php — now dropdowns per sign ?>
 <div class="card shadow-sm">
   <div class="card-header"><i class="fas fa-exclamation-circle me-2"></i><strong>Danger Signs</strong></div>
+
   <div class="card-body">
-    <form id="form-anc-danger">
+    <form id="form-anc-danger" class="row row-cols-1 row-cols-md-2 g-3">
       <input type="hidden" name="visit_id" id="ds_visit_id" value="">
       <?php
         $signs = [
@@ -14,17 +15,17 @@
           'swelling_hands_face' => 'Swelling of hands/face'
         ];
       ?>
-      <div class="row g-2">
-        <?php foreach($signs as $code=>$label): ?>
-        <div class="col-md-6">
-          <div class="form-check form-switch">
-            <input class="form-check-input" type="checkbox" id="ds_<?= $code ?>" data-sign="<?= $code ?>">
-            <label class="form-check-label" for="ds_<?= $code ?>"><?= $label ?></label>
-          </div>
+      <?php foreach($signs as $code=>$label): ?>
+        <div>
+          <label class="form-label"><?= $label ?></label>
+          <select class="form-select" name="sign_<?= $code ?>" data-sign="<?= $code ?>">
+            <option value="no" selected>No</option>
+            <option value="yes">Yes</option>
+          </select>
         </div>
-        <?php endforeach; ?>
-      </div>
-      <div class="mt-3">
+      <?php endforeach; ?>
+
+      <div class="col-12 mt-2">
         <button type="button" class="btn btn-primary" id="save-ds"><i class="fas fa-save me-2"></i>Save</button>
       </div>
     </form>
@@ -38,8 +39,8 @@
 
   function payload(){
     const signs = [];
-    form.querySelectorAll('input[type="checkbox"][data-sign]').forEach(chk=>{
-      signs.push({sign: chk.getAttribute('data-sign'), present: chk.checked ? 'yes' : 'no'});
+    form.querySelectorAll('select[data-sign]').forEach(sel=>{
+      signs.push({sign: sel.getAttribute('data-sign'), present: sel.value});
     });
     return {client_id: CLIENT_ID, visit_id: visitIdEl.value, signs};
   }
@@ -54,8 +55,8 @@
     const res = await fetch(`${BASE_URL}APIs/anc/get_danger_signs.php?client=${CLIENT_ID}`);
     const d = await res.json().catch(()=>({rows:[]}));
     (d.rows||[]).forEach(r=>{
-      const el = form.querySelector(`#ds_${r.sign}`); if (!el) return;
-      el.checked = (r.present === 'yes');
+      const el = form.querySelector(`select[data-sign="${r.sign}"]`); if (!el) return;
+      el.value = r.present ?? 'no';
     });
   }
 

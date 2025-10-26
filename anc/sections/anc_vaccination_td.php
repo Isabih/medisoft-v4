@@ -1,37 +1,34 @@
-<?php // anc_vaccination_td.php — TD grid per pregnancy ?>
+<?php // anc_vaccination_td.php ?>
 <div class="card shadow-sm">
   <div class="card-header"><i class="fas fa-syringe me-2"></i><strong>TD Vaccination</strong></div>
+
   <div class="card-body">
-    <form id="form-td-vacc">
+    <form id="form-td-vacc" class="row row-cols-1 row-cols-md-2 g-3">
       <input type="hidden" name="pregnancy_id" id="td_pregnancy_id" value="">
-      <div class="row g-3">
-        <div class="col-md-3">
-          <label class="form-label">Date Taken</label>
-          <input type="date" class="form-control" name="taken_date" value="<?= htmlspecialchars($date) ?>">
-        </div>
-        <div class="col-md-3">
-          <label class="form-label">Dosage</label>
-          <select class="form-select" name="td_dosage">
-            <?php foreach(['TD1','TD2','TD3','TD4','TD5','full_completed'] as $d): ?>
-              <option value="<?= $d ?>"><?= $d ?></option>
-            <?php endforeach; ?>
-          </select>
-        </div>
-        <div class="col-md-3">
-          <label class="form-label">Practitioner</label>
-          <input class="form-control" name="practitioner_name" placeholder="optional">
-        </div>
-        <div class="col-md-3">
-          <label class="form-label">Dispensed?</label>
-          <div class="btn-group w-100">
-            <input class="btn-check" type="radio" name="dispensed" id="td_disp_no" value="no" checked>
-            <label class="btn btn-outline-secondary" for="td_disp_no">No</label>
-            <input class="btn-check" type="radio" name="dispensed" id="td_disp_yes" value="yes">
-            <label class="btn btn-outline-primary" for="td_disp_yes">Yes</label>
-          </div>
-        </div>
+      <div>
+        <label class="form-label">Date Taken</label>
+        <input type="date" class="form-control" name="taken_date" value="<?= htmlspecialchars($date) ?>">
       </div>
-      <div class="mt-3 d-flex gap-2">
+      <div>
+        <label class="form-label">Dosage</label>
+        <select class="form-select" name="td_dosage">
+          <?php foreach(['TD1','TD2','TD3','TD4','TD5','full_completed'] as $d): ?>
+            <option value="<?= $d ?>"><?= $d ?></option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Practitioner</label>
+        <input class="form-control" name="practitioner_name" placeholder="optional">
+      </div>
+      <div>
+        <label class="form-label">Dispensed?</label>
+        <select class="form-select" name="dispensed">
+          <option value="no" selected>No</option>
+          <option value="yes">Yes</option>
+        </select>
+      </div>
+      <div class="col-12 d-flex gap-2 mt-2">
         <button type="button" class="btn btn-primary" id="save-td"><i class="fas fa-save me-2"></i>Add Dose</button>
         <button type="button" class="btn btn-outline-secondary" id="new-td"><i class="fas fa-plus me-2"></i>New</button>
       </div>
@@ -52,8 +49,7 @@
 (function(){
   const form = document.getElementById('form-td-vacc');
   const pregEl = document.getElementById('td_pregnancy_id');
-
-  function j(){ const fd=new FormData(form),o={}; fd.forEach((v,k)=>o[k]=v); o.client_id=CLIENT_ID; return o; }
+  const toJSON = ()=>{ const fd=new FormData(form),o={}; fd.forEach((v,k)=>o[k]=v); o.client_id=CLIENT_ID; return o; };
 
   async function ensurePregnancy(){
     const res = await fetch(`${BASE_URL}APIs/anc/get_or_create_pregnancy.php?client=${CLIENT_ID}`);
@@ -62,7 +58,7 @@
   }
 
   async function save(){
-    const res = await fetch(`${BASE_URL}APIs/anc/save_td.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(j())});
+    const res = await fetch(`${BASE_URL}APIs/anc/save_td.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(toJSON())});
     const out = await res.json().catch(()=>({}));
     if (res.ok && out.status==='success'){ Swal.fire({icon:'success',title:'Dose saved',timer:1200,showConfirmButton:false}); list(); form.reset(); }
     else Swal.fire({icon:'error',title:'Failed',text:out.message||'Unknown error'});
