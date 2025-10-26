@@ -4,7 +4,7 @@
 
   </div>
 
-  <div class="card-body">
+  <div class="card-body p-3">
     <table class="table table-bordered table-striped" id="vaccinationTable">
       <thead class="table-light">
         <tr>
@@ -19,10 +19,12 @@
         <!-- Rows added dynamically here -->
       </tbody>
     </table>
+    <div>
+      <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-dismiss="modal" data-bs-target="#vaccinationModal">
+        + Add Row
+      </button>
+    </div>
   </div>
-  <div><button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#vaccinationModal">
-      + Add Row
-    </button></div>
 </div>
 
 
