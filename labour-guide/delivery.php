@@ -102,7 +102,7 @@ $hypertensiveDisorders = json_decode($labor['hypertensive_disorders_json'] ?? '{
         //  SECTION 2: Delivery Details
         // ----------------------------------------------------
         // renderInput('Date and time of delivery', 'delivery_time', $laborData['delivery_time'] ?? '', 'datetime-local');
-        renderInput('Time Zone', 'time_zone', $laborData['time_zone'] ?? '');
+        // renderInput('Time Zone', 'time_zone', $laborData['time_zone'] ?? '');
         renderSelect('Received Intravenous Antibiotics for obstetrical infections', 'antibiotics', ['yes', 'no'], $laborData['antibiotics'] ?? '');
         renderSelect('Use of medical or mechanical induction of labor', 'induction', ['yes', 'no'], $laborData['induction'] ?? '');
         ?>
@@ -136,13 +136,20 @@ $hypertensiveDisorders = json_decode($labor['hypertensive_disorders_json'] ?? '{
           ['SVD', 'DVD', 'C', 'Instrumental Delivery'],
           $laborData['mode_delivery'] ?? ''
         );
+        renderInput(
+          'Date and Time of Delivery',
+          'delivery_time',
+          $laborData['delivery_time'] ?? '',
+          'datetime-local'
+        );
+
         ?>
         <!-- Hidden datetime input (shows only after selecting mode) -->
-        <div id="delivery_time_container" class="col-md-6 mt-2" style="display:none;">
+        <!-- <div id="" class="col-md-6 mt-2" style="display:none;">
           <label class="form-label">Date and Time of Delivery</label>
           <input type="datetime-local" class="form-control autosave" name="delivery_time"
             value="<?= $laborData['delivery_time'] ?? '' ?>">
-        </div>
+        </div> -->
 
         <?php
 
@@ -166,21 +173,12 @@ $hypertensiveDisorders = json_decode($labor['hypertensive_disorders_json'] ?? '{
           'Shock',
           'Other'
         ], $laborData['postpartum_mother'] ?? '');
-
-        renderSelect('Cause Of Cause of PPH (if known)', 'pph_cause', [
-          'Utery Atony',
-          'Retained Placenta / tissue',
-          'Genital track Trauma (lacerations, rupture)',
-          'Coagulopathy',
-          'Other'
-        ], $laborData['pph_cause'] ?? '');
         ?>
-        <!-- Hidden textarea for "Other" cause -->
-        <div id="pph_cause_other_container" class="col-md-6 mt-2" style="display:none;">
-          <label class="form-label">Specify Other Cause</label>
-          <textarea class="form-control autosave" name="pph_cause_other" rows="3"
-            placeholder="Describe the other cause of PPH"><?= htmlspecialchars($laborData['pph_cause_other'] ?? '') ?></textarea>
+        <div class="col-md-6" id="specify_mother_complications_container" style="display: none;">
+          <label class="form-label">Specify Mother Complications</label>
+          <textarea class="form-control" name="specify_mother_complications" rows="3"></textarea>
         </div>
+        
         <?php
 
         renderSelect('Complications to the newborn (within 24 hrs)', 'newborn_complications', [
@@ -196,6 +194,14 @@ $hypertensiveDisorders = json_decode($labor['hypertensive_disorders_json'] ?? '{
           'Early neonatal death (<24 hrs)',
           'Other'
         ], $laborData['newborn_complications'] ?? '');
+        ?>
+        <div class="col-md-6" id="specify_newborn_complications_container" style="display: none;">
+          <label class="form-label">Specify Newborn Complications</label>
+          <textarea class="form-control" name="specify_newborn_complications" rows="3">
+    <?= htmlspecialchars($laborData['specify_newborn_complications'] ?? '') ?>
+  </textarea>
+        </div>
+        <?php
 
         // ----------------------------------------------------
         //  SECTION 5: Term Delivery (moved up before Post Abortion Care)
@@ -243,7 +249,7 @@ $hypertensiveDisorders = json_decode($labor['hypertensive_disorders_json'] ?? '{
     <div class="card-body">
       <div class="row g-3">
         <?php
-        renderSelect('Maternal Outcome', 'maternal_outcome', ['Good', 'Relatively good', 'Death'], $deliveryOutcome['maternal_outcome'] ?? '');
+        renderSelect('Maternal Outcome', 'maternal_outcome', ['Good', 'Bad', 'Death'], $deliveryOutcome['maternal_outcome'] ?? '');
         // renderInput('Maternal Outcome', 'maternal_outcome', $deliveryOutcome['maternal_outcome'] ?? '');
         // Add more fields as needed
         ?>
@@ -262,12 +268,50 @@ $hypertensiveDisorders = json_decode($labor['hypertensive_disorders_json'] ?? '{
     <div class="card-body">
       <div class="row g-3">
         <?php
-        renderSelect(
-          'Uterotonics used in active management of the third stage of labor',
-          'uterotonics_used',
-          ['Oxytocin', 'Carbetocin', 'Cytotec (Misoprostol)', 'None'],
-          $pph['uterotonics_used'] ?? ''
-        );
+        // Sample data: replace $pph with your actual data source
+        $pph = [
+          'uterotonics_used' => 'Others',           // selected option
+          'uterotonics_others' => ''   // textarea value if Others selected
+        ];
+
+        // Define options array
+        $options = ['Oxytocin', 'Carbetocin', 'Cytotec (Misoprostol)', 'None', 'Others'];
+
+        // Get selected value (string)
+        $selected = $pph['uterotonics_used'] ?? '';
+        ?>
+        <div class="col-md-6">
+          <label for="uterotonics_used" class="form-label">
+            Uterotonics used in active management of the third stage of labor (1)
+          </label>
+          <select id="uterotonics_used" name="uterotonics_used" class="form-control">
+            <option value="">-- Select --</option>
+            <?php foreach ($options as $opt): ?>
+              <option value="<?= htmlspecialchars($opt) ?>" <?= ($opt === $selected) ? 'selected' : '' ?>>
+                <?= htmlspecialchars($opt) ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+
+          <!-- 'Others' field (appears below select) -->
+          <div id="uterotonicsOthersContainer"
+            style="display: <?= ($selected === 'Others') ? 'block' : 'none' ?>; margin-top: 10px;">
+            <label for="uterotonics_others" class="form-label">Please specify others</label>
+            <textarea id="uterotonics_others" name="uterotonics_others" class="form-control autosave"
+              data-field="uterotonics_others"
+              rows="2"><?= htmlspecialchars($pph['uterotonics_others'] ?? '') ?></textarea>
+          </div>
+        </div>
+
+
+        <!-- JavaScript to toggle textarea -->
+        <script>
+          document.getElementById('uterotonics_used').addEventListener('change', function () {
+            const showTextarea = this.value === 'Others';
+            document.getElementById('uterotonicsOthersContainer').style.display = showTextarea ? 'block' : 'none';
+          });
+        </script>
+        <?php
 
         // Placenta Delivery select
         renderSelect(
@@ -303,13 +347,24 @@ $hypertensiveDisorders = json_decode($labor['hypertensive_disorders_json'] ?? '{
           ['Yes', 'No'],
           $pph['pph_diagnosed'] ?? ''
         );
+        ?>
 
-        renderSelect(
-          'Cause of PPH (if known)',
-          'pph_cause',
-          ['Uterine Atony', 'Retained placenta / tissue', 'Coagulopathy', 'Other'],
-          $pph['pph_cause'] ?? ''
-        );
+        <?php
+        renderSelect('Cause Of Cause of PPH (if known)', 'pph_cause', [
+          'Utery Atony',
+          'Retained Placenta / tissue',
+          'Genital track Trauma (lacerations, rupture)',
+          'Coagulopathy',
+          'Other'
+        ], $pph['pph_cause'] ?? '');
+        ?>
+        <!-- Hidden textarea for "Other" cause -->
+        <div id="pph_cause_other_container" class="col-md-6 mt-2" style="display:none;">
+          <label class="form-label">Specify Other Cause</label>
+          <textarea class="form-control autosave" name="pph_cause_other" rows="3"
+            placeholder="Describe the other cause of PPH"><?= htmlspecialchars($pph['pph_cause_other'] ?? '') ?></textarea>
+        </div>
+        <?php
 
         renderSelect(
           'Management given (Select all that apply)',
@@ -331,12 +386,12 @@ $hypertensiveDisorders = json_decode($labor['hypertensive_disorders_json'] ?? '{
           $pph['pph_management'] ?? ''
         );
 
-        renderInput(
-          'Time of PPH data entry',
-          'pph_time',
-          $pph['pph_time'] ?? '',
-          'datetime-local'
-        );
+        // renderInput(
+        //   'Time of PPH data entry',
+        //   'pph_time',
+        //   $pph['pph_time'] ?? '',
+        //   'datetime-local'
+        // );
         ?>
       </div>
     </div>
@@ -359,96 +414,25 @@ $hypertensiveDisorders = json_decode($labor['hypertensive_disorders_json'] ?? '{
             value="<?= htmlspecialchars($hypertensive['hypertensive_other'] ?? '') ?>" placeholder="Please specify">
         </div>
         <?php
-        renderInput(
-          'Proteinuria at Diagnosis (if tested)',
-          'proteinuria',
-          $hypertensive['proteinuria'] ?? '',
-          'datetime-local'
-        );
+       
+        renderSelect('Proteinuria at Diagnosis (if tested)', 'proteinuria', ['None','+','++','+++', 'Not tested' ], $hypertensive['proteinuria'] ?? '');
 
-        renderInput('Time of Diagnosis', 'diagnosis_time', $hypertensive['diagnosis_time'] ?? '');
+        renderInput('Time of Diagnosis', 'diagnosis_time', $hypertensive['diagnosis_time'] ?? '','datetime-local' );
         renderSelect('Symptoms Present', 'symptoms_present', [' Headache', ' Blurred Vision / visual disturbances ', ' Epigastric pain ', ' Convulsions ', 'swelling (edema)', 'other'], $hypertensive['symptoms_present'] ?? '');
         renderSelect('Complications Noted', 'complications_noted', [' Eclampsia', ' HELLP syndrome ', ' Pulmonary edema ', ' stroke ', 'Renal Failure', 'other'], $hypertensive['complications_noted'] ?? '');
-
-        renderInput('Time of Data Entry', 'hypertensive_time', $hypertensive['hypertensive_time'] ?? '', 'datetime-local');
-        ?>
-      </div>
-    </div>
-  </div>
-
-  <!-- Blood Pressure at Diagnosis -->
-  <input type="hidden" class="autosave" data-field="hypertensive_disorders_json" id="hypertensive_disorders_json"
-    value="<?= htmlspecialchars(json_encode($hypertensiveDisorders ?? [])) ?>">
-
-  <div class="card mb-4">
-    <div class="card-header d-flex align-items-center justify-content-between">
-      <span>Blood Pressure at Diagnosis (mmHg)</span>
-    </div>
-    <div class="card-body">
-      <div class="row g-3" id="hypertensiveDisordersForm">
-        <?php
-        renderInput('Systolic', 'systolic', $hypertensiveDisorders['systolic'] ?? '');
+        renderSelect('Management Given (select all that apply)', 'managem_given_hyper', [' Eclampsia', ' HELLP syndrome ', ' Pulmonary edema ', ' stroke ', 'Renal Failure', 'other'], $hypertensive['managem_given_hyper'] ?? '');
+         renderInput('Systolic', 'systolic', $hypertensiveDisorders['systolic'] ?? '');
         renderInput('Diastolic', 'diastolic', $hypertensiveDisorders['diastolic'] ?? '');
         //  renderSelect('Management given (Select all that apply)', 'management', ['IV Magnesium Sulfate', 'Hydralazine', ' Nifedipine','Calcium glauconate','Urine output monitoring','Others'], $hypertensiveDisorders['management'] ?? '');
         
-        renderInput('Outcome', 'outcome', $hypertensiveDisorders['outcome'] ?? '');
         renderSelect('Outcome', 'outcome', [' Mother Stabilized ans discharged', ' Maternal death ', ' Neonatal death', 'other'], $hypertensive['outcome'] ?? '');
 
+
+        
         ?>
-        <?php
-        // Sample data: replace $pph with your actual data source
-        $pph = [
-          'uterotonics_used' => 'Others',           // selected option
-          'uterotonics_others' => 'Custom option'   // textarea value if Others selected
-        ];
-
-        // Define options array
-        $options = ['Oxytocin', 'Carbetocin', 'Cytotec (Misoprostol)', 'None', 'Others'];
-
-        // Get selected value (string)
-        $selected = $pph['uterotonics_used'] ?? '';
-        ?>
-
-        <div class="col-md-6">
-          <label for="uterotonics_used" class="form-label">
-            Uterotonics used in active management of the third stage of labor
-          </label>
-          <select id="uterotonics_used" name="uterotonics_used" class="form-control">
-            <option value="">-- Select --</option>
-            <?php foreach ($options as $opt): ?>
-              <option value="<?= htmlspecialchars($opt) ?>" <?= ($opt === $selected) ? 'selected' : '' ?>>
-                <?= htmlspecialchars($opt) ?>
-              </option>
-            <?php endforeach; ?>
-          </select>
-
-          <!-- 'Others' field (appears below select) -->
-          <div id="uterotonicsOthersContainer"
-            style="display: <?= ($selected === 'Others') ? 'block' : 'none' ?>; margin-top: 10px;">
-            <label for="uterotonics_others" class="form-label">Please specify others</label>
-            <textarea id="uterotonics_others" name="uterotonics_others" class="form-control autosave"
-              data-field="uterotonics_others"
-              rows="2"><?= htmlspecialchars($pph['uterotonics_others'] ?? '') ?></textarea>
-          </div>
-        </div>
-
-
-        <!-- JavaScript to toggle textarea -->
-        <script>
-          document.getElementById('uterotonics_used').addEventListener('change', function () {
-            const showTextarea = this.value === 'Others';
-            document.getElementById('uterotonicsOthersContainer').style.display = showTextarea ? 'block' : 'none';
-          });
-        </script>
-
-
       </div>
-
-      <?php //var_dump($hypertensiveDisorders); ?>
-
     </div>
   </div>
-
 
   <script>
   </script>
@@ -624,6 +608,37 @@ $hypertensiveDisorders = json_decode($labor['hypertensive_disorders_json'] ?? '{
       drapesSelect.addEventListener('change', toggleBloodLossInput);
       toggleBloodLossInput(); // run once on page load (handles pre-filled data)
     }
+  });
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const config = [
+      {
+        selectName: 'postpartum_mother',
+        containerId: 'specify_mother_complications_container'
+      },
+      {
+        selectName: 'newborn_complications',
+        containerId: 'specify_newborn_complications_container'
+      }
+    ];
+
+    config.forEach(({ selectName, containerId }) => {
+      const select = document.querySelector(`[name="${selectName}"]`);
+      const container = document.getElementById(containerId);
+
+      function toggleSpecify() {
+        if (select && container) {
+          container.style.display = select.value === 'Other' ? 'block' : 'none';
+        }
+      }
+
+      // Initial check (for edit mode)
+      toggleSpecify();
+
+      // Listen for changes
+      select?.addEventListener('change', toggleSpecify);
+    });
   });
 </script>
 <script>

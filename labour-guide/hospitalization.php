@@ -168,9 +168,10 @@
 						<label class="form-label">STI Screening</label>
 						<select class="form-control autosave" data-field="sti_screening">
 							<option value="">-- Select --</option>
-							<option value="yes" <?= ($labor['sti_screening'] ?? '') === 'yes' ? 'selected' : '' ?>>Yes
+							<option value="positive" <?= ($labor['sti_screening'] ?? '') === 'positive' ? 'selected' : '' ?>>Positive
 							</option>
-							<option value="no" <?= ($labor['sti_screening'] ?? '') === 'no' ? 'selected' : '' ?>>No
+							<option value="negative" <?= ($labor['sti_screening'] ?? '') === 'no' ? 'selected' : '' ?>>
+								Negative
 							</option>
 							<option value="not done" <?= ($labor['sti_screening'] ?? '') === 'not done' ? 'selected' : '' ?>>Not Done</option>
 							<option value="not applicable" <?= ($labor['sti_screening'] ?? '') === 'not applicable' ? 'selected' : '' ?>>Not Applicable</option>
@@ -181,24 +182,13 @@
 						<label class="form-label">Hepatitis Status</label>
 						<select class="form-control autosave" data-field="hepatitis_status">
 							<option value="">-- Select --</option>
-							<option value="yes" <?= ($labor['hepatitis_status'] ?? '') === 'yes' ? 'selected' : '' ?>>Yes
+							<option value="positive" <?= ($labor['hepatitis_status'] ?? '') === 'positive' ? 'selected' : '' ?>>Positive
 							</option>
-							<option value="no" <?= ($labor['hepatitis_status'] ?? '') === 'no' ? 'selected' : '' ?>>No
+							<option value="negative" <?= ($labor['hepatitis_status'] ?? '') === 'negative' ? 'selected' : '' ?>>Negative
 							</option>
 							<option value="unknown" <?= ($labor['hepatitis_status'] ?? '') === 'unknown' ? 'selected' : '' ?>>Unknown</option>
 						</select>
 					</div>
-				</div>
-			</div>
-		</div>
-
-		<!-- ================== ALLERGY & HBV ================== -->
-		<div class="card mb-4">
-			<div class="card-header d-flex align-items-center justify-content-between">
-				<span>Allergies & HBV Result</span>
-			</div>
-			<div class="card-body">
-				<div class="row g-3">
 					<div class="col-md-6">
 						<label for="any_allergy" class="form-label">Any Allergy?</label>
 						<select id="any_allergy" class="form-control autosave show-conditional" data-field="any_allergy"
@@ -209,7 +199,6 @@
 							<option value="no" <?= ($labor['any_allergy'] ?? '') === 'no' ? 'selected' : '' ?>>No</option>
 						</select>
 					</div>
-
 					<div class="col-md-6">
 						<label for="hbv_result" class="form-label">HBV Result <span class="text-danger">*</span></label>
 						<select id="hbv_result" class="form-control autosave" data-field="hbv_result">
@@ -222,24 +211,12 @@
 								Not done</option>
 						</select>
 					</div>
-
 					<div class="col-md-6" id="which_allergy_container" style="display:none;">
 						<label for="which_allergy" class="form-label">If Yes, Which?</label>
 						<input type="text" id="which_allergy" class="form-control autosave" data-field="which_allergy"
 							value="<?= htmlspecialchars($labor['which_allergy'] ?? '') ?>"
 							placeholder="Specify the allergy">
 					</div>
-				</div>
-			</div>
-		</div>
-
-		<!-- ================== FAMILY PLANNING ================== -->
-		<div class="card mb-3">
-			<div class="card-header">
-				<h6 class="mb-0">Family Planning</h6>
-			</div>
-			<div class="card-body">
-				<div class="row g-3">
 					<div class="col-md-6">
 						<label for="family_planning" class="form-label">Any Family Planning Methods?</label>
 						<select id="family_planning" class="form-control autosave show-conditional"
@@ -274,9 +251,57 @@
 								Others</option>
 						</select>
 					</div>
+
+
 				</div>
 			</div>
 		</div>
+
+		<!-- ================== ALLERGY & HBV ================== -->
+		<div class="card mb-4">
+			<div class="card-header d-flex align-items-center justify-content-between">
+				<span>Physical Exam</span>
+			</div>
+			<div class="card-body">
+				<div class="row g-3">
+					<div class="col-md-6">
+						<label for="temperature" class="form-label">Temperature</label>
+						<input type="text" id="" class="form-control"
+							value="<?= htmlspecialchars($labor['which_allergy'] ?? '') ?>">
+
+					</div>
+					<div class="col-md-6">
+						<label for="Inspection">Inspection (Hair to Toes)</label>
+						<textarea class="form-control" name="observations" rows="2"
+							placeholder="Enter your inspection here...">
+
+						</textarea>
+					</div>
+
+					<div class="col-md-6">
+						<label for="Respiratory Rate" class="form-label">Respiratory Rate</label>
+						<input type="text" id="" class="form-control">
+					</div>
+					<div class="col-md-6">
+						<label for="Other Observations">Other Observations</label>
+						<textarea class="form-control" name="observations" rows="2"
+							placeholder="Enter your Other Observations here...">
+
+						</textarea>
+					</div>
+					<div class="col-md-6">
+						<label for="SPO2" class="form-label">SPO2</label>
+						<input type="text" id="" class="form-control">
+					</div>
+					<div class="col-md-6">
+						<label for="General state" class="form-label">General state</label>
+						<input type="text" id="" class="form-control">
+					</div>
+				</div>
+			</div>
+		</div>
+
+
 
 		<!-- ================== GYNE EXAMS ================== -->
 		<div class="card mb-3">
@@ -425,14 +450,20 @@
 								</div>
 								<div class="col-md-6">
 									<label class="form-label">Foetus Presentation</label>
-									<select class="form-control" name="foetus_presentation">
+									<select class="form-control" name="foetus_presentation" id="foetus_presentation">
 										<option value="">Select</option>
-										<option>Cephalique</option>
-										<option>Siege</option>
-										<option>Transverse</option>
-										<option>Other</option>
+										<option value="Cephalique">Cephalique</option>
+										<option value="Siege">Siege</option>
+										<option value="Transverse">Transverse</option>
+										<option value="Other">Other</option>
 									</select>
 								</div>
+
+								<div class="col-md-6" id="specify_presentation_container" style="display: none;">
+									<label class="form-label">Specify Presentation</label>
+									<input type="text" class="form-control" name="specify_presentation">
+								</div>
+
 								<div class="col-md-6">
 									<label class="form-label">Coccygeal Mobility</label>
 									<select class="form-control" name="coccygeal_mobility">
@@ -447,7 +478,8 @@
 
 					<div class="modal-footer">
 						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-						<button type="submit" form="examForm" class="btn btn-success" data-bs-dismiss="modal">Save</button>
+						<button type="submit" form="examForm" class="btn btn-success"
+							data-bs-dismiss="modal">Save</button>
 					</div>
 				</div>
 			</div>
@@ -599,23 +631,14 @@
 
 							<div class="row g-3 mt-2">
 								<div class="col-md-4">
-									<label class="form-label">Frequency (per 10 mins)</label>
-									<input type="number" class="form-control" name="contraction_frequency"
-										placeholder="e.g. 3">
-								</div>
-								<div class="col-md-4">
-									<label class="form-label">Duration (seconds)</label>
+									<label class="form-label">Duration of each (seconds)</label>
 									<input type="number" class="form-control" name="contraction_duration"
 										placeholder="e.g. 40">
 								</div>
 								<div class="col-md-4">
-									<label class="form-label">Intensity</label>
-									<select class="form-control" name="contraction_intensity">
-										<option value="">Select</option>
-										<option>Mild</option>
-										<option>Moderate</option>
-										<option>Strong</option>
-									</select>
+									<label class="form-label">Number in 10 Minutes</label>
+									<input type="number" class="form-control" name="contraction_frequency"
+										placeholder="e.g. 3">
 								</div>
 							</div>
 
@@ -637,7 +660,8 @@
 
 					<div class="modal-footer">
 						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-						<button type="submit" form="survForm" class="btn btn-success" data-bs-dismiss="modal">Save</button>
+						<button type="submit" form="survForm" class="btn btn-success"
+							data-bs-dismiss="modal">Save</button>
 					</div>
 				</div>
 			</div>
@@ -677,35 +701,35 @@
 		};
 		const setJson = (key, value) => localStorage.setItem(key, JSON.stringify(value));
 
-/* ===========================================================
-   DOM refs – Gyne
-   =========================================================== */
-const examForm        = document.getElementById('examForm');
-const examTableBody   = document.querySelector('#examTable tbody');
-const membranesSelect = document.getElementById('membranesSelect');
-const ruptureDetails  = document.getElementById('ruptureDetails');
-const examModalEl     = document.getElementById('examModal');
-const examModal       = new bootstrap.Modal(examModalEl);
-const examTitleEl     = document.getElementById('examModalLabel');
-const addExamBtn      = document.getElementById('addExamBtn');
+		/* ===========================================================
+		   DOM refs – Gyne
+		   =========================================================== */
+		const examForm = document.getElementById('examForm');
+		const examTableBody = document.querySelector('#examTable tbody');
+		const membranesSelect = document.getElementById('membranesSelect');
+		const ruptureDetails = document.getElementById('ruptureDetails');
+		const examModalEl = document.getElementById('examModal');
+		const examModal = new bootstrap.Modal(examModalEl);
+		const examTitleEl = document.getElementById('examModalLabel');
+		const addExamBtn = document.getElementById('addExamBtn');
 
-/* ===========================================================
-   DOM refs – Surveillance
-   =========================================================== */
-const survForm          = document.getElementById('survForm');
-const survTableBody     = document.querySelector('#survTable tbody');
-const membranesSelect2  = document.getElementById('membranesSelect2');
-const ruptureDetails2   = document.getElementById('ruptureDetails2');
-const survModalEl       = document.getElementById('survModal');
-const survModal         = new bootstrap.Modal(survModalEl);
-const survTitleEl       = document.getElementById('survModalLabel');
-const addSurvBtn        = document.getElementById('addSurvBtn');
+		/* ===========================================================
+		   DOM refs – Surveillance
+		   =========================================================== */
+		const survForm = document.getElementById('survForm');
+		const survTableBody = document.querySelector('#survTable tbody');
+		const membranesSelect2 = document.getElementById('membranesSelect2');
+		const ruptureDetails2 = document.getElementById('ruptureDetails2');
+		const survModalEl = document.getElementById('survModal');
+		const survModal = new bootstrap.Modal(survModalEl);
+		const survTitleEl = document.getElementById('survModalLabel');
+		const addSurvBtn = document.getElementById('addSurvBtn');
 
-/* ===========================================================
-   Edit state trackers
-   =========================================================== */
-let currentEditGyneId = null;  // stores the item.id if editing, else null
-let currentEditSurvId = null;
+		/* ===========================================================
+		   Edit state trackers
+		   =========================================================== */
+		let currentEditGyneId = null;  // stores the item.id if editing, else null
+		let currentEditSurvId = null;
 
 		/* ===========================================================
 		   Show/hide rupture sections
@@ -716,38 +740,38 @@ let currentEditSurvId = null;
 		membranesSelect.addEventListener('change', toggleRuptureDetails);
 		membranesSelect2.addEventListener('change', toggleRuptureDetails2);
 
-/* ===========================================================
-   Row builders (with Edit/Delete actions)
-   =========================================================== */
-const gyneRow = (exam, index) => `
+		/* ===========================================================
+		   Row builders (with Edit/Delete actions)
+		   =========================================================== */
+		const gyneRow = (exam, index) => `
   <tr data-id="${exam.id}">
-    <td><input type="checkbox"></td>
-    <td>${index + 1}</td>
-    <td>${exam.sfh ?? ''}</td>
-    <td>${exam.fhr ?? ''}</td>
-    <td>${exam.duration ?? ''}</td>
-    <td>${exam.num10 ?? ''}</td>
-    <td>${exam.membranes ?? ''}</td>
-    <td class="text-nowrap">
-      <button type="button" class="btn btn-sm btn-outline-primary js-edit-gyne">Edit</button>
-      <button type="button" class="btn btn-sm btn-outline-danger js-delete-gyne">Delete</button>
-    </td>
+	<td><input type="checkbox"></td>
+	<td>${index + 1}</td>
+	<td>${exam.sfh ?? ''}</td>
+	<td>${exam.fhr ?? ''}</td>
+	<td>${exam.duration ?? ''}</td>
+	<td>${exam.num10 ?? ''}</td>
+	<td>${exam.membranes ?? ''}</td>
+	<td class="text-nowrap">
+	  <button type="button" class="btn btn-sm btn-outline-primary js-edit-gyne">Edit</button>
+	  <button type="button" class="btn btn-sm btn-outline-danger js-delete-gyne">Delete</button>
+	</td>
   </tr>`;
 
 		const survRow = (rec, index) => `
   <tr data-id="${rec.id}">
-    <td><input type="checkbox"></td>
-    <td>${index + 1}</td>
-    <td>${rec.done_on ? new Date(rec.done_on).toLocaleString() : ''}</td>
-    <td>${rec.bp_sys ?? ''}</td>
-    <td>${rec.bp_dia ?? ''}</td>
-    <td>${rec.temp ?? ''}</td>
-    <td>${rec.pulse ?? ''}</td>
-    <td>${rec.membranes ?? ''}</td>
-    <td class="text-nowrap">
-      <button type="button" class="btn btn-sm btn-outline-primary js-edit-surv">Edit</button>
-      <button type="button" class="btn btn-sm btn-outline-danger js-delete-surv">Delete</button>
-    </td>
+	<td><input type="checkbox"></td>
+	<td>${index + 1}</td>
+	<td>${rec.done_on ? new Date(rec.done_on).toLocaleString() : ''}</td>
+	<td>${rec.bp_sys ?? ''}</td>
+	<td>${rec.bp_dia ?? ''}</td>
+	<td>${rec.temp ?? ''}</td>
+	<td>${rec.pulse ?? ''}</td>
+	<td>${rec.membranes ?? ''}</td>
+	<td class="text-nowrap">
+	  <button type="button" class="btn btn-sm btn-outline-primary js-edit-surv">Edit</button>
+	  <button type="button" class="btn btn-sm btn-outline-danger js-delete-surv">Delete</button>
+	</td>
   </tr>`;
 
 		/* ===========================================================
@@ -762,134 +786,134 @@ const gyneRow = (exam, index) => `
 			survTableBody.innerHTML = items.map((x, i) => survRow(x, i)).join('');
 		}
 
-/* ===========================================================
-   Helpers to fill/clear forms (Gyne / Surv)
-   =========================================================== */
-function clearGyneForm() {
-  examForm.reset();
-  toggleRuptureDetails();
-}
-function fillGyneForm(item) {
-  examForm.querySelector('[name="sfh"]').value  = item.sfh ?? '';
-  examForm.querySelector('[name="fhr"]').value  = item.fhr ?? '';
-  examForm.querySelector('[name="duration"]').value = item.duration ?? '';
-  examForm.querySelector('[name="num10"]').value    = item.num10 ?? '';
-  examForm.querySelector('[name="membranes"]').value = item.membranes ?? '';
-  toggleRuptureDetails();
-  examForm.querySelector('[name="amniotic_color"]').value    = item.amniotic_color ?? '';
-  examForm.querySelector('[name="rupture_time"]').value      = item.rupture_time ?? '';
-  examForm.querySelector('[name="amniotic_odor"]').value     = item.amniotic_odor ?? '';
-  examForm.querySelector('[name="amniotic_quantity"]').value = item.amniotic_quantity ?? '';
-  examForm.querySelector('[name="inspection"]').value        = item.inspection ?? '';
-  examForm.querySelector('[name="subpubic"]').value          = item.subpubic ?? '';
-  examForm.querySelector('[name="cervical_position"]').value = item.cervical_position ?? '';
-  examForm.querySelector('[name="head_descent"]').value      = item.head_descent ?? '';
-  examForm.querySelector('[name="cervical_consistency"]').value = item.cervical_consistency ?? '';
-  examForm.querySelector('[name="molding"]').value           = item.molding ?? '';
-  examForm.querySelector('[name="dilatation"]').value        = item.dilatation ?? '';
-  examForm.querySelector('[name="promontory"]').value        = item.promontory ?? '';
-  examForm.querySelector('[name="foetus_presentation"]').value = item.foetus_presentation ?? '';
-  examForm.querySelector('[name="coccygeal_mobility"]').value  = item.coccygeal_mobility ?? '';
-}
+		/* ===========================================================
+		   Helpers to fill/clear forms (Gyne / Surv)
+		   =========================================================== */
+		function clearGyneForm() {
+			examForm.reset();
+			toggleRuptureDetails();
+		}
+		function fillGyneForm(item) {
+			examForm.querySelector('[name="sfh"]').value = item.sfh ?? '';
+			examForm.querySelector('[name="fhr"]').value = item.fhr ?? '';
+			examForm.querySelector('[name="duration"]').value = item.duration ?? '';
+			examForm.querySelector('[name="num10"]').value = item.num10 ?? '';
+			examForm.querySelector('[name="membranes"]').value = item.membranes ?? '';
+			toggleRuptureDetails();
+			examForm.querySelector('[name="amniotic_color"]').value = item.amniotic_color ?? '';
+			examForm.querySelector('[name="rupture_time"]').value = item.rupture_time ?? '';
+			examForm.querySelector('[name="amniotic_odor"]').value = item.amniotic_odor ?? '';
+			examForm.querySelector('[name="amniotic_quantity"]').value = item.amniotic_quantity ?? '';
+			examForm.querySelector('[name="inspection"]').value = item.inspection ?? '';
+			examForm.querySelector('[name="subpubic"]').value = item.subpubic ?? '';
+			examForm.querySelector('[name="cervical_position"]').value = item.cervical_position ?? '';
+			examForm.querySelector('[name="head_descent"]').value = item.head_descent ?? '';
+			examForm.querySelector('[name="cervical_consistency"]').value = item.cervical_consistency ?? '';
+			examForm.querySelector('[name="molding"]').value = item.molding ?? '';
+			examForm.querySelector('[name="dilatation"]').value = item.dilatation ?? '';
+			examForm.querySelector('[name="promontory"]').value = item.promontory ?? '';
+			examForm.querySelector('[name="foetus_presentation"]').value = item.foetus_presentation ?? '';
+			examForm.querySelector('[name="coccygeal_mobility"]').value = item.coccygeal_mobility ?? '';
+		}
 
-function clearSurvForm() {
-  survForm.reset();
-  toggleRuptureDetails2();
-}
-function fillSurvForm(item) {
-  survForm.querySelector('[name="done_on"]').value = item.done_on ?? '';
-  survForm.querySelector('[name="bp_sys"]').value  = item.bp_sys ?? '';
-  survForm.querySelector('[name="bp_dia"]').value  = item.bp_dia ?? '';
-  survForm.querySelector('[name="temp"]').value    = item.temp ?? '';
-  survForm.querySelector('[name="pulse"]').value   = item.pulse ?? '';
-  survForm.querySelector('[name="membranes"]').value = item.membranes ?? '';
-  toggleRuptureDetails2();
-  survForm.querySelector('[name="amniotic_color"]').value    = item.amniotic_color ?? '';
-  survForm.querySelector('[name="rupture_time"]').value      = item.rupture_time ?? '';
-  survForm.querySelector('[name="amniotic_odor"]').value     = item.amniotic_odor ?? '';
-  survForm.querySelector('[name="amniotic_quantity"]').value = item.amniotic_quantity ?? '';
-}
+		function clearSurvForm() {
+			survForm.reset();
+			toggleRuptureDetails2();
+		}
+		function fillSurvForm(item) {
+			survForm.querySelector('[name="done_on"]').value = item.done_on ?? '';
+			survForm.querySelector('[name="bp_sys"]').value = item.bp_sys ?? '';
+			survForm.querySelector('[name="bp_dia"]').value = item.bp_dia ?? '';
+			survForm.querySelector('[name="temp"]').value = item.temp ?? '';
+			survForm.querySelector('[name="pulse"]').value = item.pulse ?? '';
+			survForm.querySelector('[name="membranes"]').value = item.membranes ?? '';
+			toggleRuptureDetails2();
+			survForm.querySelector('[name="amniotic_color"]').value = item.amniotic_color ?? '';
+			survForm.querySelector('[name="rupture_time"]').value = item.rupture_time ?? '';
+			survForm.querySelector('[name="amniotic_odor"]').value = item.amniotic_odor ?? '';
+			survForm.querySelector('[name="amniotic_quantity"]').value = item.amniotic_quantity ?? '';
+		}
 
-/* ===========================================================
-   Event delegation: Delete + Edit buttons
-   =========================================================== */
-examTableBody.addEventListener('click', (e) => {
-  const tr  = e.target.closest('tr');
-  const id  = tr?.getAttribute('data-id');
+		/* ===========================================================
+		   Event delegation: Delete + Edit buttons
+		   =========================================================== */
+		examTableBody.addEventListener('click', (e) => {
+			const tr = e.target.closest('tr');
+			const id = tr?.getAttribute('data-id');
 
-  // Delete
-  if (e.target.closest('.js-delete-gyne')) {
-    const items = getJson(keyGyne(patientId)).filter(x => String(x.id) !== String(id));
-    setJson(keyGyne(patientId), items);
-    renderGyne();
-    return;
-  }
+			// Delete
+			if (e.target.closest('.js-delete-gyne')) {
+				const items = getJson(keyGyne(patientId)).filter(x => String(x.id) !== String(id));
+				setJson(keyGyne(patientId), items);
+				renderGyne();
+				return;
+			}
 
-  // Edit
-  if (e.target.closest('.js-edit-gyne')) {
-    const items = getJson(keyGyne(patientId));
-    const item  = items.find(x => String(x.id) === String(id));
-    if (!item) return;
-    currentEditGyneId = item.id;
-    fillGyneForm(item);
-    examTitleEl.textContent = 'Edit Gynecological Exam';
-    examModal.show();
-  }
-});
+			// Edit
+			if (e.target.closest('.js-edit-gyne')) {
+				const items = getJson(keyGyne(patientId));
+				const item = items.find(x => String(x.id) === String(id));
+				if (!item) return;
+				currentEditGyneId = item.id;
+				fillGyneForm(item);
+				examTitleEl.textContent = 'Edit Gynecological Exam';
+				examModal.show();
+			}
+		});
 
-survTableBody.addEventListener('click', (e) => {
-  const tr  = e.target.closest('tr');
-  const id  = tr?.getAttribute('data-id');
+		survTableBody.addEventListener('click', (e) => {
+			const tr = e.target.closest('tr');
+			const id = tr?.getAttribute('data-id');
 
-  // Delete
-  if (e.target.closest('.js-delete-surv')) {
-    const items = getJson(keySurv(patientId)).filter(x => String(x.id) !== String(id));
-    setJson(keySurv(patientId), items);
-    renderSurv();
-    return;
-  }
+			// Delete
+			if (e.target.closest('.js-delete-surv')) {
+				const items = getJson(keySurv(patientId)).filter(x => String(x.id) !== String(id));
+				setJson(keySurv(patientId), items);
+				renderSurv();
+				return;
+			}
 
-  // Edit
-  if (e.target.closest('.js-edit-surv')) {
-    const items = getJson(keySurv(patientId));
-    const item  = items.find(x => String(x.id) === String(id));
-    if (!item) return;
-    currentEditSurvId = item.id;
-    fillSurvForm(item);
-    survTitleEl.textContent = 'Edit Maternity Surveillance Record';
-    survModal.show();
-  }
-});
+			// Edit
+			if (e.target.closest('.js-edit-surv')) {
+				const items = getJson(keySurv(patientId));
+				const item = items.find(x => String(x.id) === String(id));
+				if (!item) return;
+				currentEditSurvId = item.id;
+				fillSurvForm(item);
+				survTitleEl.textContent = 'Edit Maternity Surveillance Record';
+				survModal.show();
+			}
+		});
 
-/* ===========================================================
-   Add buttons reset to "Add" mode
-   =========================================================== */
-addExamBtn.addEventListener('click', () => {
-  currentEditGyneId = null;
-  examTitleEl.textContent = 'Add Gynecological Exam';
-  clearGyneForm();
-});
+		/* ===========================================================
+		   Add buttons reset to "Add" mode
+		   =========================================================== */
+		addExamBtn.addEventListener('click', () => {
+			currentEditGyneId = null;
+			examTitleEl.textContent = 'Add Gynecological Exam';
+			clearGyneForm();
+		});
 
-addSurvBtn.addEventListener('click', () => {
-  currentEditSurvId = null;
-  survTitleEl.textContent = 'Add Maternity Surveillance Record';
-  clearSurvForm();
-});
+		addSurvBtn.addEventListener('click', () => {
+			currentEditSurvId = null;
+			survTitleEl.textContent = 'Add Maternity Surveillance Record';
+			clearSurvForm();
+		});
 
-/* ===========================================================
-   Form Saves (Add or Edit)
-   =========================================================== */
-examForm.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const fd = new FormData(examForm);
+		/* ===========================================================
+		   Form Saves (Add or Edit)
+		   =========================================================== */
+		examForm.addEventListener('submit', (e) => {
+			e.preventDefault();
+			const fd = new FormData(examForm);
 
-  const item = {
-    id: currentEditGyneId ?? Date.now(),
-    sfh:  fd.get('sfh')?.trim() || null,
-    fhr:  fd.get('fhr')?.trim() || null,
-    duration: fd.get('duration') || null,
-    num10:    fd.get('num10') || null,
-    membranes: fd.get('membranes') || null,
+			const item = {
+				id: currentEditGyneId ?? Date.now(),
+				sfh: fd.get('sfh')?.trim() || null,
+				fhr: fd.get('fhr')?.trim() || null,
+				duration: fd.get('duration') || null,
+				num10: fd.get('num10') || null,
+				membranes: fd.get('membranes') || null,
 
 				amniotic_color: fd.get('amniotic_color') || null,
 				rupture_time: fd.get('rupture_time') || null,
@@ -913,31 +937,31 @@ examForm.addEventListener('submit', (e) => {
 				item.amniotic_color = item.rupture_time = item.amniotic_odor = item.amniotic_quantity = null;
 			}
 
-  const items = getJson(keyGyne(patientId));
-  const idx   = items.findIndex(x => String(x.id) === String(item.id));
-  if (idx >= 0) items[idx] = item; // update
-  else items.push(item);           // add
+			const items = getJson(keyGyne(patientId));
+			const idx = items.findIndex(x => String(x.id) === String(item.id));
+			if (idx >= 0) items[idx] = item; // update
+			else items.push(item);           // add
 
-  setJson(keyGyne(patientId), items);
-  renderGyne();
+			setJson(keyGyne(patientId), items);
+			renderGyne();
 
-  currentEditGyneId = null;
-  clearGyneForm();
-  examModal.hide();  // close modal after save
-});
+			currentEditGyneId = null;
+			clearGyneForm();
+			examModal.hide();  // close modal after save
+		});
 
 		survForm.addEventListener('submit', (e) => {
 			e.preventDefault();
 			const fd = new FormData(survForm);
 
-  const rec = {
-    id: currentEditSurvId ?? Date.now(),
-    done_on: fd.get('done_on') || null,
-    bp_sys:  fd.get('bp_sys')  || null,
-    bp_dia:  fd.get('bp_dia')  || null,
-    temp:    fd.get('temp')    || null,
-    pulse:   fd.get('pulse')   || null,
-    membranes: fd.get('membranes') || null,
+			const rec = {
+				id: currentEditSurvId ?? Date.now(),
+				done_on: fd.get('done_on') || null,
+				bp_sys: fd.get('bp_sys') || null,
+				bp_dia: fd.get('bp_dia') || null,
+				temp: fd.get('temp') || null,
+				pulse: fd.get('pulse') || null,
+				membranes: fd.get('membranes') || null,
 
 				amniotic_color: fd.get('amniotic_color') || null,
 				rupture_time: fd.get('rupture_time') || null,
@@ -950,18 +974,18 @@ examForm.addEventListener('submit', (e) => {
 				rec.amniotic_color = rec.rupture_time = rec.amniotic_odor = rec.amniotic_quantity = null;
 			}
 
-  const items = getJson(keySurv(patientId));
-  const idx   = items.findIndex(x => String(x.id) === String(rec.id));
-  if (idx >= 0) items[idx] = rec; // update
-  else items.push(rec);           // add
+			const items = getJson(keySurv(patientId));
+			const idx = items.findIndex(x => String(x.id) === String(rec.id));
+			if (idx >= 0) items[idx] = rec; // update
+			else items.push(rec);           // add
 
-  setJson(keySurv(patientId), items);
-  renderSurv();
+			setJson(keySurv(patientId), items);
+			renderSurv();
 
-  currentEditSurvId = null;
-  clearSurvForm();
-  survModal.hide(); // close modal after save
-});
+			currentEditSurvId = null;
+			clearSurvForm();
+			survModal.hide(); // close modal after save
+		});
 
 		/* ===========================================================
 		   Conditional field helpers already in your page
@@ -989,12 +1013,12 @@ examForm.addEventListener('submit', (e) => {
 			});
 		}
 
-/* ===========================================================
-   Initial render & UI init
-   =========================================================== */
-document.addEventListener('DOMContentLoaded', () => {
-  renderGyne();
-  renderSurv();
+		/* ===========================================================
+		   Initial render & UI init
+		   =========================================================== */
+		document.addEventListener('DOMContentLoaded', () => {
+			renderGyne();
+			renderSurv();
 
 			// Initialize UI states
 			toggleRuptureDetails();
@@ -1080,6 +1104,18 @@ document.addEventListener('DOMContentLoaded', () => {
 				doneOnInput.value = localDatetime;
 			}
 
+		});
+	</script>
+	<script>
+		const select = document.getElementById('foetus_presentation');
+		const specifyContainer = document.getElementById('specify_presentation_container');
+
+		select.addEventListener('change', function () {
+			if (this.value === 'Other') {
+				specifyContainer.style.display = 'block';
+			} else {
+				specifyContainer.style.display = 'none';
+			}
 		});
 	</script>
 
