@@ -61,12 +61,12 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
     </div>
     <?php
     // Example: get the data (replace with your DB code)
-    $newborns = []; // default empty
-    if (isset($patient_id)) {
-      $stmt = $pdo->prepare("SELECT newborn_no, newborn_names, newborn_sex, newborn_state, newborn_height_cm, newborn_weight_kg FROM maternity WHERE patient_id = :patient_id ORDER BY newborn_no ASC");
-      $stmt->execute(['patient_id' => $patient_id]);
-      $newborns = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
+    // $newborns = []; // default empty
+    // if (isset($patient_id)) {
+    //   $stmt = $pdo->prepare("SELECT newborn_no, newborn_names, newborn_sex, newborn_state, newborn_height_cm, newborn_weight_kg FROM maternity WHERE patient_id = :patient_id ORDER BY newborn_no ASC");
+    //   $stmt->execute(['patient_id' => $patient_id]);
+    //   $newborns = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    // }
     ?>
 
     <div class="card-body">

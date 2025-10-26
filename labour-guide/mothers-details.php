@@ -13,11 +13,13 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 // data from patient table
 $patient = $db->prepare("
     SELECT p.age, p.beneficiary, 
-           d.district AS district, 
+          dc.province AS province,
+            d.district AS district,
            s.sector AS sector,
            c.cell AS cell, 
            v.village AS village 
     FROM patients p
+    JOIN districts_client dc ON dc.district_id = p.district
     JOIN districts_client d ON p.district = d.district_id
     JOIN sectors_client s ON p.sector = s.sector_id
     JOIN cells_client c ON p.cellule = c.cell_id
@@ -34,9 +36,9 @@ $address = $add->fetch(PDO::FETCH_ASSOC);
 session_start();
 
 if (!isset($_SESSION['user_id'])) {
-    // not logged in
-    header('Location: login.php');
-    exit;
+  // not logged in
+  header('Location: login.php');
+  exit;
 }
 
 $userId   = $_SESSION['user_id'];
@@ -65,8 +67,8 @@ $username = $_SESSION['name'];
           <label class="form-label">Admission Date</label>
           <input type="date" id="admission_date" name="admission_date" class="form-control autosave"
             data-field="admission_date" value="<?= isset($labor['admission_date']) && !empty($labor['admission_date'])
-              ? htmlspecialchars(date('Y-m-d', strtotime($labor['admission_date'])))
-              : date('Y-m-d') ?>" placeholder="Enter Admission Date">
+                                                  ? htmlspecialchars(date('Y-m-d', strtotime($labor['admission_date'])))
+                                                  : date('Y-m-d') ?>" placeholder="Enter Admission Date">
           <p>Africa/Kigali</p>
         </div>
 
@@ -142,6 +144,17 @@ $username = $_SESSION['name'];
       <span>Mother's residence</span>
     </div>
     <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Country</label>
+          <input type="text" class="form-control autosave" value="Rwanda" readonly>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">province</label>
+          <input type="text" class="form-control autosave" data-field="province"
+            value="<?= htmlspecialchars($patient['province'] ?? '') ?>" readonly>
+        </div>
+      </div>
       <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label">District</label>
@@ -339,7 +352,7 @@ $username = $_SESSION['name'];
 
       </div>
       <script>
-        document.getElementById('dob').addEventListener('change', function () {
+        document.getElementById('dob').addEventListener('change', function() {
           const dob = new Date(this.value);
           const today = new Date();
           let age = today.getFullYear() - dob.getFullYear();
@@ -360,7 +373,7 @@ $username = $_SESSION['name'];
         });
       </script>
       <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        document.addEventListener('DOMContentLoaded', function() {
           const dischargeSelect = document.getElementById('vaginal_discharge');
           const specifyGroup = document.getElementById('specify_discharge_group');
 
