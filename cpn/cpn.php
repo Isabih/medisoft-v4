@@ -257,9 +257,9 @@ include __DIR__ . '/php/fun-opd.php';
 								data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home"
 								aria-selected="true">Consultation (drugs,acts,diag,..)</button>
 
-							<button class="nav-link mb-1" id="v-antenatal-care-tab" data-bs-toggle="pill"
-								data-bs-target="#v-antenatal-care" type="button" role="tab"
-								aria-controls="v-antenatal-care" aria-selected="false">Antenatal care</button>
+							<button class="nav-link mb-1" id="v-provider-tab" data-bs-toggle="pill"
+								data-bs-target="#v-provider" type="button" role="tab"
+								aria-controls="v-provider" aria-selected="false">Information on Provider</button>
 
 							<button class="nav-link mb-1" id="v-general-information-tab" data-bs-toggle="pill"
 								data-bs-target="#v-general-information" type="button" role="tab"
@@ -311,10 +311,10 @@ include __DIR__ . '/php/fun-opd.php';
 								?>
 							</div>
 
-							<div class="tab-pane fade" id="v-antenatal-care" role="tabpanel"
-								aria-labelledby="v-antenatal-care-tab" style="height: 320px;">
+							<div class="tab-pane fade" id="v-provider" role="tabpanel"
+								aria-labelledby="v-provider-tab" style="height: 320px;">
 								<?php
-								//require_once __DIR__ . '/components/obstretic_history.php'; ?>
+								require_once '../anc/information_provider.php'; ?>
 							</div>
 
 							<div class="tab-pane fade" id="v-general-information" role="tabpanel" aria-labelledby="v-general-information-tab" style="height: 320px;">
