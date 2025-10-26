@@ -258,20 +258,18 @@ include __DIR__ . '/php/fun-opd.php';
 								aria-selected="true">Consultation (drugs,acts,diag,..)</button>
 
 
-							<button class="nav-link mb-1" id="v-GroupName1Div-tab" data-bs-toggle="pill"
-								data-bs-target="#v-GroupName1Div" type="button" role="tab"
-								aria-controls="v-GroupName1Div" aria-selected="false">Antenatal care</button>
+							<button class="nav-link mb-1" id="v-antenatal-care-tab" data-bs-toggle="pill"
+								data-bs-target="#v-antenatal-care" type="button" role="tab"
+								aria-controls="v-antenatal-care" aria-selected="false">Antenatal care</button>
 
-							<button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill"
-								data-bs-target="#v-GroupName2Div" type="button" role="tab"
-								aria-controls="v-GroupName2Div" aria-selected="false">General Information of Pregnant Woman</button>
+							<button class="nav-link mb-1" id="v-general-information-tab" data-bs-toggle="pill"
+								data-bs-target="#v-general-information" type="button" role="tab"
+								aria-controls="v-general-information" aria-selected="false">General Information of Pregnant Woman</button>
 
 
 							<button class="nav-link mb-1" id="v-GroupNameBDiv-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupNameBDiv" type="button" role="tab"
 								aria-controls="v-GroupNameBDiv" aria-selected="false">Detailed information on previous pregnanciesn</button>
-
-
 
 							<button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupName3Div" type="button" role="tab"
@@ -325,16 +323,15 @@ include __DIR__ . '/php/fun-opd.php';
 								?>
 							</div>
 
-							<div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"
-								aria-labelledby="v-GroupName1Div-tab" style="height: 320px;">
+							<div class="tab-pane fade" id="v-antenatal-care" role="tabpanel"
+								aria-labelledby="v-antenatal-care-tab" style="height: 320px;">
 								<?php
-								require_once __DIR__ . '/components/obstretic_history.php'; ?>
+								//require_once __DIR__ . '/components/obstretic_history.php'; ?>
 							</div>
 
-							<div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
-								aria-labelledby="v-GroupName2Div-tab" style="height: 320px;">
+							<div class="tab-pane fade" id="v-general-information" role="tabpanel" aria-labelledby="v-general-information-tab" style="height: 320px;">
 								<?php
-								require_once __DIR__ . '/components/pregnant_woman.php'; ?>
+								require_once '../anc/general_information_pregnant.php'; ?>
 							</div>
 
 
