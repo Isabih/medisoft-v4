@@ -262,25 +262,25 @@ include __DIR__ . '/php/fun-opd.php';
 								data-bs-target="#v-GroupName1Div" type="button" role="tab"
 								aria-controls="v-GroupName1Div" aria-selected="false">Antenatal care</button>
 
-							<button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill"
-								data-bs-target="#v-GroupName2Div" type="button" role="tab"
-								aria-controls="v-GroupName2Div" aria-selected="false">General Information of Pregnant Woman</button>
+							<button class="nav-link mb-1" id="v-pregnant-tab" data-bs-toggle="pill"
+								data-bs-target="#v-pregnant" type="button" role="tab"
+								aria-controls="v-pregnant" aria-selected="false">General Information of Pregnant Woman</button>
 
 
-							<button class="nav-link mb-1" id="v-GroupNameBDiv-tab" data-bs-toggle="pill"
-								data-bs-target="#v-GroupNameBDiv" type="button" role="tab"
-								aria-controls="v-GroupNameBDiv" aria-selected="false">Detailed information on previous pregnanciesn</button>
+							<button class="nav-link mb-1" id="v-previous-tab" data-bs-toggle="pill"
+								data-bs-target="#v-previous" type="button" role="tab"
+								aria-controls="v-previous" aria-selected="false">Detailed information on previous pregnanciesn</button>
 
 
 
-							<button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
-								data-bs-target="#v-GroupName3Div" type="button" role="tab"
-								aria-controls="v-GroupName3Div" aria-selected="false">Information on ANC Contacts</button>
+							<button class="nav-link mb-1" id="v-anc-tab" data-bs-toggle="pill"
+								data-bs-target="#v-anc" type="button" role="tab"
+								aria-controls="v-anc" aria-selected="false">Information on ANC Contacts</button>
 
 
-							<button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill"
-								data-bs-target="#v-GroupName4Div" type="button" role="tab"
-								aria-controls="v-GroupName4Div" aria-selected="false">Antenatal Consultation</button>
+							<button class="nav-link mb-1" id="v-consultation-tab" data-bs-toggle="pill"
+								data-bs-target="#v-consultation" type="button" role="tab"
+								aria-controls="v-consultation" aria-selected="false">Antenatal Consultation</button>
 
 
 							<button class="nav-link mb-1" id="v-vaccination-tab" data-bs-toggle="pill"
@@ -331,15 +331,15 @@ include __DIR__ . '/php/fun-opd.php';
 								require_once __DIR__ . '/components/obstretic_history.php'; ?>
 							</div>
 
-							<div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
-								aria-labelledby="v-GroupName2Div-tab" style="height: 320px;">
+							<div class="tab-pane fade" id="v-pregnant" role="tabpanel"
+								aria-labelledby="v-pregnant-tab" style="height: 320px;">
 								<?php
 								require_once __DIR__ . '/components/pregnant_woman.php'; ?>
 							</div>
 
 
-							<div class="tab-pane fade" id="v-GroupName3Div" role="tabpanel"
-								aria-labelledby="v-GroupName3Div-tab" style="height: 320px;">
+							<div class="tab-pane fade" id="v-anc" role="tabpanel"
+								aria-labelledby="v-anc-tab" style="height: 320px;">
 								<?php
 								require_once __DIR__ . '/components/anc_contact.php'; ?>
 							</div>
@@ -390,6 +390,13 @@ include __DIR__ . '/php/fun-opd.php';
 								aria-labelledby="v-discharge-tab" style="height: 320px;">
 								<?php
 								require_once __DIR__ . '/components/discharge.php'; ?>
+							</div>
+
+
+							<div class="tab-pane fade" id="v-previous" role="tabpanel"
+								aria-labelledby="v-previous-tab" style="height: 320px;">
+								<?php
+								require_once __DIR__ . '/components/previous.php'; ?>
 							</div>
 
 
