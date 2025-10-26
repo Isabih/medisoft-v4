@@ -261,6 +261,10 @@ include __DIR__ . '/php/fun-opd.php';
 							<button class="nav-link mb-1" id="v-GroupName1Div-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupName1Div" type="button" role="tab"
 								aria-controls="v-GroupName1Div" aria-selected="false">Antenatal care</button>	
+
+								<button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill"
+								data-bs-target="#v-GroupName2Div" type="button" role="tab"
+								aria-controls="v-GroupName2Div" aria-selected="false">Pregnant woman</button>	
 						</div>
 
 						<div class="tab-content ml-3 bg-white p-2 rounded" id="v-pills-tabContent" style="width: 80%;">
@@ -276,92 +280,14 @@ include __DIR__ . '/php/fun-opd.php';
 								<?php
 								require_once __DIR__ . '/components/obstretic_history.php'; ?>
 							</div>
+
 							<div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
-								aria-labelledby="v-GroupName2Div-tab" style="height: 320px;"> <br>
-								<?php
-								require_once __DIR__ . '/components/accompaniment.php'; ?>
-							</div>
-							<div class="tab-pane fade" id="v-GroupName3Div" role="tabpanel"
-								aria-labelledby="v-GroupName3Div-tab" style="height: 500px;"> <br>
-								<?php
-								require_once __DIR__ . '/components/1st_contact.php'; ?>
-							</div>
-
-							<div class="tab-pane fade" id="v-GroupName5Div" role="tabpanel"
-								aria-labelledby="v-GroupName5Div-tab" style="height: 320px;">
-								<?php
-								require_once __DIR__ . '/components/ppfp_counselling.php'; ?>
-							</div>
-
-							<div class="tab-pane fade" id="v-GroupName6Div" role="tabpanel"
-								aria-labelledby="v-GroupName6Div-tab" style="height: 320px;">
-								<?php
-								require_once __DIR__ . '/components/vaccination.php'; ?>
-							</div>
-							<div class="tab-pane fade" id="v-health-education" role="tabpanel"
-								aria-labelledby="v-health-education-tab" style="height: 320px;">
-								<?php
-								require_once __DIR__ . '/components/health_education.php'; ?>
-							</div>
-							<div class="tab-pane fade" id="v-pregnant-woman" role="tabpanel"
-								aria-labelledby="v-pregnant-woman-tab" style="height: 320px;">
+								aria-labelledby="v-GroupName2Div-tab" style="height: 320px;">
 								<?php
 								require_once __DIR__ . '/components/pregnant_woman.php'; ?>
 							</div>
-
-							<div class="tab-pane fade" id="v-pregnant-woman2" role="tabpanel"
-								aria-labelledby="v-pregnant-woman2-tab" style="height: 320px;">
-								<?php
-								require_once __DIR__ . '/components/pregnant_woman2.php'; ?>
-							</div>
-
-
-							<div class="tab-pane fade" id="v-ultrasound" role="tabpanel"
-								aria-labelledby="v-ultrasound-tab" style="height: 320px;">
-								<?php
-								require_once __DIR__ . '/components/ultrasound.php'; ?>
-							</div>
-
-							<div class="tab-pane fade" id="v-ultrasound2" role="tabpanel"
-								aria-labelledby="v-ultrasound2-tab" style="height: 320px;">
-								<?php
-								require_once __DIR__ . '/components/ultrasound2.php'; ?>
-							</div>
-							<div class="tab-pane fade" id="v-ultrasound3" role="tabpanel"
-								aria-labelledby="v-ultrasound3-tab" style="height: 320px;">
-								<?php
-								require_once __DIR__ . '/components/ultrasound3.php'; ?>
-							</div>
-
-
-							<div class="tab-pane fade" id="v-measures" role="tabpanel" aria-labelledby="v-measures-tab"
-								style="height: 320px;">
-								<?php
-								require_once __DIR__ . '/components/measures.php'; ?>
-							</div>
-
-							<div class="tab-pane fade" id="v-lab" role="tabpanel" aria-labelledby="v-lab-tab"
-								style="height: 320px;">
-								<?php
-								require_once __DIR__ . '/components/laboratory_test.php'; ?>
-							</div>
-
-							<div class="tab-pane fade" id="v-support" role="tabpanel" aria-labelledby="v-support-tab"
-								style="height: 320px;">
-								<?php
-								require_once __DIR__ . '/components/support.php'; ?>
-							</div>
-							<div class="tab-pane fade" id="v-GroupName7Div" role="tabpanel"
-								aria-labelledby="v-GroupName7Div-tab" style="height: 320px;">
-								<?php
-								require_once __DIR__ . '/components/hiv_testing.php'; ?>
-							</div>
-							<div class="tab-pane fade" id="v-GroupName8Div" role="tabpanel"
-								aria-labelledby="v-GroupName8Div-tab" style="height: 320px;">
-								<?php
-								require_once __DIR__ . '/components/observation.php'; ?>
-							</div>
-
+				
+	
 							<div class="tab-pane fade" id="v-pills-settings" role="tabpanel"
 								aria-labelledby="v-pills-settings-tab" style="height: 320px; ">...</div>
 							<div class="border border-danger mt-5 shadow rounded ">

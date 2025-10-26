@@ -1,163 +1,404 @@
-<?php
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
-?>
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <title>Medical History Checklist</title>
-    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-
-    <style>
-        body {
-            background-color: #f8f9fa;
-            font-family: Arial, sans-serif;
-            font-size: 0.5rem;
-            padding: 20px;
-        }
-
-  .card {
-    border-radius: 1rem;
-    background: #ffffff;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
-    border: none;
-    max-height: 80vh;
-    display: flex;
-    flex-direction: column;
-    width: 100%; /* Full width */
-}
-
-
-        .card-header {
-            background-color: #e0e0e0;
-            font-weight: 600;
-            color: #333;
-            font-size: 1.2rem;
-            padding: 12px 18px;
-            flex-shrink: 0;
-        }
-
-        .scrollable-body {
-            padding: 1rem 1.5rem;
-            overflow-y: auto; /* Enable vertical scrolling */
-            flex-grow: 1;
-        }
-
-        .form-row {
-            display: flex;
-            justify-content: space-between;
-            gap: 15px;
-            margin-bottom: 10px;
-        }
-
-        .form-group {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-
-        label {
-            font-weight: 500;
-            margin-bottom: 4px;
-            font-size: 1rem;
-        }
-
-        select,
-        input[type="text"] {
-            font-size: 1rem;
-            padding: 6px 8px;
-            border-radius: 6px;
-            border: 1px solid #ccc;
-            height: 36px;
-            width: 100%;
-        }
-
-        select:focus,
-        input[type="text"]:focus {
-            border-color: #007bff;
-            outline: none;
-            box-shadow: 0 0 0 0.1rem rgba(0, 123, 255, 0.25);
-        }
-
-        /* Scrollbar styling */
-        .scrollable-body::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        .scrollable-body::-webkit-scrollbar-thumb {
-            background-color: #bdbdbd;
-            border-radius: 8px;
-        }
-
-        .scrollable-body::-webkit-scrollbar-thumb:hover {
-            background-color: #8a8a8a;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
 </head>
-
 <body>
-    <?php
-    // Sample questions
-    $questions = [
-        ['name' => 'surgical_history', 'text' => 'History of surgical procedures, cervical trauma, or cerclage?', 'type' => 'select'],
-        ['name' => 'gyne_history', 'text' => 'History of gynecological problems?', 'type' => 'select'],
-        ['name' => 'current_meds', 'text' => 'Currently taking any medicines?', 'type' => 'select'],
-        ['name' => 'current_meds_list', 'text' => 'If yes, list current medications', 'type' => 'text'],
-        ['name' => 'diabetes_history', 'text' => 'History of diabetes?', 'type' => 'select'],
-        ['name' => 'current_diabetes_med', 'text' => 'Currently on diabetes medication?', 'type' => 'select'],
-        ['name' => 'specified_diabetes_med', 'text' => 'Specify diabetes medication', 'type' => 'text'],
-        ['name' => 'current_hypertension', 'text' => 'History or current hypertension?', 'type' => 'select'],
-        ['name' => 'current_hypertension_med', 'text' => 'Currently on hypertension medication?', 'type' => 'select'],
-        ['name' => 'specified_hypertension_med', 'text' => 'Specify hypertension medication', 'type' => 'text'],
-        ['name' => 'history_lung_disease', 'text' => 'History of lung disease?', 'type' => 'select'],
-        ['name' => 'medical_allergies', 'text' => 'Known medical allergies?', 'type' => 'select'],
-        ['name' => 'history_kidney_problems', 'text' => 'History of kidney problems?', 'type' => 'select'],
-        ['name' => 'alcohol_consumption', 'text' => 'Consume alcohol?', 'type' => 'select'],
-        ['name' => 'diagnosed_mental_illness', 'text' => 'Diagnosed with mental illness?', 'type' => 'select'],
-        ['name' => 'heart_disease_history', 'text' => 'History of heart disease?', 'type' => 'select'],
-        ['name' => 'clarified_heart_disease', 'text' => 'If yes, clarify heart disease', 'type' => 'text'],
-        ['name' => 'tabacco_use', 'text' => 'Use tobacco?', 'type' => 'select'],
-    ];
-    ?>
-
-    <div class="container">
-        <div class="card">
-            <div class="card-header">Medical History Checklist</div>
-
-            <div class="scrollable-body">
-                <form id="cpns-form" method="post">
-                    <?php
-                    // Display 3 questions per row
-                    for ($i = 0; $i < count($questions); $i += 3): ?>
-                        <div class="form-row">
-                            <?php for ($j = 0; $j < 3; $j++):
-                                if (!isset($questions[$i + $j])) break;
-                                $q = $questions[$i + $j];
-                                $qid = $q['name'];
-                                ?>
-                                <div class="form-group">
-                                    <label for="<?= $qid ?>"><?= htmlspecialchars(($i + $j + 1) . '. ' . $q['text']) ?></label>
-                                    <?php if ($q['type'] === 'select'): ?>
-                                        <select name="<?= $qid ?>" id="<?= $qid ?>">
-                                            <option value="">-- Select --</option>
-                                            <option value="Y">Yes</option>
-                                            <option value="N">No</option>
-                                            <option value="U">Unknown</option>
-                                        </select>
-                                    <?php else: ?>
-                                        <input type="text" name="<?= $qid ?>" id="<?= $qid ?>" placeholder="Enter details">
-                                    <?php endif; ?>
-                                </div>
-                            <?php endfor; ?>
-                        </div>
-                    <?php endfor; ?>
-                </form>
+    
+		<div class="card-header d-flex align-items-center justify-content-between">
+			<span>2.	General Information of Pregnant Woman</span>
+		</div>
+		<div class="card-body">
+			<div class="row g-3">
+				 <div class="col-md-6">
+             <label class="form-label">Has the patient ever had any surgical history, cervical trauma, or cerclage?</label>
+            <select class="form-control mb-2"  required>
+              <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                            <option value="un">Unknown</option>
+                            
+                            
+                        </select>
             </div>
-        </div>
-    </div>
+			 <div class="col-md-6">
+              <label class="form-label">Does the patient have a history of gynecological problems?</label>
+          <select class="form-control mb-2"  required>
+            <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                             <option value="un">Unknown</option>
+                            
+                        </select>
+            </div>
+
+             <div class="col-md-6">
+              <label class="form-label">Is the patient currently taking any medication??</label>
+          <select class="form-control mb-2"  required>
+            <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                             <option value="un">Unknown</option>
+                            
+                        </select>
+            </div>
+
+             <div class="col-md-6">
+              <label class="form-label">Please specify medication the patient is currently taking</label>
+          <input type="text" class="form-control">
+            </div>
+       
+          
+           <div class="col-md-6">
+              <label class="form-label">Does the patient have a history of diabetes?</label>
+          <select class="form-control mb-2"  required>
+            <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                             <option value="un">Unknown</option>
+                            
+                        </select>
+            </div>
+
+             <div class="col-md-6">
+              <label class="form-label">Does the patient currently taking medication to control their blood glucose?</label>
+          <select class="form-control mb-2"  required>
+            <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                             <option value="un">Unknown</option>
+                            
+                        </select>
+            </div>
+	
+</div>
+		</div>
+
+</div>
+
+<div class="card mb-4">
+		
+		<div class="card-body">
+			<div class="row g-3">
+				   <div class="col-md-6">
+              <label class="form-label">Please specify medication the patient is currently taking for diabetes</label>
+          <input type="text" class="form-control">
+            </div>
+			 <div class="col-md-6">
+              <label class="form-label">Does the patient have a history of lung or respiratory diseases such as COPD, asthma or TB?</label>
+          <select class="form-control mb-2"  required>
+            <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                             <option value="un">Unknown</option>
+                            
+                        </select>
+            </div>
+            <div class="col-md-6">
+	   <label class="form-label">Does the patient currently have or have a history of hypertension?</label>
+          <select class="form-control mb-2"  required>
+            <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                             <option value="un">Unknown</option>
+                            
+                        </select>
+            </div>
+
+                <div class="col-md-6">
+	   <label class="form-label">Does the patient currently taking medication to control their blood pressure</label>
+          <select class="form-control mb-2"  required>
+            <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                             <option value="un">Unknown</option>
+                            
+                        </select>
+            </div>
+             <div class="col-md-6">
+              <label class="form-label">Please specify medication </label>
+          <input type="text" class="form-control">
+            </div>
+
+
+<div class="col-md-6">
+	   <label class="form-label">Does the patient known to have any mental illnesse?</label>
+          <select class="form-control mb-2"  required>
+            <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                             <option value="un">Unknown</option>
+                            
+                        </select>
+            </div>
+
+<div class="col-md-6">
+	   <label class="form-label">Does the patient have a history of kidney problems?</label>
+          <select class="form-control mb-2"  required>
+            <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                             <option value="un">Unknown</option>
+                            
+                        </select>
+            </div>
+
+
+<div class="col-md-6">
+	   <label class="form-label">Does the patient have a history of heart disease?</label>
+          <select class="form-control mb-2"  required>
+            <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                             <option value="un">Unknown</option>
+                            
+                        </select>
+            </div>
+
+            
+<div class="col-md-6">
+	   <label class="form-label">Please specify the type of heart diseases</label>
+          <select class="form-control mb-2"  required>
+            <option value="un"></option>
+                            <option value="y">	Rheumatic Heart Disease</option>
+                            <option value="n">Ischemic Heart Disease</option>
+                             <option value="un">Cardiomyopathy</option>
+                             <option value="un">	Congenital Heart Disease</option>
+                              <option value="un">Others</option>
+                            
+                        </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Please specify medication the patient is currently taking for heart disease </label>
+          <input type="text" class="form-control">
+            </div>
+
+            
+<div class="col-md-6">
+	   <label class="form-label">Does the patient have any known medical allergies?</label>
+          <select class="form-control mb-2"  required>
+            <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                             <option value="un">Unknown</option>
+                            
+                        </select>
+            </div>
+ <div class="col-md-6">
+              <label class="form-label">Specify the allergies the patient currently have or had </label>
+          <input type="text" class="form-control">
+            </div>
+
+             </div>
+              </div>
+              </div>
+              </div>
+
+
+              <div class="card mb-4">
+	
+			<div class="row g-3">
+				<div class="col-md-6">
+	   <label class="form-label">Does the patient consume alcohol?</label>
+          <select class="form-control mb-2"  required>
+            <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                             <option value="un">Unknown</option>
+                            
+                        </select>
+		</div>
+
+    		<div class="col-md-6">
+	   <label class="form-label">Does the patient use tobacco?</label>
+          <select class="form-control mb-2"  required>
+            <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                             <option value="un">Unknown</option>
+                            
+                        </select>
+		</div>
+ 		<div class="col-md-6">
+	   <label class="form-label">HIV test result:</label>
+          <select class="form-control mb-2"  required>
+            <option value="un"></option>
+                            <option value="y">Negative</option>
+                            <option value="n">Positive</option>
+                             <option value="un">Unknown</option>
+                            
+                        </select>
+		</div>
+
+
+      		<div class="col-md-6">
+	   <label class="form-label">TORCH screening result:</label>
+          <select class="form-control mb-2"  required>
+            <option value="un"></option>
+                            <option value="y">Negative</option>
+                            <option value="n">Positive</option>
+                             <option value="un">Unknown</option>
+                            
+                        </select>
+		</div>
+
+    <div class="col-md-6">
+	   <label class="form-label">Has the patient been screened for sexually transmitted infections (STIs)?</label>
+          <select class="form-control mb-2"  required>
+            <option value="un"></option>
+                            <option value="y">Negative</option>
+                            <option value="n">Positive</option>
+                             <option value="un">Unknown</option>
+                            
+                        </select>
+		</div></div>
+
+          
+<div class="card-header d-flex align-items-center justify-content-between">
+			<span>3.Detailed information on previous pregnanciesn</span>
+		</div>
+		<div class="card-body">
+			<div class="row g-3">
+				 <div class="col-md-6">
+             <label class="form-label">Has the patient ever had a premature delivery (< 37 weeks)</label>
+            <select class="form-control mb-2"  required>
+              <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                            <option value="un">Unknown</option>
+                            
+                            
+                        </select>
+            </div>
+             <div class="col-md-6">
+             <label class="form-label">Has the patient ever delivered a baby weighing ≥ 4 kg?</label>
+            <select class="form-control mb-2"  required>
+              <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                            <option value="un">Unknown</option>
+                            
+                            
+                        </select>
+            </div>
+
+             <div class="col-md-6">
+             <label class="form-label">Has the patient ever had a pregnancy with congenital fetal malformation?</label>
+            <select class="form-control mb-2"  required>
+              <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                            <option value="un">Unknown</option>
+                            
+                            
+                        </select>
+            </div>
+
+
+                <div class="col-md-6">
+             <label class="form-label">Has the patient experienced any hypertension disorders during pregnancy (e.g., pre-eclampsia, eclampsia)?</label>
+            <select class="form-control mb-2"  required>
+              <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                            <option value="un">Unknown</option>
+                            
+                            
+                        </select>
+            </div>
+
+                  
+              </div>
+              </div></div>
+              <div>
+
+              <div class="card mb-4">
+	
+			<div class="row g-3">
+				   <div class="col-md-6">
+             <label class="form-label">Has the patient had a previous cesarean section?</label>
+            <select class="form-control mb-2"  required>
+              <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                            <option value="un">Unknown</option>
+                            
+                            
+                        </select>
+            </div>
+              <div class="col-md-6">
+             <label class="form-label">Has the patient ever had a multiple pregnancy (twins or more)?</label>
+            <select class="form-control mb-2"  required>
+              <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                            <option value="un">Unknown</option>
+                            
+                            
+                        </select>
+            </div>
+             <div class="col-md-6">
+             <label class="form-label">Has the patient had a stillbirth or neonatal death?</label>
+            <select class="form-control mb-2"  required>
+              <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                            <option value="un">Unknown</option>
+                            
+                            
+                        </select>
+            </div>
+               <div class="col-md-6">
+             <label class="form-label">Has the patient ever experienced antepartum or postpartum hemorrhage?</label>
+            
+            <select class="form-control mb-2"  required>
+              <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                            <option value="un">Unknown</option>
+                            
+                            
+                        </select>
+            </div>
+
+                <div class="col-md-6">
+             <label class="form-label">Has the patient had recurrent pregnancy loss (three or more miscarriages)?</label>
+             <select class="form-control mb-2"  required>
+              <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                            <option value="un">Unknown</option>
+                            
+                            
+                        </select>
+            </div>
+            
+                <div class="col-md-6">
+             <label class="form-label">Did the patient use any family planning method before this pregnancy?</label>
+            <option value="un"></option>
+             <select class="form-control mb-2"  required>
+              <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                            <option value="un">Unknown</option>
+                            
+                            
+                        </select>
+            </div>
+             <div class="col-md-6">
+             <label class="form-label">Has the patient ever delivered a term newborn weighing < 2.5 kg?</label>
+             <option value="un"></option>
+            <select class="form-control mb-2"  required>
+              <option value="un"></option>
+                            <option value="y">Yes</option>
+                            <option value="n">No</option>
+                            <option value="un">Unknown</option>
+                            
+                            
+                        </select>
+            </div></div></div>
+    
 </body>
 </html>
