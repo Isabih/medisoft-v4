@@ -79,35 +79,24 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
             <th>State of the newborn</th>
             <th>Height (cm)</th>
             <th>Weight (kg)</th>
+            <th>Actions</th> <!-- 🆕 -->
           </tr>
         </thead>
-        <tbody id="newbornTableBody">
-          <?php if (!empty($newborns)): ?>
-            <?php foreach ($newborns as $nb): ?>
-              <tr>
-                <td><?= htmlspecialchars($nb['newborn_no']) ?></td>
-                <td><?= htmlspecialchars($nb['newborn_names']) ?></td>
-                <td><?= htmlspecialchars($nb['newborn_sex']) ?></td>
-                <td><?= htmlspecialchars($nb['newborn_state']) ?></td>
-                <td><?= htmlspecialchars($nb['newborn_height_cm']) ?></td>
-                <td><?= htmlspecialchars($nb['newborn_weight_kg']) ?></td>
-              </tr>
-            <?php endforeach; ?>
-          <?php endif; ?>
-        </tbody>
+        <tbody id="newbornTableBody"></tbody>
       </table>
 
       <button id="showNewbornFormBtn" class="btn btn-primary btn-sm mt-2">Add Row</button>
       <input type="hidden" id="patient_id" value="<?= htmlspecialchars($patient_id ?? '') ?>">
 
 
+
       <!-- Hidden input to store JSON data -->
-      <input type="hidden" id="newborn_json" name="newborn_json"
-        value='<?= htmlspecialchars(json_encode($newborns)) ?>'>
+      <!-- <input type="hidden" id="newborn_json" name="newborn_json"
+        value='<?= htmlspecialchars(json_encode($newborns)) ?>'> -->
 
       <!-- Newborn Add/Edit Form (hidden initially) -->
       <!-- ==================== NEWBORN RECORD FORM ==================== -->
-      <div id="newbornAddForm" class="card mt-4" style="display:none;">
+      <div id="newbornAddForm" style="display:none; margin-top:20px;">
         <div class="card-header bg-light d-flex justify-content-between align-items-center">
           <h5 class="mb-0" id="formTitle">Add Newborn Record</h5>
         </div>
@@ -120,20 +109,23 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
               <div class="col-12">
                 <h6 class="text-primary border-bottom pb-1">Delivery Information</h6>
               </div>
+              <input type="hidden" id="patient_id" value="<?= $patient_id; ?>">
 
               <div class="col-md-4">
                 <label for="delivery_time" class="form-label">Date and Time of Delivery</label>
-                <input type="datetime-local" id="delivery_time" class="form-control">
+                <input type="datetime-local" id="delivery_time" class="form-control" data-field="date_time_delivery">
               </div>
 
               <div class="col-md-4">
                 <label for="patient_name" class="form-label">Mother / Patient Name</label>
-                <input type="text" id="patient_name" class="form-control" placeholder="Enter mother name">
+                <input type="text" id="patient_name" class="form-control" data-field="patient_name"
+                  placeholder="Enter mother name">
               </div>
 
               <div class="col-md-2">
                 <label for="nb_names" class="form-label">Newborn Name</label>
-                <input type="text" id="nb_names" class="form-control" placeholder="Enter newborn name">
+                <input type="text" id="nb_names" class="form-control" data-field="names"
+                  placeholder="Enter newborn name">
               </div>
 
               <!-- 2. Basic Info -->
@@ -143,38 +135,38 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 
               <div class="col-md-2">
                 <label for="nb_sex" class="form-label">Sex</label>
-                <select id="nb_sex" class="form-control">
+                <select id="nb_sex" class="form-control" data-field="sex">
                   <option value="">-- Select --</option>
-                  <option value="male">Male</option>
-                  <option value="female">Female</option>
-                  <option value="other">Other</option>
-                  <option value="unknown">Unknown</option>
+                  <option value="2">Male</option>
+                  <option value="1">Female</option>
+
                 </select>
               </div>
 
               <div class="col-md-2">
                 <label for="nb_state" class="form-label">State of the Newborn</label>
-                <select id="nb_state" class="form-control">
+                <select id="nb_state" class="form-control" data-field="state_newborn">
+
                   <option value="">-- Select --</option>
-                  <option value="alive">Alive</option>
-                  <option value="stillborn">Stillborn</option>
+                  <option value="1">Alive</option>
+                  <option value="2">Stillborn</option>
                 </select>
               </div>
 
               <!-- Conditional Fields for Stillborn -->
               <div class="col-md-3" id="conditionAtBirthContainer" style="display:none;">
                 <label for="condition_at_birth" class="form-label">Condition at Birth</label>
-                <select id="condition_at_birth" class="form-control">
+                <select id="condition_at_birth" class="form-control" data-field="condition_birth">
                   <option value="">-- Select --</option>
-                  <option value="fresh">Fresh</option>
-                  <option value="macerated">Macerated</option>
+                  <option value="1">Fresh</option>
+                  <option value="2">Macerated</option>
                 </select>
               </div>
 
               <div class="col-md-4" id="deathWithin30MinContainer" style="display:none;">
                 <label for="death_within_30min" class="form-label">Death at birth of live newborn within 30
                   minutes</label>
-                <select id="death_within_30min" class="form-control">
+                <select id="death_within_30min" class="form-control" data-field="death_within_30">
                   <option value="">-- Select --</option>
                   <option value="no">No</option>
                   <option value="yes">Yes</option>
@@ -188,17 +180,20 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 
               <div class="col-md-2">
                 <label for="nb_height" class="form-label">Height (cm)</label>
-                <input type="number" id="nb_height" class="form-control" step="0.1" min="0">
+                <input type="number" id="nb_height" class="form-control" data-field="height" step="0.1"
+                  min="0">
               </div>
 
               <div class="col-md-2">
                 <label for="nb_birth_weight" class="form-label">Weight at birth (gram)</label>
-                <input type="number" id="nb_birth_weight" class="form-control" step="1" min="0">
+                <input type="number" id="nb_birth_weight" class="form-control" data-field="weight" step="1"
+                  min="0">
               </div>
 
               <div class="col-md-2">
                 <label for="nb_head_circumference" class="form-label">Head Circumference (cm)</label>
-                <input type="number" id="nb_head_circumference" class="form-control" step="0.1" min="0">
+                <input type="number" id="nb_head_circumference" class="form-control"
+                  data-field="head_circumference" step="0.1" min="0">
               </div>
 
               <!-- 4. Apgar Scores -->
@@ -208,17 +203,17 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 
               <div class="col-md-2">
                 <label for="apgar_1" class="form-label">1 min</label>
-                <input type="number" id="apgar_1" class="form-control" min="0" max="10">
+                <input type="number" id="apgar_1" class="form-control" data-field="apgar_1" min="0" max="10">
               </div>
 
               <div class="col-md-2">
                 <label for="apgar_5" class="form-label">5 mins</label>
-                <input type="number" id="apgar_5" class="form-control" min="0" max="10">
+                <input type="number" id="apgar_5" class="form-control" data-field="apgar_5" min="0" max="10">
               </div>
 
               <div class="col-md-2">
                 <label for="apgar_10" class="form-label">10 mins</label>
-                <input type="number" id="apgar_10" class="form-control" min="0" max="10">
+                <input type="number" id="apgar_10" class="form-control" data-field="apgar_10" min="0" max="10">
               </div>
 
               <!-- 5. Outcomes & Care -->
@@ -228,13 +223,13 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 
               <div class="col-md-3">
                 <label for="outcome_live" class="form-label">Outcome of a Live Newborn</label>
-                <input type="text" id="outcome_live" class="form-control">
+                <input type="text" id="outcome_live" class="form-control" data-field="outcome_newborn">
 
 
               </div>
               <div class="col-md-3">
                 <label for="">Newborns placed to skin after birth</label>
-                <select id="newborn_placed" class="form-control">
+                <select id="newborn_placed" class="form-control" data-field="skin_after_birth">
                   <option value="">-- Select --</option>
                   <option value="yes">Yes</option>
                   <option value="no">No</option>
@@ -244,7 +239,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 
               <div class="col-md-3">
                 <label for="resuscitation" class="form-label">Resuscitation Actions Taken</label>
-                <select id="resuscitation" class="form-control">
+                <select id="resuscitation" class="form-control" data-field="resuscitation_action">
                   <option value="">-- Select --</option>
                   <option value="yes">Yes</option>
                   <option value="no">No</option>
@@ -253,7 +248,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 
               <div class="col-md-3">
                 <label for="resuscitated" class="form-label">Resuscitated & Cried within 5 mins</label>
-                <select id="resuscitated" class="form-control">
+                <select id="resuscitated" class="form-control" data-field="resuscitation_cry_5">
                   <option value="">-- Select --</option>
                   <option value="yes">Yes</option>
                   <option value="no">No</option>
@@ -267,7 +262,8 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 
               <div class="col-md-3">
                 <label for="congenital_malformations" class="form-label">Congenital Malformations</label>
-                <select id="congenital_malformations" class="form-control">
+                <select id="congenital_malformations" class="form-control"
+                  data-field="congenital_malformation">
                   <option value="">-- Select --</option>
                   <option value="yes">Yes</option>
                   <option value="no">No</option>
@@ -276,8 +272,8 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 
               <div class="col-md-6" id="congenitalSpecifyContainer" style="display:none;">
                 <label for="congenital_specify" class="form-label">Specify Malformations</label>
-                <textarea id="congenital_specify" class="form-control" rows="2"
-                  placeholder="Describe the malformations"></textarea>
+                <textarea id="congenital_specify" class="form-control" data-field="specification_malformation"
+                  rows="2" placeholder="Describe the malformations"></textarea>
               </div>
 
               <script>
@@ -298,7 +294,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 
               <div class="col-md-3">
                 <label for="cleft" class="form-label">Cleft Palate / Lip</label>
-                <select id="cleft" class="form-control">
+                <select id="cleft" class="form-control" data-field="cleft_palate">
                   <option value="">-- Select --</option>
                   <option value="yes">Yes</option>
                   <option value="no">No</option>
@@ -307,7 +303,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 
               <div class="col-md-3">
                 <label for="breastfed" class="form-label">Breastfed within 1 Hour</label>
-                <select id="breastfed" class="form-control">
+                <select id="breastfed" class="form-control" data-field="breast_fed_1hour">
                   <option value="">-- Select --</option>
                   <option value="yes">Yes</option>
                   <option value="no">No</option>
@@ -316,7 +312,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 
               <div class="col-md-3">
                 <label for="vitamin_k" class="form-label">Administered Vitamin K after delivery</label>
-                <select id="vitamin_k" class="form-control">
+                <select id="vitamin_k" class="form-control" data-field="vit_k_delivery">
                   <option value="">-- Select --</option>
                   <option value="yes">Yes</option>
                   <option value="no">No</option>
@@ -325,7 +321,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 
               <div class="col-md-3">
                 <label for="observation" class="form-label">Placed under observation for 24 hours</label>
-                <select id="observation" class="form-control">
+                <select id="observation" class="form-control" data-field="observation_24">
                   <option value="">-- Select --</option>
                   <option value="yes">Yes</option>
                   <option value="no">No</option>
@@ -333,7 +329,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
               </div>
               <div class="col-md-3">
                 <label for="cry" class="form-label">Cry at birth</label>
-                <select id="cry" class="form-control">
+                <select id="cry" class="form-control" data-field="cry_birth">
                   <option value="">-- Select --</option>
                   <option value="yes">Yes</option>
                   <option value="no">No</option>
@@ -506,13 +502,13 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
         };
 
         const rowHtml = (r) => `
-    <td>${r.newborn_no || ''}</td>
-    <td>${r.newborn_names || ''}</td>
-    <td>${r.newborn_sex || ''}</td>
-    <td>${r.newborn_state || ''}</td>
-    <td>${r.newborn_height_cm || ''}</td>
-    <td>${r.newborn_weight_kg || ''}</td>
-  `;
+        <td>${r.newborn_no || ''}</td>
+        <td>${r.newborn_names || ''}</td>
+        <td>${r.newborn_sex || ''}</td>
+        <td>${r.newborn_state || ''}</td>
+        <td>${r.newborn_height_cm || ''}</td>
+        <td>${r.newborn_weight_kg || ''}</td>
+      `;
 
         const renderTable = () => {
           const data = getNewborns();
@@ -808,7 +804,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
     </div>
     <div class="card-body">
       <div class="row g-3">
-        
+
         <div class="col-md-6">
           <label class="form-label">Previous Pregnancy-related Pathologies</label>
           <select class="form-control autosave" data-field="previous_pregnancy_pathologies"
@@ -1254,6 +1250,20 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
       // Initial toggle on page load
       toggleSpecify();
     });
+  </script>
+  <script>
+    $(document).ready(function() {
+  $('#nb_state').on('change', function() {
+    var stateValue = $(this).val();
+    
+    if (stateValue == '2') { // Stillborn selected
+      $('#conditionAtBirthContainer').show();
+    } else {
+      $('#conditionAtBirthContainer').hide();
+    }
+  });
+});
+
   </script>
 </body>
 
