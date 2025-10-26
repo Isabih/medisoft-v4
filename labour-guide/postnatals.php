@@ -352,6 +352,8 @@
 		<div class="card-header d-flex align-items-center justify-content-between">
 			<span>Newborn Exams</span>
 		</div>
+		<h6>Vital Signs</h6>
+
 		<div class="card-body">
 			<table id="Table11">
 				<thead>
@@ -435,12 +437,11 @@
 					general_exams('State of the anus');
 					general_exams('Urine output');
 
-
-
-
 					?>
 				</tbody>
 			</table>
+			<label for="">Next consultation</label>
+			<input type="date" name="" class="">
 
 		</div>
 	</div>
