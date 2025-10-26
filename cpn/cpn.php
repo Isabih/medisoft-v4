@@ -264,18 +264,18 @@ include __DIR__ . '/php/fun-opd.php';
 
 							<button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupName2Div" type="button" role="tab"
-								aria-controls="v-GroupName2Div" aria-selected="false">Pregnant woman</button>
+								aria-controls="v-GroupName2Div" aria-selected="false">General Information of Pregnant Woman</button>
 
 
 							<button class="nav-link mb-1" id="v-GroupNameBDiv-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupNameBDiv" type="button" role="tab"
-								aria-controls="v-GroupNameBDiv" aria-selected="false">Previous Pregancy</button>
+								aria-controls="v-GroupNameBDiv" aria-selected="false">Detailed information on previous pregnanciesn</button>
 
 
 
 							<button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupName3Div" type="button" role="tab"
-								aria-controls="v-GroupName3Div" aria-selected="false">Anc contanct</button>
+								aria-controls="v-GroupName3Div" aria-selected="false">Information on ANC Contacts</button>
 
 
 							<button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill"
@@ -308,7 +308,7 @@ include __DIR__ . '/php/fun-opd.php';
 
 							<button class="nav-link mb-1" id="v-GroupName9Div-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupName9Div" type="button" role="tab"
-								aria-controls="v-GroupName9Div" aria-selected="false">Healthy Education</button>
+								aria-controls="v-GroupName9Div" aria-selected="false">Health Education</button>
 
 							<button class="nav-link mb-1" id="v-GroupNameADiv-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupNameADiv" type="button" role="tab"
