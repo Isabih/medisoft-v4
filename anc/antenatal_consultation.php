@@ -52,6 +52,9 @@
                 <input type="text" class="form-control">
               </div>
 
+
+              
+
               <div class="col-md-6">
                 <label class="form-label">Pregnancy Location</label>
                 <select class="form-control mb-2" required>
@@ -66,6 +69,20 @@
                 <label class="form-label">Ultrasound Comment</label>
                 <input type="text" class="form-control">
               </div>
+              
+              
+              <div class="col-md-6">
+                <label class="form-label">Fetal heart activity</label>
+                <input type="text" class="form-control">
+              </div>
+
+
+<div class="col-md-6">
+                <label class="form-label">Amniotic fluid Index</label>
+                <input type="text" class="form-control">
+              </div>
+
+
 
               <div class="col-md-6">
                 <label class="form-label">Estimated Fetal Weight Data</label>
