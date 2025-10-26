@@ -1,3 +1,7 @@
+ <div class="container-fluid py-4">
+      <!-- Hidden current entry id (set after first insert) -->
+      <input type="hidden" id="entry_id" value="">
+
       <div class="card mb-4 shadow-sm">
         <div class="card-header d-flex align-items-center justify-content-between">
           <span class="fw-bold small">Antenatal Consultation</span>
@@ -103,44 +107,66 @@
             </div>
           </div>
         </div>
-
-        <div class="card-body">
-          <div class="row g-3">
-            <div class="col-md-6">
-              <label class="form-label">Amniotic fluid Index</label>
-              <input type="number" class="form-control">
-            </div>
-
-            <div class="col-md-6">
-              <label class="form-label">Fetal heart activity</label>
-              <select class="form-control mb-2" required>
-                <option value="un"></option>
-                <option value="y">Yes</option>
-                <option value="n">No</option>
-                <option value="un">Unknown</option>
-              </select>
-            </div>
-
-            <div class="col-md-6">
-              <label class="form-label">Specify FHR</label>
-              <input type="number" class="form-control">
-            </div>
-
-            <div class="col-md-6">
-              <label class="form-label">Estimated Gestational age</label>
-              <input type="number" class="form-control">
-            </div>
-
-
-            <div class="col-md-6">
-              <label class="form-label">Ultrasound Due date (EDD)</label>
-              <input type="date" class="form-control">
-            </div>
-
-
-
-
-          </div>
-
-        </div>
       </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        // ===== Existing LMP → EDD & Weeks Calculation =====
+        const lmpInput = document.getElementById('lmp');
+        const eddInput = document.getElementById('edd');
+        const weeksInput = document.getElementById('pregWeeks');
+
+        const today = new Date();
+        const minLMP = new Date(today);
+        minLMP.setDate(minLMP.getDate() - (42 * 7)); // 42 weeks ago
+        const maxLMP = today;
+
+        lmpInput.min = minLMP.toISOString().split('T')[0];
+        lmpInput.max = maxLMP.toISOString().split('T')[0];
+
+        lmpInput.addEventListener('change', function () {
+          const lmpDate = new Date(this.value);
+          if (!this.value) return;
+
+          if (lmpDate > today || lmpDate < minLMP) {
+            alert("LMP must be ≤ today and not earlier than 42 weeks ago.");
+            this.value = '';
+            eddInput.value = '';
+            weeksInput.value = '';
+            return;
+          }
+
+          // Calculate EDD = LMP + 280 days (40 weeks)
+          const eddDate = new Date(lmpDate);
+          eddDate.setDate(eddDate.getDate() + 280);
+          eddInput.value = eddDate.toISOString().split('T')[0];
+
+          // Calculate pregnancy weeks so far
+          const diffDays = Math.floor((today - lmpDate) / (1000 * 60 * 60 * 24));
+          const weeks = Math.floor(diffDays / 7);
+          const days = diffDays % 7;
+          weeksInput.value = `${weeks} weeks ${days} days`;
+
+          // Set EDD limits
+          const minEDD = today;
+          const maxEDD = new Date(today);
+          maxEDD.setDate(maxEDD.getDate() + (42 * 7));
+          eddInput.min = minEDD.toISOString().split('T')[0];
+          eddInput.max = maxEDD.toISOString().split('T')[0];
+        });
+
+        // ===== NEW: Ultrasound Show/Hide Logic =====
+        const ultrasoundSelect = document.getElementById('ultrasoundSelect');
+        const ultrasoundDetails = document.getElementById('ultrasoundDetails');
+
+        ultrasoundSelect.addEventListener('change', function () {
+          if (this.value === 'y') {
+            ultrasoundDetails.style.display = 'flex'; // show the fields
+            ultrasoundDetails.classList.add('row', 'g-3');
+          } else {
+            ultrasoundDetails.style.display = 'none'; // hide the fields
+          }
+        });
+      });
+    </script>
