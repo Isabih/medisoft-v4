@@ -299,7 +299,6 @@
 
 
 
-
               <div class="container-fluid py-4">
                 <!-- Hidden current entry id (set after first insert) -->
                 <input type="hidden" id="entry_id" value="">
