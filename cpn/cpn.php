@@ -257,7 +257,6 @@ include __DIR__ . '/php/fun-opd.php';
 								data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home"
 								aria-selected="true">Consultation (drugs,acts,diag,..)</button>
 
-
 							<button class="nav-link mb-1" id="v-antenatal-care-tab" data-bs-toggle="pill"
 								data-bs-target="#v-antenatal-care" type="button" role="tab"
 								aria-controls="v-antenatal-care" aria-selected="false">Antenatal care</button>
@@ -266,45 +265,33 @@ include __DIR__ . '/php/fun-opd.php';
 								data-bs-target="#v-general-information" type="button" role="tab"
 								aria-controls="v-general-information" aria-selected="false">General Information of Pregnant Woman</button>
 
-
 							<button class="nav-link mb-1" id="v-previous-tab" data-bs-toggle="pill"
 								data-bs-target="#v-previous" type="button" role="tab"
 								aria-controls="v-previous" aria-selected="false">Detailed information on previous pregnanciesn</button>
-
-
 
 							<button class="nav-link mb-1" id="v-anc-tab" data-bs-toggle="pill"
 								data-bs-target="#v-anc" type="button" role="tab"
 								aria-controls="v-anc" aria-selected="false">Information on ANC Contacts</button>
 
-
 							<button class="nav-link mb-1" id="v-consultation-tab" data-bs-toggle="pill"
 								data-bs-target="#v-consultation" type="button" role="tab"
 								aria-controls="v-consultation" aria-selected="false">Antenatal Consultation</button>
-
 
 							<button class="nav-link mb-1" id="v-vaccination-tab" data-bs-toggle="pill"
 								data-bs-target="#v-vaccination" type="button" role="tab"
 								aria-controls="v-vaccination" aria-selected="false">Vaccination Records</button>
 
-
 							<button class="nav-link mb-1" id="v-vital-tab" data-bs-toggle="pill"
 								data-bs-target="#v-vital" type="button" role="tab"
 								aria-controls="v-vital" aria-selected="false">Vital signs</button>
-
-
 
 							<button class="nav-link mb-1" id="v-laboratory-tab" data-bs-toggle="pill"
 								data-bs-target="#v-laboratory" type="button" role="tab"
 								aria-controls="v-laboratory" aria-selected="false">Laboratory Exam</button>
 
-
-
 							<button class="nav-link mb-1" id="v-preventive-tab" data-bs-toggle="pill"
 								data-bs-target="#v-preventive" type="button" role="tab"
 								aria-controls="v-preventive" aria-selected="false">Preventive Measures</button>
-
-
 
 							<button class="nav-link mb-1" id="v-health-tab" data-bs-toggle="pill"
 								data-bs-target="#v-health" type="button" role="tab"
@@ -315,7 +302,6 @@ include __DIR__ . '/php/fun-opd.php';
 								aria-controls="v-discharge" aria-selected="false">Discharge</button>
 
 						</div>
-
 
 						<div class="tab-content ml-3 bg-white p-2 rounded" id="v-pills-tabContent" style="width: 80%;">
 							<div class="tab-pane fade show mr-5 active" id="v-pills-home" role="tabpanel"
@@ -333,69 +319,66 @@ include __DIR__ . '/php/fun-opd.php';
 
 							<div class="tab-pane fade" id="v-general-information" role="tabpanel" aria-labelledby="v-general-information-tab" style="height: 320px;">
 								<?php
-								require_once '../anc/general_information_pregnant.php'; ?>
+								require_once  '../anc/general_information_pregnant.php'; ?>
 							</div>
 
 
 							<div class="tab-pane fade" id="v-anc" role="tabpanel"
 								aria-labelledby="v-anc-tab" style="height: 320px;">
 								<?php
-								require_once __DIR__ . '/components/anc_contact.php'; ?>
+								require_once '../anc/infromation_anc_contact.php'; ?>
 							</div>
 
 							<div class="tab-pane fade" id="v-consultation" role="tabpanel"
 								aria-labelledby="v-consultation-tab" style="height: 320px;">
 								<?php
-								require_once __DIR__ . '/components/antenatal_consultation.php'; ?>
+								require_once  '../anc/antenatal_consultation.php'; ?>
 							</div>
 
 
 							<div class="tab-pane fade" id="v-vaccination" role="tabpanel"
 								aria-labelledby="v-vaccination-tab" style="height: 320px;">
 								<?php
-								require_once __DIR__ . '/components/vaccination.php'; ?>
+								require_once '../anc/vaccination_records.php'; ?>
 							</div>
 
 							<div class="tab-pane fade" id="v-vital" role="tabpanel"
 								aria-labelledby="v-vital-tab" style="height: 320px;">
 								<?php
-								require_once __DIR__ . '/components/vital_signs.php'; ?>
+								require_once  '../anc/vital_sign.php'; ?>
 							</div>
 
 
 							<div class="tab-pane fade" id="v-laboratory" role="tabpanel"
 								aria-labelledby="v-laboratory-tab" style="height: 320px;">
 								<?php
-								require_once __DIR__ . '/components/laboratory_exam.php'; ?>
+								require_once  '../anc/labo_exam.php'; ?>
 							</div>
-
-
-
 
 							<div class="tab-pane fade" id="v-preventive" role="tabpanel"
 								aria-labelledby="v-preventive-tab" style="height: 320px;">
 								<?php
-								require_once __DIR__ . '/components/preventive_measures.php'; ?>
+								require_once   '../anc/preventive_measures.php'; ?>
 							</div>
 
 
 							<div class="tab-pane fade" id="v-health" role="tabpanel"
 								aria-labelledby="v-health-tab" style="height: 320px;">
 								<?php
-								require_once __DIR__ . '/components/healthy_education.php'; ?>
+								require_once '../anc/health_education.php'; ?>
 							</div>
 
 							<div class="tab-pane fade" id="v-discharge" role="tabpanel"
 								aria-labelledby="v-discharge-tab" style="height: 320px;">
 								<?php
-								require_once __DIR__ . '/components/discharge.php'; ?>
+								require_once '../anc/discharge.php'; ?>
 							</div>
 
 
 							<div class="tab-pane fade" id="v-previous" role="tabpanel"
 								aria-labelledby="v-previous-tab" style="height: 320px;">
 								<?php
-								require_once __DIR__ . '/components/previous.php'; ?>
+								require_once '../anc/details_information_previous_pregnancies.php'; ?>
 							</div>
 
 
