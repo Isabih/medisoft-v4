@@ -210,17 +210,17 @@ include 'php/fun-opd.php';
                 type="button" role="tab" aria-controls="v-postnatals" aria-selected="false">
                 Postnatal Consultation
               </button>
-
-
-              <button class="nav-link mb-1" id="v-discharge-tab" data-bs-toggle="pill" data-bs-target="#v-discharge"
-                type="button" role="tab" aria-controls="v-discharge" aria-selected="false">
-                Discharge
-              </button>
               <!--progress Note-->
               <button class="nav-link mb-1" id="v-pronote-tab" data-bs-toggle="pill" data-bs-target="#v-pronote"
                 type="button" role="tab" aria-controls="v-pronote" aria-selected="false">
                 progress Note
               </button>
+
+              <button class="nav-link mb-1" id="v-discharge-tab" data-bs-toggle="pill" data-bs-target="#v-discharge"
+                type="button" role="tab" aria-controls="v-discharge" aria-selected="false">
+                Discharge
+              </button>
+              
 
               <div id="fpFeedFeedback" class="mini-feedback mt-2"></div>
             </div>
@@ -363,11 +363,11 @@ include 'php/fun-opd.php';
 
     const saveField = async (field, value) => {
       if (!patientId) {
-        console.warn("🚨 Cannot save: patient ID is missing.");
+        console.warn("🚨 Cannot save3: patient ID is missing.");
         return;
       }
 
-      console.log(`💾 Saving: ${field} =`, value);
+      console.log(`💾 Savingttt: ${field} =`, value);
 
       try {
         const response = await fetch(ENDPOINT, {
@@ -561,22 +561,43 @@ include 'php/fun-opd.php';
     }
 
     // 🟢 Edit
+    // 🟢 Edit existing newborn
     async function editRecord(id) {
       const res = await fetch(`../labour-guide/fetch_newborns.php?patient_id=${patientId}`);
       const all = await res.json();
+      console.log(all.data);
+
       const record = all.data.find(r => r.id == id);
       if (!record) return;
 
+      // Map returned field names -> your form data-field names
+      const fieldMap = {
+        newbonrn_patient_name: 'patient_name',
+        newborn_names: 'names',
+        newborn_sex: 'sex',
+        newborn_state: 'state_newborn',
+        newborn_height_cm: 'height',
+        newborn_weight_kg: 'weight'
+      };
+
       editingId = id;
+
       document.querySelectorAll('#newbornForm [data-field]').forEach(el => {
         const field = el.getAttribute('data-field');
-        if (record[field] !== undefined) el.value = record[field];
+
+        // Find which field in the API matches this data-field
+        const sourceKey =
+          Object.keys(fieldMap).find(k => fieldMap[k] === field) || field;
+
+        el.value = record[sourceKey] ?? '';
       });
 
       saveBtn.innerHTML = '<i class="bi bi-save"></i> Update Record';
       showFormBtn.disabled = true;
       formCard.style.display = 'block';
     }
+
+
 
     // 🟢 Delete
     async function deleteRecord(id) {
