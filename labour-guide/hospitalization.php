@@ -266,36 +266,41 @@
 				<div class="row g-3">
 					<div class="col-md-6">
 						<label for="temperature" class="form-label">Temperature</label>
-						<input type="text" id="" class="form-control"
-							value="<?= htmlspecialchars($labor['which_allergy'] ?? '') ?>">
+						<input type="text" id="" class="form-control autosave" data-field="temperature"
+							value="<?= htmlspecialchars($labor['temperature'] ?? '') ?>">
 
 					</div>
 					<div class="col-md-6">
 						<label for="Inspection">Inspection (Hair to Toes)</label>
-						<textarea class="form-control" name="observations" rows="2"
-							placeholder="Enter your inspection here...">
+						<textarea class="form-control autosave" data-field="inspection" name="observations" rows="2"
+						<?= htmlspecialchars($labor['inspection'] ?? '') ?>	
+						placeholder="Enter your inspection here..."></textarea>
 
-						</textarea>
+	
 					</div>
 
 					<div class="col-md-6">
 						<label for="Respiratory Rate" class="form-label">Respiratory Rate</label>
-						<input type="text" id="" class="form-control">
+						<input type="text" id="" class="form-control autosave" data-field="respiratory_rate"
+						value="<?= htmlspecialchars($labor['respiratory_rate'] ?? '') ?>">
 					</div>
 					<div class="col-md-6">
 						<label for="Other Observations">Other Observations</label>
-						<textarea class="form-control" name="observations" rows="2"
+						<textarea class="form-control autosave" data-field="other_observations" name="observations" rows="2"
+						value="<?= htmlspecialchars($labor['other_observations'] ?? '') ?>"
 							placeholder="Enter your Other Observations here...">
 
 						</textarea>
 					</div>
 					<div class="col-md-6">
 						<label for="SPO2" class="form-label">SPO2</label>
-						<input type="text" id="" class="form-control">
+						<input type="text" id="" class="form-control autosave" data-field="spo2" 
+						value="<?= htmlspecialchars($labor['spo2'] ?? '') ?>">
 					</div>
 					<div class="col-md-6">
 						<label for="General state" class="form-label">General state</label>
-						<input type="text" id="" class="form-control">
+						<input type="text" id="" class="form-control autosave" data-field="general_state"
+							value="<?= htmlspecialchars($labor['general_state'] ?? '') ?>">
 					</div>
 				</div>
 			</div>
@@ -342,27 +347,27 @@
 							<div class="row g-3">
 								<div class="col-md-6">
 									<label class="form-label">SFH</label>
-									<input type="text" class="form-control" name="sfh">
+									<input type="text" class="form-control autosave" name="sfh">
 								</div>
 								<div class="col-md-6">
 									<label class="form-label">FHR</label>
-									<input type="text" class="form-control" name="fhr">
+									<input type="text" class="form-control autosave" name="fhr">
 								</div>
 
 								<div class="col-12 mt-3"><strong>Uterine Contractions</strong></div>
 								<div class="col-md-6">
 									<label class="form-label">Duration of each (Seconds)</label>
-									<input type="number" class="form-control" name="duration">
+									<input type="number" class="form-control autosave" name="duration">
 								</div>
 								<div class="col-md-6">
 									<label class="form-label">Number in 10 Minutes</label>
-									<input type="number" class="form-control" name="num10">
+									<input type="number" class="form-control autosave" name="num10">
 								</div>
 
 								<div class="col-12 mt-3"><strong>State of Membranes</strong></div>
 								<div class="col-md-6">
 									<label class="form-label">State</label>
-									<select class="form-control" name="membranes" id="membranesSelect">
+									<select class="form-control autosave" name="membranes" id="membranesSelect">
 										<option value="">Select</option>
 										<option value="Intact">Intact</option>
 										<option value="Ruptured">Ruptured</option>
@@ -372,7 +377,7 @@
 								<div id="ruptureDetails" class="row g-3 mt-2" style="display:none;">
 									<div class="col-md-6">
 										<label class="form-label">Color of Amniotic Liquid</label>
-										<select class="form-control" name="amniotic_color">
+										<select class="form-control autosave" name="amniotic_color">
 											<option value="">Select</option>
 											<option>Clear</option>
 											<option>Meconium</option>
@@ -381,11 +386,11 @@
 									</div>
 									<div class="col-md-6">
 										<label class="form-label">Date & Time of Membrane Rupture</label>
-										<input type="datetime-local" class="form-control" name="rupture_time">
+										<input type="datetime-local" class="form-control autosave" name="rupture_time">
 									</div>
 									<div class="col-md-6">
 										<label class="form-label">Odor of Amniotic Liquid</label>
-										<select class="form-control" name="amniotic_odor">
+										<select class="form-control autosave" name="amniotic_odor">
 											<option value="">Select</option>
 											<option>Normal / None</option>
 											<option>Foul / Offensive</option>
@@ -394,7 +399,7 @@
 									</div>
 									<div class="col-md-6">
 										<label class="form-label">Quantity of Amniotic Liquid</label>
-										<select class="form-control" name="amniotic_quantity">
+										<select class="form-control autosave" name="amniotic_quantity">
 											<option value="">Select</option>
 											<option>Normal</option>
 											<option>Hydraminius</option>
@@ -406,17 +411,17 @@
 								<div class="col-12 mt-3"><strong>Pelvic Examination</strong></div>
 								<div class="col-md-6">
 									<label class="form-label">Inspection</label>
-									<input type="text" class="form-control" name="inspection">
+									<input type="text" class="form-control autosave" name="inspection">
 								</div>
 								<div class="col-md-6">
 									<label class="form-label">Observe the Subpubic Angle</label>
-									<input type="text" class="form-control" name="subpubic">
+									<input type="text" class="form-control autosave" name="subpubic">
 								</div>
 
 								<div class="col-12 mt-3"><strong>Vaginal Exams</strong></div>
 								<div class="col-md-6">
 									<label class="form-label">Cervical Position</label>
-									<select class="form-control" name="cervical_position">
+									<select class="form-control autosave" name="cervical_position">
 										<option value="">Select</option>
 										<option>Anterior</option>
 										<option>Mid</option>
@@ -425,11 +430,11 @@
 								</div>
 								<div class="col-md-6">
 									<label class="form-label">Head Descent (0-5)</label>
-									<input type="number" class="form-control" name="head_descent" min="0" max="5">
+									<input type="number" class="form-control autosave" name="head_descent" min="0" max="5">
 								</div>
 								<div class="col-md-6">
 									<label class="form-label">Cervical Consistency</label>
-									<select class="form-control" name="cervical_consistency">
+									<select class="form-control autosave" name="cervical_consistency">
 										<option value="">Select</option>
 										<option>Soft</option>
 										<option>Medium</option>
@@ -438,19 +443,19 @@
 								</div>
 								<div class="col-md-6">
 									<label class="form-label">Molding / Caput Formation (0-3)</label>
-									<input type="number" class="form-control" name="molding" min="0" max="3">
+									<input type="number" class="form-control autosave" name="molding" min="0" max="3">
 								</div>
 								<div class="col-md-6">
 									<label class="form-label">Cervical Dilatation (cm)</label>
-									<input type="number" class="form-control" name="dilatation" step="0.1">
+									<input type="number" class="form-control autosave" name="dilatation" step="0.1">
 								</div>
 								<div class="col-md-6">
 									<label class="form-label">Sacral Promontory</label>
-									<input type="text" class="form-control" name="promontory">
+									<input type="text" class="form-control autosave" name="promontory">
 								</div>
 								<div class="col-md-6">
 									<label class="form-label">Foetus Presentation</label>
-									<select class="form-control" name="foetus_presentation" id="foetus_presentation">
+									<select class="form-control autosave" name="foetus_presentation" id="foetus_presentation">
 										<option value="">Select</option>
 										<option value="Cephalique">Cephalique</option>
 										<option value="Siege">Siege</option>
@@ -461,12 +466,12 @@
 
 								<div class="col-md-6" id="specify_presentation_container" style="display: none;">
 									<label class="form-label">Specify Presentation</label>
-									<input type="text" class="form-control" name="specify_presentation">
+									<input type="text" class="form-control autosave" name="specify_presentation">
 								</div>
 
 								<div class="col-md-6">
 									<label class="form-label">Coccygeal Mobility</label>
-									<select class="form-control" name="coccygeal_mobility">
+									<select class="form-control autosave" name="coccygeal_mobility">
 										<option value="">Select</option>
 										<option>Mobile</option>
 										<option>Immobile</option>
@@ -527,28 +532,28 @@
 								<!-- ===================== VITALS ===================== -->
 								<div class="col-md-4">
 									<label class="form-label">Done On</label>
-									<input type="datetime-local" class="form-control" name="done_on">
+									<input type="datetime-local" class="form-control autosave" name="done_on">
 								</div>
 								<div class="col-md-4">
 									<label class="form-label">Blood Pressure (Systolic)</label>
-									<input type="number" class="form-control" name="bp_sys" placeholder="mmHg">
+									<input type="number" class="form-control autosave" name="bp_sys" placeholder="mmHg">
 								</div>
 								<div class="col-md-4">
 									<label class="form-label">Blood Pressure (Diastolic)</label>
-									<input type="number" class="form-control" name="bp_dia" placeholder="mmHg">
+									<input type="number" class="form-control autosave" name="bp_dia" placeholder="mmHg">
 								</div>
 								<div class="col-md-4">
 									<label class="form-label">Temperature (°C)</label>
-									<input type="number" step="0.1" class="form-control" name="temp"
+									<input type="number" step="0.1" class="form-control autosave" name="temp"
 										placeholder="e.g. 37.2">
 								</div>
 								<div class="col-md-4">
 									<label class="form-label">Heart Rate / Pulse</label>
-									<input type="number" class="form-control" name="pulse" placeholder="bpm">
+									<input type="number" class="form-control autosave" name="pulse" placeholder="bpm">
 								</div>
 								<div class="col-md-4">
 									<label class="form-label">FHR</label>
-									<input type="number" class="form-control" name="fhr" placeholder="fhr">
+									<input type="number" class="form-control autosave" name="fhr" placeholder="fhr">
 								</div>
 
 								<!-- ===================== STATE OF MEMBRANES ===================== -->
@@ -558,7 +563,7 @@
 
 								<div class="col-md-4">
 									<label class="form-label">State of Membranes</label>
-									<select class="form-control" name="membranes" id="membranesSelect2">
+									<select class="form-control autosave" name="membranes" id="membranesSelect2">
 										<option value="">Select</option>
 										<option value="Intact">Intact</option>
 										<option value="Ruptured">Ruptured</option>
@@ -570,7 +575,7 @@
 							<div id="ruptureDetails2" class="row g-3 mt-2" style="display:none;">
 								<div class="col-md-6">
 									<label class="form-label">Color of Amniotic Liquid</label>
-									<select class="form-control" name="amniotic_color">
+									<select class="form-control autosave" name="amniotic_color">
 										<option value="">Select</option>
 										<option>Clear</option>
 										<option>Meconium</option>
@@ -579,11 +584,11 @@
 								</div>
 								<div class="col-md-6">
 									<label class="form-label">Date & Time of Membrane Rupture</label>
-									<input type="datetime-local" class="form-control" name="rupture_time">
+									<input type="datetime-local" class="form-control autosave" name="rupture_time">
 								</div>
 								<div class="col-md-6">
 									<label class="form-label">Odor of Amniotic Liquid</label>
-									<select class="form-control" name="amniotic_odor">
+									<select class="form-control autosave" name="amniotic_odor">
 										<option value="">Select</option>
 										<option>Normal / None</option>
 										<option>Foul / Offensive</option>
@@ -592,7 +597,7 @@
 								</div>
 								<div class="col-md-6">
 									<label class="form-label">Quantity of Amniotic Liquid</label>
-									<select class="form-control" name="amniotic_quantity">
+									<select class="form-control autosave" name="amniotic_quantity">
 										<option value="">Select</option>
 										<option>Normal</option>
 										<option>Hydraminius</option>
@@ -609,17 +614,17 @@
 							<div class="row g-3 mt-2">
 								<div class="col-md-4">
 									<label class="form-label">Molding / Caput Formation (0–3)</label>
-									<input type="number" class="form-control" name="molding" min="0" max="3"
+									<input type="number" class="form-control autosave" name="molding" min="0" max="3"
 										placeholder="0–3">
 								</div>
 								<div class="col-md-4">
 									<label class="form-label">Head Descent (0–5)</label>
-									<input type="number" class="form-control" name="head_descent" min="0" max="5"
+									<input type="number" class="form-control autosave" name="head_descent" min="0" max="5"
 										placeholder="0–5">
 								</div>
 								<div class="col-md-4">
 									<label class="form-label">Cervical Dilation (cm)</label>
-									<input type="number" class="form-control" name="cervical_dilation" step="0.5"
+									<input type="number" class="form-control autosave" name="cervical_dilation" step="0.5"
 										placeholder="cm">
 								</div>
 							</div>
@@ -632,12 +637,12 @@
 							<div class="row g-3 mt-2">
 								<div class="col-md-4">
 									<label class="form-label">Duration of each (seconds)</label>
-									<input type="number" class="form-control" name="contraction_duration"
+									<input type="number" class="form-control autosave" name="contraction_duration"
 										placeholder="e.g. 40">
 								</div>
 								<div class="col-md-4">
 									<label class="form-label">Number in 10 Minutes</label>
-									<input type="number" class="form-control" name="contraction_frequency"
+									<input type="number" class="form-control autosave" name="contraction_frequency"
 										placeholder="e.g. 3">
 								</div>
 							</div>
@@ -650,7 +655,7 @@
 							<div class="row g-3 mt-2">
 								<div class="col-md-12">
 									<label class="form-label">Observations / Notes</label>
-									<textarea class="form-control" name="observations" rows="3"
+									<textarea class="form-control autosave" name="observations" rows="3"
 										placeholder="Enter your observations here..."></textarea>
 								</div>
 							</div>
