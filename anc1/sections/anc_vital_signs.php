@@ -59,13 +59,13 @@
   const toJSON = () => { const fd=new FormData(form),o={}; fd.forEach((v,k)=>o[k]=v); o.client_id=CLIENT_ID; return o; };
 
   async function ensureVisit(){
-    const res = await fetch(`${BASE_URL}APIs/anc/get_active_visit.php?client=${CLIENT_ID}&date=${VISIT_DATE}`);
+    const res = await fetch(`../php/get_active_visit.php?client=${CLIENT_ID}&date=${VISIT_DATE}`);
     const out = await res.json().catch(()=>({}));
     if (out && out.visit_id) visitIdEl.value = out.visit_id;
   }
 
   async function save(){
-    const res = await fetch(`${BASE_URL}APIs/anc/save_vitals.php`,{
+    const res = await fetch(`../phpsave_vitals.php`,{
       method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(toJSON())
     });
     const d = await res.json().catch(()=>({}));
@@ -74,7 +74,7 @@
   }
 
   async function list(){
-    const res = await fetch(`${BASE_URL}APIs/anc/list_vitals.php?client=${CLIENT_ID}`);
+    const res = await fetch(`../phplist_vitals.php?client=${CLIENT_ID}`);
     const data = await res.json().catch(()=>({rows:[]}));
     const tb = document.getElementById('vs-rows'); tb.innerHTML='';
     (data.rows||[]).forEach(r=>{

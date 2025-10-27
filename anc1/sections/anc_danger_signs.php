@@ -46,13 +46,13 @@
   }
 
   async function ensureVisit(){
-    const res = await fetch(`${BASE_URL}APIs/anc/get_active_visit.php?client=${CLIENT_ID}&date=${VISIT_DATE}`);
+    const res = await fetch(`../php/get_active_visit.php?client=${CLIENT_ID}&date=${VISIT_DATE}`);
     const out = await res.json().catch(()=>({}));
     if (out && out.visit_id) visitIdEl.value = out.visit_id;
   }
 
   async function load(){
-    const res = await fetch(`${BASE_URL}APIs/anc/get_danger_signs.php?client=${CLIENT_ID}`);
+    const res = await fetch(`../php/get_danger_signs.php?client=${CLIENT_ID}`);
     const d = await res.json().catch(()=>({rows:[]}));
     (d.rows||[]).forEach(r=>{
       const el = form.querySelector(`select[data-sign="${r.sign}"]`); if (!el) return;
@@ -61,7 +61,7 @@
   }
 
   async function save(){
-    const res = await fetch(`${BASE_URL}APIs/anc/save_danger_signs.php`,{
+    const res = await fetch(`../phpsave_danger_signs.php`,{
       method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload())
     });
     const out = await res.json().catch(()=>({}));

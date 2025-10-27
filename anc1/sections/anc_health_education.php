@@ -45,13 +45,13 @@
   }
 
   async function ensureVisit(){
-    const res = await fetch(`${BASE_URL}APIs/anc/get_active_visit.php?client=${CLIENT_ID}&date=${VISIT_DATE}`);
+    const res = await fetch(`../php/get_active_visit.php?client=${CLIENT_ID}&date=${VISIT_DATE}`);
     const out = await res.json().catch(()=>({}));
     if (out && out.visit_id) visitIdEl.value = out.visit_id;
   }
 
   async function load(){
-    const res = await fetch(`${BASE_URL}APIs/anc/get_education.php?client=${CLIENT_ID}`);
+    const res = await fetch(`../php/get_education.php?client=${CLIENT_ID}`);
     const d = await res.json().catch(()=>({}));
     if (!d || !d.row) return;
     Object.entries(d.row).forEach(([k,v])=>{
@@ -60,7 +60,7 @@
   }
 
   async function save(){
-    const res = await fetch(`${BASE_URL}APIs/anc/save_education.php`,{
+    const res = await fetch(`../phpsave_education.php`,{
       method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(toJSON())
     });
     const out = await res.json().catch(()=>({}));

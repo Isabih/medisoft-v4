@@ -78,27 +78,27 @@
   const j = f => { const fd=new FormData(f),o={}; fd.forEach((v,k)=>o[k]=v); o.client_id=CLIENT_ID; return o; };
 
   async function ensureVisit(){
-    const res = await fetch(`${BASE_URL}APIs/anc/get_active_visit.php?client=${CLIENT_ID}&date=${VISIT_DATE}`);
+    const res = await fetch(`../php/get_active_visit.php?client=${CLIENT_ID}&date=${VISIT_DATE}`);
     const out = await res.json().catch(()=>({}));
     if (out && out.visit_id) visitIdEl.value = out.visit_id;
   }
 
   async function createReq(){
-    const res = await fetch(`${BASE_URL}APIs/anc/lab_create_request.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(j(reqForm))});
+    const res = await fetch(`../phplab_create_request.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(j(reqForm))});
     const out = await res.json().catch(()=>({}));
     if (res.ok && out.status==='success'){ reqIdEl.value = out.lab_request_id; Swal.fire({icon:'success',title:'Request created',timer:1200,showConfirmButton:false}); list(); }
     else Swal.fire({icon:'error',title:'Failed',text:out.message||'Unknown error'});
   }
 
   async function addResult(){
-    const res = await fetch(`${BASE_URL}APIs/anc/lab_add_result.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(j(resForm))});
+    const res = await fetch(`../phplab_add_result.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(j(resForm))});
     const out = await res.json().catch(()=>({}));
     if (res.ok && out.status==='success'){ Swal.fire({icon:'success',title:'Result added',timer:1200,showConfirmButton:false}); list(); resForm.reset(); }
     else Swal.fire({icon:'error',title:'Failed',text:out.message||'Unknown error'});
   }
 
   async function list(){
-    const res = await fetch(`${BASE_URL}APIs/anc/lab_list_requests.php?client=${CLIENT_ID}`);
+    const res = await fetch(`../phplab_list_requests.php?client=${CLIENT_ID}`);
     const data = await res.json().catch(()=>({rows:[]}));
     listWrap.innerHTML = '';
     (data.rows||[]).forEach(r=>{

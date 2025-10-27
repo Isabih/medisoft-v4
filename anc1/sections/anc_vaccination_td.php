@@ -52,20 +52,20 @@
   const toJSON = ()=>{ const fd=new FormData(form),o={}; fd.forEach((v,k)=>o[k]=v); o.client_id=CLIENT_ID; return o; };
 
   async function ensurePregnancy(){
-    const res = await fetch(`${BASE_URL}APIs/anc/get_or_create_pregnancy.php?client=${CLIENT_ID}`);
+    const res = await fetch(`../php/get_or_create_pregnancy.php?client=${CLIENT_ID}`);
     const d = await res.json().catch(()=>({}));
     if (d && d.pregnancy_id) pregEl.value = d.pregnancy_id;
   }
 
   async function save(){
-    const res = await fetch(`${BASE_URL}APIs/anc/save_td.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(toJSON())});
+    const res = await fetch(`../phpsave_td.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(toJSON())});
     const out = await res.json().catch(()=>({}));
     if (res.ok && out.status==='success'){ Swal.fire({icon:'success',title:'Dose saved',timer:1200,showConfirmButton:false}); list(); form.reset(); }
     else Swal.fire({icon:'error',title:'Failed',text:out.message||'Unknown error'});
   }
 
   async function list(){
-    const res = await fetch(`${BASE_URL}APIs/anc/list_td.php?client=${CLIENT_ID}`);
+    const res = await fetch(`../phplist_td.php?client=${CLIENT_ID}`);
     const data = await res.json().catch(()=>({rows:[]}));
     const tb = document.getElementById('td-rows'); tb.innerHTML='';
     (data.rows||[]).forEach(r=>{
