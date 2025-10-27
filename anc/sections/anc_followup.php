@@ -1,4 +1,4 @@
-<?php // anc_followup.php — Combined Follow-up (Visit + Consultation + Vitals + Labs + Preventive + Education) ?>
+<?php // anc_followup.php — Combined Follow-up UI ?>
 
 <style>
   .muted-hint { font-size:.85rem; color:#6c757d; }
@@ -171,7 +171,7 @@
 
         <hr>
 
-        <!-- Laboratory Exam (compact; adds results under one auto-created request if any filled) -->
+        <!-- Laboratory Exam (compact) -->
         <div class="section-title">Laboratory Exam</div>
         <div class="row row-cols-1 row-cols-md-2 g-3">
           <div><label class="form-label">Glucosuria *</label><input class="form-control" name="lab_glucosuria" placeholder="+/−/Trace"></div>
@@ -304,7 +304,6 @@
   h.addEventListener('input', calcBMI);
   w.addEventListener('input', calcBMI);
 
-  // Open/close editor
   function openEditor(labelText){
     rowLabel.textContent = labelText || '#';
     editor.classList.remove('d-none');
@@ -316,14 +315,14 @@
     visitEl.value = '';
   }
 
-  // Ensure pregnancy exists
+  // Ensure pregnancy
   async function ensurePregnancy(){
     const res = await fetch(`${BASE_URL}APIs/anc/get_or_create_pregnancy.php?client=${CLIENT_ID}`);
     const j = await res.json().catch(()=>({}));
     if (j && j.pregnancy_id) pregEl.value = j.pregnancy_id;
   }
 
-  // LIST TABLE
+  // LIST table
   async function loadRows(){
     const res = await fetch(`${BASE_URL}APIs/anc/list_visits.php?client=${CLIENT_ID}`);
     const data = await res.json().catch(()=>({visits:[]}));
@@ -349,25 +348,20 @@
     });
   }
 
-  // EDIT
   async function editRow(id, numberLabel){
     const res = await fetch(`${BASE_URL}APIs/anc/get_visit.php?id=${id}`);
     const v = await res.json().catch(()=>null);
     if (!v) return;
 
     visitEl.value = v.id || '';
-    // visit fields
     ['visit_type','practitioner','practitioner_name','visit_date','rendezvous_date','consultation_type','pregnancy_risky','risk_notes','gest_age_weeks']
       .forEach(k=>{ const el=document.getElementById(k); if (el) el.value = (v[k] ?? el.value); });
     riskySel.dispatchEvent(new Event('change'));
 
-    // Try pull latest vitals to prefill (optional)
-    // We leave as-is; user can click "Get Latest Vital Signs"
-
     openEditor('#'+numberLabel);
   }
 
-  // FETCH LATEST VITALS for convenience
+  // Quick fill vitals from last record
   document.getElementById('btn-fetch-latest-vitals').addEventListener('click', async ()=>{
     const res = await fetch(`${BASE_URL}APIs/anc/list_vitals.php?client=${CLIENT_ID}`);
     const d = await res.json().catch(()=>({rows:[]}));
@@ -378,9 +372,9 @@
     calcBMI();
   });
 
-  // SAVE: orchestrate all calls so everything links to the same visit_id
+  // Save row (orchestrates all calls)
   async function saveRow(){
-    // 1) Save/Update Visit
+    // 1) Visit
     const visitPayload = {
       patient_id: CLIENT_ID,
       pregnancy_id: pregEl.value,
@@ -395,30 +389,27 @@
       risk_notes: document.getElementById('risk_notes').value,
       gest_age_weeks: document.getElementById('gest_age_weeks').value
     };
-
     let res = await fetch(`${BASE_URL}APIs/anc/save_visit.php`,{
       method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(visitPayload)
     });
     let out = await res.json().catch(()=>({}));
-
     if (!(res.ok && out.status==='success')) {
       return Swal.fire({icon:'error', title:'Visit save failed', text: out.message||'Unknown error'});
     }
     const visit_id = out.visit_id;
-    visitEl.value = visit_id;
+    document.getElementById('visit_id').value = visit_id;
 
-    // 2) Ultrasound (only if "yes")
+    // 2) Ultrasound
     if (document.getElementById('ultrasound_done').value === 'yes') {
-      const usPayload = { visit_id, done:'yes' };
       await fetch(`${BASE_URL}APIs/anc/save_ultrasound.php`,{
-        method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(usPayload)
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ visit_id, done:'yes' })
       });
     }
 
     // 3) Vitals
     const vitalsPayload = {
-      visit_id,
-      client_id: CLIENT_ID,
+      visit_id, client_id: CLIENT_ID,
       temperature_c: document.getElementById('temperature_c').value,
       muac_cm: document.getElementById('muac_cm').value,
       height_cm: document.getElementById('height_cm').value,
@@ -435,7 +426,7 @@
       method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(vitalsPayload)
     });
 
-    // 4) Labs (if any field filled, create one request then push results)
+    // 4) Labs
     const labFields = [
       ['lab_glucosuria','Glucosuria','GLU'],
       ['lab_hemoglobin','Hemoglobin','HB'],
@@ -456,7 +447,6 @@
     ];
     const anyLab = labFields.some(([id])=> (document.getElementById(id).value||'').trim() !== '');
     if (anyLab){
-      // create request
       const reqPayload = {
         visit_id, client_id: CLIENT_ID,
         request_datetime: new Date().toISOString().slice(0,16),
@@ -497,9 +487,10 @@
     });
 
     // 6) Education
-    const edChecks = document.querySelectorAll('[data-edu]');
     const eduPayload = { visit_id, client_id: CLIENT_ID };
-    edChecks.forEach(ch => eduPayload[ch.getAttribute('data-edu')] = ch.checked ? 'yes':'no');
+    document.querySelectorAll('[data-edu]').forEach(ch => {
+      eduPayload[ch.getAttribute('data-edu')] = ch.checked ? 'yes':'no';
+    });
     await fetch(`${BASE_URL}APIs/anc/save_education.php`,{
       method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(eduPayload)
     });
@@ -509,20 +500,18 @@
     closeEditor();
   }
 
-  // UI buttons
+  // Buttons
   document.getElementById('btn-add-row').addEventListener('click', ()=>{ openEditor('#New'); });
   document.getElementById('btn-cancel-row').addEventListener('click', closeEditor);
   document.getElementById('btn-save-row').addEventListener('click', saveRow);
 
-  // (Optional) duplicate/insert/delete visuals only — your data is row-based in DB so we handle via save/get
+  // (Display helpers to match your UX; not altering DB)
   document.getElementById('btn-duplicate').addEventListener('click', ()=>{
-    const f = document.getElementById('form-followup');
-    const clone = new FormData(f); // nothing else to do; user still needs to Save.
     Swal.fire({icon:'info', title:'Row duplicated in editor — adjust then Save.', timer:1500, showConfirmButton:false});
   });
-  document.getElementById('btn-insert-above').addEventListener('click', ()=> Swal.fire({icon:'info', title:'Insert Above affects display only. Save to commit.' , timer:1200, showConfirmButton:false}));
-  document.getElementById('btn-insert-below').addEventListener('click', ()=> Swal.fire({icon:'info', title:'Insert Below affects display only. Save to commit.' , timer:1200, showConfirmButton:false}));
-  document.getElementById('btn-delete-row').addEventListener('click', ()=> Swal.fire({icon:'warning', title:'Use your visit delete endpoint to remove a row.', text:'(Not wired yet)', timer:1800, showConfirmButton:false}));
+  document.getElementById('btn-insert-above').addEventListener('click', ()=> Swal.fire({icon:'info', title:'Insert Above affects display order. Save to commit.' , timer:1200, showConfirmButton:false}));
+  document.getElementById('btn-insert-below').addEventListener('click', ()=> Swal.fire({icon:'info', title:'Insert Below affects display order. Save to commit.' , timer:1200, showConfirmButton:false}));
+  document.getElementById('btn-delete-row').addEventListener('click', ()=> Swal.fire({icon:'warning', title:'Wire a delete endpoint to remove a visit.', timer:1800, showConfirmButton:false}));
 
   // INIT
   ensurePregnancy().then(loadRows);
