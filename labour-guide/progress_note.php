@@ -67,4 +67,45 @@
   </div>
 
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('progressForm');
+  const patientId = <?= $patient_id ?>; // pass from PHP
+  const fields = form.querySelectorAll('input, textarea');
+  const saveUrl = '../labour-guide/save-progress-note.php';
+
+  // 🔁 Save data on blur (when user leaves any input/textarea)
+  fields.forEach(field => {
+    field.addEventListener('blur', async () => {
+      await saveProgressNote();
+    });
+  });
+
+  async function saveProgressNote() {
+    const data = {
+      patient_id: patientId,
+      practitioner: document.getElementById('practitioner').value,
+      date_time: document.getElementById('datetime').value,
+      consultation: document.getElementById('consultation').value,
+      subjective: document.getElementById('subjective').value,
+      objective: document.getElementById('objective').value,
+      assessment: document.getElementById('assessment').value,
+      plan: document.getElementById('plan').value
+    };
+
+    try {
+      const res = await fetch(saveUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const json = await res.json();
+      console.log('Auto-saved:', json.message);
+    } catch (err) {
+      console.error('Auto-save failed:', err);
+    }
+  }
+});
+</script>
+
 
