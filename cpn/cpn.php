@@ -257,9 +257,12 @@ include __DIR__ . '/php/fun-opd.php';
 								data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home"
 								aria-selected="true">Consultation (drugs,acts,diag,..)</button>
 
-							<button class="nav-link mb-1" id="v-antenatal-care-tab" data-bs-toggle="pill"
-								data-bs-target="#v-antenatal-care" type="button" role="tab"
-								aria-controls="v-antenatal-care" aria-selected="false">Antenatal care</button>
+
+								<button class="nav-link mb-1" id="v-person-tab" data-bs-toggle="pill"
+								data-bs-target="#v-person" type="button" role="tab"
+								aria-controls="v-person" aria-selected="false">Person Details</button>
+
+								
 
 							<button class="nav-link mb-1" id="v-general-information-tab" data-bs-toggle="pill"
 								data-bs-target="#v-general-information" type="button" role="tab"
@@ -311,10 +314,19 @@ include __DIR__ . '/php/fun-opd.php';
 								?>
 							</div>
 
-							<div class="tab-pane fade" id="v-antenatal-care" role="tabpanel"
-								aria-labelledby="v-antenatal-care-tab" style="height: 320px;">
+
+
+							
+
+									<div class="tab-pane fade" id="v-person" role="tabpanel" aria-labelledby="v-person-tab" style="height: 320px;">
 								<?php
-								//require_once __DIR__ . '/components/obstretic_history.php'; ?>
+								require_once  '../anc/person_details.php'; ?>
+							</div>
+
+							
+									<div class="tab-pane fade" id="v-follow" role="tabpanel" aria-labelledby="v-follow-tab" style="height: 320px;">
+								<?php
+								require_once  '../anc/follow_up.php'; ?>
 							</div>
 
 							<div class="tab-pane fade" id="v-general-information" role="tabpanel" aria-labelledby="v-general-information-tab" style="height: 320px;">
@@ -387,7 +399,6 @@ include __DIR__ . '/php/fun-opd.php';
 								aria-labelledby="v-pills-settings-tab" style="height: 320px; ">...</div>
 							<div class="border border-danger mt-5 shadow rounded ">
 								<?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
-							</div>
 						</div>
 					</div>
 				</div>
