@@ -123,17 +123,17 @@ include __DIR__ . '/php/fun-opd.php';
 												"&client=" + client +
 												"&service=" + service +
 												"&type=radio",
-											success: function(response) {
+											success: function (response) {
 												console.log("NAC selection updated: " + response.message);
 											},
-											error: function(jXHR, textStatus, errorThrown) {
+											error: function (jXHR, textStatus, errorThrown) {
 												alert("Error updating NAC selection: " + errorThrown);
 											}
 										});
 									}
 
 									// On page load, retrieve the existing NAC selection and pre-check the radio button.
-									$(document).ready(function() {
+									$(document).ready(function () {
 										$.ajax({
 											url: base_url + "APIs/opd/updateNACSelection.php",
 											type: "GET",
@@ -141,14 +141,14 @@ include __DIR__ . '/php/fun-opd.php';
 												"&date=" + "<?= $date_opd ?>" +
 												"&client=" + "<?= $code ?>" +
 												"&service=" + "<?= $service ?>",
-											success: function(response) {
+											success: function (response) {
 												if (response.status === 'success' && response
 													.selected !== null) {
 													$("input[name='nac_selection'][id='pcm" + response
 														.selected + "']").prop("checked", true);
 												}
 											},
-											error: function(jXHR, textStatus, errorThrown) {
+											error: function (jXHR, textStatus, errorThrown) {
 												console.log("Error retrieving NAC selection: " +
 													errorThrown);
 											}
@@ -168,7 +168,7 @@ include __DIR__ . '/php/fun-opd.php';
 											client: clientId,
 											service: serviceId,
 											date: date
-										}, function(response) {
+										}, function (response) {
 											console.log("CHW transfer updated:", response);
 										});
 									}
@@ -179,14 +179,14 @@ include __DIR__ . '/php/fun-opd.php';
 											client: clientId,
 											service: serviceId,
 											date: date
-										}, function(response) {
+										}, function (response) {
 											if (response.status === 'success') {
 												document.getElementById('chwCheckbox').checked = response.chwTransfer;
 											}
 										});
 									}
 
-									$(document).ready(function() {
+									$(document).ready(function () {
 										fetchChwTransfer();
 									});
 								</script>
@@ -248,183 +248,104 @@ include __DIR__ . '/php/fun-opd.php';
 					</div>
 				</div>
 				<div class="col-md-12 mt-1 mx-1">
-          <div class="d-flex align-items-start">
-            <!-- SIDEBAR -->
-            <div class="nav flex-column nav-pills me-3 bg-white p-3 rounded"
-                 id="v-pills-tab" role="tablist" aria-orientation="vertical" style="width: 22%;">
+					<div class="d-flex align-items-start">
+						<!-- SIDEBAR -->
+						<div class="nav flex-column nav-pills me-3 bg-white p-3 rounded" id="v-pills-tab" role="tablist"
+							aria-orientation="vertical" style="width: 22%;">
 
-              <div class="nav-link mb-1 p-2 text-center"><?php was_here(); ?></div>
+							<div class="nav-link mb-1 p-2 text-center"><?php was_here(); ?></div>
 
-              <!-- 0. General OPD -->
-              <button class="nav-link mb-1 active" id="tab-consultation-tab" data-bs-toggle="pill"
-                      data-bs-target="#tab-consultation" type="button" role="tab"
-                      aria-controls="tab-consultation" aria-selected="true">
-                Consultation (drugs, acts, diag)
-              </button>
+							<!-- Keep consultation (OPD) if you still use it -->
+							<button class="nav-link mb-1" id="tab-consultation-tab" data-bs-toggle="pill"
+								data-bs-target="#tab-consultation" type="button" role="tab"
+								aria-controls="tab-consultation" aria-selected="false">
+								Consultation (drugs, acts, diag)
+							</button>
 
-              <!-- 1. Pregnancy (anc_pregnancy) -->
-              <button class="nav-link mb-1" id="tab-pregnancy-tab" data-bs-toggle="pill"
-                      data-bs-target="#tab-pregnancy" type="button" role="tab"
-                      aria-controls="tab-pregnancy" aria-selected="false">
-                Pregnancy Summary
-              </button>
+							<!-- Pregnancy summary stays separate -->
+							<button class="nav-link mb-1" id="tab-pregnancy-tab" data-bs-toggle="pill"
+								data-bs-target="#tab-pregnancy" type="button" role="tab" aria-controls="tab-pregnancy"
+								aria-selected="false">
+								Pregnancy Summary
+							</button>
 
-              <!-- 2. Visits (anc_visit) -->
-              <button class="nav-link mb-1" id="tab-visits-tab" data-bs-toggle="pill"
-                      data-bs-target="#tab-visits" type="button" role="tab"
-                      aria-controls="tab-visits" aria-selected="false">
-                ANC Contacts / Visits
-              </button>
+							<!-- NEW: one combined page -->
+							<button class="nav-link mb-1 active" id="tab-followup-tab" data-bs-toggle="pill"
+								data-bs-target="#tab-followup" type="button" role="tab" aria-controls="tab-followup"
+								aria-selected="true">
+								Follow-up
+							</button>
 
-              <!-- 3. Ultrasound (anc_ultrasound) -->
-              <button class="nav-link mb-1" id="tab-ultrasound-tab" data-bs-toggle="pill"
-                      data-bs-target="#tab-ultrasound" type="button" role="tab"
-                      aria-controls="tab-ultrasound" aria-selected="false">
-                Ultrasound
-              </button>
+							<!-- Keep these separate if you want -->
+							<button class="nav-link mb-1" id="tab-vaccination-tab" data-bs-toggle="pill"
+								data-bs-target="#tab-vaccination" type="button" role="tab"
+								aria-controls="tab-vaccination" aria-selected="false">
+								TD Vaccination
+							</button>
 
-              <!-- 4. Vital signs (anc_vital_signs) -->
-              <button class="nav-link mb-1" id="tab-vitals-tab" data-bs-toggle="pill"
-                      data-bs-target="#tab-vitals" type="button" role="tab"
-                      aria-controls="tab-vitals" aria-selected="false">
-                Vital Signs
-              </button>
+							<button class="nav-link mb-1" id="tab-danger-tab" data-bs-toggle="pill"
+								data-bs-target="#tab-danger" type="button" role="tab" aria-controls="tab-danger"
+								aria-selected="false">
+								Danger Signs
+							</button>
 
-              <!-- 5. Labs (anc_lab_request / anc_lab_result) -->
-              <button class="nav-link mb-1" id="tab-labs-tab" data-bs-toggle="pill"
-                      data-bs-target="#tab-labs" type="button" role="tab"
-                      aria-controls="tab-labs" aria-selected="false">
-                Laboratory Exams
-              </button>
+							<button class="nav-link mb-1" id="tab-discharge-tab" data-bs-toggle="pill"
+								data-bs-target="#tab-discharge" type="button" role="tab" aria-controls="tab-discharge"
+								aria-selected="false">
+								Discharge / Outcome
+							</button>
 
-              <!-- 6. Screening (anc_screening) -->
-              <button class="nav-link mb-1" id="tab-screening-tab" data-bs-toggle="pill"
-                      data-bs-target="#tab-screening" type="button" role="tab"
-                      aria-controls="tab-screening" aria-selected="false">
-                Baseline Screening
-              </button>
+							<button class="nav-link mb-1" id="tab-previous-tab" data-bs-toggle="pill"
+								data-bs-target="#tab-previous" type="button" role="tab" aria-controls="tab-previous"
+								aria-selected="false">
+								Previous Pregnancies
+							</button>
+						</div>
 
-              <!-- 7. Preventive (anc_preventive_measures) -->
-              <button class="nav-link mb-1" id="tab-preventive-tab" data-bs-toggle="pill"
-                      data-bs-target="#tab-preventive" type="button" role="tab"
-                      aria-controls="tab-preventive" aria-selected="false">
-                Preventive Measures
-              </button>
+						<!-- CONTENT PANE -->
+						<div class="tab-content ms-3 bg-white p-2 rounded" id="v-pills-tabContent" style="width:78%;">
+							<div class="tab-pane fade" id="tab-consultation" role="tabpanel"
+								aria-labelledby="tab-consultation-tab">
+								<?php require_once __DIR__ . '/../app/views/manage_consult.php'; ?>
+							</div>
 
-              <!-- 8. Health Education (anc_health_education) -->
-              <button class="nav-link mb-1" id="tab-education-tab" data-bs-toggle="pill"
-                      data-bs-target="#tab-education" type="button" role="tab"
-                      aria-controls="tab-education" aria-selected="false">
-                Health Education
-              </button>
+							<div class="tab-pane fade" id="tab-pregnancy" role="tabpanel"
+								aria-labelledby="tab-pregnancy-tab">
+								<?php require_once '../anc/sections/anc_pregnancy_summary.php'; ?>
+							</div>
 
-              <!-- 9. Vaccination (anc_vaccination_td) -->
-              <button class="nav-link mb-1" id="tab-vaccination-tab" data-bs-toggle="pill"
-                      data-bs-target="#tab-vaccination" type="button" role="tab"
-                      aria-controls="tab-vaccination" aria-selected="false">
-                TD Vaccination
-              </button>
+							<!-- NEW combined page include -->
+							<div class="tab-pane fade show active" id="tab-followup" role="tabpanel"
+								aria-labelledby="tab-followup-tab">
+								<?php require_once '../anc/sections/anc_followup.php'; ?>
+							</div>
 
-              <!-- 10. Danger Signs (anc_danger_sign) -->
-              <button class="nav-link mb-1" id="tab-danger-tab" data-bs-toggle="pill"
-                      data-bs-target="#tab-danger" type="button" role="tab"
-                      aria-controls="tab-danger" aria-selected="false">
-                Danger Signs
-              </button>
+							<div class="tab-pane fade" id="tab-vaccination" role="tabpanel"
+								aria-labelledby="tab-vaccination-tab">
+								<?php require_once '../anc/sections/anc_vaccination_td.php'; ?>
+							</div>
 
-              <!-- 11. Discharge (anc_pregnancy outcome) -->
-              <button class="nav-link mb-1" id="tab-discharge-tab" data-bs-toggle="pill"
-                      data-bs-target="#tab-discharge" type="button" role="tab"
-                      aria-controls="tab-discharge" aria-selected="false">
-                Discharge / Outcome
-              </button>
+							<div class="tab-pane fade" id="tab-danger" role="tabpanel" aria-labelledby="tab-danger-tab">
+								<?php require_once '../anc/sections/anc_danger_signs.php'; ?>
+							</div>
 
-              <!-- 12. Previous Pregnancies (legacy/linked) -->
-              <button class="nav-link mb-1" id="tab-previous-tab" data-bs-toggle="pill"
-                      data-bs-target="#tab-previous" type="button" role="tab"
-                      aria-controls="tab-previous" aria-selected="false">
-                Previous Pregnancies
-              </button>
-            </div>
+							<div class="tab-pane fade" id="tab-discharge" role="tabpanel"
+								aria-labelledby="tab-discharge-tab">
+								<?php require_once '../anc/sections/anc_discharge.php'; ?>
+							</div>
 
-            <!-- CONTENT -->
-            <div class="tab-content ms-3 bg-white p-2 rounded" id="v-pills-tabContent" style="width:78%;">
+							<div class="tab-pane fade" id="tab-previous" role="tabpanel"
+								aria-labelledby="tab-previous-tab">
+								<?php require_once '../anc/details_information_previous_pregnancies.php'; ?>
+							</div>
+						</div>
 
-              <!-- 0. OPD -->
-              <div class="tab-pane fade show active" id="tab-consultation" role="tabpanel" aria-labelledby="tab-consultation-tab">
-                <?php require_once __DIR__ . '/../app/views/manage_consult.php'; ?>
-              </div>
 
-              <!-- 1. Pregnancy (anc_pregnancy) -->
-              <div class="tab-pane fade" id="tab-pregnancy" role="tabpanel" aria-labelledby="tab-pregnancy-tab">
-                <?php require_once  '../anc/sections/anc_pregnancy_summary.php'; ?>
-              </div>
-
-              <!-- 2. Visits (anc_visit) -->
-              <div class="tab-pane fade" id="tab-visits" role="tabpanel" aria-labelledby="tab-visits-tab">
-                <?php require_once '../anc/sections/anc_visits.php'; ?>
-              </div>
-
-              <!-- 3. Ultrasound (anc_ultrasound) -->
-              <div class="tab-pane fade" id="tab-ultrasound" role="tabpanel" aria-labelledby="tab-ultrasound-tab">
-                <?php require_once  '../anc/sections/anc_ultrasound.php'; ?>
-              </div>
-
-              <!-- 4. Vital signs (anc_vital_signs) -->
-              <div class="tab-pane fade" id="tab-vitals" role="tabpanel" aria-labelledby="tab-vitals-tab">
-                <?php require_once  '../anc/sections/anc_vital_signs.php'; ?>
-              </div>
-
-              <!-- 5. Labs (anc_lab_request / anc_lab_result) -->
-              <div class="tab-pane fade" id="tab-labs" role="tabpanel" aria-labelledby="tab-labs-tab">
-                <?php require_once  '../anc/sections/anc_labs.php'; ?>
-              </div>
-
-              <!-- 6. Screening (anc_screening) -->
-              <div class="tab-pane fade" id="tab-screening" role="tabpanel" aria-labelledby="tab-screening-tab">
-                <?php require_once '../anc/sections/anc_screening.php'; ?>
-              </div>
-
-              <!-- 7. Preventive measures -->
-              <div class="tab-pane fade" id="tab-preventive" role="tabpanel" aria-labelledby="tab-preventive-tab">
-                <?php require_once '../anc/sections/anc_preventive_measures.php'; ?>
-              </div>
-
-              <!-- 8. Health education -->
-              <div class="tab-pane fade" id="tab-education" role="tabpanel" aria-labelledby="tab-education-tab">
-                <?php require_once '../anc/sections/anc_health_education.php'; ?>
-              </div>
-
-              <!-- 9. Vaccination TD -->
-              <div class="tab-pane fade" id="tab-vaccination" role="tabpanel" aria-labelledby="tab-vaccination-tab">
-                <?php require_once  '../anc/sections/anc_vaccination_td.php'; ?>
-              </div>
-
-              <!-- 10. Danger Signs -->
-              <div class="tab-pane fade" id="tab-danger" role="tabpanel" aria-labelledby="tab-danger-tab">
-                <?php require_once  '../anc/sections/anc_danger_signs.php'; ?>
-              </div>
-
-              <!-- 11. Discharge -->
-              <div class="tab-pane fade" id="tab-discharge" role="tabpanel" aria-labelledby="tab-discharge-tab">
-                <?php require_once  '../anc/sections/anc_discharge.php'; ?>
-              </div>
-
-              <!-- 12. Previous pregnancies -->
-              <div class="tab-pane fade" id="tab-previous" role="tabpanel" aria-labelledby="tab-previous-tab">
-                <?php require_once '../anc/details_information_previous_pregnancies.php'; ?>
-              </div>
-
-              <!-- Invoice block -->
-              <div class="border border-danger mt-4 shadow rounded">
-                <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div><!-- row -->
-			</div>
+					</div>
+				</div>
+			</div><!-- row -->
 		</div>
+	</div>
 	</div>
 </body>
 <script src="js/navbar.js"></script>
@@ -432,7 +353,7 @@ include __DIR__ . '/php/fun-opd.php';
 <script src="../app/views/js/manage_orders.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-	document.addEventListener('DOMContentLoaded', function() {
+	document.addEventListener('DOMContentLoaded', function () {
 		const tabButtons = document.querySelectorAll('#v-pills-tab button');
 		const tabContent = document.getElementById('v-pills-tabContent');
 		const urlParams = new URLSearchParams(window.location.search);
@@ -485,7 +406,7 @@ include __DIR__ . '/php/fun-opd.php';
 
 		// Add event listener for tab clicks
 		tabButtons.forEach(button => {
-			button.addEventListener('click', function() {
+			button.addEventListener('click', function () {
 				const targetTabId = this.getAttribute('data-bs-target').substring(1); // remove #
 				localStorage.setItem('activeTabId', targetTabId);
 			});
