@@ -180,20 +180,18 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 
               <div class="col-md-2">
                 <label for="nb_height" class="form-label">Height (cm)</label>
-                <input type="number" id="nb_height" class="form-control" data-field="height" step="0.1"
-                  min="0">
+                <input type="number" id="nb_height" class="form-control" data-field="height" step="0.1" min="0">
               </div>
 
               <div class="col-md-2">
                 <label for="nb_birth_weight" class="form-label">Weight at birth (gram)</label>
-                <input type="number" id="nb_birth_weight" class="form-control" data-field="weight" step="1"
-                  min="0">
+                <input type="number" id="nb_birth_weight" class="form-control" data-field="weight" step="1" min="0">
               </div>
 
               <div class="col-md-2">
                 <label for="nb_head_circumference" class="form-label">Head Circumference (cm)</label>
-                <input type="number" id="nb_head_circumference" class="form-control"
-                  data-field="head_circumference" step="0.1" min="0">
+                <input type="number" id="nb_head_circumference" class="form-control" data-field="head_circumference"
+                  step="0.1" min="0">
               </div>
 
               <!-- 4. Apgar Scores -->
@@ -262,8 +260,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 
               <div class="col-md-3">
                 <label for="congenital_malformations" class="form-label">Congenital Malformations</label>
-                <select id="congenital_malformations" class="form-control"
-                  data-field="congenital_malformation">
+                <select id="congenital_malformations" class="form-control" data-field="congenital_malformation">
                   <option value="">-- Select --</option>
                   <option value="yes">Yes</option>
                   <option value="no">No</option>
@@ -272,8 +269,8 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 
               <div class="col-md-6" id="congenitalSpecifyContainer" style="display:none;">
                 <label for="congenital_specify" class="form-label">Specify Malformations</label>
-                <textarea id="congenital_specify" class="form-control" data-field="specification_malformation"
-                  rows="2" placeholder="Describe the malformations"></textarea>
+                <textarea id="congenital_specify" class="form-control" data-field="specification_malformation" rows="2"
+                  placeholder="Describe the malformations"></textarea>
               </div>
 
               <script>
@@ -616,52 +613,32 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
       <span>Delivery Provider Team Details</span>
     </div>
     <div class="card-body">
-      <table id="Table2">
+      <input type="hidden" id="patient_id" value="<?= htmlspecialchars($patient_id ?? '') ?>">
+
+      <table id="providerTable" class="table table-bordered">
         <thead>
           <tr>
             <th>No.</th>
             <th>Provider Name</th>
             <th>Provider Title</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
-          <?php if (!empty($labor['providers']) && is_array($labor['providers'])): ?>
-            <?php foreach ($labor['providers'] as $provider): ?>
-              <tr>
-                <td>
-                  <input type="number" class="form-control autosave" data-field="provider_no"
-                    value="<?= htmlspecialchars($labor['provider_no'] ?? '') ?>" step="1" min="0" />
-                </td>
-                <td>
-                  <input type="text" class="form-control autosave" data-field="provider_name"
-                    value="<?= htmlspecialchars($labor['provider_name'] ?? '') ?>" />
-                </td>
-                <td>
-                  <input type="text" class="form-control autosave" data-field="provider_title"
-                    value="<?= htmlspecialchars($labor['provider_title'] ?? '') ?>" />
-                </td>
-              </tr>
-            <?php endforeach; ?>
-          <?php else: ?>
-            <tr>
-              <td>
-                <input type="number" class="form-control autosave" data-field="provider_no"
-                  value="<?= htmlspecialchars($labor['provider_no'] ?? '') ?>" step="1" min="0" />
-              </td>
-              <td>
-                <input type="text" class="form-control autosave" data-field="provider_name"
-                  value="<?= htmlspecialchars($labor['provider_name'] ?? '') ?>" />
-              </td>
-              <td>
-                <input type="text" class="form-control autosave" data-field="provider_title"
-                  value="<?= htmlspecialchars($labor['provider_title'] ?? '') ?>" />
-              </td>
-            </tr>
-          <?php endif; ?>
+          <!-- Existing records will be loaded here by JS -->
         </tbody>
       </table>
-      <button class="add-row-btn" onclick="addRow('Table2')">Add Row</button>
+
+      <button type="button" class="add-row-btn btn btn-sm btn-primary mt-2">
+        Add Row
+      </button>
     </div>
+
+
+
+
+
+
   </div>
   <div class="card mb-4">
     <div class="card-header d-flex align-items-center justify-content-between">
@@ -1048,7 +1025,8 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
           <span>Newborn Postnatal Care</span>
         </div>
         <div class="card-body">
-          <table id="Table4">
+          <div id="alertBox"></div>
+          <table id="Table4" class="table table-bordered">
             <thead>
               <tr>
                 <th>No.</th>
@@ -1059,179 +1037,18 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
                 <th>Conjunctive/Muqueuse</th>
                 <th>Ombilic</th>
                 <th>Observation</th>
+                <th>Action</th>
               </tr>
             </thead>
-            <tbody>
-              <?php if (!empty($postnatalRecords)): ?>
-                <?php foreach ($postnatalRecords as $index => $record): ?>
-                  <tr>
-                    <td>
-                      <input type="number" class="form-control autosave" data-field="postnatal_no"
-                        value="<?= htmlspecialchars($record['postnatal_no'] ?? '') ?>" step="1" min="0" />
-                    </td>
-                    <td>
-                      <input type="date" class="form-control autosave" data-field="postnatal_done_on"
-                        value="<?= htmlspecialchars($record['postnatal_done_on'] ?? '') ?>" />
-                    </td>
-                    <td>
-                      <input type="text" class="form-control autosave" data-field="postnatal_fc"
-                        value="<?= htmlspecialchars($record['postnatal_fc'] ?? '') ?>" />
-                    </td>
-                    <td>
-                      <input type="number" class="form-control autosave" data-field="postnatal_temperature"
-                        value="<?= htmlspecialchars($record['postnatal_temperature'] ?? '') ?>" step="any" />
-                    </td>
-                    <td>
-                      <input type="text" class="form-control autosave" data-field="postnatal_resp_rate"
-                        value="<?= htmlspecialchars($record['postnatal_resp_rate'] ?? '') ?>" />
-                    </td>
-                    <td>
-                      <input type="text" class="form-control autosave" data-field="postnatal_conjunctive"
-                        value="<?= htmlspecialchars($record['postnatal_conjunctive'] ?? '') ?>" />
-                    </td>
-                  </tr>
-                <?php endforeach; ?>
-              <?php else: ?>
-                <tr>
-                  <td>
-                    <input type="number" class="form-control autosave" data-field="postnatal_no"
-                      value="<?= htmlspecialchars($labor['postnatal_no'] ?? '') ?>" step="1" min="0" />
-                  </td>
-                  <td>
-                    <input type="date" class="form-control autosave" data-field="postnatal_done_on"
-                      value="<?= htmlspecialchars($labor['postnatal_done_on'] ?? '') ?>" />
-                  </td>
-                  <td>
-                    <input type="text" class="form-control autosave" data-field="postnatal_fc"
-                      value="<?= htmlspecialchars($labor['postnatal_fc'] ?? '') ?>" />
-                  </td>
-                  <td>
-                    <input type="number" class="form-control autosave" data-field="postnatal_temperature"
-                      value="<?= htmlspecialchars($labor['postnatal_temperature'] ?? '') ?>" step="any" />
-                  </td>
-                  <td>
-                    <input type="text" class="form-control autosave" data-field="postnatal_resp_rate"
-                      value="<?= htmlspecialchars($labor['postnatal_resp_rate'] ?? '') ?>" />
-                  </td>
-                  <td>
-                    <input type="text" class="form-control autosave" data-field="postnatal_conjunctive"
-                      value="<?= htmlspecialchars($labor['postnatal_conjunctive'] ?? '') ?>" />
-                  </td>
-                  <td>
-                    <input type="text" class="form-control autosave" data-field="postnatal_conjunctive"
-                      value="<?= htmlspecialchars($labor['ambilic'] ?? '') ?>" />
-                  </td>
-                  <td>
-                    <input type="text" class="form-control autosave" data-field="postnatal_conjunctive"
-                      value="<?= htmlspecialchars($labor['observation'] ?? '') ?>" />
-                  </td>
-                </tr>
-              <?php endif; ?>
-            </tbody>
+            <tbody></tbody>
           </table>
-          <button class="add-row-btn" onclick="addRow('Table4')">Add Row</button>
+          <button class="add-row-btn btn btn-primary mt-2">Add Row</button>
         </div>
+
       </div>
     </div>
   </div>
-  <script>
-    function addRow(tableId) {
-      const table = document.getElementById(tableId).getElementsByTagName('tbody')[0];
-      const newRow = table.rows[0].cloneNode(true);
 
-      // Clear inputs/selects in the cloned row
-      newRow.querySelectorAll('input, select, textarea').forEach(el => {
-        if (el.tagName.toLowerCase() === 'select') {
-          el.selectedIndex = 0;
-        } else {
-          el.value = '';
-        }
-      });
-
-      table.appendChild(newRow);
-
-      // Attach event listeners to new inputs/selects
-      newRow.querySelectorAll('input[data-field], select[data-field], textarea[data-field]').forEach(input => {
-        input.addEventListener('input', () => saveFormData());
-      });
-    }
-
-    // Attach event listeners on existing inputs/selects on page load
-    document.querySelectorAll('input[data-field], select[data-field], textarea[data-field]').forEach(input => {
-      input.addEventListener('input', () => saveFormData());
-    });
-
-    function saveFormData() {
-      const data = {};
-
-      // Collect all inputs/selects with data-field attribute
-      document.querySelectorAll('input[data-field], select[data-field], textarea[data-field]').forEach(input => {
-        const tableRow = input.closest('tr');
-        const table = input.closest('table');
-
-        if (table && tableRow && table.id) {
-          const rowIndex = Array.from(table.tBodies[0].rows).indexOf(tableRow);
-
-          if (!data[table.id]) data[table.id] = [];
-          if (!data[table.id][rowIndex]) data[table.id][rowIndex] = {};
-          data[table.id][rowIndex][input.getAttribute('data-field')] = input.value;
-        } else {
-          // Standalone fields
-          data[input.getAttribute('data-field')] = input.value;
-        }
-      });
-
-      localStorage.setItem('maternity_form_data', JSON.stringify(data));
-      console.log('Data saved:', data);
-    }
-
-    window.onload = () => {
-      const savedData = localStorage.getItem('maternity_form_data');
-      if (savedData) {
-        const data = JSON.parse(savedData);
-
-        Object.keys(data).forEach(key => {
-          if (document.getElementById(key)) {
-            // It's a table with multiple rows
-            const table = document.getElementById(key);
-            const tbody = table.tBodies[0];
-
-            // Clear all rows except the first
-            while (tbody.rows.length > 1) tbody.deleteRow(1);
-
-            data[key].forEach((rowData, idx) => {
-              let row;
-              if (idx === 0) {
-                row = tbody.rows[0];
-              } else {
-                row = tbody.rows[0].cloneNode(true);
-                tbody.appendChild(row);
-                // Attach event listeners for new row inputs/selects
-                row.querySelectorAll('input[data-field], select[data-field], textarea[data-field]').forEach(input => {
-                  input.addEventListener('input', () => saveFormData());
-                });
-              }
-
-              Object.entries(rowData).forEach(([field, value]) => {
-                const input = row.querySelector(`[data-field="${field}"]`);
-                if (input) {
-                  if (input.tagName.toLowerCase() === 'select') {
-                    input.value = value;
-                  } else {
-                    input.value = value;
-                  }
-                }
-              });
-            });
-          } else {
-            // Standalone fields outside tables
-            const input = document.querySelector(`[data-field="${key}"]`);
-            if (input) input.value = data[key];
-          }
-        });
-      }
-    };
-  </script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       const familyPlanningSelect = document.getElementById('family_planning_method');
@@ -1252,20 +1069,472 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
     });
   </script>
   <script>
-    $(document).ready(function() {
-  $('#nb_state').on('change', function() {
-    var stateValue = $(this).val();
-    
-    if (stateValue == '2') { // Stillborn selected
-      $('#conditionAtBirthContainer').show();
-    } else {
-      $('#conditionAtBirthContainer').hide();
-    }
-  });
-});
+    $(document).ready(function () {
+      $('#nb_state').on('change', function () {
+        var stateValue = $(this).val();
+
+        if (stateValue == '2') { // Stillborn selected
+          $('#conditionAtBirthContainer').show();
+        } else {
+          $('#conditionAtBirthContainer').hide();
+        }
+      });
+    });
 
   </script>
 </body>
 
 
 </html>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const patientIdInput = document.getElementById('patient_id');
+    const patientId = patientIdInput ? patientIdInput.value : null;
+    const tableBody = document.querySelector('#providerTable tbody');
+    const addRowBtn = document.querySelector('.add-row-btn');
+
+    if (!patientId || !tableBody || !addRowBtn) return;
+
+    // ---------- Load Providers ----------
+    async function loadProviders() {
+      tableBody.innerHTML = '';
+      try {
+        const res = await fetch(`../labour-guide/fetch-providers.php?patient_id=${patientId}`);
+        const providers = await res.json();
+        providers.forEach(provider => addRow(provider));
+      } catch (err) {
+        console.error('Failed to load providers', err);
+        alert('Failed to load providers. See console for details.');
+      }
+    }
+
+    // ---------- Add a Row ----------
+    function addRow(provider = null) {
+      const newRow = document.createElement('tr');
+      newRow.dataset.id = provider?.id || '';
+
+      const nextNo = tableBody.querySelectorAll('tr').length + 1;
+
+      newRow.innerHTML = `
+      <td><input type="number" class="form-control" data-field="provider_no" value="${provider?.provider_no || nextNo}" readonly /></td>
+      <td><input type="text" class="form-control" data-field="provider_name" value="${provider?.provider_name || ''}" /></td>
+      <td><input type="text" class="form-control" data-field="provider_title" value="${provider?.provider_title || ''}" /></td>
+      <td>
+        <button type="button" class="btn btn-sm btn-success save-row">Save</button>
+        <button type="button" class="btn btn-sm btn-danger delete-row">Delete</button>
+      </td>
+    `;
+      tableBody.appendChild(newRow);
+    }
+
+    // ---------- Save or Update ----------
+    async function saveRow(row) {
+      const saveBtn = row.querySelector('.save-row');
+      saveBtn.disabled = true;
+
+      const id = row.dataset.id;
+      const payload = {
+        patient_id: patientId,
+        action: 'save',
+        data: {
+          provider_no: row.querySelector('[data-field="provider_no"]').value,
+          provider_name: row.querySelector('[data-field="provider_name"]').value.trim(),
+          provider_title: row.querySelector('[data-field="provider_title"]').value.trim()
+        }
+      };
+      if (id) payload.id = id;
+
+      try {
+        const res = await fetch('../labour-guide/save-provider-data.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.status === 'success' && data.id) {
+          row.dataset.id = data.id;
+          alert('Saved successfully!');
+        } else {
+          alert('Save failed. Check console for details.');
+          console.error(data);
+        }
+      } catch (err) {
+        console.error('Save failed', err);
+        alert('Save failed. See console.');
+      } finally {
+        saveBtn.disabled = false;
+      }
+    }
+
+    // ---------- Delete ----------
+    async function deleteRow(row) {
+      const id = row.dataset.id;
+      if (!id) {
+        row.remove();
+        return;
+      }
+      if (!confirm('Are you sure you want to delete this provider?')) return;
+
+      const deleteBtn = row.querySelector('.delete-row');
+      deleteBtn.disabled = true;
+
+      try {
+        const res = await fetch('../labour-guide/save-provider-data.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'delete', id })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          row.remove();
+        } else {
+          alert('Delete failed. See console.');
+          console.error(data);
+        }
+      } catch (err) {
+        console.error('Delete failed', err);
+        alert('Delete failed. See console.');
+      } finally {
+        deleteBtn.disabled = false;
+      }
+    }
+
+    // ---------- Event Delegation ----------
+    tableBody.addEventListener('click', e => {
+      const row = e.target.closest('tr');
+      if (!row) return;
+
+      if (e.target.classList.contains('save-row')) saveRow(row);
+      if (e.target.classList.contains('delete-row')) deleteRow(row);
+    });
+
+    // ---------- Add Row Button ----------
+    addRowBtn.addEventListener('click', () => addRow());
+
+    // ---------- Initial Load ----------
+    loadProviders();
+  });
+</script>
+<!-- save postpartum -->
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const patientId = document.getElementById('patient_id')?.value;
+    const table = document.getElementById('Table3');
+    const tableBody = table.querySelector('tbody');
+    const addRowBtn = table.parentElement.querySelector('.add-row-btn');
+
+    if (!patientId || !table || !tableBody || !addRowBtn) return;
+
+    // ---------- Load Postpartum Records ----------
+    async function loadPostpartum() {
+      tableBody.innerHTML = '';
+      try {
+        const res = await fetch(`../labour-guide/fetch-postpartum.php?patient_id=${patientId}`);
+        const records = await res.json();
+        records.forEach(record => addRow(record));
+      } catch (err) {
+        console.error('Failed to load postpartum records:', err);
+        alert('Could not load postpartum data.');
+      }
+    }
+
+    // ---------- Add New Row ----------
+    function addRow(record = null) {
+      const newRow = document.createElement('tr');
+      newRow.dataset.id = record?.id || '';
+
+      const nextNo = tableBody.querySelectorAll('tr').length + 1;
+
+      newRow.innerHTML = `
+      <td><input type="number" class="form-control" data-field="postpartum_no" value="${record?.postpartum_no || nextNo}" readonly></td>
+      <td><input type="date" class="form-control" data-field="done_on" value="${record?.done_on || ''}"></td>
+      <td><input type="text" class="form-control" data-field="heart_rate" value="${record?.heart_rate || ''}"></td>
+      <td><input type="number" class="form-control" data-field="temperature" value="${record?.temperature || ''}" step="any"></td>
+      <td>
+        <select class="form-control" data-field="breast">
+          <option value="">-- Select --</option>
+          <option value="1" ${record?.breast == 1 ? 'selected' : ''}>colostrum</option>
+          <option value="2" ${record?.breast == 2 ? 'selected' : ''}>no colostrum</option>
+        </select>
+      </td>
+      <td><input type="text" class="form-control" data-field="respiratory_rate" value="${record?.respiratory_rate || ''}"></td>
+      <td>
+        <select class="form-control" data-field="paleur_conjoctive">
+          <option value="">-- Select --</option>
+          <option value="1" ${record?.paleur_conjoctive == 1 ? 'selected' : ''}>yes</option>
+          <option value="0" ${record?.paleur_conjoctive == 0 ? 'selected' : ''}>no</option>
+        </select>
+      </td>
+      <td><input type="text" class="form-control" data-field="pertes" value="${record?.pertes || ''}"></td>
+      <td><input type="text" class="form-control" data-field="obervation" value="${record?.obervation || ''}"></td>
+      <td>
+        <button type="button" class="btn btn-sm btn-success save-row">Save</button>
+        <button type="button" class="btn btn-sm btn-danger delete-row">Delete</button>
+      </td>
+    `;
+      tableBody.appendChild(newRow);
+    }
+
+    // ---------- Save or Update a Row ----------
+    async function saveRow(row) {
+      const saveBtn = row.querySelector('.save-row');
+      saveBtn.disabled = true;
+
+      const id = row.dataset.id;
+      const data = {};
+
+      // Collect all inputs/selects dynamically
+      row.querySelectorAll('[data-field]').forEach(input => {
+        data[input.dataset.field] = input.value.trim();
+      });
+
+      const payload = {
+        action: 'save',
+        patient_id: patientId,
+        data
+      };
+      if (id) payload.id = id;
+
+      try {
+        const res = await fetch('../labour-guide/save-postpartum.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+
+        if (result.status === 'success') {
+          if (result.id) row.dataset.id = result.id;
+          alert('Saved successfully!');
+        } else {
+          alert('Failed to save. See console for details.');
+          console.error(result);
+        }
+      } catch (err) {
+        console.error('Save error:', err);
+        alert('Save failed. Check console.');
+      } finally {
+        saveBtn.disabled = false;
+      }
+    }
+
+    // ---------- Delete a Row ----------
+    async function deleteRow(row) {
+      const id = row.dataset.id;
+      if (!id) {
+        row.remove();
+        return;
+      }
+      if (!confirm('Are you sure you want to delete this record?')) return;
+
+      const deleteBtn = row.querySelector('.delete-row');
+      deleteBtn.disabled = true;
+
+      try {
+        const res = await fetch('../labour-guide/save-postpartum.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'delete', id })
+        });
+        const result = await res.json();
+
+        if (result.status === 'success') {
+          row.remove();
+        } else {
+          alert('Failed to delete.');
+          console.error(result);
+        }
+      } catch (err) {
+        console.error('Delete error:', err);
+        alert('Delete failed. Check console.');
+      } finally {
+        deleteBtn.disabled = false;
+      }
+    }
+
+    // ---------- Event Delegation ----------
+    tableBody.addEventListener('click', e => {
+      const row = e.target.closest('tr');
+      if (!row) return;
+
+      if (e.target.classList.contains('save-row')) saveRow(row);
+      if (e.target.classList.contains('delete-row')) deleteRow(row);
+    });
+
+    // ---------- Add Row Button ----------
+    addRowBtn.addEventListener('click', () => addRow());
+
+    // ---------- Initial Load ----------
+    loadPostpartum();
+  });
+</script>
+<!-- save baby postnatal -->
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const patientId = document.getElementById('patient_id')?.value;
+    const table = document.getElementById('Table4');
+    const tableBody = table?.querySelector('tbody');
+    const addRowBtn = table?.parentElement.querySelector('.add-row-btn');
+    const alertBox = document.getElementById('alertBox');
+
+    if (!patientId || !table || !tableBody || !addRowBtn) return;
+
+    // ---------- Helper: Show Alert ----------
+    function showAlert(message, type = 'info') {
+      alertBox.innerHTML = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+          ${message}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>`;
+    }
+
+    // ---------- Load Postnatal Records ----------
+    async function loadPostnatal() {
+      tableBody.innerHTML = '';
+      try {
+        const res = await fetch(`../labour-guide/fetch-postnatal.php?patient_id=${patientId}`);
+        const records = await res.json();
+
+        if (!Array.isArray(records)) {
+          showAlert('Unexpected data format from server.', 'danger');
+          console.error(records);
+          return;
+        }
+
+        records.forEach((record, index) => addRow(record, index + 1));
+        renumberRows();
+      } catch (err) {
+        console.error('Failed to load postnatal records:', err);
+        showAlert('Could not load postnatal data.', 'danger');
+      }
+    }
+
+    // ---------- Add New Row ----------
+    function addRow(record = null, number = null) {
+      const newRow = document.createElement('tr');
+      newRow.dataset.id = record?.id || '';
+
+      const rowNumber = number || tableBody.querySelectorAll('tr').length + 1;
+      let doneOn = record?.done_on || '';
+      if (doneOn && doneOn.includes(' ')) doneOn = doneOn.split(' ')[0];
+
+      newRow.innerHTML = `
+        <td class="row-number">${rowNumber}</td>
+        <td><input type="date" class="form-control" data-field="done_on" value="${doneOn}"></td>
+        <td><input type="number" class="form-control" data-field="fc" value="${record?.fc || ''}"></td>
+        <td><input type="number" class="form-control" data-field="temperature" value="${record?.temperature || ''}" step="any"></td>
+        <td><input type="number" class="form-control" data-field="respiration_rate" value="${record?.respiration_rate || ''}"></td>
+        <td><input type="text" class="form-control" data-field="conjuctive_muqueuse" value="${record?.conjuctive_muqueuse || ''}"></td>
+        <td><input type="text" class="form-control" data-field="ombilic" value="${record?.ombilic || ''}"></td>
+        <td><input type="text" class="form-control" data-field="obserrvation" value="${record?.obserrvation || ''}"></td>
+        <td>
+          <button type="button" class="btn btn-sm btn-success save-row">Save</button>
+          <button type="button" class="btn btn-sm btn-danger delete-row">Delete</button>
+        </td>
+      `;
+      tableBody.appendChild(newRow);
+    }
+
+    // ---------- Renumber Rows ----------
+    function renumberRows() {
+      [...tableBody.querySelectorAll('tr')].forEach((row, i) => {
+        row.querySelector('.row-number').textContent = i + 1;
+      });
+    }
+
+    // ---------- Save or Update ----------
+    async function saveRow(row) {
+      const saveBtn = row.querySelector('.save-row');
+      saveBtn.disabled = true;
+
+      const id = row.dataset.id;
+      const data = {};
+      row.querySelectorAll('[data-field]').forEach(input => {
+        data[input.dataset.field] = input.value.trim();
+      });
+
+      const payload = {
+        action: 'save',
+        patient_id: patientId,
+        data
+      };
+      if (id) payload.id = id;
+
+      try {
+        const res = await fetch('../labour-guide/save-postnatal.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+
+        if (result.status === 'success') {
+          if (result.id) row.dataset.id = result.id;
+          showAlert(result.message || 'Saved successfully!', 'success');
+        } else {
+          showAlert(result.message || 'Failed to save.', 'danger');
+          console.error('Server Error:', result);
+        }
+      } catch (err) {
+        console.error('Save error:', err);
+        showAlert('Save failed. Check console.', 'danger');
+      } finally {
+        saveBtn.disabled = false;
+      }
+    }
+
+    // ---------- Delete ----------
+    async function deleteRow(row) {
+      const id = row.dataset.id;
+      if (!id) {
+        row.remove();
+        renumberRows();
+        return;
+      }
+      if (!confirm('Are you sure you want to delete this record?')) return;
+
+      const deleteBtn = row.querySelector('.delete-row');
+      deleteBtn.disabled = true;
+
+      try {
+        const res = await fetch('../labour-guide/save-postnatal.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'delete', id })
+        });
+        const result = await res.json();
+
+        if (result.status === 'success') {
+          row.remove();
+          renumberRows();
+          showAlert(result.message || 'Deleted successfully!', 'success');
+        } else {
+          showAlert(result.message || 'Failed to delete.', 'danger');
+          console.error(result);
+        }
+      } catch (err) {
+        console.error('Delete error:', err);
+        showAlert('Delete failed. Check console.', 'danger');
+      } finally {
+        deleteBtn.disabled = false;
+      }
+    }
+
+    // ---------- Events ----------
+    tableBody.addEventListener('click', e => {
+      const row = e.target.closest('tr');
+      if (!row) return;
+      if (e.target.classList.contains('save-row')) saveRow(row);
+      if (e.target.classList.contains('delete-row')) deleteRow(row);
+    });
+
+    addRowBtn.addEventListener('click', () => {
+      addRow();
+      renumberRows();
+    });
+
+    // ---------- Initial Load ----------
+    loadPostnatal();
+  });
+</script>
+
