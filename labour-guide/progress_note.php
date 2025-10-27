@@ -61,18 +61,7 @@
         </tr>
       </thead>
       <tbody id="progressTableBody">
-        <tr>
-          <td>1</td>
-          <td><strong>25-10-2025 11:50:10</strong></td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td>
-            <button class="btn btn-sm btn-outline-primary edit-btn">
-              <i class="bi bi-pencil-square"></i>
-            </button>
-          </td>
-        </tr>
+    
       </tbody>
     </table>
   </div>
