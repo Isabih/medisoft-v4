@@ -1,8 +1,9 @@
-<?php // anc_health_education.php — checkbox flags per visit ?>
+<?php // anc_health_education.php — dropdowns (yes/no) per topic ?>
 <div class="card shadow-sm">
   <div class="card-header"><i class="fas fa-chalkboard-teacher me-2"></i><strong>Health Education</strong></div>
+
   <div class="card-body">
-    <form id="form-anc-edu">
+    <form id="form-anc-edu" class="row row-cols-1 row-cols-md-2 g-3">
       <input type="hidden" name="visit_id" id="edu_visit_id" value="">
       <?php
         $flags = [
@@ -15,17 +16,17 @@
           'cafeine_prevention'=>'Caffeine intake','hygiene'=>'Hygiene','vital_signs_fetched'=>'Vitals discussed'
         ];
       ?>
-      <div class="row g-2">
-        <?php foreach($flags as $name=>$label): ?>
-          <div class="col-md-4">
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" id="<?= $name ?>" name="<?= $name ?>" value="yes">
-              <label class="form-check-label" for="<?= $name ?>"><?= $label ?></label>
-            </div>
-          </div>
-        <?php endforeach; ?>
-      </div>
-      <div class="mt-3">
+      <?php foreach($flags as $name=>$label): ?>
+        <div>
+          <label class="form-label"><?= $label ?></label>
+          <select class="form-select" id="<?= $name ?>" name="<?= $name ?>">
+            <option value="no" selected>No</option>
+            <option value="yes">Yes</option>
+          </select>
+        </div>
+      <?php endforeach; ?>
+
+      <div class="col-12 mt-2">
         <button type="button" class="btn btn-primary" id="save-edu"><i class="fas fa-save me-2"></i>Save</button>
       </div>
     </form>
@@ -39,9 +40,7 @@
 
   function toJSON(){
     const o = {client_id: CLIENT_ID, visit_id: visitIdEl.value};
-    form.querySelectorAll('input[type="checkbox"]').forEach(chk=>{
-      o[chk.name] = chk.checked ? 'yes' : 'no';
-    });
+    form.querySelectorAll('select').forEach(sel=>{ o[sel.name] = sel.value; });
     return o;
   }
 
@@ -56,8 +55,7 @@
     const d = await res.json().catch(()=>({}));
     if (!d || !d.row) return;
     Object.entries(d.row).forEach(([k,v])=>{
-      const el = form.querySelector(`#${k}`); if (!el) return;
-      el.checked = (v==='yes');
+      const el = form.querySelector(`[name="${k}"]`); if (!el) return; el.value = v ?? el.value;
     });
   }
 
