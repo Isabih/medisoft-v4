@@ -249,7 +249,11 @@ document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootst
   const pregIdEl = document.getElementById('pregnancy_id');
 
   async function loadPregnancy(){
-    const res = await fetch(`${BASE_URL}APIs/anc/get_pregnancy.php?client=${encodeURIComponent(CLIENT_ID)}`);
+      if (!CLIENT_ID) {
+          console.error('No client ID available');
+          return;
+      }
+    const res = await fetch(`../php/get_pregnancy.php?client=${encodeURIComponent(CLIENT_ID)}`);
     if(!res.ok) return;
     const data = await res.json();
     if (data && data.pregnancy) {
@@ -276,7 +280,7 @@ document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootst
 
   async function savePregnancy(){
     const payload = toJSON(form);
-    const res = await fetch(`${BASE_URL}APIs/anc/save_pregnancy.php`, {
+    const res = await fetch(`../phpsave_pregnancy.php`, {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
       body: JSON.stringify(payload)

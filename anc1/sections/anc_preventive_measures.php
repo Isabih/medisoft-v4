@@ -39,13 +39,13 @@
   const j = f => { const fd=new FormData(f),o={}; fd.forEach((v,k)=>o[k]=v); o.client_id=CLIENT_ID; return o; };
 
   async function ensureVisit(){
-    const res = await fetch(`${BASE_URL}APIs/anc/get_active_visit.php?client=${CLIENT_ID}&date=${VISIT_DATE}`);
+    const res = await fetch(`../php/get_active_visit.php?client=${CLIENT_ID}&date=${VISIT_DATE}`);
     const out = await res.json().catch(()=>({}));
     if (out && out.visit_id) visitIdEl.value = out.visit_id;
   }
 
   async function load(){
-    const res = await fetch(`${BASE_URL}APIs/anc/get_preventive.php?client=${CLIENT_ID}`);
+    const res = await fetch(`../php/get_preventive.php?client=${CLIENT_ID}`);
     const d = await res.json().catch(()=>({}));
     if (!d || !d.row) return;
     for (const [k,v] of Object.entries(d.row)){
@@ -54,7 +54,7 @@
   }
 
   async function save(){
-    const res = await fetch(`${BASE_URL}APIs/anc/save_preventive.php`,{
+    const res = await fetch(`../phpsave_preventive.php`,{
       method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(j(form))
     });
     const out = await res.json().catch(()=>({}));

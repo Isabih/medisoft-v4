@@ -81,13 +81,13 @@
   thirdSel.addEventListener('change',()=>document.getElementById('wrap-hiv-third-date').classList.toggle('d-none', thirdSel.value!=='yes'));
 
   async function ensurePregnancy(){
-    const res = await fetch(`${BASE_URL}APIs/anc/get_or_create_pregnancy.php?client=${CLIENT_ID}`);
+    const res = await fetch(`../php/get_or_create_pregnancy.php?client=${CLIENT_ID}`);
     const j = await res.json().catch(()=>({}));
     if (j && j.pregnancy_id) preg.value = j.pregnancy_id;
   }
 
   async function load(){
-    const res = await fetch(`${BASE_URL}APIs/anc/get_screening.php?client=${CLIENT_ID}`);
+    const res = await fetch(`../php/get_screening.php?client=${CLIENT_ID}`);
     const d = await res.json().catch(()=>({}));
     if (d && d.row){
       for (const [k,v] of Object.entries(d.row)){
@@ -102,7 +102,7 @@
 
   async function save(){
     const fd = new FormData(form), o={}; fd.forEach((v,k)=>o[k]=v); o.client_id=CLIENT_ID;
-    const res = await fetch(`${BASE_URL}APIs/anc/save_screening.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});
+    const res = await fetch(`../phpsave_screening.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});
     const out = await res.json().catch(()=>({}));
     if (res.ok && out.status==='success') Swal.fire({icon:'success',title:'Saved',timer:1200,showConfirmButton:false});
     else Swal.fire({icon:'error',title:'Failed',text:out.message||'Unknown error'});

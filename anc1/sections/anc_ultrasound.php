@@ -112,13 +112,13 @@
   function toJSON(){ const fd=new FormData(form), o={}; fd.forEach((v,k)=>o[k]=v); o.client_id = CLIENT_ID; return o; }
 
   async function ensureVisit(){
-    const res = await fetch(`${BASE_URL}APIs/anc/get_active_visit.php?client=${CLIENT_ID}&date=${VISIT_DATE}`);
+    const res = await fetch(`../php/get_active_visit.php?client=${CLIENT_ID}&date=${VISIT_DATE}`);
     const out = await res.json().catch(()=>({}));
     if (out && out.visit_id) visitIdEl.value = out.visit_id;
   }
 
   async function saveUS(){
-    const res = await fetch(`${BASE_URL}APIs/anc/save_ultrasound.php`, {
+    const res = await fetch(`../phpsave_ultrasound.php`, {
       method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(toJSON())
     });
     const j = await res.json().catch(()=>({}));
@@ -131,7 +131,7 @@
   }
 
   async function listUS(){
-    const res = await fetch(`${BASE_URL}APIs/anc/list_ultrasound.php?client=${CLIENT_ID}`);
+    const res = await fetch(`../phplist_ultrasound.php?client=${CLIENT_ID}`);
     const data = await res.json().catch(()=>({rows:[]}));
     const tbody = document.getElementById('us-rows'); tbody.innerHTML='';
     (data.rows||[]).forEach(r=>{

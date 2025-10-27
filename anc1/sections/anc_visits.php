@@ -94,7 +94,7 @@
   }
 
   async function ensurePregnancy(){
-    const res = await fetch(`${BASE_URL}APIs/anc/get_or_create_pregnancy.php?client=${encodeURIComponent(CLIENT_ID)}`);
+    const res = await fetch(`../php/get_or_create_pregnancy.php?client=${encodeURIComponent(CLIENT_ID)}`);
     const data = await res.json().catch(()=>({}));
     if (data && data.status === 'success') {
       document.getElementById('pregnancy_id')?.setAttribute('value', data.pregnancy_id);
@@ -104,7 +104,7 @@
 
   async function saveVisit(){
     const body = formToJSON(form);
-    const res = await fetch(`${BASE_URL}APIs/anc/save_visit.php`,{
+    const res = await fetch(`../phpsave_visit.php`,{
       method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
     });
     const out = await res.json().catch(()=>({}));
@@ -118,7 +118,7 @@
   }
 
   async function loadVisits(){
-    const res = await fetch(`${BASE_URL}APIs/anc/list_visits.php?client=${encodeURIComponent(CLIENT_ID)}`);
+    const res = await fetch(`../phplist_visits.php?client=${encodeURIComponent(CLIENT_ID)}`);
     const data = await res.json().catch(()=>({visits:[]}));
     const tbody = document.getElementById('visit-rows'); tbody.innerHTML = '';
     (data.visits||[]).forEach(v=>{
@@ -138,7 +138,7 @@
   }
 
   async function loadOneVisit(id){
-    const res = await fetch(`${BASE_URL}APIs/anc/get_visit.php?id=${id}`);
+    const res = await fetch(`../php/get_visit.php?id=${id}`);
     const v = await res.json().catch(()=>null);
     if (!v) return;
     visitIdEl.value = v.id || '';

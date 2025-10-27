@@ -1,7 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <?php
+$client_id = isset($_GET['client_id']) ? (int)$_GET['client_id'] : 0;
+$_SESSION['last_client_id'] = $client_id; // add this line
+
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
 session_start();
+
 
 if (!$_SESSION['valid_user']) {
 	header("Location: ../login.php");
@@ -255,93 +262,130 @@ include __DIR__ . '/php/fun-opd.php';
 
 							<div class="nav-link mb-1 p-2 text-center"><?php was_here(); ?></div>
 
-							<!-- Keep consultation (OPD) if you still use it -->
+							<!-- New: Patient Details -->
+							<button class="nav-link mb-1 active" id="tab-patient-tab" data-bs-toggle="pill"
+								data-bs-target="#tab-patient" type="button" role="tab" aria-controls="tab-patient"
+								aria-selected="true">
+								Patient Details
+							</button>
+
+							<!-- Consultation (ANC visit header + sub-sections) -->
 							<button class="nav-link mb-1" id="tab-consultation-tab" data-bs-toggle="pill"
 								data-bs-target="#tab-consultation" type="button" role="tab"
 								aria-controls="tab-consultation" aria-selected="false">
-								Consultation (drugs, acts, diag)
+								Consultation (ANC)
 							</button>
 
-							<!-- Pregnancy summary stays separate -->
-							<button class="nav-link mb-1" id="tab-pregnancy-tab" data-bs-toggle="pill"
-								data-bs-target="#tab-pregnancy" type="button" role="tab" aria-controls="tab-pregnancy"
+							<!-- Investigations (Woman & Partner) -->
+							<button class="nav-link mb-1" id="tab-investigation-tab" data-bs-toggle="pill"
+								data-bs-target="#tab-investigation" type="button" role="tab"
+								aria-controls="tab-investigation" aria-selected="false">
+								Investigation
+							</button>
+
+							<!-- Treatment / Medication administration -->
+							<button class="nav-link mb-1" id="tab-treatment-tab" data-bs-toggle="pill"
+								data-bs-target="#tab-treatment" type="button" role="tab" aria-controls="tab-treatment"
 								aria-selected="false">
-								Pregnancy Summary
+								Treatment
 							</button>
 
-							<!-- NEW: one combined page -->
-							<button class="nav-link mb-1 active" id="tab-followup-tab" data-bs-toggle="pill"
+							<!-- Consumables (Woman & Partner) -->
+							<button class="nav-link mb-1" id="tab-consumables-tab" data-bs-toggle="pill"
+								data-bs-target="#tab-consumables" type="button" role="tab"
+								aria-controls="tab-consumables" aria-selected="false">
+								Consumables
+							</button>
+
+							<!-- Follow-up (includes ultrasound, vitals, lab panel, education) -->
+							<button class="nav-link mb-1" id="tab-followup-tab" data-bs-toggle="pill"
 								data-bs-target="#tab-followup" type="button" role="tab" aria-controls="tab-followup"
-								aria-selected="true">
+								aria-selected="false">
 								Follow-up
 							</button>
 
-							<!-- Keep these separate if you want -->
+							<!-- Vaccination -->
 							<button class="nav-link mb-1" id="tab-vaccination-tab" data-bs-toggle="pill"
 								data-bs-target="#tab-vaccination" type="button" role="tab"
 								aria-controls="tab-vaccination" aria-selected="false">
 								TD Vaccination
 							</button>
 
-							<button class="nav-link mb-1" id="tab-danger-tab" data-bs-toggle="pill"
-								data-bs-target="#tab-danger" type="button" role="tab" aria-controls="tab-danger"
+							<!-- Final Diagnosis -->
+							<button class="nav-link mb-1" id="tab-finaldx-tab" data-bs-toggle="pill"
+								data-bs-target="#tab-finaldx" type="button" role="tab" aria-controls="tab-finaldx"
 								aria-selected="false">
-								Danger Signs
+								Final Diagnosis
 							</button>
 
+							<!-- Discharge -->
 							<button class="nav-link mb-1" id="tab-discharge-tab" data-bs-toggle="pill"
 								data-bs-target="#tab-discharge" type="button" role="tab" aria-controls="tab-discharge"
 								aria-selected="false">
 								Discharge / Outcome
 							</button>
-
-							<button class="nav-link mb-1" id="tab-previous-tab" data-bs-toggle="pill"
-								data-bs-target="#tab-previous" type="button" role="tab" aria-controls="tab-previous"
-								aria-selected="false">
-								Previous Pregnancies
-							</button>
 						</div>
 
 						<!-- CONTENT PANE -->
 						<div class="tab-content ms-3 bg-white p-2 rounded" id="v-pills-tabContent" style="width:78%;">
+
+							<!-- Patient Details -->
+							<div class="tab-pane fade show active" id="tab-patient" role="tabpanel"
+								aria-labelledby="tab-patient-tab">
+								<?php require_once '../anc/sections/patient_details.php'; ?>
+							</div>
+
+							<!-- Consultation (ANC) -->
 							<div class="tab-pane fade" id="tab-consultation" role="tabpanel"
 								aria-labelledby="tab-consultation-tab">
-								<?php require_once __DIR__ . '/../app/views/manage_consult.php'; ?>
+								<?php require_once '../anc/sections/consultation.php'; ?>
 							</div>
 
-							<div class="tab-pane fade" id="tab-pregnancy" role="tabpanel"
-								aria-labelledby="tab-pregnancy-tab">
-								<?php require_once '../anc/sections/anc_pregnancy_summary.php'; ?>
+							<!-- Investigation -->
+							<div class="tab-pane fade" id="tab-investigation" role="tabpanel"
+								aria-labelledby="tab-investigation-tab">
+								<?php require_once '../anc/sections/investigation.php'; ?>
 							</div>
 
-							<!-- NEW combined page include -->
-							<div class="tab-pane fade show active" id="tab-followup" role="tabpanel"
+							<!-- Treatment -->
+							<div class="tab-pane fade" id="tab-treatment" role="tabpanel"
+								aria-labelledby="tab-treatment-tab">
+								<?php require_once '../anc/sections/treatment.php'; ?>
+							</div>
+
+							<!-- Consumables -->
+							<div class="tab-pane fade" id="tab-consumables" role="tabpanel"
+								aria-labelledby="tab-consumables-tab">
+								<?php require_once '../anc/sections/consumables.php'; ?>
+							</div>
+
+							<!-- Follow-up -->
+							<div class="tab-pane fade" id="tab-followup" role="tabpanel"
 								aria-labelledby="tab-followup-tab">
-								<?php require_once '../anc/sections/anc_followup.php'; ?>
+								<?php require_once '../anc/sections/followup.php'; ?>
 							</div>
 
+							<!-- Vaccination -->
 							<div class="tab-pane fade" id="tab-vaccination" role="tabpanel"
 								aria-labelledby="tab-vaccination-tab">
-								<?php require_once '../anc/sections/anc_vaccination_td.php'; ?>
+								<?php require_once '../anc/sections/vaccination.php'; ?>
 							</div>
 
-							<div class="tab-pane fade" id="tab-danger" role="tabpanel" aria-labelledby="tab-danger-tab">
-								<?php require_once '../anc/sections/anc_danger_signs.php'; ?>
+							<!-- Final Diagnosis -->
+							<div class="tab-pane fade" id="tab-finaldx" role="tabpanel"
+								aria-labelledby="tab-finaldx-tab">
+								<?php require_once '../anc/sections/final_diagnosis.php'; ?>
 							</div>
 
+							<!-- Discharge -->
 							<div class="tab-pane fade" id="tab-discharge" role="tabpanel"
 								aria-labelledby="tab-discharge-tab">
-								<?php require_once '../anc/sections/anc_discharge.php'; ?>
+								<?php require_once '../anc/sections/discharge.php'; ?>
 							</div>
 
-							<div class="tab-pane fade" id="tab-previous" role="tabpanel"
-								aria-labelledby="tab-previous-tab">
-								<?php require_once '../anc/details_information_previous_pregnancies.php'; ?>
-							</div>
 						</div>
-
-
 					</div>
+
 				</div>
 			</div><!-- row -->
 		</div>
@@ -353,6 +397,8 @@ include __DIR__ . '/php/fun-opd.php';
 <script src="../app/views/js/manage_orders.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+	// Define CLIENT_ID from PHP
+	const CLIENT_ID = <?php echo json_encode($client_id); ?>;
 	document.addEventListener('DOMContentLoaded', function () {
 		const tabButtons = document.querySelectorAll('#v-pills-tab button');
 		const tabContent = document.getElementById('v-pills-tabContent');

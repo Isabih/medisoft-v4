@@ -1,0 +1,207 @@
+<?php require_once __DIR__ . '/_common.php'; ?>
+<link rel="stylesheet" href="../anc/assets/css/anc.css">
+<script src="../anc/assets/js/anc.js"></script>
+
+<div class="anc-guard-container"></div>
+
+<div class="card anc-card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>ANC Follow-up</span>
+    <button class="btn btn-sm btn-light anc-refresh" onclick="loadFollowups()">Refresh</button>
+  </div>
+  <div class="card-body two-col">
+
+    <div class="table-responsive">
+      <table class="table table-sm table-striped">
+        <thead><tr><th>#</th><th>Visit Type</th><th>Visit</th><th>Date</th><th>Rendezvous</th><th>Risky</th><th></th></tr></thead>
+        <tbody id="tbl-followups"></tbody>
+      </table>
+    </div>
+
+    <form id="form-followup" class="mt-2">
+      <input type="hidden" name="consultation_id">
+      <div class="row">
+        <div class="col-md-6"><label class="form-label">Visit Type*</label>
+          <select name="visit_type" class="form-select" required>
+            <option>Routine ANC Checkup (Standard)</option>
+            <option>Visit Due to Health Concern (Non-standard)</option>
+            <option>Continuing Care Visit (Non-standard)</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">If Health Concern, details</label>
+          <textarea name="health_concern_details" class="form-control"></textarea>
+        </div>
+        <div class="col-md-6"><label class="form-label">Visit*</label>
+          <select name="visit_label" class="form-select" required>
+            <option>First Visit</option><option>Second Visit</option><option>Third Visit</option><option>Fourth Visit</option>
+            <option>Fifth Visit</option><option>Sixth Visit</option><option>Seventh Visit</option><option>Eighth Visit</option>
+          </select>
+        </div>
+        <div class="col-md-6"><label class="form-label">Follow-up Date*</label><input type="date" name="followup_date" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Rendezvous*</label><input type="datetime-local" name="rendezvous" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Practitioner</label><input name="practitioner" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label">Practitioner Name</label><input name="practitioner_name" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label">Consultation Type</label><input name="consultation_type" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label">Is pregnancy risky?*</label><select name="is_risky" class="form-select"><option>Yes</option><option>No</option></select></div>
+      </div>
+      <button class="btn btn-primary mt-2" type="submit">Add Follow-up</button>
+    </form>
+  </div>
+</div>
+
+<!-- Antenatal Consultation / Ultrasound -->
+<div class="card anc-card mt-3">
+  <div class="card-header">Antenatal Consultation (Ultrasound)</div>
+  <div class="card-body two-col">
+    <form id="form-ultrasound">
+      <input type="hidden" name="consultation_id">
+      <div class="row">
+        <div class="col-md-6"><label class="form-label">LMP</label><input type="date" name="lmp" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label">EDD</label><input type="date" name="edd" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label">Pregnancy Week(s)</label><input name="pregnancy_weeks" class="form-control" placeholder="e.g., 32w + 4d"></div>
+        <div class="col-md-6"><label class="form-label">Ultrasound</label><select name="ultrasound" class="form-select"><option>Yes</option><option>No</option></select></div>
+        <div class="col-md-12"><label class="form-label">Ultrasound Results</label><textarea name="ultrasound_results" class="form-control" rows="3"></textarea></div>
+        <div class="col-md-6"><label class="form-label">Pregnancy location</label>
+          <select name="preg_location" class="form-select"><option>Intrauterine</option><option>Ectopic</option><option>Not Visualized</option></select>
+        </div>
+        <div class="col-md-6"><label class="form-label">Fetal heart activity</label><select name="fhr_present" class="form-select"><option>Yes</option><option>No</option></select></div>
+        <div class="col-md-12"><label class="form-label">If Yes, specify FHR</label><input name="fhr_value" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label">Number of fetuses</label><input type="number" name="fetuses_count" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label">Fetal presentation</label>
+          <select name="fetal_presentation" class="form-select"><option>Cephalic</option><option>Breech</option><option>Transverse</option><option>Oblique</option></select>
+        </div>
+        <div class="col-md-6"><label class="form-label">Placental location</label>
+          <select name="placental_location" class="form-select"><option>Fundal</option><option>Anterior</option><option>Posterior</option><option>Low-lying</option><option>Placenta previa</option></select>
+        </div>
+        <div class="col-md-6"><label class="form-label">Estimated Fetal Weight</label><input name="estimated_fetal_weight" class="form-control" placeholder="e.g., 2800 g"></div>
+        <div class="col-md-6"><label class="form-label">Crown rump length</label><input name="crown_rump_length" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label">Amniotic fluid Index (cm)</label><input type="number" step="0.1" name="afi_cm" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label">Estimated Gestational age</label><input name="est_gest_age" class="form-control" placeholder="e.g., 32w + 4d"></div>
+        <div class="col-md-6"><label class="form-label">Ultrasound Due date (EDD)</label><input type="date" name="ultrasound_edd" class="form-control"></div>
+      </div>
+      <button class="btn btn-primary mt-2" type="submit">Save Ultrasound</button>
+    </form>
+  </div>
+</div>
+
+<!-- Vitals -->
+<div class="card anc-card mt-3">
+  <div class="card-header">Vital signs</div>
+  <div class="card-body two-col">
+    <form id="form-vitals">
+      <input type="hidden" name="consultation_id">
+      <div class="row">
+        <div class="col-md-4"><label class="form-label">Temperature*</label><input type="number" step="0.1" name="temperature" class="form-control" required></div>
+        <div class="col-md-4"><label class="form-label">Height (cm)*</label><input type="number" step="0.1" name="height_cm" class="form-control" required></div>
+        <div class="col-md-4"><label class="form-label">Weight (kg)*</label><input type="number" step="0.1" name="weight_kg" class="form-control" required></div>
+        <div class="col-md-4"><label class="form-label">BMI*</label><input type="number" step="0.1" name="bmi" class="form-control" required></div>
+        <div class="col-md-4"><label class="form-label">BMI Status</label><input name="bmi_status" class="form-control"></div>
+        <div class="col-md-4"><label class="form-label">MUAC (cm)*</label><input type="number" step="0.1" name="muac_cm" class="form-control" required></div>
+        <div class="col-md-4"><label class="form-label">Respiratory Rate*</label><input type="number" name="rr" class="form-control" required></div>
+        <div class="col-md-4"><label class="form-label">Heart Rate*</label><input type="number" name="hr" class="form-control" required></div>
+        <div class="col-md-4"><label class="form-label">Blood Pressure (mm Hg)*</label><input name="bp" class="form-control" required placeholder="120/80"></div>
+        <div class="col-md-4"><label class="form-label">Blood Pressure Status</label><input name="bp_status" class="form-control"></div>
+        <div class="col-md-4"><label class="form-label">Fundal Height (cm)*</label><input type="number" step="0.1" name="fundal_height_cm" class="form-control" required></div>
+        <div class="col-md-4"><label class="form-label">Fetal Presentation*</label><input name="fetal_presentation" class="form-control" required></div>
+        <div class="col-md-4"><label class="form-label">Fetal heart beat (b/min)*</label><input type="number" name="fetal_heartbeat_bpm" class="form-control" required></div>
+        <div class="col-md-4"><label class="form-label">Fetal movement*</label><input name="fetal_movement" class="form-control" required></div>
+      </div>
+      <button class="btn btn-primary mt-2" type="submit">Save Vitals</button>
+    </form>
+  </div>
+</div>
+
+<!-- Lab panel -->
+<div class="card anc-card mt-3">
+  <div class="card-header">Laboratory Exam (Panel)</div>
+  <div class="card-body two-col">
+    <form id="form-lab-panel">
+      <input type="hidden" name="consultation_id">
+      <div class="row">
+        <?php
+          $cols = [
+            'glucosuria','albuminuria','hiv_mother','rpr_mother','hepatitis_b','rbc','ecbu','gs_rhesus','hemoglobin','malaria',
+            'hiv_father','rpr_father','hepatitis_c','wbc','glycemia','platelets'
+          ];
+          foreach($cols as $c){
+            echo '<div class="col-md-6"><label class="form-label">'.ucwords(str_replace('_',' ', $c)).'</label><input name="'.$c.'" class="form-control"></div>';
+          }
+        ?>
+        <div class="col-md-12"><label class="form-label">Additional Information</label><textarea name="additional_info" class="form-control"></textarea></div>
+      </div>
+      <button class="btn btn-primary mt-2" type="submit">Save Lab Panel</button>
+    </form>
+  </div>
+</div>
+
+<!-- Preventive Measures + Health Education -->
+<div class="card anc-card mt-3">
+  <div class="card-header">Preventive Measures & Health Education</div>
+  <div class="card-body two-col">
+    <form id="form-prevent-edu">
+      <input type="hidden" name="consultation_id">
+      <div class="row">
+        <?php
+          $yesno = '<option>No</option><option>Yes</option>';
+          $yn_fields = ['iron_folic','mebendazole','uti_treatment','mms','calcium','mosquito_net'];
+          foreach($yn_fields as $f){
+            echo '<div class="col-md-4"><label class="form-label">'.ucwords(str_replace('_',' ', $f)).'</label><select name="'.$f.'" class="form-select">'.$yesno.'</select></div>';
+          }
+        ?>
+        <div class="col-md-4"><label class="form-label">Visit Completed</label><select name="visit_completed" class="form-select"><option value="0">No</option><option value="1">Yes</option></select></div>
+      </div>
+
+      <div class="form-section-title">Health Education (check all that apply)</div>
+      <div class="row">
+        <?php
+          $edus = [
+            'edu_family_planning'=>'Family planning',
+            'edu_ppfp'=>'Post partum family planning',
+            'edu_malaria_prevention'=>'Malaria Prevention',
+            'edu_hiv_prevention'=>'HIV Prevention',
+            'edu_nutrition'=>'Nutrition',
+            'edu_birth_preparedness'=>'Birth Preparedness',
+            'edu_anc_calendar'=>'ANC Calendar',
+            'edu_preg_complications'=>'Pregnancy complications',
+            'edu_danger_signs'=>'Danger signs',
+            'edu_mental_health'=>'Mental health',
+            'edu_avoid_violence'=>'Avoid domestic violence',
+            'edu_avoid_tobacco_alcohol_meds'=>'Avoid tobacco, alcohol & non-prescribed meds',
+            'edu_caffeine'=>'Caffeine prevention',
+            'edu_hygiene'=>'Hygiene'
+          ];
+          foreach($edus as $k=>$label){
+            echo '<div class="col-md-6 form-check"><input class="form-check-input" type="checkbox" name="'.$k.'" id="'.$k.'"><label class="form-check-label" for="'.$k.'">'.$label.'</label></div>';
+          }
+        ?>
+        <div class="col-md-6 form-check"><input class="form-check-input" type="checkbox" name="vital_signs_fetched" id="vital_signs_fetched"><label class="form-check-label" for="vital_signs_fetched">Vital Signs Fetched</label></div>
+      </div>
+
+      <button class="btn btn-primary mt-2" type="submit">Save Preventive & Education</button>
+    </form>
+  </div>
+</div>
+
+<script>
+$(function(){
+  ancGuardPatientDetails(()=>{});
+  $('input[name=consultation_id]').val(ancGetConsultationId()||'');
+  ancBindForm('form-followup','anc_followup');
+  ancBindForm('form-ultrasound','anc_ultrasound');
+  ancBindForm('form-vitals','anc_vitals');
+  ancBindForm('form-lab-panel','anc_lab_panel');
+  ancBindForm('form-prevent-edu','anc_prevention_education');
+  loadFollowups();
+});
+
+function loadFollowups(){
+  const filters = {patient_id: ancGetPatientId()};
+  const cid = ancGetConsultationId(); if(cid) filters.consultation_id = cid;
+  ancList('anc_followup', filters, function(err, rows){
+    if(err){ alert(err); return; }
+    const cols = ['anc_followup_id','visit_type','visit_label','followup_date','rendezvous','is_risky'];
+    ancRenderRows($('#tbl-followups'), rows, cols, 'anc_followup_id', 'anc_followup');
+  });
+}
+</script>
