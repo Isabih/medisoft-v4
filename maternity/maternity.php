@@ -220,7 +220,7 @@ include 'php/fun-opd.php';
                 type="button" role="tab" aria-controls="v-discharge" aria-selected="false">
                 Discharge
               </button>
-              
+
 
               <div id="fpFeedFeedback" class="mini-feedback mt-2"></div>
             </div>
@@ -521,22 +521,30 @@ include 'php/fun-opd.php';
     const cancelBtn = document.getElementById('cancelNewbornFormBtn');
     const tableBody = document.getElementById('newbornTableBody');
     const patientId = document.getElementById('patient_id').value.trim();
-    let editingId = null; // 🆕 track current edit
+    let editingId = null; // Track record being edited
 
+    // --- Load newborn records ---
     async function loadNewborns() {
       if (!patientId) return;
-      const res = await fetch(`../labour-guide/fetch_newborns.php?patient_id=${patientId}`);
-      const data = await res.json();
 
-      if (data.status === 'success') {
-        tableBody.innerHTML = '';
-        data.data.forEach((nb, i) => {
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
+      try {
+        const res = await fetch(`../labour-guide/fetch_newborns.php?patient_id=${patientId}`);
+        const data = await res.json();
+
+        if (data.status === 'success') {
+          tableBody.innerHTML = '';
+
+          data.data.forEach((nb, i) => {
+            // Map numeric values to text if needed
+            const sexText = nb.newborn_sex_text ?? (nb.newborn_sex == 1 ? 'Female' : nb.newborn_sex == 2 ? 'Male' : '');
+            const stateText = nb.newborn_state_text ?? (nb.newborn_state == 1 ? 'Alive' : nb.newborn_state == 2 ? 'Stillborn' : '');
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
           <td>${i + 1}</td>
           <td>${nb.newborn_names || ''}</td>
-          <td>${nb.newborn_sex || ''}</td>
-          <td>${nb.newborn_state || ''}</td>
+          <td>${sexText}</td>
+          <td>${stateText}</td>
           <td>${nb.newborn_height_cm || ''}</td>
           <td>${nb.newborn_weight_kg || ''}</td>
           <td>
@@ -544,13 +552,19 @@ include 'php/fun-opd.php';
             <button class="btn btn-sm btn-danger delete-btn" data-id="${nb.id}">Delete</button>
           </td>
         `;
-          tableBody.appendChild(tr);
-        });
-      }
+            tableBody.appendChild(tr);
+          });
 
-      attachRowActions();
+          attachRowActions();
+        }
+      } catch (err) {
+        console.error('Error loading newborns:', err);
+      }
     }
 
+
+
+    // --- Attach edit/delete button actions ---
     function attachRowActions() {
       tableBody.querySelectorAll('.edit-btn').forEach(btn =>
         btn.addEventListener('click', () => editRecord(btn.dataset.id))
@@ -560,103 +574,177 @@ include 'php/fun-opd.php';
       );
     }
 
-    // 🟢 Edit
-    // 🟢 Edit existing newborn
+    // --- Edit a record ---
     async function editRecord(id) {
-      const res = await fetch(`../labour-guide/fetch_newborns.php?patient_id=${patientId}`);
-      const all = await res.json();
-      console.log(all.data);
+      try {
+        const res = await fetch(`../labour-guide/fetch_newborns.php?patient_id=${patientId}`);
+        const all = await res.json();
+        const record = all.data.find(r => r.id == id);
+        if (!record) return;
 
-      const record = all.data.find(r => r.id == id);
-      if (!record) return;
+        editingId = id;
 
-      // Map returned field names -> your form data-field names
-      const fieldMap = {
-        newbonrn_patient_name: 'patient_name',
-        newborn_names: 'names',
-        newborn_sex: 'sex',
-        newborn_state: 'state_newborn',
-        newborn_height_cm: 'height',
-        newborn_weight_kg: 'weight'
-      };
+        // Map PHP keys to form data-field attributes
+        const fieldMap = {
+          date_time_delivery: 'date_time_delivery',
+          newborn_names: 'names',
+          newborn_sex: 'sex',
+          newborn_state: 'state_newborn',
+          newborn_height_cm: 'height',
+          newborn_weight_kg: 'weight',
+          apgar_1: 'apgar_1',
+          apgar_5: 'apgar_5',
+          apgar_10: 'apgar_10',
+          outcome_newborn: 'outcome_newborn',
+          skin_after_birth: 'skin_after_birth',
+          resuscitation_action: 'resuscitation_action',
+          resuscitation_cry_5: 'resuscitation_cry_5',
+          congenital_malformation: 'congenital_malformation',
+          specification_malformation: 'specification_malformation',
+          cleft_palate: 'cleft_palate',
+          breast_fed_1hour: 'breast_fed_1hour',
+          vit_k_delivery: 'vit_k_delivery',
+          observation_24: 'observation_24',
+          cry_birth: 'cry_birth',
+          condition_birth: 'condition_birth',
+          death_within_30: 'death_within_30'
+        };
 
-      editingId = id;
+        document.querySelectorAll('#newbornForm [data-field]').forEach(el => {
+          const field = el.getAttribute('data-field');
+          const sourceKey = Object.keys(fieldMap).find(k => fieldMap[k] === field) || field;
+          let value = record[sourceKey] ?? '';
 
-      document.querySelectorAll('#newbornForm [data-field]').forEach(el => {
-        const field = el.getAttribute('data-field');
+          // Correctly format datetime for datetime-local input
+          if (field === 'date_time_delivery' && value) {
+            // value from DB is like "2025-10-28 14:30:00"
+            value = value.split('.')[0].replace(' ', 'T').slice(0, 16); // "2025-10-28T14:30"
+          }
 
-        // Find which field in the API matches this data-field
-        const sourceKey =
-          Object.keys(fieldMap).find(k => fieldMap[k] === field) || field;
+          // Convert weight to grams for the form if needed
+          if (field === 'weight' && value) value = value * 1000;
 
-        el.value = record[sourceKey] ?? '';
-      });
+          el.value = value;
+        });
 
-      saveBtn.innerHTML = '<i class="bi bi-save"></i> Update Record';
-      showFormBtn.disabled = true;
-      formCard.style.display = 'block';
+        handleConditionalFields(record); // existing conditional logic
+        saveBtn.innerHTML = '<i class="bi bi-save"></i> Update Record';
+        showFormBtn.disabled = true;
+        formCard.style.display = 'block';
+
+      } catch (err) {
+        console.error('Error editing record:', err);
+      }
     }
 
 
-
-    // 🟢 Delete
+    // --- Delete a record ---
     async function deleteRecord(id) {
       if (!confirm('Are you sure you want to delete this newborn record?')) return;
-      const res = await fetch('../labour-guide/save_newborn_details.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'delete_record', id })
-      });
-      const response = await res.json();
-      if (response.status === 'success') loadNewborns();
+      try {
+        const res = await fetch('../labour-guide/save_newborn_details.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'delete_record', id })
+        });
+        const response = await res.json();
+        if (response.status === 'success') loadNewborns();
+        else alert('Error deleting record: ' + response.message);
+      } catch (err) {
+        console.error('Error deleting record:', err);
+      }
     }
 
-    // 🟢 Save or Update
+    // --- Save or update a record ---
     saveBtn.addEventListener('click', async () => {
       const data = {};
       document.querySelectorAll('#newbornForm [data-field]').forEach(el => {
-        data[el.getAttribute('data-field')] = el.value;
+        data[el.getAttribute('data-field')] = el.value || null; // Allow nulls
       });
+
+      // Convert weight to kg for DB if filled
+      if (data.weight) data.weight = parseFloat(data.weight) / 1000;
 
       const payload = editingId
         ? { action: 'update_record', id: editingId, data }
         : { action: 'save_new_record', patient_id: patientId, data };
 
-      const res = await fetch('../labour-guide/save_newborn_details.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-
-      const response = await res.json();
-      if (response.status === 'success') {
-        await loadNewborns();
-        document.getElementById('newbornForm').reset();
-        formCard.style.display = 'none';
-        showFormBtn.disabled = false;
-        editingId = null;
-        saveBtn.innerHTML = '<i class="bi bi-save"></i> Save Record';
-      } else {
-        alert('Error: ' + response.message);
+      try {
+        const res = await fetch('../labour-guide/save_newborn_details.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const response = await res.json();
+        if (response.status === 'success') {
+          await loadNewborns();
+          resetForm();
+        } else {
+          alert('Error: ' + response.message);
+        }
+      } catch (err) {
+        console.error('Error saving record:', err);
       }
     });
 
-    cancelBtn.addEventListener('click', () => {
+    // --- Cancel editing ---
+    cancelBtn.addEventListener('click', resetForm);
+
+    function resetForm() {
       editingId = null;
       document.getElementById('newbornForm').reset();
       formCard.style.display = 'none';
       showFormBtn.disabled = false;
       saveBtn.innerHTML = '<i class="bi bi-save"></i> Save Record';
-    });
+    }
 
+    // --- Show form for new record ---
     showFormBtn.addEventListener('click', () => {
       formCard.style.display = 'block';
       showFormBtn.disabled = true;
     });
 
+    // --- Handle conditional fields visibility ---
+    function handleConditionalFields(record = {}) {
+      // Map newborn_state numeric values to labels
+      const stateMap = { 1: 'Alive', 2: 'Stillborn' };
+      const state = stateMap[record.newborn_state] || '';
+
+      // Show/hide containers based on newborn_state
+      document.getElementById('conditionAtBirthContainer').style.display = (state === 'Alive') ? 'block' : 'none';
+      document.getElementById('deathWithin30MinContainer').style.display = (state === 'Stillborn') ? 'block' : 'none';
+
+      // Show/hide congenitalSpecifyContainer based on congenital_malformation
+      const congenitalYes = record.congenital_malformation === 1;
+      document.getElementById('congenitalSpecifyContainer').style.display = congenitalYes ? 'block' : 'none';
+
+      // List of other yes/no fields and their containers (update with your actual container IDs)
+      const yesNoFields = [
+        { field: 'skin_after_birth', container: 'skinAfterBirthContainer' },
+        { field: 'cry_birth', container: 'cryAtBirthContainer' },
+        { field: 'resuscitation_action', container: 'resuscitationActionContainer' },
+        { field: 'resuscitation_cry_5', container: 'resuscitationCry5Container' },
+        { field: 'breast_fed_1hour', container: 'breastFed1hrContainer' },
+        { field: 'vit_k_delivery', container: 'vitKDeliveryContainer' },
+        { field: 'observation_24', container: 'observation24Container' },
+        { field: 'death_within_30', container: 'deathWithin30Container' } // if applicable
+      ];
+
+      yesNoFields.forEach(item => {
+        const value = record[item.field] === 1; // true if yes
+        const el = document.getElementById(item.container);
+        if (el) {
+          el.style.display = value ? 'block' : 'none';
+        }
+      });
+    }
+
+
+    // --- Initial load ---
     loadNewborns();
   });
 </script>
+
 
 
 
