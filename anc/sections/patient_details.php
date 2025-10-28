@@ -12,27 +12,52 @@ $patient_id = get_patient_id();
 <div class="card anc-card">
   <div class="card-header d-flex justify-content-between align-items-center">
     <span>Patient Details</span>
-    <button class="btn btn-sm btn-light anc-refresh" onclick="loadAncPatientDetails()">Refresh</button>
+    <div class="d-flex gap-2">
+      <button class="btn btn-sm btn-light anc-refresh" onclick="refreshAncPd()" type="button">Refresh</button>
+    </div>
   </div>
   <div class="card-body two-col">
+    <?php if(!$patient_id){ ?>
+      <div class="alert alert-warning">
+        <strong>No patient selected.</strong> Please select a patient to start ANC.
+      </div>
+      <?php return; }
+    ?>
     <?php
       if($patient_id){
         // Fetch patient base info (read-only display)
-        $stmt = $pdo->prepare("SELECT patient_id, given_name, family_name, age, sex, tel FROM patients WHERE patient_id = ?");
+        $stmt = $pdo->prepare("SELECT patient_id, client_id, given_name, family_name, age, sex, tel,beneficiary FROM patients WHERE patient_id = ?");
         $stmt->execute([$patient_id]);
         $p = $stmt->fetch();
         if(!$p){
           echo '<div class="alert alert-danger">Patient not found in base table.</div>';
         } else {
+          // Try fetch UPID from upid_patients
+          $upid = '';
+          try {
+            $stmtU = $pdo->prepare("SELECT upid FROM upid_patients WHERE patient_id = ? LIMIT 1");
+            $stmtU->execute([$patient_id]);
+            $rowU = $stmtU->fetch();
+            if($rowU && !empty($rowU['upid'])){ $upid = $rowU['upid']; }
+          } catch (Exception $e) {
+            // silently ignore if table not available
+          }
+
+          $name = trim(($p['given_name'] ?? '').' '.($p['family_name'] ?? '').' '.($p['beneficiary'] ?? ''));
+          $name = $name !== '' ? $name : 'Not set';
+          $tel = ($p['tel'] ?? '') !== '' ? $p['tel'] : 'Not set';
+          $upidVal = $upid !== '' ? $upid : 'Not set';
+
           echo '<div class="row">';
-          echo '<div class="col-md-6"><div class="form-section-title">Core from patients</div>';
+          echo '<div class="col-md-6"><div class="form-section-title">Core Identifiers</div>';
           echo '<div class="mb-2"><label class="form-label">Patient ID</label><input class="form-control" value="'.h($p['patient_id']).'" readonly></div>';
-          $name = trim(($p['given_name'] ?? '').' '.($p['family_name'] ?? ''));
-          echo '<div class="mb-2"><label class="form-label">Patient Name</label><input class="form-control" value="'.h($name).'" readonly></div>';
-          echo '<div class="mb-2"><label class="form-label">Phone (patients.tel)</label><input class="form-control" value="'.h($p['tel']).'" readonly></div>';
+          echo '<div class="mb-2"><label class="form-label">Client ID</label><input class="form-control" value="'.h($p['client_id']).'" readonly></div>';
+          echo '<div class="mb-2"><label class="form-label">UPID</label><input class="form-control" value="'.h($upidVal).'" readonly></div>';
           echo '</div>';
-          echo '<div class="col-md-6"><div class="form-section-title">Residence (from patients)</div>';
-          echo '<div class="mb-2 small-note">District/Sector/Cell/Village stored in patients (IDs). Shown in other Medisoft views.</div>';
+
+          echo '<div class="col-md-6"><div class="form-section-title">Demographics</div>';
+          echo '<div class="mb-2"><label class="form-label">Patient Name</label><input class="form-control" value="'.h($name).'" readonly></div>';
+          echo '<div class="mb-2"><label class="form-label">Phone (patients.tel)</label><input class="form-control" value="'.h($tel).'" readonly></div>';
           echo '</div>';
           echo '</div>';
         }
@@ -40,98 +65,105 @@ $patient_id = get_patient_id();
     ?>
 
     <hr/>
-
-    <form id="form-anc-patient-details" class="two-col">
-      <input type="hidden" name="patient_id" value="<?= (int)$patient_id ?>">
-      <div class="row">
-        <div class="col-md-6">
-          <label class="form-label">UPID</label>
-          <input type="text" name="upid" class="form-control">
-        </div>
-        <div class="col-md-6">
-          <label class="form-label">Religion</label>
-          <input type="text" name="religion" class="form-control">
-        </div>
-
-        <div class="col-md-6">
-          <label class="form-label">Marital Status</label>
-          <select name="marital_status" class="form-select">
-            <option value="">-- Select --</option>
-            <option>Single</option><option>Married</option><option>Separated</option>
-            <option>Divorced</option><option>Cohabitant</option>
-          </select>
-        </div>
-        <div class="col-md-6">
-          <label class="form-label">Blood Group</label>
-          <select name="blood_group" class="form-select">
-            <option value="">-- Select --</option>
-            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
-            <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
-          </select>
-        </div>
-
-        <div class="col-md-6">
-          <label class="form-label">Phone Number (ANC)</label>
-          <input type="text" name="phone_number" class="form-control">
-        </div>
-
-        <div class="col-md-6">
-          <label class="form-label">Accompanied by partner</label>
-          <select name="accompanied_by_partner" class="form-select">
-            <option value="0">No</option>
-            <option value="1">Yes</option>
-          </select>
-        </div>
-
-        <div class="col-md-6">
-          <label class="form-label">Partner's Name</label>
-          <input type="text" name="partner_name" class="form-control">
-        </div>
-
-        <div class="col-md-6">
-          <label class="form-label">Visit Date</label>
-          <input type="date" name="visit_date" class="form-control" required>
-        </div>
-
-        <div class="col-md-6">
-          <label class="form-label">Invoiced</label>
-          <select name="invoiced" class="form-select"><option value="0">No</option><option value="1">Yes</option></select>
-        </div>
-        <div class="col-md-6">
-          <label class="form-label">Gravida (G)</label>
-          <input type="number" name="gravida" class="form-control" required>
-        </div>
-
-        <div class="col-md-6">
-          <label class="form-label">Number of abortions</label>
-          <input type="number" name="abortions" class="form-control" value="0">
-        </div>
-
-        <div class="col-md-6">
-          <label class="form-label">LMP Date</label>
-          <input type="date" name="lmp_date" class="form-control" required>
-        </div>
-
-        <div class="col-md-6">
-          <label class="form-label">EDD Date</label>
-          <input type="date" name="edd_date" class="form-control" required>
-        </div>
-      </div>
-
-      <div class="mt-3">
-        <button class="btn btn-primary" type="submit">Save Patient Details</button>
-      </div>
-    </form>
-
-    <hr/>
     <div class="form-section-title">Existing entries</div>
     <div class="table-responsive">
-      <table class="table table-sm table-striped">
+      <table class="table table-sm table-striped align-middle">
         <thead><tr>
-          <th>ID</th><th>Visit Date</th><th>Gravida</th><th>Abortions</th><th>Blood Group</th><th>Invoiced</th><th></th>
+          <th>ID</th><th>Visit Date</th><th>Gravida</th><th>Abortions</th><th>Blood Group</th><th>Marital</th><th>Religion</th><th>UPID</th><th>Phone</th><th class="text-end">Actions</th>
         </tr></thead>
         <tbody id="tbl-anc-patient-details-body"></tbody>
       </table>
+    </div>
+
+    <div class="mt-2">
+      <button class="btn btn-outline-primary" type="button" onclick="showAncPdForm('add')">Add New</button>
+    </div>
+
+    <div id="anc-pd-form-wrap" class="mt-3" style="display:none;">
+      <div class="form-section-title">Add / Edit Patient Details</div>
+      <form id="form-anc-patient-details" class="two-col">
+        <input type="hidden" name="anc_patient_details_id" value="">
+        <input type="hidden" name="patient_id" value="<?= (int)$patient_id ?>">
+        <div class="row">
+          <div class="col-md-6">
+            <label class="form-label">UPID</label>
+            <input type="text" name="upid" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Religion</label>
+            <input type="text" name="religion" class="form-control">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Marital Status</label>
+            <select name="marital_status" class="form-select">
+              <option value="">-- Select --</option>
+              <option>Single</option><option>Married</option><option>Separated</option>
+              <option>Divorced</option><option>Cohabitant</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Blood Group</label>
+            <select name="blood_group" class="form-select">
+              <option value="">-- Select --</option>
+              <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+              <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Phone Number (ANC)</label>
+            <input type="text" name="phone_number" class="form-control">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Accompanied by partner</label>
+            <select name="accompanied_by_partner" class="form-select">
+              <option value="1">Yes</option>
+              <option value="0">No</option>
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Partner's Name</label>
+            <input type="text" name="partner_name" class="form-control">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Visit Date</label>
+            <input type="date" name="visit_date" class="form-control" required>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Invoiced</label>
+            <select name="invoiced" class="form-select"><option value="0">No</option><option value="1">Yes</option></select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Gravida (G)</label>
+            <input type="number" name="gravida" class="form-control" required>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Number of abortions</label>
+            <input type="number" name="abortions" class="form-control" value="0">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">LMP Date</label>
+            <input type="date" name="lmp_date" class="form-control" required>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">EDD Date</label>
+            <input type="date" name="edd_date" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="mt-3 d-flex gap-2">
+          <button class="btn btn-primary" type="submit">Save</button>
+          <button class="btn btn-outline-secondary" type="button" onclick="hideAncPdForm()">Cancel</button>
+        </div>
+      </form>
     </div>
 
   </div>
@@ -146,8 +178,91 @@ $(function(){
 function loadAncPatientDetails(){
   ancList('anc_patient_details', {patient_id: ancGetPatientId()}, function(err, rows){
     if(err){ alert(err); return; }
-    const cols = ['anc_patient_details_id','visit_date','gravida','abortions','blood_group','invoiced'];
-    ancRenderRows($('#tbl-anc-patient-details-body'), rows, cols, 'anc_patient_details_id', 'anc_patient_details');
+    const $tb = $('#tbl-anc-patient-details-body').empty();
+    if(!rows || !rows.length){
+      $tb.append('<tr><td colspan="10"><em>No records</em></td></tr>');
+      return;
+    }
+    rows.forEach(r => {
+      const actions = `
+        <div class="d-flex justify-content-end gap-2">
+          <button class="btn btn-sm btn-outline-secondary" data-edit="${r.anc_patient_details_id}">Edit</button>
+          <button class="btn btn-sm btn-outline-danger" data-del="${r.anc_patient_details_id}">Delete</button>
+        </div>`;
+      $tb.append(`
+        <tr>
+          <td>${r.anc_patient_details_id}</td>
+          <td>${r.visit_date || ''}</td>
+          <td>${r.gravida || ''}</td>
+          <td>${r.abortions || ''}</td>
+          <td>${r.blood_group || ''}</td>
+          <td>${r.marital_status || ''}</td>
+          <td>${r.religion || ''}</td>
+          <td>${r.upid || ''}</td>
+          <td>${r.phone_number || ''}</td>
+          <td class="text-end">${actions}</td>
+        </tr>`);
+    });
+    // Bind actions
+    $tb.find('button[data-del]').on('click', function(){
+      const id = parseInt(this.getAttribute('data-del'),10);
+      if(confirm('Delete this record?')){
+        ancDelete('anc_patient_details', id, function(err){
+          if(err){ alert(err); return; }
+          loadAncPatientDetails();
+        });
+      }
+    });
+    $tb.find('button[data-edit]').on('click', function(){
+      const id = parseInt(this.getAttribute('data-edit'),10);
+      const row = rows.find(x => parseInt(x.anc_patient_details_id,10) === id);
+      if(row){ showAncPdForm('edit', row); }
+    });
   });
+}
+
+function refreshAncPd(){
+  hideAncPdForm();
+  loadAncPatientDetails();
+}
+
+function showAncPdForm(mode, row){
+  $('#anc-pd-form-wrap').show();
+  if(mode==='add'){
+    clearAncPdForm();
+  } else if (mode==='edit' && row){
+    fillAncPdForm(row);
+  }
+}
+
+function hideAncPdForm(){
+  $('#anc-pd-form-wrap').hide();
+  clearAncPdForm();
+}
+
+function clearAncPdForm(){
+  const $f = $('#form-anc-patient-details');
+  $f[0].reset();
+  $f.find('[name=anc_patient_details_id]').val('');
+  $f.find('[name=patient_id]').val(ancGetPatientId());
+}
+
+function fillAncPdForm(r){
+  const $f = $('#form-anc-patient-details');
+  $f.find('[name=anc_patient_details_id]').val(r.anc_patient_details_id||'');
+  $f.find('[name=patient_id]').val(ancGetPatientId());
+  $f.find('[name=upid]').val(r.upid||'');
+  $f.find('[name=religion]').val(r.religion||'');
+  $f.find('[name=marital_status]').val(r.marital_status||'');
+  $f.find('[name=blood_group]').val(r.blood_group||'');
+  $f.find('[name=phone_number]').val(r.phone_number||'');
+  $f.find('[name=accompanied_by_partner]').val(String(r.accompanied_by_partner ?? '0'));
+  $f.find('[name=partner_name]').val(r.partner_name||'');
+  $f.find('[name=visit_date]').val(r.visit_date||'');
+  $f.find('[name=invoiced]').val(String(r.invoiced ?? '0'));
+  $f.find('[name=gravida]').val(r.gravida||'');
+  $f.find('[name=abortions]').val(r.abortions||'0');
+  $f.find('[name=lmp_date]').val(r.lmp_date||'');
+  $f.find('[name=edd_date]').val(r.edd_date||'');
 }
 </script>

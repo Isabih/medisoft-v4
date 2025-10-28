@@ -78,7 +78,10 @@ list($table,$pk,$columns) = $resources[$resource];
 
 if($action === 'list'){
     $patient_id = isset($_GET['patient_id']) ? (int)$_GET['patient_id'] : 0;
-    if($patient_id<=0) err("patient_id required");
+    if($patient_id<=0) {
+        // Return empty list silently; UI will show friendly warnings when no patient is selected
+        ok([]);
+    }
     $sql = "SELECT * FROM `$table` WHERE patient_id = :pid";
     $params = [":pid"=>$patient_id];
     if(isset($_GET['consultation_id']) && $_GET['consultation_id']!==''){
@@ -129,6 +132,22 @@ elseif($action === 'save'){
         }
     }
 
+    // Normalize empty strings to NULL for DB columns that accept NULL (prevents ENUM '' errors)
+    foreach ($filtered as $k => $v) {
+        if ($v === '') { $filtered[$k] = null; }
+    }
+
+    // Set safe defaults when omitted (only if the column exists for this resource)
+    if (in_array('accompanied_by_partner', $columns, true) && !isset($filtered['accompanied_by_partner'])) {
+        $filtered['accompanied_by_partner'] = 0;
+    }
+    if (in_array('invoiced', $columns, true) && !isset($filtered['invoiced'])) {
+        $filtered['invoiced'] = 0;
+    }
+    if (in_array('abortions', $columns, true) && !isset($filtered['abortions'])) {
+        $filtered['abortions'] = 0;
+    }
+
     $id = isset($data[$pk]) ? (int)$data[$pk] : 0;
     if($id>0){
         // UPDATE
@@ -136,19 +155,42 @@ elseif($action === 'save'){
         $set = [];
         foreach($filtered as $c=>$v){ $set[] = "`$c` = :$c"; }
         $sql = "UPDATE `$table` SET " . implode(",", $set) . " WHERE `$pk` = :id";
-        $stmt = $pdo->prepare($sql);
-        $filtered['id'] = $id;
-        $stmt->execute($filtered);
+        try {
+            $stmt = $pdo->prepare($sql);
+            $filtered['id'] = $id;
+            $stmt->execute($filtered);
+        } catch (PDOException $e) {
+            err("DB update failed: ".$e->getMessage());
+        }
         ok(["updated"=>$id]);
     }else{
         // INSERT
         if(!isset($filtered['patient_id'])) err("patient_id required");
+        // Validate required fields for this resource to avoid DB 500s
+        if ($resource === 'anc_patient_details') {
+            $required = ['visit_date','gravida','lmp_date','edd_date'];
+            foreach ($required as $rf) {
+                if (!isset($filtered[$rf]) || $filtered[$rf] === null || $filtered[$rf] === '') {
+                    err("Missing required field: $rf");
+                }
+            }
+            // Cast numeric fields
+            $filtered['patient_id'] = (int)$filtered['patient_id'];
+            if (isset($filtered['gravida'])) $filtered['gravida'] = (int)$filtered['gravida'];
+            if (isset($filtered['abortions'])) $filtered['abortions'] = (int)$filtered['abortions'];
+            if (isset($filtered['accompanied_by_partner'])) $filtered['accompanied_by_partner'] = (int)$filtered['accompanied_by_partner'];
+            if (isset($filtered['invoiced'])) $filtered['invoiced'] = (int)$filtered['invoiced'];
+        }
         $fields = array_keys($filtered);
         $placeholders = array_map(fn($c)=>":$c", $fields);
         $sql = "INSERT INTO `$table` (`" . implode("`,`", $fields) . "`) VALUES (" . implode(",", $placeholders) . ")";
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute($filtered);
-        $newId = (int)$pdo->lastInsertId();
+        try {
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute($filtered);
+            $newId = (int)$pdo->lastInsertId();
+        } catch (PDOException $e) {
+            err("DB insert failed: ".$e->getMessage());
+        }
         ok(["inserted"=>$newId, "pk"=>$pk]);
     }
 }
