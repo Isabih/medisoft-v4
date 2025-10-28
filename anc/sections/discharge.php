@@ -10,7 +10,7 @@
     <form id="form-discharge">
       <div class="row">
         <div class="col-md-6"><label class="form-label">Patient Status</label>
-          <select name="status" class="form-select">
+          <select name="status" class="form-control">
             <option>Discharged</option><option>Following</option><option>OnAntiretrovirals</option><option>PatientCured</option>
             <option>PatientDefaulted</option><option>PatientDied</option><option>PatientTransferredOut</option><option>PatientLostFollowUp</option>
           </select>
