@@ -17,6 +17,9 @@ require_once __DIR__ . '/_common.php';
   <div class="card-body">
 
     <h6 class="form-section-title">Woman's Lab Tests (table)</h6>
+    <div class="mb-2">
+      <label class="form-check-label me-2"><input type="checkbox" class="form-check-input" id="lab-show-all"> Show all visits (ignore active visit filter)</label>
+    </div>
     <div class="table-responsive">
       <table class="table table-sm table-striped">
         <thead><tr><th>#</th><th>Code</th><th>Name</th><th>Reason</th><th>Requested At</th><th>Billable</th><th>Test Requested</th><th>Invoiced</th><th></th></tr></thead>
@@ -45,6 +48,9 @@ require_once __DIR__ . '/_common.php';
     <hr/>
 
     <h6 class="form-section-title">Partner's Lab Tests (table)</h6>
+    <div class="mb-2">
+      <label class="form-check-label me-2"><input type="checkbox" class="form-check-input" id="lab-show-all-partner"> Show all visits (ignore active visit filter)</label>
+    </div>
     <div class="table-responsive">
       <table class="table table-sm table-striped">
         <thead><tr><th>#</th><th>Code</th><th>Name</th><th>Reason</th><th>Requested At</th><th>Billable</th><th>Test Requested</th><th>Invoiced</th><th></th></tr></thead>
@@ -73,6 +79,9 @@ require_once __DIR__ . '/_common.php';
     <hr/>
 
     <h6 class="form-section-title">Woman's Rapid Tests (table)</h6>
+    <div class="mb-2">
+      <label class="form-check-label me-2"><input type="checkbox" class="form-check-input" id="rapid-show-all"> Show all visits (ignore active visit filter)</label>
+    </div>
     <div class="table-responsive">
       <table class="table table-sm table-striped">
         <thead><tr><th>#</th><th>Item Code</th><th>Name</th><th>Result</th><th>Type</th><th>Date & Time</th><th></th></tr></thead>
@@ -97,6 +106,9 @@ require_once __DIR__ . '/_common.php';
     <hr/>
 
     <h6 class="form-section-title">Partner's Rapid Tests (table)</h6>
+    <div class="mb-2">
+      <label class="form-check-label me-2"><input type="checkbox" class="form-check-input" id="rapid-show-all-partner"> Show all visits (ignore active visit filter)</label>
+    </div>
     <div class="table-responsive">
       <table class="table table-sm table-striped">
         <thead><tr><th>#</th><th>Item Code</th><th>Name</th><th>Result</th><th>Type</th><th>Date & Time</th><th></th></tr></thead>
@@ -134,11 +146,23 @@ $(function(){
   $('input[name=consultation_id]').val(ancGetConsultationId()||'');
   loadLabOrders('Woman'); loadLabOrders('Partner');
   loadRapid('Woman'); loadRapid('Partner');
+
+  // Reload on toggle
+  $('#lab-show-all, #lab-show-all-partner').on('change', function(){
+    loadLabOrders('Woman');
+    loadLabOrders('Partner');
+  });
+  $('#rapid-show-all, #rapid-show-all-partner').on('change', function(){
+    loadRapid('Woman');
+    loadRapid('Partner');
+  });
 });
 
 function loadLabOrders(who){
   const filters = {patient_id: ancGetPatientId(), who: who};
-  const cid = ancGetConsultationId(); if(cid) filters.consultation_id = cid;
+  const cid = ancGetConsultationId();
+  const ignore = (who==='Woman') ? $('#lab-show-all').is(':checked') : $('#lab-show-all-partner').is(':checked');
+  if(cid && !ignore) filters.consultation_id = cid;
   ancList('anc_lab_orders', filters, function(err, rows){
     if(err){ alert(err); return; }
     const cols = ['anc_lab_order_id','lab_test_code','lab_test_name','request_reason','requested_at','is_billable','test_requested','invoiced'];
@@ -148,7 +172,9 @@ function loadLabOrders(who){
 }
 function loadRapid(who){
   const filters = {patient_id: ancGetPatientId(), who: who};
-  const cid = ancGetConsultationId(); if(cid) filters.consultation_id = cid;
+  const cid = ancGetConsultationId();
+  const ignore = (who==='Woman') ? $('#rapid-show-all').is(':checked') : $('#rapid-show-all-partner').is(':checked');
+  if(cid && !ignore) filters.consultation_id = cid;
   ancList('anc_rapid_tests', filters, function(err, rows){
     if(err){ alert(err); return; }
     const cols = ['anc_rapid_test_id','item_code','rapid_test_name','result_value','result_type','performed_at'];
