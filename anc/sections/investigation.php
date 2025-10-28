@@ -26,8 +26,10 @@ require_once __DIR__ . '/_common.php';
         <tbody id="tbl-lab-woman"></tbody>
       </table>
     </div>
-
-    <form id="form-lab-woman" class="two-col mt-2">
+    <div class="mt-2">
+      <button class="btn btn-outline-primary" type="button" onclick="ancShowForm('lab-woman')">Add New Lab Test</button>
+    </div>
+    <form id="form-lab-woman" class="two-col mt-2" style="display:none;">
       <input type="hidden" name="consultation_id">
       <input type="hidden" name="who" value="Woman">
       <div class="row">
@@ -42,7 +44,10 @@ require_once __DIR__ . '/_common.php';
         <div class="col-md-4"><label class="form-label">Test Requested</label><select name="test_requested" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
         <div class="col-md-4"><label class="form-label">Invoiced</label><select name="invoiced" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
       </div>
-      <button class="btn btn-primary mt-2" type="submit">Add Woman Lab Order</button>
+      <div class="mt-2 d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Save</button>
+        <button class="btn btn-outline-secondary" type="button" onclick="ancHideForm('lab-woman')">Cancel</button>
+      </div>
     </form>
 
     <hr/>
@@ -57,8 +62,10 @@ require_once __DIR__ . '/_common.php';
         <tbody id="tbl-lab-partner"></tbody>
       </table>
     </div>
-
-    <form id="form-lab-partner" class="two-col mt-2">
+    <div class="mt-2">
+      <button class="btn btn-outline-primary" type="button" onclick="ancShowForm('lab-partner')">Add New Lab Test</button>
+    </div>
+    <form id="form-lab-partner" class="two-col mt-2" style="display:none;">
       <input type="hidden" name="consultation_id">
       <input type="hidden" name="who" value="Partner">
       <div class="row">
@@ -73,7 +80,10 @@ require_once __DIR__ . '/_common.php';
         <div class="col-md-4"><label class="form-label">Test Requested</label><select name="test_requested" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
         <div class="col-md-4"><label class="form-label">Invoiced</label><select name="invoiced" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
       </div>
-      <button class="btn btn-primary mt-2" type="submit">Add Partner Lab Order</button>
+      <div class="mt-2 d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Save</button>
+        <button class="btn btn-outline-secondary" type="button" onclick="ancHideForm('lab-partner')">Cancel</button>
+      </div>
     </form>
 
     <hr/>
@@ -88,7 +98,10 @@ require_once __DIR__ . '/_common.php';
         <tbody id="tbl-rapid-woman"></tbody>
       </table>
     </div>
-    <form id="form-rapid-woman" class="two-col mt-2">
+    <div class="mt-2">
+      <button class="btn btn-outline-primary" type="button" onclick="ancShowForm('rapid-woman')">Add New Rapid Test</button>
+    </div>
+    <form id="form-rapid-woman" class="two-col mt-2" style="display:none;">
       <input type="hidden" name="consultation_id"><input type="hidden" name="who" value="Woman">
       <div class="row">
         <div class="col-md-6"><label class="form-label">Rapid Test Code*</label><input name="rapid_test_code" class="form-control" required></div>
@@ -100,7 +113,10 @@ require_once __DIR__ . '/_common.php';
         <div class="col-md-6"><label class="form-label">Item</label><input name="item" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Performed At</label><input type="datetime-local" name="performed_at" class="form-control" required></div>
       </div>
-      <button class="btn btn-primary mt-2" type="submit">Add Woman Rapid Test</button>
+      <div class="mt-2 d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Save</button>
+        <button class="btn btn-outline-secondary" type="button" onclick="ancHideForm('rapid-woman')">Cancel</button>
+      </div>
     </form>
 
     <hr/>
@@ -115,7 +131,10 @@ require_once __DIR__ . '/_common.php';
         <tbody id="tbl-rapid-partner"></tbody>
       </table>
     </div>
-    <form id="form-rapid-partner" class="two-col mt-2">
+    <div class="mt-2">
+      <button class="btn btn-outline-primary" type="button" onclick="ancShowForm('rapid-partner')">Add New Rapid Test</button>
+    </div>
+    <form id="form-rapid-partner" class="two-col mt-2" style="display:none;">
       <input type="hidden" name="consultation_id"><input type="hidden" name="who" value="Partner">
       <div class="row">
         <div class="col-md-6"><label class="form-label">Rapid Test Code*</label><input name="rapid_test_code" class="form-control" required></div>
@@ -127,7 +146,10 @@ require_once __DIR__ . '/_common.php';
         <div class="col-md-6"><label class="form-label">Item</label><input name="item" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Performed At</label><input type="datetime-local" name="performed_at" class="form-control" required></div>
       </div>
-      <button class="btn btn-primary mt-2" type="submit">Add Partner Rapid Test</button>
+      <div class="mt-2 d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Save</button>
+        <button class="btn btn-outline-secondary" type="button" onclick="ancHideForm('rapid-partner')">Cancel</button>
+      </div>
     </form>
 
   </div>
@@ -181,5 +203,29 @@ function loadRapid(who){
     const tb = who==='Woman' ? $('#tbl-rapid-woman') : $('#tbl-rapid-partner');
     ancRenderRows(tb, rows, cols, 'anc_rapid_test_id', 'anc_rapid_tests');
   });
+}
+
+// Show/hide Investigation forms (defined once)
+function ancShowForm(key){
+  const sel = {
+    'lab-woman':'#form-lab-woman',
+    'lab-partner':'#form-lab-partner',
+    'rapid-woman':'#form-rapid-woman',
+    'rapid-partner':'#form-rapid-partner'
+  }[key];
+  if(!sel) return;
+  const $f = $(sel);
+  if($f[0] && $f[0].reset) $f[0].reset();
+  $f.show();
+}
+function ancHideForm(key){
+  const sel = {
+    'lab-woman':'#form-lab-woman',
+    'lab-partner':'#form-lab-partner',
+    'rapid-woman':'#form-rapid-woman',
+    'rapid-partner':'#form-rapid-partner'
+  }[key];
+  if(!sel) return;
+  $(sel).hide();
 }
 </script>
