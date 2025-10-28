@@ -229,8 +229,8 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
                 <label for="">Newborns placed to skin after birth</label>
                 <select id="newborn_placed" class="form-control" data-field="skin_after_birth">
                   <option value="">-- Select --</option>
-                  <option value="yes">Yes</option>
-                  <option value="no">No</option>
+                  <option value="1">Yes</option>
+                  <option value="2">No</option>
                 </select>
               </div>
 
@@ -239,8 +239,8 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
                 <label for="resuscitation" class="form-label">Resuscitation Actions Taken</label>
                 <select id="resuscitation" class="form-control" data-field="resuscitation_action">
                   <option value="">-- Select --</option>
-                  <option value="yes">Yes</option>
-                  <option value="no">No</option>
+                  <option value="1">Yes</option>
+                  <option value="2">No</option>
                 </select>
               </div>
 
@@ -248,8 +248,8 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
                 <label for="resuscitated" class="form-label">Resuscitated & Cried within 5 mins</label>
                 <select id="resuscitated" class="form-control" data-field="resuscitation_cry_5">
                   <option value="">-- Select --</option>
-                  <option value="yes">Yes</option>
-                  <option value="no">No</option>
+                  <option value="1">Yes</option>
+                  <option value="2">No</option>
                 </select>
               </div>
 
@@ -262,8 +262,8 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
                 <label for="congenital_malformations" class="form-label">Congenital Malformations</label>
                 <select id="congenital_malformations" class="form-control" data-field="congenital_malformation">
                   <option value="">-- Select --</option>
-                  <option value="yes">Yes</option>
-                  <option value="no">No</option>
+                  <option value="1">Yes</option>
+                  <option value="2">No</option>
                 </select>
               </div>
 
@@ -293,8 +293,8 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
                 <label for="cleft" class="form-label">Cleft Palate / Lip</label>
                 <select id="cleft" class="form-control" data-field="cleft_palate">
                   <option value="">-- Select --</option>
-                  <option value="yes">Yes</option>
-                  <option value="no">No</option>
+                  <option value="1">Yes</option>
+                  <option value="2">No</option>
                 </select>
               </div>
 
@@ -302,8 +302,8 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
                 <label for="breastfed" class="form-label">Breastfed within 1 Hour</label>
                 <select id="breastfed" class="form-control" data-field="breast_fed_1hour">
                   <option value="">-- Select --</option>
-                  <option value="yes">Yes</option>
-                  <option value="no">No</option>
+                  <option value="1">Yes</option>
+                  <option value="2">No</option>
                 </select>
               </div>
 
@@ -311,8 +311,8 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
                 <label for="vitamin_k" class="form-label">Administered Vitamin K after delivery</label>
                 <select id="vitamin_k" class="form-control" data-field="vit_k_delivery">
                   <option value="">-- Select --</option>
-                  <option value="yes">Yes</option>
-                  <option value="no">No</option>
+                  <option value="1">Yes</option>
+                  <option value="2">No</option>
                 </select>
               </div>
 
@@ -320,16 +320,16 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
                 <label for="observation" class="form-label">Placed under observation for 24 hours</label>
                 <select id="observation" class="form-control" data-field="observation_24">
                   <option value="">-- Select --</option>
-                  <option value="yes">Yes</option>
-                  <option value="no">No</option>
+                  <option value="1">Yes</option>
+                  <option value="2">No</option>
                 </select>
               </div>
               <div class="col-md-3">
                 <label for="cry" class="form-label">Cry at birth</label>
                 <select id="cry" class="form-control" data-field="cry_birth">
                   <option value="">-- Select --</option>
-                  <option value="yes">Yes</option>
-                  <option value="no">No</option>
+                  <option value="1">Yes</option>
+                  <option value="2">No</option>
                 </select>
               </div>
 
