@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <?php
-$client_id = isset($_GET['client_id']) ? (int)$_GET['client_id'] : 0;
+$client_id = isset($_GET['client_id']) ? (int) $_GET['client_id'] : 0;
 $_SESSION['last_client_id'] = $client_id; // add this line
 
 ini_set('display_errors', 1);
@@ -90,6 +90,10 @@ include __DIR__ . '/php/fun-opd.php';
 	</style>
 	<script>
 		const base_url = "<?= BASE_URL ?>";
+		const clientId = <?= json_encode($client_id) ?>;
+		console.log("Client ID:", clientId);
+		const serviceId = <?= json_encode((int) ($service ?? 0)) ?>;
+		const date = <?= json_encode($date) ?>;
 	</script>
 </head>
 <?php ?>

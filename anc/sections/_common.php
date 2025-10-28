@@ -1,4 +1,4 @@
-// anc/sections/_common.php
+
 <?php
 function response_json($data, $code=200){
     http_response_code($code);
@@ -18,7 +18,7 @@ function get_patient_id(){
     // 3) Optional: session fallback (set once in cpn.php)
     if (!empty($_SESSION['last_client_id'])) return (int)$_SESSION['last_client_id'];
 
-    echo '<div class="alert alert-danger">Missing client_id in URL. Example: ?service=2&client_id=3308&date=YYYY-MM-DD</div>';
+    // Silence here; UI/JS will display friendly warnings when needed
     return 0;
 }
 

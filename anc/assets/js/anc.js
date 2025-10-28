@@ -2,8 +2,14 @@
 const ANC_API_BASE = '../anc/api/anc_api.php';
 
 function ancGetPatientId() {
+  // Prefer global injected by parent page if available (e.g., cpn.php)
+  if (typeof window.CLIENT_ID !== 'undefined' && window.CLIENT_ID) {
+    const g = parseInt(window.CLIENT_ID, 10);
+    if (!isNaN(g) && g > 0) return g;
+  }
+  // Fallback to URL param
   const params = new URLSearchParams(window.location.search);
-  const pid = parseInt(params.get('client_id') || '0', 10);
+  const pid = parseInt(params.get('client_id') || params.get('patient_id') || '0', 10);
   return isNaN(pid) ? 0 : pid;
 }
 
@@ -43,13 +49,19 @@ function ancBindForm(formId, resource, extraProvider) {
   const $form = $('#' + formId);
   $form.on('submit', function(e){
     e.preventDefault();
+    // Block submit when no patient is selected
+    const pid = ancGetPatientId();
+    if (!pid) {
+      alert('No patient selected. Please select a patient to start ANC.');
+      return;
+    }
     const formData = Object.fromEntries(new FormData(this).entries());
     // Normalize checkboxes
     $(this).find('input[type=checkbox]').each(function(){
       formData[this.name] = this.checked ? 1 : 0;
     });
     // Ensure patient_id and consultation_id where expected
-    formData['patient_id'] = ancGetPatientId();
+    formData['patient_id'] = pid;
     if($('#'+formId+' [name=consultation_id]').length){
       formData['consultation_id'] = ancGetConsultationId();
     }
@@ -87,7 +99,13 @@ function ancRenderRows($tbody, rows, cols, pk, resource){
 }
 
 function ancGuardPatientDetails(cbIfOk){
-  $.get(ANC_API_BASE, {action:'list', resource:'anc_patient_details', patient_id: ancGetPatientId()}, function(resp){
+  const pid = ancGetPatientId();
+  if (!pid) {
+    const alertHtml = '<div class="alert alert-warning"><strong>No patient selected.</strong> Please select a patient to start ANC.</div>';
+    $('.anc-guard-container').html(alertHtml);
+    return;
+  }
+  $.get(ANC_API_BASE, {action:'list', resource:'anc_patient_details', patient_id: pid}, function(resp){
     if(resp.status==='success' && resp.data && resp.data.length){
       cbIfOk();
     }else{
