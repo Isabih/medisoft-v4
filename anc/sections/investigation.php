@@ -35,12 +35,12 @@ require_once __DIR__ . '/_common.php';
         <div class="col-md-6"><label class="form-label">Lab Test Name</label><input name="lab_test_name" class="form-control"></div>
         <div class="col-md-12"><label class="form-label">Clinical Information</label><textarea name="clinical_info" class="form-control"></textarea></div>
         <div class="col-md-6"><label class="form-label">Request Reason</label>
-          <select name="request_reason" class="form-select"><option>Diagnostic</option><option>Urgent</option><option>Control</option><option>Check Up</option></select>
+          <select name="request_reason" class="form-control"><option>Diagnostic</option><option>Urgent</option><option>Control</option><option>Check Up</option></select>
         </div>
         <div class="col-md-6"><label class="form-label">Requested At</label><input type="datetime-local" name="requested_at" class="form-control" required></div>
-        <div class="col-md-4"><label class="form-label">Is Billable</label><select name="is_billable" class="form-select"><option value="0">No</option><option value="1">Yes</option></select></div>
-        <div class="col-md-4"><label class="form-label">Test Requested</label><select name="test_requested" class="form-select"><option value="0">No</option><option value="1">Yes</option></select></div>
-        <div class="col-md-4"><label class="form-label">Invoiced</label><select name="invoiced" class="form-select"><option value="0">No</option><option value="1">Yes</option></select></div>
+        <div class="col-md-4"><label class="form-label">Is Billable</label><select name="is_billable" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
+        <div class="col-md-4"><label class="form-label">Test Requested</label><select name="test_requested" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
+        <div class="col-md-4"><label class="form-label">Invoiced</label><select name="invoiced" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
       </div>
       <button class="btn btn-primary mt-2" type="submit">Add Woman Lab Order</button>
     </form>
@@ -66,12 +66,12 @@ require_once __DIR__ . '/_common.php';
         <div class="col-md-6"><label class="form-label">Lab Test Name</label><input name="lab_test_name" class="form-control"></div>
         <div class="col-md-12"><label class="form-label">Clinical Information</label><textarea name="clinical_info" class="form-control"></textarea></div>
         <div class="col-md-6"><label class="form-label">Request Reason</label>
-          <select name="request_reason" class="form-select"><option>Diagnostic</option><option>Urgent</option><option>Control</option><option>Check Up</option></select>
+          <select name="request_reason" class="form-control"><option>Diagnostic</option><option>Urgent</option><option>Control</option><option>Check Up</option></select>
         </div>
         <div class="col-md-6"><label class="form-label">Requested At</label><input type="datetime-local" name="requested_at" class="form-control" required></div>
-        <div class="col-md-4"><label class="form-label">Is Billable</label><select name="is_billable" class="form-select"><option value="0">No</option><option value="1">Yes</option></select></div>
-        <div class="col-md-4"><label class="form-label">Test Requested</label><select name="test_requested" class="form-select"><option value="0">No</option><option value="1">Yes</option></select></div>
-        <div class="col-md-4"><label class="form-label">Invoiced</label><select name="invoiced" class="form-select"><option value="0">No</option><option value="1">Yes</option></select></div>
+        <div class="col-md-4"><label class="form-label">Is Billable</label><select name="is_billable" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
+        <div class="col-md-4"><label class="form-label">Test Requested</label><select name="test_requested" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
+        <div class="col-md-4"><label class="form-label">Invoiced</label><select name="invoiced" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
       </div>
       <button class="btn btn-primary mt-2" type="submit">Add Partner Lab Order</button>
     </form>

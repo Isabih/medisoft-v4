@@ -22,7 +22,7 @@
       <input type="hidden" name="consultation_id">
       <div class="row">
         <div class="col-md-6"><label class="form-label">Visit Type*</label>
-          <select name="visit_type" class="form-select" required>
+          <select name="visit_type" class="form-control" required>
             <option>Routine ANC Checkup (Standard)</option>
             <option>Visit Due to Health Concern (Non-standard)</option>
             <option>Continuing Care Visit (Non-standard)</option>
@@ -33,7 +33,7 @@
           <textarea name="health_concern_details" class="form-control"></textarea>
         </div>
         <div class="col-md-6"><label class="form-label">Visit*</label>
-          <select name="visit_label" class="form-select" required>
+          <select name="visit_label" class="form-control" required>
             <option>First Visit</option><option>Second Visit</option><option>Third Visit</option><option>Fourth Visit</option>
             <option>Fifth Visit</option><option>Sixth Visit</option><option>Seventh Visit</option><option>Eighth Visit</option>
           </select>
@@ -43,7 +43,7 @@
         <div class="col-md-6"><label class="form-label">Practitioner</label><input name="practitioner" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Practitioner Name</label><input name="practitioner_name" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Consultation Type</label><input name="consultation_type" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label">Is pregnancy risky?*</label><select name="is_risky" class="form-select"><option>Yes</option><option>No</option></select></div>
+        <div class="col-md-6"><label class="form-label">Is pregnancy risky?*</label><select name="is_risky" class="form-control"><option>Yes</option><option>No</option></select></div>
       </div>
       <button class="btn btn-primary mt-2" type="submit">Add Follow-up</button>
     </form>
@@ -60,19 +60,19 @@
         <div class="col-md-6"><label class="form-label">LMP</label><input type="date" name="lmp" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">EDD</label><input type="date" name="edd" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Pregnancy Week(s)</label><input name="pregnancy_weeks" class="form-control" placeholder="e.g., 32w + 4d"></div>
-        <div class="col-md-6"><label class="form-label">Ultrasound</label><select name="ultrasound" class="form-select"><option>Yes</option><option>No</option></select></div>
+        <div class="col-md-6"><label class="form-label">Ultrasound</label><select name="ultrasound" class="form-control"><option>Yes</option><option>No</option></select></div>
         <div class="col-md-12"><label class="form-label">Ultrasound Results</label><textarea name="ultrasound_results" class="form-control" rows="3"></textarea></div>
         <div class="col-md-6"><label class="form-label">Pregnancy location</label>
-          <select name="preg_location" class="form-select"><option>Intrauterine</option><option>Ectopic</option><option>Not Visualized</option></select>
+          <select name="preg_location" class="form-control"><option>Intrauterine</option><option>Ectopic</option><option>Not Visualized</option></select>
         </div>
-        <div class="col-md-6"><label class="form-label">Fetal heart activity</label><select name="fhr_present" class="form-select"><option>Yes</option><option>No</option></select></div>
+        <div class="col-md-6"><label class="form-label">Fetal heart activity</label><select name="fhr_present" class="form-control"><option>Yes</option><option>No</option></select></div>
         <div class="col-md-12"><label class="form-label">If Yes, specify FHR</label><input name="fhr_value" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Number of fetuses</label><input type="number" name="fetuses_count" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Fetal presentation</label>
-          <select name="fetal_presentation" class="form-select"><option>Cephalic</option><option>Breech</option><option>Transverse</option><option>Oblique</option></select>
+          <select name="fetal_presentation" class="form-control"><option>Cephalic</option><option>Breech</option><option>Transverse</option><option>Oblique</option></select>
         </div>
         <div class="col-md-6"><label class="form-label">Placental location</label>
-          <select name="placental_location" class="form-select"><option>Fundal</option><option>Anterior</option><option>Posterior</option><option>Low-lying</option><option>Placenta previa</option></select>
+          <select name="placental_location" class="form-control"><option>Fundal</option><option>Anterior</option><option>Posterior</option><option>Low-lying</option><option>Placenta previa</option></select>
         </div>
         <div class="col-md-6"><label class="form-label">Estimated Fetal Weight</label><input name="estimated_fetal_weight" class="form-control" placeholder="e.g., 2800 g"></div>
         <div class="col-md-6"><label class="form-label">Crown rump length</label><input name="crown_rump_length" class="form-control"></div>
@@ -146,10 +146,10 @@
           $yesno = '<option>No</option><option>Yes</option>';
           $yn_fields = ['iron_folic','mebendazole','uti_treatment','mms','calcium','mosquito_net'];
           foreach($yn_fields as $f){
-            echo '<div class="col-md-4"><label class="form-label">'.ucwords(str_replace('_',' ', $f)).'</label><select name="'.$f.'" class="form-select">'.$yesno.'</select></div>';
+            echo '<div class="col-md-4"><label class="form-label">'.ucwords(str_replace('_',' ', $f)).'</label><select name="'.$f.'" class="form-control">'.$yesno.'</select></div>';
           }
         ?>
-        <div class="col-md-4"><label class="form-label">Visit Completed</label><select name="visit_completed" class="form-select"><option value="0">No</option><option value="1">Yes</option></select></div>
+        <div class="col-md-4"><label class="form-label">Visit Completed</label><select name="visit_completed" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
       </div>
 
       <div class="form-section-title">Health Education (check all that apply)</div>
