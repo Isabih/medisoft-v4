@@ -651,8 +651,8 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
           <select class="form-control autosave" id="rpr_result" data-field="rpr_result" name="rpr_result"
             onchange="toggleRprExtraFields()">
             <option value="">-- Select --</option>
-            <option value="negative" <?= (isset($labor['rpr_result']) && $labor['rpr_result'] === 'negative') ? 'selected' : '' ?>>Negative</option>
-            <option value="positive" <?= (isset($labor['rpr_result']) && $labor['rpr_result'] === 'positive') ? 'selected' : '' ?>>Positive</option>
+            <option value="1" <?= (isset($labor['rpr_result']) && $labor['rpr_result'] === 'negative') ? 'selected' : '' ?>>Negative</option>
+            <option value="2" <?= (isset($labor['rpr_result']) && $labor['rpr_result'] === 'positive') ? 'selected' : '' ?>>Positive</option>
           </select>
         </div>
 
@@ -719,8 +719,8 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
           <select class="form-control autosave" id="hiv_testing" data-field="hiv_testing" name="hiv_testing"
             onchange="toggleHivExtraFields()">
             <option value="">-- Select --</option>
-            <option value="negative" <?= (isset($labor['hiv_testing']) && $labor['hiv_testing'] === 'negative') ? 'selected' : '' ?>>Negative</option>
-            <option value="positive" <?= (isset($labor['hiv_testing']) && $labor['hiv_testing'] === 'positive') ? 'selected' : '' ?>>Positive</option>
+            <option value="1" <?= (isset($labor['hiv_testing']) && $labor['hiv_testing'] === 'negative') ? 'selected' : '' ?>>Negative</option>
+            <option value="2" <?= (isset($labor['hiv_testing']) && $labor['hiv_testing'] === 'positive') ? 'selected' : '' ?>>Positive</option>
           </select>
         </div>
 
@@ -787,8 +787,8 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
           <select class="form-control autosave" data-field="previous_pregnancy_pathologies"
             name="previous_pregnancy_pathologies">
             <option value="">-- Select --</option>
-            <option value="yes" <?= (isset($labor['previous_pregnancy_pathologies']) && $labor['previous_pregnancy_pathologies'] === 'yes') ? 'selected' : '' ?>>Yes</option>
-            <option value="no" <?= (isset($labor['previous_pregnancy_pathologies']) && $labor['previous_pregnancy_pathologies'] === 'no') ? 'selected' : '' ?>>No</option>
+            <option value="1" <?= (isset($labor['previous_pregnancy_pathologies']) && $labor['previous_pregnancy_pathologies'] === 'yes') ? 'selected' : '' ?>>Yes</option>
+            <option value="2" <?= (isset($labor['previous_pregnancy_pathologies']) && $labor['previous_pregnancy_pathologies'] === 'no') ? 'selected' : '' ?>>No</option>
           </select>
 
         </div>
@@ -796,8 +796,8 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">History of Newborn Death</label>
           <select class="form-control autosave" data-field="history_newborn_death" name="history_newborn_death">
             <option value="">-- Select --</option>
-            <option value="yes" <?= (isset($labor['history_newborn_death']) && $labor['history_newborn_death'] === 'yes') ? 'selected' : '' ?>>Yes</option>
-            <option value="no" <?= (isset($labor['history_newborn_death']) && $labor['history_newborn_death'] === 'no') ? 'selected' : '' ?>>No</option>
+            <option value="1" <?= (isset($labor['history_newborn_death']) && $labor['history_newborn_death'] === 'yes') ? 'selected' : '' ?>>Yes</option>
+            <option value="2" <?= (isset($labor['history_newborn_death']) && $labor['history_newborn_death'] === 'no') ? 'selected' : '' ?>>No</option>
           </select>
 
         </div>
@@ -805,8 +805,8 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">VIH and Syphilis Tests During Pregnancy</label>
           <select class="form-control autosave" data-field="vih_syphilis_tests" name="vih_syphilis_tests">
             <option value="">-- Select --</option>
-            <option value="yes" <?= (isset($labor['vih_syphilis_tests']) && $labor['vih_syphilis_tests'] === 'yes') ? 'selected' : '' ?>>Yes</option>
-            <option value="no" <?= (isset($labor['vih_syphilis_tests']) && $labor['vih_syphilis_tests'] === 'no') ? 'selected' : '' ?>>No</option>
+            <option value="1" <?= (isset($labor['vih_syphilis_tests']) && $labor['vih_syphilis_tests'] === 'yes') ? 'selected' : '' ?>>Yes</option>
+            <option value="2" <?= (isset($labor['vih_syphilis_tests']) && $labor['vih_syphilis_tests'] === 'no') ? 'selected' : '' ?>>No</option>
           </select>
 
         </div>
@@ -814,8 +814,8 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">4 Antenatal Consultations (last pregnancy)</label>
           <select class="form-control autosave" data-field="antenatal_consultations" name="antenatal_consultations">
             <option value="">-- Select --</option>
-            <option value="yes" <?= (isset($labor['antenatal_consultations']) && $labor['antenatal_consultations'] === 'yes') ? 'selected' : '' ?>>Yes</option>
-            <option value="no" <?= (isset($labor['antenatal_consultations']) && $labor['antenatal_consultations'] === 'no') ? 'selected' : '' ?>>No</option>
+            <option value="1" <?= (isset($labor['antenatal_consultations']) && $labor['antenatal_consultations'] === 'yes') ? 'selected' : '' ?>>Yes</option>
+            <option value="2" <?= (isset($labor['antenatal_consultations']) && $labor['antenatal_consultations'] === 'no') ? 'selected' : '' ?>>No</option>
           </select>
 
         </div>
@@ -823,8 +823,8 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Late Postpartum Complications (Mother)</label>
           <select class="form-control autosave" data-field="late_postpartum_mother" name="late_postpartum_mother">
             <option value="">-- Select --</option>
-            <option value="yes" <?= (isset($labor['late_postpartum_mother']) && $labor['late_postpartum_mother'] === 'yes') ? 'selected' : '' ?>>Yes</option>
-            <option value="no" <?= (isset($labor['late_postpartum_mother']) && $labor['late_postpartum_mother'] === 'no') ? 'selected' : '' ?>>No</option>
+            <option value="1" <?= (isset($labor['late_postpartum_mother']) && $labor['late_postpartum_mother'] === 'yes') ? 'selected' : '' ?>>Yes</option>
+            <option value="2" <?= (isset($labor['late_postpartum_mother']) && $labor['late_postpartum_mother'] === 'no') ? 'selected' : '' ?>>No</option>
           </select>
 
         </div>
@@ -832,16 +832,16 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Tetanus Vaccination Up-to-date</label>
           <select class="form-control autosave" data-field="tetanus_vaccination" name="tetanus_vaccination">
             <option value="">-- Select --</option>
-            <option value="yes" <?= (isset($labor['tetanus_vaccination']) && $labor['tetanus_vaccination'] === 'yes') ? 'selected' : '' ?>>Yes</option>
-            <option value="no" <?= (isset($labor['tetanus_vaccination']) && $labor['tetanus_vaccination'] === 'no') ? 'selected' : '' ?>>No</option>
+            <option value="1" <?= (isset($labor['tetanus_vaccination']) && $labor['tetanus_vaccination'] === 'yes') ? 'selected' : '' ?>>Yes</option>
+            <option value="2" <?= (isset($labor['tetanus_vaccination']) && $labor['tetanus_vaccination'] === 'no') ? 'selected' : '' ?>>No</option>
           </select>
         </div>
         <div class="col-md-6">
           <label class="form-label">Late Postpartum Complications (Newborn)</label>
           <select class="form-control autosave" data-field="late_postpartum_mother" name="late_postpartum_mother">
             <option value="">-- Select --</option>
-            <option value="yes" <?= (isset($labor['late_postpartum_newborn']) && $labor['late_postpartum_newborn'] === 'yes') ? 'selected' : '' ?>>Yes</option>
-            <option value="no" <?= (isset($labor['late_postpartum_newborn']) && $labor['late_postpartum_newborn'] === 'no') ? 'selected' : '' ?>>No</option>
+            <option value="1" <?= (isset($labor['late_postpartum_newborn']) && $labor['late_postpartum_newborn'] === 'yes') ? 'selected' : '' ?>>Yes</option>
+            <option value="2" <?= (isset($labor['late_postpartum_newborn']) && $labor['late_postpartum_newborn'] === 'no') ? 'selected' : '' ?>>No</option>
           </select>
 
         </div>
@@ -850,8 +850,8 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
           <select id="family_planning_method" class="form-control autosave" data-field="family_planning_method"
             name="family_planning_method">
             <option value="">-- Select --</option>
-            <option value="yes" <?= (isset($labor['family_planning_method']) && $labor['family_planning_method'] === 'yes') ? 'selected' : '' ?>>Yes</option>
-            <option value="no" <?= (isset($labor['family_planning_method']) && $labor['family_planning_method'] === 'no') ? 'selected' : '' ?>>No</option>
+            <option value="1" <?= (isset($labor['family_planning_method']) && $labor['family_planning_method'] === 'yes') ? 'selected' : '' ?>>Yes</option>
+            <option value="2" <?= (isset($labor['family_planning_method']) && $labor['family_planning_method'] === 'no') ? 'selected' : '' ?>>No</option>
           </select>
         </div>
         <div class="col-md-6">
