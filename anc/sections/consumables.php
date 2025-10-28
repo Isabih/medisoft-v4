@@ -31,8 +31,8 @@
         <div class="col-md-6"><label class="form-label">Quantity*</label><input type="number" name="qty" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">UOM*</label><input name="uom" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">Date*</label><input type="date" name="inv_date" class="form-control" required></div>
-        <div class="col-md-6"><label class="form-label">Invoiced</label><select name="invoiced" class="form-select"><option value="0">No</option><option value="1">Yes</option></select></div>
-        <div class="col-md-6"><label class="form-label">Dispensed</label><select name="dispensed" class="form-select"><option value="0">No</option><option value="1">Yes</option></select></div>
+        <div class="col-md-6"><label class="form-label">Invoiced</label><select name="invoiced" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
+        <div class="col-md-6"><label class="form-label">Dispensed</label><select name="dispensed" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
         <div class="col-md-6"><label class="form-label">Patient code</label><input name="patient_code" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Company</label><input name="company" class="form-control"></div>
         <div class="col-md-12"><label class="form-label">Comment</label><textarea name="comment" class="form-control"></textarea></div>
@@ -59,8 +59,8 @@
         <div class="col-md-6"><label class="form-label">Quantity*</label><input type="number" name="qty" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">UOM*</label><input name="uom" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">Date*</label><input type="date" name="inv_date" class="form-control" required></div>
-        <div class="col-md-6"><label class="form-label">Invoiced</label><select name="invoiced" class="form-select"><option value="0">No</option><option value="1">Yes</option></select></div>
-        <div class="col-md-6"><label class="form-label">Dispensed</label><select name="dispensed" class="form-select"><option value="0">No</option><option value="1">Yes</option></select></div>
+        <div class="col-md-6"><label class="form-label">Invoiced</label><select name="invoiced" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
+        <div class="col-md-6"><label class="form-label">Dispensed</label><select name="dispensed" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
         <div class="col-md-6"><label class="form-label">Patient code</label><input name="patient_code" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Company</label><input name="company" class="form-control"></div>
         <div class="col-md-12"><label class="form-label">Comment</label><textarea name="comment" class="form-control"></textarea></div>

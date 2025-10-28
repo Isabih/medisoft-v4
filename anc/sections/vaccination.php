@@ -23,15 +23,15 @@
         <div class="col-md-6"><label class="form-label">Date Taken*</label><input type="date" name="taken_on" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">Vaccine</label><input name="vaccine" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Dosage*</label>
-          <select name="dosage" class="form-select" required>
+          <select name="dosage" class="form-control" required>
             <option>TD1</option><option>TD2</option><option>TD3</option><option>TD4</option><option>TD5</option><option>Full completed</option>
           </select>
         </div>
         <div class="col-md-6"><label class="form-label">Patient code</label><input name="patient_code" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Healthcare Practitioner</label><input name="practitioner" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Practitioner Name</label><input name="practitioner_name" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label">Dispensed</label><select name="dispensed" class="form-select"><option value="0">No</option><option value="1">Yes</option></select></div>
-        <div class="col-md-6"><label class="form-label">Invoiced</label><select name="invoiced" class="form-select"><option value="0">No</option><option value="1">Yes</option></select></div>
+        <div class="col-md-6"><label class="form-label">Dispensed</label><select name="dispensed" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
+        <div class="col-md-6"><label class="form-label">Invoiced</label><select name="invoiced" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
         <div class="col-md-6"><label class="form-label">Company</label><input name="company" class="form-control"></div>
       </div>
       <button class="btn btn-primary mt-2" type="submit">Add Vaccination</button>
