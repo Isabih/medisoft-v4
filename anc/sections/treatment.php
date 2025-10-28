@@ -17,7 +17,11 @@
       </table>
     </div>
 
-    <form id="form-med-admin" class="mt-3">
+    <div class="mt-2">
+      <button class="btn btn-outline-primary" type="button" onclick="showMedAdminForm()">Add New Administration</button>
+    </div>
+
+    <form id="form-med-admin" class="mt-3" style="display:none;">
       <input type="hidden" name="consultation_id">
       <div class="row">
         <div class="col-md-6"><label class="form-label">Drug & Presentation*</label><input name="drug_presentation" class="form-control" required></div>
@@ -28,7 +32,10 @@
         <div class="col-md-6"><label class="form-label">End Date & Time</label><input type="datetime-local" name="end_at" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Dosage*</label><input name="dosage" class="form-control" required></div>
       </div>
-      <button class="btn btn-primary mt-2" type="submit">Add Administration</button>
+      <div class="mt-2 d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Save</button>
+        <button class="btn btn-outline-secondary" type="button" onclick="hideMedAdminForm()">Cancel</button>
+      </div>
     </form>
   </div>
 </div>
@@ -48,5 +55,14 @@ function loadMedAdmin(){
     const cols = ['anc_med_admin_id','drug_presentation','route','practitioner_name','administered_at','dosage'];
     ancRenderRows($('#tbl-med-admin'), rows, cols, 'anc_med_admin_id', 'anc_med_admin');
   });
+}
+
+function showMedAdminForm(){
+  const $f = $('#form-med-admin');
+  if($f[0] && $f[0].reset) $f[0].reset();
+  $f.show();
+}
+function hideMedAdminForm(){
+  $('#form-med-admin').hide();
 }
 </script>
