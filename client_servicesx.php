@@ -456,15 +456,15 @@ $date = $_GET['date'];
 
           // Step 1: Check evaluations_old
           $query = "
-    SELECT DISTINCT p.plainte
-    FROM evaluations_old e
-    INNER JOIN plaintes p ON e.value = p.id
-    WHERE e.indicator_id = 9
-      AND e.client_id = '$client'
-      AND e.date BETWEEN '$p1' AND '$p2'
-      AND e.service = '$serv'
-    ORDER BY p.plainte DESC
-";
+            SELECT DISTINCT p.plainte
+            FROM evaluations_old e
+            INNER JOIN plaintes p ON e.value = p.id
+            WHERE e.indicator_id = 9
+              AND e.client_id = '$client'
+              AND e.date BETWEEN '$p1' AND '$p2'
+              AND e.service = '$serv'
+            ORDER BY p.plainte DESC
+        ";
           $result = mysqli_query($link, $query);
           if (!$result)
             die('Could not get data from evaluations_old: ' . mysqli_error($link));

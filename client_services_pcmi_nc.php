@@ -76,9 +76,9 @@ $date = $_GET['date'];
                     $p1 = $_POST['p1'];
                     $p2 = $_POST['p2'];
                     if ($color == 'white') {
-                        echo '<th colspan="20">From ' . $p1 . '&nbsp; To &nbsp;' . $p2 . '</th>';
+                        echo '<th colspan="21">From ' . $p1 . '&nbsp; To &nbsp;' . $p2 . '</th>';
                     } else {
-                        echo '<th style="text-align:center;" colspan="19">From ' . $p1 . '&nbsp; To &nbsp;' . $p2 . '</th>';
+                        echo '<th style="text-align:center;" colspan="20">From ' . $p1 . '&nbsp; To &nbsp;' . $p2 . '</th>';
                     }
                 }
                 ?>
@@ -106,7 +106,7 @@ $date = $_GET['date'];
                 <th>&nbsp;TENSION</th>
                 <th>&nbsp;OXYGEN</th>
                 <th>&nbsp;TEMPERATURE</th>
-                <!-- <th>&nbsp;DIAGNOSIS</th> -->
+                <th>&nbsp;PLAINTES</th>
                 <!-- <th>&nbsp;MEDICINES</th>   -->
                 <!-- <th>&nbsp;EXAMS</th>   -->
                 <th>&nbsp;CONSULTANT</th>
@@ -193,7 +193,7 @@ $date = $_GET['date'];
                             $service1 = 'BABYL';
                             break;
                         default:
-                            //echo "No Insurance";
+                        //echo "No Insurance";
                     }
                     $agedate = $dob;
                     // $age=strtotime($agedate);
@@ -381,6 +381,70 @@ $date = $_GET['date'];
                     }
 
                     '</td>';
+                    echo '<td>';
+
+                    // Step 1: Check evaluations_old
+                    $query = "
+                        SELECT DISTINCT p.plainte
+                        FROM evaluations_old e
+                        INNER JOIN plaintes p ON e.value = p.id
+                        WHERE e.indicator_id = 9
+                        AND e.client_id = '$client'
+                        AND e.date BETWEEN '$p1' AND '$p2'
+                        AND e.service = '$serv'
+                        ORDER BY p.plainte DESC
+                    ";
+                    $result = mysqli_query($link, $query);
+                    if (!$result)
+                        die('Could not get data from evaluations_old: ' . mysqli_error($link));
+
+                    if (mysqli_num_rows($result) > 0) {
+                        while ($row = mysqli_fetch_assoc($result)) {
+                            echo ' - ' . $row['plainte'] . '<br>';
+                        }
+                    } else {
+                        // Step 2: Fallback
+                        if ($serv == 10) {
+                            // Check ncds for service 10
+                            $fallback_query = "
+                                SELECT DISTINCT p.plainte
+                                FROM ncds n
+                                INNER JOIN plaintes p ON n.value = p.id
+                                WHERE n.vitael_id = 18
+                                AND n.client_id = '$client'
+                                AND n.date = '$datex'
+                                AND n.date BETWEEN '$p1' AND '$p2'
+                                ORDER BY p.plainte DESC
+                            ";
+                        } else {
+                            // Check vital_sign for other services
+                            $fallback_query = "
+                            SELECT DISTINCT p.plainte
+                            FROM vital_sign v
+                            INNER JOIN plaintes p ON v.value = p.id
+                            WHERE v.vital_id = 9
+                            AND v.date = '$datex'
+                            AND v.patient_id = '$client'
+                            AND v.date BETWEEN '$p1' AND '$p2'
+                            AND v.service = '$serv'
+                            ORDER BY p.plainte DESC
+                        ";
+                        }
+
+                        $fallback_result = mysqli_query($link, $fallback_query);
+                        if (!$fallback_result)
+                            die('Could not get fallback data: ' . mysqli_error($link));
+
+                        if (mysqli_num_rows($fallback_result) > 0) {
+                            while ($row = mysqli_fetch_assoc($fallback_result)) {
+                                echo ' - ' . $row['plainte'] . '<br>';
+                            }
+                        } else {
+                            echo '<span style="background-color:#f80;">NO PLAINT</span>';
+                        }
+                    }
+
+                    echo '</td>';
                     echo '</td>';
                     // echo'<td>';
                     // if($color=='opd'){
@@ -419,7 +483,7 @@ $date = $_GET['date'];
                     //           $j++;
                     // 	        $itm=$row['item'];         
                     // 	        echo'<div style=" border-bottom:1px solid #000;"><b>&nbsp;- '.$row['act'].'</b>';     
-
+            
                     // 	        $pos = "SELECT pos_neg_result,comment FROM lab_results WHERE exam_id='$itm' AND client_id='$client' ";
                     //           $retval1 = mysqli_query($link,$pos);
                     //           if(! $retval1 )
@@ -441,7 +505,7 @@ $date = $_GET['date'];
                     //             }
                     //            // echo'<br>';			 				  
                     //           }             
-
+            
                     // echo'</td>';                  
                     echo '<td>';
                     // if ($color == 'opd') {
