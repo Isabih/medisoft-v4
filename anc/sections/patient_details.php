@@ -17,60 +17,74 @@ $patient_id = get_patient_id();
     </div>
   </div>
   <div class="card-body two-col">
-    <?php if(!$patient_id){ ?>
+    <?php if (!$patient_id) { ?>
       <div class="alert alert-warning">
         <strong>No patient selected.</strong> Please select a patient to start ANC.
       </div>
-      <?php return; }
+    <?php return;
+    }
     ?>
     <?php
-      if($patient_id){
-        // Fetch patient base info (read-only display)
-        $stmt = $pdo->prepare("SELECT patient_id, client_id, given_name, family_name, age, sex, tel,beneficiary FROM patients WHERE patient_id = ?");
-        $stmt->execute([$patient_id]);
-        $p = $stmt->fetch();
-        if(!$p){
-          echo '<div class="alert alert-danger">Patient not found in base table.</div>';
-        } else {
-          // Try fetch UPID from upid_patients
-          $upid = '';
-          try {
-            $stmtU = $pdo->prepare("SELECT upid FROM upid_patients WHERE patient_id = ? LIMIT 1");
-            $stmtU->execute([$patient_id]);
-            $rowU = $stmtU->fetch();
-            if($rowU && !empty($rowU['upid'])){ $upid = $rowU['upid']; }
-          } catch (Exception $e) {
-            // silently ignore if table not available
+    if ($patient_id) {
+      // Fetch patient base info (read-only display)
+      $stmt = $pdo->prepare("SELECT patient_id, client_id, given_name, family_name, age, sex, tel,beneficiary FROM patients WHERE patient_id = ?");
+      $stmt->execute([$patient_id]);
+      $p = $stmt->fetch();
+      if (!$p) {
+        echo '<div class="alert alert-danger">Patient not found in base table.</div>';
+      } else {
+        // Try fetch UPID from upid_patients
+        $upid = '';
+        try {
+          $stmtU = $pdo->prepare("SELECT upid FROM upid_patients WHERE patient_id = ? LIMIT 1");
+          $stmtU->execute([$patient_id]);
+          $rowU = $stmtU->fetch();
+          if ($rowU && !empty($rowU['upid'])) {
+            $upid = $rowU['upid'];
           }
-
-          $name = trim(($p['given_name'] ?? '').' '.($p['family_name'] ?? '').' '.($p['beneficiary'] ?? ''));
-          $name = $name !== '' ? $name : 'Not set';
-          $tel = ($p['tel'] ?? '') !== '' ? $p['tel'] : 'Not set';
-          $upidVal = $upid !== '' ? $upid : 'Not set';
-
-          echo '<div class="row">';
-          echo '<div class="col-md-6"><div class="form-section-title">Core Identifiers</div>';
-          echo '<div class="mb-2"><label class="form-label">Patient ID</label><input class="form-control" value="'.h($p['patient_id']).'" readonly></div>';
-          echo '<div class="mb-2"><label class="form-label">Client ID</label><input class="form-control" value="'.h($p['client_id']).'" readonly></div>';
-          echo '<div class="mb-2"><label class="form-label">UPID</label><input class="form-control" value="'.h($upidVal).'" readonly></div>';
-          echo '</div>';
-
-          echo '<div class="col-md-6"><div class="form-section-title">Demographics</div>';
-          echo '<div class="mb-2"><label class="form-label">Patient Name</label><input class="form-control" value="'.h($name).'" readonly></div>';
-          echo '<div class="mb-2"><label class="form-label">Phone (patients.tel)</label><input class="form-control" value="'.h($tel).'" readonly></div>';
-          echo '</div>';
-          echo '</div>';
+        } catch (Exception $e) {
+          // silently ignore if table not available
         }
+
+        $name = trim(($p['given_name'] ?? '') . ' ' . ($p['family_name'] ?? '') . ' ' . ($p['beneficiary'] ?? ''));
+        $name = $name !== '' ? $name : 'Not set';
+        $tel = ($p['tel'] ?? '') !== '' ? $p['tel'] : 'Not set';
+        $upidVal = $upid !== '' ? $upid : 'Not set';
+
+        echo '<div class="row">';
+        echo '<div class="col-md-6"><div class="form-section-title">Core Identifiers</div>';
+        echo '<div class="mb-2"><label class="form-label">Patient ID</label><input class="form-control" value="' . h($p['patient_id']) . '" readonly></div>';
+        echo '<div class="mb-2"><label class="form-label">Client ID</label><input class="form-control" value="' . h($p['client_id']) . '" readonly></div>';
+        echo '<div class="mb-2"><label class="form-label">UPID</label><input class="form-control" value="' . h($upidVal) . '" readonly></div>';
+        echo '</div>';
+
+        echo '<div class="col-md-6"><div class="form-section-title">Demographics</div>';
+        echo '<div class="mb-2"><label class="form-label">Patient Name</label><input class="form-control" value="' . h($name) . '" readonly></div>';
+        echo '<div class="mb-2"><label class="form-label">Phone (patients.tel)</label><input class="form-control" value="' . h($tel) . '" readonly></div>';
+        echo '</div>';
+        echo '</div>';
       }
+    }
     ?>
 
-    <hr/>
+    <hr />
     <div class="form-section-title">Existing entries</div>
     <div class="table-responsive">
       <table class="table table-sm table-striped align-middle">
-        <thead><tr>
-          <th>ID</th><th>Visit Date</th><th>Gravida</th><th>Abortions</th><th>Blood Group</th><th>Marital</th><th>Religion</th><th>UPID</th><th>Phone</th><th class="text-end">Actions</th>
-        </tr></thead>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Visit Date</th>
+            <th>Gravida</th>
+            <th>Abortions</th>
+            <th>Blood Group</th>
+            <th>Marital</th>
+            <th>Religion</th>
+            <th>UPID</th>
+            <th>Phone</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
         <tbody id="tbl-anc-patient-details-body"></tbody>
       </table>
     </div>
@@ -98,16 +112,25 @@ $patient_id = get_patient_id();
             <label class="form-label">Marital Status</label>
             <select name="marital_status" class="form-control">
               <option value="">-- Select --</option>
-              <option>Single</option><option>Married</option><option>Separated</option>
-              <option>Divorced</option><option>Cohabitant</option>
+              <option>Single</option>
+              <option>Married</option>
+              <option>Separated</option>
+              <option>Divorced</option>
+              <option>Cohabitant</option>
             </select>
           </div>
           <div class="col-md-6">
             <label class="form-label">Blood Group</label>
             <select name="blood_group" class="form-control">
               <option value="">-- Select --</option>
-              <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
-              <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+              <option>A+</option>
+              <option>A-</option>
+              <option>B+</option>
+              <option>B-</option>
+              <option>AB+</option>
+              <option>AB-</option>
+              <option>O+</option>
+              <option>O-</option>
             </select>
           </div>
 
@@ -116,17 +139,20 @@ $patient_id = get_patient_id();
             <input type="text" name="phone_number" class="form-control">
           </div>
 
+          <!-- Accompanied by Partner -->
           <div class="col-md-6">
             <label class="form-label">Accompanied by partner</label>
-            <select name="accompanied_by_partner" class="form-control">
+            <select name="accompanied_by_partner" id="accompanied_by_partner" class="form-control" required>
+              <option value="">-- Select --</option>
               <option value="1">Yes</option>
               <option value="0">No</option>
             </select>
           </div>
 
+          <!-- Partner Name -->
           <div class="col-md-6">
-            <label class="form-label">Partner's Name</label>
-            <input type="text" name="partner_name" class="form-control">
+            <label class="form-label" id="partner_label">Partner's Name</label>
+            <input type="text" name="partner_name" id="partner_name" class="form-control" disabled>
           </div>
 
           <div class="col-md-6">
@@ -136,7 +162,10 @@ $patient_id = get_patient_id();
 
           <div class="col-md-6">
             <label class="form-label">Invoiced</label>
-            <select name="invoiced" class="form-control"><option value="0">No</option><option value="1">Yes</option></select>
+            <select name="invoiced" class="form-control">
+              <option value="0">No</option>
+              <option value="1">Yes</option>
+            </select>
           </div>
           <div class="col-md-6">
             <label class="form-label">Gravida (G)</label>
@@ -148,14 +177,22 @@ $patient_id = get_patient_id();
             <input type="number" name="abortions" class="form-control" value="0">
           </div>
 
+          <!-- LMP Date -->
           <div class="col-md-6">
             <label class="form-label">LMP Date</label>
-            <input type="date" name="lmp_date" class="form-control" required>
+            <input type="date" name="lmp_date" id="lmp_date" class="form-control" required>
           </div>
 
+          <!-- Pregnancy Weeks -->
+          <div class="col-md-6">
+            <label class="form-label">Pregnancy Week(s)</label>
+            <input type="number" name="pregnancy_weeks" id="pregnancy_weeks" class="form-control" readonly>
+          </div>
+
+          <!-- EDD Date -->
           <div class="col-md-6">
             <label class="form-label">EDD Date</label>
-            <input type="date" name="edd_date" class="form-control" required>
+            <input type="date" name="edd_date" id="edd_date" class="form-control" readonly>
           </div>
         </div>
 
@@ -170,26 +207,68 @@ $patient_id = get_patient_id();
 </div>
 
 <script>
-$(function(){
-  ancBindForm('form-anc-patient-details', 'anc_patient_details');
-  loadAncPatientDetails();
-});
+  const accompaniedSelect = document.getElementById('accompanied_by_partner');
+  const partnerInput = document.getElementById('partner_name');
+  const partnerLabel = document.getElementById('partner_label');
 
-function loadAncPatientDetails(){
-  ancList('anc_patient_details', {patient_id: ancGetPatientId()}, function(err, rows){
-    if(err){ alert(err); return; }
-    const $tb = $('#tbl-anc-patient-details-body').empty();
-    if(!rows || !rows.length){
-      $tb.append('<tr><td colspan="10"><em>No records</em></td></tr>');
-      return;
+  accompaniedSelect.addEventListener('change', function() {
+    if (this.value === '1') {
+      // Enable and require the partner name
+      partnerInput.disabled = false;
+      partnerInput.required = true;
+      partnerLabel.innerHTML = "Partner's Name <span style='color:red;'>*</span>";
+    } else {
+      // Disable and clear the partner name
+      partnerInput.disabled = true;
+      partnerInput.required = false;
+      partnerInput.value = '';
+      partnerLabel.innerHTML = "Partner's Name";
     }
-    rows.forEach(r => {
-      const actions = `
+  });
+
+  $(function() {
+    ancBindForm('form-anc-patient-details', 'anc_patient_details');
+    loadAncPatientDetails();
+  });
+
+  document.getElementById('lmp_date').addEventListener('change', function() {
+    const lmpDate = new Date(this.value);
+    if (isNaN(lmpDate)) return;
+
+    // Calculate EDD = LMP + 280 days (40 weeks)
+    const eddDate = new Date(lmpDate);
+    eddDate.setDate(eddDate.getDate() + 280);
+
+    // Calculate pregnancy weeks
+    const today = new Date();
+    const diffInMs = today - lmpDate;
+    const weeks = Math.floor(diffInMs / (7 * 24 * 60 * 60 * 1000));
+
+    // Update fields
+    document.getElementById('pregnancy_weeks').value = weeks >= 0 ? weeks : 0;
+    document.getElementById('edd_date').value = eddDate.toISOString().split('T')[0];
+  });
+
+  function loadAncPatientDetails() {
+    ancList('anc_patient_details', {
+      patient_id: ancGetPatientId()
+    }, function(err, rows) {
+      if (err) {
+        alert(err);
+        return;
+      }
+      const $tb = $('#tbl-anc-patient-details-body').empty();
+      if (!rows || !rows.length) {
+        $tb.append('<tr><td colspan="10"><em>No records</em></td></tr>');
+        return;
+      }
+      rows.forEach(r => {
+        const actions = `
         <div class="d-flex justify-content-end gap-2">
           <button class="btn btn-sm btn-outline-secondary mx-2" data-edit="${r.anc_patient_details_id}">Edit</button>
           <button class="btn btn-sm btn-outline-danger" data-del="${r.anc_patient_details_id}">Delete</button>
         </div>`;
-      $tb.append(`
+        $tb.append(`
         <tr>
           <td>${r.anc_patient_details_id}</td>
           <td>${r.visit_date || ''}</td>
@@ -202,67 +281,72 @@ function loadAncPatientDetails(){
           <td>${r.phone_number || ''}</td>
           <td class="text-end">${actions}</td>
         </tr>`);
+      });
+      // Bind actions
+      $tb.find('button[data-del]').on('click', function() {
+        const id = parseInt(this.getAttribute('data-del'), 10);
+        if (confirm('Delete this record?')) {
+          ancDelete('anc_patient_details', id, function(err) {
+            if (err) {
+              alert(err);
+              return;
+            }
+            loadAncPatientDetails();
+          });
+        }
+      });
+      $tb.find('button[data-edit]').on('click', function() {
+        const id = parseInt(this.getAttribute('data-edit'), 10);
+        const row = rows.find(x => parseInt(x.anc_patient_details_id, 10) === id);
+        if (row) {
+          showAncPdForm('edit', row);
+        }
+      });
     });
-    // Bind actions
-    $tb.find('button[data-del]').on('click', function(){
-      const id = parseInt(this.getAttribute('data-del'),10);
-      if(confirm('Delete this record?')){
-        ancDelete('anc_patient_details', id, function(err){
-          if(err){ alert(err); return; }
-          loadAncPatientDetails();
-        });
-      }
-    });
-    $tb.find('button[data-edit]').on('click', function(){
-      const id = parseInt(this.getAttribute('data-edit'),10);
-      const row = rows.find(x => parseInt(x.anc_patient_details_id,10) === id);
-      if(row){ showAncPdForm('edit', row); }
-    });
-  });
-}
-
-function refreshAncPd(){
-  hideAncPdForm();
-  loadAncPatientDetails();
-}
-
-function showAncPdForm(mode, row){
-  $('#anc-pd-form-wrap').show();
-  if(mode==='add'){
-    clearAncPdForm();
-  } else if (mode==='edit' && row){
-    fillAncPdForm(row);
   }
-}
 
-function hideAncPdForm(){
-  $('#anc-pd-form-wrap').hide();
-  clearAncPdForm();
-}
+  function refreshAncPd() {
+    hideAncPdForm();
+    loadAncPatientDetails();
+  }
 
-function clearAncPdForm(){
-  const $f = $('#form-anc-patient-details');
-  $f[0].reset();
-  $f.find('[name=anc_patient_details_id]').val('');
-  $f.find('[name=patient_id]').val(ancGetPatientId());
-}
+  function showAncPdForm(mode, row) {
+    $('#anc-pd-form-wrap').show();
+    if (mode === 'add') {
+      clearAncPdForm();
+    } else if (mode === 'edit' && row) {
+      fillAncPdForm(row);
+    }
+  }
 
-function fillAncPdForm(r){
-  const $f = $('#form-anc-patient-details');
-  $f.find('[name=anc_patient_details_id]').val(r.anc_patient_details_id||'');
-  $f.find('[name=patient_id]').val(ancGetPatientId());
-  $f.find('[name=upid]').val(r.upid||'');
-  $f.find('[name=religion]').val(r.religion||'');
-  $f.find('[name=marital_status]').val(r.marital_status||'');
-  $f.find('[name=blood_group]').val(r.blood_group||'');
-  $f.find('[name=phone_number]').val(r.phone_number||'');
-  $f.find('[name=accompanied_by_partner]').val(String(r.accompanied_by_partner ?? '0'));
-  $f.find('[name=partner_name]').val(r.partner_name||'');
-  $f.find('[name=visit_date]').val(r.visit_date||'');
-  $f.find('[name=invoiced]').val(String(r.invoiced ?? '0'));
-  $f.find('[name=gravida]').val(r.gravida||'');
-  $f.find('[name=abortions]').val(r.abortions||'0');
-  $f.find('[name=lmp_date]').val(r.lmp_date||'');
-  $f.find('[name=edd_date]').val(r.edd_date||'');
-}
+  function hideAncPdForm() {
+    $('#anc-pd-form-wrap').hide();
+    clearAncPdForm();
+  }
+
+  function clearAncPdForm() {
+    const $f = $('#form-anc-patient-details');
+    $f[0].reset();
+    $f.find('[name=anc_patient_details_id]').val('');
+    $f.find('[name=patient_id]').val(ancGetPatientId());
+  }
+
+  function fillAncPdForm(r) {
+    const $f = $('#form-anc-patient-details');
+    $f.find('[name=anc_patient_details_id]').val(r.anc_patient_details_id || '');
+    $f.find('[name=patient_id]').val(ancGetPatientId());
+    $f.find('[name=upid]').val(r.upid || '');
+    $f.find('[name=religion]').val(r.religion || '');
+    $f.find('[name=marital_status]').val(r.marital_status || '');
+    $f.find('[name=blood_group]').val(r.blood_group || '');
+    $f.find('[name=phone_number]').val(r.phone_number || '');
+    $f.find('[name=accompanied_by_partner]').val(String(r.accompanied_by_partner ?? '0'));
+    $f.find('[name=partner_name]').val(r.partner_name || '');
+    $f.find('[name=visit_date]').val(r.visit_date || '');
+    $f.find('[name=invoiced]').val(String(r.invoiced ?? '0'));
+    $f.find('[name=gravida]').val(r.gravida || '');
+    $f.find('[name=abortions]').val(r.abortions || '0');
+    $f.find('[name=lmp_date]').val(r.lmp_date || '');
+    $f.find('[name=edd_date]').val(r.edd_date || '');
+  }
 </script>
