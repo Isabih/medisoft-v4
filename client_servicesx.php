@@ -454,53 +454,41 @@ $date = $_GET['date'];
 
           echo '<td>';
 
-          if ($serv == 10) {
-            // Special case for service 10: check ncds only
-            $query = "
-              SELECT DISTINCT p.plainte
-                FROM ncds n
-                INNER JOIN plaintes p ON n.value = p.id
-                WHERE n.vitael_id = 18
-                  AND n.client_id = '$client'
-                  AND n.date = '$datex'
-                  AND n.date BETWEEN '$p1' AND '$p2'
-                ORDER BY p.plainte DESC
-            ";
-            $result = mysqli_query($link, $query);
-            if (!$result)
-              die('Could not get data from ncds: ' . mysqli_error($link));
+          // Step 1: Check evaluations_old
+          $query = "
+    SELECT DISTINCT p.plainte
+    FROM evaluations_old e
+    INNER JOIN plaintes p ON e.value = p.id
+    WHERE e.indicator_id = 9
+      AND e.client_id = '$client'
+      AND e.date BETWEEN '$p1' AND '$p2'
+      AND e.service = '$serv'
+    ORDER BY p.plainte DESC
+";
+          $result = mysqli_query($link, $query);
+          if (!$result)
+            die('Could not get data from evaluations_old: ' . mysqli_error($link));
 
-            if (mysqli_num_rows($result) > 0) {
-              while ($row = mysqli_fetch_assoc($result)) {
-                echo ' - ' . $row['plainte'] . '<br>';
-              }
-            } else {
-              echo '<span style="background-color:#f80;">NO PLAINT</span>';
+          if (mysqli_num_rows($result) > 0) {
+            while ($row = mysqli_fetch_assoc($result)) {
+              echo ' - ' . $row['plainte'] . '<br>';
             }
-
           } else {
-            // Default case: check evaluations_old first
-            $query = "
-        SELECT DISTINCT p.plainte
-        FROM evaluations_old e
-        INNER JOIN plaintes p ON e.value = p.id
-        WHERE e.indicator_id = 9
-          AND e.client_id = '$client'
-          AND e.date BETWEEN '$p1' AND '$p2'
-          AND e.service = '$serv'
-        ORDER BY p.plainte DESC
-    ";
-
-            $result = mysqli_query($link, $query);
-            if (!$result)
-              die('Could not get data from evaluations_old: ' . mysqli_error($link));
-
-            if (mysqli_num_rows($result) > 0) {
-              while ($row = mysqli_fetch_assoc($result)) {
-                echo ' - ' . $row['plainte'] . '<br>';
-              }
+            // Step 2: Fallback
+            if ($serv == 10) {
+              // Check ncds for service 10
+              $fallback_query = "
+            SELECT DISTINCT p.plainte
+            FROM ncds n
+            INNER JOIN plaintes p ON n.value = p.id
+            WHERE n.vitael_id = 18
+              AND n.client_id = '$client'
+              AND n.date = '$datex'
+              AND n.date BETWEEN '$p1' AND '$p2'
+            ORDER BY p.plainte DESC
+        ";
             } else {
-              // Fallback: check vital_sign if no results from evaluations_old
+              // Check vital_sign for other services
               $fallback_query = "
             SELECT DISTINCT p.plainte
             FROM vital_sign v
@@ -512,21 +500,23 @@ $date = $_GET['date'];
               AND v.service = '$serv'
             ORDER BY p.plainte DESC
         ";
-              $fallback_result = mysqli_query($link, $fallback_query);
-              if (!$fallback_result)
-                die('Could not get data from vital_sign: ' . mysqli_error($link));
+            }
 
-              if (mysqli_num_rows($fallback_result) > 0) {
-                while ($row = mysqli_fetch_assoc($fallback_result)) {
-                  echo ' - ' . $row['plainte'] . '<br>';
-                }
-              } else {
-                echo '<span style="background-color:#f80;">NO PLAINT</span>';
+            $fallback_result = mysqli_query($link, $fallback_query);
+            if (!$fallback_result)
+              die('Could not get fallback data: ' . mysqli_error($link));
+
+            if (mysqli_num_rows($fallback_result) > 0) {
+              while ($row = mysqli_fetch_assoc($fallback_result)) {
+                echo ' - ' . $row['plainte'] . '<br>';
               }
+            } else {
+              echo '<span style="background-color:#f80;">NO PLAINT</span>';
             }
           }
 
           echo '</td>';
+
 
 
 
