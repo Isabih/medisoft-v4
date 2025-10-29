@@ -13,7 +13,17 @@
 
     <div class="table-responsive">
       <table class="table table-sm table-striped">
-        <thead><tr><th>#</th><th>Visit Type</th><th>Visit</th><th>Date</th><th>Rendezvous</th><th>Risky</th><th></th></tr></thead>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Visit Type</th>
+            <th>Visit</th>
+            <th>Date</th>
+            <th>Rendezvous</th>
+            <th>Risky</th>
+            <th></th>
+          </tr>
+        </thead>
         <tbody id="tbl-followups"></tbody>
       </table>
     </div>
@@ -21,29 +31,45 @@
     <form id="form-followup" class="mt-2">
       <input type="hidden" name="consultation_id">
       <div class="row">
-        <div class="col-md-6"><label class="form-label">Visit Type&nbsp;<font color=red>*</font></label>
-          <select name="visit_type" class="form-control" required>
+        <div class="col-md-6">
+          <label class="form-label">Visit Type&nbsp;<font color=red>*</font></label>
+          <select name="visit_type" id="visit_type" class="form-control" required>
+            <option value="">-- Select Visit Type --</option>
             <option>Routine ANC Checkup (Standard)</option>
             <option>Visit Due to Health Concern (Non-standard)</option>
             <option>Continuing Care Visit (Non-standard)</option>
           </select>
         </div>
+
+        <div class="col-md-6" id="visit_div" style="display:none;">
+          <label class="form-label">Visit&nbsp;<font color=red>*</font></label>
+          <select name="visit_label" class="form-control" required>
+            <option value="">-- Select Visit --</option>
+            <option>First Visit</option>
+            <option>Second Visit</option>
+            <option>Third Visit</option>
+            <option>Fourth Visit</option>
+            <option>Fifth Visit</option>
+            <option>Sixth Visit</option>
+            <option>Seventh Visit</option>
+            <option>Eighth Visit</option>
+          </select>
+        </div>
+
         <div class="col-md-6">
           <label class="form-label">If Health Concern, details</label>
           <textarea name="health_concern_details" class="form-control"></textarea>
         </div>
-        <div class="col-md-6"><label class="form-label">Visit&nbsp;<font color=red>*</font></label>
-          <select name="visit_label" class="form-control" required>
-            <option>First Visit</option><option>Second Visit</option><option>Third Visit</option><option>Fourth Visit</option>
-            <option>Fifth Visit</option><option>Sixth Visit</option><option>Seventh Visit</option><option>Eighth Visit</option>
-          </select>
-        </div>
+
         <div class="col-md-6"><label class="form-label">Follow-up Date&nbsp;<font color=red>*</font></label><input type="date" name="followup_date" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">Rendezvous&nbsp;<font color=red>*</font></label><input type="datetime-local" name="rendezvous" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">Practitioner</label><input name="practitioner" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Practitioner Name</label><input name="practitioner_name" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Consultation Type</label><input name="consultation_type" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label">Is pregnancy risky?&nbsp;<font color=red>*</font></label><select name="is_risky" class="form-control"><option>Yes</option><option>No</option></select></div>
+        <div class="col-md-6"><label class="form-label">Is pregnancy risky?&nbsp;<font color=red>*</font></label><select name="is_risky" class="form-control">
+            <option>Yes</option>
+            <option>No</option>
+          </select></div>
       </div>
       <button class="btn btn-primary mt-2" type="submit">Add Follow-up</button>
     </form>
@@ -57,22 +83,57 @@
     <form id="form-ultrasound">
       <input type="hidden" name="consultation_id">
       <div class="row">
-        <div class="col-md-6"><label class="form-label">LMP</label><input type="date" name="lmp" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label">EDD</label><input type="date" name="edd" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label">Pregnancy Week(s)</label><input name="pregnancy_weeks" class="form-control" placeholder="e.g., 32w + 4d"></div>
-        <div class="col-md-6"><label class="form-label">Ultrasound</label><select name="ultrasound" class="form-control"><option>Yes</option><option>No</option></select></div>
+        <!-- LMP Date -->
+        <div class="col-md-6">
+          <label class="form-label">LMP Date</label>
+          <input type="date" name="lmp" id="lmp" class="form-control" required>
+        </div>
+
+        <!-- Pregnancy Weeks -->
+        <div class="col-md-6">
+          <label class="form-label">Pregnancy Week(s)</label>
+          <input type="number" name="pregnancy_weeks_day" id="pregnancy_weeks_day" class="form-control" readonly>
+        </div>
+
+        <!-- EDD Date -->
+        <div class="col-md-6">
+          <label class="form-label">EDD Date</label>
+          <input type="date" name="edd" id="edd" class="form-control" readonly>
+        </div>
+        <div class="col-md-6"><label class="form-label">Ultrasound</label><select name="ultrasound" class="form-control">
+            <option>Yes</option>
+            <option>No</option>
+          </select></div>
         <div class="col-md-12"><label class="form-label">Ultrasound Results</label><textarea name="ultrasound_results" class="form-control" rows="3"></textarea></div>
         <div class="col-md-6"><label class="form-label">Pregnancy location</label>
-          <select name="preg_location" class="form-control"><option>Intrauterine</option><option>Ectopic</option><option>Not Visualized</option></select>
+          <select name="preg_location" class="form-control">
+            <option>Intrauterine</option>
+            <option>Ectopic</option>
+            <option>Not Visualized</option>
+          </select>
         </div>
-        <div class="col-md-6"><label class="form-label">Fetal heart activity</label><select name="fhr_present" class="form-control"><option>Yes</option><option>No</option></select></div>
+        <div class="col-md-6"><label class="form-label">Fetal heart activity</label><select name="fhr_present" class="form-control">
+            <option>Yes</option>
+            <option>No</option>
+          </select></div>
         <div class="col-md-12"><label class="form-label">If Yes, specify FHR</label><input name="fhr_value" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Number of fetuses</label><input type="number" name="fetuses_count" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Fetal presentation</label>
-          <select name="fetal_presentation" class="form-control"><option>Cephalic</option><option>Breech</option><option>Transverse</option><option>Oblique</option></select>
+          <select name="fetal_presentation" class="form-control">
+            <option>Cephalic</option>
+            <option>Breech</option>
+            <option>Transverse</option>
+            <option>Oblique</option>
+          </select>
         </div>
         <div class="col-md-6"><label class="form-label">Placental location</label>
-          <select name="placental_location" class="form-control"><option>Fundal</option><option>Anterior</option><option>Posterior</option><option>Low-lying</option><option>Placenta previa</option></select>
+          <select name="placental_location" class="form-control">
+            <option>Fundal</option>
+            <option>Anterior</option>
+            <option>Posterior</option>
+            <option>Low-lying</option>
+            <option>Placenta previa</option>
+          </select>
         </div>
         <div class="col-md-6"><label class="form-label">Estimated Fetal Weight</label><input name="estimated_fetal_weight" class="form-control" placeholder="e.g., 2800 g"></div>
         <div class="col-md-6"><label class="form-label">Crown rump length</label><input name="crown_rump_length" class="form-control"></div>
@@ -120,13 +181,27 @@
       <input type="hidden" name="consultation_id">
       <div class="row">
         <?php
-          $cols = [
-            'glucosuria','albuminuria','hiv_mother','rpr_mother','hepatitis_b','rbc','ecbu','gs_rhesus','hemoglobin','malaria',
-            'hiv_father','rpr_father','hepatitis_c','wbc','glycemia','platelets'
-          ];
-          foreach($cols as $c){
-            echo '<div class="col-md-6"><label class="form-label">'.ucwords(str_replace('_',' ', $c)).'</label><input name="'.$c.'" class="form-control"></div>';
-          }
+        $cols = [
+          'glucosuria',
+          'albuminuria',
+          'hiv_mother',
+          'rpr_mother',
+          'hepatitis_b',
+          'rbc',
+          'ecbu',
+          'gs_rhesus',
+          'hemoglobin',
+          'malaria',
+          'hiv_father',
+          'rpr_father',
+          'hepatitis_c',
+          'wbc',
+          'glycemia',
+          'platelets'
+        ];
+        foreach ($cols as $c) {
+          echo '<div class="col-md-6"><label class="form-label">' . ucwords(str_replace('_', ' ', $c)) . '</label><input name="' . $c . '" class="form-control"></div>';
+        }
         ?>
         <div class="col-md-12"><label class="form-label">Additional Information</label><textarea name="additional_info" class="form-control"></textarea></div>
       </div>
@@ -143,37 +218,40 @@
       <input type="hidden" name="consultation_id">
       <div class="row">
         <?php
-          $yesno = '<option>No</option><option>Yes</option>';
-          $yn_fields = ['iron_folic','mebendazole','uti_treatment','mms','calcium','mosquito_net'];
-          foreach($yn_fields as $f){
-            echo '<div class="col-md-4"><label class="form-label">'.ucwords(str_replace('_',' ', $f)).'</label><select name="'.$f.'" class="form-control">'.$yesno.'</select></div>';
-          }
+        $yesno = '<option>No</option><option>Yes</option>';
+        $yn_fields = ['iron_folic', 'mebendazole', 'uti_treatment', 'mms', 'calcium', 'mosquito_net'];
+        foreach ($yn_fields as $f) {
+          echo '<div class="col-md-4"><label class="form-label">' . ucwords(str_replace('_', ' ', $f)) . '</label><select name="' . $f . '" class="form-control">' . $yesno . '</select></div>';
+        }
         ?>
-        <div class="col-md-4"><label class="form-label">Visit Completed</label><select name="visit_completed" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
+        <div class="col-md-4"><label class="form-label">Visit Completed</label><select name="visit_completed" class="form-control">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select></div>
       </div>
 
       <div class="form-section-title">Health Education (check all that apply)</div>
       <div class="row">
         <?php
-          $edus = [
-            'edu_family_planning'=>'Family planning',
-            'edu_ppfp'=>'Post partum family planning',
-            'edu_malaria_prevention'=>'Malaria Prevention',
-            'edu_hiv_prevention'=>'HIV Prevention',
-            'edu_nutrition'=>'Nutrition',
-            'edu_birth_preparedness'=>'Birth Preparedness',
-            'edu_anc_calendar'=>'ANC Calendar',
-            'edu_preg_complications'=>'Pregnancy complications',
-            'edu_danger_signs'=>'Danger signs',
-            'edu_mental_health'=>'Mental health',
-            'edu_avoid_violence'=>'Avoid domestic violence',
-            'edu_avoid_tobacco_alcohol_meds'=>'Avoid tobacco, alcohol & non-prescribed meds',
-            'edu_caffeine'=>'Caffeine prevention',
-            'edu_hygiene'=>'Hygiene'
-          ];
-          foreach($edus as $k=>$label){
-            echo '<div class="col-md-6 form-check"><input class="form-check-input" type="checkbox" name="'.$k.'" id="'.$k.'"><label class="form-check-label" for="'.$k.'">'.$label.'</label></div>';
-          }
+        $edus = [
+          'edu_family_planning' => 'Family planning',
+          'edu_ppfp' => 'Post partum family planning',
+          'edu_malaria_prevention' => 'Malaria Prevention',
+          'edu_hiv_prevention' => 'HIV Prevention',
+          'edu_nutrition' => 'Nutrition',
+          'edu_birth_preparedness' => 'Birth Preparedness',
+          'edu_anc_calendar' => 'ANC Calendar',
+          'edu_preg_complications' => 'Pregnancy complications',
+          'edu_danger_signs' => 'Danger signs',
+          'edu_mental_health' => 'Mental health',
+          'edu_avoid_violence' => 'Avoid domestic violence',
+          'edu_avoid_tobacco_alcohol_meds' => 'Avoid tobacco, alcohol & non-prescribed meds',
+          'edu_caffeine' => 'Caffeine prevention',
+          'edu_hygiene' => 'Hygiene'
+        ];
+        foreach ($edus as $k => $label) {
+          echo '<div class="col-md-6 form-check"><input class="form-check-input" type="checkbox" name="' . $k . '" id="' . $k . '"><label class="form-check-label" for="' . $k . '">' . $label . '</label></div>';
+        }
         ?>
         <div class="col-md-6 form-check"><input class="form-check-input" type="checkbox" name="vital_signs_fetched" id="vital_signs_fetched"><label class="form-check-label" for="vital_signs_fetched">Vital Signs Fetched</label></div>
       </div>
@@ -184,24 +262,59 @@
 </div>
 
 <script>
-$(function(){
-  ancGuardPatientDetails(()=>{});
-  $('input[name=consultation_id]').val(ancGetConsultationId()||'');
-  ancBindForm('form-followup','anc_followup');
-  ancBindForm('form-ultrasound','anc_ultrasound');
-  ancBindForm('form-vitals','anc_vitals');
-  ancBindForm('form-lab-panel','anc_lab_panel');
-  ancBindForm('form-prevent-edu','anc_prevention_education');
-  loadFollowups();
-});
+  const visitType = document.getElementById('visit_type');
+  const visitDiv = document.getElementById('visit_div');
 
-function loadFollowups(){
-  const filters = {patient_id: ancGetPatientId()};
-  const cid = ancGetConsultationId(); if(cid) filters.consultation_id = cid;
-  ancList('anc_followup', filters, function(err, rows){
-    if(err){ alert(err); return; }
-    const cols = ['anc_followup_id','visit_type','visit_label','followup_date','rendezvous','is_risky'];
-    ancRenderRows($('#tbl-followups'), rows, cols, 'anc_followup_id', 'anc_followup');
+  visitType.addEventListener('change', function() {
+    if (this.value !== "") {
+      visitDiv.style.display = "block";
+    } else {
+      visitDiv.style.display = "none";
+    }
   });
-}
+
+  $(function() {
+    ancGuardPatientDetails(() => {});
+    $('input[name=consultation_id]').val(ancGetConsultationId() || '');
+    ancBindForm('form-followup', 'anc_followup');
+    ancBindForm('form-ultrasound', 'anc_ultrasound');
+    ancBindForm('form-vitals', 'anc_vitals');
+    ancBindForm('form-lab-panel', 'anc_lab_panel');
+    ancBindForm('form-prevent-edu', 'anc_prevention_education');
+    loadFollowups();
+  });
+
+  function loadFollowups() {
+    const filters = {
+      patient_id: ancGetPatientId()
+    };
+    const cid = ancGetConsultationId();
+    if (cid) filters.consultation_id = cid;
+    ancList('anc_followup', filters, function(err, rows) {
+      if (err) {
+        alert(err);
+        return;
+      }
+      const cols = ['anc_followup_id', 'visit_type', 'visit_label', 'followup_date', 'rendezvous', 'is_risky'];
+      ancRenderRows($('#tbl-followups'), rows, cols, 'anc_followup_id', 'anc_followup');
+    });
+  }
+
+  document.getElementById('lmp').addEventListener('change', function() {
+    const lmpDate = new Date(this.value);
+    if (isNaN(lmpDate)) return;
+
+    // Calculate EDD = LMP + 280 days (40 weeks)
+    const eddDate = new Date(lmpDate);
+    eddDate.setDate(eddDate.getDate() + 280);
+
+    // Calculate pregnancy weeks
+    const today = new Date();
+    const diffInMs = today - lmpDate;
+    const weeks = Math.floor(diffInMs / (7 * 24 * 60 * 60 * 1000));
+
+    // Update fields
+    document.getElementById('pregnancy_weeks_day').value = weeks >= 0 ? weeks : 0;
+    document.getElementById('edd').value = eddDate.toISOString().split('T')[0];
+  });
 </script>
