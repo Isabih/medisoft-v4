@@ -457,16 +457,15 @@ $date = $_GET['date'];
           if ($serv == 10) {
             // Special case for service 10: check ncds only
             $query = "
-        SELECT DISTINCT p.plainte
-        FROM ncds n
-        INNER JOIN plaintes p ON n.value = p.id
-        WHERE n.vital_id = 18
-          AND n.client_id = '$client'
-          AND n.date = '$datex'
-          AND n.date BETWEEN '$p1' AND '$p2'
-          AND n.service = '$serv'
-        ORDER BY p.plainte DESC
-    ";
+              SELECT DISTINCT p.plainte
+                FROM ncds n
+                INNER JOIN plaintes p ON n.value = p.id
+                WHERE n.vitael_id = 18
+                  AND n.client_id = '$client'
+                  AND n.date = '$datex'
+                  AND n.date BETWEEN '$p1' AND '$p2'
+                ORDER BY p.plainte DESC
+            ";
             $result = mysqli_query($link, $query);
             if (!$result)
               die('Could not get data from ncds: ' . mysqli_error($link));
