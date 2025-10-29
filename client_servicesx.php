@@ -454,50 +454,81 @@ $date = $_GET['date'];
 
           echo '<td>';
 
-          $medd = "SELECT DISTINCT plaintes.plainte 
-              FROM evaluations_old, plaintes 
-              WHERE evaluations_old.indicator_id = 9 
-              AND evaluations_old.value = plaintes.id 
-              AND evaluations_old.client_id = '$client' 
-              AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.service = '$serv'
-              ORDER BY plaintes.plainte DESC";
+          if ($serv == 10) {
+            // Special case for service 10: check ncds only
+            $query = "
+        SELECT DISTINCT p.plainte
+        FROM ncds n
+        INNER JOIN plaintes p ON n.value = p.id
+        WHERE n.vital_id = 18
+          AND n.client_id = '$client'
+          AND n.date = '$datex'
+          AND n.date BETWEEN '$p1' AND '$p2'
+          AND n.service = '$serv'
+        ORDER BY p.plainte DESC
+    ";
+            $result = mysqli_query($link, $query);
+            if (!$result)
+              die('Could not get data from ncds: ' . mysqli_error($link));
 
-          $retvalp = mysqli_query($link, $medd);
-
-          if (!$retvalp) {
-            die('Could not get data5: ' . mysqli_error($link));
-          }
-
-          if (mysqli_num_rows($retvalp) > 0) {
-            while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
-              echo ' - ' . $defrowpr['plainte'] . '<br>';
-            }
-          } else {
-            $medd_fallback = "SELECT DISTINCT plaintes.plainte 
-            FROM vital_sign, plaintes 
-            WHERE vital_sign.vital_id = 9 
-            AND vital_sign.value = plaintes.id 
-            AND vital_sign.date = '$datex' 
-            AND vital_sign.patient_id = '$client' 
-            AND vital_sign.date BETWEEN '$p1' AND '$p2' AND vital_sign.service = '$serv'
-            ORDER BY plaintes.plainte DESC";
-
-            $retval_fallback = mysqli_query($link, $medd_fallback);
-
-            if (!$retval_fallback) {
-              die('Could not get data from vital_sign and plaintes: ' . mysqli_error($link));
-            }
-
-            if (mysqli_num_rows($retval_fallback) > 0) {
-              while ($defrowpr_fallback = mysqli_fetch_array($retval_fallback, MYSQLI_ASSOC)) {
-                echo ' - ' . $defrowpr_fallback['plainte'] . '<br>';
+            if (mysqli_num_rows($result) > 0) {
+              while ($row = mysqli_fetch_assoc($result)) {
+                echo ' - ' . $row['plainte'] . '<br>';
               }
             } else {
               echo '<span style="background-color:#f80;">NO PLAINT</span>';
             }
+
+          } else {
+            // Default case: check evaluations_old first
+            $query = "
+        SELECT DISTINCT p.plainte
+        FROM evaluations_old e
+        INNER JOIN plaintes p ON e.value = p.id
+        WHERE e.indicator_id = 9
+          AND e.client_id = '$client'
+          AND e.date BETWEEN '$p1' AND '$p2'
+          AND e.service = '$serv'
+        ORDER BY p.plainte DESC
+    ";
+
+            $result = mysqli_query($link, $query);
+            if (!$result)
+              die('Could not get data from evaluations_old: ' . mysqli_error($link));
+
+            if (mysqli_num_rows($result) > 0) {
+              while ($row = mysqli_fetch_assoc($result)) {
+                echo ' - ' . $row['plainte'] . '<br>';
+              }
+            } else {
+              // Fallback: check vital_sign if no results from evaluations_old
+              $fallback_query = "
+            SELECT DISTINCT p.plainte
+            FROM vital_sign v
+            INNER JOIN plaintes p ON v.value = p.id
+            WHERE v.vital_id = 9
+              AND v.date = '$datex'
+              AND v.patient_id = '$client'
+              AND v.date BETWEEN '$p1' AND '$p2'
+              AND v.service = '$serv'
+            ORDER BY p.plainte DESC
+        ";
+              $fallback_result = mysqli_query($link, $fallback_query);
+              if (!$fallback_result)
+                die('Could not get data from vital_sign: ' . mysqli_error($link));
+
+              if (mysqli_num_rows($fallback_result) > 0) {
+                while ($row = mysqli_fetch_assoc($fallback_result)) {
+                  echo ' - ' . $row['plainte'] . '<br>';
+                }
+              } else {
+                echo '<span style="background-color:#f80;">NO PLAINT</span>';
+              }
+            }
           }
 
           echo '</td>';
+
 
 
 
