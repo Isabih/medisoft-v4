@@ -18,7 +18,7 @@ require_once __DIR__ . '/_common.php';
 
     <h6 class="form-section-title">Woman's Lab Tests (table)</h6>
     <div class="mb-2">
-      <label class="form-check-label me-2"><input type="checkbox" class="form-check-input" id="lab-show-all"> Show all visits (ignore active visit filter)</label>
+      <label class="form-check-label mx-4"><input type="checkbox" class="form-check-input " id="lab-show-all"> Show all visits (ignore active visit filter)</label>
     </div>
     <div class="table-responsive">
       <table class="table table-sm table-striped">
@@ -45,7 +45,7 @@ require_once __DIR__ . '/_common.php';
         <div class="col-md-4"><label class="form-label">Invoiced</label><select name="invoiced" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
       </div>
       <div class="mt-2 d-flex gap-2">
-        <button class="btn btn-primary" type="submit">Save</button>
+        <button class="btn btn-primary mx-2" type="submit">Save</button>
         <button class="btn btn-outline-secondary" type="button" onclick="ancHideForm('lab-woman')">Cancel</button>
       </div>
     </form>
@@ -54,7 +54,7 @@ require_once __DIR__ . '/_common.php';
 
     <h6 class="form-section-title">Partner's Lab Tests (table)</h6>
     <div class="mb-2">
-      <label class="form-check-label me-2"><input type="checkbox" class="form-check-input" id="lab-show-all-partner"> Show all visits (ignore active visit filter)</label>
+      <label class="form-check-label mx-4"><input type="checkbox" class="form-check-input" id="lab-show-all-partner"> Show all visits (ignore active visit filter)</label>
     </div>
     <div class="table-responsive">
       <table class="table table-sm table-striped">
@@ -81,7 +81,7 @@ require_once __DIR__ . '/_common.php';
         <div class="col-md-4"><label class="form-label">Invoiced</label><select name="invoiced" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
       </div>
       <div class="mt-2 d-flex gap-2">
-        <button class="btn btn-primary" type="submit">Save</button>
+        <button class="btn btn-primary mx-2" type="submit">Save</button>
         <button class="btn btn-outline-secondary" type="button" onclick="ancHideForm('lab-partner')">Cancel</button>
       </div>
     </form>
@@ -90,7 +90,7 @@ require_once __DIR__ . '/_common.php';
 
     <h6 class="form-section-title">Woman's Rapid Tests (table)</h6>
     <div class="mb-2">
-      <label class="form-check-label me-2"><input type="checkbox" class="form-check-input" id="rapid-show-all"> Show all visits (ignore active visit filter)</label>
+      <label class="form-check-label mx-4"><input type="checkbox" class="form-check-input" id="rapid-show-all"> Show all visits (ignore active visit filter)</label>
     </div>
     <div class="table-responsive">
       <table class="table table-sm table-striped">
@@ -114,7 +114,7 @@ require_once __DIR__ . '/_common.php';
         <div class="col-md-6"><label class="form-label">Performed At</label><input type="datetime-local" name="performed_at" class="form-control" required></div>
       </div>
       <div class="mt-2 d-flex gap-2">
-        <button class="btn btn-primary" type="submit">Save</button>
+        <button class="btn btn-primary mx-2" type="submit">Save</button>
         <button class="btn btn-outline-secondary" type="button" onclick="ancHideForm('rapid-woman')">Cancel</button>
       </div>
     </form>
@@ -123,7 +123,7 @@ require_once __DIR__ . '/_common.php';
 
     <h6 class="form-section-title">Partner's Rapid Tests (table)</h6>
     <div class="mb-2">
-      <label class="form-check-label me-2"><input type="checkbox" class="form-check-input" id="rapid-show-all-partner"> Show all visits (ignore active visit filter)</label>
+      <label class="form-check-label mx-4"><input type="checkbox" class="form-check-input" id="rapid-show-all-partner"> Show all visits (ignore active visit filter)</label>
     </div>
     <div class="table-responsive">
       <table class="table table-sm table-striped">
@@ -147,7 +147,7 @@ require_once __DIR__ . '/_common.php';
         <div class="col-md-6"><label class="form-label">Performed At</label><input type="datetime-local" name="performed_at" class="form-control" required></div>
       </div>
       <div class="mt-2 d-flex gap-2">
-        <button class="btn btn-primary" type="submit">Save</button>
+        <button class="btn btn-primary mx-2" type="submit">Save</button>
         <button class="btn btn-outline-secondary" type="button" onclick="ancHideForm('rapid-partner')">Cancel</button>
       </div>
     </form>
