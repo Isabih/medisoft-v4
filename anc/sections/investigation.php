@@ -31,7 +31,7 @@ require_once __DIR__ . '/_common.php';
       <input type="hidden" name="consultation_id">
       <input type="hidden" name="who" value="Woman">
       <div class="row">
-        <div class="col-md-6"><label class="form-label">Lab Test Code*</label><input name="lab_test_code" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Lab Test Code&nbsp;<font color=red>*</font></label><input name="lab_test_code" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">Lab Test Name</label><input name="lab_test_name" class="form-control"></div>
         <div class="col-md-12"><label class="form-label">Clinical Information</label><textarea name="clinical_info" class="form-control"></textarea></div>
         <div class="col-md-6"><label class="form-label">Request Reason</label>
@@ -62,7 +62,7 @@ require_once __DIR__ . '/_common.php';
       <input type="hidden" name="consultation_id">
       <input type="hidden" name="who" value="Partner">
       <div class="row">
-        <div class="col-md-6"><label class="form-label">Lab Test Code*</label><input name="lab_test_code" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Lab Test Code&nbsp;<font color=red>*</font></label><input name="lab_test_code" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">Lab Test Name</label><input name="lab_test_name" class="form-control"></div>
         <div class="col-md-12"><label class="form-label">Clinical Information</label><textarea name="clinical_info" class="form-control"></textarea></div>
         <div class="col-md-6"><label class="form-label">Request Reason</label>
@@ -91,7 +91,7 @@ require_once __DIR__ . '/_common.php';
     <form id="form-rapid-woman" class="two-col mt-2">
       <input type="hidden" name="consultation_id"><input type="hidden" name="who" value="Woman">
       <div class="row">
-        <div class="col-md-6"><label class="form-label">Rapid Test Code*</label><input name="rapid_test_code" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Rapid Test Code&nbsp;<font color=red>*</font></label><input name="rapid_test_code" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">Rapid Test Name</label><input name="rapid_test_name" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Result (value)</label><input name="result_value" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Result (select)</label><input name="result_select" class="form-control"></div>
@@ -118,7 +118,7 @@ require_once __DIR__ . '/_common.php';
     <form id="form-rapid-partner" class="two-col mt-2">
       <input type="hidden" name="consultation_id"><input type="hidden" name="who" value="Partner">
       <div class="row">
-        <div class="col-md-6"><label class="form-label">Rapid Test Code*</label><input name="rapid_test_code" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Rapid Test Code&nbsp;<font color=red>*</font></label><input name="rapid_test_code" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">Rapid Test Name</label><input name="rapid_test_name" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Result (value)</label><input name="result_value" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Result (select)</label><input name="result_select" class="form-control"></div>
