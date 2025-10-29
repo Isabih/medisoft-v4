@@ -96,7 +96,7 @@ $patient_id = get_patient_id();
 
           <div class="col-md-6">
             <label class="form-label">Marital Status</label>
-            <select name="marital_status" class="form-select">
+            <select name="marital_status" class="form-control">
               <option value="">-- Select --</option>
               <option>Single</option><option>Married</option><option>Separated</option>
               <option>Divorced</option><option>Cohabitant</option>
@@ -104,7 +104,7 @@ $patient_id = get_patient_id();
           </div>
           <div class="col-md-6">
             <label class="form-label">Blood Group</label>
-            <select name="blood_group" class="form-select">
+            <select name="blood_group" class="form-control">
               <option value="">-- Select --</option>
               <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
               <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
@@ -118,7 +118,7 @@ $patient_id = get_patient_id();
 
           <div class="col-md-6">
             <label class="form-label">Accompanied by partner</label>
-            <select name="accompanied_by_partner" class="form-select">
+            <select name="accompanied_by_partner" class="form-control">
               <option value="1">Yes</option>
               <option value="0">No</option>
             </select>
@@ -136,7 +136,7 @@ $patient_id = get_patient_id();
 
           <div class="col-md-6">
             <label class="form-label">Invoiced</label>
-            <select name="invoiced" class="form-select"><option value="0">No</option><option value="1">Yes</option></select>
+            <select name="invoiced" class="form-control"><option value="0">No</option><option value="1">Yes</option></select>
           </div>
           <div class="col-md-6">
             <label class="form-label">Gravida (G)</label>
