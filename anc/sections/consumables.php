@@ -17,7 +17,19 @@
     <h6 class="form-section-title">Woman's Consumables (table)</h6>
     <div class="table-responsive">
       <table class="table table-sm table-striped">
-        <thead><tr><th>#</th><th>Item Code</th><th>Name/Desc</th><th>Qty</th><th>UOM</th><th>Date</th><th>Invoiced</th><th>Dispensed</th><th></th></tr></thead>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Item Code</th>
+            <th>Name/Desc</th>
+            <th>Qty</th>
+            <th>UOM</th>
+            <th>Date</th>
+            <th>Invoiced</th>
+            <th>Dispensed</th>
+            <th></th>
+          </tr>
+        </thead>
         <tbody id="tbl-cons-woman"></tbody>
       </table>
     </div>
@@ -33,24 +45,42 @@
         <div class="col-md-6"><label class="form-label">Quantity&nbsp;<font color=red>*</font></label><input type="number" name="qty" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">UOM&nbsp;<font color=red>*</font></label><input name="uom" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">Date&nbsp;<font color=red>*</font></label><input type="date" name="inv_date" class="form-control" required></div>
-        <div class="col-md-6"><label class="form-label">Invoiced</label><select name="invoiced" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
-        <div class="col-md-6"><label class="form-label">Dispensed</label><select name="dispensed" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
+        <div class="col-md-6"><label class="form-label">Invoiced</label><select name="invoiced" class="form-control">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select></div>
+        <div class="col-md-6"><label class="form-label">Dispensed</label><select name="dispensed" class="form-control">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select></div>
         <div class="col-md-6"><label class="form-label">Patient code</label><input name="patient_code" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Company</label><input name="company" class="form-control"></div>
         <div class="col-md-12"><label class="form-label">Comment</label><textarea name="comment" class="form-control"></textarea></div>
       </div>
       <div class="mt-2 d-flex gap-2">
-        <button class="btn btn-primary" type="submit">Save</button>
+        <button class="btn btn-primary mx-2" type="submit">Save</button>
         <button class="btn btn-outline-secondary" type="button" onclick="ancHideConsForm('woman')">Cancel</button>
       </div>
     </form>
 
-    <hr/>
+    <hr />
 
     <h6 class="form-section-title">Partner's Consumables (table)</h6>
     <div class="table-responsive">
       <table class="table table-sm table-striped">
-        <thead><tr><th>#</th><th>Item Code</th><th>Name/Desc</th><th>Qty</th><th>UOM</th><th>Date</th><th>Invoiced</th><th>Dispensed</th><th></th></tr></thead>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Item Code</th>
+            <th>Name/Desc</th>
+            <th>Qty</th>
+            <th>UOM</th>
+            <th>Date</th>
+            <th>Invoiced</th>
+            <th>Dispensed</th>
+            <th></th>
+          </tr>
+        </thead>
         <tbody id="tbl-cons-partner"></tbody>
       </table>
     </div>
@@ -66,14 +96,20 @@
         <div class="col-md-6"><label class="form-label">Quantity&nbsp;<font color=red>*</font></label><input type="number" name="qty" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">UOM&nbsp;<font color=red>*</font></label><input name="uom" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">Date&nbsp;<font color=red>*</font></label><input type="date" name="inv_date" class="form-control" required></div>
-        <div class="col-md-6"><label class="form-label">Invoiced</label><select name="invoiced" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
-        <div class="col-md-6"><label class="form-label">Dispensed</label><select name="dispensed" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
+        <div class="col-md-6"><label class="form-label">Invoiced</label><select name="invoiced" class="form-control">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select></div>
+        <div class="col-md-6"><label class="form-label">Dispensed</label><select name="dispensed" class="form-control">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select></div>
         <div class="col-md-6"><label class="form-label">Patient code</label><input name="patient_code" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Company</label><input name="company" class="form-control"></div>
         <div class="col-md-12"><label class="form-label">Comment</label><textarea name="comment" class="form-control"></textarea></div>
       </div>
       <div class="mt-2 d-flex gap-2">
-        <button class="btn btn-primary" type="submit">Save</button>
+        <button class="btn btn-primary mx-2" type="submit">Save</button>
         <button class="btn btn-outline-secondary" type="button" onclick="ancHideConsForm('partner')">Cancel</button>
       </div>
     </form>
@@ -82,33 +118,42 @@
 </div>
 
 <script>
-$(function(){
-  ancGuardPatientDetails(()=>{});
-  $('input[name=consultation_id]').val(ancGetConsultationId()||'');
-  ancBindForm('form-cons-woman','anc_consumables');
-  ancBindForm('form-cons-partner','anc_consumables');
-  loadCons('Woman'); loadCons('Partner');
-});
-
-function loadCons(who){
-  const filters = {patient_id: ancGetPatientId(), who: who};
-  const cid = ancGetConsultationId(); if(cid) filters.consultation_id = cid;
-  ancList('anc_consumables', filters, function(err, rows){
-    if(err){ alert(err); return; }
-    const cols = ['anc_consumable_id','item_code','name_desc','qty','uom','inv_date','invoiced','dispensed'];
-    const tb = who==='Woman' ? $('#tbl-cons-woman') : $('#tbl-cons-partner');
-    ancRenderRows(tb, rows, cols, 'anc_consumable_id', 'anc_consumables');
+  $(function() {
+    ancGuardPatientDetails(() => {});
+    $('input[name=consultation_id]').val(ancGetConsultationId() || '');
+    ancBindForm('form-cons-woman', 'anc_consumables');
+    ancBindForm('form-cons-partner', 'anc_consumables');
+    loadCons('Woman');
+    loadCons('Partner');
   });
-}
 
-function ancShowConsForm(which){
-  const sel = which==='woman' ? '#form-cons-woman' : '#form-cons-partner';
-  const $f = $(sel);
-  if($f[0] && $f[0].reset) $f[0].reset();
-  $f.show();
-}
-function ancHideConsForm(which){
-  const sel = which==='woman' ? '#form-cons-woman' : '#form-cons-partner';
-  $(sel).hide();
-}
+  function loadCons(who) {
+    const filters = {
+      patient_id: ancGetPatientId(),
+      who: who
+    };
+    const cid = ancGetConsultationId();
+    if (cid) filters.consultation_id = cid;
+    ancList('anc_consumables', filters, function(err, rows) {
+      if (err) {
+        alert(err);
+        return;
+      }
+      const cols = ['anc_consumable_id', 'item_code', 'name_desc', 'qty', 'uom', 'inv_date', 'invoiced', 'dispensed'];
+      const tb = who === 'Woman' ? $('#tbl-cons-woman') : $('#tbl-cons-partner');
+      ancRenderRows(tb, rows, cols, 'anc_consumable_id', 'anc_consumables');
+    });
+  }
+
+  function ancShowConsForm(which) {
+    const sel = which === 'woman' ? '#form-cons-woman' : '#form-cons-partner';
+    const $f = $(sel);
+    if ($f[0] && $f[0].reset) $f[0].reset();
+    $f.show();
+  }
+
+  function ancHideConsForm(which) {
+    const sel = which === 'woman' ? '#form-cons-woman' : '#form-cons-partner';
+    $(sel).hide();
+  }
 </script>

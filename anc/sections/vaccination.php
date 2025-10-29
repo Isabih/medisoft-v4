@@ -12,7 +12,19 @@
   <div class="card-body two-col">
     <div class="table-responsive">
       <table class="table table-sm table-striped">
-        <thead><tr><th>#</th><th>Date</th><th>Vaccine</th><th>Dosage</th><th>Practitioner</th><th>Dispensed</th><th>Invoiced</th><th>Company</th><th></th></tr></thead>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Date</th>
+            <th>Vaccine</th>
+            <th>Dosage</th>
+            <th>Practitioner</th>
+            <th>Dispensed</th>
+            <th>Invoiced</th>
+            <th>Company</th>
+            <th></th>
+          </tr>
+        </thead>
         <tbody id="tbl-vax"></tbody>
       </table>
     </div>
@@ -24,14 +36,25 @@
         <div class="col-md-6"><label class="form-label">Vaccine</label><input name="vaccine" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Dosage&nbsp;<font color=red>*</font></label>
           <select name="dosage" class="form-control" required>
-            <option>TD1</option><option>TD2</option><option>TD3</option><option>TD4</option><option>TD5</option><option>Full completed</option>
+            <option>TD1</option>
+            <option>TD2</option>
+            <option>TD3</option>
+            <option>TD4</option>
+            <option>TD5</option>
+            <option>Full completed</option>
           </select>
         </div>
         <div class="col-md-6"><label class="form-label">Patient code</label><input name="patient_code" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Healthcare Practitioner</label><input name="practitioner" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Practitioner Name</label><input name="practitioner_name" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label">Dispensed</label><select name="dispensed" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
-        <div class="col-md-6"><label class="form-label">Invoiced</label><select name="invoiced" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
+        <div class="col-md-6"><label class="form-label">Dispensed</label><select name="dispensed" class="form-control">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select></div>
+        <div class="col-md-6"><label class="form-label">Invoiced</label><select name="invoiced" class="form-control">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select></div>
         <div class="col-md-6"><label class="form-label">Company</label><input name="company" class="form-control"></div>
       </div>
       <button class="btn btn-primary mt-2" type="submit">Add Vaccination</button>
@@ -40,18 +63,23 @@
 </div>
 
 <script>
-$(function(){
-  ancGuardPatientDetails(()=>{});
-  $('input[name=consultation_id]').val(ancGetConsultationId()||'');
-  ancBindForm('form-vax','anc_vaccinations');
-  loadVax();
-});
-
-function loadVax(){
-  ancList('anc_vaccinations', {patient_id: ancGetPatientId()}, function(err, rows){
-    if(err){ alert(err); return; }
-    const cols = ['anc_vaccination_id','taken_on','vaccine','dosage','practitioner_name','dispensed','invoiced','company'];
-    ancRenderRows($('#tbl-vax'), rows, cols, 'anc_vaccination_id', 'anc_vaccinations');
+  $(function() {
+    ancGuardPatientDetails(() => {});
+    $('input[name=consultation_id]').val(ancGetConsultationId() || '');
+    ancBindForm('form-vax', 'anc_vaccinations');
+    loadVax();
   });
-}
+
+  function loadVax() {
+    ancList('anc_vaccinations', {
+      patient_id: ancGetPatientId()
+    }, function(err, rows) {
+      if (err) {
+        alert(err);
+        return;
+      }
+      const cols = ['anc_vaccination_id', 'taken_on', 'vaccine', 'dosage', 'practitioner_name', 'dispensed', 'invoiced', 'company'];
+      ancRenderRows($('#tbl-vax'), rows, cols, 'anc_vaccination_id', 'anc_vaccinations');
+    });
+  }
 </script>

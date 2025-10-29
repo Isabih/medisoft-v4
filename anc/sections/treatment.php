@@ -33,7 +33,7 @@
         <div class="col-md-6"><label class="form-label">Dosage&nbsp;<font color=red>*</font></label><input name="dosage" class="form-control" required></div>
       </div>
       <div class="mt-2 d-flex gap-2">
-        <button class="btn btn-primary" type="submit">Save</button>
+        <button class="btn btn-primary mx-2" type="submit">Save</button>
         <button class="btn btn-outline-secondary" type="button" onclick="hideMedAdminForm()">Cancel</button>
       </div>
     </form>
