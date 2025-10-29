@@ -22,7 +22,19 @@ require_once __DIR__ . '/_common.php';
     </div>
     <div class="table-responsive">
       <table class="table table-sm table-striped">
-        <thead><tr><th>#</th><th>Code</th><th>Name</th><th>Reason</th><th>Requested At</th><th>Billable</th><th>Test Requested</th><th>Invoiced</th><th></th></tr></thead>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Reason</th>
+            <th>Requested At</th>
+            <th>Billable</th>
+            <th>Test Requested</th>
+            <th>Invoiced</th>
+            <!-- <th></th> -->
+          </tr>
+        </thead>
         <tbody id="tbl-lab-woman"></tbody>
       </table>
     </div>
@@ -37,12 +49,38 @@ require_once __DIR__ . '/_common.php';
         <div class="col-md-6"><label class="form-label">Lab Test Name</label><input name="lab_test_name" class="form-control"></div>
         <div class="col-md-12"><label class="form-label">Clinical Information</label><textarea name="clinical_info" class="form-control"></textarea></div>
         <div class="col-md-6"><label class="form-label">Request Reason</label>
-          <select name="request_reason" class="form-control"><option>Diagnostic</option><option>Urgent</option><option>Control</option><option>Check Up</option></select>
+          <select name="request_reason" class="form-control">
+            <option>Diagnostic</option>
+            <option>Urgent</option>
+            <option>Control</option>
+            <option>Check Up</option>
+          </select>
         </div>
         <div class="col-md-6"><label class="form-label">Requested At</label><input type="datetime-local" name="requested_at" class="form-control" required></div>
-        <div class="col-md-4"><label class="form-label">Is Billable</label><select name="is_billable" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
-        <div class="col-md-4"><label class="form-label">Test Requested</label><select name="test_requested" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
-        <div class="col-md-4"><label class="form-label">Invoiced</label><select name="invoiced" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
+        <div class="col-md-4">
+          <label class="form-label">Is Billable</label>
+          <select name="is_billable" class="form-control">
+            <option value=""> </option>
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Test Requested</label>
+          <select name="test_requested" class="form-control">
+            <option value=""> </option>
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Invoiced</label>
+          <select name="invoiced" class="form-control">
+            <option value=""> </option>
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
       </div>
       <div class="mt-2 d-flex gap-2">
         <button class="btn btn-primary mx-2" type="submit">Save</button>
@@ -50,7 +88,7 @@ require_once __DIR__ . '/_common.php';
       </div>
     </form>
 
-    <hr/>
+    <hr />
 
     <h6 class="form-section-title">Partner's Lab Tests (table)</h6>
     <div class="mb-2">
@@ -58,7 +96,19 @@ require_once __DIR__ . '/_common.php';
     </div>
     <div class="table-responsive">
       <table class="table table-sm table-striped">
-        <thead><tr><th>#</th><th>Code</th><th>Name</th><th>Reason</th><th>Requested At</th><th>Billable</th><th>Test Requested</th><th>Invoiced</th><th></th></tr></thead>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Reason</th>
+            <th>Requested At</th>
+            <th>Billable</th>
+            <th>Test Requested</th>
+            <th>Invoiced</th>
+            <!-- <th></th> -->
+          </tr>
+        </thead>
         <tbody id="tbl-lab-partner"></tbody>
       </table>
     </div>
@@ -73,12 +123,38 @@ require_once __DIR__ . '/_common.php';
         <div class="col-md-6"><label class="form-label">Lab Test Name</label><input name="lab_test_name" class="form-control"></div>
         <div class="col-md-12"><label class="form-label">Clinical Information</label><textarea name="clinical_info" class="form-control"></textarea></div>
         <div class="col-md-6"><label class="form-label">Request Reason</label>
-          <select name="request_reason" class="form-control"><option>Diagnostic</option><option>Urgent</option><option>Control</option><option>Check Up</option></select>
+          <select name="request_reason" class="form-control">
+            <option>Diagnostic</option>
+            <option>Urgent</option>
+            <option>Control</option>
+            <option>Check Up</option>
+          </select>
         </div>
         <div class="col-md-6"><label class="form-label">Requested At</label><input type="datetime-local" name="requested_at" class="form-control" required></div>
-        <div class="col-md-4"><label class="form-label">Is Billable</label><select name="is_billable" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
-        <div class="col-md-4"><label class="form-label">Test Requested</label><select name="test_requested" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
-        <div class="col-md-4"><label class="form-label">Invoiced</label><select name="invoiced" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
+        <div class="col-md-4">
+          <label class="form-label">Is Billable</label>
+          <select name="is_billable" class="form-control">
+            <option value=""> </option>
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Test Requested</label>
+          <select name="test_requested" class="form-control">
+            <option value=""> </option>
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Invoiced</label>
+          <select name="invoiced" class="form-control">
+            <option value=""> </option>
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
       </div>
       <div class="mt-2 d-flex gap-2">
         <button class="btn btn-primary mx-2" type="submit">Save</button>
@@ -86,7 +162,7 @@ require_once __DIR__ . '/_common.php';
       </div>
     </form>
 
-    <hr/>
+    <hr />
 
     <h6 class="form-section-title">Woman's Rapid Tests (table)</h6>
     <div class="mb-2">
@@ -94,7 +170,17 @@ require_once __DIR__ . '/_common.php';
     </div>
     <div class="table-responsive">
       <table class="table table-sm table-striped">
-        <thead><tr><th>#</th><th>Item Code</th><th>Name</th><th>Result</th><th>Type</th><th>Date & Time</th><th></th></tr></thead>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Item Code</th>
+            <th>Name</th>
+            <th>Result</th>
+            <th>Type</th>
+            <th>Date & Time</th>
+            <!-- <th></th> -->
+          </tr>
+        </thead>
         <tbody id="tbl-rapid-woman"></tbody>
       </table>
     </div>
@@ -119,7 +205,7 @@ require_once __DIR__ . '/_common.php';
       </div>
     </form>
 
-    <hr/>
+    <hr />
 
     <h6 class="form-section-title">Partner's Rapid Tests (table)</h6>
     <div class="mb-2">
@@ -127,7 +213,17 @@ require_once __DIR__ . '/_common.php';
     </div>
     <div class="table-responsive">
       <table class="table table-sm table-striped">
-        <thead><tr><th>#</th><th>Item Code</th><th>Name</th><th>Result</th><th>Type</th><th>Date & Time</th><th></th></tr></thead>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Item Code</th>
+            <th>Name</th>
+            <th>Result</th>
+            <th>Type</th>
+            <th>Date & Time</th>
+            <!-- <th></th> -->
+          </tr>
+        </thead>
         <tbody id="tbl-rapid-partner"></tbody>
       </table>
     </div>
@@ -156,76 +252,92 @@ require_once __DIR__ . '/_common.php';
 </div>
 
 <script>
-$(function(){
-  ancGuardPatientDetails(()=>{});
-  ['woman','partner'].forEach(x=>{}); // noop
-  ['form-lab-woman','form-lab-partner'].forEach(fid => {
-    ancBindForm(fid,'anc_lab_orders');
-  });
-  ['form-rapid-woman','form-rapid-partner'].forEach(fid => {
-    ancBindForm(fid,'anc_rapid_tests');
-  });
-  $('input[name=consultation_id]').val(ancGetConsultationId()||'');
-  loadLabOrders('Woman'); loadLabOrders('Partner');
-  loadRapid('Woman'); loadRapid('Partner');
-
-  // Reload on toggle
-  $('#lab-show-all, #lab-show-all-partner').on('change', function(){
+  $(function() {
+    ancGuardPatientDetails(() => {});
+    ['woman', 'partner'].forEach(x => {}); // noop
+    ['form-lab-woman', 'form-lab-partner'].forEach(fid => {
+      ancBindForm(fid, 'anc_lab_orders');
+    });
+    ['form-rapid-woman', 'form-rapid-partner'].forEach(fid => {
+      ancBindForm(fid, 'anc_rapid_tests');
+    });
+    $('input[name=consultation_id]').val(ancGetConsultationId() || '');
     loadLabOrders('Woman');
     loadLabOrders('Partner');
-  });
-  $('#rapid-show-all, #rapid-show-all-partner').on('change', function(){
     loadRapid('Woman');
     loadRapid('Partner');
-  });
-});
 
-function loadLabOrders(who){
-  const filters = {patient_id: ancGetPatientId(), who: who};
-  const cid = ancGetConsultationId();
-  const ignore = (who==='Woman') ? $('#lab-show-all').is(':checked') : $('#lab-show-all-partner').is(':checked');
-  if(cid && !ignore) filters.consultation_id = cid;
-  ancList('anc_lab_orders', filters, function(err, rows){
-    if(err){ alert(err); return; }
-    const cols = ['anc_lab_order_id','lab_test_code','lab_test_name','request_reason','requested_at','is_billable','test_requested','invoiced'];
-    const tb = who==='Woman' ? $('#tbl-lab-woman') : $('#tbl-lab-partner');
-    ancRenderRows(tb, rows, cols, 'anc_lab_order_id', 'anc_lab_orders');
+    // Reload on toggle
+    $('#lab-show-all, #lab-show-all-partner').on('change', function() {
+      loadLabOrders('Woman');
+      loadLabOrders('Partner');
+    });
+    $('#rapid-show-all, #rapid-show-all-partner').on('change', function() {
+      loadRapid('Woman');
+      loadRapid('Partner');
+    });
   });
-}
-function loadRapid(who){
-  const filters = {patient_id: ancGetPatientId(), who: who};
-  const cid = ancGetConsultationId();
-  const ignore = (who==='Woman') ? $('#rapid-show-all').is(':checked') : $('#rapid-show-all-partner').is(':checked');
-  if(cid && !ignore) filters.consultation_id = cid;
-  ancList('anc_rapid_tests', filters, function(err, rows){
-    if(err){ alert(err); return; }
-    const cols = ['anc_rapid_test_id','item_code','rapid_test_name','result_value','result_type','performed_at'];
-    const tb = who==='Woman' ? $('#tbl-rapid-woman') : $('#tbl-rapid-partner');
-    ancRenderRows(tb, rows, cols, 'anc_rapid_test_id', 'anc_rapid_tests');
-  });
-}
 
-// Show/hide Investigation forms (defined once)
-function ancShowForm(key){
-  const sel = {
-    'lab-woman':'#form-lab-woman',
-    'lab-partner':'#form-lab-partner',
-    'rapid-woman':'#form-rapid-woman',
-    'rapid-partner':'#form-rapid-partner'
-  }[key];
-  if(!sel) return;
-  const $f = $(sel);
-  if($f[0] && $f[0].reset) $f[0].reset();
-  $f.show();
-}
-function ancHideForm(key){
-  const sel = {
-    'lab-woman':'#form-lab-woman',
-    'lab-partner':'#form-lab-partner',
-    'rapid-woman':'#form-rapid-woman',
-    'rapid-partner':'#form-rapid-partner'
-  }[key];
-  if(!sel) return;
-  $(sel).hide();
-}
+  function loadLabOrders(who) {
+    const filters = {
+      patient_id: ancGetPatientId(),
+      who: who
+    };
+    const cid = ancGetConsultationId();
+    const ignore = (who === 'Woman') ? $('#lab-show-all').is(':checked') : $('#lab-show-all-partner').is(':checked');
+    if (cid && !ignore) filters.consultation_id = cid;
+    ancList('anc_lab_orders', filters, function(err, rows) {
+      if (err) {
+        alert(err);
+        return;
+      }
+      const cols = ['anc_lab_order_id', 'lab_test_code', 'lab_test_name', 'request_reason', 'requested_at', 'is_billable', 'test_requested', 'invoiced'];
+      const tb = who === 'Woman' ? $('#tbl-lab-woman') : $('#tbl-lab-partner');
+      ancRenderRows(tb, rows, cols, 'anc_lab_order_id', 'anc_lab_orders');
+    });
+  }
+
+  function loadRapid(who) {
+    const filters = {
+      patient_id: ancGetPatientId(),
+      who: who
+    };
+    const cid = ancGetConsultationId();
+    const ignore = (who === 'Woman') ? $('#rapid-show-all').is(':checked') : $('#rapid-show-all-partner').is(':checked');
+    if (cid && !ignore) filters.consultation_id = cid;
+    ancList('anc_rapid_tests', filters, function(err, rows) {
+      if (err) {
+        alert(err);
+        return;
+      }
+      const cols = ['anc_rapid_test_id', 'item_code', 'rapid_test_name', 'result_value', 'result_type', 'performed_at'];
+      const tb = who === 'Woman' ? $('#tbl-rapid-woman') : $('#tbl-rapid-partner');
+      ancRenderRows(tb, rows, cols, 'anc_rapid_test_id', 'anc_rapid_tests');
+    });
+  }
+
+  // Show/hide Investigation forms (defined once)
+  function ancShowForm(key) {
+    const sel = {
+      'lab-woman': '#form-lab-woman',
+      'lab-partner': '#form-lab-partner',
+      'rapid-woman': '#form-rapid-woman',
+      'rapid-partner': '#form-rapid-partner'
+    } [key];
+    if (!sel) return;
+    const $f = $(sel);
+    if ($f[0] && $f[0].reset) $f[0].reset();
+    $f.show();
+  }
+
+  function ancHideForm(key) {
+    const sel = {
+      'lab-woman': '#form-lab-woman',
+      'lab-partner': '#form-lab-partner',
+      'rapid-woman': '#form-rapid-woman',
+      'rapid-partner': '#form-rapid-partner'
+    } [key];
+    if (!sel) return;
+    $(sel).hide();
+  }
 </script>

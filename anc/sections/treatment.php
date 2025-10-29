@@ -12,7 +12,17 @@
   <div class="card-body two-col">
     <div class="table-responsive">
       <table class="table table-sm table-striped">
-        <thead><tr><th>#</th><th>Drug & Presentation</th><th>Route</th><th>Practitioner</th><th>Administered</th><th>Dosage</th><th></th></tr></thead>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Drug & Presentation</th>
+            <th>Route</th>
+            <th>Practitioner</th>
+            <th>Administered</th>
+            <th>Dosage</th>
+            <!-- <th></th> -->
+          </tr>
+        </thead>
         <tbody id="tbl-med-admin"></tbody>
       </table>
     </div>
@@ -41,28 +51,36 @@
 </div>
 
 <script>
-$(function(){
-  ancGuardPatientDetails(()=>{});
-  $('input[name=consultation_id]').val(ancGetConsultationId()||'');
-  ancBindForm('form-med-admin','anc_med_admin');
-  loadMedAdmin();
-});
-function loadMedAdmin(){
-  const filters = {patient_id: ancGetPatientId()};
-  const cid = ancGetConsultationId(); if(cid) filters.consultation_id = cid;
-  ancList('anc_med_admin', filters, function(err, rows){
-    if(err){ alert(err); return; }
-    const cols = ['anc_med_admin_id','drug_presentation','route','practitioner_name','administered_at','dosage'];
-    ancRenderRows($('#tbl-med-admin'), rows, cols, 'anc_med_admin_id', 'anc_med_admin');
+  $(function() {
+    ancGuardPatientDetails(() => {});
+    $('input[name=consultation_id]').val(ancGetConsultationId() || '');
+    ancBindForm('form-med-admin', 'anc_med_admin');
+    loadMedAdmin();
   });
-}
 
-function showMedAdminForm(){
-  const $f = $('#form-med-admin');
-  if($f[0] && $f[0].reset) $f[0].reset();
-  $f.show();
-}
-function hideMedAdminForm(){
-  $('#form-med-admin').hide();
-}
+  function loadMedAdmin() {
+    const filters = {
+      patient_id: ancGetPatientId()
+    };
+    const cid = ancGetConsultationId();
+    if (cid) filters.consultation_id = cid;
+    ancList('anc_med_admin', filters, function(err, rows) {
+      if (err) {
+        alert(err);
+        return;
+      }
+      const cols = ['anc_med_admin_id', 'drug_presentation', 'route', 'practitioner_name', 'administered_at', 'dosage'];
+      ancRenderRows($('#tbl-med-admin'), rows, cols, 'anc_med_admin_id', 'anc_med_admin');
+    });
+  }
+
+  function showMedAdminForm() {
+    const $f = $('#form-med-admin');
+    if ($f[0] && $f[0].reset) $f[0].reset();
+    $f.show();
+  }
+
+  function hideMedAdminForm() {
+    $('#form-med-admin').hide();
+  }
 </script>
