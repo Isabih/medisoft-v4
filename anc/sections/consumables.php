@@ -21,8 +21,10 @@
         <tbody id="tbl-cons-woman"></tbody>
       </table>
     </div>
-
-    <form id="form-cons-woman" class="mt-2">
+    <div class="mt-2">
+      <button class="btn btn-outline-primary" type="button" onclick="ancShowConsForm('woman')">Add New Consumable</button>
+    </div>
+    <form id="form-cons-woman" class="mt-2" style="display:none;">
       <input type="hidden" name="consultation_id"><input type="hidden" name="who" value="Woman">
       <div class="row">
         <div class="col-md-6"><label class="form-label">Item Code&nbsp;<font color=red>*</font></label><input name="item_code" class="form-control" required></div>
@@ -37,7 +39,10 @@
         <div class="col-md-6"><label class="form-label">Company</label><input name="company" class="form-control"></div>
         <div class="col-md-12"><label class="form-label">Comment</label><textarea name="comment" class="form-control"></textarea></div>
       </div>
-      <button class="btn btn-primary mt-2" type="submit">Add Woman Consumable</button>
+      <div class="mt-2 d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Save</button>
+        <button class="btn btn-outline-secondary" type="button" onclick="ancHideConsForm('woman')">Cancel</button>
+      </div>
     </form>
 
     <hr/>
@@ -49,8 +54,10 @@
         <tbody id="tbl-cons-partner"></tbody>
       </table>
     </div>
-
-    <form id="form-cons-partner" class="mt-2">
+    <div class="mt-2">
+      <button class="btn btn-outline-primary" type="button" onclick="ancShowConsForm('partner')">Add New Consumable</button>
+    </div>
+    <form id="form-cons-partner" class="mt-2" style="display:none;">
       <input type="hidden" name="consultation_id"><input type="hidden" name="who" value="Partner">
       <div class="row">
         <div class="col-md-6"><label class="form-label">Item Code&nbsp;<font color=red>*</font></label><input name="item_code" class="form-control" required></div>
@@ -65,7 +72,10 @@
         <div class="col-md-6"><label class="form-label">Company</label><input name="company" class="form-control"></div>
         <div class="col-md-12"><label class="form-label">Comment</label><textarea name="comment" class="form-control"></textarea></div>
       </div>
-      <button class="btn btn-primary mt-2" type="submit">Add Partner Consumable</button>
+      <div class="mt-2 d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Save</button>
+        <button class="btn btn-outline-secondary" type="button" onclick="ancHideConsForm('partner')">Cancel</button>
+      </div>
     </form>
 
   </div>
@@ -89,5 +99,16 @@ function loadCons(who){
     const tb = who==='Woman' ? $('#tbl-cons-woman') : $('#tbl-cons-partner');
     ancRenderRows(tb, rows, cols, 'anc_consumable_id', 'anc_consumables');
   });
+}
+
+function ancShowConsForm(which){
+  const sel = which==='woman' ? '#form-cons-woman' : '#form-cons-partner';
+  const $f = $(sel);
+  if($f[0] && $f[0].reset) $f[0].reset();
+  $f.show();
+}
+function ancHideConsForm(which){
+  const sel = which==='woman' ? '#form-cons-woman' : '#form-cons-partner';
+  $(sel).hide();
 }
 </script>
