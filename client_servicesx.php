@@ -459,7 +459,7 @@ $date = $_GET['date'];
               WHERE evaluations_old.indicator_id = 9 
               AND evaluations_old.value = plaintes.id 
               AND evaluations_old.client_id = '$client' 
-              AND evaluations_old.date BETWEEN '$p1' AND '$p2' 
+              AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.service = '$serv'
               ORDER BY plaintes.plainte DESC";
 
           $retvalp = mysqli_query($link, $medd);
@@ -479,7 +479,7 @@ $date = $_GET['date'];
             AND vital_sign.value = plaintes.id 
             AND vital_sign.date = '$datex' 
             AND vital_sign.patient_id = '$client' 
-            AND vital_sign.date BETWEEN '$p1' AND '$p2' 
+            AND vital_sign.date BETWEEN '$p1' AND '$p2' AND vital_sign.service = '$serv'
             ORDER BY plaintes.plainte DESC";
 
             $retval_fallback = mysqli_query($link, $medd_fallback);
