@@ -6,7 +6,7 @@ include('../link.php');
 // -------------------- INPUTS --------------------
 $client_id = $_GET['client_id'] ?? null;
 $date      = $_GET['date']      ?? null;
-$insurance = 'RSSB'; // unchanged
+$insurance = 9; // unchanged
 
 if ($client_id === '') {
   die('Missing client_id');
@@ -283,15 +283,20 @@ if (!empty($client['insurance_id'])) {
 <body>
 
   <div class="invoice-container">
-    <div class="header">
-      <h1>RWANDA SOCIAL SECURITY BOARD (RSSB)</h1>
-      <div class="contact-info">
-        Tel: +250 252 598400 | Fax: +250 252 584445
-      </div>
-      <div class="invoice-number">
-        FACTURE POUR SOINS DE SANTÉ N° ..................
-      </div>
-    </div>
+        <div class="header-container">
+            <div class="logo">
+                <img src="img/mmi_logo.png" alt="MMI Logo" style="height: 60px; width: 60px;">
+            </div>
+            <div class="header">
+                <h1>MILITARY MEDICAL INSURANCE (MMI)</h1>
+                <div class="contact-info">
+                    B.P. 6219 Kigali, Rwanda<br>
+                </div>
+                <div class="invoice-number">
+                    MMI MEDICAL FORM No:<?php echo $formNumber; ?>
+                </div>
+            </div>
+        </div>
 
     <?php if ($date): ?>
       <div class="date-filter-info">
@@ -318,11 +323,11 @@ if (!empty($client['insurance_id'])) {
       <div class="info-group">
         <div class="compact-row">
           <span class="label">N° d'Affiliation:</span>
-          <span class="value"><?= $client['num_affiliation'] ?? '' ?></span>
+          <span class="value"><?= $client['insurance_code'] ?? '' ?></span>
         </div>
         <div class="compact-row">
-          <span class="label">N° Matricule:</span>
-          <span class="value"><?= $client['serie'] ?? '' ?></span>
+          <!-- <span class="label">N° Matricule:</span> -->
+          <!-- <span class="value"><?= $client['serie'] ?? '' ?></span> -->
         </div>
         <div class="compact-row">
           <span class="label">N° de Carte ID:</span>
@@ -340,15 +345,15 @@ if (!empty($client['insurance_id'])) {
           <span class="value"><?= $client['adherent'] ?? '' ?></span>
         </div>
         <div class="compact-row">
-          <span class="label">Département:</span>
+          <!-- <span class="label">Département:</span> -->
           <!-- <span class="value"><?= $client['department_aff'] ?? '' ?></span> -->
         </div>
       </div>
     </div>
 
     <div class="compact-row">
-      <span class="label">Lieu d'Affectation:</span>
-      <span class="value"><?= $client['famille'] ?? '' ?></span>
+      <!-- <span class="label">Lieu d'Affectation:</span> -->
+      <!-- <span class="value"><?= $client['famille'] ?? '' ?></span> -->
       <!-- <span class="value"><?= $district_name ?></span> -->
     </div>
 
@@ -555,7 +560,7 @@ if (!empty($client['insurance_id'])) {
         <td class="cost-cell"><?= number_format($rssb_share, 2) ?></td>
       </tr>
       <tr class="rssb-row">
-        <td colspan="2"><strong>RSSB (85%)</strong></td>
+        <td colspan="2"><strong>MMI (85%)</strong></td>
         <td class="cost-cell"><?= number_format($adherent_share, 2) ?></td>
       </tr>
     </table>
@@ -570,10 +575,19 @@ if (!empty($client['insurance_id'])) {
         </div>
 
         <div style="display: flex; gap: 15px; margin-top: 20px; flex-wrap: wrap;">
+          <!-- Beneficiary Signature -->
+          <div class="signature-section" style="flex: 1; min-width: 200px;">
+            <span class="label">Bénéficiaire:</span><br>
+            <span class="value"><?= $client['beneficiary'] ?? '' ?></span><br>
+            <!-- <span class="value"><?= $client['beneficiary'] ?? '' ?></span> -->
+            <?php if (!empty($beneficiary_signature_img)): ?>
+              <img src="<?= $beneficiary_signature_img ?>" alt="Bénéficiaire Signature" style="height: 60px;">
+            <?php endif; ?>
+          </div>
 
           <!-- Doctor Signature -->
-          <div class="signature-section" style="flex: 1; min-width: 250px;">
-            <span class="label">Médecin:</span><br>
+          <div class="signature-section" style="flex: 1; min-width: 200px;">
+            <span class="label">Nom et signature du prestataire:</span><br>
             <strong><?= $medic_info['fullname'] ?? '' ?></strong><br>
             <?php if (!empty($medic_signature_img)): ?>
               <img src="<?= $medic_signature_img ?>" alt="Médecin Signature" style="height: 60px;">
@@ -582,22 +596,24 @@ if (!empty($client['insurance_id'])) {
           </div>
 
           <!-- Titulaire Signature -->
-          <div class="signature-section" style="flex: 1; min-width: 250px;">
-            <span class="label">Titulaire:</span><br>
-            <strong><?= $titulaire_info['fullname'] ?? '' ?></strong><br>
-            <?php if (!empty($titulaire_signature_img)): ?>
-              <img src="<?= $titulaire_signature_img ?>" alt="Titulaire Signature" style="height: 60px;">
-            <?php endif; ?>
+          <div class="signature-section" style="flex: 1; min-width: 150px;">
+            <span class="label">Cachet de la FOSA:</span><br>
+            <!-- <strong><?= $titulaire_info['fullname'] ?? '' ?></strong><br> -->
+            <?php //if (!empty($titulaire_signature_img)): ?>
+              <!-- <img src="<?= $titulaire_signature_img ?>" alt="Titulaire Signature" style="height: 60px;"> -->
+            <?php //endif; ?>
           </div>
 
-          <!-- Beneficiary Signature -->
-          <div class="signature-section" style="flex: 1; min-width: 250px;">
-            <span class="label">Bénéficiaire:</span><span class="value"><?= $client['beneficiary'] ?? '' ?></span><br>
-            <!-- <span class="value"><?= $client['beneficiary'] ?? '' ?></span> -->
-            <?php if (!empty($beneficiary_signature_img)): ?>
-              <img src="<?= $beneficiary_signature_img ?>" alt="Bénéficiaire Signature" style="height: 60px;">
-            <?php endif; ?>
+            <!-- Titulaire Signature -->
+          <div class="signature-section" style="flex: 1; min-width: 150px;">
+            <span class="label">VISA MM:</span><br>
+            <!-- <strong><?= $titulaire_info['fullname'] ?? '' ?></strong><br> -->
+            <?php //if (!empty($titulaire_signature_img)): ?>
+              <!-- <img src="<?= $titulaire_signature_img ?>" alt="Titulaire Signature" style="height: 60px;"> -->
+            <?php //endif; ?>
           </div>
+
+          
         </div>
       </div>
     </div>
