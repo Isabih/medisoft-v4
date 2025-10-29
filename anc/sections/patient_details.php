@@ -160,7 +160,7 @@ $patient_id = get_patient_id();
         </div>
 
         <div class="mt-3 d-flex gap-2">
-          <button class="btn btn-primary" type="submit">Save</button>
+          <button class="btn btn-primary mx-2" type="submit">Save</button>
           <button class="btn btn-outline-secondary" type="button" onclick="hideAncPdForm()">Cancel</button>
         </div>
       </form>
@@ -186,7 +186,7 @@ function loadAncPatientDetails(){
     rows.forEach(r => {
       const actions = `
         <div class="d-flex justify-content-end gap-2">
-          <button class="btn btn-sm btn-outline-secondary" data-edit="${r.anc_patient_details_id}">Edit</button>
+          <button class="btn btn-sm btn-outline-secondary mx-2" data-edit="${r.anc_patient_details_id}">Edit</button>
           <button class="btn btn-sm btn-outline-danger" data-del="${r.anc_patient_details_id}">Delete</button>
         </div>`;
       $tb.append(`
