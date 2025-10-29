@@ -646,134 +646,113 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
     </div>
     <div class="card-body">
       <div class="row g-3">
+
+        <!-- RPR Result -->
         <div class="col-md-6">
           <label class="form-label">RPR Result</label>
           <select class="form-control autosave" id="rpr_result" data-field="rpr_result" name="rpr_result"
             onchange="toggleRprExtraFields()">
             <option value="">-- Select --</option>
-            <option value="negative" <?= (isset($labor['rpr_result']) && $labor['rpr_result'] === 'negative') ? 'selected' : '' ?>>Negative</option>
-            <option value="positive" <?= (isset($labor['rpr_result']) && $labor['rpr_result'] === 'positive') ? 'selected' : '' ?>>Positive</option>
+            <option value="1" <?= ($labor['rpr_result'] ?? '') == '1' ? 'selected' : '' ?>>Negative</option>
+            <option value="2" <?= ($labor['rpr_result'] ?? '') == '2' ? 'selected' : '' ?>>Positive</option>
           </select>
         </div>
 
-        <!-- Wrap extra fields inside a row to align properly -->
+        <!-- Extra RPR Fields -->
         <div id="rprExtraFields" class="row g-3 mt-2"
-          style="display: <?= (isset($labor['rpr_result']) && $labor['rpr_result'] === 'positive') ? 'flex' : 'none' ?>;">
+          style="display: <?= ($labor['rpr_result'] ?? '') == '2' ? 'flex' : 'none' ?>;">
 
           <div class="col-md-6">
             <label class="form-label">Mother’s TRACNET</label>
-            <input type="text" class="form-control autosave" name="mothers_tracnet"
-              value="<?= htmlspecialchars($labor['mothers_tracnet'] ?? '') ?>" />
+            <input type="text" class="form-control autosave" data-field="mothers_tracnet" name="mothers_tracnet"
+              value="<?= htmlspecialchars($labor['mothers_tracnet'] ?? '') ?>">
           </div>
 
           <div class="col-md-6">
             <label class="form-label">ARV initiated during labor?</label>
-            <select class="form-control autosave" name="arv_initiated_during_labor">
+            <select class="form-control autosave" data-field="arv_initiated_during_labor"
+              name="arv_initiated_during_labor">
               <option value="">-- Select --</option>
-              <option value="yes" <?= (isset($labor['arv_initiated_during_labor']) && $labor['arv_initiated_during_labor'] === 'yes') ? 'selected' : '' ?>>Yes</option>
-              <option value="no" <?= (isset($labor['arv_initiated_during_labor']) && $labor['arv_initiated_during_labor'] === 'no') ? 'selected' : '' ?>>No</option>
+              <option value="1" <?= ($labor['arv_initiated_during_labor'] ?? '') == '1' ? 'selected' : '' ?>>Yes</option>
+              <option value="2" <?= ($labor['arv_initiated_during_labor'] ?? '') == '2' ? 'selected' : '' ?>>No</option>
             </select>
           </div>
 
           <div class="col-md-6">
             <label class="form-label">TDF/ABC+3TC/DTG (SD) During Labor</label>
-            <input type="text" class="form-control autosave" name="tdf_abc_3tc_dtg"
-              value="<?= htmlspecialchars($labor['tdf_abc_3tc_dtg'] ?? '') ?>" />
+            <input type="text" class="form-control autosave" data-field="tdf_abc_3tc_dtg" name="tdf_abc_3tc_dtg"
+              value="<?= htmlspecialchars($labor['tdf_abc_3tc_dtg'] ?? '') ?>">
           </div>
 
           <div class="col-md-6">
             <label class="form-label">ARV Initiation Date</label>
-            <input type="date" class="form-control autosave" name="arv_initiation_date"
-              value="<?= htmlspecialchars($labor['arv_initiation_date'] ?? '') ?>" />
+            <input type="date" class="form-control autosave" data-field="arv_initiation_date" name="arv_initiation_date"
+              value="<?= htmlspecialchars($labor['arv_initiation_date'] ?? '') ?>">
           </div>
         </div>
 
-        <script>
-          function toggleRprExtraFields() {
-            const rprSelect = document.getElementById('rpr_result');
-            const extraFieldsDiv = document.getElementById('rprExtraFields');
-            if (rprSelect.value === 'positive') {
-              extraFieldsDiv.style.display = 'flex'; // use flex for proper Bootstrap alignment
-            } else {
-              extraFieldsDiv.style.display = 'none';
-            }
-          }
-
-          // Ensure correct visibility on page load
-          document.addEventListener('DOMContentLoaded', toggleRprExtraFields);
-        </script>
-
-
-        <!-- <div class="col-md-6">
-          <label class="form-label">HIV Testing During Labor</label>
-          <select class="form-control autosave" id="hiv_testing" data-field="hiv_testing" name="hiv_testing"
-            onchange="toggleHivExtraFields()">
-            <option value="">-- Select --</option>
-            <option value="negative" <?= (isset($labor['hiv_testing']) && $labor['hiv_testing'] === 'negative') ? 'selected' : '' ?>>Negative</option>
-            <option value="positive" <?= (isset($labor['hiv_testing']) && $labor['hiv_testing'] === 'positive') ? 'selected' : '' ?>>Positive</option>
-          </select>
-        </div> -->
-
+        <!-- HIV Testing -->
         <div class="col-md-6">
           <label class="form-label">HIV Testing During Labor</label>
           <select class="form-control autosave" id="hiv_testing" data-field="hiv_testing" name="hiv_testing"
             onchange="toggleHivExtraFields()">
             <option value="">-- Select --</option>
-            <option value="negative" <?= (isset($labor['hiv_testing']) && $labor['hiv_testing'] === 'negative') ? 'selected' : '' ?>>Negative</option>
-            <option value="positive" <?= (isset($labor['hiv_testing']) && $labor['hiv_testing'] === 'positive') ? 'selected' : '' ?>>Positive</option>
+            <option value="1" <?= ($labor['hiv_testing'] ?? '') == '1' ? 'selected' : '' ?>>Negative</option>
+            <option value="2" <?= ($labor['hiv_testing'] ?? '') == '2' ? 'selected' : '' ?>>Positive</option>
           </select>
         </div>
 
-        <div id="hivExtraFields"
-          style="display: <?= (isset($labor['hiv_testing']) && $labor['hiv_testing'] === 'positive') ? 'block' : 'none' ?>; margin-top:15px;">
-          <!-- <div class="col-md-6 mb-3">
-    <label class="form-label">Newborn exposed to HIV</label>
-    <input type="text" class="form-control autosave" name="newborn_exposed_to_hiv" value="<?= htmlspecialchars($labor['newborn_exposed_to_hiv'] ?? '') ?>" />
-  </div> -->
+        <!-- Extra HIV Fields -->
+        <div id="hivExtraFields" class="row g-3 mt-2"
+          style="display: <?= ($labor['hiv_testing'] ?? '') == '2' ? 'flex' : 'none' ?>;">
 
-          <div class="col-md-6 mb-3">
-            <label class="form-label">AZT+NVP syrup</label>
-            <input type="text" class="form-control autosave" name="azt_nvp_syrup"
-              value="<?= htmlspecialchars($labor['azt_nvp_syrup'] ?? '') ?>" />
+          <div class="col-md-6">
+            <label class="form-label">AZT+NVP Syrup</label>
+            <input type="text" class="form-control autosave" data-field="azt_nvp_syrup" name="azt_nvp_syrup"
+              value="<?= htmlspecialchars($labor['azt_nvp_syrup'] ?? '') ?>">
           </div>
 
-          <div class="col-md-6 mb-3">
-            <label class="form-label">Service of follow up notified</label>
-            <select class="form-control autosave" name="service_follow_up_notified">
+          <div class="col-md-6">
+            <label class="form-label">Service of Follow-Up Notified</label>
+            <select class="form-control autosave" data-field="service_follow_up_notified"
+              name="service_follow_up_notified">
               <option value="">-- Select --</option>
-              <option value="yes" <?= (isset($labor['service_follow_up_notified']) && $labor['service_follow_up_notified'] === 'yes') ? 'selected' : '' ?>>Yes</option>
-              <option value="no" <?= (isset($labor['service_follow_up_notified']) && $labor['service_follow_up_notified'] === 'no') ? 'selected' : '' ?>>No</option>
+              <option value="1" <?= ($labor['service_follow_up_notified'] ?? '') == '1' ? 'selected' : '' ?>>Yes</option>
+              <option value="2" <?= ($labor['service_follow_up_notified'] ?? '') == '2' ? 'selected' : '' ?>>No</option>
             </select>
           </div>
 
-          <div class="col-md-6 mb-3">
-            <label class="form-label">Place of Postnatal follow up</label>
-            <input type="text" class="form-control autosave" name="place_postnatal_follow_up"
-              value="<?= htmlspecialchars($labor['place_postnatal_follow_up'] ?? '') ?>" />
+          <div class="col-md-6">
+            <label class="form-label">Place of Postnatal Follow-Up</label>
+            <input type="text" class="form-control autosave" data-field="place_postnatal_follow_up"
+              name="place_postnatal_follow_up"
+              value="<?= htmlspecialchars($labor['place_postnatal_follow_up'] ?? '') ?>">
           </div>
-        </div>
-
-        <script>
-          function toggleHivExtraFields() {
-            const hivSelect = document.getElementById('hiv_testing');
-            const extraFieldsDiv = document.getElementById('hivExtraFields');
-            extraFieldsDiv.style.display = hivSelect.value === 'positive' ? 'block' : 'none';
-          }
-
-          document.addEventListener('DOMContentLoaded', () => {
-            toggleHivExtraFields();
-          });
-        </script>
-
-
-        <div class="col-md-6">
-          <label class="form-label">Mother's TRACNET</label>
-          <input type="text" class="form-control autosave" data-field="mothers_tracnet" name="mothers_tracnet"
-            value="<?= htmlspecialchars($labor['mothers_tracnet'] ?? '') ?>">
         </div>
 
       </div>
     </div>
+
+    <!-- ✅ JavaScript toggling logic -->
+    <script>
+      function toggleRprExtraFields() {
+        const rprSelect = document.getElementById('rpr_result');
+        const extraFields = document.getElementById('rprExtraFields');
+        extraFields.style.display = (rprSelect.value === '2') ? 'flex' : 'none';
+      }
+
+      function toggleHivExtraFields() {
+        const hivSelect = document.getElementById('hiv_testing');
+        const extraFields = document.getElementById('hivExtraFields');
+        extraFields.style.display = (hivSelect.value === '2') ? 'flex' : 'none';
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        toggleRprExtraFields();
+        toggleHivExtraFields();
+      });
+    </script>
+
   </div>
   <div class="card mb-4">
     <div class="card-header d-flex align-items-center justify-content-between">
@@ -782,124 +761,129 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
     <div class="card-body">
       <div class="row g-3">
 
+        <!-- Previous Pregnancy-related Pathologies -->
         <div class="col-md-6">
           <label class="form-label">Previous Pregnancy-related Pathologies</label>
           <select class="form-control autosave" data-field="previous_pregnancy_pathologies"
             name="previous_pregnancy_pathologies">
             <option value="">-- Select --</option>
-            <option value="yes" <?= (isset($labor['previous_pregnancy_pathologies']) && $labor['previous_pregnancy_pathologies'] === 'yes') ? 'selected' : '' ?>>Yes</option>
-            <option value="no" <?= (isset($labor['previous_pregnancy_pathologies']) && $labor['previous_pregnancy_pathologies'] === 'no') ? 'selected' : '' ?>>No</option>
+            <option value="1" <?= ($labor['previous_pregnancy_pathologies'] ?? '') == '1' ? 'selected' : '' ?>>Yes</option>
+            <option value="2" <?= ($labor['previous_pregnancy_pathologies'] ?? '') == '2' ? 'selected' : '' ?>>No</option>
           </select>
-
         </div>
+
+        <!-- History of Newborn Death -->
         <div class="col-md-6">
           <label class="form-label">History of Newborn Death</label>
           <select class="form-control autosave" data-field="history_newborn_death" name="history_newborn_death">
             <option value="">-- Select --</option>
-            <option value="yes" <?= (isset($labor['history_newborn_death']) && $labor['history_newborn_death'] === 'yes') ? 'selected' : '' ?>>Yes</option>
-            <option value="no" <?= (isset($labor['history_newborn_death']) && $labor['history_newborn_death'] === 'no') ? 'selected' : '' ?>>No</option>
+            <option value="1" <?= ($labor['history_newborn_death'] ?? '') == '1' ? 'selected' : '' ?>>Yes</option>
+            <option value="2" <?= ($labor['history_newborn_death'] ?? '') == '2' ? 'selected' : '' ?>>No</option>
           </select>
-
         </div>
+
+        <!-- VIH and Syphilis Tests -->
         <div class="col-md-6">
           <label class="form-label">VIH and Syphilis Tests During Pregnancy</label>
           <select class="form-control autosave" data-field="vih_syphilis_tests" name="vih_syphilis_tests">
             <option value="">-- Select --</option>
-            <option value="yes" <?= (isset($labor['vih_syphilis_tests']) && $labor['vih_syphilis_tests'] === 'yes') ? 'selected' : '' ?>>Yes</option>
-            <option value="no" <?= (isset($labor['vih_syphilis_tests']) && $labor['vih_syphilis_tests'] === 'no') ? 'selected' : '' ?>>No</option>
+            <option value="1" <?= ($labor['vih_syphilis_tests'] ?? '') == '1' ? 'selected' : '' ?>>Yes</option>
+            <option value="2" <?= ($labor['vih_syphilis_tests'] ?? '') == '2' ? 'selected' : '' ?>>No</option>
           </select>
-
         </div>
+
+        <!-- Antenatal Consultations -->
         <div class="col-md-6">
           <label class="form-label">4 Antenatal Consultations (last pregnancy)</label>
           <select class="form-control autosave" data-field="antenatal_consultations" name="antenatal_consultations">
             <option value="">-- Select --</option>
-            <option value="yes" <?= (isset($labor['antenatal_consultations']) && $labor['antenatal_consultations'] === 'yes') ? 'selected' : '' ?>>Yes</option>
-            <option value="no" <?= (isset($labor['antenatal_consultations']) && $labor['antenatal_consultations'] === 'no') ? 'selected' : '' ?>>No</option>
+            <option value="1" <?= ($labor['antenatal_consultations'] ?? '') == '1' ? 'selected' : '' ?>>Yes</option>
+            <option value="2" <?= ($labor['antenatal_consultations'] ?? '') == '2' ? 'selected' : '' ?>>No</option>
           </select>
-
         </div>
+
+        <!-- Late Postpartum Complications (Mother) -->
         <div class="col-md-6">
           <label class="form-label">Late Postpartum Complications (Mother)</label>
           <select class="form-control autosave" data-field="late_postpartum_mother" name="late_postpartum_mother">
             <option value="">-- Select --</option>
-            <option value="yes" <?= (isset($labor['late_postpartum_mother']) && $labor['late_postpartum_mother'] === 'yes') ? 'selected' : '' ?>>Yes</option>
-            <option value="no" <?= (isset($labor['late_postpartum_mother']) && $labor['late_postpartum_mother'] === 'no') ? 'selected' : '' ?>>No</option>
+            <option value="1" <?= ($labor['late_postpartum_mother'] ?? '') == '1' ? 'selected' : '' ?>>Yes</option>
+            <option value="2" <?= ($labor['late_postpartum_mother'] ?? '') == '2' ? 'selected' : '' ?>>No</option>
           </select>
-
         </div>
+
+        <!-- Tetanus Vaccination -->
         <div class="col-md-6">
           <label class="form-label">Tetanus Vaccination Up-to-date</label>
           <select class="form-control autosave" data-field="tetanus_vaccination" name="tetanus_vaccination">
             <option value="">-- Select --</option>
-            <option value="yes" <?= (isset($labor['tetanus_vaccination']) && $labor['tetanus_vaccination'] === 'yes') ? 'selected' : '' ?>>Yes</option>
-            <option value="no" <?= (isset($labor['tetanus_vaccination']) && $labor['tetanus_vaccination'] === 'no') ? 'selected' : '' ?>>No</option>
+            <option value="1" <?= ($labor['tetanus_vaccination'] ?? '') == '1' ? 'selected' : '' ?>>Yes</option>
+            <option value="2" <?= ($labor['tetanus_vaccination'] ?? '') == '2' ? 'selected' : '' ?>>No</option>
           </select>
         </div>
+
+        <!-- Late Postpartum Complications (Newborn) -->
         <div class="col-md-6">
           <label class="form-label">Late Postpartum Complications (Newborn)</label>
-          <select class="form-control autosave" data-field="late_postpartum_mother" name="late_postpartum_mother">
+          <select class="form-control autosave" data-field="late_postpartum_newborn" name="late_postpartum_newborn">
             <option value="">-- Select --</option>
-            <option value="yes" <?= (isset($labor['late_postpartum_newborn']) && $labor['late_postpartum_newborn'] === 'yes') ? 'selected' : '' ?>>Yes</option>
-            <option value="no" <?= (isset($labor['late_postpartum_newborn']) && $labor['late_postpartum_newborn'] === 'no') ? 'selected' : '' ?>>No</option>
+            <option value="1" <?= ($labor['late_postpartum_newborn'] ?? '') == '1' ? 'selected' : '' ?>>Yes</option>
+            <option value="2" <?= ($labor['late_postpartum_newborn'] ?? '') == '2' ? 'selected' : '' ?>>No</option>
           </select>
-
         </div>
+
+        <!-- Family Planning Method -->
         <div class="col-md-6">
           <label class="form-label">Family Planning Method Received</label>
           <select id="family_planning_method" class="form-control autosave" data-field="family_planning_method"
             name="family_planning_method">
             <option value="">-- Select --</option>
-            <option value="yes" <?= (isset($labor['family_planning_method']) && $labor['family_planning_method'] === 'yes') ? 'selected' : '' ?>>Yes</option>
-            <option value="no" <?= (isset($labor['family_planning_method']) && $labor['family_planning_method'] === 'no') ? 'selected' : '' ?>>No</option>
+            <option value="1" <?= ($labor['family_planning_method'] ?? '') == '1' ? 'selected' : '' ?>>Yes</option>
+            <option value="2" <?= ($labor['family_planning_method'] ?? '') == '2' ? 'selected' : '' ?>>No</option>
           </select>
         </div>
+
+        <!-- Type of Health Insurance -->
         <div class="col-md-6">
           <label class="form-label">Type of Health Insurance</label>
           <input type="text" class="form-control autosave" data-field="health_insurance_type"
             name="health_insurance_type" value="<?= htmlspecialchars($labor['health_insurance_type'] ?? '') ?>">
         </div>
+
+        <!-- Specify Family Planning Method -->
         <div class="col-md-6" id="insurance_specify_container"
-          style="display: <?= (isset($labor['family_planning_method']) && $labor['family_planning_method'] === 'yes') ? 'block' : 'none' ?>;">
+          style="display: <?= ($labor['family_planning_method'] ?? '') == '1' ? 'block' : 'none' ?>;">
           <label class="form-label">Specify</label>
           <select id="which_method" class="form-control autosave" data-field="which_method">
             <option value="">-- Select --</option>
-            <option value="pills" <?= ($labor['which_method'] ?? '') === 'pills' ? 'selected' : '' ?>>Pills
+            <option value="1" <?= ($labor['which_method'] ?? '') == 'pills' ? 'selected' : '' ?>>Pills</option>
+            <option value="2" <?= ($labor['which_method'] ?? '') == 'implants' ? 'selected' : '' ?>>Implants</option>
+            <option value="3" <?= ($labor['which_method'] ?? '') == 'cycle beads' ? 'selected' : '' ?>>Cycle beads</option>
+            <option value="4" <?= ($labor['which_method'] ?? '') == 'injectables' ? 'selected' : '' ?>>Injectables</option>
+            <option value="5" <?= ($labor['which_method'] ?? '') == 'IUD' ? 'selected' : '' ?>>IUD</option>
+            <option value="6" <?= ($labor['which_method'] ?? '') == 'Natural Method' ? 'selected' : '' ?>>Natural Method
             </option>
-            <option value="implants" <?= ($labor['which_method'] ?? '') === 'implants' ? 'selected' : '' ?>>Implants
-            </option>
-            <option value="cycle beads" <?= ($labor['which_method'] ?? '') === 'cycle beads' ? 'selected' : '' ?>>Cycle
-              beads</option>
-            <option value="injectables" <?= ($labor['which_method'] ?? '') === 'injectables' ? 'selected' : '' ?>>
-              Injectables</option>
-            <option value="IUD" <?= ($labor['which_method'] ?? '') === 'IUD' ? 'selected' : '' ?>>IUD
-            </option>
-            <option value="natural method" <?= ($labor['which_method'] ?? '') === 'Natural Method' ? 'selected' : '' ?>>
-              Natural Method</option>
-            <option value="Condom" <?= ($labor['which_method'] ?? '') === 'Condom' ? 'selected' : '' ?>>
-              Condom</option>
-            <option value="CCV" <?= ($labor['which_method'] ?? '') === 'CCV' ? 'selected' : '' ?>>CCV
-            </option>
-            <option value="LAM" <?= ($labor['which_method'] ?? '') === 'LAM' ? 'selected' : '' ?>>LAM
-            </option>
-            <option value="others" <?= ($labor['which_method'] ?? '') === 'others' ? 'selected' : '' ?>>
-              Others</option>
+            <option value="7" <?= ($labor['which_method'] ?? '') == 'Condom' ? 'selected' : '' ?>>Condom</option>
+            <option value="8" <?= ($labor['which_method'] ?? '') == 'CCV' ? 'selected' : '' ?>>CCV</option>
+            <option value="9" <?= ($labor['which_method'] ?? '') == 'LAM' ? 'selected' : '' ?>>LAM</option>
+            <option value="10" <?= ($labor['which_method'] ?? '') == 'others' ? 'selected' : '' ?>>Others</option>
           </select>
-          <!-- <input type="text" class="form-control autosave" data-field="insurance_specify" name="insurance_specify"
-            value="<?= htmlspecialchars($labor['insurance_specify'] ?? '') ?>"> -->
         </div>
+
+        <!-- Infant Feeding Choice -->
         <div class="col-md-6">
           <label class="form-label">Infant Feeding Choice</label>
           <select id="infant_feeding_choice" class="form-control autosave" data-field="infant_feeding_choice"
             name="infant_feeding_choice">
             <option value="">-- Select --</option>
-            <option value="breastfeeding" <?= (isset($labor['infant_feeding_choice']) && $labor['infant_feeding_choice'] === 'breastfeeding') ? 'selected' : '' ?>>Breastfeeding</option>
-            <option value="no" <?= (isset($labor['infant_feeding_choice']) && $labor['infant_feeding_choice'] === 'no') ? 'selected' : '' ?>>No</option>
+            <option value="breastfeeding" <?= ($labor['infant_feeding_choice'] ?? '') == 'breastfeeding' ? 'selected' : '' ?>>Breastfeeding</option>
+            <option value="no" <?= ($labor['infant_feeding_choice'] ?? '') == 'no' ? 'selected' : '' ?>>No</option>
           </select>
-
         </div>
+
       </div>
     </div>
+
   </div>
 
   <div class="card-body">
@@ -1537,4 +1521,3 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
     loadPostnatal();
   });
 </script>
-
