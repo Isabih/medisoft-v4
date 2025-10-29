@@ -1,0 +1,5 @@
+.anc-card{border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.06);}
+.anc-card .card-header{background:#1b3561;color:#fff;}
+.form-section-title{font-weight:600;color:#1b3561;margin-top:1rem; margin-bottom:.5rem;}
+.two-col .row > [class*='col-']{margin-bottom:.6rem;}
+.small-note{font-size:.85rem;color:#666;}
