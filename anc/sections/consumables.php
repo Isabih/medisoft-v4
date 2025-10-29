@@ -25,12 +25,12 @@
     <form id="form-cons-woman" class="mt-2">
       <input type="hidden" name="consultation_id"><input type="hidden" name="who" value="Woman">
       <div class="row">
-        <div class="col-md-6"><label class="form-label">Item Code*</label><input name="item_code" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Item Code&nbsp;<font color=red>*</font></label><input name="item_code" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">Stock Quantity</label><input type="number" name="stock_qty" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Name / Description</label><input name="name_desc" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label">Quantity*</label><input type="number" name="qty" class="form-control" required></div>
-        <div class="col-md-6"><label class="form-label">UOM*</label><input name="uom" class="form-control" required></div>
-        <div class="col-md-6"><label class="form-label">Date*</label><input type="date" name="inv_date" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Quantity&nbsp;<font color=red>*</font></label><input type="number" name="qty" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">UOM&nbsp;<font color=red>*</font></label><input name="uom" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Date&nbsp;<font color=red>*</font></label><input type="date" name="inv_date" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">Invoiced</label><select name="invoiced" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
         <div class="col-md-6"><label class="form-label">Dispensed</label><select name="dispensed" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
         <div class="col-md-6"><label class="form-label">Patient code</label><input name="patient_code" class="form-control"></div>
@@ -53,12 +53,12 @@
     <form id="form-cons-partner" class="mt-2">
       <input type="hidden" name="consultation_id"><input type="hidden" name="who" value="Partner">
       <div class="row">
-        <div class="col-md-6"><label class="form-label">Item Code*</label><input name="item_code" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Item Code&nbsp;<font color=red>*</font></label><input name="item_code" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">Stock Quantity</label><input type="number" name="stock_qty" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Name / Description</label><input name="name_desc" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label">Quantity*</label><input type="number" name="qty" class="form-control" required></div>
-        <div class="col-md-6"><label class="form-label">UOM*</label><input name="uom" class="form-control" required></div>
-        <div class="col-md-6"><label class="form-label">Date*</label><input type="date" name="inv_date" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Quantity&nbsp;<font color=red>*</font></label><input type="number" name="qty" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">UOM&nbsp;<font color=red>*</font></label><input name="uom" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Date&nbsp;<font color=red>*</font></label><input type="date" name="inv_date" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">Invoiced</label><select name="invoiced" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
         <div class="col-md-6"><label class="form-label">Dispensed</label><select name="dispensed" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
         <div class="col-md-6"><label class="form-label">Patient code</label><input name="patient_code" class="form-control"></div>

@@ -20,13 +20,13 @@
     <form id="form-med-admin" class="mt-3">
       <input type="hidden" name="consultation_id">
       <div class="row">
-        <div class="col-md-6"><label class="form-label">Drug & Presentation*</label><input name="drug_presentation" class="form-control" required></div>
-        <div class="col-md-6"><label class="form-label">Route*</label><input name="route" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Drug & Presentation&nbsp;<font color=red>*</font></label><input name="drug_presentation" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Route&nbsp;<font color=red>*</font></label><input name="route" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">Drug Name / Description</label><input name="drug_name" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label">Healthcare Practitioner*</label><input name="practitioner_name" class="form-control" required></div>
-        <div class="col-md-6"><label class="form-label">Date & Time Administered*</label><input type="datetime-local" name="administered_at" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Healthcare Practitioner&nbsp;<font color=red>*</font></label><input name="practitioner_name" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Date & Time Administered&nbsp;<font color=red>*</font></label><input type="datetime-local" name="administered_at" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">End Date & Time</label><input type="datetime-local" name="end_at" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label">Dosage*</label><input name="dosage" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Dosage&nbsp;<font color=red>*</font></label><input name="dosage" class="form-control" required></div>
       </div>
       <button class="btn btn-primary mt-2" type="submit">Add Administration</button>
     </form>

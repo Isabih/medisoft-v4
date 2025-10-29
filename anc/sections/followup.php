@@ -21,7 +21,7 @@
     <form id="form-followup" class="mt-2">
       <input type="hidden" name="consultation_id">
       <div class="row">
-        <div class="col-md-6"><label class="form-label">Visit Type*</label>
+        <div class="col-md-6"><label class="form-label">Visit Type&nbsp;<font color=red>*</font></label>
           <select name="visit_type" class="form-control" required>
             <option>Routine ANC Checkup (Standard)</option>
             <option>Visit Due to Health Concern (Non-standard)</option>
@@ -32,18 +32,18 @@
           <label class="form-label">If Health Concern, details</label>
           <textarea name="health_concern_details" class="form-control"></textarea>
         </div>
-        <div class="col-md-6"><label class="form-label">Visit*</label>
+        <div class="col-md-6"><label class="form-label">Visit&nbsp;<font color=red>*</font></label>
           <select name="visit_label" class="form-control" required>
             <option>First Visit</option><option>Second Visit</option><option>Third Visit</option><option>Fourth Visit</option>
             <option>Fifth Visit</option><option>Sixth Visit</option><option>Seventh Visit</option><option>Eighth Visit</option>
           </select>
         </div>
-        <div class="col-md-6"><label class="form-label">Follow-up Date*</label><input type="date" name="followup_date" class="form-control" required></div>
-        <div class="col-md-6"><label class="form-label">Rendezvous*</label><input type="datetime-local" name="rendezvous" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Follow-up Date&nbsp;<font color=red>*</font></label><input type="date" name="followup_date" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Rendezvous&nbsp;<font color=red>*</font></label><input type="datetime-local" name="rendezvous" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">Practitioner</label><input name="practitioner" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Practitioner Name</label><input name="practitioner_name" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Consultation Type</label><input name="consultation_type" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label">Is pregnancy risky?*</label><select name="is_risky" class="form-control"><option>Yes</option><option>No</option></select></div>
+        <div class="col-md-6"><label class="form-label">Is pregnancy risky?&nbsp;<font color=red>*</font></label><select name="is_risky" class="form-control"><option>Yes</option><option>No</option></select></div>
       </div>
       <button class="btn btn-primary mt-2" type="submit">Add Follow-up</button>
     </form>
@@ -92,20 +92,20 @@
     <form id="form-vitals">
       <input type="hidden" name="consultation_id">
       <div class="row">
-        <div class="col-md-4"><label class="form-label">Temperature*</label><input type="number" step="0.1" name="temperature" class="form-control" required></div>
-        <div class="col-md-4"><label class="form-label">Height (cm)*</label><input type="number" step="0.1" name="height_cm" class="form-control" required></div>
-        <div class="col-md-4"><label class="form-label">Weight (kg)*</label><input type="number" step="0.1" name="weight_kg" class="form-control" required></div>
-        <div class="col-md-4"><label class="form-label">BMI*</label><input type="number" step="0.1" name="bmi" class="form-control" required></div>
+        <div class="col-md-4"><label class="form-label">Temperature&nbsp;<font color=red>*</font></label><input type="number" step="0.1" name="temperature" class="form-control" required></div>
+        <div class="col-md-4"><label class="form-label">Height (cm)&nbsp;<font color=red>*</font></label><input type="number" step="0.1" name="height_cm" class="form-control" required></div>
+        <div class="col-md-4"><label class="form-label">Weight (kg)&nbsp;<font color=red>*</font></label><input type="number" step="0.1" name="weight_kg" class="form-control" required></div>
+        <div class="col-md-4"><label class="form-label">BMI&nbsp;<font color=red>*</font></label><input type="number" step="0.1" name="bmi" class="form-control" required></div>
         <div class="col-md-4"><label class="form-label">BMI Status</label><input name="bmi_status" class="form-control"></div>
-        <div class="col-md-4"><label class="form-label">MUAC (cm)*</label><input type="number" step="0.1" name="muac_cm" class="form-control" required></div>
-        <div class="col-md-4"><label class="form-label">Respiratory Rate*</label><input type="number" name="rr" class="form-control" required></div>
-        <div class="col-md-4"><label class="form-label">Heart Rate*</label><input type="number" name="hr" class="form-control" required></div>
-        <div class="col-md-4"><label class="form-label">Blood Pressure (mm Hg)*</label><input name="bp" class="form-control" required placeholder="120/80"></div>
+        <div class="col-md-4"><label class="form-label">MUAC (cm)&nbsp;<font color=red>*</font></label><input type="number" step="0.1" name="muac_cm" class="form-control" required></div>
+        <div class="col-md-4"><label class="form-label">Respiratory Rate&nbsp;<font color=red>*</font></label><input type="number" name="rr" class="form-control" required></div>
+        <div class="col-md-4"><label class="form-label">Heart Rate&nbsp;<font color=red>*</font></label><input type="number" name="hr" class="form-control" required></div>
+        <div class="col-md-4"><label class="form-label">Blood Pressure (mm Hg)&nbsp;<font color=red>*</font></label><input name="bp" class="form-control" required placeholder="120/80"></div>
         <div class="col-md-4"><label class="form-label">Blood Pressure Status</label><input name="bp_status" class="form-control"></div>
-        <div class="col-md-4"><label class="form-label">Fundal Height (cm)*</label><input type="number" step="0.1" name="fundal_height_cm" class="form-control" required></div>
-        <div class="col-md-4"><label class="form-label">Fetal Presentation*</label><input name="fetal_presentation" class="form-control" required></div>
-        <div class="col-md-4"><label class="form-label">Fetal heart beat (b/min)*</label><input type="number" name="fetal_heartbeat_bpm" class="form-control" required></div>
-        <div class="col-md-4"><label class="form-label">Fetal movement*</label><input name="fetal_movement" class="form-control" required></div>
+        <div class="col-md-4"><label class="form-label">Fundal Height (cm)&nbsp;<font color=red>*</font></label><input type="number" step="0.1" name="fundal_height_cm" class="form-control" required></div>
+        <div class="col-md-4"><label class="form-label">Fetal Presentation&nbsp;<font color=red>*</font></label><input name="fetal_presentation" class="form-control" required></div>
+        <div class="col-md-4"><label class="form-label">Fetal heart beat (b/min)&nbsp;<font color=red>*</font></label><input type="number" name="fetal_heartbeat_bpm" class="form-control" required></div>
+        <div class="col-md-4"><label class="form-label">Fetal movement&nbsp;<font color=red>*</font></label><input name="fetal_movement" class="form-control" required></div>
       </div>
       <button class="btn btn-primary mt-2" type="submit">Save Vitals</button>
     </form>

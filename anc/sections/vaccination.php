@@ -20,9 +20,9 @@
     <form id="form-vax" class="mt-2">
       <input type="hidden" name="consultation_id">
       <div class="row">
-        <div class="col-md-6"><label class="form-label">Date Taken*</label><input type="date" name="taken_on" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Date Taken&nbsp;<font color=red>*</font></label><input type="date" name="taken_on" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">Vaccine</label><input name="vaccine" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label">Dosage*</label>
+        <div class="col-md-6"><label class="form-label">Dosage&nbsp;<font color=red>*</font></label>
           <select name="dosage" class="form-control" required>
             <option>TD1</option><option>TD2</option><option>TD3</option><option>TD4</option><option>TD5</option><option>Full completed</option>
           </select>
