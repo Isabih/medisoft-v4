@@ -616,7 +616,7 @@ $date = $_GET['date'];
                         // If NO temperature found, check vital signs depending on service type
                         if ($serv == 10) {
                             $vital_sql = "SELECT value FROM ncds WHERE ncds.client_id = $client 
-                      AND vital_id = 29 
+                      AND vitael_id = 29 
                       AND ncds.date BETWEEN '$p1' AND '$p2' 
                       AND ncds.date = '$datex'";
                         } else {
