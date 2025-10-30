@@ -306,7 +306,7 @@ $date = $_GET['date'];
                         if ($serv == 10) {
                             $vital_sql = "SELECT value FROM ncds 
                       WHERE ncds.client_id = $client 
-                      AND vital_id = 3 
+                      AND vitael_id = 3 
                       AND ncds.date BETWEEN '$p1' AND '$p2' 
                       AND ncds.date = '$datex'";
                         } else {
