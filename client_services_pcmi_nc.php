@@ -255,132 +255,393 @@ $date = $_GET['date'];
                         echo '</td>';
                     }
                     echo '<td width="75">';
+
                     if ($color == 'opd') {
-                        $med = "SELECT value FROM evaluations_old WHERE evaluations_old.client_id = $client AND indicator_id=7 AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.date='$datex'";
+                        $med = "SELECT value FROM evaluations_old 
+            WHERE evaluations_old.client_id = $client 
+            AND indicator_id = 7 
+            AND evaluations_old.date BETWEEN '$p1' AND '$p2' 
+            AND evaluations_old.date = '$datex'";
                     }
                     if ($color == 'opd_only') {
-                        $med = "SELECT comment FROM evaluations_old WHERE evaluations_old.client_id = $client AND indicator_id=9 AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.date='$datex'";
+                        $med = "SELECT comment FROM evaluations_old 
+            WHERE evaluations_old.client_id = $client 
+            AND indicator_id = 9 
+            AND evaluations_old.date BETWEEN '$p1' AND '$p2' 
+            AND evaluations_old.date = '$datex'";
                     }
                     if ($color == 'white') {
-                        $med = "SELECT comment FROM evaluations WHERE evaluations.client_id = $client AND pcmid=215 AND evaluations.date BETWEEN '$p1' AND '$p2' AND evaluations.date='$datex'";
+                        $med = "SELECT comment FROM evaluations 
+            WHERE evaluations.client_id = $client 
+            AND pcmid = 215 
+            AND evaluations.date BETWEEN '$p1' AND '$p2' 
+            AND evaluations.date = '$datex'";
                     }
                     if ($color == 'red') {
-                        $med = "SELECT comment FROM evaluations_red WHERE evaluations_red.client_id = $client AND pcmid=222 AND evaluations_red.date BETWEEN '$p1' AND '$p2' AND evaluations_red.date='$datex'";
+                        $med = "SELECT comment FROM evaluations_red 
+            WHERE evaluations_red.client_id = $client 
+            AND pcmid = 222 
+            AND evaluations_red.date BETWEEN '$p1' AND '$p2' 
+            AND evaluations_red.date = '$datex'";
                     }
                     if ($color == 'yellow') {
-                        $med = "SELECT comment FROM evaluations_yellow WHERE evaluations_yellow.client_id = $client AND pcmid=309 AND evaluations_yellow.date BETWEEN '$p1' AND '$p2' AND evaluations_yellow.date='$datex'";
+                        $med = "SELECT comment FROM evaluations_yellow 
+            WHERE evaluations_yellow.client_id = $client 
+            AND pcmid = 309 
+            AND evaluations_yellow.date BETWEEN '$p1' AND '$p2' 
+            AND evaluations_yellow.date = '$datex'";
                     }
+
                     $retvalp = mysqli_query($link, $med);
                     if (!$retvalp) {
                         die('Could not get data5: ' . mysqli_error($link));
                     }
+
                     if (mysqli_num_rows($retvalp) > 0) {
                         while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
                             echo ' * ' . $defrowpr['value'] . '<br>';
                         }
                     } else {
-                        echo '<span style="background-color:#f80;">NO POIDS</span>';
+                        // If no POIDS found in evaluations, check vital signs
+                        if ($serv == 10) {
+                            $vital_sql = "SELECT value FROM ncds 
+                      WHERE ncds.client_id = $client 
+                      AND vital_id = 3 
+                      AND ncds.date BETWEEN '$p1' AND '$p2' 
+                      AND ncds.date = '$datex'";
+                        } else {
+                            $vital_sql = "SELECT value FROM vital_sign 
+                      WHERE vital_sign.patient_id = $client 
+                      AND vital_id = 3 
+                      AND vital_sign.date BETWEEN '$p1' AND '$p2' 
+                      AND vital_sign.date = '$datex'";
+                        }
+
+                        $vital_res = mysqli_query($link, $vital_sql);
+                        if (!$vital_res) {
+                            die('Could not get vital data: ' . mysqli_error($link));
+                        }
+
+                        if (mysqli_num_rows($vital_res) > 0) {
+                            while ($vital_row = mysqli_fetch_array($vital_res, MYSQLI_ASSOC)) {
+                                echo ' * ' . $vital_row['value'] . '<br>';
+                            }
+                        } else {
+                            echo '<span style="background-color:#f80;">NO POIDS</span>';
+                        }
                     }
+
                     echo '</td>';
+
                     echo '<td width="75">';
+
                     if ($color == 'opd') {
-                        $med = "SELECT value FROM evaluations_old WHERE evaluations_old.client_id = $client AND indicator_id=8 AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.date='$datex'";
+                        $med = "SELECT value FROM evaluations_old 
+            WHERE evaluations_old.client_id = $client 
+            AND indicator_id = 8 
+            AND evaluations_old.date BETWEEN '$p1' AND '$p2' 
+            AND evaluations_old.date = '$datex'";
                     }
                     if ($color == 'opd_only') {
-                        $med = "SELECT comment FROM evaluations_old WHERE evaluations_old.client_id = $client AND indicator_id=9 AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND service=1 AND evaluations_old.date='$datex'";
+                        $med = "SELECT comment FROM evaluations_old 
+            WHERE evaluations_old.client_id = $client 
+            AND indicator_id = 9 
+            AND evaluations_old.date BETWEEN '$p1' AND '$p2' 
+            AND service = 1 
+            AND evaluations_old.date = '$datex'";
                     }
                     if ($color == 'white') {
-                        $med = "SELECT comment FROM evaluations WHERE evaluations.client_id = $client AND pcmid=215 AND evaluations.date BETWEEN '$p1' AND '$p2' AND evaluations.date='$datex'";
+                        $med = "SELECT comment FROM evaluations 
+            WHERE evaluations.client_id = $client 
+            AND pcmid = 215 
+            AND evaluations.date BETWEEN '$p1' AND '$p2' 
+            AND evaluations.date = '$datex'";
                     }
                     if ($color == 'red') {
-                        $med = "SELECT comment FROM evaluations_red WHERE evaluations_red.client_id = $client AND pcmid=222 AND evaluations_red.date BETWEEN '$p1' AND '$p2' AND evaluations_red.date='$datex'";
+                        $med = "SELECT comment FROM evaluations_red 
+            WHERE evaluations_red.client_id = $client 
+            AND pcmid = 222 
+            AND evaluations_red.date BETWEEN '$p1' AND '$p2' 
+            AND evaluations_red.date = '$datex'";
                     }
                     if ($color == 'yellow') {
-                        $med = "SELECT comment FROM evaluations_yellow WHERE evaluations_yellow.client_id = $client AND pcmid=309 AND evaluations_yellow.date BETWEEN '$p1' AND '$p2' AND evaluations_yellow.date='$datex'";
+                        $med = "SELECT comment FROM evaluations_yellow 
+            WHERE evaluations_yellow.client_id = $client 
+            AND pcmid = 309 
+            AND evaluations_yellow.date BETWEEN '$p1' AND '$p2' 
+            AND evaluations_yellow.date = '$datex'";
                     }
+
                     $retvalp = mysqli_query($link, $med);
                     if (!$retvalp) {
                         die('Could not get data5: ' . mysqli_error($link));
                     }
+
                     if (mysqli_num_rows($retvalp) > 0) {
                         while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
                             echo ' * ' . $defrowpr['value'] . '<br>';
                         }
                     } else {
-                        echo '<span style="background-color:#f80;">NO TAILLE</span>';
+                        // If no TAILLE found in evaluations, check vital signs
+                        if ($serv == 10) {
+                            $vital_sql = "SELECT value FROM ncds 
+                      WHERE ncds.client_id = $client 
+                      AND vitael_id = 2 
+                      AND ncds.date BETWEEN '$p1' AND '$p2' 
+                      AND ncds.date = '$datex'";
+                        } else {
+                            $vital_sql = "SELECT value FROM vital_sign 
+                      WHERE vital_sign.patient_id = $client 
+                      AND vital_id = 2 
+                      AND vital_sign.date BETWEEN '$p1' AND '$p2' 
+                      AND vital_sign.date = '$datex'";
+                        }
+
+                        $vital_res = mysqli_query($link, $vital_sql);
+                        if (!$vital_res) {
+                            die('Could not get vital data: ' . mysqli_error($link));
+                        }
+
+                        if (mysqli_num_rows($vital_res) > 0) {
+                            while ($vital_row = mysqli_fetch_array($vital_res, MYSQLI_ASSOC)) {
+                                echo ' * ' . $vital_row['value'] . '<br>';
+                            }
+                        } else {
+                            echo '<span style="background-color:#f80;">NO TAILLE</span>';
+                        }
                     }
+
                     echo '</td>';
+
                     echo '<td width="75">';
+
                     if ($color == 'opd') {
-                        $med = "SELECT comment FROM evaluations_old WHERE evaluations_old.client_id = $client AND indicator_id=45 AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.date='$datex'";
+                        $med = "SELECT comment FROM evaluations_old 
+            WHERE evaluations_old.client_id = $client 
+            AND indicator_id = 45 
+            AND evaluations_old.date BETWEEN '$p1' AND '$p2' 
+            AND evaluations_old.date = '$datex'";
                     }
                     if ($color == 'opd_only') {
-                        $med = "SELECT comment FROM evaluations_old WHERE evaluations_old.client_id = $client AND indicator_id=9 AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.date='$datex'";
+                        $med = "SELECT comment FROM evaluations_old 
+            WHERE evaluations_old.client_id = $client 
+            AND indicator_id = 9 
+            AND evaluations_old.date BETWEEN '$p1' AND '$p2' 
+            AND evaluations_old.date = '$datex'";
                     }
                     if ($color == 'white') {
-                        $med = "SELECT comment FROM evaluations WHERE evaluations.client_id = $client AND pcmid=215 AND evaluations.date BETWEEN '$p1' AND '$p2' AND evaluations.date='$datex'";
+                        $med = "SELECT comment FROM evaluations 
+            WHERE evaluations.client_id = $client 
+            AND pcmid = 215 
+            AND evaluations.date BETWEEN '$p1' AND '$p2' 
+            AND evaluations.date = '$datex'";
                     }
                     if ($color == 'red') {
-                        $med = "SELECT comment FROM evaluations_red WHERE evaluations_red.client_id = $client AND pcmid=222 AND evaluations_red.date BETWEEN '$p1' AND '$p2' AND evaluations_red.date='$datex'";
+                        $med = "SELECT comment FROM evaluations_red 
+            WHERE evaluations_red.client_id = $client 
+            AND pcmid = 222 
+            AND evaluations_red.date BETWEEN '$p1' AND '$p2' 
+            AND evaluations_red.date = '$datex'";
                     }
                     if ($color == 'yellow') {
-                        $med = "SELECT comment FROM evaluations_yellow WHERE evaluations_yellow.client_id = $client AND pcmid=309 AND evaluations_yellow.date BETWEEN '$p1' AND '$p2' AND evaluations_yellow.date='$datex'";
+                        $med = "SELECT comment FROM evaluations_yellow 
+            WHERE evaluations_yellow.client_id = $client 
+            AND pcmid = 309 
+            AND evaluations_yellow.date BETWEEN '$p1' AND '$p2' 
+            AND evaluations_yellow.date = '$datex'";
                     }
+
                     $retvalp = mysqli_query($link, $med);
                     if (!$retvalp) {
                         die('Could not get data5: ' . mysqli_error($link));
                     }
+
                     if (mysqli_num_rows($retvalp) > 0) {
                         while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
                             echo ' * ' . $defrowpr['comment'] . '<br>';
                         }
                     } else {
-                        echo '<span style="background-color:#f80;">NO TENSION</span>';
+                        // No tension data in evaluations, check vital tables for systolic/diastolic
+                        if ($serv == 10) {
+                            $vital_sys = "SELECT value FROM ncds 
+                      WHERE ncds.client_id = $client 
+                      AND vital_id = 11 
+                      AND ncds.date BETWEEN '$p1' AND '$p2' 
+                      AND ncds.date = '$datex'";
+                            $vital_dia = "SELECT value FROM ncds 
+                      WHERE ncds.client_id = $client 
+                      AND vitael_id = 12 
+                      AND ncds.date BETWEEN '$p1' AND '$p2' 
+                      AND ncds.date = '$datex'";
+                        } else {
+                            $vital_sys = "SELECT value FROM vital_sign 
+                      WHERE vital_sign.patient_id = $client 
+                      AND vital_id = 11 
+                      AND vital_sign.date BETWEEN '$p1' AND '$p2' 
+                      AND vital_sign.date = '$datex'";
+                            $vital_dia = "SELECT value FROM vital_sign 
+                      WHERE vital_sign.patient_id = $client 
+                      AND vital_id = 12 
+                      AND vital_sign.date BETWEEN '$p1' AND '$p2' 
+                      AND vital_sign.date = '$datex'";
+                        }
+
+                        $res_sys = mysqli_query($link, $vital_sys);
+                        $res_dia = mysqli_query($link, $vital_dia);
+
+                        if (!$res_sys || !$res_dia) {
+                            die('Could not get vital data: ' . mysqli_error($link));
+                        }
+
+                        $sys_val = '';
+                        $dia_val = '';
+
+                        if (mysqli_num_rows($res_sys) > 0) {
+                            $row_sys = mysqli_fetch_array($res_sys, MYSQLI_ASSOC);
+                            $sys_val = $row_sys['value'];
+                        }
+
+                        if (mysqli_num_rows($res_dia) > 0) {
+                            $row_dia = mysqli_fetch_array($res_dia, MYSQLI_ASSOC);
+                            $dia_val = $row_dia['value'];
+                        }
+
+                        if ($sys_val != '' || $dia_val != '') {
+                            echo ' * ' . $sys_val . '/' . $dia_val . '<br>';
+                        } else {
+                            echo '<span style="background-color:#f80;">NO TENSION</span>';
+                        }
                     }
+
                     echo '</td>';
+
                     echo '<td width="75">';
+
                     if ($color == 'opd') {
-                        $med = "SELECT value FROM evaluations_old WHERE evaluations_old.client_id = $client AND indicator_id=38 AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.date='$datex'";
+                        $med = "SELECT value FROM evaluations_old 
+            WHERE evaluations_old.client_id = $client 
+            AND indicator_id = 38 
+            AND evaluations_old.date BETWEEN '$p1' AND '$p2' 
+            AND evaluations_old.date = '$datex'";
                     }
                     if ($color == 'opd_only') {
-                        $med = "SELECT comment FROM evaluations_old WHERE evaluations_old.client_id = $client AND indicator_id=38 AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND service=1 AND evaluations_old.date='$datex'";
+                        $med = "SELECT comment FROM evaluations_old 
+            WHERE evaluations_old.client_id = $client 
+            AND indicator_id = 38 
+            AND evaluations_old.date BETWEEN '$p1' AND '$p2' 
+            AND service = 1 
+            AND evaluations_old.date = '$datex'";
                     }
                     if ($color == 'white') {
-                        $med = "SELECT comment FROM evaluations WHERE evaluations.client_id = $client AND pcmid=38 AND evaluations.date BETWEEN '$p1' AND '$p2' AND evaluations.date='$datex'";
+                        $med = "SELECT comment FROM evaluations 
+            WHERE evaluations.client_id = $client 
+            AND pcmid = 38 
+            AND evaluations.date BETWEEN '$p1' AND '$p2' 
+            AND evaluations.date = '$datex'";
                     }
                     if ($color == 'red') {
-                        $med = "SELECT comment FROM evaluations_red WHERE evaluations_red.client_id = $client AND pcmid=38 AND evaluations_red.date BETWEEN '$p1' AND '$p2' AND evaluations_red.date='$datex'";
+                        $med = "SELECT comment FROM evaluations_red 
+            WHERE evaluations_red.client_id = $client 
+            AND pcmid = 38 
+            AND evaluations_red.date BETWEEN '$p1' AND '$p2' 
+            AND evaluations_red.date = '$datex'";
                     }
                     if ($color == 'yellow') {
-                        $med = "SELECT comment FROM evaluations_yellow WHERE evaluations_yellow.client_id = $client AND pcmid=38 AND evaluations_yellow.date BETWEEN '$p1' AND '$p2' AND evaluations_yellow.date='$datex'";
+                        $med = "SELECT comment FROM evaluations_yellow 
+            WHERE evaluations_yellow.client_id = $client 
+            AND pcmid = 38 
+            AND evaluations_yellow.date BETWEEN '$p1' AND '$p2' 
+            AND evaluations_yellow.date = '$datex'";
                     }
+
                     $retvalp = mysqli_query($link, $med);
                     if (!$retvalp) {
                         die('Could not get data5: ' . mysqli_error($link));
                     }
+
                     if (mysqli_num_rows($retvalp) > 0) {
                         while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
                             echo ' * ' . $defrowpr['value'] . '<br>';
                         }
                     } else {
-                        echo '<span style="background-color:#f80;">NO Oxygen</span>';
+                        // If no Oxygen found in evaluations, check vital signs
+                        if ($serv == 10) {
+                            $vital_sql = "SELECT value FROM ncds 
+                      WHERE ncds.client_id = $client 
+                      AND vitael_id = 20 
+                      AND ncds.date BETWEEN '$p1' AND '$p2' 
+                      AND ncds.date = '$datex'";
+                        } else {
+                            $vital_sql = "SELECT value FROM vital_sign 
+                      WHERE vital_sign.patient_id = $client 
+                      AND vital_id = 20 
+                      AND vital_sign.date BETWEEN '$p1' AND '$p2' 
+                      AND vital_sign.date = '$datex'";
+                        }
+
+                        $vital_res = mysqli_query($link, $vital_sql);
+                        if (!$vital_res) {
+                            die('Could not get vital data: ' . mysqli_error($link));
+                        }
+
+                        if (mysqli_num_rows($vital_res) > 0) {
+                            while ($vital_row = mysqli_fetch_array($vital_res, MYSQLI_ASSOC)) {
+                                echo ' * ' . $vital_row['value'] . '<br>';
+                            }
+                        } else {
+                            echo '<span style="background-color:#f80;">NO Oxygen</span>';
+                        }
                     }
+
+                    echo '</td>';
+
                     echo '<td width="75">';
-                    $med = "SELECT value FROM evaluations_old WHERE evaluations_old.client_id = $client AND indicator_id=37 AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.date='$datex'";
+
+                    // Check temperature in evaluations_old
+                    $med = "SELECT value FROM evaluations_old WHERE evaluations_old.client_id = $client 
+        AND indicator_id = 37 
+        AND evaluations_old.date BETWEEN '$p1' AND '$p2' 
+        AND evaluations_old.date = '$datex'";
 
                     $retvalp = mysqli_query($link, $med);
                     if (!$retvalp) {
                         die('Could not get data5: ' . mysqli_error($link));
                     }
+
                     if (mysqli_num_rows($retvalp) > 0) {
                         while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
                             echo ' * ' . $defrowpr['value'] . '<br>';
                         }
                     } else {
-                        echo '<span style="background-color:#f80;">NO TEMPERATURE</span>';
+                        // If NO temperature found, check vital signs depending on service type
+                        if ($serv == 10) {
+                            $vital_sql = "SELECT value FROM ncds WHERE ncds.client_id = $client 
+                      AND vital_id = 29 
+                      AND ncds.date BETWEEN '$p1' AND '$p2' 
+                      AND ncds.date = '$datex'";
+                        } else {
+                            $vital_sql = "SELECT value FROM vital_sign WHERE vital_sign.patient_id = $client 
+                      AND vital_id = 29 
+                      AND vital_sign.date BETWEEN '$p1' AND '$p2' 
+                      AND vital_sign.date = '$datex'";
+                        }
+
+                        $vital_res = mysqli_query($link, $vital_sql);
+                        if (!$vital_res) {
+                            die('Could not get vital data: ' . mysqli_error($link));
+                        }
+
+                        if (mysqli_num_rows($vital_res) > 0) {
+                            while ($vital_row = mysqli_fetch_array($vital_res, MYSQLI_ASSOC)) {
+                                echo ' * ' . $vital_row['value'] . '<br>';
+                            }
+                        } else {
+                            echo '<span style="background-color:#f80;">NO TEMPERATURE</span>';
+                        }
                     }
 
-                    '</td>';
+                    echo '</td>';
+
                     echo '<td>';
 
                     // Step 1: Check evaluations_old
