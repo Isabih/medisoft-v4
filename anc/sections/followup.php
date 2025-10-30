@@ -213,22 +213,79 @@
   <div class="card-body two-col">
     <form id="form-vitals">
       <input type="hidden" name="consultation_id">
+
       <div class="row">
-        <div class="col-md-4"><label class="form-label">Temperature&nbsp;<font color=red>*</font></label><input type="number" step="0.1" name="temperature" class="form-control" required></div>
-        <div class="col-md-4"><label class="form-label">Height (cm)&nbsp;<font color=red>*</font></label><input type="number" step="0.1" name="height_cm" class="form-control" required></div>
-        <div class="col-md-4"><label class="form-label">Weight (kg)&nbsp;<font color=red>*</font></label><input type="number" step="0.1" name="weight_kg" class="form-control" required></div>
-        <div class="col-md-4"><label class="form-label">BMI&nbsp;<font color=red>*</font></label><input type="number" step="0.1" name="bmi" class="form-control" required></div>
-        <div class="col-md-4"><label class="form-label">BMI Status</label><input name="bmi_status" class="form-control"></div>
-        <div class="col-md-4"><label class="form-label">MUAC (cm)&nbsp;<font color=red>*</font></label><input type="number" step="0.1" name="muac_cm" class="form-control" required></div>
-        <div class="col-md-4"><label class="form-label">Respiratory Rate&nbsp;<font color=red>*</font></label><input type="number" name="rr" class="form-control" required></div>
-        <div class="col-md-4"><label class="form-label">Heart Rate&nbsp;<font color=red>*</font></label><input type="number" name="hr" class="form-control" required></div>
-        <div class="col-md-4"><label class="form-label">Blood Pressure (mm Hg)&nbsp;<font color=red>*</font></label><input name="bp" class="form-control" required placeholder="120/80"></div>
-        <div class="col-md-4"><label class="form-label">Blood Pressure Status</label><input name="bp_status" class="form-control"></div>
-        <div class="col-md-4"><label class="form-label">Fundal Height (cm)&nbsp;<font color=red>*</font></label><input type="number" step="0.1" name="fundal_height_cm" class="form-control" required></div>
-        <div class="col-md-4"><label class="form-label">Fetal Presentation&nbsp;<font color=red>*</font></label><input name="fetal_presentation" class="form-control" required></div>
-        <div class="col-md-4"><label class="form-label">Fetal heart beat (b/min)&nbsp;<font color=red>*</font></label><input type="number" name="fetal_heartbeat_bpm" class="form-control" required></div>
-        <div class="col-md-4"><label class="form-label">Fetal movement&nbsp;<font color=red>*</font></label><input name="fetal_movement" class="form-control" required></div>
+        <div class="col-md-4">
+          <label class="form-label">Temperature&nbsp;<font color=red>*</font></label>
+          <input type="number" step="0.1" name="temperature" class="form-control" required>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Height (cm)&nbsp;<font color=red>*</font></label>
+          <input type="number" step="0.1" name="height_cm" id="height_cm" class="form-control" required>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Weight (kg)&nbsp;<font color=red>*</font></label>
+          <input type="number" step="0.1" name="weight_kg" id="weight_kg" class="form-control" required>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">BMI&nbsp;<font color=red>*</font></label>
+          <input type="number" step="0.1" name="bmi" id="bmi" class="form-control" readonly required>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">BMI Status</label>
+          <input name="bmi_status" id="bmi_status" class="form-control" readonly>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">MUAC (cm)&nbsp;<font color=red>*</font></label>
+          <input type="number" step="0.1" name="muac_cm" class="form-control" required>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Respiratory Rate&nbsp;<font color=red>*</font></label>
+          <input type="number" name="rr" class="form-control" required>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Heart Rate&nbsp;<font color=red>*</font></label>
+          <input type="number" name="hr" class="form-control" required>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Blood Pressure (mm Hg)&nbsp;<font color=red>*</font></label>
+          <input name="bp" id="bp" class="form-control" required placeholder="120/80">
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Blood Pressure Status</label>
+          <input name="bp_status" id="bp_status" class="form-control" readonly>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Fundal Height (cm)&nbsp;<font color=red>*</font></label>
+          <input type="number" step="0.1" name="fundal_height_cm" class="form-control" required>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Fetal Presentation&nbsp;<font color=red>*</font></label>
+          <input name="fetal_presentation" class="form-control" required>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Fetal heart beat (b/min)&nbsp;<font color=red>*</font></label>
+          <input type="number" name="fetal_heartbeat_bpm" class="form-control" required>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Fetal movement&nbsp;<font color=red>*</font></label>
+          <input name="fetal_movement" class="form-control" required>
+        </div>
       </div>
+
       <button class="btn btn-primary mt-2" type="submit">Save Vitals</button>
     </form>
   </div>
@@ -402,5 +459,57 @@
         fhrValueSection.style.display = "none";
       }
     });
+
+    const heightInput = document.getElementById("height_cm");
+    const weightInput = document.getElementById("weight_kg");
+    const bmiInput = document.getElementById("bmi");
+    const bmiStatusInput = document.getElementById("bmi_status");
+    const bpInput = document.getElementById("bp");
+    const bpStatusInput = document.getElementById("bp_status");
+
+    // Calculate BMI and Status
+    function calculateBMI() {
+      const height = parseFloat(heightInput.value);
+      const weight = parseFloat(weightInput.value);
+      if (height > 0 && weight > 0) {
+        const bmi = weight / Math.pow(height / 100, 2);
+        bmiInput.value = bmi.toFixed(1);
+
+        let status = "";
+        if (bmi < 18.5) status = "Underweight";
+        else if (bmi < 25) status = "Normal";
+        else if (bmi < 30) status = "Overweight";
+        else status = "Obese";
+        bmiStatusInput.value = status;
+      } else {
+        bmiInput.value = "";
+        bmiStatusInput.value = "";
+      }
+    }
+
+    heightInput.addEventListener("input", calculateBMI);
+    weightInput.addEventListener("input", calculateBMI);
+
+    // Calculate Blood Pressure Status
+    function calculateBPStatus() {
+      const bp = bpInput.value.trim();
+      if (bp.includes("/")) {
+        const [systolic, diastolic] = bp.split("/").map(v => parseInt(v));
+        if (systolic && diastolic) {
+          let status = "";
+          if (systolic < 90 || diastolic < 60) status = "Low Blood Pressure";
+          else if (systolic < 120 && diastolic < 80) status = "Normal";
+          else if (systolic < 140 && diastolic < 90) status = "Pre-hypertension";
+          else status = "High Blood Pressure";
+          bpStatusInput.value = status;
+        } else {
+          bpStatusInput.value = "";
+        }
+      } else {
+        bpStatusInput.value = "";
+      }
+    }
+
+    bpInput.addEventListener("input", calculateBPStatus);
   });
 </script>
