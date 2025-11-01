@@ -174,6 +174,7 @@ $patient_id = get_patient_id();
         <div class="col-md-6">
           <label class="form-label">HIV Test&nbsp;<font color=red>*</font></label>
           <select name="hiv_test" class="form-control">
+            <option value="">-- Select --</option>
             <option>Negative</option>
             <option>Positive</option>
             <option>Unknown</option>
@@ -193,6 +194,7 @@ $patient_id = get_patient_id();
         <div class="col-md-6" id="heart_disease_type_group" style="display:none;">
           <label class="form-label">Select all that apply <span style="color:red;">*</span></label>
           <select name="heart_disease_type[]" id="heart_disease_type" class="form-control" multiple>
+              <option value="">-- Select --</option>
             <option value="Heart Disease 1">Heart Disease 1</option>
             <option value="Heart Disease 2">Heart Disease 2</option>
             <option value="Heart Disease 3">Heart Disease 3</option>
@@ -218,6 +220,7 @@ $patient_id = get_patient_id();
         </div>
         <div class="col-md-6"><label class="form-label">STI Screening&nbsp;<font color=red>*</font></label>
           <select name="sti_screening" class="form-control">
+            <option value="">-- Select --</option>
             <option>Negative</option>
             <option>Positive</option>
             <option>Not Done</option>
