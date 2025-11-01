@@ -66,43 +66,22 @@ $patient_id = get_patient_id();
       }
     }
     ?>
-
-    <hr />
-    <div class="form-section-title">Existing entries</div>
-    <div class="table-responsive">
-      <table class="table table-sm table-striped align-middle">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Visit Date</th>
-            <th>Gravida</th>
-            <th>Abortions</th>
-            <th>Blood Group</th>
-            <th>Marital</th>
-            <th>Religion</th>
-            <th>UPID</th>
-            <th>Phone</th>
-            <th class="text-end">Actions</th>
-          </tr>
-        </thead>
-        <tbody id="tbl-anc-patient-details-body"></tbody>
-      </table>
-    </div>
-
     <div class="mt-2">
-      <button class="btn btn-outline-primary" type="button" onclick="showAncPdForm('add')">Add New</button>
+      <button class="btn btn-outline-primary" type="button" onclick="showAncPdForm('add')">More</button>
     </div>
 
-    <div id="anc-pd-form-wrap" class="mt-3" style="display:none;">
+
+
+    <div id="anc-pd-form-wrap" class="mt-3" style="display:block;">
       <div class="form-section-title">Add / Edit Patient Details</div>
       <form id="form-anc-patient-details" class="two-col">
         <input type="hidden" name="anc_patient_details_id" value="">
         <input type="hidden" name="patient_id" value="<?= (int)$patient_id ?>">
         <div class="row">
-          <div class="col-md-6">
+          <!-- <div class="col-md-6">
             <label class="form-label">UPID</label>
             <input type="text" name="upid" class="form-control">
-          </div>
+          </div> -->
           <div class="col-md-6">
             <label class="form-label">Religion</label>
             <select name="religion_select" id="religion_select" class="form-control">
@@ -144,10 +123,10 @@ $patient_id = get_patient_id();
             </select>
           </div>
 
-          <div class="col-md-6">
+          <!-- <div class="col-md-6">
             <label class="form-label">Phone Number (ANC)</label>
             <input type="text" name="phone_number" class="form-control">
-          </div>
+          </div> -->
 
           <!-- Accompanied by Partner -->
           <div class="col-md-6">
@@ -166,20 +145,60 @@ $patient_id = get_patient_id();
           </div>
 
           <div class="col-md-6">
-            <label class="form-label">Visit Date</label>
+            <label class="form-label">Date</label>
             <input type="date" name="visit_date" class="form-control" required>
           </div>
 
-          <div class="col-md-6">
+          <!-- <div class="col-md-6">
             <label class="form-label">Invoiced</label>
             <select name="invoiced" class="form-control">
               <option value="0">No</option>
               <option value="1">Yes</option>
             </select>
-          </div>
-          <div class="col-md-6">
-            <label class="form-label">Gravida (G)</label>
-            <input type="number" name="gravida" class="form-control" required>
+          </div> -->
+          <!-- <div class="row g-3"> -->
+            <div class="col-md-6">
+              <label class="form-label">Gravida (G)&nbsp;<font color=red>*</font></label>
+              <input type="number" name="gravida" id="gravida" class="form-control" required>
+            </div>
+          <!-- </div> -->
+
+          <!-- Hidden section: show only if gravida > 1 -->
+          <div id="previousPregnancySection" class="row px-3" style="display:none;">
+            <div class="col-md-6">
+              <label class="form-label">Age of Last Born (years)&nbsp;<font color=red>*</font></label>
+              <input type="number" name="age_last_born" id="age_last_born" class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Months Since Last Born&nbsp;<font color=red>*</font></label>
+              <input type="number" name="months_last_born" id="months_last_born" class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Term Deliveries&nbsp;<font color=red>*</font></label>
+              <input type="number" name="term_deliveries" id="term_deliveries" class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Premature Deliveries&nbsp;<font color=red>*</font></label>
+              <input type="number" name="premature_deliveries" id="premature_deliveries" class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Alive Children&nbsp;<font color=red>*</font></label>
+              <input type="number" name="alive_children" id="alive_children" class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Number of Abortions&nbsp;<font color=red>*</font></label>
+              <input type="number" name="abortions" id="abortions" class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Parity with Alive Births (calculated)</label>
+              <input type="number" name="parity_alive" id="parity_alive" class="form-control" readonly>
+            </div>
           </div>
 
           <div class="col-md-6">
@@ -212,6 +231,28 @@ $patient_id = get_patient_id();
         </div>
       </form>
     </div>
+    <hr />
+    <div class="form-section-title">Existing entries</div>
+    <div class="table-responsive">
+      <table class="table table-sm table-striped align-middle">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Visit Date</th>
+            <th>Gravida</th>
+            <th>Abortions</th>
+            <th>Blood Group</th>
+            <th>Marital</th>
+            <th>Religion</th>
+            <th>UPID</th>
+            <th>Phone</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tbl-anc-patient-details-body"></tbody>
+      </table>
+    </div>
+
 
   </div>
 </div>
@@ -408,5 +449,34 @@ $patient_id = get_patient_id();
     $f.find('[name=abortions]').val(r.abortions || '0');
     $f.find('[name=lmp_date]').val(r.lmp_date || '');
     $f.find('[name=edd_date]').val(r.edd_date || '');
+  }
+
+  document.getElementById('gravida').addEventListener('input', function() {
+    const gravida = parseInt(this.value) || 0;
+    const section = document.getElementById('previousPregnancySection');
+
+    // Show or hide the extra section
+    if (gravida > 1) {
+      section.style.display = 'flex';
+      section.querySelectorAll('input').forEach(input => input.required = true);
+    } else {
+      section.style.display = 'none';
+      section.querySelectorAll('input').forEach(input => input.required = false);
+    }
+  });
+
+  // Calculate Parity with Alive Births dynamically
+  const inputs = ['term_deliveries', 'premature_deliveries', 'abortions'];
+  inputs.forEach(id => {
+    document.getElementById(id).addEventListener('input', calculateParity);
+  });
+
+  function calculateParity() {
+    const term = parseInt(document.getElementById('term_deliveries').value) || 0;
+    const premature = parseInt(document.getElementById('premature_deliveries').value) || 0;
+    const abortions = parseInt(document.getElementById('abortions').value) || 0;
+
+    const parity = term + premature - abortions;
+    document.getElementById('parity_alive').value = parity >= 0 ? parity : 0;
   }
 </script>
