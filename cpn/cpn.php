@@ -265,9 +265,14 @@ include __DIR__ . '/php/fun-opd.php';
 							aria-orientation="vertical" style="width: 22%;">
 
 							<div class="nav-link mb-1 p-2 text-center"><?php was_here(); ?></div>
+              <button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill"
+                data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home"
+                aria-selected="true">
+                Consultation (drugs,acts,diag,..)
+              </button>
 
 							<!-- New: Patient Details -->
-							<button class="nav-link mb-1 active" id="tab-patient-tab" data-bs-toggle="pill"
+							<button class="nav-link mb-1 " id="tab-patient-tab" data-bs-toggle="pill"
 								data-bs-target="#tab-patient" type="button" role="tab" aria-controls="tab-patient"
 								aria-selected="true">
 								Patient Details
@@ -333,6 +338,16 @@ include __DIR__ . '/php/fun-opd.php';
 						<!-- CONTENT PANE -->
 						<div class="tab-content ms-3 bg-white p-2 rounded" id="v-pills-tabContent" style="width:78%;">
 
+              <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel"
+                aria-labelledby="v-pills-home-tab">
+                <?php require_once __DIR__ . '/../app/views/manage_consult.php'; ?>
+                <div class="border border-danger mt-5 shadow rounded">
+                  <?php
+                  require_once __DIR__ . '/../app/views/manage_invoice.php';
+                  ?>
+                </div>
+              </div>
+							
 							<!-- Patient Details -->
 							<div class="tab-pane fade show active" id="tab-patient" role="tabpanel"
 								aria-labelledby="tab-patient-tab">
