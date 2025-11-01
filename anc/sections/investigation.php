@@ -32,7 +32,7 @@ require_once __DIR__ . '/_common.php';
             <th>Billable</th>
             <th>Test Requested</th>
             <th>Invoiced</th>
-            <!-- <th></th> -->
+            <th class="text-end">Actions</th>
           </tr>
         </thead>
         <tbody id="tbl-lab-woman"></tbody>
@@ -106,7 +106,7 @@ require_once __DIR__ . '/_common.php';
             <th>Billable</th>
             <th>Test Requested</th>
             <th>Invoiced</th>
-            <!-- <th></th> -->
+            <th class="text-end">Actions</th>
           </tr>
         </thead>
         <tbody id="tbl-lab-partner"></tbody>
@@ -178,7 +178,7 @@ require_once __DIR__ . '/_common.php';
             <th>Result</th>
             <th>Type</th>
             <th>Date & Time</th>
-            <!-- <th></th> -->
+            <th class="text-end">Actions</th>
           </tr>
         </thead>
         <tbody id="tbl-rapid-woman"></tbody>
@@ -221,7 +221,7 @@ require_once __DIR__ . '/_common.php';
             <th>Result</th>
             <th>Type</th>
             <th>Date & Time</th>
-            <!-- <th></th> -->
+            <th class="text-end">Actions</th>
           </tr>
         </thead>
         <tbody id="tbl-rapid-partner"></tbody>

@@ -21,7 +21,7 @@
             <th>Date</th>
             <th>Rendezvous</th>
             <th>Risky</th>
-            <th></th>
+            <th class="text-end">Actions</th>
           </tr>
         </thead>
         <tbody id="tbl-followups"></tbody>
