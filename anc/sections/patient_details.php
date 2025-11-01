@@ -27,7 +27,7 @@ $patient_id = get_patient_id();
     <?php
     if ($patient_id) {
       // Fetch patient base info (read-only display)
-      $stmt = $pdo->prepare("SELECT patient_id, client_id, given_name, family_name, age, sex, tel,beneficiary FROM patients WHERE patient_id = ?");
+      $stmt = $pdo->prepare("SELECT patient_id, client_id,age, sex, tel,beneficiary FROM patients WHERE patient_id = ?");
       $stmt->execute([$patient_id]);
       $p = $stmt->fetch();
       if (!$p) {
@@ -46,7 +46,7 @@ $patient_id = get_patient_id();
           // silently ignore if table not available
         }
 
-        $name = trim(($p['given_name'] ?? '') . ' ' . ($p['family_name'] ?? '') . ' ' . ($p['beneficiary'] ?? ''));
+        $name = trim( ($p['beneficiary'] ?? ''));
         $name = $name !== '' ? $name : 'Not set';
         $tel = ($p['tel'] ?? '') !== '' ? $p['tel'] : 'Not set';
         $upidVal = $upid !== '' ? $upid : 'Not set';
@@ -105,7 +105,17 @@ $patient_id = get_patient_id();
           </div>
           <div class="col-md-6">
             <label class="form-label">Religion</label>
-            <input type="text" name="religion" class="form-control">
+            <select name="religion_select" id="religion_select" class="form-control">
+              <option value="">-- Select --</option>
+              <option value="Catholic">Catholic</option>
+              <option value="Adventist">Adventist</option>
+              <option value="Pentecost">Pentecost</option>
+              <option value="Protestant">Protestant</option>
+              <option value="Islam">Islam</option>
+              <option value="Other">Other</option>
+            </select>
+            <input type="text" name="religion_other" id="religion_other" class="form-control mt-2" placeholder="Please specify" style="display:none;" disabled>
+            <input type="hidden" name="religion" id="religion_final" value="">
           </div>
 
           <div class="col-md-6">
@@ -226,8 +236,42 @@ $patient_id = get_patient_id();
     }
   });
 
+  // Religion select toggle logic
+  const religionSelect = document.getElementById('religion_select');
+  const religionOther = document.getElementById('religion_other');
+  const religionFinal = document.getElementById('religion_final');
+
+  function updateReligionUI() {
+    if (!religionSelect) return;
+    if (religionSelect.value === 'Other') {
+      religionOther.style.display = 'block';
+      religionOther.disabled = false;
+      religionOther.required = true;
+    } else {
+      religionOther.style.display = 'none';
+      religionOther.disabled = true;
+      religionOther.required = false;
+      religionOther.value = '';
+    }
+  }
+  if (religionSelect) {
+    religionSelect.addEventListener('change', updateReligionUI);
+  }
+
   $(function() {
-    ancBindForm('form-anc-patient-details', 'anc_patient_details');
+    // Bind form with extra provider to compute final religion value
+    ancBindForm('form-anc-patient-details', 'anc_patient_details', function() {
+      let val = '';
+      const sel = religionSelect ? religionSelect.value : '';
+      if (sel === 'Other') {
+        val = (religionOther && religionOther.value) ? religionOther.value.trim() : '';
+      } else {
+        val = sel || '';
+      }
+      // Set hidden input so it's part of FormData as well
+      if (religionFinal) religionFinal.value = val;
+      return { religion: val };
+    });
     loadAncPatientDetails();
   });
 
@@ -336,7 +380,23 @@ $patient_id = get_patient_id();
     $f.find('[name=anc_patient_details_id]').val(r.anc_patient_details_id || '');
     $f.find('[name=patient_id]').val(ancGetPatientId());
     $f.find('[name=upid]').val(r.upid || '');
-    $f.find('[name=religion]').val(r.religion || '');
+    // Populate religion select/other
+    (function(){
+      const known = new Set(['Catholic','Adventist','Pentecost','Protestant','Islam','Other','']);
+      const rel = r.religion || '';
+      if (known.has(rel) && rel !== 'Other') {
+        $('#religion_select').val(rel);
+        $('#religion_other').val('').prop('disabled', true).hide();
+      } else if (rel) {
+        $('#religion_select').val('Other');
+        $('#religion_other').val(rel).prop('disabled', false).show();
+      } else {
+        $('#religion_select').val('');
+        $('#religion_other').val('').prop('disabled', true).hide();
+      }
+      if ($('#religion_select').length) { updateReligionUI(); }
+      $('#religion_final').val('');
+    })();
     $f.find('[name=marital_status]').val(r.marital_status || '');
     $f.find('[name=blood_group]').val(r.blood_group || '');
     $f.find('[name=phone_number]').val(r.phone_number || '');
