@@ -50,6 +50,7 @@ require_once __DIR__ . '/_common.php';
         <div class="col-md-12"><label class="form-label">Clinical Information</label><textarea name="clinical_info" class="form-control"></textarea></div>
         <div class="col-md-6"><label class="form-label">Request Reason</label>
           <select name="request_reason" class="form-control">
+              <option value=""> --- Select </option>
             <option>Diagnostic</option>
             <option>Urgent</option>
             <option>Control</option>
@@ -124,6 +125,7 @@ require_once __DIR__ . '/_common.php';
         <div class="col-md-12"><label class="form-label">Clinical Information</label><textarea name="clinical_info" class="form-control"></textarea></div>
         <div class="col-md-6"><label class="form-label">Request Reason</label>
           <select name="request_reason" class="form-control">
+              <option value=""> --- Select </option>
             <option>Diagnostic</option>
             <option>Urgent</option>
             <option>Control</option>

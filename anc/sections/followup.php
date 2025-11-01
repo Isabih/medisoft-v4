@@ -197,6 +197,7 @@
           <div class="col-md-6">
             <label class="form-label">Pregnancy location</label>
             <select name="preg_location" class="form-control">
+                <option value=""> --- Select </option>
               <option>Intrauterine</option>
               <option>Ectopic</option>
               <option>Not Visualized</option>
@@ -226,6 +227,7 @@
           <div class="col-md-6">
             <label class="form-label">Fetal presentation</label>
             <select name="fetal_presentation" class="form-control">
+                <option value=""> --- Select </option>
               <option>Cephalic</option>
               <option>Breech</option>
               <option>Transverse</option>
@@ -236,6 +238,7 @@
           <div class="col-md-6">
             <label class="form-label">Placental location</label>
             <select name="placental_location" class="form-control">
+                <option value=""> --- Select </option>
               <option>Fundal</option>
               <option>Anterior</option>
               <option>Posterior</option>
