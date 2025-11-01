@@ -190,14 +190,24 @@ $patient_id = get_patient_id();
         </div>
 
         <!-- Select heart disease types -->
-        <div class="col-md-6" id="heart_disease_type_group" style="display:none;">
+        <div class="col-md-6" id="heart_disease_type_group" style="display:block;">
           <label class="form-label">Select all that apply <span style="color:red;">*</span></label>
-          <select name="heart_disease_type[]" id="heart_disease_type" class="form-control" multiple>
+
+          <!-- Dropdown -->
+          <select id="heart_disease_select" class="form-control">
+            <option value="">-- Select Heart Disease Type --</option>
             <option value="Heart Disease 1">Heart Disease 1</option>
             <option value="Heart Disease 2">Heart Disease 2</option>
             <option value="Heart Disease 3">Heart Disease 3</option>
+            <option value="Congenital Heart Defect">Congenital Heart Defect</option>
+            <option value="Rheumatic Heart Disease">Rheumatic Heart Disease</option>
           </select>
-          <div class="small text-muted">Hold CTRL (Windows) or CMD (Mac) to select multiple</div>
+
+          <!-- Container for selected tags -->
+          <div id="selected_tags" class="d-flex flex-wrap mt-2"></div>
+
+          <!-- Hidden input to submit all selected values -->
+          <input type="hidden" name="heart_disease_type[]" id="heart_disease_hidden">
         </div>
 
         <!-- Specify heart disease medication -->
@@ -205,17 +215,27 @@ $patient_id = get_patient_id();
           <label class="form-label" id="heart_disease_med_label">Please specify heart disease medication</label>
           <input type="text" name="heart_disease_med_specify" id="heart_disease_med_specify" class="form-control">
         </div>
+
         <div class="col-md-6">
-          <label class="form-label">TORCH Screening</label>
-          <select class="form-control selectpicker" name="torch_screening[]" multiple data-live-search="true" title="Select TORCH tests">
+          <label class="form-label">TORCH Screening <span style="color:red">*</span></label>
+
+          <!-- Dropdown -->
+          <select id="torch_select" class="form-control">
+            <option value="">-- Select TORCH Test --</option>
             <option value="Toxoplasmosis">Toxoplasmosis</option>
             <option value="Rubella">Rubella</option>
             <option value="Cytomegalovirus">Cytomegalovirus</option>
             <option value="Herpes">Herpes</option>
             <option value="Hepatitis">Hepatitis</option>
           </select>
-          <div class="small-note">Hold CTRL to select multiple</div>
+
+          <!-- Tag container -->
+          <div id="torch_tags" class="d-flex flex-wrap mt-2"></div>
+
+          <!-- Hidden input for submitting data -->
+          <input type="hidden" name="torch_screening[]" id="torch_hidden">
         </div>
+
         <div class="col-md-6"><label class="form-label">STI Screening&nbsp;<font color=red>*</font></label>
           <select name="sti_screening" class="form-control">
             <option>Negative</option>
@@ -237,7 +257,7 @@ $patient_id = get_patient_id();
     <form id="form-anc-prev-preg">
       <input type="hidden" name="consultation_id" value="">
       <div class="row">
-        <?php 
+        <?php
         $yesno = '<option>... Select ...</option><option>Yes</option><option>No</option>';
         ?>
         <div class="col-md-6"><label class="form-label">History of premature delivery&nbsp;<font color=red>*</font></label><select name="premature_delivery" class="form-control"><?= $yesno ?></select></div>
@@ -392,16 +412,22 @@ $patient_id = get_patient_id();
     <form id="form-anc-current">
       <input type="hidden" name="consultation_id" value="">
       <div class="row">
-        <div class="col-md-6"><label class="form-label">Age &lt;18 or &gt;35 at first pregnancy</label><select name="age_risk" class="form-control">
+        <div class="col-md-6">
+          <label class="form-label">Age &lt;18 or &gt;35 at first pregnancy</label>
+          <select name="age_risk" class="form-control">
             <option></option>
             <option>Yes</option>
             <option>No</option>
-          </select></div>
-        <div class="col-md-6"><label class="form-label">Vaginal bleeding?</label><select name="vaginal_bleeding" class="form-control">
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Vaginal bleeding?</label>
+          <select name="vaginal_bleeding" class="form-control">
             <option></option>
             <option>Yes</option>
             <option>No</option>
-          </select></div>
+          </select>
+        </div>
       </div>
       <button class="btn btn-primary mt-2" type="submit">Save Current Pregnancy Info</button>
     </form>
@@ -413,6 +439,86 @@ $patient_id = get_patient_id();
   const specifyGroup = document.getElementById('specify_medicines_group');
   const specifyInput = document.getElementById('specify_medicines');
   const specifyLabel = document.getElementById('specify_medicines_label');
+
+  const select = document.getElementById('heart_disease_select');
+  const tagContainer = document.getElementById('selected_tags');
+  const hiddenInput = document.getElementById('heart_disease_hidden');
+  let selectedValues = [];
+
+  const torchSelect = document.getElementById('torch_select');
+  const torchTags = document.getElementById('torch_tags');
+  const torchHidden = document.getElementById('torch_hidden');
+  let torchSelected = [];
+
+  // When a user selects an option
+  torchSelect.addEventListener('change', () => {
+    const val = torchSelect.value;
+    if (val && !torchSelected.includes(val)) {
+      torchSelected.push(val);
+      renderTorchTags();
+    }
+    torchSelect.value = ""; // reset dropdown
+  });
+
+  // Render all selected tags
+  function renderTorchTags() {
+    torchTags.innerHTML = '';
+    torchSelected.forEach(val => {
+      const tag = document.createElement('div');
+      tag.className = 'badge bg-success me-2 mb-2 d-flex align-items-center';
+      tag.style.fontSize = '0.9rem';
+      tag.innerHTML = `
+      <span>${val}</span>
+      <button type="button" class="btn-close btn-close-white btn-sm ms-2" aria-label="Remove">x</button>
+    `;
+      tag.querySelector('button').addEventListener('click', () => removeTorchTag(val));
+      torchTags.appendChild(tag);
+    });
+    torchHidden.value = torchSelected.join(',');
+  }
+
+  // Remove a selected tag
+  function removeTorchTag(val) {
+    torchSelected = torchSelected.filter(v => v !== val);
+    renderTorchTags();
+  }
+
+  // When user selects an option
+  select.addEventListener('change', () => {
+    const value = select.value;
+    if (value && !selectedValues.includes(value)) {
+      selectedValues.push(value);
+      renderTags();
+    }
+    select.value = ""; // reset dropdown
+  });
+
+  // Render selected tags visually
+  function renderTags() {
+    tagContainer.innerHTML = '';
+    selectedValues.forEach(val => {
+      const tag = document.createElement('div');
+      tag.className = 'badge bg-primary me-2 mb-2 d-flex align-items-center';
+      tag.style.fontSize = '0.9rem';
+      tag.innerHTML = `
+      <span>${val}&nbsp;</span>
+      <button type="button" class="btn-close btn-close-white btn-sm ms-2" aria-label="Remove">x</button>
+    `;
+      tag.querySelector('button').addEventListener('click', () => {
+        removeTag(val);
+      });
+      tagContainer.appendChild(tag);
+    });
+
+    // Update hidden input with selected values (comma separated)
+    hiddenInput.value = selectedValues.join(',');
+  }
+
+  // Remove tag
+  function removeTag(value) {
+    selectedValues = selectedValues.filter(v => v !== value);
+    renderTags();
+  }
 
   takingMedicinesSelect.addEventListener('change', function() {
     if (this.value === 'Yes') {
