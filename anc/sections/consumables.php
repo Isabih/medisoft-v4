@@ -27,7 +27,7 @@
             <th>Date</th>
             <th>Invoiced</th>
             <th>Dispensed</th>
-            <th></th>
+            <th class="text-end">Actions</th>
           </tr>
         </thead>
         <tbody id="tbl-cons-woman"></tbody>
@@ -78,7 +78,7 @@
             <th>Date</th>
             <th>Invoiced</th>
             <th>Dispensed</th>
-            <th></th>
+            <th class="text-end">Actions</th>
           </tr>
         </thead>
         <tbody id="tbl-cons-partner"></tbody>

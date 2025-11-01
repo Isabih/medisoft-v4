@@ -20,7 +20,7 @@
             <th>Practitioner</th>
             <th>Administered</th>
             <th>Dosage</th>
-            <!-- <th></th> -->
+            <th class="text-end">Actions</th>
           </tr>
         </thead>
         <tbody id="tbl-med-admin"></tbody>

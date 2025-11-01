@@ -21,7 +21,7 @@
             <th>Date</th>
             <th>Rendezvous</th>
             <th>Risky</th>
-            <th></th>
+            <th class="text-end">Actions</th>
           </tr>
         </thead>
         <tbody id="tbl-followups"></tbody>
@@ -54,7 +54,7 @@
 
         <div class="col-md-6" id="visit_div" style="display:none;">
           <label class="form-label">Visit&nbsp;<font color=red>*</font></label>
-          <select name="visit_label" class="form-control" required>
+          <select name="visit_label" id="visit_label" class="form-control">
             <option value="">-- Select Visit --</option>
             <option>First Visit</option>
             <option>Second Visit</option>
@@ -67,15 +67,19 @@
           </select>
         </div>
 
-        <div class="col-md-6">
+        <div class="col-md-6" id="health_concern_div" style="display:none;">
           <label class="form-label">If Health Concern, details</label>
-          <textarea name="health_concern_details" class="form-control"></textarea>
+          <textarea name="health_concern_details" id="health_concern_details" class="form-control"></textarea>
         </div>
 
         <div class="col-md-6"><label class="form-label">Follow-up Date&nbsp;<font color=red>*</font></label><input type="date" name="followup_date" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">Rendezvous&nbsp;<font color=red>*</font></label><input type="datetime-local" name="rendezvous" class="form-control" required></div>
-        <div class="col-md-6"><label class="form-label">Practitioner</label><input name="practitioner" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label">Practitioner Name</label><input name="practitioner_name" class="form-control"></div>
+        <!-- <div class="col-md-6"><label class="form-label">Practitioner</label><input name="practitioner" class="form-control"></div> -->
+        <div class="col-md-6">
+          <label class="form-label">Practitioner Name</label>
+          <!-- <input name="practitioner_name" class="form-control"> -->
+          <input type="text" class="form-control" name="practitioner_name" value="<?= $_SESSION['name'] ?>" readonly>
+        </div>
         <div class="col-md-6"><label class="form-label">Consultation Type</label><input name="consultation_type" class="form-control"></div>
         <div class="col-md-6">
           <label class="form-label">Is pregnancy risky?&nbsp;<font color=red>*</font></label>
@@ -344,7 +348,13 @@
 
         <div class="col-md-4">
           <label class="form-label">Fetal Presentation&nbsp;<font color=red>*</font></label>
-          <input name="fetal_presentation" class="form-control" required>
+          <select name="fetal_presentation" class="form-control">
+            <option></option>
+            <option>Cephalic</option>
+            <option>Breech</option>
+            <option>Transverse</option>
+            <option>Oblique</option>
+          </select>
         </div>
 
         <div class="col-md-4">
@@ -414,10 +424,14 @@
           echo '<div class="col-md-4"><label class="form-label">' . ucwords(str_replace('_', ' ', $f)) . '</label><select name="' . $f . '" class="form-control">' . $yesno . '</select></div>';
         }
         ?>
-        <div class="col-md-4"><label class="form-label">Visit Completed</label><select name="visit_completed" class="form-control">
+        <div class="col-md-4">
+          <label class="form-label">Visit Completed</label>
+          <select name="visit_completed" class="form-control">
+            <option></option>
             <option value="0">No</option>
             <option value="1">Yes</option>
-          </select></div>
+          </select>
+        </div>
       </div>
 
       <div class="form-section-title">Health Education (check all that apply)</div>
@@ -454,12 +468,32 @@
 <script>
   const visitType = document.getElementById('visit_type');
   const visitDiv = document.getElementById('visit_div');
+  const healthConcernDiv = document.getElementById('health_concern_div');
+  const visitLabel = document.getElementById('visit_label');
+  const healthConcernDetails = document.getElementById('health_concern_details');
 
   visitType.addEventListener('change', function() {
-    if (this.value !== "") {
+    const selected = this.value.trim();
+
+    // Only show when "Visit Due to Health Concern (Non-standard)" is chosen
+    if (selected === "Visit Due to Health Concern (Non-standard)") {
       visitDiv.style.display = "block";
+      healthConcernDiv.style.display = "block";
+      visitLabel.required = true;
+      healthConcernDetails.required = true;
+    } else if (selected === "Routine ANC Checkup (Standard)" || selected === "Continuing Care Visit (Non-standard)") {
+      visitDiv.style.display = "block";
+      healthConcernDiv.style.display = "none";
+      visitLabel.required = true;
+      healthConcernDetails.required = false;
+      healthConcernDetails.value = "";
     } else {
       visitDiv.style.display = "none";
+      healthConcernDiv.style.display = "none";
+      visitLabel.required = false;
+      healthConcernDetails.required = false;
+      visitLabel.value = "";
+      healthConcernDetails.value = "";
     }
   });
 
