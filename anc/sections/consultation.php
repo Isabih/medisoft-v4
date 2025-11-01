@@ -4,6 +4,7 @@ require_once __DIR__ . '/../../link2.php';
 $db = new Database();
 $pdo = $db->connect();
 $patient_id = get_patient_id();
+// session_start();
 ?>
 <link rel="stylesheet" href="../anc/assets/css/anc.css">
 <script src="../anc/assets/js/anc.js"></script>
@@ -26,7 +27,7 @@ $patient_id = get_patient_id();
       <div class="row">
         <div class="col-md-6">
           <label class="form-label">Practitioner Name</label>
-          <input type="text" class="form-control" name="practitioner_name">
+          <input type="text" class="form-control" name="practitioner_name" value="<?= $_SESSION['name'] ?>" readonly>
         </div>
         <div class="col-md-6">
           <label class="form-label">Catchment Area</label>
@@ -412,14 +413,20 @@ $patient_id = get_patient_id();
     <form id="form-anc-current">
       <input type="hidden" name="consultation_id" value="">
       <div class="row">
+        <?php
+        $isRisk = ($year < 18 || $year > 35);
+        ?>
+
         <div class="col-md-6">
-          <label class="form-label">Age &lt;18 or &gt;35 at first pregnancy</label>
-          <select name="age_risk" class="form-control">
-            <option></option>
-            <option>Yes</option>
-            <option>No</option>
-          </select>
+          <div class="form-check mt-4">
+            <input class="form-check-input" type="checkbox" name="age_risk" id="age_risk"
+              value="Yes" <?= $isRisk ? "checked" : "" ?>>
+            <label class="form-check-label" for="age_risk">
+              Age &lt;18 or &gt;35 at first pregnancy
+            </label>
+          </div>
         </div>
+
         <div class="col-md-6">
           <label class="form-label">Vaginal bleeding?</label>
           <select name="vaginal_bleeding" class="form-control">
