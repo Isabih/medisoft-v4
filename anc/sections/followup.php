@@ -614,28 +614,85 @@
     if(!cid){ alert('No consultation id'); return; }
     const pid = ancGetPatientId();
     const modalId = 'anc-followup-view';
-    let html = `<div class="modal fade" id="${modalId}" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content">
-      <div class="modal-header"><h5 class="modal-title">Follow-up Details (Consultation ${cid})</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-      <div class="modal-body"><div id="${modalId}-body">Loading...</div></div>
-      <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Close</button></div>
-    </div></div></div>`;
     const existing = document.getElementById(modalId);
     if(existing) existing.remove();
+    const html = `
+    <div class="modal fade" id="${modalId}" tabindex="-1">
+      <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">ANC Follow-up Details</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-3" id="${modalId}-body">
+              <div class="col-12 text-muted">Loading...</div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
     document.body.insertAdjacentHTML('beforeend', html);
-    const $body = $('#'+modalId+'-body');
-    ancList('anc_followup', {patient_id: pid, consultation_id: cid}, function(err, rows){ $body.append(renderSection('Follow-up', rows)); });
-    ancList('anc_ultrasound', {patient_id: pid, consultation_id: cid}, function(err, rows){ $body.append(renderSection('Ultrasound', rows)); });
-    ancList('anc_vitals', {patient_id: pid, consultation_id: cid}, function(err, rows){ $body.append(renderSection('Vitals', rows)); });
-    ancList('anc_lab_panel', {patient_id: pid, consultation_id: cid}, function(err, rows){ $body.append(renderSection('Lab Panel', rows)); });
-    ancList('anc_prevention_education', {patient_id: pid, consultation_id: cid}, function(err, rows){ $body.append(renderSection('Prevention & Education', rows)); });
-    const m = new bootstrap.Modal(document.getElementById(modalId)); m.show();
-  }
+    const $body = $('#'+modalId+'-body').empty();
 
-  function renderSection(title, rows){
-    if(!rows||!rows.length) return `<div class="mb-2"><strong>${title}:</strong> <em>No records</em></div>`;
-    const obj = rows[0];
-    const items = Object.keys(obj).map(k=>`<div><strong>${k}:</strong> ${obj[k]??''}</div>`).join('');
-    return `<div class="mb-3"><div class="form-section-title">${title}</div>${items}</div>`;
+    // Specs define label and order per section
+    const SPECS = {
+      followup: [
+        ['visit_type','Visit Type'],['visit_label','Visit'],['followup_date','Date'],['rendezvous','Rendezvous'],
+        ['practitioner','Practitioner'],['practitioner_name','Practitioner Name'],['consultation_type','Consultation Type'],['is_risky','Risky'],['health_concern_details','Health Concern']
+      ],
+      ultrasound: [
+        ['lmp','LMP'],['edd','EDD'],['pregnancy_weeks','Pregnancy Week(s)'],['ultrasound','Ultrasound'],['ultrasound_results','Results'],
+        ['preg_location','Pregnancy location'],['fhr_present','FHR Present'],['fhr_value','FHR'],['fetuses_count','Fetuses'],
+        ['fetal_presentation','Fetal Presentation'],['placental_location','Placental Location'],['estimated_fetal_weight','Est. Fetal Weight'],
+        ['crown_rump_length','Crown Rump Length'],['afi_cm','AFI (cm)'],['est_gest_age','Est. Gestational Age'],['ultrasound_edd','US EDD']
+      ],
+      vitals: [
+        ['temperature','Temperature'],['height_cm','Height (cm)'],['weight_kg','Weight (kg)'],['bmi','BMI'],['bmi_status','BMI Status'],
+        ['muac_cm','MUAC (cm)'],['rr','Respiratory Rate'],['hr','Heart Rate'],['bp','Blood Pressure'],['bp_status','BP Status'],
+        ['fundal_height_cm','Fundal Height (cm)'],['fetal_presentation','Fetal Presentation'],['fetal_heartbeat_bpm','Fetal heart beat (b/min)'],['fetal_movement','Fetal movement']
+      ],
+      lab_panel: [
+        ['glucosuria','Glucosuria'],['albuminuria','Albuminuria'],['hiv_mother','HIV (Mother)'],['rpr_mother','RPR (Mother)'],
+        ['hepatitis_b','Hepatitis B'],['rbc','RBC'],['ecbu','ECBU'],['gs_rhesus','GS Rhesus'],['hemoglobin','Hemoglobin'],['malaria','Malaria'],
+        ['hiv_father','HIV (Father)'],['rpr_father','RPR (Father)'],['hepatitis_c','Hepatitis C'],['wbc','WBC'],['glycemia','Glycemia'],['platelets','Platelets'],
+        ['additional_info','Additional Information']
+      ],
+      prevent: [
+        ['iron_folic','Iron/Folic'],['mebendazole','Mebendazole'],['uti_treatment','UTI Treatment'],['mms','MMS'],['calcium','Calcium'],['mosquito_net','Mosquito Net'],
+        ['visit_completed','Visit Completed'],['edu_family_planning','Edu: Family planning'],['edu_ppfp','Edu: Post partum FP'],
+        ['edu_malaria_prevention','Edu: Malaria Prevention'],['edu_hiv_prevention','Edu: HIV Prevention'],['edu_nutrition','Edu: Nutrition'],
+        ['edu_birth_preparedness','Edu: Birth Preparedness'],['edu_anc_calendar','Edu: ANC Calendar'],['edu_preg_complications','Edu: Pregnancy complications'],
+        ['edu_danger_signs','Edu: Danger signs'],['edu_mental_health','Edu: Mental health'],['edu_avoid_violence','Edu: Avoid domestic violence'],
+        ['edu_avoid_tobacco_alcohol_meds','Edu: Avoid tobacco/alcohol/meds'],['edu_caffeine','Edu: Caffeine prevention'],['edu_hygiene','Edu: Hygiene'],
+        ['vital_signs_fetched','Vital Signs Fetched']
+      ]
+    };
+
+    function sectionCard(title, obj, spec){
+      if(!obj) return `<div class="col-12"><div class="card"><div class="card-header">${title}</div><div class="card-body"><em>No records</em></div></div></div>`;
+      const rows = spec.map(([k,label])=>{
+        const v = (obj[k] ?? '') === null ? '' : (obj[k] ?? '');
+        return `<div class="col-md-6"><div class="d-flex flex-column mb-2">
+                  <div class="text-muted small">${label}</div>
+                  <div class="fw-semibold">${String(v)}</div>
+                </div></div>`;
+      }).join('');
+      return `<div class="col-12"><div class="card"><div class="card-header">${title}</div><div class="card-body"><div class="row">${rows}</div></div></div></div>`;
+    }
+
+    // Load and render all sections
+    ancList('anc_followup', {patient_id: pid, consultation_id: cid}, function(err, rows){ $body.append(sectionCard('Follow-up', rows && rows[0], SPECS.followup)); });
+    ancList('anc_ultrasound', {patient_id: pid, consultation_id: cid}, function(err, rows){ $body.append(sectionCard('Ultrasound', rows && rows[0], SPECS.ultrasound)); });
+    ancList('anc_vitals', {patient_id: pid, consultation_id: cid}, function(err, rows){ $body.append(sectionCard('Vitals', rows && rows[0], SPECS.vitals)); });
+    ancList('anc_lab_panel', {patient_id: pid, consultation_id: cid}, function(err, rows){ $body.append(sectionCard('Lab Panel', rows && rows[0], SPECS.lab_panel)); });
+    ancList('anc_prevention_education', {patient_id: pid, consultation_id: cid}, function(err, rows){ $body.append(sectionCard('Prevention & Education', rows && rows[0], SPECS.prevent)); });
+
+    const m = new bootstrap.Modal(document.getElementById(modalId));
+    m.show();
   }
 
   document.getElementById('lmp').addEventListener('change', function() {
