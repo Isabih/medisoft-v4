@@ -28,8 +28,19 @@
       </table>
     </div>
 
-    <form id="form-followup" class="mt-2">
+    <div class="mt-2 d-flex gap-2">
+      <button class="btn btn-outline-primary" type="button" onclick="showFollowupPackage()">Add New Follow-up Package</button>
+    </div>
+
+    <form id="form-followup-package" class="mt-3" style="display:none;">
       <input type="hidden" name="consultation_id">
+      <!-- Hidden PKs for edit mode -->
+      <input type="hidden" name="anc_followup_id">
+      <input type="hidden" name="anc_ultrasound_id">
+      <input type="hidden" name="anc_vitals_id">
+      <input type="hidden" name="anc_lab_panel_id">
+      <input type="hidden" name="anc_prevention_education_id">
+      <div class="form-section-title">Follow-up</div>
       <div class="row">
         <div class="col-md-6">
           <label class="form-label">Visit Type&nbsp;<font color=red>*</font></label>
@@ -69,19 +80,77 @@
         <div class="col-md-6">
           <label class="form-label">Is pregnancy risky?&nbsp;<font color=red>*</font></label>
           <select name="is_risky" class="form-control">
-            <option></option>
+            <option value="">-- Select --</option>
             <option>Yes</option>
             <option>No</option>
           </select>
         </div>
       </div>
-      <button class="btn btn-primary mt-2" type="submit">Add Follow-up</button>
+
+      <div class="form-section-title mt-3">Ultrasound</div>
+      <div class="row">
+        <div class="col-md-6"><label class="form-label">LMP</label><input type="date" name="us_lmp" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label">EDD</label><input type="date" name="us_edd" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label">Pregnancy Week(s)</label><input name="us_pregnancy_weeks" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label">Ultrasound</label><select name="us_ultrasound" class="form-control"><option value="">-- Select --</option><option>Yes</option><option>No</option></select></div>
+        <div class="col-md-12"><label class="form-label">Ultrasound Results</label><textarea name="us_ultrasound_results" class="form-control" rows="3"></textarea></div>
+      </div>
+
+      <div class="form-section-title mt-3">Vitals</div>
+      <div class="row">
+        <div class="col-md-4"><label class="form-label">Temperature</label><input type="number" step="0.1" name="vt_temperature" class="form-control"></div>
+        <div class="col-md-4"><label class="form-label">Height (cm)</label><input type="number" step="0.1" name="vt_height_cm" class="form-control"></div>
+        <div class="col-md-4"><label class="form-label">Weight (kg)</label><input type="number" step="0.1" name="vt_weight_kg" class="form-control"></div>
+        <div class="col-md-4"><label class="form-label">BMI</label><input type="number" step="0.1" name="vt_bmi" class="form-control"></div>
+        <div class="col-md-4"><label class="form-label">MUAC (cm)</label><input type="number" step="0.1" name="vt_muac_cm" class="form-control"></div>
+        <div class="col-md-4"><label class="form-label">Respiratory Rate</label><input type="number" name="vt_rr" class="form-control"></div>
+        <div class="col-md-4"><label class="form-label">Heart Rate</label><input type="number" name="vt_hr" class="form-control"></div>
+        <div class="col-md-4"><label class="form-label">Blood Pressure (mm Hg)</label><input name="vt_bp" class="form-control"></div>
+        <div class="col-md-4"><label class="form-label">Fundal Height (cm)</label><input type="number" step="0.1" name="vt_fundal_height_cm" class="form-control"></div>
+        <div class="col-md-4"><label class="form-label">Fetal Presentation</label><input name="vt_fetal_presentation" class="form-control"></div>
+        <div class="col-md-4"><label class="form-label">Fetal heart beat (b/min)</label><input type="number" name="vt_fetal_heartbeat_bpm" class="form-control"></div>
+        <div class="col-md-4"><label class="form-label">Fetal movement</label><input name="vt_fetal_movement" class="form-control"></div>
+      </div>
+
+      <div class="form-section-title mt-3">Lab Panel</div>
+      <div class="row">
+        <?php
+          $cols = [
+            'glucosuria','albuminuria','hiv_mother','rpr_mother','hepatitis_b','rbc','ecbu','gs_rhesus','hemoglobin','malaria',
+            'hiv_father','rpr_father','hepatitis_c','wbc','glycemia','platelets'
+          ];
+          foreach($cols as $c){
+          echo '<div class="col-md-6"><label class="form-label">'.ucwords(str_replace('_',' ', $c)).'</label><input name="lp_'.$c.'" class="form-control"></div>';
+        }
+        ?>
+        <div class="col-md-12"><label class="form-label">Additional Information</label><textarea name="lp_additional_info" class="form-control"></textarea></div>
+      </div>
+
+      <div class="form-section-title mt-3">Preventive Measures & Health Education</div>
+      <div class="row">
+        <?php
+          $yn_fields = ['iron_folic','mebendazole','uti_treatment','mms','calcium','mosquito_net'];
+          foreach($yn_fields as $f){
+            echo '<div class="col-md-4"><label class="form-label">'.ucwords(str_replace('_',' ', $f)).'</label><select name="pe_'.$f.'" class="form-control"><option value="">-- Select --</option><option>No</option><option>Yes</option></select></div>';
+          }
+        ?>
+        <div class="col-md-4"><label class="form-label">Visit Completed</label><select name="pe_visit_completed" class="form-control"><option value="0">No</option><option value="1">Yes</option></select></div>
+      </div>
+
+      <div class="alert alert-info mt-3">
+        <strong>Context:</strong> Patient ID = <span id="pkg-pid"></span>, Active Consultation ID = <span id="pkg-cid"></span>
+      </div>
+
+      <div class="mt-3 d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Save All</button>
+        <button class="btn btn-outline-secondary" type="button" onclick="hideFollowupPackage()">Cancel</button>
+      </div>
     </form>
   </div>
 </div>
 
 <!-- Antenatal Consultation / Ultrasound -->
-<div class="card anc-card mt-3">
+<div class="card anc-card mt-3" style="display:none;">
   <div class="card-header">Antenatal Consultation (Ultrasound)</div>
   <div class="card-body two-col">
     <form id="form-ultrasound">
@@ -208,7 +277,7 @@
 </div>
 
 <!-- Vitals -->
-<div class="card anc-card mt-3">
+<div class="card anc-card mt-3" style="display:none;">
   <div class="card-header">Vital signs</div>
   <div class="card-body two-col">
     <form id="form-vitals">
@@ -292,7 +361,7 @@
 </div>
 
 <!-- Lab panel -->
-<div class="card anc-card mt-3">
+<div class="card anc-card mt-3" style="display:none;">
   <div class="card-header">Laboratory Exam (Panel)</div>
   <div class="card-body two-col">
     <form id="form-lab-panel">
@@ -329,7 +398,7 @@
 </div>
 
 <!-- Preventive Measures + Health Education -->
-<div class="card anc-card mt-3">
+<div class="card anc-card mt-3" style="display:none;">
   <div class="card-header">Preventive Measures & Health Education</div>
   <div class="card-body two-col">
     <form id="form-prevent-edu">
@@ -394,28 +463,179 @@
   $(function() {
     ancGuardPatientDetails(() => {});
     $('input[name=consultation_id]').val(ancGetConsultationId() || '');
-    ancBindForm('form-followup', 'anc_followup');
-    ancBindForm('form-ultrasound', 'anc_ultrasound');
-    ancBindForm('form-vitals', 'anc_vitals');
-    ancBindForm('form-lab-panel', 'anc_lab_panel');
-    ancBindForm('form-prevent-edu', 'anc_prevention_education');
+    bindFollowupPackage();
     loadFollowups();
   });
 
   function loadFollowups() {
-    const filters = {
-      patient_id: ancGetPatientId()
-    };
-    const cid = ancGetConsultationId();
-    if (cid) filters.consultation_id = cid;
+    const filters = { patient_id: ancGetPatientId() };
+    const cid = ancGetConsultationId(); if (cid) filters.consultation_id = cid;
     ancList('anc_followup', filters, function(err, rows) {
-      if (err) {
-        alert(err);
-        return;
-      }
-      const cols = ['anc_followup_id', 'visit_type', 'visit_label', 'followup_date', 'rendezvous', 'is_risky'];
-      ancRenderRows($('#tbl-followups'), rows, cols, 'anc_followup_id', 'anc_followup');
+      if (err) { alert(err); return; }
+      const $tb = $('#tbl-followups').empty();
+      if (!rows || !rows.length) { $tb.append('<tr><td colspan="7"><em>No records</em></td></tr>'); return; }
+      rows.forEach(r => {
+        const actions = `
+          <div class="text-end d-flex gap-2 justify-content-end">
+            <button class="btn btn-sm btn-outline-primary" data-edit="${r.consultation_id||''}">Edit</button>
+            <button class="btn btn-sm btn-outline-info" data-view="${r.anc_followup_id}" data-cid="${r.consultation_id||''}">View</button>
+            <button class="btn btn-sm btn-outline-danger" data-del="${r.anc_followup_id}">Delete</button>
+          </div>`;
+        $tb.append(`
+          <tr>
+            <td>${r.anc_followup_id}</td>
+            <td>${r.visit_type||''}</td>
+            <td>${r.visit_label||''}</td>
+            <td>${r.followup_date||''}</td>
+            <td>${r.rendezvous||''}</td>
+            <td>${r.is_risky||''}</td>
+            <td class="text-end">${actions}</td>
+          </tr>`);
+      });
+      $tb.find('button[data-del]').on('click', function(){
+        const id = parseInt(this.getAttribute('data-del'),10);
+        if(confirm('Delete this follow-up?')){
+          ancDelete('anc_followup', id, function(err){ if(err){ alert(err); return; } loadFollowups(); });
+        }
+      });
+      $tb.find('button[data-edit]').on('click', function(){
+        const ecid = parseInt(this.getAttribute('data-edit')||'0',10);
+        editFollowupPackage(ecid);
+      });
+      $tb.find('button[data-view]').on('click', function(){
+        const cid = parseInt(this.getAttribute('data-cid')||'0',10);
+        showFollowupView(cid);
+      });
     });
+  }
+
+  function editFollowupPackage(cid){
+    if(!cid){ alert('No consultation id'); return; }
+    const pid = ancGetPatientId();
+    const $f = $('#form-followup-package');
+    if($f[0] && $f[0].reset) $f[0].reset();
+    $f.find('[name=consultation_id]').val(cid);
+    $('#pkg-pid').text(pid||'');
+    $('#pkg-cid').text(cid||'');
+    ancList('anc_followup', {patient_id: pid, consultation_id: cid}, function(err, rows){ if(rows && rows.length){ const r=rows[0];
+      $f.find('[name=anc_followup_id]').val(r.anc_followup_id||'');
+      $f.find('[name=visit_type]').val(r.visit_type||'');
+      $f.find('[name=visit_label]').val(r.visit_label||'');
+      $f.find('[name=followup_date]').val(r.followup_date||'');
+      $f.find('[name=rendezvous]').val(r.rendezvous||'');
+      $f.find('[name=practitioner]').val(r.practitioner||'');
+      $f.find('[name=practitioner_name]').val(r.practitioner_name||'');
+      $f.find('[name=consultation_type]').val(r.consultation_type||'');
+      $f.find('[name=is_risky]').val(r.is_risky||'');
+      $f.find('[name=health_concern_details]').val(r.health_concern_details||'');
+    }});
+    ancList('anc_ultrasound', {patient_id: pid, consultation_id: cid}, function(err, rows){ if(rows && rows.length){ const r=rows[0];
+      $f.find('[name=anc_ultrasound_id]').val(r.anc_ultrasound_id||'');
+      $f.find('[name=us_lmp]').val(r.lmp||'');
+      $f.find('[name=us_edd]').val(r.edd||'');
+      $f.find('[name=us_pregnancy_weeks]').val(r.pregnancy_weeks||'');
+      $f.find('[name=us_ultrasound]').val(r.ultrasound||'');
+      $f.find('[name=us_ultrasound_results]').val(r.ultrasound_results||'');
+    }});
+    ancList('anc_vitals', {patient_id: pid, consultation_id: cid}, function(err, rows){ if(rows && rows.length){ const r=rows[0];
+      $f.find('[name=anc_vitals_id]').val(r.anc_vitals_id||'');
+      $f.find('[name=vt_temperature]').val(r.temperature||'');
+      $f.find('[name=vt_height_cm]').val(r.height_cm||'');
+      $f.find('[name=vt_weight_kg]').val(r.weight_kg||'');
+      $f.find('[name=vt_bmi]').val(r.bmi||'');
+      $f.find('[name=vt_muac_cm]').val(r.muac_cm||'');
+      $f.find('[name=vt_rr]').val(r.rr||'');
+      $f.find('[name=vt_hr]').val(r.hr||'');
+      $f.find('[name=vt_bp]').val(r.bp||'');
+      $f.find('[name=vt_fundal_height_cm]').val(r.fundal_height_cm||'');
+      $f.find('[name=vt_fetal_presentation]').val(r.fetal_presentation||'');
+      $f.find('[name=vt_fetal_heartbeat_bpm]').val(r.fetal_heartbeat_bpm||'');
+      $f.find('[name=vt_fetal_movement]').val(r.fetal_movement||'');
+    }});
+    ancList('anc_lab_panel', {patient_id: pid, consultation_id: cid}, function(err, rows){ if(rows && rows.length){ const r=rows[0];
+      $f.find('[name=anc_lab_panel_id]').val(r.anc_lab_panel_id||'');
+      const keys=['glucosuria','albuminuria','hiv_mother','rpr_mother','hepatitis_b','rbc','ecbu','gs_rhesus','hemoglobin','malaria','hiv_father','rpr_father','hepatitis_c','wbc','glycemia','platelets'];
+      keys.forEach(k=>{ $f.find(`[name=lp_${k}]`).val(r[k]||''); });
+      $f.find('[name=lp_additional_info]').val(r.additional_info||'');
+    }});
+    ancList('anc_prevention_education', {patient_id: pid, consultation_id: cid}, function(err, rows){ if(rows && rows.length){ const r=rows[0];
+      $f.find('[name=anc_prevention_education_id]').val(r.anc_prevention_education_id||'');
+      ['iron_folic','mebendazole','uti_treatment','mms','calcium','mosquito_net'].forEach(k=>{ $f.find(`[name=pe_${k}]`).val(r[k]||''); });
+      $f.find('[name=pe_visit_completed]').val(r.visit_completed||'0');
+    }});
+    $f.show();
+  }
+
+  function showFollowupPackage(){
+    const $f = $('#form-followup-package');
+    if($f[0] && $f[0].reset) $f[0].reset();
+    $f.find('[name=consultation_id]').val(ancGetConsultationId()||'');
+    $('#pkg-pid').text(ancGetPatientId()||'');
+    $('#pkg-cid').text(ancGetConsultationId()||'');
+    $f.show();
+  }
+  function hideFollowupPackage(){ $('#form-followup-package').hide(); }
+
+  function bindFollowupPackage(){
+    $('#form-followup-package').on('submit', function(e){
+      e.preventDefault();
+      const pid = ancGetPatientId(); if(!pid){ alert('No patient.'); return; }
+      const cid = ancGetConsultationId(); if(!cid){ alert('No active consultation set. Please set active visit.'); return; }
+      const fd = Object.fromEntries(new FormData(this).entries());
+      const fu = { consultation_id: cid, patient_id: pid, visit_type: fd.visit_type, health_concern_details: fd.health_concern_details, visit_label: fd.visit_label, followup_date: fd.followup_date, rendezvous: fd.rendezvous, practitioner: fd.practitioner, practitioner_name: fd.practitioner_name, consultation_type: fd.consultation_type, is_risky: fd.is_risky };
+      if(fd.anc_followup_id) fu['anc_followup_id'] = parseInt(fd.anc_followup_id,10);
+      const us = { consultation_id: cid, patient_id: pid, lmp: fd.us_lmp, edd: fd.us_edd, pregnancy_weeks: fd.us_pregnancy_weeks, ultrasound: fd.us_ultrasound, ultrasound_results: fd.us_ultrasound_results };
+      if(fd.anc_ultrasound_id) us['anc_ultrasound_id'] = parseInt(fd.anc_ultrasound_id,10);
+      const vt = { consultation_id: cid, patient_id: pid, temperature: fd.vt_temperature, height_cm: fd.vt_height_cm, weight_kg: fd.vt_weight_kg, bmi: fd.vt_bmi, muac_cm: fd.vt_muac_cm, rr: fd.vt_rr, hr: fd.vt_hr, bp: fd.vt_bp, fundal_height_cm: fd.vt_fundal_height_cm, fetal_presentation: fd.vt_fetal_presentation, fetal_heartbeat_bpm: fd.vt_fetal_heartbeat_bpm, fetal_movement: fd.vt_fetal_movement };
+      if(fd.anc_vitals_id) vt['anc_vitals_id'] = parseInt(fd.anc_vitals_id,10);
+      const lp = { consultation_id: cid, patient_id: pid };
+      ['glucosuria','albuminuria','hiv_mother','rpr_mother','hepatitis_b','rbc','ecbu','gs_rhesus','hemoglobin','malaria','hiv_father','rpr_father','hepatitis_c','wbc','glycemia','platelets'].forEach(k=>{ lp[k] = fd['lp_'+k]||''; });
+      lp['additional_info'] = fd['lp_additional_info']||'';
+      if(fd.anc_lab_panel_id) lp['anc_lab_panel_id'] = parseInt(fd.anc_lab_panel_id,10);
+      const pe = { consultation_id: cid, patient_id: pid };
+      ['iron_folic','mebendazole','uti_treatment','mms','calcium','mosquito_net'].forEach(k=>{ pe[k] = fd['pe_'+k]||''; });
+      pe['visit_completed'] = fd['pe_visit_completed']||0;
+      if(fd.anc_prevention_education_id) pe['anc_prevention_education_id'] = parseInt(fd.anc_prevention_education_id,10);
+      ancSave('anc_followup', fu, function(err){ if(err){ alert(err); return; }
+        ancSave('anc_ultrasound', us, function(err2){ if(err2){ alert(err2); return; }
+          ancSave('anc_vitals', vt, function(err3){ if(err3){ alert(err3); return; }
+            ancSave('anc_lab_panel', lp, function(err4){ if(err4){ alert(err4); return; }
+              ancSave('anc_prevention_education', pe, function(err5){ if(err5){ alert(err5); return; }
+                hideFollowupPackage(); loadFollowups();
+              });
+            });
+          });
+        });
+      });
+    });
+  }
+
+  function showFollowupView(cid){
+    if(!cid){ alert('No consultation id'); return; }
+    const pid = ancGetPatientId();
+    const modalId = 'anc-followup-view';
+    let html = `<div class="modal fade" id="${modalId}" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Follow-up Details (Consultation ${cid})</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body"><div id="${modalId}-body">Loading...</div></div>
+      <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Close</button></div>
+    </div></div></div>`;
+    const existing = document.getElementById(modalId);
+    if(existing) existing.remove();
+    document.body.insertAdjacentHTML('beforeend', html);
+    const $body = $('#'+modalId+'-body');
+    ancList('anc_followup', {patient_id: pid, consultation_id: cid}, function(err, rows){ $body.append(renderSection('Follow-up', rows)); });
+    ancList('anc_ultrasound', {patient_id: pid, consultation_id: cid}, function(err, rows){ $body.append(renderSection('Ultrasound', rows)); });
+    ancList('anc_vitals', {patient_id: pid, consultation_id: cid}, function(err, rows){ $body.append(renderSection('Vitals', rows)); });
+    ancList('anc_lab_panel', {patient_id: pid, consultation_id: cid}, function(err, rows){ $body.append(renderSection('Lab Panel', rows)); });
+    ancList('anc_prevention_education', {patient_id: pid, consultation_id: cid}, function(err, rows){ $body.append(renderSection('Prevention & Education', rows)); });
+    const m = new bootstrap.Modal(document.getElementById(modalId)); m.show();
+  }
+
+  function renderSection(title, rows){
+    if(!rows||!rows.length) return `<div class="mb-2"><strong>${title}:</strong> <em>No records</em></div>`;
+    const obj = rows[0];
+    const items = Object.keys(obj).map(k=>`<div><strong>${k}:</strong> ${obj[k]??''}</div>`).join('');
+    return `<div class="mb-3"><div class="form-section-title">${title}</div>${items}</div>`;
   }
 
   document.getElementById('lmp').addEventListener('change', function() {
