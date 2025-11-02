@@ -32,7 +32,7 @@ require_once __DIR__ . '/_common.php';
             <th>Billable</th>
             <th>Test Requested</th>
             <th>Invoiced</th>
-            <!-- <th></th> -->
+            <th class="text-end">Actions</th>
           </tr>
         </thead>
         <tbody id="tbl-lab-woman"></tbody>
@@ -50,6 +50,7 @@ require_once __DIR__ . '/_common.php';
         <div class="col-md-12"><label class="form-label">Clinical Information</label><textarea name="clinical_info" class="form-control"></textarea></div>
         <div class="col-md-6"><label class="form-label">Request Reason</label>
           <select name="request_reason" class="form-control">
+              <option value=""> --- Select </option>
             <option>Diagnostic</option>
             <option>Urgent</option>
             <option>Control</option>
@@ -106,7 +107,7 @@ require_once __DIR__ . '/_common.php';
             <th>Billable</th>
             <th>Test Requested</th>
             <th>Invoiced</th>
-            <!-- <th></th> -->
+            <th class="text-end">Actions</th>
           </tr>
         </thead>
         <tbody id="tbl-lab-partner"></tbody>
@@ -124,6 +125,7 @@ require_once __DIR__ . '/_common.php';
         <div class="col-md-12"><label class="form-label">Clinical Information</label><textarea name="clinical_info" class="form-control"></textarea></div>
         <div class="col-md-6"><label class="form-label">Request Reason</label>
           <select name="request_reason" class="form-control">
+              <option value=""> --- Select </option>
             <option>Diagnostic</option>
             <option>Urgent</option>
             <option>Control</option>
@@ -178,7 +180,7 @@ require_once __DIR__ . '/_common.php';
             <th>Result</th>
             <th>Type</th>
             <th>Date & Time</th>
-            <!-- <th></th> -->
+            <th class="text-end">Actions</th>
           </tr>
         </thead>
         <tbody id="tbl-rapid-woman"></tbody>
@@ -221,7 +223,7 @@ require_once __DIR__ . '/_common.php';
             <th>Result</th>
             <th>Type</th>
             <th>Date & Time</th>
-            <!-- <th></th> -->
+            <th class="text-end">Actions</th>
           </tr>
         </thead>
         <tbody id="tbl-rapid-partner"></tbody>
@@ -252,14 +254,43 @@ require_once __DIR__ . '/_common.php';
 </div>
 
 <script>
+  // Helpers to normalize values prior to API save (global in this page)
+  function ancFmtDT(val){
+    if(!val) return null;
+    const parts = String(val).split('T');
+    if(parts.length===2){ return parts[0] + ' ' + parts[1] + ':00'; }
+    return val;
+  }
+  function norm01(v){
+    if(v===undefined || v===null || v==='') return 0;
+    const n = parseInt(v,10);
+    if(isNaN(n)) return 0;
+    return n ? 1 : 0;
+  }
+
   $(function() {
     ancGuardPatientDetails(() => {});
     ['woman', 'partner'].forEach(x => {}); // noop
+    // Bind Lab Orders with normalization
     ['form-lab-woman', 'form-lab-partner'].forEach(fid => {
-      ancBindForm(fid, 'anc_lab_orders');
+      ancBindForm(fid, 'anc_lab_orders', function(){
+        const $f = $('#'+fid);
+        const dt = $f.find('[name="requested_at"]').val();
+        return {
+          requested_at: ancFmtDT(dt),
+          is_billable: norm01($f.find('[name="is_billable"]').val()),
+          test_requested: norm01($f.find('[name="test_requested"]').val()),
+          invoiced: norm01($f.find('[name="invoiced"]').val())
+        };
+      });
     });
+    // Bind Rapid Tests with normalization
     ['form-rapid-woman', 'form-rapid-partner'].forEach(fid => {
-      ancBindForm(fid, 'anc_rapid_tests');
+      ancBindForm(fid, 'anc_rapid_tests', function(){
+        const $f = $('#'+fid);
+        const dt = $f.find('[name="performed_at"]').val();
+        return { performed_at: ancFmtDT(dt) };
+      });
     });
     $('input[name=consultation_id]').val(ancGetConsultationId() || '');
     loadLabOrders('Woman');

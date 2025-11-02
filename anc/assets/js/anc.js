@@ -1,6 +1,29 @@
 // Simple ANC front-end helper functions (Bootstrap + jQuery assumed)
 const ANC_API_BASE = '../anc/api/anc_api.php';
 
+// Global helpers
+function ancFmtDT(val){
+  if(!val) return null;
+  const s = String(val);
+  if(s.includes('T')){
+    const [d,t] = s.split('T');
+    return `${d} ${t}:00`;
+  }
+  return s;
+}
+function norm01(v){
+  if(v===undefined || v===null || v==='') return 0;
+  const n = parseInt(v,10);
+  if(isNaN(n)) return 0;
+  return n ? 1 : 0;
+}
+
+// Expose helpers globally in case inline scripts call them
+if (typeof window !== 'undefined') {
+  window.ancFmtDT = window.ancFmtDT || ancFmtDT;
+  window.norm01 = window.norm01 || norm01;
+}
+
 function ancGetPatientId() {
   // Prefer global injected by parent page if available (e.g., cpn.php)
   if (typeof window.CLIENT_ID !== 'undefined' && window.CLIENT_ID) {
@@ -66,7 +89,11 @@ function ancBindForm(formId, resource, extraProvider) {
       formData['consultation_id'] = ancGetConsultationId();
     }
     if(typeof extraProvider === 'function'){
-      Object.assign(formData, extraProvider() || {});
+      try {
+        Object.assign(formData, extraProvider() || {});
+      } catch (e) {
+        console.error('extraProvider error:', e);
+      }
     }
     ancSave(resource, formData, function(err, data){
       if(err){ alert(err); return; }
