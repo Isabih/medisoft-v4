@@ -22,7 +22,7 @@
             <th>Dispensed</th>
             <th>Invoiced</th>
             <th>Company</th>
-            <th></th>
+            <th class="text-end">Actions</th>
           </tr>
         </thead>
         <tbody id="tbl-vax"></tbody>
