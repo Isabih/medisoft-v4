@@ -86,45 +86,38 @@
 			<span>Vital sign</span>
 		</div>
 		<div class="card-body">
-			<table id="Table7">
+			<table id="Table1" class="table table-bordered">
 				<thead>
 					<tr>
-						<th>No.</th>
+						<th style="width:50px;">No.</th>
 						<th>Complaint</th>
 						<th>CPoN 1</th>
+						<th>Comment 1</th>
 						<th>CPoN 2</th>
+						<th>Comment 2</th>
 						<th>CPoN 3</th>
+						<th>Comment 3</th>
 						<th>CPoN 4</th>
-						<th>Comments</th>
-						<th>Action</th>
+						<th>Comment 4</th>
 					</tr>
 				</thead>
 				<tbody>
 					<?php
-					function vital_sign($complaint)
-					{ ?>
-						<tr data-complaint="<?= $complaint ?>">
-							<td><input type="number" class="form-control" data-field="no"></td>
+					$complaints = ['Weight', 'Pulse', 'Blood Pressure', 'Temperature'];
+
+					foreach ($complaints as $index => $complaint) { ?>
+						<tr>
+							<td class="row-no"><?= $index + 1 ?></td>
 							<td><input type="text" class="form-control" data-field="complaint" value="<?= $complaint ?>"
 									readonly></td>
-							<td><input type="text" class="form-control" data-field="cpon1"></td>
-							<td><input type="text" class="form-control" data-field="cpon2"></td>
-							<td><input type="text" class="form-control" data-field="cpon3"></td>
-							<td><input type="text" class="form-control" data-field="cpon4"></td>
-							<td><input type="text" class="form-control" data-field="comments"></td>
-							<td><button type="button" class="btn btn-sm btn-success save-row">Save</button></td>
+							<?php for ($i = 1; $i <= 4; $i++) { ?>
+								<td><input type="text" class="form-control cpon" data-cpon="cpon<?= $i ?>"></td>
+								<td><input type="text" class="form-control comment" data-comment="comment<?= $i ?>"></td>
+							<?php } ?>
 						</tr>
-					<?php }
-					vital_sign('Weight');
-					vital_sign('Pulse');
-					vital_sign('Blood Pressure');
-					vital_sign('Temperature');
-					?>
+					<?php } ?>
 				</tbody>
 			</table>
-
-
-
 		</div>
 	</div>
 	<div class="card mb-4">
@@ -132,49 +125,46 @@
 			<span>General state</span>
 		</div>
 		<div class="card-body">
-			<table id="Table8">
+			<table id="Table8" class="table table-bordered">
 				<thead>
 					<tr>
 						<th>No.</th>
 						<th>Complaint</th>
 						<th>CPoN 1</th>
+						<th>Comment 1</th>
 						<th>CPoN 2</th>
+						<th>Comment 2</th>
 						<th>CPoN 3</th>
+						<th>Comment 3</th>
 						<th>CPoN 4</th>
-						<th>Comments</th>
-						<th>Action</th>
+						<th>Comment 4</th>
 					</tr>
 				</thead>
 				<tbody>
 					<?php
-					function general_state($complaint, $index)
-					{ ?>
-						<tr>
-							<td><input type="number" class="form-control" data-field="no" value="<?= $index ?>"></td>
-							<td><input type="text" class="form-control" data-field="complaint" value="<?= $complaint ?>">
-							</td>
-							<td><input type="text" class="form-control" data-field="cpon1"></td>
-							<td><input type="text" class="form-control" data-field="cpon2"></td>
-							<td><input type="text" class="form-control" data-field="cpon3"></td>
-							<td><input type="text" class="form-control" data-field="cpon4"></td>
-							<td><input type="text" class="form-control" data-field="comments"></td>
-							<td><button type="button" class="btn btn-sm btn-success save-row">Save</button></td>
-						</tr>
-					<?php }
 					$complaints = [
 						'Psychological state',
 						'The breasts/lactation',
-						'condition of the lower limbs',
-						'position at the breast',
-						'coloration of the conjunctiva'
+						'Condition of the lower limbs',
+						'Position at the breast',
+						'Coloration of the conjunctiva'
 					];
-					foreach ($complaints as $i => $complaint) {
-						general_state($complaint, $i + 1); // Auto-number starting from 1
-					}
-					?>
+
+					foreach ($complaints as $index => $complaint) { ?>
+						<tr>
+							<td class="row-no"><?= $index + 1 ?></td>
+							<td><input type="text" class="form-control" data-field="complaint" value="<?= $complaint ?>"
+									readonly></td>
+							<?php for ($i = 1; $i <= 4; $i++) { ?>
+								<td><input type="text" class="form-control cpon" data-cpon="cpon<?= $i ?>"></td>
+								<td><input type="text" class="form-control comment" data-comment="comment<?= $i ?>"></td>
+							<?php } ?>
+						</tr>
+					<?php } ?>
 				</tbody>
 			</table>
 		</div>
+
 	</div>
 
 
@@ -184,45 +174,47 @@
 			<span>Abdominal exam</span>
 		</div>
 		<div class="card-body">
-			<table id="Table9">
+			<table id="Table9" class="table table-bordered">
 				<thead>
 					<tr>
-						<th style="width:50px;">No.</th> <!-- smaller width -->
+						<th>No.</th>
 						<th>Complaint</th>
 						<th>CPoN 1</th>
+						<th>Comment 1</th>
 						<th>CPoN 2</th>
+						<th>Comment 2</th>
 						<th>CPoN 3</th>
+						<th>Comment 3</th>
 						<th>CPoN 4</th>
-						<th>Comments</th>
-						<th>Action</th>
+						<th>Comment 4</th>
 					</tr>
 				</thead>
 				<tbody>
 					<?php
-					function abdominal_exam($complaint, $index)
-					{ ?>
-						<tr>
-							<td style="width:50px;"><input type="number" class="form-control" data-field="no"
-									value="<?= $index ?>"></td>
-							<td><input type="text" class="form-control" data-field="complaint" value="<?= $complaint ?>">
-							</td>
-							<td><input type="text" class="form-control" data-field="cpon1"></td>
-							<td><input type="text" class="form-control" data-field="cpon2"></td>
-							<td><input type="text" class="form-control" data-field="cpon3"></td>
-							<td><input type="text" class="form-control" data-field="cpon4"></td>
-							<td><input type="text" class="form-control" data-field="comments"></td>
-							<td><button type="button" class="btn btn-sm btn-success save-row">Save</button></td>
-						</tr>
-					<?php }
+					$complaints = [
+						'Uterus',
+						'Abdominal Wall',
+						'Organomegaly'
+					];
 
-					$complaints = ['uterus', 'Abdominal wall', 'Organomegaly'];
-					foreach ($complaints as $i => $complaint) {
-						abdominal_exam($complaint, $i + 1); // auto-number No.
-					}
-					?>
+					foreach ($complaints as $index => $complaint) { ?>
+						<tr>
+							<td class="row-no"><?= $index + 1 ?></td>
+							<td><input type="text" class="form-control" data-field="complaint"
+									value="<?= htmlspecialchars($complaint) ?>" readonly></td>
+							<?php for ($i = 1; $i <= 4; $i++) { ?>
+								<td><input type="text" class="form-control cpon" data-cpon="cpon<?= $i ?>"></td>
+								<td><input type="text" class="form-control comment" data-comment="comment<?= $i ?>"></td>
+							<?php } ?>
+						</tr>
+					<?php } ?>
 				</tbody>
 			</table>
 		</div>
+
+
+
+
 	</div>
 
 	<div class="card mb-4">
@@ -233,37 +225,23 @@
 			<!-- Message container -->
 			<div id="Table10-message" class="mb-2"></div>
 
-			<table id="Table10">
+			<table id="Table10" class="table table-bordered">
 				<thead>
 					<tr>
-						<th style="width:50px;">No.</th>
+						<th>No.</th>
 						<th>Complaint</th>
 						<th>CPoN 1</th>
+						<th>Comment 1</th>
 						<th>CPoN 2</th>
+						<th>Comment 2</th>
 						<th>CPoN 3</th>
+						<th>Comment 3</th>
 						<th>CPoN 4</th>
-						<th>Comments</th>
-						<th>Action</th>
+						<th>Comment 4</th>
 					</tr>
 				</thead>
 				<tbody>
 					<?php
-					function genital_exam($complaint, $index)
-					{ ?>
-						<tr>
-							<td style="width:50px;"><input type="number" class="form-control" data-field="no"
-									value="<?= $index ?>"></td>
-							<td><input type="text" class="form-control" data-field="complaint" value="<?= $complaint ?>">
-							</td>
-							<td><input type="text" class="form-control" data-field="cpon1"></td>
-							<td><input type="text" class="form-control" data-field="cpon2"></td>
-							<td><input type="text" class="form-control" data-field="cpon3"></td>
-							<td><input type="text" class="form-control" data-field="cpon4"></td>
-							<td><input type="text" class="form-control" data-field="comments"></td>
-							<td><button type="button" class="btn btn-sm btn-success save-row">Save</button></td>
-						</tr>
-					<?php }
-
 					$complaints = [
 						'Lochia',
 						'Search for genital prolapse',
@@ -271,13 +249,22 @@
 						'Urinary incontinence',
 						'Perineal scar'
 					];
-					foreach ($complaints as $i => $complaint) {
-						genital_exam($complaint, $i + 1);
-					}
-					?>
+
+					foreach ($complaints as $index => $complaint) { ?>
+						<tr>
+							<td class="row-no"><?= $index + 1 ?></td>
+							<td><input type="text" class="form-control" data-field="complaint"
+									value="<?= htmlspecialchars($complaint) ?>" readonly></td>
+							<?php for ($i = 1; $i <= 4; $i++) { ?>
+								<td><input type="text" class="form-control cpon" data-cpon="cpon<?= $i ?>"></td>
+								<td><input type="text" class="form-control comment" data-comment="comment<?= $i ?>"></td>
+							<?php } ?>
+						</tr>
+					<?php } ?>
 				</tbody>
 			</table>
 		</div>
+
 	</div>
 
 	<div class="card mb-4">
@@ -287,41 +274,43 @@
 		<div class="card-body">
 
 			<div id="Table11-message" class="mb-2"></div>
-			<table id="Table11">
+			<table id="Table11" class="table table-bordered">
 				<thead>
 					<tr>
-						<th style="width:50px;">No.</th>
+						<th>No.</th>
 						<th>Complaint</th>
 						<th>CPoN 1</th>
+						<th>Comment 1</th>
 						<th>CPoN 2</th>
+						<th>Comment 2</th>
 						<th>CPoN 3</th>
+						<th>Comment 3</th>
 						<th>CPoN 4</th>
-						<th>Comments</th>
-						<th>Action</th>
+						<th>Comment 4</th>
 					</tr>
 				</thead>
 				<tbody>
 					<?php
-					function screening($complaint, $no)
-					{ ?>
+					$complaints = [
+						'Anemia (Hb value)',
+						'MUAC',
+						'Iron / folic acid supplementation'
+					];
+
+					foreach ($complaints as $index => $complaint) { ?>
 						<tr>
-							<td><input type="number" class="form-control" data-field="no" value="<?= $no ?>"></td>
-							<td><input type="text" class="form-control" data-field="complaint" value="<?= $complaint ?>">
-							</td>
-							<td><input type="text" class="form-control" data-field="cpon1"></td>
-							<td><input type="text" class="form-control" data-field="cpon2"></td>
-							<td><input type="text" class="form-control" data-field="cpon3"></td>
-							<td><input type="text" class="form-control" data-field="cpon4"></td>
-							<td><input type="text" class="form-control" data-field="comments"></td>
-							<td><button type="button" class="btn btn-sm btn-success save-row">Save</button></td>
+							<td class="row-no"><?= $index + 1 ?></td>
+							<td><input type="text" class="form-control" data-field="complaint" value="<?= $complaint ?>"
+									readonly></td>
+							<?php for ($i = 1; $i <= 4; $i++) { ?>
+								<td><input type="text" class="form-control cpon" data-cpon="cpon<?= $i ?>"></td>
+								<td><input type="text" class="form-control comment" data-comment="comment<?= $i ?>"></td>
+							<?php } ?>
 						</tr>
-					<?php }
-					screening('Anemia (Hb value)', 1);
-					screening('MUAC', 2);
-					screening('Iron / folic acid supplementation', 3);
-					?>
+					<?php } ?>
 				</tbody>
 			</table>
+
 		</div>
 
 	</div>
@@ -337,35 +326,20 @@
 			<table id="Table12" class="table table-bordered">
 				<thead>
 					<tr>
-						<th style="width:50px;">No.</th>
+						<th>No.</th>
 						<th>Complaint</th>
 						<th>CPoN 1</th>
+						<th>Comment 1</th>
 						<th>CPoN 2</th>
+						<th>Comment 2</th>
 						<th>CPoN 3</th>
+						<th>Comment 3</th>
 						<th>CPoN 4</th>
-						<th>Comments</th>
-						<th>Action</th>
+						<th>Comment 4</th>
 					</tr>
 				</thead>
 				<tbody>
 					<?php
-					function counselling($complaint, $no)
-					{ ?>
-						<tr>
-							<td style="width: 10%;"><input type="number" class="form-control" data-field="no"
-									value="<?= $no ?>"></td>
-							<td style="width: 36%;"><input type="text" class="form-control" data-field="complaint"
-									value="<?= $complaint ?>">
-							</td>
-							<td><input type="text" class="form-control" data-field="cpon1"></td>
-							<td><input type="text" class="form-control" data-field="cpon2"></td>
-							<td><input type="text" class="form-control" data-field="cpon3"></td>
-							<td><input type="text" class="form-control" data-field="cpon4"></td>
-							<td><input type="text" class="form-control" data-field="comments"></td>
-							<td><button type="button" class="btn btn-sm btn-success save-row">Save</button></td>
-						</tr>
-					<?php }
-
 					$complaints = [
 						'Respected exclusive breastfeeding',
 						'The mother received one of the methods of PFPP**',
@@ -375,14 +349,22 @@
 						'Sexuality and family planning'
 					];
 
-					$no = 1;
-					foreach ($complaints as $c) {
-						counselling($c, $no++);
-					}
-					?>
+					foreach ($complaints as $index => $complaint) { ?>
+						<tr>
+							<td class="row-no"><?= $index + 1 ?></td>
+							<td><input type="text" class="form-control" data-field="complaint" value="<?= $complaint ?>"
+									readonly></td>
+							<?php for ($i = 1; $i <= 4; $i++) { ?>
+								<td><input type="text" class="form-control cpon" data-cpon="cpon<?= $i ?>"></td>
+								<td><input type="text" class="form-control comment" data-comment="comment<?= $i ?>"></td>
+							<?php } ?>
+						</tr>
+					<?php } ?>
 				</tbody>
 			</table>
 		</div>
+
+
 
 	</div>
 
@@ -398,48 +380,39 @@
 			<table id="Table13" class="table table-bordered">
 				<thead>
 					<tr>
-						<th style="width:50px;">No.</th>
+						<th>No.</th>
 						<th>Complaint</th>
 						<th>CPoN 1</th>
+						<th>Comment 1</th>
 						<th>CPoN 2</th>
+						<th>Comment 2</th>
 						<th>CPoN 3</th>
+						<th>Comment 3</th>
 						<th>CPoN 4</th>
-						<th>Comments</th>
-						<th>Action</th>
+						<th>Comment 4</th>
 					</tr>
 				</thead>
 				<tbody>
 					<?php
-					function newborn_exams($complaint, $no)
-					{ ?>
+					$complaints = ['Weight', 'Temperature', 'Head Circumference', ' Height',];
+					foreach ($complaints as $index => $complaint) { ?>
 						<tr>
-							<td><input type="number" class="form-control" data-field="no" value="<?= $no ?>"></td>
-							<td><input type="text" class="form-control" data-field="complaint" value="<?= $complaint ?>">
+							<td class="row-no"><?= $index + 1 ?></td>
+							<td>
+								<input type="text" class="form-control" data-field="complaint" value="<?= $complaint ?>"
+									readonly>
 							</td>
-							<td><input type="text" class="form-control" data-field="cpon1"></td>
-							<td><input type="text" class="form-control" data-field="cpon2"></td>
-							<td><input type="text" class="form-control" data-field="cpon3"></td>
-							<td><input type="text" class="form-control" data-field="cpon4"></td>
-							<td><input type="text" class="form-control" data-field="comments"></td>
-							<td><button type="button" class="btn btn-sm btn-success save-row">Save</button></td>
+							<?php for ($i = 1; $i <= 4; $i++) { ?>
+								<td><input type="text" class="form-control cpon" data-cpon="cpon<?= $i ?>"></td>
+								<td><input type="text" class="form-control comment" data-comment="comment<?= $i ?>"></td>
+							<?php } ?>
 						</tr>
-					<?php }
-
-					$complaints = [
-						'Weight',
-						'Temperature',
-						'Head circumference',
-						'Height'
-					];
-
-					$no = 1;
-					foreach ($complaints as $c) {
-						newborn_exams($c, $no++);
-					}
-					?>
+					<?php } ?>
 				</tbody>
 			</table>
 		</div>
+
+
 
 	</div>
 	<div class="card mb-4">
@@ -456,28 +429,27 @@
 						<th style="width:50px;">No.</th>
 						<th style="width:300px;">Complaint</th>
 						<th>CPoN 1</th>
+						<th>Comment 1</th>
 						<th>CPoN 2</th>
+						<th>Comment 2</th>
 						<th>CPoN 3</th>
+						<th>Comment 3</th>
 						<th>CPoN 4</th>
-						<th>Comments</th>
-						<th style="width:80px;">Action</th> <!-- Save button column -->
+						<th>Comment 4</th>
 					</tr>
 				</thead>
 				<tbody>
-					<?php function general_exams($complaint)
+					<?php
+					function general_exams($complaint)
 					{ ?>
 						<tr>
 							<td><input type="number" class="form-control" data-field="no"></td>
 							<td><input type="text" class="form-control" data-field="complaint" value="<?= $complaint ?>">
 							</td>
-							<td><input type="text" class="form-control" data-field="cpon1"></td>
-							<td><input type="text" class="form-control" data-field="cpon2"></td>
-							<td><input type="text" class="form-control" data-field="cpon3"></td>
-							<td><input type="text" class="form-control" data-field="cpon4"></td>
-							<td><input type="text" class="form-control" data-field="comments"></td>
-							<td>
-								<button type="button" class="btn btn-success save-row">Save</button>
-							</td>
+							<?php for ($i = 1; $i <= 4; $i++) { ?>
+								<td><input type="text" class="form-control" data-field="cpon<?= $i ?>"></td>
+								<td><input type="text" class="form-control" data-field="comment<?= $i ?>"></td>
+							<?php } ?>
 						</tr>
 					<?php } ?>
 
@@ -495,17 +467,15 @@
 					?>
 				</tbody>
 			</table>
+
 			<div id="nextConsultationMessage"></div>
 			<div class="col-md-6">
 				<label for="">Next consultation</label>
 				<input type="date" name="next-consultation" class="form-control" data-field="next-consultation">
 			</div>
-
-
 		</div>
 
 	</div>
-
 
 </body>
 
@@ -637,150 +607,225 @@
 		loadMotherExam();
 	});
 </script>
-
-
-
-
-
 <!-- vital sign -->
 <script>
 	document.addEventListener('DOMContentLoaded', () => {
-		const patientId = <?= $patient_id ?>; // Make sure you have this in your page
+		const patientId = <?= $patient_id ?>;
+		const section = 'Vital Sign';
+		const messageDiv = document.createElement('div'); // optional, you can add a message div above your table
+		const table = document.getElementById('Table1');
 
-		// Function to fetch existing data
-		async function loadVitalSigns() {
+		// Auto-number rows
+		table.querySelectorAll('tbody tr').forEach((row, i) => {
+			row.querySelector('.row-no').textContent = i + 1;
+		});
+
+		// Debounce helper
+		function debounce(fn, delay = 800) {
+			let timeout;
+			return (...args) => {
+				clearTimeout(timeout);
+				timeout = setTimeout(() => fn(...args), delay);
+			};
+		}
+
+		// Load existing data
+		async function loadCponData() {
 			try {
-				const res = await fetch('../labour-guide/fetch-cpon.php', {  // We'll create fetch-cpon.php
+				const res = await fetch('../labour-guide/fetch-cpon.php', {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({ patient_id: patientId, section: 'Vital Sign' })
+					body: JSON.stringify({ patient_id: patientId, section })
 				});
 				const json = await res.json();
 				if (json.status === 'success') {
-					// Loop through table rows and populate values
-					const table = document.getElementById('Table7');
 					table.querySelectorAll('tbody tr').forEach(row => {
 						const complaint = row.querySelector('[data-field="complaint"]').value;
-						if (json.data[complaint]) {
-							row.querySelector('[data-field="cpon1"]').value = json.data[complaint].cpon1 || '';
-							row.querySelector('[data-field="cpon2"]').value = json.data[complaint].cpon2 || '';
-							row.querySelector('[data-field="cpon3"]').value = json.data[complaint].cpon3 || '';
-							row.querySelector('[data-field="cpon4"]').value = json.data[complaint].cpon4 || '';
-							row.querySelector('[data-field="comments"]').value = json.data[complaint].comments || '';
-							row.querySelector('[data-field="no"]').value = json.data[complaint].no || '';
+						const record = json.data[complaint];
+						if (record) {
+							for (let i = 1; i <= 4; i++) {
+								row.querySelector(`[data-cpon="cpon${i}"]`).value = record[`cpon${i}`] || '';
+								row.querySelector(`[data-comment="comment${i}"]`).value = record[`comment${i}`] || '';
+							}
 						}
 					});
 				}
-			} catch (e) {
-				console.error('Error loading vital signs', e);
+			} catch (err) {
+				console.error('Error loading data:', err);
 			}
 		}
 
-		loadVitalSigns();
+		loadCponData();
 
-		// Handle row save
-		document.querySelectorAll('#Table7 .save-row').forEach(btn => {
-			btn.addEventListener('click', async (e) => {
-				const row = e.target.closest('tr');
-				const data = {
-					no: row.querySelector('[data-field="no"]').value,
-					cpon1: row.querySelector('[data-field="cpon1"]').value,
-					cpon2: row.querySelector('[data-field="cpon2"]').value,
-					cpon3: row.querySelector('[data-field="cpon3"]').value,
-					cpon4: row.querySelector('[data-field="cpon4"]').value,
-					comments: row.querySelector('[data-field="comments"]').value
-				};
-				const complaint = row.querySelector('[data-field="complaint"]').value;
+		// Save a whole row
+		async function saveRow(row) {
+			const complaint = row.querySelector('[data-field="complaint"]').value;
+			const data = {};
+			for (let i = 1; i <= 4; i++) {
+				data[`cpon${i}`] = row.querySelector(`[data-cpon="cpon${i}"]`).value;
+				data[`comment${i}`] = row.querySelector(`[data-comment="comment${i}"]`).value;
+			}
 
-				try {
-					const res = await fetch('../labour-guide/save-cpon.php', {
-						method: 'POST',
-						headers: { 'Content-Type': 'application/json' },
-						body: JSON.stringify({
-							patient_id: patientId,
-							section: 'Vital Sign',
-							complaint: complaint,
-							data: data
-						})
-					});
-					const json = await res.json();
-					alert(json.message);
-				} catch (err) {
-					console.error('Error saving row', err);
+			try {
+				const res = await fetch('../labour-guide/save-cpon.php', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ patient_id: patientId, section, complaint, data })
+				});
+				const json = await res.json();
+				if (json.status !== 'success') {
+					console.warn('Auto-save failed:', json.message);
+				} else {
+					console.log(`Auto-saved row for ${complaint}`);
 				}
-			});
+			} catch (err) {
+				console.error('Error auto-saving row:', err);
+			}
+		}
+
+		// Debounced auto-save for row
+		const handleAutoSave = debounce((input) => {
+			const row = input.closest('tr');
+			saveRow(row);
+		}, 1000);
+
+		// Attach input listener
+		table.querySelectorAll('.cpon, .comment').forEach(input => {
+			input.addEventListener('input', () => handleAutoSave(input));
 		});
 	});
 </script>
+
+
 <!-- general state -->
 <script>
 	document.addEventListener('DOMContentLoaded', () => {
-		const patientId = <?= $patient_id ?>; // Make sure this exists in your page
+		const patientId = <?= $patient_id ?>;
+		const section = 'General State';
+		const table = document.getElementById('Table8');
 
-		// Load existing General State data
+		// 🔸 Auto-number rows
+		table.querySelectorAll('tbody tr').forEach((row, i) => {
+			row.querySelector('.row-no').textContent = i + 1;
+		});
+
+		// 🔸 Debounce utility
+		function debounce(fn, delay = 1000) {
+			let timeout;
+			return (...args) => {
+				clearTimeout(timeout);
+				timeout = setTimeout(() => fn(...args), delay);
+			};
+		}
+
+		// 🔸 Load saved data
 		async function loadGeneralState() {
 			try {
 				const res = await fetch('../labour-guide/fetch-cpon.php', {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({ patient_id: patientId, section: 'General State' })
+					body: JSON.stringify({ patient_id: patientId, section, action: 'load' })
 				});
 				const json = await res.json();
+
 				if (json.status === 'success') {
-					const table = document.getElementById('Table8');
 					table.querySelectorAll('tbody tr').forEach(row => {
 						const complaint = row.querySelector('[data-field="complaint"]').value;
-						if (json.data[complaint]) {
-							row.querySelector('[data-field="cpon1"]').value = json.data[complaint].cpon1 || '';
-							row.querySelector('[data-field="cpon2"]').value = json.data[complaint].cpon2 || '';
-							row.querySelector('[data-field="cpon3"]').value = json.data[complaint].cpon3 || '';
-							row.querySelector('[data-field="cpon4"]').value = json.data[complaint].cpon4 || '';
-							row.querySelector('[data-field="comments"]').value = json.data[complaint].comments || '';
-							row.querySelector('[data-field="no"]').value = json.data[complaint].no || row.querySelector('[data-field="no"]').value;
+						const record = json.data[complaint];
+						if (record) {
+							for (let i = 1; i <= 4; i++) {
+								const cponInput = row.querySelector(`[data-cpon="cpon${i}"]`);
+								const commentInput = row.querySelector(`[data-comment="comment${i}"]`);
+								cponInput.value = record[`cpon${i}`] || '';
+								commentInput.value = record[`comment${i}`] || '';
+							}
 						}
 					});
 				}
-			} catch (e) {
-				console.error('Error loading General State', e);
+			} catch (err) {
+				console.error('Error loading General State:', err);
 			}
 		}
 
 		loadGeneralState();
 
-		// Save row
-		document.querySelectorAll('#Table8 .save-row').forEach(btn => {
-			btn.addEventListener('click', async (e) => {
-				const row = e.target.closest('tr');
-				const data = {
-					no: row.querySelector('[data-field="no"]').value,
-					cpon1: row.querySelector('[data-field="cpon1"]').value,
-					cpon2: row.querySelector('[data-field="cpon2"]').value,
-					cpon3: row.querySelector('[data-field="cpon3"]').value,
-					cpon4: row.querySelector('[data-field="cpon4"]').value,
-					comments: row.querySelector('[data-field="comments"]').value
-				};
-				const complaint = row.querySelector('[data-field="complaint"]').value;
+		// 🔸 Save single CPoN + its comment
+		async function saveCpon(complaint, cponField, value, comment) {
+			if (!complaint || !cponField) return;
 
-				try {
-					const res = await fetch('../labour-guide/save-cpon.php', {
-						method: 'POST',
-						headers: { 'Content-Type': 'application/json' },
-						body: JSON.stringify({
-							patient_id: patientId,
-							section: 'General State',
-							complaint: complaint,
-							data: data
-						})
-					});
-					const json = await res.json();
-					alert(json.message);
-				} catch (err) {
-					console.error('Error saving row', err);
+			try {
+				const res = await fetch('../labour-guide/save-cpon.php', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({
+						patient_id: patientId,
+						section,
+						complaint,
+						cpon_field: cponField,
+						value,
+						comment
+					})
+				});
+				const json = await res.json();
+
+				if (json.status === 'success') {
+					showSavedIndicator(cponField, complaint);
+				} else {
+					console.warn('Auto-save failed:', json.message);
 				}
-			});
+			} catch (err) {
+				console.error('Error saving:', err);
+			}
+		}
+
+		// 🔸 Debounced auto-save handler (per input)
+		const handleAutoSave = debounce((input) => {
+			const row = input.closest('tr');
+			const complaint = row.querySelector('[data-field="complaint"]').value;
+
+			// Determine which CPoN/comment field this input belongs to
+			let cponField, commentField;
+			if (input.dataset.cpon) {
+				cponField = input.dataset.cpon;
+				commentField = 'comment' + cponField.replace('cpon', '');
+			} else if (input.dataset.comment) {
+				commentField = input.dataset.comment;
+				cponField = 'cpon' + commentField.replace('comment', '');
+			}
+
+			const value = row.querySelector(`[data-cpon="${cponField}"]`).value;
+			const comment = row.querySelector(`[data-comment="${commentField}"]`).value;
+
+			saveCpon(complaint, cponField, value, comment);
+		}, 800); // 0.8s pause
+
+		// 🔸 Attach listeners
+		table.querySelectorAll('.cpon, .comment').forEach(input => {
+			input.addEventListener('input', () => handleAutoSave(input));
 		});
+
+		// 🔸 Visual “saved” indicator
+		function showSavedIndicator(field, complaint) {
+			const num = field.replace('cpon', '');
+			const allInputs = table.querySelectorAll(`[data-cpon="cpon${num}"], [data-comment="comment${num}"]`);
+			allInputs.forEach(input => {
+				input.classList.add('is-valid');
+				setTimeout(() => input.classList.remove('is-valid'), 1000);
+			});
+			console.log(`Auto-saved ${complaint} - ${field}`);
+		}
 	});
 </script>
+
+
+
+<style>
+	.is-valid {
+		border-color: #28a745 !important;
+		box-shadow: 0 0 3px #28a745;
+	}
+</style>
+
 <!-- abdominal exams -->
 <script>
 	document.addEventListener('DOMContentLoaded', () => {
@@ -799,12 +844,12 @@
 					table.querySelectorAll('tbody tr').forEach(row => {
 						const complaint = row.querySelector('[data-field="complaint"]').value;
 						if (json.data[complaint]) {
-							row.querySelector('[data-field="cpon1"]').value = json.data[complaint].cpon1 || '';
-							row.querySelector('[data-field="cpon2"]').value = json.data[complaint].cpon2 || '';
-							row.querySelector('[data-field="cpon3"]').value = json.data[complaint].cpon3 || '';
-							row.querySelector('[data-field="cpon4"]').value = json.data[complaint].cpon4 || '';
-							row.querySelector('[data-field="comments"]').value = json.data[complaint].comments || '';
-							row.querySelector('[data-field="no"]').value = json.data[complaint].no || row.querySelector('[data-field="no"]').value;
+							for (let i = 1; i <= 4; i++) {
+								const cponInput = row.querySelector(`[data-cpon="cpon${i}"]`);
+								const commentInput = row.querySelector(`[data-comment="comment${i}"]`);
+								if (cponInput) cponInput.value = json.data[complaint][`cpon${i}`] || '';
+								if (commentInput) commentInput.value = json.data[complaint][`comment${i}`] || '';
+							}
 						}
 					});
 				}
@@ -813,20 +858,49 @@
 			}
 		}
 
-		loadAbdominalExam();
+		// Auto-save single field when changed
+		async function autoSaveField(fieldInput) {
+			const row = fieldInput.closest('tr');
+			const complaint = row.querySelector('[data-field="complaint"]').value;
+			const cponAttr = fieldInput.getAttribute('data-cpon');
+			const commentAttr = fieldInput.getAttribute('data-comment');
+			const value = fieldInput.value;
 
+			try {
+				const res = await fetch('../labour-guide/save-cpon.php', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({
+						patient_id: patientId,
+						section: 'Abdominal Exam',
+						complaint: complaint,
+						cpon_field: cponAttr || null,
+						value: value,
+						comment: commentAttr ? row.querySelector(`[data-comment="${commentAttr}"]`).value : null
+					})
+				});
+				const json = await res.json();
+				console.log(`Auto-saved ${cponAttr || commentAttr}:`, json.message);
+			} catch (err) {
+				console.error('Error auto-saving field', err);
+			}
+		}
+
+		// Attach auto-save to all cpon/comment inputs
+		document.querySelectorAll('#Table9 input[data-cpon], #Table9 input[data-comment]').forEach(input => {
+			input.addEventListener('change', () => autoSaveField(input));
+		});
+
+		// Manual save button (full row)
 		document.querySelectorAll('#Table9 .save-row').forEach(btn => {
 			btn.addEventListener('click', async (e) => {
 				const row = e.target.closest('tr');
-				const data = {
-					no: row.querySelector('[data-field="no"]').value,
-					cpon1: row.querySelector('[data-field="cpon1"]').value,
-					cpon2: row.querySelector('[data-field="cpon2"]').value,
-					cpon3: row.querySelector('[data-field="cpon3"]').value,
-					cpon4: row.querySelector('[data-field="cpon4"]').value,
-					comments: row.querySelector('[data-field="comments"]').value
-				};
 				const complaint = row.querySelector('[data-field="complaint"]').value;
+				const data = {};
+				for (let i = 1; i <= 4; i++) {
+					data[`cpon${i}`] = row.querySelector(`[data-cpon="cpon${i}"]`).value;
+					data[`comment${i}`] = row.querySelector(`[data-comment="comment${i}"]`).value;
+				}
 
 				try {
 					const res = await fetch('../labour-guide/save-cpon.php', {
@@ -846,8 +920,12 @@
 				}
 			});
 		});
+
+		// Initial load
+		loadAbdominalExam();
 	});
 </script>
+
 <!-- genital exams -->
 <script>
 	document.addEventListener('DOMContentLoaded', () => {
@@ -869,12 +947,10 @@
 					table.querySelectorAll('tbody tr').forEach(row => {
 						const complaint = row.querySelector('[data-field="complaint"]').value;
 						if (json.data[complaint]) {
-							row.querySelector('[data-field="cpon1"]').value = json.data[complaint].cpon1 || '';
-							row.querySelector('[data-field="cpon2"]').value = json.data[complaint].cpon2 || '';
-							row.querySelector('[data-field="cpon3"]').value = json.data[complaint].cpon3 || '';
-							row.querySelector('[data-field="cpon4"]').value = json.data[complaint].cpon4 || '';
-							row.querySelector('[data-field="comments"]').value = json.data[complaint].comments || '';
-							row.querySelector('[data-field="no"]').value = json.data[complaint].no || row.querySelector('[data-field="no"]').value;
+							for (let i = 1; i <= 4; i++) {
+								row.querySelector(`[data-cpon="cpon${i}"]`).value = json.data[complaint][`cpon${i}`] || '';
+								row.querySelector(`[data-comment="comment${i}"]`).value = json.data[complaint][`comment${i}`] || '';
+							}
 						}
 					});
 				}
@@ -885,19 +961,17 @@
 
 		loadGenitalExam();
 
-		// Save row
-		document.querySelectorAll('#Table10 .save-row').forEach(btn => {
-			btn.addEventListener('click', async (e) => {
+		// Auto-save on input change
+		document.querySelectorAll('#Table10 tbody tr input').forEach(input => {
+			input.addEventListener('change', async (e) => {
 				const row = e.target.closest('tr');
-				const data = {
-					no: row.querySelector('[data-field="no"]').value,
-					cpon1: row.querySelector('[data-field="cpon1"]').value,
-					cpon2: row.querySelector('[data-field="cpon2"]').value,
-					cpon3: row.querySelector('[data-field="cpon3"]').value,
-					cpon4: row.querySelector('[data-field="cpon4"]').value,
-					comments: row.querySelector('[data-field="comments"]').value
-				};
 				const complaint = row.querySelector('[data-field="complaint"]').value;
+
+				const data = {};
+				for (let i = 1; i <= 4; i++) {
+					data[`cpon${i}`] = row.querySelector(`[data-cpon="cpon${i}"]`).value;
+					data[`comment${i}`] = row.querySelector(`[data-comment="comment${i}"]`).value;
+				}
 
 				try {
 					const res = await fetch('../labour-guide/save-cpon.php', {
@@ -920,6 +994,7 @@
 		});
 	});
 </script>
+
 <!-- screening -->
 
 <script>
@@ -942,12 +1017,11 @@
 					table.querySelectorAll('tbody tr').forEach(row => {
 						const complaint = row.querySelector('[data-field="complaint"]').value;
 						if (json.data[complaint]) {
-							row.querySelector('[data-field="cpon1"]').value = json.data[complaint].cpon1 || '';
-							row.querySelector('[data-field="cpon2"]').value = json.data[complaint].cpon2 || '';
-							row.querySelector('[data-field="cpon3"]').value = json.data[complaint].cpon3 || '';
-							row.querySelector('[data-field="cpon4"]').value = json.data[complaint].cpon4 || '';
-							row.querySelector('[data-field="comments"]').value = json.data[complaint].comments || '';
-							row.querySelector('[data-field="no"]').value = json.data[complaint].no || row.querySelector('[data-field="no"]').value;
+							for (let i = 1; i <= 4; i++) {
+								row.querySelector(`[data-cpon="cpon${i}"]`).value = json.data[complaint][`cpon${i}`] || '';
+								row.querySelector(`[data-comment="comment${i}"]`).value = json.data[complaint][`comment${i}`] || '';
+							}
+							row.querySelector('.row-no').textContent = json.data[complaint].no || row.querySelector('.row-no').textContent;
 						}
 					});
 				}
@@ -958,41 +1032,41 @@
 
 		loadScreening();
 
-		// Save row
-		document.querySelectorAll('#Table11 .save-row').forEach(btn => {
-			btn.addEventListener('click', async (e) => {
-				const row = e.target.closest('tr');
-				const data = {
-					no: row.querySelector('[data-field="no"]').value,
-					cpon1: row.querySelector('[data-field="cpon1"]').value,
-					cpon2: row.querySelector('[data-field="cpon2"]').value,
-					cpon3: row.querySelector('[data-field="cpon3"]').value,
-					cpon4: row.querySelector('[data-field="cpon4"]').value,
-					comments: row.querySelector('[data-field="comments"]').value
-				};
-				const complaint = row.querySelector('[data-field="complaint"]').value;
+		// Auto-save on input change
+		document.querySelectorAll('#Table11 tbody tr').forEach(row => {
+			row.querySelectorAll('input.cpon, input.comment').forEach(input => {
+				input.addEventListener('change', async () => {
+					const complaint = row.querySelector('[data-field="complaint"]').value;
+					const data = {};
+					for (let i = 1; i <= 4; i++) {
+						data[`cpon${i}`] = row.querySelector(`[data-cpon="cpon${i}"]`).value;
+						data[`comment${i}`] = row.querySelector(`[data-comment="comment${i}"]`).value;
+					}
+					data.no = row.querySelector('.row-no').textContent;
 
-				try {
-					const res = await fetch('../labour-guide/save-cpon.php', {
-						method: 'POST',
-						headers: { 'Content-Type': 'application/json' },
-						body: JSON.stringify({
-							patient_id: patientId,
-							section,
-							complaint,
-							data
-						})
-					});
-					const json = await res.json();
-					messageDiv.innerHTML = `<div class="alert alert-${json.status === 'success' ? 'success' : 'danger'}">${json.message}</div>`;
-				} catch (err) {
-					messageDiv.innerHTML = `<div class="alert alert-danger">Error saving data</div>`;
-					console.error('Error saving row', err);
-				}
+					try {
+						const res = await fetch('../labour-guide/save-cpon.php', {
+							method: 'POST',
+							headers: { 'Content-Type': 'application/json' },
+							body: JSON.stringify({
+								patient_id: patientId,
+								section,
+								complaint,
+								data
+							})
+						});
+						const json = await res.json();
+						messageDiv.innerHTML = `<div class="alert alert-${json.status === 'success' ? 'success' : 'danger'}">${json.message}</div>`;
+					} catch (err) {
+						messageDiv.innerHTML = `<div class="alert alert-danger">Error saving data</div>`;
+						console.error('Error saving Screening row', err);
+					}
+				});
 			});
 		});
 	});
 </script>
+
 <!-- counselling -->
 <script>
 	document.addEventListener('DOMContentLoaded', () => {
@@ -1014,12 +1088,10 @@
 					table.querySelectorAll('tbody tr').forEach(row => {
 						const complaint = row.querySelector('[data-field="complaint"]').value;
 						if (json.data[complaint]) {
-							row.querySelector('[data-field="cpon1"]').value = json.data[complaint].cpon1 || '';
-							row.querySelector('[data-field="cpon2"]').value = json.data[complaint].cpon2 || '';
-							row.querySelector('[data-field="cpon3"]').value = json.data[complaint].cpon3 || '';
-							row.querySelector('[data-field="cpon4"]').value = json.data[complaint].cpon4 || '';
-							row.querySelector('[data-field="comments"]').value = json.data[complaint].comments || '';
-							row.querySelector('[data-field="no"]').value = json.data[complaint].no || row.querySelector('[data-field="no"]').value;
+							for (let i = 1; i <= 4; i++) {
+								row.querySelector(`[data-cpon="cpon${i}"]`).value = json.data[complaint][`cpon${i}`] || '';
+								row.querySelector(`[data-comment="comment${i}"]`).value = json.data[complaint][`comment${i}`] || '';
+							}
 						}
 					});
 				}
@@ -1030,19 +1102,16 @@
 
 		loadCounselling();
 
-		// Save row
-		document.querySelectorAll('#Table12 .save-row').forEach(btn => {
-			btn.addEventListener('click', async (e) => {
+		// Auto-save on input change
+		document.querySelectorAll('#Table12 .cpon, #Table12 .comment').forEach(input => {
+			input.addEventListener('input', async (e) => {
 				const row = e.target.closest('tr');
-				const data = {
-					no: row.querySelector('[data-field="no"]').value,
-					cpon1: row.querySelector('[data-field="cpon1"]').value,
-					cpon2: row.querySelector('[data-field="cpon2"]').value,
-					cpon3: row.querySelector('[data-field="cpon3"]').value,
-					cpon4: row.querySelector('[data-field="cpon4"]').value,
-					comments: row.querySelector('[data-field="comments"]').value
-				};
 				const complaint = row.querySelector('[data-field="complaint"]').value;
+				const data = {};
+				for (let i = 1; i <= 4; i++) {
+					data[`cpon${i}`] = row.querySelector(`[data-cpon="cpon${i}"]`).value;
+					data[`comment${i}`] = row.querySelector(`[data-comment="comment${i}"]`).value;
+				}
 
 				try {
 					const res = await fetch('../labour-guide/save-cpon.php', {
@@ -1059,16 +1128,17 @@
 					messageDiv.innerHTML = `<div class="alert alert-${json.status === 'success' ? 'success' : 'danger'}">${json.message}</div>`;
 				} catch (err) {
 					messageDiv.innerHTML = `<div class="alert alert-danger">Error saving data</div>`;
-					console.error('Error saving row', err);
+					console.error('Error saving Counselling row', err);
 				}
 			});
 		});
 	});
 </script>
+
 <!-- newborns vital -->
 <script>
 	document.addEventListener('DOMContentLoaded', () => {
-		const patientId = <?= $patient_id ?>; // PHP variable for current patient
+		const patientId = <?= $patient_id ?>;
 		const section = 'Newborn Exams';
 		const messageDiv = document.getElementById('Table13-message');
 
@@ -1086,12 +1156,10 @@
 					table.querySelectorAll('tbody tr').forEach(row => {
 						const complaint = row.querySelector('[data-field="complaint"]').value;
 						if (json.data[complaint]) {
-							row.querySelector('[data-field="cpon1"]').value = json.data[complaint].cpon1 || '';
-							row.querySelector('[data-field="cpon2"]').value = json.data[complaint].cpon2 || '';
-							row.querySelector('[data-field="cpon3"]').value = json.data[complaint].cpon3 || '';
-							row.querySelector('[data-field="cpon4"]').value = json.data[complaint].cpon4 || '';
-							row.querySelector('[data-field="comments"]').value = json.data[complaint].comments || '';
-							row.querySelector('[data-field="no"]').value = json.data[complaint].no || row.querySelector('[data-field="no"]').value;
+							for (let i = 1; i <= 4; i++) {
+								row.querySelector(`[data-cpon="cpon${i}"]`).value = json.data[complaint][`cpon${i}`] || '';
+								row.querySelector(`[data-comment="comment${i}"]`).value = json.data[complaint][`comment${i}`] || '';
+							}
 						}
 					});
 				}
@@ -1102,49 +1170,44 @@
 
 		loadNewbornExams();
 
-		// Save row
-		document.querySelectorAll('#Table13 .save-row').forEach(btn => {
-			btn.addEventListener('click', async (e) => {
-				const row = e.target.closest('tr');
-				const data = {
-					no: row.querySelector('[data-field="no"]').value,
-					cpon1: row.querySelector('[data-field="cpon1"]').value,
-					cpon2: row.querySelector('[data-field="cpon2"]').value,
-					cpon3: row.querySelector('[data-field="cpon3"]').value,
-					cpon4: row.querySelector('[data-field="cpon4"]').value,
-					comments: row.querySelector('[data-field="comments"]').value
-				};
-				const complaint = row.querySelector('[data-field="complaint"]').value;
+		// Autosave on input change
+		document.querySelectorAll('#Table13 tbody tr').forEach(row => {
+			row.querySelectorAll('input.cpon, input.comment').forEach(input => {
+				input.addEventListener('input', async () => {
+					const complaint = row.querySelector('[data-field="complaint"]').value;
+					const data = {};
+					for (let i = 1; i <= 4; i++) {
+						data[`cpon${i}`] = row.querySelector(`[data-cpon="cpon${i}"]`).value;
+						data[`comment${i}`] = row.querySelector(`[data-comment="comment${i}"]`).value;
+					}
 
-				try {
-					const res = await fetch('../labour-guide/save-cpon.php', {
-						method: 'POST',
-						headers: { 'Content-Type': 'application/json' },
-						body: JSON.stringify({
-							patient_id: patientId,
-							section,
-							complaint,
-							data
-						})
-					});
-					const json = await res.json();
-					messageDiv.innerHTML = `<div class="alert alert-${json.status === 'success' ? 'success' : 'danger'}">${json.message}</div>`;
-				} catch (err) {
-					messageDiv.innerHTML = `<div class="alert alert-danger">Error saving data</div>`;
-					console.error('Error saving row', err);
-				}
+					try {
+						const res = await fetch('../labour-guide/save-cpon.php', {
+							method: 'POST',
+							headers: { 'Content-Type': 'application/json' },
+							body: JSON.stringify({ patient_id: patientId, section, complaint, data })
+						});
+						const json = await res.json();
+						messageDiv.innerHTML = `<div class="alert alert-${json.status === 'success' ? 'success' : 'danger'}">${json.message}</div>`;
+						setTimeout(() => messageDiv.innerHTML = '', 3000); // hide after 3s
+					} catch (err) {
+						messageDiv.innerHTML = `<div class="alert alert-danger">Error saving data</div>`;
+						console.error('Error autosaving row', err);
+					}
+				});
 			});
 		});
 	});
 </script>
+
 <!-- general examination -->
 <script>
 	document.addEventListener('DOMContentLoaded', () => {
-		const patientId = <?= $patient_id ?>; // PHP variable for patient ID
+		const patientId = <?= $patient_id ?>;
 		const section = 'General examination to look for signs of danger';
 		const messageDiv = document.getElementById('Table14-message');
 
-		// Load existing data for table only
+		// Load existing data
 		async function loadGeneralExams() {
 			try {
 				const res = await fetch('../labour-guide/fetch-cpon.php', {
@@ -1156,17 +1219,15 @@
 				console.log('Loaded data:', json);
 
 				if (json.status === 'success') {
-					// Prefill table rows
 					const table = document.getElementById('Table14');
 					table.querySelectorAll('tbody tr').forEach(row => {
 						const complaint = row.querySelector('[data-field="complaint"]').value;
 						if (json.data[complaint]) {
 							row.querySelector('[data-field="no"]').value = json.data[complaint].no || '';
-							row.querySelector('[data-field="cpon1"]').value = json.data[complaint].cpon1 || '';
-							row.querySelector('[data-field="cpon2"]').value = json.data[complaint].cpon2 || '';
-							row.querySelector('[data-field="cpon3"]').value = json.data[complaint].cpon3 || '';
-							row.querySelector('[data-field="cpon4"]').value = json.data[complaint].cpon4 || '';
-							row.querySelector('[data-field="comments"]').value = json.data[complaint].comments || '';
+							for (let i = 1; i <= 4; i++) {
+								row.querySelector(`[data-field="cpon${i}"]`).value = json.data[complaint][`cpon${i}`] || '';
+								row.querySelector(`[data-field="comment${i}"]`).value = json.data[complaint][`comment${i}`] || '';
+							}
 						}
 					});
 				}
@@ -1177,42 +1238,36 @@
 
 		loadGeneralExams();
 
-		// Save row
-		document.querySelectorAll('#Table14 .save-row').forEach(btn => {
-			btn.addEventListener('click', async (e) => {
-				const row = e.target.closest('tr');
-				const complaint = row.querySelector('[data-field="complaint"]').value;
-				const data = {
-					no: row.querySelector('[data-field="no"]').value,
-					cpon1: row.querySelector('[data-field="cpon1"]').value,
-					cpon2: row.querySelector('[data-field="cpon2"]').value,
-					cpon3: row.querySelector('[data-field="cpon3"]').value,
-					cpon4: row.querySelector('[data-field="cpon4"]').value,
-					comments: row.querySelector('[data-field="comments"]').value
-				};
+		// Autosave on input change
+		document.querySelectorAll('#Table14 tbody tr').forEach(row => {
+			row.querySelectorAll('input').forEach(input => {
+				input.addEventListener('input', async () => {
+					const complaint = row.querySelector('[data-field="complaint"]').value;
+					const data = { no: row.querySelector('[data-field="no"]').value };
+					for (let i = 1; i <= 4; i++) {
+						data[`cpon${i}`] = row.querySelector(`[data-field="cpon${i}"]`).value;
+						data[`comment${i}`] = row.querySelector(`[data-field="comment${i}"]`).value;
+					}
 
-				try {
-					const res = await fetch('../labour-guide/save-cpon.php', {
-						method: 'POST',
-						headers: { 'Content-Type': 'application/json' },
-						body: JSON.stringify({
-							patient_id: patientId,
-							section,
-							complaint,
-							data
-						})
-					});
-					const json = await res.json();
-					console.log('Save response:', json);
-					messageDiv.innerHTML = `<div class="alert alert-${json.status === 'success' ? 'success' : 'danger'}">${json.message}</div>`;
-				} catch (err) {
-					messageDiv.innerHTML = `<div class="alert alert-danger">Error saving data</div>`;
-					console.error('Error saving row', err);
-				}
+					try {
+						const res = await fetch('../labour-guide/save-cpon.php', {
+							method: 'POST',
+							headers: { 'Content-Type': 'application/json' },
+							body: JSON.stringify({ patient_id: patientId, section, complaint, data })
+						});
+						const json = await res.json();
+						messageDiv.innerHTML = `<div class="alert alert-${json.status === 'success' ? 'success' : 'danger'}">${json.message}</div>`;
+						setTimeout(() => messageDiv.innerHTML = '', 3000);
+					} catch (err) {
+						messageDiv.innerHTML = `<div class="alert alert-danger">Error saving data</div>`;
+						console.error('Error autosaving row', err);
+					}
+				});
 			});
 		});
 	});
 </script>
+
 
 <!-- next cons date -->
 <script>
