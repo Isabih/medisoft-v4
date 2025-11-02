@@ -27,7 +27,7 @@ $patient_id = get_patient_id();
     <?php
     if ($patient_id) {
       // Fetch patient base info (read-only display)
-      $stmt = $pdo->prepare("SELECT patient_id, client_id, given_name, family_name, age, sex, tel,beneficiary FROM patients WHERE patient_id = ?");
+      $stmt = $pdo->prepare("SELECT patient_id, client_id, age, sex, tel,beneficiary FROM patients WHERE patient_id = ?");
       $stmt->execute([$patient_id]);
       $p = $stmt->fetch();
       if (!$p) {
