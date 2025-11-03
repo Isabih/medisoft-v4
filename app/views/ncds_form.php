@@ -67,6 +67,7 @@
         <option value="3">Severe</option>
       </select>
     </div>
+    <input type="text" name="temperature" placeholder="temperature..." class="live-input mx-1 rounded" size="5">
 
     <input type="text" name="mode_admission" placeholder="Mode Admission" class="live-input mx-1 rounded" size="15">
     <input type="text" name="oxygene" placeholder="oxygene..." class="live-input mx-1 rounded" size="5">
