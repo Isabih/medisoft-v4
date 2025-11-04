@@ -447,7 +447,7 @@ $patient_id = get_patient_id();
   const specifyInput = document.getElementById('specify_medicines');
   const specifyLabel = document.getElementById('specify_medicines_label');
 
-  const select = document.getElementById('heart_disease_select');
+  const heartSelect = document.getElementById('heart_disease_type');
   const tagContainer = document.getElementById('selected_tags');
   const hiddenInput = document.getElementById('heart_disease_hidden');
   let selectedValues = [];
@@ -490,18 +490,21 @@ $patient_id = get_patient_id();
     renderTorchTags();
   }
 
-  // When user selects an option
-  select.addEventListener('change', () => {
-    const value = select.value;
-    if (value && !selectedValues.includes(value)) {
-      selectedValues.push(value);
-      renderTags();
-    }
-    select.value = ""; // reset dropdown
-  });
+  // When user selects an option (Heart disease types)
+  if (heartSelect) {
+    heartSelect.addEventListener('change', () => {
+      const value = heartSelect.value;
+      if (value && !selectedValues.includes(value)) {
+        selectedValues.push(value);
+        renderTags();
+      }
+      heartSelect.value = ""; // reset dropdown
+    });
+  }
 
   // Render selected tags visually
   function renderTags() {
+    if (!tagContainer || !hiddenInput) return;
     tagContainer.innerHTML = '';
     selectedValues.forEach(val => {
       const tag = document.createElement('div');
