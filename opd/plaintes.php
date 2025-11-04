@@ -42,7 +42,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
   // echo $code . '---' . $service . '---' . $uid;
   header('Content-Type: application/json');
   $comment = trim($_POST['comment'] ?? '');
+<<<<<<< HEAD
+  $mode    = $_POST['mode'];
+=======
   $mode = $_POST['mode'];
+>>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
   if ($comment === '') {
     echo json_encode(['status' => 'error', 'message' => 'Empty comment']);
     exit;

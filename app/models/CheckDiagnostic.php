@@ -18,6 +18,10 @@ class CheckDiagnostic
     public function checkDiagnosticExists($client_id, $date)
     {
         try {
+            if (file_exists('debug_diagnostic.txt')) {
+                unlink('debug_diagnostic.txt'); // Remove old debug file
+            }
+
             $sql = "SELECT * FROM diag_client WHERE client_id = ? AND date = ? AND `deleted` = 0 LIMIT 10";
             $stmt = $this->db->prepare($sql);
             $stmt->execute([$client_id, $date]);

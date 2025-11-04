@@ -375,10 +375,10 @@ session_start();
 							<th colspan="7" style="width:40%;">
 								&nbsp;&nbsp;&nbsp;Telephone number/Numéro de
 								téléphone:<?php if ($tel !== '') {
-									echo '&nbsp;<u><b>' . $tel . '</b></u>';
-								} else {
-									echo '________________';
-								} ?>
+												echo '&nbsp;<u><b>' . $tel . '</b></u>';
+											} else {
+												echo '________________';
+											} ?>
 							</th>
 						</tr>
 						<tr>
@@ -1481,79 +1481,76 @@ session_start();
 					}
 					?>
 				</th>
+				</th>
 
 				<th></th>
 				<th></th>
 				<th></th>
 				<th></th>
 			</tr>
+			</tr>
 
-			<tr>
-				<th colspan="2" style="margin-top:2%">
-					<table cellspacing="0" style="border-collapse:collapse; width:90%;" border="1" cellpadding="0">
-						<tr>
-							<th colspan="16">Total amount billed/Montant total facture (100%)</th>
-							<th>
-								<center><b>
-										<?php
-										$gt = $cons + $total + $total3 + $total1 + $total2 + $total4;
-										echo $gt;
-										?> Rwf</b>
-								</center>
-							</th>
-						</tr>
-						<tr>
-							<th colspan="16">Patient contribution/Ticket modérateur (200 Rwf/0 Rwf)</th>
-							<th>
-								<center><b>
-										<?php
-										$tm = 0;
-										$ttm = 0;
+			<th colspan="2" style="margin-top:2%">
+				<table cellspacing="0" style="border-collapse:collapse; width:90%;" border="1" cellpadding="0">
+					<tr>
+						<th colspan="16">Total amount billed/Montant total facture (100%)</th>
+						<th>
+							<center><b>
+									<?php
+									$gt = $cons + $total + $total3 + $total1 + $total2 + $total4;
+									echo $gt;
+									?> Rwf</b>
+							</center>
+						</th>
+						<th>
+							<center><b>
+									<?php
+									$tm = 0;
+									$ttm = 0;
 
-										$products = "SELECT unityp FROM orders WHERE client_id='$id' AND item='TM-MUSA' AND date='$date' AND deleted=0";
-										$retval = mysqli_query($link, $products);
-										if (!$retval) {
-											die('Could not get data: ' . mysqli_error($link));
-										}
-										while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-											$tm = $row['unityp'];
-										}
-										/////////////
-										$products = "SELECT unityp,quantity FROM orders WHERE client_id='$id' AND type='ambulance' AND date='$date' AND deleted=0";
-										$retval = mysqli_query($link, $products);
-										if (!$retval) {
-											die('Could not get data: ' . mysqli_error($link));
-										}
-										while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-											if ($cate != 1) {
-												$tma = ($row['unityp'] * $row['quantity']) / 10;
-											} else {
-												$tma = 0;
-											}
-										}
-										if ($percentage == 1) {
-											$ttm = $gt * 0.1;
-											echo $ttm;
+									$products = "SELECT unityp FROM orders WHERE client_id='$id' AND type='TM' AND date='$date' AND deleted=0";
+									if (! $retval) {
+										die('Could not get data: ' . mysqli_error($link));
+									}
+									while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+										$tm = $row['unityp'];
+									}
+									/////////////
+									$products = "SELECT unityp,quantity FROM orders WHERE client_id='$id' AND type='ambulance' AND date='$date' AND deleted=0";
+									$retval = mysqli_query($link, $products);
+									if (! $retval) {
+										die('Could not get data: ' . mysqli_error($link));
+									}
+									while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+										if ($cate != 1) {
+											$tma = ($row['unityp'] * $row['quantity']) / 10;
 										} else {
-
-											$ttm = $tma + $tm;
-											echo $ttm;
+											$tma = 0;
 										}
-										?>
-										Rwf</b>
-								</center>
-							</th>
-						</tr>
-						<tr>
-							<th colspan="15">Amount to be paid by RSSB-CBHI/Montant à payer par RSSB-CBHI </th>
-							<th colspan="5">
-								<center><b><?php echo $gt - $ttm; ?> Rwf</b></center>
-							</th>
-						</tr>
-					</table><br />
-				</th>
-				<th colspan="3"> <br>&nbsp;&nbsp; Date: <u><b><?php echo date('d/m/Y', strtotime($date)); ?></b></u>
-				</th>
+									}
+									if ($percentage == 1) {
+										$ttm = $gt * 0.1;
+										echo $ttm;
+									} else {
+
+										$ttm = $tma + $tm;
+										echo $ttm;
+									}
+									?>
+									Rwf</b>
+							</center>
+						</th>
+					</tr>
+					<tr>
+						<th colspan="15">Amount to be paid by RSSB-CBHI/Montant à payer par RSSB-CBHI </th>
+						<th colspan="5">
+							<center><b><?php echo $gt - $ttm; ?> Rwf</b></center>
+						</th>
+					</tr>
+				</table><br />
+			</th>
+			<th colspan="3"> <br>&nbsp;&nbsp; Date: <u><b><?php echo date('d/m/Y', strtotime($date)); ?></b></u>
+			</th>
 			</tr>
 		</table>
 	</div>
