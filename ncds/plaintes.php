@@ -1,11 +1,11 @@
 <?php
-include(__DIR__ . '/../link.php');
+include('../link.php');
 
 // 1. Get request context
 $code    = $_REQUEST['client_id'] ?? null;
 $service = $_REQUEST['service']   ?? null;
 $ind_id  = 18; // Fixed index for plaintes
-$date_sql = date('Y-m-d');
+$date_sql = $_REQUEST['date'] ?? date('Y-m-d');
 
 
 // 1. Fetch autocomplete suggestions from plaintes table only
@@ -14,11 +14,7 @@ if (isset($_GET['mode']) && $_GET['mode'] === 'fetch') {
   $q_raw = $_GET['q'] ?? '';
   $like  = '%' . strtolower(mysqli_real_escape_string($link, $q_raw)) . '%';
 
-  $sql = "SELECT DISTINCT plainte 
-            FROM plaintes 
-            WHERE LOWER(plainte) LIKE ? 
-            ORDER BY plainte ASC 
-            LIMIT 10";
+  $sql = "SELECT DISTINCT plainte FROM plaintes WHERE LOWER(plainte) LIKE ? ORDER BY plainte ASC LIMIT 10";
   $stmt = mysqli_prepare($link, $sql);
   mysqli_stmt_bind_param($stmt, "s", $like);
   mysqli_stmt_execute($stmt);
@@ -97,24 +93,65 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
 }
 
 // 4. Initial load: get today's selected plaintes
-$initial = [];
-$sql = "SELECT DISTINCT p.plainte
-        FROM ncds n
-        LEFT JOIN plaintes p ON n.value = p.id
-        WHERE n.client_id = ? AND n.date = ? AND n.vitael_id = ?
-        ORDER BY p.plainte ASC";
-$stmt = mysqli_prepare($link, $sql);
-mysqli_stmt_bind_param($stmt, "ssi", $code, $date_sql, $ind_id);
-mysqli_stmt_execute($stmt);
-$res = mysqli_stmt_get_result($stmt);
-while ($row = mysqli_fetch_assoc($res)) {
-  $initial[] = $row['plainte'];
+function getInitialPlaintes(mysqli $link,  $code,  $date_sql,  $ind_id): array
+{
+  $initial = [];
+
+  $sql = "SELECT DISTINCT p.plainte FROM ncds nc LEFT JOIN plaintes p ON nc.value = p.id WHERE nc.client_id = ? AND nc.date = ? AND nc.vitael_id = ? ORDER BY p.plainte ASC";
+
+  $stmt = mysqli_prepare($link, $sql);
+  if ($stmt === false) {
+    // Handle preparation error
+    error_log("MySQLi prepare failed: " . mysqli_error($link));
+    return $initial;
+  }
+
+  mysqli_stmt_bind_param($stmt, "ssi", $code, $date_sql, $ind_id);
+  mysqli_stmt_execute($stmt);
+  $res = mysqli_stmt_get_result($stmt);
+
+  while ($row = mysqli_fetch_assoc($res)) {
+    $initial[] = $row['plainte'];
+  }
+
+  mysqli_stmt_close($stmt);
+
+  return $initial;
 }
+
+// Attempt to fetch plaintes for today
+$initial = getInitialPlaintes($link, $code, $date_sql, $ind_id);
+
+// Fallback if no plaintes for today
+if (empty($initial)) {
+  $sql = "SELECT DISTINCT p.plainte FROM ncds nc LEFT JOIN plaintes p ON nc.value = p.id WHERE nc.client_id = ? AND nc.vitael_id = ? AND nc.date = (SELECT MAX(date) FROM ncds WHERE client_id = ? AND vitael_id = ? AND nc.date = ?) ORDER BY p.plainte ASC";
+
+  $stmt = mysqli_prepare($link, $sql);
+  mysqli_stmt_bind_param($stmt, "sisis", $code, $ind_id, $code, $ind_id, $date_sql);
+  mysqli_stmt_execute($stmt);
+  $res = mysqli_stmt_get_result($stmt);
+
+  while ($row = mysqli_fetch_assoc($res)) {
+    $initial[] = $row['plainte'];
+  }
+}
+
 ?>
 
-<!-- HTML -->
+
+
+
+<!-- HTML Section -->
 <div class="col-md-7 p-3 rounded">
-  <select id="plaintes-select" class="border border-dark rounded" placeholder="Tapez ou sélectionnez…"></select>
+  <select id="plaintes-select" class="border border-dark rounded" placeholder="Tapez ou sélectionnez…">
+    <?php if (!empty($initial)): ?>
+      <?php foreach ($initial as $item): ?>
+        <option value="<?= htmlspecialchars($item) ?>"><?= htmlspecialchars($item) ?></option>
+      <?php endforeach; ?>
+    <?php else: ?>
+      <option disabled>Aucune plainte trouvée</option>
+    <?php endif; ?>
+  </select>
 </div>
 
 <!-- JS -->
@@ -123,9 +160,10 @@ while ($row = mysqli_fetch_assoc($res)) {
   (function() {
     const baseParams = {
       client_id: '<?= addslashes($code) ?>',
-      service: '<?= addslashes($service) ?>'
+      service: '<?= addslashes($service) ?>',
+      date: '<?= addslashes($date_sql)?>'
     };
-
+    // alert('Base params: ' + JSON.stringify(baseParams));
     async function send(mode, comment) {
       const body = new URLSearchParams({
         mode,
@@ -142,6 +180,8 @@ while ($row = mysqli_fetch_assoc($res)) {
       const json = await res.json();
       if (json.status !== 'success') {
         console.error('Error:', json.message);
+      }else{
+        location.reload();
       }
     }
 

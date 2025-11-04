@@ -2,11 +2,26 @@
   background-color: #ccc;
 }
 
-.button {
+.payer-btn {
   border: hidden;
   display: inline-block;
   border-radius: 4px;
   background-color: #096;
+  color: #ffffff;
+  text-align: center;
+  font-size: 10px;
+  padding: 10px;
+  width: auto;
+  transition: all 0.5s;
+  cursor: pointer;
+  margin: 2px;
+}
+
+.print-btn {
+  border: hidden;
+  display: inline-block;
+  background-color: rgb(22, 31, 100);
+  border-radius: 4px;
   color: #ffffff;
   text-align: center;
   font-size: 10px;

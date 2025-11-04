@@ -7,13 +7,13 @@
 	}
 	?>
 	<?php
-	include( __dir__ .'../../link.php');
+	include('../../link.php');
 	ini_set('memory_limit', '5000M');
 	ini_set('max_execution_time', 0);
 	$tdue = 0;
 	function gaby($insu, $code, $date, $cat)
 	{
-		include( __dir__ .'../../link1.php');
+		include('../../link1.php');
 		$tottm = 0;
 		$tot_insured = 0;
 		$tot_not_insured = 0;
@@ -213,14 +213,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <?php include( __dir__ .'../fragments/head.php'); ?>
+  <?php include('../fragments/head.php'); ?>
 </head>
 <body class="bg-gray-50">
   <div class="flex min-h-screen">
-    <?php include( __dir__ .'../fragments/sidebar.php'); ?>
+    <?php include('../fragments/sidebar.php'); ?>
     
     <div class="flex-1 flex flex-col">
-      <?php include( __dir__ .'../fragments/navbar.php'); ?>
+      <?php include('../fragments/navbar.php'); ?>
       
       <main class="flex-1 p-6">
         <div class="max-w-7xl mx-auto">

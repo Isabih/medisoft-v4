@@ -16,9 +16,131 @@
 
     <title>.::MEDICAMENTS</title>
     <?php
+    include(__DIR__ . '/../../link.php');
+    include(__DIR__ . '/../../link1.php');
+
+    session_start();
+    if (!$_SESSION['valid_user']) {
+        header("Location: login.php");
+        exit;
+    }
+
+    if (isset($_POST['p1']) && ($_POST['p2']))//get selected dates
+    {
+        $p1 = $_POST['p1'];
+        $p2 = $_POST['p2'];
+    }
+    function period($p1, $p2)// displays selected dates
+    {
+        echo '<h3>' . $p1 . '_____' . $p2 . '</h3>';
+    }
+    // function caisse($date1, $date2)//show cash  in hands 
+    // {
+    //     include(__DIR__ . '/../../link1.php');
+    //     // echo $date1 . '_____' . $date2;
+    //     $gtotal = 0;
+    //     $products = "SELECT o.unityp, o.quantity 
+    //   FROM orders o
+    //   INNER JOIN receipts r ON o.order_id = r.order_id 
+    //   WHERE o.date BETWEEN '$date1' AND '$date2' AND r.active NOT IN(0,2)";
+    //     $retval = mysqli_query($con, $products);
+    //     if (!$retval) {
+    //         die('Could not get data: ' . mysqli_error($con));
+    //     }
+    //     while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+    //         $total2 = $row['unityp'] * $row['quantity'];
+    //         $gtotal += $total2;
+    //     }
+    //     if ($gtotal > 0)
+    //         echo $gtotal . '  FRW';
+    //     else
+    //         echo 0;
+    //     $t = $gtotal;
+    //     return $_SESSION['tcashier'] = $t;
+    
+    // }// end of show cash  in hands
+    
+    function caisse($date1, $date2)
+    {
+        include(__DIR__ . '/../../link1.php');
+        $gtotal = 0;
+        $products = "SELECT o.unityp, o.quantity 
+      FROM orders o
+      INNER JOIN receipts r ON o.order_id = r.order_id 
+      WHERE o.date BETWEEN '$date1' AND '$date2' AND r.active NOT IN(0,2)";
+        $retval = mysqli_query($con, $products);
+        if (!$retval) {
+            die('Could not get data: ' . mysqli_error($con));
+        }
+        while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+            $gtotal += $row['unityp'] * $row['quantity'];
+        }
+        $_SESSION['tcashier'] = $gtotal;
+        return $gtotal;
+    }
+
+    // 
+    function dette($date1, $date2)
+    {
+        include(__DIR__ . '/../../link1.php');
+        $total_dettes = 0;
+        $query = "SELECT SUM(reste) AS total_dette FROM dettes2 WHERE date BETWEEN '$date1' AND '$date2'";
+        $retval = mysqli_query($con, $query);
+        if (!$retval) {
+            die('Could not get data: ' . mysqli_error($con));
+        }
+        if ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+            $total_dettes = $row['total_dette'] ?? 0;
+        }
+        $_SESSION['tdette'] = $total_dettes;
+        return $total_dettes;
+    }
+
+    function item($p11, $p22, $item) //filter by item
+    {
+        include(__DIR__ . '/../../link1.php');
+
+        $gtotal = 0;
+        $number = 0;
+        $products = "SELECT o.unityp, o.quantity 
+      FROM orders o
+      INNER JOIN receipts r ON o.order_id = r.order_id 
+      WHERE o.date BETWEEN '$p11' AND '$p22' AND r.active NOT IN(0,2)";
+        $retval = mysqli_query($con, $products);
+        if (!$retval) {
+            die('Could not get data: ' . mysqli_error($con));
+        }
+        while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+            $total2 = $row['unityp'] * $row['quantity'];
+            $gtotal += $total2;
+            $number += $row['quantity'];
+        }
+        if ($gtotal > 0)
+            echo '<strong>' . $item . '</strong>(<font color="#FF0000"><strong>' . $number . '</strong></font>):<strong>' . $gtotal . '</strong>  FRW';
+        else
+            echo '0';
+    }// end of filter by item
+    
+
+    // Weekly Income
+    $weeklyQuery = "SELECT DAYOFWEEK(date) AS day, SUM(unitp * qtty) AS total FROM receipt WHERE active = 1 AND YEARWEEK(date, 1) = YEARWEEK(CURDATE(), 1) GROUP BY DAYOFWEEK(date)";
+    $weeklyResult = mysqli_query($con, $weeklyQuery);
+    $weeklyData = array_fill(1, 7, 0);
+    while ($row = mysqli_fetch_assoc($weeklyResult)) {
+        $weeklyData[$row['day']] = $row['total'];
+    }
+
+    // Monthly Income
+    $monthlyQuery = "SELECT MONTH(date) AS month, SUM(unitp * qtty) AS total FROM receipt WHERE active = 1 AND YEAR(date) = YEAR(CURDATE()) GROUP BY MONTH(date)";
+    $monthlyResult = mysqli_query($con, $monthlyQuery);
+    $monthlyData = array_fill(1, 12, 0);
+    while ($row = mysqli_fetch_assoc($monthlyResult)) {
+        $monthlyData[$row['month']] = $row['total'];
+    }
 
 
 
+<<<<<<< HEAD
     session_start();
     if (!$_SESSION['valid_user']) {
         header("Location: login.php");
@@ -66,6 +188,13 @@
     $monthlyData = [10000, 12000, 18000, 15000, 20000, 22000, 25000, 23000, 24000, 26000, 28000, 30000];
     ?>
 
+=======
+    // Get or set default dates
+    $p1 = $_POST['p1'] ?? date('Y-m-01'); // default: start of current month
+    $p2 = $_POST['p2'] ?? date('Y-m-d');  // default: today
+    
+    ?>
+>>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
 
 </head>
 
@@ -90,6 +219,12 @@
             </button>
         </form>
 
+        <!-- <?php
+        $cashInCaisse = caisse($p1, $p2);
+        $debtTotal = dette($p1, $p2);
+        ?> -->
+
+
         <!-- Cards container -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <!-- Total in Caisse card -->
@@ -98,9 +233,9 @@
                     <i class="fas fa-cash-register text-blue-600 text-3xl"></i>
                     <div>
                         <p class="text-sm font-semibold text-blue-700">Total in Caisse</p>
-                        <p class="text-xl font-bold text-blue-900"><?= number_format($_SESSION['tcashier'] ?? 0) ?> FRW
+                        <p class="text-xl font-bold text-blue-900">
+                            <?= $cashInCaisse = caisse($p1, $p2);//number_format($_SESSION['tcashier'] ?? 0) ?> FRW
                         </p>
-                        <!-- <p class="text-xl font-bold text-blue-900">200,000 FRW</p> -->
                     </div>
                 </div>
             </div>
@@ -111,7 +246,8 @@
                     <i class="fas fa-money-bill-wave text-red-600 text-3xl"></i>
                     <div>
                         <p class="text-sm font-semibold text-red-700">Debts</p>
-                        <p class="text-xl font-bold text-red-900"><?= number_format($_SESSION['tdette'] ?? 0) ?> FRW</p>
+                        <p class="text-xl font-bold text-red-900"><?= $debtTotal = dette($p1, $p2); ?> FRW
+                        </p>
                     </div>
                 </div>
             </div>
@@ -123,7 +259,8 @@
                     <div>
                         <p class="text-sm font-semibold text-green-800">TOTAL</p>
                         <p class="text-xl font-bold text-green-900">
-                            <?= number_format(($_SESSION['tcashier'] ?? 0) + ($_SESSION['tdette'] ?? 0)) ?> FRW</p>
+                            <?= $cashInCaisse = caisse($p1, $p2) + $debtTotal = dette($p1, $p2); ?> FRW
+                        </p>
                     </div>
                 </div>
             </div>
@@ -170,12 +307,21 @@
             <?php if (isset($_POST['p11']) && ($_POST['p22'])) {
                 $p11 = $_POST['p11'];
                 $p22 = $_POST['p22']; ?>
+<<<<<<< HEAD
             <div class="text-center mt-2">
                 <a href="analysis.php?p1=<?php echo $p11 ?>&p2=<?php echo $p22 ?>" target="_blank"
                     class="inline-block bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-1 rounded shadow text-sm">
                     <i class="fas fa-chart-line mr-1"></i> Details
                 </a>
             </div>
+=======
+                <div class="text-center mt-2">
+                    <a href="analysis.php?p1=<?php echo $p11 ?>&p2=<?php echo $p22 ?>" target="_blank"
+                        class="inline-block bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-1 rounded shadow text-sm">
+                        <i class="fas fa-chart-line mr-1"></i> Details
+                    </a>
+                </div>
+>>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
             <?php } ?>
         </div>
 
@@ -226,79 +372,80 @@
     </div>
 
     <script>
-    // Income Overview
-    const incomeCtx = document.getElementById('incomeChart').getContext('2d');
-    new Chart(incomeCtx, {
-        type: 'bar',
-        data: {
-            labels: ['Caisse', 'Debts'],
-            datasets: [{
-                label: 'Amount in FRW',
-                data: [<?= $_SESSION['tcashier'] ?? 0 ?>, <?= $_SESSION['tdette'] ?? 0 ?>],
-                backgroundColor: ['#3b82f6', '#ef4444'],
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                title: {
-                    display: true,
-                    text: 'Income Overview'
+        const ctx = document.getElementById('incomeChart').getContext('2d');
+        const incomeChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Caisse', 'Debts'],
+                datasets: [{
+                    label: 'Amount in FRW',
+                    data: [<?= $_SESSION['tcashier'] ?? 0 ?>, <?= $_SESSION['tdette'] ?? 0 ?>],
+                    backgroundColor: ['#3b82f6', '#ef4444'],
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    title: {
+                        display: true,
+                        text: 'Income Overview'
+                    }
                 }
-            }
-        }
-    });
+            },
+        });
 
-    // Weekly Income
-    const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
-    new Chart(weeklyCtx, {
-        type: 'line',
-        data: {
-            labels: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-            datasets: [{
-                label: 'Weekly Income (FRW)',
-                data: <?= json_encode(array_values($weeklyData)) ?>,
-                borderColor: '#6366f1',
-                backgroundColor: 'rgba(99, 102, 241, 0.2)',
-                fill: true,
-                tension: 0.4
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                title: {
-                    display: true,
-                    text: 'Weekly Income (Current Week)'
+        // Weekly Income
+        const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+        new Chart(weeklyCtx, {
+            type: 'line',
+            data: {
+                labels: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+                datasets: [{
+                    label: 'Weekly Income (FRW)',
+                    data: <?= json_encode(array_values($weeklyData)) ?>,
+                    borderColor: '#6366f1',
+                    backgroundColor: 'rgba(99, 102, 241, 0.2)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Weekly Income (Current Week)'
+                    }
                 }
             }
-        }
-    });
+        });
 
-    // Monthly Income
-    const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
-    new Chart(monthlyCtx, {
-        type: 'bar',
-        data: {
-            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-            datasets: [{
-                label: 'Monthly Income (FRW)',
-                data: <?= json_encode(array_values($monthlyData)) ?>,
-                backgroundColor: '#3b82f6'
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                title: {
-                    display: true,
-                    text: 'Monthly Income (Current Year)'
+        // Monthly Income
+        const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+        new Chart(monthlyCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    label: 'Monthly Income (FRW)',
+                    data: <?= json_encode(array_values($monthlyData)) ?>,
+                    backgroundColor: '#3b82f6'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Monthly Income (Current Year)'
+                    }
                 }
             }
-        }
-    });
+        });
     </script>
-
 
 </body>
 

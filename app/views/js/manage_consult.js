@@ -501,3 +501,5 @@ function insertValueAmb(amb) {
   document.getElementById("insured_amb").value = amb.insured;
   document.getElementById("searchResultsAmb").style.display = "none";
 }
+// tabs switch
+ 

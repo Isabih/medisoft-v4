@@ -13,7 +13,7 @@ $service = htmlspecialchars($_GET['service']) ?? ''; // Escape special character
 $perc = htmlspecialchars($_GET['percentage']) ?? 0; // Escape special characters
 $cat = $_GET['cat'] ?? 0; // Escape special characters
 $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special characters
-
+$user = $_SESSION['user_id'];
 $paid = 0;
 if (isset($_POST['paid'])) {
 	$paid = 1;
@@ -31,65 +31,70 @@ if (isset($_POST['paid'])) {
 <body style="overflow-x:hidden;">
 
 	<!-- Hidden Inputs for JS -->
-	<input type="text" id="code" value="<?php echo $client_id; ?>" />
-	<input type="text" id="date" value="<?php echo $date; ?>" hidden />
+	<input type="hidden" id="code" value="<?php echo $client_id; ?>" />
+	<input type="hidden" id="date" value="<?php echo $date; ?>" />
 	<input type="text" id="insu" value="<?php echo $insu; ?>" hidden />
-	<input type="text" id="service" value="<?php echo $service; ?>" hidden />
-	<input type="hidden" id="percentage" value="<?php echo $perc; ?>" />
-	<input type="hidden" id="categorie" value="<?php echo $cat; ?>" tyle="display: none; position: absolute; left: 247px; top: -23px;" />
+	<input type="text" id="userId" value="<?php echo $user; ?>" hidden />
+	<input type="text" id="service" value="17" hidden />
+	<input type="hidden" id="tm_type" value="TM" />
+	<input type="hidden" id="tm_item" value="TM-<?php echo $insu; ?>" />
+	<input type="text" id="categorie" value="<?php echo $cat; ?>" tyle="display: none; position: absolute; left: 247px; top: -23px;" />
 
-	<button id="printBtn" class="button" style="display: none; position: absolute; left: 267px; top: 3px;" onclick="printDiv('printMe')">Print</button>
+	<button id="printBtn" class="payer-btn button" style="display: none; position: absolute; left: 267px; top: 3px;" onclick="printDiv('printMe')">Print</button>
 
-	<button type="button" id="payerBtn" onclick="printDiv('printMe')" class="button" style="position: absolute; left: 267px; top: 3px;">
+	<button type="button" id="payerBtn" class="print-btn button" style="position: absolute; left: 267px; top: 3px;">
 		<span>PAYER</span>
 	</button>
 
 
 	<div class="printme" id="printMe" style="position: fixed; background-color:#FFF; overflow: auto; height: 220px; box-shadow:0px 0px 10px 0px; width: 230px; top: 1px; border:solid 3px <?php echo $borderColor; ?>; left:10px; font-size: 10px; padding: 10px;">
-		<div id="receipt">
-			<div class="center">
-				REPUBLIC OF RWANDA<br>
-				MINISTRY OF HEALTH<br>
-				<?php echo strtoupper($district); ?> DISTRICT<br>
-				<?php echo strtoupper($hc); ?> HC<br>
+		<div id="receipt" style="margin: auto; text-align: center;">
+			<font size="-2" face="Tahoma, Geneva, sans-serif">
+				<div class="center">
+
+					REPUBLIC OF RWANDA<br>
+					MINISTRY OF HEALTH<br>
+					<?php echo strtoupper($district); ?> DISTRICT<br>
+					<?php echo strtoupper($hc); ?> HC<br>
+					<hr>
+					RECEIPT #: <?php echo $no; ?><br>
+					CLIENT (#:<?php echo $client_id; ?>)<br>
+					INSURANCE (#:<?php echo $insu; ?>)<br>
+					<strong><?php echo $name; ?></strong><br>
+					<hr>
+				</div>
+
+				<table>
+					<tbody id="orders-body">
+						<!-- Orders inserted by JS -->
+					</tbody>
+				</table>
 				<hr>
-				RECEIPT #: <?php echo $no; ?><br>
-				CLIENT (#:<?php echo $client_id; ?>)<br>
-				INSURANCE (#:<?php echo $insu; ?>)<br>
-				<strong><?php echo $name; ?></strong><br>
-				<hr>
-			</div>
 
-			<table>
-				<tbody id="orders-body">
-					<!-- Orders inserted by JS -->
-				</tbody>
-			</table>
-			<hr>
-
-			<div>
-				<div><strong>TOTAL:</strong> <span class="right" id="total-amount">0 RWF</span></div>
-				<div><strong>TM-Ambulance:</strong> <span id="tm-ambulance-amount">0 RWF</span></div>
-
-				<?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
-					<div><strong>Total (insured):</strong> <span id="total-insured">0 RWF</span></div>
-					<div><strong>Total (not insured):</strong> <span id="total-not-insured">0 RWF</span></div>
+				<div>
+					<div><strong>TOTAL:</strong> <span class="right" id="total-amount">0 RWF</span></div>
+					<div><strong>TM-Ambulance:</strong> <span id="tm-ambulance-amount">0 RWF</span></div>
 					<div><strong>TM:</strong> <span id="tm-amount">0</span></div>
-					<div><strong>TOTAL DUE:</strong> <span id="tot-due-amount">0 RWF</span></div>
-				<?php endif; ?>
-			</div>
+					<?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
+						<div><strong>Total (insured):</strong> <span id="total-insured">0 RWF</span></div>
+						<div><strong>Total (not insured):</strong> <span id="total-not-insured">0 RWF</span></div>
+						<div><strong>TOTAL DUE:</strong> <span id="tot-due-amount">0 RWF</span></div>
+					<?php endif; ?>
+				</div>
 
-			<hr>
-			Date: <?php echo date('d/m/Y') . ' @ ' . date('H:i:s'); ?><br>
-			By: <?php echo $_SESSION['name']; ?><br>
+				<hr>
+				Date: <?php echo date('d/m/Y') . ' @ ' . date('H:i:s'); ?>&nbsp;&nbsp;
+				By: <?php echo $_SESSION['name']; ?><br>
+			</font>
 		</div>
 	</div>
 	<script>
 		const base_url = "<?= BASE_URL ?>";
+
 		document.addEventListener("DOMContentLoaded", () => {
-			const payerBtn = document.getElementById("payerBtn");
 			const printBtn = document.getElementById("printBtn");
 			const receiptBox = document.getElementById("printMe");
+			const payerBtn = document.getElementById("payerBtn");
 
 			if (!payerBtn) {
 				console.error("❌ payerBtn not found in DOM");
@@ -100,89 +105,87 @@ if (isset($_POST['paid'])) {
 				event.preventDefault();
 				console.log("✅ Payer button clicked");
 
-				const client_id = document.getElementById("code")?.value;
-				const receipt_date = document.getElementById("date")?.value;
-				const insu = document.getElementById("insu")?.value;
-				const cat = document.getElementById("categorie")?.value;
+				const client_id = document.getElementById("code")?.value?.trim();
+				const receipt_date = document.getElementById("date")?.value?.trim();
+				const insu = document.getElementById("insu")?.value?.trim();
+				const cat = document.getElementById("categorie")?.value?.trim();
+				const service = document.getElementById("service")?.value?.trim();
+				const user = document.getElementById("userId")?.value?.trim();
+				const tm_type = document.getElementById("tm_type")?.value?.trim();
+				const tm_item = document.getElementById("tm_item")?.value?.trim();
+				const tmAmount = document.getElementById("tm-amount").textContent.trim();
+				const tmValue = parseInt(tmAmount, 10) || 0;
 
-				if (!client_id || !receipt_date || !insu || !cat) {
-					console.log("❌ Missing required fields.");
+				const tmAmb = document.getElementById("tm-ambulance-amount").textContent.trim();
+				const tmAmbValue = parseInt(tmAmb, 10) || 0;
+
+
+				if (!client_id || !receipt_date || !service || !user || !insu || cat === undefined) {
+					alert("Missing required information.");
 					return;
 				}
 
-				const payload = {
-					client_id: client_id,
-					receipt_date: receipt_date,
-					all: 1,
-				};
+				const formData = new URLSearchParams({
+					client_id,
+					insu,
+					date: receipt_date,
+					service,
+					user,
+					tm_type,
+					tm_item,
+					unityp: tmValue,
+					ambulance: tmAmbValue,
+					cat
+				}).toString();
+				// alert("🧾 Sending data to API: " + formData);
+				// console.log("🧾 Sending data to API:", formData);
 
 				try {
-					const response = await fetch(
-						base_url +"../app/api/insert_receipt.php", {
-							method: "POST",
-							headers: {
-								"Content-Type": "application/json"
-							},
-							body: JSON.stringify(payload),
-						});
+					const response = await fetch(`${base_url}app/api/insert_tm_and_receipt.php`, {
+						method: "POST",
+						headers: {
+							"Content-Type": "application/x-www-form-urlencoded"
+						},
+						body: formData
+					});
 
 					const result = await response.json();
-					console.log("📦 Response from insert_receipt.php:", result);
+					console.log("🧾 Combined API response:", result);
 
 					if (result.status === "success") {
-						console.log("✅ Receipt inserted, updating UI...");
-
-						// ✅ Show the Print button
-						if (printBtn) {
-							printBtn.style.display = "inline-block";
-						}
-
-						// ✅ Update the PAYER button
-						payerBtn.textContent = "PRINT";
-						payerBtn.classList.remove("btn-primary");
-						payerBtn.classList.add("btn-success");
-
-						if (receiptBox) {
-							receiptBox.style.border = "3px solid green";
-						}
-
-						// ✅ Refresh this page (assuming it's in an iframe)
-						if (window.self !== window.top) {
-							// inside an iframe
-							location.reload(); // reload only this iframe
-						}
-
-						// Optional call to update content
-						if (typeof fetchOrders === 'function') {
-							fetchOrders(client_id, receipt_date, insu, cat);
-						}
+						// Enable print UI
+						payerBtn.style.display = "none";
+						printBtn.style.display = "inline-block";
+						if (receiptBox) receiptBox.style.border = "3px solid green";
 					} else {
-						console.warn("❌ Insert failed:", result.message);
+						alert("❌ Failed: " + result.message);
 					}
-				} catch (error) {
-					console.error("❌ Error sending data to insert_receipt.php:", error);
+				} catch (err) {
+					console.error("❌ Error:", err);
+					alert("An unexpected error occurred while processing.");
 				}
 			});
 
-			// ✅ Handle actual print when clicking the separate Print button
-			if (printBtn) {
-				// printBtn.addEventListener("click", () => {
-				// 	printDiv('printMe');
-				// });
-			}
+			// Only trigger print when user clicks "PRINT"
+			printBtn.addEventListener("click", () => {
+				printDiv("printMe");
+			});
 		});
 
-		// Printing function
 		function printDiv(divId) {
 			const printContents = document.getElementById(divId).innerHTML;
 			const originalContents = document.body.innerHTML;
+
 			document.body.innerHTML = printContents;
+
+			window.onafterprint = function() {
+				document.body.innerHTML = originalContents;
+				location.reload(); // Refresh page after print
+			};
+
 			window.print();
-			document.body.innerHTML = originalContents;
-			location.reload(); // Reload the iframe after printing (optional)
 		}
 	</script>
-
 
 	<script src="../../app/views/js/manage_orders_details.js"></script>
 </body>

@@ -1,3 +1,4 @@
+
 <!-- <div id="historyPopup" class="modal" style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 80%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);"> -->
 <div id="ncds_followup" class="modal"
 	style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
@@ -7,7 +8,9 @@
 		<div class="modal-content">
 			<div class="modal-header">
 				<div class="p-1 bd-highlight">
-					<b>CODE</b>:&nbsp;<font color="salmon" size=+1><?= $data['client_id']; ?></font>
+					<b>CODE</b>:&nbsp;<font color="salmon" size=+1><?php
+					echo $client_id = $data['client_id']; 
+					 ?></font>
 				</div>
 				<div class="p-1 bd-highlight">
 					<b>UPID</b>:&nbsp;<font color="black" size=+1><?= $data['upid']; ?></font>
@@ -20,7 +23,7 @@
 					&nbsp;<b>AGE</b>&nbsp;:&nbsp;
 					<font color=salmon size=+1>
 						<?php
-						include __DIR__ . '/../link2.php';
+						include '../../link2.php';
 
 						if ($years < 1 && $mons < 1) {
 							echo $days . ' days';
@@ -62,8 +65,7 @@
 								<div class="p-1 bd-highlight">
 									&nbsp;<b>Date d'admission</b>&nbsp;:&nbsp;<?= $date; ?>
 								</div>
-								<?php require_once __DIR__ . '/vitals.php';
-								?>
+								<?php require_once __DIR__ . '/vitals.php';?>
 								<div class="p-1 bd-highlight">
 									&nbsp;<b>Mode d'admission</b>&nbsp;:&nbsp; <?= $vitals['Mode'] ?? 'N/A'; ?></td>
 
@@ -96,16 +98,16 @@
 											&nbsp;<b>Poids</b>&nbsp;:&nbsp;<?= $vitals['Poids'] ?? 'N/A'; ?>
 										</div>
 										<div class="p-1 bd-highlight">
-											&nbsp;<b>BMI</b>&nbsp;:&nbsp;<?= $vitals['BMI'] ?? 'N/A'; ?>
+											&nbsp;<b>BMI</b>&nbsp;:&nbsp;<?= $pressureVitals['BMI'] ?? 'N/A'; ?>
 										</div>
 										<div class="p-1 bd-highlight">
-											&nbsp;<b>Height</b>&nbsp;:&nbsp;<?= $vitals['Height'] ?? 'N/A'; ?>
+											&nbsp;<b>Height</b>&nbsp;:&nbsp;<?= $pressureVitals['Height'] ?? 'N/A'; ?>
 										</div>
 
 										<div class="p-1 bd-highlight">
 											<b>TA (Pressure/Rate)</b> :
 											<span style="border-bottom: 1px solid #000;">
-												<?= $vitals['Systolic'] . '/' . $vitals['Diastolic'] ?? 'N/A'; ?>
+												<?= $pressureVitals['Systolic'] . '/' . $pressureVitals['Diastolic'] ?? 'N/A'; ?>
 											</span> <br>
 											<?= $vitals['Rate'] ?? 'N/A'; ?> bpm
 										</div>
@@ -113,30 +115,37 @@
 									<div class="ml-4" style="width: 50%;">
 										<div class="p-1 bd-highlight">
 											&nbsp;<b>Creatinine</b>&nbsp;:&nbsp;
-											<?= $labResults[296] ?? 'Not Done'; ?>
+								          <?php
+											$flatLabResults = $dataDecoded['flat_lab_results'] ?? [];
+											?>
+
+
+											<?= $flatLabResults['creatinine'] ?? 'Not Done'; ?><br>
 										</div>
+
 										<div class="p-1 bd-highlight">
 											&nbsp;<b>Proteinuries</b>&nbsp;:&nbsp;
-											<?= $labResults[243] ?? 'Not Done'; ?>
+											<?= $flatLabResults['proteinuries'] ?? 'Not Done'; ?>
 										</div>
+
 										<div class="p-1 bd-highlight d-flex flex-row">
 											&nbsp;<b>HIV status</b>&nbsp;:
 											<div>
 												&nbsp;<span style="border-bottom: 1px solid #000;">
-													<?= $labResults[119] ?? 'Not Done'; ?>
+													<?= $flatLabResults['hiv'] ?? 'Not Done'; ?>
 												</span><br>
 												<?= $date; ?>
 											</div>
 										</div>
 									</div>
 
+
 								</div>
 							</fieldset>
 							<fieldset class="col-md-4 border border-warning rounded m-1" style="font-size:16px;">
 								<legend class="text-info" style="font-size:medium;">Treatment</legend>
 								<div class="p-1 bd-highlight">
-									&nbsp;<b>Date de debut du 1er Treatment</b>&nbsp;:&nbsp;<?= '2024-03-28'; //$date; 
-																																					?>
+									&nbsp;<b>Date de debut du 1er Treatment</b>&nbsp;:&nbsp;<?= $date;?>
 								</div>
 								<h4 class="p-2 bold">Substitution</h4>
 								<div class="p-1 bd-highlight">
@@ -144,8 +153,7 @@
 									&nbsp;<b>1ere: Raison</b> (<font color=blue>
 										<?= $vitals['Raison'] ?? 'N/A'; ?>
 									</font>
-									),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '2025-03-28'; //$date;
-																												?>
+									),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date;?>
 								</div>
 								<div class="p-1 bd-highlight">
 									&nbsp;<b>2ere: Raison</b> (<font color=blue>-</font>
@@ -165,16 +173,35 @@
 					<nav>
 						<div class="nav nav-tabs mx-4" id="nav-tab" role="tablist">
 							<?php
+<<<<<<< HEAD
 							$diagnoses = getClientsWithDiagnosis($link, $data['client_id']);
 							?>
 
 							<?php if (in_array('Diabetes', $diagnoses)) : ?>
 								<button class="nav-link border border-info mr-1 active custom-hover" id="nav-diabete-tab"
+=======
+							$diagnoses = getClientsWithDiagnosis($link, $client_id);
+							?>
+
+							<?php foreach ($diagnoses as $diag) : if ($diag === 'Asthma'):?>
+								<button class="nav-link border border-info mr-1 custom-hover" id="nav-asthma-tab"
+									data-bs-toggle="tab" data-bs-target="#nav-asthma" type="button" role="tab"
+									aria-controls="nav-asthma" aria-selected="false"
+									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
+									<?= $diag ?>
+								</button>&nbsp;
+							<?php endif; endforeach; ?>
+							<?php foreach ($diagnoses as $diag) : if ($diag === 'Diabetes'):?>
+
+							<?php //if (in_array('Diabetes', $diagnoses)) : ?>
+								<button class="nav-link border border-info mr-1 custom-hover" id="nav-diabete-tab"
+>>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
 									data-bs-toggle="tab" data-bs-target="#nav-diabete" type="button" role="tab"
 									aria-controls="nav-diabete" aria-selected="true"
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 									<?= substr('DIABETE', 0, 7); ?>
 								</button>&nbsp;
+<<<<<<< HEAD
 							<?php endif; ?>
 
 							<?php if (in_array('Asthma', $diagnoses)) : ?>
@@ -187,22 +214,39 @@
 							<?php endif; ?>
 
 							<?php if (in_array('Heart Failure', $diagnoses)) : ?>
+=======
+							<?php endif; endforeach; ?>
+							<?php foreach ($diagnoses as $diag) : if ($diag === 'Heart Failure'):?>
+							
+							<?php //if (in_array('Heart Failure', $diagnoses)) : ?>
+>>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
 								<button class="nav-link border border-info mr-1" id="nav-heart-failure-tab"
 									data-bs-toggle="tab" data-bs-target="#nav-heart-failure" type="button" role="tab"
 									aria-controls="nav-heart-failure" aria-selected="false"
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 									<?= substr('HEART FAILURE', 0, 13); ?>
 								</button>&nbsp;
+<<<<<<< HEAD
 							<?php endif; ?>
 
 							<?php if (in_array('Hypertension', $diagnoses)) : ?>
+=======
+							<?php endif; endforeach; ?>
+							<?php foreach ($diagnoses as $diag) : if ($diag === 'Hypertension'):?>
+
+							<?php //if (in_array('Hypertension', $diagnoses)) : ?>
+>>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
 								<button class="nav-link border border-info mr-1" id="nav-hypertansion-tab"
 									data-bs-toggle="tab" data-bs-target="#nav-hypertansion" type="button" role="tab"
 									aria-controls="nav-hypertansion" aria-selected="false"
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 									<?= substr('HYPERTANSION', 0, 12); ?>
 								</button>&nbsp;
+<<<<<<< HEAD
 							<?php endif; ?>
+=======
+							<?php endif; endforeach; ?>
+>>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
 
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 							<button class="btn btn-secondary m-1"
@@ -213,22 +257,22 @@
 								onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">2024</button>
 							<button class="btn btn-info m-1"
 								onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">2025</button>
-
-
+						</div>
 					</nav>
 				</div>
 
 				<br>
 				<div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent"
-					style="height: 300px; background:#d0e4fe;">
-					<div class="tab-pane fade show active mx-2 m-3" id="nav-diabete" role="tabpanel"
+					style="height: 300px; background:#d0e4fe;overflow-y: auto;">
+					<div class="tab-pane fade show mx-2 m-3" id="nav-diabete" role="tabpanel"
 						aria-labelledby="nav-diabete-tab">
 						<div class="col-md-12">
-							<?php include __DIR__ . '/diabetes-table.php' ?>
+							<?php include 'diabetes-table.php' ?>
 						</div>
 					</div>
 					<div class="tab-pane fade mx-2 m-3" id="nav-asthma" role="tabpanel"
 						aria-labelledby="nav-asthma-tab">
+<<<<<<< HEAD
 						<table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
 							<tr>
 								<th colspan="18" style="text-align:center;">ASTHMA<?php echo $como = 1; ?></th>
@@ -301,189 +345,20 @@
 								<?php endfor; ?>
 
 						</table>
+=======
+						<?php include 'asthma-table.php' ?>
+>>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
 					</div>
 					<div class="tab-pane fade mx-2 m-3" id="nav-heart-failure" role="tabpanel"
 						aria-labelledby="nav-heart-failure-tab">
-						<table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
-							<tr>
-								<th colspan="18" style="text-align:center;">HEART FAILURE</th>
-							</tr>
-							<tr style="font-size: small;">
-								<td>Mois 0 <br> Month 0 </td>
-								<td>Mois 1 <br> Month 1 </td>
-								<td>Mois 2 <br> Month 2 </td>
-								<td>Mois 3 <br> Month 3 </td>
-								<td>Mois 4 <br> Month 4 </td>
-								<td>Mois 5 <br> Month 5 </td>
-								<td colspan="2" style="background: #EFEFEF; text-align: center;">Mois 6 <br> Month 6
-								</td>
-								<td>Mois 7 <br> Month 7 </td>
-								<td>Mois 8 <br> Month 8 </td>
-								<td>Mois 9 <br> Month 9 </td>
-								<td>Mois 10 <br> Month 10 </td>
-								<td>Mois 11 <br> Month 11 </td>
-								<td colspan="3" style="text-align: center; background: #EFEFEF;">Mois 12 <br> Month 12
-								</td>
-							</tr>
-							<tr style="font-size: small;">
-								<td>TA/NYHA <br> /TTT</td>
-								<td>TA/NYHA <br> /TTT</td>
-								<td>TA/NYHA <br> /TTT</td>
-								<td>TA/NYHA <br> /TTT</td>
-								<td>TA/NYHA <br> /TTT</td>
-								<td>TA/NYHA <br> /TTT</td>
-								<td>TA/NYHA<br>/TTT</td>
-								<td>Proteinurie</td>
-								<td>TA/NYHA <br> /TTT</td>
-								<td>TA/NYHA <br> /TTT</td>
-								<td>TA/NYHA <br> /TTT</td>
-								<td>TA/NYHA <br> /TTT</td>
-								<td>TA/NYHA <br> /TTT</td>
-								<td>TA/NYHA <br> /TTT</td>
-								<td>Creatinine</td>
-								<td>Proteinurie</td>
-							</tr>
-							<tr style="font-size: medium;">
-								<td><?= $vitals['Systolic'] . '/' . $vitals['Diastolic'] ?? 'N/A'; ?>
-
-								</td>
-								<?php for ($m = 1; $m <= 6; $m++): ?>
-									<td>
-										<?php
-										$sys = $monthlyPressure[$m]['Systolic'] ?? null;
-										$dia = $monthlyPressure[$m]['Diastolic'] ?? null;
-
-										if ($sys || $dia) {
-											echo ($sys ?? '?') . '/' . ($dia ?? '?');
-										} else {
-											echo '&nbsp;';
-										}
-										?>
-									</td>
-								<?php endfor; ?>
-								<td rowspan="2"></td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td rowspan="2">&nbsp;</td>
-								<td rowspan="2">&nbsp;</td>
-							</tr>
-							<tr style="font-size: medium;">
-								<td><?= '1AB' ?? 'N/A'; ?> </td>
-								<?php for ($m = 1; $m <= 12; $m++): ?>
-									<td>
-										<?= !empty($monthlyTTT[$m]['value_3']) ? htmlspecialchars(implode(', ', $monthlyTTT[$m]['value_3'])) : ''; ?>
-									</td>
-								<?php endfor; ?>
-							</tr>
-
-						</table>
+						<?php include 'heart-failure-table.php' ?>
+						
 					</div>
 					<div class="tab-pane fade mx-2 m-3" id="nav-hypertansion" role="tabpanel"
 						aria-labelledby="nav-hypertansion-tab">
-						<table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
-							<tr>
-								<th colspan="18" style="text-align:center;">HYPERTANSION</th>
-							</tr>
-							<tr style="font-size: small;">
-								<!-- <td>Mois 0 <br> Month 0 </td> -->
-								<td>Mois 1 <br> Month 1 </td>
-								<td>Mois 2 <br> Month 2 </td>
-								<td>Mois 3 <br> Month 3 </td>
-								<td>Mois 4 <br> Month 4 </td>
-								<td>Mois 5 <br> Month 5 </td>
-								<td colspan="2" style="background: #EFEFEF;">Mois 6 <br> Month 6 </td>
-								<td>Mois 7 <br> Month 7 </td>
-								<td>Mois 8 <br> Month 8 </td>
-								<td>Mois 9 <br> Month 9 </td>
-								<td>Mois 10 <br> Month 10 </td>
-								<td>Mois 11 <br> Month 11 </td>
-								<td colspan="4" style="text-align: center; background: #EFEFEF;">Mois 12 <br> Month 12
-								</td>
-							</tr>
-							<tr style="font-size: small;">
-								<td>TA <br> /TTT</td>
-								<td>TA <br> /TTT</td>
-								<td>TA <br> /TTT</td>
-								<td>TA <br> /TTT</td>
-								<td>TA <br> /TTT</td>
-								<td>TA <br> /TTT</td>
-								<td>TA/TTT</td>
-								<td>Proteinurie</td>
-								<td>TA <br> /TTT</td>
-								<td>TA <br> /TTT</td>
-								<td>TA <br> /TTT</td>
-								<td>TA <br> /TTT</td>
-								<td>TA <br> /TTT</td>
-								<td>TA/TTT</td>
-								<td>Creatinine</td>
-								<td>Proteinurie</td>
-								<td>Fond d'Oeil</td>
-							</tr>
-							<tr style="font-size: medium;">
-								<!-- <td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td> -->
-								<?php for ($m = 1; $m <= 6; $m++): ?>
-									<td>
-										<?php
-										$sys = $monthlyPressure[$m]['Systolic'] ?? null;
-										$dia = $monthlyPressure[$m]['Diastolic'] ?? null;
+						<?php include 'hypertension-table.php' ?>
 
-										if ($sys || $dia) {
-											echo ($sys ?? '?') . '/' . ($dia ?? '?');
-										} else {
-											echo '&nbsp;';
-										}
-										?>
-									</td>
-								<?php endfor; ?>
-
-
-
-
-								<td rowspan="2"></td>
-								<?php for ($m = 7; $m <= 12; $m++): ?>
-									<td>
-										<?php
-										$sys = $monthlyPressure[$m]['Systolic'] ?? null;
-										$dia = $monthlyPressure[$m]['Diastolic'] ?? null;
-
-										if ($sys || $dia) {
-											echo ($sys ?? '?') . '/' . ($dia ?? '?');
-										} else {
-											echo '&nbsp;';
-										}
-										?>
-									</td>
-								<?php endfor; ?>
-								<td rowspan="2">&nbsp;</td>
-								<td rowspan="2">&nbsp;</td>
-								<td rowspan="2"></td>
-							</tr>
-							<tr style="font-size: medium;">
-								<td><?= '6A' ?? 'N/A'; ?> </td>
-								<td><?= '6A' ?? 'N/A'; ?> </td>
-								<td><?= '6A' ?? 'N/A'; ?> </td>
-								<td><?= '1A,6A' ?? 'N/A'; ?> </td>
-								<td><?= '1A,6A' ?? 'N/A'; ?> </td>
-								<td></td>
-								<td></td>
-								<td></td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-							</tr>
-
-						</table>
+						
 					</div>
 
 				</div>

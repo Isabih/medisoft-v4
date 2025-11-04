@@ -1,110 +1,179 @@
 <?php
 // diabetes-table.php
 session_start();
-include __DIR__ . '/../link.php';
+include '../link.php';
 
-$client_id = $_GET['client_id'] ?? '';
-// Prepare an array for calendar-month BG values (1 = Jan, …, 12 = Dec)
-$bgByMonth = array_fill(1, 12, '');
-if ($client_id) {
-  $stmt = mysqli_prepare($link, "
-        SELECT `date`, `value` FROM ncds WHERE client_id = ?  AND vitael_id = 13  ORDER BY `date` ASC ");
-  mysqli_stmt_bind_param($stmt, 's', $client_id);
-  mysqli_stmt_execute($stmt);
-  mysqli_stmt_bind_result($stmt, $dDate, $dValue);
-  while (mysqli_stmt_fetch($stmt)) {
-    $m = (int)date('n', strtotime($dDate));  // month 1–12
-    $bgByMonth[$m] = $dValue;                // keep latest per month
-  }
-  mysqli_stmt_close($stmt);
+function renderTTTCell($data, $m) {
+    if (!empty($data[$m]['value_2'])) {
+        $unique = array_unique($data[$m]['value_2']);
+        return htmlspecialchars(implode(', ', $unique));
+    }
+    return '<span style="color:#ccc;">-</span>';
+}
+
+function renderBP($data) {
+    if (
+        isset($data['diagnosis_value'], $data['systolic'], $data['diastolic']) &&
+        $data['diagnosis_value'] === 2 &&
+        is_numeric($data['systolic']) && is_numeric($data['diastolic'])
+    ) {
+        return htmlspecialchars($data['systolic'] . '/' . $data['diastolic']);
+    }
+    return '<span style="color:#ccc;">-</span>';
+}
+
+$finalMonthlyTTT = [];
+
+if (!empty($client_id)) {
+    $stmt = mysqli_prepare($link, "
+        SELECT m19.mois, m19.value, CAST(m26.ttt AS UNSIGNED), p.ncds
+        FROM ncds m19
+        LEFT JOIN ncds m26 ON m19.client_id = m26.client_id AND m26.vitael_id = 26
+        LEFT JOIN products p ON CAST(m26.ttt AS UNSIGNED) = p.prod_id
+        WHERE m19.client_id = ?
+          AND m19.vitael_id = 19
+          AND m19.value = 2
+          AND m19.mois BETWEEN 0 AND 36
+        ORDER BY m19.mois
+    ");
+    mysqli_stmt_bind_param($stmt, 's', $client_id);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_bind_result($stmt, $mois, $value, $prodId, $ncds);
+
+    while (mysqli_stmt_fetch($stmt)) {
+        $m = (int)$mois;
+        if ($ncds) {
+            $finalMonthlyTTT[$m]['value_2'][] = $ncds;
+        }
+    }
+    mysqli_stmt_close($stmt);
 }
 ?>
+
+<?php
+// ✅ Helper function to safely get lab values by exam name or ID
+function getLabValue(array $labs, array $keys): string {
+    foreach ($keys as $key) {
+        if (isset($labs[$key])) {
+            error_log("🧪 Found lab result for key '$key': " . print_r($labs[$key], true));
+            return htmlspecialchars($labs[$key]);
+        } else {
+            error_log("❌ Missing lab result for key '$key'");
+        }
+    }
+    error_log("⚠️ No matching lab keys found. Returning '-'");
+    return '-';
+}
+?>
+
+
+
 <table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
+  <tr><th colspan="37" style="text-align:center;">DIABETES</th></tr>
+
+  <!-- Header row -->
+  <tr style="font-size: small;">
+    <?php for ($m = 0; $m <= 36; $m++): ?>
+      <?php 
+        $colspan = 1;
+        $label = "Month $m";
+        $style = 'text-align: center; font-weight: bold;';
+        $bg = '';
+
+        if ($m === 0) {
+            $bg = '#e0e0e0';
+        } elseif ($m % 12 === 0) {
+            $colspan = 5; $bg = '#f0f0f0';
+        } elseif ($m % 6 === 0) {
+            $colspan = 3; $bg = '#f0f0f0';
+        } elseif ($m % 3 === 0) {
+            $colspan = 2; $bg = '#f0f0f0';
+        }
+
+        echo "<td colspan=\"$colspan\" style=\"$style background-color: $bg;\">$label</td>";
+      ?>
+    <?php endfor; ?>
+  </tr>
+
+  <!-- Sub-header (BG / TTT, HbA1C, etc.) -->
+  <tr style="font-size: small;">
+    <?php for ($m = 0; $m <= 36; $m++): ?>
+      <?php
+        if ($m === 0) {
+            echo "<td>BG <br>/ TTT</td>";
+        } elseif ($m % 12 === 0) {
+            echo "<td>BG <br>/ TTT</td><td>HbA1C</td><td>Creatinine</td><td>Proteinurie</td><td>Fond d'Oeil</td>";
+        } elseif ($m % 6 === 0) {
+            echo "<td>HbA1C</td><td>BG <br>/ TTT</td><td>Proteinurie</td>";
+        } elseif ($m % 3 === 0) {
+            echo "<td>HbA1C</td><td>BG <br>/ TTT</td>";
+        } else {
+            echo "<td>BG <br>/ TTT</td>";
+        }
+      ?>
+    <?php endfor; ?>
+  </tr>
+
+  <!-- Blood pressure and lab results -->
   <tr>
-    <th colspan="18" style="text-align:center;">DIABETE</th>
-  </tr>
-  <tr style="font-size: small;">
-    <td>Mois 0 <br> Month 0 </td>
-    <td>Mois 1 <br> Month 1 </td>
-    <td>Mois 2 <br> Month 2 </td>
-    <td colspan="2" style="background: #EFEFEF; text-align: center;">Mois 3 <br> Month 3 </td>
-    <td>Mois 4 <br> Month 4 </td>
-    <td>Mois 5 <br> Month 5 </td>
-    <td colspan="3" style="background: #EFEFEF; text-align: center;">Mois 6 <br> Month 6 </td>
-    <td>Mois 7 <br> Month 7 </td>
-    <td>Mois 8 <br> Month 8 </td>
-    <td colspan="2" style="background: #EFEFEF; text-align: center;">Mois 9 <br> Month 9 </td>
-    <td>Mois 10 <br> Month 10 </td>
-    <td>Mois 11 <br> Month 11 </td>
-    <td colspan="5" style="text-align: center; background: #EFEFEF;">Mois 12 <br> Month 12</td>
-  </tr>
-  <tr style="font-size: small;">
-    <td>BG <br> /TTT</td>
-    <td>BG <br> /TTT</td>
-    <td>BG <br> /TTT</td>
-    <td>HbA1C</td>
-    <td>BG <br> /TTT</td>
-    <td>BG <br> /TTT</td>
-    <td>BG <br> /TTT</td>
-    <td>HbA1C</td>
-    <td>TA/TRR</td>
-    <td>Proteinurie</td>
-    <td>BG <br> /TTT</td>
-    <td>BG <br> /TTT</td>
-    <td>HbA1C</td>
-    <td>BG <br> /TTT</td>
-    <td>BG <br> /TTT</td>
-    <td>BG <br> /TTT</td>
-    <td>BG/TTT</td>
-    <td>Creatinine</td>
-    <td>Proteinurie</td>
-    <td>Fond d'Oeil</td>
-    <td>Creatinine</td>
-  </tr>
-  <tr style="font-size: medium;">
-    <!-- Only BG columns populated; others left empty -->
-    <td><?= htmlspecialchars($bgByMonth[1]) ?></td>
-    <td><?= htmlspecialchars($bgByMonth[2]) ?></td>
-    <td><?= htmlspecialchars($bgByMonth[3]) ?></td>
-    <!-- <td></td> -->
-    <td rowspan="2">
+    <?php for ($m = 0; $m <= 36; $m++): ?>
       <?php
-      echo isset($labResults[17][3])
-        ? htmlspecialchars($labResults[17][3])
-        : 'No Result';
-      ?>
-    </td>
+        $pressure = $monthlyPressure[$m] ?? [];
 
+        // ✅ Get lab results specifically for 'diabetes' diagnosis
+        $allLabs = $monthlyLabResults[$m] ?? [];
+        $labs = isset($allLabs['diabetes']) && is_array($allLabs['diabetes'])
+            ? $allLabs['diabetes']
+            : $allLabs;
+        //      if ($m === 3) {
+        //     echo '<pre style="background:#ffe;">';
+        //     echo "🧪 DEBUG Month 3, monthlyLabResults[3]:\n";
+        //     var_dump($monthlyLabResults[3]);
+        //     echo "🧪 Labs in use for Month 3:\n";
+        //     var_dump($labs);
+        //     echo '</pre>';
+        // }
 
-    <td><?= htmlspecialchars($bgByMonth[4]) ?></td>
-    <td><?= htmlspecialchars($bgByMonth[5]) ?></td>
-    <td><?= htmlspecialchars($bgByMonth[6]) ?></td>
-    <td rowspan="2">
-      <?php
-      echo isset($labResults[17][6])
-        ? htmlspecialchars($labResults[17][6])
-        : 'No Result';
+        $hba1c       = getLabValue($labs, ['hemoglobin', 151]);
+        // $hba1c       = getLabValue($labs, ['HBA1C', 169, 'hba1c']);
+        $creatinine  = getLabValue($labs, ['creatinine', 141]);
+        $proteinurie = getLabValue($labs, ['proteinuries', 167]);
+        $fondOeil    = getLabValue($labs, ["fond d oeil", 168]);
+
+        $bp = renderBP($pressure);
+
+        if ($m === 0) {
+            echo "<td>$bp</td>";
+        } elseif ($m % 12 === 0) {
+            echo "<td>$bp</td><td>$hba1c</td><td>$creatinine</td><td>$proteinurie</td><td>$fondOeil</td>";
+        } elseif ($m % 6 === 0) {
+            echo "<td>$hba1c</td><td>$bp</td><td>$proteinurie</td>";
+        } elseif ($m % 3 === 0) {
+            echo "<td>$hba1c</td><td>$bp</td>";
+        } else {
+            echo "<td>$bp</td>";
+        }
       ?>
-    </td>
-    <td></td>
-    <td></td>
-    <td><?= htmlspecialchars($bgByMonth[7]) ?></td>
-    <td><?= htmlspecialchars($bgByMonth[8]) ?></td>
-    <td><?= htmlspecialchars($bgByMonth[9]) ?></td>
-    <td><?= htmlspecialchars($bgByMonth[9]) ?></td>
-    <td><?= htmlspecialchars($bgByMonth[10]) ?></td>
-    <td><?= htmlspecialchars($bgByMonth[11]) ?></td>
-    <td><?= htmlspecialchars($bgByMonth[12]) ?></td>
-    <td></td>
-    <td></td>
-    <td></td>
-    <td></td>
+    <?php endfor; ?>
   </tr>
+
+  <!-- Final row: TTT -->
   <tr style="font-size: medium;">
-    <?php for ($m = 1; $m <= 12; $m++): ?>
-      <td>
-        <?= !empty($monthlyTTT[$m]['value_2']) ? htmlspecialchars(implode(', ', $monthlyTTT[$m]['value_2'])) : ''; ?>
-      </td>
+    <?php for ($m = 0; $m <= 36; $m++): ?>
+      <?php
+        if ($m === 0) {
+            echo "<td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td>";
+        } elseif ($m % 12 === 0) {
+            echo "<td></td><td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td><td></td><td></td><td></td>";
+        } elseif ($m % 6 === 0) {
+            echo "<td></td><td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td><td></td>";
+        } elseif ($m % 3 === 0) {
+            echo "<td></td><td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td>";
+        } else {
+            echo "<td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td>";
+        }
+      ?>
     <?php endfor; ?>
   </tr>
 </table>
+

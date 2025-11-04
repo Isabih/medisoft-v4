@@ -1,13 +1,13 @@
 <?php
 // line-chart-bg.php
 
-session_start();
-include __DIR__ . '/../link.php';
+// session_start();
+// include '../link.php';
 
 $client_id = $_GET['client_id'] ?? '';
 if (!$client_id) {
-	echo "<p class='text-danger'>Client ID missing.</p>";
-	return;
+		echo "<p class='text-danger'>Client ID missing.</p>";
+		return;
 }
 
 // Pull a full year’s worth of Blood Glucose readings (vitael_id = 13)
@@ -26,10 +26,10 @@ mysqli_stmt_bind_result($stmt, $rTime, $rValue);
 
 $allBG = [];
 while (mysqli_stmt_fetch($stmt)) {
-	$allBG[] = [
-		'time'  => date('Y-m-d H:i', strtotime($rTime)),
-		'value' => $rValue
-	];
+		$allBG[] = [
+				'time'  => date('Y-m-d H:i', strtotime($rTime)),
+				'value' => $rValue
+		];
 }
 mysqli_stmt_close($stmt);
 ?>
@@ -41,12 +41,12 @@ mysqli_stmt_close($stmt);
 		<div class="col-auto">
 			<label for="bg_from" class="form-label">From</label>
 			<input type="date" id="bg_from" class="form-control"
-				value="<?= date('Y-m-d', strtotime('-1 month')) ?>">
+						 value="<?= date('Y-m-d', strtotime('-1 month')) ?>">
 		</div>
 		<div class="col-auto">
 			<label for="bg_to" class="form-label">To</label>
 			<input type="date" id="bg_to" class="form-control"
-				value="<?= date('Y-m-d') ?>">
+						 value="<?= date('Y-m-d') ?>">
 		</div>
 
 		<div class="col-auto">
@@ -73,12 +73,10 @@ mysqli_stmt_close($stmt);
 	const shadowPlugin = {
 		id: 'shadow',
 		beforeDatasetDraw(chart, args, options) {
-			const {
-				ctx
-			} = chart;
+			const {ctx} = chart;
 			ctx.save();
 			ctx.shadowColor = options.color;
-			ctx.shadowBlur = options.blur;
+			ctx.shadowBlur  = options.blur;
 			ctx.shadowOffsetX = options.offsetX;
 			ctx.shadowOffsetY = options.offsetY;
 		},
@@ -117,10 +115,7 @@ mysqli_stmt_close($stmt);
 		options: {
 			responsive: true,
 			maintainAspectRatio: false,
-			interaction: {
-				mode: 'index',
-				intersect: false
-			},
+			interaction: { mode: 'index', intersect: false },
 			plugins: {
 				shadow: {
 					color: 'rgba(0,0,0,0.15)',
@@ -131,54 +126,30 @@ mysqli_stmt_close($stmt);
 				title: {
 					display: true,
 					text: 'Blood Glucose Over Time',
-					font: {
-						size: 18,
-						weight: 'bold'
-					}
+					font: { size: 18, weight: 'bold' }
 				},
 				tooltip: {
 					backgroundColor: 'rgba(0,0,0,0.7)',
-					titleFont: {
-						size: 14,
-						weight: 'bold'
-					},
-					bodyFont: {
-						size: 12
-					},
+					titleFont: { size: 14, weight: 'bold' },
+					bodyFont: { size: 12 },
 					callbacks: {
 						label: ctx => `Code ${ctx.parsed.y} at ${ctx.label}`
 					}
 				},
-				legend: {
-					display: false
-				}
+				legend: { display: false }
 			},
 			scales: {
 				x: {
 					type: 'category',
-					title: {
-						display: true,
-						text: 'Date / Time'
-					},
-					ticks: {
-						maxRotation: 45,
-						minRotation: 45,
-						autoSkip: true
-					},
-					grid: {
-						color: 'rgba(0,0,0,0.05)'
-					}
+					title: { display: true, text: 'Date / Time' },
+					ticks: { maxRotation: 45, minRotation: 45, autoSkip: true },
+					grid: { color: 'rgba(0,0,0,0.05)' }
 				},
 				y: {
 					suggestedMin: 0,
 					suggestedMax: 20,
-					title: {
-						display: true,
-						text: 'mmol/L'
-					},
-					grid: {
-						color: 'rgba(0,0,0,0.05)'
-					}
+					title: { display: true, text: 'mmol/L' },
+					grid: { color: 'rgba(0,0,0,0.05)' }
 				}
 			}
 		}
@@ -187,15 +158,12 @@ mysqli_stmt_close($stmt);
 	// Update chart
 	function updateBG() {
 		const from = new Date(document.getElementById('bg_from').value);
-		const to = new Date(document.getElementById('bg_to').value + 'T23:59:59');
+		const to   = new Date(document.getElementById('bg_to').value + 'T23:59:59');
 		const filtered = bgData.filter(pt => {
 			const d = new Date(pt.time.replace(' ', 'T'));
 			return d >= from && d <= to;
 		});
-		const dataPoints = filtered.map(pt => ({
-			x: pt.time,
-			y: pt.value
-		}));
+		const dataPoints = filtered.map(pt => ({ x: pt.time, y: pt.value }));
 		bgChart.data.datasets[0].data = dataPoints;
 		bgChart.update();
 	}
@@ -204,19 +172,19 @@ mysqli_stmt_close($stmt);
 	document.getElementById('bg_from').addEventListener('change', updateBG);
 	document.getElementById('bg_to').addEventListener('change', updateBG);
 	document.getElementById('bg_preset1m').addEventListener('click', () => {
-		const today = new Date().toISOString().slice(0, 10);
-		const past = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
-			.toISOString().slice(0, 10);
+		const today = new Date().toISOString().slice(0,10);
+		const past  = new Date(Date.now() - 30*24*60*60*1000)
+											.toISOString().slice(0,10);
 		document.getElementById('bg_from').value = past;
-		document.getElementById('bg_to').value = today;
+		document.getElementById('bg_to').value   = today;
 		updateBG();
 	});
 	document.getElementById('bg_preset1y').addEventListener('click', () => {
-		const today = new Date().toISOString().slice(0, 10);
-		const past = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000)
-			.toISOString().slice(0, 10);
+		const today = new Date().toISOString().slice(0,10);
+		const past  = new Date(Date.now() - 365*24*60*60*1000)
+											.toISOString().slice(0,10);
 		document.getElementById('bg_from').value = past;
-		document.getElementById('bg_to').value = today;
+		document.getElementById('bg_to').value   = today;
 		updateBG();
 	});
 

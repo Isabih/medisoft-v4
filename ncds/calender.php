@@ -1,10 +1,10 @@
 <?php
 $client_id = 296; // Example client ID
-$year = 2025;
+$year = date('Y'); // Current year
 
 function getAppointmentsByYear($client_id, $year)
 {
-  require_once  __DIR__ . '/../link2.php'; // adjust path if needed
+  require_once '../link2.php'; // adjust path if needed
   $database = new Database();
   $conn = $database->connect();
 

@@ -32,7 +32,7 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
       LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
       LEFT JOIN insurances i ON ip.insu_id = i.id
       JOIN upid_patients u ON p.patient_id = u.patient_id
-      WHERE u.upid LIKE :code OR p.nida LIKE :code OR p.beneficiary LIKE :code 
+      WHERE u.upid LIKE :code OR p.nida LIKE :code OR p.beneficiary LIKE :code OR p.patient_id LIKE :code
       ORDER BY p.patient_id DESC
       LIMIT :limit OFFSET :offset";
 

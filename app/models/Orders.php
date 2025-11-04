@@ -56,11 +56,12 @@ class Orders
       $order_id = $this->db->lastInsertId();
 
       if ($data['service'] == 10 && $data['type'] === 'med') {
-        $ncds = "INSERT INTO ncds (client_id, ttt, date) 
-                 VALUES (:client_id, :ttt, :date)";
+        $vitael_id = 26;
+        $ncds = "INSERT INTO ncds (client_id, vitael_id, ttt, date) VALUES (:client_id, :vitael_id, :ttt, :date)";
 
         $stmt = $this->db->prepare($ncds);
         $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT);
+        $stmt->bindParam(':vitael_id', $vitael_id, PDO::PARAM_INT);
         $stmt->bindParam(':ttt', $data['item'], PDO::PARAM_STR);
         $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR);
 
@@ -196,7 +197,7 @@ class Orders
       $sql .= " AND o.service = :service";
     }
 
-    $sql .= " LIMIT 15";
+    $sql .= " LIMIT 20";
 
     $stmt = $this->db->prepare($sql);
     $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
@@ -337,10 +338,11 @@ class Orders
     r.pos_neg_result,
     r.comment,
     CASE 
-      WHEN r.pos_neg_result = 1 THEN 'positive'
-      WHEN r.pos_neg_result = 3 THEN 'negative'
-      WHEN r.pos_neg_result = 2 THEN r.comment
-      ELSE NULL
+    WHEN r.pos_neg_result = 1 THEN 'positive'
+    WHEN r.pos_neg_result = 3 THEN 'negative'
+    WHEN r.pos_neg_result = 2 THEN r.comment
+    WHEN r.pos_neg_result IN ('O+', 'O-','A+','A-','AB-','AB+','B-','B+') THEN r.pos_neg_result
+    ELSE NULL
     END AS result_interpretation
     FROM orders o
     LEFT JOIN lab_results r 
@@ -384,6 +386,95 @@ class Orders
 
     return $results;
   }
+  //TDR rapid test results
+  public function upsertRapidResult($data)
+  {
+    session_start(); // Make sure session is started
+
+    $client_id = $data['client_id'];
+    $order_id = $data['order_id'];
+    $date = $data['date'];
+    $result = $data['result'];
+
+    $user_id = $_SESSION['user_id'] ?? null;
+
+    if (!$user_id) {
+      return ['status' => 'error', 'message' => 'User not logged in'];
+    }
+
+    // Fetch full name from users table
+    $stmtUser = $this->db->prepare("SELECT fullname FROM users WHERE id = :id LIMIT 1");
+    $stmtUser->execute([':id' => $user_id]);
+    $user = $stmtUser->fetch(PDO::FETCH_ASSOC);
+
+    $full_name = $user['fullname'] ?? 'Unknown';
+
+
+    $stmt = $this->db->prepare("SELECT item, service FROM orders WHERE order_id = :order_id AND client_id = :client_id");
+    $stmt->execute([
+      ':order_id' => $order_id,
+      ':client_id' => $client_id
+    ]);
+    $order = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$order) {
+      return ['status' => 'not_found', 'message' => 'Order not found'];
+    }
+
+    $exam_id = $order['item'];
+    $service = $order['service'];
+
+    $check = $this->db->prepare("SELECT test_id FROM lab_results 
+    WHERE client_id = :client_id 
+    AND exam_id = :exam_id 
+    AND DATE(date) = DATE(:date)
+  ");
+    $check->execute([
+      ':client_id' => $client_id,
+      ':exam_id' => $exam_id,
+      ':date' => $date
+    ]);
+
+    if ($check->rowCount() > 0) {
+      $update = $this->db->prepare("UPDATE lab_results 
+      SET pos_neg_result = :result, date = :date, time = :time, lab_tech = :lab_tech, exam = :exam 
+      WHERE client_id = :client_id 
+      AND exam_id = :exam_id 
+      AND DATE(date) = DATE(:date)
+    ");
+      $success = $update->execute([
+        ':result' => $result,
+        ':date' => $date,
+        ':time' => date('Y-m-d H:i:s'),
+
+        ':lab_tech' => $user_id,
+        ':exam' => $full_name,
+        ':client_id' => $client_id,
+        ':exam_id' => $exam_id
+      ]);
+    } else {
+      // Step 4: Insert (with service, exam, null comment, time, lab_tech)
+      $insert = $this->db->prepare("INSERT INTO lab_results 
+          (client_id, exam_id, pos_neg_result, service, exam, comment, date, lab_tech) 
+          VALUES (:client_id, :exam_id, :result, :service, :exam, NULL, :date, :lab_tech)");
+
+      $success = $insert->execute([
+        ':client_id' => $client_id,
+        ':exam_id' => $exam_id,
+        ':result' => $result,
+        ':service' => $service,
+        ':exam' => $full_name,
+        ':date' => $date,
+        ':lab_tech' => $user_id
+      ]);
+
+    }
+
+    return $success ? ['status' => 'success'] : ['status' => 'error', 'message' => 'Failed to save result'];
+  }
+
+
+
 
   // update exams/ orders 
   public function updateExam($data)

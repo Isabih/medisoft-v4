@@ -5,19 +5,43 @@ if (!$_SESSION['valid_user']) {
   header("Location: login.php");
   exit;
 }
+<<<<<<< HEAD
 include(__dir__ . '../../link.php'); // make sure DB link is included
+=======
+include('../../link.php'); // make sure DB link is included
+>>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
+<<<<<<< HEAD
     <?php include(__dir__ . '../fragments/head.php'); ?>
+=======
+  <?php include('../fragments/head.php'); ?>
+>>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
 </head>
 
 <body class="bg-gray-50">
+<<<<<<< HEAD
     <div class="flex min-h-screen">
         <?php include(__dir__ . '../fragments/sidebar.php'); ?>
+=======
+  <div class="flex min-h-screen">
+    <?php include('../fragments/sidebar.php'); ?>
+    
+    <div class="flex-1 flex flex-col">
+      <?php include('../fragments/navbar.php'); ?>
+      
+      <main class="flex-1 p-6">
+        <div class="max-w-7xl mx-auto">
+          <!-- Page Header -->
+          <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900">Invoice Management</h1>
+            <p class="mt-2 text-gray-600">Search and manage your invoices and receipts</p>
+          </div>
+>>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
 
         <div class="flex-1 flex flex-col">
             <?php include(__dir__ . '../fragments/navbar.php'); ?>
@@ -213,6 +237,7 @@ include(__dir__ . '../../link.php'); // make sure DB link is included
                       $start_page = max(1, $page - 2);
                       $end_page = min($total_pages, $page + 2);
 
+<<<<<<< HEAD
                       for ($i = $start_page; $i <= $end_page; $i++):
                         if ($i == $page): ?>
                                     <span
@@ -226,6 +251,20 @@ include(__dir__ . '../../link.php'); // make sure DB link is included
                                     </a>
                                     <?php endif;
                       endfor;
+=======
+                  $j = $offset + 1;
+                  while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+                    $row_class = ($j % 2 == 0) ? 'bg-gray-50' : 'bg-white';
+                    echo '<tr class="' . $row_class . ' hover:bg-blue-50 transition-colors">';
+                    echo '<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">' . $j++ . '</td>';
+                    include('copy2.php');
+                    echo '</tr>';
+                  }
+                  ?>
+                </tbody>
+              </table>
+            </div>
+>>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
 
                       // Next button
                       if ($page < $total_pages): ?>

@@ -2,15 +2,30 @@
 <html lang="en">
 <?php
 session_start();
+
+if (!$_SESSION['valid_user']) {
+	header("Location: ../login.php");
+	exit;
+}
+////////////////////////
+$idletime = 900;
+if (isset($_SESSION['timeout'])) {
+	$session_life = time() - $_SESSION['timeout'];
+	if ($session_life > $idletime) {
+		header("Location: ../logout.php");
+	}
+}
+$_SESSION['timeout'] = time();
+/////////////////////
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 $service = $_GET['service'];
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(1 | 0);
-include __DIR__ . '/../link.php';
+include '../link.php';
 include __DIR__ . '/../link_base_url.php';
-include_once(__DIR__ . '/../app/api/get_one_client_info.php');
+include_once('../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 if ($client['age_group'] == 'White') {
@@ -31,7 +46,7 @@ if ($client['age_group'] == 'White') {
 }
 
 $service_name = htmlspecialchars($client['service']);
-include __DIR__ . '/php/fun-opd.php';
+include 'php/fun-opd.php';
 ?>
 
 <head>
@@ -80,12 +95,15 @@ include __DIR__ . '/php/fun-opd.php';
 						?>
 					</div>
 					<div class="col-md-12 rounded" style="background-color: #6be3e9;">
-						<label class="my-1 h6 bg-light border border-light p-2 rounded">
-							<?php include_once(__DIR__ . '/../app/views/ncds_form.php'); ?>
-						</label>
+						<div class="d-flex flex-wrap align-items-center gap-2 p-2">
+							<label class="h6 bg-light border border-light p-2 rounded mb-0">
+								<?php include_once(__DIR__ . '/../app/views/ncds_form.php'); ?>
+							</label>
+						</div>
 					</div>
+
 					<div class="row m-2 d-flex justify-content-between align-items-center rounded">
-						<?php include __DIR__ . '/plaintes.php' ?>
+						<?php include './plaintes.php' ?>
 						<div class="col-md-5 p-2 rounded text-center">
 							<?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
 						</div>
@@ -115,6 +133,13 @@ include __DIR__ . '/php/fun-opd.php';
 							?>
 						</div>
 						<div class="col-md-9 d-flex justify-content-end flex-wrap">
+							<a href="../ncds_report.php?service=<?= $service ?>" target="_blank" class="btn btn-primary position-relative m-2">
+								Registers
+							</a>
+							
+							<a href="reports/reports.php?service=<?= $service ?>" target="_blank" class="btn btn-secondary position-relative m-2">
+								Reports
+							</a>
 							<button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History
 								(RHIE)</button>
 							<button class="btn btn-outline-dark position-relative m-2" onclick="openPopupNCDs()">NCDs
@@ -128,7 +153,14 @@ include __DIR__ . '/php/fun-opd.php';
 							<button class="btn btn-info position-relative m-2" data-bs-toggle="modal"
 								data-bs-target="#drsNoteModal">Dr's Note</button>
 							<button class="btn btn-info position-relative m-2" hidden>Edit</button>
-							<button class="btn btn-warning position-relative m-2">Complete</button>
+							<form action="../app/views/complete_token.php" method="post">
+								<input type="hidden" name="client_id" value="<?= $code ?>">
+								<input type="hidden" name="date" value="<?= $date ?>">
+								<input type="hidden" name="service" value="<?= $service ?>">
+								<button type="submit" name="completed" class="btn btn-warning position-relative m-2">
+									Complete
+								</button>
+							</form>
 						</div>
 
 					</div>
@@ -163,6 +195,11 @@ include __DIR__ . '/php/fun-opd.php';
 								aria-controls="v-GroupName4Div" aria-selected="false">
 								Set Appointment
 							</button>
+							<button class="nav-link mb-1" id="v-GroupName5Div-tab" data-bs-toggle="pill"
+								data-bs-target="#v-GroupName5Div" type="button" role="tab"
+								aria-controls="v-GroupName5Div" aria-selected="false">
+								Set NCDs Drugs
+							</button>
 						</div>
 						<div class="tab-content ml-5 bg-white p-3 rounded" id="v-pills-tabContent" style="width: 80%;">
 							<div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel"
@@ -178,14 +215,14 @@ include __DIR__ . '/php/fun-opd.php';
 							<div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"
 								aria-labelledby="v-GroupName1Div-tab" style="height: auto;">
 								<section class="questions">
-									<?php include __DIR__ . '/patient-dashboard.php' ?>
+									<?php include  __DIR__ . '/patient-dashboard.php' ?>
 								</section>
 							</div>
 							<div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
 								aria-labelledby="v-GroupName2Div-tab" style="height: auto;">
 								<section class="questions">
 									<div class="row">
-										<?php include __DIR__ . '/nurse-dashboard.php' ?>
+										<?php include  __DIR__ . '/nurse-dashboard.php' ?>
 									</div>
 								</section>
 							</div>
@@ -194,7 +231,7 @@ include __DIR__ . '/php/fun-opd.php';
 								<section class="questions">
 									<div class="row">
 										<div class="col-md-12 ">
-											<?php include __DIR__ . '/appoitment.php' ?>
+											<?php include  __DIR__ . '/appoitment.php' ?>
 										</div>
 									</div>
 								</section>
@@ -204,7 +241,17 @@ include __DIR__ . '/php/fun-opd.php';
 								<section class="questions">
 									<div class="row">
 										<div class="col-md-12 ">
-											<?php include __DIR__ . '/appointments/set-appointment.php' ?>
+											<?php include  __DIR__ . '/appointments/set-appointment.php' ?>
+										</div>
+									</div>
+								</section>
+							</div>
+							<div class="tab-pane fade" id="v-GroupName5Div" role="tabpanel"
+								aria-labelledby="v-GroupName5Div-tab" style="height: 680px;overflow-x: hidden;">
+								<section class="questions">
+									<div class="row">
+										<div class="col-md-12 ">
+											<?php include  __DIR__ . '/drugs.php' ?>
 										</div>
 									</div>
 								</section>
@@ -220,5 +267,51 @@ include __DIR__ . '/php/fun-opd.php';
 <script src="js/consultation.js"></script>
 <script src="../app/views/js/manage_orders.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const tabButtons = document.querySelectorAll('#v-pills-tab button');
+        const tabContent = document.getElementById('v-pills-tabContent');
+
+        // Function to set active tab
+        function setActiveTab(tabId) {
+            const tabButton = document.getElementById(tabId + '-tab');
+            const tabPane = document.getElementById(tabId);
+
+            if (tabButton && tabPane) {
+                // Remove active from all buttons and panes
+                tabButtons.forEach(btn => {
+                    btn.classList.remove('active');
+                    btn.setAttribute('aria-selected', 'false');
+                });
+                document.querySelectorAll('.tab-pane').forEach(pane => {
+                    pane.classList.remove('show', 'active');
+                });
+
+                // Add active to the selected button and pane
+                tabButton.classList.add('active');
+                tabButton.setAttribute('aria-selected', 'true');
+                tabPane.classList.add('show', 'active');
+            }
+        }
+
+        // On page load, check for a stored active tab
+        const storedActiveTabId = localStorage.getItem('activeTabId');
+        if (storedActiveTabId) {
+            setActiveTab(storedActiveTabId);
+        } else {
+            // If no tab is stored, ensure the default one is active
+            setActiveTab('v-pills-home');
+        }
+
+        // Add event listener for tab clicks
+        tabButtons.forEach(button => {
+            button.addEventListener('click', function () {
+                const targetTabId = this.getAttribute('data-bs-target').substring(1); // Remove the '#'
+                localStorage.setItem('activeTabId', targetTabId);
+            });
+        });
+    });
+</script>
 
 </html>

@@ -6,7 +6,7 @@ if (isset($_POST['code'])) {
 } else {
   $date = date('Y-m-d');
 }
-$query = mysqli_query($link, "SELECT DISTINCT client_id,voucher_rssb FROM orders WHERE date = '$date' ORDER BY voucher_rssb");
+$query = mysqli_query($link, "SELECT DISTINCT client_id,voucher_rssb FROM orders WHERE date = '$date' AND deleted = 0 AND insured = 1 ORDER BY voucher_rssb");
 ?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
@@ -65,7 +65,11 @@ $query = mysqli_query($link, "SELECT DISTINCT client_id,voucher_rssb FROM orders
             while ($row = mysqli_fetch_array($query)) {
               $i++;
               $id = $row['client_id'];
-              $clients = mysqli_query($link, "SELECT beneficiary,insurance FROM clients WHERE client_id = '$id'");
+              $clients = mysqli_query($link, "SELECT beneficiary,insurance 
+              FROM patients p
+              LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+              LEFT JOIN insurances i ON ip.insu_id = i.id
+              WHERE patient_id = '$id'");
               $diagnostics = mysqli_query($link, "SELECT english,date FROM diag_client,diags WHERE diag_client.client_id ='$id' AND diag_client.diag_id=diags.id AND diag_client.date ='$date'");
               $diagnostic = mysqli_fetch_array($diagnostics);
               $client = mysqli_fetch_array($clients);

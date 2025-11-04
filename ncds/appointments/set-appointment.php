@@ -1,61 +1,57 @@
 <?php
-require_once  __DIR__ . '/../link2.php';
+require_once '../link2.php';
 $database = new Database();
-$conn     = $database->connect();
-
+$conn = $database->connect();
+error_reporting(E_ALL);
 $year = date('Y');
 
 $success = '';
-$error   = '';
+$error = '';
+
+$isAjax = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) &&
+  strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
 
 $isAjax = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) &&
   strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
 
 function getAppointmentsByYear($client_id, $year)
 {
-  require_once  __DIR__ . '/../link2.php';
+  require_once '../link2.php';
   $database = new Database();
-  $conn     = $database->connect();
+  $conn = $database->connect();
 
-  $sql = " SELECT 
-      app_date, 
-      service, 
-      status
-    FROM appointement
-    WHERE client_id = :client_id
-      AND YEAR(app_date) <= :year
-      AND deleted = 0
-  ";
+  $sql = "SELECT app_date,service,status FROM appointement WHERE client_id = :client_id AND app_date <= :year_end AND deleted = 0";
 
   $stmt = $conn->prepare($sql);
   $stmt->execute([
     ':client_id' => $client_id,
-    ':year'      => $year
+    ':year_end' => $year . '-12-31'
   ]);
+
+
+
 
   return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
 // Handle form submission (same code but no full page refresh if AJAX)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  $client_id   = $_POST['client_id'];
-  $app_date    = $_POST['app_date'];
-  $service     = $_POST['service'];
-  $comorbidity = $_POST['comorbidity'];
+  $client_id = $_POST['client_id'];
+  $app_date = $_POST['app_date'];
+  $service = $_POST['service'];
+  $diagnosis = $_POST['diagnosis'];
 
-  $sql = " INSERT INTO appointement
-      ( client_id, app_date, service, comorbidity, status, deleted, deleted_at )
-    VALUES
-      ( :client_id, :app_date, :service, :comorbidity, 1, 0, '0000-00-00 00:00:00' )
+  $sql = " INSERT INTO appointement( client_id, app_date, service, diagnosis, status, deleted, deleted_at )
+    VALUES( :client_id, :app_date, :service, :diagnosis, 1, 0, now() )
   ";
 
   $stmt = $conn->prepare($sql);
   try {
     $stmt->execute([
-      ':client_id'   => $client_id,
-      ':app_date'    => $app_date,
-      ':service'     => $service,
-      ':comorbidity' => $comorbidity
+      ':client_id' => $client_id,
+      ':app_date' => $app_date,
+      ':service' => $service,
+      ':diagnosis' => $diagnosis
     ]);
     $success = "Appointment saved successfully!";
   } catch (PDOException $e) {
@@ -74,7 +70,7 @@ foreach ($appointments as $appt) {
 
 function getStatusClass($appt, $date)
 {
-  return match ((int)$appt['status']) {
+  return match ((int) $appt['status']) {
     0 => 'bg-secondary text-white',
     1 => 'bg-success text-white',
     2 => 'bg-warning text-dark',
@@ -86,7 +82,7 @@ function getStatusClass($appt, $date)
 function renderMonth($year, $month, $appointmentsByDate)
 {
   $firstOfMonth = mktime(0, 0, 0, $month, 1, $year);
-  $daysInMonth   = date('t', $firstOfMonth);
+  $daysInMonth = date('t', $firstOfMonth);
   $firstDayOfWeek = date('w', $firstOfMonth);
   $monthName = date('F', $firstOfMonth);
 
@@ -107,11 +103,11 @@ function renderMonth($year, $month, $appointmentsByDate)
 
   for ($day = 1; $day <= $daysInMonth; $day++) {
     $currDate = sprintf("%04d-%02d-%02d", $year, $month, $day);
-    $content  = $day;
-    $class    = "";
+    $content = $day;
+    $class = "";
 
     if (isset($appointmentsByDate[$currDate])) {
-      $appt  = $appointmentsByDate[$currDate];
+      $appt = $appointmentsByDate[$currDate];
       $class = getStatusClass($appt, $currDate);
       $content .= "*";
     }
@@ -131,7 +127,7 @@ function renderMonth($year, $month, $appointmentsByDate)
 }
 
 if (!$isAjax):
-?>
+  ?>
   <!DOCTYPE html>
   <html lang="en">
 
@@ -145,24 +141,14 @@ if (!$isAjax):
     <div class="container-fluid">
       <ul class="nav nav-tabs mb-4" id="appointmentTabs" role="tablist">
         <li class="nav-item" role="presentation">
-          <button
-            class="nav-link active"
-            id="patient-tab"
-            data-bs-toggle="tab"
-            data-bs-target="#patient"
-            type="button"
+          <button class="nav-link active" id="patient-tab" data-bs-toggle="tab" data-bs-target="#patient" type="button"
             role="tab">
-            <b><?= strtoupper(htmlspecialchars($name)); ?></b>'s Appointment
+            <b><?= strtoupper(htmlspecialchars($name ?? 'No Patient')) ?></b>'s Appointment
+
           </button>
         </li>
         <li class="nav-item" role="presentation">
-          <button
-            class="nav-link"
-            id="set-tab"
-            data-bs-toggle="tab"
-            data-bs-target="#set"
-            type="button"
-            role="tab">
+          <button class="nav-link" id="set-tab" data-bs-toggle="tab" data-bs-target="#set" type="button" role="tab">
             Set Appointment
           </button>
         </li>
@@ -173,7 +159,7 @@ if (!$isAjax):
       <!-- ── 6) Patient Appointments Calendar ── -->
       <div class="tab-pane fade <?= $isAjax ? 'show active' : 'show active' ?>" id="patient" role="tabpanel">
         <?php
-        $missedCount   = 0;
+        $missedCount = 0;
         $upcomingCount = 0;
         $today = new DateTime();
         foreach ($appointmentsByDate as $dateString => $appt) {
@@ -202,8 +188,7 @@ if (!$isAjax):
       <!-- ── 7) Set Appointment Form ── -->
       <div class="tab-pane fade" id="set" role="tabpanel">
         <div class="text-center p-5">
-          <fieldset class="row col-md-4 border p-3 mx-auto" style="
-  background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+          <fieldset class="row col-md-4 border p-3 mx-auto" style="  background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
   border: 2px solid #00bcd4 !important;
   border-radius: 12px;
   box-shadow: 0 8px 25px rgba(0, 188, 212, 0.15);
@@ -235,7 +220,9 @@ if (!$isAjax):
     box-shadow: 0 2px 8px rgba(0, 188, 212, 0.1);
   ">
               Set Appointment for
-              <b style="color: #00838f; font-size: 16px;"><?= strtoupper(htmlspecialchars($name)); ?></b>
+              <b style="color: #00838f; font-size: 16px;"><?= strtoupper(htmlspecialchars($name ?: 'No Patient')) ?>
+              </b>
+
             </legend>
 
             <?php if (!$isAjax): ?>
@@ -265,10 +252,7 @@ if (!$isAjax):
             <?php endif; ?>
 
             <form method="post">
-              <input
-                type="hidden"
-                name="service"
-                value="<?= htmlspecialchars($service ?? '') ?>">
+              <input type="hidden" name="service" value="<?= htmlspecialchars($service ?? '') ?>">
 
               <div class="mb-3 text-start" style="margin-bottom: 25px;">
                 <label class="form-label" style="
@@ -280,13 +264,7 @@ if (!$isAjax):
         text-transform: uppercase;
         letter-spacing: 0.5px;
       "> Appointment Date:</label>
-                <input
-                  type="date"
-                  name="app_date"
-                  value="<?= date('Y-m-d') ?>"
-                  class="form-control"
-                  required
-                  style="
+                <input type="date" name="app_date" value="<?= date('Y-m-d') ?>" class="form-control" required style="
           width: 100%;
           padding: 12px 16px;
           border: 2px solid #b2dfdb;
@@ -296,8 +274,7 @@ if (!$isAjax):
           color: #00695c;
           transition: all 0.3s ease;
           box-shadow: 0 2px 4px rgba(0, 150, 136, 0.08);
-        "
-                  onFocus="this.style.borderColor='#00bcd4'; this.style.background='#ffffff'; this.style.boxShadow='0 0 0 3px rgba(0, 188, 212, 0.1)'; this.style.transform='translateY(-1px)'"
+        " onFocus="this.style.borderColor='#00bcd4'; this.style.background='#ffffff'; this.style.boxShadow='0 0 0 3px rgba(0, 188, 212, 0.1)'; this.style.transform='translateY(-1px)'"
                   onBlur="this.style.borderColor='#b2dfdb'; this.style.background='rgba(255, 255, 255, 0.9)'; this.style.boxShadow='0 2px 4px rgba(0, 150, 136, 0.08)'; this.style.transform='translateY(0)'">
               </div>
 
@@ -310,12 +287,8 @@ if (!$isAjax):
         display: block;
         text-transform: uppercase;
         letter-spacing: 0.5px;
-      "> Comorbidity:</label>
-                <select
-                  name="comorbidity"
-                  class="form-control"
-                  required
-                  style="
+      "> Diagnostic:</label>
+                <select name="diagnosis" class="form-control" required style="
           width: 100%;
           border: 2px solid #b2dfdb;
           border-radius: 8px;
@@ -330,26 +303,19 @@ if (!$isAjax):
           background-position: right 12px center;
           background-size: 12px;
           padding-right: 40px;
-        "
-                  onFocus="this.style.borderColor='#00bcd4'; this.style.background='#ffffff'; this.style.boxShadow='0 0 0 3px rgba(0, 188, 212, 0.1)'; this.style.transform='translateY(-1px)'"
+        " onFocus="this.style.borderColor='#00bcd4'; this.style.background='#ffffff'; this.style.boxShadow='0 0 0 3px rgba(0, 188, 212, 0.1)'; this.style.transform='translateY(-1px)'"
                   onBlur="this.style.borderColor='#b2dfdb'; this.style.background='rgba(255, 255, 255, 0.9)'; this.style.boxShadow='0 2px 4px rgba(0, 150, 136, 0.08)'; this.style.transform='translateY(0)'">
                   <option value="" style="color: #757575;">Select a condition...</option>
                   <option value="1">Asthma</option>
                   <option value="2">Diabetes</option>
-                  <option value="3">Hypertension</option>
-                  <option value="4">Heart Failure</option>
+                  <option value="3">Heart Failure</option>
+                  <option value="4">Hypertension</option>
                 </select>
               </div>
 
-              <input
-                type="hidden"
-                name="client_id"
-                value="<?= htmlspecialchars($code) ?>">
+              <input type="hidden" name="client_id" value="<?= htmlspecialchars($code) ?>">
 
-              <button
-                type="submit"
-                class="btn btn-primary w-100"
-                style="
+              <button type="submit" class="btn btn-primary w-100" style="
         width: 100%;
         padding: 14px 20px;
         border: none;
@@ -365,19 +331,15 @@ if (!$isAjax):
         box-shadow: 0 4px 15px rgba(0, 188, 212, 0.3);
         position: relative;
         overflow: hidden;
-      "
-                onMouseOver="
+      " onMouseOver="
         this.style.transform='translateY(-2px)';
         this.style.boxShadow='0 6px 20px rgba(0, 188, 212, 0.4)';
         this.style.background='linear-gradient(135deg, #26c6da 0%, #00acc1 100%)';
-      "
-                onMouseOut="
+      " onMouseOut="
         this.style.transform='translateY(0)';
         this.style.boxShadow='0 4px 15px rgba(0, 188, 212, 0.3)';
         this.style.background='linear-gradient(135deg, #00bcd4 0%, #0097a7 100%)';
-      "
-                onMouseDown="this.style.transform='translateY(-1px)'"
-                onMouseUp="this.style.transform='translateY(-2px)'">
+      " onMouseDown="this.style.transform='translateY(-1px)'" onMouseUp="this.style.transform='translateY(-2px)'">
                 Save Appointment
               </button>
             </form>

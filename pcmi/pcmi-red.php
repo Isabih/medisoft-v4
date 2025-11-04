@@ -1,7 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <?php
+// error reporting script
+
+// ini_set('display_errors', 1);
+// ini_set('display_startup_errors', 1);
+error_reporting(1 | 0);
+
 session_start();
+
+if (!$_SESSION['valid_user']) {
+  header("Location: login.php");
+  exit;
+}
+////////////////////////
+$idletime = 900;
+if (isset($_SESSION['timeout'])) {
+  $session_life = time() - $_SESSION['timeout'];
+  if ($session_life > $idletime) {
+    header("Location: ../logout.php");
+  }
+}
+$_SESSION['timeout'] = time();
+/////////////////////
 $service = $_GET['service'];
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 1;
@@ -77,6 +98,7 @@ function red_check_box($date, $code, $checked, $disabled)
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
   <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="../app/views/js/manage_consult.js"></script>
   <title>Medisoft PCMI</title>
   <style>
@@ -87,6 +109,13 @@ function red_check_box($date, $code, $checked, $disabled)
       background-size: cover;
       background-attachment: fixed;
       font-family: 'Arial', sans-serif;
+    }
+
+    .input_vitals {
+      width: 55px;
+      padding: 2px;
+      border-radius: 5px;
+      border: 1px solid #92f;
     }
   </style>
   <script>
@@ -110,254 +139,98 @@ function red_check_box($date, $code, $checked, $disabled)
             ?>
           </div>
           <div class="col-md-12 rounded" style="background-color: #6be3e9;">
-            <label class="my-1 h6 bg-light border border-light p-2 rounded">
-              Zone:
-              <input type="radio" name="zone_selection" id="pcm39"
-                onclick="updateZoneSelection(39, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-              HZ:
-              <input type="radio" name="zone_selection" id="pcm40"
-                onclick="updateZoneSelection(40, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-              HD:
-              <input type="radio" name="zone_selection" id="pcm41"
-                onclick="updateZoneSelection(41, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-              <script>
-                // Function to update zone selection via API.
-                function updateZoneSelection(selectedValue, date, client, service) {
-                  $.ajax({
-                    url: base_url + "APIs/opd/updateZoneSelection.php",
-                    type: "GET",
-                    data: "value=" + selectedValue +
-                      "&date=" + date +
-                      "&client=" + client +
-                      "&service=" + service +
-                      "&type=radio",
-                    success: function(response) {
-                      console.log("Zone selection updated: " + response.message);
-                    },
-                    error: function(jXHR, textStatus, errorThrown) {
-                      alert("Error updating zone selection: " + errorThrown);
-                    }
-                  });
-                }
-
-                // On page load, retrieve the existing zone selection and pre-check the radio button.
-                $(document).ready(function() {
-                  $.ajax({
-                    url: base_url + "APIs/opd/updateZoneSelection.php",
-                    type: "GET",
-                    data: "action=get" +
-                      "&date=" + "<?= $date_opd ?>" +
-                      "&client=" + "<?= $code ?>" +
-                      "&service=" + "<?= $service ?>",
-                    success: function(response) {
-                      if (response.status === 'success' && response
-                        .selected !== null) {
-                        $("input[name='zone_selection'][id='pcm" + response
-                          .selected + "']").prop("checked", true);
+            <div class="row my-1 h6 bg-light border border-light p-2 rounded">
+              <?php include 'zone.php'; ?>
+              <div class="col-md-1 py-2 pl-4">
+                NC:
+                <input type="radio" name="nac_selection" id="pcm2"
+                  onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
+                AC:
+                <input type="radio" name="nac_selection" id="pcm3"
+                  onclick="updateNACSelection(3, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
+                <script>
+                  // Function to update NAC selection via API.
+                  function updateNACSelection(selectedValue, date, client, service) {
+                    $.ajax({
+                      url: base_url + "APIs/opd/updateNACSelection.php",
+                      type: "GET",
+                      data: "value=" + selectedValue +
+                        "&date=" + date +
+                        "&client=" + client +
+                        "&service=" + service +
+                        "&type=radio",
+                      success: function(response) {
+                        console.log("NAC selection updated: " + response.message);
+                      },
+                      error: function(jXHR, textStatus, errorThrown) {
+                        alert("Error updating NAC selection: " + errorThrown);
                       }
-                    },
-                    error: function(jXHR, textStatus, errorThrown) {
-                      console.log("Error retrieving zone selection: " +
-                        errorThrown);
-                    }
-                  });
-                });
-              </script>
-              ,&nbsp;&nbsp;
-              Poids:
-              <?= input_box($link, 7, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
-              NC:
-              <input type="radio" name="nac_selection" id="pcm2"
-                onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-              AC:
-              <input type="radio" name="nac_selection" id="pcm3"
-                onclick="updateNACSelection(3, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-              <script>
-                // Function to update NAC selection via API.
-                function updateNACSelection(selectedValue, date, client, service) {
-                  $.ajax({
-                    url: base_url + "APIs/opd/updateNACSelection.php",
-                    type: "GET",
-                    data: "value=" + selectedValue +
-                      "&date=" + date +
-                      "&client=" + client +
-                      "&service=" + service +
-                      "&type=radio",
-                    success: function(response) {
-                      console.log("NAC selection updated: " + response.message);
-                    },
-                    error: function(jXHR, textStatus, errorThrown) {
-                      alert("Error updating NAC selection: " + errorThrown);
-                    }
-                  });
-                }
+                    });
+                  }
 
-                // On page load, retrieve the existing NAC selection and pre-check the radio button.
-                $(document).ready(function() {
-                  $.ajax({
-                    url: base_url + "APIs/opd/updateNACSelection.php",
-                    type: "GET",
-                    data: "action=get" +
-                      "&date=" + "<?= $date_opd ?>" +
-                      "&client=" + "<?= $code ?>" +
-                      "&service=" + "<?= $service ?>",
-                    success: function(response) {
-                      if (response.status === 'success' && response
-                        .selected !== null) {
-                        $("input[name='nac_selection'][id='pcm" + response
-                          .selected + "']").prop("checked", true);
+                  // On page load, retrieve the existing NAC selection and pre-check the radio button.
+                  $(document).ready(function() {
+                    $.ajax({
+                      url: base_url + "APIs/opd/updateNACSelection.php",
+                      type: "GET",
+                      data: "action=get" +
+                        "&date=" + "<?= $date_opd ?>" +
+                        "&client=" + "<?= $code ?>" +
+                        "&service=" + "<?= $service ?>",
+                      success: function(response) {
+                        if (response.status === 'success' && response
+                          .selected !== null) {
+                          $("input[name='nac_selection'][id='pcm" + response
+                            .selected + "']").prop("checked", true);
+                        }
+                      },
+                      error: function(jXHR, textStatus, errorThrown) {
+                        console.log("Error retrieving NAC selection: " +
+                          errorThrown);
                       }
-                    },
-                    error: function(jXHR, textStatus, errorThrown) {
-                      console.log("Error retrieving NAC selection: " +
-                        errorThrown);
-                    }
+                    });
                   });
-                });
-              </script>
-              ,&nbsp;&nbsp;
-              Taille:
-              <input type="number" id="tailleInput" value="" onchange="updateTailleAPI(this.value)" style="width: 60px; padding:2px;border-radius:5px;border:1px solid #92f;">
-              <script>
-                const clientId = <?= $code ?>;
-                const serviceId = <?= $service ?>;
-                const date = '<?= $date ?>';
+                </script>
+              </div>
+              <?php include 'input_vitals.php'; ?>
+              <div class="col-md-2 py-2 pl-4">
+                Transferée par CHW:
+                Oui
+                <input type="checkbox" id="chwCheckbox" onchange="updateChwTransfer(this.checked)" />
+                <script>
+                  function updateChwTransfer(checked) {
+                    $.get(base_url + "/APIs/pcm/updateChwTransfer.php", {
+                      value: checked ? 1 : 0,
+                      client: clientId,
+                      service: serviceId,
+                      date: date
+                    }, function(response) {
+                      console.log("CHW transfer updated:", response);
+                    });
+                  }
 
-                function updateTailleAPI(val) {
-                  $.get(`http://localhost/medisoft/APIs/pcm/updateTaille.php`, {
-                    value: val,
-                    client: clientId,
-                    service: serviceId,
-                    date: date
-                  }, function(response) {
-                    console.log("Updated:", response);
+                  function fetchChwTransfer() {
+                    $.get(base_url + "/APIs/pcm/updateChwTransfer.php", {
+                      action: 'get',
+                      client: clientId,
+                      service: serviceId,
+                      date: date
+                    }, function(response) {
+                      if (response.status === 'success') {
+                        document.getElementById('chwCheckbox').checked = response.chwTransfer;
+                      }
+                    });
+                  }
+
+                  $(document).ready(function() {
+                    fetchChwTransfer();
                   });
-                }
-
-                function fetchTaille() {
-                  $.get(`http://localhost/medisoft/APIs/pcm/updateTaille.php`, {
-                    action: 'get',
-                    client: clientId,
-                    service: serviceId,
-                    date: date
-                  }, function(response) {
-                    if (response.status === 'success' && response.taille !== null) {
-                      document.getElementById('tailleInput').value = response.taille;
-                    }
-                  });
-                }
-
-                // Fetch Taille on page load
-                $(document).ready(function() {
-                  fetchTaille();
-                });
-              </script>
-
-              Temperature:
-              <input type="number" id="temperatureInput" value="" onchange="updateTemperatureAPI(this.value)" style="width: 60px; padding:2px;border-radius:5px;border:1px solid #92f;"> &deg;C
-              <script>
-                function updateTemperatureAPI(val) {
-                  $.get(`http://localhost/medisoft/APIs/pcm/updateTemperature.php`, {
-                    value: val,
-                    client: clientId,
-                    service: serviceId,
-                    date: date
-                  }, function(response) {
-                    console.log("Temperature updated:", response);
-                  });
-                }
-
-                function fetchTemperature() {
-                  $.get(`http://localhost/medisoft/APIs/pcm/updateTemperature.php`, {
-                    action: 'get',
-                    client: clientId,
-                    service: serviceId,
-                    date: date
-                  }, function(response) {
-                    if (response.status === 'success' && response.temperature !== null) {
-                      document.getElementById('temperatureInput').value = response.temperature;
-                    }
-                  });
-                }
-
-                // Fetch temperature on page load
-                $(document).ready(function() {
-                  fetchTemperature();
-                });
-              </script>
-
-              <!-- Tension: -->
-              Oxygen:
-              <input type="number" id="oxygenInput" value="" onchange="updateOxygenAPI(this.value)" style="width: 60px; padding:2px;border-radius:5px;border:1px solid #92f;">&nbsp;
-              <script>
-                function updateOxygenAPI(val) {
-                  $.get(`http://localhost/medisoft/APIs/pcm/updateOxygen.php`, {
-                    value: val,
-                    client: clientId,
-                    service: serviceId,
-                    date: date
-                  }, function(response) {
-                    console.log("Oxygen updated:", response);
-                  });
-                }
-
-                function fetchOxygen() {
-                  $.get(`http://localhost/medisoft/APIs/pcm/updateOxygen.php`, {
-                    action: 'get',
-                    client: clientId,
-                    service: serviceId,
-                    date: date
-                  }, function(response) {
-                    if (response.status === 'success' && response.oxygen !== null) {
-                      document.getElementById('oxygenInput').value = response.oxygen;
-                    }
-                  });
-                }
-
-                $(document).ready(function() {
-                  fetchOxygen();
-                });
-              </script>
-
-              Transferée par CHW:
-              Oui
-              <input type="checkbox" id="chwCheckbox" onchange="updateChwTransfer(this.checked)" />
-
-              <script>
-                function updateChwTransfer(checked) {
-                  $.get(`http://localhost/medisoft/APIs/pcm/updateChwTransfer.php`, {
-                    value: checked ? 1 : 0,
-                    client: clientId,
-                    service: serviceId,
-                    date: date
-                  }, function(response) {
-                    console.log("CHW transfer updated:", response);
-                  });
-                }
-
-                function fetchChwTransfer() {
-                  $.get(`http://localhost/medisoft/APIs/pcm/updateChwTransfer.php`, {
-                    action: 'get',
-                    client: clientId,
-                    service: serviceId,
-                    date: date
-                  }, function(response) {
-                    if (response.status === 'success') {
-                      document.getElementById('chwCheckbox').checked = response.chwTransfer;
-                    }
-                  });
-                }
-
-                $(document).ready(function() {
-                  fetchChwTransfer();
-                });
-              </script>
-
-              </form>
-            </label>
+                </script>
+              </div>
+            </div>
           </div>
           <div class="row m-2 d-flex justify-content-between align-items-center rounded">
-            <?php include __DIR__ . '/./plaintes.php' ?>
+            <?php include __DIR__ . '/./plaintes-red.php' ?>
             <div class="col-md-5 p-2 rounded text-center">
               <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
             </div>

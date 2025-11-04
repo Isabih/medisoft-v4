@@ -3,12 +3,15 @@
 session_start();
 include __DIR__ . '/../link.php';
 
-// Fetch all upcoming (status=1, not deleted) appointments for JS filtering
+// 1) Fetch all upcoming (status=1, not deleted) appointments for JS filtering
 $res = mysqli_query($link, "
-    SELECT client_id, comorbidity, `date`
-      FROM appointement
-     WHERE status = 1
-       AND deleted = 0
+    SELECT 
+      client_id, 
+      comorbidity, 
+      app_date             -- no more `date`, use `app_date`
+    FROM appointement
+    WHERE status = 1
+      AND deleted = 0
 ");
 $allApts = [];
 while ($row = mysqli_fetch_assoc($res)) {
@@ -72,122 +75,127 @@ while ($row = mysqli_fetch_assoc($res)) {
 </style>
 
 <div class="container-fluid py-4">
-
 	<fieldset class="border p-3 me-4 flex-grow-1 justify-content-end align-items-center">
 		<legend class="h5 mb-0">Filter by Month:</legend>
 		<p class="text-muted mb-0">Select a month to view appointments </p><br>
 		<input type="month" id="monthFilter" class="form-control w-auto" value="<?= date('Y-m') ?>">
 	</fieldset>
-	<!-- Top Summary Cards (5 cards) -->
-	<div class="d-flex mb-5">
-		<!-- All Appointments -->
-		<div class="w-20 p-2">
-			<div id="card-all" class="card gradient-0 card-hover card-active h-100">
-				<div class="card-body d-flex align-items-center">
-					<span class="iconify icon-xl me-3" data-icon="mdi:calendar-multiple"></span>
-					<div>
-						<h6 class="mb-1 text-uppercase">All Appointments</h6>
-						<h2 class="fw-bold mb-0"><span id="count-all">0</span></h2>
-						<small id="label-all">--</small>
-					</div>
-				</div>
-			</div>
-		</div>
-		<!-- Diabetes -->
-		<div class="w-20 p-2">
-			<div id="card-diab" class="card gradient-1 card-hover h-100" data-comorbidity="2">
-				<div class="card-body d-flex align-items-center">
-					<span class="iconify icon-xl me-3" data-icon="mdi:heart-pulse"></span>
-					<div>
-						<h6 class="mb-1 text-uppercase">Diabetes</h6>
-						<h2 class="fw-bold mb-0"><span id="count-diab">0</span></h2>
-						<small id="label-diab">--</small>
-					</div>
-				</div>
-			</div>
-		</div>
-		<!-- Hypertension -->
-		<div class="w-20 p-2">
-			<div id="card-hyp" class="card gradient-2 card-hover h-100" data-comorbidity="4">
-				<div class="card-body d-flex align-items-center">
-					<span class="iconify icon-xl me-3" data-icon="mdi:chart-area"></span>
-					<div>
-						<h6 class="mb-1 text-uppercase">Hypertension</h6>
-						<h2 class="fw-bold mb-0"><span id="count-hyp">0</span></h2>
-						<small id="label-hyp">--</small>
-					</div>
-				</div>
-			</div>
-		</div>
-		<!-- Asthma -->
-		<div class="w-20 p-2">
-			<div id="card-asma" class="card gradient-3 card-hover h-100" data-comorbidity="1">
-				<div class="card-body d-flex align-items-center">
-					<span class="iconify icon-xl me-3" data-icon="mdi:stethoscope"></span>
-					<div>
-						<h6 class="mb-1 text-uppercase">Asthma</h6>
-						<h2 class="fw-bold mb-0"><span id="count-asma">0</span></h2>
-						<small id="label-asma">--</small>
-					</div>
-				</div>
-			</div>
-		</div>
-		<!-- Heart Failure -->
-		<div class="w-20 p-2">
-			<div id="card-hf" class="card gradient-4 card-hover h-100" data-comorbidity="3">
-				<div class="card-body d-flex align-items-center">
-					<span class="iconify icon-xl me-3" data-icon="mdi:heart-beat"></span>
-					<div>
-						<h6 class="mb-1 text-uppercase">Heart Failure</h6>
-						<h2 class="fw-bold mb-0"><span id="count-hf">0</span></h2>
-						<small id="label-hf">--</small>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
+
+    <!-- Top Summary Cards (5 cards) -->
+    <div class="d-flex mb-5">
+        <!-- All Appointments -->
+        <div class="w-20 p-2">
+            <div id="card-all" class="card gradient-0 card-hover card-active h-100">
+                <div class="card-body d-flex align-items-center">
+                    <span class="iconify icon-xl me-3" data-icon="mdi:calendar-multiple"></span>
+                    <div>
+                        <h6 class="mb-1 text-uppercase">All Appointments</h6>
+                        <h2 class="fw-bold mb-0"><span id="count-all">0</span></h2>
+                        <small id="label-all">--</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Diabetes -->
+        <div class="w-20 p-2">
+            <div id="card-diab" class="card gradient-1 card-hover h-100" data-comorbidity="2">
+                <div class="card-body d-flex align-items-center">
+                    <span class="iconify icon-xl me-3" data-icon="mdi:heart-pulse"></span>
+                    <div>
+                        <h6 class="mb-1 text-uppercase">Diabetes</h6>
+                        <h2 class="fw-bold mb-0"><span id="count-diab">0</span></h2>
+                        <small id="label-diab">--</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Hypertension -->
+        <div class="w-20 p-2">
+            <div id="card-hyp" class="card gradient-2 card-hover h-100" data-comorbidity="4">
+                <div class="card-body d-flex align-items-center">
+                    <span class="iconify icon-xl me-3" data-icon="mdi:chart-area"></span>
+                    <div>
+                        <h6 class="mb-1 text-uppercase">Hypertension</h6>
+                        <h2 class="fw-bold mb-0"><span id="count-hyp">0</span></h2>
+                        <small id="label-hyp">--</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Asthma -->
+        <div class="w-20 p-2">
+            <div id="card-asma" class="card gradient-3 card-hover h-100" data-comorbidity="1">
+                <div class="card-body d-flex align-items-center">
+                    <span class="iconify icon-xl me-3" data-icon="mdi:stethoscope"></span>
+                    <div>
+                        <h6 class="mb-1 text-uppercase">Asthma</h6>
+                        <h2 class="fw-bold mb-0"><span id="count-asma">0</span></h2>
+                        <small id="label-asma">--</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Heart Failure -->
+        <div class="w-20 p-2">
+            <div id="card-hf" class="card gradient-4 card-hover h-100" data-comorbidity="3">
+                <div class="card-body d-flex align-items-center">
+                    <span class="iconify icon-xl me-3" data-icon="mdi:heart-beat"></span>
+                    <div>
+                        <h6 class="mb-1 text-uppercase">Heart Failure</h6>
+                        <h2 class="fw-bold mb-0"><span id="count-hf">0</span></h2>
+                        <small id="label-hf">--</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
 	<!-- Tables -->
 	<!-- All -->
 	<div id="table-all" class="table-section">
-		<?php include __DIR__ . '/./appointments/all-appointment.php' ?>
+		<?php include './appointments/all-appointment.php'; ?>
 	</div>
 	<!-- Diabetes -->
 	<div id="table-diab" class="table-section">
-		<?php include __DIR__ . '/./appointments/diabetes-appointment.php' ?>
+		<?php include './appointments/diabetes-appointment.php'; ?>
 	</div>
 	<!-- Hypertension -->
 	<div id="table-hyp" class="table-section">
-		<?php include __DIR__ . '/./appointments/hypertension-appointment.php' ?>
+		<?php include './appointments/hypertension-appointment.php'; ?>
 	</div>
 	<!-- Asthma -->
 	<div id="table-asma" class="table-section">
-		<?php include __DIR__ . '/./appointments/asthma-appointment.php' ?>
+		<?php include './appointments/asthma-appointment.php'; ?>
 	</div>
 	<!-- Heart Failure -->
 	<div id="table-hf" class="table-section">
-		<?php include __DIR__ . '/./appointments/hf-appointment.php' ?>
+		<?php include './appointments/hf-appointment.php'; ?>
 	</div>
-
 </div><!-- /.container -->
 
 <script>
 	// initialize counts & labels
 	const allApts = <?= json_encode($allApts) ?>;
 
+	// get the YYYY-MM string from the <input type="month">
 	function getYM() {
 		return document.getElementById('monthFilter').value;
 	}
 
+	// count unique client_ids by comorbidity for the selected month
 	function countFor(code) {
-		const ym = getYM().split('-'),
-			y = +ym[0],
-			m = +ym[1];
+		const [y, m] = getYM().split('-').map(x => +x);
 		const s = new Set();
 		allApts.forEach(a => {
-			const d = new Date(a.date);
-			if (d.getFullYear() === y && d.getMonth() + 1 === m && (code === 'all' || a.comorbidity == code))
+			// NOTE: we changed a.date → a.app_date
+			const d = new Date(a.app_date);
+			if (
+				d.getFullYear() === y &&
+				d.getMonth() + 1 === m &&
+				(code === 'all' || a.comorbidity == code)
+			) {
 				s.add(a.client_id);
+			}
 		});
 		return s.size;
 	}
@@ -200,7 +208,9 @@ while ($row = mysqli_fetch_assoc($res)) {
 			['asma', 1, 'count-asma', 'label-asma', 'Asthma'],
 			['hf', 3, 'count-hf', 'label-hf', 'Heart Failure'],
 		];
-		const ymText = new Date(getYM() + '-01').toLocaleString('default', {
+		const [y, m] = getYM().split('-').map(x => +x);
+		// Display “Month Year” in the small label
+		const ymText = new Date(y, m - 1, 1).toLocaleString('default', {
 			month: 'long',
 			year: 'numeric'
 		});
@@ -209,6 +219,7 @@ while ($row = mysqli_fetch_assoc($res)) {
 			document.getElementById(lblId).textContent = ymText;
 		});
 	}
+
 	document.getElementById('monthFilter').addEventListener('change', updateCards);
 	updateCards();
 
@@ -218,12 +229,12 @@ while ($row = mysqli_fetch_assoc($res)) {
 		document.getElementById(`card-${key}`).addEventListener('click', () => {
 			cards.forEach(k => {
 				document.getElementById(`card-${k}`).classList.toggle('card-active', k === key);
-				document.getElementById(`table-${k}`).style.display = k === key ? 'block' : 'none';
+				document.getElementById(`table-${k}`).style.display = (k === key ? 'block' : 'none');
 			});
 		});
 	});
-	// show all by default
+	// show “all” by default
 	cards.forEach(k => {
-		document.getElementById(`table-${k}`).style.display = k === 'all' ? 'block' : 'none';
+		document.getElementById(`table-${k}`).style.display = (k === 'all' ? 'block' : 'none');
 	});
 </script>
