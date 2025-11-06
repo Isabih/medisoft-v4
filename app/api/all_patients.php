@@ -29,7 +29,7 @@ try {
           echo json_encode(["error" => "Client not found"]);
         }
       } elseif (isset($_GET['anc_code'])) {
-        $data = $client->readById($_GET['anc_code']);
+        $data = $client->readByIdANC($_GET['anc_code']);
         if ($data) {
           echo json_encode($data);
         } else {
