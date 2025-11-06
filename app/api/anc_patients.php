@@ -27,9 +27,7 @@ if ($method === 'GET') {
     } else {
         echo json_encode(["error" => "Missing required parameters."]);
     }
-}
-
-elseif ($method === 'POST') {
+} elseif ($method === 'POST') {
     // --- LINK PARTNER (female_id + male_id) ---
     $input = json_decode(file_get_contents("php://input"), true);
     $femaleId = $input['female_id'] ?? null;
@@ -42,9 +40,7 @@ elseif ($method === 'POST') {
     }
 
     $controller->linkPartner($femaleId, $maleId);
-}
-
-else {
+} else {
     http_response_code(405);
     echo json_encode(["error" => "Method not allowed"]);
 }
