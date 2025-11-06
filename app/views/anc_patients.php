@@ -30,7 +30,7 @@
             <th>#</th>
             <th>CODE</th>
             <th>Beneficiary</th>
-            <th>UPID</th>
+            <th>Partener</th>
             <th>Service</th>
             <th>Served At</th>
             <th>Action</th>
