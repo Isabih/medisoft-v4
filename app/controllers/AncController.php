@@ -3,28 +3,34 @@ require_once __DIR__ . '/../models/AncPatientsModel.php';
 
 class AncController
 {
-  private $model;
+    private $model;
 
-  public function __construct($db)
-  {
-    $this->model = new AncPatientsModel($db); // ✅ Correct model instance
-  }
+    public function __construct($conn)
+    {
+        $this->model = new AncPatientsModel($conn);
+    }
 
-  public function getPaymentStatusByDateRange($fromDate, $toDate)
-  {
-    $data = $this->model->getPaymentStatusByDateRange($fromDate, $toDate);
+    public function getPaymentStatusByDateRange($from, $to)
+    {
+        $result = $this->model->getPaymentStatusByDateRange($from, $to);
+        echo json_encode($result ?? []);
+    }
 
-    header('Content-Type: application/json');
-    echo json_encode($data);
-  }
+    public function searchMaleByUPID($upid)
+    {
+        $result = $this->model->getMaleByUPID($upid);
+        echo json_encode($result ?? []);
+    }
+
+    public function linkPartner($femaleId, $maleId)
+    {
+        $success = $this->model->linkPartner($femaleId, $maleId);
+
+        if ($success) {
+            echo json_encode(["success" => true, "message" => "Partner linked successfully"]);
+        } else {
+            http_response_code(500);
+            echo json_encode(["success" => false, "message" => "Failed to link partner"]);
+        }
+    }
 }
-
-// Usage example:
-// if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['from']) && isset($_GET['to'])) {
-//   require_once __DIR__ . '/../config/database.php';
-//   $database = new Database();
-//   $db = $database->getConnection();
-
-//   $controller = new AncController($db);
-//   $controller->getStatusList($_GET['from'], $_GET['to']);
-// }
