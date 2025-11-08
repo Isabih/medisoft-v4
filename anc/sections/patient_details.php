@@ -142,8 +142,8 @@ $patient_id = get_patient_id();
                     <!-- Partner Name -->
                     <div class="col-md-6">
                         <label class="form-label" id="partner_label">Partner's Name</label>
-                        <input type="text" name="partner_name" id="partner_name" class="form-control" disabled>
-                        <input type="hidden" name="partner_id" id="partner_id" value="<?= $partner_id ?>">
+                        <input type="text" name="partner_id" id="partner_name" class="form-control" disabled>
+                        <input type="hidden" name="partner_name" id="partner_id" value="<?= $partner_id ?>">
                     </div>
 
                     <div class="col-md-6">
