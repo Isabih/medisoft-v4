@@ -279,7 +279,7 @@ accompaniedSelect.addEventListener('change', function() {
         // Fetch partner name via AJAX
         if (partnerId) {
             $.ajax({
-                url: "http://localhost/hie/medisoft/app/api/get_partner_name.php",
+                url: base_url + "app/api/get_partner_name.php",
                 method: "GET",
                 data: {
                     partner_id: partnerId
