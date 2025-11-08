@@ -13,7 +13,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 // data from patient table
 $patient = $db->prepare("
     SELECT p.age, p.beneficiary, 
-          dc.province AS province,
+          dc.province_id AS province,
             d.district AS district,
            s.sector AS sector,
            c.cell AS cell, 

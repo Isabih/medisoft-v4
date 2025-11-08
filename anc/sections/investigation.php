@@ -432,8 +432,8 @@ function loadLabExams(who) {
     if (!id) return;
 
     const apiUrl = who === 'woman' ?
-        "http://localhost/hie/medisoft/app/api/get_woman_lab_exams.php" :
-        "http://localhost/hie/medisoft/app/api/get_partner_lab_exams.php";
+        base_url + "app/api/get_woman_lab_exams.php" :
+        base_url + "app/api/get_partner_lab_exams.php";
 
     const date = new Date().toISOString().split('T')[0];
 

@@ -89,7 +89,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/anc_patients.php",
+      url: base_url + "app/api/anc_patients.php",
       method: "GET",
       data: { sex: 1, upid: upid },
       dataType: "json",
@@ -121,7 +121,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function loadANCPatients(from, to) {
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/anc_patients.php",
+      url: base_url + "app/api/anc_patients.php",
       method: "GET",
       data: { from: from, to: to, sex: 2 },
       dataType: "json",
@@ -182,7 +182,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // POST request to link partner
   function linkPartner(femaleId, maleId) {
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/anc_patients.php",
+      url: base_url + "app/api/anc_patients.php",
       method: "POST",
       contentType: "application/json",
       data: JSON.stringify({ female_id: femaleId, male_id: maleId }),

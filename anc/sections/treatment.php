@@ -106,7 +106,7 @@ function loadMedAdmin() {
     }
 
     $.ajax({
-        url: "http://localhost/hie/medisoft/app/api/get_med_woman.php",
+        url: base_url + "app/api/get_med_woman.php",
         method: "GET",
         data: {
             patient_id: patientId,
