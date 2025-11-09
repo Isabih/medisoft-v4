@@ -32,7 +32,7 @@
     <form id="form-vax" class="mt-2">
       <input type="hidden" name="consultation_id">
       <div class="row">
-        <div class="col-md-6"><label class="form-label">Date Taken&nbsp;<font color=red>*</font></label><input type="date" value="<?= date('Y-m-d')?>"  name="taken_on" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Date Taken&nbsp;<font color=red>*</font></label><input type="date" value="<?= date('Y-m-d') ?>" name="taken_on" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">Vaccine</label><input name="vaccine" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Dosage&nbsp;<font color=red>*</font></label>
           <select name="dosage" class="form-control" required>
@@ -44,9 +44,9 @@
             <option>Full completed</option>
           </select>
         </div>
-        <div class="col-md-6"><label class="form-label">Patient code</label><input name="patient_code" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label">Healthcare Practitioner</label><input name="practitioner" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label">Practitioner Name</label><input name="practitioner_name" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label">Patient code</label><input name="patient_code" value="<?= $_GET['client_id'] ?>" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label">Healthcare Practitioner</label><input type="text" name="practitioner" value="<?= $_SESSION['post'] ?>" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label">Practitioner Name</label><input type="text" name="practitioner_name" value="<?= $_SESSION['name'] ?>" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Dispensed</label><select name="dispensed" class="form-control">
             <option value="0">No</option>
             <option value="1">Yes</option>
