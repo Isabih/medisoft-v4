@@ -116,6 +116,16 @@ while ($row = mysqli_fetch_assoc($med_q)) {
   ];
   $total_cost += $cost;
 }
+// Get posologie for the specific order_id
+							// $pos = "SELECT posologie,deleted FROM posologies WHERE order_id = $order_id AND deleted=0 LIMIT 1";
+							$pos = "SELECT posologies.posologie,orders.order_id FROM posologies,orders WHERE orders.order_id = posologies.order_id AND orders.deleted=0 AND orders.client_id=$client_id ";
+							$retval1 = mysqli_query($link, $pos);
+							$posol = '';
+
+							if ($retval1 && mysqli_num_rows($retval1) > 0) {
+								$rowp = mysqli_fetch_assoc($retval1);
+								$posol = $rowp['posologie'];
+							}
 
 // -------------------- HOSPITALISATION --------------------
 $hosp_sql = " SELECT o.*, a.act
@@ -459,6 +469,9 @@ if (!empty($client['insurance_id'])) {
               echo '<div class="service-item">';
               echo '<span class="item-count">' . $count . '.</span>';
               echo htmlspecialchars($item['desc']);
+              // Output medicine and its posologie
+							// echo '<b>&nbsp;' . '-' . htmlspecialchars($itm) . '</b>';
+							echo '(<font color="green">' . htmlspecialchars($posol) . '</font>)</b>';
               
               echo '(Unit: '. number_format($item['unit_price'],2) .'Rwf x' .$item['qty'].')';
               echo '<span class="item-price">(' . number_format($item['cost'], 2) . ' RWF)</span>';
@@ -557,11 +570,11 @@ if (!empty($client['insurance_id'])) {
       </tr>
       <tr class="adherent-row">
         <td colspan="2"><strong>ADHERENT (15%)</strong></td>
-        <td class="cost-cell"><?= number_format($rssb_share, 2) ?></td>
+        <td class="cost-cell"><?= number_format($total_cost * 0.15, 2) ?></td>
       </tr>
       <tr class="rssb-row">
         <td colspan="2"><strong>MMI (85%)</strong></td>
-        <td class="cost-cell"><?= number_format($adherent_share, 2) ?></td>
+        <td class="cost-cell"><?= number_format($total_cost * 0.85, 2) ?></td>
       </tr>
     </table>
 
@@ -621,3 +634,6 @@ if (!empty($client['insurance_id'])) {
 </body>
 
 </html>
+<script type="text/javascript">
+window.print();
+</script>
