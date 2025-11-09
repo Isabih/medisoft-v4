@@ -111,7 +111,7 @@
       $f.find('[name=vt_temperature]').val(r.temperature||'');
       $f.find('[name=vt_height_cm]').val(r.height_cm||'');
       $f.find('[name=vt_weight_kg]').val(r.weight_kg||'');
-      $f.find('[name=vt_bmi]').val(r.bmi||'');
+      $f.find('[name=vt_anc_bmi]').val(r.bmi||'');
       $f.find('[name=vt_muac_cm]').val(r.muac_cm||'');
       $f.find('[name=vt_rr]').val(r.rr||'');
       $f.find('[name=vt_hr]').val(r.hr||'');
@@ -328,7 +328,7 @@
 
     const heightInput = document.getElementById("height_cm");
     const weightInput = document.getElementById("weight_kg");
-    const bmiInput = document.getElementById("bmi");
+    const bmiInput = document.getElementById("anc_bmi");
     const bmiStatusInput = document.getElementById("bmi_status");
     const bpInput = document.getElementById("bp");
     const bpStatusInput = document.getElementById("bp_status");

@@ -102,18 +102,81 @@
 
       <div class="form-section-title mt-3">Vitals</div>
       <div class="row">
-        <div class="col-md-4"><label class="form-label">Temperature</label><input type="number" step="0.1" name="vt_temperature" class="form-control"></div>
-        <div class="col-md-4"><label class="form-label">Height (cm)</label><input type="number" step="0.1" name="vt_height_cm" class="form-control"></div>
-        <div class="col-md-4"><label class="form-label">Weight (kg)</label><input type="number" step="0.1" name="vt_weight_kg" class="form-control"></div>
-        <div class="col-md-4"><label class="form-label">BMI</label><input type="number" step="0.1" name="vt_bmi" class="form-control"></div>
-        <div class="col-md-4"><label class="form-label">MUAC (cm)</label><input type="number" step="0.1" name="vt_muac_cm" class="form-control"></div>
-        <div class="col-md-4"><label class="form-label">Respiratory Rate</label><input type="number" name="vt_rr" class="form-control"></div>
-        <div class="col-md-4"><label class="form-label">Heart Rate</label><input type="number" name="vt_hr" class="form-control"></div>
-        <div class="col-md-4"><label class="form-label">Blood Pressure (mm Hg)</label><input name="vt_bp" class="form-control"></div>
-        <div class="col-md-4"><label class="form-label">Fundal Height (cm)</label><input type="number" step="0.1" name="vt_fundal_height_cm" class="form-control"></div>
-        <div class="col-md-4"><label class="form-label">Fetal Presentation</label><input name="vt_fetal_presentation" class="form-control"></div>
-        <div class="col-md-4"><label class="form-label">Fetal heart beat (b/min)</label><input type="number" name="vt_fetal_heartbeat_bpm" class="form-control"></div>
-        <div class="col-md-4"><label class="form-label">Fetal movement</label><input name="vt_fetal_movement" class="form-control"></div>
+        <div class="col-md-4">
+          <label class="form-label">Temperature&nbsp;<font color=red>*</font></label>
+          <input type="number" step="0.1" name="vt_temperature" class="form-control" required>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Height (cm)&nbsp;<font color=red>*</font></label>
+          <input type="number" step="0.1" name="vt_height_cm" id="height_cm" class="form-control" required>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Weight (kg)&nbsp;<font color=red>*</font></label>
+          <input type="number" step="0.1" name="vt_weight_kg" id="weight_kg" class="form-control" required>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">BMI&nbsp;<font color=red>*</font></label>
+          <input type="number" step="0.1" name="vt_anc_bmi" id="anc_bmi" class="form-control" readonly required>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">BMI Status</label>
+          <input name="vt_bmi_status" id="bmi_status" class="form-control" readonly>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">MUAC (cm)&nbsp;<font color=red>*</font></label>
+          <input type="number" step="0.1" name="vt_muac_cm" class="form-control" required>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Respiratory Rate&nbsp;<font color=red>*</font></label>
+          <input type="number" name="vt_rr" class="form-control" required>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Heart Rate&nbsp;<font color=red>*</font></label>
+          <input type="number" name="vt_hr" class="form-control" required>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Blood Pressure (mm Hg)&nbsp;<font color=red>*</font></label>
+          <input name="vt_bp" id="bp" class="form-control" required placeholder="120/80">
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Blood Pressure Status</label>
+          <input name="vt_bp_status" id="bp_status" class="form-control" readonly>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Fundal Height (cm)&nbsp;<font color=red>*</font></label>
+          <input type="number" step="0.1" name="vt_fundal_height_cm" class="form-control" required>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Fetal Presentation&nbsp;<font color=red>*</font></label>
+          <select name="vt_fetal_presentation" class="form-control">
+            <option></option>
+            <option>Cephalic</option>
+            <option>Breech</option>
+            <option>Transverse</option>
+            <option>Oblique</option>
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Fetal heart beat (b/min)&nbsp;<font color=red>*</font></label>
+          <input type="number" name="vt_fetal_heartbeat_bpm" class="form-control" required>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Fetal movement&nbsp;<font color=red>*</font></label>
+          <input name="vt_fetal_movement" class="form-control" required>
+        </div>
       </div>
 
       <div class="form-section-title mt-3">Lab Panel</div>
