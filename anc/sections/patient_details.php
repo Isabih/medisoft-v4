@@ -148,7 +148,7 @@ $patient_id = get_patient_id();
 
                     <div class="col-md-6">
                         <label class="form-label">Date</label>
-                        <input type="date" name="visit_date" class="form-control" required>
+                        <input  type="date" value="<?= date('Y-m-d')?>"  name="visit_date" class="form-control" required>
                     </div>
 
                     <!-- <div class="col-md-6">
