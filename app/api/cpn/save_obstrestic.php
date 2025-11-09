@@ -53,7 +53,7 @@ try {
         }
 
         // Always update updated_at on duplicate
-        $updateParts[] = "updated_at = NOW()";
+        // $updateParts[] = "updated_at = NOW()";
 
         $dt = date('Y-m-d'); // Example date, replace with actual date logic if needed
         // Insert/Update data in cpns
@@ -79,7 +79,7 @@ try {
             ]);
             echo json_encode([
                 'success' => true,
-                'message' => '✅ amakuru yabistwe neza!!.',
+                'message' => '✅ amakuru yabistwe neza!!!!!!.',
                 'data' => $postData
             ]);
             exit;
