@@ -32,7 +32,7 @@
     <form id="form-vax" class="mt-2">
       <input type="hidden" name="consultation_id">
       <div class="row">
-        <div class="col-md-6"><label class="form-label">Date Taken&nbsp;<font color=red>*</font></label><input type="date" name="taken_on" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Date Taken&nbsp;<font color=red>*</font></label><input type="date" value="<?= date('Y-m-d')?>"  name="taken_on" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label">Vaccine</label><input name="vaccine" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Dosage&nbsp;<font color=red>*</font></label>
           <select name="dosage" class="form-control" required>

@@ -51,7 +51,7 @@
                 <div class="col-md-6"><label class="form-label">UOM&nbsp;<font color=red>*</font></label><input
                         name="uom" class="form-control" required></div>
                 <div class="col-md-6"><label class="form-label">Date&nbsp;<font color=red>*</font></label><input
-                        type="date" name="inv_date" class="form-control" required></div>
+                        type="date"  value="<?= date('Y-m-d')?>" name="inv_date" class="form-control" required></div>
                 <div class="col-md-6"><label class="form-label">Invoiced</label><select name="invoiced"
                         class="form-control">
                         <option value="0">No</option>
