@@ -65,7 +65,6 @@ ORDER BY n.date_erollement ASC
 
 ";
 
-
     $stmt = $db->prepare($sql);
     $stmt->execute([
         ':from' => $from,
