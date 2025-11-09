@@ -92,14 +92,130 @@
       </div>
 
       <div class="form-section-title mt-3">Ultrasound</div>
-      <div class="row">
+      <!-- <div class="row">
         <div class="col-md-6"><label class="form-label">LMP</label><input type="date" name="us_lmp" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">EDD</label><input type="date" name="us_edd" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Pregnancy Week(s)</label><input name="us_pregnancy_weeks" class="form-control"></div>
         <div class="col-md-6"><label class="form-label">Ultrasound</label><select name="us_ultrasound" class="form-control"><option value="">-- Select --</option><option>Yes</option><option>No</option></select></div>
         <div class="col-md-12"><label class="form-label">Ultrasound Results</label><textarea name="us_ultrasound_results" class="form-control" rows="3"></textarea></div>
+      </div> -->
+      <div class="row">
+        <!-- LMP Date -->
+        <div class="col-md-6">
+          <label class="form-label">LMP Date</label>
+          <input type="date" name="us_lmp" id="lmp" class="form-control" required>
+        </div>
+
+        <!-- Pregnancy Weeks -->
+        <div class="col-md-6">
+          <label class="form-label">Pregnancy Week(s)</label>
+          <input type="number" name="us_pregnancy_weeks_day" id="pregnancy_weeks_day" class="form-control" readonly>
+        </div>
+
+        <!-- EDD Date -->
+        <div class="col-md-6">
+          <label class="form-label">EDD Date</label>
+          <input type="date" name="us_edd" id="edd" class="form-control" readonly>
+        </div>
+
+        <!-- Ultrasound -->
+        <div class="col-md-6">
+          <label class="form-label">Ultrasound</label>
+          <select name="us_ultrasound" id="ultrasound" class="form-control" required>
+            <option value="">Select</option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+          </select>
+        </div>
       </div>
 
+      <!-- Ultrasound Details Section (hidden by default) -->
+      <div id="ultrasound-section" style="display: none;">
+        <div class="row mt-3">
+          <div class="col-md-12">
+            <label class="form-label">Ultrasound Results</label>
+            <textarea name="us_ultrasound_results" class="form-control" rows="3"></textarea>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Pregnancy location</label>
+            <select name="us_preg_location" class="form-control">
+                <option value=""> --- Select </option>
+              <option>Intrauterine</option>
+              <option>Ectopic</option>
+              <option>Not Visualized</option>
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Fetal heart activity</label>
+            <select name="us_fhr_present" id="fhr_present" class="form-control">
+              <option value="">Select</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+
+          <!-- FHR Value (hidden by default) -->
+          <div class="col-md-12" id="fhr-value-section" style="display: none;">
+            <label class="form-label">If Yes, specify FHR</label>
+            <input name="us_fhr_value" class="form-control" placeholder="e.g., 140 bpm">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Number of fetuses</label>
+            <input type="number" name="us_fetuses_count" class="form-control">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Fetal presentation</label>
+            <select name="us_fetal_presentation" class="form-control">
+                <option value=""> --- Select </option>
+              <option>Cephalic</option>
+              <option>Breech</option>
+              <option>Transverse</option>
+              <option>Oblique</option>
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Placental location</label>
+            <select name="us_placental_location" class="form-control">
+                <option value=""> --- Select </option>
+              <option>Fundal</option>
+              <option>Anterior</option>
+              <option>Posterior</option>
+              <option>Low-lying</option>
+              <option>Placenta previa</option>
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Estimated Fetal Weight</label>
+            <input name="us_estimated_fetal_weight" class="form-control" placeholder="e.g., 2800 g">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Crown rump length</label>
+            <input name="us_crown_rump_length" class="form-control">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Amniotic fluid Index (cm)</label>
+            <input type="number" step="0.1" name="us_afi_cm" class="form-control">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Estimated Gestational age</label>
+            <input name="us_est_gest_age" class="form-control" placeholder="e.g., 32w + 4d">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Ultrasound Due date (EDD)</label>
+            <input type="date" name="us_ultrasound_edd" class="form-control">
+          </div>
+        </div>
+      </div>
       <div class="form-section-title mt-3">Vitals</div>
       <div class="row">
         <div class="col-md-4">
