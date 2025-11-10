@@ -382,7 +382,7 @@
             </div>
 
             <div class="mt-3 d-flex gap-2">
-                <button class="btn btn-primary" type="submit">Save All</button>
+                <button class="btn btn-primary mx-2" type="submit">Save All</button>
                 <button class="btn btn-outline-secondary" type="button" onclick="hideFollowupPackage()">Cancel</button>
             </div>
         </form>
