@@ -8,8 +8,8 @@
     <div class="card-header d-flex justify-content-between align-items-center">
         <span>Consumables</span>
         <div>
-            <button class="btn btn-sm btn-light anc-refresh" onclick="loadCons('Woman')">Refresh Woman</button>
-            <button class="btn btn-sm btn-light anc-refresh" onclick="loadCons('Partner')">Refresh Partner</button>
+            <button class="btn btn-sm btn-light anc-refresh" data-who="woman">Refresh Woman</button>
+            <button class="btn btn-sm btn-light anc-refresh" data-who="partner">Refresh Partner</button>
         </div>
     </div>
     <div class="card-body two-col">
@@ -51,7 +51,7 @@
                 <div class="col-md-6"><label class="form-label">UOM&nbsp;<font color=red>*</font></label><input
                         name="uom" class="form-control" required></div>
                 <div class="col-md-6"><label class="form-label">Date&nbsp;<font color=red>*</font></label><input
-                        type="date"  value="<?= date('Y-m-d')?>" name="inv_date" class="form-control" required></div>
+                        type="date" name="inv_date" class="form-control" required></div>
                 <div class="col-md-6"><label class="form-label">Invoiced</label><select name="invoiced"
                         class="form-control">
                         <option value="0">No</option>
@@ -142,18 +142,14 @@
 
     </div>
 </div>
-
 <script>
-const partnerId = <?= json_encode($partner_id ?? null); ?>;
-const patientId = <?= json_encode($patient_id ?? null); ?>;
-
 $(function() {
     ancGuardPatientDetails(() => {});
     $('input[name=consultation_id]').val(ancGetConsultationId() || '');
     ancBindForm('form-cons-woman', 'anc_consumables');
     ancBindForm('form-cons-partner', 'anc_consumables');
 
-    // Load woman's consommables
+    // Load both on page load
     if (patientId) {
         loadConsommables(patientId, 'woman');
     } else {
@@ -162,7 +158,6 @@ $(function() {
         );
     }
 
-    // Load partner's consommables
     if (partnerId) {
         loadConsommables(partnerId, 'partner');
     } else {
@@ -172,26 +167,26 @@ $(function() {
     }
 });
 
-
 /**
- * Loads consommables for either woman or partner.
+ * Loads consommables for woman or partner.
  * @param {number} id - patient_id or partner_id
- * @param {'woman'|'partner'} who - defines which table to fill
+ * @param {'woman'|'partner'} who - which table to populate
  */
 function loadConsommables(id, who) {
     if (!id) return;
 
-    const apiUrl =
-        who === 'woman' ?
-        base_url + "app/api/get_woman_consommables.php" :
-        base_url + "app/api/get_partner_consommables.php";
+    const apiUrl = who === 'woman' ?
+        "http://localhost/hie/medisoft/app/api/get_woman_consommables.php" :
+        "http://localhost/hie/medisoft/app/api/get_partner_consommables.php";
 
-    const dataParam =
-        who === 'woman' ? {
-            patient_id: id
-        } : {
-            partner_id: id
-        };
+    const dataParam = who === 'woman' ? {
+        patient_id: id
+    } : {
+        partner_id: id
+    };
+    console.log("patientId:", patientId, "partnerId:", partnerId);
+
+    const tableBody = who === 'woman' ? "#tbl-cons-woman" : "#tbl-cons-partner";
 
     $.ajax({
         url: apiUrl,
@@ -199,9 +194,6 @@ function loadConsommables(id, who) {
         data: dataParam,
         dataType: "json",
         success: function(response) {
-            const tableBody =
-                who === 'woman' ? "#tbl-cons-woman" : "#tbl-cons-partner";
-
             if (!Array.isArray(response) || response.length === 0) {
                 $(tableBody).html(
                     `<tr><td colspan="9" class="text-center text-muted">No consommables found</td></tr>`
@@ -211,19 +203,17 @@ function loadConsommables(id, who) {
 
             let rows = "";
             response.forEach((row, i) => {
-                const date = row.date ?
-                    new Date(row.date).toLocaleDateString() :
-                    "";
+                const dateStr = row.date ? new Date(row.date).toLocaleDateString() : "-";
                 rows += `
                     <tr>
                         <td>${i + 1}</td>
                         <td>${row.item || ""}</td>
                         <td>${row.name_consommable || ""}</td>
                         <td>${row.quantity || ""}</td>
-                        <td>${row.uom || ""}</td>
-                        <td>${date}</td>
-                        <td>${row.invoiced || ""}</td>
-                        <td>${row.dispensed || ""}</td>
+                        <td>${row.service || ""}</td>
+                        <td>${dateStr}</td>
+                        <td>-</td>
+                        <td>-</td>
                         <td class="text-end">
                             <button class="btn btn-sm btn-outline-primary">View</button>
                         </td>
@@ -234,8 +224,6 @@ function loadConsommables(id, who) {
         },
         error: function(xhr) {
             console.error("Error loading consommables:", xhr.responseText);
-            const tableBody =
-                who === 'woman' ? "#tbl-cons-woman" : "#tbl-cons-partner";
             $(tableBody).html(
                 `<tr><td colspan="9" class="text-center text-danger">Failed to load consommables</td></tr>`
             );
