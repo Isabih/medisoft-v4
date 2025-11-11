@@ -253,7 +253,8 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
     <div class="tab-pane fade mx-2 m-3" id="nav-refer" role="tabpanel" aria-labelledby="nav-refer-tab">
         <form id="orderreferForm">
             <div class="d-flex">
-                <input class="col-5 form-control border border-success" name="ref" type="text" placeholder="insert reference..." autocomplete="off">
+                <input class="col-5 form-control border border-success" name="ref" type="text"
+                    placeholder="insert reference..." autocomplete="off">
                 <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
             </div>
             <input type="hidden" name="client_id" value="<?= $code ?>">
@@ -264,8 +265,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
             <input type="hidden" name="online" value="0" readonly>
             <input type="hidden" id="insu" value="<?php echo $insu; ?>" />
             <input type="hidden" name="rhie_status" value="0" readonly>
-        </form>        
-        <?php //require_once __DIR__.'/../api/OpenMRS/create_visit.php'; ?>
+        </form>
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-sec-diag" role="tabpanel" aria-labelledby="nav-sec-diag-tab">
         <form id="orderSecondDiagForm">
@@ -290,128 +290,6 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
     </div>
 
 </div>
-
-<!-- Modal: Create Visit (loads create_visit.php) -->
-<div class="modal fade" id="createVisitModal" tabindex="-1" aria-labelledby="createVisitModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="createVisitModalLabel">Create Visit</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <div class="text-center py-4">
-                    <div class="spinner-border" role="status" aria-hidden="true"></div>
-                    <div>Loading...</div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const referForm = document.getElementById('orderreferForm');
-    if (!referForm) return;
-
-    referForm.addEventListener('submit', async function (e) {
-        e.preventDefault();
-
-        const modalEl = document.getElementById('createVisitModal');
-        const modalBody = modalEl.querySelector('.modal-body');
-        const bsModal = new bootstrap.Modal(modalEl);
-
-        // Show spinner while processing the reference (POST to API)
-        modalBody.innerHTML = '<div class="text-center py-4"><div class="spinner-border" role="status" aria-hidden="true"></div><div>Processing reference...</div></div>';
-        bsModal.show();
-
-        // Gather form data as JSON
-        const fd = new FormData(referForm);
-        const payload = {};
-        fd.forEach((v, k) => payload[k] = v);
-
-        // console.log('Data za Form : ' + JSON.stringify(payload));
-
-        try {
-            // POST to order_reference API
-            const resp = await fetch('../app/api/order_reference.php', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'same-origin',
-                body: JSON.stringify(payload)
-            });
-
-            const respText = await resp.text();
-
-            // Try to parse JSON safely. If not JSON, show server response for debugging.
-            let json;
-            try {
-                json = JSON.parse(respText);
-            } catch (parseErr) {
-                // If server returned HTML (e.g. PHP warning/HTML page) or other non-JSON, show it.
-                modalBody.innerHTML = '<div class="alert alert-danger">Server returned invalid JSON response:<pre>' + escapeHtml(respText) + '</pre></div>';
-                return;
-            }
-
-            if (!resp.ok) {
-                // If status not OK but we have JSON, show JSON error if present
-                modalBody.innerHTML = '<div class="alert alert-danger">Reference request failed: ' + resp.status + ' ' + resp.statusText + '<pre>' + escapeHtml(JSON.stringify(json, null, 2)) + '</pre></div>';
-                return;
-            }
-
-            // Expecting { status: 'success', patient_uuid: '...', patient_id: '...' } (or similar)
-            if (json.patient_uuid && json.patient_id) {
-                // Load create_visit.php with parameters into modal body
-                const visitUrl = '../api/OpenMRS/create_visit.php?patient_uuid=' + encodeURIComponent(json.patient_uuid) + '&patient_id=' + encodeURIComponent(json.patient_id);
-                modalBody.innerHTML = '<div class="text-center py-4"><div class="spinner-border" role="status" aria-hidden="true"></div><div>Loading visit form...</div></div>';
-
-                const visitResp = await fetch(visitUrl, { credentials: 'same-origin' });
-                if (!visitResp.ok) {
-                    const txt = await visitResp.text();
-                    modalBody.innerHTML = '<div class="alert alert-danger">Failed loading visit form: ' + visitResp.status + '<pre>' + escapeHtml(txt) + '</pre></div>';
-                    return;
-                }
-                const html = await visitResp.text();
-                modalBody.innerHTML = html;
-            } else if (json.status === 'success' && (json.patient_uuid || json.patient_id)) {
-                // fallback if only one present
-                const pu = json.patient_uuid || '';
-                const pid = json.patient_id || '';
-                const visitUrl = '../api/OpenMRS/create_visit.php?patient_uuid=' + encodeURIComponent(pu) + '&patient_id=' + encodeURIComponent(pid);
-                const visitResp = await fetch(visitUrl, { credentials: 'same-origin' });
-                const html = await visitResp.text();
-                modalBody.innerHTML = html;
-            } else {
-                // If API didn't provide the required params, show the API response for debugging
-                modalBody.innerHTML = '<div class="alert alert-warning">Reference processed but visit parameters were not returned.<pre>' + escapeHtml(JSON.stringify(json, null, 2)) + '</pre></div>';
-            }
-        } catch (err) {
-            console.log(err);
-            modalBody.innerHTML = '<div class="alert alert-danger">Error: ' + escapeHtml(err.message) + '</div>';
-        }
-
-        // helper to escape HTML for safe display
-        function escapeHtml(str) {
-            if (!str) return '';
-            return str.replace(/[&<>"'`=\/]/g, function (s) {
-                return ({
-                    '&': '&amp;',
-                    '<': '&lt;',
-                    '>': '&gt;',
-                    '"': '&quot;',
-                    "'": '&#39;',
-                    '/': '&#x2F;',
-                    '`': '&#x60;',
-                    '=': '&#x3D;'
-                })[s];
-            });
-        }
-    });
-});
-</script>
 
 <?php
 function displayDiagnosticForm($code, $date)
