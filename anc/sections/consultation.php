@@ -1,3 +1,5 @@
+
+
 <?php
 require_once __DIR__ . '/_common.php';
 require_once __DIR__ . '/../../link2.php';
@@ -40,7 +42,7 @@ $patient_id = get_patient_id();
         </div>
         <div class="col-md-6">
           <label class="form-label">Visit Date</label>
-          <input type="date" value="<?= date('Y-m-d')?>" class="form-control" name="visit_date" required>
+          <input type="date" class="form-control" name="visit_date" required>
         </div>
         <div class="col-md-6">
           <label class="form-label">Is Risky</label>
@@ -290,10 +292,10 @@ $patient_id = get_patient_id();
         <!-- Specify Date of Previous C-section -->
         <div class="col-md-6" id="previous_cs_date_group" style="display:none;">
           <label class="form-label" id="previous_cs_date_label">Specify Date</label>
-          <input type="date" value="<?= date('y-m-d')?>" name="previous_cs_date" id="previous_cs_date" class="form-control">
+          <input type="date" name="previous_cs_date" id="previous_cs_date" class="form-control">
         </div>
 
-        <!-- <div class="col-md-6"><label class="form-label">If yes, date</label><input type="date" value="<?= date('y-m-d')?>" name="previous_cs_date" class="form-control"></div> -->
+        <!-- <div class="col-md-6"><label class="form-label">If yes, date</label><input type="date" name="previous_cs_date" class="form-control"></div> -->
         <div class="col-md-6"><label class="form-label">Multiple pregnancy?&nbsp;<font color=red>*</font></label><select name="multiple_pregnancy" class="form-control"><?= $yesno ?></select></div>
         <div class="col-md-6"><label class="form-label">Antepartum/Postpartum bleeding&nbsp;<font color=red>*</font></label><select name="ante_post_bleeding" class="form-control"><?= $yesno ?></select></div>
         <div class="col-md-6"><label class="form-label">Stillbirth or neonatal death&nbsp;<font color=red>*</font></label><select name="stillbirth_or_neonatal_death" class="form-control"><?= $yesno ?></select></div>
@@ -447,7 +449,7 @@ $patient_id = get_patient_id();
   const specifyInput = document.getElementById('specify_medicines');
   const specifyLabel = document.getElementById('specify_medicines_label');
 
-  const select = document.getElementById('heart_disease_select');
+  const heartSelect = document.getElementById('heart_disease_type');
   const tagContainer = document.getElementById('selected_tags');
   const hiddenInput = document.getElementById('heart_disease_hidden');
   let selectedValues = [];
@@ -490,18 +492,21 @@ $patient_id = get_patient_id();
     renderTorchTags();
   }
 
-  // When user selects an option
-  select.addEventListener('change', () => {
-    const value = select.value;
-    if (value && !selectedValues.includes(value)) {
-      selectedValues.push(value);
-      renderTags();
-    }
-    select.value = ""; // reset dropdown
-  });
+  // When user selects an option (Heart disease types)
+  if (heartSelect) {
+    heartSelect.addEventListener('change', () => {
+      const value = heartSelect.value;
+      if (value && !selectedValues.includes(value)) {
+        selectedValues.push(value);
+        renderTags();
+      }
+      heartSelect.value = ""; // reset dropdown
+    });
+  }
 
   // Render selected tags visually
   function renderTags() {
+    if (!tagContainer || !hiddenInput) return;
     tagContainer.innerHTML = '';
     selectedValues.forEach(val => {
       const tag = document.createElement('div');
