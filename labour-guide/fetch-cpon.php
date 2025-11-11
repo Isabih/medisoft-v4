@@ -51,7 +51,10 @@ try {
             'cpon2' => $row['cpon2'],
             'cpon3' => $row['cpon3'],
             'cpon4' => $row['cpon4'],
-            'comments' => $row['comments']
+            'comment1' => $row['comment1'],
+            'comment2' => $row['comment2'],
+            'comment3' => $row['comment3'],
+            'comment4' => $row['comment4']
         ];
 
         // Extract the date from the special complaint “Next Consultation Date”
