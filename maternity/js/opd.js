@@ -79,7 +79,7 @@ function updateZoneSelection(selectedValue, date, client, service) {
   // The "selectedValue" is one of 39, 40, or 41 indicating which option was selected.
   // Using AJAX we send the new selection to the server.
   $.ajax({
-    url: base_url + "opd/pcmdata_old.php", // Server-side handler
+    url: "http://localhost/hie/medisoft/opd/pcmdata_old.php", // Server-side handler
     type: "GET",
     // Pass the selected indicator id (value), the date, client, service,
     // and add a group parameter to indicate this is the zone group update.
@@ -107,7 +107,7 @@ function updateNACSelection(selectedValue, date, client, service) {
   // selectedValue is 2 for NC or 3 for AC.
   // We send an AJAX request with a "group" parameter set to "nac" so the server can handle it appropriately.
   $.ajax({
-    url: base_url + "opd/pcmdata_old.php", // Backend handler
+    url: "http://localhost/hie/medisoft/opd/pcmdata_old.php", // Backend handler
     type: "GET",
     data:
       "value=" +
@@ -133,7 +133,7 @@ function updateNACSelection(selectedValue, date, client, service) {
 function updateTBSelection(selectedValue, date, client, service) {
   // selectedValue: 26 (Y) or 27 (N)
   $.ajax({
-    url: base_url + "opd/pcmdata_old.php", // Server-side handler
+    url: "http://localhost/hie/medisoft/opd/pcmdata_old.php", // Server-side handler
     type: "GET",
     data:
       "value=" +
@@ -162,7 +162,7 @@ function checkthis(type, date, value, name, client, comment, service) {
     type == "select-one"
   ) {
     $.ajax({
-      url: base_url + "opd/pcmdata_old.php",
+      url: "http://localhost/hie/medisoft/opd/pcmdata_old.php",
       type: "GET",
       data:
         "value=" +
@@ -192,7 +192,7 @@ function checkthis(type, date, value, name, client, comment, service) {
       var x = document.getElementById("pcm" + value).checked;
       if (x) {
         $.ajax({
-          url: base_url + "opd/pcmdata_old.php",
+          url: "http://localhost/hie/medisoft/opd/pcmdata_old.php",
           type: "GET",
           data:
             "value=" +
@@ -222,7 +222,7 @@ function checkthis(type, date, value, name, client, comment, service) {
 
       if (!x) {
         $.ajax({
-          url: base_url + "opd/pcmdata_old.php",
+          url: "http://localhost/hie/medisoft/opd/pcmdata_old.php",
           type: "GET",
           data:
             "value=" +
@@ -255,7 +255,7 @@ function checkthis(type, date, value, name, client, comment, service) {
       var x = document.getElementById("pcm" + value).checked;
       if (x) {
         $.ajax({
-          url: base_url + "opd/pcmdata_old.php",
+          url: "http://localhost/hie/medisoft/opd/pcmdata_old.php",
           type: "GET",
           data:
             "value=" +
@@ -285,7 +285,7 @@ function checkthis(type, date, value, name, client, comment, service) {
 
       if (!x) {
         $.ajax({
-          url: base_url + "opd/pcmdata_old.php",
+          url: "http://localhost/hie/medisoft/opd/pcmdata_old.php",
           type: "GET",
           data:
             "value=" +
