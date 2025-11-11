@@ -15,8 +15,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $errors = [];
 
 // Validate required fields
-$patientUuid = $_POST['patient_uuid'] ?? '';
-$patientId = $_POST['patient_id'] ?? '';
+$patientUuid = $_POST['patient_uuid'] ? $_GET['patient_uuid'] : '';
+$patientId = $_POST['patient_id'] ? $_GET['patient_id'] : '';
 
 if (empty($patientUuid)) {
     $errors[] = 'Patient UUID is required';
