@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../models/Orders.php';
 require_once __DIR__ . '/../models/Diagnostic.php';
+require_once __DIR__ . '/../models/Diagnostic.php';
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
@@ -66,7 +67,81 @@ class OrdersAPI
         ];
 
         // $orderResult = $this->ordersModel->insertOrder($orderData);
-        $diagResult = $this->diagModel->insertdiagnostic($orderData);
+        if($orderData['ref']!==null){
+            require_once __DIR__ . '/../../link.php';
+            $clientId = $orderData['client_id'];
+            $vdate = $orderData['date'];
+            $reff = $orderData['ref'];
+            
+                $retval_last = mysqli_query($link, "SELECT * FROM patients WHERE patient_id=$clientId");
+                if (!$retval_last) { die('Could not get data: 78' . mysqli_error($link)); }
+                while ($rowlast = mysqli_fetch_array($retval_last, MYSQLI_ASSOC)) {
+                    $cname = $rowlast['beneficiary'];
+                    $date_of_birth = $rowlast['age'];
+                    $gend = $rowlast['sex'];
+                    if($gend==1){ $gender = 'Male'; }else{ $gender = 'Female'; }                    
+                    $tel = $rowlast['tel'];
+                    $dist = $rowlast['district'];
+                    $sect = $rowlast['sector'];
+                    $cellu = $rowlast['cellule'];
+                    $villa = $rowlast['village'];
+                    $nida = $rowlast['nida'];
+                    $country = 'Rwanda';
+                    $registration_location = '69579a67-e862-4700-ac31-84d47f0751e3';
+
+                     $retval_dist = mysqli_query($link, "SELECT district FROM districts_client WHERE district_id=$dist");
+                        if (!$retval_dist) { die('Could not get data: 89' . mysqli_error($link)); }
+                        while ($rowdist = mysqli_fetch_array($retval_dist, MYSQLI_ASSOC)) {
+                            $district = $rowdist['district'];
+                        }
+
+                     $retval_sect = mysqli_query($link, "SELECT sector FROM sectors_client WHERE sector_id=$sect");
+                        if (!$retval_sect) { die('Could not get data: 95' . mysqli_error($link)); }
+                        while ($rowsect = mysqli_fetch_array($retval_sect, MYSQLI_ASSOC)) {
+                            $sector = $rowsect['sector'];
+                        }
+
+                     $retval_cell = mysqli_query($link, "SELECT cell FROM cells_client WHERE cell_id=$cellu");
+                        if (!$retval_cell) { die('Could not get data: 78' . mysqli_error($link)); }
+                        while ($rowcell = mysqli_fetch_array($retval_cell, MYSQLI_ASSOC)) {
+                            $cell = $rowcell['cell'];
+                        }
+
+                     $retval_vill = mysqli_query($link, "SELECT village FROM villages WHERE village_id=$villa");
+                        if (!$retval_vill) { die('Could not get data: 78' . mysqli_error($link)); }
+                        while ($rowvill = mysqli_fetch_array($retval_vill, MYSQLI_ASSOC)) {
+                            $village = $rowvill['village'];
+                        }
+
+                }
+                $fullName = $cname;
+                $nameParts = explode(" ", $fullName);
+
+                $first_name = '';
+                $middle_name = '';
+                $last_name = '';
+
+                switch (count($nameParts)) {
+                    case 2:
+                        [$first_name, $last_name] = $nameParts;
+                        break;
+                    case 3:
+                        [$first_name, $middle_name, $last_name] = $nameParts;
+                        break;
+                    default:
+                    
+                        $first_name = $nameParts[0];
+                        $last_name = array_pop($nameParts);
+                        $middle_name = implode(" ", array_slice($nameParts, 1));
+                        break;
+                }
+
+                require_once __DIR__ . '/OpenMRS/process_registration.php';
+
+            // echo json_encode(["message" => "Ref is there", "ref" => $orderData['ref'], "fname" => $first_name, "mname" => $middle_name, "lname" => $last_name, "date_of_birth" => $date_of_birth, "gender" => $gender, "district" => $district, "sector" => $sector, "cell" => $cell, "village" => $village]);
+        }
+        // $diagResult = $this->diagModel->insertdiagnostic($orderData);
+        $diagResult = 0;
 
         if ($diagResult['status'] === 'success') {
             http_response_code(201);
