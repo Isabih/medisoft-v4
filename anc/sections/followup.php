@@ -34,7 +34,8 @@
         </div>
 
         <form id="form-followup-package" class="mt-3" style="display:none;">
-            <input type="hidden" name="consultation_id">
+            <input type="hidden" name="consultation_id" value="">
+            <input type="hidden" name="patient_id" value="<?= (int)$patient_id ?>">
             <!-- Hidden PKs for edit mode -->
             <input type="hidden" name="anc_followup_id">
             <input type="hidden" name="anc_ultrasound_id">
