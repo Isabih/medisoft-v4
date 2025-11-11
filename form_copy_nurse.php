@@ -165,7 +165,7 @@ session_start();
 				<th></th>
 				<th></th>
 				<th colspan="6" width="549">HEALTH CARE INVOICE/FACTURE POUR SOINS DE SANTE
-					Nº<?php echo '<u><b style="color:#07B029; font-size:34px">&nbsp;' . $rssb_vn . '</b></u><i><font color="blue">&nbsp;&nbsp;CODE:' . $id . '</font></i><br>'; ?>
+					Nº<?php echo '<u><b style="color:#07B029; font-size:22px">&nbsp;' . $rssb_vn . '</b></u><i><font color="blue">&nbsp;&nbsp;CODE:' . $id . '</font></i><br>'; ?>
 				</th>
 			</tr>
 		</table>
