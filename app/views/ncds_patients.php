@@ -102,7 +102,7 @@
                 return;
             }
 
-            $.post("http://localhost/hie/medisoft/app/api/add_service.php", {
+            $.post(base_url + "app/api/add_service.php", {
                 client_id, service_id, date
             }, function (response) {
                 if (response.status === "success" || response.status === "exists") {
@@ -118,7 +118,7 @@
         // Main loader function
         function loadNCDSPatients(from, to) {
             $.ajax({
-                url: "http://localhost/hie/medisoft/app/api/ncds_payment_status.php",
+                url: base_url + "app/api/ncds_payment_status.php",
                 method: "GET",
                 data: { from: from, to: to },
                 dataType: "json",
@@ -161,7 +161,7 @@
                                 <td>${client.service}</td>
                                 <td>${servedAt}</td>
                                 <td>${isPaid ? '<span class="badge bg-success p-2 text-white">Paid</span>' : '<span class="badge bg-danger p-2 text-white">Not Paid</span>'}</td>
-                                <td><a class="btn btn-sm btn-success" href="http://localhost/hie/medisoft/ncds/ncds.php?service=10&client_id=${client.client_id}&date=${from}">OK</a></td>
+                                <td><a class="btn btn-sm btn-success" href=base_url + "ncds/ncds.php?service=10&client_id=${client.client_id}&date=${from}">OK</a></td>
                             </tr>`;
                     });
 
