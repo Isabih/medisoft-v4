@@ -28,7 +28,7 @@
       resultArea.textContent = "Processing...";
       resultArea.classList.remove("d-none");
 
-      fetch("http://localhost/hie/medisoft/app/api/process_upids.php")
+      fetch(base_url + "app/api/process_upids.php")
         .then(response => response.json())
         .then(data => {
           resultArea.textContent = data.message || "No response received.";

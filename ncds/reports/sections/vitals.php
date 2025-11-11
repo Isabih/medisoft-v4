@@ -13,11 +13,11 @@ if (!$clientId || !$date) {
 echo "Client ID: $clientId, Date: $date, Mois:$mois \n ";
 error_log("client_id: $clientId, date: $date");
 
-$apiUrl = "http://localhost/hie/medisoft/app/api/vitals.php?client_id=$clientId&date=$date&mois=$mois";
+$apiUrl = BASE_URL . "app/api/vitals.php?client_id=$clientId&date=$date&mois=$mois";
 $month = date('m', strtotime($date));
 $year = date('Y', strtotime($date));
-$pressureApiUrl = "http://localhost/hie/medisoft/app/api/pressure.php?client_id=$clientId&year=$year";
-$tttApiUrl = "http://localhost/hie/medisoft/app/api/ttt.php?client_id=$clientId&mois=$mois";
+$pressureApiUrl = BASE_URL . "app/api/pressure.php?client_id=$clientId&year=$year";
+$tttApiUrl = BASE_URL . "app/api/ttt.php?client_id=$clientId&mois=$mois";
 
 $tttData = [];
 
