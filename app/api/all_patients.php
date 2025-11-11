@@ -28,6 +28,14 @@ try {
           http_response_code(404);
           echo json_encode(["error" => "Client not found"]);
         }
+      } elseif (isset($_GET['anc_code'])) {
+        $data = $client->readByIdANC($_GET['anc_code']);
+        if ($data) {
+          echo json_encode($data);
+        } else {
+          http_response_code(404);
+          echo json_encode(["error" => "Client not found"]);
+        }
       } else {
         echo json_encode($client->read());
       }
