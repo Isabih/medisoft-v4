@@ -20,9 +20,9 @@ class FilterTwoDatesModel
     o.item AS item_id,
 
     CASE
-        WHEN o.type = 'consommable' THEN c.name_consommable
-        WHEN o.type = 'med' THEN pr.description
-        ELSE a.act
+      WHEN o.type = 'consommable' THEN c.name_consommable
+      WHEN o.type = 'med' THEN pr.description
+      ELSE a.act
     END AS item_name,
 
     o.quantity,
@@ -32,19 +32,19 @@ class FilterTwoDatesModel
     o.user,
     (o.quantity * o.unityp) AS total_item
 
-FROM receipts r
-INNER JOIN orders o ON o.order_id = r.order_id
+    FROM receipts r
+    INNER JOIN orders o ON o.order_id = r.order_id
 
-LEFT JOIN acts a ON a.act_id = o.item
-LEFT JOIN consommables c ON c.id = o.item
-LEFT JOIN products pr ON pr.prod_id = o.item
+    LEFT JOIN acts a ON a.act_id = o.item
+    LEFT JOIN consommables c ON c.id = o.item
+    LEFT JOIN products pr ON pr.prod_id = o.item
 
-WHERE r.receipt_date BETWEEN :start AND :end
-  AND r.deleted = 0
-  AND o.deleted = 0
-  AND o.status = '1'
+    WHERE r.receipt_date BETWEEN :start AND :end
+      AND r.deleted = 0
+      AND o.deleted = 0
+      AND o.status = '1'
 
-ORDER BY r.receipt_date, r.client_id, o.order_id;
+    ORDER BY r.receipt_date, r.client_id, o.order_id;
     ";
 
     $stmt = $this->db->prepare($sql);
