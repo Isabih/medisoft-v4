@@ -31,60 +31,61 @@
         <div class="container">
             <!-- header section -->
             <?php
-      session_start();
-      include __DIR__ . '/../link.php';
-      include __DIR__ . '/../link1.php';
-      require "../php/header.php";
-      require "section/manage_pointage.php";
-      require "php/manage_pointage.php";
-      createHeaderPointage('home', $_SESSION['name'], $_SESSION['post']);
+            session_start();
+            include __DIR__ . '/../link.php';
+            include __DIR__ . '/../link1.php';
+            require "../php/header.php";
+            require "section/manage_pointage.php";
+            require "php/manage_pointage.php";
+            createHeaderPointage('home', $_SESSION['name'], $_SESSION['post']);
 
-      // include __DIR__ . '/../link.php';
+            // include __DIR__ . '/../link.php';
 
-      if (isset($_POST['code'], $_POST['date'], $_POST['pharmacy'])) {
-        $id = $_POST['code'];
-        $datee = $_POST['date'];
-        $phramacy = $_POST['pharmacy'];
-        mysqli_query($link, "UPDATE orders SET done ='$phramacy'  WHERE client_id ='$id' AND date='$datee' AND type='med'"); //update the stock qtty
-        mysqli_query($link, "UPDATE orders SET done ='$phramacy'  WHERE client_id ='$id' AND date='$datee' AND type='consommable'"); //update the stock qtty
-      }
+            if (isset($_POST['code'], $_POST['date'], $_POST['pharmacy'])) {
+                $id = $_POST['code'];
+                $datee = $_POST['date'];
+                $phramacy = $_POST['pharmacy'];
+                mysqli_query($link, "UPDATE orders SET done ='$phramacy'  WHERE client_id ='$id' AND date='$datee' AND type='med'"); //update the stock qtty
+                mysqli_query($link, "UPDATE orders SET done ='$phramacy'  WHERE client_id ='$id' AND date='$datee' AND type='consommable'"); //update the stock qtty
+            }
 
-      ?>
+            ?>
             <!-- header section end -->
             <!-- content section -->
             <div class="row">
                 <div class="col-md-4 col-sm-12 sidebar">
                     <!-- side bar section -->
-                    <?php include __DIR__ . '/../lib/section/inservice.php'; ?>
+                    <?php include __DIR__ . '/../lib/section/inservice.php';
+                    ?>
                     <!-- side bar section end -->
                     <?php
-          // Define two DateTime objects
-          $dateTime1 = new DateTime('2024-04-22 1:07:55');
-          $dateTime2 = new DateTime();
+                    // Define two DateTime objects
+                    $dateTime1 = new DateTime('2024-04-22 1:07:55');
+                    $dateTime2 = new DateTime();
 
-          // Calculate the difference
-          $difference = $dateTime1->diff($dateTime2);
+                    // Calculate the difference
+                    $difference = $dateTime1->diff($dateTime2);
 
-          // Output the difference
-          // echo $difference->format('%H:%i');
-          if (isset($_POST['submit'])) {
-            $date = $_GET["date"];
-            $code = $_GET["code"];
-            $insu = $_GET["insu"];
-            $pending = $_GET["pending"];
-          } elseif (isset($_POST['search'])) {
-            $date = $_POST["date"];
-            $code = $_POST["code"];
-            $insu = $_POST["insu"];
-            $pending = $_POST["pending"];
-            // echo 'kkkkkkkkkkkkk'.$date.',,,'.$insu;
-          } else {
-            $date = date('Y-m-d');
-            $code = 0;
-            $insu = "";
-            $pending = 0;
-          }
-          ?>
+                    // Output the difference
+                    // echo $difference->format('%H:%i');
+                    if (isset($_POST['submit'])) {
+                        $date = $_GET["date"];
+                        $code = $_GET["code"];
+                        $insu = $_GET["insu"];
+                        $pending = $_GET["pending"];
+                    } elseif (isset($_POST['search'])) {
+                        $date = $_POST["date"];
+                        $code = $_POST["code"];
+                        $insu = $_POST["insu"];
+                        $pending = $_POST["pending"];
+                        // echo 'kkkkkkkkkkkkk'.$date.',,,'.$insu;
+                    } else {
+                        $date = date('Y-m-d');
+                        $code = 0;
+                        $insu = "";
+                        $pending = 0;
+                    }
+                    ?>
                 </div>
                 <div class="col-md-8 col-sm-12 mainContent">
                     <!-- main content section -->
@@ -92,20 +93,20 @@
                         <div class="col-md-12 border border-light">
                             <!-- from section folder manage_pointage file-->
                             <?php
-              if (empty($pending))
-                $pending = 0;
-              identification($code, $date, $pending, $link);
-              diag_nurse($code, $link);
+                            if (empty($pending))
+                                $pending = 0;
+                            identification($code, $date, $pending, $link);
+                            diag_nurse($code, $link);
 
-              // Query to get the current database name
-              $result = $link->query("SELECT DATABASE()");
+                            // Query to get the current database name
+                            $result = $link->query("SELECT DATABASE()");
 
-              // Fetch the result
-              $row = $result->fetch_row();
-              $current_db = $row[0];
+                            // Fetch the result
+                            $row = $result->fetch_row();
+                            $current_db = $row[0];
 
-              // echo "Currently selected database: " . $current_db;
-              ?>
+                            // echo "Currently selected database: " . $current_db;
+                            ?>
                             <!-- </div> -->
                         </div>
                     </div>
@@ -149,57 +150,57 @@
                                         <button class="btn btn text-white" style="background: indigo;"
                                             type="submit">Confirm</button>
                                         <?php } else {
-                      if ($insu != 'MUSA' && paid($link, $code, $date) == 0)
-                        echo '<button class="btn btn text-white" style="background: indigo;" type="submit">Confirm</button>';
-                    }
-                    ?>
+                                            if ($insu != 'MUSA' && paid($link, $code, $date) == 0)
+                                                echo '<button class="btn btn text-white" style="background: indigo;" type="submit">Confirm</button>';
+                                        }
+                                        ?>
 
                                     </form>
 
                                 </div>
                                 <div class="col-md-3 mt-3">
                                     <?php
-                  if (!empty($code)) {
-                    $products = "SELECT MAX(voucher_no) AS voucher, printed FROM orders WHERE client_id=$code AND date='$date' GROUP BY printed";
-                    $retval = mysqli_query($link, $products);
-                    if (!$retval) {
-                      die('Could not get data: ' . mysqli_error($link));
-                    }
-                    while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-                      $vn = $row['voucher'];
-                      $printed = $row['printed'];
-                      $rtvalmed = mysqli_query($link, "SELECT dc.client_id 
+                                    if (!empty($code)) {
+                                        $products = "SELECT MAX(voucher_no) AS voucher, printed FROM orders WHERE client_id=$code AND date='$date' GROUP BY printed";
+                                        $retval = mysqli_query($link, $products);
+                                        if (!$retval) {
+                                            die('Could not get data: ' . mysqli_error($link));
+                                        }
+                                        while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+                                            $vn = $row['voucher'];
+                                            $printed = $row['printed'];
+                                            $rtvalmed = mysqli_query($link, "SELECT dc.client_id 
                       FROM diag_client dc
                       LEFT JOIN patients p ON p.patient_id = dc.client_id
                       WHERE dc.client_id = $code 
                         AND dc.date = '$date'");
-                      if (!$rtvalmed) {
-                        die('Could not get data: ' . mysqli_error($link));
-                      }
-                      if (mysqli_num_rows($rtvalmed) > 0) {
-                        if ($insu == 'MUSA' && paid($link, $code, $date) == 0) {
-                          echo '<form action="../form_copy_nurse.php?client_id=' . $code . '&date=' . $date . '&vn=' . $vn . '" target="_blank" method="POST">';
-                          echo '<input type="hidden" class="form-control" value="2" name="pharmacy" placeholder="qtty">';
-                          echo '<input type="hidden" class="form-control" value="' . $code . ' " name="code">';
-                          echo '<input type="hidden" class="form-control" value="' . $date . '" name="date">';
-                          // echo '&nbsp;<a style="background-color:#fff;position:relative;right:0px;" href="../form_copy_nurse.php?client_id=' . $code . '&date=' . $date . '&vn=' . $vn . '" target="_blank">';
+                                            if (!$rtvalmed) {
+                                                die('Could not get data: ' . mysqli_error($link));
+                                            }
+                                            if (mysqli_num_rows($rtvalmed) > 0) {
+                                                if ($insu == 'MUSA' && paid($link, $code, $date) == 0) {
+                                                    echo '<form action="../form_copy_nurse.php?client_id=' . $code . '&date=' . $date . '&vn=' . $vn . '" target="_blank" method="POST">';
+                                                    echo '<input type="hidden" class="form-control" value="2" name="pharmacy" placeholder="qtty">';
+                                                    echo '<input type="hidden" class="form-control" value="' . $code . ' " name="code">';
+                                                    echo '<input type="hidden" class="form-control" value="' . $date . '" name="date">';
+                                                    // echo '&nbsp;<a style="background-color:#fff;position:relative;right:0px;" href="../form_copy_nurse.php?client_id=' . $code . '&date=' . $date . '&vn=' . $vn . '" target="_blank">';
 
-                          if ($printed == 0) {
-                            echo '<button class="btn btn-primary text-white">PRINT MUSA-FICHE</button>';
-                          } else {
-                            echo '<button class="btn btn-success text-white">MUSA-FICHE PRINTED</button>';
-                          }
-                          // echo '</a>';
-                          echo '</form>';
-                        }
-                      } else {
-                        if ($insu == 'MUSA') {
-                          echo '&nbsp;<button onclick="nodiag()" class="btn btn-danger text-white">PRINT MUSA-FICHE</button>';
-                        }
-                      }
-                    }
-                  }
-                  ?>
+                                                    if ($printed == 0) {
+                                                        echo '<button class="btn btn-primary text-white">PRINT MUSA-FICHE</button>';
+                                                    } else {
+                                                        echo '<button class="btn btn-success text-white">MUSA-FICHE PRINTED</button>';
+                                                    }
+                                                    // echo '</a>';
+                                                    echo '</form>';
+                                                }
+                                            } else {
+                                                if ($insu == 'MUSA') {
+                                                    echo '&nbsp;<button onclick="nodiag()" class="btn btn-danger text-white">PRINT MUSA-FICHE</button>';
+                                                }
+                                            }
+                                        }
+                                    }
+                                    ?>
                                 </div>
                             </div>
                         </div>
