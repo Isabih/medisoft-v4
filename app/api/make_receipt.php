@@ -137,7 +137,7 @@ try {
     foreach ($ordersNotInsured as &$order) {
       $order['line_total_not_insured'] = calculateLineTotal($order['quantity'], $order['unityp']);
       $total_not_insured += $order['line_total_not_insured'];
-    } 
+    }
     if ($ambulance) {
       $ordersInsured = $ambulance;
     }
@@ -152,9 +152,9 @@ try {
       $total_not_insured_line += $order['line_total_not_insured'];
     }
     $total_not_insured = $total_not_insured_line;
-    $total_insured = $total_insured_line ;//* ($categorie / 100);
+    $total_insured = $total_insured_line; //* ($categorie / 100);
     $total_insured_not_printed = $total_insured_line_not_printed * ($categorie / 100);
-    $total_insurance = $total_insured_line ;//* ((100 - $categorie) / 100);
+    $total_insurance = $total_insured_line; //* ((100 - $categorie) / 100);
   }
 
   $tm_ambulance_amount = 0;
@@ -191,7 +191,7 @@ try {
     $gr_total = $total_insurance + $total_not_insured;
   } elseif ($insu == 'MUSA' && $categorie > 1) {
     $gr_total = $total_insurance + $total_not_insured + $tm_ambulance_amount;
-  } elseif ($insu == 'PRIVE') {
+  } elseif ($insu == 'PRIVE' || $insu == 'GBV') {
     $gr_total = $total_insurance + $total_not_insured + $tm_ambulance_amount;
   } else {
     $gr_total = $total_insurance + $total_not_insured + $tm_ambulance_amount;

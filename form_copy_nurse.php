@@ -947,7 +947,15 @@ session_start();
                 <th>Hospitalization/Hospitalisation <br> From/Du
                     <?php
 					if (!empty($id)) {
-						$products = "SELECT entry_date FROM hospitals WHERE client_id=$id AND date='$date'  /*AND deleted = 0*/";
+						$products = "SELECT h.entry_date
+							FROM hospitals h
+							INNER JOIN orders o ON h.order_id = o.order_id
+							WHERE h.client_id = $id
+							AND h.date = '$date'
+							AND o.deleted = 0
+							/* AND h.deleted = 0 */ 
+						";
+
 						$retval = mysqli_query($link, $products);
 						if (!$retval) {
 							die('Could not get data: ' . mysqli_error($link));
@@ -964,7 +972,15 @@ session_start();
                     <br> To/Au
                     <?php
 					if (!empty($id)) {
-						$products = "SELECT exit_date FROM hospitals WHERE client_id=$id AND date='$date'  /*AND deleted = 0*/";
+						$products = "  SELECT h.exit_date
+						FROM hospitals h
+						INNER JOIN orders o ON h.order_id = o.order_id
+						WHERE h.client_id = $id
+						AND h.date = '$date'
+						AND o.deleted = 0
+						/* AND h.deleted = 0 */ 
+					";
+
 						$retval = mysqli_query($link, $products);
 						if (!$retval) {
 							die('Could not get data: ' . mysqli_error($link));
