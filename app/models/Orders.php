@@ -10,22 +10,31 @@ class Orders
     $database = new Database(true);
     $this->db = $database->connect();
   }
-
   public function insertOrder($data)
   {
     $this->db->beginTransaction();
 
     try {
-      // Check for existing ambulance entry for the same client and date
-      if ($data['type'] === 'ambulance') {
-        $checkSql = "SELECT COUNT(*) FROM orders WHERE client_id = :client_id AND type = 'ambulance' AND date = :date AND deleted = 0 LIMIT 5";
-        $checkStmt = $this->db->prepare($checkSql);
-        $checkStmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT);
-        $checkStmt->bindParam(':date', $data['date'], PDO::PARAM_STR);
-        $checkStmt->execute();
-        $existingAmbulance = $checkStmt->fetchColumn();
 
-        if ($existingAmbulance > 0) {
+      // ============================
+      // 1. Prevent duplicate "ambulance"
+      // ============================
+      if ($data['type'] === 'ambulance') {
+        $checkSql = "SELECT COUNT(*) 
+                         FROM orders 
+                         WHERE client_id = :client_id 
+                           AND type = 'ambulance' 
+                           AND date = :date 
+                           AND deleted = 0 
+                         LIMIT 1";
+
+        $checkStmt = $this->db->prepare($checkSql);
+        $checkStmt->execute([
+          ':client_id' => $data['client_id'],
+          ':date'      => $data['date']
+        ]);
+
+        if ($checkStmt->fetchColumn() > 0) {
           return [
             'status' => 'exists',
             'message' => 'Ambulance already inserted for this client and date.'
@@ -33,79 +42,141 @@ class Orders
         }
       }
 
-      // Proceed with insert
-      $sql = "INSERT INTO orders (client_id, item, type, quantity, unityp, service, period, time, date, status, insured, user) 
-        VALUES (:client_id, :item, :type, :quantity, :unityp, :service, :period, :time, :date, :status, :insured, :user)";
+      // ==========================================================
+      // 2. Prevent duplicate items for same date except med & conso
+      // ==========================================================
+      if ($data['type'] !== 'med' && $data['type'] !== 'consommable') {
+
+        $checkItem = "SELECT order_id, deleted 
+                          FROM orders
+                          WHERE client_id = :client_id
+                            AND item = :item
+                            AND type = :type
+                            AND date = :date
+                          LIMIT 1";
+
+        $stmtCheck = $this->db->prepare($checkItem);
+        $stmtCheck->execute([
+          ':client_id' => $data['client_id'],
+          ':item'      => $data['item'],
+          ':type'      => $data['type'],
+          ':date'      => $data['date']
+        ]);
+
+        $existing = $stmtCheck->fetch(PDO::FETCH_ASSOC);
+
+        if ($existing) {
+
+          // Case A: existed but marked deleted → restore
+          if ($existing['deleted'] == 1) {
+
+            // Restore orders
+            $rest1 = $this->db->prepare("UPDATE orders SET deleted = 0 WHERE order_id = :id");
+            $rest1->execute([':id' => $existing['order_id']]);
+
+            // Restore receipts
+            $rest2 = $this->db->prepare("UPDATE receipts SET deleted = 0 WHERE order_id = :id");
+            $rest2->execute([':id' => $existing['order_id']]);
+
+            $this->db->commit();
+
+            return [
+              'status' => 'restored',
+              'message' => 'Item restored because it existed but was deleted.',
+              'order_id' => $existing['order_id']
+            ];
+          }
+
+          // Case B: exists & not deleted → do not insert
+          return [
+            'status' => 'exists',
+            'message' => 'Item already inserted for this date.'
+          ];
+        }
+      }
+
+      // ============================
+      // 3. INSERT new order
+      // ============================
+      $sql = "INSERT INTO orders 
+                (client_id, item, type, quantity, unityp, service, period, time, date, status, insured, user) 
+                VALUES 
+                (:client_id, :item, :type, :quantity, :unityp, :service, :period, :time, :date, :status, :insured, :user)";
+
       $stmt = $this->db->prepare($sql);
 
       $now = date('Y-m-d H:i:s');
-      $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT);
-      $stmt->bindParam(':item', $data['item'], PDO::PARAM_INT);
-      $stmt->bindParam(':type', $data['type'], PDO::PARAM_STR);
-      $stmt->bindParam(':quantity', $data['quantity'], PDO::PARAM_INT);
-      $stmt->bindParam(':unityp', $data['unityp'], PDO::PARAM_STR);
-      $stmt->bindParam(':service', $data['service'], PDO::PARAM_STR);
-      $stmt->bindParam(':period', $data['period'], PDO::PARAM_STR);
-      $stmt->bindParam(':time', $now, PDO::PARAM_STR);
-      $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR);
-      $stmt->bindParam(':status', $data['status'], PDO::PARAM_STR);
-      $stmt->bindParam(':insured', $data['insured'], PDO::PARAM_STR);
-      $stmt->bindParam(':user', $data['user'], PDO::PARAM_STR);
 
-      $stmt->execute();
+      $stmt->execute([
+        ':client_id' => $data['client_id'],
+        ':item'      => $data['item'],
+        ':type'      => $data['type'],
+        ':quantity'  => $data['quantity'],
+        ':unityp'    => $data['unityp'],
+        ':service'   => $data['service'],
+        ':period'    => $data['period'],
+        ':time'      => $now,
+        ':date'      => $data['date'],
+        ':status'    => $data['status'],
+        ':insured'   => $data['insured'],
+        ':user'      => $data['user'],
+      ]);
+
       $order_id = $this->db->lastInsertId();
 
+      // ========================================
+      // 4. Insert into NCD table (only for meds)
+      // ========================================
       if ($data['service'] == 10 && $data['type'] === 'med') {
+
         $vitael_id = 26;
-        $ncds = "INSERT INTO ncds (client_id, vitael_id, ttt, date) VALUES (:client_id, :vitael_id, :ttt, :date)";
 
-        $stmt = $this->db->prepare($ncds);
-        $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT);
-        $stmt->bindParam(':vitael_id', $vitael_id, PDO::PARAM_INT);
-        $stmt->bindParam(':ttt', $data['item'], PDO::PARAM_STR);
-        $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR);
+        $ncdSql = "INSERT INTO ncds (client_id, vitael_id, ttt, date)
+                       VALUES (:client_id, :vitael_id, :ttt, :date)";
 
-        if (!$stmt->execute()) {
-          $errorInfo = $stmt->errorInfo();
-          echo "Error inserting into ncds: " . $errorInfo[2];
-        }
+        $stmtNcd = $this->db->prepare($ncdSql);
+        $stmtNcd->execute([
+          ':client_id' => $data['client_id'],
+          ':vitael_id' => $vitael_id,
+          ':ttt'       => $data['item'],
+          ':date'      => $data['date'],
+        ]);
       }
 
-
-
-      // Handle stock update only for 'med' or 'consommable'
+      // ========================================
+      // 5. STOCK UPDATE for med / consommable
+      // ========================================
       if ($data['type'] === 'med' || $data['type'] === 'consommable') {
-        $itemId = $data['item'];
-        $orderedQty = (int) ($data['quantity'] ?? 1);
 
-        $stockTable = ($data['type'] === 'med') ? 'products' : 'consommables';
+        $table   = ($data['type'] === 'med') ? 'products' : 'consommables';
         $idField = ($data['type'] === 'med') ? 'prod_id' : 'id';
 
-        // Fetch current stock
-        $stockStmt = $this->db->prepare("SELECT qtty FROM $stockTable WHERE $idField = :item");
-        $stockStmt->bindParam(':item', $itemId, PDO::PARAM_INT);
-        $stockStmt->execute();
+        $stockStmt = $this->db->prepare("SELECT qtty FROM $table WHERE $idField = :item");
+        $stockStmt->execute([':item' => $data['item']]);
         $product = $stockStmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$product) {
-          throw new Exception('Product/Consumable not found for stock update.');
+          throw new Exception("Stock item not found");
         }
 
-        $currentStock = (int) $product['qtty'];
-        $newStock = max(0, $currentStock - $orderedQty);
+        $currentStock = (int)$product['qtty'];
+        $newStock = max(0, $currentStock - (int)$data['quantity']);
 
-        // Update stock
-        $updateStmt = $this->db->prepare("UPDATE $stockTable SET qtty = :newStock WHERE $idField = :item");
-        $updateStmt->bindParam(':newStock', $newStock, PDO::PARAM_INT);
-        $updateStmt->bindParam(':item', $itemId, PDO::PARAM_INT);
-        $updateStmt->execute();
+        $updateStock = $this->db->prepare("UPDATE $table SET qtty = :q WHERE $idField = :id");
+        $updateStock->execute([
+          ':q'  => $newStock,
+          ':id' => $data['item']
+        ]);
       }
 
+      // ============================
+      // 6. COMMIT
+      // ============================
       $this->db->commit();
 
       return [
-        'status' => 'success',
-        'order_id' => $order_id,
+        'status'    => 'success',
+        'order_id'  => $order_id,
         'new_stock' => $newStock ?? null
       ];
     } catch (Exception $e) {
@@ -419,10 +490,10 @@ class Orders
     $service = $order['service'];
 
     $check = $this->db->prepare("SELECT test_id FROM lab_results 
-    WHERE client_id = :client_id 
-    AND exam_id = :exam_id 
-    AND DATE(date) = DATE(:date)
-  ");
+      WHERE client_id = :client_id 
+      AND exam_id = :exam_id 
+      AND DATE(date) = DATE(:date)
+    ");
     $check->execute([
       ':client_id' => $client_id,
       ':exam_id' => $exam_id,
@@ -461,14 +532,10 @@ class Orders
         ':date' => $date,
         ':lab_tech' => $user_id
       ]);
-
     }
 
     return $success ? ['status' => 'success'] : ['status' => 'error', 'message' => 'Failed to save result'];
   }
-
-
-
 
   // update exams/ orders 
   public function updateExam($data)
