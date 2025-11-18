@@ -162,10 +162,47 @@ $service = $service1 ? $service1 : $service2;
 							<?php endif; ?>
 
 							<!-- complete -->
-							<input type="hidden" name="code" value="<?= $code ?>" id="clientId">
-							<input type="hidden" name="date" value="<?= $date ?>" id="clientDate">
-							<button id="completeBtn" type="submit" name="complete"
-								class="btn btn-warning m-2">Complete</button>
+							            
+<form onsubmit="turnGreen(this);"> <!-- prevent page reload -->
+  <button 
+    type="submit" 
+    name="completed" 
+    class="btn btn-warning position-relative m-2" 
+    id="completeBtn_static"
+  >
+    Complete
+  </button>
+</form>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const btnId = "completeBtn_static";
+  const button = document.getElementById(btnId);
+
+  // If previously marked completed in localStorage, restore state
+  if (localStorage.getItem(btnId) === "completed") {
+    markButtonCompleted(button);
+  }
+});
+
+function turnGreen(form) {
+  const button = form.querySelector('button[name="completed"]');
+  const btnId = button.id;
+
+  markButtonCompleted(button);
+
+  // Save state in localStorage
+  localStorage.setItem(btnId, "completed");
+}
+
+function markButtonCompleted(button) {
+  button.classList.remove("btn-warning");
+  button.classList.add("btn-success");
+  button.textContent = "Completed";
+  button.disabled = true; // optional (remove if you want it clickable again)
+}
+</script>
+
 							<a href="../homex.php" class="btn btn-primary m-2"> Suivant / Next </a>
 						</div>
 					</div>
