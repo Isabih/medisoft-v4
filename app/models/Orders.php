@@ -10,180 +10,211 @@ class Orders
     $database = new Database(true);
     $this->db = $database->connect();
   }
+
+
   public function insertOrder($data)
   {
     $this->db->beginTransaction();
 
     try {
 
-      // ============================
-      // 1. Prevent duplicate "ambulance"
-      // ============================
+      // =======================================================
+      // 1. Prevent duplicate "ambulance" per client/day
+      // =======================================================
       if ($data['type'] === 'ambulance') {
+
         $checkSql = "SELECT COUNT(*) 
                          FROM orders 
                          WHERE client_id = :client_id 
                            AND type = 'ambulance' 
                            AND date = :date 
-                           AND deleted = 0 
-                         LIMIT 1";
+                           AND deleted = 0";
 
-        $checkStmt = $this->db->prepare($checkSql);
-        $checkStmt->execute([
-          ':client_id' => $data['client_id'],
-          ':date'      => $data['date']
+        $c = $this->db->prepare($checkSql);
+        $c->execute([
+          ":client_id" => $data["client_id"],
+          ":date"      => $data["date"]
         ]);
 
-        if ($checkStmt->fetchColumn() > 0) {
+        if ($c->fetchColumn() > 0) {
           return [
             'status' => 'exists',
-            'message' => 'Ambulance already inserted for this client and date.'
+            'message' => "Ambulance already exists for this date"
           ];
         }
       }
 
-      // ==========================================================
-      // 2. Prevent duplicate items for same date except med & conso
-      // ==========================================================
-      if ($data['type'] !== 'med' && $data['type'] !== 'consommable') {
+      // ==========================================================================
+      // 2. Prevent duplicate non-med / non-cons items (NFS, labs, acts, etc.)
+      // ==========================================================================
+      if ($data['type'] !== "med" && $data['type'] !== "consommable") {
 
-        $checkItem = "SELECT order_id, deleted 
-                          FROM orders
-                          WHERE client_id = :client_id
-                            AND item = :item
-                            AND type = :type
-                            AND date = :date
-                          LIMIT 1";
-
-        $stmtCheck = $this->db->prepare($checkItem);
-        $stmtCheck->execute([
-          ':client_id' => $data['client_id'],
-          ':item'      => $data['item'],
-          ':type'      => $data['type'],
-          ':date'      => $data['date']
+        $find = $this->db->prepare("
+                SELECT order_id, deleted 
+                FROM orders
+                WHERE client_id = :client_id
+                  AND item      = :item
+                  AND type      = :type
+                  AND date      = :date
+                LIMIT 1
+            ");
+        $find->execute([
+          ":client_id" => $data["client_id"],
+          ":item"      => $data["item"],
+          ":type"      => $data["type"],
+          ":date"      => $data["date"],
         ]);
 
-        $existing = $stmtCheck->fetch(PDO::FETCH_ASSOC);
+        $existing = $find->fetch(PDO::FETCH_ASSOC);
 
         if ($existing) {
 
-          // Case A: existed but marked deleted → restore
-          if ($existing['deleted'] == 1) {
+          // -------------------------------------------
+          // CASE A → Exists but DELETED → RESTORE
+          // -------------------------------------------
+          if ($existing["deleted"] == 1) {
 
-            // Restore orders
-            $rest1 = $this->db->prepare("UPDATE orders SET deleted = 0 WHERE order_id = :id");
-            $rest1->execute([':id' => $existing['order_id']]);
+            // Restore order
+            $this->db->prepare("UPDATE orders SET deleted = 0 WHERE order_id = :id")
+              ->execute([":id" => $existing["order_id"]]);
 
-            // Restore receipts
-            $rest2 = $this->db->prepare("UPDATE receipts SET deleted = 0 WHERE order_id = :id");
-            $rest2->execute([':id' => $existing['order_id']]);
+            // Restore receipt
+            $this->db->prepare("UPDATE receipts SET deleted = 0 WHERE order_id = :id")
+              ->execute([":id" => $existing["order_id"]]);
+
+            //Restore hospitals
+            $this->db->prepare("UPDATE hospitals SET deleted = 0 WHERE order_id = :id")
+              ->execute([":id" => $existing["order_id"]]);  
 
             $this->db->commit();
 
             return [
-              'status' => 'restored',
-              'message' => 'Item restored because it existed but was deleted.',
-              'order_id' => $existing['order_id']
+              "status"   => "restored",
+              "order_id" => $existing["order_id"],
+              "message"  => "Item restored (was deleted)"
             ];
           }
 
-          // Case B: exists & not deleted → do not insert
+          // -------------------------------------------
+          // CASE B → Exists and NOT deleted → UPDATE ONLY
+          // -------------------------------------------
+          $update = $this->db->prepare("
+                    UPDATE orders
+                    SET quantity = :q,
+                        unityp   = :unityp,
+                        status   = :status,
+                        insured  = :insured,
+                        period   = :period,
+                        time     = :time,
+                        user     = :user
+                    WHERE order_id = :id
+                ");
+
+          $update->execute([
+            ":q"       => $data["quantity"],
+            ":unityp"  => $data["unityp"],
+            ":status"  => $data["status"],
+            ":insured" => $data["insured"],
+            ":period"  => $data["period"],
+            ":time"    => date("Y-m-d H:i:s"),
+            ":user"    => $data["user"],
+            ":id"      => $existing["order_id"],
+          ]);
+
+          $this->db->commit();
+
           return [
-            'status' => 'exists',
-            'message' => 'Item already inserted for this date.'
+            "status"   => "updated",
+            "order_id" => $existing["order_id"],
+            "message"  => "Item updated (already existed)"
           ];
         }
       }
 
-      // ============================
-      // 3. INSERT new order
-      // ============================
-      $sql = "INSERT INTO orders 
-                (client_id, item, type, quantity, unityp, service, period, time, date, status, insured, user) 
-                VALUES 
-                (:client_id, :item, :type, :quantity, :unityp, :service, :period, :time, :date, :status, :insured, :user)";
+      // =======================================================
+      // 3. INSERT NEW ORDER (for meds, consumables, new items)
+      // =======================================================
+      $insert = $this->db->prepare("
+            INSERT INTO orders (client_id, item, type, quantity, unityp, service, period, time, date, status, insured, user)
+            VALUES (:client_id, :item, :type, :quantity, :unityp, :service, :period, :time, :date, :status, :insured, :user)
+        ");
 
-      $stmt = $this->db->prepare($sql);
+      $now = date("Y-m-d H:i:s");
 
-      $now = date('Y-m-d H:i:s');
-
-      $stmt->execute([
-        ':client_id' => $data['client_id'],
-        ':item'      => $data['item'],
-        ':type'      => $data['type'],
-        ':quantity'  => $data['quantity'],
-        ':unityp'    => $data['unityp'],
-        ':service'   => $data['service'],
-        ':period'    => $data['period'],
-        ':time'      => $now,
-        ':date'      => $data['date'],
-        ':status'    => $data['status'],
-        ':insured'   => $data['insured'],
-        ':user'      => $data['user'],
+      $insert->execute([
+        ":client_id" => $data["client_id"],
+        ":item"      => $data["item"],
+        ":type"      => $data["type"],
+        ":quantity"  => $data["quantity"],
+        ":unityp"    => $data["unityp"],
+        ":service"   => $data["service"],
+        ":period"    => $data["period"],
+        ":time"      => $now,
+        ":date"      => $data["date"],
+        ":status"    => $data["status"],
+        ":insured"   => $data["insured"],
+        ":user"      => $data["user"],
       ]);
 
       $order_id = $this->db->lastInsertId();
 
-      // ========================================
-      // 4. Insert into NCD table (only for meds)
-      // ========================================
-      if ($data['service'] == 10 && $data['type'] === 'med') {
+      // =======================================================
+      // 4. NCD INSERT (service 10 + med)
+      // =======================================================
+      if ($data["service"] == 10 && $data["type"] == "med") {
 
-        $vitael_id = 26;
+        $ncd = $this->db->prepare("
+                INSERT INTO ncds (client_id, vitael_id, ttt, date)
+                VALUES (:client_id, :vitael_id, :ttt, :date)
+            ");
 
-        $ncdSql = "INSERT INTO ncds (client_id, vitael_id, ttt, date)
-                       VALUES (:client_id, :vitael_id, :ttt, :date)";
-
-        $stmtNcd = $this->db->prepare($ncdSql);
-        $stmtNcd->execute([
-          ':client_id' => $data['client_id'],
-          ':vitael_id' => $vitael_id,
-          ':ttt'       => $data['item'],
-          ':date'      => $data['date'],
+        $ncd->execute([
+          ":client_id" => $data["client_id"],
+          ":vitael_id" => 26,
+          ":ttt"       => $data["item"],
+          ":date"      => $data["date"],
         ]);
       }
 
-      // ========================================
-      // 5. STOCK UPDATE for med / consommable
-      // ========================================
-      if ($data['type'] === 'med' || $data['type'] === 'consommable') {
+      // =======================================================
+      // 5. STOCK UPDATE (only for NEW med/cons)
+      // =======================================================
+      if ($data["type"] === "med" || $data["type"] === "consommable") {
 
-        $table   = ($data['type'] === 'med') ? 'products' : 'consommables';
-        $idField = ($data['type'] === 'med') ? 'prod_id' : 'id';
+        $table   = ($data["type"] === "med") ? "products" : "consommables";
+        $idField = ($data["type"] === "med") ? "prod_id" : "id";
 
-        $stockStmt = $this->db->prepare("SELECT qtty FROM $table WHERE $idField = :item");
-        $stockStmt->execute([':item' => $data['item']]);
-        $product = $stockStmt->fetch(PDO::FETCH_ASSOC);
+        $stock = $this->db->prepare("SELECT qtty FROM $table WHERE $idField = :id");
+        $stock->execute([":id" => $data["item"]]);
 
-        if (!$product) {
-          throw new Exception("Stock item not found");
-        }
+        $p = $stock->fetch(PDO::FETCH_ASSOC);
+        if (!$p) throw new Exception("Stock item not found");
 
-        $currentStock = (int)$product['qtty'];
-        $newStock = max(0, $currentStock - (int)$data['quantity']);
+        $newQty = max(0, $p["qtty"] - (int)$data["quantity"]);
 
-        $updateStock = $this->db->prepare("UPDATE $table SET qtty = :q WHERE $idField = :id");
-        $updateStock->execute([
-          ':q'  => $newStock,
-          ':id' => $data['item']
+        $up = $this->db->prepare("UPDATE $table SET qtty = :q WHERE $idField = :id");
+        $up->execute([
+          ":q"  => $newQty,
+          ":id" => $data["item"]
         ]);
       }
 
-      // ============================
+      // =======================================================
       // 6. COMMIT
-      // ============================
+      // =======================================================
       $this->db->commit();
 
       return [
-        'status'    => 'success',
-        'order_id'  => $order_id,
-        'new_stock' => $newStock ?? null
+        "status"    => "success",
+        "order_id"  => $order_id,
+        "new_stock" => $newQty ?? null
       ];
     } catch (Exception $e) {
       $this->db->rollBack();
-      return ['status' => 'error', 'message' => $e->getMessage()];
+      return ["status" => "error", "message" => $e->getMessage()];
     }
   }
+
 
   //create insertEncounter method encount_id,type,upid,order_id,date,rhie_status
   public function insertEncounter($data)
@@ -812,6 +843,12 @@ class Orders
       $stmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
 
       $result = $stmt->execute();
+
+      // update hospitals table as well
+      $sqlHosp = "UPDATE hospitals SET deleted = 1, deleted_at = NOW() WHERE order_id = :order_id";
+      $stmtHosp = $this->db->prepare($sqlHosp);
+      $stmtHosp->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
+      $stmtHosp->execute();
 
       if ($result) {
         $this->db->commit();

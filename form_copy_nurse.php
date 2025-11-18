@@ -947,7 +947,7 @@ session_start();
                 <th>Hospitalization/Hospitalisation <br> From/Du
                     <?php
 					if (!empty($id)) {
-						$products = "SELECT entry_date FROM hospitals WHERE client_id=$id AND date='$date'  /*AND deleted = 0*/";
+						$products = "SELECT entry_date FROM hospitals WHERE client_id=$id AND date='$date' AND deleted = 0";
 						$retval = mysqli_query($link, $products);
 						if (!$retval) {
 							die('Could not get data: ' . mysqli_error($link));
@@ -964,7 +964,7 @@ session_start();
                     <br> To/Au
                     <?php
 					if (!empty($id)) {
-						$products = "SELECT exit_date FROM hospitals WHERE client_id=$id AND date='$date'  /*AND deleted = 0*/";
+						$products = "SELECT exit_date FROM hospitals WHERE client_id=$id AND date='$date' AND deleted = 0";
 						$retval = mysqli_query($link, $products);
 						if (!$retval) {
 							die('Could not get data: ' . mysqli_error($link));
@@ -988,7 +988,7 @@ session_start();
 					$total3 = 0;
 					if (!empty($id)):
 						// use join to get the act name from acts table and hospitals table
-						$products = "SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id JOIN hospitals h ON o.client_id=h.client_id WHERE o.client_id=$id AND o.type='hospitalisation' AND o.date='$date' AND o.deleted = 0  ";
+						$products = "SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id JOIN hospitals h ON o.client_id=h.client_id WHERE o.client_id=$id AND o.type='hospitalisation' AND h.order_id = o.order_id AND o.date='$date' AND o.deleted = 0  ";
 						$retval = mysqli_query($link, $products);
 						if (!$retval) {
 							die('Could not get data: ' . mysqli_error($link));
@@ -1013,7 +1013,7 @@ session_start();
                             <?php
 							if (!empty($id)) {
 								// use join to get the act name from acts table and hospitals table
-								$products = "SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id JOIN hospitals h ON o.client_id=h.client_id WHERE o.client_id=$id AND o.type='hospitalisation' AND o.date='$date' AND o.deleted = 0 ";
+								$products = "SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id JOIN hospitals h ON o.client_id=h.client_id WHERE o.client_id=$id AND o.type='hospitalisation' AND h.order_id = o.order_id AND o.date='$date' AND o.deleted = 0 ";
 								$retval = mysqli_query($link, $products);
 								if (!$retval) {
 									die('Could not get data: ' . mysqli_error($link));
@@ -1039,7 +1039,7 @@ session_start();
 							if (!empty($id)) {
 
 								// use join to get the act name from acts table and hospitals table
-								$products = "SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id JOIN hospitals h ON o.client_id=h.client_id WHERE o.client_id=$id AND o.type='hospitalisation' AND o.date='$date' AND o.deleted = 0 ";
+								$products = "SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id JOIN hospitals h ON o.client_id=h.client_id WHERE o.client_id=$id AND o.type='hospitalisation' AND h.order_id = o.order_id AND o.date='$date' AND o.deleted = 0 ";
 								$retval = mysqli_query($link, $products);
 								if (!$retval) {
 									die('Could not get data: ' . mysqli_error($link));
@@ -1064,7 +1064,7 @@ session_start();
                             <?php
 							if (!empty($id)) {
 								// use join to get the act name from acts table and hospitals table
-								$products = "SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id JOIN hospitals h ON o.client_id=h.client_id WHERE o.client_id=$id AND o.type='hospitalisation' AND o.date='$date' AND o.deleted = 0 ";
+								$products = "SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id JOIN hospitals h ON o.client_id=h.client_id WHERE o.client_id=$id AND o.type='hospitalisation' AND h.order_id = o.order_id  AND o.date='$date' AND o.deleted = 0 ";
 
 								$retval = mysqli_query($link, $products);
 								if (!$retval) {
