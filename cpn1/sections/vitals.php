@@ -9,11 +9,11 @@ if (!$clientId || !$date) {
 
 error_log("client_id: $clientId, date: $date");
 
-$apiUrl = BASE_URL . "app/api/vitals.php?client_id=$clientId&date=$date";
+$apiUrl = "http://localhost/hie/medisoft/app/api/vitals.php?client_id=$clientId&date=$date";
 $month = date('m', strtotime($date));
 $year = date('Y', strtotime($date));
-$pressureApiUrl = BASE_URL . "app/api/pressure.php?client_id=$clientId&year=$year";
-$tttApiUrl = BASE_URL . "app/api/ttt.php?client_id=$clientId&month=$month&year=$year";
+$pressureApiUrl = "http://localhost/hie/medisoft/app/api/pressure.php?client_id=$clientId&year=$year";
+$tttApiUrl = "http://localhost/hie/medisoft/app/api/ttt.php?client_id=$clientId&month=$month&year=$year";
 
 
 $tttJson = file_get_contents($tttApiUrl);
