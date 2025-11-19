@@ -21,29 +21,31 @@ class OrdersAPI
   public function handleRequest()
   {
     $method = $_SERVER['REQUEST_METHOD'];
-    $input = json_decode(file_get_contents("php://input"), true);
-    $hosp = json_decode(file_get_contents("php://input"), true);
+
+    // Read input ONCE
+    $raw = file_get_contents("php://input");
+    $data = json_decode($raw, true);
 
     switch ($method) {
       case 'POST':
-        $this->handlePost($input);
+        $this->handlePost($data);
         break;
+
       case 'PUT':
-        $this->updateHosp($hosp);
-        // You can implement PUT logic if needed
+        $this->updateHosp($data);
         break;
-      case 'DELETE':
-        // You can implement DELETE logic if needed
-        break;
+
       case 'GET':
         $this->getOrders();
         break;
+
       default:
         http_response_code(405);
         echo json_encode(["message" => "Method not allowed"]);
         break;
     }
   }
+
 
   private function handlePost($input)
   {

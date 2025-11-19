@@ -177,9 +177,12 @@ try {
     $tm = $total_insured;
   } elseif ($insu == 'MUSA') {
     $tm = $tmRow ? floatval($tmRow['unityp']) : 0;
+  } elseif ($insu == 'MMI' || $insu == 'RSSB') {
+    $tm = round($total_insured * ($categorie / 100), 2);
   } else {
     $tm = round($total_insured * ($categorie / 100), 2);
   }
+
 
   if ($insu == 'PRIVE') {
     $total_to_be_paid = $total_insured + $total_not_insured + $tm_ambulance_amount;
