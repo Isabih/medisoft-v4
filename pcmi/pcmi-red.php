@@ -310,7 +310,50 @@ function red_check_box($date, $code, $checked, $disabled)
               </a>
               <button class="btn btn-info position-relative m-2" data-bs-toggle="modal" data-bs-target="#drsNoteModal">Dr's Note</button>
               <button class="btn btn-info position-relative m-2">Edit</button>
-              <button class="btn btn-warning position-relative m-2">Complete</button>
+              <form action="../app/views/complete_token.php" method="post" onsubmit="turnGreen(this)">
+                <input type="hidden" name="client_id" value="<?= $code ?>">
+                <input type="hidden" name="date" value="<?= $date ?>">
+                <input type="hidden" name="service" value="<?= $service ?>">
+
+                <button
+                  type="submit"
+                  name="completed"
+                  class="btn btn-warning position-relative m-2"
+                  id="completeBtn_<?= $code ?>_<?= $date ?>_<?= $service ?>">
+                  Complete
+                </button>
+              </form>
+
+              <script>
+                document.addEventListener("DOMContentLoaded", function() {
+                  const btnId = "completeBtn_<?= $code ?>_<?= $date ?>_<?= $service ?>";
+                  const button = document.getElementById(btnId);
+                  const urlParams = new URLSearchParams(window.location.search);
+
+                  // If already marked as completed in localStorage
+                  if (localStorage.getItem(btnId) === "completed") {
+                    markButtonCompleted(button);
+                  }
+
+                  // If redirected with ?completed=1, mark it now
+                  if (urlParams.get("completed") === "0") {
+                    markButtonCompleted(button);
+                    localStorage.setItem(btnId, "completed");
+                  }
+                });
+
+                function markButtonCompleted(button) {
+                  if (!button) return;
+                  button.classList.remove("btn-warning");
+                  button.classList.add("btn-success");
+                  button.textContent = "Completed";
+                  // button.disabled = true; // optional
+                }
+
+                function turnGreen(form) {
+                  // Do nothing visually here — only change after successful PHP redirect
+                }
+              </script>
             </div>
 
           </div>
@@ -460,7 +503,7 @@ function red_check_box($date, $code, $checked, $disabled)
                             </div>
 
                             <div class="form-check mt-3">
-                              <?= red_input_box($date, $code, 242, '') ?>
+                              <?= red_input_box($date, $code, 242) ?>
                               <label for="Signes2" class="form-check-label ms-2">Diarrhée durant 14 jours ou plus</label>
                             </div>
 
