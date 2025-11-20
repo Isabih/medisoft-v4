@@ -99,7 +99,7 @@ while ($row = mysqli_fetch_assoc($exam_q)) {
 
 // -------------------- MÉDICAMENTS --------------------
 // Join `products` by casting to match orders.item (varchar) -> products.prod_id (int)
-$med_sql = " SELECT o.*, p.description
+$med_sql = " SELECT o.*, p.description, p.prod_id
     FROM orders o
     LEFT JOIN products p ON CAST(o.item AS UNSIGNED) = p.prod_id
     WHERE $base_where AND o.type = 'med' $date_condition
@@ -108,7 +108,9 @@ $med_q = mysqli_query($link, $med_sql);
 while ($row = mysqli_fetch_assoc($med_q)) {
   $cost = ((float)$row['quantity']) * ((float)$row['unityp']);
   $desc = $row['description'] ?? $row['item'];
+  $pid = $row['prod_id'];
   $services['Médicaments'][] = [
+    'pid'         => $pid,
     'desc'        => $desc,
     'cost'        => $cost,
     'qty'         => (int)$row['quantity'],
@@ -118,15 +120,7 @@ while ($row = mysqli_fetch_assoc($med_q)) {
 }
 
 // Get posologie for the specific order_id
-							// $pos = "SELECT posologie,deleted FROM posologies WHERE order_id = $order_id AND deleted=0 LIMIT 1";
-							$pos = "SELECT posologies.posologie,orders.order_id FROM posologies,orders WHERE orders.order_id = posologies.order_id AND orders.deleted=0 AND orders.client_id=$client_id ";
-							$retval1 = mysqli_query($link, $pos);
-							$posol = '';
-
-							if ($retval1 && mysqli_num_rows($retval1) > 0) {
-								$rowp = mysqli_fetch_assoc($retval1);
-								$posol = $rowp['posologie'];
-							}
+							// $pos = "SELECT posologie,deleted FROM posologies WHERE order_id = $order_id AND deleted=0 LIMIT 1";							
 
 // -------------------- HOSPITALISATION --------------------
 $hosp_sql = " SELECT o.*, a.act
@@ -529,12 +523,23 @@ if (!empty($client['insurance_id'])) {
           if (!empty($services['Médicaments'])) {
             $count = 1;
             foreach ($services['Médicaments'] as $item) {
+              $pidd = $item['pid'];
               echo '<div class="service-item">';
               echo '<span class="item-count">' . $count . '.</span>';
               echo htmlspecialchars($item['desc']);
               // Output medicine and its posologie
 							// echo '<b>&nbsp;' . '-' . htmlspecialchars($itm) . '</b>';
-							echo '(<font color="green">' . htmlspecialchars($posol) . '</font>)</b>';
+							// echo '(<font color="green">' . htmlspecialchars($posol) . '</font>)</b>';
+							echo '(<font color="green">';
+                $pos = "SELECT posologies.posologie,orders.order_id FROM posologies,orders WHERE orders.order_id = posologies.order_id AND orders.deleted=0 AND orders.client_id=$client_id AND orders.item=$pidd";
+                $retval1 = mysqli_query($link, $pos);
+                $posol = '';
+
+                if ($retval1 && mysqli_num_rows($retval1) > 0) {
+                  $rowp = mysqli_fetch_assoc($retval1);
+                  echo $posol = $rowp['posologie'];
+                }
+              echo '</font>)</b>';
 					
               echo '&nbsp;(Unit: '. number_format($item['unit_price'],2) .'Rwf x' .$item['qty'].')';
               echo '<span class="item-price">(' . number_format($item['cost'], 2) . ' RWF)</span>';

@@ -333,8 +333,6 @@
 					data-bs-target="#examModal">Add Row</button>
 			</div>
 		</div>
-
-		<!-- Gyne Modal -->
 		<!-- Gyne Modal -->
 		<div class="modal fade" id="examModal" tabindex="-1" aria-labelledby="examModalLabel" aria-hidden="true">
 			<div class="modal-dialog modal-xl modal-dialog-scrollable">
@@ -346,16 +344,14 @@
 					<div class="modal-body">
 						<div id="examForm">
 							<div class="row g-3">
-								<div class="col-md-6">
-									<label class="form-label">SFH</label>
-									<input type="text" class="form-control autosave" data-field="sfh">
+								<div class="col-md-6"> <label class="form-label">SFH</label> <input type="text"
+										class="form-control autosave" data-field="sfh"> </div>
+								<div class="col-md-6"> <label class="form-label">FHR</label> <input type="text"
+										class="form-control autosave" data-field="fhr"> </div>
+								<!-- Uterine Contractions -->
+								<div class="card-header mt-3 w-100">
+									<h6 class="mb-0">Uterine Contractions</h6>
 								</div>
-								<div class="col-md-6">
-									<label class="form-label">FHR</label>
-									<input type="text" class="form-control autosave" data-field="fhr">
-								</div>
-
-								<div class="col-12 mt-3"><strong>Uterine Contractions</strong></div>
 								<div class="col-md-6">
 									<label class="form-label">Duration (Seconds)</label>
 									<input type="number" class="form-control autosave" data-field="contraction_sec">
@@ -365,7 +361,10 @@
 									<input type="number" class="form-control autosave" data-field="contraction_min">
 								</div>
 
-								<div class="col-12 mt-3"><strong>State of Membranes</strong></div>
+								<!-- State of Membranes -->
+								<div class="card-header mt-4 w-100">
+									<h6 class="mb-0">State of Membranes</h6>
+								</div>
 								<div class="col-md-6">
 									<label class="form-label">State</label>
 									<select class="form-control autosave" data-field="state_mebrane"
@@ -411,7 +410,10 @@
 									</div>
 								</div>
 
-								<!-- Add the rest fields similarly -->
+								<!-- Pelvic Examination -->
+								<div class="card-header mt-4 w-100">
+									<h6 class="mb-0">Pelvic Examination</h6>
+								</div>
 								<div class="col-md-6">
 									<label class="form-label">Inspection</label>
 									<input type="text" class="form-control autosave" data-field="inspection">
@@ -421,6 +423,10 @@
 									<input type="text" class="form-control autosave" data-field="sub_public_angle">
 								</div>
 
+								<!-- Vaginal Exams -->
+								<div class="card-header mt-4 w-100">
+									<h6 class="mb-0">Vaginal Exams</h6>
+								</div>
 								<div class="col-md-6">
 									<label class="form-label">Cervical Position</label>
 									<select class="form-control autosave" data-field="cervical_position">
@@ -430,13 +436,11 @@
 										<option value="3">Posterior</option>
 									</select>
 								</div>
-
 								<div class="col-md-6">
 									<label class="form-label">Head Descent (0-5)</label>
 									<input type="number" class="form-control autosave" data-field="head_descent" min="0"
 										max="5">
 								</div>
-
 								<div class="col-md-6">
 									<label class="form-label">Cervical Consistency</label>
 									<select class="form-control autosave" data-field="cervical_consistancy">
@@ -446,24 +450,20 @@
 										<option value="3">Firm</option>
 									</select>
 								</div>
-
 								<div class="col-md-6">
 									<label class="form-label">Molding / Caput Formation (0-3)</label>
 									<input type="number" class="form-control autosave" data-field="molding" min="0"
 										max="3">
 								</div>
-
 								<div class="col-md-6">
 									<label class="form-label">Cervical Dilatation (cm)</label>
 									<input type="number" class="form-control autosave" data-field="cervical_dilatation"
 										step="0.1">
 								</div>
-
 								<div class="col-md-6">
 									<label class="form-label">Sacral Promontory</label>
 									<input type="text" class="form-control autosave" data-field="sacral_promontary">
 								</div>
-
 								<div class="col-md-6">
 									<label class="form-label">Foetus Presentation</label>
 									<select class="form-control autosave" data-field="feotus_presentation"
@@ -472,16 +472,9 @@
 										<option value="1">Cephalique</option>
 										<option value="2">Siege</option>
 										<option value="3">Transverse</option>
-										<option value="4">Other</option>
+										<option value="other">Other</option>
 									</select>
 								</div>
-
-								<div class="col-md-6" id="specify_presentation_container" style="display: none;">
-									<label class="form-label">Specify Presentation</label>
-									<input type="text" class="form-control autosave"
-										data-field="specify_feotus_presentation">
-								</div>
-
 								<div class="col-md-6">
 									<label class="form-label">Coccygeal Mobility</label>
 									<select class="form-control autosave" data-field="Coccygeal_mobility">
@@ -490,10 +483,16 @@
 										<option value="2">Immobile</option>
 									</select>
 								</div>
+								<div class="col-md-6" id="specify_presentation_container" style="display: none;">
+									<label class="form-label">Specify Presentation</label>
+									<input type="text" class="form-control autosave"
+										data-field="specify_feotus_presentation">
+								</div>
 
 							</div>
 						</div>
 					</div>
+
 
 					<div class="modal-footer">
 						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -756,18 +755,18 @@
 				const row = document.createElement('tr');
 				row.dataset.id = record.id;
 				row.innerHTML = `
-			<td><input type="checkbox"></td>
-			<td>${index}</td>
-			<td>${record.sfh || ''}</td>
-			<td>${record.fhr || ''}</td>
-			<td>${record.contraction_sec || ''}</td>
-			<td>${record.contraction_min || ''}</td>
-			<td>${record.state_mebrane == 1 ? 'Intact' : record.state_mebrane == 2 ? 'Ruptured' : ''}</td>
-			<td>
-				<button class="btn btn-sm btn-warning edit-btn">Edit</button>
-				<button class="btn btn-sm btn-danger delete-btn">Delete</button>
-			</td>
-		`;
+					<td><input type="checkbox"></td>
+					<td>${index}</td>
+					<td>${record.sfh || ''}</td>
+					<td>${record.fhr || ''}</td>
+					<td>${record.contraction_sec || ''}</td>
+					<td>${record.contraction_min || ''}</td>
+					<td>${record.state_mebrane == 1 ? 'Intact' : record.state_mebrane == 2 ? 'Ruptured' : ''}</td>
+					<td>
+						<button class="btn btn-sm btn-warning edit-btn">Edit</button>
+						<button class="btn btn-sm btn-danger delete-btn">Delete</button>
+					</td>
+				`;
 				return row;
 			}
 
@@ -898,13 +897,14 @@
 				});
 			}
 
-			const foetusSelect = document.getElementById('foetus_presentation');
-			const specifyContainer = document.getElementById('specify_presentation_container');
-			if (foetusSelect && specifyContainer) {
-				foetusSelect.addEventListener('change', () => {
-					specifyContainer.style.display = foetusSelect.value === 'Other' ? 'block' : 'none';
-				});
-			}
+			document.getElementById('foetus_presentation').addEventListener('change', function () {
+				const specifyContainer = document.getElementById('specify_presentation_container');
+				if (this.value === 'other') {
+					specifyContainer.style.display = 'block';
+				} else {
+					specifyContainer.style.display = 'none';
+				}
+			});
 		});
 	</script>
 
@@ -913,79 +913,65 @@
 	<script>
 		document.addEventListener('DOMContentLoaded', function () {
 			const saveBtn = document.getElementById('saveSurvBtn');
-			const addBtn = document.getElementById('addSurvBtn');
-			const survModal = document.getElementById('survModal');
 			const survTableBody = document.querySelector('#survTable tbody');
-			const membranesSelect = document.getElementById('membranesSelect2');
-			const ruptureDetails = document.getElementById('ruptureDetails2');
-			const patientId = document.getElementById('patient_id')?.value || null;
-
+			const survModal = document.getElementById('survModal');
 			let editingId = null;
 
-			// =====================================================
-			// 🔄 Load existing records when page loads
-			// =====================================================
-			// 
-			document.addEventListener('DOMContentLoaded', function () {
-				const patientIdField = document.getElementById('patient_id');
-				const survTableBody = document.getElementById('survTableBody');
+			const patientIdField = document.getElementById('patient_id');
+			const patientId = patientIdField?.value || null;
 
-				if (!patientIdField || !patientIdField.value) return; // no patient, nothing to load
+			// Load existing records on page load
+			if (patientId) loadSurveillanceRecords(patientId);
 
-				const patientId = patientIdField.value;
+			async function loadSurveillanceRecords(patientId) {
+				try {
+					const response = await fetch(`../labour-guide/get-surveillance.php?patient_id=${patientId}`);
+					const result = await response.json();
 
-				loadSurveillanceRecords(patientId);
+					survTableBody.innerHTML = '';
 
-				async function loadSurveillanceRecords(patientId) {
-					try {
-						const response = await fetch(`../labour-guide/get-surveillance.php?patient_id=${patientId}`);
-						const result = await response.json();
-
-						survTableBody.innerHTML = ''; // clear existing rows
-
-						if (result.status === 'success' && Array.isArray(result.data)) {
-							result.data.forEach((record, index) => {
-								const row = document.createElement('tr');
-								row.dataset.id = record.id;
-
-								row.innerHTML = `
-						<td><input type="checkbox"></td>
-						<td>${index + 1}</td>
-						<td>${record.done_on || ''}</td>
-						<td>${record.bp_systolic || ''}</td>
-						<td>${record.bp_diastolic || ''}</td>
-						<td>${record.temperature || ''}</td>
-						<td>${record.heart_rate || ''}</td>
-						<td>${record.state_membrane == 1 ? 'Ruptured' : record.state_membrane == 2 ? 'Intact' : ''}</td>
-					`;
-
-								survTableBody.appendChild(row);
-							});
-						} else {
-							console.warn('No surveillance records found or invalid response', result);
-						}
-
-					} catch (err) {
-						console.error('Error loading surveillance records:', err);
+					if (result.status === 'success' && Array.isArray(result.data)) {
+						result.data.forEach((record, index) => {
+							const row = createTableRow(record, index + 1);
+							survTableBody.appendChild(row);
+							attachRowEvents(row);
+						});
 					}
+				} catch (err) {
+					console.error('Error loading surveillance records:', err);
 				}
-			});
+			}
 
+			function createTableRow(record, index) {
+				const row = document.createElement('tr');
+				row.dataset.id = record.id;
+				row.innerHTML = `
+			<td><input type="checkbox"></td>
+			<td>${index}</td>
+			<td>${record.done_on || ''}</td>
+			<td>${record.bp_systolic || ''}</td>
+			<td>${record.bp_diastolic || ''}</td>
+			<td>${record.temperature || ''}</td>
+			<td>${record.heart_rate || ''}</td>
+			<td>${record.state_membrane == 1 ? 'Ruptured' : record.state_membrane == 2 ? 'Intact' : ''}</td>
+			<td>
+				<button class="btn btn-sm btn-warning edit-btn">Edit</button>
+				<button class="btn btn-sm btn-danger delete-btn">Delete</button>
+			</td>
+		`;
+				return row;
+			}
 
-
-			// =====================================================
-			// 💾 Save (Insert or Update)
-			// =====================================================
 			saveBtn.addEventListener('click', async () => {
 				const form = document.getElementById('survForm');
 				const inputs = form.querySelectorAll('[data-field]');
-
 				const formData = {};
+
 				inputs.forEach(input => {
 					formData[input.dataset.field] = input.value || null;
 				});
 
-				// Handle rupture logic (nullify if not ruptured)
+				// Nullify rupture details if not ruptured
 				if (formData.state_membrane !== '1') {
 					formData.date_time_membrane = null;
 					formData.quanttity_amniotic = null;
@@ -993,10 +979,7 @@
 					formData.odor_amniotic = null;
 				}
 
-				const payload = {
-					patient_id: patientId,
-					data: formData,
-				};
+				const payload = { patient_id: patientId, data: formData };
 				if (editingId) payload.id = editingId;
 
 				saveBtn.disabled = true;
@@ -1007,13 +990,11 @@
 						headers: { 'Content-Type': 'application/json' },
 						body: JSON.stringify(payload),
 					});
-
 					const result = await res.json();
-					console.log('Server response:', result);
 
 					if (result.status === 'success') {
 						if (editingId) {
-							// update existing row visually
+							// Update existing row
 							const row = survTableBody.querySelector(`tr[data-id="${editingId}"]`);
 							if (row) {
 								row.children[2].textContent = formData.done_on || '';
@@ -1021,26 +1002,19 @@
 								row.children[4].textContent = formData.bp_diastolic || '';
 								row.children[5].textContent = formData.temperature || '';
 								row.children[6].textContent = formData.heart_rate || '';
-								row.children[7].textContent =
-									formData.state_membrane === '1'
-										? 'Ruptured'
-										: formData.state_membrane === '2'
-											? 'Intact'
-											: '';
+								row.children[7].textContent = formData.state_membrane === '1' ? 'Ruptured' : formData.state_membrane === '2' ? 'Intact' : '';
 							}
 						} else {
-							// add new row
-							const newRecord = {
-								id: result.id,
-								...formData,
-							};
-							appendRow(newRecord, survTableBody.children.length + 1);
+							// Add new row
+							const newRow = createTableRow({ id: result.id, ...formData }, survTableBody.children.length + 1);
+							survTableBody.appendChild(newRow);
+							attachRowEvents(newRow);
 						}
 
 						resetModal();
 						bootstrap.Modal.getInstance(survModal).hide();
 					} else {
-						alert('Error: ' + result.message);
+						alert('Error: ' + (result.message || 'Unknown error'));
 					}
 				} catch (err) {
 					console.error(err);
@@ -1051,54 +1025,25 @@
 				}
 			});
 
-			// =====================================================
-			// ➕ Add / Edit / Delete buttons
-			// =====================================================
-			function appendRow(rec, index) {
-				const row = document.createElement('tr');
-				row.dataset.id = rec.id;
-
-				row.innerHTML = `
-	  <td><input type="checkbox"></td>
-	  <td>${index}</td>
-	  <td>${rec.done_on || ''}</td>
-	  <td>${rec.bp_systolic || ''}</td>
-	  <td>${rec.bp_diastolic || ''}</td>
-	  <td>${rec.temperature || ''}</td>
-	  <td>${rec.heart_rate || ''}</td>
-	  <td>${rec.state_membrane == 1 ? 'Ruptured' : rec.state_membrane == 2 ? 'Intact' : ''}</td>
-	  <td>
-		<button class="btn btn-sm btn-warning edit-btn">Edit</button>
-		<button class="btn btn-sm btn-danger delete-btn">Delete</button>
-	  </td>
-	`;
-
-				attachRowEvents(row);
-				survTableBody.appendChild(row);
-			}
-
 			function attachRowEvents(row) {
 				const editBtn = row.querySelector('.edit-btn');
 				const deleteBtn = row.querySelector('.delete-btn');
 
-				// Edit
 				editBtn.addEventListener('click', async () => {
-					const id = row.dataset.id;
-					editingId = id;
+					editingId = row.dataset.id;
 
 					try {
-						const res = await fetch(`../labour-guide/get-surveillance.php?id=${id}`);
+						const res = await fetch(`../labour-guide/get-surveillance.php?id=${editingId}`);
 						const data = await res.json();
 
 						if (data && data.id) {
 							const inputs = survModal.querySelectorAll('[data-field]');
 							inputs.forEach(input => {
-								const field = input.dataset.field;
-								input.value = data[field] ?? '';
+								input.value = data[input.dataset.field] ?? '';
 							});
 
-							// show/hide rupture details
-							ruptureDetails.style.display = data.state_membrane == 1 ? 'flex' : 'none';
+							// Show/hide rupture details
+							document.getElementById('ruptureDetails2').style.display = data.state_membrane == 1 ? 'flex' : 'none';
 
 							const modal = new bootstrap.Modal(survModal);
 							modal.show();
@@ -1109,16 +1054,14 @@
 					}
 				});
 
-				// Delete
 				deleteBtn.addEventListener('click', async () => {
-					const id = row.dataset.id;
 					if (!confirm('Delete this record?')) return;
 
 					try {
 						const res = await fetch(`../labour-guide/delete-surveillance.php`, {
 							method: 'POST',
 							headers: { 'Content-Type': 'application/json' },
-							body: JSON.stringify({ id }),
+							body: JSON.stringify({ id: row.dataset.id }),
 						});
 						const result = await res.json();
 
@@ -1134,30 +1077,23 @@
 				});
 			}
 
-			// =====================================================
-			// 🧹 Utility
-			// =====================================================
 			function resetModal() {
 				const inputs = survModal.querySelectorAll('[data-field]');
-				inputs.forEach(input => (input.value = ''));
-				ruptureDetails.style.display = 'none';
+				inputs.forEach(input => input.value = '');
+				document.getElementById('ruptureDetails2').style.display = 'none';
 			}
 
-			// =====================================================
-			// 👁️ Show/hide rupture section
-			// =====================================================
+			// Toggle rupture section
+			const membranesSelect = document.getElementById('membranesSelect2');
+			const ruptureDetails = document.getElementById('ruptureDetails2');
 			if (membranesSelect && ruptureDetails) {
 				membranesSelect.addEventListener('change', () => {
 					ruptureDetails.style.display = membranesSelect.value === '1' ? 'flex' : 'none';
 				});
 			}
-
-			// =====================================================
-			// 🚀 Initial load
-			// =====================================================
-			loadSurveillanceRecords();
 		});
 	</script>
+
 
 	<!-- end maternity surveillance -->
 	<script>

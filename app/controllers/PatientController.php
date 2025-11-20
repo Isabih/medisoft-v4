@@ -24,7 +24,8 @@ class PatientController
         'ur_percentages',
         'san_percentages',
         'rad_percentages',
-        'prive_percentages'
+        'gbv_percentages',
+        'prive_percentages',
       ];
 
       $insurance_id = 0;
@@ -38,17 +39,18 @@ class PatientController
 
       $insurance_code = '';
       $insurance_code_fields = [
-        'insurance_code_musa', 
-        'insurance_code_prime', 
-        'insurance_code_ubf', 
-        'insurance_code_eden', 
-        'insurance_code_ur', 
+        'insurance_code_musa',
+        'insurance_code_prime',
+        'insurance_code_ubf',
+        'insurance_code_eden',
+        'insurance_code_ur',
+        'insurance_code_gbv',
         'num_affiliation_rssb',
         'num_affiliation_mmi',
         'num_affiliation_sanlam',
         'num_affiliation_radiant',
       ];
-      
+
 
       foreach ($insurance_code_fields as $field) {
         if (!empty($_POST[$field])) {
@@ -76,7 +78,7 @@ class PatientController
 
       $zone = htmlspecialchars($_POST["zone"] ?? '');
 
-      $famille = $insurance_id === 6        
+      $famille = $insurance_id === 6
         ? htmlspecialchars($_POST["departement_rssb"] ?? '')
         : htmlspecialchars($_POST["famille"] ?? '');
 
