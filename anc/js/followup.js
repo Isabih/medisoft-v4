@@ -253,7 +253,12 @@ function showFollowupPackage() {
 function hideFollowupPackage() {
   $("#form-followup-package").hide();
 }
+//
+function saveFollowupPackage(fu, us, vt, lp, pe) {
+  console.log("Follow-up package prepared:", { fu, us, vt, lp, pe });
+}
 
+//
 function bindFollowupPackage() {
   $("#form-followup-package").on("submit", function (e) {
     e.preventDefault();
