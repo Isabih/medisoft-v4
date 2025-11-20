@@ -97,6 +97,13 @@ $online = $offline['offline'];
                                 NCDS Patients
                             </a>
                         </li>
+                        <!-- ANC PATIENTS -->
+                          <li class="nav-item">
+                            <a class="nav-link text-primary" id="anc-tab" data-bs-toggle="tab" href="#anc" role="tab"
+                                aria-controls="anc" aria-selected="false">
+                                ANC Patients
+                            </a>
+                        </li>
                         <!-- Triage Tab -->
                         <li class="nav-item">
                             <a class="nav-link text-primary" id="triage-tab" data-bs-toggle="tab" href="#triage"
@@ -149,6 +156,14 @@ $online = $offline['offline'];
                                 </div>
                             </div>
                         </div>
+                        <!-- ANC Patients -->
+                          <div class="tab-pane fade" id="anc" role="tabpanel" aria-labelledby="anc-tab">
+                            <div class="p-3">
+                                <h5>ANC Patients</h5>
+                                <div class="row mt-3" id="ancPatientList">
+                                    <?php include __DIR__ . '/app/views/anc_patients.php'; ?>
+                                </div>
+                            </div>
 
                         <!-- Triage Tab Content -->
                         <div class="tab-pane fade" id="triage" role="tabpanel" aria-labelledby="triage-tab">
