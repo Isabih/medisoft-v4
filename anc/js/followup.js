@@ -644,58 +644,6 @@ document.addEventListener("DOMContentLoaded", function () {
       fhrValueSection.style.display = "none";
     }
   });
-
-  const heightInput = document.getElementById("height_cm");
-  const weightInput = document.getElementById("weight_kg");
-  const bmiInput = document.getElementById("anc_bmi");
-  const bmiStatusInput = document.getElementById("bmi_status");
-  const bpInput = document.getElementById("bp");
-  const bpStatusInput = document.getElementById("bp_status");
-
-  // Calculate BMI and Status
-  function calculateBMI() {
-    const height = parseFloat(heightInput.value);
-    const weight = parseFloat(weightInput.value);
-    if (height > 0 && weight > 0) {
-      const bmi = weight / Math.pow(height / 100, 2);
-      bmiInput.value = bmi.toFixed(1);
-
-      let status = "";
-      if (bmi < 18.5) status = "Underweight";
-      else if (bmi < 25) status = "Normal";
-      else if (bmi < 30) status = "Overweight";
-      else status = "Obese";
-      bmiStatusInput.value = status;
-    } else {
-      bmiInput.value = "";
-      bmiStatusInput.value = "";
-    }
-  }
-
-  heightInput.addEventListener("input", calculateBMI);
-  weightInput.addEventListener("input", calculateBMI);
-
-  // Calculate Blood Pressure Status
-  function calculateBPStatus() {
-    const bp = bpInput.value.trim();
-    if (bp.includes("/")) {
-      const [systolic, diastolic] = bp.split("/").map((v) => parseInt(v));
-      if (systolic && diastolic) {
-        let status = "";
-        if (systolic < 90 || diastolic < 60) status = "Low Blood Pressure";
-        else if (systolic < 120 && diastolic < 80) status = "Normal";
-        else if (systolic < 140 && diastolic < 90) status = "Pre-hypertension";
-        else status = "High Blood Pressure";
-        bpStatusInput.value = status;
-      } else {
-        bpStatusInput.value = "";
-      }
-    } else {
-      bpStatusInput.value = "";
-    }
-  }
-
-  bpInput.addEventListener("input", calculateBPStatus);
 });
 // calculate rendezvous date based on followup date + visit's interval days
 document.getElementById("visit_label").addEventListener("change", function () {
