@@ -4,7 +4,26 @@
 <?php
 // Get patient ID
 $patient_id = $_GET['client_id'] ?? 0;
+// Fetch LMP and EDD for this patient for today's visit
+$ancSql = "SELECT lmp_date, edd_date 
+           FROM anc_patient_details 
+           WHERE patient_id = :pid AND visit_date = CURDATE()";
+$ancStmt = $pdo->prepare($ancSql);
+$ancStmt->execute([':pid' => $patient_id]);
+$ancData = $ancStmt->fetch(PDO::FETCH_ASSOC);
 
+$lmp = $ancData['lmp_date'] ?? '';
+$edd = $ancData['edd_date'] ?? '';
+// 2. Consultation acts for today
+$consSql = "SELECT orders.item, acts.act  
+              FROM orders
+              JOIN acts ON orders.item = acts.act_id
+              WHERE orders.client_id = ? 
+                AND orders.type = 'consultation'
+                AND DATE(orders.date) = ?";
+$consStmt = $pdo->prepare($consSql);
+$consStmt->execute([$patient_id, $date_sql]);
+$cons = $consStmt->fetch(PDO::FETCH_ASSOC);
 // Query to fetch vitals
 $query = "
     SELECT vital_id, value
@@ -147,8 +166,10 @@ $bp_display = ($systolic && $diastolic) ? "$systolic/$diastolic" : "";
                     <input type="text" class="form-control" name="practitioner_name" value="<?= $_SESSION['name'] ?>"
                         readonly>
                 </div>
-                <div class="col-md-6"><label class="form-label">Consultation Type</label><input name="consultation_type"
-                        class="form-control"></div>
+                <div class="col-md-6"><label class="form-label">Consultation Type</label>
+                    <input name="consultation_type" class="form-control"
+                        value="<?= htmlspecialchars($cons['act'] ?? '') ?>" readonly>
+                </div>
                 <div class="col-md-6">
                     <label class="form-label">Is pregnancy risky?&nbsp;<font color=red>*</font></label>
                     <select name="is_risky" class="form-control">
@@ -171,21 +192,20 @@ $bp_display = ($systolic && $diastolic) ? "$systolic/$diastolic" : "";
                 <!-- LMP Date -->
                 <div class="col-md-6">
                     <label class="form-label">LMP Date</label>
-                    <input type="date" name="us_lmp" id="lmp" class="form-control" required>
+                    <input type="date" name="us_lmp" id="lmp" class="form-control" value="<?= $lmp ?>" required>
                 </div>
 
-                <!-- Pregnancy Weeks -->
                 <div class="col-md-6">
                     <label class="form-label">Pregnancy Week(s)</label>
-                    <input type="number" name="us_pregnancy_weeks_day" id="pregnancy_weeks_day" class="form-control"
+                    <input type="text" name="us_pregnancy_weeks_day" id="pregnancy_weeks_day" class="form-control"
                         readonly>
                 </div>
 
-                <!-- EDD Date -->
                 <div class="col-md-6">
                     <label class="form-label">EDD Date</label>
-                    <input type="date" name="us_edd" id="edd" class="form-control" readonly>
+                    <input type="date" name="us_edd" id="edd" class="form-control" value="<?= $edd ?>" readonly>
                 </div>
+
 
                 <!-- Ultrasound -->
                 <div class="col-md-6">
@@ -313,7 +333,7 @@ $bp_display = ($systolic && $diastolic) ? "$systolic/$diastolic" : "";
 
                 <div class="col-md-4">
                     <label class="form-label">BMI Status</label>
-                    <input name="vt_bmi_status" id="bmi_status" class="form-control" readonly>
+                    <input type="text" name="vt_bmi_status" id="bmi_status" class="form-control" readonly>
                 </div>
 
                 <div class="col-md-4">
@@ -334,13 +354,13 @@ $bp_display = ($systolic && $diastolic) ? "$systolic/$diastolic" : "";
 
                 <div class="col-md-4">
                     <label class="form-label">Blood Pressure (mm Hg)&nbsp;<font color=red>*</font></label>
-                    <input name="vt_bp" id="bp" value="<?= $bp_display ?>" class="form-control" required
+                    <input type="text" name="vt_bp" id="bp" value="<?= $bp_display ?>" class="form-control" required
                         placeholder="120/80">
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Blood Pressure Status</label>
-                    <input name="vt_bp_status" id="bp_status" class="form-control" readonly>
+                    <input type="text" name="vt_bp_status" id="bp_status" class="form-control" readonly>
                 </div>
 
                 <div class="col-md-4">
@@ -597,48 +617,75 @@ $bp_display = ($systolic && $diastolic) ? "$systolic/$diastolic" : "";
                 </div>
 
                 <div class="col-md-4">
-                    <label class="form-label">Height (cm)&nbsp;<font color=red>*</font></label>
-                    <input type="number" step="0.1" name="height_cm" id="height_cm" class="form-control" required>
+                    <label for="height_cm" class="form-label">
+                        Height (cm) <span class="text-danger">*</span>
+                    </label>
+                    <input type="number" step="0.1" name="vt_height_cm" id="height_cm" value="<?= $height ?>"
+                        class="form-control" required>
                 </div>
 
+                <!-- Weight -->
                 <div class="col-md-4">
-                    <label class="form-label">Weight (kg)&nbsp;<font color=red>*</font></label>
-                    <input type="number" step="0.1" name="weight_kg" id="weight_kg" class="form-control" required>
+                    <label for="weight_kg" class="form-label">
+                        Weight (kg) <span class="text-danger">*</span>
+                    </label>
+                    <input type="number" step="0.1" name="vt_weight_kg" id="weight_kg" value="<?= $weight ?>"
+                        class="form-control" required>
                 </div>
 
+                <!-- BMI (auto-calculated) -->
                 <div class="col-md-4">
-                    <label class="form-label">BMI&nbsp;<font color=red>*</font></label>
-                    <input type="number" step="0.1" name="bmi" id="bmi" class="form-control" readonly required>
+                    <label for="anc_bmi" class="form-label">
+                        BMI <span class="text-danger">*</span>
+                    </label>
+                    <input type="number" step="0.1" name="vt_anc_bmi" id="anc_bmi" value="<?= $bmi ?>"
+                        class="form-control" readonly required>
                 </div>
 
+                <!-- BMI Status -->
                 <div class="col-md-4">
-                    <label class="form-label">BMI Status</label>
-                    <input name="bmi_status" id="bmi_status" class="form-control" readonly>
+                    <label for="bmi_status" class="form-label">BMI Status</label>
+                    <input type="text" name="vt_bmi_status" id="bmi_status" class="form-control" readonly>
                 </div>
 
+                <!-- MUAC -->
                 <div class="col-md-4">
-                    <label class="form-label">MUAC (cm)&nbsp;<font color=red>*</font></label>
-                    <input type="number" step="0.1" name="muac_cm" class="form-control" required>
+                    <label for="muac_cm" class="form-label">
+                        MUAC (cm) <span class="text-danger">*</span>
+                    </label>
+                    <input type="number" step="0.1" name="vt_muac_cm" id="muac_cm" value="<?= $muac ?>"
+                        class="form-control" required>
                 </div>
 
+                <!-- Respiratory Rate -->
                 <div class="col-md-4">
-                    <label class="form-label">Respiratory Rate&nbsp;<font color=red>*</font></label>
-                    <input type="number" name="rr" class="form-control" required>
+                    <label for="vt_rr" class="form-label">
+                        Respiratory Rate <span class="text-danger">*</span>
+                    </label>
+                    <input type="number" name="vt_rr" id="vt_rr" class="form-control" required>
                 </div>
 
+                <!-- Heart Rate -->
                 <div class="col-md-4">
-                    <label class="form-label">Heart Rate&nbsp;<font color=red>*</font></label>
-                    <input type="number" name="hr" class="form-control" required>
+                    <label for="vt_hr" class="form-label">
+                        Heart Rate <span class="text-danger">*</span>
+                    </label>
+                    <input type="number" name="vt_hr" id="vt_hr" class="form-control" required>
                 </div>
 
+                <!-- Blood Pressure -->
                 <div class="col-md-4">
-                    <label class="form-label">Blood Pressure (mm Hg)&nbsp;<font color=red>*</font></label>
-                    <input name="bp" id="bp" class="form-control" required placeholder="120/80">
+                    <label for="bp" class="form-label">
+                        Blood Pressure (mm Hg) <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" name="vt_bp" id="bp" placeholder="120/80" value="<?= $bp_display ?>"
+                        class="form-control" required>
                 </div>
 
+                <!-- BP Status -->
                 <div class="col-md-4">
-                    <label class="form-label">Blood Pressure Status</label>
-                    <input name="bp_status" id="bp_status" class="form-control" readonly>
+                    <label for="bp_status" class="form-label">Blood Pressure Status</label>
+                    <input type="text" name="vt_bp_status" id="bp_status" class="form-control" readonly>
                 </div>
 
                 <div class="col-md-4">
@@ -777,78 +824,76 @@ document.addEventListener("DOMContentLoaded", function() {
     const bpInput = document.getElementById("bp");
     const bpStatusInput = document.getElementById("bp_status");
 
-    // Calculate BMI & status
     function calculateBMI() {
-        const height = parseFloat(heightInput.value.trim());
-        const weight = parseFloat(weightInput.value.trim());
+        const height = parseFloat(heightInput.value);
+        const weight = parseFloat(weightInput.value);
 
         if (!isNaN(height) && height > 0 && !isNaN(weight) && weight > 0) {
             const bmi = weight / Math.pow(height / 100, 2);
             bmiInput.value = bmi.toFixed(1);
 
-            let status = "";
-            if (bmi < 18.5) status = "Underweight";
-            else if (bmi < 25) status = "Normal";
-            else if (bmi < 30) status = "Overweight";
-            else status = "Obese";
-
-            bmiStatusInput.value = status;
-
-            // **Log to console**
-            console.log(
-                `BMI Calculation -> Height: ${height}, Weight: ${weight}, BMI: ${bmi.toFixed(1)}, Status: ${status}`
-            );
-        } else {
-            bmiInput.value = "";
-            bmiStatusInput.value = "";
-            console.log("BMI Calculation -> Missing or invalid values.");
+            bmiStatusInput.value =
+                bmi < 18.5 ? "Underweight" :
+                bmi < 25 ? "Normal" :
+                bmi < 30 ? "Overweight" :
+                "Obese";
         }
     }
 
-    // Calculate BP & status
     function calculateBPStatus() {
-        const bp = bpInput.value.trim();
+        const [sys, dia] = bpInput.value.split("/").map(v => parseInt(v));
 
-        if (bp.includes("/")) {
-            const [systolic, diastolic] = bp.split("/").map(v => parseInt(v.trim()));
-
-            if (!isNaN(systolic) && !isNaN(diastolic)) {
-                let status = "";
-                if (systolic < 90 || diastolic < 60) status = "Low Blood Pressure";
-                else if (systolic < 120 && diastolic < 80) status = "Normal";
-                else if (systolic < 140 && diastolic < 90) status = "Pre-hypertension";
-                else status = "High Blood Pressure";
-
-                bpStatusInput.value = status;
-
-                // **Log to console**
-                console.log(
-                    `BP Calculation -> Systolic: ${systolic}, Diastolic: ${diastolic}, Status: ${status}`);
-            } else {
-                bpStatusInput.value = "";
-                console.log("BP Calculation -> Invalid systolic/diastolic values.");
-            }
-        } else {
-            bpStatusInput.value = "";
-            console.log("BP Calculation -> Missing or invalid format (expected X/Y).");
+        if (!isNaN(sys) && !isNaN(dia)) {
+            bpStatusInput.value =
+                sys < 90 || dia < 60 ? "Low Blood Pressure" :
+                sys < 120 && dia < 80 ? "Normal" :
+                sys < 140 && dia < 90 ? "Pre-hypertension" :
+                "High Blood Pressure";
         }
     }
 
-    // Event listeners for live updates
-    [heightInput, weightInput].forEach(input => input.addEventListener("input", calculateBMI));
+    // Listeners
+    heightInput.addEventListener("input", calculateBMI);
+    weightInput.addEventListener("input", calculateBMI);
     bpInput.addEventListener("input", calculateBPStatus);
 
-    // Immediately calculate on page load if values exist
-    if (heightInput.value.trim() || weightInput.value.trim()) {
+    // FORCE calculation after prefilled values load
+    setTimeout(() => {
         calculateBMI();
-    }
-
-    if (bpInput.value.trim()) {
         calculateBPStatus();
-    }
+    }, 50);
 
 });
 </script>
+<script>
+function calculatePregnancyWeeks() {
+    const lmpInput = document.getElementById('lmp');
+    const weeksInput = document.getElementById('pregnancy_weeks_day');
 
+    if (!lmpInput.value) return;
+
+    const lmpDate = new Date(lmpInput.value);
+    const today = new Date();
+
+    const diffTime = today - lmpDate; // difference in ms
+    if (diffTime < 0) {
+        weeksInput.value = "0.0";
+        return;
+    }
+
+    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+    const weeks = Math.floor(diffDays / 7);
+    const days = diffDays % 7;
+
+    weeksInput.value = `${weeks}.${days}`; // e.g., 12.3
+}
+
+// Calculate on page load
+window.addEventListener('DOMContentLoaded', calculatePregnancyWeeks);
+
+// Recalculate if LMP changes
+document.getElementById('lmp').addEventListener('change', calculatePregnancyWeeks);
 </script>
+
+
 <script src="../anc/js/followup.js"></script>
