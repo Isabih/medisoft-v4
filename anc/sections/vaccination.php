@@ -36,7 +36,7 @@ $address = $add->fetch(PDO::FETCH_ASSOC);
                         <th>Practitioner</th>
                         <th>Dispensed</th>
                         <th>Invoiced</th>
-                        <th>Company</th>
+                        <th>Health Center</th>
                         <th class="text-end">Actions</th>
                     </tr>
                 </thead>
@@ -103,7 +103,7 @@ $address = $add->fetch(PDO::FETCH_ASSOC);
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label">Company</label>
+                    <label class="form-label">Health Center</label>
                     <input name="company" value="<?= $address['hc'] ?>" class="form-control" readonly>
                 </div>
 
