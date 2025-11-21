@@ -654,7 +654,7 @@ function showButtons($id, $date)
           die('Could not get data: ' . mysqli_error($link));
         }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-          $nurs = $row['user'];
+          $nurs = str_replace("'", "\\u0027",$row['user']);
           $diag1 = $row['english'];
           array_push($diag, $diag1);
         }
@@ -869,7 +869,7 @@ function showButtons2($id, $date, $column)
           die('Could not get data: ' . mysqli_error($link));
         }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-          $nurs = $row['user'];
+          $nurs = str_replace("'", "\\u0027",$row['user']);
           $diag1 = $row['english'];
           array_push($diag, $diag1);
         }
