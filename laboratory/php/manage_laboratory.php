@@ -66,13 +66,14 @@ function examin($link, $code, $date, $service)
           }
 
         }
+      }else{
+        $i++;
+        if ($i % 2 == 0)
+          normal_input($row, '#D9FFD9', $code, $date, $service, $nurse, $i, $items); // sections manage laboratory
+        else
+          normal_input($row, '#FFF', $code, $date, $service, $nurse, $i, $items); // sections manage laboratory
       }
 
-
-      if ($i % 2 == 0)
-        normal_input($row, '#D9FFD9', $code, $date, $service, $nurse, $i, $items); // sections manage laboratory
-      else
-        normal_input($row, '#FFF', $code, $date, $service, $nurse, $i, $items); // sections manage laboratory
     }
   }
 
