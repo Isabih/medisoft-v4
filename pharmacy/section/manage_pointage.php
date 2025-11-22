@@ -10,9 +10,9 @@ function identification($code, $date, $pending, $link)
     </div>';
   } else {
 ?>
-<!-- <div class="card-header"> -->
-<div class="row">
-    <div class="col-md-4 col-lg-8  bg-light mb-3 border border-info rounded bg-name">
+    <!-- <div class="card-header"> -->
+    <div class="row">
+      <div class="col-md-4 col-lg-8  bg-light mb-3 border border-info rounded bg-name">
         <?php
         global $link;
         $client_identity = mysqli_query($link, "SELECT DISTINCT *  
@@ -35,43 +35,43 @@ function identification($code, $date, $pending, $link)
           $mons = $diff->m;
           $years = $diff->y;
         ?>
-        <div class="p-2 bd-highlight">&nbsp;<b>NAME</b>&nbsp;:&nbsp;<b><?= strtoupper($rowlast['beneficiary']); ?></b>
-        </div>
-        <div class="p-2 bd-highlight d-none d-md-block">&nbsp;<b>(<?= $rowlast['insurance']; ?></b>:&nbsp;-
+          <div class="p-2 bd-highlight">&nbsp;<b>NAME</b>&nbsp;:&nbsp;<b><?= strtoupper($rowlast['beneficiary']); ?></b>
+          </div>
+          <div class="p-2 bd-highlight d-none d-md-block">&nbsp;<b>(<?= $rowlast['insurance']; ?></b>:&nbsp;-
             <?= $rowlast['famille']; ?>&nbsp;)</div>
-        <div class="p-2 bd-highlight">&nbsp;<b>DATE</b>&nbsp;:&nbsp;<?= $date; ?> ,
+          <div class="p-2 bd-highlight">&nbsp;<b>DATE</b>&nbsp;:&nbsp;<?= $date; ?> ,
             &nbsp;<b>AGE</b>&nbsp;:&nbsp;<font color="#F00">
-                <?php if (($nowyear - $year) <= 1 || $mons > 12) {
+              <?php if (($nowyear - $year) <= 1 || $mons > 12) {
                 echo $mons . ' mons';
               } else {
                 echo $years . ' yrs';
               }
               echo ' </font>' //. '(' . $day . ' ' . $mon . ' ' . $year . ')' 
               ?>&nbsp;
-        </div>
-        <div class="p-2 bd-highlight d-none d-md-block"><b>PHONE</b>&nbsp;:&nbsp;<?= $rowlast['tel']; ?></div>
-    </div>
-    <div class="col-md-3">
+          </div>
+          <div class="p-2 bd-highlight d-none d-md-block"><b>PHONE</b>&nbsp;:&nbsp;<?= $rowlast['tel']; ?></div>
+      </div>
+      <div class="col-md-3">
         <div class="row">
-            <div class="col-12 mx-2 border border-secondary rounded">
-                <div class="p-2 bd-highlight"><b>CODE</b>:&nbsp;<font color="salmon" size=+2>
-                        <?= $rowlast['client_id']; ?></font>
-                </div>
-                <div class="p-2 bd-highlight d-none d-md-block">
-                    <font size=+2><b>CAT</b>:&nbsp;<?= $rowlast['insurance_id']; ?></font>
-                </div>
-                <div class="p-2 bd-highlight d-none d-md-block"><b>Pending</b>:<font color="salmon" size=+2><span
-                            style="background:indigo;padding:3px;border-radius: 4px; margin:3px;"><?= $pending; ?></span>
-                    </font>
-                </div>
+          <div class="col-12 mx-2 border border-secondary rounded">
+            <div class="p-2 bd-highlight"><b>CODE</b>:&nbsp;<font color="salmon" size=+2>
+                <?= $rowlast['client_id']; ?></font>
             </div>
+            <div class="p-2 bd-highlight d-none d-md-block">
+              <font size=+2><b>CAT</b>:&nbsp;<?= $rowlast['insurance_id']; ?></font>
+            </div>
+            <div class="p-2 bd-highlight d-none d-md-block"><b>Pending</b>:<font color="salmon" size=+2><span
+                  style="background:indigo;padding:3px;border-radius: 4px; margin:3px;"><?= $pending; ?></span>
+              </font>
+            </div>
+          </div>
         </div>
-    </div>
+      </div>
     <?php } ?>
-</div>
-<!-- </div> -->
+    </div>
+    <!-- </div> -->
 
-<?php
+  <?php
   }
 }
 
@@ -85,9 +85,9 @@ function diag_nurse($code, $link)
     </div>';
   } else {
   ?>
-<!-- <div class="card-header"> -->
-<div class="row">
-    <div class="col-md-12 col-lg-8  bg-light mb-3 border border-info rounded bg-name">
+    <!-- <div class="card-header"> -->
+    <div class="row">
+      <div class="col-md-12 col-lg-8  bg-light mb-3 border border-info rounded bg-name">
         <?php
         global $link;
         $today = date('Y-m-d');
@@ -97,19 +97,19 @@ function diag_nurse($code, $link)
           while ($rowlast = mysqli_fetch_array($client_identity, MYSQLI_ASSOC)) {
             $nurse = $rowlast['user'];
         ?>
-        <div class="p-2 bd-highlight d-none d-md-block">Diagnostic :&nbsp;(<font color=salmon size=+2>
+            <div class="p-2 bd-highlight d-none d-md-block">Diagnostic :&nbsp;(<font color=salmon size=+2>
                 <?= $rowlast['french']; ?></font>)</div>
-        <?php } ?>
-        <div class="p-2 bd-highlight">&nbsp;<b>Treated by:</b>&nbsp;:&nbsp;<b><?= strtoupper($nurse); ?></b></div>
+          <?php } ?>
+          <div class="p-2 bd-highlight">&nbsp;<b>Treated by:</b>&nbsp;:&nbsp;<b><?= strtoupper($nurse); ?></b></div>
 
         <?php
         } else {
           echo '<font color=salmon size=+3> The Patient Have no Diagnostic</font>';
         }
         ?>
+      </div>
     </div>
-</div>
-<!-- </div> -->
+    <!-- </div> -->
 
 <?php
   }
