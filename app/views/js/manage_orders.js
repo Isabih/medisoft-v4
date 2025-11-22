@@ -629,7 +629,7 @@ $(document).ready(function () {
     });
   });
 
-  function loadExamOrders(code, date, service) {
+  function loadExamOrdersss(code, date, service) {
     if (!code || !date || !service) {
       return;
     }
@@ -803,6 +803,229 @@ $(document).ready(function () {
       },
     });
   }
+
+  function loadExamOrders(code, date, service) {
+  if (!code || !date || !service) {
+    return;
+  }
+
+  $.ajax({
+    url: base_url + `app/api/order_exams.php?client_id=${code}&date=${date}&service=${service}`,
+    type: "GET",
+
+    success: function (response) {
+      const ordersExamTable = $("#ordersExamTable #exam-data");
+      ordersExamTable.empty();
+
+      if (!Array.isArray(response)) {
+        try {
+          response = JSON.parse(response);
+        } catch (e) {
+          console.error("Invalid JSON received:", response);
+          return;
+        }
+      }
+
+      let grandTotal = 0;
+
+      response.forEach(function (exams) {
+        let total = parseFloat(exams.tot) || 0;
+        grandTotal += total;
+        let formattedTotal = total.toFixed(2).replace(".", ",");
+
+        let interpretationClass = "";
+        switch (exams.result_interpretation) {
+          case "negative": interpretationClass = "text-success"; break;
+          case "positive": interpretationClass = "text-danger"; break;
+          default: interpretationClass = "text-primary";
+        }
+
+        // Extra input only for act_id = 347
+        let extraInput = "";
+        if (exams.item === "347") {
+          extraInput = `
+            <div class="mt-2">
+              <select class="form-select form-select-sm rapid-result-select"
+                      style="max-width: 200px;"
+                      data-order="${exams.order_id}" 
+                      data-client="${code}" 
+                      data-date="${date}">
+                <option value=""> Select Rapid Result</option>
+                <option value="1" class="text-danger"> Positive</option>
+                <option value="3" class="text-success"> Negative</option>
+              </select>
+            </div>
+          `;
+        }
+
+        // NFS exam button (item = 156)
+        let nfsButton = "";
+        if (exams.item === "156") {
+          nfsButton = `
+            <button class="btn btn-sm btn-primary view-nfs mt-1"
+                    data-client="${code}"
+                    data-date="${date}">
+              View
+            </button>`;
+        }
+
+        // Append full row
+        ordersExamTable.append(`
+          <div class="border-bottom d-flex justify-content-between align-items-start py-2">
+            <div>
+              <b class="text-dark">${exams.act}</b>
+              (<span class="text-dark">${exams.quantity}</span> x 
+              <span class="text-dark">${exams.unityp}</span> =
+              <b class="text-dark">${formattedTotal} Frw</b>)
+              (<span class="${interpretationClass}">${exams.result_interpretation}</span>)
+              ${extraInput}
+            </div>
+
+            <div class="d-flex flex-column align-items-end">
+              ${nfsButton}
+              <button class="btn btn-sm btn-danger delete-exam mt-1"
+                data-id="${exams.order_id}" 
+                data-client="${code}" 
+                data-date="${date}">
+                X
+              </button>
+            </div>
+          </div>
+        `);
+      });
+
+      $("#ordersExamTable strong").text(
+        `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`
+      );
+
+      // Delete exam button
+      $(".delete-exam").click(function () {
+        const examId = $(this).data("id");
+        const clientId = $(this).data("client");
+        const examDate = $(this).data("date");
+
+        const deletePayload = {
+          client_id: clientId,
+          order_id: examId,
+          date: examDate,
+        };
+
+        $.ajax({
+          url: base_url + "app/api/order_exams.php",
+          type: "PUT",
+          contentType: "application/json",
+          data: JSON.stringify(deletePayload),
+
+          success: function (res) {
+            try {
+              const json = typeof res === "object" ? res : JSON.parse(res);
+              if (json.status === "success") {
+                loadExamOrders(clientId, examDate, service);
+              } else {
+                console.error("Failed to update:", json.message);
+              }
+            } catch (e) {
+              console.error("Invalid JSON from server:", res);
+            }
+          },
+          error: function (xhr, status, error) {
+            console.error("Delete error:", xhr.responseText, status, error);
+          },
+        });
+      });
+
+      // Rapid result selector
+      $(".rapid-result-select").change(function () {
+        const result = $(this).val();
+        const orderId = $(this).data("order");
+        const clientId = $(this).data("client");
+        const examDate = $(this).data("date");
+
+        if (!result) return;
+
+        const updatePayload = {
+          order_id: orderId,
+          client_id: clientId,
+          date: examDate,
+          result: result,
+        };
+
+        $.ajax({
+          url: base_url + "app/api/update_rapid_result.php",
+          type: "POST",
+          contentType: "application/json",
+          data: JSON.stringify(updatePayload),
+
+          success: function (res) {
+            try {
+              const json = typeof res === "object" ? res : JSON.parse(res);
+              if (json.status === "success") {
+                loadExamOrders(clientId, examDate, service);
+              } else {
+                alert("Failed to save result: " + json.message);
+              }
+            } catch (e) {
+              console.error("Invalid response:", res);
+            }
+          },
+          error: function (xhr, status, error) {
+            console.error("Rapid result error:", xhr.responseText, status, error);
+          },
+        });
+      });
+
+      // NFS view button handler
+      $(document).on("click", ".view-nfs", function () {
+        const clientId = $(this).data("client");
+        const examDate = $(this).data("date");
+
+        $.ajax({
+          url: base_url + "app/api/lab_results/check_nfs_exam_api.php",
+          type: "POST",
+          contentType: "application/json",
+          data: JSON.stringify({ client_id: clientId, date: examDate }),
+
+          success: function (res) {
+            try {
+              const json = typeof res === "object" ? res : JSON.parse(res);
+
+              if (json.status === "success" && json.data.length > 0) {
+                let html = `<ul class="list-group">`;
+
+                json.data.forEach(row => {
+                  html += `
+                    <li class="list-group-item">
+                      <b>${row.act}</b>( <span class="text-primary">${row.comment}</span>)
+                    </li>`;
+                });
+
+                html += `</ul>`;
+                $("#nfs-results").html(html);
+              } else {
+                $("#nfs-results").html(`<p class="text-danger">No NFS results found.</p>`);
+              }
+
+              new bootstrap.Modal(document.getElementById("nfsModal")).show();
+
+            } catch (e) {
+              console.error("Invalid JSON:", res);
+            }
+          },
+
+          error: function (xhr, status, error) {
+            console.error("NFS API Error:", xhr.responseText, status, error);
+          }
+        });
+      });
+
+    }, // END success
+
+    error: function (xhr, status, error) {
+      console.error("Error loading exam orders:", xhr.responseText, status, error);
+    }
+  });
+}
+
 
   $("#orderActForm").submit(function (e) {
     e.preventDefault();
