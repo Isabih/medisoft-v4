@@ -406,17 +406,26 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                 <?php
                 // Dynamic read-only display of lab results exactly as found
                 if (is_array($lab_results) && !empty($lab_results)) {
-                    $map = [1 => 'Negative', 2 => 'Positive', 3 => 'Others', 4 => 'Not done'];
                     foreach ($lab_results as $lr) {
                         if (isset($lr['service']) && (int)$lr['service'] !== $service) continue;
-                        $label = trim($lr['exam_name'] ?? '');
+                        $label = trim($lr['exam_name'] ?? ($lr['exam'] ?? ''));
                         $val = '';
                         if ($label === '') continue;
                         if (isset($lr['pos_neg_result']) && $lr['pos_neg_result'] !== '') {
                             $code = (int)$lr['pos_neg_result'];
-                            $val = $map[$code] ?? (string)$lr['pos_neg_result'];
+                            if ($code === 1) {
+                                $val = 'Positive';
+                            } elseif ($code === 3) {
+                                $val = 'Negative';
+                            } elseif ($code === 2) {
+                                $val = trim((string)($lr['comment'] ?? ''));
+                            } elseif ($code === 4) {
+                                $val = 'Not done';
+                            } else {
+                                $val = (string)$lr['pos_neg_result'];
+                            }
                         }
-                        if ($val === '' && !empty($lr['comment'])) $val = $lr['comment'];
+                        if ($val === '' && isset($lr['comment']) && $lr['comment'] !== '') $val = $lr['comment'];
                         echo '<div class="col-md-6">'
                            . '<label class="form-label">' . htmlspecialchars($label) . '</label>'
                            . '<input class="form-control" value="' . htmlspecialchars($val, ENT_QUOTES) . '" readonly>'
