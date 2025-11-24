@@ -1,6 +1,83 @@
 <?php require_once __DIR__ . '/_common.php'; ?>
 <link rel="stylesheet" href="../anc/assets/css/anc.css">
 <script src="../anc/assets/js/anc.js"></script>
+<?php
+// Get patient ID
+$patient_id = $_GET['client_id'] ?? 0;
+// Fetch LMP and EDD for this patient for today's visit
+$ancSql = "SELECT lmp_date, edd_date 
+           FROM anc_patient_details 
+           WHERE patient_id = :pid AND visit_date = CURDATE()";
+$ancStmt = $pdo->prepare($ancSql);
+$ancStmt->execute([':pid' => $patient_id]);
+$ancData = $ancStmt->fetch(PDO::FETCH_ASSOC);
+
+$lmp = $ancData['lmp_date'] ?? '';
+$edd = $ancData['edd_date'] ?? '';
+// 2. Consultation acts for today
+$consSql = "SELECT orders.item, acts.act  
+              FROM orders
+              JOIN acts ON orders.item = acts.act_id
+              WHERE orders.client_id = ? 
+                AND orders.type = 'consultation'
+                AND DATE(orders.date) = ?";
+$consStmt = $pdo->prepare($consSql);
+$consStmt->execute([$patient_id, $date_sql]);
+$cons = $consStmt->fetch(PDO::FETCH_ASSOC);
+// Query to fetch vitals
+$query = "
+    SELECT vital_id, value
+    FROM vital_sign
+    WHERE patient_id = :pid
+      AND date = CURDATE()
+      AND service = 2
+";
+
+$stmt = $pdo->prepare($query);
+$stmt->execute([':pid' => $patient_id]);
+$vitals = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// Initialize values
+$bmi = $temperature = $muac = $height = $weight = $systolic = $diastolic = "";
+
+// Map vital IDs → values
+foreach ($vitals as $row) {
+    switch ($row['vital_id']) {
+
+        case 1: // BMI
+            $bmi = $row['value'];
+            break;
+
+        case 29: // Temperature 
+            $temperature = $row['value'];
+            break;
+
+        case 27: // MUAC
+            $muac = $row['value'];
+            break;
+
+        case 2: // Height (cm)
+            $height = $row['value'];
+            break;
+
+        case 3: // Weight (kg)
+            $weight = $row['value'];
+            break;
+
+        case 11: // Diastolic BP
+            $diastolic = $row['value'];
+            break;
+
+        case 12: // Systolic BP
+            $systolic = $row['value'];
+            break;
+    }
+}
+
+// Construct BP display e.g. "120/80"
+$bp_display = ($systolic && $diastolic) ? "$systolic/$diastolic" : "";
+?>
+
 
 <div class="anc-guard-container"></div>
 
@@ -89,8 +166,10 @@
                     <input type="text" class="form-control" name="practitioner_name" value="<?= $_SESSION['name'] ?>"
                         readonly>
                 </div>
-                <div class="col-md-6"><label class="form-label">Consultation Type</label><input name="consultation_type"
-                        class="form-control"></div>
+                <div class="col-md-6"><label class="form-label">Consultation Type</label>
+                    <input name="consultation_type" class="form-control"
+                        value="<?= htmlspecialchars($cons['act'] ?? '') ?>" readonly>
+                </div>
                 <div class="col-md-6">
                     <label class="form-label">Is pregnancy risky?&nbsp;<font color=red>*</font></label>
                     <select name="is_risky" class="form-control">
@@ -113,21 +192,20 @@
                 <!-- LMP Date -->
                 <div class="col-md-6">
                     <label class="form-label">LMP Date</label>
-                    <input type="date" name="us_lmp" id="lmp" class="form-control" required>
+                    <input type="date" name="us_lmp" id="lmp" class="form-control" value="<?= $lmp ?>" required>
                 </div>
 
-                <!-- Pregnancy Weeks -->
                 <div class="col-md-6">
                     <label class="form-label">Pregnancy Week(s)</label>
-                    <input type="number" name="us_pregnancy_weeks_day" id="pregnancy_weeks_day" class="form-control"
+                    <input type="text" name="us_pregnancy_weeks_day" id="pregnancy_weeks_day" class="form-control"
                         readonly>
                 </div>
 
-                <!-- EDD Date -->
                 <div class="col-md-6">
                     <label class="form-label">EDD Date</label>
-                    <input type="date" name="us_edd" id="edd" class="form-control" readonly>
+                    <input type="date" name="us_edd" id="edd" class="form-control" value="<?= $edd ?>" readonly>
                 </div>
+
 
                 <!-- Ultrasound -->
                 <div class="col-md-6">
@@ -231,33 +309,37 @@
             <div class="row">
                 <div class="col-md-4">
                     <label class="form-label">Temperature&nbsp;<font color=red>*</font></label>
-                    <input type="number" step="0.1" name="vt_temperature" class="form-control" required>
+                    <input type="number" step="0.1" name="vt_temperature" value="<?= $temperature ?>"
+                        class="form-control" required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Height (cm)&nbsp;<font color=red>*</font></label>
-                    <input type="number" step="0.1" name="vt_height_cm" id="height_cm" class="form-control" required>
+                    <input type="number" step="0.1" name="vt_height_cm" id="height_cm" value="<?= $height ?>"
+                        class="form-control" required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Weight (kg)&nbsp;<font color=red>*</font></label>
-                    <input type="number" step="0.1" name="vt_weight_kg" id="weight_kg" class="form-control" required>
+                    <input type="number" step="0.1" name="vt_weight_kg" id="weight_kg" value="<?= $weight ?>"
+                        class="form-control" required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">BMI&nbsp;<font color=red>*</font></label>
-                    <input type="number" step="0.1" name="vt_anc_bmi" id="anc_bmi" class="form-control" readonly
-                        required>
+                    <input type="number" step="0.1" name="vt_anc_bmi" id="anc_bmi" value="<?= $bmi ?>"
+                        class="form-control" readonly required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">BMI Status</label>
-                    <input name="vt_bmi_status" id="bmi_status" class="form-control" readonly>
+                    <input type="text" name="vt_bmi_status" id="bmi_status" class="form-control" readonly>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">MUAC (cm)&nbsp;<font color=red>*</font></label>
-                    <input type="number" step="0.1" name="vt_muac_cm" class="form-control" required>
+                    <input type="number" step="0.1" name="vt_muac_cm" value="<?= $muac ?>" class="form-control"
+                        required>
                 </div>
 
                 <div class="col-md-4">
@@ -272,19 +354,19 @@
 
                 <div class="col-md-4">
                     <label class="form-label">Blood Pressure (mm Hg)&nbsp;<font color=red>*</font></label>
-                    <input name="vt_bp" id="bp" class="form-control" required placeholder="120/80">
+                    <input type="text" name="vt_bp" id="bp" value="<?= $bp_display ?>" class="form-control" required
+                        placeholder="120/80">
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Blood Pressure Status</label>
-                    <input name="vt_bp_status" id="bp_status" class="form-control" readonly>
+                    <input type="text" name="vt_bp_status" id="bp_status" class="form-control" readonly>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Fundal Height (cm)&nbsp;<font color=red>*</font></label>
                     <input type="number" step="0.1" name="vt_fundal_height_cm" class="form-control" required>
                 </div>
-
                 <div class="col-md-4">
                     <label class="form-label">Fetal Presentation&nbsp;<font color=red>*</font></label>
                     <select name="vt_fetal_presentation" class="form-control">
@@ -310,28 +392,28 @@
             <div class="form-section-title mt-3">Lab Panel</div>
             <div class="row">
                 <?php
-        $cols = [
-          'glucosuria',
-          'albuminuria',
-          'hiv_mother',
-          'rpr_mother',
-          'hepatitis_b',
-          'rbc',
-          'ecbu',
-          'gs_rhesus',
-          'hemoglobin',
-          'malaria',
-          'hiv_father',
-          'rpr_father',
-          'hepatitis_c',
-          'wbc',
-          'glycemia',
-          'platelets'
-        ];
-        foreach ($cols as $c) {
-          echo '<div class="col-md-6"><label class="form-label">' . ucwords(str_replace('_', ' ', $c)) . '</label><input name="lp_' . $c . '" class="form-control"></div>';
-        }
-        ?>
+                $cols = [
+                    'glucosuria',
+                    'albuminuria',
+                    'hiv_mother',
+                    'rpr_mother',
+                    'hepatitis_b',
+                    'rbc',
+                    'ecbu',
+                    'gs_rhesus',
+                    'hemoglobin',
+                    'malaria',
+                    'hiv_father',
+                    'rpr_father',
+                    'hepatitis_c',
+                    'wbc',
+                    'glycemia',
+                    'platelets'
+                ];
+                foreach ($cols as $c) {
+                    echo '<div class="col-md-6"><label class="form-label">' . ucwords(str_replace('_', ' ', $c)) . '</label><input name="lp_' . $c . '" class="form-control"></div>';
+                }
+                ?>
                 <div class="col-md-12"><label class="form-label">Additional Information</label><textarea
                         name="lp_additional_info" class="form-control"></textarea></div>
             </div>
@@ -339,11 +421,11 @@
             <div class="form-section-title mt-3">Preventive Measures & Health Education</div>
             <div class="row">
                 <?php
-        $yn_fields = ['iron_folic', 'mebendazole', 'uti_treatment', 'mms', 'calcium', 'mosquito_net'];
-        foreach ($yn_fields as $f) {
-          echo '<div class="col-md-4"><label class="form-label">' . ucwords(str_replace('_', ' ', $f)) . '</label><select name="pe_' . $f . '" class="form-control"><option value="">-- Select --</option><option>No</option><option>Yes</option></select></div>';
-        }
-        ?>
+                $yn_fields = ['iron_folic', 'mebendazole', 'uti_treatment', 'mms', 'calcium', 'mosquito_net'];
+                foreach ($yn_fields as $f) {
+                    echo '<div class="col-md-4"><label class="form-label">' . ucwords(str_replace('_', ' ', $f)) . '</label><select name="pe_' . $f . '" class="form-control"><option value="">-- Select --</option><option>No</option><option>Yes</option></select></div>';
+                }
+                ?>
                 <div class="col-md-4"><label class="form-label">Visit Completed</label><select name="pe_visit_completed"
                         class="form-control">
                         <option value="0">No</option>
@@ -353,26 +435,26 @@
             <div class="form-section-title">Health Education (check all that apply)</div>
             <div class="row mx-2">
                 <?php
-        $edus = [
-          'edu_family_planning' => 'Family planning',
-          'edu_ppfp' => 'Post partum family planning',
-          'edu_malaria_prevention' => 'Malaria Prevention',
-          'edu_hiv_prevention' => 'HIV Prevention',
-          'edu_nutrition' => 'Nutrition',
-          'edu_birth_preparedness' => 'Birth Preparedness',
-          'edu_anc_calendar' => 'ANC Calendar',
-          'edu_preg_complications' => 'Pregnancy complications',
-          'edu_danger_signs' => 'Danger signs',
-          'edu_mental_health' => 'Mental health',
-          'edu_avoid_violence' => 'Avoid domestic violence',
-          'edu_avoid_tobacco_alcohol_meds' => 'Avoid tobacco, alcohol & non-prescribed meds',
-          'edu_caffeine' => 'Caffeine prevention',
-          'edu_hygiene' => 'Hygiene'
-        ];
-        foreach ($edus as $k => $label) {
-          echo '<div class="col-md-6 form-check"><input class="form-check-input" type="checkbox" name="' . $k . '" id="' . $k . '"><label class="form-check-label" for="' . $k . '">' . $label . '</label></div>';
-        }
-        ?>
+                $edus = [
+                    'edu_family_planning' => 'Family planning',
+                    'edu_ppfp' => 'Post partum family planning',
+                    'edu_malaria_prevention' => 'Malaria Prevention',
+                    'edu_hiv_prevention' => 'HIV Prevention',
+                    'edu_nutrition' => 'Nutrition',
+                    'edu_birth_preparedness' => 'Birth Preparedness',
+                    'edu_anc_calendar' => 'ANC Calendar',
+                    'edu_preg_complications' => 'Pregnancy complications',
+                    'edu_danger_signs' => 'Danger signs',
+                    'edu_mental_health' => 'Mental health',
+                    'edu_avoid_violence' => 'Avoid domestic violence',
+                    'edu_avoid_tobacco_alcohol_meds' => 'Avoid tobacco, alcohol & non-prescribed meds',
+                    'edu_caffeine' => 'Caffeine prevention',
+                    'edu_hygiene' => 'Hygiene'
+                ];
+                foreach ($edus as $k => $label) {
+                    echo '<div class="col-md-6 form-check"><input class="form-check-input" type="checkbox" name="' . $k . '" id="' . $k . '"><label class="form-check-label" for="' . $k . '">' . $label . '</label></div>';
+                }
+                ?>
                 <div class="col-md-6 form-check"><input class="form-check-input" type="checkbox"
                         name="vital_signs_fetched" id="vital_signs_fetched"><label class="form-check-label"
                         for="vital_signs_fetched">Vital Signs Fetched</label></div>
@@ -535,48 +617,75 @@
                 </div>
 
                 <div class="col-md-4">
-                    <label class="form-label">Height (cm)&nbsp;<font color=red>*</font></label>
-                    <input type="number" step="0.1" name="height_cm" id="height_cm" class="form-control" required>
+                    <label for="height_cm" class="form-label">
+                        Height (cm) <span class="text-danger">*</span>
+                    </label>
+                    <input type="number" step="0.1" name="vt_height_cm" id="height_cm" value="<?= $height ?>"
+                        class="form-control" required>
                 </div>
 
+                <!-- Weight -->
                 <div class="col-md-4">
-                    <label class="form-label">Weight (kg)&nbsp;<font color=red>*</font></label>
-                    <input type="number" step="0.1" name="weight_kg" id="weight_kg" class="form-control" required>
+                    <label for="weight_kg" class="form-label">
+                        Weight (kg) <span class="text-danger">*</span>
+                    </label>
+                    <input type="number" step="0.1" name="vt_weight_kg" id="weight_kg" value="<?= $weight ?>"
+                        class="form-control" required>
                 </div>
 
+                <!-- BMI (auto-calculated) -->
                 <div class="col-md-4">
-                    <label class="form-label">BMI&nbsp;<font color=red>*</font></label>
-                    <input type="number" step="0.1" name="bmi" id="bmi" class="form-control" readonly required>
+                    <label for="anc_bmi" class="form-label">
+                        BMI <span class="text-danger">*</span>
+                    </label>
+                    <input type="number" step="0.1" name="vt_anc_bmi" id="anc_bmi" value="<?= $bmi ?>"
+                        class="form-control" readonly required>
                 </div>
 
+                <!-- BMI Status -->
                 <div class="col-md-4">
-                    <label class="form-label">BMI Status</label>
-                    <input name="bmi_status" id="bmi_status" class="form-control" readonly>
+                    <label for="bmi_status" class="form-label">BMI Status</label>
+                    <input type="text" name="vt_bmi_status" id="bmi_status" class="form-control" readonly>
                 </div>
 
+                <!-- MUAC -->
                 <div class="col-md-4">
-                    <label class="form-label">MUAC (cm)&nbsp;<font color=red>*</font></label>
-                    <input type="number" step="0.1" name="muac_cm" class="form-control" required>
+                    <label for="muac_cm" class="form-label">
+                        MUAC (cm) <span class="text-danger">*</span>
+                    </label>
+                    <input type="number" step="0.1" name="vt_muac_cm" id="muac_cm" value="<?= $muac ?>"
+                        class="form-control" required>
                 </div>
 
+                <!-- Respiratory Rate -->
                 <div class="col-md-4">
-                    <label class="form-label">Respiratory Rate&nbsp;<font color=red>*</font></label>
-                    <input type="number" name="rr" class="form-control" required>
+                    <label for="vt_rr" class="form-label">
+                        Respiratory Rate <span class="text-danger">*</span>
+                    </label>
+                    <input type="number" name="vt_rr" id="vt_rr" class="form-control" required>
                 </div>
 
+                <!-- Heart Rate -->
                 <div class="col-md-4">
-                    <label class="form-label">Heart Rate&nbsp;<font color=red>*</font></label>
-                    <input type="number" name="hr" class="form-control" required>
+                    <label for="vt_hr" class="form-label">
+                        Heart Rate <span class="text-danger">*</span>
+                    </label>
+                    <input type="number" name="vt_hr" id="vt_hr" class="form-control" required>
                 </div>
 
+                <!-- Blood Pressure -->
                 <div class="col-md-4">
-                    <label class="form-label">Blood Pressure (mm Hg)&nbsp;<font color=red>*</font></label>
-                    <input name="bp" id="bp" class="form-control" required placeholder="120/80">
+                    <label for="bp" class="form-label">
+                        Blood Pressure (mm Hg) <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" name="vt_bp" id="bp" placeholder="120/80" value="<?= $bp_display ?>"
+                        class="form-control" required>
                 </div>
 
+                <!-- BP Status -->
                 <div class="col-md-4">
-                    <label class="form-label">Blood Pressure Status</label>
-                    <input name="bp_status" id="bp_status" class="form-control" readonly>
+                    <label for="bp_status" class="form-label">Blood Pressure Status</label>
+                    <input type="text" name="vt_bp_status" id="bp_status" class="form-control" readonly>
                 </div>
 
                 <div class="col-md-4">
@@ -619,28 +728,28 @@
             <input type="hidden" name="consultation_id">
             <div class="row">
                 <?php
-        $cols = [
-          'glucosuria',
-          'albuminuria',
-          'hiv_mother',
-          'rpr_mother',
-          'hepatitis_b',
-          'rbc',
-          'ecbu',
-          'gs_rhesus',
-          'hemoglobin',
-          'malaria',
-          'hiv_father',
-          'rpr_father',
-          'hepatitis_c',
-          'wbc',
-          'glycemia',
-          'platelets'
-        ];
-        foreach ($cols as $c) {
-          echo '<div class="col-md-6"><label class="form-label">' . ucwords(str_replace('_', ' ', $c)) . '</label><input name="' . $c . '" class="form-control"></div>';
-        }
-        ?>
+                $cols = [
+                    'glucosuria',
+                    'albuminuria',
+                    'hiv_mother',
+                    'rpr_mother',
+                    'hepatitis_b',
+                    'rbc',
+                    'ecbu',
+                    'gs_rhesus',
+                    'hemoglobin',
+                    'malaria',
+                    'hiv_father',
+                    'rpr_father',
+                    'hepatitis_c',
+                    'wbc',
+                    'glycemia',
+                    'platelets'
+                ];
+                foreach ($cols as $c) {
+                    echo '<div class="col-md-6"><label class="form-label">' . ucwords(str_replace('_', ' ', $c)) . '</label><input name="' . $c . '" class="form-control"></div>';
+                }
+                ?>
                 <div class="col-md-12"><label class="form-label">Additional Information</label><textarea
                         name="additional_info" class="form-control"></textarea></div>
             </div>
@@ -657,12 +766,12 @@
             <input type="hidden" name="consultation_id">
             <div class="row">
                 <?php
-        $yesno = '<option>No</option><option>Yes</option>';
-        $yn_fields = ['iron_folic', 'mebendazole', 'uti_treatment', 'mms', 'calcium', 'mosquito_net'];
-        foreach ($yn_fields as $f) {
-          echo '<div class="col-md-4"><label class="form-label">' . ucwords(str_replace('_', ' ', $f)) . '</label><select name="' . $f . '" class="form-control">' . $yesno . '</select></div>';
-        }
-        ?>
+                $yesno = '<option>No</option><option>Yes</option>';
+                $yn_fields = ['iron_folic', 'mebendazole', 'uti_treatment', 'mms', 'calcium', 'mosquito_net'];
+                foreach ($yn_fields as $f) {
+                    echo '<div class="col-md-4"><label class="form-label">' . ucwords(str_replace('_', ' ', $f)) . '</label><select name="' . $f . '" class="form-control">' . $yesno . '</select></div>';
+                }
+                ?>
                 <div class="col-md-4">
                     <label class="form-label">Visit Completed</label>
                     <select name="visit_completed" class="form-control">
@@ -676,26 +785,26 @@
             <div class="form-section-title">Health Education (check all that apply)</div>
             <div class="row">
                 <?php
-        $edus = [
-          'edu_family_planning' => 'Family planning',
-          'edu_ppfp' => 'Post partum family planning',
-          'edu_malaria_prevention' => 'Malaria Prevention',
-          'edu_hiv_prevention' => 'HIV Prevention',
-          'edu_nutrition' => 'Nutrition',
-          'edu_birth_preparedness' => 'Birth Preparedness',
-          'edu_anc_calendar' => 'ANC Calendar',
-          'edu_preg_complications' => 'Pregnancy complications',
-          'edu_danger_signs' => 'Danger signs',
-          'edu_mental_health' => 'Mental health',
-          'edu_avoid_violence' => 'Avoid domestic violence',
-          'edu_avoid_tobacco_alcohol_meds' => 'Avoid tobacco, alcohol & non-prescribed meds',
-          'edu_caffeine' => 'Caffeine prevention',
-          'edu_hygiene' => 'Hygiene'
-        ];
-        foreach ($edus as $k => $label) {
-          echo '<div class="col-md-6 form-check"><input class="form-check-input" type="checkbox" name="' . $k . '" id="' . $k . '"><label class="form-check-label" for="' . $k . '">' . $label . '</label></div>';
-        }
-        ?>
+                $edus = [
+                    'edu_family_planning' => 'Family planning',
+                    'edu_ppfp' => 'Post partum family planning',
+                    'edu_malaria_prevention' => 'Malaria Prevention',
+                    'edu_hiv_prevention' => 'HIV Prevention',
+                    'edu_nutrition' => 'Nutrition',
+                    'edu_birth_preparedness' => 'Birth Preparedness',
+                    'edu_anc_calendar' => 'ANC Calendar',
+                    'edu_preg_complications' => 'Pregnancy complications',
+                    'edu_danger_signs' => 'Danger signs',
+                    'edu_mental_health' => 'Mental health',
+                    'edu_avoid_violence' => 'Avoid domestic violence',
+                    'edu_avoid_tobacco_alcohol_meds' => 'Avoid tobacco, alcohol & non-prescribed meds',
+                    'edu_caffeine' => 'Caffeine prevention',
+                    'edu_hygiene' => 'Hygiene'
+                ];
+                foreach ($edus as $k => $label) {
+                    echo '<div class="col-md-6 form-check"><input class="form-check-input" type="checkbox" name="' . $k . '" id="' . $k . '"><label class="form-check-label" for="' . $k . '">' . $label . '</label></div>';
+                }
+                ?>
                 <div class="col-md-6 form-check"><input class="form-check-input" type="checkbox"
                         name="vital_signs_fetched" id="vital_signs_fetched"><label class="form-check-label"
                         for="vital_signs_fetched">Vital Signs Fetched</label></div>
@@ -705,5 +814,86 @@
         </form>
     </div>
 </div>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+    const heightInput = document.getElementById("height_cm");
+    const weightInput = document.getElementById("weight_kg");
+    const bmiInput = document.getElementById("anc_bmi");
+    const bmiStatusInput = document.getElementById("bmi_status");
+    const bpInput = document.getElementById("bp");
+    const bpStatusInput = document.getElementById("bp_status");
+
+    function calculateBMI() {
+        const height = parseFloat(heightInput.value);
+        const weight = parseFloat(weightInput.value);
+
+        if (!isNaN(height) && height > 0 && !isNaN(weight) && weight > 0) {
+            const bmi = weight / Math.pow(height / 100, 2);
+            bmiInput.value = bmi.toFixed(1);
+
+            bmiStatusInput.value =
+                bmi < 18.5 ? "Underweight" :
+                bmi < 25 ? "Normal" :
+                bmi < 30 ? "Overweight" :
+                "Obese";
+        }
+    }
+
+    function calculateBPStatus() {
+        const [sys, dia] = bpInput.value.split("/").map(v => parseInt(v));
+
+        if (!isNaN(sys) && !isNaN(dia)) {
+            bpStatusInput.value =
+                sys < 90 || dia < 60 ? "Low Blood Pressure" :
+                sys < 120 && dia < 80 ? "Normal" :
+                sys < 140 && dia < 90 ? "Pre-hypertension" :
+                "High Blood Pressure";
+        }
+    }
+
+    // Listeners
+    heightInput.addEventListener("input", calculateBMI);
+    weightInput.addEventListener("input", calculateBMI);
+    bpInput.addEventListener("input", calculateBPStatus);
+
+    // FORCE calculation after prefilled values load
+    setTimeout(() => {
+        calculateBMI();
+        calculateBPStatus();
+    }, 50);
+
+});
+</script>
+<script>
+function calculatePregnancyWeeks() {
+    const lmpInput = document.getElementById('lmp');
+    const weeksInput = document.getElementById('pregnancy_weeks_day');
+
+    if (!lmpInput.value) return;
+
+    const lmpDate = new Date(lmpInput.value);
+    const today = new Date();
+
+    const diffTime = today - lmpDate; // difference in ms
+    if (diffTime < 0) {
+        weeksInput.value = "0.0";
+        return;
+    }
+
+    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+    const weeks = Math.floor(diffDays / 7);
+    const days = diffDays % 7;
+
+    weeksInput.value = `${weeks}.${days}`; // e.g., 12.3
+}
+
+// Calculate on page load
+window.addEventListener('DOMContentLoaded', calculatePregnancyWeeks);
+
+// Recalculate if LMP changes
+document.getElementById('lmp').addEventListener('change', calculatePregnancyWeeks);
+</script>
+
 
 <script src="../anc/js/followup.js"></script>
