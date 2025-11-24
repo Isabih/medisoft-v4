@@ -406,11 +406,16 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                 <?php
                 // Dynamic read-only display of lab results exactly as found
                 if (is_array($lab_results) && !empty($lab_results)) {
+                    // Deduplicate by exam label (latest first due to ORDER BY time DESC)
+                    $seen = [];
                     foreach ($lab_results as $lr) {
                         if (isset($lr['service']) && (int)$lr['service'] !== $service) continue;
                         $label = trim($lr['exam_name'] ?? ($lr['exam'] ?? ''));
                         $val = '';
                         if ($label === '') continue;
+                        $norm = strtolower($label);
+                        if (isset($seen[$norm])) continue;
+                        $seen[$norm] = true;
                         if (isset($lr['pos_neg_result']) && $lr['pos_neg_result'] !== '') {
                             $code = (int)$lr['pos_neg_result'];
                             if ($code === 1) {
