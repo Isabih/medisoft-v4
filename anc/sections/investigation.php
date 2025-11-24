@@ -453,7 +453,7 @@ function loadLabExams(who) {
 
             if (!Array.isArray(response) || response.length === 0) {
                 $(tableBody).html(
-                    `<tr><td colspan="9" class="text-center text-muted">No exams found</td></tr>`);
+                    `<tr><td colspan="9" class="text-center text-muted">No exams foundttt</td></tr>`);
                 return;
             }
 
