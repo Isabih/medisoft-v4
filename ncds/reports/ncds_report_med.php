@@ -79,8 +79,8 @@
               <th>Date Follow-up</th>
               <th colspan="">Glycemia</th>
               <th>Unit</th>
-              <th colspan="">Glucose Test Method</th>
-              <th>Unit</th>
+              <!-- <th colspan="">Glucose Test Method</th> -->
+              <!-- <th>Unit</th> -->
               <th colspan="">HbA1C</th>
               <th>Unit</th>
               <th>Height</th>
@@ -185,8 +185,6 @@
             <td>${item.date_followup || item.date_erollement || ''}</td>
             <td>${glycemiaNumber}</td>
             <td>${glycemiaUnit}</td>
-            <td>${glucoseNumber}</td>
-            <td>${glucoseUnit}</td>
             <td>${hb1acNumber}</td>
             <td>${hb1acUnit}</td>
             <td>${item.height || ''}</td>
