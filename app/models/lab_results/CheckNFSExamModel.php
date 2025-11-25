@@ -17,7 +17,7 @@ class CheckNFSExamModel
                 FROM lab_results lr
                 JOIN acts a ON lr.exam_id = a.act_id
                 WHERE client_id = :client_id
-                  AND exam_id BETWEEN 184 AND 203
+                  AND exam_id BETWEEN 500 AND 524
                   AND lr.date = :date";
 
     $stmt = $this->conn->prepare($sql);
