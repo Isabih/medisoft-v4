@@ -164,7 +164,7 @@
               break;
           }
           const glycemiaValue = item.glycemia || '';
-          const hb1acValue = hba1cDisplay || '';
+          const hb1acValue = item.hba1c_comment || '';
           const glucoseValue = item.glucose_test_method || '';
           const glycemiaMatch = glycemiaValue.match(/^([\d.]+)\s*(.*)$/) || [];
           const hb1acMatch = hb1acValue.match(/^([\d.]+)\s*(.*)$/) || [];
