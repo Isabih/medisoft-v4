@@ -23,23 +23,28 @@ switch ($mode) {
 
   case "insert":
     echo json_encode($controller->insert(
-      $_POST["client_id"],
-      $_POST["service"],
-      $_POST["comment"],
-      $_POST["user_id"]
+      $_POST["client_id"] ?? null,
+      $_POST["service"] ?? null,
+      $_POST["comment"] ?? null,
+      $_POST["date"] ?? null,
+      $_POST["user_id"] ?? null
     ));
     break;
 
   case "delete":
     echo json_encode($controller->delete(
-      $_POST["client_id"],
-      $_POST["service"],
-      $_POST["comment"]
+      $_POST["client_id"] ?? null,
+      $_POST["service"] ?? null,
+      $_POST["date"] ?? null,
+      $_POST["comment"] ?? null
     ));
     break;
 
   case "initial":
-    echo json_encode($controller->getInitial($_GET["client_id"]));
+    echo json_encode($controller->getInitial(
+      $_GET["client_id"] ?? null,
+      $_GET["date"] ?? null
+    ));
     break;
 
   default:

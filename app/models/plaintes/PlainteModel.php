@@ -40,17 +40,27 @@ class PlainteModel {
         return $stmt->fetchAll(PDO::FETCH_COLUMN);
     }
 
-    // create plainte if not exists
+    // create plainte if not exists — FIXED
     public function createPlaintesIfNotExists($comment) {
+
+        // VALIDATION
+        if ($comment === null || trim($comment) === "") {
+            throw new Exception("Plainte (comment) cannot be NULL or empty");
+        }
+
+        // First check if exists
         $stmt = $this->conn->prepare("SELECT id FROM plaintes WHERE plainte = :p");
-        $stmt->execute([':p' => $comment]);
+        $stmt->execute([':p' => trim($comment)]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if ($row) return $row['id'];
+        if ($row) {
+            return $row['id'];
+        }
 
-        // insert
+        // Insert new plainte
         $stmt = $this->conn->prepare("INSERT INTO plaintes (plainte) VALUES (:p)");
-        $stmt->execute([':p' => $comment]);
+        $stmt->execute([':p' => trim($comment)]);
+
         return $this->conn->lastInsertId();
     }
 
@@ -65,7 +75,7 @@ class PlainteModel {
             ':d' => $date,
             ':vital' => $vital_id,
             ':s' => $service,
-            ':val' => $value,
+            ':val' => $value,  // this must be plainte_id
             ':u' => $user
         ]);
     }
