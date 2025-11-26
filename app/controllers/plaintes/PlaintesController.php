@@ -9,33 +9,73 @@ class PlainteController {
         $this->model = $model;
     }
 
+    // fetch autocomplete
     public function fetch($q) {
         return $this->model->fetchPlaintes(strtolower($q));
     }
 
-    public function insert($client_id, $service, $comment, $user_id) {
+    // insert plainte + vital sign
+    public function insert($client_id, $service, $comment, $date, $user_id) {
+
+        // VALIDATE USER INPUT
+        if ($comment === null || trim($comment) === "") {
+            return ["status" => "error", "message" => "Comment (plainte) cannot be empty"];
+        }
+
         $vital_id = 9;
-        $date = date("Y-m-d");
 
-        $plainte_id = $this->model->createPlaintesIfNotExists($comment);
-        $ok = $this->model->insertVitalSign($client_id, $date, $vital_id, $service, $plainte_id, $user_id);
+        try {
+            // 1️⃣ ensure plainte exists
+            $plainte_id = $this->model->createPlaintesIfNotExists($comment);
 
-        return ["status" => $ok ? "success" : "error"];
+            // 2️⃣ insert into vital_sign table
+            $ok = $this->model->insertVitalSign(
+                $client_id,
+                $date,
+                $vital_id,
+                $service,
+                $plainte_id,
+                $user_id
+            );
+
+            return ["status" => $ok ? "success" : "error"];
+
+        } catch (Exception $e) {
+            return ["status" => "error", "message" => $e->getMessage()];
+        }
     }
 
-    public function delete($client_id, $service, $comment) {
+    // delete plainte
+    public function delete($client_id, $service, $date, $comment) {
+
+        if ($comment === null || trim($comment) === "") {
+            return ["status" => "error", "message" => "Comment (plainte) cannot be empty"];
+        }
+
         $vital_id = 9;
-        $date = date("Y-m-d");
 
-        $plainte_id = $this->model->createPlaintesIfNotExists($comment);
-        $ok = $this->model->deleteVitalSign($client_id, $date, $vital_id, $service, $plainte_id);
+        try {
+            // get plainte ID (must exist)
+            $plainte_id = $this->model->createPlaintesIfNotExists($comment);
 
-        return ["status" => $ok ? "success" : "error"];
+            $ok = $this->model->deleteVitalSign(
+                $client_id,
+                $date,
+                $vital_id,
+                $service,
+                $plainte_id
+            );
+
+            return ["status" => $ok ? "success" : "error"];
+
+        } catch (Exception $e) {
+            return ["status" => "error", "message" => $e->getMessage()];
+        }
     }
 
-    public function getInitial($client_id) {
+    // get initial plaintes
+    public function getInitial($client_id, $date) {
         $vital_id = 9;
-        $date = date("Y-m-d");
         return $this->model->getInitial($client_id, $date, $vital_id);
     }
 }
