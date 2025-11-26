@@ -27,50 +27,67 @@ if (!is_array($initial)) $initial = [];
 <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
 
 <script>
-(function() {
+  (function() {
 
-  const API = "<?= $API ?>";
-  const base = {
-    client_id: "<?= $client_id ?>",
-    service: "<?= $service ?>",
-    user_id: "<?= $user_id ?>",
-    date: "<?= $date ?>"
-  };
+    const API = "<?= $API ?>";
+    const base = {
+      client_id: "<?= $client_id ?>",
+      service: "<?= $service ?>",
+      user_id: "<?= $user_id ?>",
+      date: "<?= $date ?>"
+    };
 
-  async function send(mode, comment) {
-    const body = new URLSearchParams({...base, comment});
+    async function send(mode, comment) {
+      const body = new URLSearchParams({
+        ...base,
+        comment
+      });
 
-    const res = await fetch(API + "?mode=" + mode, {
-      method: "POST",
-      headers: {"Content-Type": "application/x-www-form-urlencoded"},
-      body
+      const res = await fetch(API + "?mode=" + mode, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body
+      });
+
+      const json = await res.json();
+      if (!json || json.status !== "success") {
+        console.error("API ERROR", json);
+      }
+    }
+
+    new TomSelect('#plaintes-select', {
+      plugins: ['remove_button'],
+      create: true,
+      persist: true,
+
+      valueField: 'plainte',
+      labelField: 'plainte',
+      searchField: ['plainte'],
+
+      /* LIVE SEARCH FIX */
+      load: function(query, callback) {
+        fetch(API + "?mode=fetch&q=" + encodeURIComponent(query))
+          .then(r => r.json())
+          .then(data => {
+            // TomSelect expects an array of objects with "plainte"
+            callback(data);
+          })
+          .catch(() => callback());
+      },
+
+      /* INITIAL SELECT FIX (initial items are strings) */
+      items: <?= json_encode($initial) ?>,
+
+      onItemAdd(value) {
+        send("insert", value);
+      },
+
+      onItemRemove(value) {
+        send("delete", value);
+      }
     });
 
-    const data = await res.json();
-    if (!data || data.status !== "success") {
-      console.error("API ERROR", data);
-    }
-  }
-
-  new TomSelect('#plaintes-select', {
-    plugins: ['remove_button'],
-    create: true,
-    persist: false,
-
-    valueField: 'comment',
-    labelField: 'comment',
-    searchField: ['comment'],
-
-    load: function(query, callback) {
-      fetch(API + "?mode=fetch&q=" + encodeURIComponent(query))
-        .then(r => r.json())
-        .then(callback)
-        .catch(() => callback());
-    },
-
-    onItemAdd: value => send("insert", value),
-    onItemRemove: value => send("delete", value)
-  });
-
-})();
+  })();
 </script>
