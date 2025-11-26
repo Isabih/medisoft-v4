@@ -1586,7 +1586,6 @@ session_start();
         <tr>
             <th colspan="6" width="381" style="padding:6px;">
 
-                <!-- FLEX CONTAINER -->
                 <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
 
                     <!-- LEFT SIDE: NAME + SIGNED/NO SIGN -->
@@ -1598,15 +1597,12 @@ session_start();
 						$sig = "SELECT * FROM signatures WHERE client_id = $id AND date = '$date'";
 						$retval = mysqli_query($link, $sig);
 
-						if (!$retval) {
-							die('Could not get data: ' . mysqli_error($link));
-						}
+						if (!$retval) die('Could not get data: ' . mysqli_error($link));
 
-						if (mysqli_num_rows($retval) > 0) {
+						if (mysqli_num_rows($retval) > 0)
 							echo '&nbsp;&nbsp;<font color="blue" id="sign">Signed</font>';
-						} else {
+						else
 							echo '&nbsp;&nbsp;<font color="red" id="nosign">No Signature</font>';
-						}
 						?>
                     </div>
 
@@ -1615,15 +1611,15 @@ session_start();
                         <?php
 						while ($row = mysqli_fetch_assoc($retval)) {
 							$sign = $row['signature'];
-							echo '<img style="width:120px; height:45px; border:0px solid #ccc;" 
-                          src="' . $sign . '" />';
+							echo '<img id="signature" style="width:120px; height:45px; border:0px solid #ccc; display:none;" 
+                         src="' . $sign . '" />';
 						}
 						?>
                     </div>
 
                 </div>
-
             </th>
+
         </tr>
 
         <tr>
@@ -1697,15 +1693,16 @@ session_start();
 
             <th colspan="3" width="449">
                 <?php if ($imageSrc): ?>
-                <img style="width:120px; height:49px;border:0px solid #f00;"
+                <img style="width:120px; height:49px; border:0px solid #f00;"
                     src="<?php echo htmlspecialchars($imageSrc); ?>" />
                 <?php endif; ?>
             </th>
 
         </tr>
 
-        <th colspan="7" width="849">
-            Approval of CBHI Verification agent/Approbation du Vérificateur CBHI<br />CBHI stamp/Cachet
+        <th colspan="7" width="849" style="text-align:right;">
+            Approval of CBHI Verification agent / Approbation du Vérificateur CBHI<br>
+            CBHI stamp / Cachet
         </th>
         </tr>
         <tr>
