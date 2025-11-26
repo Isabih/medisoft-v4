@@ -48,12 +48,15 @@ $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 foreach ($rows as &$r) {
     if (isset($r['pos_neg_result'])) {
-        switch ($r['pos_neg_result']) {
-            case 3:
-                $r['result_text'] = "Negative" . ($r['comment'] ? " ({$r['comment']})" : "");
+        switch ((int)$r['pos_neg_result']) {
+            case 1:
+                $r['result_text'] = "Positive";
                 break;
             case 2:
-                $r['result_text'] = "Positive";
+                $r['result_text'] = $r['comment'] ?: "Positive (no comment)";
+                break;
+            case 3:
+                $r['result_text'] = "Negative";
                 break;
             case 4:
                 $r['result_text'] = "Not Done";
@@ -62,6 +65,7 @@ foreach ($rows as &$r) {
                 $r['result_text'] = "Unknown";
         }
     } else {
+        // Not yet in lab_results
         $r['result_text'] = "Pending";
     }
 }
