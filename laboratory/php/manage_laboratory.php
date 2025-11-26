@@ -11,7 +11,7 @@ function examin($link, $code, $date, $service)
   $i = 0;
   $total = 0; 
 
-  $retval = mysqli_query($link, "SELECT acts.act,unityp,orders.user,act_id,item,unit_label,less_unit,great_unit,time,orders.insured FROM acts, orders WHERE  acts.act_id=orders.item AND orders.client_id=$code AND orders.date='$date' AND orders.type='laboratoire' AND item NOT IN (234) AND orders.deleted = 0 ORDER BY time ASC ");
+  $retval = mysqli_query($link, "SELECT acts.act,acts.rhic ,unityp,orders.user,act_id,item,unit_label,less_unit,great_unit,time,orders.insured FROM acts, orders WHERE  acts.act_id=orders.item AND orders.client_id=$code AND orders.date='$date' AND orders.type='laboratoire' AND item NOT IN (234) AND orders.deleted = 0 ORDER BY time ASC ");
 
   if (!$retval) {
     die('Could not get data: 1' . mysqli_error($link));
@@ -45,11 +45,9 @@ function examin($link, $code, $date, $service)
       }
 
     } else {
-      if ($row['item'] == 156) {
+      if ($row['rhic'] == "RLTC-HEMA-095") {
         $extraActs = [
-          184,185,186,187,188,189,190,
-          191,192,193,194,195,196,197,
-          198,199,200,201,202,203
+          1500,501,502,503,504,505,506,507,508,509,510,511,512,513,514,515,516,517,518,519,520,521,522,523,524
         ];
         
         foreach ($extraActs as $act_id) {
@@ -66,13 +64,14 @@ function examin($link, $code, $date, $service)
           }
 
         }
+      }else{
+        $i++;
+        if ($i % 2 == 0)
+          normal_input($row, '#D9FFD9', $code, $date, $service, $nurse, $i, $items); // sections manage laboratory
+        else
+          normal_input($row, '#FFF', $code, $date, $service, $nurse, $i, $items); // sections manage laboratory
       }
 
-
-      if ($i % 2 == 0)
-        normal_input($row, '#D9FFD9', $code, $date, $service, $nurse, $i, $items); // sections manage laboratory
-      else
-        normal_input($row, '#FFF', $code, $date, $service, $nurse, $i, $items); // sections manage laboratory
     }
   }
 

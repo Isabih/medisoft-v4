@@ -120,6 +120,21 @@ function editFollowupPackage(cid) {
         $f.find("[name=anc_followup_id]").val(r.anc_followup_id || "");
         $f.find("[name=visit_type]").val(r.visit_type || "");
         $f.find("[name=visit_label]").val(r.visit_label || "");
+        // If DB stores label text (e.g., "First Visit"), map it back to the select by matching option text
+        try {
+          const sel = $f.find("[name=visit_label]")[0];
+          if (sel && r.visit_label) {
+            let matched = false;
+            for (const opt of sel.options) {
+              if ((opt.text || "").trim() === String(r.visit_label).trim()) {
+                sel.value = opt.value;
+                matched = true;
+                break;
+              }
+            }
+            // if still not matched, leave as-is
+          }
+        } catch (_) {}
         $f.find("[name=followup_date]").val(r.followup_date || "");
         $f.find("[name=rendezvous]").val(r.rendezvous || "");
         $f.find("[name=practitioner]").val(r.practitioner || "");
@@ -253,7 +268,12 @@ function showFollowupPackage() {
 function hideFollowupPackage() {
   $("#form-followup-package").hide();
 }
+//
+function saveFollowupPackage(fu, us, vt, lp, pe) {
+  console.log("Follow-up package prepared:", { fu, us, vt, lp, pe });
+}
 
+//
 function bindFollowupPackage() {
   $("#form-followup-package").on("submit", function (e) {
     e.preventDefault();
@@ -273,7 +293,14 @@ function bindFollowupPackage() {
       patient_id: pid,
       visit_type: fd.visit_type,
       health_concern_details: fd.health_concern_details,
-      visit_label: fd.visit_label,
+      // Store the human-readable label text (e.g., "First Visit"), not the numeric value
+      visit_label: (function () {
+        try {
+          const txt = $("#visit_label option:selected").text().trim();
+          if (txt && txt !== "-- Select Visit --") return txt;
+        } catch (_) {}
+        return fd.visit_label; // fallback
+      })(),
       followup_date: fd.followup_date,
       rendezvous: fd.rendezvous,
       practitioner: fd.practitioner,
@@ -288,10 +315,22 @@ function bindFollowupPackage() {
       patient_id: pid,
       lmp: fd.us_lmp,
       edd: fd.us_edd,
-      pregnancy_weeks: fd.us_pregnancy_weeks,
+      pregnancy_weeks: fd.us_pregnancy_weeks_day,
       ultrasound: fd.us_ultrasound,
       ultrasound_results: fd.us_ultrasound_results,
     };
+    // If weeks missing, compute from LMP as a safe fallback
+    if (!us.pregnancy_weeks && us.lmp) {
+      try {
+        const lmpDate = new Date(us.lmp);
+        const today = new Date();
+        const diffMs = today - lmpDate;
+        if (!isNaN(diffMs)) {
+          const weeks = Math.floor(diffMs / (7 * 24 * 60 * 60 * 1000));
+          us.pregnancy_weeks = weeks;
+        }
+      } catch (_) {}
+    }
     if (fd.anc_ultrasound_id)
       us["anc_ultrasound_id"] = parseInt(fd.anc_ultrasound_id, 10);
     const vt = {
@@ -300,7 +339,7 @@ function bindFollowupPackage() {
       temperature: fd.vt_temperature,
       height_cm: fd.vt_height_cm,
       weight_kg: fd.vt_weight_kg,
-      bmi: fd.vt_bmi,
+      bmi: fd.vt_anc_bmi,
       muac_cm: fd.vt_muac_cm,
       rr: fd.vt_rr,
       hr: fd.vt_hr,
@@ -346,7 +385,7 @@ function bindFollowupPackage() {
       "calcium",
       "mosquito_net",
     ].forEach((k) => {
-      pe[k] = fd[k] || "";
+      pe[k] = fd["pe_" + k] || "";
     });
 
     // Health education checkboxes (1 if checked, 0 if not)
@@ -371,7 +410,7 @@ function bindFollowupPackage() {
     });
 
     // Visit completed
-    pe["visit_completed"] = fd["visit_completed"] || 0;
+    pe["visit_completed"] = fd["pe_visit_completed"] || 0;
 
     if (fd.anc_prevention_education_id)
       pe["anc_prevention_education_id"] = parseInt(
@@ -639,58 +678,6 @@ document.addEventListener("DOMContentLoaded", function () {
       fhrValueSection.style.display = "none";
     }
   });
-
-  const heightInput = document.getElementById("height_cm");
-  const weightInput = document.getElementById("weight_kg");
-  const bmiInput = document.getElementById("anc_bmi");
-  const bmiStatusInput = document.getElementById("bmi_status");
-  const bpInput = document.getElementById("bp");
-  const bpStatusInput = document.getElementById("bp_status");
-
-  // Calculate BMI and Status
-  function calculateBMI() {
-    const height = parseFloat(heightInput.value);
-    const weight = parseFloat(weightInput.value);
-    if (height > 0 && weight > 0) {
-      const bmi = weight / Math.pow(height / 100, 2);
-      bmiInput.value = bmi.toFixed(1);
-
-      let status = "";
-      if (bmi < 18.5) status = "Underweight";
-      else if (bmi < 25) status = "Normal";
-      else if (bmi < 30) status = "Overweight";
-      else status = "Obese";
-      bmiStatusInput.value = status;
-    } else {
-      bmiInput.value = "";
-      bmiStatusInput.value = "";
-    }
-  }
-
-  heightInput.addEventListener("input", calculateBMI);
-  weightInput.addEventListener("input", calculateBMI);
-
-  // Calculate Blood Pressure Status
-  function calculateBPStatus() {
-    const bp = bpInput.value.trim();
-    if (bp.includes("/")) {
-      const [systolic, diastolic] = bp.split("/").map((v) => parseInt(v));
-      if (systolic && diastolic) {
-        let status = "";
-        if (systolic < 90 || diastolic < 60) status = "Low Blood Pressure";
-        else if (systolic < 120 && diastolic < 80) status = "Normal";
-        else if (systolic < 140 && diastolic < 90) status = "Pre-hypertension";
-        else status = "High Blood Pressure";
-        bpStatusInput.value = status;
-      } else {
-        bpStatusInput.value = "";
-      }
-    } else {
-      bpStatusInput.value = "";
-    }
-  }
-
-  bpInput.addEventListener("input", calculateBPStatus);
 });
 // calculate rendezvous date based on followup date + visit's interval days
 document.getElementById("visit_label").addEventListener("change", function () {

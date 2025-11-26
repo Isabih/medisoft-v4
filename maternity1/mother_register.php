@@ -40,10 +40,7 @@ $client_id = $_GET['client_id'] ?? null;
               <label for="weight">Weight in Kg</label>
               <input type="number" id="weight" name="weight" required>
             </div>
-            <div class="form-group">
-              <label for="pulse">Pulse</label>
-              <input type="number" id="pulse" name="pulse" required>
-            </div>
+
             <div class="form-group">
               <label for="gestity">Gestité/Gestity</label>
               <select id="gestity" name="gestity" required>
@@ -133,7 +130,6 @@ $client_id = $_GET['client_id'] ?? null;
     return {
       client_id: document.getElementById("client_id")?.value || "",
       weight: form.weight.value || null,
-      pulse: form.pulse.value || null,
       gestity: form.gestity.value || null,
       parity: form.parity.value || null,
       DDR: form.DDR.value || null,
@@ -210,7 +206,6 @@ $client_id = $_GET['client_id'] ?? null;
     const form = document.getElementById("antenatalForm");
     const fieldMap = {
       'weight': 'weight',
-      'pulse': 'pulse',
       'gestity': 'gestity',
       'parity': 'parity',
       'DDR': 'DDR',

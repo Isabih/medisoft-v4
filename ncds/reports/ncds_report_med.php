@@ -79,8 +79,8 @@
               <th>Date Follow-up</th>
               <th colspan="">Glycemia</th>
               <th>Unit</th>
-              <th colspan="">Glucose Test Method</th>
-              <th>Unit</th>
+              <!-- <th colspan="">Glucose Test Method</th> -->
+              <!-- <th>Unit</th> -->
               <th colspan="">HbA1C</th>
               <th>Unit</th>
               <th>Height</th>
@@ -164,7 +164,7 @@
               break;
           }
           const glycemiaValue = item.glycemia || '';
-          const hb1acValue = hba1cDisplay || '';
+          const hb1acValue = item.hba1c_comment || '';
           const glucoseValue = item.glucose_test_method || '';
           const glycemiaMatch = glycemiaValue.match(/^([\d.]+)\s*(.*)$/) || [];
           const hb1acMatch = hb1acValue.match(/^([\d.]+)\s*(.*)$/) || [];
@@ -185,8 +185,6 @@
             <td>${item.date_followup || item.date_erollement || ''}</td>
             <td>${glycemiaNumber}</td>
             <td>${glycemiaUnit}</td>
-            <td>${glucoseNumber}</td>
-            <td>${glucoseUnit}</td>
             <td>${hb1acNumber}</td>
             <td>${hb1acUnit}</td>
             <td>${item.height || ''}</td>

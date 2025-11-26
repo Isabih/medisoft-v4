@@ -45,7 +45,7 @@ while ($row1 = mysqli_fetch_array($resultc)) {
     $retval = mysqli_query($link, $products);
     if (!$retval) { die('Could not get data: ' . mysqli_error($link)); }
     while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-      $nurs = $row['user'];
+      $nurs = str_replace("'", "\\u0027",$row['user']);
       $diag1 = $row['english'];
       array_push($diag, $diag1);
     }
