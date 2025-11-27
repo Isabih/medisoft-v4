@@ -76,6 +76,17 @@ foreach ($vitals as $row) {
 
 // Construct BP display e.g. "120/80"
 $bp_display = ($systolic && $diastolic) ? "$systolic/$diastolic" : "";
+
+require_once __DIR__ . '/../../app/models/anc/LabResultsModel.php';
+// Use date from URL if provided, otherwise fallback
+
+$date_sql = $_GET['date'];
+echo ($date_sql);
+
+$service = isset($_GET['service']) ? (int)$_GET['service'] : 2;
+$labModel = new LabResultsModel();
+$lab_results = $labModel->getLabResults($patient_id, $date_sql);
+
 ?>
 
 
@@ -390,32 +401,45 @@ $bp_display = ($systolic && $diastolic) ? "$systolic/$diastolic" : "";
             </div>
 
             <div class="form-section-title mt-3">Lab Panel</div>
+
             <div class="row">
                 <?php
-                $cols = [
-                    'glucosuria',
-                    'albuminuria',
-                    'hiv_mother',
-                    'rpr_mother',
-                    'hepatitis_b',
-                    'rbc',
-                    'ecbu',
-                    'gs_rhesus',
-                    'hemoglobin',
-                    'malaria',
-                    'hiv_father',
-                    'rpr_father',
-                    'hepatitis_c',
-                    'wbc',
-                    'glycemia',
-                    'platelets'
-                ];
-                foreach ($cols as $c) {
-                    echo '<div class="col-md-6"><label class="form-label">' . ucwords(str_replace('_', ' ', $c)) . '</label><input name="lp_' . $c . '" class="form-control"></div>';
+                // Dynamic read-only display of lab results exactly as found
+                if (is_array($lab_results) && !empty($lab_results)) {
+                    // Deduplicate by exam label (latest first due to ORDER BY time DESC)
+                    $seen = [];
+                    foreach ($lab_results as $lr) {
+                        if (isset($lr['service']) && (int)$lr['service'] !== $service) continue;
+                        $label = trim($lr['exam_name'] ?? ($lr['exam'] ?? ''));
+                        $val = '';
+                        if ($label === '') continue;
+                        $norm = strtolower($label);
+                        if (isset($seen[$norm])) continue;
+                        $seen[$norm] = true;
+                        if (isset($lr['pos_neg_result']) && $lr['pos_neg_result'] !== '') {
+                            $code = (int)$lr['pos_neg_result'];
+                            if ($code === 1) {
+                                $val = 'Positive';
+                            } elseif ($code === 3) {
+                                $val = 'Negative';
+                            } elseif ($code === 2) {
+                                $val = trim((string)($lr['comment'] ?? ''));
+                            } elseif ($code === 4) {
+                                $val = 'Not done';
+                            } else {
+                                $val = (string)$lr['pos_neg_result'];
+                            }
+                        }
+                        if ($val === '' && isset($lr['comment']) && $lr['comment'] !== '') $val = $lr['comment'];
+                        echo '<div class="col-md-6">'
+                           . '<label class="form-label">' . htmlspecialchars($label) . '</label>'
+                           . '<input class="form-control" value="' . htmlspecialchars($val, ENT_QUOTES) . '" readonly>'
+                           . '</div>';
+                    }
+                } else {
+                    echo '<div class="col-12"><em>No lab results for this date/service.</em></div>';
                 }
                 ?>
-                <div class="col-md-12"><label class="form-label">Additional Information</label><textarea
-                        name="lp_additional_info" class="form-control"></textarea></div>
             </div>
 
             <div class="form-section-title mt-3">Preventive Measures & Health Education</div>
