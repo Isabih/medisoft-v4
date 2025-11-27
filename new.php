@@ -274,7 +274,7 @@
 
         //--------------------------------------------------------SIGNES VITEAUX---------------------------------------------------------------------//								   
         echo '<td>';
-        $defper = "SELECT indicator_id, value, comment FROM evaluations_old WHERE indicator_id IN(37, 38, 8, 7, 45) AND date='$dat' AND client_id=$id";
+        $defper = "SELECT vital_id, value FROM vital_sign WHERE vital_id IN(29, 20,3,2, 45) AND date='$dat' AND patient_id=$id";
         $retvalper = mysqli_query($link, $defper);
 
         if (!$retvalper) {
@@ -282,16 +282,16 @@
         }
 
         while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-          if ($defrowper['indicator_id'] == 37) {
+          if ($defrowper['vital_id'] == 29) {
             echo 'Temperature: ' . htmlspecialchars($defrowper['value']) . '<br><hr>';
-          } elseif ($defrowper['indicator_id'] == 38) {
+          } elseif ($defrowper['vital_id'] == 20) {
             echo 'Oxygen: ' . htmlspecialchars($defrowper['value']) . '<br><hr>';
-          } elseif ($defrowper['indicator_id'] == 7) {
+          } elseif ($defrowper['vital_id'] == 3) {
             echo 'Poids: ' . htmlspecialchars($defrowper['value']) . '<br><hr>';
-          } elseif ($defrowper['indicator_id'] == 8) {
+          } elseif ($defrowper['vital_id'] == 2) {
             echo 'Taille: ' . htmlspecialchars($defrowper['value']) . '<br><hr>';
-          } elseif ($defrowper['indicator_id'] == 45) {
-            echo 'Tension: ' . htmlspecialchars($defrowper['comment']) . '<br><hr>';
+          } elseif ($defrowper['vital_id'] == 4) {
+            echo 'Tension: ' . htmlspecialchars($defrowper['value']) . '<br><hr>';
           }
         }
         echo '</td>';
@@ -344,7 +344,9 @@
         //--------------------------------------------------------PLAINT---------------------------------------------------------------------//								   
         echo '<td>';
         $dat = date('Y-m-d', strtotime($dat));
-        $defper = "SELECT DISTINCT plaintes.plainte FROM evaluations_old, plaintes WHERE evaluations_old.indicator_id=9 AND evaluations_old.value=plaintes.id AND evaluations_old.date='$dat' AND evaluations_old.client_id=$id ORDER BY plaintes.plainte DESC ";
+        $defper = "SELECT DISTINCT plaintes.plainte FROM vital_sign, plaintes 
+        WHERE vital_sign.vital_id=9 AND vital_sign.value=plaintes.id 
+        AND vital_sign.date='$dat' AND vital_sign.patient_id=$id ORDER BY plaintes.plainte DESC ";
         
         $retvalper = mysqli_query($link, $defper);
         if (!$retvalper) {
