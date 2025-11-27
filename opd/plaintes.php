@@ -8,9 +8,14 @@ $user_id   = $_SESSION["user_id"] ?? null;
 
 $API = "/hie/medisoft/app/api/plaintes/plaintes_api.php";
 
-/* ---- Load initial saved items ---- */
+/* ---- Load initial saved items with CURL (reliable) ---- */
 $initial_url = $API . "?mode=initial&client_id={$client_id}&date={$date}";
-$initial_json = file_get_contents($initial_url);
+
+$ch = curl_init($initial_url);
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+$initial_json = curl_exec($ch);
+curl_close($ch);
+
 $initial = json_decode($initial_json, true);
 if (!is_array($initial)) $initial = [];
 ?>
@@ -19,9 +24,16 @@ if (!is_array($initial)) $initial = [];
 <div class="col-md-7 p-3 rounded">
   <select id="plaintes-select" multiple placeholder="Add complaint...">
     <?php foreach ($initial as $item): ?>
-      <option selected value="<?= htmlspecialchars($item) ?>"><?= htmlspecialchars($item) ?></option>
+      <option selected value="<?= htmlspecialchars($item['plainte']) ?>">
+        <?= htmlspecialchars($item['plainte']) ?>
+      </option>
     <?php endforeach; ?>
   </select>
+
+  <!--   LABEL TO DISPLAY INITIAL PLAINTES   -->
+  <span id="plaintes-label" style="display:block; margin-top:10px;"></span>
+  <span id="plaintes-label" class="d-block mb-3 mx-2"></span>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
@@ -37,6 +49,60 @@ if (!is_array($initial)) $initial = [];
       date: "<?= $date ?>"
     };
 
+    const initialData = <?= json_encode($initial) ?>;
+    const span = document.getElementById("plaintes-label");
+
+    const client_id = <?= $client_id ?>; // you can change if needed
+    const date = "<?= $date ?>";
+
+    const url = `http://localhost/hie/medisoft/app/api/plaintes/plaintes_api.php?mode=initial&client_id=${client_id}&date=${date}`;
+
+    fetch(url)
+      .then(res => res.json())
+      .then(data => {
+        const span = document.getElementById("plaintes-label");
+
+        if (!Array.isArray(data) || data.length === 0) {
+          span.innerHTML = `<span class="badge bg-secondary">No plaintes</span>`;
+          return;
+        }
+
+        // Build the badge list
+        let html = "";
+        data.forEach(item => {
+          html += `<span class="badge bg-white border border-secondary p-2 me-1 mb-1 mx-1">${item.plainte}</span>`;
+        });
+
+        span.innerHTML = html;
+      })
+      .catch(err => {
+        console.error("Error loading plaintes:", err);
+        document.getElementById("plaintes-label").innerHTML =
+          `<span class="badge bg-danger">Failed to load</span>`;
+      });
+
+    /* ------------------------------
+          FUNCTION: UPDATE LABEL
+       ------------------------------ */
+    function updateLabel(plaintes) {
+
+      if (!plaintes || plaintes.length === 0) {
+        span.innerHTML = `<span class="badge bg-secondary">No previous complaint.</span>`;
+        return;
+      }
+
+      // output badges
+      span.innerHTML = plaintes
+        .map(p => `<span class="badge bg-primary mx-2">${p}</span>`)
+        .join("");
+    }
+
+    // Initial display
+    updateLabel(initialData.map(i => i.plainte));
+
+    /* ------------------------------
+                SEND API
+       ------------------------------ */
     async function send(mode, comment) {
       const body = new URLSearchParams({
         ...base,
@@ -57,7 +123,10 @@ if (!is_array($initial)) $initial = [];
       }
     }
 
-    new TomSelect('#plaintes-select', {
+    /* ------------------------------
+              TOM SELECT
+       ------------------------------ */
+    const ts = new TomSelect('#plaintes-select', {
       plugins: ['remove_button'],
       create: true,
       persist: true,
@@ -66,26 +135,27 @@ if (!is_array($initial)) $initial = [];
       labelField: 'plainte',
       searchField: ['plainte'],
 
-      /* LIVE SEARCH FIX */
-      load: function(query, callback) {
+      load(query, callback) {
         fetch(API + "?mode=fetch&q=" + encodeURIComponent(query))
           .then(r => r.json())
-          .then(data => {
-            // TomSelect expects an array of objects with "plainte"
-            callback(data);
-          })
+          .then(data => callback(data))
           .catch(() => callback());
       },
 
-      /* INITIAL SELECT FIX (initial items are strings) */
-      items: <?= json_encode($initial) ?>,
+      items: initialData.map(i => i.plainte),
 
       onItemAdd(value) {
         send("insert", value);
+
+        // update badge display
+        updateLabel(this.items);
       },
 
       onItemRemove(value) {
         send("delete", value);
+
+        // update badge display
+        updateLabel(this.items);
       }
     });
 
