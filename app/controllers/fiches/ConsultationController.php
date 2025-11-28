@@ -1,7 +1,7 @@
 <?php
 // app/controllers/fiches/ConsultationController.php
 
-require_once __DIR__ . '/../../../models/report/ConsultationModel.php';
+require_once __DIR__ . '/../../models/fiches/ConsultationModel.php';
 
 class ConsultationController
 {
