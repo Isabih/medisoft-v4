@@ -1,9 +1,11 @@
 <?php
 //app/api/fiches/laboratory_api.php
 
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 header("Content-Type: application/json");
 
-require_once __DIR__ . '/../../../controllers/fiches/LaboratoryController.php';
+require_once __DIR__ . '/LaboratoryController.php';
 
 $client_id = $_GET["client_id"] ?? null;
 $date      = $_GET["date"] ?? null;

@@ -4,7 +4,7 @@ session_start();
 //   die("Access Denied.");
 // }
 
-require '../link2.php';
+require __DIR__.'/../../link2.php';
 
 if (!isset($_POST['table'])) {
   die("Invalid Request.");
