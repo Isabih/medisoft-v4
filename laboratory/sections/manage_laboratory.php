@@ -283,7 +283,10 @@ function normal_input($row, $bg, $id, $date, $service, $nurse, $i, $item)
         </div>
         <!-- <div class="col-md-3 m-1"> -->
         <?php
-          if ($item == '500'||$item == '501' || $item == '502' || $item == '503' || $item == '504' || $item == '505' || $item == '506' || $item == '507' || $item == '508' || $item == '509' || $item == '510' || $item == '511' || $item == '512' || $item == '513' || $item == '514' || $item == '515' || $item == '516' || $item == '517' || $item == '518' || $item == '519' || $item == '520' || $item == '521' || $item == '522' || $item == '523' || $item == '524') {
+          if ($item == '500'||$item == '501' || $item == '502' || $item == '503' || $item == '504' || $item == '505' 
+          || $item == '506' || $item == '507' || $item == '508' || $item == '509' || $item == '510' || $item == '511' 
+          || $item == '512' || $item == '513' || $item == '514' || $item == '515' || $item == '516' || $item == '517' 
+          || $item == '518' || $item == '519' || $item == '520' || $item == '521' || $item == '522' || $item == '523' || $item == '524') {
             echo'<div class="col-md-2 m-1">';
             // groupe($i);
             ?>
