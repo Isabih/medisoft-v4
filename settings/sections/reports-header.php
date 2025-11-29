@@ -14,9 +14,9 @@ function createHeaderDash($icon, $heading, $sub_heading)
       </div>
     </div>
     <div class="col-md-2 user_options d-flex">
-      <a href="../homex.php" class="nav-link text-light "><i class="fas fa-home bg-dark p-3 rounded shadow"></i> </a>
-      <a href="../applicationsx.php" class="nav-link text-light "><i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i> </a>
-      <a href="../logout.php" class="nav-link text-light "><i class="fas fa-power-off bg-dark p-3 rounded shadow"></i> </a>
+      <a href="../../homex.php" class="nav-link text-light "><i class="fas fa-home bg-dark p-3 rounded shadow"></i> </a>
+      <a href="../../applicationsx.php" class="nav-link text-light "><i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i> </a>
+      <a href="../../logout.php" class="nav-link text-light "><i class="fas fa-power-off bg-dark p-3 rounded shadow"></i> </a>
     </div>
   </section>
   <hr style="border-top: 2px solid #09f;">
