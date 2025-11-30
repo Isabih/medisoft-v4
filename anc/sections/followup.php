@@ -476,11 +476,70 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
             </div>
 
             <div class="form-section-title mt-3">Preventive Measures & Health Education</div>
+            <?php
+            // Check for mosquito net
+            $mosquitoNetSql = "SELECT orders.item, orders.date, c.name_consommable 
+                             FROM orders 
+                             JOIN consommables c ON orders.item = c.id 
+                             WHERE orders.client_id = :client_id 
+                             AND orders.type = 'consommable' 
+                             AND DATE(orders.date) = :visit_date";
+            $mosquitoNetStmt = $pdo->prepare($mosquitoNetSql);
+            $mosquitoNetStmt->execute([':client_id' => $patient_id, ':visit_date' => $date_sql]);
+            $mosquitoNet = $mosquitoNetStmt->fetch(PDO::FETCH_ASSOC);
+            
+            // Check for medical supplies (iron, folic, mebendazole, etc.)
+            $medicalSuppliesSql = "SELECT orders.item, p.description 
+                                 FROM orders 
+                                 JOIN products p ON orders.item = p.prod_id 
+                                 WHERE orders.client_id = :client_id 
+                                 AND orders.type = 'medical'
+                                 AND DATE(orders.date) = :visit_date";
+            $medicalSuppliesStmt = $pdo->prepare($medicalSuppliesSql);
+            $medicalSuppliesStmt->execute([':client_id' => $patient_id, ':visit_date' => $date_sql]);
+            $medicalSupplies = $medicalSuppliesStmt->fetchAll(PDO::FETCH_ASSOC);
+            
+            // Initialize flags for each item
+            $hasMosquitoNet = !empty($mosquitoNet);
+            $hasIronFolic = false;
+            $hasMebendazole = false;
+            $hasMMS = false;
+            $hasCalcium = false;
+            
+            // Check medical supplies
+            foreach ($medicalSupplies as $supply) {
+                $desc = strtolower($supply['description'] ?? '');
+                if (strpos($desc, 'iron') !== false && strpos($desc, 'folic') !== false) {
+                    $hasIronFolic = true;
+                } elseif (strpos($desc, 'mebendazole') !== false) {
+                    $hasMebendazole = true;
+                } elseif (strpos($desc, 'mms') !== false || strpos($desc, 'multiple micronutrient') !== false) {
+                    $hasMMS = true;
+                } elseif (strpos($desc, 'calcium') !== false) {
+                    $hasCalcium = true;
+                }
+            }
+            ?>
             <div class="row">
                 <?php
-                $yn_fields = ['iron_folic', 'mebendazole', 'uti_treatment', 'mms', 'calcium', 'mosquito_net'];
-                foreach ($yn_fields as $f) {
-                    echo '<div class="col-md-4"><label class="form-label">' . ucwords(str_replace('_', ' ', $f)) . '</label><select name="pe_' . $f . '" class="form-control"><option value="">-- Select --</option><option>No</option><option>Yes</option></select></div>';
+                $yn_fields = [
+                    'iron_folic' => $hasIronFolic ? 'Yes' : 'No',
+                    'mebendazole' => $hasMebendazole ? 'Yes' : 'No',
+                    'mms' => $hasMMS ? 'Yes' : 'No',
+                    'calcium' => $hasCalcium ? 'Yes' : 'No',
+                    'mosquito_net' => $hasMosquitoNet ? 'Yes' : 'No',
+                    'uti_treatment' => '' // Keep UTI treatment as is since it's not in the queries
+                ];
+                
+                foreach ($yn_fields as $field => $default_value) {
+                    echo '<div class="col-md-4">';
+                    echo '<label class="form-label">' . ucwords(str_replace('_', ' ', $field)) . '</label>';
+                    echo '<select name="pe_' . $field . '" class="form-control">';
+                    echo '<option value="">-- Select --</option>';
+                    echo '<option value="No"' . ($default_value === 'No' ? ' selected' : '') . '>No</option>';
+                    echo '<option value="Yes"' . ($default_value === 'Yes' ? ' selected' : '') . '>Yes</option>';
+                    echo '</select>';
+                    echo '</div>';
                 }
                 ?>
                 <div class="col-md-4"><label class="form-label">Visit Completed</label><select name="pe_visit_completed"
