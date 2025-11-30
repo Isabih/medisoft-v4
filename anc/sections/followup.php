@@ -404,18 +404,32 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
 
             <div class="row">
                 <?php
-                // Dynamic read-only display of lab results exactly as found
+                // Show only the expected ANC panel exams if they were taken on this date/service.
+                // Mapping: Canonical Label => one or more lab exam names to match
+                $panelSpecs = [
+                    ['label' => 'Glucosuria',    'matches' => ['GLUCOSE GEN 3']],
+                    ['label' => 'Hiv Mother',    'matches' => ['Hiv']],
+                    ['label' => 'Hepatitis B',   'matches' => ['Hepatitis B']],
+                    ['label' => 'Ecbu',          'matches' => ['Urinalysis microscopic panel (Urine sed)']],
+                    ['label' => 'Hemoglobin',    'matches' => ['Hemoglobin']],
+                    ['label' => 'Hiv Father',    'matches' => ['Hiv']],
+                    ['label' => 'Hepatitis C',   'matches' => ['Hepatitis C']],
+                    ['label' => 'Glycemia',      'matches' => ['Capillary blood sugar']],
+                    // 'Additional Information' is user-entered, not a lab exam; excluded from lab display
+                    ['label' => 'Albuminuria',   'matches' => ['Qualitative dipstick albumin/protein']],
+                    ['label' => 'Rpr Mother',    'matches' => ['Syphilis [vdrl/rpr]']],
+                    ['label' => 'Rbc',           'matches' => ['Red Blood Cell']],
+                    ['label' => 'Gs Rhesus',     'matches' => ['Abo and rh blood group test']],
+                    ['label' => 'Malaria',       'matches' => ['Blood thin smear']],
+                    ['label' => 'Rpr Father',    'matches' => ['Syphilis [vdrl/rpr]']],
+                    ['label' => 'Wbc',           'matches' => ['WHITE BLOOD CELL COUNT']],
+                    ['label' => 'Platelets',     'matches' => ['Platelets']],
+                ];
+
                 if (is_array($lab_results) && !empty($lab_results)) {
-                    // Deduplicate by exam label (latest first due to ORDER BY time DESC)
-                    $seen = [];
-                    foreach ($lab_results as $lr) {
-                        if (isset($lr['service']) && (int)$lr['service'] !== $service) continue;
-                        $label = trim($lr['exam_name'] ?? ($lr['exam'] ?? ''));
+                    // Helper to compute display value from a lab row
+                    $computeVal = function($lr) {
                         $val = '';
-                        if ($label === '') continue;
-                        $norm = strtolower($label);
-                        if (isset($seen[$norm])) continue;
-                        $seen[$norm] = true;
                         if (isset($lr['pos_neg_result']) && $lr['pos_neg_result'] !== '') {
                             $code = (int)$lr['pos_neg_result'];
                             if ($code === 1) {
@@ -425,14 +439,33 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                             } elseif ($code === 2) {
                                 $val = trim((string)($lr['comment'] ?? ''));
                             } elseif ($code === 4) {
-                                $val = 'Not done';
+                                // Not done: treat as not taken -> skip by returning empty
+                                $val = '';
                             } else {
                                 $val = (string)$lr['pos_neg_result'];
                             }
                         }
                         if ($val === '' && isset($lr['comment']) && $lr['comment'] !== '') $val = $lr['comment'];
+                        return trim((string)$val);
+                    };
+
+                    foreach ($panelSpecs as $spec) {
+                        $foundRow = null;
+                        foreach ($lab_results as $lr) {
+                            if (isset($lr['service']) && (int)$lr['service'] !== $service) continue;
+                            $name = trim($lr['exam_name'] ?? ($lr['exam'] ?? ''));
+                            if ($name === '') continue;
+                            foreach ($spec['matches'] as $m) {
+                                if (stripos($name, $m) !== false) { $foundRow = $lr; break; }
+                            }
+                            if ($foundRow) break;
+                        }
+                        $val = '';
+                        if ($foundRow) {
+                            $val = $computeVal($foundRow); // may still be '' (e.g., Not done)
+                        }
                         echo '<div class="col-md-6">'
-                           . '<label class="form-label">' . htmlspecialchars($label) . '</label>'
+                           . '<label class="form-label">' . htmlspecialchars($spec['label']) . '</label>'
                            . '<input class="form-control" value="' . htmlspecialchars($val, ENT_QUOTES) . '" readonly>'
                            . '</div>';
                     }
