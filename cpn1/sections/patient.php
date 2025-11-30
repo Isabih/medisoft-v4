@@ -12,7 +12,7 @@ function fetchAPIOPDNew($url)
 
 if ($code):
   // echo $code;
-  $response = fetchAPIOPDNew(BASE_URL . "app/api/all_patients.php?anc_code=" . $code);
+  $response = fetchAPIOPDNew("http://localhost/hie/medisoft/app/api/all_patients.php?code=" . $code);
   $data = json_decode($response, true);
   // echo $response;
   // Check if the response contains an error
@@ -53,8 +53,6 @@ if ($code):
     $period = date('F-Y', strtotime($date));
     $use_id = htmlspecialchars($data['user_id']);
     $name = htmlspecialchars($data['beneficiary']);
-    $partner_id = htmlspecialchars($data['partner_id']);
-    $partner_name = htmlspecialchars($data['partner_fullname']);
     if ($insu == 'MUSA') {
       $categorie = $data['categorie'];
       $cat = $data['categorie'];
@@ -108,24 +106,6 @@ if ($code):
       }
       ?>&nbsp;
     </div>
-    <div class="p-2 bd-highlight d-none d-md-block"><strong>Partner Code:</strong> 
-    <b style="color: salmon;">
-      <?php
-      if (empty($data['partner_id'])) {
-        echo '<span style="color:salmon;">No Partner</span>';
-      } else {
-        echo htmlspecialchars($data['partner_id']);
-      }
-      ?></b>
-    &nbsp;</div>
-    <div class="p-2 bd-highlight d-none d-md-block"><strong>Partner:</strong>
-      <?php
-      if (empty($data['partner_fullname'])) {
-        echo '<span style="color:salmon;">No Partner</span>';
-      } else {
-        echo htmlspecialchars($data['partner_fullname']);
-      }
-      ?>&nbsp;
 <?php
   endif;
 else:
