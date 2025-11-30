@@ -445,6 +445,20 @@ $date = $_GET['date'];
             if (!$retval_fallback) {
               die('Could not get data from vital_sign: ' . mysqli_error($link));
             }
+ // if {
+            // Step 2: Fallback
+            if ($serv == 10) {
+              // Check ncds for service 10
+              $med_fallback = "SELECT `value` 
+            FROM ncds
+            WHERE client_id = $client 
+            AND vitael_id = 29 
+            AND date BETWEEN '$p1' AND '$p2' "; }
+            $retval_fallback = mysqli_query($link, $med_fallback);
+
+            if (!$retval_fallback) {
+              die('Could not get data from vital_sign: ' . mysqli_error($link));
+            }
 
             if (mysqli_num_rows($retval_fallback) > 0) {
               while ($defrowpr_fallback = mysqli_fetch_array($retval_fallback, MYSQLI_ASSOC)) {
