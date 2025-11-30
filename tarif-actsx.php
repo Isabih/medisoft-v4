@@ -79,6 +79,7 @@
             <option value="consultation">consultation</option>
             <option value="ambulance">ambulance</option>
             <option value="hospitalisation">hospitalisation</option>
+            <option value="nfs">NFS</option>
           </select>
         </td>
         <td>

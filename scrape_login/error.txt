@@ -1,1 +1,1 @@
-TimeoutError: Waiting for selector `.sc-gKAaxO.cSlqpn.ml-3.btn.btn--primary` failed: Waiting failed: 30000ms exceededundefined
+TimeoutError: Waiting for selector `label[for="out-patient"]` failed: Waiting failed: 30000ms exceededundefined

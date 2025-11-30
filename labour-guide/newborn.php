@@ -2,13 +2,22 @@
 // mothers-details.php
 error_reporting(1 | 0);
 ini_set('display_errors', '1');
-
+// $patient_id = (int)$_GET['client_id'];
 $db = (new Database())->connect();
 $rows = $db->query("SELECT * FROM maternity ORDER BY id DESC LIMIT 55")->fetchAll();
 
 $labor = $db->prepare("SELECT * FROM maternity WHERE patient_id = :pid ORDER BY id DESC LIMIT 1");
 $labor->execute([':pid' => $patient_id]);
 $labor = $labor->fetch(PDO::FETCH_ASSOC);
+// patient's details
+$stmt = $db->prepare("SELECT beneficiary FROM patients WHERE patient_id = :pid");
+$stmt->execute([':pid' => $patient_id]);
+$patient = $stmt->fetch(PDO::FETCH_ASSOC);
+
+// Check if patient exists
+// if (!$patient) {
+//   die("Patient not found for ID: " . htmlspecialchars($patient_id));
+// }
 
 ?>
 
@@ -70,541 +79,567 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
     ?>
 
     <div class="card-body">
-      <table id="newbornTable" class="table table-bordered">
-        <thead>
+      <!-- Table to show added newborns -->
+      <table id="newbornTable" class="table table-bordered table-sm mt-3">
+        <thead class="table-light">
           <tr>
-            <th>No.</th>
-            <th>Names</th>
+            <th>#</th>
+            <th>Date & Time of Delivery</th>
+            <th>Newborn Name</th>
             <th>Sex</th>
-            <th>State of the newborn</th>
-            <th>Height (cm)</th>
-            <th>Weight (kg)</th>
-            <th>Actions</th> <!-- 🆕 -->
+            <th>State</th>
+            <th>Weight (g)</th>
+            <th>Actions</th>
           </tr>
         </thead>
-        <tbody id="newbornTableBody"></tbody>
+        <tbody></tbody>
       </table>
 
-      <button id="showNewbornFormBtn" class="btn btn-primary btn-sm mt-2">Add Row</button>
-      <input type="hidden" id="patient_id" value="<?= htmlspecialchars($patient_id ?? '') ?>">
 
-
-
-      <!-- Hidden input to store JSON data -->
-      <!-- <input type="hidden" id="newborn_json" name="newborn_json"
-        value='<?= htmlspecialchars(json_encode($newborns)) ?>'> -->
-
-      <!-- Newborn Add/Edit Form (hidden initially) -->
-      <!-- ==================== NEWBORN RECORD FORM ==================== -->
-      <div id="newbornAddForm" style="display:none; margin-top:20px;">
-        <div class="card-header bg-light d-flex justify-content-between align-items-center">
-          <h5 class="mb-0" id="formTitle">Add Newborn Record</h5>
-        </div>
-
-        <div class="card-body">
-          <form id="newbornForm">
-            <div class="row g-3">
-
-              <!-- 1. Delivery Info -->
-              <div class="col-12">
-                <h6 class="text-primary border-bottom pb-1">Delivery Information</h6>
-              </div>
-              <input type="hidden" id="patient_id" value="<?= $patient_id; ?>">
-
-              <div class="col-md-4">
-                <label for="delivery_time" class="form-label">Date and Time of Delivery</label>
-                <input type="datetime-local" id="delivery_time" class="form-control" data-field="date_time_delivery">
-              </div>
-
-              <div class="col-md-4">
-                <label for="patient_name" class="form-label">Mother / Patient Name</label>
-                <input type="text" id="patient_name" class="form-control" data-field="patient_name"
-                  placeholder="Enter mother name">
-              </div>
-
-              <div class="col-md-2">
-                <label for="nb_names" class="form-label">Newborn Name</label>
-                <input type="text" id="nb_names" class="form-control" data-field="names"
-                  placeholder="Enter newborn name">
-              </div>
-
-              <!-- 2. Basic Info -->
-              <div class="col-12 mt-3">
-                <h6 class="text-primary border-bottom pb-1">Basic Information</h6>
-              </div>
-
-              <div class="col-md-2">
-                <label for="nb_sex" class="form-label">Sex</label>
-                <select id="nb_sex" class="form-control" data-field="sex">
-                  <option value="">-- Select --</option>
-                  <option value="2">Male</option>
-                  <option value="1">Female</option>
-
-                </select>
-              </div>
-
-              <div class="col-md-2">
-                <label for="nb_state" class="form-label">State of the Newborn</label>
-                <select id="nb_state" class="form-control" data-field="state_newborn">
-
-                  <option value="">-- Select --</option>
-                  <option value="1">Alive</option>
-                  <option value="2">Stillborn</option>
-                </select>
-              </div>
-
-              <!-- Conditional Fields for Stillborn -->
-              <div class="col-md-3" id="conditionAtBirthContainer" style="display:none;">
-                <label for="condition_at_birth" class="form-label">Condition at Birth</label>
-                <select id="condition_at_birth" class="form-control" data-field="condition_birth">
-                  <option value="">-- Select --</option>
-                  <option value="1">Fresh</option>
-                  <option value="2">Macerated</option>
-                </select>
-              </div>
-
-              <div class="col-md-4" id="deathWithin30MinContainer" style="display:none;">
-                <label for="death_within_30min" class="form-label">Death at birth of live newborn within 30
-                  minutes</label>
-                <select id="death_within_30min" class="form-control" data-field="death_within_30">
-                  <option value="">-- Select --</option>
-                  <option value="no">No</option>
-                  <option value="yes">Yes</option>
-                </select>
-              </div>
-
-              <!-- 3. Physical Measurements -->
-              <div class="col-12 mt-3">
-                <h6 class="text-primary border-bottom pb-1">Physical Measurements</h6>
-              </div>
-
-              <div class="col-md-2">
-                <label for="nb_height" class="form-label">Height (cm)</label>
-                <input type="number" id="nb_height" class="form-control" data-field="height" step="0.1" min="0">
-              </div>
-
-              <div class="col-md-2">
-                <label for="nb_birth_weight" class="form-label">Weight at birth (gram)</label>
-                <input type="number" id="nb_birth_weight" class="form-control" data-field="weight" step="1" min="0">
-              </div>
-
-              <div class="col-md-2">
-                <label for="nb_head_circumference" class="form-label">Head Circumference (cm)</label>
-                <input type="number" id="nb_head_circumference" class="form-control" data-field="head_circumference"
-                  step="0.1" min="0">
-              </div>
-
-              <!-- 4. Apgar Scores -->
-              <div class="col-12 mt-3">
-                <h6 class="text-primary border-bottom pb-1">Apgar Scores</h6>
-              </div>
-
-              <div class="col-md-2">
-                <label for="apgar_1" class="form-label">1 min</label>
-                <input type="number" id="apgar_1" class="form-control" data-field="apgar_1" min="0" max="10">
-              </div>
-
-              <div class="col-md-2">
-                <label for="apgar_5" class="form-label">5 mins</label>
-                <input type="number" id="apgar_5" class="form-control" data-field="apgar_5" min="0" max="10">
-              </div>
-
-              <div class="col-md-2">
-                <label for="apgar_10" class="form-label">10 mins</label>
-                <input type="number" id="apgar_10" class="form-control" data-field="apgar_10" min="0" max="10">
-              </div>
-
-              <!-- 5. Outcomes & Care -->
-              <div class="col-12 mt-3">
-                <h6 class="text-primary border-bottom pb-1">Outcomes & Care</h6>
-              </div>
-
-              <div class="col-md-3">
-                <label for="outcome_live" class="form-label">Outcome of a Live Newborn</label>
-                <input type="text" id="outcome_live" class="form-control" data-field="outcome_newborn">
-
-
-              </div>
-              <div class="col-md-3">
-                <label for="">Newborns placed to skin after birth</label>
-                <select id="newborn_placed" class="form-control" data-field="skin_after_birth">
-                  <option value="">-- Select --</option>
-                  <option value="1">Yes</option>
-                  <option value="2">No</option>
-                </select>
-              </div>
-
-
-              <div class="col-md-3">
-                <label for="resuscitation" class="form-label">Resuscitation Actions Taken</label>
-                <select id="resuscitation" class="form-control" data-field="resuscitation_action">
-                  <option value="">-- Select --</option>
-                  <option value="1">Yes</option>
-                  <option value="2">No</option>
-                </select>
-              </div>
-
-              <div class="col-md-3">
-                <label for="resuscitated" class="form-label">Resuscitated & Cried within 5 mins</label>
-                <select id="resuscitated" class="form-control" data-field="resuscitation_cry_5">
-                  <option value="">-- Select --</option>
-                  <option value="1">Yes</option>
-                  <option value="2">No</option>
-                </select>
-              </div>
-
-              <!-- 6. Post-delivery Care -->
-              <div class="col-12 mt-3">
-                <h6 class="text-primary border-bottom pb-1">Post-delivery Care</h6>
-              </div>
-
-              <div class="col-md-3">
-                <label for="congenital_malformations" class="form-label">Congenital Malformations</label>
-                <select id="congenital_malformations" class="form-control" data-field="congenital_malformation">
-                  <option value="">-- Select --</option>
-                  <option value="1">Yes</option>
-                  <option value="2">No</option>
-                </select>
-              </div>
-
-              <div class="col-md-6" id="congenitalSpecifyContainer" style="display:none;">
-                <label for="congenital_specify" class="form-label">Specify Malformations</label>
-                <textarea id="congenital_specify" class="form-control" data-field="specification_malformation" rows="2"
-                  placeholder="Describe the malformations"></textarea>
-              </div>
-
-              <script>
-                document.addEventListener('DOMContentLoaded', function () {
-                  const congenitalSelect = document.getElementById('congenital_malformations');
-                  const specifyContainer = document.getElementById('congenitalSpecifyContainer');
-
-                  congenitalSelect.addEventListener('change', function () {
-                    if (this.value === 'yes') {
-                      specifyContainer.style.display = 'block';
-                    } else {
-                      specifyContainer.style.display = 'none';
-                    }
-                  });
-                });
-              </script>
-
-
-              <div class="col-md-3">
-                <label for="cleft" class="form-label">Cleft Palate / Lip</label>
-                <select id="cleft" class="form-control" data-field="cleft_palate">
-                  <option value="">-- Select --</option>
-                  <option value="1">Yes</option>
-                  <option value="2">No</option>
-                </select>
-              </div>
-
-              <div class="col-md-3">
-                <label for="breastfed" class="form-label">Breastfed within 1 Hour</label>
-                <select id="breastfed" class="form-control" data-field="breast_fed_1hour">
-                  <option value="">-- Select --</option>
-                  <option value="1">Yes</option>
-                  <option value="2">No</option>
-                </select>
-              </div>
-
-              <div class="col-md-3">
-                <label for="vitamin_k" class="form-label">Administered Vitamin K after delivery</label>
-                <select id="vitamin_k" class="form-control" data-field="vit_k_delivery">
-                  <option value="">-- Select --</option>
-                  <option value="1">Yes</option>
-                  <option value="2">No</option>
-                </select>
-              </div>
-
-              <div class="col-md-3">
-                <label for="observation" class="form-label">Placed under observation for 24 hours</label>
-                <select id="observation" class="form-control" data-field="observation_24">
-                  <option value="">-- Select --</option>
-                  <option value="1">Yes</option>
-                  <option value="2">No</option>
-                </select>
-              </div>
-              <div class="col-md-3">
-                <label for="cry" class="form-label">Cry at birth</label>
-                <select id="cry" class="form-control" data-field="cry_birth">
-                  <option value="">-- Select --</option>
-                  <option value="1">Yes</option>
-                  <option value="2">No</option>
-                </select>
-              </div>
-
-            </div>
-
-            <!-- ACTION BUTTONS -->
-            <div class="mt-4 text-end">
-              <button type="button" id="saveNewbornRecordBtn" class="btn btn-success btn-sm px-3">
-                <i class="bi bi-save"></i> Save Record
-              </button>
-              <button type="button" id="cancelNewbornFormBtn" class="btn btn-secondary btn-sm px-3">
-                <i class="bi bi-x-circle"></i> Cancel
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-
-
-
-
+      <!-- ✅ ADD ROW BUTTON (TRIGGERS MODAL) -->
+      <button id="showNewbornFormBtn" class="btn btn-primary btn-sm mt-2" data-bs-toggle="modal"
+        data-bs-target="#newbornModal">
+        Add Row
+      </button>
     </div>
 
+    <!-- ✅ MODAL FOR NEWBORN FORM -->
+    <div class="modal fade" id="newbornModal" tabindex="-1" aria-labelledby="newbornModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <form id="newbornForm">
+            <div class="modal-header">
+              <input type="hidden" id="patient_id" value="<?= htmlspecialchars($patient_id ?? '') ?>">
+              <h5 class="modal-title" id="newbornModalLabel">Newborn Details</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+              <div class="row g-3"><!-- g-3 adds spacing between columns -->
+
+                <!-- LEFT COLUMN -->
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="date_time_delivery" class="form-label">Date & Time of Delivery</label>
+                    <input type="datetime-local" id="date_time_delivery" class="form-control autosave"
+                      data-field="date_time_delivery">
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="names" class="form-label">Newborn Name(s)</label>
+                    <input type="text" id="names" class="form-control autosave" data-field="names">
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="patient_name" class="form-label">Mother / Patient Name</label>
+                    <input type="text" class="form-control autosave" data-field="patient_name"
+                      value="<?= htmlspecialchars($patient['beneficiary'] ?? '') ?>" readonly>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="sex" class="form-label">Sex</label>
+                    <select id="sex" class="form-control autosave" data-field="sex">
+                      <option value="">Select</option>
+                      <option value="1">Female</option>
+                      <option value="2">Male</option>
+                    </select>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="nb_state" class="form-label">State of Newborn</label>
+                    <select id="nb_state" class="form-control autosave" data-field="state_newborn">
+                      <option value="">Select</option>
+                      <option value="1">Alive</option>
+                      <option value="2">Stillborn</option>
+                    </select>
+                  </div>
+
+                  <div id="conditionAtBirthContainer" class="mb-3" style="display:none;">
+                    <label for="condition_at_birth" class="form-label">Condition at Birth</label>
+                    <select id="condition_at_birth" class="form-control autosave" data-field="condition_birth">
+                      <option value="">Select</option>
+                      <option value="1">Fresh</option>
+                      <option value="2">Macerated</option>
+                    </select>
+                  </div>
+
+                  <div id="deathWithin30MinContainer" class="mb-3" style="display:none;">
+                    <label for="death_within_30min" class="form-label">Death within 30 mins</label>
+                    <select id="death_within_30min" class="form-control autosave" data-field="death_within_30">
+                      <option value="">Select</option>
+                      <option value="1">Yes</option>
+                      <option value="2">No</option>
+                    </select>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="apgar_1" class="form-label">Apgar 1 min</label>
+                    <input type="text" id="apgar_1" class="form-control autosave" data-field="apgar_1">
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="apgar_5" class="form-label">Apgar 5 min</label>
+                    <input type="text" id="apgar_5" class="form-control autosave" data-field="apgar_5">
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="apgar_10" class="form-label">Apgar 10 min</label>
+                    <input type="text" id="apgar_10" class="form-control autosave" data-field="apgar_10">
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="outcome_newborn" class="form-label">Outcome of Newborn</label>
+                    <input type="text" id="outcome_newborn" class="form-control autosave" data-field="outcome_newborn">
+                  </div>
+                </div>
+
+                <!-- RIGHT COLUMN -->
+                <div class="col-md-6">
+
+                  <div class="mb-3">
+                    <label class="form-label">Skin after Birth</label>
+                    <select id="skin_after_birth" class="form-control autosave" data-field="skin_after_birth">
+                      <option value="">Select</option>
+                      <option value="1">Yes</option>
+                      <option value="2">No</option>
+                    </select>
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label">Crying at Birth</label>
+                    <select id="cry_birth" class="form-control autosave" data-field="cry_birth">
+                      <option value="">Select</option>
+                      <option value="1">Yes</option>
+                      <option value="2">No</option>
+                    </select>
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label">Resuscitation Required</label>
+                    <select id="resuscitation_action" class="form-control autosave" data-field="resuscitation_action">
+                      <option value="">Select</option>
+                      <option value="1">Yes</option>
+                      <option value="2">No</option>
+                    </select>
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label">Cry after 5 min of Resuscitation</label>
+                    <select id="resuscitation_cry_5" class="form-control autosave" data-field="resuscitation_cry_5">
+                      <option value="">Select</option>
+                      <option value="1">Yes</option>
+                      <option value="2">No</option>
+                    </select>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="head_circumference" class="form-label">Head Circumference</label>
+                    <input type="text" id="head_circumference" class="form-control autosave"
+                      data-field="head_circumference">
+                  </div>
+
+                  <div class="row">
+                    <div class="mb-3">
+                      <label for="height" class="form-label">Height (cm)</label>
+                      <input type="number" id="height" class="form-control autosave" data-field="height" />
+                      <div id="heightHelp" class="form-text text-muted">Typical newborn height: 45–55 cm</div>
+                    </div>
+
+                    <div class="mb-3">
+                      <label for="weight" class="form-label">Weight (g)</label>
+                      <input type="number" id="weight" class="form-control autosave" data-field="weight" />
+                      <div id="weightHelp" class="form-text text-muted">Typical newborn weight: 2500–4000 g</div>
+                    </div>
+                  </div>
+
+
+                  <div class="mb-3">
+                    <label for="congenital_malformations" class="form-label">Congenital Malformations</label>
+                    <select id="congenital_malformations" class="form-control autosave"
+                      data-field="congenital_malformation">
+                      <option value="">Select</option>
+                      <option value="1">Yes</option>
+                      <option value="2">No</option>
+                    </select>
+                  </div>
+
+                  <div id="congenitalSpecifyContainer" class="mb-3" style="display:none;">
+                    <label for="congenital_specify" class="form-label">Specify Malformation</label>
+                    <input type="text" id="congenital_specify" class="form-control autosave"
+                      data-field="specification_malformation">
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="cleft_palate" class="form-label">Cleft Palate</label>
+                    <select id="cleft_palate" class="form-control autosave" data-field="cleft_palate">
+                      <option value="">Select</option>
+                      <option value="1">Yes</option>
+                      <option value="2">No</option>
+                    </select>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="breast_fed_1hour" class="form-label">Breastfed within 1 Hour</label>
+                    <select id="breast_fed_1hour" class="form-control autosave" data-field="breast_fed_1hour">
+                      <option value="">Select</option>
+                      <option value="1">Yes</option>
+                      <option value="2">No</option>
+                    </select>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="vit_k_delivery" class="form-label">Vitamin K at Delivery</label>
+                    <select id="vit_k_delivery" class="form-control autosave" data-field="vit_k_delivery">
+                      <option value="">Select</option>
+                      <option value="1">Yes</option>
+                      <option value="2">No</option>
+                    </select>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="observation_24" class="form-label">Observation for 24 hours</label>
+                    <select id="observation_24" class="form-control autosave" data-field="observation_24">
+                      <option value="">Select</option>
+                      <option value="1">Yes</option>
+                      <option value="2">No</option>
+                    </select>
+                  </div>
+
+                </div><!-- end right column -->
+              </div><!-- end row -->
+            </div><!-- end modal-body -->
+
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+              <button type="submit" class="btn btn-primary" data-bs-dismiss="modal">Save Record</button>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
     <script>
       document.addEventListener('DOMContentLoaded', () => {
-        // ---------- Storage namespace ----------
-        const patientId = document.getElementById('patient_id')?.value || 'unknown';
-        const STORAGE_KEY = (pid) => `newborns::${pid}`;
+        // DOM elements
+        const tableBody = document.querySelector('#newbornTable tbody');
+        const showFormBtn = document.getElementById('showNewbornFormBtn');
+        const newbornForm = document.getElementById('newbornForm');
+        const saveBtn = newbornForm.querySelector('button[type="submit"]');
+        const patientIdField = document.getElementById('patient_id');
+        const newbornModalEl = document.getElementById('newbornModal');
+        const newbornModal = new bootstrap.Modal(newbornModalEl);
 
-        const getNewborns = () => {
-          try { return JSON.parse(localStorage.getItem(STORAGE_KEY(patientId))) || []; }
-          catch { return []; }
-        };
-        const setNewborns = (arr) => {
-          localStorage.setItem(STORAGE_KEY(patientId), JSON.stringify(arr || []));
-        };
+        const patientId = patientIdField.value;
+        let editingId = null;
 
-        // ---------- DOM refs ----------
-        const showBtn = document.getElementById('showNewbornFormBtn');
-        const cancelBtn = document.getElementById('cancelNewbornFormBtn');
-        const formDiv = document.getElementById('newbornAddForm');
-        const saveBtn = document.getElementById('saveNewbornRecordBtn');
-        const tableBody = document.getElementById('newbornTableBody');
-        const formTitle = document.getElementById('formTitle');
-        const seedInput = document.getElementById('newborn_json'); // PHP seed
+        // Conditional field elements
+        const nbStateSelect = document.getElementById('nb_state');
+        const conditionAtBirthContainer = document.getElementById('conditionAtBirthContainer');
+        const conditionAtBirthSelect = document.getElementById('condition_at_birth');
+        const deathWithin30Container = document.getElementById('deathWithin30MinContainer');
+        const deathWithin30Select = document.getElementById('death_within_30min');
 
-        // form fields
-        const f = {
-          nb_no: document.getElementById('nb_no'),
-          nb_names: document.getElementById('nb_names'),
-          nb_sex: document.getElementById('nb_sex'),
-          nb_state: document.getElementById('nb_state'),
-          nb_height: document.getElementById('nb_height'),
-          nb_weight: document.getElementById('nb_weight'),
-          // optional/extra fields (kept for completeness; stored but not shown in table)
-          delivery_time: document.getElementById('delivery_time'),
-          patient_name: document.getElementById('patient_name'),
-          nb_birth_weight: document.getElementById('nb_birth_weight'),
-          nb_head_circumference: document.getElementById('nb_head_circumference'),
-          apgar_1: document.getElementById('apgar_1'),
-          apgar_5: document.getElementById('apgar_5'),
-          apgar_10: document.getElementById('apgar_10'),
-          outcome_live: document.getElementById('outcome_live'),
-          cry_birth: document.getElementById('cry_birth'),
-          resuscitation: document.getElementById('resuscitation'),
-          resuscitated: document.getElementById('resuscitated'),
-          congenital_malformations: document.getElementById('congenital_malformations'),
-          congenital_specify: document.getElementById('congenital_specify'),
-          cleft: document.getElementById('cleft'),
-          breastfed: document.getElementById('breastfed'),
-          vitamin_k: document.getElementById('vitamin_k'),
-          observation: document.getElementById('observation'),
-          cry: document.getElementById('cry'),
-          condition_at_birth: document.getElementById('condition_at_birth'),
-          death_within_30min: document.getElementById('death_within_30min')
-        };
-
-        // conditional sections already present in your markup
-        const conditionContainer = document.getElementById('conditionAtBirthContainer');
-        const deathContainer = document.getElementById('deathWithin30MinContainer');
         const congenitalSelect = document.getElementById('congenital_malformations');
         const congenitalSpecifyContainer = document.getElementById('congenitalSpecifyContainer');
+        const congenitalSpecifyInput = document.getElementById('congenital_specify');
 
-        // ---------- helpers ----------
-        let editIndex = null;
+        // Helper: show inline warning
+        function showWarning(el, message) {
+          clearWarning(el);
+          const div = document.createElement('div');
+          div.className = 'inline-warning text-danger mt-1';
+          div.textContent = message;
+          el.parentElement.appendChild(div);
+          el.classList.add('is-invalid');
+        }
 
-        const clearForm = () => {
-          Object.values(f).forEach(el => { if (el) el.value = ''; });
-          // reset select defaults (optional)
-          ['nb_sex', 'nb_state', 'outcome_live', 'cry_birth', 'resuscitation', 'resuscitated', 'congenital_malformations',
-            'cleft', 'breastfed', 'vitamin_k', 'observation', 'cry', 'death_within_30min', 'condition_at_birth'
-          ].forEach(k => { if (f[k]) f[k].value = ''; });
+        // Helper: clear warning
+        function clearWarning(el) {
+          const prev = el.parentElement.querySelector('.inline-warning');
+          if (prev) prev.remove();
+          el.classList.remove('is-invalid');
+        }
 
-          // hide conditional blocks
-          if (conditionContainer) conditionContainer.style.display = 'none';
-          if (deathContainer) deathContainer.style.display = 'none';
-          if (congenitalSpecifyContainer) congenitalSpecifyContainer.style.display = 'none';
-        };
+        // 🍼 Load all newborn records
+        async function loadNewbornList() {
+          try {
+            const res = await fetch(`../labour-guide/fetch_newborns.php?patient_id=${patientId}`);
+            const data = await res.json();
+            if (data.status === 'success') renderNewbornTable(data.data);
+            else console.error('Error loading list:', data.message);
+          } catch (err) {
+            console.error('Failed to load newborns:', err);
+          }
+        }
 
-        const fillForm = (r) => {
-          f.nb_no.value = r.newborn_no ?? '';
-          f.nb_names.value = r.newborn_names ?? '';
-          f.nb_sex.value = r.newborn_sex ?? '';
-          f.nb_state.value = r.newborn_state ?? '';
-          f.nb_height.value = r.newborn_height_cm ?? '';
-          f.nb_weight.value = r.newborn_weight_kg ?? '';
-
-          // extra fields
-          if (f.delivery_time) f.delivery_time.value = r.delivery_time ?? '';
-          if (f.patient_name) f.patient_name.value = r.patient_name ?? '';
-          if (f.nb_birth_weight) f.nb_birth_weight.value = r.nb_birth_weight ?? '';
-          if (f.nb_head_circumference) f.nb_head_circumference.value = r.nb_head_circumference ?? '';
-          if (f.apgar_1) f.apgar_1.value = r.apgar_1 ?? '';
-          if (f.apgar_5) f.apgar_5.value = r.apgar_5 ?? '';
-          if (f.apgar_10) f.apgar_10.value = r.apgar_10 ?? '';
-          if (f.outcome_live) f.outcome_live.value = r.outcome_live ?? '';
-          if (f.cry_birth) f.cry_birth.value = r.cry_birth ?? '';
-          if (f.resuscitation) f.resuscitation.value = r.resuscitation ?? '';
-          if (f.resuscitated) f.resuscitated.value = r.resuscitated ?? '';
-          if (f.congenital_malformations) f.congenital_malformations.value = r.congenital_malformations ?? '';
-          if (f.congenital_specify) f.congenital_specify.value = r.congenital_specify ?? '';
-          if (f.cleft) f.cleft.value = r.cleft ?? '';
-          if (f.breastfed) f.breastfed.value = r.breastfed ?? '';
-          if (f.vitamin_k) f.vitamin_k.value = r.vitamin_k ?? '';
-          if (f.observation) f.observation.value = r.observation ?? '';
-          if (f.cry) f.cry.value = r.cry ?? '';
-          if (f.condition_at_birth) f.condition_at_birth.value = r.condition_at_birth ?? '';
-          if (f.death_within_30min) f.death_within_30min.value = r.death_within_30min ?? '';
-
-          // show/hide stillborn specifics
-          toggleStillborn();
-          // show/hide congenital specify
-          toggleCongenitalSpecify();
-        };
-
-        const toRecord = () => {
-          return {
-            // table columns
-            newborn_no: (f.nb_no.value || '').trim(),
-            newborn_names: (f.nb_names.value || '').trim(),
-            newborn_sex: f.nb_sex.value || '',
-            newborn_state: f.nb_state.value || '',
-            newborn_height_cm: (f.nb_height.value || '').trim(),
-            newborn_weight_kg: (f.nb_weight.value || '').trim(),
-            // extra fields
-            delivery_time: f.delivery_time?.value || '',
-            patient_name: f.patient_name?.value || '',
-            nb_birth_weight: f.nb_birth_weight?.value || '',
-            nb_head_circumference: f.nb_head_circumference?.value || '',
-            apgar_1: f.apgar_1?.value || '',
-            apgar_5: f.apgar_5?.value || '',
-            apgar_10: f.apgar_10?.value || '',
-            outcome_live: f.outcome_live?.value || '',
-            cry_birth: f.cry_birth?.value || '',
-            resuscitation: f.resuscitation?.value || '',
-            resuscitated: f.resuscitated?.value || '',
-            congenital_malformations: f.congenital_malformations?.value || '',
-            congenital_specify: f.congenital_specify?.value || '',
-            cleft: f.cleft?.value || '',
-            breastfed: f.breastfed?.value || '',
-            vitamin_k: f.vitamin_k?.value || '',
-            observation: f.observation?.value || '',
-            cry: f.cry?.value || '',
-            condition_at_birth: f.condition_at_birth?.value || '',
-            death_within_30min: f.death_within_30min?.value || ''
-          };
-        };
-
-        const rowHtml = (r) => `
-        <td>${r.newborn_no || ''}</td>
-        <td>${r.newborn_names || ''}</td>
-        <td>${r.newborn_sex || ''}</td>
-        <td>${r.newborn_state || ''}</td>
-        <td>${r.newborn_height_cm || ''}</td>
-        <td>${r.newborn_weight_kg || ''}</td>
-      `;
-
-        const renderTable = () => {
-          const data = getNewborns();
+        function renderNewbornTable(rows) {
           tableBody.innerHTML = '';
-          data.forEach((rec, i) => {
+          if (!rows.length) {
+            tableBody.innerHTML = `<tr><td colspan="7" class="text-center text-muted">No newborn records found.</td></tr>`;
+            return;
+          }
+          rows.forEach((r, i) => {
+            const sex = r.sex == 1 ? 'Female' : r.sex == 2 ? 'Male' : '';
+            const state = r.state_newborn == 1 ? 'Alive' : r.state_newborn == 2 ? 'Stillborn' : '';
             const tr = document.createElement('tr');
-            tr.innerHTML = rowHtml(rec);
-            // click to edit
-            tr.addEventListener('click', () => {
-              editIndex = i;
-              formTitle.textContent = 'Edit Newborn Record';
-              fillForm(rec);
-              formDiv.style.display = 'block';
-              showBtn.style.display = 'none';
-            });
+            tr.innerHTML = `
+          <td>${i + 1}</td>
+          <td>${r.date_time_delivery ? r.date_time_delivery.replace('T', ' ') : ''}</td>
+          <td>${r.names || ''}</td>
+          <td>${sex}</td>
+          <td>${state}</td>
+          <td>${r.weight || ''}</td>
+          <td>
+            <button class="btn btn-sm btn-info edit-btn" data-id="${r.id}">Edit</button>
+            <button class="btn btn-sm btn-danger delete-btn" data-id="${r.id}">Delete</button>
+          </td>
+        `;
             tableBody.appendChild(tr);
           });
-        };
+        }
 
-        // ---------- seed from PHP once if LS empty ----------
-        (function seedFromPhpIfEmpty() {
-          const existing = getNewborns();
-          if (existing.length) return;
-          try {
-            const phpData = seedInput?.value ? JSON.parse(seedInput.value) : [];
-            if (Array.isArray(phpData) && phpData.length) {
-              setNewborns(phpData);
+        showFormBtn.addEventListener('click', () => {
+          newbornForm.reset();
+          editingId = null;
+          toggleConditionalFields();
+          clearAllWarnings();
+          newbornModal.show();
+        });
+
+        tableBody.addEventListener('click', async (e) => {
+          if (e.target.classList.contains('edit-btn')) {
+            const id = e.target.dataset.id;
+            try {
+              const res = await fetch(`../labour-guide/get-newborn.php?id=${id}`);
+              const data = await res.json();
+              if (data && data.id) {
+                editingId = data.id;
+                newbornForm.querySelectorAll('.autosave').forEach(f => {
+                  f.value = data[f.dataset.field] ?? '';
+                });
+                toggleConditionalFields();
+                clearAllWarnings();
+                newbornModal.show();
+              } else alert('Record not found');
+            } catch (err) {
+              console.error(err);
+              alert('Error loading record');
             }
-          } catch (_) { /* ignore */ }
-        })();
+          }
 
-        // ---------- UI: show/cancel form ----------
-        showBtn.addEventListener('click', () => {
-          formTitle.textContent = 'Add Newborn Record';
-          editIndex = null;
-          clearForm();
-          formDiv.style.display = 'block';
-          showBtn.style.display = 'none';
+          if (e.target.classList.contains('delete-btn')) {
+            const id = e.target.dataset.id;
+            if (!confirm('Are you sure you want to delete this newborn record?')) return;
+            try {
+              const res = await fetch(`../labour-guide/delete_newborn.php`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id })
+              });
+              const data = await res.json();
+              if (data.status === 'success') {
+                await loadNewbornList();
+              } else {
+                alert('Failed to delete: ' + (data.message || 'Unknown error'));
+              }
+            } catch (err) {
+              console.error('Delete failed:', err);
+              alert('Error deleting record.');
+            }
+          }
         });
 
-        cancelBtn.addEventListener('click', () => {
-          formDiv.style.display = 'none';
-          showBtn.style.display = 'inline-block';
-          editIndex = null;
-        });
+        // Conditional fields toggle
+        function toggleConditionalFields() {
+          const nbStateSelect = document.getElementById("nb_state");
+          const conditionAtBirthContainer = document.getElementById("conditionAtBirthContainer");
+          const conditionAtBirthSelect = document.getElementById("condition_at_birth");
+          const deathWithin30Container = document.getElementById("deathWithin30MinContainer");
+          const deathWithin30Select = document.getElementById("death_within_30min");
 
-        // ---------- Save (add or update) ----------
-        saveBtn.addEventListener('click', () => {
-          const rec = toRecord();
-          const data = getNewborns();
+          // Stillborn
+          if (nbStateSelect.value === "2") {
+            conditionAtBirthContainer.style.display = "block";
+            deathWithin30Container.style.display = "block";
 
-          if (editIndex !== null) {
-            data[editIndex] = rec;
+            // Immediately highlight as required
+            [conditionAtBirthSelect, deathWithin30Select].forEach((el) => {
+              el.classList.add("is-invalid");
+
+              // If no warning text exists, add it
+              let warn = el.parentElement.querySelector(".inline-warning");
+              if (!warn) {
+                warn = document.createElement("div");
+                warn.className = "inline-warning text-danger mt-1";
+                warn.textContent = `${el.labels[0]?.textContent || "This field"} is required.`;
+                el.parentElement.appendChild(warn);
+              }
+            });
           } else {
-            data.push(rec);
+            // Hide + reset if not Stillborn
+            conditionAtBirthContainer.style.display = "none";
+            deathWithin30Container.style.display = "none";
+
+            [conditionAtBirthSelect, deathWithin30Select].forEach((el) => {
+              el.value = "";
+              el.classList.remove("is-invalid");
+              const warn = el.parentElement.querySelector(".inline-warning");
+              if (warn) warn.remove();
+            });
           }
 
-          setNewborns(data);
-          renderTable();
+          // Congenital logic (unchanged)
+          const congenitalSelect = document.getElementById("congenital_malformations");
+          const congenitalSpecifyContainer = document.getElementById("congenitalSpecifyContainer");
+          const congenitalSpecifyInput = document.getElementById("congenital_specify");
 
-          // keep hidden input in sync only if you still need it server-side later
-          if (seedInput) {
-            seedInput.value = JSON.stringify(data);
-            seedInput.dispatchEvent(new Event('change'));
+          if (congenitalSelect.value === "1") {
+            congenitalSpecifyContainer.style.display = "block";
+          } else {
+            congenitalSpecifyContainer.style.display = "none";
+            congenitalSpecifyInput.value = "";
+            const warn = congenitalSpecifyInput.parentElement.querySelector(".inline-warning");
+            if (warn) warn.remove();
+          }
+        }
+
+
+        nbStateSelect.addEventListener('change', toggleConditionalFields);
+        congenitalSelect.addEventListener('change', toggleConditionalFields);
+
+        function clearAllWarnings() {
+          newbornForm.querySelectorAll('.autosave').forEach(f => clearWarning(f));
+        }
+        // cleft_palate
+        const cleftPalateSelect = document.getElementById('cleft_palate');
+
+        function checkCleftPalateRequired() {
+          if (!cleftPalateSelect.value) {
+            showWarning(cleftPalateSelect, 'Cleft Palate is required.');
+          } else {
+            clearWarning(cleftPalateSelect);
+          }
+        }
+
+        newbornForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          clearAllWarnings();
+
+          let valid = true;
+
+          // Stillborn dependent fields
+          if (nbStateSelect.value === '2') {
+            if (!conditionAtBirthSelect.value) {
+              showWarning(conditionAtBirthSelect, 'Condition at Birth is required.');
+              valid = false;
+            }
+            if (!deathWithin30Select.value) {
+              showWarning(deathWithin30Select, 'Death within 30 mins is required.');
+              valid = false;
+            }
           }
 
-          clearForm();
-          formDiv.style.display = 'none';
-          showBtn.style.display = 'inline-block';
-          editIndex = null;
+          // Congenital specify
+          if (congenitalSelect.value === '1' && !congenitalSpecifyInput.value.trim()) {
+            showWarning(congenitalSpecifyInput, 'Please specify the congenital malformation.');
+            valid = false;
+          }
+
+          if (!valid) return; // Stop submission
+
+          // Collect data
+          const data = {};
+          newbornForm.querySelectorAll('.autosave').forEach(f => {
+            if (f.type === 'checkbox') data[f.dataset.field] = f.checked ? 1 : 0;
+            else data[f.dataset.field] = f.value || null;
+          });
+          data.patient_id = patientId;
+
+          const payload = {
+            action: editingId ? 'update_record' : 'save_new_record',
+            data,
+            ...(editingId && { id: editingId })
+          };
+
+          saveBtn.disabled = true;
+          try {
+            const res = await fetch('../labour-guide/save_newborn.php', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            const result = await res.json();
+            if (result.status === 'success') {
+              newbornModal.hide();
+              newbornForm.reset();
+              editingId = null;
+              toggleConditionalFields();
+              await loadNewbornList();
+            } else {
+              alert('Error saving newborn: ' + (result.message || 'Unknown'));
+            }
+          } catch (err) {
+            console.error('Failed to save newborn:', err);
+            alert('Failed to save newborn.');
+          } finally {
+            saveBtn.disabled = false;
+          }
         });
 
-        // ---------- conditionals ----------
-        function toggleStillborn() {
-          if (!f.nb_state) return;
-          const isStillborn = f.nb_state.value === 'stillborn';
-          if (conditionContainer) conditionContainer.style.display = isStillborn ? 'block' : 'none';
-          if (deathContainer) deathContainer.style.display = isStillborn ? 'block' : 'none';
-          if (!isStillborn) {
-            if (f.condition_at_birth) f.condition_at_birth.value = '';
-            if (f.death_within_30min) f.death_within_30min.value = '';
+        toggleConditionalFields();
+        loadNewbornList();
+        // --- Height & Weight validation ---
+        // 🔧 Attach delegated blur validation once globally
+        document.addEventListener('blur', (e) => {
+          const target = e.target;
+          if (target.id === 'height' || target.id === 'weight') {
+            const isHeight = target.id === 'height';
+            const val = parseFloat(target.value);
+            const help = document.getElementById(isHeight ? 'heightHelp' : 'weightHelp');
+
+            if (!help) return;
+
+            if (!val) {
+              help.textContent = isHeight
+                ? 'Typical newborn height: 45–55 cm'
+                : 'Typical newborn weight: 2500–4000 g';
+              help.classList.remove('text-danger', 'text-success');
+              target.classList.remove('is-invalid', 'is-valid');
+            } else if (isHeight && (val < 30 || val > 65)) {
+              help.textContent =
+                val < 30
+                  ? '⚠️ Too low — check if entered correctly (cm).'
+                  : '⚠️ Too high — verify height (cm).';
+              help.classList.add('text-danger');
+              help.classList.remove('text-success');
+              target.classList.add('is-invalid');
+              target.classList.remove('is-valid');
+            } else if (!isHeight && (val < 1500 || val > 6000)) {
+              help.textContent =
+                val < 1500
+                  ? '⚠️ Too low — normal range 2500–4000 g.'
+                  : '⚠️ Too high — check units (grams).';
+              help.classList.add('text-danger');
+              help.classList.remove('text-success');
+              target.classList.add('is-invalid');
+              target.classList.remove('is-valid');
+            } else {
+              help.textContent = isHeight
+                ? `✅ Height recorded: ${val} cm (normal range)`
+                : `✅ Weight recorded: ${val} g (normal range)`;
+              help.classList.add('text-success');
+              help.classList.remove('text-danger');
+              target.classList.add('is-valid');
+              target.classList.remove('is-invalid');
+            }
           }
-        }
-        function toggleCongenitalSpecify() {
-          if (!congenitalSelect || !congenitalSpecifyContainer) return;
-          const show = congenitalSelect.value === 'yes';
-          congenitalSpecifyContainer.style.display = show ? 'block' : 'none';
-          if (!show && f.congenital_specify) f.congenital_specify.value = '';
-        }
+        }, true); // <-- useCapture = true ensures blur bubbles
 
-        if (f.nb_state) f.nb_state.addEventListener('change', toggleStillborn);
-        if (congenitalSelect) congenitalSelect.addEventListener('change', toggleCongenitalSpecify);
 
-        // ---------- initial render ----------
-        renderTable();
-        toggleStillborn();
-        toggleCongenitalSpecify();
+
       });
     </script>
+
 
 
   </div>
@@ -630,7 +665,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
       </table>
 
       <button type="button" class="add-row-btn btn btn-sm btn-primary mt-2">
-        Add Row
+        Add Row-1
       </button>
     </div>
 
@@ -752,6 +787,9 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
         toggleHivExtraFields();
       });
     </script>
+    <!-- height and weight for the newborn -->
+
+
 
   </div>
   <div class="card mb-4">
@@ -845,9 +883,10 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 
         <!-- Type of Health Insurance -->
         <div class="col-md-6">
+          <!--  (<?= htmlspecialchars($data['insurance']) . ' : ' . htmlspecialchars($data['insurance_code']) ?>) -->
           <label class="form-label">Type of Health Insurance</label>
           <input type="text" class="form-control autosave" data-field="health_insurance_type"
-            name="health_insurance_type" value="<?= htmlspecialchars($labor['health_insurance_type'] ?? '') ?>">
+            name="health_insurance_type" value="<?= htmlspecialchars($data['insurance'] ?? '') ?>" readonly>
         </div>
 
         <!-- Specify Family Planning Method -->
@@ -912,7 +951,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
                 <tr>
                   <td>
                     <input type="number" class="form-control autosave" data-field="postpartum_no"
-                      value="<?= htmlspecialchars($record['postpartum_no'] ?? '') ?>" step="1" min="0" />
+                      value="<?= htmlspecialchars($record['postpartum_no'] ?? '') ?>" step="1" min="2" />
                   </td>
                   <td>
                     <input type="date" class="form-control autosave" data-field="postpartum_done_on"
@@ -956,7 +995,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
               <tr>
                 <td>
                   <input type="number" class="form-control autosave" data-field="postpartum_no"
-                    value="<?= htmlspecialchars($labor['postpartum_no'] ?? '') ?>" step="1" min="0" />
+                    value="<?= htmlspecialchars($labor['postpartum_no'] ?? '') ?>" step="1" min="2" />
                 </td>
                 <td>
                   <input type="date" class="form-control autosave" data-field="postpartum_done_on"
@@ -1000,7 +1039,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
             <?php endif; ?>
           </tbody>
         </table>
-        <button class="add-row-btn" onclick="addRow('Table3')">Add Row</button>
+        <button class="add-row-btn" onclick="addRow('Table3')">Add Row-2</button>
       </div>
     </div>
     <div class="card-body">
@@ -1026,7 +1065,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
             </thead>
             <tbody></tbody>
           </table>
-          <button class="add-row-btn btn btn-primary mt-2">Add Row</button>
+          <button class="add-row-btn btn btn-primary mt-2">Add Row-3</button>
         </div>
 
       </div>
@@ -1039,7 +1078,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
       const specifyContainer = document.getElementById('insurance_specify_container');
 
       function toggleSpecify() {
-        if (familyPlanningSelect.value === 'yes') {
+        if (familyPlanningSelect.value === '1') {
           specifyContainer.style.display = 'block';
         } else {
           specifyContainer.style.display = 'none';
@@ -1059,13 +1098,23 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 
         if (stateValue == '2') { // Stillborn selected
           $('#conditionAtBirthContainer').show();
+          $('#deathWithin30MinContainer').show();
+
+          // Make both required
+          $('#condition_at_birth').prop('required', true);
+          $('#death_within_30min').prop('required', true);
         } else {
           $('#conditionAtBirthContainer').hide();
+          $('#deathWithin30MinContainer').hide();
+
+          // Remove required when hidden
+          $('#condition_at_birth').prop('required', false);
+          $('#death_within_30min').prop('required', false);
         }
       });
     });
-
   </script>
+
 </body>
 
 
@@ -1246,7 +1295,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
         <select class="form-control" data-field="paleur_conjoctive">
           <option value="">-- Select --</option>
           <option value="1" ${record?.paleur_conjoctive == 1 ? 'selected' : ''}>yes</option>
-          <option value="0" ${record?.paleur_conjoctive == 0 ? 'selected' : ''}>no</option>
+          <option value="2" ${record?.paleur_conjoctive == 0 ? 'selected' : ''}>no</option>
         </select>
       </td>
       <td><input type="text" class="form-control" data-field="pertes" value="${record?.pertes || ''}"></td>

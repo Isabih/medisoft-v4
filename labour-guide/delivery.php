@@ -18,7 +18,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
     <div class="card-body">
       <div class="row g-3" id="laborDeliveryForm">
 
-        <!-- Hidden Fields -->
+        <!-- Hidden -->
         <input type="hidden" id="patient_id" value="<?= htmlspecialchars($patient_id) ?>">
 
         <!-- SECTION 1: General Labor Information -->
@@ -76,14 +76,15 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
             <option value="1" <?= ($labor['indaction_labor'] ?? '') == '1' ? 'selected' : '' ?>>Yes</option>
             <option value="2" <?= ($labor['indaction_labor'] ?? '') == '2' ? 'selected' : '' ?>>No</option>
           </select>
-        </div>
 
-        <div id="induction_specify_container" class="col-md-6 mt-2"
-          style="display:<?= !empty($labor['induction_specify']) ? 'block' : 'none' ?>;">
-          <label class="form-label">Specify Induction Method</label>
-          <input type="text" class="form-control autosave" name="induction_specify" data-field="induction_specify"
-            placeholder="e.g. Oxytocin, Foley catheter, Misoprostol"
-            value="<?= htmlspecialchars($labor['induction_specify'] ?? '') ?>">
+          <!-- Specify appears below -->
+          <div id="induction_specify_container" class="mt-2"
+            style="display:<?= !empty($labor['induction_specify']) ? 'block' : 'none' ?>;">
+            <label class="form-label">Specify Induction Method</label>
+            <input type="text" class="form-control autosave" name="induction_specify" data-field="induction_specify"
+              placeholder="e.g. Oxytocin, Foley catheter, Misoprostol"
+              value="<?= htmlspecialchars($labor['induction_specify'] ?? '') ?>">
+          </div>
         </div>
 
         <div class="col-md-6">
@@ -96,16 +97,15 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
             <option value="Other" <?= ($labor['qualification_provider'] ?? '') == 'Other' ? 'selected' : '' ?>>Other
             </option>
           </select>
+
+          <div id="provider_other_container" class="mt-2"
+            style="display:<?= ($labor['qualification_provider'] ?? '') == 'Other' ? 'block' : 'none' ?>;">
+            <label class="form-label">Specify Provider</label>
+            <input type="text" class="form-control autosave" name="provider_other" data-field="provider_other"
+              placeholder="Please specify provider" value="<?= htmlspecialchars($labor['provider_other'] ?? '') ?>">
+          </div>
         </div>
 
-        <div id="provider_other_container" class="col-md-6 mt-2"
-          style="display:<?= ($labor['qualification_provider'] ?? '') == 'Other' ? 'block' : 'none' ?>;">
-          <label class="form-label">Specify Provider</label>
-          <input type="text" class="form-control autosave" name="provider_other" data-field="provider_other"
-            placeholder="Please specify provider" value="<?= htmlspecialchars($labor['provider_other'] ?? '') ?>">
-        </div>
-
-        <!-- SECTION 3: Delivery Mode and Location -->
         <div class="col-md-6">
           <label for="mode_delivery" class="form-label">Mode of delivery</label>
           <select class="form-control autosave" id="mode_delivery" data-field="mode_delivery">
@@ -149,22 +149,22 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
             <option value="2" <?= ($labor['late_postpartum_mother'] ?? '') == '2' ? 'selected' : '' ?>>Retained Placenta /
               membranes</option>
             <option value="3" <?= ($labor['late_postpartum_mother'] ?? '') == '3' ? 'selected' : '' ?>>Genital tract trauma
-              (lacerations, rupture, hematoma)</option>
+            </option>
             <option value="4" <?= ($labor['late_postpartum_mother'] ?? '') == '4' ? 'selected' : '' ?>>Infection / Sepsis
             </option>
             <option value="5" <?= ($labor['late_postpartum_mother'] ?? '') == '5' ? 'selected' : '' ?>>Hypertensive
-              Disorders (Preeclampsia, Eclampsia)</option>
+              Disorders</option>
             <option value="6" <?= ($labor['late_postpartum_mother'] ?? '') == '6' ? 'selected' : '' ?>>Shock</option>
             <option value="7" <?= ($labor['late_postpartum_mother'] ?? '') == '7' ? 'selected' : '' ?>>Other</option>
           </select>
-        </div>
 
-        <div class="col-md-6" id="specify_mother_complications_container"
-          style="display:<?= ($labor['late_postpartum_mother'] ?? '') == '7' ? 'block' : 'none' ?>;">
-          <label class="form-label">Specify Mother Complications</label>
-          <textarea class="form-control autosave" name="specify_mother_complications"
-            data-field="specify_mother_complications"
-            rows="3"><?= htmlspecialchars($labor['specify_mother_complications'] ?? '') ?></textarea>
+          <div id="specify_mother_complications_container" class="mt-2"
+            style="display:<?= ($labor['late_postpartum_mother'] ?? '') == '7' ? 'block' : 'none' ?>;">
+            <label class="form-label">Specify Mother Complications</label>
+            <textarea class="form-control autosave" name="specify_mother_complications"
+              data-field="specify_mother_complications"
+              rows="3"><?= htmlspecialchars($labor['specify_mother_complications'] ?? '') ?></textarea>
+          </div>
         </div>
 
         <div class="col-md-6">
@@ -191,13 +191,14 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
             }
             ?>
           </select>
-        </div>
 
-        <div class="col-md-6" id="specify_newborn_complications_container"
-          style="display:<?= ($labor['complication_newborn'] ?? '') == '11' ? 'block' : 'none' ?>;">
-          <label class="form-label">Specify Newborn Complications</label>
-          <textarea class="form-control autosave" name="specify_newborn_complications" data-field="specify_complication"
-            rows="3"><?= htmlspecialchars($labor['specify_complication'] ?? '') ?></textarea>
+          <div id="specify_newborn_complications_container" class="mt-2"
+            style="display:<?= ($labor['complication_newborn'] ?? '') == '11' ? 'block' : 'none' ?>;">
+            <label class="form-label">Specify Newborn Complications</label>
+            <textarea class="form-control autosave" name="specify_newborn_complications"
+              data-field="specify_complication"
+              rows="3"><?= htmlspecialchars($labor['specify_complication'] ?? '') ?></textarea>
+          </div>
         </div>
 
         <!-- SECTION 5: Term Delivery -->
@@ -209,14 +210,14 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
             <option value="2" <?= ($labor['term_delivery'] ?? '') == '2' ? 'selected' : '' ?>>No</option>
             <option value="Unknown" <?= ($labor['term_delivery'] ?? '') == 'Unknown' ? 'selected' : '' ?>>Unknown</option>
           </select>
-        </div>
 
-        <div class="col-md-6 mt-2" id="noTermReasonContainer"
-          style="display:<?= ($labor['term_delivery'] ?? '') == '2' ? 'block' : 'none' ?>;">
-          <label for="no_term" class="form-label">If not, age of pregnancy (weeks)</label>
-          <input type="number" class="form-control autosave" id="no_term" data-field="age_pregnancy"
-            placeholder="Enter age of pregnancy in weeks" min="0" max="45"
-            value="<?= htmlspecialchars($labor['age_pregnancy'] ?? '') ?>">
+          <div class="mt-2" id="noTermReasonContainer"
+            style="display:<?= ($labor['term_delivery'] ?? '') == '2' ? 'block' : 'none' ?>;">
+            <label for="no_term" class="form-label">If not, age of pregnancy (weeks)</label>
+            <input type="number" class="form-control autosave" id="no_term" data-field="age_pregnancy"
+              placeholder="Enter age of pregnancy in weeks" min="0" max="45"
+              value="<?= htmlspecialchars($labor['age_pregnancy'] ?? '') ?>">
+          </div>
         </div>
 
         <!-- SECTION 6: Post-Delivery Care -->
@@ -251,6 +252,8 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
     </div>
 
 
+
+
   </div>
 
   <!-- Delivery Outcome -->
@@ -261,7 +264,6 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 
     <div class="card-body">
       <div class="row g-3">
-
         <!-- Maternal Outcome -->
         <div class="col-md-6">
           <label for="maternal_outcome" class="form-label">Maternal Outcome</label>
@@ -271,6 +273,15 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
             <option value="2" <?= ($labor['maternal_outcome'] ?? '') == '2' ? 'selected' : '' ?>>Bad</option>
             <option value="3" <?= ($labor['maternal_outcome'] ?? '') == '3' ? 'selected' : '' ?>>Death</option>
           </select>
+
+          <!-- Appears only when "Death" is chosen -->
+          <div id="maternal_death_cause_container" class="mt-2"
+            style="display:<?= ($labor['maternal_outcome'] ?? '') == '3' ? 'block' : 'none' ?>;">
+            <label for="maternal_death_cause" class="form-label">Specify Cause of Death</label>
+            <input type="text" class="form-control autosave" id="maternal_death_cause" name="maternal_death_cause"
+              data-field="maternal_death_cause" placeholder="e.g. Hemorrhage, Eclampsia, Sepsis"
+              value="<?= htmlspecialchars($labor['maternal_death_cause'] ?? '') ?>">
+          </div>
         </div>
 
       </div>
@@ -301,14 +312,14 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
             <option value="4" <?= ($labor['uterotonic_3stage'] ?? '') == '4' ? 'selected' : '' ?>>None</option>
             <option value="Others" <?= ($labor['uterotonic_3stage'] ?? '') == 'Others' ? 'selected' : '' ?>>Others</option>
           </select>
-        </div>
 
-        <!-- Specify Other Uterotonics -->
-        <div id="uterotonicsOthersContainer" class="col-md-6 mt-2"
-          style="display:<?= ($labor['uterotonic_3stage'] ?? '') == 'Others' ? 'block' : 'none' ?>;">
-          <label for="uterotonics_others" class="form-label">Please specify others</label>
-          <textarea id="uterotonics_others" class="form-control autosave" data-field="uterotonics_others"
-            rows="2"><?= htmlspecialchars($labor['uterotonics_others'] ?? '') ?></textarea>
+          <!-- Specify Others -->
+          <div id="uterotonicsOthersContainer" class="col-12 mt-2"
+            style="display:<?= ($labor['uterotonic_3stage'] ?? '') == 'Others' ? 'block' : 'none' ?>;">
+            <label for="uterotonics_others" class="form-label">Please specify others</label>
+            <textarea id="uterotonics_others" class="form-control autosave" data-field="uterotonics_others"
+              rows="2"><?= htmlspecialchars($labor['uterotonics_others'] ?? '') ?></textarea>
+          </div>
         </div>
 
         <!-- Placenta Delivery -->
@@ -320,9 +331,35 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
             <option value="2" <?= ($labor['placenta_delivery'] ?? '') == '2' ? 'selected' : '' ?>>Assisted</option>
             <option value="3" <?= ($labor['placenta_delivery'] ?? '') == '3' ? 'selected' : '' ?>>Manually removed</option>
           </select>
+
+          <!-- Date and Time of Placenta Delivery -->
+          <div id="placenta_time_container" class="col-12 mt-2"
+            style="display:<?= !empty($labor['placenta_delivery']) ? 'block' : 'none' ?>;">
+            <label for="placenta_delivery_time" class="form-label">Date and Time of Placenta Delivery</label>
+            <input type="datetime-local" class="form-control autosave" id="placenta_delivery_time"
+              name="placenta_delivery_time" data-field="placenta_delivery_time"
+              value="<?= !empty($labor['placenta_delivery_time']) ? date('Y-m-d\TH:i', strtotime($labor['placenta_delivery_time'])) : '' ?>">
+          </div>
         </div>
 
         <!-- Calibrated Drapes -->
+        <div class="col-md-6">
+          <label for="calibrated_drapes" class="form-label">Calibrated Drapes Used to Assess Bleeding</label>
+          <select id="calibrated_drapes" class="form-control autosave" data-field="calibrated_drapes">
+            <option value="">-- Select --</option>
+            <option value="1" <?= ($labor['calibrated_drapes'] ?? '') == '1' ? 'selected' : '' ?>>Yes</option>
+            <option value="2" <?= ($labor['calibrated_drapes'] ?? '') == '2' ? 'selected' : '' ?>>No</option>
+          </select>
+
+          <!-- Quantity of Blood Loss appears below -->
+          <div id="blood_loss_container" class="col-12 mt-2"
+            style="display:<?= !empty($labor['blood_loss_quantity']) ? 'block' : 'none' ?>;">
+            <label for="blood_loss_quantity" class="form-label">Quantity of Blood Loss (ml)</label>
+            <input type="number" id="blood_loss_quantity" class="form-control autosave" data-field="blood_loss_quantity"
+              placeholder="Enter quantity in mL" min="0" step="1"
+              value="<?= htmlspecialchars($labor['blood_loss_quantity'] ?? '') ?>">
+          </div>
+        </div>
         <div class="col-md-6">
           <label for="calibrated_drapes" class="form-label">Calibrated Drapes Used to Assess Bleeding</label>
           <select id="calibrated_drapes" class="form-control autosave" data-field="calibrated_drapes">
@@ -364,14 +401,14 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
             <option value="4" <?= ($labor['cause_pph'] ?? '') == '4' ? 'selected' : '' ?>>Coagulopathy</option>
             <option value="5" <?= ($labor['cause_pph'] ?? '') == '5' ? 'selected' : '' ?>>Other</option>
           </select>
-        </div>
 
-        <!-- Specify Other Cause -->
-        <div id="pph_cause_other_container" class="col-md-6 mt-2"
-          style="display:<?= ($labor['cause_pph'] ?? '') == '5' ? 'block' : 'none' ?>;">
-          <label for="pph_cause_other" class="form-label">Specify Other Cause</label>
-          <textarea id="pph_cause_other" class="form-control autosave" data-field="other_cause" rows="3"
-            placeholder="Describe the other cause of PPH"><?= htmlspecialchars($labor['other_cause'] ?? '') ?></textarea>
+          <!-- Specify Other Cause -->
+          <div id="pph_cause_other_container" class="col-12 mt-2"
+            style="display:<?= ($labor['cause_pph'] ?? '') == '5' ? 'block' : 'none' ?>;">
+            <label for="pph_cause_other" class="form-label">Specify Other Cause</label>
+            <textarea id="pph_cause_other" class="form-control autosave" data-field="other_cause" rows="3"
+              placeholder="Describe the other cause of PPH"><?= htmlspecialchars($labor['other_cause'] ?? '') ?></textarea>
+          </div>
         </div>
 
         <!-- Management Given -->
@@ -402,6 +439,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
         </div>
 
       </div>
+
     </div>
   </div>
 
@@ -563,6 +601,36 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
       toggleOther(); // initialize on load
     });
   </script>
+  <!-- death cause -->
+  <script>
+    document.getElementById('maternal_outcome').addEventListener('change', function () {
+      const causeContainer = document.getElementById('maternal_death_cause_container');
+      if (this.value === '3') {
+        causeContainer.style.display = 'block';
+      } else {
+        causeContainer.style.display = 'none';
+      }
+    });
+
+    // Optional: trigger once on load (handles pre-selected Death case)
+    document.getElementById('maternal_outcome').dispatchEvent(new Event('change'));
+  </script>
+  <!-- show time of delivery -->
+  <script>
+    document.getElementById('placenta_delivery').addEventListener('change', function () {
+      const timeContainer = document.getElementById('placenta_time_container');
+      if (this.value !== '') {
+        timeContainer.style.display = 'block';
+      } else {
+        timeContainer.style.display = 'none';
+      }
+    });
+
+    // Run once on load (in case value already selected)
+    document.getElementById('placenta_delivery').dispatchEvent(new Event('change'));
+  </script>
+
+
 
 
 
@@ -580,8 +648,8 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
         triggerValues.includes(select.value) ? 'block' : 'none';
     }
 
-    induction?.addEventListener('change', () => toggleField(induction, 'induction_specify_container', ['1']));
-    provider?.addEventListener('change', () => toggleField(provider, 'provider_other_container', ['Other']));
+
+    // provider?.addEventListener('change', () => toggleField(provider, 'provider_other_container', ['Other']));
     termDelivery?.addEventListener('change', () => toggleField(termDelivery, 'noTermReasonContainer', ['2']));
     postpartumMother?.addEventListener('change', () => toggleField(postpartumMother, 'specify_mother_complications_container', ['7']));
     newbornComplications?.addEventListener('change', () => toggleField(newbornComplications, 'specify_newborn_complications_container', ['11']));
@@ -786,25 +854,40 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
     });
   });
 </script>
+<!-- provider -->
 <script>
   document.addEventListener('DOMContentLoaded', function () {
-    const inductionSelect = document.querySelector('select[name="induction"]');
-    const specifyContainer = document.getElementById('induction_specify_container');
-    const specifyInput = specifyContainer?.querySelector('input[name="induction_specify"]');
+    const providerSelect = document.querySelector('select#provider');
+    const providerOtherContainer = document.getElementById('provider_other_container');
+    const providerOtherInput = providerOtherContainer?.querySelector('input[name="provider_other"]');
 
-    function toggleInductionSpecify() {
-      if (inductionSelect && inductionSelect.value === 'yes') {
-        specifyContainer.style.display = 'block';
+    function toggleProviderOther() {
+      if (providerSelect && providerSelect.value === 'Other') {
+        providerOtherContainer.style.display = 'block';
       } else {
-        specifyContainer.style.display = 'none';
-        if (specifyInput) specifyInput.value = ''; // clear when hidden
+        providerOtherContainer.style.display = 'none';
+        if (providerOtherInput) providerOtherInput.value = ''; // clear input when hidden
       }
     }
 
-    if (inductionSelect && specifyContainer) {
-      inductionSelect.addEventListener('change', toggleInductionSpecify);
-      toggleInductionSpecify(); // run once on load for prefilled data
+    if (providerSelect && providerOtherContainer) {
+      providerSelect.addEventListener('change', toggleProviderOther);
+      toggleProviderOther(); // run once on load for prefilled data
     }
   });
+</script>
+
+<script>
+  document.getElementById('induction').addEventListener('change', function () {
+    const specifyContainer = document.getElementById('induction_specify_container');
+    if (this.value === '1') {
+      specifyContainer.style.display = 'block';
+    } else {
+      specifyContainer.style.display = 'none';
+    }
+  });
+
+  // Optional: trigger once on page load to handle pre-selected values
+  document.getElementById('induction').dispatchEvent(new Event('change'));
 </script>
 <!--  -->

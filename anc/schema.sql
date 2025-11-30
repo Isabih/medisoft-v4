@@ -36,7 +36,8 @@ CREATE TABLE IF NOT EXISTS anc_consultation (
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (patient_id) REFERENCES patients(patient_id)
 );
-CREATE INDEX IF NOT EXISTS idx_anc_consultation_patient_date ON anc_consultation(patient_id, visit_date);
+-- Simple, fully compatible version
+CREATE INDEX idx_anc_consultation_patient_date ON anc_consultation(patient_id, visit_date);
 
 CREATE TABLE IF NOT EXISTS anc_general_info (
   anc_general_info_id INT AUTO_INCREMENT PRIMARY KEY,

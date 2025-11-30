@@ -1,4 +1,32 @@
 {
   "mayank1513.trello-kanban.Workspace.filePath": ".tkb",
-  "postman.settings.dotenv-detection-notification-visibility": false
+  "postman.settings.dotenv-detection-notification-visibility": false,
+  "sqltools.connections": [
+    {
+      "ssh": "Disabled",
+      "previewLimit": 50,
+      "server": "104.251.216.154",
+      "port": 5432,
+      "askForPassword": true,
+      "driver": "PostgreSQL",
+      "username": "postgres",
+      "database": "medisoft_db",
+      "name": "dynasoft"
+    },
+    {
+      "mysqlOptions": {
+        "authProtocol": "default",
+        "enableSsl": "Disabled"
+      },
+      "ssh": "Disabled",
+      "previewLimit": 50,
+      "server": "localhost",
+      "port": 3306,
+      "driver": "MySQL",
+      "name": "medisoft",
+      "database": "remera",
+      "username": "root",
+      "askForPassword": true
+    }
+  ]
 }

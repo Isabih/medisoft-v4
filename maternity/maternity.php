@@ -166,7 +166,52 @@ include 'php/fun-opd.php';
               <button class="btn btn-info position-relative m-2" data-bs-toggle="modal"
                 data-bs-target="#drsNoteModal">Dr's Note</button>
               <button class="btn btn-info position-relative m-2">Edit</button>
-              <button class="btn btn-warning position-relative m-2">Complete</button>
+             
+<form action="../app/views/complete_token.php" method="post" onsubmit="turnGreen(this)">
+  <input type="hidden" name="client_id" value="<?= $code ?>">
+  <input type="hidden" name="date" value="<?= $date ?>">
+  <input type="hidden" name="service" value="<?= $service ?>">
+
+  <button 
+    type="submit" 
+    name="completed" 
+    class="btn btn-warning position-relative m-2"
+    id="completeBtn_<?= $code ?>_<?= $date ?>_<?= $service ?>"
+  >
+    Complete
+  </button>
+</form>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const btnId = "completeBtn_<?= $code ?>_<?= $date ?>_<?= $service ?>";
+  const button = document.getElementById(btnId);
+  const urlParams = new URLSearchParams(window.location.search);
+
+  // If already marked as completed in localStorage
+  if (localStorage.getItem(btnId) === "completed") {
+    markButtonCompleted(button);
+  }
+
+  // If redirected with ?completed=1, mark it now
+  if (urlParams.get("completed") === "0") {
+    markButtonCompleted(button);
+    localStorage.setItem(btnId, "completed");
+  }
+});
+
+function markButtonCompleted(button) {
+  if (!button) return;
+  button.classList.remove("btn-warning");
+  button.classList.add("btn-success");
+  button.textContent = "Completed";
+  // button.disabled = true; // optional
+}
+
+function turnGreen(form) {
+  // Do nothing visually here — only change after successful PHP redirect
+}
+</script>
             </div>
           </div>
         </div>
@@ -210,17 +255,12 @@ include 'php/fun-opd.php';
                 type="button" role="tab" aria-controls="v-postnatals" aria-selected="false">
                 Postnatal Consultation
               </button>
-              <!--progress Note-->
-              <button class="nav-link mb-1" id="v-pronote-tab" data-bs-toggle="pill" data-bs-target="#v-pronote"
-                type="button" role="tab" aria-controls="v-pronote" aria-selected="false">
-                progress Note
-              </button>
+
 
               <button class="nav-link mb-1" id="v-discharge-tab" data-bs-toggle="pill" data-bs-target="#v-discharge"
                 type="button" role="tab" aria-controls="v-discharge" aria-selected="false">
                 Discharge
               </button>
-
 
               <div id="fpFeedFeedback" class="mini-feedback mt-2"></div>
             </div>
@@ -270,10 +310,6 @@ include 'php/fun-opd.php';
               <div class="tab-pane fade" id="v-postnatal" role="tabpanel" aria-labelledby="v-postnatal-tab"
                 style="height: auto;">
                 <section class="questions"><?php include '../labour-guide/postnatal.php' ?></section>
-              </div>
-              <div class="tab-pane fade" id="v-pronote" role="tabpanel" aria-labelledby="v-pronote-tab"
-                style="height: auto;">
-                <section class="questions"><?php include '../labour-guide/progress_note.php' ?></section>
               </div>
               <div class="border border-danger mt-5 shadow rounded">
                 <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
@@ -363,11 +399,11 @@ include 'php/fun-opd.php';
 
     const saveField = async (field, value) => {
       if (!patientId) {
-        console.warn("🚨 Cannot save3: patient ID is missing.");
+        console.warn("🚨 Cannot save: patient ID is missing.");
         return;
       }
 
-      console.log(`💾 Savingttt: ${field} =`, value);
+      console.log(`💾 Saving: ${field} =`, value);
 
       try {
         const response = await fetch(ENDPOINT, {
@@ -472,281 +508,190 @@ include 'php/fun-opd.php';
 </script>
 <!-- hospitalization -->
 <script>
-  function bindAutosaveListeners() {
+ function bindAutosaveListeners() {
+  document.querySelectorAll('.autosave').forEach(input => {
+    if (!input.dataset.bound) {
+      input.dataset.bound = "true"; // prevent re-binding
+
+      input.addEventListener('blur', function () {
+        const field = this.dataset.field;
+        const value = this.value.trim();
+        if (!field || value === '') return;
+
+        const patientId = document.getElementById('patient_id')?.value;
+        if (!patientId) return;
+
+        fetch('../labour-guide/save_field_maternity.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ patient_id: patientId, field, value })
+        }).then(res => res.json())
+          .then(data => {
+            if (data.ok) {
+              console.log(`✅ Saved ${field}: ${value}`);
+            } else {
+              console.error(`❌ Failed to save ${field}:`, data.error);
+            }
+          }).catch(err => {
+            console.error('🚨 Error during autosave:', err);
+          });
+      });
+    }
+  });
+}
+
+// Bind on page load
+document.addEventListener('DOMContentLoaded', () => {
+  bindAutosaveListeners();
+  updateTableJsonFields();
+});
+
+</script>
+<script>
+  function updateLaborJsonInput() {
+    const data = {};
+    document.querySelectorAll('[data-field]:not(.autosave)').forEach(input => {
+      const field = input.getAttribute('data-field');
+      if (field) data[field] = input.value.trim();
+    });
+
+    const hiddenInput = document.getElementById('labor_and_delivery_json');
+    if (hiddenInput) {
+      hiddenInput.value = JSON.stringify(data);
+      hiddenInput.dispatchEvent(new Event('blur')); // Trigger autosave
+    }
+  }
+
+  document.querySelectorAll('[data-field]:not(.autosave)').forEach(input => {
+    input.addEventListener('input', updateLaborJsonInput);
+  });
+
+  document.addEventListener('DOMContentLoaded', updateLaborJsonInput);
+</script>
+<!-- newborn -->
+<script>
+  // Debounce helper
+  function debounce(func, wait) {
+    let timeout;
+    return function (...args) {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => func.apply(this, args), wait);
+    };
+  }
+
+  // Save form data locally and send to server
+  function saveFormData() {
+    const data = {};
+
     document.querySelectorAll('.autosave').forEach(input => {
-      if (!input.dataset.bound) {
-        input.dataset.bound = "true"; // prevent re-binding
+      const tableRow = input.closest('tr');
+      const table = input.closest('table');
 
-        input.addEventListener('blur', function () {
-          const field = this.dataset.field;
-          const value = this.value.trim();
-          if (!field || value === '') return;
-
-          const patientId = document.getElementById('patient_id')?.value;
-          if (!patientId) return;
-
-          fetch('../labour-guide/save_field_maternity.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ patient_id: patientId, field, value })
-          }).then(res => res.json())
-            .then(data => {
-              if (data.ok) {
-                console.log(`✅ Saved ${field}: ${value}`);
-              } else {
-                console.error(`❌ Failed to save ${field}:`, data.error);
-              }
-            }).catch(err => {
-              console.error('🚨 Error during autosave:', err);
-            });
-        });
+      if (table && table.id) {
+        // If input inside a table, group data by table id and row index
+        if (!data[table.id]) data[table.id] = [];
+        const rowIndex = Array.from(table.tBodies[0].rows).indexOf(tableRow);
+        if (!data[table.id][rowIndex]) data[table.id][rowIndex] = {};
+        data[table.id][rowIndex][input.getAttribute('data-field')] = input.value;
+      } else {
+        // Regular inputs outside tables
+        data[input.getAttribute('data-field')] = input.value;
       }
+    });
+
+    // Save to localStorage
+    localStorage.setItem('maternity_form_data', JSON.stringify(data));
+    console.log('Autosaved locally:', data);
+
+    // Send to server
+    saveToServer(data);
+  }
+
+  function saveToServer(data) {
+    fetch('../labour-guide/save_field_maternity.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    })
+      .then(res => res.json())
+      .then(response => {
+        console.log('Saved to server:', response);
+      })
+      .catch(err => {
+        console.error('Save error:', err);
+      });
+  }
+
+  // Debounced version to avoid excessive server calls
+  const debouncedSaves = debounce(saveFormData, 500);
+
+  // Attach autosave listeners to inputs/selects with .autosave class
+  function attachAutosaveListeners() {
+    document.querySelectorAll('.autosave').forEach(input => {
+      input.removeEventListener('input', debouncedSaves); // avoid duplicates
+      input.addEventListener('input', debouncedSaves);
     });
   }
 
-  // Bind on page load
+  // On page load, attach listeners
   document.addEventListener('DOMContentLoaded', () => {
-    bindAutosaveListeners();
-    updateTableJsonFields();
+    attachAutosaveListeners();
   });
 
-</script>
+  // Debounce function to limit how often save triggers
+  function debounce(fn, delay) {
+    let timeout;
+    return function (...args) {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => fn.apply(this, args), delay);
+    };
+  }
 
-<!-- newborn -->
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const showFormBtn = document.getElementById('showNewbornFormBtn');
-    const formCard = document.getElementById('newbornAddForm');
-    const saveBtn = document.getElementById('saveNewbornRecordBtn');
-    const cancelBtn = document.getElementById('cancelNewbornFormBtn');
-    const tableBody = document.getElementById('newbornTableBody');
-    const patientId = document.getElementById('patient_id').value.trim();
-    let editingId = null; // Track record being edited
-
-    // --- Load newborn records ---
-    async function loadNewborns() {
-      if (!patientId) return;
-
-      try {
-        const res = await fetch(`../labour-guide/fetch_newborns.php?patient_id=${patientId}`);
-        const data = await res.json();
-
-        if (data.status === 'success') {
-          tableBody.innerHTML = '';
-
-          data.data.forEach((nb, i) => {
-            // Map numeric values to text if needed
-            const sexText = nb.newborn_sex_text ?? (nb.newborn_sex == 1 ? 'Female' : nb.newborn_sex == 2 ? 'Male' : '');
-            const stateText = nb.newborn_state_text ?? (nb.newborn_state == 1 ? 'Alive' : nb.newborn_state == 2 ? 'Stillborn' : '');
-
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-          <td>${i + 1}</td>
-          <td>${nb.newborn_names || ''}</td>
-          <td>${sexText}</td>
-          <td>${stateText}</td>
-          <td>${nb.newborn_height_cm || ''}</td>
-          <td>${nb.newborn_weight_kg || ''}</td>
-          <td>
-            <button class="btn btn-sm btn-warning edit-btn" data-id="${nb.id}">Edit</button>
-            <button class="btn btn-sm btn-danger delete-btn" data-id="${nb.id}">Delete</button>
-          </td>
-        `;
-            tableBody.appendChild(tr);
-          });
-
-          attachRowActions();
-        }
-      } catch (err) {
-        console.error('Error loading newborns:', err);
-      }
-    }
-
-
-
-    // --- Attach edit/delete button actions ---
-    function attachRowActions() {
-      tableBody.querySelectorAll('.edit-btn').forEach(btn =>
-        btn.addEventListener('click', () => editRecord(btn.dataset.id))
-      );
-      tableBody.querySelectorAll('.delete-btn').forEach(btn =>
-        btn.addEventListener('click', () => deleteRecord(btn.dataset.id))
-      );
-    }
-
-    // --- Edit a record ---
-    async function editRecord(id) {
-      try {
-        const res = await fetch(`../labour-guide/fetch_newborns.php?patient_id=${patientId}`);
-        const all = await res.json();
-        const record = all.data.find(r => r.id == id);
-        if (!record) return;
-
-        editingId = id;
-
-        // Map PHP keys to form data-field attributes
-        const fieldMap = {
-          date_time_delivery: 'date_time_delivery',
-          newborn_names: 'names',
-          newborn_sex: 'sex',
-          newborn_state: 'state_newborn',
-          newborn_height_cm: 'height',
-          newborn_weight_kg: 'weight',
-          apgar_1: 'apgar_1',
-          apgar_5: 'apgar_5',
-          apgar_10: 'apgar_10',
-          outcome_newborn: 'outcome_newborn',
-          skin_after_birth: 'skin_after_birth',
-          resuscitation_action: 'resuscitation_action',
-          resuscitation_cry_5: 'resuscitation_cry_5',
-          congenital_malformation: 'congenital_malformation',
-          specification_malformation: 'specification_malformation',
-          cleft_palate: 'cleft_palate',
-          breast_fed_1hour: 'breast_fed_1hour',
-          vit_k_delivery: 'vit_k_delivery',
-          observation_24: 'observation_24',
-          cry_birth: 'cry_birth',
-          condition_birth: 'condition_birth',
-          death_within_30: 'death_within_30'
-        };
-
-        document.querySelectorAll('#newbornForm [data-field]').forEach(el => {
-          const field = el.getAttribute('data-field');
-          const sourceKey = Object.keys(fieldMap).find(k => fieldMap[k] === field) || field;
-          let value = record[sourceKey] ?? '';
-
-          // Correctly format datetime for datetime-local input
-          if (field === 'date_time_delivery' && value) {
-            // value from DB is like "2025-10-28 14:30:00"
-            value = value.split('.')[0].replace(' ', 'T').slice(0, 16); // "2025-10-28T14:30"
-          }
-
-          // Convert weight to grams for the form if needed
-          if (field === 'weight' && value) value = value * 1000;
-
-          el.value = value;
-        });
-
-        handleConditionalFields(record); // existing conditional logic
-        saveBtn.innerHTML = '<i class="bi bi-save"></i> Update Record';
-        showFormBtn.disabled = true;
-        formCard.style.display = 'block';
-
-      } catch (err) {
-        console.error('Error editing record:', err);
-      }
-    }
-
-
-    // --- Delete a record ---
-    async function deleteRecord(id) {
-      if (!confirm('Are you sure you want to delete this newborn record?')) return;
-      try {
-        const res = await fetch('../labour-guide/save_newborn_details.php', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'delete_record', id })
-        });
-        const response = await res.json();
-        if (response.status === 'success') loadNewborns();
-        else alert('Error deleting record: ' + response.message);
-      } catch (err) {
-        console.error('Error deleting record:', err);
-      }
-    }
-
-    // --- Save or update a record ---
-    saveBtn.addEventListener('click', async () => {
-      const data = {};
-      document.querySelectorAll('#newbornForm [data-field]').forEach(el => {
-        data[el.getAttribute('data-field')] = el.value || null; // Allow nulls
-      });
-
-      // Convert weight to kg for DB if filled
-      if (data.weight) data.weight = parseFloat(data.weight) / 1000;
-
-      const payload = editingId
-        ? { action: 'update_record', id: editingId, data }
-        : { action: 'save_new_record', patient_id: patientId, data };
-
-      try {
-        const res = await fetch('../labour-guide/save_newborn_details.php', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const response = await res.json();
-        if (response.status === 'success') {
-          await loadNewborns();
-          resetForm();
-        } else {
-          alert('Error: ' + response.message);
-        }
-      } catch (err) {
-        console.error('Error saving record:', err);
-      }
+  // Save form data locally and send to server
+  function saveFormData() {
+    const data = {};
+    // Select all inputs and textareas with data-field attribute
+    document.querySelectorAll('[data-field]').forEach(el => {
+      data[el.getAttribute('data-field')] = el.value;
     });
 
-    // --- Cancel editing ---
-    cancelBtn.addEventListener('click', resetForm);
+    // Save locally
+    localStorage.setItem('maternity_form_data', JSON.stringify(data));
+    console.log('Autosaved locally:', data);
 
-    function resetForm() {
-      editingId = null;
-      document.getElementById('newbornForm').reset();
-      formCard.style.display = 'none';
-      showFormBtn.disabled = false;
-      saveBtn.innerHTML = '<i class="bi bi-save"></i> Save Record';
-    }
+    // Send to server
+    fetch('../labour-guide/save_field_maternity.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    })
+    .then(res => res.json())
+    .then(resp => console.log('Saved to server:', resp))
+    .catch(err => console.error('Save error:', err));
+  }
 
-    // --- Show form for new record ---
-    showFormBtn.addEventListener('click', () => {
-      formCard.style.display = 'block';
-      showFormBtn.disabled = true;
-    });
+  // Debounced version (500ms)
+  const debouncedSave = debounce(saveFormData, 500);
 
-    // --- Handle conditional fields visibility ---
-    function handleConditionalFields(record = {}) {
-      // Map newborn_state numeric values to labels
-      const stateMap = { 1: 'Alive', 2: 'Stillborn' };
-      const state = stateMap[record.newborn_state] || '';
-
-      // Show/hide containers based on newborn_state
-      document.getElementById('conditionAtBirthContainer').style.display = (state === 'Alive') ? 'block' : 'none';
-      document.getElementById('deathWithin30MinContainer').style.display = (state === 'Stillborn') ? 'block' : 'none';
-
-      // Show/hide congenitalSpecifyContainer based on congenital_malformation
-      const congenitalYes = record.congenital_malformation === 1;
-      document.getElementById('congenitalSpecifyContainer').style.display = congenitalYes ? 'block' : 'none';
-
-      // List of other yes/no fields and their containers (update with your actual container IDs)
-      const yesNoFields = [
-        { field: 'skin_after_birth', container: 'skinAfterBirthContainer' },
-        { field: 'cry_birth', container: 'cryAtBirthContainer' },
-        { field: 'resuscitation_action', container: 'resuscitationActionContainer' },
-        { field: 'resuscitation_cry_5', container: 'resuscitationCry5Container' },
-        { field: 'breast_fed_1hour', container: 'breastFed1hrContainer' },
-        { field: 'vit_k_delivery', container: 'vitKDeliveryContainer' },
-        { field: 'observation_24', container: 'observation24Container' },
-        { field: 'death_within_30', container: 'deathWithin30Container' } // if applicable
-      ];
-
-      yesNoFields.forEach(item => {
-        const value = record[item.field] === 1; // true if yes
-        const el = document.getElementById(item.container);
-        if (el) {
-          el.style.display = value ? 'block' : 'none';
-        }
+  // Attach listeners on page load
+  window.addEventListener('DOMContentLoaded', () => {
+    // Prefill saved data
+    const savedData = localStorage.getItem('maternity_form_data');
+    if (savedData) {
+      const data = JSON.parse(savedData);
+      Object.keys(data).forEach(key => {
+        const el = document.querySelector(`[data-field="${key}"]`);
+        if (el) el.value = data[key];
       });
     }
 
-
-    // --- Initial load ---
-    loadNewborns();
+    // Attach input/change events for autosave
+    document.querySelectorAll('[data-field]').forEach(el => {
+      el.removeEventListener('input', debouncedSave); // prevent duplicates
+      el.addEventListener('input', debouncedSave);
+    });
   });
 </script>
-
-
-
 
 
 <script src="js/navbar.js"></script>

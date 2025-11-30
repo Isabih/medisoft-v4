@@ -33,8 +33,18 @@ $maternity = $maternity->fetch(PDO::FETCH_ASSOC);
         <div class="row g-3">
           <div class="col-md-6">
             <label class="form-label">Patient status</label>
-            <input type="text" class="form-control autosave" name="patient" data-field="patient_status"
-              value="<?= htmlspecialchars($maternity['patient_status'] ?? '') ?>" />
+            <select class="form-control autosave" data-field="patient_status">
+            <option value="">-- Select --</option>
+            <option value="1" <?= ($labor['patient_status'] ?? '') == '1' ? 'selected' : '' ?>>Discharge</option>
+            <option value="2" <?= ($labor['patient_status'] ?? '') == '2' ? 'selected' : '' ?>>Following</option>
+            <option value="3" <?= ($labor['patient_status'] ?? '') == '2' ? 'selected' : '' ?>>On Antiretrovirals</option>
+            <option value="4" <?= ($labor['patient_status'] ?? '') == '2' ? 'selected' : '' ?>>Patient Cured</option>
+            <option value="5" <?= ($labor['patient_status'] ?? '') == '2' ? 'selected' : '' ?>>Patient Defaulted</option>
+            <option value="6" <?= ($labor['patient_status'] ?? '') == '2' ? 'selected' : '' ?>>Patient Dead</option>
+            <option value="7" <?= ($labor['patient_status'] ?? '') == '2' ? 'selected' : '' ?>>Patient Transfered out</option>
+          </select>
+            <!-- <input type="text" class="form-control autosave" name="patient" data-field="patient_status" -->
+              <!-- value="<?= htmlspecialchars($maternity['patient_status'] ?? '') ?>" /> -->
           </div>
           <div class="col-md-6">
             <label class="form-label">Hospitalization days</label>

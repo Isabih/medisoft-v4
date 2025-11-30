@@ -392,7 +392,7 @@ error_reporting(E_ERROR | E_PARSE);
                         if ($color == 'white') {
                             echo '<td>';
 
-                            $medd = "SELECT DISTINCT plaintes.plainte FROM evaluations_old, plaintes WHERE evaluations_old.indicator_id=9 AND evaluations_old.value=plaintes.id AND evaluations_old.date='$datex' AND evaluations_old.client_id='$client' AND evaluations_old.date BETWEEN $p1 AND $p2 ORDER BY plaintes.plainte DESC'";
+                            $medd = "SELECT DISTINCT plaintes.plainte FROM evaluations_old, plaintes WHERE evaluations_old.indicator_id=9 AND evaluations_old.value=plaintes.id AND evaluations_old.date='$datex' AND evaluations_old.client_id='$client' AND evaluations_old.date BETWEEN $p1 AND $p2 evaluations_old ='$servic' ORDER BY plaintes.plainte DESC'";
                             $retvalp = mysqli_query($link, $medd);
                             if (!$retvalp) {
                                 die('Could not get data5: ' . mysqli_error($link));
@@ -406,20 +406,69 @@ error_reporting(E_ERROR | E_PARSE);
                             }
                             echo '</td>';
                         }
-                        echo '<td width="75">';
+                        echo '<td>';
 
-                        $medd = "SELECT DISTINCT plaintes.plainte FROM evaluations_old, plaintes WHERE evaluations_old.indicator_id=9 AND evaluations_old.value=plaintes.id AND evaluations_old.date='$datex' AND evaluations_old.client_id='$client' AND evaluations_old.date BETWEEN '$p1' AND '$p2' ORDER BY plaintes.plainte DESC";
-                        $retvalp = mysqli_query($link, $medd);
-                        if (!$retvalp) {
-                            die('Could not get data5: ' . mysqli_error($link));
-                        }
-                        if (mysqli_num_rows($retvalp) > 0) {
-                            while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
-                                echo ' - ' . $defrowpr['plainte'] . '<br>';
+                        // Step 1: Check evaluations_old
+                        $query = "
+            SELECT DISTINCT p.plainte
+            FROM evaluations_old e
+            INNER JOIN plaintes p ON e.value = p.id
+            WHERE e.indicator_id = 9
+              AND e.client_id = '$client'
+              AND e.date BETWEEN '$p1' AND '$p2'
+              AND e.service = '$serv'
+            ORDER BY p.plainte DESC
+        ";
+                        $result = mysqli_query($link, $query);
+                        if (!$result)
+                            die('Could not get data from evaluations_old: ' . mysqli_error($link));
+
+                        if (mysqli_num_rows($result) > 0) {
+                            while ($row = mysqli_fetch_assoc($result)) {
+                                echo ' - ' . $row['plainte'] . '<br>';
                             }
                         } else {
-                            echo '<span style="background-color:#f80;">NO MUAC</span>';
+                            // Step 2: Fallback
+                            if ($serv == 10) {
+                                // Check ncds for service 10
+                                $fallback_query = "
+            SELECT DISTINCT p.plainte
+            FROM ncds n
+            INNER JOIN plaintes p ON n.value = p.id
+            WHERE n.vitael_id = 18
+              AND n.client_id = '$client'
+              AND n.date = '$datex'
+              AND n.date BETWEEN '$p1' AND '$p2'
+            ORDER BY p.plainte DESC
+        ";
+                            } else {
+                                // Check vital_sign for other services
+                                $fallback_query = "
+            SELECT DISTINCT p.plainte
+            FROM vital_sign v
+            INNER JOIN plaintes p ON v.value = p.id
+            WHERE v.vital_id = 9
+              AND v.date = '$datex'
+              AND v.patient_id = '$client'
+              AND v.date BETWEEN '$p1' AND '$p2'
+              AND v.service = '$serv'
+            ORDER BY p.plainte DESC
+        ";
+                            }
+
+                            $fallback_result = mysqli_query($link, $fallback_query);
+                            if (!$fallback_result)
+                                die('Could not get fallback data: ' . mysqli_error($link));
+
+                            if (mysqli_num_rows($fallback_result) > 0) {
+                                while ($row = mysqli_fetch_assoc($fallback_result)) {
+                                    echo ' - ' . $row['plainte'] . '<br>';
+                                }
+                            } else {
+                                echo '<span style="background-color:#f80;">NO PLAINT</span>';
+                            }
                         }
+
                         echo '</td>';
                         echo '<td>';
                         $med1 = "SELECT diagnostic FROM diag_client,diagnostic WHERE diag_client.client_id ='$client' AND diag_client.diag_id=diagnostic.id AND diag_client.date BETWEEN '$p1' AND '$p2' ";
@@ -443,24 +492,24 @@ error_reporting(E_ERROR | E_PARSE);
                             echo ' - ' . $defrowper['description'] . ' --- (Qtty =' . $defrowper['quantity'] . ')<br>';
                         }
                         echo '</td>';
-                        echo '<td>';
-                        if ($color == 'opd') {
-                            $retvalmed1 = mysqli_query($link, "SELECT english,date FROM diag_client,diags WHERE diag_client.client_id ='$client' AND diag_client.diag_id=diags.id AND diag_client.date BETWEEN '$p1' AND '$p2'");
-
-                            $defper = "SELECT * FROM orders,products WHERE orders.date BETWEEN '$p1' AND '$p2' AND orders.client_id=$client AND orders.item=products.prod_id AND orders.type='med' AND orders.date='$datex' AND orders.service='$serv' ORDER BY orders.item ASC ";
-                        } elseif ($color == 'opd_only') {
-                            $defper = "SELECT * FROM orders,products WHERE orders.date BETWEEN '$p1' AND '$p2' AND orders.client_id=$client AND orders.item=products.prod_id AND orders.type='med' AND orders.date='$datex' AND orders.service='$serv' ORDER BY orders.item ASC ";
-                        } else {
-                            $defper = "SELECT * FROM orders,products WHERE orders.date BETWEEN '$p1' AND '$p2' AND orders.client_id=$client AND orders.item=products.prod_id AND orders.type='med' AND orders.date='$datex' AND orders.service='$service' ORDER BY orders.item ASC ";
-                        }
-                        $retvalper = mysqli_query($link, $defper);
-                        if (!$retvalper) {
-                            die('Could not get data3: ' . mysqli_error($link));
-                        }
-                        while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-                            echo ' - ' . $defrowper['description'] . ' --- (Qtty =' . $defrowper['quantity'] . ')<br>';
-                        }
-                        echo '</td>';
+                        // echo '<td>';
+                        // if ($color == 'opd') {
+                        //     $retvalmed1 = mysqli_query($link, "SELECT english,date FROM diag_client,diags WHERE diag_client.client_id ='$client' AND diag_client.diag_id=diags.id AND diag_client.date BETWEEN '$p1' AND '$p2'");
+                
+                        //     $defper = "SELECT * FROM orders,products WHERE orders.date BETWEEN '$p1' AND '$p2' AND orders.client_id=$client AND orders.item=products.prod_id AND orders.type='med' AND orders.date='$datex' AND orders.service='$serv' ORDER BY orders.item ASC ";
+                        // } elseif ($color == 'opd_only') {
+                        //     $defper = "SELECT * FROM orders,products WHERE orders.date BETWEEN '$p1' AND '$p2' AND orders.client_id=$client AND orders.item=products.prod_id AND orders.type='med' AND orders.date='$datex' AND orders.service='$serv' ORDER BY orders.item ASC ";
+                        // } else {
+                        //     $defper = "SELECT * FROM orders,products WHERE orders.date BETWEEN '$p1' AND '$p2' AND orders.client_id=$client AND orders.item=products.prod_id AND orders.type='med' AND orders.date='$datex' AND orders.service='$service' ORDER BY orders.item ASC ";
+                        // }
+                        // $retvalper = mysqli_query($link, $defper);
+                        // if (!$retvalper) {
+                        //     die('Could not get data3: ' . mysqli_error($link));
+                        // }
+                        // while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
+                        //     echo ' - ' . $defrowper['description'] . ' --- (Qtty =' . $defrowper['quantity'] . ')<br>';
+                        // }
+                        // echo '</td>';
                         echo '<td>';
                         $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$client AND orders.type='laboratoire' AND orders.date BETWEEN '$p1' AND '$p2' AND orders.date='$datex'";
                         $retval = mysqli_query($link, $products);
@@ -556,20 +605,20 @@ error_reporting(E_ERROR | E_PARSE);
                 ?>
             </tbody>
         </table>
-    </center>
-    <br />
-    <script src="js/jquery.dataTables.min.js"></script>
-    <script src="js/jquery-3.6.0.min.js"></script>
+        </center>
+        <br />
+        <script src="js/jquery.dataTables.min.js"></script>
+        <script src="js/jquery-3.6.0.min.js"></script>
+        <script>
+            $(document).ready(function () {
+                $('#reportConsTable').DataTable();
+            });
+        </script>
+    </body>
+
     <script>
         $(document).ready(function () {
-            $('#reportConsTable').DataTable();
-        });
-    </script>
-</body>
-
-        <script>
-            $(document).ready(function() {
-                $('#reportConsTable').DataTable({
-                    "pageLength": 25
-                });
+            $('#reportConsTable').DataTable({
+                "pageLength": 25
             });
+        });

@@ -13,7 +13,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 // data from patient table
 $patient = $db->prepare("
     SELECT p.age, p.beneficiary, 
-          dc.province AS province,
+          dc.province_id AS province,
             d.district AS district,
            s.sector AS sector,
            c.cell AS cell, 
@@ -41,8 +41,46 @@ if (!isset($_SESSION['user_id'])) {
   exit;
 }
 
-$userId   = $_SESSION['user_id'];
+$userId = $_SESSION['user_id'];
 $username = $_SESSION['name'];
+// vitals
+$query = "
+    SELECT vital_id, value
+    FROM vital_sign
+    WHERE patient_id = :pid
+      AND date = CURDATE()
+      AND service = 5
+";
+
+$stmt = $db->prepare($query);
+$stmt->execute([':pid' => $patient_id]);
+
+$vitals = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// Initialize values
+$height = $weight = $systolic = $diastolic = $heart_rate = "";
+
+// Map the fetched vitals
+foreach ($vitals as $row) {
+  switch ($row['vital_id']) {
+    case 2:
+      $height = $row['value'];
+      break;
+    case 3:
+      $weight = $row['value'];
+      break;
+    case 11:
+      $diastolic = $row['value'];
+      break;
+    case 12:
+      $systolic = $row['value'];
+      break;
+    // Heart Rate: add your vital_id once confirmed
+    // case 4:
+    //     $heart_rate = $row['value'];
+    //     break;
+  }
+}
 
 ?>
 
@@ -67,13 +105,13 @@ $username = $_SESSION['name'];
           <label class="form-label">Admission Date</label>
           <input type="date" id="admission_date" name="admission_date" class="form-control autosave"
             data-field="admission_date" value="<?= isset($labor['admission_date']) && !empty($labor['admission_date'])
-                                                  ? htmlspecialchars(date('Y-m-d', strtotime($labor['admission_date'])))
-                                                  : date('Y-m-d') ?>" placeholder="Enter Admission Date">
+              ? htmlspecialchars(date('Y-m-d', strtotime($labor['admission_date'])))
+              : date('Y-m-d') ?>" placeholder="Enter Admission Date">
           <p>Africa/Kigali</p>
         </div>
 
       </div>
-      <div class="row mb-3">
+      <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label">Mother Names</label>
           <input type="text" class="form-control autosave" data-field="mother_name"
@@ -86,7 +124,7 @@ $username = $_SESSION['name'];
           </div>
         </div>
       </div>
-      <div class="row mb-3">
+      <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label">ANC Number</label>
           <input type="text" class="form-control autosave" data-field="anc_number"
@@ -99,7 +137,7 @@ $username = $_SESSION['name'];
         </div>
       </div>
 
-      <div class="row mb-3">
+      <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label">Date of Birth</label>
           <input type="date" class="form-control autosave" data-field="dob" id="dob"
@@ -112,7 +150,7 @@ $username = $_SESSION['name'];
         </div>
       </div>
 
-      <div class="row mb-3">
+      <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label">Age</label>
           <input type="number" class="form-control autosave" data-field="age" id="age" placeholder="Enter Age" readonly>
@@ -167,7 +205,7 @@ $username = $_SESSION['name'];
             value="<?= htmlspecialchars($patient['cell'] ?? '') ?>" readonly>
         </div>
       </div>
-      <div class="row mb-3">
+      <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label">Sector</label>
           <input type="text" class="form-control autosave" data-field="sector"
@@ -213,6 +251,46 @@ $username = $_SESSION['name'];
 
     </div>
   </div>
+  <!-- vitals -->
+  <div class="card mb-4">
+    <div class="card-header d-flex align-items-center justify-content-between">
+      <span>Vital Signs</span>
+    </div>
+    <div class="card-body">
+
+      <form>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="weight" class="form-label">Weight</label>
+            <input type="text" id="weight" class="form-control" value="<?= htmlspecialchars($weight) ?>" readonly>
+          </div>
+          <div class="col-md-6">
+            <label for="bpSystolic" class="form-label">Blood Pressure (Systolic)</label>
+            <input type="text" id="bpSystolic" class="form-control" value="<?= htmlspecialchars($systolic) ?>" readonly>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="height" class="form-label">Height</label>
+            <input type="text" id="height" class="form-control" value="<?= htmlspecialchars($height) ?>" readonly>
+          </div>
+          <div class="col-md-6">
+            <label for="bpDiastolic" class="form-label">Blood Pressure (Diastolic)</label>
+            <input type="text" id="bpDiastolic" class="form-control" value="<?= htmlspecialchars($diastolic) ?>"readonly>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="heartRate" class="form-label">Heart Rate</label>
+            <input type="text" id="heartRate" class="form-control" value="<?= htmlspecialchars($heart_rate) ?>" readonly>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
 
 
   <div class="card mb-4">
@@ -352,7 +430,7 @@ $username = $_SESSION['name'];
 
       </div>
       <script>
-        document.getElementById('dob').addEventListener('change', function() {
+        document.getElementById('dob').addEventListener('change', function () {
           const dob = new Date(this.value);
           const today = new Date();
           let age = today.getFullYear() - dob.getFullYear();
@@ -373,7 +451,7 @@ $username = $_SESSION['name'];
         });
       </script>
       <script>
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
           const dischargeSelect = document.getElementById('vaginal_discharge');
           const specifyGroup = document.getElementById('specify_discharge_group');
 

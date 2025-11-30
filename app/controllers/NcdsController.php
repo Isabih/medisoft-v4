@@ -34,6 +34,7 @@ class NcdsController
       'classification' => 17,
       'diagnosis' => 19,
       'oxygene' => 20,
+      'temperature' => 29,
       'mois' => 21,
     ];
 

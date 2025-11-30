@@ -10,7 +10,7 @@ error_reporting(1 | 0);
 session_start();
 
 if (!$_SESSION['valid_user']) {
-  header("Location: login.php");
+  header("Location: ../login.php");
   exit;
 }
 ////////////////////////
@@ -31,26 +31,74 @@ include __DIR__ . '/../link_base_url.php';
 include_once(__DIR__ . '/../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
-if ($client['age_group'] == 'White') {
-  $service = $client['service_id'];
-  $date = $client['date'];
-  header("Location: ../pcmi/pcmi.php?service=$service&client_id=$code&date=$date");
-  exit;
-} elseif ($client['age_group'] == 'Yellow') {
-  $service = $client['service_id'];
-  $date = $client['date'];
-  header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
-  exit;
-} elseif ($client['age_group'] == 'Adult') {
-  $service = $client['service_id'];
-  $date = $client['date'];
-  header("Location: ../opd/opd-adult.php?service=$service&client_id=$code&date=$date");
-  exit;
-}
 
 $service_name = htmlspecialchars($client['service']);
 $service = $client['service_id'];
 include __DIR__ . '/php/fun-pcmi.php';
+
+// Guard: prevent infinite self-redirects
+$currentFile = basename($_SERVER['PHP_SELF']);
+
+function redirectIfNotSame($target, $currentFile)
+{
+  $targetFile = basename(parse_url($target, PHP_URL_PATH));
+  if ($currentFile !== $targetFile) {
+    header("Location: $target");
+    exit;
+  }
+}
+echo $groupe = $client['age_group'];
+echo $service;
+
+if ($service == 7) {
+  if ($client['age_group'] === 'White') {
+    $date = $client['date'] ?? date('Y-m-d');
+    redirectIfNotSame("../pcmi/pcmi.php?service=7&client_id=$code&date=$date&groupe=$groupe", $currentFile);
+  } elseif ($client['age_group'] === 'Yellow') {
+    $date = $client['date'] ?? date('Y-m-d');
+    redirectIfNotSame("../pcmi/pcmi-yellow.php?service=7&client_id=$code&date=$date", $currentFile);
+  } elseif ($client['age_group'] === 'Red') {
+    $date = $client['date'] ?? date('Y-m-d');
+    redirectIfNotSame("../pcmi/pcmi-red.php?service=7&client_id=$code&date=$date", $currentFile);
+  }
+} else {
+  $date = $client['date'] ?? date('Y-m-d');
+
+  if (!empty($code)) {
+    switch ($service) {
+      case 1:
+      case 3:
+      case 9:
+      case 11:
+      case 13:
+      case 15:
+        redirectIfNotSame("../opd/opd-adult.php?service=$service&client_id=$code&date=$date", $currentFile);
+        break;
+      case 10:
+        redirectIfNotSame("../ncds/ncds.php?service=10&client_id=$code&date=$date", $currentFile);
+        break;
+      default:
+        redirectIfNotSame("../consultation/consultation.php?service=$service&client_id=$code&date=$date", $currentFile);
+    }
+  } else {
+    switch ($service) {
+      case 1:
+      case 3:
+      case 9:
+      case 11:
+      case 13:
+      case 15:
+        redirectIfNotSame("../opd/opd-adult.php?service=$service", $currentFile);
+        break;
+      case 10:
+        redirectIfNotSame("../ncds/ncds.php?service=10", $currentFile);
+        break;
+      default:
+        redirectIfNotSame("../consultation/consultation.php?service=$service", $currentFile);
+    }
+  }
+}
+
 ?>
 
 <?php
@@ -100,7 +148,7 @@ function red_check_box($date, $code, $checked, $disabled)
   <link rel="stylesheet" href="css/style.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="../app/views/js/manage_consult.js"></script>
-  <title>Medisoft PCMI</title>
+  <title>Medisoft PCMI [<?= $client['age_group'] ?>]</title>
   <style>
     body {
       margin: 0;
@@ -262,7 +310,50 @@ function red_check_box($date, $code, $checked, $disabled)
               </a>
               <button class="btn btn-info position-relative m-2" data-bs-toggle="modal" data-bs-target="#drsNoteModal">Dr's Note</button>
               <button class="btn btn-info position-relative m-2">Edit</button>
-              <button class="btn btn-warning position-relative m-2">Complete</button>
+              <form action="../app/views/complete_token.php" method="post" onsubmit="turnGreen(this)">
+                <input type="hidden" name="client_id" value="<?= $code ?>">
+                <input type="hidden" name="date" value="<?= $date ?>">
+                <input type="hidden" name="service" value="<?= $service ?>">
+
+                <button
+                  type="submit"
+                  name="completed"
+                  class="btn btn-warning position-relative m-2"
+                  id="completeBtn_<?= $code ?>_<?= $date ?>_<?= $service ?>">
+                  Complete
+                </button>
+              </form>
+
+              <script>
+                document.addEventListener("DOMContentLoaded", function() {
+                  const btnId = "completeBtn_<?= $code ?>_<?= $date ?>_<?= $service ?>";
+                  const button = document.getElementById(btnId);
+                  const urlParams = new URLSearchParams(window.location.search);
+
+                  // If already marked as completed in localStorage
+                  if (localStorage.getItem(btnId) === "completed") {
+                    markButtonCompleted(button);
+                  }
+
+                  // If redirected with ?completed=1, mark it now
+                  if (urlParams.get("completed") === "0") {
+                    markButtonCompleted(button);
+                    localStorage.setItem(btnId, "completed");
+                  }
+                });
+
+                function markButtonCompleted(button) {
+                  if (!button) return;
+                  button.classList.remove("btn-warning");
+                  button.classList.add("btn-success");
+                  button.textContent = "Completed";
+                  // button.disabled = true; // optional
+                }
+
+                function turnGreen(form) {
+                  // Do nothing visually here — only change after successful PHP redirect
+                }
+              </script>
             </div>
 
           </div>
@@ -412,7 +503,7 @@ function red_check_box($date, $code, $checked, $disabled)
                             </div>
 
                             <div class="form-check mt-3">
-                              <?= red_input_box($date, $code, 242, '') ?>
+                              <?= red_input_box($date, $code, 242) ?>
                               <label for="Signes2" class="form-check-label ms-2">Diarrhée durant 14 jours ou plus</label>
                             </div>
 

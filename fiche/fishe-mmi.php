@@ -6,7 +6,7 @@ include('../link.php');
 // -------------------- INPUTS --------------------
 $client_id = $_GET['client_id'] ?? null;
 $date      = $_GET['date']      ?? null;
-$insurance = 'RSSB'; // unchanged
+$insurance = 9; // unchanged
 
 if ($client_id === '') {
   die('Missing client_id');
@@ -99,7 +99,7 @@ while ($row = mysqli_fetch_assoc($exam_q)) {
 
 // -------------------- MÉDICAMENTS --------------------
 // Join `products` by casting to match orders.item (varchar) -> products.prod_id (int)
-$med_sql = " SELECT o.*, p.description
+$med_sql = " SELECT o.*, p.description, p.prod_id
     FROM orders o
     LEFT JOIN products p ON CAST(o.item AS UNSIGNED) = p.prod_id
     WHERE $base_where AND o.type = 'med' $date_condition
@@ -108,7 +108,9 @@ $med_q = mysqli_query($link, $med_sql);
 while ($row = mysqli_fetch_assoc($med_q)) {
   $cost = ((float)$row['quantity']) * ((float)$row['unityp']);
   $desc = $row['description'] ?? $row['item'];
+  $pid = $row['prod_id'];
   $services['Médicaments'][] = [
+    'pid'         => $pid,
     'desc'        => $desc,
     'cost'        => $cost,
     'qty'         => (int)$row['quantity'],
@@ -116,6 +118,8 @@ while ($row = mysqli_fetch_assoc($med_q)) {
   ];
   $total_cost += $cost;
 }
+// Get posologie for the specific order_id
+							// $pos = "SELECT posologie,deleted FROM posologies WHERE order_id = $order_id AND deleted=0 LIMIT 1";							
 
 // -------------------- HOSPITALISATION --------------------
 $hosp_sql = " SELECT o.*, a.act
@@ -283,15 +287,20 @@ if (!empty($client['insurance_id'])) {
 <body>
 
   <div class="invoice-container">
-    <div class="header">
-      <h1>RWANDA SOCIAL SECURITY BOARD (RSSB)</h1>
-      <div class="contact-info">
-        Tel: +250 252 598400 | Fax: +250 252 584445
-      </div>
-      <div class="invoice-number">
-        FACTURE POUR SOINS DE SANTÉ N° ..................
-      </div>
-    </div>
+        <div class="header-container">
+            <div class="logo">
+                <img src="img/mmi_logo.png" alt="MMI Logo" style="height: 60px; width: 60px;">
+            </div>
+            <div class="header">
+                <h1>MILITARY MEDICAL INSURANCE (MMI)</h1>
+                <div class="contact-info">
+                    B.P. 6219 Kigali, Rwanda<br>
+                </div>
+                <div class="invoice-number">
+                    MMI MEDICAL FORM No:<?php echo $formNumber; ?>
+                </div>
+            </div>
+        </div>
 
     <?php if ($date): ?>
       <div class="date-filter-info">
@@ -318,11 +327,11 @@ if (!empty($client['insurance_id'])) {
       <div class="info-group">
         <div class="compact-row">
           <span class="label">N° d'Affiliation:</span>
-          <span class="value"><?= $client['num_affiliation'] ?? '' ?></span>
+          <span class="value"><?= $client['insurance_code'] ?? '' ?></span>
         </div>
         <div class="compact-row">
-          <span class="label">N° Matricule:</span>
-          <span class="value"><?= $client['serie'] ?? '' ?></span>
+          <!-- <span class="label">N° Matricule:</span> -->
+          <!-- <span class="value"><?= $client['serie'] ?? '' ?></span> -->
         </div>
         <div class="compact-row">
           <span class="label">N° de Carte ID:</span>
@@ -340,15 +349,15 @@ if (!empty($client['insurance_id'])) {
           <span class="value"><?= $client['adherent'] ?? '' ?></span>
         </div>
         <div class="compact-row">
-          <span class="label">Département:</span>
+          <!-- <span class="label">Département:</span> -->
           <!-- <span class="value"><?= $client['department_aff'] ?? '' ?></span> -->
         </div>
       </div>
     </div>
 
     <div class="compact-row">
-      <span class="label">Lieu d'Affectation:</span>
-      <span class="value"><?= $client['famille'] ?? '' ?></span>
+      <!-- <span class="label">Lieu d'Affectation:</span> -->
+      <!-- <span class="value"><?= $client['famille'] ?? '' ?></span> -->
       <!-- <span class="value"><?= $district_name ?></span> -->
     </div>
 
@@ -451,9 +460,23 @@ if (!empty($client['insurance_id'])) {
           if (!empty($services['Médicaments'])) {
             $count = 1;
             foreach ($services['Médicaments'] as $item) {
+              $pidd = $item['pid'];
               echo '<div class="service-item">';
               echo '<span class="item-count">' . $count . '.</span>';
               echo htmlspecialchars($item['desc']);
+              // Output medicine and its posologie
+							// echo '<b>&nbsp;' . '-' . htmlspecialchars($itm) . '</b>';
+							// echo '(<font color="green">' . htmlspecialchars($posol) . '</font>)</b>';
+              echo '(<font color="green">';
+                $pos = "SELECT posologies.posologie,orders.order_id FROM posologies,orders WHERE orders.order_id = posologies.order_id AND orders.deleted=0 AND orders.client_id=$client_id AND orders.item=$pidd";
+                $retval1 = mysqli_query($link, $pos);
+                $posol = '';
+
+                if ($retval1 && mysqli_num_rows($retval1) > 0) {
+                  $rowp = mysqli_fetch_assoc($retval1);
+                  echo $posol = $rowp['posologie'];
+                }
+              echo '</font>)</b>';
               
               echo '(Unit: '. number_format($item['unit_price'],2) .'Rwf x' .$item['qty'].')';
               echo '<span class="item-price">(' . number_format($item['cost'], 2) . ' RWF)</span>';
@@ -552,11 +575,11 @@ if (!empty($client['insurance_id'])) {
       </tr>
       <tr class="adherent-row">
         <td colspan="2"><strong>ADHERENT (15%)</strong></td>
-        <td class="cost-cell"><?= number_format($rssb_share, 2) ?></td>
+        <td class="cost-cell"><?= number_format($total_cost * 0.15, 2) ?></td>
       </tr>
       <tr class="rssb-row">
-        <td colspan="2"><strong>RSSB (85%)</strong></td>
-        <td class="cost-cell"><?= number_format($adherent_share, 2) ?></td>
+        <td colspan="2"><strong>MMI (85%)</strong></td>
+        <td class="cost-cell"><?= number_format($total_cost * 0.85, 2) ?></td>
       </tr>
     </table>
 
@@ -570,10 +593,19 @@ if (!empty($client['insurance_id'])) {
         </div>
 
         <div style="display: flex; gap: 15px; margin-top: 20px; flex-wrap: wrap;">
+          <!-- Beneficiary Signature -->
+          <div class="signature-section" style="flex: 1; min-width: 200px;">
+            <span class="label">Bénéficiaire:</span><br>
+            <span class="value"><?= $client['beneficiary'] ?? '' ?></span><br>
+            <!-- <span class="value"><?= $client['beneficiary'] ?? '' ?></span> -->
+            <?php if (!empty($beneficiary_signature_img)): ?>
+              <img src="<?= $beneficiary_signature_img ?>" alt="Bénéficiaire Signature" style="height: 60px;">
+            <?php endif; ?>
+          </div>
 
           <!-- Doctor Signature -->
-          <div class="signature-section" style="flex: 1; min-width: 250px;">
-            <span class="label">Médecin:</span><br>
+          <div class="signature-section" style="flex: 1; min-width: 200px;">
+            <span class="label">Nom et signature du prestataire:</span><br>
             <strong><?= $medic_info['fullname'] ?? '' ?></strong><br>
             <?php if (!empty($medic_signature_img)): ?>
               <img src="<?= $medic_signature_img ?>" alt="Médecin Signature" style="height: 60px;">
@@ -582,22 +614,24 @@ if (!empty($client['insurance_id'])) {
           </div>
 
           <!-- Titulaire Signature -->
-          <div class="signature-section" style="flex: 1; min-width: 250px;">
-            <span class="label">Titulaire:</span><br>
-            <strong><?= $titulaire_info['fullname'] ?? '' ?></strong><br>
-            <?php if (!empty($titulaire_signature_img)): ?>
-              <img src="<?= $titulaire_signature_img ?>" alt="Titulaire Signature" style="height: 60px;">
-            <?php endif; ?>
+          <div class="signature-section" style="flex: 1; min-width: 150px;">
+            <span class="label">Cachet de la FOSA:</span><br>
+            <!-- <strong><?= $titulaire_info['fullname'] ?? '' ?></strong><br> -->
+            <?php //if (!empty($titulaire_signature_img)): ?>
+              <!-- <img src="<?= $titulaire_signature_img ?>" alt="Titulaire Signature" style="height: 60px;"> -->
+            <?php //endif; ?>
           </div>
 
-          <!-- Beneficiary Signature -->
-          <div class="signature-section" style="flex: 1; min-width: 250px;">
-            <span class="label">Bénéficiaire:</span><span class="value"><?= $client['beneficiary'] ?? '' ?></span><br>
-            <!-- <span class="value"><?= $client['beneficiary'] ?? '' ?></span> -->
-            <?php if (!empty($beneficiary_signature_img)): ?>
-              <img src="<?= $beneficiary_signature_img ?>" alt="Bénéficiaire Signature" style="height: 60px;">
-            <?php endif; ?>
+            <!-- Titulaire Signature -->
+          <div class="signature-section" style="flex: 1; min-width: 150px;">
+            <span class="label">VISA MM:</span><br>
+            <!-- <strong><?= $titulaire_info['fullname'] ?? '' ?></strong><br> -->
+            <?php //if (!empty($titulaire_signature_img)): ?>
+              <!-- <img src="<?= $titulaire_signature_img ?>" alt="Titulaire Signature" style="height: 60px;"> -->
+            <?php //endif; ?>
           </div>
+
+          
         </div>
       </div>
     </div>
@@ -605,3 +639,6 @@ if (!empty($client['insurance_id'])) {
 </body>
 
 </html>
+<script type="text/javascript">
+window.print();
+</script>

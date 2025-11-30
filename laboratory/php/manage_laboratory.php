@@ -45,11 +45,35 @@ function examin($link, $code, $date, $service)
       }
 
     } else {
-      $i++;
-      if ($i % 2 == 0)
-        normal_input($row, '#D9FFD9', $code, $date, $service, $nurse, $i, $items); // sections manage laboratory
-      else
-        normal_input($row, '#FFF', $code, $date, $service, $nurse, $i, $items); // sections manage laboratory
+      if ($row['item'] == 156) {
+        $extraActs = [
+          184,185,186,187,188,189,190,
+          191,192,193,194,195,196,197,
+          198,199,200,201,202,203
+        ];
+        
+        foreach ($extraActs as $act_id) {
+          // fetch the act row
+          $i++;
+          $stmtAct = mysqli_query($link,"SELECT * FROM acts WHERE act_id = $act_id");
+          while ($actRow = mysqli_fetch_array($stmtAct, MYSQLI_ASSOC)) {
+            $nurse = ""; // No nurse for these extra acts
+            // render UI for each exam
+            if ($i % 2 == 0)
+              normal_input($actRow, '#D9FFD9', $code, $date, $service, $nurse, $i, $act_id);
+            else
+              normal_input($actRow, '#FFF', $code, $date, $service, $nurse, $i, $act_id);
+          }
+
+        }
+      }else{
+        $i++;
+        if ($i % 2 == 0)
+          normal_input($row, '#D9FFD9', $code, $date, $service, $nurse, $i, $items); // sections manage laboratory
+        else
+          normal_input($row, '#FFF', $code, $date, $service, $nurse, $i, $items); // sections manage laboratory
+      }
+
     }
   }
 

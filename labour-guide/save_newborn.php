@@ -13,77 +13,72 @@ try {
     if (!$input) throw new Exception('Invalid JSON input');
 
     $action = $input['action'] ?? null;
-    if (!$action) throw new Exception('Missing action');
+    if (!$action) throw new Exception('Invalid or missing action');
 
     $db = (new Database())->connect();
     if (!$db) throw new Exception('Database connection failed');
 
+    $data = $input['data'] ?? [];
+    $patient_id = $data['patient_id'] ?? null;
+    $user_id = $data['user_id'] ?? ($_SESSION['user_id'] ?? 1); // fallback for now
+
+    if (!$patient_id) throw new Exception('Missing patient_id');
+    if (!$user_id) throw new Exception('Missing user_id');
+
+    $fields = [
+        'date_time_delivery', 'names', 'patient_name', 'sex', 'state_newborn',
+        'condition_birth', 'death_within_30', 'apgar_1', 'apgar_5', 'apgar_10',
+        'outcome_newborn', 'skin_after_birth', 'cry_birth', 'resuscitation_action',
+        'resuscitation_cry_5', 'head_circumference', 'height', 'weight',
+        'congenital_malformation', 'specification_malformation', 'cleft_palate',
+        'breast_fed_1hour', 'vit_k_delivery', 'observation_24'
+    ];
+
     if ($action === 'save_new_record') {
-        $patient_id = $input['patient_id'] ?? null;
-        $data = $input['data'] ?? [];
-
-        if (!$patient_id) throw new Exception('Missing patient_id');
-
-        $fields = [
-            'names', 'sex', 'state_newborn', 'height', 'weight',
-            'apgar_1', 'apgar_5', 'apgar_10', 'outcome_newborn', 'skin_after_birth',
-            'resuscitation_action', 'resuscitation_cry_5', 'congenital_malformation',
-            'specification_malformation', 'cleft_palate', 'breast_fed_1hour',
-            'vit_k_delivery', 'observation_24', 'cry_birth', 'condition_birth', 'death_within_30'
+        $columns = ['patient_id', 'user_id'];
+        $placeholders = [':patient_id', ':user_id'];
+        $values = [
+            ':patient_id' => $patient_id,
+            ':user_id' => $user_id
         ];
 
-        $placeholders = [];
-        $values = [':patient_id' => $patient_id];
-
         foreach ($fields as $field) {
-            $placeholders[$field] = ':' . $field;
-            $values[':' . $field] = $data[$field] ?? null; // allow nulls
+            $columns[] = $field;
+            $placeholders[] = ':' . $field;
+            $values[':' . $field] = $data[$field] ?? null;
         }
 
-        $sql = "INSERT INTO newborn_details (patient_id, " . implode(',', $fields) . ")
-                VALUES (:patient_id, " . implode(',', $placeholders) . ")";
+        $sql = "INSERT INTO newborn_details (" . implode(',', $columns) . ")
+                VALUES (" . implode(',', $placeholders) . ")";
         $stmt = $db->prepare($sql);
         $stmt->execute($values);
 
-        echo json_encode(['status' => 'success', 'message' => 'Record saved']);
+        echo json_encode(['status' => 'success', 'message' => 'Record saved', 'id' => $db->lastInsertId()]);
+    }
 
-    } elseif ($action === 'update_record') {
+    elseif ($action === 'update_record') {
         $id = $input['id'] ?? null;
-        $data = $input['data'] ?? [];
         if (!$id) throw new Exception('Missing record id');
 
-        $fields = [
-            'names', 'sex', 'state_newborn', 'height', 'weight',
-            'apgar_1', 'apgar_5', 'apgar_10', 'outcome_newborn', 'skin_after_birth',
-            'resuscitation_action', 'resuscitation_cry_5', 'congenital_malformation',
-            'specification_malformation', 'cleft_palate', 'breast_fed_1hour',
-            'vit_k_delivery', 'observation_24', 'cry_birth', 'condition_birth', 'death_within_30'
-        ];
-
         $setParts = [];
-        $values = [':id' => $id];
+        $values = [':id' => $id, ':user_id' => $user_id];
 
         foreach ($fields as $field) {
             $setParts[] = "$field = :$field";
             $values[':' . $field] = $data[$field] ?? null;
         }
 
+        // Include user_id update if desired
+        $setParts[] = "user_id = :user_id";
+
         $sql = "UPDATE newborn_details SET " . implode(',', $setParts) . " WHERE id = :id";
         $stmt = $db->prepare($sql);
         $stmt->execute($values);
 
-        echo json_encode(['status' => 'success', 'message' => 'Record updated']);
+        echo json_encode(['status' => 'success', 'message' => 'Record updated', 'id' => $id]);
+    }
 
-    } elseif ($action === 'delete_record') {
-        $id = $input['id'] ?? null;
-        if (!$id) throw new Exception('Missing record id');
-
-        $stmt = $db->prepare("DELETE FROM newborn_details WHERE id = :id");
-        $stmt->execute([':id' => $id]);
-
-        echo json_encode(['status' => 'success', 'message' => 'Record deleted']);
-
-    } else {
+    else {
         throw new Exception('Unknown action');
     }
 
