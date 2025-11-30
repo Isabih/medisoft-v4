@@ -183,10 +183,10 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Is pregnancy risky?&nbsp;<font color=red>*</font></label>
-                    <select name="is_risky" class="form-control">
-                        <option value="">-- Select --</option>
-                        <option>Yes</option>
-                        <option>No</option>
+                    <select name="is_risky" id="is_risky_auto" class="form-control" readonly>
+                        <option value="">-- Assessing --</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
                     </select>
                 </div>
             </div>
@@ -476,6 +476,9 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
             </div>
 
             <div class="form-section-title mt-3">Preventive Measures & Health Education</div>
+            <div id="risk-assessment-alert" class="alert" style="display:none;">
+                <strong>Risk Assessment:</strong> <span id="risk-message"></span>
+            </div>
             <?php
             // Check for mosquito net
             $mosquitoNetSql = "SELECT orders.item, orders.date, c.name_consommable 
@@ -1012,4 +1015,80 @@ document.getElementById('lmp').addEventListener('change', calculatePregnancyWeek
 </script>
 
 
+<script>
+// High-risk pregnancy assessment
+function assessPregnancyRisk() {
+    const bmi = parseFloat(document.getElementById('anc_bmi')?.value || 0);
+    const systolic = parseInt('<?= $systolic ?>' || 0);
+    const diastolic = parseInt('<?= $diastolic ?>' || 0);
+    
+    // Check preventive measures
+    const ironFolic = document.querySelector('[name="pe_iron_folic"]')?.value === 'Yes';
+    const mebendazole = document.querySelector('[name="pe_mebendazole"]')?.value === 'Yes';
+    const utiTreatment = document.querySelector('[name="pe_uti_treatment"]')?.value === 'Yes';
+    const mms = document.querySelector('[name="pe_mms"]')?.value === 'Yes';
+    const calcium = document.querySelector('[name="pe_calcium"]')?.value === 'Yes';
+    
+    let isRisky = false;
+    let riskFactors = [];
+    
+    // BMI-based risk
+    if (bmi < 18.5 || bmi > 30) {
+        isRisky = true;
+        riskFactors.push('BMI (' + bmi + ')');
+    }
+    
+    // Blood pressure risk
+    if (systolic >= 140 || diastolic >= 90) {
+        isRisky = true;
+        riskFactors.push('High blood pressure');
+    }
+    
+    // Preventive measures indicate risk
+    if (ironFolic || mebendazole || utiTreatment || mms || calcium) {
+        isRisky = true;
+        riskFactors.push('Preventive treatment required');
+    }
+    
+    // Update UI
+    const riskSelect = document.getElementById('is_risky_auto');
+    const alertDiv = document.getElementById('risk-assessment-alert');
+    const messageSpan = document.getElementById('risk-message');
+    
+    if (riskSelect) {
+        riskSelect.value = isRisky ? 'Yes' : 'No';
+    }
+    
+    if (alertDiv && messageSpan) {
+        if (isRisky) {
+            alertDiv.className = 'alert alert-warning';
+            alertDiv.style.display = 'block';
+            messageSpan.textContent = 'HIGH-RISK pregnancy detected. Risk factors: ' + riskFactors.join(', ');
+        } else {
+            alertDiv.className = 'alert alert-success';
+            alertDiv.style.display = 'block';
+            messageSpan.textContent = 'Normal risk pregnancy.';
+        }
+    }
+    
+
+}
+
+// Run assessment when form loads and when relevant fields change
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(assessPregnancyRisk, 500);
+    
+    // Monitor preventive measures changes
+    const preventiveSelects = document.querySelectorAll('[name^="pe_"]');
+    preventiveSelects.forEach(select => {
+        select.addEventListener('change', assessPregnancyRisk);
+    });
+    
+    // Monitor vital signs changes
+    const vitalInputs = document.querySelectorAll('#anc_bmi, #bp');
+    vitalInputs.forEach(input => {
+        input.addEventListener('input', assessPregnancyRisk);
+    });
+});
+</script>
 <script src="../anc/js/followup.js"></script>
