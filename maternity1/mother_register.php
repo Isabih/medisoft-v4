@@ -40,7 +40,6 @@ $client_id = $_GET['client_id'] ?? null;
               <label for="weight">Weight in Kg</label>
               <input type="number" id="weight" name="weight" required>
             </div>
-
             <div class="form-group">
               <label for="gestity">Gestité/Gestity</label>
               <select id="gestity" name="gestity" required>
