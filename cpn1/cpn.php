@@ -194,7 +194,7 @@ include __DIR__ . '/php/fun-opd.php';
 						</div>
 					</div>
 					<div class="m-2" style="width:85% !important;">
-						<?php include __DIR__ . '/./plaintes.php' ?>
+            <?php if(!empty($client)){include __DIR__ . '/./plaintes.php';}else echo ""; ?>
 					</div>
 				</div>
 				<div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel"

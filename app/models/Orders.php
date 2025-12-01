@@ -72,28 +72,28 @@ class Orders
           // -------------------------------------------
           // CASE A → Exists but DELETED → RESTORE
           // -------------------------------------------
-          if ($existing["deleted"] == 1) {
+          // if ($existing["deleted"] == 1) {
 
-            // Restore order
-            $this->db->prepare("UPDATE orders SET deleted = 0 WHERE order_id = :id")
-              ->execute([":id" => $existing["order_id"]]);
+          //   // Restore order
+          //   $this->db->prepare("UPDATE orders SET deleted = 0 WHERE order_id = :id")
+          //     ->execute([":id" => $existing["order_id"]]);
 
-            // Restore receipt
-            $this->db->prepare("UPDATE receipts SET deleted = 0 WHERE order_id = :id")
-              ->execute([":id" => $existing["order_id"]]);
+          //   // Restore receipt
+          //   $this->db->prepare("UPDATE receipts SET deleted = 0 WHERE order_id = :id")
+          //     ->execute([":id" => $existing["order_id"]]);
 
-            //Restore hospitals
-            $this->db->prepare("UPDATE hospitals SET deleted = 0 WHERE order_id = :id")
-              ->execute([":id" => $existing["order_id"]]);  
+          //   //Restore hospitals
+          //   $this->db->prepare("UPDATE hospitals SET deleted = 0 WHERE order_id = :id")
+          //     ->execute([":id" => $existing["order_id"]]);
 
-            $this->db->commit();
+          //   $this->db->commit();
 
-            return [
-              "status"   => "restored",
-              "order_id" => $existing["order_id"],
-              "message"  => "Item restored (was deleted)"
-            ];
-          }
+          //   return [
+          //     "status"   => "restored",
+          //     "order_id" => $existing["order_id"],
+          //     "message"  => "Item restored (was deleted)"
+          //   ];
+          // }
 
           // -------------------------------------------
           // CASE B → Exists and NOT deleted → UPDATE ONLY
@@ -824,53 +824,65 @@ class Orders
   public function updateHosp($data)
   {
     if (empty($data['order_id'])) {
-      // Return an error if order_id is empty
       http_response_code(400);
       echo json_encode(["message" => "order_id is required"]);
       return;
     }
 
-    $this->db->beginTransaction();
-
     try {
-      $sqlCheck = "SELECT order_id FROM orders WHERE order_id = :order_id AND type = 'hospitalisation' AND deleted = 0 LIMIT 15";
+      $this->db->beginTransaction();
+
+      $sqlCheck = "SELECT order_id FROM orders 
+                     WHERE order_id = :order_id 
+                     AND type = 'hospitalisation' 
+                     AND deleted = 0 
+                     LIMIT 1";
+
       $stmtCheck = $this->db->prepare($sqlCheck);
       $stmtCheck->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
       $stmtCheck->execute();
 
       if ($stmtCheck->rowCount() == 0) {
+        $this->db->rollBack();
         http_response_code(404);
         echo json_encode(["message" => "Order not found or already deleted"]);
         return;
       }
 
-      $sql = "UPDATE orders SET deleted = 1, deleted_at = NOW() WHERE order_id = :order_id AND type = 'hospitalisation'";
+      $sql = "UPDATE orders 
+                SET deleted = 1, deleted_at = NOW() 
+                WHERE order_id = :order_id 
+                AND type = 'hospitalisation'";
+
       $stmt = $this->db->prepare($sql);
       $stmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
-
       $result = $stmt->execute();
 
-      // update hospitals table as well
-      $sqlHosp = "UPDATE hospitals SET deleted = 1, deleted_at = NOW() WHERE order_id = :order_id";
-      $stmtHosp = $this->db->prepare($sqlHosp);
-      $stmtHosp->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
-      $stmtHosp->execute();
-
-      if ($result) {
-        $this->db->commit();
-        return ['status' => 'success', 'message' => 'Hosp updated successfully'];
-      } else {
+      if (!$result) {
+        $error = $stmt->errorInfo();
         $this->db->rollBack();
         http_response_code(500);
-        return ['status' => 'error', 'message' => 'Failed to update the hosp'];
+        echo json_encode([
+          "message" => "Failed to update order",
+          "sql_error" => $error
+        ]);
+        return;
       }
+
+
+      $this->db->commit();
+      echo json_encode(["status" => "success", "message" => "Hosp updated successfully"]);
+      return;
     } catch (Exception $e) {
-      $this->db->rollBack();
+      if ($this->db->inTransaction()) {
+        $this->db->rollBack();
+      }
       http_response_code(500);
       echo json_encode(["message" => "Error: " . $e->getMessage()]);
       return;
     }
   }
+
 
   public function getAmbOrders($client_id, $date = null, $service = null)
   {

@@ -75,8 +75,25 @@
 				<strong>TOTAL:.. .</strong>
 			</td>
 
-        </tr>
-    </tbody>
+		</tr>
+	</tbody>
+	<!-- NFS Result Modal -->
+<div class="modal fade" id="nfsModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content p-3">
+      <div class="modal-header">
+        <h5 class="modal-title">FULL BLOOD COUNT Exam Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <div id="nfs-results"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
 </table>
 <div class="container mt-4">
     <div class="row">

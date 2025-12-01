@@ -1,22 +1,17 @@
 <?php
 session_start();
-include(__DIR__ . '/../link.php');
 
-// Inputs
-$code = $_REQUEST['client_id'] ?? null;
-$service = $_REQUEST['service'] ?? null;
-$uid = $_SESSION['user_id'] ?? null;
+$client_id = $_GET["client_id"] ?? null;
+$service   = $_GET["service"] ?? null;
+$date      = $_GET["date"] ?? date('Y-m-d');
+$user_id   = $_SESSION["user_id"] ?? null;
 
-$ind_id = 9;
-$date_sql = date('Y-m-d');
+$API = "/hie/medisoft/app/api/plaintes/plaintes_api.php";
 
-// // Guard: require essential params + session user
-// if ($code === null || $service === null || $uid === null) {
-//   http_response_code(400);
-//   echo "Missing parameters or session expired";
-//   exit;
-// }
+/* ---- Load initial saved items with CURL (reliable) ---- */
+$initial_url = $API . "?mode=initial&client_id={$client_id}&date={$date}";
 
+<<<<<<< HEAD
 // 1. Fetch autocomplete suggestions
 if (isset($_GET['mode']) && $_GET['mode'] === 'fetch') {
   header('Content-Type: application/json');
@@ -175,78 +170,155 @@ if (empty($initial)) {
     }
   }
 }
+=======
+$ch = curl_init($initial_url);
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+$initial_json = curl_exec($ch);
+curl_close($ch);
+>>>>>>> origin/main
 
+$initial = json_decode($initial_json, true);
+if (!is_array($initial)) $initial = [];
 ?>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
 
-<!-- HTML -->
 <div class="col-md-7 p-3 rounded">
-  <select id="plaintes-select" class="border border-dark rounded" placeholder="Tapez ou sélectionnez…">
-    <?php if (!empty($initial)): ?>
-      <?php foreach ($initial as $item): ?>
-        <option value="<?= htmlspecialchars($item) ?>"><?= htmlspecialchars($item) ?></option>
-      <?php endforeach; ?>
-    <?php else: ?>
-      <option disabled>Aucune plainte trouvée</option>
-    <?php endif; ?>
+  <select id="plaintes-select" multiple placeholder="Add complaint...">
+    <?php foreach ($initial as $item): ?>
+      <option selected value="<?= htmlspecialchars($item['plainte']) ?>">
+        <?= htmlspecialchars($item['plainte']) ?>
+      </option>
+    <?php endforeach; ?>
   </select>
+
+  <!--   LABEL TO DISPLAY INITIAL PLAINTES   -->
+  <span id="plaintes-label" style="display:block; margin-top:10px;"></span>
+  <span id="plaintes-label" class="d-block mb-3 mx-2"></span>
+
 </div>
 
-<!-- JS -->
 <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
+
 <script>
-  (function () {
-    const baseParams = {
-      client_id: '<?= addslashes($code) ?>',
-      service: '<?= addslashes($service) ?>',
-      user_id: '<?= addslashes($uid) ?>'
+  (function() {
+
+    const API = "<?= $API ?>";
+    const base = {
+      client_id: "<?= $client_id ?>",
+      service: "<?= $service ?>",
+      user_id: "<?= $user_id ?>",
+      date: "<?= $date ?>"
     };
 
+    const initialData = <?= json_encode($initial) ?>;
+    const span = document.getElementById("plaintes-label");
+
+    const client_id = <?= $client_id ?>; // you can change if needed
+    const date = "<?= $date ?>";
+
+    const url = `http://localhost/hie/medisoft/app/api/plaintes/plaintes_api.php?mode=initial&client_id=${client_id}&date=${date}`;
+
+    fetch(url)
+      .then(res => res.json())
+      .then(data => {
+        const span = document.getElementById("plaintes-label");
+
+        if (!Array.isArray(data) || data.length === 0) {
+          span.innerHTML = `<span class="badge bg-secondary">No plaintes</span>`;
+          return;
+        }
+
+        // Build the badge list
+        let html = "";
+        data.forEach(item => {
+          html += `<span class="badge bg-white border border-secondary p-2 me-1 mb-1 mx-1">${item.plainte}</span>`;
+        });
+
+        span.innerHTML = html;
+      })
+      .catch(err => {
+        console.error("Error loading plaintes:", err);
+        document.getElementById("plaintes-label").innerHTML =
+          `<span class="badge bg-danger">Failed to load</span>`;
+      });
+
+    /* ------------------------------
+          FUNCTION: UPDATE LABEL
+       ------------------------------ */
+    function updateLabel(plaintes) {
+
+      if (!plaintes || plaintes.length === 0) {
+        span.innerHTML = `<span class="badge bg-secondary">No previous complaint.</span>`;
+        return;
+      }
+
+      // output badges
+      span.innerHTML = plaintes
+        .map(p => `<span class="badge bg-primary mx-2">${p}</span>`)
+        .join("");
+    }
+
+    // Initial display
+    updateLabel(initialData.map(i => i.plainte));
+
+    /* ------------------------------
+                SEND API
+       ------------------------------ */
     async function send(mode, comment) {
       const body = new URLSearchParams({
-        mode,
-        comment,
-        ...baseParams
+        ...base,
+        comment
       });
-      const res = await fetch('plaintes.php', {
-        method: 'POST',
+
+      const res = await fetch(API + "?mode=" + mode, {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/x-www-form-urlencoded'
+          "Content-Type": "application/x-www-form-urlencoded"
         },
         body
       });
+
       const json = await res.json();
-      if (json.status !== 'success') {
-        console.error('Error:', json.message);
+      if (!json || json.status !== "success") {
+        console.error("API ERROR", json);
       }
     }
 
+    /* ------------------------------
+              TOM SELECT
+       ------------------------------ */
     const ts = new TomSelect('#plaintes-select', {
       plugins: ['remove_button'],
       create: true,
-      maxItems: null,
-      valueField: 'comment',
-      labelField: 'comment',
-      searchField: ['comment'],
-      sortField: [{
-        field: 'comment',
-        direction: 'asc'
-      }],
-      preload: true,
-      load: function (query, callback) {
-        const params = new URLSearchParams(baseParams);
-        params.set('mode', 'fetch');
-        if (query.length) params.set('q', query);
-        fetch('plaintes.php?' + params.toString())
+      persist: true,
+
+      valueField: 'plainte',
+      labelField: 'plainte',
+      searchField: ['plainte'],
+
+      load(query, callback) {
+        fetch(API + "?mode=fetch&q=" + encodeURIComponent(query))
           .then(r => r.json())
           .then(data => callback(data))
           .catch(() => callback());
       },
-      items: <?= json_encode($initial) ?>,
-      onItemAdd: value => send('insert', value),
-      onItemRemove: value => send('delete', value),
-      onFocus: function () {
-        this.load('');
+
+      items: initialData.map(i => i.plainte),
+
+      onItemAdd(value) {
+        send("insert", value);
+
+        // update badge display
+        updateLabel(this.items);
+      },
+
+      onItemRemove(value) {
+        send("delete", value);
+
+        // update badge display
+        updateLabel(this.items);
       }
     });
+
   })();
 </script>

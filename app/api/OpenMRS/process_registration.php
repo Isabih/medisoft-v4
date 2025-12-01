@@ -104,6 +104,7 @@ try {
     // Extract Primary Care ID from identifiers
     $primaryCareId = '';
     error_log("OpenMRS Patient Response: " . json_encode($openMRSPatient));
+    // echo "OpenMRS Patient Response: " . json_encode($openMRSPatient);
     
     if (isset($openMRSPatient['identifiers']) && is_array($openMRSPatient['identifiers'])) {
         // Get the first identifier from the response
@@ -218,10 +219,10 @@ try {
     // echo 'Great Job!! Registration successful! Primary ID: ' . $primaryCareId .' Pat_id '. $patientUuid;
     // header('Location: process_visit.php?patient_uuid=' . urlencode('Registration successful! Primary ID: ' . $primaryCareId .' Pat_id '. $patientUuid));
 
-    header('Location: ./process_visit.php?patient_uuid=' . urlencode($patientUuid) . '&patient_id=' . urlencode($primaryCareId));
+    // header('Location: ./process_visit.php?patient_uuid=' . urlencode($patientUuid) . '&patient_id=' . urlencode($primaryCareId));
 
     // Redirect to success page with patient ID and UUID
-    // header('Location: ./OpenMRS/index.php?success=1&patient_id=' . urlencode($primaryCareId ?: $patientUuid) . '&patient_uuid=' . urlencode($patientUuid));
+    header('Location: ./OpenMRS/index.php?success=1&patient_id=' . urlencode($primaryCareId ?: $patientUuid) . '&patient_uuid=' . urlencode($patientUuid));
     // exit();
     
 } catch (Exception $e) {

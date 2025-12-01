@@ -302,7 +302,7 @@
                                         </div>
                                         <div class="col-md-3">
                                             <label class="form-label small mb-1">Tension (SYS/DIA)</label>
-                                            <input id="tension" class="form-control form-control-sm" type="text" value="${tension}" placeholder="120/80" />
+                                            <input id="tension" class="form-control form-control-sm" type="text" value="${vitals.systolic}/${vitals.distolic}" placeholder="120/80" />
                                             <div class="invalid-feedback">Tension must be in format SYS/DIA (e.g. 120/80).</div>
                                         </div>
                                         <div class="col-md-3">
@@ -331,7 +331,7 @@
                                             <div class="col-md-6">BMI: <span id="p-bmi">${vitals.bmi || "-"}</span></div>
                                             <div class="col-md-6">MUAC: <span id="p-muac">${vitals.muac || "-"}</span> cm</div>
                                             <div class="col-md-6">Temp: <span id="p-temperature">${temperature || "-"}</span> °C</div>
-                                            <div class="col-md-6">Tension: <span id="p-tension">${tension || "-"}</span></div>
+                                            <div class="col-md-6">Tension: <span id="p-tension">${vitals.systolic}/${vitals.distolic || "-"}</span></div>
                                             <div class="col-md-6">Oxygen: <span id="p-oxygen">${oxygen || "-"}</span>%</div>
                                             <div class="col-md-6">Pain: <span id="p-pain">${(vitals.pain_score !== undefined && vitals.pain_score !== null) ? vitals.pain_score : "-"}
                                             </span>/10</div>
