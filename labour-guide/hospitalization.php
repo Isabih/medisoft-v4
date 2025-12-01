@@ -508,7 +508,7 @@
                                         <option value="1">Cephalique</option>
                                         <option value="2">Siege</option>
                                         <option value="3">Transverse</option>
-                                        <option value="other">Other</option>
+                                        <option value="4">Other</option>
                                     </select>
                                 </div>
                                 <div class="col-md-6">
@@ -954,7 +954,7 @@
 
         document.getElementById('foetus_presentation').addEventListener('change', function() {
             const specifyContainer = document.getElementById('specify_presentation_container');
-            if (this.value === 'other') {
+            if (this.value === '4') {
                 specifyContainer.style.display = 'block';
             } else {
                 specifyContainer.style.display = 'none';
