@@ -493,7 +493,7 @@ $date = $_GET['date'];
               $itm = $row['item'];
               echo '<div style=" border-bottom:1px solid #000;"><b>&nbsp;- ' . $row['act'] . '</b>';
 
-              $pos = "SELECT pos_neg_result,comment FROM lab_results WHERE exam_id='$itm' AND client_id='$client' ";
+              $pos = "SELECT pos_neg_result,comment FROM lab_results WHERE exam_id='$itm' AND client_id='$client' AND date BETWEEN '$p1' AND '$p2' AND date='$datex' ";
               $retval1 = mysqli_query($link, $pos);
               if (!$retval1) {
                 die('Could not get data: ' . mysqli_error($link));

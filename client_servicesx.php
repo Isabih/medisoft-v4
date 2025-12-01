@@ -601,7 +601,7 @@ $date = $_GET['date'];
 
             echo '<div style=" border-bottom:1px solid #000;"><b>&nbsp;- ' . $row['act'] . '</b>';
 
-            $pos = "SELECT pos_neg_result, comment, client_id, date FROM lab_results WHERE exam_id='$itm' AND client_id=$clts";
+            $pos = "SELECT pos_neg_result, comment, client_id, date FROM lab_results WHERE exam_id='$itm' AND client_id=$clts AND date BETWEEN '$p1' AND '$p2' AND date='$datex'";
             $retval1 = mysqli_query($link, $pos);
 
             if (!$retval1) {
