@@ -39,10 +39,10 @@ require_once __DIR__ . '/_common.php';
                 <tbody id="tbl-lab-woman"></tbody>
             </table>
         </div>
-        <div class="mt-2">
+        <!-- <div class="mt-2">
             <button class="btn btn-outline-primary" type="button" onclick="ancShowForm('lab-woman')">Add New Lab
                 Test</button>
-        </div>
+        </div> -->
         <form id="form-lab-woman" class="two-col mt-2" style="display:none;">
             <input type="hidden" name="consultation_id">
             <input type="hidden" name="who" value="Woman">
