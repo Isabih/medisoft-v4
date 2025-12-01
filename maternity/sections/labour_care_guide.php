@@ -1,10 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-<?php
-error_reporting(1 | 0);
-ini_set('display_errors', 1);
-
-?>
 
 <head>
     <meta charset="UTF-8">
@@ -332,9 +327,9 @@ ini_set('display_errors', 1);
                             </tr>
                             <?php
               }
-              supportive_care('Pain relief', 'N', 'pain_relief', $client_id, $date);
-              supportive_care('Oral fluid', 'N', 'oral_fluid', $client_id, $date);
-              supportive_care('Posture', 'SP', 'posture', $client_id, $date);
+              supportive_care('Pain relief', 'N', 'weight', $client_id, $date);
+              supportive_care('Oral fluid', 'N', 'gestity', $client_id, $date);
+              supportive_care('Posture', 'SP', 'parity', $client_id, $date);
               ?>
                         </tbody>
                     </table>
@@ -408,11 +403,11 @@ ini_set('display_errors', 1);
               }
 
               // Example usage
-              baby('FHR deceleration', 'L', 'fhr_accdec', $client_id, $date);
-              baby('Amniotic fluid', 'M+++, B', 'amniotic_fluid', $client_id, $date);
-              baby('Fetal position', 'P, T', 'fetal_position', $client_id, $date);
-              baby('Caput', '+++', 'caput', $client_id, $date);
-              baby('Moulding', '+++', 'moulding', $client_id, $date);
+              baby('FHR deceleration', 'L', 'cs_count', $client_id, $date);
+              baby('Amniotic fluid', 'M+++, B', 'prolonged_labour', $client_id, $date);
+              baby('Fetal position', 'P, T', 'pregnancy_term', $client_id, $date);
+              baby('Caput', '+++', 'provider', $client_id, $date);
+              baby('Moulding', '+++', 'complications', $client_id, $date);
               ?>
                         </tbody>
                     </table>
@@ -585,8 +580,8 @@ ini_set('display_errors', 1);
                             </tr>
                             <?php
               }
-              // labour_progress();
-              // labour_progress();
+              labour_one_sec();
+              labour_one_sec();
               ?>
                         </tbody>
                     </table>
@@ -1314,17 +1309,18 @@ ini_set('display_errors', 1);
                                                 </tr>
                                                 <?php
                         }
-                        post_natal1();
-                        post_natal1();
-                        post_natal1();
-                        post_natal1();
-                        post_natal1();
-                        post_natal1();
-                        post_natal1();
-                        post_natal1();
-                        post_natal1();
-                        post_natal1();
-                        post_natal1();
+                        post_natal();
+                        post_natal();
+                        post_natal();
+                        post_natal();
+                        post_natal();
+                        post_natal();
+                        post_natal();
+                        post_natal();
+                        post_natal();
+                        post_natal();
+                        post_natal();
+
                         ?>
                                             </tbody>
                                         </table>
