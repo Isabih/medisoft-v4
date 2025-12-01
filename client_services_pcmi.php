@@ -518,7 +518,7 @@ $date = $_GET['date'];
             echo '</td>';
             // acts
             echo '<td width="75">';
-            $defper = "SELECT * FROM orders,acts WHERE orders.date='$datex' AND orders.client_id=$client AND orders.date BETWEEN '$p1' AND '$p2'AND orders.item=acts.act_id AND orders.type='soins' ORDER BY item ASC";
+            $defper = "SELECT * FROM orders,acts WHERE orders.date='$datex' AND orders.client_id=$client AND orders.date BETWEEN '$p1' AND '$p2'AND orders.item=acts.act_id AND orders.type IN ('soins','ambulance') ORDER BY item ASC";
             $retvalper = mysqli_query($link, $defper);
             if (!$retvalper) {
               die('Could not get data: ' . mysqli_error($link));
