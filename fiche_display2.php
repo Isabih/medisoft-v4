@@ -11,8 +11,9 @@ error_reporting(E_ERROR | E_PARSE); ?>
   <title>.::FICHE::.</title>
   <style>
     .section1 {
-      width: 30%;
       display: inline-block;
+      width: 30%;
+
       float: left;
 
     }
@@ -46,7 +47,6 @@ error_reporting(E_ERROR | E_PARSE); ?>
 
 
         <?php
-        // require_once __DIR__ . '/sections/patient.php';
 
         $med1 = "SELECT *  FROM address ";
         $retvalmed1 = mysqli_query($link, $med1);

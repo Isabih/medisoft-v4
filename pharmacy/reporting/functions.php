@@ -111,16 +111,17 @@ function displayProductTable($products)
     $i = 0;
     $total = 0;
 ?>
-    <div class="m-2" style="width:99.9%; height:650px;border: 1px solid #09F; overflow:auto;background-color:#FFF;">
-        <table width="100%" border="0" style="font-size:17px; border:1 solid #CCC; border-collapse: collapse;" cellspacing="0" cellpadding="0">
-            <tr bgcolor="#AAD5FF"></tr>
-            <tr bgcolor="#CCCCCC">
-                <th width="10">No</th>
-                <th width="300">DESIGNATION</th>
-                <th>UNIT PRICE</th>
-                <th>STOCK QUANTITY</th>
-                <th>VALUE IN RWF</th>
-            </tr>
+<div class="m-2" style="width:99.9%; height:650px;border: 1px solid #09F; overflow:auto;background-color:#FFF;">
+    <table width="100%" border="0" style="font-size:17px; border:1 solid #CCC; border-collapse: collapse;"
+        cellspacing="0" cellpadding="0">
+        <tr bgcolor="#AAD5FF"></tr>
+        <tr bgcolor="#CCCCCC">
+            <th width="10">No</th>
+            <th width="300">DESIGNATION</th>
+            <th>UNIT PRICE</th>
+            <th>STOCK QUANTITY</th>
+            <th>VALUE IN RWF</th>
+        </tr>
         <?php
         foreach ($products as $row) {
             $i++;
