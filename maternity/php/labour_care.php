@@ -20,11 +20,11 @@ function getsupportivecare($column, $client_id, string $date): string
 {
     $db = dbConnect();
     try {
-        if (!columnExists($db, 'labour_care_entries', $column)) {
+        if (!columnExists($db, 'maternity', $column)) {
             return '';
         }
         $sql = "SELECT $column
-                  FROM labour_care_entries
+                  FROM maternity
                  WHERE patient_id = :client_id
                    AND DATE(created_at) = :date
                  LIMIT 1";
@@ -45,10 +45,10 @@ function getbaby($column, $client_id, string $date): string
 {
     $db = dbConnect();
     try {
-        if (!columnExists($db, 'labour_care_entries', $column)) {
+        if (!columnExists($db, 'maternity', $column)) {
             return '';
         }
-        $sql = "SELECT $column FROM labour_care_entries
+        $sql = "SELECT $column FROM maternity
                 WHERE patient_id = :client_id
                   AND DATE(created_at) = :date
                 LIMIT 1";
@@ -86,10 +86,10 @@ function getchecked($column, $client_id, string $date): string
 {
     $db = dbConnect();
     try {
-        if (!columnExists($db, 'labour_care_entries', $column)) {
+        if (!columnExists($db, 'maternity', $column)) {
             return '';
         }
-        $sql = "SELECT $column FROM labour_care_entries
+        $sql = "SELECT $column FROM maternity
                 WHERE patient_id = :client_id
                   AND DATE(created_at) = :date
                 LIMIT 1";
@@ -120,8 +120,8 @@ function getnewborn_option(string $column, string $response, $client_id, ?string
     $link = $database->connect();
 
     // Whitelist column
-    $cols = $link->query("SHOW COLUMNS FROM labour_care_entries")
-                 ->fetchAll(PDO::FETCH_COLUMN);
+    $cols = $link->query("SHOW COLUMNS FROM newborn_details")
+        ->fetchAll(PDO::FETCH_COLUMN);
     if (!in_array($column, $cols, true)) {
         echo '☐';
         return;
@@ -129,7 +129,7 @@ function getnewborn_option(string $column, string $response, $client_id, ?string
     // Build query: by day (DATE(created_at)) if a date is provided; otherwise latest row
     if (!empty($date)) {
         $sql  = "SELECT $column
-                 FROM labour_care_entries
+                 FROM newborn_details
                  WHERE patient_id = ?
                    AND DATE(created_at) = ?
                  ORDER BY created_at DESC
@@ -137,7 +137,7 @@ function getnewborn_option(string $column, string $response, $client_id, ?string
         $args = [$client_id, $date];          // $date must be 'YYYY-MM-DD'
     } else {
         $sql  = "SELECT $column
-                 FROM labour_care_entries
+                 FROM newborn_details
                  WHERE patient_id = ?
                  ORDER BY created_at DESC
                  LIMIT 1";
@@ -151,8 +151,8 @@ function getnewborn_option(string $column, string $response, $client_id, ?string
     // Normalize values: accept Y/N, yes/no, 1/0, on/off, true/false
     $normalize = function ($v): string {
         $v = strtolower(trim((string)$v));
-        $truthy = ['p','positive','y','yes','1','on','true','t','checked'];
-        $falsy  = ['n','negative','no','0','off','false','f','unchecked'];
+        $truthy = ['p', 'positive', 'y', 'yes', '1', 'on', 'true', 't', 'checked'];
+        $falsy  = ['n', 'negative', 'no', '0', 'off', 'false', 'f', 'unchecked'];
         if (in_array($v, $truthy, true)) return 'Y';
         if (in_array($v, $falsy,  true)) return 'N';
         return strtoupper($v); // fallback if already 'Y' or 'N'
@@ -166,13 +166,13 @@ function getnewborn_option(string $column, string $response, $client_id, ?string
 
 /** ========== INPUT FIELD (underlined) ========== */
 function getinput($column, $client_id, $date)
-{   // Fetch a value from labour_care_entries; if empty show "___"
+{   // Fetch a value from maternity; if empty show "___"
     require_once __DIR__ . '/../../link2.php';
     $database = new Database();
     $link = $database->connect();
 
     // Whitelist column
-    $stmt = $link->query("SHOW COLUMNS FROM labour_care_entries");
+    $stmt = $link->query("SHOW COLUMNS FROM maternity");
     $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
     if (!in_array($column, $columns, true)) {
         // If invalid column, render empty placeholder (or throw if you prefer)
@@ -183,7 +183,7 @@ function getinput($column, $client_id, $date)
     // If $date is provided (YYYY-MM-DD), match by day; else take latest row
     if (!empty($date)) {
         $query = "SELECT {$column}
-                  FROM labour_care_entries
+                  FROM maternity
                   WHERE patient_id = ?
                     AND DATE(created_at) = ?
                   ORDER BY created_at DESC
@@ -191,7 +191,7 @@ function getinput($column, $client_id, $date)
         $args = [$client_id, $date];
     } else {
         $query = "SELECT {$column}
-                  FROM labour_care_entries
+                  FROM maternity
                   WHERE patient_id = ?
                   ORDER BY created_at DESC
                   LIMIT 1";
@@ -216,13 +216,13 @@ function getinput($column, $client_id, $date)
 
 function getdates($column, $client_id, $date)
 {
-    // Fetch a date-like value from labour_care_entries; show formatted or ___/___/_____
+    // Fetch a date-like value from maternity; show formatted or ___/___/_____
     require_once __DIR__ . '/../../link2.php';
     $database = new Database();
     $link = $database->connect();
 
     // Whitelist column
-    $stmt = $link->query("SHOW COLUMNS FROM labour_care_entries");
+    $stmt = $link->query("SHOW COLUMNS FROM maternity");
     $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
     if (!in_array($column, $columns, true)) {
         echo '___/___/_____';
@@ -232,7 +232,7 @@ function getdates($column, $client_id, $date)
     // Query: by day if $date given (YYYY-MM-DD), else latest row
     if (!empty($date)) {
         $query = "SELECT {$column}
-                  FROM labour_care_entries
+                  FROM maternity
                   WHERE patient_id = ?
                     AND DATE(created_at) = ?
                   ORDER BY created_at DESC
@@ -240,7 +240,7 @@ function getdates($column, $client_id, $date)
         $args = [$client_id, $date];
     } else {
         $query = "SELECT {$column}
-                  FROM labour_care_entries
+                  FROM maternity
                   WHERE patient_id = ?
                   ORDER BY created_at DESC
                   LIMIT 1";
@@ -273,7 +273,7 @@ function gettime($column, $client_id, $date)
     $link = $database->connect();
 
     // Whitelist column
-    $stmt = $link->query("SHOW COLUMNS FROM labour_care_entries");
+    $stmt = $link->query("SHOW COLUMNS FROM maternity");
     $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
     if (!in_array($column, $columns, true)) {
         echo '___:___';
@@ -283,7 +283,7 @@ function gettime($column, $client_id, $date)
     // Query by day if $date given (YYYY-MM-DD); else latest row
     if (!empty($date)) {
         $query = "SELECT {$column}
-                  FROM labour_care_entries
+                  FROM maternity
                   WHERE patient_id = ?
                     AND DATE(created_at) = ?
                   ORDER BY created_at DESC
@@ -291,7 +291,7 @@ function gettime($column, $client_id, $date)
         $args = [$client_id, $date];
     } else {
         $query = "SELECT {$column}
-                  FROM labour_care_entries
+                  FROM maternity
                   WHERE patient_id = ?
                   ORDER BY created_at DESC
                   LIMIT 1";
