@@ -708,3 +708,4 @@ document.getElementById("visit_label").addEventListener("change", function () {
 
   rendezvousInput.value = formattedDateTime;
 });
+///Lat Push
