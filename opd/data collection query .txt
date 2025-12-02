@@ -1,0 +1,68 @@
+UPDATE Alumni SET FirstName = 'GIRIHIRWE' WHERE AlumniID = 112044;
+UPDATE AlumniPrograms SET RegistrationNumber = '220020333' WHERE AlumniID = 112044;
+
+UPDATE Alumni SET FirstName = 'MANISHIMWE' WHERE AlumniID = 112045;
+UPDATE AlumniPrograms SET RegistrationNumber = '221028343' WHERE AlumniID = 112045;
+
+UPDATE Alumni SET FirstName = 'MUKAYIRANGA' WHERE AlumniID = 112046;
+UPDATE AlumniPrograms SET RegistrationNumber = '220018333' WHERE AlumniID = 112046;
+
+UPDATE Alumni SET FirstName = 'NDIKUMANA' WHERE AlumniID = 112047;
+UPDATE AlumniPrograms SET RegistrationNumber = '220016922' WHERE AlumniID = 112047;
+
+UPDATE Alumni SET FirstName = 'YUMVUHORE' WHERE AlumniID = 112048;
+UPDATE AlumniPrograms SET RegistrationNumber = '220018401' WHERE AlumniID = 112048;
+
+UPDATE Alumni SET FirstName = 'NIYIGENA' WHERE AlumniID = 112049;
+UPDATE AlumniPrograms SET RegistrationNumber = '221027797' WHERE AlumniID = 112049;
+
+UPDATE Alumni SET FirstName = 'HAKIZAYEZU' WHERE AlumniID = 112050;
+UPDATE AlumniPrograms SET RegistrationNumber = '220017327' WHERE AlumniID = 112050;
+
+UPDATE Alumni SET FirstName = 'HARORIMANA' WHERE AlumniID = 112051;
+UPDATE AlumniPrograms SET RegistrationNumber = '219014315' WHERE AlumniID = 112051;
+
+UPDATE Alumni SET FirstName = 'RWOMUSHANA' WHERE AlumniID = 112052;
+UPDATE AlumniPrograms SET RegistrationNumber = '221029845' WHERE AlumniID = 112052;
+
+UPDATE Alumni SET FirstName = 'MWIZERWA' WHERE AlumniID = 112053;
+UPDATE AlumniPrograms SET RegistrationNumber = '220018355' WHERE AlumniID = 112053;
+
+UPDATE Alumni SET FirstName = 'MAHORO' WHERE AlumniID = 112054;
+UPDATE AlumniPrograms SET RegistrationNumber = '220000023' WHERE AlumniID = 112054;
+
+UPDATE Alumni SET FirstName = 'MUTUZO' WHERE AlumniID = 112055;
+UPDATE AlumniPrograms SET RegistrationNumber = '219016027' WHERE AlumniID = 112055;
+
+UPDATE Alumni SET FirstName = 'NIYIBAHO URWIBUTSO' WHERE AlumniID = 112056;
+UPDATE AlumniPrograms SET RegistrationNumber = '220017849' WHERE AlumniID = 112056;
+
+UPDATE Alumni SET FirstName = 'MWENDE' WHERE AlumniID = 112057;
+UPDATE AlumniPrograms SET RegistrationNumber = '220000004' WHERE AlumniID = 112057;
+
+UPDATE Alumni SET FirstName = 'UWIZERA' WHERE AlumniID = 112058;
+UPDATE AlumniPrograms SET RegistrationNumber = '220000067' WHERE AlumniID = 112058;
+
+UPDATE Alumni SET FirstName = 'SAWE' WHERE AlumniID = 112059;
+UPDATE AlumniPrograms SET RegistrationNumber = '220000140' WHERE AlumniID = 112059;
+
+UPDATE Alumni SET FirstName = 'NISHIMWE' WHERE AlumniID = 112060;
+UPDATE AlumniPrograms SET RegistrationNumber = '220000206' WHERE AlumniID = 112060;
+
+UPDATE Alumni SET FirstName = 'UWAMAHORO' WHERE AlumniID = 112061;
+UPDATE AlumniPrograms SET RegistrationNumber = '220000879' WHERE AlumniID = 112061;
+
+UPDATE Alumni SET FirstName = 'NAHIMANA' WHERE AlumniID = 112062;
+UPDATE AlumniPrograms SET RegistrationNumber = '220001174' WHERE AlumniID = 112062;
+
+UPDATE Alumni SET FirstName = 'MAKAWA' WHERE AlumniID = 112063;
+UPDATE AlumniPrograms SET RegistrationNumber = '220001715' WHERE AlumniID = 112063;
+
+UPDATE Alumni SET FirstName = 'MUHIMPUNDU' WHERE AlumniID = 112064;
+UPDATE AlumniPrograms SET RegistrationNumber = '220000066' WHERE AlumniID = 112064;
+
+UPDATE Alumni SET FirstName = 'MLAY' WHERE AlumniID = 112065;
+UPDATE AlumniPrograms SET RegistrationNumber = '220000094' WHERE AlumniID = 112065;
+
+UPDATE Alumni SET FirstName = 'MIKWA' WHERE AlumniID = 112066;
+UPDATE AlumniPrograms SET RegistrationNumber = '220000188' WHERE AlumniID = 112066;

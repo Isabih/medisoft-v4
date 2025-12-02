@@ -22,50 +22,51 @@ $patient_id = get_patient_id();
             <strong>No patient selected.</strong> Please select a patient to start ANC.
         </div>
         <?php return;
-    }
-    ?>
-        <?php
-    if ($patient_id) {
-      // Fetch patient base info (read-only display)
-      $stmt = $pdo->prepare("SELECT patient_id, client_id,age, sex, tel,beneficiary FROM patients WHERE patient_id = ?");
-      $stmt->execute([$patient_id]);
-      $p = $stmt->fetch();
-      if (!$p) {
-        echo '<div class="alert alert-danger">Patient not found in base table.</div>';
-      } else {
-        // Try fetch UPID from upid_patients
-        $upid = '';
-        try {
-          $stmtU = $pdo->prepare("SELECT upid FROM upid_patients WHERE patient_id = ? LIMIT 1");
-          $stmtU->execute([$patient_id]);
-          $rowU = $stmtU->fetch();
-          if ($rowU && !empty($rowU['upid'])) {
-            $upid = $rowU['upid'];
-          }
-        } catch (Exception $e) {
-          // silently ignore if table not available
         }
+        ?>
+        <?php
+        if ($patient_id) {
+            // Fetch patient base info (read-only display)
+            $stmt = $pdo->prepare("SELECT patient_id, client_id,age, sex, tel,beneficiary FROM patients WHERE patient_id = ?");
+            $stmt->execute([$patient_id]);
+            $p = $stmt->fetch();
+            if (!$p) {
+                echo '<div class="alert alert-danger">Patient not found in base table.</div>';
+            } else {
+                // Try fetch UPID from upid_patients
+                $upid = '';
+                try {
+                    $stmtU = $pdo->prepare("SELECT upid FROM upid_patients WHERE patient_id = ? LIMIT 1");
+                    $stmtU->execute([$patient_id]);
+                    $rowU = $stmtU->fetch();
+                    if ($rowU && !empty($rowU['upid'])) {
+                        $upid = $rowU['upid'];
+                    }
+                } catch (Exception $e) {
+                    // silently ignore if table not available
+                }
 
-        $name = trim(($p['beneficiary'] ?? ''));
-        $name = $name !== '' ? $name : 'Not set';
-        $tel = ($p['tel'] ?? '') !== '' ? $p['tel'] : 'Not set';
-        $upidVal = $upid !== '' ? $upid : 'Not set';
+                $name = trim(($p['beneficiary'] ?? ''));
+                $name = $name !== '' ? $name : 'Not set';
+                $tel = ($p['tel'] ?? '') !== '' ? $p['tel'] : 'Not set';
+                $upidVal = $upid !== '' ? $upid : 'Not set';
 
-        echo '<div class="row">';
-        echo '<div class="col-md-6"><div class="form-section-title">Core Identifiers</div>';
-        echo '<div class="mb-2"><label class="form-label">Patient ID</label><input class="form-control" value="' . h($p['patient_id']) . '" readonly></div>';
-        echo '<div class="mb-2"><label class="form-label">Client ID</label><input class="form-control" value="' . h($p['client_id']) . '" readonly></div>';
-        echo '<div class="mb-2"><label class="form-label">UPID</label><input class="form-control" value="' . h($upidVal) . '" readonly></div>';
-        echo '</div>';
+                echo '<div class="row">';
+                echo '<div class="col-md-6"><div class="form-section-title">Core Identifiers</div>';
+                echo '<div class="mb-2"><label class="form-label">Patient ID</label><input class="form-control" value="' . h($p['patient_id']) . '" readonly></div>';
+                echo '<div class="mb-2"><label class="form-label">Client ID</label><input class="form-control" value="' . h($p['client_id']) . '" readonly></div>';
+                echo '<div class="mb-2"><label class="form-label">UPID</label><input class="form-control" value="' . h($upidVal) . '" readonly></div>';
+                echo '</div>';
 
-        echo '<div class="col-md-6"><div class="form-section-title">Demographics</div>';
-        echo '<div class="mb-2"><label class="form-label">Patient Name</label><input class="form-control" value="' . h($name) . '" readonly></div>';
-        echo '<div class="mb-2"><label class="form-label">Phone (patients.tel)</label><input class="form-control" value="' . h($tel) . '" readonly></div>';
-        echo '</div>';
-        echo '</div>';
-      }
-    }
-    ?>
+                echo '<div class="col-md-6"><div class="form-section-title">Demographics</div>';
+                echo '<div class="mb-2"><label class="form-label">Patient Name</label><input class="form-control" value="' . h($name) . '" readonly></div>';
+                echo '<div class="mb-2"><label class="form-label">Age</label><input class="form-control" value="' . h($p['age'] ?? 'Not set') . '" readonly></div>';
+                echo '<div class="mb-2"><label class="form-label">Phone (patients.tel)</label><input class="form-control" value="' . h($tel) . '" readonly></div>';
+                echo '</div>';
+                echo '</div>';
+            }
+        }
+        ?>
         <div class="mt-2">
             <button class="btn btn-outline-primary" type="button" onclick="showAncPdForm('add')">More</button>
         </div>
@@ -148,7 +149,7 @@ $patient_id = get_patient_id();
 
                     <div class="col-md-6">
                         <label class="form-label">Date</label>
-                        <input  type="date" value="<?= date('Y-m-d')?>"  name="visit_date" class="form-control" required>
+                        <input type="date" value="<?= date('Y-m-d') ?>" name="visit_date" class="form-control" required>
                     </div>
 
                     <!-- <div class="col-md-6">
