@@ -69,14 +69,14 @@ th {
             <span>Newborn Details</span>
         </div>
         <?php
-    // Example: get the data (replace with your DB code)
-    // $newborns = []; // default empty
-    // if (isset($patient_id)) {
-    //   $stmt = $pdo->prepare("SELECT newborn_no, newborn_names, newborn_sex, newborn_state, newborn_height_cm, newborn_weight_kg FROM maternity WHERE patient_id = :patient_id ORDER BY newborn_no ASC");
-    //   $stmt->execute(['patient_id' => $patient_id]);
-    //   $newborns = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    // }
-    ?>
+        // Example: get the data (replace with your DB code)
+        // $newborns = []; // default empty
+        // if (isset($patient_id)) {
+        //   $stmt = $pdo->prepare("SELECT newborn_no, newborn_names, newborn_sex, newborn_state, newborn_height_cm, newborn_weight_kg FROM maternity WHERE patient_id = :patient_id ORDER BY newborn_no ASC");
+        //   $stmt->execute(['patient_id' => $patient_id]);
+        //   $newborns = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        // }
+        ?>
 
         <div class="card-body">
             <!-- Table to show added newborns -->
@@ -412,6 +412,7 @@ th {
           <td>${state}</td>
           <td>${r.weight || ''}</td>
           <td>
+           <button class="btn btn-sm btn-primary view-btn" data-id="${r.id}">View</button>
             <button class="btn btn-sm btn-info edit-btn" data-id="${r.id}">Edit</button>
             <button class="btn btn-sm btn-danger delete-btn" data-id="${r.id}">Delete</button>
           </td>
@@ -423,12 +424,53 @@ th {
             showFormBtn.addEventListener('click', () => {
                 newbornForm.reset();
                 editingId = null;
+
+                // Re-enable all fields (important!)
+                newbornForm.querySelectorAll('.autosave').forEach(f => f.disabled = false);
+
+                saveBtn.style.display = "inline-block";
+
                 toggleConditionalFields();
                 clearAllWarnings();
+
                 newbornModal.show();
             });
 
+
             tableBody.addEventListener('click', async (e) => {
+                // VIEW MODE
+                if (e.target.classList.contains('view-btn')) {
+                    const id = e.target.dataset.id;
+
+                    try {
+                        const res = await fetch(`../labour-guide/get-newborn.php?id=${id}`);
+                        const data = await res.json();
+
+                        if (data && data.id) {
+                            editingId = null; // disable edit mode
+
+                            // Fill form + disable everything
+                            newbornForm.querySelectorAll('.autosave').forEach(f => {
+                                f.value = data[f.dataset.field] ?? '';
+                                f.disabled = true;
+                            });
+
+                            // Hide Save button
+                            saveBtn.style.display = 'none';
+
+                            toggleConditionalFields(); // show/hide conditional sections
+                            clearAllWarnings();
+
+                            newbornModal.show();
+                        } else {
+                            alert('Record not found');
+                        }
+                    } catch (err) {
+                        console.error(err);
+                        alert('Error loading newborn record');
+                    }
+                }
+
                 if (e.target.classList.contains('edit-btn')) {
                     const id = e.target.dataset.id;
                     try {
@@ -448,10 +490,11 @@ th {
                         alert('Error loading record');
                     }
                 }
-
                 if (e.target.classList.contains('delete-btn')) {
                     const id = e.target.dataset.id;
+
                     if (!confirm('Are you sure you want to delete this newborn record?')) return;
+
                     try {
                         const res = await fetch(`../labour-guide/delete_newborn.php`, {
                             method: 'POST',
@@ -462,7 +505,9 @@ th {
                                 id
                             })
                         });
+
                         const data = await res.json();
+
                         if (data.status === 'success') {
                             await loadNewbornList();
                         } else {
@@ -473,6 +518,11 @@ th {
                         alert('Error deleting record.');
                     }
                 }
+
+
+
+
+
             });
 
             // Conditional fields toggle

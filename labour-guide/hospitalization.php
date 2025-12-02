@@ -42,49 +42,49 @@
 
 <body>
     <?php
-	// 1. Get today’s date in SQL format
-	$date_sql = date('Y-m-d');
-	$ind_id = 9; // Fixed index for plaintes
+    // 1. Get today’s date in SQL format
+    $date_sql = date('Y-m-d');
+    $ind_id = 9; // Fixed index for plaintes
 
-	// 2. Consultation acts for today
-	$consSql = "SELECT orders.item, acts.act  
+    // 2. Consultation acts for today
+    $consSql = "SELECT orders.item, acts.act  
             FROM orders
             JOIN acts ON orders.item = acts.act_id
             WHERE orders.client_id = ? 
               AND orders.type = 'consultation'
               AND DATE(orders.date) = ?";
 
-	$consStmt = $pdo->prepare($consSql);
-	$consStmt->execute([$patient_id, $date_sql]);
-	$cons = $consStmt->fetchAll(PDO::FETCH_ASSOC);
+    $consStmt = $pdo->prepare($consSql);
+    $consStmt->execute([$patient_id, $date_sql]);
+    $cons = $consStmt->fetchAll(PDO::FETCH_ASSOC);
 
-	// Combine multiple acts into one string (line break per act)
-	$consultations = '';
-	if (!empty($cons)) {
-		$acts = array_column($cons, 'act');
-		$consultations = implode("\n", $acts);
-	}
+    // Combine multiple acts into one string (line break per act)
+    $consultations = '';
+    if (!empty($cons)) {
+        $acts = array_column($cons, 'act');
+        $consultations = implode("\n", $acts);
+    }
 
 
-	// 3. Complaints (plaintes) for today
-	$plainSql = "SELECT vs.value, p.id, p.plainte
+    // 3. Complaints (plaintes) for today
+    $plainSql = "SELECT vs.value, p.id, p.plainte
              FROM vital_sign vs
              LEFT JOIN plaintes p ON vs.value = p.id
              WHERE vs.vital_id = 9
                AND vs.patient_id = ?
                AND vs.date = ?";
 
-	$plainStmt = $pdo->prepare($plainSql);
-	$plainStmt->execute([$patient_id, $date_sql]);
-	$plaintes = $plainStmt->fetchAll(PDO::FETCH_ASSOC);
+    $plainStmt = $pdo->prepare($plainSql);
+    $plainStmt->execute([$patient_id, $date_sql]);
+    $plaintes = $plainStmt->fetchAll(PDO::FETCH_ASSOC);
 
-	$complaints = '';
-	if (!empty($plaintes)) {
-		$texts = array_column($plaintes, 'plainte');
-		$complaints = implode("\n", $texts);
-	}
+    $complaints = '';
+    if (!empty($plaintes)) {
+        $texts = array_column($plaintes, 'plainte');
+        $complaints = implode("\n", $texts);
+    }
 
-	?>
+    ?>
     <div class="container-fluid py-4">
         <input type="hidden" id="entry_id" value="">
         <input type="hidden" id="patient_id" value="<?= htmlspecialchars($patient_id) ?>">
@@ -797,11 +797,13 @@
 					<td>${record.fhr || ''}</td>
 					<td>${record.contraction_sec || ''}</td>
 					<td>${record.contraction_min || ''}</td>
-					<td>${record.state_mebrane == 1 ? 'Intact' : record.state_mebrane == 2 ? 'Ruptured' : ''}</td>
+					<td>${record.state_mebrane == 1 ? 'Intact' : record.state_mebsrane == 2 ? 'Ruptured' : ''}</td>
 					<td>
-						<button class="btn btn-sm btn-warning edit-btn">Edit</button>
-						<button class="btn btn-sm btn-danger delete-btn">Delete</button>
-					</td>
+                        <button class="btn btn-sm btn-info view-btn">View</button>
+                        <button class="btn btn-sm btn-warning edit-btn">Edit</button>
+                        <button class="btn btn-sm btn-danger delete-btn">Delete</button>
+                    </td>
+
 				`;
             return row;
         }
@@ -878,37 +880,85 @@
         function attachRowEvents(row) {
             const editBtn = row.querySelector('.edit-btn');
             const deleteBtn = row.querySelector('.delete-btn');
+            const viewBtn = row.querySelector('.view-btn');
 
-            editBtn.addEventListener('click', async () => {
+            viewBtn.addEventListener('click', async () => {
                 const id = row.dataset.id;
-                editingId = id;
+                editingId = null; // important, prevents saving
+
                 try {
                     const res = await fetch(`../labour-guide/get-gynecology.php?id=${id}`);
                     const data = await res.json();
+
                     if (data && data.id) {
                         const inputs = examModal.querySelectorAll(
                             'input[data-field], select[data-field]');
+
+                        // Fill fields
                         inputs.forEach(input => {
                             const field = input.dataset.field;
                             input.value = data[field] ?? '';
+                            input.disabled = true; // disable for view mode
                         });
 
+                        // Hide Save button
+                        saveBtn.style.display = "none";
+
                         // Conditional displays
-                        document.getElementById('ruptureDetails').style.display = (data
-                            .state_mebrane === '2') ? 'flex' : 'none';
-                        document.getElementById('specify_presentation_container').style.display = (
-                            data.feotus_presentation === 'Other') ? 'block' : 'none';
+                        document.getElementById('ruptureDetails').style.display =
+                            data.state_mebrane === '2' ? 'flex' : 'none';
+
+                        document.getElementById('specify_presentation_container').style.display =
+                            data.feotus_presentation === '4' ? 'block' : 'none';
 
                         const modal = new bootstrap.Modal(examModal);
                         modal.show();
-                    } else {
-                        alert('Record not found.');
                     }
                 } catch (e) {
                     console.error(e);
                     alert('Error loading record.');
                 }
             });
+
+            editBtn.addEventListener('click', async () => {
+                const id = row.dataset.id;
+                editingId = id;
+
+                try {
+                    const res = await fetch(`../labour-guide/get-gynecology.php?id=${id}`);
+                    const data = await res.json();
+
+                    if (data && data.id) {
+
+                        // ✅ Re-enable fields
+                        saveBtn.style.display = "inline-block";
+                        const inputs = examModal.querySelectorAll(
+                            'input[data-field], select[data-field]');
+                        inputs.forEach(input => {
+                            input.disabled = false;
+                            const field = input.dataset.field;
+                            input.value = data[field] ?? '';
+                        });
+
+                        // Conditional displays
+                        document.getElementById('ruptureDetails').style.display =
+                            data.state_mebrane === '2' ? 'flex' : 'none';
+
+                        document.getElementById('specify_presentation_container').style.display =
+                            data.feotus_presentation === '4' ? 'block' : 'none';
+
+                        const modal = new bootstrap.Modal(examModal);
+                        modal.show();
+                    } else {
+                        alert('Record not found.');
+                    }
+
+                } catch (e) {
+                    console.error(e);
+                    alert('Error loading record.');
+                }
+            });
+
 
             deleteBtn.addEventListener('click', async () => {
                 if (!confirm('Are you sure you want to delete this record?')) return;
@@ -938,10 +988,17 @@
         // ✅ Reset modal
         function resetModal() {
             const inputs = examModal.querySelectorAll('input[data-field], select[data-field]');
-            inputs.forEach(input => input.value = '');
+            inputs.forEach(input => {
+                input.value = '';
+                input.disabled = false; // re-enable on reset
+            });
+
+            saveBtn.style.display = "inline-block"; // show Save again
+
             document.getElementById('ruptureDetails').style.display = 'none';
             document.getElementById('specify_presentation_container').style.display = 'none';
         }
+
 
         // ✅ Toggle conditional fields
         const membranesSelect = document.getElementById('membranesSelect');
@@ -1011,9 +1068,11 @@
 			<td>${record.heart_rate || ''}</td>
 			<td>${record.state_membrane == 1 ? 'Ruptured' : record.state_membrane == 2 ? 'Intact' : ''}</td>
 			<td>
-				<button class="btn btn-sm btn-warning edit-btn">Edit</button>
-				<button class="btn btn-sm btn-danger delete-btn">Delete</button>
-			</td>
+                <button class="btn btn-sm btn-info view-btn">View</button>
+                <button class="btn btn-sm btn-warning edit-btn">Edit</button>
+                <button class="btn btn-sm btn-danger delete-btn">Delete</button>
+            </td>
+
 		`;
             return row;
         }
@@ -1093,6 +1152,42 @@
         function attachRowEvents(row) {
             const editBtn = row.querySelector('.edit-btn');
             const deleteBtn = row.querySelector('.delete-btn');
+            const viewBtn = row.querySelector('.view-btn');
+
+            viewBtn.addEventListener('click', async () => {
+                const id = row.dataset.id;
+                editingId = null; // disable editing
+
+                try {
+                    const res = await fetch(`../labour-guide/get-surveillance.php?id=${id}`);
+                    const data = await res.json();
+
+                    if (data && data.id) {
+                        const inputs = survModal.querySelectorAll('[data-field]');
+
+                        // Fill + disable
+                        inputs.forEach(input => {
+                            const field = input.dataset.field;
+                            input.value = data[field] ?? '';
+                            input.disabled = true;
+                        });
+
+                        // Hide Save button
+                        saveBtn.style.display = "none";
+
+                        // Ruptured section
+                        document.getElementById('ruptureDetails2').style.display =
+                            data.state_membrane == 1 ? 'flex' : 'none';
+
+                        const modal = new bootstrap.Modal(survModal);
+                        modal.show();
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert('Error loading record.');
+                }
+            });
+
 
             editBtn.addEventListener('click', async () => {
                 editingId = row.dataset.id;
@@ -1103,13 +1198,17 @@
 
                     if (data && data.id) {
                         const inputs = survModal.querySelectorAll('[data-field]');
+
+                        // Re-enable fields for editing
+                        saveBtn.style.display = "inline-block";
                         inputs.forEach(input => {
+                            input.disabled = false;
                             input.value = data[input.dataset.field] ?? '';
                         });
 
-                        // Show/hide rupture details
-                        document.getElementById('ruptureDetails2').style.display = data
-                            .state_membrane == 1 ? 'flex' : 'none';
+                        // Show rupture details if ruptured
+                        document.getElementById('ruptureDetails2').style.display =
+                            data.state_membrane == 1 ? 'flex' : 'none';
 
                         const modal = new bootstrap.Modal(survModal);
                         modal.show();
@@ -1119,6 +1218,7 @@
                     alert('Error loading record.');
                 }
             });
+
 
             deleteBtn.addEventListener('click', async () => {
                 if (!confirm('Delete this record?')) return;
@@ -1149,9 +1249,16 @@
 
         function resetModal() {
             const inputs = survModal.querySelectorAll('[data-field]');
-            inputs.forEach(input => input.value = '');
+            inputs.forEach(input => {
+                input.value = '';
+                input.disabled = false; // important!
+            });
+
+            saveBtn.style.display = "inline-block"; // show Save button again
+
             document.getElementById('ruptureDetails2').style.display = 'none';
         }
+
 
         // Toggle rupture section
         const membranesSelect = document.getElementById('membranesSelect2');

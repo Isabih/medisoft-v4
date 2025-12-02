@@ -6,16 +6,16 @@
 error_reporting(1 | 0);
 session_start();
 if (!$_SESSION['valid_user']) {
-  header("Location: ../login.php");
-  exit;
+    header("Location: ../login.php");
+    exit;
 }
 ////////////////////////
 $idletime = 900;
 if (isset($_SESSION['timeout'])) {
-  $session_life = time() - $_SESSION['timeout'];
-  if ($session_life > $idletime) {
-    header("Location: ../logout.php");
-  }
+    $session_life = time() - $_SESSION['timeout'];
+    if ($session_life > $idletime) {
+        header("Location: ../logout.php");
+    }
 }
 $_SESSION['timeout'] = time();
 ////////////////////////
@@ -101,28 +101,28 @@ include 'php/fun-opd.php';
                 <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                     <div class="row h5 bg-light m-2 border border-light p-2 rounded">
                         <?php
-            require_once __DIR__ . '/sections/patient.php';
-            $date_opd = $date;
-            $period = date('F-Y', strtotime($date));
-            ?>
+                        require_once __DIR__ . '/sections/patient.php';
+                        $date_opd = $date;
+                        $period = date('F-Y', strtotime($date));
+                        ?>
                     </div>
 
                     <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                         <div class="row my-1 h6 bg-light border border-light p-2 rounded">
                             <?php
-              include 'zone.php';
-              include 'input_vitals.php';
-              ?>
+                            include 'zone.php';
+                            include 'input_vitals.php';
+                            ?>
 
                             <?php //include_once(__DIR__ . '/../app/views/mate_form.php'); 
-              ?>
+                            ?>
                         </div>
                     </div>
 
                     <div class="row m-2 d-flex justify-content-between align-items-center rounded">
                         <?php if (!empty($client)) {
-              include __DIR__ . '/./plaintes.php';
-            } else echo ""; ?>
+                            include __DIR__ . '/./plaintes.php';
+                        } else echo ""; ?>
                         <div class="col-md-5 p-2 rounded text-center">
                             <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
                         </div>
@@ -135,9 +135,9 @@ include 'php/fun-opd.php';
                 </div>
 
                 <?php
-        require_once __DIR__ . '/../app/rhie/history_popup.php';
-        // require_once __DIR__ . '/sections/followup.php';
-        ?>
+                require_once __DIR__ . '/../app/rhie/history_popup.php';
+                // require_once __DIR__ . '/sections/followup.php';
+                ?>
 
 
 
@@ -145,14 +145,14 @@ include 'php/fun-opd.php';
                     <div class="row">
                         <div class="col-md-2">
                             <?php
-              echo '<span class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
-              if (($_GET['service'] ?? null) == 10) {
-                echo '';
-              } else {
-                echo '<font size=2 color=white>Should be in </font>' . $service_name;
-              }
-              echo '</span>';
-              ?>
+                            echo '<span class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
+                            if (($_GET['service'] ?? null) == 10) {
+                                echo '';
+                            } else {
+                                echo '<font size=2 color=white>Should be in </font>' . $service_name;
+                            }
+                            echo '</span>';
+                            ?>
                         </div>
                         <div class="col-md-9 d-flex justify-content-end flex-wrap">
                             <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History
@@ -244,8 +244,8 @@ include 'php/fun-opd.php';
                                 <?php require_once __DIR__ . '/../app/views/manage_consult.php'; ?>
                                 <div class="border border-danger mt-5 shadow rounded">
                                     <?php
-                  require_once __DIR__ . '/../app/views/manage_invoice.php';
-                  ?>
+                                    require_once __DIR__ . '/../app/views/manage_invoice.php';
+                                    ?>
                                 </div>
                             </div>
 
@@ -650,7 +650,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (field === 'date_time_delivery' && value) {
                     // value from DB is like "2025-10-28 14:30:00"
                     value = value.split('.')[0].replace(' ', 'T').slice(0,
-                    16); // "2025-10-28T14:30"
+                        16); // "2025-10-28T14:30"
                 }
 
                 // Convert weight to grams for the form if needed
