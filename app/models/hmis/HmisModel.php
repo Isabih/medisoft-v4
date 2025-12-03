@@ -200,7 +200,6 @@ class HmisModel
         return (int)$stmt->fetchColumn();
     }
 
-
     /**
      * Count distinct client_id from orders where orders.cases = $case
      */
