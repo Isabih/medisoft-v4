@@ -393,6 +393,7 @@ $patient_id = get_patient_id();
             <option></option>
             <option>C/S</option>
             <option>AVD</option>
+                <option>SVD</option>
             <option>N/A</option>
           </select></div>
         <div class="col-md-6"><label class="form-label">Child Death Time (months)</label><input type="number" name="child_death_time_months" class="form-control"></div>
