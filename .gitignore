@@ -44,7 +44,6 @@ notes
 vs_db/
 settings.json
 diag_log.txt
-app/batch/batch_log.txt
 encounter_log.txt
 client_registry_log.txt
 plaint_log.txt
@@ -68,9 +67,7 @@ link2.php
 
 # rhie
 # insurances2
-scrape_login/.env_rssb_test
-scrape_login/error.txt
-scrape_login/voucher.txt
+# scrape_login/
 scrape_login01/
 scraping_old_folders/
 # # *.env_login
