@@ -176,8 +176,8 @@ function loadConsommables(id, who) {
     if (!id) return;
 
     const apiUrl = who === 'woman' ?
-        "http://localhost/hie/medisoft/app/api/get_woman_consommables.php" :
-        "http://localhost/hie/medisoft/app/api/get_partner_consommables.php";
+        base_url + "app/api/get_woman_consommables.php" :
+        base_url + "app/api/get_partner_consommables.php";
 
     const dataParam = who === 'woman' ? {
         patient_id: id
