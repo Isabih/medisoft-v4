@@ -76,10 +76,18 @@ foreach ($vitals as $row) {
     case 12:
       $systolic = $row['value'];
       break;
+    case 8:
+      $case = $row['value'];
+      break;
       // Heart Rate: add your vital_id once confirmed
       // case 4:
       //     $heart_rate = $row['value'];
       //     break;
+  }
+  // check if case is set and if 1 then set case to 'Z' 2 then 'Hors Zone' 3 then hors district
+
+  if (isset($case)) {
+    $case = ($case == 1) ? 'Z' : (($case == 2) ? 'Hors Zone' : 'Hors District');
   }
 }
 
@@ -231,14 +239,15 @@ foreach ($vitals as $row) {
             <div class="row g-3">
                 <div class="form-group col-md-6">
                     <label class="form-label" for="area">Catchment Area</label>
-                    <select id="area" name="area" class="form-control autosave" data-field="area">
+                    <!-- <select id="area" name="area" class="form-control autosave" data-field="area">
                         <option value="">-- Select --</option>
                         <option value="Z" <?= (isset($labor['area']) && $labor['area'] === 'Z') ? 'selected' : '' ?>>Z
                         </option>
                         <option value="Hors Zone"
                             <?= (isset($labor['area']) && $labor['area'] === 'Hors Zone') ? 'selected' : '' ?>>
                             Hors Zone</option>
-                    </select>
+                    </select> -->
+                    <input type="text" id="area" class="form-control" value="<?= htmlspecialchars($case) ?>" readonly>
                 </div>
 
                 <div class="form-group col-md-6">
@@ -258,12 +267,17 @@ foreach ($vitals as $row) {
         </div>
     </div>
     <!-- vitals -->
-    <div class="card mb-4">
+    <div class="card mb-4" id="vitalSignsCard">
         <div class="card-header d-flex align-items-center justify-content-between">
             <span>Vital Signs</span>
-        </div>
-        <div class="card-body">
 
+            <!-- Refresh Button -->
+            <button class="btn btn-sm btn-light" onclick="refreshVitals()">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+        </div>
+
+        <div class="card-body" id="vitalSignsContent">
             <form>
                 <div class="row g-3">
                     <div class="col-md-6">
@@ -301,6 +315,7 @@ foreach ($vitals as $row) {
             </form>
         </div>
     </div>
+
 
 
 
@@ -509,4 +524,48 @@ foreach ($vitals as $row) {
                 dischargeSelect.addEventListener('change', toggleSpecify);
             });
             </script>
-            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+            <script>
+            function refreshVitals() {
+                const patientId = "<?= $patient_id ?>"; // PHP variable for current patient
+
+                const btn = document.querySelector("#vitalSignsCard .btn");
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Refreshing...';
+
+                fetch('../labour-guide/get_vital_signs.php?pid=' + patientId)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (!data.success) {
+                            alert("Server error: " + (data.error || "Unknown"));
+                            return;
+                        }
+
+                        // Update form fields
+                        const map = {
+                            weight: data.weight,
+                            bpSystolic: data.systolic,
+                            bpDiastolic: data.diastolic,
+                            height: data.height,
+                            heartRate: data.heart_rate
+                        };
+
+                        for (const id in map) {
+                            document.getElementById(id).value = map[id] !== "" ? map[id] : "-";
+                        }
+                    })
+                    .catch(err => {
+                        console.error("Error fetching vitals:", err);
+                        alert("Could not refresh vital signs.");
+                    })
+                    .finally(() => {
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Refresh';
+                    });
+            }
+
+            // -------------------- Initial load --------------------
+            refreshVitals();
+            </script>
+
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+            </script>
