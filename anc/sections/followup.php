@@ -470,7 +470,13 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                            . '</div>';
                     }
                 } else {
-                    echo '<div class="col-12"><em>No lab results for this date/service.</em></div>';
+                    // Display all expected ANC panel exams even if no results
+                    foreach ($panelSpecs as $spec) {
+                        echo '<div class="col-md-6">'
+                           . '<label class="form-label">' . htmlspecialchars($spec['label']) . '</label>'
+                           . '<input class="form-control" value="" readonly placeholder="Not done">'
+                           . '</div>';
+                    }
                 }
                 ?>
             </div>
