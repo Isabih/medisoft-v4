@@ -250,15 +250,19 @@ if ($action === 'list') {
         'hypertension_history' => 'History/current hypertension',
         'alcohol_use' => 'Alcohol use',
         'mental_illness' => 'Mental illness',
-        'tobacco_use' => 'Tobacco use',
-        'hiv_test' => 'HIV Test',
-        'heart_disease_history' => 'History of heart disease',
-        'torch_screening' => 'TORCH Screening',
-        'sti_screening' => 'STI Screening'
+        'heart_disease_history' => 'History of heart disease'
       ];
       foreach ($required as $field => $label) {
         if (!isset($filtered[$field]) || $filtered[$field] === null || $filtered[$field] === '' || $filtered[$field] === '... Select ...') {
           $validationErrors[] = $label;
+        }
+      }
+      
+      // Special handling for fields that can be empty/optional
+      $optionalFields = ['tobacco_use', 'hiv_test', 'torch_screening', 'sti_screening'];
+      foreach ($optionalFields as $field) {
+        if (!isset($filtered[$field]) || $filtered[$field] === '') {
+          $filtered[$field] = null;
         }
       }
     }
