@@ -193,17 +193,30 @@ class HmisModel
     }
 
     /**
-     * Count distinct client_id from orders where orders.cases = $case
+     * Count where diag_client.diag_id = $diagType OR diag_client.diag_id_sec = $diagType
+     * Uses distinct named parameters to be compatible with PDO when emulate prepares = false.
+     *
+     * @param string $diagType
+     * @param string $month_like (e.g. "%2025-01%")
+     * @return int
      */
-    private function countOrdersCase($caseId, $month_like)
+    private function countDiagType($diagType, $month_like)
     {
-        $sql = "SELECT COUNT(DISTINCT orders.client_id) FROM orders
-                JOIN patients ON patients.patient_id = orders.client_id
-                WHERE orders.cases = :case AND orders.date LIKE :mon";
+        // Use distinct parameter names for each occurrence of the same value
+        $sql = "SELECT COUNT(*) 
+                FROM diag_client
+                JOIN patients ON patients.patient_id = diag_client.client_id
+                WHERE (diag_client.diag_id = :diag1 
+                    OR diag_client.diag_id_sec = :diag2)
+                AND diag_client.date LIKE :mon";
+
         $stmt = $this->db->prepare($sql);
-        $stmt->bindValue(':case', $caseId);
+        // bind each parameter separately
+        $stmt->bindValue(':diag1', $diagType);
+        $stmt->bindValue(':diag2', $diagType);
         $stmt->bindValue(':mon', $month_like);
         $stmt->execute();
+
         return (int)$stmt->fetchColumn();
     }
 
