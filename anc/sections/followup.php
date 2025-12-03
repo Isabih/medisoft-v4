@@ -87,6 +87,13 @@ $service = isset($_GET['service']) ? (int)$_GET['service'] : 2;
 $labModel = new LabResultsModel();
 $lab_results = $labModel->getLabResults($patient_id, $date_sql);
 
+// Check for ultrasound order
+$ultrasoundSql = "SELECT orders.item, acts.act FROM orders JOIN acts ON orders.item = acts.act_id WHERE orders.client_id = ? AND orders.type = 'soins'";
+$ultrasoundStmt = $pdo->prepare($ultrasoundSql);
+$ultrasoundStmt->execute([$patient_id]);
+$ultrasoundOrder = $ultrasoundStmt->fetch(PDO::FETCH_ASSOC);
+$hasUltrasoundOrder = $ultrasoundOrder && stripos($ultrasoundOrder['act'], 'Obstetric ultrasound by midwife') !== false;
+
 ?>
 
 
@@ -221,16 +228,16 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                 <!-- Ultrasound -->
                 <div class="col-md-6">
                     <label class="form-label">Ultrasound</label>
-                    <select name="us_ultrasound" id="ultrasound" class="form-control" required>
+                    <select name="us_ultrasound" id="ultrasound" class="form-control" required <?= !$hasUltrasoundOrder ? 'disabled' : '' ?> onchange="toggleUltrasoundSection()">
                         <option value="">Select</option>
-                        <option value="Yes">Yes</option>
-                        <option value="No">No</option>
+                        <option value="Yes" <?= $hasUltrasoundOrder ? 'selected' : '' ?>>Yes</option>
+                        <option value="No" <?= !$hasUltrasoundOrder ? 'selected' : '' ?>>No</option>
                     </select>
                 </div>
             </div>
 
-            <!-- Ultrasound Details Section (hidden by default) -->
-            <div id="ultrasound-section" style="display: none;">
+            <!-- Ultrasound Details Section -->
+            <div id="ultrasound-section" style="display: <?= $hasUltrasoundOrder ? 'block' : 'none' ?>;">
                 <div class="row mt-3">
                     <div class="col-md-12">
                         <label class="form-label">Ultrasound Results</label>
@@ -1096,5 +1103,17 @@ document.addEventListener('DOMContentLoaded', function() {
         input.addEventListener('input', assessPregnancyRisk);
     });
 });
+</script>
+<script>
+function toggleUltrasoundSection() {
+    const ultrasoundSelect = document.getElementById('ultrasound');
+    const ultrasoundSection = document.getElementById('ultrasound-section');
+    
+    if (ultrasoundSelect.value === 'Yes') {
+        ultrasoundSection.style.display = 'block';
+    } else {
+        ultrasoundSection.style.display = 'none';
+    }
+}
 </script>
 <script src="../anc/js/followup.js"></script>
