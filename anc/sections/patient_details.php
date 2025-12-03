@@ -58,15 +58,15 @@ $patient_id = get_patient_id();
                 echo '<div class="mb-2"><label class="form-label">UPID</label><input class="form-control" value="' . h($upidVal) . '" readonly></div>';
                 echo '</div>';
 
-                echo '<div class="col-md-6"><div class="form-section-title">Demographics</div>';
-                echo '<div class="mb-2"><label class="form-label">Patient Name</label><input class="form-control" value="' . h($name) . '" readonly></div>';
-                echo '<div class="mb-2"><label class="form-label">Age</label><input class="form-control" value="' . h($p['age'] ?? 'Not set') . '" readonly></div>';
-                echo '<div class="mb-2"><label class="form-label">Phone (patients.tel)</label><input class="form-control" value="' . h($tel) . '" readonly></div>';
-                echo '</div>';
-                echo '</div>';
-            }
-        }
-        ?>
+        echo '<div class="col-md-6"><div class="form-section-title">Demographics</div>';
+        echo '<div class="mb-2"><label class="form-label">Patient Name</label><input class="form-control" value="' . h($name) . '" readonly></div>';
+        echo '<div class="mb-2"><label class="form-label">Age</label><input class="form-control" value="' . h($p['age'] ?? 'Not set') . '" readonly></div>';
+        echo '<div class="mb-2"><label class="form-label">Phone (patients.tel)</label><input class="form-control" value="' . h($tel) . '" readonly></div>';
+        echo '</div>';
+        echo '</div>';
+      }
+    }
+    ?>
         <div class="mt-2">
             <button class="btn btn-outline-primary" type="button" onclick="showAncPdForm('add')">More</button>
         </div>

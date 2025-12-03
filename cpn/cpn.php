@@ -11,16 +11,16 @@ session_start();
 
 
 if (!$_SESSION['valid_user']) {
-	header("Location: ../login.php");
-	exit;
+    header("Location: ../login.php");
+    exit;
 }
 ////////////////////////
 $idletime = 900;
 if (isset($_SESSION['timeout'])) {
-	$session_life = time() - $_SESSION['timeout'];
-	if ($session_life > $idletime) {
-		header("Location: ../logout.php");
-	}
+    $session_life = time() - $_SESSION['timeout'];
+    if ($session_life > $idletime) {
+        header("Location: ../logout.php");
+    }
 }
 $_SESSION['timeout'] = time();
 /////////////////////
@@ -36,20 +36,20 @@ include_once('../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 if ($client['age_group'] == 'White') {
-	$service = $client['service_id'];
-	$date = $client['date'] ?? date('Y-m-d');
-	header("Location: ../pcmi/pcmi.php?service=$service&client_id=$code&date=$date");
-	exit;
+    $service = $client['service_id'];
+    $date = $client['date'] ?? date('Y-m-d');
+    header("Location: ../pcmi/pcmi.php?service=$service&client_id=$code&date=$date");
+    exit;
 } elseif ($client['age_group'] == 'Yellow') {
-	$service = $client['service_id'];
-	$date = $client['date'] ?? date('Y-m-d');
-	header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
-	exit;
+    $service = $client['service_id'];
+    $date = $client['date'] ?? date('Y-m-d');
+    header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
+    exit;
 } elseif ($client['age_group'] == 'Red') {
-	$service = $client['service_id'];
-	$date = $client['date'] ?? date('Y-m-d');
-	header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
-	exit;
+    $service = $client['service_id'];
+    $date = $client['date'] ?? date('Y-m-d');
+    header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
+    exit;
 }
 
 $service_name = htmlspecialchars($client['service']);
@@ -102,16 +102,16 @@ include __DIR__ . '/php/fun-opd.php';
     <div class="container-fluid">
         <div class="card-body" style="background-color: #EFEFEF;">
             <?php
-			require_once __DIR__ . '/sections/navbar.php';
-			?>
+            require_once __DIR__ . '/sections/navbar.php';
+            ?>
             <div class="row">
                 <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                     <div class="row h5 bg-light m-2 border border-light p-2 rounded">
                         <?php
-						require_once __DIR__ . '/sections/patient.php';
-						$date_opd = $date;
-						$period = date('F-Y', strtotime($date));
-						?>
+                        require_once __DIR__ . '/sections/patient.php';
+                        $date_opd = $date;
+                        $period = date('F-Y', strtotime($date));
+                        ?>
                     </div>
                     <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                         <div class="row my-1 h6 bg-light border border-light p-2 rounded">
@@ -207,9 +207,7 @@ include __DIR__ . '/php/fun-opd.php';
                         </div>
                     </div>
                     <div class="row m-2 d-flex justify-content-between align-items-center rounded">
-                        <?php if (!empty($client)) {
-							include __DIR__ . '/./plaintes.php';
-						} else echo ""; ?>
+                        <?php include __DIR__ . '/./plaintes.php' ?>
                         <div class="col-md-5 p-2 rounded text-center">
                             <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
                         </div>
@@ -218,25 +216,25 @@ include __DIR__ . '/php/fun-opd.php';
                 <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel"
                     aria-hidden="true">
                     <?php
-					require_once __DIR__ . '/sections/doctor-notes.php';
-					?>
+                    require_once __DIR__ . '/sections/doctor-notes.php';
+                    ?>
                 </div>
                 <?php
-				require_once __DIR__ . '/../app/rhie/history_popup.php';
-				require_once __DIR__ . '/sections/CPN_followup.php';
-				?>
+                require_once __DIR__ . '/../app/rhie/history_popup.php';
+                require_once __DIR__ . '/sections/CPN_followup.php';
+                ?>
                 <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
                     <div class="row">
                         <div class="col-md-2">
                             <?php
-							echo '<span class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
-							if ($_GET['service'] == 10) {
-								echo '';
-							} else {
-								echo '<font size=2 color=white>Should be in </font>' . $service_name;
-							}
-							echo '</span>';
-							?>
+                            echo '<span class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
+                            if ($_GET['service'] == 10) {
+                                echo '';
+                            } else {
+                                echo '<font size=2 color=white>Should be in </font>' . $service_name;
+                            }
+                            echo '</span>';
+                            ?>
                         </div>
                         <div class="col-md-9 d-flex justify-content-end flex-wrap">
                             <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History
@@ -346,8 +344,8 @@ include __DIR__ . '/php/fun-opd.php';
                                 <?php require_once __DIR__ . '/../app/views/manage_consult.php'; ?>
                                 <div class="border border-danger mt-5 shadow rounded">
                                     <?php
-									require_once __DIR__ . '/../app/views/manage_invoice.php';
-									?>
+                                    require_once __DIR__ . '/../app/views/manage_invoice.php';
+                                    ?>
                                 </div>
                             </div>
 

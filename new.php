@@ -1,9 +1,37 @@
 <?php
-// Enable full error reporting
+// Uncomment these during development if needed
 // ini_set('display_errors', 1);
 // ini_set('display_startup_errors', 1);
 // error_reporting(E_ALL);
 
+session_start();
+
+// Use only PDO Database connection from link2.php
+require_once 'link2.php';
+$database = new Database();
+$pdo = $database->connect();
+
+// Session validation
+if (empty($_SESSION['valid_user']) || empty($_SESSION['name'])) {
+  header("Location: login.php");
+  exit;
+}
+
+$usr = $_SESSION['name'];
+
+// Fetch user data using PDO prepared statement
+$stmtUser = $pdo->prepare("SELECT * FROM users WHERE fullname = ?");
+$stmtUser->execute([$usr]);
+$row = $stmtUser->fetch(PDO::FETCH_ASSOC);
+
+if (!$row) {
+  die("Error in SELECT query");
+}
+
+$use_id  = $row['id'];
+$age     = '';
+$sex     = '';
+$service1 = '';
 ?>
 <!DOCTYPE html
     PUBLIC "-//W3C//Dtd XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dtd/xhtml1-transitional.dtd">
@@ -137,34 +165,9 @@
     FROM patients p
     LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
     LEFT JOIN insurances i ON ip.insu_id = i.id 
-    WHERE p.insurance_code='$code' OR p.patient_id='$code' ";
-    $retvalper = mysqli_query($link, $defper);
-    if (!$retvalper) {
-      die('Could not get data: ' . mysqli_error($link));
-    }
-    while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-      $id = $defrowper['patient_id'];
-      echo '<b style="text-transform:uppercase;">' . $defrowper['beneficiary'] . '  -  ' . $defrowper['insurance_code'] . ' [' . $defrowper['insurance'] . '] -#' . $id
-        . '</b>';
-      echo '<hr>';
-      echo '<table width="0"  border="1" cellspacing="0" cellpadding="0">
-              <tr bgcolor="#CCCCCC" >
-              <td><center>DATES&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</center></td>
-						 <td><center>SIGNES VITEAUX&nbsp;&nbsp;</center></td>
-						 <td><center>DOB&nbsp;&nbsp;</center></td>
-						 <td><center>SEX&nbsp;&nbsp;</center></td>
-						 <td><center>SERVICE&nbsp;&nbsp;</center></td>
-						 <td><center>CONSULTATION</center></td>
-						 <td><center>DIAGNOSIS</center></td>						
-						 <td><center>SECOND DIAGNOSIS</center></td>						
-						 <td><center>PLAINT</center></td>						
-             <td><center>LAB-EXAMS & RESULTS</center></td>
-             <td><center>MEDICINES</center></td>
-						 <td><center>CONSUMMABLES</center></td>
-						 <td><center>MEDICAL ACTS</center></td>
-						 <td><center>MEDICAL HISTORY</center></td>
-						 <td><center>USER</center></td>
-						 <td><center>HOSPITALISATION</center></td>';
+    WHERE p.insurance_code = ? OR p.patient_id = ?
+");
+    $stmtPatient->execute([$code, $code]);
 
     // Patient insurance lookup
     $stmtPatient = $pdo->prepare("
@@ -450,333 +453,7 @@
     <td>$hosp</td>
 </tr>";
       }
-      while ($defrowper1 = mysqli_fetch_array($retvalper1, MYSQLI_ASSOC)) {
-        $dat = $defrowper1['date'];
-        $serv = $defrowper1['service'];
-        switch ($serv) {
-          case "1":
-            $service1 = 'OPD ADULTS';
-            break;
-          case "2":
-            $service1 = 'CPN';
-            break;
-          case "3":
-            $service1 = 'IPD';
-            break;
-          case "4":
-            $service1 = 'PF';
-            break;
-          case "5":
-            $service1 = 'Maternity';
-            break;
-          case "6":
-            $service1 = 'ARV';
-            break;
-          case "7":
-            $service1 = 'OPD KIDS';
-            break;
-          case "8":
-            $service1 = 'SURGERY';
-            break;
-          case "9":
-            $service1 = 'DENTISTRY';
-            break;
-          case "10":
-            $service1 = 'NCDs';
-            break;
-          case "11":
-            $service1 = 'MENTAL HEALTH';
-            break;
-          case "12":
-            $service1 = 'BABYL';
-            break;
-          case "13":
-            $service1 = 'OPHTALMOLOGY';
-            break;
-          case "14":
-            $service1 = 'ULTRA-SOUND';
-            break;
-          case "15":
-            $service1 = 'PHYSIOTHERAPY';
-            break;
-          default:
-        }
-        echo '<tr>';
-        echo '<td>' . $defrowper1['date'] . '</td>';
-        // -------------------Beneficiary------------------
-        // echo '<td>';
-        $dob = "SELECT beneficiary,insurance,age, sex, famille 
-        FROM patients p
-        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-        LEFT JOIN insurances i ON ip.insu_id = i.id
-         WHERE patient_id=$id";
-        $dobs = mysqli_query($link, $dob);
-
-        if (!$dobs) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
-
-        while ($dobse = mysqli_fetch_array($dobs, MYSQLI_ASSOC)) {
-          $ben = $dobse['beneficiary'];
-          $sex = $dobse['sex'];
-          $age = $dobse['age'];
-          $famille = $dobse['sex'];
-          if ($sex == 1) {
-            $sex = 'M';
-          } elseif ($sex == 2) {
-            $sex = 'F';
-          } else {
-            $sex = 'Unknown';
-          }
-          $insu = $dobse['insurance'];
-        }
-        //  echo '<td>' .$ben. '</td>';
-
-        //--------------------------------------------------------SIGNES VITEAUX---------------------------------------------------------------------//								   
-        echo '<td>';
-        $defper = "SELECT vital_id, value FROM vital_sign WHERE vital_id IN(29, 20,3,2, 45) AND date='$dat' AND patient_id=$id";
-        $retvalper = mysqli_query($link, $defper);
-
-        if (!$retvalper) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
-
-        while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-          if ($defrowper['vital_id'] == 29) {
-            echo 'Temperature: ' . htmlspecialchars($defrowper['value']) . '<br><hr>';
-          } elseif ($defrowper['vital_id'] == 20) {
-            echo 'Oxygen: ' . htmlspecialchars($defrowper['value']) . '<br><hr>';
-          } elseif ($defrowper['vital_id'] == 3) {
-            echo 'Poids: ' . htmlspecialchars($defrowper['value']) . '<br><hr>';
-          } elseif ($defrowper['vital_id'] == 2) {
-            echo 'Taille: ' . htmlspecialchars($defrowper['value']) . '<br><hr>';
-          } elseif ($defrowper['vital_id'] == 4) {
-            echo 'Tension: ' . htmlspecialchars($defrowper['value']) . '<br><hr>';
-          }
-        }
-        echo '</td>';
-
-        //-------------------------------------- DOB AND SEX -------------------------
-
-
-        echo '<td>' . $age . '</td>';
-        echo '<td>' . $sex . '</td>';
-        echo '<td>' . $service1 . '</td>';
-        // echo '<td>'.$insu.'</td>';
-
-        //--------------------------------------------------------CONSULTATION---------------------------------------------------------------------//								   
-        echo '<td>';
-        $defper = "SELECT * FROM orders,acts WHERE orders.date='$dat' AND orders.item=acts.act_id AND orders.client_id=$id AND orders.type='consultation' ORDER BY item ASC ";
-        $retvalper = mysqli_query($link, $defper);
-        if (!$retvalper) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
-        while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-          echo ' - ' . $defrowper['act'] . '<br>';
-        }
-        echo '</td>';
-
-        //--------------------------------------------------------DIAGNOSIS---------------------------------------------------------------------//								   
-        echo '<td>';
-        $defper = "SELECT DISTINCT english FROM orders,diag_client,diags WHERE diags.id=diag_client.diag_id AND diag_client.client_id=orders.client_id AND diag_client.date='$dat' AND orders.client_id=$id ORDER BY diags.english DESC ";
-        $retvalper = mysqli_query($link, $defper);
-        if (!$retvalper) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
-        while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-          echo ' - ' . $defrowper['english'] . '<br>';
-        }
-        echo '</td>';
-        // -----------------------------------------------SECOND DIAGNOSIS------------------------------------------------								   
-        echo '<td>';
-        $defper = "SELECT DISTINCT diagnostic FROM orders,diag_client_s,diagnostic WHERE diagnostic.id=diag_client_s.diag_id AND diag_client_s.client_id=orders.client_id AND diag_client_s.date='$dat' AND orders.client_id=$id ORDER BY diagnostic.diagnostic DESC ";
-        $retvalper = mysqli_query($link, $defper);
-        if (!$retvalper) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
-        while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-          echo ' - ' . $defrowper['diagnostic'] . '<br>';
-        }
-        echo '</td>';
-
-        //
-
-        //--------------------------------------------------------PLAINT---------------------------------------------------------------------//								   
-        echo '<td>';
-        $dat = date('Y-m-d', strtotime($dat));
-        $defper = "SELECT DISTINCT plaintes.plainte FROM vital_sign, plaintes 
-        WHERE vital_sign.vital_id=9 AND vital_sign.value=plaintes.id 
-        AND vital_sign.date='$dat' AND vital_sign.patient_id=$id ORDER BY plaintes.plainte DESC ";
-        
-        $retvalper = mysqli_query($link, $defper);
-        if (!$retvalper) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
-        while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-          echo ' - ' . $defrowper['plainte'] . '<br>';
-        }
-        echo '</td>';
-
-        //--------------------------------------------------------LABORATOIRE---------------------------------------------------------------------//								   								   
-        echo '<td>';
-
-          $defper = "SELECT DISTINCT acts.act, acts.act_id , orders.item
-                    FROM orders 
-                    JOIN acts ON orders.item = acts.act_id 
-                    WHERE orders.client_id = $id 
-                      AND orders.date = '$dat' 
-                      AND orders.type = 'laboratoire' 
-                    ORDER BY orders.item ASC";
-
-          $retvalper = mysqli_query($link, $defper);
-          if (!$retvalper) {
-              die('Could not get data: ' . mysqli_error($link));
-          }
-
-          while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-              $actName = $defrowper['act'];
-              $actId = $defrowper['act_id'];
-
-              $resultQuery = "SELECT pos_neg_result, comment 
-                              FROM lab_results 
-                              WHERE exam_id = $actId 
-                                AND client_id = $id 
-                                AND date = '$dat'";
-
-              $result = mysqli_query($link, $resultQuery);
-              if (!$result) {
-                  die('Could not get data: ' . mysqli_error($link));
-              }
-
-              if (mysqli_num_rows($result) > 0) {
-                  $row = mysqli_fetch_assoc($result);
-                  $pos = $row['pos_neg_result'];
-                  $comment = $row['comment'];
-
-                  echo " - $actName --- Result ( ";
-
-                  if ($pos == 3) {
-                      echo '<font color="#006600">Negatif</font>';
-                  } elseif ($pos == 4) {
-                      echo '<font color="#ff00ffff">Not Done</font>';
-                  }
-                  elseif ($pos == 1) {
-                      echo '<font color="#FF0000">Positif</font>';
-                  } elseif ($pos == 2 && $comment != '') {
-                      echo '<font color="#0033FF">' . htmlspecialchars($comment) . '</font>';
-                  } else {
-                      echo '<font color="#999999">Unknown</font>';
-                  }
-
-                  echo ' )<br>';
-              } else {
-                  echo " - $actName --- Result ( <font color=\"gray\">No result</font> )<br>";
-              }
-          }
-
-          echo '</td>';
-
-
-        //--------------------------------------------------------MEDICINES---------------------------------------------------------------------//								   								   
-        echo '<td>';
-        $defper = "SELECT * FROM orders,products WHERE orders.date='$dat' AND orders.client_id=$id AND orders.item=products.prod_id AND orders.type='med' ORDER BY orders.item ASC ";
-        $retvalper = mysqli_query($link, $defper);
-        if (!$retvalper) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
-        while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-          echo ' - ' . $defrowper['description'] . ' --- (Qtty =' . $defrowper['quantity'] . ')<br>';
-        }
-        echo '</td>';
-
-        //--------------------------------------------------------CONSUMMABLES---------------------------------------------------------------------//										  
-        echo '<td>';
-        $defper = "SELECT * FROM orders,consommables WHERE orders.date='$dat' AND orders.client_id=$id AND orders.item=consommables.id AND orders.type='consommable' ORDER BY item ASC ";
-        $retvalper = mysqli_query($link, $defper);
-        if (!$retvalper) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
-        while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-          echo ' - ' . $defrowper['name_consommable'] . ' --- (Qtty =' . $defrowper['quantity'] . ')<br>';
-        }
-        echo '</td>';
-
-        //--------------------------------------------------------SOINS---------------------------------------------------------------------//										  
-        echo '<td>';
-        $defper = "SELECT * FROM orders,acts WHERE orders.date='$dat' AND orders.client_id=$id AND orders.item=acts.act_id AND orders.type='soins' ORDER BY item ASC";
-        $retvalper = mysqli_query($link, $defper);
-        if (!$retvalper) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
-        while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-          echo ' - ' . $defrowper['act'] . ' --- (Qtty =' . $defrowper['quantity'] . ')<br>';
-        }
-        echo '</td>';
-        //--------------------------------------------------------dr's not---------------------------------------------------------------------//										  
-        echo '<td>';
-        // $defper = "SELECT * FROM orders,doctors_notes WHERE orders.date='$dat' AND doctors_notes.client_id=$id ";
-        // $retvalper = mysqli_query($link, $defper);
-        // if (!$retvalper) {
-        //   die('Could not get data: ' . mysqli_error($link));
-        // }
-        // while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-        //   echo ' - ' . $defrowper['note'] . ')<br>';
-        // }
-        $defper = "SELECT DISTINCT doctors_notes.client_id, doctors_notes.note FROM orders INNER JOIN doctors_notes ON orders.client_id = doctors_notes.client_id
-           WHERE orders.date = ? AND doctors_notes.client_id = ?";
-
-        $stmt = mysqli_prepare($link, $defper);
-
-        mysqli_stmt_bind_param($stmt, "si", $dat, $id);
-        mysqli_stmt_execute($stmt);
-
-        $result = mysqli_stmt_get_result($stmt);
-
-        if (!$result) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
-
-        while ($defrowper = mysqli_fetch_assoc($result)) {
-          echo ' - ' . htmlspecialchars($defrowper['note']) . ')<br>';
-        }
-
-
-
-
-        echo '</td>';
-        //--------------------------------------------------------USER---------------------------------------------------------------------//										  
-
-        echo '<td>';
-
-        $defper = "SELECT DISTINCT diag_client.user,  diags.english FROM orders,diag_client,diags WHERE diags.id=diag_client.diag_id AND diag_client.client_id=orders.client_id AND diag_client.date  AND diag_client.date='$dat' AND orders.client_id=$id  ORDER BY diags.english DESC ";
-
-        $retvalper = mysqli_query($link, $defper);
-        if (!$retvalper) {
-          die('Could not get data4: ' . mysqli_error($link));
-        }
-        while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-          echo ' - ' . $defrowper['user'] . '<br>';
-        }
-        echo '</td>';
-        //--------------------------------------------------------HOSPITALISATION---------------------------------------------------------------------//										  
-        echo '<td>';
-        $defper = "SELECT * FROM orders,acts WHERE orders.date='$dat' AND orders.client_id=$id AND orders.item=acts.act_id AND orders.type='hospitalisation' ORDER BY item ASC";
-        $retvalper = mysqli_query($link, $defper);
-        if (!$retvalper) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
-        while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-          echo ' - ' . $defrowper['act'] . ' --- (';
-          if ($defrowper['quantity'] > 1) {
-            echo $defrowper['quantity'] . ' days)<br>';
-          } else {
-            echo $defrowper['quantity'] . ' day)<br>';
-          }
-        }
-        echo '</td>';
-        echo '</tr>';
-      }
-      echo '</table>';
+      echo "</table><br>";
     }
     ?>
             </div>

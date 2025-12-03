@@ -3,80 +3,80 @@ session_start();
 // $service = $_GET['service'];
 ?>
 <!DOCTYPE html
-    PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
+	PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <link rel="shortcut icon" href="img//favicon.ico" type="image/x-icon" />
-    <link href="dist/css/style.min.css" rel="stylesheet">
-    <script type="text/javascript" src="highslide/highslide-with-html.js"></script>
-    <link rel="stylesheet" type="text/css" href="highslide/highslide.css" />
-    <script type="text/javascript">
-    hs.graphicsDir = 'highslide/graphics    /';
-    hs.outlineType = 'rounded-    white';
-    hs.wrapperClassName = 'draggable-header';
-    </script>
-    <style>
-    @page {
-        size: 25cm 31.7cm;
-        margin: 25mm 35mm 25mm 35mm;
-    }
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<link rel="shortcut icon" href="img//favicon.ico" type="image/x-icon" />
+	<link href="dist/css/style.min.css" rel="stylesheet">
+	<script type="text/javascript" src="highslide/highslide-with-html.js"></script>
+	<link rel="stylesheet" type="text/css" href="highslide/highslide.css" />
+	<script type="text/javascript">
+		hs.graphicsDir = 'highslide/graphics    /';
+		hs.outlineType = 'rounded-    white';
+		hs.wrapperClassName = 'draggable-header';
+	</script>
+	<style>
+		@page {
+			size: 25cm 31.7cm;
+			margin: 25mm 35mm 25mm 35mm;
+		}
 
-    body {
-        font-family: verdana, sans-serif;
-        font-size: 10px;
-        color: #000;
+		body {
+			font-family: verdana, sans-serif;
+			font-size: 10px;
+			color: #000;
 
-    }
+		}
 
-    p {
-        font-size: 1.5em;
-    }
+		p {
+			font-size: 1.5em;
+		}
 
-    .dropdown {
-        position: absolute;
-        display: inline-block;
-        z-index: 1;
-        top: 350px;
-        left: -150px;
-    }
+		.dropdown {
+			position: absolute;
+			display: inline-block;
+			z-index: 1;
+			top: 350px;
+			left: -150px;
+		}
 
-    .dropdown-content {
-        position: absolute;
-        display: block;
-        background-color: #f1f1f1;
-        font-size: 16px;
-        min-width: 140px;
-        box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
-        z-index: 1;
-        border-radius: 0px 10% 10% 0%;
-        top: 350px;
-        position: fixed;
-    }
+		.dropdown-content {
+			position: absolute;
+			display: block;
+			background-color: #f1f1f1;
+			font-size: 16px;
+			min-width: 140px;
+			box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+			z-index: 1;
+			border-radius: 0px 10% 10% 0%;
+			top: 350px;
+			position: fixed;
+		}
 
-    .dropdown-content a {
-        color: black;
-        padding: 12px 16px;
-        text-decoration: none;
-        display: block;
-    }
+		.dropdown-content a {
+			color: black;
+			padding: 12px 16px;
+			text-decoration: none;
+			display: block;
+		}
 
-    .dropdown-content a:hover {
-        background-color: #ddd;
-        border-radius: 30%;
-    }
+		.dropdown-content a:hover {
+			background-color: #ddd;
+			border-radius: 30%;
+		}
 
-    .dropdown:hover .dropdown-content {
-        display: block;
-        left: 0px;
-    }
+		.dropdown:hover .dropdown-content {
+			display: block;
+			left: 0px;
+		}
 
-    .dropdown:hover .dropbtn {
-        background-color: #3e8e41;
-    }
-    </style>
-    <?php
+		.dropdown:hover .dropbtn {
+			background-color: #3e8e41;
+		}
+	</style>
+	<?php
 	include(__DIR__ . '/link.php');
 	// session_start();
 	$percentage = $_SESSION['percentage'];
@@ -101,7 +101,7 @@ session_start();
 		die('Could not Update data :' . mysqli_error($link));
 	}
 	?>
-    <?php
+	<?php
 	$section = "SELECT p.patient_id,p.insurance_code,i.insurance,ip.categorie,p.famille,p.chef,p.beneficiary,p.serie,p.adherent,p.sex,p.department_aff,p.age,p.prisoner,p.tel
 	FROM patients p
 	LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
@@ -132,56 +132,56 @@ session_start();
 		// $time = $row['time'];
 	}
 	?>
-    <title>MUSA FORM | <?php echo $insurance_code; ?> | CLIENT ID: <?php echo $id; ?> | DATE: <?php echo $date; ?>
-    </title>
+	<title>MUSA FORM | <?php echo $insurance_code; ?> | CLIENT ID: <?php echo $id; ?> | DATE: <?php echo $date; ?>
+	</title>
 
 </head>
 
 <body style="background-color:#666;">
-    <div class="container" style="background-color:#FFF;">
-        <!-- ===========================title============================================ -->
-        <table border="0" class="ml-4 mb-1 " cellspacing="0" cellpadding="0" style="width:95%;">
-            <col width="81" />
-            <col width="100" />
-            <col width="92" />
-            <col width="107" />
-            <col width="85" />
-            <col width="102" />
-            <col width="132" />
-            <col width="95" />
-            <tr>
-                <th colspan="8" width="381">RWANDA SOCIAL SECURITY BOARD (RSSB) </th> <br>
-            </tr>
-            <tr>
-                <th colspan="8" width="449">Community Based Health Insurance (CBHI)</th>
-            </tr>
-            <tr>
-                <th colspan="2">Tel: 4044</th>
-                <th colspan="6"></th>
-            </tr>
-            <tr>
-                <th></th>
-                <th></th>
-                <th></th>
-                <th></th>
-                <th colspan="6" width="549">HEALTH CARE INVOICE/FACTURE POUR SOINS DE SANTE
-                    Nº<?php echo '<u><b style="color:#07B029; font-size:22px">&nbsp;' . $rssb_vn . '</b></u><i><font color="blue">&nbsp;&nbsp;CODE:' . $id . '</font></i><br>'; ?>
-                </th>
-            </tr>
-        </table>
-        <!-- ==========================end title========================================= -->
-        <!-- ====================HEALTH FACILITY INFORMATION============================= -->
-        <table border="0" class="mt-2 ml-4" style="border:0px solid #000; width:95%">
-            <thead>
-                <tr class="table-secondary">
-                    <th scope="col" colspan="12">I. HEALTH FACILITY INFORMATION/INFORMATION SUR LA FORMATION</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <th scope="row" colspan="5">Health facility name/Nom de la formation sanitaire: </th>
-                    <th style="width:16%;" colspan="5">
-                        <?php
+	<div class="container" style="background-color:#FFF;">
+		<!-- ===========================title============================================ -->
+		<table border="0" class="ml-4 mb-1 " cellspacing="0" cellpadding="0" style="width:95%;">
+			<col width="81" />
+			<col width="100" />
+			<col width="92" />
+			<col width="107" />
+			<col width="85" />
+			<col width="102" />
+			<col width="132" />
+			<col width="95" />
+			<tr>
+				<th colspan="8" width="381">RWANDA SOCIAL SECURITY BOARD (RSSB) </th> <br>
+			</tr>
+			<tr>
+				<th colspan="8" width="449">Community Based Health Insurance (CBHI)</th>
+			</tr>
+			<tr>
+				<th colspan="2">Tel: 4044</th>
+				<th colspan="6"></th>
+			</tr>
+			<tr>
+				<th></th>
+				<th></th>
+				<th></th>
+				<th></th>
+				<th colspan="6" width="549">HEALTH CARE INVOICE/FACTURE POUR SOINS DE SANTE
+					Nº<?php echo '<u><b style="color:#07B029; font-size:34px">&nbsp;' . $rssb_vn . '</b></u><i><font color="blue">&nbsp;&nbsp;CODE:' . $id . '</font></i><br>'; ?>
+				</th>
+			</tr>
+		</table>
+		<!-- ==========================end title========================================= -->
+		<!-- ====================HEALTH FACILITY INFORMATION============================= -->
+		<table border="0" class="mt-2 ml-4" style="border:0px solid #000; width:95%">
+			<thead>
+				<tr class="table-secondary">
+					<th scope="col" colspan="12">I. HEALTH FACILITY INFORMATION/INFORMATION SUR LA FORMATION</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<th scope="row" colspan="5">Health facility name/Nom de la formation sanitaire: </th>
+					<th style="width:16%;" colspan="5">
+						<?php
 						$section = "SELECT * FROM address  LIMIT 1"; // get the location 
 						$retval = mysqli_query($link, $section);
 						if (!$retval) {
@@ -193,28 +193,28 @@ session_start();
 							echo strtoupper($row['hc']);
 						}
 						?>
-                        HC
-                    </th>
-                    <th style="width:6%;"></th>
-                    <th style="width:30%;"></th>
-                </tr>
+						HC
+					</th>
+					<th style="width:6%;"></th>
+					<th style="width:30%;"></th>
+				</tr>
 
-                <tr>
-                    <th scope="row" colspan="3">District name/Nom du District: <?php echo strtoupper($district); ?></th>
-                    <th style="width:6%;" colspan=""></th>
-                    <!-- <th style="width:6%;"></th> 
+				<tr>
+					<th scope="row" colspan="3">District name/Nom du District: <?php echo strtoupper($district); ?></th>
+					<th style="width:6%;" colspan=""></th>
+					<!-- <th style="width:6%;"></th> 
 					<th style="width:6%;"></th>-->
-                    <th style="width:6%;"></th>
-                    <th style="width:6%;"></th>
-                    <th style="width:6%;"></th>
-                    <th style="width:6%;"></th>
-                    <!-- <th style="width:6%;"></th> -->
-                    <th colspan="2">ID Number:</th>
-                    <th style="width:6%;"></th>
-                    <th style="width:1%;"></th>
-                    <th style="width:6%;color:#3e8e41;">Receptionist:</th>
-                    <th style="width:6%;color:#3e8e41;">
-                        <?php
+					<th style="width:6%;"></th>
+					<th style="width:6%;"></th>
+					<th style="width:6%;"></th>
+					<th style="width:6%;"></th>
+					<!-- <th style="width:6%;"></th> -->
+					<th colspan="2">ID Number:</th>
+					<th style="width:6%;"></th>
+					<th style="width:1%;"></th>
+					<th style="width:6%;color:#3e8e41;">Receptionist:</th>
+					<th style="width:6%;color:#3e8e41;">
+						<?php
 						$q = "SELECT fullname FROM orders,users WHERE orders.user=users.id AND orders.insured=0 AND orders.client_id=$id AND orders.date='$date' LIMIT 1";
 						$retv = mysqli_query($link, $q);
 						if (!$retv) {
@@ -225,170 +225,170 @@ session_start();
 							echo $rec;
 						}
 						?>
-                </tr>
-                <tr>
-                    <th scope="row" colspan="5">Type of health facility/Type de formation sanitaire:</th>
-                    <th class="align-right"> HC/CS</th>
-                    <th>
-                        <table border="1" class=" mt-1 ml-1">
-                            <tr>
-                                <th style="width:20px;"> <?php echo '&nbsp;<b>&#10004;</b>'; ?> </th>
-                            </tr>
-                        </table>
-                    </th>
-                    <th>HP/PS</th>
-                    <th>
-                        <table border="1" class=" mt-1 ml-1">
-                            <tr>
-                                <th style="width:20px;"> &nbsp;&nbsp; </th>
-                            </tr>
-                        </table>
-                    </th>
-                    <th colspan="3"></th>
-                </tr>
-            </tbody>
-        </table>
-        <!-- =======================END HEALTH FACILITY INFORMATION====================== -->
+				</tr>
+				<tr>
+					<th scope="row" colspan="5">Type of health facility/Type de formation sanitaire:</th>
+					<th class="align-right"> HC/CS</th>
+					<th>
+						<table border="1" class=" mt-1 ml-1">
+							<tr>
+								<th style="width:20px;"> <?php echo '&nbsp;<b>&#10004;</b>'; ?> </th>
+							</tr>
+						</table>
+					</th>
+					<th>HP/PS</th>
+					<th>
+						<table border="1" class=" mt-1 ml-1">
+							<tr>
+								<th style="width:20px;"> &nbsp;&nbsp; </th>
+							</tr>
+						</table>
+					</th>
+					<th colspan="3"></th>
+				</tr>
+			</tbody>
+		</table>
+		<!-- =======================END HEALTH FACILITY INFORMATION====================== -->
 
-        <!-- ============================PATIENT INFORMATION================================ -->
-        <table class="ml-4 mr-2 mt-1" style="border-collapse:collapse; border:2px solid #000; width:95%" cellpadding="0"
-            cellspacing="0" border="1">
-            <tr style="border:2px solid #000;">
-                <th style="padding-left:1px;" colspan="5">
-                    <div style="background-color:#CCC;"><strong>II. PATIENT INFORMATION/INFORMATION SUR LE
-                            PATIENT</strong></div>
-                    <table border="0" class="border border-white" style="width:100%;" cellspacing="0" cellpadding="0">
-                        <col width="81" />
-                        <col width="100" />
-                        <col width="92" />
-                        <col width="107" />
-                        <col width="85" />
-                        <col width="68" />
-                        <col width="102" />
-                        <col width="95" />
-                        <tr>
-                            <th colspan="3" style="width:57%;">Name Head of the Household/Nom du chef de
-                                ménage:<u><b><?php echo strtoupper($chef); ?></b></u>
-                            </th>
-                            <th>
-                                ID Number:
-                            </th>
-                            <th colspan="3" width="449">
-                                <table border="1" class=" mt-1 ml-1">
-                                    <tr class="border border-left-0 border-right-0 border-bottom-0">
-                                        <th style="width:280px;"> <?php echo '&nbsp;' . $insurance_code; ?> </th>
-                                    </tr>
-                                </table>
-                            </th>
-                        </tr>
-                        <tr>
-                            <th></th>
-                            <th></th>
-                            <th></th>
-                            <th></th>
-                            <th></th>
-                            <th></th>
-                            <th></th>
-                            <th></th>
-                        </tr>
-                        <tr>
-                            <th colspan="3"></th>
-                            <th colspan="2">Application Number (if no ID):</th>
-                            <th colspan="2">
-                                <table border="1" class=" mt-1 ml-1">
-                                    <tr class="border border-left-0 border-right-0 border-bottom-0">
-                                        <th style="width:180px;"> &nbsp;&nbsp; </th>
-                                    </tr>
-                                </table>
-                            </th>
-                        </tr>
-                        <tr>
-                            <th colspan="3">Beneficiary name/Nom du
-                                bénéficiaire:<b><u><?php echo '&nbsp;' . strtoupper($beneficiary); ?></u></b></th>
-                            <th colspan="" style="width:14%;">ID Number : <br> (If exists)
-                            </th>
-                            <th colspan="2">
-                                <table border="1" class=" mt-1 ml-1">
-                                    <tr class="border border-left-0 border-right-0 border-bottom-0">
-                                        <th style="width:280px;"> <?php echo '&nbsp;' . $famille; ?> </th>
-                                    </tr>
-                                </table>
-                            </th>
-                        </tr>
-                        <tr>
-                            <th></th>
-                            <th></th>
-                            <th></th>
-                            <th></th>
-                            <th></th>
-                            <th></th>
-                            <th></th>
-                            <th></th>
-                        </tr>
-                    </table>
-                    <table border="0" class="border border-white mb-3" style="width:100%;">
-                        <tr>
-                            <th colspan="1" style="width:33%;">Catchment area/Zone de
-                                rayonnement:&nbsp;&nbsp;&nbsp;&nbsp; Z
-                            </th>
-                            <th colspan="">
-                                <table border="1" class=" mt-1 ml-1">
-                                    <tr>
-                                        <th style="width:20px;">
-                                            <?php if ($department_aff == 'Z') {
+		<!-- ============================PATIENT INFORMATION================================ -->
+		<table class="ml-4 mr-2 mt-1" style="border-collapse:collapse; border:2px solid #000; width:95%" cellpadding="0"
+			cellspacing="0" border="1">
+			<tr style="border:2px solid #000;">
+				<th style="padding-left:1px;" colspan="5">
+					<div style="background-color:#CCC;"><strong>II. PATIENT INFORMATION/INFORMATION SUR LE
+							PATIENT</strong></div>
+					<table border="0" class="border border-white" style="width:100%;" cellspacing="0" cellpadding="0">
+						<col width="81" />
+						<col width="100" />
+						<col width="92" />
+						<col width="107" />
+						<col width="85" />
+						<col width="68" />
+						<col width="102" />
+						<col width="95" />
+						<tr>
+							<th colspan="3" style="width:57%;">Name Head of the Household/Nom du chef de
+								ménage:<u><b><?php echo strtoupper($chef); ?></b></u>
+							</th>
+							<th>
+								ID Number:
+							</th>
+							<th colspan="3" width="449">
+								<table border="1" class=" mt-1 ml-1">
+									<tr class="border border-left-0 border-right-0 border-bottom-0">
+										<th style="width:280px;"> <?php echo '&nbsp;' . $insurance_code; ?> </th>
+									</tr>
+								</table>
+							</th>
+						</tr>
+						<tr>
+							<th></th>
+							<th></th>
+							<th></th>
+							<th></th>
+							<th></th>
+							<th></th>
+							<th></th>
+							<th></th>
+						</tr>
+						<tr>
+							<th colspan="3"></th>
+							<th colspan="2">Application Number (if no ID):</th>
+							<th colspan="2">
+								<table border="1" class=" mt-1 ml-1">
+									<tr class="border border-left-0 border-right-0 border-bottom-0">
+										<th style="width:180px;"> &nbsp;&nbsp; </th>
+									</tr>
+								</table>
+							</th>
+						</tr>
+						<tr>
+							<th colspan="3">Beneficiary name/Nom du
+								bénéficiaire:<b><u><?php echo '&nbsp;' . strtoupper($beneficiary); ?></u></b></th>
+							<th colspan="" style="width:14%;">ID Number : <br> (If exists)
+							</th>
+							<th colspan="2">
+								<table border="1" class=" mt-1 ml-1">
+									<tr class="border border-left-0 border-right-0 border-bottom-0">
+										<th style="width:280px;"> <?php echo '&nbsp;' . $famille; ?> </th>
+									</tr>
+								</table>
+							</th>
+						</tr>
+						<tr>
+							<th></th>
+							<th></th>
+							<th></th>
+							<th></th>
+							<th></th>
+							<th></th>
+							<th></th>
+							<th></th>
+						</tr>
+					</table>
+					<table border="0" class="border border-white mb-3" style="width:100%;">
+						<tr>
+							<th colspan="1" style="width:33%;">Catchment area/Zone de
+								rayonnement:&nbsp;&nbsp;&nbsp;&nbsp; Z
+							</th>
+							<th colspan="">
+								<table border="1" class=" mt-1 ml-1">
+									<tr>
+										<th style="width:20px;">
+											<?php if ($department_aff == 'Z') {
 												echo '<b>&nbsp;&#10004;</b>';
 											} else {
 												echo '&nbsp;&nbsp;';
 											} ?>
-                                        </th>
-                                    </tr>
-                                </table>
-                            </th>
-                            <th colspan="">HZ</th>
-                            <th colspan="">
-                                <table border="1" class=" mt-1 ml-1">
-                                    <tr>
-                                        <th style="width:20px;">
-                                            <?php if ($department_aff == 'HZ') {
+										</th>
+									</tr>
+								</table>
+							</th>
+							<th colspan="">HZ</th>
+							<th colspan="">
+								<table border="1" class=" mt-1 ml-1">
+									<tr>
+										<th style="width:20px;">
+											<?php if ($department_aff == 'HZ') {
 												echo '<b>&nbsp;&#10004;</b>';
 											} else {
 												echo '&nbsp;&nbsp;';
 											} ?>
-                                        </th>
-                                    </tr>
-                                </table>
-                            </th>
-                            <th colspan="">HD</th>
-                            <th colspan="">
-                                <table border="1" class=" mt-1 ml-1">
-                                    <tr>
-                                        <th style="width:20px;">
-                                            <?php if ($department_aff == 'HD') {
+										</th>
+									</tr>
+								</table>
+							</th>
+							<th colspan="">HD</th>
+							<th colspan="">
+								<table border="1" class=" mt-1 ml-1">
+									<tr>
+										<th style="width:20px;">
+											<?php if ($department_aff == 'HD') {
 												echo '<b>&nbsp;&#10004;</b>';
 											} else {
 												echo '&nbsp;&nbsp;';
 											} ?>
-                                        </th>
-                                    </tr>
-                                </table>
-                            </th>
-                            <th colspan="7" style="width:40%;">
-                                &nbsp;&nbsp;&nbsp;Telephone number/Numéro de
-                                téléphone:<?php if ($tel !== '') {
+										</th>
+									</tr>
+								</table>
+							</th>
+							<th colspan="7" style="width:40%;">
+								&nbsp;&nbsp;&nbsp;Telephone number/Numéro de
+								téléphone:<?php if ($tel !== '') {
 												echo '&nbsp;<u><b>' . $tel . '</b></u>';
 											} else {
 												echo '________________';
 											} ?>
-                            </th>
-                        </tr>
-                        <tr>
-                            <th colspan="">Sex/Sexe:</th>
-                            <th colspan=""> Female</th>
-                            <th colspan="">
-                                <table border="1" class=" mt-1 ml-1">
-                                    <tr>
-                                        <th style="width:20px;">
-                                            <?php if ($sex == 2) {
+							</th>
+						</tr>
+						<tr>
+							<th colspan="">Sex/Sexe:</th>
+							<th colspan=""> Female</th>
+							<th colspan="">
+								<table border="1" class=" mt-1 ml-1">
+									<tr>
+										<th style="width:20px;">
+											<?php if ($sex == 2) {
 												echo '&nbsp;<b>&#10004;</b>';
 											} else {
 												echo '&nbsp;&nbsp;';
@@ -407,84 +407,84 @@ session_start();
 											} else {
 												echo '&nbsp;&nbsp;';
 											} ?>
-                                        </th>
-                                    </tr>
-                                </table>
-                            </th>
-                            <th></th>
-                            <th colspan="6" style="width:34%;">
-                                &nbsp;&nbsp;&nbsp;Ubudehe category/Catégorie Ubudehe (1, 2, 3 or 4):
-                            </th>
-                            <th colspan="">
-                                <table border="1" class=" mt-1 ml-1">
-                                    <tr>
-                                        <th style="width:30px;">
-                                            <center> <?php echo $cate; ?> </center>
-                                        </th>
-                                    </tr>
-                                </table>
-                            </th>
-                        </tr>
-                        <tr>
-                            <th colspan="6" style="width:47%;">Age:&nbsp;&nbsp;<b><?php echo $age; ?></b></th>
-                            <th colspan="">
-                                &nbsp;&nbsp;&nbsp;&nbsp;Prisonner/Prisonnier:
-                            </th>
-                            <th colspan="">
-                                Yes
-                            </th>
-                            <th colspan="">
-                                <table border="1" class=" mt-1 ml-1">
-                                    <tr>
-                                        <th style="width:20px;">
-                                            <?php if ($prisoner == 'Oui') {
+										</th>
+									</tr>
+								</table>
+							</th>
+							<th></th>
+							<th colspan="6" style="width:34%;">
+								&nbsp;&nbsp;&nbsp;Ubudehe category/Catégorie Ubudehe (1, 2, 3 or 4):
+							</th>
+							<th colspan="">
+								<table border="1" class=" mt-1 ml-1">
+									<tr>
+										<th style="width:30px;">
+											<center> <?php echo $cate; ?> </center>
+										</th>
+									</tr>
+								</table>
+							</th>
+						</tr>
+						<tr>
+							<th colspan="6" style="width:47%;">Age:&nbsp;&nbsp;<b><?php echo $age; ?></b></th>
+							<th colspan="">
+								&nbsp;&nbsp;&nbsp;&nbsp;Prisonner/Prisonnier:
+							</th>
+							<th colspan="">
+								Yes
+							</th>
+							<th colspan="">
+								<table border="1" class=" mt-1 ml-1">
+									<tr>
+										<th style="width:20px;">
+											<?php if ($prisoner == 'Oui') {
 												echo '<b>&nbsp;&#10004;</b>';
 											} else {
 												echo '&nbsp;&nbsp;';
 											} ?>
-                                        </th>
-                                    </tr>
-                                </table>
-                            </th>
-                            <th colspan="">
-                                NO
-                            </th>
-                            <th colspan="">
-                                <table border="1" class=" mt-1 ml-1">
-                                    <tr>
-                                        <th style="width:20px;">
-                                            <?php if ($prisoner == 'Non') {
+										</th>
+									</tr>
+								</table>
+							</th>
+							<th colspan="">
+								NO
+							</th>
+							<th colspan="">
+								<table border="1" class=" mt-1 ml-1">
+									<tr>
+										<th style="width:20px;">
+											<?php if ($prisoner == 'Non') {
 												echo '<b>&nbsp;&#10004;</b>';
 											} else {
 												echo '<b>&nbsp;&#10004;</b>';
 											} ?>
-                                        </th>
-                                    </tr>
-                                </table>
-                            </th>
-                            <th colspan="" style="width:35px;"></th>
-                            <th colspan="" style="width:20px;"> </th>
-                        </tr>
-                    </table>
-                </th>
-            </tr>
-        </table>
-        <!-- ===========================END PATIENT INFORMATION ===========================  -->
+										</th>
+									</tr>
+								</table>
+							</th>
+							<th colspan="" style="width:35px;"></th>
+							<th colspan="" style="width:20px;"> </th>
+						</tr>
+					</table>
+				</th>
+			</tr>
+		</table>
+		<!-- ===========================END PATIENT INFORMATION ===========================  -->
 
-        <!-- =========================== DETAILS OF MEDICAL ============================= -->
-        <table class="ml-4 mr-2 mt-1" style="border-collapse:collapse; border:2px solid #000; width:95%" cellpadding="0"
-            cellspacing="0" border="1">
-            <tr style="border:2px solid #000;">
-                <th style="padding-left:1px;" colspan="5">
-                    <div style="background-color:#CCC;"><strong>III. DETAILS OF MEDICAL CARE RECEIVED/DETAILS DES SOINS
-                            RECUS</strong></div>
-                    <table border="0" class="mt-1 border border-white">
-                        <tr>
-                            <th colspan="4">Type of medical visit/Type de visite médicale:</th>
-                            <th colspan="15"> </th>
-                        </tr>
-                        <tr>
-                            <?php
+		<!-- =========================== DETAILS OF MEDICAL ============================= -->
+		<table class="ml-4 mr-2 mt-1" style="border-collapse:collapse; border:2px solid #000; width:95%" cellpadding="0"
+			cellspacing="0" border="1">
+			<tr style="border:2px solid #000;">
+				<th style="padding-left:1px;" colspan="5">
+					<div style="background-color:#CCC;"><strong>III. DETAILS OF MEDICAL CARE RECEIVED/DETAILS DES SOINS
+							RECUS</strong></div>
+					<table border="0" class="mt-1 border border-white">
+						<tr>
+							<th colspan="4">Type of medical visit/Type de visite médicale:</th>
+							<th colspan="15"> </th>
+						</tr>
+						<tr>
+							<?php
 							if (!empty($id)) {
 								$products = "SELECT client_id FROM orders WHERE client_id=$id AND type='hospitalisation' AND date='$date' AND deleted=0";
 								$retval = mysqli_query($link, $products);
@@ -530,17 +530,17 @@ session_start();
 								}
 							}
 							?>
-                        </tr>
-                        <tr>
-                            <th colspan="">Disease episode/Episode de la maladie:</th>
-                            <th colspan=6> </th>
-                        </tr>
-                        <tr>
-                            <th colspan="">New case/Nouveaux cas</th>
-                            <th colspan="">
-                                <table border="1" class=" mt-1 ml-1">
-                                    <tr>
-                                        <?php
+						</tr>
+						<tr>
+							<th colspan="">Disease episode/Episode de la maladie:</th>
+							<th colspan=6> </th>
+						</tr>
+						<tr>
+							<th colspan="">New case/Nouveaux cas</th>
+							<th colspan="">
+								<table border="1" class=" mt-1 ml-1">
+									<tr>
+										<?php
 										$pos = "SELECT cases FROM orders WHERE date='$date' AND client_id='$id' AND cases=1";
 										$retval1 = mysqli_query($link, $pos);
 										if (!$retval1) {
@@ -552,22 +552,22 @@ session_start();
 											}
 										}
 										?>
-                                        <th style="width:20px;">
-                                            <?php if ($cas == 0) {
+										<th style="width:20px;">
+											<?php if ($cas == 0) {
 												echo '&nbsp;<b>&#10004;</b>';
 											} else {
 												echo '&nbsp;&nbsp;';
 											} ?>
-                                        </th>
-                                    </tr>
-                                </table>
-                            </th>
-                            <th colspan="">Old case/Ancien cas</th>
-                            <th colspan="">
-                                <table border="1" class=" mt-1 ml-1">
-                                    <tr>
-                                        <th style="width:20px;">
-                                            <?php if ($cas == 1) {
+										</th>
+									</tr>
+								</table>
+							</th>
+							<th colspan="">Old case/Ancien cas</th>
+							<th colspan="">
+								<table border="1" class=" mt-1 ml-1">
+									<tr>
+										<th style="width:20px;">
+											<?php if ($cas == 1) {
 												echo '&nbsp;<b>&#10004;</b>';
 											} else {
 												echo '&nbsp;&nbsp;';
@@ -1526,31 +1526,30 @@ session_start();
 										$tm = 0;
 										$ttm = 0;
 
-										$products = "SELECT unityp FROM orders WHERE client_id='$id' AND item='TM-MUSA' AND date='$date' AND deleted=0";
-										$retval = mysqli_query($link, $products);
-										if (!$retval) {
-											die('Could not get data: ' . mysqli_error($link));
-										}
-										while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-											$tm = $row['unityp'];
-										}
-										/////////////
-										$products = "SELECT unityp,quantity FROM orders WHERE client_id='$id' AND type='ambulance' AND date='$date' AND deleted=0";
-										$retval = mysqli_query($link, $products);
-										if (!$retval) {
-											die('Could not get data: ' . mysqli_error($link));
-										}
-										while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-											if ($cate != 1) {
-												$tma = ($row['unityp'] * $row['quantity']) / 10;
-											} else {
-												$tma = 0;
-											}
-										}
-										if ($percentage == 1) {
-											$ttm = $gt * 0.1;
-											echo $ttm;
+									$products = "SELECT unityp FROM orders WHERE client_id='$id' AND type='TM' AND date='$date' AND deleted=0";
+									if (! $retval) {
+										die('Could not get data: ' . mysqli_error($link));
+									}
+									while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+										$tm = $row['unityp'];
+									}
+									/////////////
+									$products = "SELECT unityp,quantity FROM orders WHERE client_id='$id' AND type='ambulance' AND date='$date' AND deleted=0";
+									$retval = mysqli_query($link, $products);
+									if (! $retval) {
+										die('Could not get data: ' . mysqli_error($link));
+									}
+									while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+										if ($cate != 1) {
+											$tma = ($row['unityp'] * $row['quantity']) / 10;
 										} else {
+											$tma = 0;
+										}
+									}
+									if ($percentage == 1) {
+										$ttm = $gt * 0.1;
+										echo $ttm;
+									} else {
 
 											$ttm = $tma + $tm;
 											echo $ttm;

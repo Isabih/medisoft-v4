@@ -111,9 +111,16 @@
                                     </div>
 
 
+<<<<<<< HEAD
                                     <div class="ml-4" style="width: 50%;">
                                         <div class="p-1 bd-highlight">
                                             &nbsp;<b>CREATININE</b>&nbsp;:&nbsp;
+=======
+<<<<<<< HEAD:cpn/sections/ncds_followup.php
+                                    <div class="ml-4" style="width: 50%;">
+                                        <div class="p-1 bd-highlight">
+                                            &nbsp;<b>Creatinine</b>&nbsp;:&nbsp;
+>>>>>>> la-paix
                                             <?= $labResults[296] ?? 'Not Done'; ?>
                                         </div>
                                         <div class="p-1 bd-highlight">
@@ -130,6 +137,30 @@
                                             </div>
                                         </div>
                                     </div>
+<<<<<<< HEAD
+=======
+=======
+									<div class="ml-4" style="width: 50%;">
+										<div class="p-1 bd-highlight">
+											&nbsp;<b>CREATININE</b>&nbsp;:&nbsp;
+											<?= $labResults[296] ?? 'Not Done'; ?>
+										</div>
+										<div class="p-1 bd-highlight">
+											&nbsp;<b>Proteinuries</b>&nbsp;:&nbsp;
+											<?= $labResults[243] ?? 'Not Done'; ?>
+										</div>
+										<div class="p-1 bd-highlight d-flex flex-row">
+											&nbsp;<b>HIV status</b>&nbsp;:
+											<div>
+												&nbsp;<span style="border-bottom: 1px solid #000;">
+													<?= $labResults[119] ?? 'Not Done'; ?>
+												</span><br>
+												<?= $date; ?>
+											</div>
+										</div>
+									</div>
+>>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd:sections/ncds_followup.php
+>>>>>>> la-paix
 
                                 </div>
                             </fieldset>
@@ -137,7 +168,11 @@
                                 <legend class="text-info" style="font-size:medium;">Treatment</legend>
                                 <div class="p-1 bd-highlight">
                                     &nbsp;<b>Date de debut du 1er Treatment</b>&nbsp;:&nbsp;<?= '2024-03-28'; //$date; 
+<<<<<<< HEAD
 																							?>
+=======
+                                                                                            ?>
+>>>>>>> la-paix
                                 </div>
                                 <h4 class="p-2 bold">Substitution</h4>
                                 <div class="p-1 bd-highlight">
@@ -146,7 +181,11 @@
                                         <?= $vitals['Raison'] ?? 'N/A'; ?>
                                     </font>
                                     ),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '2025-03-28'; //$date; 
+<<<<<<< HEAD
 																			?>
+=======
+                                                                            ?>
+>>>>>>> la-paix
                                 </div>
                                 <div class="p-1 bd-highlight">
                                     &nbsp;<b>2ere: Raison</b> (<font color=blue>-</font>
@@ -408,6 +447,7 @@
                                 <?php for ($m = 1; $m <= 6; $m++): ?>
                                 <td>
                                     <?php
+<<<<<<< HEAD
 										$sys = $monthlyPressure[$m]['Systolic'] ?? null;
 										$dia = $monthlyPressure[$m]['Diastolic'] ?? null;
 
@@ -417,6 +457,17 @@
 											echo '&nbsp;';
 										}
 										?>
+=======
+                                        $sys = $monthlyPressure[$m]['Systolic'] ?? null;
+                                        $dia = $monthlyPressure[$m]['Diastolic'] ?? null;
+
+                                        if ($sys || $dia) {
+                                            echo ($sys ?? '?') . '/' . ($dia ?? '?');
+                                        } else {
+                                            echo '&nbsp;';
+                                        }
+                                        ?>
+>>>>>>> la-paix
                                 </td>
                                 <?php endfor; ?>
 
@@ -427,6 +478,7 @@
                                 <?php for ($m = 7; $m <= 12; $m++): ?>
                                 <td>
                                     <?php
+<<<<<<< HEAD
 										$sys = $monthlyPressure[$m]['Systolic'] ?? null;
 										$dia = $monthlyPressure[$m]['Diastolic'] ?? null;
 
@@ -436,6 +488,17 @@
 											echo '&nbsp;';
 										}
 										?>
+=======
+                                        $sys = $monthlyPressure[$m]['Systolic'] ?? null;
+                                        $dia = $monthlyPressure[$m]['Diastolic'] ?? null;
+
+                                        if ($sys || $dia) {
+                                            echo ($sys ?? '?') . '/' . ($dia ?? '?');
+                                        } else {
+                                            echo '&nbsp;';
+                                        }
+                                        ?>
+>>>>>>> la-paix
                                 </td>
                                 <?php endfor; ?>
                                 <td rowspan="2">&nbsp;</td>
