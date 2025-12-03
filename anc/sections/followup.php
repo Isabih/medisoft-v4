@@ -94,6 +94,13 @@ $ultrasoundStmt->execute([$patient_id]);
 $ultrasoundOrder = $ultrasoundStmt->fetch(PDO::FETCH_ASSOC);
 $hasUltrasoundOrder = $ultrasoundOrder && stripos($ultrasoundOrder['act'], 'Obstetric ultrasound by midwife') !== false;
 
+// Check ANC consultation for risk status
+$riskSql = "SELECT is_risky FROM anc_consultation WHERE patient_id = ? ORDER BY anc_consultation_id DESC LIMIT 1";
+$riskStmt = $pdo->prepare($riskSql);
+$riskStmt->execute([$patient_id]);
+$riskData = $riskStmt->fetch(PDO::FETCH_ASSOC);
+$isRiskyFromConsultation = $riskData ? ($riskData['is_risky'] == 1 ? 'Yes' : 'No') : '';
+
 ?>
 
 
@@ -192,8 +199,8 @@ $hasUltrasoundOrder = $ultrasoundOrder && stripos($ultrasoundOrder['act'], 'Obst
                     <label class="form-label">Is pregnancy risky?&nbsp;<font color=red>*</font></label>
                     <select name="is_risky" id="is_risky_auto" class="form-control" readonly>
                         <option value="">-- Assessing --</option>
-                        <option value="Yes">Yes</option>
-                        <option value="No">No</option>
+                        <option value="Yes" <?= $isRiskyFromConsultation === 'Yes' ? 'selected' : '' ?>>Yes</option>
+                        <option value="No" <?= $isRiskyFromConsultation === 'No' ? 'selected' : '' ?>>No</option>
                     </select>
                 </div>
             </div>
@@ -564,7 +571,7 @@ $hasUltrasoundOrder = $ultrasoundOrder && stripos($ultrasoundOrder['act'], 'Obst
                         <option value="1">Yes</option>
                     </select></div>
             </div>
-            <div class="form-section-title">Health Education (check all that apply)</div>
+            <div class="form-section-title mt-3">Health Education (check all that apply)</div>
             <div class="row mx-2">
                 <?php
                 $edus = [

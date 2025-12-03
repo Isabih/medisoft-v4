@@ -14,7 +14,7 @@ if (!$client || !$date) {
 
 $db = (new Database())->connect();
 
-$sql = "UPDATE clientts SET token_end = NULL 
+$sql = "UPDATE clientts SET token_end = now() 
   WHERE client_id = :client AND date = :date AND service_id = 5";
 
 $stmt = $db->prepare($sql);

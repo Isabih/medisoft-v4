@@ -12,6 +12,7 @@ $patient_id = get_patient_id();
 <script src="../anc/assets/js/anc.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.14.0-beta3/dist/css/bootstrap-select.min.css">
 <script src="https://cdn.jsdelivr.net/npm/bootstrap-select@1.14.0-beta3/dist/js/bootstrap-select.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
 <div class="anc-guard-container"></div>
 
@@ -42,17 +43,9 @@ $patient_id = get_patient_id();
         </div>
         <div class="col-md-6">
           <label class="form-label">Visit Date</label>
-          <input type="date" class="form-control" name="visit_date" required>
+          <input type="date" class="form-control" name="visit_date" value="<?= date('Y-m-d') ?>" required>
         </div>
         <div class="col-md-6">
-          <label class="form-label">Is Risky</label>
-          <select class="form-control" name="is_risky">
-            <option value="">Unknown</option>
-            <option value="1">Yes</option>
-            <option value="0">No</option>
-          </select>
-        </div>
-        <div class="col-md-12">
           <label class="form-label">Comment</label>
           <textarea name="comment" class="form-control" rows="2"></textarea>
         </div>
@@ -86,8 +79,10 @@ $patient_id = get_patient_id();
 
 <!-- General Info -->
 <div class="card anc-card mt-3">
-  <div class="card-header">General Information Of Pregnant Woman</div>
-  <div class="card-body">
+  <div class="card-header" data-bs-toggle="collapse" data-bs-target="#general-info-collapse" style="cursor: pointer;">
+    General Information Of Pregnant Woman <i class="fas fa-chevron-down float-end"></i>
+  </div>
+  <div class="card-body collapse" id="general-info-collapse">
     <form id="form-anc-general-info">
       <input type="hidden" name="consultation_id" value="">
       <div class="row">
@@ -220,22 +215,11 @@ $patient_id = get_patient_id();
 
         <div class="col-md-6">
           <label class="form-label">TORCH Screening <span style="color:red">*</span></label>
-
-          <!-- Dropdown -->
-          <select id="torch_select" class="form-control">
-            <option value="">-- Select TORCH Test --</option>
-            <option value="Toxoplasmosis">Toxoplasmosis</option>
-            <option value="Rubella">Rubella</option>
-            <option value="Cytomegalovirus">Cytomegalovirus</option>
-            <option value="Herpes">Herpes</option>
-            <option value="Hepatitis">Hepatitis</option>
+          <select name="torch_screening" class="form-control">
+            <option value="">-- Select --</option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
           </select>
-
-          <!-- Tag container -->
-          <div id="torch_tags" class="d-flex flex-wrap mt-2"></div>
-
-          <!-- Hidden input for submitting data -->
-          <input type="hidden" name="torch_screening[]" id="torch_hidden">
         </div>
 
         <div class="col-md-6"><label class="form-label">STI Screening&nbsp;<font color=red>*</font></label>
@@ -247,6 +231,14 @@ $patient_id = get_patient_id();
             <option>Not Applicable</option>
           </select>
         </div>
+        <div class="col-md-6">
+          <label class="form-label">Is Risky</label>
+          <select class="form-control" name="is_risky">
+            <option value="">Unknown</option>
+            <option value="1">Yes</option>
+            <option value="0">No</option>
+          </select>
+        </div>
       </div>
       <button class="btn btn-primary mt-2" type="submit">Save General Info</button>
     </form>
@@ -255,8 +247,10 @@ $patient_id = get_patient_id();
 
 <!-- Previous History -->
 <div class="card anc-card mt-3">
-  <div class="card-header">Clinical Consideration of Pregnant Woman Consultation</div>
-  <div class="card-body">
+  <div class="card-header" data-bs-toggle="collapse" data-bs-target="#clinical-consideration-collapse" style="cursor: pointer;">
+    Clinical Consideration of Pregnant Woman Consultation <i class="fas fa-chevron-down float-end"></i>
+  </div>
+  <div class="card-body collapse" id="clinical-consideration-collapse">
     <form id="form-anc-prev-preg">
       <input type="hidden" name="consultation_id" value="">
       <div class="row">
@@ -333,11 +327,11 @@ $patient_id = get_patient_id();
 
 <!-- Obstetrical History (list + add) -->
 <div class="card anc-card mt-3">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <span>Obstetrical History (Previous Pregnancies)</span>
-    <button class="btn btn-sm btn-light anc-refresh" onclick="loadObstHistory()">Refresh</button>
+  <div class="card-header d-flex justify-content-between align-items-center" data-bs-toggle="collapse" data-bs-target="#obstetrical-history-collapse" style="cursor: pointer;">
+    <span>Obstetrical History (Previous Pregnancies) <i class="fas fa-chevron-down"></i></span>
+    <button class="btn btn-sm btn-light anc-refresh" onclick="event.stopPropagation(); loadObstHistory()">Refresh</button>
   </div>
-  <div class="card-body">
+  <div class="card-body collapse" id="obstetrical-history-collapse">
     <div class="table-responsive">
       <table class="table table-sm table-striped">
         <thead>
@@ -398,7 +392,8 @@ $patient_id = get_patient_id();
         <div class="col-md-6"><label class="form-label">Delivery Mode</label><select name="delivery_mode" class="form-control">
             <option></option>
             <option>C/S</option>
-            <option>SVD</option>
+            <option>AVD</option>
+                <option>SVD</option>
             <option>N/A</option>
           </select></div>
         <div class="col-md-6"><label class="form-label">Child Death Time (months)</label><input type="number" name="child_death_time_months" class="form-control"></div>
@@ -410,8 +405,10 @@ $patient_id = get_patient_id();
 
 <!-- Current pregnancy -->
 <div class="card anc-card mt-3">
-  <div class="card-header">Information on Current Pregnancy</div>
-  <div class="card-body">
+  <div class="card-header" data-bs-toggle="collapse" data-bs-target="#current-pregnancy-collapse" style="cursor: pointer;">
+    Information on Current Pregnancy <i class="fas fa-chevron-down float-end"></i>
+  </div>
+  <div class="card-body collapse" id="current-pregnancy-collapse">
     <form id="form-anc-current">
       <input type="hidden" name="consultation_id" value="">
       <div class="row">
@@ -420,13 +417,12 @@ $patient_id = get_patient_id();
         ?>
 
         <div class="col-md-6">
-          <div class="form-check mt-4">
-            <input class="form-check-input" type="checkbox" name="age_risk" id="age_risk"
-              value="Yes" <?= $isRisk ? "checked" : "" ?>>
-            <label class="form-check-label" for="age_risk">
-              Age &lt;18 or &gt;35 at first pregnancy
-            </label>
-          </div>
+          <label class="form-label">Age &lt;18 or &gt;35 at first pregnancy</label>
+          <select name="age_risk" class="form-control">
+            <option value="">-- Select --</option>
+            <option value="Yes" <?= $isRisk ? 'selected' : '' ?>>Yes</option>
+            <option value="No" <?= !$isRisk ? 'selected' : '' ?>>No</option>
+          </select>
         </div>
 
         <div class="col-md-6">
@@ -454,43 +450,7 @@ $patient_id = get_patient_id();
   const hiddenInput = document.getElementById('heart_disease_hidden');
   let selectedValues = [];
 
-  const torchSelect = document.getElementById('torch_select');
-  const torchTags = document.getElementById('torch_tags');
-  const torchHidden = document.getElementById('torch_hidden');
-  let torchSelected = [];
 
-  // When a user selects an option
-  torchSelect.addEventListener('change', () => {
-    const val = torchSelect.value;
-    if (val && !torchSelected.includes(val)) {
-      torchSelected.push(val);
-      renderTorchTags();
-    }
-    torchSelect.value = ""; // reset dropdown
-  });
-
-  // Render all selected tags
-  function renderTorchTags() {
-    torchTags.innerHTML = '';
-    torchSelected.forEach(val => {
-      const tag = document.createElement('div');
-      tag.className = 'badge bg-success me-2 mb-2 d-flex align-items-center';
-      tag.style.fontSize = '0.9rem';
-      tag.innerHTML = `
-      <span>${val}</span>
-      <button type="button" class="btn-close btn-close-white btn-sm ms-2" aria-label="Remove">x</button>
-    `;
-      tag.querySelector('button').addEventListener('click', () => removeTorchTag(val));
-      torchTags.appendChild(tag);
-    });
-    torchHidden.value = torchSelected.join(',');
-  }
-
-  // Remove a selected tag
-  function removeTorchTag(val) {
-    torchSelected = torchSelected.filter(v => v !== val);
-    renderTorchTags();
-  }
 
   // When user selects an option (Heart disease types)
   if (heartSelect) {
@@ -603,13 +563,7 @@ $patient_id = get_patient_id();
     });
     
     ancBindForm('form-anc-consultation', 'anc_consultation');
-    ancBindForm('form-anc-general-info', 'anc_general_info', function() {
-      // convert multi-select torch_screening to CSV for SET column
-      const vals = ($('#form-anc-general-info select[name="torch_screening[]"]').val() || []);
-      return {
-        torch_screening: vals.join(',')
-      };
-    });
+    ancBindForm('form-anc-general-info', 'anc_general_info');
     ancBindForm('form-anc-prev-preg', 'anc_previous_pregnancy');
     ancBindForm('form-anc-obst', 'anc_obstetrical_history');
     ancBindForm('form-anc-current', 'anc_current_pregnancy');
@@ -706,6 +660,56 @@ $patient_id = get_patient_id();
 
   // Family planning: show FP methods list
   toggleField('fp_before_pregnancy', 'fp_method_group', 'Yes', true, 'fp_method_label', 'Select Family Planning Method', 'fp_method');
+  
+  // Auto-assess risk based on form selections
+  function assessRisk() {
+    const riskFactors = [
+      'surgical_cervical_trauma',
+      'kidney_history', 
+      'diabetes_history',
+      'lung_disease_history',
+      'medical_allergies',
+      'hypertension_history',
+      'mental_illness',
+      'heart_disease_history'
+    ];
+    
+    let isRisky = false;
+    
+    riskFactors.forEach(factor => {
+      const field = document.querySelector(`[name="${factor}"]`);
+      if (field && field.value === 'Yes') {
+        isRisky = true;
+      }
+    });
+    
+    // Check HIV test for positive result
+    const hivTest = document.querySelector('[name="hiv_test"]');
+    if (hivTest && hivTest.value === 'Positive') {
+      isRisky = true;
+    }
+    
+    // Check STI screening for positive result
+    const stiScreening = document.querySelector('[name="sti_screening"]');
+    if (stiScreening && stiScreening.value === 'Positive') {
+      isRisky = true;
+    }
+    
+    // Update is_risky field
+    const isRiskyField = document.querySelector('[name="is_risky"]');
+    if (isRiskyField) {
+      isRiskyField.value = isRisky ? '1' : '0';
+    }
+  }
+  
+  // Add event listeners to all risk factor fields
+  document.addEventListener('DOMContentLoaded', function() {
+    const riskFields = document.querySelectorAll('[name="surgical_cervical_trauma"], [name="kidney_history"], [name="diabetes_history"], [name="lung_disease_history"], [name="medical_allergies"], [name="hypertension_history"], [name="mental_illness"], [name="heart_disease_history"], [name="hiv_test"], [name="sti_screening"]');
+    
+    riskFields.forEach(field => {
+      field.addEventListener('change', assessRisk);
+    });
+  });
 </script>
 
 <style>
