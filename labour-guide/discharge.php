@@ -131,20 +131,17 @@ $services = $stmt->fetchAll(PDO::FETCH_ASSOC);
 	<script>
 		document.getElementById("btnDischarge").addEventListener("click", function() {
 
-			if (!confirm("Are you sure you want to discharge this patient?")) {
-				return;
-			}
+			if (!confirm("Are you sure you want to discharge this patient?")) return;
 
 			let client = "<?= $client_id ?>";
 			let date = "<?= $date ?>";
 
 			if (!client || !date) {
-				alert("Client or Date missing!");
+				alert("Client or date missing!");
 				return;
 			}
 
-
-			fetch("/hie/medisoft/app/api/maternity/discharge_update.php", {
+			fetch("http://localhost//hie/medisoft/app/api/maternity/discharge_update.php", {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/x-www-form-urlencoded"
@@ -153,18 +150,13 @@ $services = $stmt->fetchAll(PDO::FETCH_ASSOC);
 				})
 				.then(r => r.json())
 				.then(res => {
-
 					if (res.status === "success") {
 						window.location.href = "/hie/medisoft/maternity/maternity.php?service=5";
 					} else {
-						alert("Failed to discharge");
+						alert("Failed to discharge: " + res.message);
 					}
-
 				})
-				.catch(err => {
-					console.error(err);
-					alert("Error connecting to server");
-				});
+				.catch(() => alert("Error connecting to server"));
 		});
 	</script>
 
