@@ -1,5 +1,4 @@
 <?php
-// app/controllers/hmis/MalariaController.php
 require_once __DIR__ . '/BaseController.php';
 
 class MalariaController extends BaseController
