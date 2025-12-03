@@ -212,12 +212,14 @@ if ($action === 'list') {
   } else {
     // INSERT
     if (!isset($filtered['patient_id'])) err("patient_id required");
-    // Validate required fields for this resource to avoid DB 500s
+    // Validate required fields for each resource
+    $validationErrors = [];
+    
     if ($resource === 'anc_patient_details') {
-      $required = ['visit_date', 'gravida', 'lmp_date', 'edd_date'];
-      foreach ($required as $rf) {
-        if (!isset($filtered[$rf]) || $filtered[$rf] === null || $filtered[$rf] === '') {
-          err("Missing required field: $rf");
+      $required = ['visit_date' => 'Visit Date', 'gravida' => 'Gravida', 'lmp_date' => 'LMP Date', 'edd_date' => 'EDD Date'];
+      foreach ($required as $field => $label) {
+        if (!isset($filtered[$field]) || $filtered[$field] === null || $filtered[$field] === '') {
+          $validationErrors[] = $label;
         }
       }
       // Cast numeric fields
@@ -226,6 +228,43 @@ if ($action === 'list') {
       if (isset($filtered['abortions'])) $filtered['abortions'] = (int)$filtered['abortions'];
       if (isset($filtered['accompanied_by_partner'])) $filtered['accompanied_by_partner'] = (int)$filtered['accompanied_by_partner'];
       if (isset($filtered['invoiced'])) $filtered['invoiced'] = (int)$filtered['invoiced'];
+    }
+    
+    if ($resource === 'anc_consultation') {
+      $required = ['catchment_area' => 'Catchment Area', 'visit_date' => 'Visit Date'];
+      foreach ($required as $field => $label) {
+        if (!isset($filtered[$field]) || $filtered[$field] === null || $filtered[$field] === '') {
+          $validationErrors[] = $label;
+        }
+      }
+    }
+    
+    if ($resource === 'anc_general_info') {
+      $required = [
+        'surgical_cervical_trauma' => 'Surgical history or cervical trauma',
+        'kidney_history' => 'History of kidney problems',
+        'taking_medicines' => 'Taking medicines',
+        'diabetes_history' => 'History of Diabetes',
+        'lung_disease_history' => 'Lung disease history',
+        'medical_allergies' => 'Medical allergies',
+        'hypertension_history' => 'History/current hypertension',
+        'alcohol_use' => 'Alcohol use',
+        'mental_illness' => 'Mental illness',
+        'tobacco_use' => 'Tobacco use',
+        'hiv_test' => 'HIV Test',
+        'heart_disease_history' => 'History of heart disease',
+        'torch_screening' => 'TORCH Screening',
+        'sti_screening' => 'STI Screening'
+      ];
+      foreach ($required as $field => $label) {
+        if (!isset($filtered[$field]) || $filtered[$field] === null || $filtered[$field] === '' || $filtered[$field] === '... Select ...') {
+          $validationErrors[] = $label;
+        }
+      }
+    }
+    
+    if (!empty($validationErrors)) {
+      err("Please fill in the following required fields: " . implode(', ', $validationErrors));
     }
     $fields = array_keys($filtered);
     $placeholders = array_map(fn($c) => ":$c", $fields);

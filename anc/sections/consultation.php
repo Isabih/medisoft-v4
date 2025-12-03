@@ -545,10 +545,63 @@ $patient_id = get_patient_id();
     }
   });
 
+  // Form validation function
+  function validateForm(formId) {
+    const form = document.getElementById(formId);
+    const errors = [];
+    
+    // Get all required fields
+    const requiredFields = form.querySelectorAll('[required]');
+    
+    requiredFields.forEach(field => {
+      const label = form.querySelector(`label[for="${field.id}"]`) || 
+                   field.closest('.col-md-6, .col-md-4, .col-md-12')?.querySelector('label');
+      const fieldName = label ? label.textContent.replace('*', '').trim() : field.name;
+      
+      if (!field.value || field.value.trim() === '' || field.value === '... Select ...') {
+        errors.push(fieldName);
+        field.classList.add('is-invalid');
+      } else {
+        field.classList.remove('is-invalid');
+      }
+    });
+    
+    if (errors.length > 0) {
+      const errorMsg = `Please fill in the following required fields:\n\n• ${errors.join('\n• ')}`;
+      alert(errorMsg);
+      return false;
+    }
+    
+    return true;
+  }
+
   $(function() {
     ancGuardPatientDetails(function() {
       // enable forms
     });
+    
+    // Add validation to form submissions
+    $('#form-anc-consultation').on('submit', function(e) {
+      if (!validateForm('form-anc-consultation')) {
+        e.preventDefault();
+        return false;
+      }
+    });
+    
+    $('#form-anc-general-info').on('submit', function(e) {
+      if (!validateForm('form-anc-general-info')) {
+        e.preventDefault();
+        return false;
+      }
+    });
+    
+    $('#form-anc-prev-preg').on('submit', function(e) {
+      if (!validateForm('form-anc-prev-preg')) {
+        e.preventDefault();
+        return false;
+      }
+    });
+    
     ancBindForm('form-anc-consultation', 'anc_consultation');
     ancBindForm('form-anc-general-info', 'anc_general_info', function() {
       // convert multi-select torch_screening to CSV for SET column
@@ -654,3 +707,21 @@ $patient_id = get_patient_id();
   // Family planning: show FP methods list
   toggleField('fp_before_pregnancy', 'fp_method_group', 'Yes', true, 'fp_method_label', 'Select Family Planning Method', 'fp_method');
 </script>
+
+<style>
+.is-invalid {
+  border-color: #dc3545 !important;
+  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+}
+
+.is-invalid:focus {
+  border-color: #dc3545 !important;
+  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+}
+
+.validation-error {
+  color: #dc3545;
+  font-size: 0.875em;
+  margin-top: 0.25rem;
+}
+</style>
