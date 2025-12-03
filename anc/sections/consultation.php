@@ -12,6 +12,7 @@ $patient_id = get_patient_id();
 <script src="../anc/assets/js/anc.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.14.0-beta3/dist/css/bootstrap-select.min.css">
 <script src="https://cdn.jsdelivr.net/npm/bootstrap-select@1.14.0-beta3/dist/js/bootstrap-select.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
 <div class="anc-guard-container"></div>
 
@@ -42,17 +43,9 @@ $patient_id = get_patient_id();
         </div>
         <div class="col-md-6">
           <label class="form-label">Visit Date</label>
-          <input type="date" class="form-control" name="visit_date" required>
+          <input type="date" class="form-control" name="visit_date" value="<?= date('Y-m-d') ?>" required>
         </div>
         <div class="col-md-6">
-          <label class="form-label">Is Risky</label>
-          <select class="form-control" name="is_risky">
-            <option value="">Unknown</option>
-            <option value="1">Yes</option>
-            <option value="0">No</option>
-          </select>
-        </div>
-        <div class="col-md-12">
           <label class="form-label">Comment</label>
           <textarea name="comment" class="form-control" rows="2"></textarea>
         </div>
@@ -86,8 +79,10 @@ $patient_id = get_patient_id();
 
 <!-- General Info -->
 <div class="card anc-card mt-3">
-  <div class="card-header">General Information Of Pregnant Woman</div>
-  <div class="card-body">
+  <div class="card-header" data-bs-toggle="collapse" data-bs-target="#general-info-collapse" style="cursor: pointer;">
+    General Information Of Pregnant Woman <i class="fas fa-chevron-down float-end"></i>
+  </div>
+  <div class="card-body collapse" id="general-info-collapse">
     <form id="form-anc-general-info">
       <input type="hidden" name="consultation_id" value="">
       <div class="row">
@@ -247,6 +242,14 @@ $patient_id = get_patient_id();
             <option>Not Applicable</option>
           </select>
         </div>
+        <div class="col-md-6">
+          <label class="form-label">Is Risky</label>
+          <select class="form-control" name="is_risky">
+            <option value="">Unknown</option>
+            <option value="1">Yes</option>
+            <option value="0">No</option>
+          </select>
+        </div>
       </div>
       <button class="btn btn-primary mt-2" type="submit">Save General Info</button>
     </form>
@@ -255,8 +258,10 @@ $patient_id = get_patient_id();
 
 <!-- Previous History -->
 <div class="card anc-card mt-3">
-  <div class="card-header">Clinical Consideration of Pregnant Woman Consultation</div>
-  <div class="card-body">
+  <div class="card-header" data-bs-toggle="collapse" data-bs-target="#clinical-consideration-collapse" style="cursor: pointer;">
+    Clinical Consideration of Pregnant Woman Consultation <i class="fas fa-chevron-down float-end"></i>
+  </div>
+  <div class="card-body collapse" id="clinical-consideration-collapse">
     <form id="form-anc-prev-preg">
       <input type="hidden" name="consultation_id" value="">
       <div class="row">
@@ -333,11 +338,11 @@ $patient_id = get_patient_id();
 
 <!-- Obstetrical History (list + add) -->
 <div class="card anc-card mt-3">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <span>Obstetrical History (Previous Pregnancies)</span>
-    <button class="btn btn-sm btn-light anc-refresh" onclick="loadObstHistory()">Refresh</button>
+  <div class="card-header d-flex justify-content-between align-items-center" data-bs-toggle="collapse" data-bs-target="#obstetrical-history-collapse" style="cursor: pointer;">
+    <span>Obstetrical History (Previous Pregnancies) <i class="fas fa-chevron-down"></i></span>
+    <button class="btn btn-sm btn-light anc-refresh" onclick="event.stopPropagation(); loadObstHistory()">Refresh</button>
   </div>
-  <div class="card-body">
+  <div class="card-body collapse" id="obstetrical-history-collapse">
     <div class="table-responsive">
       <table class="table table-sm table-striped">
         <thead>
@@ -398,7 +403,7 @@ $patient_id = get_patient_id();
         <div class="col-md-6"><label class="form-label">Delivery Mode</label><select name="delivery_mode" class="form-control">
             <option></option>
             <option>C/S</option>
-            <option>SVD</option>
+            <option>AVD</option>
             <option>N/A</option>
           </select></div>
         <div class="col-md-6"><label class="form-label">Child Death Time (months)</label><input type="number" name="child_death_time_months" class="form-control"></div>
@@ -410,8 +415,10 @@ $patient_id = get_patient_id();
 
 <!-- Current pregnancy -->
 <div class="card anc-card mt-3">
-  <div class="card-header">Information on Current Pregnancy</div>
-  <div class="card-body">
+  <div class="card-header" data-bs-toggle="collapse" data-bs-target="#current-pregnancy-collapse" style="cursor: pointer;">
+    Information on Current Pregnancy <i class="fas fa-chevron-down float-end"></i>
+  </div>
+  <div class="card-body collapse" id="current-pregnancy-collapse">
     <form id="form-anc-current">
       <input type="hidden" name="consultation_id" value="">
       <div class="row">
@@ -420,13 +427,12 @@ $patient_id = get_patient_id();
         ?>
 
         <div class="col-md-6">
-          <div class="form-check mt-4">
-            <input class="form-check-input" type="checkbox" name="age_risk" id="age_risk"
-              value="Yes" <?= $isRisk ? "checked" : "" ?>>
-            <label class="form-check-label" for="age_risk">
-              Age &lt;18 or &gt;35 at first pregnancy
-            </label>
-          </div>
+          <label class="form-label">Age &lt;18 or &gt;35 at first pregnancy</label>
+          <select name="age_risk" class="form-control">
+            <option value="">-- Select --</option>
+            <option value="Yes" <?= $isRisk ? 'selected' : '' ?>>Yes</option>
+            <option value="No" <?= !$isRisk ? 'selected' : '' ?>>No</option>
+          </select>
         </div>
 
         <div class="col-md-6">
@@ -706,6 +712,56 @@ $patient_id = get_patient_id();
 
   // Family planning: show FP methods list
   toggleField('fp_before_pregnancy', 'fp_method_group', 'Yes', true, 'fp_method_label', 'Select Family Planning Method', 'fp_method');
+  
+  // Auto-assess risk based on form selections
+  function assessRisk() {
+    const riskFactors = [
+      'surgical_cervical_trauma',
+      'kidney_history', 
+      'diabetes_history',
+      'lung_disease_history',
+      'medical_allergies',
+      'hypertension_history',
+      'mental_illness',
+      'heart_disease_history'
+    ];
+    
+    let isRisky = false;
+    
+    riskFactors.forEach(factor => {
+      const field = document.querySelector(`[name="${factor}"]`);
+      if (field && field.value === 'Yes') {
+        isRisky = true;
+      }
+    });
+    
+    // Check HIV test for positive result
+    const hivTest = document.querySelector('[name="hiv_test"]');
+    if (hivTest && hivTest.value === 'Positive') {
+      isRisky = true;
+    }
+    
+    // Check STI screening for positive result
+    const stiScreening = document.querySelector('[name="sti_screening"]');
+    if (stiScreening && stiScreening.value === 'Positive') {
+      isRisky = true;
+    }
+    
+    // Update is_risky field
+    const isRiskyField = document.querySelector('[name="is_risky"]');
+    if (isRiskyField) {
+      isRiskyField.value = isRisky ? '1' : '0';
+    }
+  }
+  
+  // Add event listeners to all risk factor fields
+  document.addEventListener('DOMContentLoaded', function() {
+    const riskFields = document.querySelectorAll('[name="surgical_cervical_trauma"], [name="kidney_history"], [name="diabetes_history"], [name="lung_disease_history"], [name="medical_allergies"], [name="hypertension_history"], [name="mental_illness"], [name="heart_disease_history"], [name="hiv_test"], [name="sti_screening"]');
+    
+    riskFields.forEach(field => {
+      field.addEventListener('change', assessRisk);
+    });
+  });
 </script>
 
 <style>
