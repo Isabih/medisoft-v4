@@ -215,22 +215,11 @@ $patient_id = get_patient_id();
 
         <div class="col-md-6">
           <label class="form-label">TORCH Screening <span style="color:red">*</span></label>
-
-          <!-- Dropdown -->
-          <select id="torch_select" class="form-control">
-            <option value="">-- Select TORCH Test --</option>
-            <option value="Toxoplasmosis">Toxoplasmosis</option>
-            <option value="Rubella">Rubella</option>
-            <option value="Cytomegalovirus">Cytomegalovirus</option>
-            <option value="Herpes">Herpes</option>
-            <option value="Hepatitis">Hepatitis</option>
+          <select name="torch_screening" class="form-control">
+            <option value="">-- Select --</option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
           </select>
-
-          <!-- Tag container -->
-          <div id="torch_tags" class="d-flex flex-wrap mt-2"></div>
-
-          <!-- Hidden input for submitting data -->
-          <input type="hidden" name="torch_screening[]" id="torch_hidden">
         </div>
 
         <div class="col-md-6"><label class="form-label">STI Screening&nbsp;<font color=red>*</font></label>
@@ -460,43 +449,7 @@ $patient_id = get_patient_id();
   const hiddenInput = document.getElementById('heart_disease_hidden');
   let selectedValues = [];
 
-  const torchSelect = document.getElementById('torch_select');
-  const torchTags = document.getElementById('torch_tags');
-  const torchHidden = document.getElementById('torch_hidden');
-  let torchSelected = [];
 
-  // When a user selects an option
-  torchSelect.addEventListener('change', () => {
-    const val = torchSelect.value;
-    if (val && !torchSelected.includes(val)) {
-      torchSelected.push(val);
-      renderTorchTags();
-    }
-    torchSelect.value = ""; // reset dropdown
-  });
-
-  // Render all selected tags
-  function renderTorchTags() {
-    torchTags.innerHTML = '';
-    torchSelected.forEach(val => {
-      const tag = document.createElement('div');
-      tag.className = 'badge bg-success me-2 mb-2 d-flex align-items-center';
-      tag.style.fontSize = '0.9rem';
-      tag.innerHTML = `
-      <span>${val}</span>
-      <button type="button" class="btn-close btn-close-white btn-sm ms-2" aria-label="Remove">x</button>
-    `;
-      tag.querySelector('button').addEventListener('click', () => removeTorchTag(val));
-      torchTags.appendChild(tag);
-    });
-    torchHidden.value = torchSelected.join(',');
-  }
-
-  // Remove a selected tag
-  function removeTorchTag(val) {
-    torchSelected = torchSelected.filter(v => v !== val);
-    renderTorchTags();
-  }
 
   // When user selects an option (Heart disease types)
   if (heartSelect) {
@@ -609,13 +562,7 @@ $patient_id = get_patient_id();
     });
     
     ancBindForm('form-anc-consultation', 'anc_consultation');
-    ancBindForm('form-anc-general-info', 'anc_general_info', function() {
-      // convert multi-select torch_screening to CSV for SET column
-      const vals = ($('#form-anc-general-info select[name="torch_screening[]"]').val() || []);
-      return {
-        torch_screening: vals.join(',')
-      };
-    });
+    ancBindForm('form-anc-general-info', 'anc_general_info');
     ancBindForm('form-anc-prev-preg', 'anc_previous_pregnancy');
     ancBindForm('form-anc-obst', 'anc_obstetrical_history');
     ancBindForm('form-anc-current', 'anc_current_pregnancy');
