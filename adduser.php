@@ -1,11 +1,7 @@
 <?php
-// adduser.php  (updated - preserves layout & style, fixes apostrophes and other bugs)
-// Assumes link.php sets $link = mysqli_connect(...)
-
 include(__DIR__ . '/link.php');
 session_start();
 
-// Require login (preserve original behavior but check existence safely)
 if (!isset($_SESSION['valid_user']) || !$_SESSION['valid_user']) {
     header("Location: login.php");
     exit;
@@ -48,7 +44,6 @@ if (!isset($_SESSION['valid_user']) || !$_SESSION['valid_user']) {
       transition: 0.5s;
     }
 
-    /* .button:hover span { padding-right: 25px;} */
     .button:hover span:after {
       opacity: 1;
       right: 0;
@@ -58,9 +53,9 @@ if (!isset($_SESSION['valid_user']) || !$_SESSION['valid_user']) {
     function fp(event) {
       event.preventDefault();
       if (window.XMLHttpRequest) {
-        // code for IE7+, Firefox, Chrome, Opera, Safari
+    
         xmlhttp = new XMLHttpRequest();
-      } else { // code for IE6, IE5
+      } else { 
         xmlhttp = new ActiveXObject("Microsoft.XMLHTTP");
       }
       xmlhttp.onreadystatechange = function() {
@@ -133,9 +128,9 @@ if (!isset($_SESSION['valid_user']) || !$_SESSION['valid_user']) {
       </table>
 
       <?php
-      // POST processing (kept in same position as original)
+    
       if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['user']) && !empty($_POST['pw'])) {
-        // Collect & trim inputs
+       
         $fname = isset($_POST['nom']) ? trim($_POST['nom']) : '';
         $post  = isset($_POST['post']) ? trim($_POST['post']) : '';
         $user  = isset($_POST['user']) ? trim($_POST['user']) : '';
@@ -145,10 +140,10 @@ if (!isset($_SESSION['valid_user']) || !$_SESSION['valid_user']) {
         if ($pw !== $pw2) {
           echo '<p style="background-color:red;"><strong>Les deux mots de pass sont differents.</strong><p/>';
         } else {
-          // Hash password securely
+          
           $hpw = password_hash($pw, PASSWORD_DEFAULT);
 
-          // Find last id (kept to maintain your DB structure / style)
+    
           $select_query = "SELECT MAX(id) AS last_id FROM users";
           $select_query_run = mysqli_query($link, $select_query);
           if ($select_query_run) {
@@ -159,14 +154,13 @@ if (!isset($_SESSION['valid_user']) || !$_SESSION['valid_user']) {
                 $last_id = (int)$row['last_id'];
               }
             }
-            $last_id++; // increment for new record
+            $last_id++; 
 
-            // Prepare INSERT using a prepared statement (prevents injection and handles apostrophes)
             $query = "INSERT INTO users (id, fullname, post, username, password, `1qts`, `1ans`, `2qts`, `2ans`, levels, signature)
                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             if ($stmt = mysqli_prepare($link, $query)) {
-              // legacy columns - keep empty strings to preserve original schema usage
+            
               $one_qts = '';
               $one_ans = '';
               $two_qts = '';
@@ -174,20 +168,19 @@ if (!isset($_SESSION['valid_user']) || !$_SESSION['valid_user']) {
               $levels = 0;
               $signature = '';
 
-              // bind params: i = id, then s (strings), last is i for levels, s for signature
+             
               mysqli_stmt_bind_param($stmt, 'issssssssis', $last_id, $fname, $post, $user, $hpw, $one_qts, $one_ans, $two_qts, $two_ans, $levels, $signature);
 
               $exec = mysqli_stmt_execute($stmt);
               if (!$exec) {
                 $err = mysqli_stmt_error($stmt);
                 $errno = mysqli_stmt_errno($stmt);
-                // Duplicate username or duplicate primary key handling
+                
                 if ($errno === 1062) {
-                  // Duplicate entry (could be username or id)
+                  
                   echo '<p style="background-color:red;"><strong>Erreur: entrée dupliquée (nom d\'utilisateur ou ID). Vérifiez et réessayez.</strong></p>';
                 } else {
-                  // Show a safe error message; if debugging, you can uncomment the next line
-                  // echo '<p style="background-color:red;"><strong>Erreur lors de l\'insertion: ' . htmlspecialchars($err) . '</strong></p>';
+                
                   echo '<p style="background-color:red;"><strong>Erreur lors de l\'insertion. Contactez l\'administrateur.</strong></p>';
                 }
               } else {
