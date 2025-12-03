@@ -11,12 +11,19 @@
       <div class="row">
         <div class="col-md-6"><label class="form-label">Patient Status</label>
           <select name="status" class="form-control">
-            <option>Discharged</option><option>Following</option><option>OnAntiretrovirals</option><option>PatientCured</option>
-            <option>PatientDefaulted</option><option>PatientDied</option><option>PatientTransferredOut</option><option>PatientLostFollowUp</option>
+            <option value="">-- Select Status --</option>
+            <option>Discharged</option>
+            <option>Following</option>
+            <option>OnAntiretrovirals</option>
+            <option>PatientCured</option>
+            <option>PatientDefaulted</option>
+            <option>PatientDied</option>
+            <option>PatientTransferredOut</option>
+            <option>PatientLostFollowUp</option>
           </select>
         </div>
         <div class="col-md-6"><label class="form-label">Discharge date</label><input type="date" value="<?= date('Y-m-d')?>"  name="discharge_date" class="form-control" required></div>
-        <div class="col-md-6"><label class="form-label">Discharging Service</label><input name="service" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label">Discharging Service</label><input name="service" class="form-control" value="ANC" readonly></div>
         <div class="col-md-12"><label class="form-label">Clinical summary</label><textarea name="clinical_summary" class="form-control" rows="4"></textarea></div>
       </div>
       <button class="btn btn-primary mt-2" type="submit">Save Discharge</button>
