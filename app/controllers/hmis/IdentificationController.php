@@ -1,5 +1,4 @@
 <?php
-// app/controllers/hmis/IdentificationController.php
 // Returns facility metadata (I. Identification)
 
 require_once __DIR__ . '/BaseController.php';

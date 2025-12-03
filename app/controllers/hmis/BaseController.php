@@ -1,5 +1,4 @@
 <?php
-// app/controllers/hmis/BaseController.php
 // Base controller with helper to build structured output using HmisModel.
 
 require_once __DIR__ . '/../../models/hmis/HmisModel.php';

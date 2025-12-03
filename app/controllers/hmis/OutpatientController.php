@@ -1,5 +1,4 @@
 <?php
-// app/controllers/hmis/OutpatientController.php
 // Section II: Outpatient Consultation indicators
 require_once __DIR__ . '/BaseController.php';
 
