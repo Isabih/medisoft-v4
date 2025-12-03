@@ -55,7 +55,11 @@ $address = $add->fetch(PDO::FETCH_ASSOC);
 
                 <div class="col-md-6">
                     <label class="form-label">Vaccine</label>
-                    <input name="vaccine" class="form-control">
+                    <select name="vaccine" class="form-control">
+                        <option value="">-- Select Vaccine --</option>
+                        <option value="TETANUS ANTITOXIN">TETANUS ANTITOXIN</option>
+                        <option value="TETANUS DIPHTHERIA">TETANUS DIPHTHERIA</option>
+                    </select>
                 </div>
 
                 <div class="col-md-6">
