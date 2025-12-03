@@ -177,13 +177,18 @@ class HmisModel
      */
     private function countDiagType($diagType, $month_like)
     {
-        $sql = "SELECT COUNT(*) FROM diag_client
+        $sql = "SELECT COUNT(*) 
+                FROM diag_client
                 JOIN patients ON patients.patient_id = diag_client.client_id
-                WHERE (diag_type = :diag OR diagno = :diag) AND diag_client.date LIKE :mon";
+                WHERE (diag_client.diag_id = :diag 
+                    OR diag_client.diag_id_sec = :diag)
+                AND diag_client.date LIKE :mon";
+
         $stmt = $this->db->prepare($sql);
         $stmt->bindValue(':diag', $diagType);
         $stmt->bindValue(':mon', $month_like);
         $stmt->execute();
+
         return (int)$stmt->fetchColumn();
     }
 
