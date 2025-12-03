@@ -208,11 +208,6 @@ $patient_id = get_patient_id();
                         </div>
                     </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label">Number of abortions</label>
-                        <input type="number" name="abortions" class="form-control" value="0">
-                    </div>
-
                     <!-- LMP Date -->
                     <div class="col-md-6">
                         <label class="form-label">LMP Date</label>
