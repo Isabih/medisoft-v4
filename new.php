@@ -166,7 +166,7 @@ $service1 = '';
     LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
     LEFT JOIN insurances i ON ip.insu_id = i.id 
     WHERE p.insurance_code = ? OR p.patient_id = ?
-");
+";
     $stmtPatient->execute([$code, $code]);
 
     // Patient insurance lookup
