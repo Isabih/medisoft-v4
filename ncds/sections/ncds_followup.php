@@ -173,35 +173,16 @@
 					<nav>
 						<div class="nav nav-tabs mx-4" id="nav-tab" role="tablist">
 							<?php
-<<<<<<< HEAD
 							$diagnoses = getClientsWithDiagnosis($link, $data['client_id']);
 							?>
 
 							<?php if (in_array('Diabetes', $diagnoses)) : ?>
 								<button class="nav-link border border-info mr-1 active custom-hover" id="nav-diabete-tab"
-=======
-							$diagnoses = getClientsWithDiagnosis($link, $client_id);
-							?>
-
-							<?php foreach ($diagnoses as $diag) : if ($diag === 'Asthma'):?>
-								<button class="nav-link border border-info mr-1 custom-hover" id="nav-asthma-tab"
-									data-bs-toggle="tab" data-bs-target="#nav-asthma" type="button" role="tab"
-									aria-controls="nav-asthma" aria-selected="false"
-									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
-									<?= $diag ?>
-								</button>&nbsp;
-							<?php endif; endforeach; ?>
-							<?php foreach ($diagnoses as $diag) : if ($diag === 'Diabetes'):?>
-
-							<?php //if (in_array('Diabetes', $diagnoses)) : ?>
-								<button class="nav-link border border-info mr-1 custom-hover" id="nav-diabete-tab"
->>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
 									data-bs-toggle="tab" data-bs-target="#nav-diabete" type="button" role="tab"
 									aria-controls="nav-diabete" aria-selected="true"
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 									<?= substr('DIABETE', 0, 7); ?>
 								</button>&nbsp;
-<<<<<<< HEAD
 							<?php endif; ?>
 
 							<?php if (in_array('Asthma', $diagnoses)) : ?>
@@ -214,39 +195,22 @@
 							<?php endif; ?>
 
 							<?php if (in_array('Heart Failure', $diagnoses)) : ?>
-=======
-							<?php endif; endforeach; ?>
-							<?php foreach ($diagnoses as $diag) : if ($diag === 'Heart Failure'):?>
-							
-							<?php //if (in_array('Heart Failure', $diagnoses)) : ?>
->>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
 								<button class="nav-link border border-info mr-1" id="nav-heart-failure-tab"
 									data-bs-toggle="tab" data-bs-target="#nav-heart-failure" type="button" role="tab"
 									aria-controls="nav-heart-failure" aria-selected="false"
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 									<?= substr('HEART FAILURE', 0, 13); ?>
 								</button>&nbsp;
-<<<<<<< HEAD
 							<?php endif; ?>
 
 							<?php if (in_array('Hypertension', $diagnoses)) : ?>
-=======
-							<?php endif; endforeach; ?>
-							<?php foreach ($diagnoses as $diag) : if ($diag === 'Hypertension'):?>
-
-							<?php //if (in_array('Hypertension', $diagnoses)) : ?>
->>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
 								<button class="nav-link border border-info mr-1" id="nav-hypertansion-tab"
 									data-bs-toggle="tab" data-bs-target="#nav-hypertansion" type="button" role="tab"
 									aria-controls="nav-hypertansion" aria-selected="false"
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 									<?= substr('HYPERTANSION', 0, 12); ?>
 								</button>&nbsp;
-<<<<<<< HEAD
 							<?php endif; ?>
-=======
-							<?php endif; endforeach; ?>
->>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
 
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 							<button class="btn btn-secondary m-1"
@@ -272,7 +236,6 @@
 					</div>
 					<div class="tab-pane fade mx-2 m-3" id="nav-asthma" role="tabpanel"
 						aria-labelledby="nav-asthma-tab">
-<<<<<<< HEAD
 						<table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
 							<tr>
 								<th colspan="18" style="text-align:center;">ASTHMA<?php echo $como = 1; ?></th>
@@ -345,9 +308,6 @@
 								<?php endfor; ?>
 
 						</table>
-=======
-						<?php include 'asthma-table.php' ?>
->>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
 					</div>
 					<div class="tab-pane fade mx-2 m-3" id="nav-heart-failure" role="tabpanel"
 						aria-labelledby="nav-heart-failure-tab">
