@@ -400,7 +400,15 @@ $date = $_GET['date'];
                 echo ' * ' . $defrowpr['value'] . '<br>';
               }
             } else {
-              echo '<span style="background-color:#f80;">NO TEMPERATURE</span>';
+              $retvalpm = mysqli_query($link, "SELECT value FROM vital_sign WHERE vital_sign.patient_id = $client AND vital_id=29 AND vital_sign.date BETWEEN '$p1' AND '$p2' AND vital_sign.date='$datex'");
+                if (!$retvalpm) { die('Could not get data5: ' . mysqli_error($link)); }
+                if (mysqli_num_rows($retvalpm) > 0) {
+                  while ($defrowprl = mysqli_fetch_array($retvalpm, MYSQLI_ASSOC)) {
+                    echo ' - ' . $defrowprl['value'] . '<br>';
+                  }
+                } else {
+                  echo '<span style="background-color:#f80;">NO TEMPERATURE</span>';
+                }
             }
 
             '</td>';
@@ -408,15 +416,21 @@ $date = $_GET['date'];
               echo '<td>';
               $medd = "SELECT value FROM evaluations WHERE evaluations.client_id = $client AND pcmid=75 AND evaluations.date BETWEEN '$p1' AND '$p2' AND evaluations.date='$datex'";
               $retvalp = mysqli_query($link, $medd);
-              if (!$retvalp) {
-                die('Could not get data5: ' . mysqli_error($link));
-              }
+              if (!$retvalp) { die('Could not get data5: ' . mysqli_error($link)); }
               if (mysqli_num_rows($retvalp) > 0) {
                 while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
                   echo ' - ' . $defrowpr['value'] . '<br>';
                 }
               } else {
-                echo '<span style="background-color:#f80;">NO MUAC</span>';
+                $retvalpm = mysqli_query($link, "SELECT value FROM vital_sign WHERE vital_sign.patient_id = $client AND vital_id=27 AND vital_sign.date BETWEEN '$p1' AND '$p2' AND vital_sign.date='$datex' AND service=7");
+                if (!$retvalpm) { die('Could not get data5: ' . mysqli_error($link)); }
+                if (mysqli_num_rows($retvalpm) > 0) {
+                  while ($defrowprl = mysqli_fetch_array($retvalpm, MYSQLI_ASSOC)) {
+                    echo ' - ' . $defrowprl['value'] . '<br>';
+                  }
+                } else {
+                  echo '<span style="background-color:#f80;">NO MUAC</span>';
+                }
               }
               echo '</td>';
             }
