@@ -70,7 +70,7 @@ if (!is_array($initial)) $initial = [];
         // Build the badge list
         let html = "";
         data.forEach(item => {
-          html += `<span class="badge bg-white border border-secondary p-2 me-1 mb-1 mx-1">${item.plainte}</span>`;
+          html += `<span class="badge bg-white border border-secondary p-2 me-1 mb-1 ">${item.plainte}</span><span class="badge text-danger fw-bold me-1 mb-1 remove-item p-2 bg-light rounded shadow-sm border border-secondary mr-2" data-value="${item.plainte}" style="cursor:pointer;">×</span>`;
         });
 
         span.innerHTML = html;
