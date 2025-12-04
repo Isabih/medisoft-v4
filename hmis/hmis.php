@@ -11,9 +11,9 @@ include __DIR__ . '/../link.php';
   <title>HC Monthly HMIS Report</title>
   <style>
     table {
-      width: 80%;
-      margin-left: 10%;
-      margin-right: 10%;
+      width: 100%;
+      /* margin-left: 1%; */
+      /* margin-right: 1%; */
     }
 
     td,
@@ -41,8 +41,8 @@ include __DIR__ . '/../link.php';
   $fullname = titulaire('titulaire');
 
   ?>
-  <div class="container" style="background-color: white;">
-    <h2 style="margin-top:5px;">HMIS Monthly Reports</h2>
+  <div class="container" style="background-color: white; width: auto;">
+    <h2 style="margin-top:5px;"><center>HMIS Monthly Reports</center></h2>
     <?php
 
     $year = date('Y', strtotime($mon));
@@ -51,7 +51,7 @@ include __DIR__ . '/../link.php';
     tr_head(4, 'I. Identification / Identification ');
     four_td_title('A) Report Identification / Identification');
     // four_td_title('');
-    four_td('1. Facility Name/Nom de la formation sanitaire', $hc, '3. Year/ Année', $year, 280, '', '');
+    four_td('1. Facility Name/Nom de la formation sanitaire', $hc, '4. Year/ Année', $year, 280, '', '');
     four_td('2. Catchment Area Population / Population totale de la zone de rayonnement', '', '4. Month/ Mois', $per, 330, '', '');
     // four_td('',$hc,'',$mon);
     ?>
@@ -60,8 +60,8 @@ include __DIR__ . '/../link.php';
     <?php
     tbl();
     four_td_title('B) Report Approvals and Processing / Processus de validation et de transmission du rapport');
-    four_td('1. Name of Health Center Manager/ Nom du Titulaire', $fullname, '3 Date of Data Entry in HMIS / Date d’encodage dans HMIS', '', '', '', '');
-    four_td('2. Signature /', '', '4 Signature/ Signature', '', '', '', '');
+    four_td('1. Name of Health Center Manager/ Nom du Titulaire', $fullname, '3 Date of Data Entry in HMIS / Date d’encodage dans HMIS', '', '280', '', '');
+    four_td('2. Signature /', '', '4 Signature/ Signature', '', '330', '', '');
     ?>
     </table>
     <br>
@@ -98,14 +98,14 @@ include __DIR__ . '/../link.php';
     <tr>
       <td align='center' valign='middle'>New cases (NC)/ Nouveaux cas</td>
       <?php
-      td_Female_Male_newcases($mon, '<', 1826);
+      td_Female_Male_newcases($f2, '<', 1826);
       td_Female_Male_newcases($mon, '>=', 1826);
       ?>
     </tr>
     <tr>
       <td align='center' valign='middle'>Old cases/ Anciens cas</td>
       <?php
-      td_Female_Male_oldcases($mon, '<', 1826);
+      td_Female_Male_oldcases($m2, '<', 1826);
       td_Female_Male_oldcases($mon, '>=', 1826);
       ?>
     </tr>
