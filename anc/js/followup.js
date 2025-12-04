@@ -225,7 +225,16 @@ function editFollowupPackage(cid) {
           "platelets",
         ];
         keys.forEach((k) => {
-          $f.find(`[name=lp_${k}]`).val(r[k] || "");
+          const fieldName = `lp_${k}`;
+          const value = r[k] || "";
+          const $field = $f.find(`[name=${fieldName}]`);
+          
+          // Handle both input and select fields
+          if ($field.is('select')) {
+            $field.val(value);
+          } else {
+            $field.val(value);
+          }
         });
         $f.find("[name=lp_additional_info]").val(r.additional_info || "");
       }
@@ -708,4 +717,3 @@ document.getElementById("visit_label").addEventListener("change", function () {
 
   rendezvousInput.value = formattedDateTime;
 });
-///Lat Push

@@ -396,6 +396,7 @@ $isRiskyFromConsultation = $riskData ? ($riskData['is_risky'] == 1 ? 'Yes' : 'No
                     <label class="form-label">Fetal Presentation&nbsp;<font color=red>*</font></label>
                     <select name="vt_fetal_presentation" class="form-control">
                         <option></option>
+                        <option>N/A</option>
                         <option>Cephalic</option>
                         <option>Breech</option>
                         <option>Transverse</option>
@@ -478,18 +479,45 @@ $isRiskyFromConsultation = $riskData ? ($riskData['is_risky'] == 1 ? 'Yes' : 'No
                         if ($foundRow) {
                             $val = $computeVal($foundRow); // may still be '' (e.g., Not done)
                         }
-                        echo '<div class="col-md-6">'
-                           . '<label class="form-label">' . htmlspecialchars($spec['label']) . '</label>'
-                           . '<input class="form-control" value="' . htmlspecialchars($val, ENT_QUOTES) . '" readonly>'
-                           . '</div>';
+                        
+                        // Special handling for HIV fields - make them dropdowns
+                        if ($spec['label'] === 'Hiv Mother' || $spec['label'] === 'Hiv Father') {
+                            $fieldName = strtolower(str_replace(' ', '_', $spec['label']));
+                            echo '<div class="col-md-6">'
+                               . '<label class="form-label">' . htmlspecialchars($spec['label']) . '</label>'
+                               . '<select name="lp_' . $fieldName . '" class="form-control">'
+                               . '<option value="">-- Select --</option>'
+                               . '<option value="Negative"' . ($val === 'Negative' ? ' selected' : '') . '>Negative</option>'
+                               . '<option value="Positive"' . ($val === 'Positive' ? ' selected' : '') . '>Positive</option>'
+                               . '</select>'
+                               . '</div>';
+                        } else {
+                            echo '<div class="col-md-6">'
+                               . '<label class="form-label">' . htmlspecialchars($spec['label']) . '</label>'
+                               . '<input class="form-control" value="' . htmlspecialchars($val, ENT_QUOTES) . '" readonly>'
+                               . '</div>';
+                        }
                     }
                 } else {
                     // Display all expected ANC panel exams even if no results
                     foreach ($panelSpecs as $spec) {
-                        echo '<div class="col-md-6">'
-                           . '<label class="form-label">' . htmlspecialchars($spec['label']) . '</label>'
-                           . '<input class="form-control" value="" readonly placeholder="Not done">'
-                           . '</div>';
+                        // Special handling for HIV fields - make them dropdowns
+                        if ($spec['label'] === 'Hiv Mother' || $spec['label'] === 'Hiv Father') {
+                            $fieldName = strtolower(str_replace(' ', '_', $spec['label']));
+                            echo '<div class="col-md-6">'
+                               . '<label class="form-label">' . htmlspecialchars($spec['label']) . '</label>'
+                               . '<select name="lp_' . $fieldName . '" class="form-control">'
+                               . '<option value="">-- Select --</option>'
+                               . '<option value="Negative">Negative</option>'
+                               . '<option value="Positive">Positive</option>'
+                               . '</select>'
+                               . '</div>';
+                        } else {
+                            echo '<div class="col-md-6">'
+                               . '<label class="form-label">' . htmlspecialchars($spec['label']) . '</label>'
+                               . '<input class="form-control" value="" readonly placeholder="Not done">'
+                               . '</div>';
+                        }
                     }
                 }
                 ?>
