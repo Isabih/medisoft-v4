@@ -8,7 +8,7 @@ $user_id   = $_SESSION["user_id"] ?? null;
 
 $API = "/hie/medisoft/app/api/plaintes/plaintes_api.php";
 
-/* ---- Load initial saved items with CURL (reliable) ---- */
+/* ---- Load initial saved items with CURL ---- */
 $initial_url = $API . "?mode=initial&client_id={$client_id}&date={$date}";
 
 $ch = curl_init($initial_url);
@@ -22,6 +22,8 @@ if (!is_array($initial)) $initial = [];
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
 
 <div class="col-md-7 p-3 rounded">
+
+  <!-- SELECT FIELD -->
   <select id="plaintes-select" multiple placeholder="Add complaint...">
     <?php foreach ($initial as $item): ?>
       <option selected value="<?= htmlspecialchars($item['plainte']) ?>">
@@ -30,9 +32,8 @@ if (!is_array($initial)) $initial = [];
     <?php endforeach; ?>
   </select>
 
-  <!--   LABEL TO DISPLAY INITIAL PLAINTES   -->
-  <span id="plaintes-label" style="display:block; margin-top:10px;"></span>
-  <span id="plaintes-label" class="d-block mb-3 mx-2"></span>
+  <!-- LABEL TO DISPLAY PLAINTES -->
+  <div id="plaintes-label" class="d-block mt-3"></div>
 
 </div>
 
@@ -52,53 +53,37 @@ if (!is_array($initial)) $initial = [];
     const initialData = <?= json_encode($initial) ?>;
     const span = document.getElementById("plaintes-label");
 
-    const client_id = <?= $client_id ?>; // you can change if needed
-    const date = "<?= $date ?>";
-
-    const url = base_url + `app/api/plaintes/plaintes_api.php?mode=initial&client_id=${client_id}&date=${date}`;
-
-    fetch(url)
-      .then(res => res.json())
-      .then(data => {
-        const span = document.getElementById("plaintes-label");
-
-        if (!Array.isArray(data) || data.length === 0) {
-          span.innerHTML = `<span class="badge bg-secondary">No plaintes</span>`;
-          return;
-        }
-
-        // Build the badge list
-        let html = "";
-        data.forEach(item => {
-          html += `<span class="badge bg-white border border-secondary p-2 me-1 mb-1 mx-1">${item.plainte}</span>`;
-        });
-
-        span.innerHTML = html;
-      })
-      .catch(err => {
-        console.error("Error loading plaintes:", err);
-        document.getElementById("plaintes-label").innerHTML =
-          `<span class="badge bg-danger">Failed to load</span>`;
-      });
-
     /* ------------------------------
-          FUNCTION: UPDATE LABEL
-       ------------------------------ */
-    function updateLabel(plaintes) {
+          DISPLAY INITIAL BADGES
+    ------------------------------ */
+    function loadInitialBadges() {
+      fetch(API + "?mode=initial&client_id=<?= $client_id ?>&date=<?= $date ?>")
+        .then(res => res.json())
+        .then(data => {
+          if (!Array.isArray(data) || data.length === 0) {
+            span.innerHTML = `<span class="badge bg-secondary">No plaintes</span>`;
+            return;
+          }
 
-      if (!plaintes || plaintes.length === 0) {
-        span.innerHTML = `<span class="badge bg-secondary">No previous complaint.</span>`;
-        return;
-      }
+          let html = "";
+          data.forEach(item => {
+            html += `
+            <span class="badge bg-white border border-secondary p-2 me-1 mb-1">
+              ${item.plainte}
+            </span>
+            <span class="badge text-danger fw-bold mb-1 remove-item p-2 bg-light rounded shadow-sm border border-secondary" data-value="${item.plainte}" style="cursor:pointer;">×</span>
+          `;
+          });
 
-      // output badges
-      span.innerHTML = plaintes
-        .map(p => `<span class="badge bg-primary mx-2">${p}</span>`)
-        .join("");
+          span.innerHTML = html;
+        })
+        .catch(err => {
+          console.error("Error loading plaintes:", err);
+          span.innerHTML = `<span class="badge bg-danger">Failed to load</span>`;
+        });
     }
 
-    // Initial display
-    updateLabel(initialData.map(i => i.plainte));
+    loadInitialBadges();
 
     /* ------------------------------
                 SEND API
@@ -124,7 +109,7 @@ if (!is_array($initial)) $initial = [];
     }
 
     /* ------------------------------
-              TOM SELECT
+                TOM SELECT
        ------------------------------ */
     const ts = new TomSelect('#plaintes-select', {
       plugins: ['remove_button'],
@@ -146,16 +131,33 @@ if (!is_array($initial)) $initial = [];
 
       onItemAdd(value) {
         send("insert", value);
-
-        // update badge display
-        updateLabel(this.items);
+        loadInitialBadges();
       },
 
       onItemRemove(value) {
         send("delete", value);
+        loadInitialBadges();
+      }
+    });
 
-        // update badge display
-        updateLabel(this.items);
+    /* ------------------------------
+          DELETE BUTTON (×) CLICK
+       ------------------------------ */
+    document.addEventListener("click", function(e) {
+      if (e.target.classList.contains("remove-item")) {
+
+        const plainte = e.target.dataset.value;
+
+        // delete from server
+        send("delete", plainte);
+
+        // remove badges from UI
+        const prevBadge = e.target.previousElementSibling;
+        if (prevBadge) prevBadge.remove();
+        e.target.remove();
+
+        // remove from TomSelect
+        ts.removeItem(plainte, true);
       }
     });
 
