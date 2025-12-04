@@ -460,8 +460,31 @@ $date = $_GET['date'];
                 echo ' - ' . $defrowpr['plainte'] . '<br>';
               }
               
-            } else {
-              echo '<span style="background-color:#f80;">NO PLAINTES</span>';
+            } else {                  
+                  $fallback_query = "
+                SELECT DISTINCT p.plainte
+                FROM vital_sign v
+                INNER JOIN plaintes p ON v.value = p.id
+                WHERE v.vital_id = 9
+                  AND v.date = '$datex'
+                  AND v.patient_id = '$client'
+                  AND v.date BETWEEN '$p1' AND '$p2'
+                ORDER BY p.plainte DESC
+            ";
+                }
+
+                $fallback_result = mysqli_query($link, $fallback_query);
+                if (!$fallback_result)
+                  die('Could not get fallback data: ' . mysqli_error($link));
+
+                if (mysqli_num_rows($fallback_result) > 0) {
+                  while ($row = mysqli_fetch_assoc($fallback_result)) {
+                    echo ' - ' . $row['plainte'] . '<br>';
+                  }
+                } else {
+                  echo '<span style="background-color:#f80;">NO PLAINTES</span>';
+                // }
+              // }
             }
             echo '</td>';
             echo '<td>';
