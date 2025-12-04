@@ -121,12 +121,23 @@ $address = $add->fetch(PDO::FETCH_ASSOC);
     </div>
 </div>
 
+<script src="../anc/debug_network.js"></script>
 <script>
 $(function() {
     ancGuardPatientDetails(() => {});
     $('input[name=consultation_id]').val(ancGetConsultationId() || '');
     ancBindForm('form-vax', 'anc_vaccinations');
     loadVax();
+    
+    // Debug: Test API connection
+    console.log('=== Vaccination Debug Info ===');
+    console.log('Current URL:', window.location.href);
+    console.log('API Base:', ANC_API_BASE);
+    console.log('Patient ID:', ancGetPatientId());
+    console.log('Consultation ID:', ancGetConsultationId());
+    
+    // Test API after 1 second
+    setTimeout(testAPIConnection, 1000);
 });
 
 function loadVax() {
