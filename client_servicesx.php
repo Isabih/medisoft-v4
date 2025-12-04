@@ -18,111 +18,111 @@ $insu = $_GET['insu'];
 $date = $_GET['date'];
 ?>
 <!DOCTYPE html
-  PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
-  <meta http-equiv="refresh" content="">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link href="bootstrap/css/jquery.dataTables.min.css">
+    <meta http-equiv="refresh" content="">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="bootstrap/css/jquery.dataTables.min.css">
 
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-  <title>Untitled Document</title>
-  <link href="dist/css/style.min.css" rel="stylesheet">
-  <link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
-  <style>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Untitled Document</title>
+    <link href="dist/css/style.min.css" rel="stylesheet">
+    <link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <style>
     .button {
-      border: hidden;
-      display: inline-block;
-      border-radius: 4px;
-      background-color: #096;
-      color: #FFFFFF;
-      text-align: center;
-      font-size: 16px;
-      padding: 10px;
-      width: auto;
-      transition: all 0.5s;
-      cursor: pointer;
-      margin: 2px;
+        border: hidden;
+        display: inline-block;
+        border-radius: 4px;
+        background-color: #096;
+        color: #FFFFFF;
+        text-align: center;
+        font-size: 16px;
+        padding: 10px;
+        width: auto;
+        transition: all 0.5s;
+        cursor: pointer;
+        margin: 2px;
     }
 
     .button span {
-      cursor: pointer;
-      display: inline-block;
-      position: relative;
-      transition: 0.5s;
+        cursor: pointer;
+        display: inline-block;
+        position: relative;
+        transition: 0.5s;
     }
 
     .button span:after {
-      content: 'OK';
-      position: absolute;
-      opacity: 0;
-      top: 0;
-      right: -20px;
-      transition: 0.5s;
+        content: 'OK';
+        position: absolute;
+        opacity: 0;
+        top: 0;
+        right: -20px;
+        transition: 0.5s;
     }
 
     /* .button:hover span { padding-right: 25px;} */
     .button:hover span:after {
-      opacity: 1;
-      right: 0;
+        opacity: 1;
+        right: 0;
     }
 
     input,
     select {
-      border: 1px solid #069;
-      height: 22px;
-      padding-left: 30px;
-      font-size: 16px;
+        border: 1px solid #069;
+        height: 22px;
+        padding-left: 30px;
+        font-size: 16px;
     }
 
     tr:hover {
-      border: 1px thin #BDF;
+        border: 1px thin #BDF;
     }
 
     /* td{padding-left:10px;} */
-  </style>
+    </style>
 </head>
 
 <body>
-  <form action="client_servicesx.php" method="POST" target="_blank">
-    <table bgcolor="#CCC">
-      <tr>
-        <td>
-          <select class="form-control" style="width:150px;" name="service" required>
-            <option value="">Select Service...</option>
-            <option value="1">OPD ADULTS</option>
-            <!-- <option  value="7">OPD KIDS</option> -->
-            <option value="2">CPN</option>
-            <option value="3">OPTHALMOLOGY</option>
-            <option value="4">PF</option>
-            <option value="5">MATERNITY</option>
-            <option value="6">ARV</option>
-            <option value="8">SURGERY</option>
-            <option value="9">DENTISTRY</option>
-            <option value="10">NCDs</option>
-            <option value="11">MENTAL HEALTH</option>
-            <option value="12">BABYL</option>
-            <option value="13">EMERGENCY</option>
-            <option value="14">ECHOGRAPHY</option>
-            <option value="15">PHYSIOTHERAPY</option>
-          </select>
-        </td>
-        <input type="hidden" value="<?php echo $id; ?>" name="id" />
-        <input type="hidden" value="<?php echo $insu; ?>" name="insu" />
-        <input type="hidden" value="<?php echo $date; ?>" name="date" />
-        <input type="hidden" value="<?php echo 'opd_only' ?>" name="color" />
+    <form action="client_servicesx.php" method="POST" target="_blank">
+        <table bgcolor="#CCC">
+            <tr>
+                <td>
+                    <select class="form-control" style="width:150px;" name="service" required>
+                        <option value="">Select Service...</option>
+                        <option value="1">OPD ADULTS</option>
+                        <!-- <option  value="7">OPD KIDS</option> -->
+                        <option value="2">CPN</option>
+                        <option value="3">OPTHALMOLOGY</option>
+                        <option value="4">PF</option>
+                        <option value="5">MATERNITY</option>
+                        <option value="6">ARV</option>
+                        <option value="8">SURGERY</option>
+                        <option value="9">DENTISTRY</option>
+                        <option value="10">NCDs</option>
+                        <option value="11">MENTAL HEALTH</option>
+                        <option value="12">BABYL</option>
+                        <option value="13">EMERGENCY</option>
+                        <option value="14">ECHOGRAPHY</option>
+                        <option value="15">PHYSIOTHERAPY</option>
+                    </select>
+                </td>
+                <input type="hidden" value="<?php echo $id; ?>" name="id" />
+                <input type="hidden" value="<?php echo $insu; ?>" name="insu" />
+                <input type="hidden" value="<?php echo $date; ?>" name="date" />
+                <input type="hidden" value="<?php echo 'opd_only' ?>" name="color" />
 
-        <td>&nbsp;Period:&nbsp;&nbsp;From</td>
-        <td><input type="date" size="7" value="<?php echo date('Y-m-d') ?>" name="p1">&nbsp;&nbsp;To<input type="date"
-            size="7" value="<?php echo date('Y-m-d') ?>" name="p2"></td>
-        <td><button class="button"><span>OK</span></button></td>
-      </tr>
-    </table>
-  </form>
-  <hr />
-  <div class="p-2" style="overflow-y: scroll;">
-    <?php
+                <td>&nbsp;Period:&nbsp;&nbsp;From</td>
+                <td><input type="date" size="7" value="<?php echo date('Y-m-d') ?>" name="p1">&nbsp;&nbsp;To<input
+                        type="date" size="7" value="<?php echo date('Y-m-d') ?>" name="p2"></td>
+                <td><button class="button"><span>OK</span></button></td>
+            </tr>
+        </table>
+    </form>
+    <hr />
+    <div class="p-2" style="overflow-y: scroll;">
+        <?php
     error_reporting(E_ERROR | E_PARSE);
     include(__DIR__ . '/link.php');
     if (isset($_POST['p1']) && ($_POST['p2'])) {
@@ -137,43 +137,43 @@ $date = $_GET['date'];
     //   include(__DIR__ . '/client_services_pcmi.php');
     // }else{
     ?>
-    <table width="99%" border="1" id="serviceTable" class="display" cellspacing="0" cellpadding="0">
-      <thead>
-        <tr bgcolor="#AAD5FF">
-          <th colspan="25">
-            <center>From <i><u><?= $p1 ?></u></i>&nbsp; Au &nbsp;<i><u><?= $p2 ?></u></i>
-          </th>
-        </tr>
-        <tr bgcolor="#CCCCCC">
-          <th>No</th>
-          <th>&nbsp;CLIENT ID</th>
-          <th>&nbsp;BENEFICIARY</th>
-          <th>&nbsp;DISTRICT</th>
-          <th>&nbsp;SECTOR</th>
-          <th>&nbsp;CELL</th>
-          <th>&nbsp;VILLAGE</th>
-          <th>&nbsp;SEX</th>
-          <th>&nbsp;D.O.B</th>
-          <th>&nbsp;AGE</th>
-          <th>&nbsp;Z/HZ/HD</th>
-          <th>&nbsp;Résultats <br> outcome <br> [A,H,R,C,D]</th>
-          <th>&nbsp;INSURANCE</th>
-          <th>&nbsp;DATE</th>
-          <th>&nbsp;SERVICE</th>
-          <th>&nbsp;TEMPERATURE</th>
-          <th>&nbsp;COMPLAINTS</th>
-          <th style="text-align:center;">&nbsp;DIAGNOSTICS</th>
-          <th>&nbsp;MEDICINES</th>
-          <th>&nbsp;EXAMS</th>
-          <th>&nbsp;ACTS</th>
-          <th>&nbsp;HISTORY <br> OF <br> FEVER</th>
-          <th>&nbsp;New/Old Case</th>
-          <th>&nbsp;CONSULTANT</th>
-          <th>&nbsp;RECORDS</th>
-        </tr>
-      </thead>
-      <tbody>
-        <?php
+        <table width="99%" border="1" id="serviceTable" class="display" cellspacing="0" cellpadding="0">
+            <thead>
+                <tr bgcolor="#AAD5FF">
+                    <th colspan="25">
+                        <center>From <i><u><?= $p1 ?></u></i>&nbsp; Au &nbsp;<i><u><?= $p2 ?></u></i>
+                    </th>
+                </tr>
+                <tr bgcolor="#CCCCCC">
+                    <th>No</th>
+                    <th>&nbsp;CLIENT ID</th>
+                    <th>&nbsp;BENEFICIARY</th>
+                    <th>&nbsp;DISTRICT</th>
+                    <th>&nbsp;SECTOR</th>
+                    <th>&nbsp;CELL</th>
+                    <th>&nbsp;VILLAGE</th>
+                    <th>&nbsp;SEX</th>
+                    <th>&nbsp;D.O.B</th>
+                    <th>&nbsp;AGE</th>
+                    <th>&nbsp;Z/HZ/HD</th>
+                    <th>&nbsp;Résultats <br> outcome <br> [A,H,R,C,D]</th>
+                    <th>&nbsp;INSURANCE</th>
+                    <th>&nbsp;DATE</th>
+                    <th>&nbsp;SERVICE</th>
+                    <th>&nbsp;TEMPERATURE</th>
+                    <th>&nbsp;COMPLAINTS</th>
+                    <th style="text-align:center;">&nbsp;DIAGNOSTICS</th>
+                    <th>&nbsp;MEDICINES</th>
+                    <th>&nbsp;EXAMS</th>
+                    <th>&nbsp;ACTS</th>
+                    <th>&nbsp;HISTORY <br> OF <br> FEVER</th>
+                    <th>&nbsp;New/Old Case</th>
+                    <th>&nbsp;CONSULTANT</th>
+                    <th>&nbsp;RECORDS</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php
         $i = 0;
         $j = 0;
         $tot = 0;
@@ -245,7 +245,7 @@ $date = $_GET['date'];
             //   $service1 = 'OPTHALMOLOGY';
             //   break;
             default:
-            //echo "No Insurance";
+              //echo "No Insurance";
           }
           $dob = $rowmed['age'];
 
@@ -325,7 +325,7 @@ $date = $_GET['date'];
 
           echo '</td>';
           // End sector
-        
+
           // Retrieve village and cell information
           $chkStmt = $dbh->prepare("SELECT * FROM villages WHERE village_id = :vill");
           $chkStmt->bindParam(":vill", $village_id, PDO::PARAM_INT);
@@ -445,7 +445,7 @@ $date = $_GET['date'];
             if (!$retval_fallback) {
               die('Could not get data from vital_sign: ' . mysqli_error($link));
             }
- // if {
+            // if {
             // Step 2: Fallback
             if ($serv == 10) {
               // Check ncds for service 10
@@ -453,7 +453,8 @@ $date = $_GET['date'];
             FROM ncds
             WHERE client_id = $client 
             AND vitael_id = 29 
-            AND date BETWEEN '$p1' AND '$p2' "; }
+            AND date BETWEEN '$p1' AND '$p2' ";
+            }
             $retval_fallback = mysqli_query($link, $med_fallback);
 
             if (!$retval_fallback) {
@@ -609,7 +610,7 @@ $date = $_GET['date'];
             }
 
             $found = false; // Add this flag
-        
+
             while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
               $azm = $rowp['pos_neg_result'];
               $azc = $rowp['comment'];
@@ -635,7 +636,7 @@ $date = $_GET['date'];
           }
           echo '</td>';
           //--------------------------------------------------------SOINS---------------------------------------------------------------------//										  
-        
+
 
           echo '<td width="75">';
           $defper = "SELECT * FROM orders,acts WHERE orders.date='$datex' AND orders.client_id=$client 
@@ -708,11 +709,11 @@ $date = $_GET['date'];
         }
         ?>
 
-      </tbody>
-      <tr bgcolor="#CCCCCC">
-        <th colspan="7">&nbsp;</th>
-        <th colspan="0">
-          <?php
+            </tbody>
+            <tr bgcolor="#CCCCCC">
+                <th colspan="7">&nbsp;</th>
+                <th colspan="0">
+                    <?php
           $m = counting_sex($link, 'client_id', '1', $service, $p1, $p2);
           $f = counting_sex($link, 'client_id', '2', $service, $p1, $p2);
           $nsex = counting_sex($link, 'client_id', '', $service, $p1, $p2);
@@ -721,22 +722,22 @@ $date = $_GET['date'];
           $hz = counting_zone($link, 'client_id', 'HZ', $service, $p1, $p2);
           $hd = counting_zone($link, 'client_id', 'HD', $service, $p1, $p2);
           ?>
-          <!-- <div style="display:flex">| -->
-          M:<?= $m ?> <br> F:<?= $f ?> <br> n-S:<?= $nsex ?>
-          <!-- </div> -->
-        </th>
-        <th colspan="2">&nbsp;</th>
-        <th colspan="">
-          Z:<?= $z ?> <br> HZ:<?= $hz ?> <br> HD:<?= $hd ?> <br> n-Z:<?= $oz ?>
-        </th>
+                    <!-- <div style="display:flex">| -->
+                    M:<?= $m ?> <br> F:<?= $f ?> <br> n-S:<?= $nsex ?>
+                    <!-- </div> -->
+                </th>
+                <th colspan="2">&nbsp;</th>
+                <th colspan="">
+                    Z:<?= $z ?> <br> HZ:<?= $hz ?> <br> HD:<?= $hd ?> <br> n-Z:<?= $oz ?>
+                </th>
 
-        <th colspan="16">&nbsp;</th>
-      </tr>
-    </table>
-    <?php //} 
+                <th colspan="16">&nbsp;</th>
+            </tr>
+        </table>
+        <?php //} 
     ?>
-  </div>
-  <?php
+    </div>
+    <?php
   function counting_sex($link, $column, $sex, $service, $p1, $p2)
   {
     $compte = mysqli_query($link, "SELECT DISTINCT orders.$column,orders.date FROM orders,patients WHERE  orders.client_id = patients.patient_id AND orders.service='$service' AND orders.date BETWEEN '$p1' AND '$p2' AND sex = '$sex'");
@@ -750,14 +751,14 @@ $date = $_GET['date'];
     return $counted_zone;
   }
   ?>
-  <script src="js/jquery-3.6.0.min.js"></script>
-  <link href="bootstrap/css/jquery.dataTables.min.css">
+    <script src="js/jquery-3.6.0.min.js"></script>
+    <link href="bootstrap/css/jquery.dataTables.min.css">
 
-  <script>
-    $(document).ready(function () {
-      $('#serviceTable').DataTable();
+    <script>
+    $(document).ready(function() {
+        $('#serviceTable').DataTable();
     });
-  </script>
+    </script>
 </body>
 
 </html>

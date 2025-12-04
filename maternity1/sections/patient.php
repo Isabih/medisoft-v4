@@ -12,7 +12,7 @@ function fetchAPIOPDNew($url)
 
 if ($code):
   // echo $code;
-  $response = fetchAPIOPDNew("http://localhost/hie/medisoft/app/api/all_patients.php?code=" . $code);
+  $response = fetchAPIOPDNew(BASE_URL . "app/api/all_patients.php?code=" . $code);
   $data = json_decode($response, true);
   // echo $response;
   // Check if the response contains an error
@@ -62,11 +62,11 @@ if ($code):
     }
 ?>
 
-    <div class="p-2 bd-highlight" style=""><b><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b></div>
-    <div class="p-2 bd-highlight d-none d-md-block">- <?= htmlspecialchars($data['nida']); ?></div>
-    <div class="p-2 bd-highlight"><b>DATE:</b><?= $date; ?></div>
-    <div class="p-2 bd-highlight"><b>AGE:</b>
-      <font color=salmon size=+1>
+<div class="p-2 bd-highlight" style=""><b><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b></div>
+<div class="p-2 bd-highlight d-none d-md-block">- <?= htmlspecialchars($data['nida']); ?></div>
+<div class="p-2 bd-highlight"><b>DATE:</b><?= $date; ?></div>
+<div class="p-2 bd-highlight"><b>AGE:</b>
+    <font color=salmon size=+1>
         <?php
         if ($years < 1 && $mons < 1) {
           echo $days . ' days';
@@ -78,34 +78,34 @@ if ($code):
 
         echo ' </font>(' . '' . $day . ' ' . $mon . ' ' . $year . ')'
         ?>&nbsp;
-    </div>
-    <div class="p-2 bd-highlight d-none d-md-block">
-      <?php if ($insu == 'MUSA') {
+</div>
+<div class="p-2 bd-highlight d-none d-md-block">
+    <?php if ($insu == 'MUSA') {
         echo "<strong>CAT:</strong> " . $categorie;
       } else {
         echo $percentage . "<strong>%</strong>";
       } ?>&nbsp;
-    </div>
-    <div class="p-2 bd-highlight d-none d-md-block"><strong>Gender:</strong> <?= $gender ?>&nbsp;</div>
-    <div class="p-2 bd-highlight"><strong>CODE:</strong><b
+</div>
+<div class="p-2 bd-highlight d-none d-md-block"><strong>Gender:</strong> <?= $gender ?>&nbsp;</div>
+<div class="p-2 bd-highlight"><strong>CODE:</strong><b
         style="color: salmon;"><?= htmlspecialchars($data['client_id']); ?></b></div>
-    <div class="p-2 bd-highlight d-none d-md-block"><strong>Insurance:</strong>
-      (<?= htmlspecialchars($data['insurance']) . ' : ' . htmlspecialchars($data['insurance_code']) ?>)&nbsp;</div>
-    <div class="p-2 bd-highlight d-none d-md-block"><strong>Tel:</strong> <?= htmlspecialchars($data['tel']); ?>&nbsp;</div>
-    <div class="p-2 bd-highlight d-none d-md-block">
-      <strong>Prisoner:</strong><?= htmlspecialchars($data['prisoner']) ?>&nbsp;
-    </div>
-    <div class="p-2 bd-highlight d-none d-md-block"><strong>Disability:</strong>
-      <?= htmlspecialchars($data['disability']) ?>&nbsp;</div>
-    <div class="p-2 bd-highlight d-none d-md-block"><strong>UPID:</strong>
-      <?php
+<div class="p-2 bd-highlight d-none d-md-block"><strong>Insurance:</strong>
+    (<?= htmlspecialchars($data['insurance']) . ' : ' . htmlspecialchars($data['insurance_code']) ?>)&nbsp;</div>
+<div class="p-2 bd-highlight d-none d-md-block"><strong>Tel:</strong> <?= htmlspecialchars($data['tel']); ?>&nbsp;</div>
+<div class="p-2 bd-highlight d-none d-md-block">
+    <strong>Prisoner:</strong><?= htmlspecialchars($data['prisoner']) ?>&nbsp;
+</div>
+<div class="p-2 bd-highlight d-none d-md-block"><strong>Disability:</strong>
+    <?= htmlspecialchars($data['disability']) ?>&nbsp;</div>
+<div class="p-2 bd-highlight d-none d-md-block"><strong>UPID:</strong>
+    <?php
       if (!$upid) {
         echo '<span style="color:salmon;">No UPID</span>';
       } else {
         echo htmlspecialchars($data['upid']);
       }
       ?>&nbsp;
-    </div>
+</div>
 <?php
   endif;
 else:

@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    $db = $complete->getDb(); // ✅ Now this works
+    $db = $complete->getDb();
 
     // Check if TM exists
     $stmt = $db->prepare("SELECT deleted FROM orders WHERE client_id = :client_id AND item = :item AND date = :date ORDER BY order_id DESC LIMIT 1");

@@ -196,7 +196,7 @@
 			date: date,
 		});
 
-		fetch("http://localhost/hie/medisoft/app/api/insert_signature.php", {
+		fetch(base_url + "app/api/insert_signature.php", {
 				method: "POST",
 				headers: {
 					"Content-Type": "application/x-www-form-urlencoded",
