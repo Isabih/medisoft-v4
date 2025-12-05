@@ -27,7 +27,7 @@ class MaternityExamModel
         WHERE 
             o.client_id = ?
             AND o.service = 5
-            AND o.type = 'laboratoire'
+            AND o.type = 'laboratoire' AND o.deleted = 0
     ";
 
         if ($date !== '') {

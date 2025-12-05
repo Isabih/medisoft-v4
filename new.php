@@ -34,60 +34,140 @@ $sex     = '';
 $service1 = '';
 ?>
 <!DOCTYPE html
-  PUBLIC "-//W3C//Dtd XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dtd/xhtml1-transitional.dtd">
+    PUBLIC "-//W3C//Dtd XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dtd/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
-  <meta http-equiv="refresh" content="">
-  <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-  <link href="css.css" rel="stylesheet" type="text/css" media="screen" />
-  <script type="text/javascript" src="highslide/highslide-with-html.js"></script>
-  <link rel="stylesheet" type="text/css" href="highslide/highslide.css" />
-  <script type="text/javascript">
+    <meta http-equiv="refresh" content="">
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <link href="css.css" rel="stylesheet" type="text/css" media="screen" />
+    <script type="text/javascript" src="highslide/highslide-with-html.js"></script>
+    <link rel="stylesheet" type="text/css" href="highslide/highslide.css" />
+    <script type="text/javascript">
     hs.graphicsDir = 'highslide/graphics/';
     hs.outlineType = 'rounded-white';
     hs.wrapperClassName = 'draggable-header';
-  </script>
-  <title>.::CLIENTS</title>
-  <style>
+    </script>
+    <title>.::CLIENTS</title>
+    <style>
     .blink {
-      animation: blinkingText 1.2s infinite;
+        animation: blinkingText 1.2s infinite;
     }
 
     @keyframes blinkingText {
 
-      0%,
-      49% {
-        background-color: #ff0;
-      }
+        0%,
+        49% {
+            background-color: #ff0;
+        }
 
-      60%,
-      99% {
-        background-color: transparent;
-      }
+        60%,
+        99% {
+            background-color: transparent;
+        }
 
-      100% {
-        background-color: #ff0;
-      }
+        100% {
+            background-color: #ff0;
+        }
     }
-  </style>
+    </style>
+
+    <?php
+
+  session_start();
+  // error_reporting(0);
+  if (!$_SESSION['valid_user']) {
+    header("Location: login.php");
+    exit;
+  }
+
+  ?>
+
+    <?php
+  include(__DIR__ . '/link.php');
+  //   session_start();
+  if (!$_SESSION['name']) {
+    header("Location: login.php");
+    exit;
+  }
+  $name = $_SESSION['name'];
+  $usr = $_SESSION['name'];
+  $select_query = "SELECT * FROM users WHERE fullname='$usr'";
+  $select_query_run = mysqli_query($link, $select_query);
+
+  if ($select_query_run) {
+    if (mysqli_num_rows($select_query_run) > 0) {
+      $row = mysqli_fetch_array($select_query_run, MYSQLI_ASSOC);
+
+      $use_id = $row['id'];
+      $fullname = $row['fullname'];
+      $post = $row['post'];
+      $username = $row['username'];
+      $password = $row['password'];
+      $levels = $row['levels'];
+    } else {
+      die('Error in the SELECT query' . mysqli_error($link));
+    }
+  }
+
+  ?>
 </head>
 
 <body>
-  <div class="show"></div>
+    <!--<div class="all_container">
+<div class="show">
+</div>
+<div class="liguini">
+<div class="img1">
+</div>-->
+    <div class="show">
+        <div style="position:absolute;">
+            <!--<div class="menu1"><a href="home.php"><img  style="position:absolute; left: 210px; top: -13px;" src="img/home.png"  alt="Saisie"  /></a></div>
+<div class="menu1"><a href="applications.php"><img  style="position:absolute; left: 250px; top: -13px; " src="img/app.png"  /></a></div>
+      <div class="menu1"><a href="logout.php"><img  style="position:absolute; left: 280px; top: -13px; " src="img/logout.png" /></a></div>
+    <div class="menu1"><a href="inbox.php" onclick="return hs.htmlExpand(this, { objectType:'iframe'} )"><img  style="position:absolute; left: -170px; top: -13px; " src="img/coment2.png" />
+        <?php
+        $products = "SELECT count(msg) AS msgs FROM messages,users WHERE users.id=messages.from_id AND messages.to_id = '$use_id' AND ifread=0 ORDER BY msg_date DESC  ";
+        $retval = mysqli_query($link, $products);
+        if (!$retval) {
+          die('Could not get data: ' . mysqli_error($link));
+        }
+        while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+          $msgs = $row['msgs'];
+          if ($msgs > 0) {
+            echo '<span class="blink" style="position:absolute; left: -150px; top: -22px; background-color:#FF0; border-radius:60%; ">';
+            echo $msgs;
+            echo '</span>';
+          }
+        }
+        ?>
+        </a>
+      </div>-->
 
-  <h3></h3>
 
-  <div style="width:100%; overflow:auto; position:absolute; background-color:#FFF; left:4px; top:35px;">
-    <div style="position:absolute; border-radius:0px 200px 10px 10px; width:250px; border:1px solid #09F; height:25px; background-color:#BDF; left:0px; top:-27px;">
-      <b>HISTORIQUE DU CLIENT</b>
-    </div>
+            <h3></h3>
 
-    <hr />
+            <div style="width:100%; overflow:auto; position:absolute; background-color:#FFF; left:4px; top:35px;">
+                <div
+                    style="position:absolute; border-radius:0px 200px 10px 10px; width:250px; border:1px solid #09F; height:25px; background-color:#BDF; left:0px; top:-27px;">
+                    <b>HISTORIQUE DU CLIENT</b>
+                </div>
 
-    <?php
-    $code = $_GET['client_id'] ?? '';
+                <hr />
+
+                <?php
+    /*if(isset($_GET['client']))
+{*/
+    //$code=60668;
+    $code = $_GET['client_id'];
+    $defper = "SELECT DISTINCT p.patient_id, i.insurance, p.insurance_code, p.beneficiary 
+    FROM patients p
+    LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+    LEFT JOIN insurances i ON ip.insu_id = i.id 
+    WHERE p.insurance_code = ? OR p.patient_id = ?
+";
+    $stmtPatient->execute([$code, $code]);
 
     // Patient insurance lookup
     $stmtPatient = $pdo->prepare("
@@ -255,9 +335,6 @@ $service1 = '';
          $complain .= " - " . strtoupper(htmlspecialchars($row['plainte'])) . "<br>";
         }
 
-        // Now echo it inside your table cell:
-        echo "<td>$plaint</td>";
-
 
         // Labs & results
         $lab = "";
@@ -376,7 +453,7 @@ $service1 = '';
       echo "</table><br>";
     }
     ?>
-  </div>
+            </div>
 </body>
 
 </html>

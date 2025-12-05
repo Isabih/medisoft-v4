@@ -39,7 +39,7 @@
       formData.append('code', code);
       formData.append('date', date);
 
-      fetch('http://localhost/hie/medisoft/app/api/update_complete.php', {
+      fetch(base_url + 'app/api/update_complete.php', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded',

@@ -58,8 +58,67 @@ function ancSave(resource, data, cb){
     contentType: 'application/json',
     dataType: 'json'
   }).done(function(resp){
-    if(resp.status==='success'){ cb(null, resp.data); } else { cb(resp.message || 'Error'); }
-  }).fail(function(xhr){ cb(xhr.responseText || 'Request failed'); });
+    if(resp.status==='success'){ cb(null, resp.data); } else { 
+      // Convert technical errors to user-friendly messages
+      let errorMsg = resp.message || 'Error';
+      if(errorMsg.includes('diabetes_history')){
+        errorMsg = 'Please fill the Diabetes History field';
+      } else if(errorMsg.includes('Data truncated')){
+        const match = errorMsg.match(/column '([^']+)'/);
+        if(match){
+          const fieldName = match[1].replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+          errorMsg = `Please fill the ${fieldName} field`;
+        } else {
+          errorMsg = 'Please fill all required fields';
+        }
+      } else if(errorMsg.includes('catchment_area')){
+        errorMsg = 'Please select a Catchment Area';
+      } else if(errorMsg.includes('visit_date')){
+        errorMsg = 'Please select a Visit Date';
+      } else if(errorMsg.includes('surgical_cervical_trauma')){
+        errorMsg = 'Please select Surgical History or Cervical Trauma';
+      } else if(errorMsg.includes('kidney_history')){
+        errorMsg = 'Please select History of Kidney Problems';
+      } else if(errorMsg.includes('taking_medicines')){
+        errorMsg = 'Please select if currently taking medicines';
+      } else if(errorMsg.includes('diabetes_history')){
+        errorMsg = 'Please select History of Diabetes';
+      } else if(errorMsg.includes('lung_disease_history')){
+        errorMsg = 'Please select Lung Disease History';
+      } else if(errorMsg.includes('medical_allergies')){
+        errorMsg = 'Please select if there are any medical allergies';
+      } else if(errorMsg.includes('hypertension_history')){
+        errorMsg = 'Please select History/Current Hypertension';
+      } else if(errorMsg.includes('heart_disease_history')){
+        errorMsg = 'Please select History of Heart Disease';
+      } else if(errorMsg.includes('premature_delivery')){
+        errorMsg = 'Please select History of Premature Delivery';
+      } else if(errorMsg.includes('macrosomia')){
+        errorMsg = 'Please select History of Macrosomia';
+      } else if(errorMsg.includes('congenital_malformation')){
+        errorMsg = 'Please select Congenital Fetal Malformation';
+      } else if(errorMsg.includes('hypertension_disorders')){
+        errorMsg = 'Please select Hypertension Disorders';
+      } else if(errorMsg.includes('previous_cs')){
+        errorMsg = 'Please select Previous Cesarean Section';
+      } else if(errorMsg.includes('multiple_pregnancy')){
+        errorMsg = 'Please select Multiple Pregnancy';
+      } else if(errorMsg.includes('fp_before_pregnancy')){
+        errorMsg = 'Please select Family Planning Before Pregnancy';
+      } else if(errorMsg.includes('cannot be null') || errorMsg.includes('NOT NULL')){
+        const match = errorMsg.match(/column '([^']+)'/);
+        if(match){
+          const fieldName = match[1].replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+          errorMsg = `Please fill the ${fieldName} field`;
+        } else {
+          errorMsg = 'Please fill all required fields';
+        }
+      } else if(errorMsg.includes('required') || errorMsg.includes('empty')){
+        errorMsg = 'Please fill all required fields marked with *';
+      }
+      cb(errorMsg);
+    }
+  }).fail(function(xhr){ cb('Request failed. Please try again.'); });
 }
 
 function ancDelete(resource, id, cb){
@@ -77,6 +136,67 @@ function ancBindForm(formId, resource, extraProvider) {
     if (!pid) {
       alert('No patient selected. Please select a patient to start ANC.');
       return;
+    }
+    
+    // Validate required fields for General Information form
+    if (formId === 'form-anc-general-info') {
+      const requiredFields = [
+        {name: 'surgical_cervical_trauma', label: 'Surgical history or cervical trauma'},
+        {name: 'kidney_history', label: 'History of kidney problems'},
+        {name: 'taking_medicines', label: 'Currently taking medicines'},
+        {name: 'diabetes_history', label: 'History of Diabetes'},
+        {name: 'lung_disease_history', label: 'Lung disease history'},
+        {name: 'medical_allergies', label: 'Medical allergies'},
+        {name: 'hypertension_history', label: 'History/current hypertension'},
+        {name: 'heart_disease_history', label: 'History of heart disease'},
+        {name: 'torch_screening', label: 'TORCH Screening'},
+        {name: 'sti_screening', label: 'STI Screening'}
+      ];
+      
+      for (const field of requiredFields) {
+        const value = $form.find(`[name="${field.name}"]`).val();
+        if (!value || value === '... Select ...') {
+          alert(`Please fill the required field: ${field.label}`);
+          $form.find(`[name="${field.name}"]`).focus();
+          return;
+        }
+      }
+      
+      // Check conditional required fields
+      if ($form.find('[name="taking_medicines"]').val() === 'Yes') {
+        if (!$form.find('[name="specify_medicines"]').val()) {
+          alert('Please specify the medicines');
+          $form.find('[name="specify_medicines"]').focus();
+          return;
+        }
+      }
+      
+      if ($form.find('[name="diabetes_history"]').val() === 'Yes') {
+        if (!$form.find('[name="diabetes_medication"]').val() || $form.find('[name="diabetes_medication"]').val() === '... Select ...') {
+          alert('Please select if currently on diabetes medication');
+          $form.find('[name="diabetes_medication"]').focus();
+          return;
+        }
+        if ($form.find('[name="diabetes_medication"]').val() === 'Yes' && !$form.find('[name="diabetes_medication_specify"]').val()) {
+          alert('Please specify diabetes medication');
+          $form.find('[name="diabetes_medication_specify"]').focus();
+          return;
+        }
+      }
+      
+      if ($form.find('[name="medical_allergies"]').val() === 'Yes' && !$form.find('[name="allergy_spec"]').val()) {
+        alert('Please specify allergies');
+        $form.find('[name="allergy_spec"]').focus();
+        return;
+      }
+      
+      if ($form.find('[name="hypertension_history"]').val() === 'Yes') {
+        if (!$form.find('[name="hypertension_medication"]').val() || $form.find('[name="hypertension_medication"]').val() === '... Select ...') {
+          alert('Please select if currently on hypertension medication');
+          $form.find('[name="hypertension_medication"]').focus();
+          return;
+        }
+      }
     }
     const formData = Object.fromEntries(new FormData(this).entries());
     // Normalize checkboxes
@@ -96,7 +216,11 @@ function ancBindForm(formId, resource, extraProvider) {
       }
     }
     ancSave(resource, formData, function(err, data){
-      if(err){ alert(err); return; }
+      if(err){ 
+        alert(err); 
+        return; 
+      }
+      alert('Data saved successfully!');
       $form[0].reset();
       $('.anc-refresh').click(); // convention: any list refresh button
     });

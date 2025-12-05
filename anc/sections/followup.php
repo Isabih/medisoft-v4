@@ -87,6 +87,20 @@ $service = isset($_GET['service']) ? (int)$_GET['service'] : 2;
 $labModel = new LabResultsModel();
 $lab_results = $labModel->getLabResults($patient_id, $date_sql);
 
+// Check for ultrasound order
+$ultrasoundSql = "SELECT orders.item, acts.act FROM orders JOIN acts ON orders.item = acts.act_id WHERE orders.client_id = ? AND orders.type = 'soins'";
+$ultrasoundStmt = $pdo->prepare($ultrasoundSql);
+$ultrasoundStmt->execute([$patient_id]);
+$ultrasoundOrder = $ultrasoundStmt->fetch(PDO::FETCH_ASSOC);
+$hasUltrasoundOrder = $ultrasoundOrder && stripos($ultrasoundOrder['act'], 'Obstetric ultrasound by midwife') !== false;
+
+// Check ANC consultation for risk status
+$riskSql = "SELECT is_risky FROM anc_consultation WHERE patient_id = ? ORDER BY anc_consultation_id DESC LIMIT 1";
+$riskStmt = $pdo->prepare($riskSql);
+$riskStmt->execute([$patient_id]);
+$riskData = $riskStmt->fetch(PDO::FETCH_ASSOC);
+$isRiskyFromConsultation = $riskData ? ($riskData['is_risky'] == 1 ? 'Yes' : 'No') : '';
+
 ?>
 
 
@@ -185,8 +199,8 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                     <label class="form-label">Is pregnancy risky?&nbsp;<font color=red>*</font></label>
                     <select name="is_risky" id="is_risky_auto" class="form-control" readonly>
                         <option value="">-- Assessing --</option>
-                        <option value="Yes">Yes</option>
-                        <option value="No">No</option>
+                        <option value="Yes" <?= $isRiskyFromConsultation === 'Yes' ? 'selected' : '' ?>>Yes</option>
+                        <option value="No" <?= $isRiskyFromConsultation === 'No' ? 'selected' : '' ?>>No</option>
                     </select>
                 </div>
             </div>
@@ -221,16 +235,16 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                 <!-- Ultrasound -->
                 <div class="col-md-6">
                     <label class="form-label">Ultrasound</label>
-                    <select name="us_ultrasound" id="ultrasound" class="form-control" required>
+                    <select name="us_ultrasound" id="ultrasound" class="form-control" required <?= !$hasUltrasoundOrder ? 'disabled' : '' ?> onchange="toggleUltrasoundSection()">
                         <option value="">Select</option>
-                        <option value="Yes">Yes</option>
-                        <option value="No">No</option>
+                        <option value="Yes" <?= $hasUltrasoundOrder ? 'selected' : '' ?>>Yes</option>
+                        <option value="No" <?= !$hasUltrasoundOrder ? 'selected' : '' ?>>No</option>
                     </select>
                 </div>
             </div>
 
-            <!-- Ultrasound Details Section (hidden by default) -->
-            <div id="ultrasound-section" style="display: none;">
+            <!-- Ultrasound Details Section -->
+            <div id="ultrasound-section" style="display: <?= $hasUltrasoundOrder ? 'block' : 'none' ?>;">
                 <div class="row mt-3">
                     <div class="col-md-12">
                         <label class="form-label">Ultrasound Results</label>
@@ -470,7 +484,13 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                            . '</div>';
                     }
                 } else {
-                    echo '<div class="col-12"><em>No lab results for this date/service.</em></div>';
+                    // Display all expected ANC panel exams even if no results
+                    foreach ($panelSpecs as $spec) {
+                        echo '<div class="col-md-6">'
+                           . '<label class="form-label">' . htmlspecialchars($spec['label']) . '</label>'
+                           . '<input class="form-control" value="" readonly placeholder="Not done">'
+                           . '</div>';
+                    }
                 }
                 ?>
             </div>
@@ -551,7 +571,7 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                         <option value="1">Yes</option>
                     </select></div>
             </div>
-            <div class="form-section-title">Health Education (check all that apply)</div>
+            <div class="form-section-title mt-3">Health Education (check all that apply)</div>
             <div class="row mx-2">
                 <?php
                 $edus = [
@@ -1090,5 +1110,17 @@ document.addEventListener('DOMContentLoaded', function() {
         input.addEventListener('input', assessPregnancyRisk);
     });
 });
+</script>
+<script>
+function toggleUltrasoundSection() {
+    const ultrasoundSelect = document.getElementById('ultrasound');
+    const ultrasoundSection = document.getElementById('ultrasound-section');
+    
+    if (ultrasoundSelect.value === 'Yes') {
+        ultrasoundSection.style.display = 'block';
+    } else {
+        ultrasoundSection.style.display = 'none';
+    }
+}
 </script>
 <script src="../anc/js/followup.js"></script>

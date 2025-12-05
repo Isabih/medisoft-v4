@@ -197,24 +197,24 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
                     <select class="form-control autosave" id="newborn_complications" data-field="complication_newborn">
                         <option value="">-- Select --</option>
                         <?php
-            $newbornOptions = [
-              1 => "None",
-              2 => "Birth Asphyxia",
-              3 => "Respiratory distress",
-              4 => "Neonatal sepsis / infection",
-              5 => "Low birth weight (<2500 g)",
-              6 => "Prematurity",
-              7 => "Hypothermia",
-              8 => "Congenital malformation",
-              9 => "Stillbirth",
-              10 => "Early neonatal death (<24 hrs)",
-              11 => "Other"
-            ];
-            foreach ($newbornOptions as $value => $label) {
-              $selected = ($labor['complication_newborn'] ?? '') == $value ? 'selected' : '';
-              echo "<option value='$value' $selected>$label</option>";
-            }
-            ?>
+                        $newbornOptions = [
+                            1 => "None",
+                            2 => "Birth Asphyxia",
+                            3 => "Respiratory distress",
+                            4 => "Neonatal sepsis / infection",
+                            5 => "Low birth weight (<2500 g)",
+                            6 => "Prematurity",
+                            7 => "Hypothermia",
+                            8 => "Congenital malformation",
+                            9 => "Stillbirth",
+                            10 => "Early neonatal death (<24 hrs)",
+                            11 => "Other"
+                        ];
+                        foreach ($newbornOptions as $value => $label) {
+                            $selected = ($labor['complication_newborn'] ?? '') == $value ? 'selected' : '';
+                            echo "<option value='$value' $selected>$label</option>";
+                        }
+                        ?>
                     </select>
 
                     <div id="specify_newborn_complications_container" class="mt-2"
@@ -470,25 +470,25 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
                     <label for="pph_management" class="form-label">Management Given (select all that apply)</label>
                     <select id="pph_management" class="form-control autosave" data-field="pph_management_given">
                         <?php
-            $pphOptions = [
-              1 => 'Uterotonics – Oxytocin',
-              2 => 'Uterotonics – Carbetocin',
-              3 => 'Uterotonics – Cytotec',
-              4 => 'Tranexamic Acid',
-              5 => 'Uterine massage',
-              6 => 'Uterine Revision',
-              7 => 'Manual removal of placenta',
-              8 => 'Intrauterine Balloon Tamponade',
-              9 => 'Non-Pneumatic Anti-Shock Garment',
-              10 => 'Repair of lacerations',
-              11 => 'Blood transfusion',
-              12 => 'Referral to higher facility'
-            ];
-            foreach ($pphOptions as $value => $label) {
-              $selected = ($labor['pph_management_given'] ?? '') == $value ? 'selected' : '';
-              echo "<option value='$value' $selected>$label</option>";
-            }
-            ?>
+                        $pphOptions = [
+                            1 => 'Uterotonics – Oxytocin',
+                            2 => 'Uterotonics – Carbetocin',
+                            3 => 'Uterotonics – Cytotec',
+                            4 => 'Tranexamic Acid',
+                            5 => 'Uterine massage',
+                            6 => 'Uterine Revision',
+                            7 => 'Manual removal of placenta',
+                            8 => 'Intrauterine Balloon Tamponade',
+                            9 => 'Non-Pneumatic Anti-Shock Garment',
+                            10 => 'Repair of lacerations',
+                            11 => 'Blood transfusion',
+                            12 => 'Referral to higher facility'
+                        ];
+                        foreach ($pphOptions as $value => $label) {
+                            $selected = ($labor['pph_management_given'] ?? '') == $value ? 'selected' : '';
+                            echo "<option value='$value' $selected>$label</option>";
+                        }
+                        ?>
                     </select>
                 </div>
 
@@ -612,22 +612,22 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
                     <select id="managem_given_hyper" class="form-control autosave" data-field="hyper_management_given"
                         multiple>
                         <?php
-            $hyperOptions = [
-              1 => 'Antihypertensive therapy',
-              2 => 'Magnesium Sulfate',
-              3 => 'Corticosteroids',
-              4 => 'Fluid management',
-              5 => 'Seizure control',
-              6 => 'Referral to higher facility'
-            ];
+                        $hyperOptions = [
+                            1 => 'Antihypertensive therapy',
+                            2 => 'Magnesium Sulfate',
+                            3 => 'Corticosteroids',
+                            4 => 'Fluid management',
+                            5 => 'Seizure control',
+                            6 => 'Referral to higher facility'
+                        ];
 
-            // assuming stored as comma-separated list
-            $selectedHyper = explode(',', $labor['hyper_management_given'] ?? '');
-            foreach ($hyperOptions as $val => $label) {
-              $selected = in_array((string) $val, $selectedHyper) ? 'selected' : '';
-              echo "<option value='$val' $selected>$label</option>";
-            }
-            ?>
+                        // assuming stored as comma-separated list
+                        $selectedHyper = explode(',', $labor['hyper_management_given'] ?? '');
+                        foreach ($hyperOptions as $val => $label) {
+                            $selected = in_array((string) $val, $selectedHyper) ? 'selected' : '';
+                            echo "<option value='$val' $selected>$label</option>";
+                        }
+                        ?>
                     </select>
                 </div>
 

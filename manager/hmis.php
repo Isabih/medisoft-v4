@@ -42,44 +42,89 @@
       <!-- form content -->
       <div class="row">
         <div class="col-md-9">
-          <form action="" method="post">
-            <div class="row ">
-              <div class="col-md-1 bg-light text-dark p-2 mx-3">
-                Period:
-              </div>
-              <div class="col-md-2">
-                <select class="form-control mx-2" style="width:230px;" name="periode">
-                  <?php
-                  $per = "SELECT DISTINCT period  FROM orders ORDER BY time DESC";
-                  $retvalper = mysqli_query($link, $per);
-                  if (!$retvalper) {
-                    die('Could not get data: ' . mysqli_error($link));
-                  }
-                  while ($rowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-                    echo '<option value="' . $rowper['period'] . '">' . $rowper['period'] . '</option>';
-                  }
-                  ?>
-                </select>
-              </div>
-              <div class="col-md-2 mx-3">
-                <button class="btn btn-primary" type="submit" name="submit" value="submit">OK</button>
-              </div>
-            </div>
-          </form>
-          <?php
-          $defper = "SELECT DISTINCT period  FROM orders ORDER BY time DESC LIMIT 1";
-          $defretvalper = mysqli_query($link, $defper);
-          if (!$retvalper) {
-            die('Could not get data: ' . mysqli_error($link));
-          }
-          while ($defrowper = mysqli_fetch_array($defretvalper, MYSQLI_ASSOC)) {
-            $defperiod = $defrowper['period'];
-          }
+            <form action="hmis.php" method="POST" target="_blank">
+          
+                  <h3>Select a period</h3>
+                  <table>
+                        <tr>
+                              <!-- <td>Period</td> -->
+                              <td><select name="period" class="form-control">
+                                          <?php
+                                          $per = "SELECT DISTINCT EXTRACT(MONTH FROM date) AS d, EXTRACT(YEAR FROM date) AS y FROM diag_client";
+                                          $retvalper = mysqli_query($link, $per);
+                                          if (! $retvalper) {
+                                                die('Could not get data: ' . mysqli_error($link));
+                                          }
+                                          while ($rowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
+                                                $facmonth = $rowper['d'];
+                                                $year = $rowper['y'];
+                                                if ($facmonth == 10 || $facmonth == 11 || $facmonth == 12) {
+                                                      $v = $year . '-' . $rowper['d'];
+                                                } else {
+                                                      $v = $year . '-0' . $rowper['d'];
+                                                }
+                                                switch ($facmonth) {
+                                                      case "1":
+                                                            $facmonth = "January";
+                                                            break;
+                                                      case "2":
+                                                            $facmonth = "February";
+                                                            break;
+                                                      case "3":
+                                                            $facmonth = "March";
+                                                            break;
+                                                      case "4":
+                                                            $facmonth = "April";
+                                                            break;
+                                                      case "5":
+                                                            $facmonth = "May";
+                                                            break;
+                                                      case "6":
+                                                            $facmonth = "June";
+                                                            break;
+                                                      case "7":
+                                                            $facmonth = "July";
+                                                            break;
+                                                      case "8":
+                                                            $facmonth = "August";
+                                                            break;
+                                                      case "9":
+                                                            $facmonth = "September";
+                                                            break;
+                                                      case "10":
+                                                            $facmonth = "October";
+                                                            break;
+                                                      case "11":
+                                                            $facmonth = "November";
+                                                            break;
+                                                      case "12":
+                                                            $facmonth = "December";
+                                                            break;
+                                                      default:
+                                                            echo "error:WRONG MONTH";
+                                                }
+                                                echo '<option value="' . $v . '">' . $facmonth . '-' . $year . '</option>';
+                                          }
+                                          ?>
+                                    </select>
+                              </td>
+                              <td><button class="btn btn-primary"><span>OK</span></button></td>
+                        </tr>
+                  </table>
+                  <br><br>
+            
+      </form>
+          <!-- <?php
+          // $defper = "SELECT DISTINCT period  FROM orders ORDER BY time DESC LIMIT 1";
+          // $defretvalper = mysqli_query($link, $defper);
+          // if (!$retvalper) {
+            // die('Could not get data: ' . mysqli_error($link)); }
+          // while ($defrowper = mysqli_fetch_array($defretvalper, MYSQLI_ASSOC)) {
+            // $defperiod = $defrowper['period']; }
 
-          if (isset($_POST['periode'])) {
-            $defperiod = $_POST['periode'];
-          }
-          ?>
+          // if (isset($_POST['period'])) {
+            // $defperiod = $_POST['period']; }
+          ?> -->
         </div>
         <div class="col-md-12">
           <?php include(__DIR__ . '/../hmis/hmis.php'); ?>

@@ -14,7 +14,8 @@ cashier-2
 # # *.py[cod]
 notes
 # # # Log files
-# # *.log
+*.log
+*.txt
 notes
 # # # Package files
 # # *.jar
@@ -66,9 +67,7 @@ link2.php
 
 # rhie
 # insurances2
-scrape_login/.env_rssb_test
-scrape_login/error.txt
-scrape_login/voucher.txt
+# scrape_login/
 scrape_login01/
 scraping_old_folders/
 # # *.env_login
