@@ -1,5 +1,4 @@
 // Simple ANC front-end helper functions (Bootstrap + jQuery assumed)
-<<<<<<< HEAD
 // Dynamic API base to work with remote IP access
 const ANC_API_BASE = (function() {
   const path = window.location.pathname;
@@ -11,10 +10,6 @@ const ANC_API_BASE = (function() {
   }
   return '../anc/api/anc_api.php'; // fallback
 })();
-=======
-// const ANC_API_BASE = '../anc/api/anc_api.php';
-// alert(base_url);
->>>>>>> 7af56800726b708d81562b049453cc6446ca95ff
 
 // Global helpers
 function ancFmtDT(val){
