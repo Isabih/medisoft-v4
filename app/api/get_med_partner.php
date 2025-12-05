@@ -1,5 +1,4 @@
 <?php
-
 require_once __DIR__ . '/../../link2.php';
 
 $db = new Database();

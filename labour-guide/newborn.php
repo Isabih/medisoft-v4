@@ -730,7 +730,7 @@ th {
             <span>Delivery Provider Team Details</span>
         </div>
         <div class="card-body">
-            <input type="hidden" id="patient_id" value="<?= htmlspecialchars($patient_id ?? '') ?>">
+            <input type="text" id="patient_id" value="<?= htmlspecialchars($patient_id ?? '') ?>">
 
             <table id="providerTable" class="table table-bordered">
                 <thead>
