@@ -62,7 +62,7 @@ function ancList(resource, filters={}, cb){
 
 function ancSave(resource, data, cb){
   $.ajax({
-    url: ANC_API_BASE + '?action=save&resource=' + encodeURIComponent(resource),
+    url: base_url + 'app/api/anc/anc_api.php?action=save&resource=' + encodeURIComponent(resource),
     type: 'POST',
     data: JSON.stringify({data}),
     contentType: 'application/json',
@@ -139,6 +139,7 @@ function ancDelete(resource, id, cb){
 
 function ancBindForm(formId, resource, extraProvider) {
   const $form = $('#' + formId);
+  alert(resource + ' form binding initialized.' + (extraProvider ? ' with extraProvider.' : ''));
   $form.on('submit', function(e){
     e.preventDefault();
     // Block submit when no patient is selected
