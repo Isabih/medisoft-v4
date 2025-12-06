@@ -16,7 +16,7 @@ $sql = "SELECT
     o.order_id,
     a.act_id,
     a.act AS act_name,
-    a.ichi_code AS act_code,
+    a.rhic AS act_code,
     o.date,
     l.pos_neg_result,
     l.comment
@@ -29,6 +29,7 @@ WHERE
     o.client_id = ?
     AND o.service = 2
     AND o.type = 'laboratoire'
+    AND o.deleted = 0
 ";
 
 if ($date !== '') {

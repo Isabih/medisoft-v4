@@ -47,7 +47,7 @@ class Orders
       // ==========================================================================
       // 2. Prevent duplicate non-med / non-cons items (NFS, labs, acts, etc.)
       // ==========================================================================
-      if ($data['type'] !== "med" && $data['type'] !== "consommable") {
+      if ($data['type'] !== "med" && $data['type'] !== "consommable" && $data['type'] !== "laboratoire") {
 
         $find = $this->db->prepare("
                 SELECT order_id, deleted 
