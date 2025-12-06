@@ -25,8 +25,6 @@
                         <th>Qty</th>
                         <th>UOM</th>
                         <th>Date</th>
-                        <th>Invoiced</th>
-                        <th>Dispensed</th>
                         <th class="text-end">Actions</th>
                     </tr>
                 </thead>
@@ -89,8 +87,6 @@
                         <th>Qty</th>
                         <th>UOM</th>
                         <th>Date</th>
-                        <th>Invoiced</th>
-                        <th>Dispensed</th>
                         <th class="text-end">Actions</th>
                     </tr>
                 </thead>
@@ -212,8 +208,6 @@ function loadConsommables(id, who) {
                         <td>${row.quantity || ""}</td>
                         <td>${row.service || ""}</td>
                         <td>${dateStr}</td>
-                        <td>-</td>
-                        <td>-</td>
                         <td class="text-end">
                             <button class="btn btn-sm btn-outline-primary">View</button>
                         </td>
