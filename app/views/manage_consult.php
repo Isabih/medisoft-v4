@@ -1,6 +1,21 @@
 <?php
 include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (district), $hc (health center)
 ?>
+<style>
+
+
+legend {
+  background-color: #EEE;
+  color: #333;
+  border: 1px solid #CCC;
+  border-radius: 5px;
+  padding: 5px 10px;
+}
+
+input {
+  margin: 5px;
+}
+</style>
 <nav>
     <div class="nav nav-tabs mx-4" id="nav-tab" role="tablist">
         <button class="nav-link border border-info mr-1 active" id="nav-consult-tab" data-bs-toggle="tab"
@@ -63,13 +78,25 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
         <input type="hidden" id="percentage" value="<?php echo 0; ?>" />
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-exam" role="tabpanel" aria-labelledby="nav-exam-tab">
-        <form id="orderExamForm">
-            <div class="d-flex">
-                <input class="col-5 form-control border border-success" type="text" id="searchExams"
+        <form id="orderExamForm" class="">
+            <div class="row">
+                <fieldset class="col-5 m-3 d-flex">
+                <legend>Lab Exams</legend>
+                <input class=" form-control border border-success" type="text" id="searchExams"
                     placeholder="Search Exams..." autocomplete="off" onkeyup="fetchExam(this.value,<?= $insu_id ?>)">
                 <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
+                </fieldset>
+                <fieldset class="m-3 col-6 d-flex">
+                    <legend>Rapid Exams</legend>
+
+                <input class=" form-control border border-success" type="text" id="searchRapidExams" placeholder="Search Exams..." autocomplete="off" onkeyup="fetchRapidExam(this.value,<?= $insu_id ?>)">
+                <!-- input for rapid result -->
+                    <input class=" form-control border border-success mx-3" type="text" id="rapidResult" placeholder="Rapid Result..." autocomplete="off">
+                <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
+                </fieldset>
             </div>
             <div id="searchResultsExams" class="suggestions-box"></div>
+            <div id="searchResultsRapidExams" class="suggestions-box"></div>
             <input type="hidden" name="client_id" value="<?= $code ?>">
             <input type="hidden" name="item" id="act_id" readonly>
             <input type="hidden" name="type" value="laboratoire" readonly>

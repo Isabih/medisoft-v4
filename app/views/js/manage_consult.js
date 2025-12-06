@@ -26,6 +26,22 @@ async function fetchExam(query, insu) {
     console.error("Error fetching data:", error);
   }
 }
+
+async function fetchRapidExam(query, insu) {
+  // const insu = 2; // Change this dynamically if needed
+  const type = "laboratoire";
+  const url = base_url +`app/api/lab_results/get_rapid_exam.php?type=${type}&insu=${insu}&query=${query}`;
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("API Error");
+    const data = await response.json();
+    showRapidExams(data);
+  } catch (error) {
+    console.error("Error fetching data:", error);
+  }
+}
+
 async function fetchDiag(query) {
   const url = base_url +`app/api/get_diagnostic.php?query=${query}`;
 
@@ -156,6 +172,20 @@ function showExams(exams) {
     item.classList.add("suggestion-item");
     item.textContent = ` - ${exam.price} FRW -->${exam.act}`;
     item.onclick = () => insertValueExam(exam);
+    dropdown.appendChild(item);
+  });
+
+  dropdown.style.display = exams.length > 0 ? "block" : "none";
+}
+function showRapidExams(exams) {
+  const dropdown = document.getElementById("searchResultsRapidExams");
+  dropdown.innerHTML = ""; // Clear previous suggestions
+
+  exams.forEach((exam) => {
+    const item = document.createElement("div");
+    item.classList.add("suggestion-item");
+    item.textContent = ` - ${exam.price} FRW -->${exam.act}`;
+    item.onclick = () => insertValueRapidExam(exam);
     dropdown.appendChild(item);
   });
 
@@ -432,6 +462,13 @@ function insertValueExam(exam) {
   document.getElementById("act_id").value = exam.act_id;
   document.getElementById("insured_exam").value = exam.insured;
   document.getElementById("searchResultsExams").style.display = "none";
+}
+function insertValueRapidExam(exam) {
+  document.getElementById("searchRapidExams").value = exam.act;
+  document.getElementById("priceExam").value = exam.price;
+  document.getElementById("act_id").value = exam.act_id;
+  document.getElementById("insured_exam").value = exam.insured;
+  document.getElementById("searchResultsRapidExams").style.display = "none";
 }
 function insertValueDiag(diag) {
   document.getElementById("searchDiag").value = diag.english;
