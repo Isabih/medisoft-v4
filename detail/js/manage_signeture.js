@@ -71,7 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const date = document.getElementById("clientDate").value;
   const sigLink = document.getElementById("signatureLink");
 
-  fetch(`http://localhost/hie/medisoft/app/api/check_signature.php?client=${clientId}&date=${date}`)
+  fetch(base_url`app/api/check_signature.php?client=${clientId}&date=${date}`)
     .then(response => response.text())
     .then(result => {
       if (result.trim() === "exists") {

@@ -1,4 +1,4 @@
-<table class="table table-bordered table-sm text-center align-middle" style="font-size: 13px;">
+<table class="table table-bordered table-sm text-center align-middle" style="font-size: 13px; margin-top:110px;">
     <thead>
         <tr bgcolor="#D2E9FF">
             <th scope="col">Consultation</th>
@@ -13,14 +13,15 @@
         <tr style="font-size: 15px;">
             <td id="ordersConsultTable">
                 <div id="consultation-data"></div>
+                <strong>TOTAL:.. .</strong>
             </td>
             <td id="ordersExamTable">
                 <div id="exam-data"></div>
-                <strong>TOTAL:.. cons.</strong>
+                <strong>TOTAL:...</strong>
             </td>
             <td class="bg-light" id="ordersDrugTable">
                 <div id="medicines-data"></div>
-                <strong>TOTAL: total</strong>
+                <strong>TOTAL: ...</strong>
                 <hr>
             </td>
             <td id="ordersConsumTable">
@@ -38,6 +39,23 @@
 
         </tr>
     </tbody>
+    <!-- NFS Result Modal -->
+    <div class="modal fade" id="nfsModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-3">
+                <div class="modal-header">
+                    <h5 class="modal-title">FULL BLOOD COUNT Exam Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div id="nfs-results"></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
 </table>
 <div class="container mt-4">
     <div class="row">

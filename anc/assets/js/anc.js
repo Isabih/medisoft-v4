@@ -55,7 +55,7 @@ function ancSetConsultationId(id) {
 }
 
 function ancList(resource, filters={}, cb){
-  $.get(base_url + 'anc/api/anc_api.php', Object.assign({action:'list', resource}, filters), function(resp){
+  $.get(ANC_API_BASE, Object.assign({action:'list', resource}, filters), function(resp){
     if(resp.status==='success'){ cb(null, resp.data); } else { cb(resp.message || 'Error'); }
   }, 'json').fail(function(xhr){ cb(xhr.responseText || 'Request failed'); });
 }
@@ -132,7 +132,7 @@ function ancSave(resource, data, cb){
 }
 
 function ancDelete(resource, id, cb){
-  $.post(base_url + 'anc/api/anc_api.php?action=delete&resource=' + encodeURIComponent(resource), {id}, function(resp){
+  $.post(ANC_API_BASE + '?action=delete&resource=' + encodeURIComponent(resource), {id}, function(resp){
     if(resp.status==='success'){ cb(null, resp.data); } else { cb(resp.message || 'Error'); }
   }, 'json').fail(function(xhr){ cb(xhr.responseText || 'Request failed'); });
 }
@@ -267,7 +267,7 @@ function ancGuardPatientDetails(cbIfOk){
     $('.anc-guard-container').html(alertHtml);
     return;
   }
-  $.get(base_url + 'anc/api/anc_api.php', {action:'list', resource:'anc_patient_details', patient_id: pid}, function(resp){
+  $.get(ANC_API_BASE, {action:'list', resource:'anc_patient_details', patient_id: pid}, function(resp){
     if(resp.status==='success' && resp.data && resp.data.length){
       cbIfOk();
     }else{

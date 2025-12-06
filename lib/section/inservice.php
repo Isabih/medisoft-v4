@@ -191,14 +191,14 @@ LIMIT $start_record, $records_per_page
     // -------------------------------------
     function paid($link, $code, $date)
     {
-      $pay = mysqli_query($link, "
-        SELECT DISTINCT client_id 
+      $pay = mysqli_query($link, " SELECT DISTINCT client_id 
         FROM orders 
         WHERE client_id = $code
           AND date = '$date'
           AND item NOT IN (288)
           AND status != 1
           AND insured = 0
+          AND unityp NOT IN (0)
     ");
       return mysqli_num_rows($pay);
     }

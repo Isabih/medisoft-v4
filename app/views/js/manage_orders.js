@@ -24,6 +24,8 @@ $(document).ready(function () {
     console.error("Error fetching initial orders:", err);
   }
 
+  // });
+
   async function fetchOrders(code, date, insu) {
     try {
       const response = await fetch(
@@ -144,7 +146,6 @@ $(document).ready(function () {
       },
     });
   });
-  
   function loadConsultOrders(code, date, service) {
     if (!code || !date || !service) {
       console.error("loadConsultOrders called with invalid params:", {
@@ -628,7 +629,6 @@ $(document).ready(function () {
       },
     });
   });
-
   function loadExamOrders(code, date, service) {
     if (!code || !date || !service) {
       return;
@@ -828,7 +828,6 @@ $(document).ready(function () {
       },
     });
   });
-
   function loadActsOrders(code, date, service) {
     $.ajax({
       url:
@@ -944,7 +943,6 @@ $(document).ready(function () {
       },
     });
   });
-
   function loadHospOrders(code, date, service) {
     if (!code || !date || !service) {
       console.error("Missing parameters:", { code, date, service });
@@ -1065,7 +1063,6 @@ $(document).ready(function () {
       },
     });
   });
-
   function loadAmbOrders(code, date, service) {
     $.ajax({
       url:
@@ -1167,7 +1164,6 @@ $(document).ready(function () {
       },
     });
   });
-
   function loadDiagOrders(code, date, service) {
     if (!code || !date || !service) {
       console.error("loadDiagOrders called with invalid params:", {
@@ -1280,7 +1276,6 @@ $(document).ready(function () {
       },
     });
   });
-
   function loadSecDiagOrders(code, date, service) {
     if (!code || !date || !service) {
       return;
@@ -1394,7 +1389,6 @@ $(document).ready(function () {
       },
     });
   });
-
   function loadReferOrders(code, date, service) {
     if (!code || !date || !service) return;
 

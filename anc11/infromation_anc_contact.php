@@ -1,3 +1,6 @@
+ <div class="container-fluid py-4">
+      <input type="hidden" id="entry_id" value="">
+
       <div class="card mb-4">
         <div class="card-header d-flex align-items-center justify-content-between">
           <span>Information on ANC Contacts</span>
@@ -73,3 +76,44 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <script>
+      const visitWeeks = {
+        1: 12,
+        2: 20,
+        3: 26,
+        4: 30,
+        5: 34,
+        6: 36,
+        7: 38,
+        8: 40
+      };
+
+      const visitNumber = document.getElementById("visit_number");
+      const followupInput = document.getElementById("followup_date");
+      const rendezvousInput = document.getElementById("rendezvous_date");
+
+      visitNumber.addEventListener("change", () => {
+        const today = new Date();
+        const visit = parseInt(visitNumber.value);
+        if (!visit || visit === 8) {
+          followupInput.value = "";
+          rendezvousInput.value = "";
+          return;
+        }
+
+        // Difference in weeks between current and next visit
+        const currentWeeks = visitWeeks[visit];
+        const nextWeeks = visitWeeks[visit + 1];
+        const diffWeeks = nextWeeks - currentWeeks;
+
+        const followupDate = new Date(today);
+        followupDate.setDate(today.getDate() + diffWeeks * 7);
+
+        // Format to YYYY-MM-DD
+        const formattedDate = followupDate.toISOString().split("T")[0];
+        followupInput.value = formattedDate;
+        rendezvousInput.value = formattedDate;
+      });
+    </script>

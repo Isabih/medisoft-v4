@@ -50,7 +50,7 @@ $patientData = [
     'city' => trim($city ?? ''),
     'state_province' => trim($state_province ?? ''),
     'postal_code' => trim($postal_code ?? ''),
-    'country' => trim($country ?'Rwanda': ''),
+    'country' => trim($country ? 'Rwanda' : ''),
     'emergency_contact_name' => trim($emergency_contact_name ?? ''),
     'emergency_contact_phone' => trim($emergency_contact_phone ?? ''),
     'emergency_contact_relationship' => $emergency_contact_relationship ?? '',
@@ -80,36 +80,36 @@ if ($dob > new DateTime()) {
 try {
     // Initialize OpenMRS API
     $openMRS = new OpenMRSApi();
-    
+
     // Test OpenMRS connection
     $connectionTest = $openMRS->testConnection();
     if (!$connectionTest['success']) {
         throw new Exception('Unable to connect to OpenMRS: ' . $connectionTest['error']);
     }
-    
+
     // Create patient in OpenMRS
     $openMRSResult = $openMRS->createPatient($patientData);
-    
+
     if (!$openMRSResult['success']) {
-        echo 'Error we found '.$openMRSResult['error'];
+        echo 'Error we found ' . $openMRSResult['error'];
         throw new Exception('Failed to create patient in OpenMRS: ' . $openMRSResult['error']);
-    }else{
-        echo 'We are here! '.$openMRSResult['success'];
+    } else {
+        echo 'We are here! ' . $openMRSResult['success'];
     }
-    
+
     // Extract OpenMRS patient details
     $openMRSPatient = $openMRSResult['patient'];
     $patientUuid = $openMRSPatient['uuid'];
-    
+
     // Extract Primary Care ID from identifiers
     $primaryCareId = '';
     error_log("OpenMRS Patient Response: " . json_encode($openMRSPatient));
-    
+
     if (isset($openMRSPatient['identifiers']) && is_array($openMRSPatient['identifiers'])) {
         // Get the first identifier from the response
         if (!empty($openMRSPatient['identifiers'])) {
             $firstIdentifier = $openMRSPatient['identifiers'][0];
-            
+
             // Extract from 'display' field which has format: "Old Identification Number = 20251021190433KH9C"
             if (isset($firstIdentifier['display'])) {
                 $displayParts = explode('=', $firstIdentifier['display']);
@@ -118,7 +118,7 @@ try {
                     error_log("Extracted identifier from display: " . $primaryCareId);
                 }
             }
-            
+
             // Fallback: try 'identifier' field directly
             if (empty($primaryCareId) && isset($firstIdentifier['identifier'])) {
                 $primaryCareId = $firstIdentifier['identifier'];
@@ -126,16 +126,16 @@ try {
             }
         }
     }
-    
+
     // Fallback: use UUID if no identifier found
     if (empty($primaryCareId)) {
         $primaryCareId = $patientUuid;
         error_log("No identifier found, using UUID: " . $primaryCareId);
     }
-    
+
     // // Store patient in local database
     // $pdo = getDbConnection();
-    
+
     // $sql = "INSERT INTO clients (
     //     openmrs_patient_id, primary_care_id, first_name, middle_name, last_name, 
     //     gender, date_of_birth, nationality, citizenship, occupation, education, 
@@ -151,26 +151,26 @@ try {
     //     :emergency_contact_phone, :emergency_contact_relationship, :registration_location, 
     //     :registration_date, NOW()
     // )";
-    
+
     // $stmt = $pdo->prepare($sql);
-    
+
     // $params = array_merge($patientData, [
     //     'openmrs_patient_id' => $patientUuid,
     //     'primary_care_id' => $primaryCareId
     // ]);
-    
+
     // $stmt->execute($params);
-    
+
     // // Get the local database ID
     // $localPatientId = $pdo->lastInsertId();
-    
+
     // // Cache location information if not already cached
     // cacheLocationInfo($pdo, $openMRS, $patientData['registration_location']);
-    
+
     // Update patient with address using Address Hierarchy format if address data provided
-    $hasAddressData = !empty($_POST['province']) || !empty($_POST['district']) || 
-                      !empty($_POST['sector']) || !empty($_POST['cell']) || !empty($_POST['village']);
-    
+    $hasAddressData = !empty($_POST['province']) || !empty($_POST['district']) ||
+        !empty($_POST['sector']) || !empty($_POST['cell']) || !empty($_POST['village']);
+
     if ($hasAddressData) {
         $addressData = [
             'province' => trim($_POST['province'] ?? ''),
@@ -180,7 +180,7 @@ try {
             'village' => trim($_POST['village'] ?? ''),
             'address_details' => trim($_POST['address_details'] ?? '')
         ];
-        
+
         // Try to update address in OpenMRS
         $addressResult = $openMRS->updatePatientAddress($patientUuid, $addressData);
         if (!$addressResult['success']) {
@@ -188,15 +188,15 @@ try {
             // Don't fail the registration, just log the warning
         }
     }
-    
+
     // Set Health Facility person attribute to Kibungo L2TH
     $healthFacilityResult = $openMRS->setHealthFacilityAttribute($patientUuid, $patientData['registration_location']);
     if (!$healthFacilityResult['success']) {
-        echo 'Another error we found '.$healthFacilityResult['error'];
+        echo 'Another error we found ' . $healthFacilityResult['error'];
         error_log("Warning: Failed to set Health Facility attribute: " . $healthFacilityResult['error']);
         // Don't fail the registration, just log the warning
     }
-    
+
     // Send SMS with patient identifier if phone number is provided
     // if (!empty($patientData['phone'])) {
     //     $smsService = new SMSService();
@@ -206,7 +206,7 @@ try {
     //         $patientFullName,
     //         $primaryCareId ?: $patientUuid
     //     );
-        
+
     //     if ($smsResult['success']) {
     //         error_log("SMS sent successfully to " . $patientData['phone']);
     //     } else {
@@ -214,7 +214,7 @@ try {
     //         // Don't fail the registration if SMS fails
     //     }
     // }
-    
+
     // echo 'Great Job!! Registration successful! Primary ID: ' . $primaryCareId .' Pat_id '. $patientUuid;
     // header('Location: process_visit.php?patient_uuid=' . urlencode('Registration successful! Primary ID: ' . $primaryCareId .' Pat_id '. $patientUuid));
 
@@ -223,11 +223,11 @@ try {
     // Redirect to success page with patient ID and UUID
     // header('Location: ./OpenMRS/index.php?success=1&patient_id=' . urlencode($primaryCareId ?: $patientUuid) . '&patient_uuid=' . urlencode($patientUuid));
     // exit();
-    
+
 } catch (Exception $e) {
     // Log the error
     error_log("Registration Error: " . $e->getMessage());
-    
+
     // Redirect with error message
     // header('Location: index.php?error=' . urlencode('Registration failed: ' . $e->getMessage()));
     exit();
@@ -241,11 +241,11 @@ try {
 //         // Check if location is already cached
 //         $checkStmt = $pdo->prepare("SELECT id FROM openmrs_locations WHERE location_uuid = ?");
 //         $checkStmt->execute([$locationUuid]);
-        
+
 //         if ($checkStmt->rowCount() > 0) {
 //             return; // Location already cached
 //         }
-        
+
 //         // Get location details from OpenMRS
 //         // $locations = $openMRS->getLocations();
 //         // $jsonData = file_get_contents('./locations.json');
@@ -269,4 +269,3 @@ try {
 //         error_log("Location caching error: " . $e->getMessage());
 //     }
 // }
-?>

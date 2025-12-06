@@ -33,10 +33,10 @@
                 <tbody id="tbl-cons-woman"></tbody>
             </table>
         </div>
-<!--        <div class="mt-2">-->
-<!--            <button class="btn btn-outline-primary" type="button" onclick="ancShowConsForm('woman')">Add New-->
-<!--                Consumable</button>-->
-<!--        </div>-->
+        <!-- <div class="mt-2">
+            <button class="btn btn-outline-primary" type="button" onclick="ancShowConsForm('woman')">Add New
+                Consumable</button>
+        </div> -->
         <form id="form-cons-woman" class="mt-2" style="display:none;">
             <input type="hidden" name="consultation_id"><input type="hidden" name="who" value="Woman">
             <div class="row">
@@ -97,10 +97,10 @@
                 <tbody id="tbl-cons-partner"></tbody>
             </table>
         </div>
-<!--        <div class="mt-2">-->
-<!--            <button class="btn btn-outline-primary" type="button" onclick="ancShowConsForm('partner')">Add New-->
-<!--                Consumable</button>-->
-<!--        </div>-->
+        <!-- <div class="mt-2">
+            <button class="btn btn-outline-primary" type="button" onclick="ancShowConsForm('partner')">Add New
+                Consumable</button>
+        </div> -->
         <form id="form-cons-partner" class="mt-2" style="display:none;">
             <input type="hidden" name="consultation_id"><input type="hidden" name="who" value="Partner">
             <div class="row">
@@ -176,8 +176,8 @@ function loadConsommables(id, who) {
     if (!id) return;
 
     const apiUrl = who === 'woman' ?
-        "http://localhost/hie/medisoft/app/api/get_woman_consommables.php" :
-        "http://localhost/hie/medisoft/app/api/get_partner_consommables.php";
+        base_url + "app/api/get_woman_consommables.php" :
+        base_url + "app/api/get_partner_consommables.php";
 
     const dataParam = who === 'woman' ? {
         patient_id: id

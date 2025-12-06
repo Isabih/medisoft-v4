@@ -16,17 +16,18 @@ $conn = $db->connect();
 $sql = "
     SELECT 
         date,
-        MAX(CASE WHEN indicator_id = 7 THEN value END) AS poids,
-        MAX(CASE WHEN indicator_id = 8 THEN value END) AS taille,
-        MAX(CASE WHEN indicator_id = 37 THEN value END) AS temperature,
-        MAX(CASE WHEN indicator_id = 45 THEN comment END) AS tension,
-        MAX(CASE WHEN indicator_id = 38 THEN value END) AS oxygen,
-        MAX(CASE WHEN indicator_id = 46 THEN value END) AS bmi,
-        MAX(CASE WHEN indicator_id = 47 THEN value END) AS muac,
-        MAX(CASE WHEN indicator_id = 48 THEN value END) AS pain_score
+        MAX(CASE WHEN vital_id = 3 THEN value END) AS poids,
+        MAX(CASE WHEN vital_id = 2 THEN value END) AS taille,
+        MAX(CASE WHEN vital_id = 29 THEN value END) AS temperature,
+        MAX(CASE WHEN vital_id = 11 THEN value END) AS systolic,
+        MAX(CASE WHEN vital_id = 12 THEN value END) AS distolic,
+        MAX(CASE WHEN vital_id = 20 THEN value END) AS oxygen,
+        MAX(CASE WHEN vital_id = 1 THEN value END) AS bmi,
+        MAX(CASE WHEN vital_id = 27 THEN value END) AS muac,
+        MAX(CASE WHEN vital_id = 28 THEN value END) AS pain_score
 
-    FROM evaluations_old
-    WHERE client_id = ?
+    FROM vital_sign
+    WHERE patient_id = ?
     GROUP BY date
     ORDER BY date DESC
 ";

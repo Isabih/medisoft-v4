@@ -1,5 +1,7 @@
 <?php
-error_reporting(1|0);
+error_reporting(1 | 0);
+// ini_set('display_errors', 1);
+error_reporting(1 | 0);
 // ini_set('display_errors', 1);
 $title = "Register Patient";
 include __DIR__ . '/app/views/layouts/header.php';
@@ -9,16 +11,16 @@ include __DIR__ . '/encounters/hie_credential.php';
 include_once __DIR__ . '/app/api/get_one_client_info.php';
 
 if (!$_SESSION['name']) {
-    header("Location: login.php");
-    exit;
+	header("Location: login.php");
+	exit;
 }
 ////////////////////////
 $idletime = 900;
 if (isset($_SESSION['timeout'])) {
-    $session_life = time() - $_SESSION['timeout'];
-    if ($session_life > $idletime) {
-        header("Location: logout.php");
-    }
+	$session_life = time() - $_SESSION['timeout'];
+	if ($session_life > $idletime) {
+		header("Location: logout.php");
+	}
 }
 $_SESSION['timeout'] = time();
 /////////////////////
@@ -36,11 +38,11 @@ $online = $offline['offline'];
         <div class="container pb-3">
             <!-- header section -->
             <?php
-            require "php/header.php";
-            createHeaderHome('home', 'Home', 'Insurance & UPID generate');
-            $file = 'scrape_login/assets/' . DIRECTORY_SEPARATOR . 'familyInfo.json';
-            $familyInfo = json_decode(file_get_contents('scrape_login/assets/familyInfo.json'));
-            ?>
+			require "php/header.php";
+			createHeaderHome('home', 'Home', 'Insurance & UPID generate');
+			$file = 'scrape_login/assets/' . DIRECTORY_SEPARATOR . 'familyInfo.json';
+			$familyInfo = json_decode(file_get_contents('scrape_login/assets/familyInfo.json'));
+			?>
             <!-- header section end -->
             <div class="card-header border border-primary">
                 <div class="row">
@@ -98,7 +100,7 @@ $online = $offline['offline'];
                             </a>
                         </li>
                         <!-- ANC PATIENTS -->
-                          <li class="nav-item">
+                        <li class="nav-item">
                             <a class="nav-link text-primary" id="anc-tab" data-bs-toggle="tab" href="#anc" role="tab"
                                 aria-controls="anc" aria-selected="false">
                                 ANC Patients
@@ -157,14 +159,14 @@ $online = $offline['offline'];
                             </div>
                         </div>
                         <!-- ANC Patients -->
-                          <div class="tab-pane fade" id="anc" role="tabpanel" aria-labelledby="anc-tab">
+                        <div class="tab-pane fade" id="anc" role="tabpanel" aria-labelledby="anc-tab">
                             <div class="p-3">
                                 <h5>ANC Patients</h5>
                                 <div class="row mt-3" id="ancPatientList">
                                     <?php include __DIR__ . '/app/views/anc_patients.php'; ?>
                                 </div>
                             </div>
-
+                        </div>
                         <!-- Triage Tab Content -->
                         <div class="tab-pane fade" id="triage" role="tabpanel" aria-labelledby="triage-tab">
                             <div class="p-3">
@@ -184,13 +186,13 @@ $online = $offline['offline'];
 
                             </div>
                         </div>
-    </div>
+                    </div>
 
-    </div>
-    <?php if (!empty($error)): ?>
-        <div class="alert alert-danger"><?= $error ?></div>
-    <?php endif; ?>
+                </div>
+                <?php if (!empty($error)): ?>
+                <div class="alert alert-danger"><?= $error ?></div>
+                <?php endif; ?>
 
-    </div>
-    </div>
-    <?php include __DIR__ . '/app/views/layouts/footer.php'; ?>
+            </div>
+        </div>
+        <?php include 'app/views/layouts/footer.php'; ?>
