@@ -1,5 +1,6 @@
 <?php
-require_once __DIR__ . '/../../link2.php';
+// app/api/anc/get_partner_lab_exams.php
+require_once __DIR__ . '/../../../link2.php';
 
 header('Content-Type: application/json');
 
@@ -26,7 +27,7 @@ $sql = "SELECT
     o.order_id,
     a.act_id,
     a.act AS act_name,
-    a.code AS act_code,
+    a.ichi_code AS act_code,
     o.date,
     l.pos_neg_result,
     l.comment

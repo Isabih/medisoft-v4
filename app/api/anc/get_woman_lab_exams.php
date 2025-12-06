@@ -1,5 +1,6 @@
 <?php
-require_once __DIR__ . '/../../link2.php';
+// app/api/anc/get_woman_lab_exams.php
+require_once __DIR__ . '/../../../link2.php';
 $db = new Database();
 $conn = $db->connect();
 
@@ -11,12 +12,11 @@ if (!isset($_GET['patient_id'])) {
 $patient_id = (int)$_GET['patient_id'];
 $date = isset($_GET['date']) ? trim($_GET['date']) : '';
 
-$sql = "
-SELECT 
+$sql = "SELECT 
     o.order_id,
     a.act_id,
     a.act AS act_name,
-    a.code AS act_code,
+    a.ichi_code AS act_code,
     o.date,
     l.pos_neg_result,
     l.comment

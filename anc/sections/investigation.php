@@ -32,7 +32,6 @@ require_once __DIR__ . '/_common.php';
                         <th>Requested At</th>
                         <th>Billable</th>
                         <th>Test Requested</th>
-                        <th>Invoiced</th>
                         <th class="text-end">Actions</th>
                     </tr>
                 </thead>
@@ -114,7 +113,6 @@ require_once __DIR__ . '/_common.php';
                         <th>Requested At</th>
                         <th>Billable</th>
                         <th>Test Requested</th>
-                        <th>Invoiced</th>
                         <th class="text-end">Actions</th>
                     </tr>
                 </thead>
@@ -432,8 +430,8 @@ function loadLabExams(who) {
     if (!id) return;
 
     const apiUrl = who === 'woman' ?
-        base_url + "app/api/get_woman_lab_exams.php" :
-        base_url + "app/api/get_partner_lab_exams.php";
+        base_url + "app/api/anc/get_woman_lab_exams.php" :
+        base_url + "app/api/anc/get_partner_lab_exams.php";
 
     const date = new Date().toISOString().split('T')[0];
 
@@ -469,7 +467,6 @@ function loadLabExams(who) {
                         <td>${dateStr}</td>
                         <td>Yes</td>
                         <td>${row.result_text || "Pending"}</td>
-                        <td>No</td>
                         <td class="text-end">
                             <button class="btn btn-sm btn-outline-primary">View</button>
                         </td>
