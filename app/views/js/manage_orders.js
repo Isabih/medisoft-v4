@@ -613,6 +613,8 @@ $(document).ready(function () {
 
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
+    alert(formData);
+
     $.ajax({
       url: base_url + "app/api/order_exams.php",
       type: "POST",
@@ -621,6 +623,35 @@ $(document).ready(function () {
       success: function (response) {
         // console.log(response.message);
         $("#orderExamForm")[0].reset();
+        loadExamOrders(code, date, service);
+        fetchOrders(code, date, insu);
+      },
+      error: function () {
+        console.log("Error submitting order!");
+      },
+    });
+  });
+
+    $("#orderRapidExamForm").submit(function (e) {
+    e.preventDefault();
+    let code = $("#code").val(); // Get value of code input
+    let date = $("#date").val(); // Get value of date input
+    let service = $("#service").val(); // Get value of service input
+    let insu = $("#insu").val(); // Get value of service input
+
+      var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
+      
+      alert(formData);
+    console.log(formData);
+
+    $.ajax({
+      url: base_url + "app/api/order_exams.php",
+      type: "POST",
+      contentType: "application/json",
+      data: formData,
+      success: function (response) {
+        // console.log(response.message);
+        $("#orderRapidExamForm")[0].reset();
         loadExamOrders(code, date, service);
         fetchOrders(code, date, insu);
       },
