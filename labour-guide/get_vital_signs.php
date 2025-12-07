@@ -55,8 +55,6 @@ try {
         }
     }
 
-
-
     echo json_encode([
         'success'    => true,
         'height'     => $height,
