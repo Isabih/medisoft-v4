@@ -2,22 +2,23 @@
 include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (district), $hc (health center)
 ?>
 <style>
-
-
 legend {
-  background-color: #EEE;
-  color: #333;
-  border: 1px solid #CCC;
-  border-radius: 5px;
-  padding: 5px 10px;
+    background-color: #EEE;
+    color: #333;
+    border: 1px solid #CCC;
+    border-radius: 5px;
+    padding: 5px 10px;
 }
 
 input {
-  margin: 5px;
+    margin: 5px;
 }
 </style>
 <nav>
     <div class="nav nav-tabs mx-4" id="nav-tab" role="tablist">
+        <button class="nav-link border border-info mr-1" id="nav-vital-sign-tab" data-bs-toggle="tab"
+            data-bs-target="#nav-vital-sign" type="button" role="tab" aria-controls="nav-vital-sign"
+            aria-selected="false"><?= substr('Vital Signs', 0, 10) . "...."; ?></button>
         <button class="nav-link border border-info mr-1 active" id="nav-consult-tab" data-bs-toggle="tab"
             data-bs-target="#nav-consult" type="button" role="tab" aria-controls="nav-consult"
             aria-selected="true"><?= substr('CONSULTATION', 0, 8); ?></button>
@@ -27,7 +28,8 @@ input {
         <button class="nav-link border border-info mr-1" id="nav-diag-tab" data-bs-toggle="tab"
             data-bs-target="#nav-diag" type="button" role="tab" aria-controls="nav-diag"
             aria-selected="false"><?= substr('DIAGNOSTICS', 0, 8); ?></button>
-        <button class="nav-link border border-info mr-1" id="nav-med-tab" data-bs-toggle="tab" data-bs-target="#nav-med"  type="button" role="tab" aria-controls="nav-med"
+        <button class="nav-link border border-info mr-1" id="nav-med-tab" data-bs-toggle="tab" data-bs-target="#nav-med"
+            type="button" role="tab" aria-controls="nav-med"
             aria-selected="false"><?= substr('MEDICAMENTS', 0, 8); ?></button>
         <button class="nav-link border border-info mr-1" id="nav-consum-tab" data-bs-toggle="tab"
             data-bs-target="#nav-consum" type="button" role="tab" aria-controls="nav-consum"
@@ -44,6 +46,7 @@ input {
         <button class="nav-link border border-info mr-1" id="nav-sec-diag-tab" data-bs-toggle="tab"
             data-bs-target="#nav-sec-diag" type="button" role="tab" aria-controls="nav-sec-diag"
             aria-selected="false"><?= substr('2nd DIAG  FOUNDATION', 0, 10) . "...."; ?></button>
+
         <!-- <button class="nav-link border border-info mr-1" id="nav-ncds-followup-tab" data-bs-toggle="tab" data-bs-target="#nav-ncds-followup" type="button" role="tab" aria-controls="nav-ncds-followup" aria-selected="false"><?= substr('NCDs Followup', 0, 15); ?></button> -->
     </div>
 
@@ -81,18 +84,22 @@ input {
         <form id="orderExamForm" class="">
             <div class="row">
                 <fieldset class="col-5 m-3 d-flex">
-                <legend>Lab Exams</legend>
-                <input class=" form-control border border-success" type="text" id="searchExams"
-                    placeholder="Search Exams..." autocomplete="off" onkeyup="fetchExam(this.value,<?= $insu_id ?>)">
-                <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
+                    <legend>Lab Exams</legend>
+                    <input class=" form-control border border-success" type="text" id="searchExams"
+                        placeholder="Search Exams..." autocomplete="off"
+                        onkeyup="fetchExam(this.value,<?= $insu_id ?>)">
+                    <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
                 </fieldset>
                 <fieldset class="m-3 col-6 d-flex">
                     <legend>Rapid Exams</legend>
 
-                <input class=" form-control border border-success" type="text" id="searchRapidExams" placeholder="Search Exams..." autocomplete="off" onkeyup="fetchRapidExam(this.value,<?= $insu_id ?>)">
-                <!-- input for rapid result -->
-                    <input class=" form-control border border-success mx-3" type="text" id="rapidResult" placeholder="Rapid Result..." autocomplete="off">
-                <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
+                    <input class=" form-control border border-success" type="text" id="searchRapidExams"
+                        placeholder="Search Exams..." autocomplete="off"
+                        onkeyup="fetchRapidExam(this.value,<?= $insu_id ?>)">
+                    <!-- input for rapid result -->
+                    <input class=" form-control border border-success mx-3" type="text" id="rapidResult"
+                        placeholder="Rapid Result..." autocomplete="off">
+                    <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
                 </fieldset>
             </div>
             <div id="searchResultsExams" class="suggestions-box"></div>
@@ -116,39 +123,39 @@ input {
     <div class="tab-pane fade mx-2 m-3" id="nav-diag" role="tabpanel" aria-labelledby="nav-diag-tab">
         <form id="orderDiagForm">
             <?php
-            if ($service == 1 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date,'patient_id')):
+            if ($service == 1 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 2 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [8, 9, 20, 2, 3, 11, 12, 5, 18], $date,'patient_id')):
+            elseif ($service == 2 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [8, 9, 20, 2, 3, 11, 12, 5, 18], $date, 'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 3 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date,'patient_id')):
+            elseif ($service == 3 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 4 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date,'patient_id')):
+            elseif ($service == 4 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 5 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date,'patient_id')):
+            elseif ($service == 5 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 6 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date,'patient_id')):
+            elseif ($service == 6 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 7 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 2,1, 8], $date,'patient_id')):
+            elseif ($service == 7 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 2, 1, 8], $date, 'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 8 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date,'patient_id')):
+            elseif ($service == 8 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 9 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date,'patient_id')):
+            elseif ($service == 9 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 10 && getClientPlaint($link, $code, 'ncds', 'vitael_id', [18], $date,'client_id')):
+            elseif ($service == 10 && getClientPlaint($link, $code, 'ncds', 'vitael_id', [18], $date, 'client_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 11 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date,'patient_id')):
+            elseif ($service == 11 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 13 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date,'patient_id')):
+            elseif ($service == 13 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 14 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date,'patient_id')):
+            elseif ($service == 14 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 15 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date,'patient_id')):
+            elseif ($service == 15 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
                 displayDiagnosticForm($code, $date);
             ?>
 
             <?php
             else:
-                echo '<div class="alert alert-danger">'.$date.' You cannot add diagnostics to this patient. Please check the patient\'s complaints.</div>';
+                echo '<div class="alert alert-danger">' . $date . ' You cannot add diagnostics to this patient. Please check the patient\'s complaints.</div>';
             endif;
             ?>
         </form>
@@ -156,7 +163,7 @@ input {
     <!-- in the belloa div let it be scrollable -->
 
     <div class="tab-pane fade mx-2 m-3" id="nav-med" role="tabpanel" aria-labelledby="nav-med-tab"
-     style="max-height: 200px; overflow-y: auto;">
+        style="max-height: 200px; overflow-y: auto;">
 
         <form id="orderDrugForm">
             <div class="d-flex">
@@ -311,6 +318,140 @@ input {
             <input type="hidden" name="rhie_status" value="0" readonly>
         </form>
     </div>
+    <!-- vital signs -->
+    <div class="tab-pane fade mx-1 my-2" id="nav-vital-sign" role="tabpanel" aria-labelledby="nav-vital-sign-tab">
+        <form id="vitalSignsForm">
+
+            <div class="row g-2" id="vitals-container">
+
+                <!-- Height -->
+                <div class="col-6 col-md-2">
+                    <div class="card p-2 shadow-sm">
+                        <label class="form-label small mb-1">Height (cm)</label>
+                        <input type="number" id="vital-height" data-vital-id="2"
+                            class="form-control form-control-sm vital-input text-center">
+                    </div>
+                </div>
+
+                <!-- Weight -->
+                <div class="col-6 col-md-2">
+                    <div class="card p-2 shadow-sm">
+                        <label class="form-label small mb-1">Weight (kg)</label>
+                        <input type="number" id="vital-weight" data-vital-id="3"
+                            class="form-control form-control-sm vital-input text-center">
+                    </div>
+                </div>
+
+                <!-- BMI -->
+                <div class="col-6 col-md-2">
+                    <div class="card p-2 shadow-sm">
+                        <label class="form-label small mb-1">BMI</label>
+                        <input type="text" id="vital-bmi" data-vital-id="1"
+                            class="form-control form-control-sm text-center" readonly>
+                    </div>
+                </div>
+
+                <!-- MUAC -->
+                <div class="col-6 col-md-2">
+                    <div class="card p-2 shadow-sm">
+                        <label class="form-label small mb-1">MUAC</label>
+                        <input type="number" id="vital-muac" data-vital-id="27"
+                            class="form-control form-control-sm vital-input text-center">
+                    </div>
+                </div>
+
+                <!-- Pain -->
+                <div class="col-6 col-md-2">
+                    <div class="card p-2 shadow-sm">
+                        <label class="form-label small mb-1">Pain</label>
+                        <input type="number" id="vital-pain" data-vital-id="28"
+                            class="form-control form-control-sm vital-input text-center">
+                    </div>
+                </div>
+
+                <!-- Temperature -->
+                <div class="col-6 col-md-2">
+                    <div class="card p-2 shadow-sm">
+                        <label class="form-label small mb-1">Temp (°C)</label>
+                        <input type="number" id="vital-temp" data-vital-id="29"
+                            class="form-control form-control-sm vital-input text-center">
+                    </div>
+                </div>
+
+                <!-- Oxygen -->
+                <div class="col-6 col-md-2">
+                    <div class="card p-2 shadow-sm">
+                        <label class="form-label small mb-1">Oxygen (%)</label>
+                        <input type="number" id="vital-oxygen" data-vital-id="20"
+                            class="form-control form-control-sm vital-input text-center">
+                    </div>
+                </div>
+
+                <!-- Systolic -->
+                <div class="col-6 col-md-2">
+                    <div class="card p-2 shadow-sm">
+                        <label class="form-label small mb-1">Sys</label>
+                        <input type="number" id="vital-systolic" data-vital-id="11"
+                            class="form-control form-control-sm vital-input text-center">
+                    </div>
+                </div>
+
+                <!-- Diastolic -->
+                <div class="col-6 col-md-2">
+                    <div class="card p-2 shadow-sm">
+                        <label class="form-label small mb-1">Dia</label>
+                        <input type="number" id="vital-diastolic" data-vital-id="12"
+                            class="form-control form-control-sm vital-input text-center">
+                    </div>
+                </div>
+
+                <!-- Heart Rate -->
+                <div class="col-6 col-md-2">
+                    <div class="card p-2 shadow-sm">
+                        <label class="form-label small mb-1">Heart Rate</label>
+                        <input type="number" id="vital-heart" data-vital-id="30"
+                            class="form-control form-control-sm vital-input text-center">
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Action Buttons -->
+            <!-- <div class="mt-3 d-flex gap-2"> -->
+            <button type="button" id="view-vitals-btn" class="btn btn-sm btn-outline-success" data-bs-toggle="modal"
+                data-bs-target="#vitalsModal">View All Vitals</button>
+            <!-- </div> -->
+
+            <!-- Hidden fields -->
+            <input type="hidden" name="patient_id" id="vital-patient-id" value="<?= $code ?>">
+            <input type="hidden" name="user_id" value="<?= $_SESSION['user_id'] ?? '' ?>">
+            <input type="hidden" name="service" value="5">
+            <input type="hidden" name="date" value="<?= $date ?>">
+
+            <p id="vital-status" class="mt-1"></p>
+        </form>
+    </div>
+
+    <!-- Modal for viewing all vitals -->
+    <div class="modal fade" id="vitalsModal" tabindex="-1" aria-labelledby="vitalsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-xl">
+
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="vitalsModalLabel">All Vitals for the Day</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-2" aria-label="Close">
+                    <table class="table table-sm table-striped">
+                        <thead></thead> <!-- header dynamically generated -->
+                        <tbody id="all-vitals-body"></tbody> <!-- rows dynamically generated -->
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
     <div class="tab-pane fade mx-2 m-3" id="nav-ncds-followup" role="tabpanel" aria-labelledby="nav-ncds-followup-tab">
         <!-- call form from app/views ncds_form.php -->
         <?php include_once(__DIR__ . '/../views/ncds_form.php'); ?>
@@ -322,20 +463,20 @@ input {
 function displayDiagnosticForm($code, $date)
 {
 ?>
-    <div class="d-flex">
-        <input class="col-5 form-control border border-success" type="text" id="searchDiag"
-            placeholder="Search diagnostic..." autocomplete="off" onkeyup="fetchDiag(this.value)">
-        <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
-    </div>
-    <div id="searchResultsDiag" class="suggestions-box"></div>
-    <input type="hidden" name="client_id" value="<?= $code ?>">
-    <input type="hidden" name="diag_id" id="diagid" readonly>
-    <input type="hidden" name="diag_id_sec" value="0" readonly>
-    <input type="hidden" name="date" value="<?= $date ?>">
-    <input type="hidden" name="ref" value="none" readonly>
-    <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
-    <input type="hidden" name="online" value="0" readonly>
-    <input type="hidden" name="rhie_status" value="0" readonly>
+<div class="d-flex">
+    <input class="col-5 form-control border border-success" type="text" id="searchDiag"
+        placeholder="Search diagnostic..." autocomplete="off" onkeyup="fetchDiag(this.value)">
+    <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
+</div>
+<div id="searchResultsDiag" class="suggestions-box"></div>
+<input type="hidden" name="client_id" value="<?= $code ?>">
+<input type="hidden" name="diag_id" id="diagid" readonly>
+<input type="hidden" name="diag_id_sec" value="0" readonly>
+<input type="hidden" name="date" value="<?= $date ?>">
+<input type="hidden" name="ref" value="none" readonly>
+<input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
+<input type="hidden" name="online" value="0" readonly>
+<input type="hidden" name="rhie_status" value="0" readonly>
 <?php
 }
 ?>
