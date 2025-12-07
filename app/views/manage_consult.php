@@ -107,18 +107,18 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
                 <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
             </fieldset>
             <div id="searchResultsRapidExams" class="suggestions-box"></div>
-            <input type="text" name="client_id" value="<?= $code ?>">
-            <input type="text" name="item" id="rapid_act_id" readonly>
-            <input type="text" name="type" value="laboratoire" readonly>
-            <input type="text" name="unityp" id="priceRapidExam" readonly>
-            <input type="text" name="service" value="<?= $_GET['service'] ?>">
-            <input type="text" name="period" value="<?php echo $period; ?>">
-            <input type="text" name="date" value="<?= $date ?>">
-            <input type="text" name="status" value="finished" readonly>
-            <input type="text" name="insured" id="rapid_insured_exam" readonly>
-            <input type="text" name="quantity" value="1" readonly>
-            <input type="text" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
-            <input type="text" id="insu" value="<?php echo $insu; ?>" />
+            <input type="hidden" name="client_id" value="<?= $code ?>">
+            <input type="hidden" name="item" id="rapid_act_id" readonly>
+            <input type="hidden" name="type" value="laboratoire" readonly>
+            <input type="hidden" name="unityp" id="priceRapidExam" readonly>
+            <input type="hidden" name="service" value="<?= $_GET['service'] ?>">
+            <input type="hidden" name="period" value="<?php echo $period; ?>">
+            <input type="hidden" name="date" value="<?= $date ?>">
+            <input type="hidden" name="status" value="finished" readonly>
+            <input type="hidden" name="insured" id="rapid_insured_exam" readonly>
+            <input type="hidden" name="quantity" value="1" readonly>
+            <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
+            <input type="hidden" id="insu" value="<?php echo $insu; ?>" />
         </form>
     </div>
 

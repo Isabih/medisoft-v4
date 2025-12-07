@@ -25,7 +25,7 @@ class RapidTestModel
   // Check if order exists
   public function orderExists($client_id, $item, $date)
   {
-    $sql = "SELECT id FROM orders WHERE client_id = :client_id AND item = :item AND date = :date LIMIT 1";
+    $sql = "SELECT order_id FROM orders WHERE client_id = :client_id AND item = :item AND date = :date LIMIT 1";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([':client_id' => $client_id, ':item' => $item, ':date' => $date]);
     return $stmt->fetch(PDO::FETCH_ASSOC);

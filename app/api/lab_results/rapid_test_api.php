@@ -48,7 +48,7 @@ try {
         'date'        => $data['date'],
         'status'      => $data['status'] ?? 'pending',
         'insured'     => $data['insured'] ?? 0,
-        'user'        => $data['user'],
+        'user'        => $data['user'] ?? $_SESSION['user_id'],
         'rapidResult' => $data['rapidResult'] ?? ''
     ]);
 
