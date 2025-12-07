@@ -141,9 +141,14 @@ function ancSave(resource, data, cb){
 }
 
 function ancDelete(resource, id, cb){
+  console.log('Delete request:', resource, id);
   $.post(ANC_API_BASE + '?action=delete&resource=' + encodeURIComponent(resource), {id}, function(resp){
+    console.log('Delete response:', resp);
     if(resp.status==='success'){ cb(null, resp.data); } else { cb(resp.message || 'Error'); }
-  }, 'json').fail(function(xhr){ cb(xhr.responseText || 'Request failed'); });
+  }, 'json').fail(function(xhr){ 
+    console.error('Delete error:', xhr.responseText);
+    cb(xhr.responseText || 'Request failed'); 
+  });
 }
 
 function ancBindForm(formId, resource, extraProvider) {
@@ -253,12 +258,14 @@ function ancRenderRows($tbody, rows, cols, pk, resource, formId){
     $tbody.append('<tr><td colspan="'+(cols.length+1)+'"><em>No records</em></td></tr>');
     return;
   }
-  rows.forEach(r => {
-    const tds = cols.map(c => `<td>${(r[c] ?? '')}</td>`).join('');
+  rows.forEach((r, index) => {
+    // Skip first column (ID) and use index+1 instead
+    const tds = cols.slice(1).map(c => `<td>${(r[c] ?? '')}</td>`).join('');
+    const indexTd = `<td>${index + 1}</td>`;
     const viewBtn = `<button class="btn btn-sm btn-outline-info me-1" data-view="${r[pk]}" title="View"><i class="fas fa-eye"></i></button>`;
     const editBtn = `<button class="btn btn-sm btn-outline-primary me-1" data-edit="${r[pk]}" title="Edit"><i class="fas fa-edit"></i></button>`;
     const delBtn = `<button class="btn btn-sm btn-outline-danger" data-del="${r[pk]}" title="Delete"><i class="fas fa-trash"></i></button>`;
-    $tbody.append(`<tr>${tds}<td class="text-end">${viewBtn}${editBtn}${delBtn}</td></tr>`);
+    $tbody.append(`<tr>${indexTd}${tds}<td class="text-end">${viewBtn}${editBtn}${delBtn}</td></tr>`);
   });
   $tbody.find('button[data-view]').on('click', function(){
     const id = parseInt(this.getAttribute('data-view'),10);
@@ -288,13 +295,35 @@ function ancRenderRows($tbody, rows, cols, pk, resource, formId){
       }
     }
   });
-  $tbody.find('button[data-del]').on('click', function(){
+  $tbody.find('button[data-del]').on('click', function(e){
+    e.preventDefault();
+    e.stopPropagation();
     const id = parseInt(this.getAttribute('data-del'),10);
-    if(confirm('Delete this record?')){
-      ancDelete(resource, id, function(err){
-        if(err){ alert(err); return; }
-        $('.anc-refresh').click();
-      });
+    console.log('Delete button clicked, id:', id);
+    console.log('typeof confirm:', typeof window.confirm);
+    
+    // Use Bootstrap modal instead of confirm
+    if(typeof window.confirm === 'function') {
+      const userConfirmed = window.confirm('Are you sure you want to delete this record? This action cannot be undone.');
+      console.log('User confirmation result:', userConfirmed);
+      if(userConfirmed){
+        console.log('User confirmed delete');
+        ancDelete(resource, id, function(err){
+          if(err){ 
+            console.error('Delete failed:', err);
+            alert('Delete failed: ' + err); 
+            return; 
+          }
+          console.log('Delete successful, refreshing...');
+          alert('Record deleted successfully!');
+          $('.anc-refresh').click();
+        });
+      } else {
+        console.log('User cancelled delete');
+      }
+    } else {
+      console.error('window.confirm is not available');
+      alert('Delete functionality is not available');
     }
   });
 }

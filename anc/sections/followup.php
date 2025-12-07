@@ -94,12 +94,49 @@ $ultrasoundStmt->execute([$patient_id]);
 $ultrasoundOrder = $ultrasoundStmt->fetch(PDO::FETCH_ASSOC);
 $hasUltrasoundOrder = $ultrasoundOrder && stripos($ultrasoundOrder['act'], 'Obstetric ultrasound by midwife') !== false;
 
-// Check ANC consultation for risk status
-$riskSql = "SELECT is_risky FROM anc_consultation WHERE patient_id = ? ORDER BY anc_consultation_id DESC LIMIT 1";
+// Check ANC consultation for risk status and get risk factors from general info
+$riskSql = "SELECT c.is_risky, c.anc_consultation_id,
+    g.surgical_cervical_trauma, g.kidney_history, g.diabetes_history, 
+    g.lung_disease_history, g.medical_allergies, g.hypertension_history,
+    g.mental_illness, g.heart_disease_history, g.hiv_test, g.sti_screening
+    FROM anc_consultation c
+    LEFT JOIN anc_general_info g ON c.anc_consultation_id = g.consultation_id
+    WHERE c.patient_id = ? 
+    ORDER BY c.anc_consultation_id DESC LIMIT 1";
 $riskStmt = $pdo->prepare($riskSql);
 $riskStmt->execute([$patient_id]);
 $riskData = $riskStmt->fetch(PDO::FETCH_ASSOC);
 $isRiskyFromConsultation = $riskData ? ($riskData['is_risky'] == 1 ? 'Yes' : 'No') : '';
+
+// Build risk factors list
+$riskFactors = [];
+if ($riskData) {
+    $riskMap = [
+        'surgical_cervical_trauma' => 'Surgical history or cervical trauma',
+        'kidney_history' => 'History of kidney problems',
+        'diabetes_history' => 'History of Diabetes',
+        'lung_disease_history' => 'Lung disease history',
+        'medical_allergies' => 'Medical allergies',
+        'hypertension_history' => 'History/current hypertension',
+        'mental_illness' => 'Mental illness',
+        'heart_disease_history' => 'History of heart disease'
+    ];
+    
+    foreach ($riskMap as $field => $label) {
+        if (isset($riskData[$field]) && $riskData[$field] === 'Yes') {
+            $riskFactors[] = $label;
+        }
+    }
+    
+    if (isset($riskData['hiv_test']) && $riskData['hiv_test'] === 'Positive') {
+        $riskFactors[] = 'HIV Test is Positive';
+    }
+    
+    if (isset($riskData['sti_screening']) && $riskData['sti_screening'] === 'Positive') {
+        $riskFactors[] = 'STI Screening is Positive';
+    }
+}
+$riskFactorsJson = json_encode($riskFactors);
 
 ?>
 
@@ -117,7 +154,7 @@ $isRiskyFromConsultation = $riskData ? ($riskData['is_risky'] == 1 ? 'Yes' : 'No
             <table class="table table-sm table-striped">
                 <thead>
                     <tr>
-                        <th>#</th>
+                        <th>No.</th>
                         <th>Visit Type</th>
                         <th>Visit</th>
                         <th>Date</th>
@@ -197,12 +234,24 @@ $isRiskyFromConsultation = $riskData ? ($riskData['is_risky'] == 1 ? 'Yes' : 'No
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Is pregnancy risky?&nbsp;<font color=red>*</font></label>
-                    <select name="is_risky" id="is_risky_auto" class="form-control" readonly>
+                    <select name="is_risky" id="is_risky_auto" class="form-control" required>
                         <option value="">-- Assessing --</option>
                         <option value="Yes" <?= $isRiskyFromConsultation === 'Yes' ? 'selected' : '' ?>>Yes</option>
                         <option value="No" <?= $isRiskyFromConsultation === 'No' ? 'selected' : '' ?>>No</option>
                     </select>
                 </div>
+                <?php if ($isRiskyFromConsultation === 'Yes' && !empty($riskFactors)): ?>
+                <div class="col-md-12">
+                    <div class="alert alert-warning mt-3">
+                        <strong><i class="fas fa-exclamation-triangle"></i> HIGH-RISK pregnancy detected from consultation. Risk factors:</strong>
+                        <ul class="mb-0 mt-2">
+                            <?php foreach ($riskFactors as $factor): ?>
+                                <li><?= htmlspecialchars($factor) ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                </div>
+                <?php endif; ?>
             </div>
 
             <div class="form-section-title mt-3">Ultrasound</div>
@@ -223,7 +272,7 @@ $isRiskyFromConsultation = $riskData ? ($riskData['is_risky'] == 1 ? 'Yes' : 'No
                 <div class="col-md-6">
                     <label class="form-label">Pregnancy Week(s)</label>
                     <input type="text" name="us_pregnancy_weeks_day" id="pregnancy_weeks_day" class="form-control"
-                        readonly>
+                        readonly required>
                 </div>
 
                 <div class="col-md-6">
@@ -235,10 +284,10 @@ $isRiskyFromConsultation = $riskData ? ($riskData['is_risky'] == 1 ? 'Yes' : 'No
                 <!-- Ultrasound -->
                 <div class="col-md-6">
                     <label class="form-label">Ultrasound</label>
-                    <select name="us_ultrasound" id="ultrasound" class="form-control" required <?= !$hasUltrasoundOrder ? 'disabled' : '' ?> onchange="toggleUltrasoundSection()">
+                    <select name="us_ultrasound" id="ultrasound" class="form-control" required onchange="toggleUltrasoundSection()">
                         <option value="">Select</option>
                         <option value="Yes" <?= $hasUltrasoundOrder ? 'selected' : '' ?>>Yes</option>
-                        <option value="No" <?= !$hasUltrasoundOrder ? 'selected' : '' ?>>No</option>
+                        <option value="No">No</option>
                     </select>
                 </div>
             </div>
@@ -396,7 +445,7 @@ $isRiskyFromConsultation = $riskData ? ($riskData['is_risky'] == 1 ? 'Yes' : 'No
                     <label class="form-label">Fetal Presentation&nbsp;<font color=red>*</font></label>
                     <select name="vt_fetal_presentation" class="form-control">
                         <option></option>
-                        <option>N/A</option>
+                        <option>Unknown</option>
                         <option>Cephalic</option>
                         <option>Breech</option>
                         <option>Transverse</option>
@@ -528,9 +577,6 @@ $isRiskyFromConsultation = $riskData ? ($riskData['is_risky'] == 1 ? 'Yes' : 'No
             </div>
 
             <div class="form-section-title mt-3">Preventive Measures & Health Education</div>
-            <div id="risk-assessment-alert" class="alert" style="display:none;">
-                <strong>Risk Assessment:</strong> <span id="risk-message"></span>
-            </div>
             <?php
             // Check for mosquito net
             $mosquitoNetSql = "SELECT orders.item, orders.date, c.name_consommable 
@@ -587,8 +633,11 @@ $isRiskyFromConsultation = $riskData ? ($riskData['is_risky'] == 1 ? 'Yes' : 'No
                 ];
                 
                 foreach ($yn_fields as $field => $default_value) {
+                    $hasProvided = ($default_value === 'Yes');
                     echo '<div class="col-md-4">';
-                    echo '<label class="form-label">' . ucwords(str_replace('_', ' ', $field)) . '</label>';
+                    echo '<label class="form-label">' . ucwords(str_replace('_', ' ', $field));
+                    if ($hasProvided) echo ' <span class="badge bg-success">Provided</span>';
+                    echo '</label>';
                     echo '<select name="pe_' . $field . '" class="form-control">';
                     echo '<option value="">-- Select --</option>';
                     echo '<option value="No"' . ($default_value === 'No' ? ' selected' : '') . '>No</option>';
@@ -986,62 +1035,92 @@ $isRiskyFromConsultation = $riskData ? ($riskData['is_risky'] == 1 ? 'Yes' : 'No
     </div>
 </div>
 <script>
-document.addEventListener("DOMContentLoaded", function() {
-
+// Make functions global so they can be called from other scripts
+window.calculateBMI = function() {
     const heightInput = document.getElementById("height_cm");
     const weightInput = document.getElementById("weight_kg");
     const bmiInput = document.getElementById("anc_bmi");
     const bmiStatusInput = document.getElementById("bmi_status");
+    
+    if (!heightInput || !weightInput || !bmiInput || !bmiStatusInput) return;
+    
+    const height = parseFloat(heightInput.value);
+    const weight = parseFloat(weightInput.value);
+
+    if (!isNaN(height) && height > 0 && !isNaN(weight) && weight > 0) {
+        const bmi = weight / Math.pow(height / 100, 2);
+        bmiInput.value = bmi.toFixed(1);
+
+        bmiStatusInput.value =
+            bmi < 18.5 ? "Underweight" :
+            bmi < 25 ? "Normal" :
+            bmi < 30 ? "Overweight" :
+            "Obese";
+    }
+};
+
+window.calculateBPStatus = function() {
     const bpInput = document.getElementById("bp");
     const bpStatusInput = document.getElementById("bp_status");
+    
+    if (!bpInput || !bpStatusInput) return;
+    
+    const [sys, dia] = bpInput.value.split("/").map(v => parseInt(v));
 
-    function calculateBMI() {
-        const height = parseFloat(heightInput.value);
-        const weight = parseFloat(weightInput.value);
-
-        if (!isNaN(height) && height > 0 && !isNaN(weight) && weight > 0) {
-            const bmi = weight / Math.pow(height / 100, 2);
-            bmiInput.value = bmi.toFixed(1);
-
-            bmiStatusInput.value =
-                bmi < 18.5 ? "Underweight" :
-                bmi < 25 ? "Normal" :
-                bmi < 30 ? "Overweight" :
-                "Obese";
-        }
+    if (!isNaN(sys) && !isNaN(dia)) {
+        bpStatusInput.value =
+            sys < 90 || dia < 60 ? "Low Blood Pressure" :
+            sys < 120 && dia < 80 ? "Normal" :
+            sys < 140 && dia < 90 ? "Pre-hypertension" :
+            "High Blood Pressure";
     }
+};
 
-    function calculateBPStatus() {
-        const [sys, dia] = bpInput.value.split("/").map(v => parseInt(v));
-
-        if (!isNaN(sys) && !isNaN(dia)) {
-            bpStatusInput.value =
-                sys < 90 || dia < 60 ? "Low Blood Pressure" :
-                sys < 120 && dia < 80 ? "Normal" :
-                sys < 140 && dia < 90 ? "Pre-hypertension" :
-                "High Blood Pressure";
-        }
-    }
+document.addEventListener("DOMContentLoaded", function() {
+    const heightInput = document.getElementById("height_cm");
+    const weightInput = document.getElementById("weight_kg");
+    const bpInput = document.getElementById("bp");
 
     // Listeners
-    heightInput.addEventListener("input", calculateBMI);
-    weightInput.addEventListener("input", calculateBMI);
-    bpInput.addEventListener("input", calculateBPStatus);
+    if (heightInput) heightInput.addEventListener("input", calculateBMI);
+    if (weightInput) weightInput.addEventListener("input", calculateBMI);
+    if (bpInput) bpInput.addEventListener("input", calculateBPStatus);
 
     // FORCE calculation after prefilled values load
     setTimeout(() => {
         calculateBMI();
         calculateBPStatus();
     }, 50);
-
+    
+    // Also recalculate when form becomes visible
+    const observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+            if (mutation.target.id === 'form-followup-package' && 
+                mutation.target.style.display !== 'none') {
+                setTimeout(() => {
+                    calculateBMI();
+                    calculateBPStatus();
+                }, 100);
+            }
+        });
+    });
+    
+    const formElement = document.getElementById('form-followup-package');
+    if (formElement) {
+        observer.observe(formElement, { attributes: true, attributeFilter: ['style'] });
+    }
 });
 </script>
 <script>
-function calculatePregnancyWeeks() {
+window.calculatePregnancyWeeks = function() {
     const lmpInput = document.getElementById('lmp');
     const weeksInput = document.getElementById('pregnancy_weeks_day');
 
-    if (!lmpInput.value) return;
+    if (!lmpInput || !weeksInput) return;
+    if (!lmpInput.value) {
+        weeksInput.value = "";
+        return;
+    }
 
     const lmpDate = new Date(lmpInput.value);
     const today = new Date();
@@ -1057,92 +1136,20 @@ function calculatePregnancyWeeks() {
     const days = diffDays % 7;
 
     weeksInput.value = `${weeks}.${days}`; // e.g., 12.3
-}
+};
 
 // Calculate on page load
-window.addEventListener('DOMContentLoaded', calculatePregnancyWeeks);
-
-// Recalculate if LMP changes
-document.getElementById('lmp').addEventListener('change', calculatePregnancyWeeks);
-</script>
-
-
-<script>
-// High-risk pregnancy assessment
-function assessPregnancyRisk() {
-    const bmi = parseFloat(document.getElementById('anc_bmi')?.value || 0);
-    const systolic = parseInt('<?= $systolic ?>' || 0);
-    const diastolic = parseInt('<?= $diastolic ?>' || 0);
-    
-    // Check preventive measures
-    const ironFolic = document.querySelector('[name="pe_iron_folic"]')?.value === 'Yes';
-    const mebendazole = document.querySelector('[name="pe_mebendazole"]')?.value === 'Yes';
-    const utiTreatment = document.querySelector('[name="pe_uti_treatment"]')?.value === 'Yes';
-    const mms = document.querySelector('[name="pe_mms"]')?.value === 'Yes';
-    const calcium = document.querySelector('[name="pe_calcium"]')?.value === 'Yes';
-    
-    let isRisky = false;
-    let riskFactors = [];
-    
-    // BMI-based risk
-    if (bmi < 18.5 || bmi > 30) {
-        isRisky = true;
-        riskFactors.push('BMI (' + bmi + ')');
+window.addEventListener('DOMContentLoaded', function() {
+    calculatePregnancyWeeks();
+    const lmpInput = document.getElementById('lmp');
+    if (lmpInput) {
+        lmpInput.addEventListener('change', calculatePregnancyWeeks);
     }
-    
-    // Blood pressure risk
-    if (systolic >= 140 || diastolic >= 90) {
-        isRisky = true;
-        riskFactors.push('High blood pressure');
-    }
-    
-    // Preventive measures indicate risk
-    if (ironFolic || mebendazole || utiTreatment || mms || calcium) {
-        isRisky = true;
-        riskFactors.push('Preventive treatment required');
-    }
-    
-    // Update UI
-    const riskSelect = document.getElementById('is_risky_auto');
-    const alertDiv = document.getElementById('risk-assessment-alert');
-    const messageSpan = document.getElementById('risk-message');
-    
-    if (riskSelect) {
-        riskSelect.value = isRisky ? 'Yes' : 'No';
-    }
-    
-    if (alertDiv && messageSpan) {
-        if (isRisky) {
-            alertDiv.className = 'alert alert-warning';
-            alertDiv.style.display = 'block';
-            messageSpan.textContent = 'HIGH-RISK pregnancy detected. Risk factors: ' + riskFactors.join(', ');
-        } else {
-            alertDiv.className = 'alert alert-success';
-            alertDiv.style.display = 'block';
-            messageSpan.textContent = 'Normal risk pregnancy.';
-        }
-    }
-    
-
-}
-
-// Run assessment when form loads and when relevant fields change
-document.addEventListener('DOMContentLoaded', function() {
-    setTimeout(assessPregnancyRisk, 500);
-    
-    // Monitor preventive measures changes
-    const preventiveSelects = document.querySelectorAll('[name^="pe_"]');
-    preventiveSelects.forEach(select => {
-        select.addEventListener('change', assessPregnancyRisk);
-    });
-    
-    // Monitor vital signs changes
-    const vitalInputs = document.querySelectorAll('#anc_bmi, #bp');
-    vitalInputs.forEach(input => {
-        input.addEventListener('input', assessPregnancyRisk);
-    });
 });
 </script>
+
+
+
 <script>
 function toggleUltrasoundSection() {
     const ultrasoundSelect = document.getElementById('ultrasound');
@@ -1154,5 +1161,10 @@ function toggleUltrasoundSection() {
         ultrasoundSection.style.display = 'none';
     }
 }
+</script>
+<script>
+// Risk factors from consultation
+window.consultationRiskFactors = <?= $riskFactorsJson ?>;
+window.isRiskyFromConsultation = '<?= $isRiskyFromConsultation ?>';
 </script>
 <script src="../anc/js/followup.js"></script>

@@ -53,7 +53,7 @@ function loadFollowups() {
       $tb.append('<tr><td colspan="7"><em>No records</em></td></tr>');
       return;
     }
-    rows.forEach((r) => {
+    rows.forEach((r, index) => {
       const actions = `
           <div class="text-end d-flex gap-2 justify-content-end">
             <button class="btn btn-sm btn-outline-primary" data-edit="${
@@ -68,7 +68,7 @@ function loadFollowups() {
           </div>`;
       $tb.append(`
           <tr>
-            <td>${r.anc_followup_id}</td>
+            <td>${index + 1}</td>
             <td>${r.visit_type || ""}</td>
             <td>${r.visit_label || ""}</td>
             <td>${r.followup_date || ""}</td>
@@ -186,16 +186,24 @@ function editFollowupPackage(cid) {
         $f.find("[name=vt_height_cm]").val(r.height_cm || "");
         $f.find("[name=vt_weight_kg]").val(r.weight_kg || "");
         $f.find("[name=vt_anc_bmi]").val(r.bmi || "");
+        $f.find("[name=vt_bmi_status]").val(r.bmi_status || "");
         $f.find("[name=vt_muac_cm]").val(r.muac_cm || "");
         $f.find("[name=vt_rr]").val(r.rr || "");
         $f.find("[name=vt_hr]").val(r.hr || "");
         $f.find("[name=vt_bp]").val(r.bp || "");
+        $f.find("[name=vt_bp_status]").val(r.bp_status || "");
         $f.find("[name=vt_fundal_height_cm]").val(r.fundal_height_cm || "");
         $f.find("[name=vt_fetal_presentation]").val(r.fetal_presentation || "");
         $f.find("[name=vt_fetal_heartbeat_bpm]").val(
           r.fetal_heartbeat_bpm || ""
         );
         $f.find("[name=vt_fetal_movement]").val(r.fetal_movement || "");
+        
+        // Trigger calculations after loading values
+        setTimeout(() => {
+          if (typeof calculateBMI === 'function') calculateBMI();
+          if (typeof calculateBPStatus === 'function') calculateBPStatus();
+        }, 100);
       }
     }
   );
@@ -273,6 +281,13 @@ function showFollowupPackage() {
   $("#pkg-pid").text(ancGetPatientId() || "");
   $("#pkg-cid").text(ancGetConsultationId() || "");
   $f.show();
+  
+  // Auto-calculate pregnancy weeks on form open
+  setTimeout(() => {
+    calculatePregnancyWeeks();
+    if (typeof calculateBMI === 'function') calculateBMI();
+    if (typeof calculateBPStatus === 'function') calculateBPStatus();
+  }, 100);
 }
 function hideFollowupPackage() {
   $("#form-followup-package").hide();
@@ -327,6 +342,17 @@ function bindFollowupPackage() {
       pregnancy_weeks: fd.us_pregnancy_weeks_day,
       ultrasound: fd.us_ultrasound,
       ultrasound_results: fd.us_ultrasound_results,
+      preg_location: fd.us_preg_location,
+      fhr_present: fd.us_fhr_present,
+      fhr_value: fd.us_fhr_value,
+      fetuses_count: fd.us_fetuses_count,
+      fetal_presentation: fd.us_fetal_presentation,
+      placental_location: fd.us_placental_location,
+      estimated_fetal_weight: fd.us_estimated_fetal_weight,
+      crown_rump_length: fd.us_crown_rump_length,
+      afi_cm: fd.us_afi_cm,
+      est_gest_age: fd.us_est_gest_age,
+      ultrasound_edd: fd.us_ultrasound_edd,
     };
     // If weeks missing, compute from LMP as a safe fallback
     if (!us.pregnancy_weeks && us.lmp) {
@@ -349,10 +375,12 @@ function bindFollowupPackage() {
       height_cm: fd.vt_height_cm,
       weight_kg: fd.vt_weight_kg,
       bmi: fd.vt_anc_bmi,
+      bmi_status: fd.vt_bmi_status,
       muac_cm: fd.vt_muac_cm,
       rr: fd.vt_rr,
       hr: fd.vt_hr,
       bp: fd.vt_bp,
+      bp_status: fd.vt_bp_status,
       fundal_height_cm: fd.vt_fundal_height_cm,
       fetal_presentation: fd.vt_fetal_presentation,
       fetal_heartbeat_bpm: fd.vt_fetal_heartbeat_bpm,
@@ -430,29 +458,30 @@ function bindFollowupPackage() {
 
     ancSave("anc_followup", fu, function (err) {
       if (err) {
-        alert(err);
+        alert("Failed to save Follow-up data: " + err);
         return;
       }
       ancSave("anc_ultrasound", us, function (err2) {
         if (err2) {
-          alert(err2);
+          alert("Failed to save Ultrasound data: " + err2);
           return;
         }
         ancSave("anc_vitals", vt, function (err3) {
           if (err3) {
-            alert(err3);
+            alert("Failed to save Vitals data: " + err3);
             return;
           }
           ancSave("anc_lab_panel", lp, function (err4) {
             if (err4) {
-              alert(err4);
+              alert("Failed to save Lab Panel data: " + err4);
               return;
             }
             ancSave("anc_prevention_education", pe, function (err5) {
               if (err5) {
-                alert(err5);
+                alert("Failed to save Prevention & Education data: " + err5);
                 return;
               }
+              alert("Follow-up package saved successfully!");
               hideFollowupPackage();
               loadFollowups();
             });

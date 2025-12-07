@@ -151,9 +151,11 @@ if ($action === 'list') {
   ok($stmt->fetch());
 } elseif ($action === 'delete') {
   $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
+  error_log("ANC API DELETE: resource=$resource, id=$id, table=$table, pk=$pk");
   if ($id <= 0) err("id required");
   $stmt = $pdo->prepare("DELETE FROM `$table` WHERE `$pk` = ?");
   $stmt->execute([$id]);
+  error_log("ANC API DELETE SUCCESS: deleted id=$id from $table");
   ok(["deleted" => $id]);
 } elseif ($action === 'save') {
   // Accept JSON or form-data
