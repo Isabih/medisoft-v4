@@ -62,12 +62,13 @@ function ancList(resource, filters={}, cb){
 
 function ancSave(resource, data, cb){
   $.ajax({
-    url: base_url + 'app/api/anc/anc_api.php?action=save&resource=' + encodeURIComponent(resource),
+    url: ANC_API_BASE + '?action=save&resource=' + encodeURIComponent(resource),
     type: 'POST',
     data: JSON.stringify({data}),
     contentType: 'application/json',
     dataType: 'json'
   }).done(function(resp){
+    console.log('API Response:', resp);
     if(resp.status==='success'){ cb(null, resp.data); } else { 
       // Convert technical errors to user-friendly messages
       let errorMsg = resp.message || 'Error';
@@ -128,7 +129,15 @@ function ancSave(resource, data, cb){
       }
       cb(errorMsg);
     }
-  }).fail(function(xhr){ cb('Request failed. Please try again.'); });
+  }).fail(function(xhr){ 
+    console.error('API Error:', xhr.responseText);
+    try {
+      const err = JSON.parse(xhr.responseText);
+      cb(err.message || 'Request failed');
+    } catch(e) {
+      cb(xhr.responseText || 'Request failed. Please try again.');
+    }
+  });
 }
 
 function ancDelete(resource, id, cb){
@@ -238,16 +247,46 @@ function ancBindForm(formId, resource, extraProvider) {
   });
 }
 
-function ancRenderRows($tbody, rows, cols, pk, resource){
+function ancRenderRows($tbody, rows, cols, pk, resource, formId){
   $tbody.empty();
   if(!rows || !rows.length){
-    $tbody.append('<tr><td colspan="'+cols.length+'"><em>No records</em></td></tr>');
+    $tbody.append('<tr><td colspan="'+(cols.length+1)+'"><em>No records</em></td></tr>');
     return;
   }
   rows.forEach(r => {
     const tds = cols.map(c => `<td>${(r[c] ?? '')}</td>`).join('');
-    const delBtn = `<button class="btn btn-sm btn-outline-danger" data-del="${r[pk]}">Delete</button>`;
-    $tbody.append(`<tr>${tds}<td class="text-end">${delBtn}</td></tr>`);
+    const viewBtn = `<button class="btn btn-sm btn-outline-info me-1" data-view="${r[pk]}" title="View"><i class="fas fa-eye"></i></button>`;
+    const editBtn = `<button class="btn btn-sm btn-outline-primary me-1" data-edit="${r[pk]}" title="Edit"><i class="fas fa-edit"></i></button>`;
+    const delBtn = `<button class="btn btn-sm btn-outline-danger" data-del="${r[pk]}" title="Delete"><i class="fas fa-trash"></i></button>`;
+    $tbody.append(`<tr>${tds}<td class="text-end">${viewBtn}${editBtn}${delBtn}</td></tr>`);
+  });
+  $tbody.find('button[data-view]').on('click', function(){
+    const id = parseInt(this.getAttribute('data-view'),10);
+    const record = rows.find(r => r[pk] === id);
+    if(record){
+      let html = '<div class="table-responsive"><table class="table table-sm table-bordered">';
+      Object.keys(record).forEach(k => {
+        html += `<tr><th>${k.replace(/_/g,' ')}</th><td>${record[k] ?? ''}</td></tr>`;
+      });
+      html += '</table></div>';
+      const modal = $('<div class="modal fade" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">View Record</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body">'+html+'</div></div></div></div>');
+      modal.modal('show').on('hidden.bs.modal', function(){ modal.remove(); });
+    }
+  });
+  $tbody.find('button[data-edit]').on('click', function(){
+    const id = parseInt(this.getAttribute('data-edit'),10);
+    const record = rows.find(r => r[pk] === id);
+    if(record){
+      const targetFormId = formId || ('form-anc-' + resource.replace('anc_','').replace(/_/g,'-'));
+      const $form = $('#'+targetFormId);
+      if($form.length){
+        Object.keys(record).forEach(k => {
+          const $field = $form.find(`[name="${k}"]`);
+          if($field.length) $field.val(record[k]);
+        });
+        $form[0].scrollIntoView({behavior:'smooth', block:'center'});
+      }
+    }
   });
   $tbody.find('button[data-del]').on('click', function(){
     const id = parseInt(this.getAttribute('data-del'),10);

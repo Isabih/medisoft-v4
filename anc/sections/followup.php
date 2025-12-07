@@ -411,7 +411,11 @@ $isRiskyFromConsultation = $riskData ? ($riskData['is_risky'] == 1 ? 'Yes' : 'No
 
                 <div class="col-md-4">
                     <label class="form-label">Fetal movement&nbsp;<font color=red>*</font></label>
-                    <input name="vt_fetal_movement" class="form-control" required>
+                    <select name="vt_fetal_movement" class="form-control" required>
+                        <option value="">-- Select --</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                    </select>
                 </div>
             </div>
 
