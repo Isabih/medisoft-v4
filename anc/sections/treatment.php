@@ -16,9 +16,10 @@
 					<tr>
 						<th>#</th>
 						<th>Drug & Presentation</th>
+						<th>Quantity</th>
+						<th>Dosage</th>
 						<th>Practitioner</th>
 						<th>Administered</th>
-						<th>Dosage</th>
 						<th class="text-end">Actions</th>
 					</tr>
 				</thead>
@@ -34,9 +35,10 @@
 					<tr>
 						<th>#</th>
 						<th>Drug & Presentation</th>
+						<th>Quantity</th>
+						<th>Dosage</th>
 						<th>Practitioner</th>
 						<th>Administered</th>
-						<th>Dosage</th>
 						<th class="text-end">Actions</th>
 					</tr>
 				</thead>
@@ -86,8 +88,8 @@
 
 		// EXACT SAME PATTERN AS CONSUMABLES
 		const apiUrl = who === 'woman' ?
-			base_url + "app/api/get_med_woman.php" :
-			base_url + "app/api/get_med_partner.php";
+			base_url + "app/api/anc/get_med_woman.php" :
+			base_url + "app/api/anc/get_med_partner.php";
 
 		const dataParam = who === 'woman' ? {
 			patient_id: id,
@@ -121,11 +123,11 @@
                     <tr>
                         <td>${i + 1}</td>
                         <td>${row.drug_description || ""}</td>
+                        <td>${row.quantity || ""}</td>
+                        <td>${row.dosage || ""}${row.duration ? " for " + row.duration : ""}</td>
                         <td>${row.practitioner_name || "-"}</td>
                         <td>${dateStr}</td>
-                        <td>${row.dosage || ""}${row.duration ? " for " + row.duration : ""}</td>
                         <td class="text-end">
-                            <button class="btn btn-sm btn-outline-primary">View</button>
                         </td>
                     </tr>`;
 				});
@@ -141,3 +143,4 @@
 		});
 	}
 </script>
+<!-- <button class="btn btn-sm btn-outline-primary">View</button> -->

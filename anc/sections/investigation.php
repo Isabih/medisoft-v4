@@ -95,7 +95,7 @@ require_once __DIR__ . '/_common.php';
 
 		<hr />
 
-		<h6 class="form-section-title">Partner's Lab Tests (table)<?= $partner_id ?></h6>
+		<h6 class="form-section-title">Partner's Lab Tests (table) <?= $partner_id ?></h6>
 		<div class="mb-2">
 			<label class="form-check-label mx-4"><input type="checkbox" class="form-check-input"
 					id="lab-show-all-partner"> Show all visits (ignore active visit filter)</label>
@@ -174,7 +174,7 @@ require_once __DIR__ . '/_common.php';
 
 		<hr />
 
-		<h6 class="form-section-title">Woman's Rapid Tests (table)</h6>
+		<h6 class="form-section-title">Woman's Rapid Tests (table) <?= $patient_id ?></h6>
 		<div class="mb-2">
 			<label class="form-check-label mx-4"><input type="checkbox" class="form-check-input" id="rapid-show-all">
 				Show all visits (ignore active visit filter)</label>
@@ -228,7 +228,7 @@ require_once __DIR__ . '/_common.php';
 
 		<hr />
 
-		<h6 class="form-section-title">Partner's Rapid Tests (table)</h6>
+		<h6 class="form-section-title">Partner's Rapid Tests (table) <?= $partner_id ?></h6>
 		<div class="mb-2">
 			<label class="form-check-label mx-4"><input type="checkbox" class="form-check-input"
 					id="rapid-show-all-partner"> Show all visits (ignore active visit filter)</label>
@@ -330,8 +330,8 @@ require_once __DIR__ . '/_common.php';
 		$('input[name=consultation_id]').val(ancGetConsultationId() || '');
 		loadLabOrders('Woman');
 		loadLabOrders('Partner');
-		loadRapid('Woman');
-		loadRapid('Partner');
+		loadRapidTests('woman');
+		loadRapidTests('Partner');
 
 		// Reload on toggle
 		$('#lab-show-all, #lab-show-all-partner').on('change', function() {
@@ -339,8 +339,8 @@ require_once __DIR__ . '/_common.php';
 			loadLabOrders('Partner');
 		});
 		$('#rapid-show-all, #rapid-show-all-partner').on('change', function() {
-			loadRapid('Woman');
-			loadRapid('Partner');
+			loadRapidTests('Woman');
+			loadRapidTests('Partner');
 		});
 	});
 
@@ -419,12 +419,14 @@ require_once __DIR__ . '/_common.php';
 	$(function() {
 		loadLabExams('woman');
 		if (partnerId) loadLabExams('partner');
+		loadRapidTests('woman');
+		if (partnerId) loadRapidTests('partner');
 	});
 
 	function loadLabExams(who) {
 		const id = who === 'woman' ? patientId : partnerId;
 		if (!id) return;
-
+		alert(id);
 		const apiUrl = who === 'woman' ?
 			base_url + "app/api/anc/get_woman_lab_exams.php" :
 			base_url + "app/api/anc/get_partner_lab_exams.php";
@@ -462,7 +464,6 @@ require_once __DIR__ . '/_common.php';
 							<td>${dateStr}</td>
 							<td>${row.result_text || "Pending"}</td>
 							<td class="text-end">
-								<button class="btn btn-sm btn-outline-primary">View</button>
 							</td>
 						</tr>`;
 				});
@@ -476,4 +477,90 @@ require_once __DIR__ . '/_common.php';
 			}
 		});
 	}
+
+	function loadRapidTests(who) {
+		const id = who === 'woman' ? patientId : partnerId;
+		if (!id) return;
+
+		const date = new Date().toISOString().split('T')[0];
+		const service = 1; // Default service
+
+		$.ajax({
+			url: base_url + "app/api/lab_results/get_rapid_tests.php",
+			method: "GET",
+			data: {
+				client_id: id,
+				date: date,
+				service: service
+			},
+			dataType: "json",
+			success: function(response) {
+				const tableBody = who === 'woman' ? "#tbl-rapid-woman" : "#tbl-rapid-partner";
+
+				if (!Array.isArray(response) || response.length === 0) {
+					$(tableBody).html(
+						`<tr><td colspan="7" class="text-center text-muted">No rapid tests found</td></tr>`);
+					return;
+				}
+
+				let rows = "";
+				response.forEach((row, i) => {
+					const resultClass = row.result_interpretation ? 
+						(row.result_interpretation.toLowerCase().includes('positive') ? 'text-danger' : 'text-success') : 
+						'text-muted';
+					const resultText = row.result_interpretation || 'Pending';
+					
+					rows += `
+						<tr>
+							<td>${i + 1}</td>
+							<td>${row.item || ""}</td>
+							<td>${row.act || ""}</td>
+							<td><span class="${resultClass}">${resultText}</span></td>
+							<td>Rapid Test</td>
+							<td>${new Date().toLocaleString()}</td>
+							<td class="text-end">
+								<button class="btn btn-sm btn-outline-danger" onclick="deleteRapidTest(${row.order_id}, '${id}', '${date}', '${who}')">
+									Delete
+								</button>
+							</td>
+						</tr>`;
+				});
+
+				$(tableBody).html(rows);
+			},
+			error: function(xhr) {
+				const tableBody = who === 'woman' ? "#tbl-rapid-woman" : "#tbl-rapid-partner";
+				$(tableBody).html(
+					`<tr><td colspan="7" class="text-center text-danger">Failed to load rapid tests</td></tr>`);
+			}
+		});
+	}
+
+	function deleteRapidTest(orderId, clientId, date, who) {
+		if (!confirm('Are you sure you want to delete this rapid test?')) return;
+
+		$.ajax({
+			url: base_url + "app/api/lab_results/rapid_test_api.php",
+			method: "POST",
+			contentType: "application/json",
+			data: JSON.stringify({
+				action: "delete",
+				client_id: clientId,
+				exam_id: orderId,
+				date: date
+			}),
+			dataType: "json",
+			success: function(response) {
+				if (response.status === 'success') {
+					loadRapidTests(who);
+				} else {
+					alert('Failed to delete: ' + (response.message || 'Unknown error'));
+				}
+			},
+			error: function() {
+				alert('Error deleting rapid test');
+			}
+		});
+	}
 </script>
+ <!-- <button class="btn btn-sm btn-outline-primary">View</button> -->

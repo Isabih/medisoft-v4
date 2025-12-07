@@ -390,7 +390,7 @@ input {
                 <!-- Systolic -->
                 <div class="col-6 col-md-2">
                     <div class="card p-2 shadow-sm">
-                        <label class="form-label small mb-1">Sys</label>
+                        <label class="form-label small mb-1">Systolic</label>
                         <input type="number" id="vital-systolic" data-vital-id="11"
                             class="form-control form-control-sm vital-input text-center">
                     </div>
@@ -399,7 +399,7 @@ input {
                 <!-- Diastolic -->
                 <div class="col-6 col-md-2">
                     <div class="card p-2 shadow-sm">
-                        <label class="form-label small mb-1">Dia</label>
+                        <label class="form-label small mb-1">Diastolic</label>
                         <input type="number" id="vital-diastolic" data-vital-id="12"
                             class="form-control form-control-sm vital-input text-center">
                     </div>

@@ -26,7 +26,7 @@ $resources = [
   "anc_general_info" => [
     "anc_general_info",
     "anc_general_info_id",
-    ["patient_id", "consultation_id", "surgical_cervical_trauma", "kidney_history", "taking_medicines", "diabetes_history", "lung_disease_history", "medical_allergies", "allergy_spec", "hypertension_history", "alcohol_use", "mental_illness", "tobacco_use", "hiv_test", "heart_disease_history", "torch_screening", "sti_screening"]
+    ["patient_id", "consultation_id", "surgical_cervical_trauma", "kidney_history", "taking_medicines", "specify_medicines", "diabetes_history", "diabetes_medication", "diabetes_medication_specify", "lung_disease_history", "medical_allergies", "allergy_spec", "hypertension_history", "hypertension_medication", "hypertension_medication_specify", "alcohol_use", "mental_illness", "tobacco_use", "hiv_test", "heart_disease_history", "heart_disease_type", "heart_disease_med_specify", "torch_screening", "sti_screening", "is_risky"]
   ],
   "anc_previous_pregnancy" => [
     "anc_previous_pregnancy",
@@ -151,9 +151,11 @@ if ($action === 'list') {
   ok($stmt->fetch());
 } elseif ($action === 'delete') {
   $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
+  error_log("ANC API DELETE: resource=$resource, id=$id, table=$table, pk=$pk");
   if ($id <= 0) err("id required");
   $stmt = $pdo->prepare("DELETE FROM `$table` WHERE `$pk` = ?");
   $stmt->execute([$id]);
+  error_log("ANC API DELETE SUCCESS: deleted id=$id from $table");
   ok(["deleted" => $id]);
 } elseif ($action === 'save') {
   // Accept JSON or form-data
@@ -213,6 +215,7 @@ if ($action === 'list') {
     ok(["updated" => $id]);
   } else {
     // INSERT
+    error_log("ANC API INSERT: resource=$resource, filtered=" . json_encode($filtered));
     if (!isset($filtered['patient_id'])) err("patient_id required");
     // Validate required fields for each resource
     $validationErrors = [];
@@ -261,7 +264,7 @@ if ($action === 'list') {
       }
       
       // Special handling for fields that can be empty/optional
-      $optionalFields = ['tobacco_use', 'hiv_test', 'torch_screening', 'sti_screening'];
+      $optionalFields = ['tobacco_use', 'hiv_test', 'torch_screening', 'sti_screening', 'specify_medicines', 'diabetes_medication', 'diabetes_medication_specify', 'hypertension_medication', 'hypertension_medication_specify', 'heart_disease_type', 'heart_disease_med_specify', 'allergy_spec', 'is_risky'];
       foreach ($optionalFields as $field) {
         if (!isset($filtered[$field]) || $filtered[$field] === '') {
           $filtered[$field] = null;
@@ -280,6 +283,7 @@ if ($action === 'list') {
       $stmt->execute($filtered);
       $newId = (int)$pdo->lastInsertId();
     } catch (PDOException $e) {
+      error_log("ANC API INSERT ERROR: " . $e->getMessage());
       err("DB insert failed: " . $e->getMessage());
     }
     ok(["inserted" => $newId, "pk" => $pk]);
