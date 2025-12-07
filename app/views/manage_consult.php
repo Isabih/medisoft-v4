@@ -1,18 +1,19 @@
+
 <?php
 include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (district), $hc (health center)
 ?>
 <style>
-legend {
-    background-color: #EEE;
-    color: #333;
-    border: 1px solid #CCC;
-    border-radius: 5px;
-    padding: 5px 10px;
-}
+    legend {
+        background-color: #EEE;
+        color: #333;
+        border: 1px solid #CCC;
+        border-radius: 5px;
+        padding: 5px 10px;
+    }
 
-input {
-    margin: 5px;
-}
+    input {
+        margin: 5px;
+    }
 </style>
 <nav>
     <div class="nav nav-tabs mx-4" id="nav-tab" role="tablist">
@@ -28,8 +29,7 @@ input {
         <button class="nav-link border border-info mr-1" id="nav-diag-tab" data-bs-toggle="tab"
             data-bs-target="#nav-diag" type="button" role="tab" aria-controls="nav-diag"
             aria-selected="false"><?= substr('DIAGNOSTICS', 0, 8); ?></button>
-        <button class="nav-link border border-info mr-1" id="nav-med-tab" data-bs-toggle="tab" data-bs-target="#nav-med"
-            type="button" role="tab" aria-controls="nav-med"
+        <button class="nav-link border border-info mr-1" id="nav-med-tab" data-bs-toggle="tab" data-bs-target="#nav-med" type="button" role="tab" aria-controls="nav-med"
             aria-selected="false"><?= substr('MEDICAMENTS', 0, 8); ?></button>
         <button class="nav-link border border-info mr-1" id="nav-consum-tab" data-bs-toggle="tab"
             data-bs-target="#nav-consum" type="button" role="tab" aria-controls="nav-consum"
@@ -46,7 +46,6 @@ input {
         <button class="nav-link border border-info mr-1" id="nav-sec-diag-tab" data-bs-toggle="tab"
             data-bs-target="#nav-sec-diag" type="button" role="tab" aria-controls="nav-sec-diag"
             aria-selected="false"><?= substr('2nd DIAG  FOUNDATION', 0, 10) . "...."; ?></button>
-
         <!-- <button class="nav-link border border-info mr-1" id="nav-ncds-followup-tab" data-bs-toggle="tab" data-bs-target="#nav-ncds-followup" type="button" role="tab" aria-controls="nav-ncds-followup" aria-selected="false"><?= substr('NCDs Followup', 0, 15); ?></button> -->
     </div>
 
@@ -80,30 +79,15 @@ input {
         <input type="hidden" id="insu" value="<?php echo $insu; ?>" />
         <input type="hidden" id="percentage" value="<?php echo 0; ?>" />
     </div>
-    <div class="tab-pane fade mx-2 m-3" id="nav-exam" role="tabpanel" aria-labelledby="nav-exam-tab">
-        <form id="orderExamForm" class="">
-            <div class="row">
-                <fieldset class="col-5 m-3 d-flex">
-                    <legend>Lab Exams</legend>
-                    <input class=" form-control border border-success" type="text" id="searchExams"
-                        placeholder="Search Exams..." autocomplete="off"
-                        onkeyup="fetchExam(this.value,<?= $insu_id ?>)">
-                    <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
-                </fieldset>
-                <fieldset class="m-3 col-6 d-flex">
-                    <legend>Rapid Exams</legend>
-
-                    <input class=" form-control border border-success" type="text" id="searchRapidExams"
-                        placeholder="Search Exams..." autocomplete="off"
-                        onkeyup="fetchRapidExam(this.value,<?= $insu_id ?>)">
-                    <!-- input for rapid result -->
-                    <input class=" form-control border border-success mx-3" type="text" id="rapidResult"
-                        placeholder="Rapid Result..." autocomplete="off">
-                    <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
-                </fieldset>
-            </div>
+    <div class="tab-pane fade mx-2 m-3 d-flex" id="nav-exam" role="tabpanel" aria-labelledby="nav-exam-tab">
+        <form id="orderExamForm" class=" m-3 col-5">
+            <fieldset class=" d-flex">
+                <legend>Lab Exams</legend>
+                <input class=" form-control border border-success" type="text" id="searchExams"
+                    placeholder="Search Exams..." autocomplete="off" onkeyup="fetchExam(this.value,<?= $insu_id ?>)">
+                <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
+            </fieldset>
             <div id="searchResultsExams" class="suggestions-box"></div>
-            <div id="searchResultsRapidExams" class="suggestions-box"></div>
             <input type="hidden" name="client_id" value="<?= $code ?>">
             <input type="hidden" name="item" id="act_id" readonly>
             <input type="hidden" name="type" value="laboratoire" readonly>
@@ -117,7 +101,29 @@ input {
             <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
             <input type="hidden" id="insu" value="<?php echo $insu; ?>" />
         </form>
+        <form id="orderRapidExamForm" class="m-3 col-6">
+            <fieldset class=" d-flex">
+                <legend>Rapid Exams</legend>
 
+                <input class=" form-control border border-success" type="text" id="searchRapidExams" placeholder="Search Exams..." autocomplete="off" onkeyup="fetchRapidExam(this.value,<?= $insu_id ?>)">
+                <!-- input for rapid result -->
+                <input class=" form-control border border-success mx-3" type="text" name="rapidResult" id="rapidResult" placeholder="Rapid Result..." autocomplete="off">
+                <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
+            </fieldset>
+            <div id="searchResultsRapidExams" class="suggestions-box"></div>
+            <input type="hidden" name="client_id" value="<?= $code ?>">
+            <input type="hidden" name="item" id="rapid_act_id" readonly>
+            <input type="hidden" name="type" value="laboratoire" readonly>
+            <input type="hidden" name="unityp" id="priceRapidExam" readonly>
+            <input type="hidden" name="service" value="<?= $_GET['service'] ?>">
+            <input type="hidden" name="period" value="<?php echo $period; ?>">
+            <input type="hidden" name="date" value="<?= $date ?>">
+            <input type="hidden" name="status" value="finished" readonly>
+            <input type="hidden" name="insured" id="rapid_insured_exam" readonly>
+            <input type="hidden" name="quantity" value="1" readonly>
+            <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
+            <input type="hidden" id="insu" value="<?php echo $insu; ?>" />
+        </form>
     </div>
 
     <div class="tab-pane fade mx-2 m-3" id="nav-diag" role="tabpanel" aria-labelledby="nav-diag-tab">
@@ -463,20 +469,20 @@ input {
 function displayDiagnosticForm($code, $date)
 {
 ?>
-<div class="d-flex">
-    <input class="col-5 form-control border border-success" type="text" id="searchDiag"
-        placeholder="Search diagnostic..." autocomplete="off" onkeyup="fetchDiag(this.value)">
-    <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
-</div>
-<div id="searchResultsDiag" class="suggestions-box"></div>
-<input type="hidden" name="client_id" value="<?= $code ?>">
-<input type="hidden" name="diag_id" id="diagid" readonly>
-<input type="hidden" name="diag_id_sec" value="0" readonly>
-<input type="hidden" name="date" value="<?= $date ?>">
-<input type="hidden" name="ref" value="none" readonly>
-<input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
-<input type="hidden" name="online" value="0" readonly>
-<input type="hidden" name="rhie_status" value="0" readonly>
+    <div class="d-flex">
+        <input class="col-5 form-control border border-success" type="text" id="searchDiag"
+            placeholder="Search diagnostic..." autocomplete="off" onkeyup="fetchDiag(this.value)">
+        <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
+    </div>
+    <div id="searchResultsDiag" class="suggestions-box"></div>
+    <input type="hidden" name="client_id" value="<?= $code ?>">
+    <input type="hidden" name="diag_id" id="diagid" readonly>
+    <input type="hidden" name="diag_id_sec" value="0" readonly>
+    <input type="hidden" name="date" value="<?= $date ?>">
+    <input type="hidden" name="ref" value="none" readonly>
+    <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
+    <input type="hidden" name="online" value="0" readonly>
+    <input type="hidden" name="rhie_status" value="0" readonly>
 <?php
 }
 ?>
