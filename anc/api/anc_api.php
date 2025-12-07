@@ -194,7 +194,7 @@ if ($action === 'list') {
 
   // Normalize empty strings to NULL for DB columns that accept NULL (prevents ENUM '' errors)
   foreach ($filtered as $k => $v) {
-    if ($v === '') {
+    if ($v === '' || $v === '... Select ...') {
       $filtered[$k] = null;
     }
   }
@@ -280,7 +280,7 @@ if ($action === 'list') {
       // Special handling for fields that can be empty/optional
       $optionalFields = ['tobacco_use', 'hiv_test', 'torch_screening', 'sti_screening', 'specify_medicines', 'diabetes_medication', 'diabetes_medication_specify', 'hypertension_medication', 'hypertension_medication_specify', 'heart_disease_type', 'heart_disease_med_specify', 'allergy_spec', 'is_risky'];
       foreach ($optionalFields as $field) {
-        if (!isset($filtered[$field]) || $filtered[$field] === '') {
+        if (!isset($filtered[$field]) || $filtered[$field] === '' || $filtered[$field] === '... Select ...') {
           $filtered[$field] = null;
         }
       }

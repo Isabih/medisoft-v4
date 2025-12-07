@@ -137,7 +137,7 @@ $patient_id = get_patient_id();
 
         <!-- Currently on medication for diabetes -->
         <div class="col-md-6" id="diabetes_med_group" style="display:none;">
-          <label class="form-label">Are you currently on medication for diabetes? <span style="color:red;">*</span></label>
+          <label class="form-label">Are you currently on medication for diabetes?</label>
           <select name="diabetes_medication" id="diabetes_medication" class="form-control">
             <?= $yesno ?>
           </select>
@@ -803,7 +803,7 @@ $patient_id = get_patient_id();
 
   // Diabetes logic
   toggleField('diabetes_history', 'diabetes_med_group');
-  toggleField('diabetes_medication', 'diabetes_specify_group', 'Yes', true, 'diabetes_specify_label', 'Please specify diabetes medication', 'diabetes_medication_specify');
+  toggleField('diabetes_medication', 'diabetes_specify_group', 'Yes', false, 'diabetes_specify_label', 'Please specify diabetes medication', 'diabetes_medication_specify');
 
   // Allergies logic
   toggleField('medical_allergies', 'allergies_specify_group', 'Yes', true, 'allergies_specify_label', 'Specify allergies', 'allergies_specify');
