@@ -452,6 +452,7 @@ class Orders
     AND o.client_id = r.client_id " . ($date ? "AND DATE(r.date) = DATE(:date)" : "") . "
     LEFT JOIN acts a ON o.item = a.act_id 
     WHERE o.type = 'laboratoire' 
+    AND r.exam_id NOT IN(168)
     AND o.client_id = :client_id 
     AND o.deleted = 0";
 
