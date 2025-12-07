@@ -172,8 +172,8 @@ function loadConsommables(id, who) {
     if (!id) return;
 
     const apiUrl = who === 'woman' ?
-        base_url + "app/api/get_woman_consommables.php" :
-        base_url + "app/api/get_partner_consommables.php";
+        base_url + "app/api/anc/get_woman_consommables.php" :
+        base_url + "app/api/anc/get_partner_consommables.php";
 
     const dataParam = who === 'woman' ? {
         patient_id: id
@@ -209,7 +209,6 @@ function loadConsommables(id, who) {
                         <td>${row.service || ""}</td>
                         <td>${dateStr}</td>
                         <td class="text-end">
-                            <button class="btn btn-sm btn-outline-primary">View</button>
                         </td>
                     </tr>`;
             });
@@ -238,3 +237,5 @@ function ancHideConsForm(which) {
     $(sel).hide();
 }
 </script>
+
+<!-- <button class="btn btn-sm btn-outline-primary">View</button> -->

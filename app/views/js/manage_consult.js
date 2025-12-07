@@ -465,9 +465,9 @@ function insertValueExam(exam) {
 }
 function insertValueRapidExam(exam) {
   document.getElementById("searchRapidExams").value = exam.act;
-  document.getElementById("priceExam").value = exam.price;
-  document.getElementById("act_id").value = exam.act_id;
-  document.getElementById("insured_exam").value = exam.insured;
+  document.getElementById("priceRapidExam").value = exam.price;
+  document.getElementById("rapid_act_id").value = exam.act_id;
+  document.getElementById("rapid_insured_exam").value = exam.insured;
   document.getElementById("searchResultsRapidExams").style.display = "none";
 }
 function insertValueDiag(diag) {
