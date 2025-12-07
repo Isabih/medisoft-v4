@@ -1,15 +1,18 @@
 <?php
-require_once __DIR__ . '/../../link2.php';
+// app/api/anc/get_med_partner.php
+require_once __DIR__ . '/../../../link2.php';
 
 $db = new Database();
 $conn = $db->connect();
 
-if (!isset($_GET['patient_id'])) {
-    echo json_encode(["error" => "Missing patient_id"]);
+if (!isset($_GET['partner_id'])) {
+    echo json_encode(["error" => "Missing partner_id"]);
     exit;
 }
 
-$patient_id = (int) $_GET['patient_id'];
+// $patient_id = (int) $_GET['patient_id'];
+$partner_id = (int)$_GET['partner_id'];
+
 $date = isset($_GET['date']) ? $_GET['date'] : date('Y-m-d');
 
 $sql = "SELECT  
@@ -35,7 +38,7 @@ $sql = "SELECT
         ORDER BY o.date DESC";
 
 $stmt = $conn->prepare($sql);
-$stmt->execute([$patient_id, $date]);
+$stmt->execute([$partner_id, $date]);
 
 $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 

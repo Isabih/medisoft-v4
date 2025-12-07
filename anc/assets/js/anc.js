@@ -175,7 +175,7 @@ function ancDelete(resource, id, cb){
 
 function ancBindForm(formId, resource, extraProvider) {
   const $form = $('#' + formId);
-  alert(resource + ' form binding initialized.' + (extraProvider ? ' with extraProvider.' : ''));
+  // alert(resource + ' form binding initialized.' + (extraProvider ? ' with extraProvider.' : ''));
   $form.on('submit', function(e){
     e.preventDefault();
     // Block submit when no patient is selected

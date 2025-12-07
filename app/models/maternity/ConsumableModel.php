@@ -22,7 +22,7 @@ class ConsumableModel
             INNER JOIN consommables c ON c.id = o.item
             WHERE o.client_id = ?
               AND o.type = 'consommable'
-              AND o.service = 5
+              AND o.service = 5 AND o.deleted = 0
             ORDER BY o.date DESC
         ";
 

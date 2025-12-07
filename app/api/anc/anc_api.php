@@ -14,7 +14,30 @@ $resources = [
   "anc_patient_details" => [
     "anc_patient_details",
     "anc_patient_details_id",
-    ["patient_id", "upid", "religion", "marital_status", "blood_group", "phone_number", "accompanied_by_partner", "partner_name", "visit_date", "invoiced", "gravida", "abortions", "lmp_date", "edd_date"]
+    [
+      "patient_id",
+      "upid",
+      "religion",
+      "marital_status",
+      "blood_group",
+      "phone_number",
+      "accompanied_by_partner",
+      "partner_name",
+      "visit_date",
+      "invoiced",
+      "gravida",
+      "abortions",
+      "lmp_date",
+      "edd_date",
+      "pregnancy_weeks",
+      "term_deliveries",
+      "alive_children",
+      "premature_deliveries",
+      "parity_with_alive_births",
+      "months_since_last_born",
+      "number_of_abortions",
+      "age_of_last_born"
+    ]
   ],
   "anc_consultation" => [
     "anc_consultation",
@@ -94,7 +117,7 @@ $resources = [
   "anc_vaccinations" => [
     "anc_vaccinations",
     "anc_vaccination_id",
-    ["patient_id", "consultation_id", "taken_on", "vaccine", "dosage", "patient_code", "practitioner", "practitioner_name", "dispensed", "invoiced", "company"]
+    ["patient_id", "consultation_id", "taken_on", "vaccine", "dosage", "patient_code", "practitioner", "practitioner_name", "company"]
   ],
   "anc_discharge" => [
     "anc_discharge",
@@ -214,9 +237,9 @@ if ($action === 'list') {
     if (!isset($filtered['patient_id'])) err("patient_id required");
     // Validate required fields for each resource
     $validationErrors = [];
-    
+
     if ($resource === 'anc_patient_details') {
-      $required = ['visit_date' => 'Visit Date', 'gravida' => 'Gravida', 'lmp_date' => 'LMP Date', 'edd_date' => 'EDD Date'];
+      $required = ['visit_date' => 'Visit Date', 'gravida' => 'Gravida', 'lmp_date' => 'LMP Date', 'edd_date' => 'EDD Date', 'marital_status' => 'Marital Status', 'abortions' => 'Abortions', 'patient_id' => 'Patient ID', 'pregnancy_weeks' => 'Pregnancy Weeks'];
       foreach ($required as $field => $label) {
         if (!isset($filtered[$field]) || $filtered[$field] === null || $filtered[$field] === '') {
           $validationErrors[] = $label;
@@ -229,7 +252,7 @@ if ($action === 'list') {
       if (isset($filtered['accompanied_by_partner'])) $filtered['accompanied_by_partner'] = (int)$filtered['accompanied_by_partner'];
       if (isset($filtered['invoiced'])) $filtered['invoiced'] = (int)$filtered['invoiced'];
     }
-    
+
     if ($resource === 'anc_consultation') {
       $required = ['catchment_area' => 'Catchment Area', 'visit_date' => 'Visit Date'];
       foreach ($required as $field => $label) {
@@ -238,7 +261,7 @@ if ($action === 'list') {
         }
       }
     }
-    
+
     if ($resource === 'anc_general_info') {
       $required = [
         'surgical_cervical_trauma' => 'Surgical history or cervical trauma',
@@ -257,7 +280,7 @@ if ($action === 'list') {
           $validationErrors[] = $label;
         }
       }
-      
+
       // Special handling for fields that can be empty/optional
       $optionalFields = ['tobacco_use', 'hiv_test', 'torch_screening', 'sti_screening'];
       foreach ($optionalFields as $field) {
@@ -266,7 +289,7 @@ if ($action === 'list') {
         }
       }
     }
-    
+
     if (!empty($validationErrors)) {
       err("Please fill in the following required fields: " . implode(', ', $validationErrors));
     }
