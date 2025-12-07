@@ -299,32 +299,15 @@ function ancRenderRows($tbody, rows, cols, pk, resource, formId){
     e.preventDefault();
     e.stopPropagation();
     const id = parseInt(this.getAttribute('data-del'),10);
-    console.log('Delete button clicked, id:', id);
-    console.log('typeof confirm:', typeof window.confirm);
-    
-    // Use Bootstrap modal instead of confirm
-    if(typeof window.confirm === 'function') {
-      const userConfirmed = window.confirm('Are you sure you want to delete this record? This action cannot be undone.');
-      console.log('User confirmation result:', userConfirmed);
-      if(userConfirmed){
-        console.log('User confirmed delete');
-        ancDelete(resource, id, function(err){
-          if(err){ 
-            console.error('Delete failed:', err);
-            alert('Delete failed: ' + err); 
-            return; 
-          }
-          console.log('Delete successful, refreshing...');
-          alert('Record deleted successfully!');
-          $('.anc-refresh').click();
-        });
-      } else {
-        console.log('User cancelled delete');
+    if(!confirm('Are you sure you want to delete this record? This action cannot be undone.')) return;
+    ancDelete(resource, id, function(err){
+      if(err){ 
+        alert('Delete failed: ' + err); 
+        return; 
       }
-    } else {
-      console.error('window.confirm is not available');
-      alert('Delete functionality is not available');
-    }
+      alert('Record deleted successfully!');
+      $('.anc-refresh').click();
+    });
   });
 }
 
