@@ -26,7 +26,7 @@ $patient_id = get_patient_id();
   </div>
   <div class="card-body two-col">
 
-    <form id="form-anc-consultation">
+    <form id="form-anc-consultation" style="display:none;">
       <input type="hidden" name="patient_id" value="<?= (int)$patient_id ?>">
       <div class="row">
         <div class="col-md-6">
@@ -37,7 +37,7 @@ $patient_id = get_patient_id();
           <label class="form-label">Catchment Area</label>
           <select class="form-control" name="catchment_area" id="" required>
             <option value="">-- Select --</option>
-            <option value="zone">Zone</option>
+            <option value="zone" selected>Zone</option>
             <option value="hors zone">Hors Zone</option>
             <option value="hors district">Hors District</option>
           </select>
@@ -46,34 +46,28 @@ $patient_id = get_patient_id();
           <label class="form-label">Visit Date</label>
           <input type="date" class="form-control" name="visit_date" value="<?= date('Y-m-d') ?>" required>
         </div>
-        <div class="col-md-6">
-          <label class="form-label">Comment</label>
-          <textarea name="comment" class="form-control" rows="2"></textarea>
-        </div>
-      </div>
-      <div class="mt-2 d-flex gap-2">
-        <button class="btn btn-primary mx-2" type="submit">Save Consultation</button>
-        <button type="button" class="btn btn-outline-secondary" onclick="ancSetConsultationId(0)">Clear Active Visit</button>
       </div>
     </form>
 
-    <hr />
-    <div class="form-section-title">Existing Visits</div>
-    <div class="table-responsive">
-      <table class="table table-sm table-hover">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Date</th>
-            <th>Practitioner</th>
-            <th>Catchment Area</th>
-            <th>Risky</th>
-            <th class="text-end">Set Active</th>
-          </tr>
-        </thead>
-        <tbody id="tbl-consultations-body"></tbody>
-      </table>
-      <div class="small-note">Active consultation is stored in localStorage and used by all sub-forms below.</div>
+    <div id="consultation-table" style="display:none;">
+      <hr />
+      <div class="form-section-title">Existing Visits</div>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Date</th>
+              <th>Practitioner</th>
+              <th>Catchment Area</th>
+              <th>Risky</th>
+              <th class="text-end">Set Active</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-consultations-body"></tbody>
+        </table>
+        <div class="small-note">Active consultation is stored in localStorage and used by all sub-forms below.</div>
+      </div>
     </div>
   </div>
 </div>
@@ -628,7 +622,7 @@ $patient_id = get_patient_id();
       }
     });
     
-    ancBindForm('form-anc-consultation', 'anc_consultation');
+
     // ancBindForm('form-anc-general-info', 'anc_general_info');
     ancBindForm('form-anc-prev-preg', 'anc_previous_pregnancy');
     ancBindForm('form-anc-obst', 'anc_obstetrical_history');
@@ -669,7 +663,11 @@ $patient_id = get_patient_id();
       });
     });
 
-    loadConsultations();
+    // Auto-create consultation on page load
+    setTimeout(() => {
+      console.log('🔍 Checking for existing consultation for patient:', ancGetPatientId());
+      loadConsultations();
+    }, 100);
     loadObstHistory();
     loadGeneralInfo();
     loadPrevPreg();
@@ -691,25 +689,45 @@ $patient_id = get_patient_id();
         alert(err);
         return;
       }
-      const $tb = $('#tbl-consultations-body').empty();
+      
       if (!rows.length) {
-        $tb.append('<tr><td colspan="6"><em>No visits yet.</em></td></tr>');
+        // Auto-create consultation if none exists
+        const consultationData = {
+          patient_id: ancGetPatientId(),
+          practitioner_name: '<?= $_SESSION['name'] ?>',
+          catchment_area: 'zone',
+          visit_date: new Date().toISOString().split('T')[0]
+        };
+        
+        ancSave('anc_consultation', consultationData, function(err, data) {
+          if (err) {
+            console.error('Failed to create consultation:', err);
+            return;
+          }
+          // Set the new consultation as active
+          ancSetConsultationId(data.inserted);
+          $('form input[name=consultation_id]').val(data.inserted);
+          console.log('✅ Auto-created consultation ID:', data.inserted, 'for patient:', ancGetPatientId());
+        });
         return;
       }
-      const active = ancGetConsultationId();
+      
       // Remove duplicates based on consultation_id
       const uniqueRows = rows.filter((row, index, self) => 
         index === self.findIndex(r => r.anc_consultation_id === row.anc_consultation_id)
       );
-      uniqueRows.forEach((r, index) => {
-        const risky = (r.is_risky === null || r.is_risky === '') ? 'Unknown' : (parseInt(r.is_risky) ? 'Yes' : 'No');
-        const setBtn = `<button class="btn btn-sm ${r.anc_consultation_id==active?'btn-success':'btn-outline-primary'}" onclick="ancSetConsultationId(${r.anc_consultation_id}); loadConsultations();">
-        ${r.anc_consultation_id==active?'Active':'Set Active'}
-      </button>`;
-        $tb.append(`<tr><td>${index + 1}</td><td>${r.visit_date||''}</td><td>${r.practitioner_name||''}</td><td>${r.catchment_area||''}</td><td>${risky}</td><td class="text-end">${setBtn}</td></tr>`);
-      });
+      
+      let active = ancGetConsultationId();
+      
+      // If no active consultation set, auto-set the first one
+      if (!active && uniqueRows.length > 0) {
+        active = uniqueRows[0].anc_consultation_id;
+        ancSetConsultationId(active);
+        console.log('✅ Auto-activated existing consultation ID:', active, 'for patient:', ancGetPatientId());
+      }
+      
       // write consultation_id into all subforms
-      $('form input[name=consultation_id]').val(ancGetConsultationId() || '');
+      $('form input[name=consultation_id]').val(active || '');
     });
   }
 
