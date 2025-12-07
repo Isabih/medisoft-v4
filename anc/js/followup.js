@@ -699,12 +699,45 @@ document.addEventListener("DOMContentLoaded", function () {
   const fhrSelect = document.getElementById("fhr_present");
   const fhrValueSection = document.getElementById("fhr-value-section");
 
-  // Show/hide ultrasound section
+  // Show/hide ultrasound section and handle order
   ultrasoundSelect.addEventListener("change", function () {
+    const pid = ancGetPatientId();
+    const followupDate = document.getElementById("followup_date").value || new Date().toISOString().split('T')[0];
+    
     if (this.value === "Yes") {
       ultrasoundSection.style.display = "block";
+      const date = new Date(followupDate);
+      const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      const period = monthNames[date.getMonth()] + '-' + date.getFullYear();
+      
+      $.post('/hie/medisoft/anc/api/insert_order.php', {
+        client_id: pid,
+        item: 37,
+        type: 'soins',
+        quantity: 1,
+        unityp: 891,
+        status: 'finished',
+        service: 2,
+        period: period,
+        date: followupDate
+      }).done(function(response) {
+        console.log('Ultrasound order inserted:', response);
+      }).fail(function(xhr) {
+        console.error('Failed to insert ultrasound order:', xhr.responseText);
+      });
     } else {
       ultrasoundSection.style.display = "none";
+      if (this.value === "No") {
+        $.post('/hie/medisoft/anc/api/delete_order.php', {
+          client_id: pid,
+          item: 37,
+          date: followupDate
+        }).done(function(response) {
+          console.log('Ultrasound order deleted:', response);
+        }).fail(function(xhr) {
+          console.error('Failed to delete ultrasound order:', xhr.responseText);
+        });
+      }
     }
   });
 

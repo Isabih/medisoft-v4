@@ -286,14 +286,14 @@ $riskFactorsJson = json_encode($riskFactors);
                     <label class="form-label">Ultrasound</label>
                     <select name="us_ultrasound" id="ultrasound" class="form-control" required onchange="toggleUltrasoundSection()">
                         <option value="">Select</option>
-                        <option value="Yes" <?= $hasUltrasoundOrder ? 'selected' : '' ?>>Yes</option>
+                        <option value="Yes">Yes</option>
                         <option value="No">No</option>
                     </select>
                 </div>
             </div>
 
             <!-- Ultrasound Details Section -->
-            <div id="ultrasound-section" style="display: <?= $hasUltrasoundOrder ? 'block' : 'none' ?>;">
+            <div id="ultrasound-section" style="display: none;">
                 <div class="row mt-3">
                     <div class="col-md-12">
                         <label class="form-label">Ultrasound Results</label>
