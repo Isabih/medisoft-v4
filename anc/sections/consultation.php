@@ -837,131 +837,201 @@ $patient_id = get_patient_id();
       cols.forEach(col => {
         cells.push(`<td>${row[col] || ''}</td>`);
       });
-      const editBtn = `<button class="btn btn-sm btn-outline-primary" onclick="ancEditRecord('${resource}', ${row[idCol]}, '${formId}')">Edit</button>`;
-      const viewBtn = `<button class="btn btn-sm btn-outline-info" onclick="window.ancViewRecord('${resource}', ${row[idCol]})">View</button>`;
-      const deleteBtn = `<button class="btn btn-sm btn-outline-danger" onclick="window.ancDeleteRecord('${resource}', ${row[idCol]})">Delete</button>`;
+      const editBtn = `<button class="btn btn-sm btn-outline-primary" data-edit="${row[idCol]}" title="Edit"><i class="fas fa-edit"></i></button>`;
+      const viewBtn = `<button class="btn btn-sm btn-outline-info" data-view="${row[idCol]}" title="View"><i class="fas fa-eye"></i></button>`;
+      const deleteBtn = `<button class="btn btn-sm btn-outline-danger" data-del="${row[idCol]}" title="Delete"><i class="fas fa-trash"></i></button>`;
       cells.push(`<td class="text-end">${editBtn} ${viewBtn} ${deleteBtn}</td>`);
       $tbody.append(`<tr>${cells.join('')}</tr>`);
     });
+    
+    // Bind event handlers
+    $tbody.find('button[data-view]').off('click').on('click', function(){
+      const id = parseInt(this.getAttribute('data-view'),10);
+      const record = rows.find(r => r[idCol] == id);
+      if(record) {
+        console.log('Viewing record:', record);
+        showRecordDetails(resource, record);
+      }
+    });
+    
+    $tbody.find('button[data-edit]').off('click').on('click', function(){
+      const id = parseInt(this.getAttribute('data-edit'),10);
+      const record = rows.find(r => r[idCol] === id);
+      if(record) editRecord(resource, record, formId);
+    });
+    
+    $tbody.find('button[data-del]').off('click').on('click', function(){
+      const id = parseInt(this.getAttribute('data-del'),10);
+      if(confirm('Are you sure you want to delete this record? This action cannot be undone.')) {
+        deleteRecord(resource, id);
+      }
+    });
   }
 
-  // View record function with simple alert popup
-  window.ancViewRecord = function(resource, id) {
-    $.ajax({
-      url: '../anc/api/anc_api.php?action=get&resource=' + resource,
-      type: 'GET',
-      data: {id: id},
-      dataType: 'json'
-    }).done(function(resp) {
-      console.log('Response:', resp);
-      if (resp.status === 'success' && resp.data) {
-        window.showRecordWindow(resource, resp.data);
-      } else {
-        alert('Error loading record: ' + (resp.message || 'Unknown error'));
-      }
-    }).fail(function(xhr) {
-      console.error('View record error:', xhr);
-      alert('AJAX Error: ' + xhr.status + ' - ' + xhr.statusText);
-    });
-  };
-
-  // Show record details in designed popup
-  window.showRecordWindow = function(resource, data) {
+  // Show record details function
+  function showRecordDetails(resource, record) {
     const fieldLabels = {
       'surgical_cervical_trauma': 'Surgical/Cervical Trauma',
       'kidney_history': 'Kidney History',
       'taking_medicines': 'Taking Medicines',
       'specify_medicines': 'Specify Medicines',
       'diabetes_history': 'Diabetes History',
+      'diabetes_medication': 'Diabetes Medication',
+      'diabetes_medication_specify': 'Diabetes Medication Details',
       'lung_disease_history': 'Lung Disease History',
       'medical_allergies': 'Medical Allergies',
       'allergy_spec': 'Allergy Specification',
       'hypertension_history': 'Hypertension History',
+      'hypertension_medication': 'Hypertension Medication',
+      'hypertension_medication_specify': 'Hypertension Medication Details',
       'alcohol_use': 'Alcohol Use',
       'mental_illness': 'Mental Illness',
       'tobacco_use': 'Tobacco Use',
       'hiv_test': 'HIV Test',
       'heart_disease_history': 'Heart Disease History',
+      'heart_disease_type': 'Heart Disease Type',
+      'heart_disease_med_specify': 'Heart Disease Medication',
       'torch_screening': 'TORCH Screening',
       'sti_screening': 'STI Screening',
-      'is_risky': 'Is Risky'
+      'is_risky': 'Is Risky',
+      'premature_delivery': 'Premature Delivery',
+      'macrosomia': 'Macrosomia',
+      'congenital_malformation': 'Congenital Malformation',
+      'hypertension_disorders': 'Hypertension Disorders',
+      'hypertension_specific': 'Hypertension Details',
+      'previous_cs': 'Previous C/S',
+      'previous_cs_date': 'Previous C/S Date',
+      'multiple_pregnancy': 'Multiple Pregnancy',
+      'ante_post_bleeding': 'Ante/Post Bleeding',
+      'stillbirth_or_neonatal_death': 'Stillbirth/Neonatal Death',
+      'fp_before_pregnancy': 'Family Planning Before Pregnancy',
+      'fp_method': 'Family Planning Method',
+      'recurrent_pregnancy_loss': 'Recurrent Pregnancy Loss',
+      'lt_25kg_term': '< 2.5kg at Term',
+      'pregnancy_number': 'Pregnancy Number',
+      'gest_age_at_birth': 'Gestational Age at Birth',
+      'outcome': 'Outcome',
+      'birth_weight_kg': 'Birth Weight (kg)',
+      'fetuses_count': 'Number of Fetuses',
+      'child_alive_now': 'Child Alive Now',
+      'delivery_mode': 'Delivery Mode',
+      'child_death_time_months': 'Child Death Time (months)',
+      'age_risk': 'Age Risk',
+      'vaginal_bleeding': 'Vaginal Bleeding',
+      'created_at': 'Created At',
+      'updated_at': 'Updated At'
     };
     
-    const record = Array.isArray(data) ? data[0] : data;
-    let content = '<div class="container-fluid"><div class="row">';
-    
+    // Filter out unwanted fields and numeric keys
+    const filteredRecord = {};
     Object.keys(record).forEach(key => {
-      if (!isNaN(key) || key === 'patient_id' || key === 'consultation_id') return;
-      
-      const label = fieldLabels[key] || key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-      let value = record[key];
-      
-      if (value === '1' || value === 1) value = '<span class="badge badge-success">Yes</span>';
-      else if (value === '0' || value === 0) value = '<span class="badge badge-secondary">No</span>';
-      else if (!value) value = '<span class="text-muted">N/A</span>';
-      
-      content += `<div class="col-md-6 mb-3"><strong class="text-primary">${label}:</strong><br>${value}</div>`;
+      // Skip numeric keys, IDs, and system fields
+      if (!isNaN(key) || 
+          key.includes('_id') || 
+          key === 'patient_id' || 
+          key === 'consultation_id' ||
+          key === 'created_at' ||
+          key === 'updated_at') {
+        return;
+      }
+      filteredRecord[key] = record[key];
     });
     
-    content += '</div></div>';
+    let content = '<div class="table-responsive"><table class="table table-sm table-bordered">';
     
-    // Create and show popup
-    const popup = $(`
-      <div class="modal fade" id="recordViewModal" tabindex="-1">
+    Object.keys(filteredRecord).forEach(key => {
+      const label = fieldLabels[key] || key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+      let value = filteredRecord[key];
+      
+      // Format values
+      if (value === '1' || value === 1) {
+        value = '<span class="badge bg-success">Yes</span>';
+      } else if (value === '0' || value === 0) {
+        value = '<span class="badge bg-secondary">No</span>';
+      } else if (!value || value === '' || value === null) {
+        value = '<span class="text-muted">N/A</span>';
+      } else if (key.includes('date') && value) {
+        // Format dates
+        value = new Date(value).toLocaleDateString();
+      }
+      
+      content += `<tr><th style="width: 40%;">${label}</th><td>${value}</td></tr>`;
+    });
+    
+    content += '</table></div>';
+    
+    // Create and show modal
+    const modal = $(`
+      <div class="modal fade" tabindex="-1">
         <div class="modal-dialog modal-lg">
           <div class="modal-content">
-            <div class="modal-header bg-primary text-white">
-              <h5 class="modal-title"><i class="fas fa-eye"></i> Record Details</h5>
-              <button type="button" class="close text-white" onclick="$('#recordViewModal').modal('hide')">
-                <span>&times;</span>
-              </button>
+            <div class="modal-header">
+              <h5 class="modal-title">View Record Details</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body" style="max-height: 500px; overflow-y: auto;">
-              ${content}
-            </div>
+            <div class="modal-body">${content}</div>
             <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" onclick="$('#recordViewModal').modal('hide')">Close</button>
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
             </div>
           </div>
         </div>
       </div>
     `);
     
-    $('#recordViewModal').remove();
-    $('body').append(popup);
-    $('#recordViewModal').modal('show');
-    
-    $('#recordViewModal').on('hidden.bs.modal', function() {
-      $(this).remove();
-    });
-  };
-
-  // Delete record function
-  window.ancDeleteRecord = function(resource, id) {
-    if (confirm('Are you sure you want to delete this record?')) {
-      $.ajax({
-        url: '../anc/api/anc_api.php?action=delete&resource=' + resource,
-        type: 'POST',
-        data: JSON.stringify({id: id}),
-        contentType: 'application/json',
-        dataType: 'json'
-      }).done(function(resp) {
-        if (resp.status === 'success') {
-          alert('Record deleted successfully!');
-          // Reload the appropriate table
-          if (resource === 'anc_general_info') loadGeneralInfo();
-          else if (resource === 'anc_previous_pregnancy') loadPrevPreg();
-          else if (resource === 'anc_obstetrical_history') loadObstHistory();
-          else if (resource === 'anc_current_pregnancy') loadCurrentPreg();
-        } else {
-          alert(resp.message || 'Error deleting record');
-        }
-      }).fail(function(xhr) {
-        alert('Error: ' + (xhr.responseJSON?.message || 'Failed to delete'));
-      });
-    }
+    modal.modal('show').on('hidden.bs.modal', function(){ modal.remove(); });
   }
-
+  
+  // Edit record function
+  function editRecord(resource, record, formId) {
+    const $form = $('#' + formId);
+    if (!$form.length) {
+      alert('Form not found: ' + formId);
+      return;
+    }
+    
+    // Populate form fields
+    Object.keys(record).forEach(key => {
+      const $field = $form.find(`[name="${key}"]`);
+      if ($field.length) {
+        $field.val(record[key]);
+      }
+    });
+    
+    // Scroll to form
+    $form[0].scrollIntoView({behavior: 'smooth', block: 'center'});
+    
+    // Trigger change events for conditional fields
+    $form.find('select').trigger('change');
+  }
+  
+  // Delete record function
+  function deleteRecord(resource, id) {
+    ancDelete(resource, id, function(err) {
+      if (err) {
+        alert('Delete failed: ' + err);
+        return;
+      }
+      alert('Record deleted successfully!');
+      // Refresh the appropriate table
+      switch(resource) {
+        case 'anc_general_info':
+          loadGeneralInfo();
+          break;
+        case 'anc_previous_pregnancy':
+          loadPrevPreg();
+          break;
+        case 'anc_obstetrical_history':
+          loadObstHistory();
+          break;
+        case 'anc_current_pregnancy':
+          loadCurrentPreg();
+          break;
+        default:
+          $('.anc-refresh').click();
+      }
+    });
+  }
+  
   // Auto-assess risk based on form selections
   function assessRisk() {
     const riskFactors = {
@@ -1018,8 +1088,8 @@ $patient_id = get_patient_id();
     }
   }
   
-  // Add event listeners to all risk factor fields
-  document.addEventListener('DOMContentLoaded', function() {
+  // Add event listeners to all risk factor fields when document is ready
+  $(document).ready(function() {
     const riskFields = document.querySelectorAll('[name="surgical_cervical_trauma"], [name="kidney_history"], [name="diabetes_history"], [name="lung_disease_history"], [name="medical_allergies"], [name="hypertension_history"], [name="mental_illness"], [name="heart_disease_history"], [name="hiv_test"], [name="sti_screening"]');
     
     riskFields.forEach(field => {
@@ -1045,6 +1115,26 @@ $patient_id = get_patient_id();
       });
     });
   });
+</script>
+
+<style>
+.is-invalid {
+  border-color: #dc3545 !important;
+  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+}
+
+.is-invalid:focus {
+  border-color: #dc3545 !important;
+  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+}
+
+.validation-error {
+  color: #dc3545;
+  font-size: 0.875em;
+  margin-top: 0.25rem;
+}
+</style>
+
 </script>
 
 <style>
