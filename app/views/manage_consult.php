@@ -1,4 +1,3 @@
-
 <?php
 include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (district), $hc (health center)
 ?>
