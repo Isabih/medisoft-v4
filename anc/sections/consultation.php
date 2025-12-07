@@ -1,5 +1,3 @@
-
-
 <?php
 require_once __DIR__ . '/_common.php';
 require_once __DIR__ . '/../../link2.php';
@@ -10,722 +8,815 @@ $patient_id = get_patient_id();
 ?>
 <link rel="stylesheet" href="../anc/assets/css/anc.css">
 <script src="../anc/assets/js/anc.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.14.0-beta3/dist/css/bootstrap-select.min.css">
+<link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.14.0-beta3/dist/css/bootstrap-select.min.css">
 <script src="https://cdn.jsdelivr.net/npm/bootstrap-select@1.14.0-beta3/dist/js/bootstrap-select.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
 <div class="anc-guard-container"></div>
 
 <div class="card anc-card mt-2">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <span>Consultation (ANC Visit)</span>
-    <div>
-      <button class="btn btn-sm btn-light anc-refresh" onclick="loadConsultations()">Refresh</button>
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Consultation (ANC Visit)</span>
+        <div>
+            <button class="btn btn-sm btn-light anc-refresh" onclick="loadConsultations()">Refresh</button>
+        </div>
     </div>
-  </div>
-  <div class="card-body two-col">
+    <div class="card-body two-col">
 
-    <form id="form-anc-consultation">
-      <input type="hidden" name="patient_id" value="<?= (int)$patient_id ?>">
-      <div class="row">
-        <div class="col-md-6">
-          <label class="form-label">Practitioner Name</label>
-          <input type="text" class="form-control" name="practitioner_name" value="<?= $_SESSION['name'] ?>" readonly>
-        </div>
-        <div class="col-md-6">
-          <label class="form-label">Catchment Area</label>
-          <select class="form-control" name="catchment_area" id="" required>
-            <option value="">-- Select --</option>
-            <option value="zone">Zone</option>
-            <option value="hors zone">Hors Zone</option>
-            <option value="hors district">Hors District</option>
-          </select>
-        </div>
-        <div class="col-md-6">
-          <label class="form-label">Visit Date</label>
-          <input type="date" class="form-control" name="visit_date" value="<?= date('Y-m-d') ?>" required>
-        </div>
-        <div class="col-md-6">
-          <label class="form-label">Comment</label>
-          <textarea name="comment" class="form-control" rows="2"></textarea>
-        </div>
-      </div>
-      <div class="mt-2 d-flex gap-2">
-        <button class="btn btn-primary mx-2" type="submit">Save Consultation</button>
-        <button type="button" class="btn btn-outline-secondary" onclick="ancSetConsultationId(0)">Clear Active Visit</button>
-      </div>
-    </form>
+        <!-- <form id="form-anc-consultation">
+            <input type="hidden" name="patient_id" value="<?= (int)$patient_id ?>">
+            <div class="row">
+                <div class="col-md-6">
+                    <label class="form-label">Practitioner Name</label>
+                    <input type="text" class="form-control" name="practitioner_name" value="<?= $_SESSION['name'] ?>"
+                        readonly>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Catchment Area</label>
+                    <select class="form-control" name="catchment_area" id="" required>
+                        <option value="">-- Select --</option>
+                        <option value="zone">Zone</option>
+                        <option value="hors zone">Hors Zone</option>
+                        <option value="hors district">Hors District</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Visit Date</label>
+                    <input type="date" class="form-control" name="visit_date" value="<?= date('Y-m-d') ?>" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Comment</label>
+                    <textarea name="comment" class="form-control" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="mt-2 d-flex gap-2">
+                <button class="btn btn-primary mx-2" type="submit">Save Consultation</button>
+                <button type="button" class="btn btn-outline-secondary" onclick="ancSetConsultationId(0)">Clear Active
+                    Visit</button>
+            </div>
+        </form> -->
 
-    <hr />
-    <div class="form-section-title">Existing Visits</div>
-    <div class="table-responsive">
-      <table class="table table-sm table-hover">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Date</th>
-            <th>Practitioner</th>
-            <th>Catchment Area</th>
-            <th>Risky</th>
-            <th class="text-end">Set Active</th>
-          </tr>
-        </thead>
-        <tbody id="tbl-consultations-body"></tbody>
-      </table>
-      <div class="small-note">Active consultation is stored in localStorage and used by all sub-forms below.</div>
+        <hr />
+        <div class="form-section-title">Existing Visits</div>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Date</th>
+                        <th>Practitioner</th>
+                        <th>Catchment Area</th>
+                    </tr>
+                </thead>
+                <tbody id="tbl-case-body"></tbody>
+            </table>
+        </div>
+
     </div>
-  </div>
 </div>
 
 <!-- General Info -->
 <div class="card anc-card mt-3">
-  <div class="card-header" data-bs-toggle="collapse" data-bs-target="#general-info-collapse" style="cursor: pointer;">
-    General Information Of Pregnant Woman <i class="fas fa-chevron-down float-end"></i>
-  </div>
-  <div class="card-body collapse" id="general-info-collapse">
-    <form id="form-anc-general-info">
-      <input type="hidden" name="consultation_id" value="">
-      <div class="row">
-        <?php
+    <div class="card-header" data-bs-toggle="collapse" data-bs-target="#general-info-collapse" style="cursor: pointer;">
+        General Information Of Pregnant Woman <i class="fas fa-chevron-down float-end"></i>
+    </div>
+    <div class="card-body collapse" id="general-info-collapse">
+        <form id="form-anc-general-info">
+            <input type="hidden" name="consultation_id" value="">
+            <div class="row">
+                <?php
         $yesno = '<option>... Select ...</option><option>Yes</option><option>No</option>';
         ?>
-        <div class="col-md-6"><label class="form-label">Surgical history or cervical trauma or cerclage&nbsp;<font color=red>*</font></label><select name="surgical_cervical_trauma" class="form-control"><?= $yesno ?></select></div>
-        <div class="col-md-6"><label class="form-label">History of kidney problems&nbsp;<font color=red>*</font></label><select name="kidney_history" class="form-control"><?= $yesno ?></select></div>
-        <!-- Taking Medicines -->
-        <div class="col-md-6">
-          <label class="form-label">Is she currently taking medicines? <span style="color:red;">*</span></label>
-          <select name="taking_medicines" id="taking_medicines" class="form-control" required>
-            <?= $yesno ?>
-          </select>
-        </div>
+                <div class="col-md-6"><label class="form-label">Surgical history or cervical trauma or cerclage&nbsp;
+                        <font color=red>*</font>
+                    </label><select name="surgical_cervical_trauma" class="form-control"><?= $yesno ?></select></div>
+                <div class="col-md-6"><label class="form-label">History of kidney problems&nbsp;<font color=red>*</font>
+                    </label><select name="kidney_history" class="form-control"><?= $yesno ?></select></div>
+                <!-- Taking Medicines -->
+                <div class="col-md-6">
+                    <label class="form-label">Is she currently taking medicines? <span
+                            style="color:red;">*</span></label>
+                    <select name="taking_medicines" id="taking_medicines" class="form-control" required>
+                        <?= $yesno ?>
+                    </select>
+                </div>
 
-        <!-- Specify Medicines (hidden by default) -->
-        <div class="col-md-6" id="specify_medicines_group" style="display:none;">
-          <label class="form-label" id="specify_medicines_label">Specify Medicines</label>
-          <input type="text" name="specify_medicines" id="specify_medicines" class="form-control">
-        </div>
+                <!-- Specify Medicines (hidden by default) -->
+                <div class="col-md-6" id="specify_medicines_group" style="display:none;">
+                    <label class="form-label" id="specify_medicines_label">Specify Medicines</label>
+                    <input type="text" name="specify_medicines" id="specify_medicines" class="form-control">
+                </div>
 
-        <!-- History of Diabetes -->
-        <div class="col-md-6">
-          <label class="form-label">History of Diabetes <span style="color:red;">*</span></label>
-          <select name="diabetes_history" id="diabetes_history" class="form-control" required>
-            <?= $yesno ?>
-          </select>
-        </div>
+                <!-- History of Diabetes -->
+                <div class="col-md-6">
+                    <label class="form-label">History of Diabetes <span style="color:red;">*</span></label>
+                    <select name="diabetes_history" id="diabetes_history" class="form-control" required>
+                        <?= $yesno ?>
+                    </select>
+                </div>
 
-        <!-- Currently on medication for diabetes -->
-        <div class="col-md-6" id="diabetes_med_group" style="display:none;">
-          <label class="form-label">Are you currently on medication for diabetes? <span style="color:red;">*</span></label>
-          <select name="diabetes_medication" id="diabetes_medication" class="form-control">
-            <?= $yesno ?>
-          </select>
-        </div>
+                <!-- Currently on medication for diabetes -->
+                <div class="col-md-6" id="diabetes_med_group" style="display:none;">
+                    <label class="form-label">Are you currently on medication for diabetes? <span
+                            style="color:red;">*</span></label>
+                    <select name="diabetes_medication" id="diabetes_medication" class="form-control">
+                        <?= $yesno ?>
+                    </select>
+                </div>
 
-        <!-- Specify diabetes medication -->
-        <div class="col-md-6" id="diabetes_specify_group" style="display:none;">
-          <label class="form-label" id="diabetes_specify_label">Please specify diabetes medication</label>
-          <input type="text" name="diabetes_medication_specify" id="diabetes_medication_specify" class="form-control">
-        </div>
+                <!-- Specify diabetes medication -->
+                <div class="col-md-6" id="diabetes_specify_group" style="display:none;">
+                    <label class="form-label" id="diabetes_specify_label">Please specify diabetes medication</label>
+                    <input type="text" name="diabetes_medication_specify" id="diabetes_medication_specify"
+                        class="form-control">
+                </div>
 
-        <div class="col-md-6"><label class="form-label">Lung disease history&nbsp;<font color=red>*</font></label><select name="lung_disease_history" class="form-control"><?= $yesno ?></select></div>
+                <div class="col-md-6"><label class="form-label">Lung disease history&nbsp;<font color=red>*</font>
+                    </label><select name="lung_disease_history" class="form-control"><?= $yesno ?></select></div>
 
-        <!-- Any medical allergies -->
-        <div class="col-md-6">
-          <label class="form-label">Any medical allergies <span style="color:red;">*</span></label>
-          <select name="medical_allergies" id="medical_allergies" class="form-control" required>
-            <?= $yesno ?>
-          </select>
-        </div>
+                <!-- Any medical allergies -->
+                <div class="col-md-6">
+                    <label class="form-label">Any medical allergies <span style="color:red;">*</span></label>
+                    <select name="medical_allergies" id="medical_allergies" class="form-control" required>
+                        <?= $yesno ?>
+                    </select>
+                </div>
 
-        <!-- Specify allergies -->
-        <div class="col-md-6" id="allergies_specify_group" style="display:none;">
-          <label class="form-label" id="allergies_specify_label">Specify allergies</label>
-          <input type="text" name="allergy_spec" id="allergies_specify" class="form-control">
-        </div>
-
-
-        <!-- Hypertension -->
-        <div class="col-md-6">
-          <label class="form-label">History/current hypertension? <span style="color:red;">*</span></label>
-          <select name="hypertension_history" id="hypertension_history" class="form-control" required>
-            <?= $yesno ?>
-          </select>
-        </div>
-
-        <!-- On medication for hypertension -->
-        <div class="col-md-6" id="hypertension_med_group" style="display:none;">
-          <label class="form-label">Are you currently on medication for hypertension? <span style="color:red;">*</span></label>
-          <select name="hypertension_medication" id="hypertension_medication" class="form-control">
-            <?= $yesno ?>
-          </select>
-        </div>
-
-        <!-- Specify hypertension medication -->
-        <div class="col-md-6" id="hypertension_specify_group" style="display:none;">
-          <label class="form-label" id="hypertension_specify_label">Specify medication of hypertension</label>
-          <input type="text" name="hypertension_medication_specify" id="hypertension_medication_specify" class="form-control">
-        </div>
-
-        <div class="col-md-6"><label class="form-label">Does she take alcohol?&nbsp;<font color=red>*</font></label><select name="alcohol_use" class="form-control"><?= $yesno ?></select></div>
-        <div class="col-md-6"><label class="form-label">Mental illness&nbsp;<font color=red>*</font></label><select name="mental_illness" class="form-control"><?= $yesno ?></select></div>
-        <div class="col-md-6"><label class="form-label">Does she take tobacco?&nbsp;<font color=red>*</font></label><select name="tobacco_use" class="form-control"><?= $yesno ?></select></div>
-        <div class="col-md-6">
-          <label class="form-label">HIV Test&nbsp;<font color=red>*</font></label>
-          <select name="hiv_test" class="form-control">
-            <option value="">-- Select --</option>
-            <option>Negative</option>
-            <option>Positive</option>
-            <option>Unknown</option>
-          </select>
-        </div>
+                <!-- Specify allergies -->
+                <div class="col-md-6" id="allergies_specify_group" style="display:none;">
+                    <label class="form-label" id="allergies_specify_label">Specify allergies</label>
+                    <input type="text" name="allergy_spec" id="allergies_specify" class="form-control">
+                </div>
 
 
-        <!-- Heart Disease -->
-        <div class="col-md-6">
-          <label class="form-label">History of heart disease <span style="color:red;">*</span></label>
-          <select name="heart_disease_history" id="heart_disease_history" class="form-control" required>
-            <?= $yesno ?>
-          </select>
-        </div>
+                <!-- Hypertension -->
+                <div class="col-md-6">
+                    <label class="form-label">History/current hypertension? <span style="color:red;">*</span></label>
+                    <select name="hypertension_history" id="hypertension_history" class="form-control" required>
+                        <?= $yesno ?>
+                    </select>
+                </div>
 
-        <!-- Select heart disease types -->
-        <div class="col-md-6" id="heart_disease_type_group" style="display:block;">
-          <label class="form-label">Select all that apply <span style="color:red;">*</span></label>
-          <select name="heart_disease_type[]" id="heart_disease_type" class="form-control" multiple>
-              <option value="">-- Select --</option>
-            <option value="Heart Disease 1">Heart Disease 1</option>
-            <option value="Heart Disease 2">Heart Disease 2</option>
-            <option value="Heart Disease 3">Heart Disease 3</option>
-            <option value="Congenital Heart Defect">Congenital Heart Defect</option>
-            <option value="Rheumatic Heart Disease">Rheumatic Heart Disease</option>
-          </select>
+                <!-- On medication for hypertension -->
+                <div class="col-md-6" id="hypertension_med_group" style="display:none;">
+                    <label class="form-label">Are you currently on medication for hypertension? <span
+                            style="color:red;">*</span></label>
+                    <select name="hypertension_medication" id="hypertension_medication" class="form-control">
+                        <?= $yesno ?>
+                    </select>
+                </div>
 
-          <!-- Container for selected tags -->
-          <div id="selected_tags" class="d-flex flex-wrap mt-2"></div>
+                <!-- Specify hypertension medication -->
+                <div class="col-md-6" id="hypertension_specify_group" style="display:none;">
+                    <label class="form-label" id="hypertension_specify_label">Specify medication of hypertension</label>
+                    <input type="text" name="hypertension_medication_specify" id="hypertension_medication_specify"
+                        class="form-control">
+                </div>
 
-          <!-- Hidden input to submit all selected values -->
-          <input type="hidden" name="heart_disease_type[]" id="heart_disease_hidden">
-        </div>
+                <div class="col-md-6"><label class="form-label">Does she take alcohol?&nbsp;<font color=red>*</font>
+                    </label><select name="alcohol_use" class="form-control"><?= $yesno ?></select></div>
+                <div class="col-md-6"><label class="form-label">Mental illness&nbsp;<font color=red>*</font>
+                    </label><select name="mental_illness" class="form-control"><?= $yesno ?></select></div>
+                <div class="col-md-6"><label class="form-label">Does she take tobacco?&nbsp;<font color=red>*</font>
+                    </label><select name="tobacco_use" class="form-control"><?= $yesno ?></select></div>
+                <div class="col-md-6">
+                    <label class="form-label">HIV Test&nbsp;<font color=red>*</font></label>
+                    <select name="hiv_test" class="form-control">
+                        <option value="">-- Select --</option>
+                        <option>Negative</option>
+                        <option>Positive</option>
+                        <option>Unknown</option>
+                    </select>
+                </div>
 
-        <!-- Specify heart disease medication -->
-        <div class="col-md-6" id="heart_disease_med_group" style="display:none;">
-          <label class="form-label" id="heart_disease_med_label">Please specify heart disease medication</label>
-          <input type="text" name="heart_disease_med_specify" id="heart_disease_med_specify" class="form-control">
-        </div>
 
-        <div class="col-md-6">
-          <label class="form-label">TORCH Screening <span style="color:red">*</span></label>
-          <select name="torch_screening" class="form-control">
-            <option value="">-- Select --</option>
-            <option value="Yes">Yes</option>
-            <option value="No">No</option>
-          </select>
-        </div>
+                <!-- Heart Disease -->
+                <div class="col-md-6">
+                    <label class="form-label">History of heart disease <span style="color:red;">*</span></label>
+                    <select name="heart_disease_history" id="heart_disease_history" class="form-control" required>
+                        <?= $yesno ?>
+                    </select>
+                </div>
 
-        <div class="col-md-6"><label class="form-label">STI Screening&nbsp;<font color=red>*</font></label>
-          <select name="sti_screening" class="form-control">
-            <option value="">-- Select --</option>
-            <option>Negative</option>
-            <option>Positive</option>
-            <option>Not Done</option>
-            <option>Not Applicable</option>
-          </select>
-        </div>
-        <div class="col-md-6">
-          <label class="form-label">Is Risky</label>
-          <select class="form-control" name="is_risky">
-            <option value="">Unknown</option>
-            <option value="1">Yes</option>
-            <option value="0">No</option>
-          </select>
-        </div>
-      </div>
-      <button class="btn btn-primary mt-2" type="submit">Save General Info</button>
-    </form>
-  </div>
+                <!-- Select heart disease types -->
+                <div class="col-md-6" id="heart_disease_type_group" style="display:block;">
+                    <label class="form-label">Select all that apply <span style="color:red;">*</span></label>
+                    <select name="heart_disease_type[]" id="heart_disease_type" class="form-control" multiple>
+                        <option value="">-- Select --</option>
+                        <option value="Heart Disease 1">Heart Disease 1</option>
+                        <option value="Heart Disease 2">Heart Disease 2</option>
+                        <option value="Heart Disease 3">Heart Disease 3</option>
+                        <option value="Congenital Heart Defect">Congenital Heart Defect</option>
+                        <option value="Rheumatic Heart Disease">Rheumatic Heart Disease</option>
+                    </select>
+
+                    <!-- Container for selected tags -->
+                    <div id="selected_tags" class="d-flex flex-wrap mt-2"></div>
+
+                    <!-- Hidden input to submit all selected values -->
+                    <input type="hidden" name="heart_disease_type[]" id="heart_disease_hidden">
+                </div>
+
+                <!-- Specify heart disease medication -->
+                <div class="col-md-6" id="heart_disease_med_group" style="display:none;">
+                    <label class="form-label" id="heart_disease_med_label">Please specify heart disease
+                        medication</label>
+                    <input type="text" name="heart_disease_med_specify" id="heart_disease_med_specify"
+                        class="form-control">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">TORCH Screening <span style="color:red">*</span></label>
+                    <select name="torch_screening" class="form-control">
+                        <option value="">-- Select --</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6"><label class="form-label">STI Screening&nbsp;<font color=red>*</font></label>
+                    <select name="sti_screening" class="form-control">
+                        <option value="">-- Select --</option>
+                        <option>Negative</option>
+                        <option>Positive</option>
+                        <option>Not Done</option>
+                        <option>Not Applicable</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Is Risky</label>
+                    <select class="form-control" name="is_risky">
+                        <option value="">Unknown</option>
+                        <option value="1">Yes</option>
+                        <option value="0">No</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn btn-primary mt-2" type="submit">Save General Info</button>
+        </form>
+    </div>
 </div>
 
 <!-- Previous History -->
 <div class="card anc-card mt-3">
-  <div class="card-header" data-bs-toggle="collapse" data-bs-target="#clinical-consideration-collapse" style="cursor: pointer;">
-    Clinical Consideration of Pregnant Woman Consultation <i class="fas fa-chevron-down float-end"></i>
-  </div>
-  <div class="card-body collapse" id="clinical-consideration-collapse">
-    <form id="form-anc-prev-preg">
-      <input type="hidden" name="consultation_id" value="">
-      <div class="row">
-        <?php
+    <div class="card-header" data-bs-toggle="collapse" data-bs-target="#clinical-consideration-collapse"
+        style="cursor: pointer;">
+        Clinical Consideration of Pregnant Woman Consultation <i class="fas fa-chevron-down float-end"></i>
+    </div>
+    <div class="card-body collapse" id="clinical-consideration-collapse">
+        <form id="form-anc-prev-preg">
+            <input type="hidden" name="consultation_id" value="">
+            <div class="row">
+                <?php
         $yesno = '<option>... Select ...</option><option>Yes</option><option>No</option>';
         ?>
-        <div class="col-md-6"><label class="form-label">History of premature delivery&nbsp;<font color=red>*</font></label><select name="premature_delivery" class="form-control"><?= $yesno ?></select></div>
-        <div class="col-md-6"><label class="form-label">History of macrosomia (>=4kg)&nbsp;<font color=red>*</font></label><select name="macrosomia" class="form-control"><?= $yesno ?></select></div>
-        <div class="col-md-6"><label class="form-label">Congenital fetal malformation&nbsp;<font color=red>*</font></label><select name="congenital_malformation" class="form-control"><?= $yesno ?></select></div>
-        <!-- Hypertension Disorders -->
-        <div class="col-md-6">
-          <label class="form-label">Hypertension disorders <span style="color:red;">*</span></label>
-          <select name="hypertension_disorders" id="hypertension_disorders" class="form-control" required>
-            <?= $yesno ?>
-          </select>
-        </div>
+                <div class="col-md-6"><label class="form-label">History of premature delivery&nbsp;<font color=red>*
+                        </font></label><select name="premature_delivery" class="form-control"><?= $yesno ?></select>
+                </div>
+                <div class="col-md-6"><label class="form-label">History of macrosomia (>=4kg)&nbsp;<font color=red>*
+                        </font></label><select name="macrosomia" class="form-control"><?= $yesno ?></select></div>
+                <div class="col-md-6"><label class="form-label">Congenital fetal malformation&nbsp;<font color=red>*
+                        </font></label><select name="congenital_malformation"
+                        class="form-control"><?= $yesno ?></select></div>
+                <!-- Hypertension Disorders -->
+                <div class="col-md-6">
+                    <label class="form-label">Hypertension disorders <span style="color:red;">*</span></label>
+                    <select name="hypertension_disorders" id="hypertension_disorders" class="form-control" required>
+                        <?= $yesno ?>
+                    </select>
+                </div>
 
-        <!-- Specify Hypertension Disorder (textarea) -->
-        <div class="col-md-6" id="hypertension_disorder_specify_group" style="display:none;">
-          <label class="form-label" id="hypertension_disorder_specify_label">Specify History</label>
-          <textarea name="hypertension_specific" id="hypertension_disorder_specify" class="form-control" rows="2"></textarea>
-        </div>
+                <!-- Specify Hypertension Disorder (textarea) -->
+                <div class="col-md-6" id="hypertension_disorder_specify_group" style="display:none;">
+                    <label class="form-label" id="hypertension_disorder_specify_label">Specify History</label>
+                    <textarea name="hypertension_specific" id="hypertension_disorder_specify" class="form-control"
+                        rows="2"></textarea>
+                </div>
 
 
-        <!-- Previous Cesarean Section -->
-        <div class="col-md-6">
-          <label class="form-label">Previous cesarean section <span style="color:red;">*</span></label>
-          <select name="previous_cs" id="previous_cs" class="form-control" required>
-            <?= $yesno ?>
-          </select>
-        </div>
+                <!-- Previous Cesarean Section -->
+                <div class="col-md-6">
+                    <label class="form-label">Previous cesarean section <span style="color:red;">*</span></label>
+                    <select name="previous_cs" id="previous_cs" class="form-control" required>
+                        <?= $yesno ?>
+                    </select>
+                </div>
 
-        <!-- Specify Date of Previous C-section -->
-        <div class="col-md-6" id="previous_cs_date_group" style="display:none;">
-          <label class="form-label" id="previous_cs_date_label">Specify Date</label>
-          <input type="date" name="previous_cs_date" id="previous_cs_date" class="form-control">
-        </div>
+                <!-- Specify Date of Previous C-section -->
+                <div class="col-md-6" id="previous_cs_date_group" style="display:none;">
+                    <label class="form-label" id="previous_cs_date_label">Specify Date</label>
+                    <input type="date" name="previous_cs_date" id="previous_cs_date" class="form-control">
+                </div>
 
-        <!-- <div class="col-md-6"><label class="form-label">If yes, date</label><input type="date" name="previous_cs_date" class="form-control"></div> -->
-        <div class="col-md-6"><label class="form-label">Multiple pregnancy?&nbsp;<font color=red>*</font></label><select name="multiple_pregnancy" class="form-control"><?= $yesno ?></select></div>
-        <div class="col-md-6"><label class="form-label">Antepartum/Postpartum bleeding&nbsp;<font color=red>*</font></label><select name="ante_post_bleeding" class="form-control"><?= $yesno ?></select></div>
-        <div class="col-md-6"><label class="form-label">Stillbirth or neonatal death&nbsp;<font color=red>*</font></label><select name="stillbirth_or_neonatal_death" class="form-control"><?= $yesno ?></select></div>
+                <!-- <div class="col-md-6"><label class="form-label">If yes, date</label><input type="date" name="previous_cs_date" class="form-control"></div> -->
+                <div class="col-md-6"><label class="form-label">Multiple pregnancy?&nbsp;<font color=red>*</font>
+                    </label><select name="multiple_pregnancy" class="form-control"><?= $yesno ?></select></div>
+                <div class="col-md-6"><label class="form-label">Antepartum/Postpartum bleeding&nbsp;<font color=red>*
+                        </font></label><select name="ante_post_bleeding" class="form-control"><?= $yesno ?></select>
+                </div>
+                <div class="col-md-6"><label class="form-label">Stillbirth or neonatal death&nbsp;<font color=red>*
+                        </font></label><select name="stillbirth_or_neonatal_death"
+                        class="form-control"><?= $yesno ?></select></div>
 
-        <!-- Family Planning Before Pregnancy -->
-        <div class="col-md-6">
-          <label class="form-label">Family planning before this pregnancy? <span style="color:red;">*</span></label>
-          <select name="fp_before_pregnancy" id="fp_before_pregnancy" class="form-control" required>
-            <?= $yesno ?>
-          </select>
-        </div>
+                <!-- Family Planning Before Pregnancy -->
+                <div class="col-md-6">
+                    <label class="form-label">Family planning before this pregnancy? <span
+                            style="color:red;">*</span></label>
+                    <select name="fp_before_pregnancy" id="fp_before_pregnancy" class="form-control" required>
+                        <?= $yesno ?>
+                    </select>
+                </div>
 
-        <!-- FP Method List -->
-        <div class="col-md-6" id="fp_method_group" style="display:none;">
-          <label class="form-label" id="fp_method_label">Select Family Planning Method</label>
-          <select name="fp_method" id="fp_method" class="form-control">
-            <option value="">-- Select Method --</option>
-            <option value="Pills">Pills</option>
-            <option value="Injectable">Injectable</option>
-            <option value="Implant">Implant</option>
-            <option value="IUD">IUD</option>
-            <option value="Condoms">Condoms</option>
-            <option value="Natural Method">Natural Method</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
-        <!-- <div class="col-md-6"><label class="form-label">If yes, method used</label><input type="text" name="fp_method" class="form-control"></div> -->
-        <div class="col-md-6"><label class="form-label">Recurrent pregnancy loss (≥3)&nbsp;<font color=red>*</font></label><select name="recurrent_pregnancy_loss" class="form-control"><?= $yesno ?></select></div>
-        <div class="col-md-6"><label class="form-label">&lt; 2.5 kg at term&nbsp;<font color=red>*</font></label><select name="lt_25kg_term" class="form-control"><?= $yesno ?></select></div>
-      </div>
-      <button class="btn btn-primary mt-2" type="submit">Save Clinical Considerations</button>
-    </form>
-  </div>
+                <!-- FP Method List -->
+                <div class="col-md-6" id="fp_method_group" style="display:none;">
+                    <label class="form-label" id="fp_method_label">Select Family Planning Method</label>
+                    <select name="fp_method" id="fp_method" class="form-control">
+                        <option value="">-- Select Method --</option>
+                        <option value="Pills">Pills</option>
+                        <option value="Injectable">Injectable</option>
+                        <option value="Implant">Implant</option>
+                        <option value="IUD">IUD</option>
+                        <option value="Condoms">Condoms</option>
+                        <option value="Natural Method">Natural Method</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <!-- <div class="col-md-6"><label class="form-label">If yes, method used</label><input type="text" name="fp_method" class="form-control"></div> -->
+                <div class="col-md-6"><label class="form-label">Recurrent pregnancy loss (≥3)&nbsp;<font color=red>*
+                        </font></label><select name="recurrent_pregnancy_loss"
+                        class="form-control"><?= $yesno ?></select></div>
+                <div class="col-md-6"><label class="form-label">&lt; 2.5 kg at term&nbsp;<font color=red>*</font>
+                    </label><select name="lt_25kg_term" class="form-control"><?= $yesno ?></select></div>
+            </div>
+            <button class="btn btn-primary mt-2" type="submit">Save Clinical Considerations</button>
+        </form>
+    </div>
 </div>
 
 <!-- Obstetrical History (list + add) -->
 <div class="card anc-card mt-3">
-  <div class="card-header d-flex justify-content-between align-items-center" data-bs-toggle="collapse" data-bs-target="#obstetrical-history-collapse" style="cursor: pointer;">
-    <span>Obstetrical History (Previous Pregnancies) <i class="fas fa-chevron-down"></i></span>
-    <button class="btn btn-sm btn-light anc-refresh" onclick="event.stopPropagation(); loadObstHistory()">Refresh</button>
-  </div>
-  <div class="card-body collapse" id="obstetrical-history-collapse">
-    <div class="table-responsive">
-      <table class="table table-sm table-striped">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Pregnancy #</th>
-            <th>Gest Age at Birth</th>
-            <th>Outcome</th>
-            <th>Weight (kg)</th>
-            <th>Fetuses</th>
-            <th>Child Alive</th>
-            <th>Delivery Mode</th>
-            <th class="text-end">Actions</th>
-          </tr>
-        </thead>
-        <tbody id="tbl-obst-body"></tbody>
-      </table>
+    <div class="card-header d-flex justify-content-between align-items-center" data-bs-toggle="collapse"
+        data-bs-target="#obstetrical-history-collapse" style="cursor: pointer;">
+        <span>Obstetrical History (Previous Pregnancies) <i class="fas fa-chevron-down"></i></span>
+        <button class="btn btn-sm btn-light anc-refresh"
+            onclick="event.stopPropagation(); loadObstHistory()">Refresh</button>
     </div>
+    <div class="card-body collapse" id="obstetrical-history-collapse">
+        <div class="table-responsive">
+            <table class="table table-sm table-striped">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Pregnancy #</th>
+                        <th>Gest Age at Birth</th>
+                        <th>Outcome</th>
+                        <th>Weight (kg)</th>
+                        <th>Fetuses</th>
+                        <th>Child Alive</th>
+                        <th>Delivery Mode</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tbl-obst-body"></tbody>
+            </table>
+        </div>
 
-    <form id="form-anc-obst" class="mt-3">
-      <input type="hidden" name="consultation_id" value="">
-      <div class="row">
-        <div class="col-md-6"><label class="form-label">Pregnancy Number</label><input type="number" name="pregnancy_number" class="form-control" required></div>
-        <div class="col-md-6"><label class="form-label">Ante/Post Bleeding</label><select name="ante_post_bleeding" class="form-control">
-            <option></option>
-            <option>Yes</option>
-            <option>No</option>
-          </select></div>
-        <div class="col-md-6"><label class="form-label">Gestational Age at Birth</label>
-          <select name="gest_age_at_birth" class="form-control">
-            <option></option>
-            <option>Preterm</option>
-            <option>Term</option>
-            <option>Post Term</option>
-            <option>Abortion</option>
-          </select>
-        </div>
-        <div class="col-md-6"><label class="form-label">Outcome</label>
-          <select name="outcome" class="form-control">
-            <option></option>
-            <option>Stillbirth</option>
-            <option>Alive birth</option>
-            <option>N/A</option>
-          </select>
-        </div>
-        <div class="col-md-6"><label class="form-label">Hypertension Disorders</label><select name="hypertension_disorders" class="form-control">
-            <option></option>
-            <option>Yes</option>
-            <option>No</option>
-          </select></div>
-        <div class="col-md-6"><label class="form-label">Birth Weight (kg)</label><input type="number" step="0.01" name="birth_weight_kg" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label"># Fetuses</label><input type="number" name="fetuses_count" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label">Child Alive Now</label><select name="child_alive_now" class="form-control">
-            <option></option>
-            <option>Yes</option>
-            <option>No</option>
-          </select></div>
-        <div class="col-md-6"><label class="form-label">Delivery Mode</label><select name="delivery_mode" class="form-control">
-            <option></option>
-            <option>C/S</option>
-            <option>AVD</option>
-                <option>SVD</option>
-            <option>N/A</option>
-          </select></div>
-        <div class="col-md-6"><label class="form-label">Child Death Time (months)</label><input type="number" name="child_death_time_months" class="form-control"></div>
-      </div>
-      <button class="btn btn-primary mt-2" type="submit">Add Obstetrical Record</button>
-    </form>
-  </div>
+        <form id="form-anc-obst" class="mt-3">
+            <input type="hidden" name="consultation_id" value="">
+            <div class="row">
+                <div class="col-md-6"><label class="form-label">Pregnancy Number</label><input type="number"
+                        name="pregnancy_number" class="form-control" required></div>
+                <div class="col-md-6"><label class="form-label">Ante/Post Bleeding</label><select
+                        name="ante_post_bleeding" class="form-control">
+                        <option></option>
+                        <option>Yes</option>
+                        <option>No</option>
+                    </select></div>
+                <div class="col-md-6"><label class="form-label">Gestational Age at Birth</label>
+                    <select name="gest_age_at_birth" class="form-control">
+                        <option></option>
+                        <option>Preterm</option>
+                        <option>Term</option>
+                        <option>Post Term</option>
+                        <option>Abortion</option>
+                    </select>
+                </div>
+                <div class="col-md-6"><label class="form-label">Outcome</label>
+                    <select name="outcome" class="form-control">
+                        <option></option>
+                        <option>Stillbirth</option>
+                        <option>Alive birth</option>
+                        <option>N/A</option>
+                    </select>
+                </div>
+                <div class="col-md-6"><label class="form-label">Hypertension Disorders</label><select
+                        name="hypertension_disorders" class="form-control">
+                        <option></option>
+                        <option>Yes</option>
+                        <option>No</option>
+                    </select></div>
+                <div class="col-md-6"><label class="form-label">Birth Weight (kg)</label><input type="number"
+                        step="0.01" name="birth_weight_kg" class="form-control"></div>
+                <div class="col-md-6"><label class="form-label"># Fetuses</label><input type="number"
+                        name="fetuses_count" class="form-control"></div>
+                <div class="col-md-6"><label class="form-label">Child Alive Now</label><select name="child_alive_now"
+                        class="form-control">
+                        <option></option>
+                        <option>Yes</option>
+                        <option>No</option>
+                    </select></div>
+                <div class="col-md-6"><label class="form-label">Delivery Mode</label><select name="delivery_mode"
+                        class="form-control">
+                        <option></option>
+                        <option>C/S</option>
+                        <option>AVD</option>
+                        <option>SVD</option>
+                        <option>N/A</option>
+                    </select></div>
+                <div class="col-md-6"><label class="form-label">Child Death Time (months)</label><input type="number"
+                        name="child_death_time_months" class="form-control"></div>
+            </div>
+            <button class="btn btn-primary mt-2" type="submit">Add Obstetrical Record</button>
+        </form>
+    </div>
 </div>
 
 <!-- Current pregnancy -->
 <div class="card anc-card mt-3">
-  <div class="card-header" data-bs-toggle="collapse" data-bs-target="#current-pregnancy-collapse" style="cursor: pointer;">
-    Information on Current Pregnancy <i class="fas fa-chevron-down float-end"></i>
-  </div>
-  <div class="card-body collapse" id="current-pregnancy-collapse">
-    <form id="form-anc-current">
-      <input type="hidden" name="consultation_id" value="">
-      <div class="row">
-        <?php
+    <div class="card-header" data-bs-toggle="collapse" data-bs-target="#current-pregnancy-collapse"
+        style="cursor: pointer;">
+        Information on Current Pregnancy <i class="fas fa-chevron-down float-end"></i>
+    </div>
+    <div class="card-body collapse" id="current-pregnancy-collapse">
+        <form id="form-anc-current">
+            <input type="hidden" name="consultation_id" value="">
+            <div class="row">
+                <?php
         $isRisk = ($year < 18 || $year > 35);
         ?>
 
-        <div class="col-md-6">
-          <label class="form-label">Age &lt;18 or &gt;35 at first pregnancy</label>
-          <select name="age_risk" class="form-control">
-            <option value="">-- Select --</option>
-            <option value="Yes" <?= $isRisk ? 'selected' : '' ?>>Yes</option>
-            <option value="No" <?= !$isRisk ? 'selected' : '' ?>>No</option>
-          </select>
-        </div>
+                <div class="col-md-6">
+                    <label class="form-label">Age &lt;18 or &gt;35 at first pregnancy</label>
+                    <select name="age_risk" class="form-control">
+                        <option value="">-- Select --</option>
+                        <option value="Yes" <?= $isRisk ? 'selected' : '' ?>>Yes</option>
+                        <option value="No" <?= !$isRisk ? 'selected' : '' ?>>No</option>
+                    </select>
+                </div>
 
-        <div class="col-md-6">
-          <label class="form-label">Vaginal bleeding?</label>
-          <select name="vaginal_bleeding" class="form-control">
-            <option></option>
-            <option>Yes</option>
-            <option>No</option>
-          </select>
-        </div>
-      </div>
-      <button class="btn btn-primary mt-2" type="submit">Save Current Pregnancy Info</button>
-    </form>
-  </div>
+                <div class="col-md-6">
+                    <label class="form-label">Vaginal bleeding?</label>
+                    <select name="vaginal_bleeding" class="form-control">
+                        <option></option>
+                        <option>Yes</option>
+                        <option>No</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn btn-primary mt-2" type="submit">Save Current Pregnancy Info</button>
+        </form>
+    </div>
 </div>
 
 <script>
-  const takingMedicinesSelect = document.getElementById('taking_medicines');
-  const specifyGroup = document.getElementById('specify_medicines_group');
-  const specifyInput = document.getElementById('specify_medicines');
-  const specifyLabel = document.getElementById('specify_medicines_label');
+const takingMedicinesSelect = document.getElementById('taking_medicines');
+const specifyGroup = document.getElementById('specify_medicines_group');
+const specifyInput = document.getElementById('specify_medicines');
+const specifyLabel = document.getElementById('specify_medicines_label');
 
-  const heartSelect = document.getElementById('heart_disease_type');
-  const tagContainer = document.getElementById('selected_tags');
-  const hiddenInput = document.getElementById('heart_disease_hidden');
-  let selectedValues = [];
+const heartSelect = document.getElementById('heart_disease_type');
+const tagContainer = document.getElementById('selected_tags');
+const hiddenInput = document.getElementById('heart_disease_hidden');
+let selectedValues = [];
 
 
 
-  // When user selects an option (Heart disease types)
-  if (heartSelect) {
+// When user selects an option (Heart disease types)
+if (heartSelect) {
     heartSelect.addEventListener('change', () => {
-      const value = heartSelect.value;
-      if (value && !selectedValues.includes(value)) {
-        selectedValues.push(value);
-        renderTags();
-      }
-      heartSelect.value = ""; // reset dropdown
+        const value = heartSelect.value;
+        if (value && !selectedValues.includes(value)) {
+            selectedValues.push(value);
+            renderTags();
+        }
+        heartSelect.value = ""; // reset dropdown
     });
-  }
+}
 
-  // Render selected tags visually
-  function renderTags() {
+// Render selected tags visually
+function renderTags() {
     if (!tagContainer || !hiddenInput) return;
     tagContainer.innerHTML = '';
     selectedValues.forEach(val => {
-      const tag = document.createElement('div');
-      tag.className = 'badge bg-primary me-2 mb-2 d-flex align-items-center';
-      tag.style.fontSize = '0.9rem';
-      tag.innerHTML = `
+        const tag = document.createElement('div');
+        tag.className = 'badge bg-primary me-2 mb-2 d-flex align-items-center';
+        tag.style.fontSize = '0.9rem';
+        tag.innerHTML = `
       <span>${val}&nbsp;</span>
       <button type="button" class="btn-close btn-close-white btn-sm ms-2" aria-label="Remove">x</button>
     `;
-      tag.querySelector('button').addEventListener('click', () => {
-        removeTag(val);
-      });
-      tagContainer.appendChild(tag);
+        tag.querySelector('button').addEventListener('click', () => {
+            removeTag(val);
+        });
+        tagContainer.appendChild(tag);
     });
 
     // Update hidden input with selected values (comma separated)
     hiddenInput.value = selectedValues.join(',');
-  }
+}
 
-  // Remove tag
-  function removeTag(value) {
+// Remove tag
+function removeTag(value) {
     selectedValues = selectedValues.filter(v => v !== value);
     renderTags();
-  }
+}
 
-  takingMedicinesSelect.addEventListener('change', function() {
+takingMedicinesSelect.addEventListener('change', function() {
     if (this.value === 'Yes') {
-      specifyGroup.style.display = 'block';
-      specifyInput.required = true;
-      specifyLabel.innerHTML = "Specify Medicines <span style='color:red;'>*</span>";
+        specifyGroup.style.display = 'block';
+        specifyInput.required = true;
+        specifyLabel.innerHTML = "Specify Medicines <span style='color:red;'>*</span>";
     } else {
-      specifyGroup.style.display = 'none';
-      specifyInput.required = false;
-      specifyInput.value = '';
-      specifyLabel.innerHTML = "Specify Medicines";
+        specifyGroup.style.display = 'none';
+        specifyInput.required = false;
+        specifyInput.value = '';
+        specifyLabel.innerHTML = "Specify Medicines";
     }
-  });
+});
 
-  // Form validation function
-  function validateForm(formId) {
+// Form validation function
+function validateForm(formId) {
     const form = document.getElementById(formId);
     const errors = [];
-    
+
     // Get all required fields
     const requiredFields = form.querySelectorAll('[required]');
-    
-    requiredFields.forEach(field => {
-      const label = form.querySelector(`label[for="${field.id}"]`) || 
-                   field.closest('.col-md-6, .col-md-4, .col-md-12')?.querySelector('label');
-      const fieldName = label ? label.textContent.replace('*', '').trim() : field.name;
-      
-      if (!field.value || field.value.trim() === '' || field.value === '... Select ...') {
-        errors.push(fieldName);
-        field.classList.add('is-invalid');
-      } else {
-        field.classList.remove('is-invalid');
-      }
-    });
-    
-    if (errors.length > 0) {
-      const errorMsg = `Please fill in the following required fields:\n\n• ${errors.join('\n• ')}`;
-      alert(errorMsg);
-      return false;
-    }
-    
-    return true;
-  }
 
-  $(function() {
-    ancGuardPatientDetails(function() {
-      // enable forms
+    requiredFields.forEach(field => {
+        const label = form.querySelector(`label[for="${field.id}"]`) ||
+            field.closest('.col-md-6, .col-md-4, .col-md-12')?.querySelector('label');
+        const fieldName = label ? label.textContent.replace('*', '').trim() : field.name;
+
+        if (!field.value || field.value.trim() === '' || field.value === '... Select ...') {
+            errors.push(fieldName);
+            field.classList.add('is-invalid');
+        } else {
+            field.classList.remove('is-invalid');
+        }
     });
-    
+
+    if (errors.length > 0) {
+        const errorMsg = `Please fill in the following required fields:\n\n• ${errors.join('\n• ')}`;
+        alert(errorMsg);
+        return false;
+    }
+
+    return true;
+}
+
+$(function() {
+    ancGuardPatientDetails(function() {
+        // enable forms
+    });
+
     // Add validation to form submissions
     $('#form-anc-consultation').on('submit', function(e) {
-      if (!validateForm('form-anc-consultation')) {
-        e.preventDefault();
-        return false;
-      }
+        if (!validateForm('form-anc-consultation')) {
+            e.preventDefault();
+            return false;
+        }
     });
-    
+
     $('#form-anc-general-info').on('submit', function(e) {
-      if (!validateForm('form-anc-general-info')) {
-        e.preventDefault();
-        return false;
-      }
+        if (!validateForm('form-anc-general-info')) {
+            e.preventDefault();
+            return false;
+        }
     });
-    
+
     $('#form-anc-prev-preg').on('submit', function(e) {
-      if (!validateForm('form-anc-prev-preg')) {
-        e.preventDefault();
-        return false;
-      }
+        if (!validateForm('form-anc-prev-preg')) {
+            e.preventDefault();
+            return false;
+        }
     });
-    
+
     ancBindForm('form-anc-consultation', 'anc_consultation');
     ancBindForm('form-anc-general-info', 'anc_general_info');
     ancBindForm('form-anc-prev-preg', 'anc_previous_pregnancy');
     ancBindForm('form-anc-obst', 'anc_obstetrical_history');
     ancBindForm('form-anc-current', 'anc_current_pregnancy');
 
-    loadConsultations();
+    loadCaseTable();
     loadObstHistory();
-  });
+});
 
-  function loadConsultations() {
-    ancList('anc_consultation', {
-      patient_id: ancGetPatientId()
-    }, function(err, rows) {
-      if (err) {
-        alert(err);
+function loadCaseTable() {
+    const practitioner = "<?= $_SESSION['name'] ?? 'Unknown' ?>";
+    // Logged-in user
+    const patientId = ancGetPatientId(); // Current patient ID
+    const today = new Date().toISOString().split("T")[0]; // YYYY-MM-DD
+
+    console.log("[loadCaseTable] Practitioner:", practitioner);
+    console.log("[loadCaseTable] Patient ID:", patientId);
+
+    // If no patient selected, show message and exit
+    if (!patientId) {
+        console.warn("[loadCaseTable] No patient ID found. Cannot load case.");
+        $("#tbl-case-body").html('<tr><td colspan="4"><em>No patient selected.</em></td></tr>');
         return;
-      }
-      const $tb = $('#tbl-consultations-body').empty();
-      if (!rows.length) {
-        $tb.append('<tr><td colspan="6"><em>No visits yet.</em></td></tr>');
-        return;
-      }
-      const active = ancGetConsultationId();
-      rows.forEach(r => {
-        const risky = (r.is_risky === null || r.is_risky === '') ? 'Unknown' : (parseInt(r.is_risky) ? 'Yes' : 'No');
-        const setBtn = `<button class="btn btn-sm ${r.anc_consultation_id==active?'btn-success':'btn-outline-primary'}" onclick="ancSetConsultationId(${r.anc_consultation_id}); loadConsultations();">
-        ${r.anc_consultation_id==active?'Active':'Set Active'}
-      </button>`;
-        $tb.append(`<tr><td>${r.anc_consultation_id}</td><td>${r.visit_date||''}</td><td>${r.practitioner_name||''}</td><td>${r.catchment_area||''}</td><td>${risky}</td><td class="text-end">${setBtn}</td></tr>`);
-      });
-      // write consultation_id into all subforms
-      $('form input[name=consultation_id]').val(ancGetConsultationId() || '');
+    }
+
+    $.ajax({
+        url: "../anc/sections/get_case.php", // Adjust path if needed
+        method: "POST",
+        data: {
+            patient_id: patientId
+        },
+        dataType: "json",
+        beforeSend: function() {
+            console.log("[loadCaseTable] Sending AJAX request to get_case.php...");
+        },
+        success: function(res) {
+            console.log("[loadCaseTable] AJAX response:", res);
+
+            const $tb = $("#tbl-case-body").empty();
+
+            // Check for PHP errors returned
+            if (res.error) {
+                console.error("[loadCaseTable] PHP error:", res.error);
+                $tb.append('<tr><td colspan="4"><em>Error from server.</em></td></tr>');
+                return;
+            }
+
+            // If caseValue not set, show message
+            if (!res.caseValue) {
+                console.warn("[loadCaseTable] Case value not set in response.");
+                $tb.append('<tr><td colspan="4"><em>No case recorded today.</em></td></tr>');
+                return;
+            }
+
+            // All good — render table row
+            $tb.append(`
+                <tr>
+                    <td>1</td>
+                    <td>${today}</td>
+                    <td>${practitioner}</td>
+                    <td>${res.caseValue}</td>
+                </tr>
+            `);
+
+            console.log("[loadCaseTable] Table updated successfully.");
+        },
+        error: function(xhr, status, error) {
+            console.error("[loadCaseTable] AJAX error:", status, error);
+            console.log("[loadCaseTable] Response text:", xhr.responseText);
+            $("#tbl-case-body").html('<tr><td colspan="4"><em>Error loading case data.</em></td></tr>');
+        }
     });
-  }
+}
 
-  function loadObstHistory() {
+function loadObstHistory() {
     const filters = {
-      patient_id: ancGetPatientId()
+        patient_id: ancGetPatientId()
     };
     const cid = ancGetConsultationId();
     if (cid) filters.consultation_id = cid;
     ancList('anc_obstetrical_history', filters, function(err, rows) {
-      if (err) {
-        alert(err);
-        return;
-      }
-      const cols = ['anc_obstetrical_history_id', 'pregnancy_number', 'gest_age_at_birth', 'outcome', 'birth_weight_kg', 'fetuses_count', 'child_alive_now', 'delivery_mode'];
-      ancRenderRows($('#tbl-obst-body'), rows, cols, 'anc_obstetrical_history_id', 'anc_obstetrical_history');
+        if (err) {
+            alert(err);
+            return;
+        }
+        const cols = ['anc_obstetrical_history_id', 'pregnancy_number', 'gest_age_at_birth', 'outcome',
+            'birth_weight_kg', 'fetuses_count', 'child_alive_now', 'delivery_mode'
+        ];
+        ancRenderRows($('#tbl-obst-body'), rows, cols, 'anc_obstetrical_history_id', 'anc_obstetrical_history');
     });
-  }
+}
 
-  // Helper function for show/hide logic
-  function toggleField(triggerId, targetId, whenValue = 'Yes', required = true, labelId = null, labelText = '', inputId = null) {
+// Helper function for show/hide logic
+function toggleField(triggerId, targetId, whenValue = 'Yes', required = true, labelId = null, labelText = '', inputId =
+    null) {
     const trigger = document.getElementById(triggerId);
     const target = document.getElementById(targetId);
     const label = labelId ? document.getElementById(labelId) : null;
     const input = inputId ? document.getElementById(inputId) : null;
 
     trigger.addEventListener('change', function() {
-      if (this.value === whenValue) {
-        target.style.display = 'block';
-        if (input) input.required = required;
-        if (label) label.innerHTML = labelText + ' <span style="color:red;">*</span>';
-      } else {
-        target.style.display = 'none';
-        if (input) {
-          input.required = false;
-          input.value = '';
+        if (this.value === whenValue) {
+            target.style.display = 'block';
+            if (input) input.required = required;
+            if (label) label.innerHTML = labelText + ' <span style="color:red;">*</span>';
+        } else {
+            target.style.display = 'none';
+            if (input) {
+                input.required = false;
+                input.value = '';
+            }
+            if (label) label.innerHTML = labelText;
         }
-        if (label) label.innerHTML = labelText;
-      }
     });
-  }
+}
 
-  // Diabetes logic
-  toggleField('diabetes_history', 'diabetes_med_group');
-  toggleField('diabetes_medication', 'diabetes_specify_group', 'Yes', true, 'diabetes_specify_label', 'Please specify diabetes medication', 'diabetes_medication_specify');
+// Diabetes logic
+toggleField('diabetes_history', 'diabetes_med_group');
+toggleField('diabetes_medication', 'diabetes_specify_group', 'Yes', true, 'diabetes_specify_label',
+    'Please specify diabetes medication', 'diabetes_medication_specify');
 
-  // Allergies logic
-  toggleField('medical_allergies', 'allergies_specify_group', 'Yes', true, 'allergies_specify_label', 'Specify allergies', 'allergies_specify');
+// Allergies logic
+toggleField('medical_allergies', 'allergies_specify_group', 'Yes', true, 'allergies_specify_label', 'Specify allergies',
+    'allergies_specify');
 
-  // Hypertension logic
-  toggleField('hypertension_history', 'hypertension_med_group');
-  toggleField('hypertension_medication', 'hypertension_specify_group', 'Yes', true, 'hypertension_specify_label', 'Specify medication of hypertension', 'hypertension_medication_specify');
+// Hypertension logic
+toggleField('hypertension_history', 'hypertension_med_group');
+toggleField('hypertension_medication', 'hypertension_specify_group', 'Yes', true, 'hypertension_specify_label',
+    'Specify medication of hypertension', 'hypertension_medication_specify');
 
-  // Heart disease logic
-  toggleField('heart_disease_history', 'heart_disease_type_group');
-  toggleField('heart_disease_history', 'heart_disease_med_group', 'Yes', true, 'heart_disease_med_label', 'Please specify heart disease medication', 'heart_disease_med_specify');
+// Heart disease logic
+toggleField('heart_disease_history', 'heart_disease_type_group');
+toggleField('heart_disease_history', 'heart_disease_med_group', 'Yes', true, 'heart_disease_med_label',
+    'Please specify heart disease medication', 'heart_disease_med_specify');
 
-  // Hypertension disorder: show textarea
-  toggleField('hypertension_disorders', 'hypertension_disorder_specify_group', 'Yes', true, 'hypertension_disorder_specify_label', 'Specify History', 'hypertension_disorder_specify');
+// Hypertension disorder: show textarea
+toggleField('hypertension_disorders', 'hypertension_disorder_specify_group', 'Yes', true,
+    'hypertension_disorder_specify_label', 'Specify History', 'hypertension_disorder_specify');
 
-  // Previous cesarean section: show date field
-  toggleField('previous_cs', 'previous_cs_date_group', 'Yes', true, 'previous_cs_date_label', 'Specify Date', 'previous_cs_date');
+// Previous cesarean section: show date field
+toggleField('previous_cs', 'previous_cs_date_group', 'Yes', true, 'previous_cs_date_label', 'Specify Date',
+    'previous_cs_date');
 
-  // Family planning: show FP methods list
-  toggleField('fp_before_pregnancy', 'fp_method_group', 'Yes', true, 'fp_method_label', 'Select Family Planning Method', 'fp_method');
-  
-  // Auto-assess risk based on form selections
-  function assessRisk() {
+// Family planning: show FP methods list
+toggleField('fp_before_pregnancy', 'fp_method_group', 'Yes', true, 'fp_method_label', 'Select Family Planning Method',
+    'fp_method');
+
+// Auto-assess risk based on form selections
+function assessRisk() {
     const riskFactors = [
-      'surgical_cervical_trauma',
-      'kidney_history', 
-      'diabetes_history',
-      'lung_disease_history',
-      'medical_allergies',
-      'hypertension_history',
-      'mental_illness',
-      'heart_disease_history'
+        'surgical_cervical_trauma',
+        'kidney_history',
+        'diabetes_history',
+        'lung_disease_history',
+        'medical_allergies',
+        'hypertension_history',
+        'mental_illness',
+        'heart_disease_history'
     ];
-    
+
     let isRisky = false;
-    
+
     riskFactors.forEach(factor => {
-      const field = document.querySelector(`[name="${factor}"]`);
-      if (field && field.value === 'Yes') {
-        isRisky = true;
-      }
+        const field = document.querySelector(`[name="${factor}"]`);
+        if (field && field.value === 'Yes') {
+            isRisky = true;
+        }
     });
-    
+
     // Check HIV test for positive result
     const hivTest = document.querySelector('[name="hiv_test"]');
     if (hivTest && hivTest.value === 'Positive') {
-      isRisky = true;
+        isRisky = true;
     }
-    
+
     // Check STI screening for positive result
     const stiScreening = document.querySelector('[name="sti_screening"]');
     if (stiScreening && stiScreening.value === 'Positive') {
-      isRisky = true;
+        isRisky = true;
     }
-    
+
     // Update is_risky field
     const isRiskyField = document.querySelector('[name="is_risky"]');
     if (isRiskyField) {
-      isRiskyField.value = isRisky ? '1' : '0';
+        isRiskyField.value = isRisky ? '1' : '0';
     }
-  }
-  
-  // Add event listeners to all risk factor fields
-  document.addEventListener('DOMContentLoaded', function() {
-    const riskFields = document.querySelectorAll('[name="surgical_cervical_trauma"], [name="kidney_history"], [name="diabetes_history"], [name="lung_disease_history"], [name="medical_allergies"], [name="hypertension_history"], [name="mental_illness"], [name="heart_disease_history"], [name="hiv_test"], [name="sti_screening"]');
-    
+}
+
+// Add event listeners to all risk factor fields
+document.addEventListener('DOMContentLoaded', function() {
+    const riskFields = document.querySelectorAll(
+        '[name="surgical_cervical_trauma"], [name="kidney_history"], [name="diabetes_history"], [name="lung_disease_history"], [name="medical_allergies"], [name="hypertension_history"], [name="mental_illness"], [name="heart_disease_history"], [name="hiv_test"], [name="sti_screening"]'
+    );
+
     riskFields.forEach(field => {
-      field.addEventListener('change', assessRisk);
+        field.addEventListener('change', assessRisk);
     });
-  });
+});
 </script>
 
 <style>
 .is-invalid {
-  border-color: #dc3545 !important;
-  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+    border-color: #dc3545 !important;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
 }
 
 .is-invalid:focus {
-  border-color: #dc3545 !important;
-  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+    border-color: #dc3545 !important;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
 }
 
 .validation-error {
-  color: #dc3545;
-  font-size: 0.875em;
-  margin-top: 0.25rem;
+    color: #dc3545;
+    font-size: 0.875em;
+    margin-top: 0.25rem;
 }
 </style>

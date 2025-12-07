@@ -117,7 +117,7 @@ $resources = [
   "anc_vaccinations" => [
     "anc_vaccinations",
     "anc_vaccination_id",
-    ["patient_id", "consultation_id", "taken_on", "vaccine", "dosage", "patient_code", "practitioner", "practitioner_name", "dispensed", "invoiced", "company"]
+    ["patient_id", "consultation_id", "taken_on", "vaccine", "dosage", "patient_code", "practitioner", "practitioner_name", "company"]
   ],
   "anc_discharge" => [
     "anc_discharge",
