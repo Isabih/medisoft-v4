@@ -617,6 +617,8 @@ $(document).ready(function () {
 
     // alert(formData);
 
+    alert(formData);
+
     $.ajax({
       url: base_url + "app/api/order_exams.php",
       type: "POST",
