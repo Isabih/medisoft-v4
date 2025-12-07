@@ -78,7 +78,7 @@ $patient_id = get_patient_id();
 <div id="anc-accordion">
 <!-- General Info -->
 <div class="card anc-card mt-3">
-  <div class="card-header d-flex justify-content-between align-items-center" data-bs-toggle="collapse" data-bs-target="#general-info-collapse" style="cursor: pointer;">
+  <div class="card-header d-flex justify-content-between align-items-center" data-toggle="collapse" data-target="#general-info-collapse" style="cursor: pointer;">
     <span>General Information Of Pregnant Woman <i class="fas fa-chevron-down"></i></span>
     <button class="btn btn-sm btn-light anc-refresh" onclick="event.stopPropagation(); loadGeneralInfo()">Refresh</button>
   </div>
@@ -289,7 +289,7 @@ $patient_id = get_patient_id();
 
 <!-- Previous History -->
 <div class="card anc-card mt-3">
-  <div class="card-header d-flex justify-content-between align-items-center" data-bs-toggle="collapse" data-bs-target="#clinical-consideration-collapse" style="cursor: pointer;">
+  <div class="card-header d-flex justify-content-between align-items-center" data-toggle="collapse" data-target="#clinical-consideration-collapse" style="cursor: pointer;">
     <span>Clinical Consideration of Pregnant Woman Consultation <i class="fas fa-chevron-down"></i></span>
     <button class="btn btn-sm btn-light anc-refresh" onclick="event.stopPropagation(); loadPrevPreg()">Refresh</button>
   </div>
@@ -403,11 +403,28 @@ $patient_id = get_patient_id();
 
 <!-- Obstetrical History (list + add) -->
 <div class="card anc-card mt-3">
-    <div class="card-header d-flex justify-content-between align-items-center" data-bs-toggle="collapse"
-        data-bs-target="#obstetrical-history-collapse" style="cursor: pointer;">
-        <span>Obstetrical History (Previous Pregnancies) <i class="fas fa-chevron-down"></i></span>
-        <button class="btn btn-sm btn-light anc-refresh"
-            onclick="event.stopPropagation(); loadObstHistory()">Refresh</button>
+  <div class="card-header d-flex justify-content-between align-items-center" data-toggle="collapse" data-target="#obstetrical-history-collapse" style="cursor: pointer;">
+    <span>Obstetrical History (Previous Pregnancies) <i class="fas fa-chevron-down"></i></span>
+    <button class="btn btn-sm btn-light anc-refresh" onclick="event.stopPropagation(); loadObstHistory()">Refresh</button>
+  </div>
+  <div class="card-body collapse" id="obstetrical-history-collapse">
+    <div class="table-responsive">
+      <table class="table table-sm table-striped">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Pregnancy #</th>
+            <th>Gest Age at Birth</th>
+            <th>Outcome</th>
+            <th>Weight (kg)</th>
+            <th>Fetuses</th>
+            <th>Child Alive</th>
+            <th>Delivery Mode</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tbl-obst-body"></tbody>
+      </table>
     </div>
     <div class="card-body collapse" id="obstetrical-history-collapse">
         <div class="table-responsive">
@@ -484,7 +501,7 @@ $patient_id = get_patient_id();
 
 <!-- Current pregnancy -->
 <div class="card anc-card mt-3">
-  <div class="card-header d-flex justify-content-between align-items-center" data-bs-toggle="collapse" data-bs-target="#current-pregnancy-collapse" style="cursor: pointer;">
+  <div class="card-header d-flex justify-content-between align-items-center" data-toggle="collapse" data-target="#current-pregnancy-collapse" style="cursor: pointer;">
     <span>Information on Current Pregnancy <i class="fas fa-chevron-down"></i></span>
     <button class="btn btn-sm btn-light anc-refresh" onclick="event.stopPropagation(); loadCurrentPreg()">Refresh</button>
   </div>
