@@ -271,7 +271,7 @@ include __DIR__ . '/php/fun-opd.php';
 								aria-selected="true">
 								Consultation (drugs,acts,diag,..)
 							</button>
-
+							<?php if ($gender == 'F') { ?>
 							<!-- New: Patient Details -->
 							<button class="nav-link mb-1 " id="tab-patient-tab" data-bs-toggle="pill"
 								data-bs-target="#tab-patient" type="button" role="tab" aria-controls="tab-patient"
@@ -334,6 +334,9 @@ include __DIR__ . '/php/fun-opd.php';
 								aria-selected="false">
 								Discharge / Outcome
 							</button>
+							<?php }else { ?>
+								<div style="height: 540px;"></div>
+							<?php } ?>
 						</div>
 
 						<!-- CONTENT PANE -->

@@ -462,7 +462,6 @@ require_once __DIR__ . '/_common.php';
 							<td>${dateStr}</td>
 							<td>${row.result_text || "Pending"}</td>
 							<td class="text-end">
-								<button class="btn btn-sm btn-outline-primary">View</button>
 							</td>
 						</tr>`;
 				});
@@ -477,3 +476,4 @@ require_once __DIR__ . '/_common.php';
 		});
 	}
 </script>
+ <!-- <button class="btn btn-sm btn-outline-primary">View</button> -->
