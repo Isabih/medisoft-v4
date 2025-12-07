@@ -614,7 +614,7 @@ $(document).ready(function () {
     let service = $("#service").val(); // Get value of service input
     let insu = $("#insu").val(); // Get value of service input
 
-    var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
+    // var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     // alert(formData);
 
