@@ -9,8 +9,8 @@ $(document).ready(function () {
 
   // Load orders when the page loads
   loadConsultOrders(code, date, service);
-  loadExamOrders(code, date, service);
   loadRapidTestOrders(code, date, service);
+  loadExamOrders(code, date, service);
   loadDrugOrders(code, date, service);
   loadConsumOrders(code, date, service);
   loadActsOrders(code, date, service);
@@ -627,6 +627,7 @@ $(document).ready(function () {
         // console.log(response.message);
         $("#orderExamForm")[0].reset();
         loadExamOrders(code, date, service);
+        loadRapidTestOrders(code, date, service);
         fetchOrders(code, date, insu);
       },
       error: function () {
@@ -689,13 +690,16 @@ $(document).ready(function () {
           grandTotal += total;
           let formattedTotal = total.toFixed(2).replace(".", ",");
 
-          let resultDisplay = test.rapid_result || "<span class='text-muted'>Pending</span>";
-          let resultClass = "text-primary";
-          if (test.rapid_result) {
-            if (test.rapid_result.toLowerCase().includes("positive")) {
+          let resultDisplay = test.result_interpretation || "Pending";
+          let resultClass = "text-muted";
+          if (test.result_interpretation) {
+            const result = test.result_interpretation.toLowerCase();
+            if (result.includes("positive")) {
               resultClass = "text-danger";
-            } else if (test.rapid_result.toLowerCase().includes("negative")) {
+            } else if (result.includes("negative")) {
               resultClass = "text-success";
+            } else if (result.includes("indeterminate")) {
+              resultClass = "text-warning";
             }
           }
 

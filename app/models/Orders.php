@@ -456,6 +456,7 @@ class Orders
     LEFT JOIN acts a ON o.item = a.act_id 
     WHERE o.type = 'laboratoire' 
     AND o.client_id = :client_id 
+    AND a.act_id NOT IN(168)
     AND o.deleted = 0";
 
     if ($date) {
