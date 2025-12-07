@@ -1,4 +1,14 @@
-<?php require_once __DIR__ . '/_common.php'; ?>
+<?php 
+require_once __DIR__ . '/_common.php';
+require_once __DIR__ . '/../../link2.php';
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+$db = new Database();
+$pdo = $db->connect();
+?>
 <link rel="stylesheet" href="../anc/assets/css/anc.css">
 <script src="../anc/assets/js/anc.js"></script>
 
@@ -170,9 +180,19 @@ function renderVaxRows(rows) {
 }
 
 function ancGet(resource, id, cb) {
-    $.get(ANC_API_BASE, {action: 'get', resource: resource, id: id}, function(resp) {
+    $.ajax({
+        url: ANC_API_BASE,
+        type: 'GET',
+        data: {action: 'get', resource: resource, id: id},
+        dataType: 'json',
+        crossDomain: true,
+        timeout: 30000
+    }).done(function(resp) {
         if (resp.status === 'success') { cb(null, resp.data); } else { cb(resp.message || 'Error'); }
-    }, 'json').fail(function(xhr) { cb(xhr.responseText || 'Request failed'); });
+    }).fail(function(xhr) { 
+        console.error('ancGet failed:', xhr);
+        cb(xhr.responseText || 'Request failed'); 
+    });
 }
 
 function editVax(id) {

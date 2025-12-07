@@ -55,9 +55,19 @@ function ancSetConsultationId(id) {
 }
 
 function ancList(resource, filters={}, cb){
-  $.get(ANC_API_BASE, Object.assign({action:'list', resource}, filters), function(resp){
+  $.ajax({
+    url: ANC_API_BASE,
+    type: 'GET',
+    data: Object.assign({action:'list', resource}, filters),
+    dataType: 'json',
+    crossDomain: true,
+    timeout: 30000
+  }).done(function(resp){
     if(resp.status==='success'){ cb(null, resp.data); } else { cb(resp.message || 'Error'); }
-  }, 'json').fail(function(xhr){ cb(xhr.responseText || 'Request failed'); });
+  }).fail(function(xhr){ 
+    console.error('ancList failed:', xhr);
+    cb(xhr.responseText || 'Request failed'); 
+  });
 }
 
 function ancSave(resource, data, cb){
@@ -66,7 +76,12 @@ function ancSave(resource, data, cb){
     type: 'POST',
     data: JSON.stringify({data}),
     contentType: 'application/json',
-    dataType: 'json'
+    dataType: 'json',
+    crossDomain: true,
+    xhrFields: {
+      withCredentials: false
+    },
+    timeout: 30000
   }).done(function(resp){
     console.log('API Response:', resp);
     if(resp.status==='success'){ cb(null, resp.data); } else { 
@@ -142,10 +157,17 @@ function ancSave(resource, data, cb){
 
 function ancDelete(resource, id, cb){
   console.log('Delete request:', resource, id);
-  $.post(ANC_API_BASE + '?action=delete&resource=' + encodeURIComponent(resource), {id}, function(resp){
+  $.ajax({
+    url: ANC_API_BASE + '?action=delete&resource=' + encodeURIComponent(resource),
+    type: 'POST',
+    data: {id},
+    dataType: 'json',
+    crossDomain: true,
+    timeout: 30000
+  }).done(function(resp){
     console.log('Delete response:', resp);
     if(resp.status==='success'){ cb(null, resp.data); } else { cb(resp.message || 'Error'); }
-  }, 'json').fail(function(xhr){ 
+  }).fail(function(xhr){ 
     console.error('Delete error:', xhr.responseText);
     cb(xhr.responseText || 'Request failed'); 
   });
