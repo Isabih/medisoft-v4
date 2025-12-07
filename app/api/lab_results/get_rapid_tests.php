@@ -37,6 +37,7 @@ try {
                 AND o.service = :service
                 AND o.type = 'laboratoire'
                 AND (o.deleted IS NULL OR o.deleted = 0)
+								AND lr.exam_id IN (168)
             ORDER BY o.order_id DESC";
 
 	$stmt = $db->prepare($sql);
@@ -47,7 +48,7 @@ try {
 	]);
 
 	$results = $stmt->fetchAll(PDO::FETCH_ASSOC);
-	echo json_encode($results ?: []);
+	echo json_encode($results);
 } catch (Exception $e) {
 	echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
 }
