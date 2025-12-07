@@ -426,7 +426,7 @@ require_once __DIR__ . '/_common.php';
 	function loadLabExams(who) {
 		const id = who === 'woman' ? patientId : partnerId;
 		if (!id) return;
-		alert(id);
+		// alert(id);
 		const apiUrl = who === 'woman' ?
 			base_url + "app/api/anc/get_woman_lab_exams.php" :
 			base_url + "app/api/anc/get_partner_lab_exams.php";

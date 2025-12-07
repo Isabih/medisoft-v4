@@ -625,6 +625,7 @@ $(document).ready(function () {
         // console.log(response.message);
         $("#orderExamForm")[0].reset();
         loadExamOrders(code, date, service);
+        loadRapidTestOrders(code, date, service);
         fetchOrders(code, date, insu);
       },
       error: function () {
@@ -642,7 +643,7 @@ $(document).ready(function () {
 
       var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
       
-      alert(formData);
+      // alert(formData);
     console.log(formData);
 
     $.ajax({
@@ -652,6 +653,7 @@ $(document).ready(function () {
       data: formData,
       success: function (response) {
         $("#orderRapidExamForm")[0].reset();
+        loadExamOrders(code, date, service);
         loadRapidTestOrders(code, date, service);
         fetchOrders(code, date, insu);
       },
