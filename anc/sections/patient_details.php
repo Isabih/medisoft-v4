@@ -58,15 +58,15 @@ $patient_id = get_patient_id();
                 echo '<div class="mb-2"><label class="form-label">UPID</label><input class="form-control" value="' . h($upidVal) . '" readonly></div>';
                 echo '</div>';
 
-        echo '<div class="col-md-6"><div class="form-section-title">Demographics</div>';
-        echo '<div class="mb-2"><label class="form-label">Patient Name</label><input class="form-control" value="' . h($name) . '" readonly></div>';
-        echo '<div class="mb-2"><label class="form-label">Age</label><input class="form-control" value="' . h($p['age'] ?? 'Not set') . '" readonly></div>';
-        echo '<div class="mb-2"><label class="form-label">Phone (patients.tel)</label><input class="form-control" value="' . h($tel) . '" readonly></div>';
-        echo '</div>';
-        echo '</div>';
-      }
-    }
-    ?>
+                echo '<div class="col-md-6"><div class="form-section-title">Demographics</div>';
+                echo '<div class="mb-2"><label class="form-label">Patient Name</label><input class="form-control" value="' . h($name) . '" readonly></div>';
+                echo '<div class="mb-2"><label class="form-label">Age</label><input class="form-control" value="' . h($p['age'] ?? 'Not set') . '" readonly></div>';
+                echo '<div class="mb-2"><label class="form-label">Phone (patients.tel)</label><input class="form-control" value="' . h($tel) . '" readonly></div>';
+                echo '</div>';
+                echo '</div>';
+            }
+        }
+        ?>
         <div class="mt-2">
             <button class="btn btn-outline-primary" type="button" onclick="showAncPdForm('add')">More</button>
         </div>
@@ -170,13 +170,14 @@ $patient_id = get_patient_id();
                     <div id="previousPregnancySection" class="row px-3" style="display:none;">
                         <div class="col-md-6">
                             <label class="form-label">Age of Last Born (years)&nbsp;<font color=red>*</font></label>
-                            <input type="number" name="age_last_born" id="age_last_born" class="form-control" required>
+                            <input type="number" name="age_of_last_born" id="age_last_born" class="form-control"
+                                required>
                         </div>
 
                         <div class="col-md-6">
                             <label class="form-label">Months Since Last Born&nbsp;<font color=red>*</font></label>
-                            <input type="number" name="months_last_born" id="months_last_born" class="form-control"
-                                required>
+                            <input type="number" name="months_since_last_born" id="months_last_born"
+                                class="form-control" required>
                         </div>
 
                         <div class="col-md-6">
@@ -204,7 +205,8 @@ $patient_id = get_patient_id();
 
                         <div class="col-md-6">
                             <label class="form-label">Parity with Alive Births (calculated)</label>
-                            <input type="number" name="parity_alive" id="parity_alive" class="form-control" readonly>
+                            <input type="number" id="parity_with_alive_births" name="parity_with_alive_births"
+                                class="form-control" readonly>
                         </div>
                     </div>
 
@@ -246,14 +248,37 @@ $patient_id = get_patient_id();
                         <th>Blood Group</th>
                         <th>Marital</th>
                         <th>Religion</th>
-                        <th>UPID</th>
-                        <th>Phone</th>
                         <th class="text-end">Actions</th>
                     </tr>
                 </thead>
                 <tbody id="tbl-anc-patient-details-body"></tbody>
             </table>
         </div>
+        <div class="modal fade" id="ancDetailsModal" tabindex="-1">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                <div class="modal-content shadow-lg border-0">
+
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title">ANC Patient Details</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+
+                        <!-- Section: Overview -->
+                        <h6 class="text-primary mb-3">Visit Summary</h6>
+                        <div id="anc-details-body"></div>
+
+                    </div>
+
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
 
 
     </div>
@@ -375,23 +400,24 @@ function loadAncPatientDetails() {
             $tb.append('<tr><td colspan="10"><em>No records</em></td></tr>');
             return;
         }
-        rows.forEach(r => {
+        rows.forEach((r, i) => {
+
             const actions = `
-        <div class="d-flex justify-content-end gap-2">
-          <button class="btn btn-sm btn-outline-secondary mx-2" data-edit="${r.anc_patient_details_id}">Edit</button>
-          <button class="btn btn-sm btn-outline-danger" data-del="${r.anc_patient_details_id}">Delete</button>
-        </div>`;
+<div class="d-flex justify-content-end gap-2">
+    <button class="btn btn-sm btn-info" data-view="${r.anc_patient_details_id}">View</button>
+    <button class="btn btn-sm btn-outline-secondary" data-edit="${r.anc_patient_details_id}">Edit</button>
+    <button class="btn btn-sm btn-outline-danger" data-del="${r.anc_patient_details_id}">Delete</button>
+</div>`;
+
             $tb.append(`
         <tr>
-          <td>${r.anc_patient_details_id}</td>
+          <td>${i + 1}</td>
           <td>${r.visit_date || ''}</td>
           <td>${r.gravida || ''}</td>
           <td>${r.abortions || ''}</td>
           <td>${r.blood_group || ''}</td>
           <td>${r.marital_status || ''}</td>
           <td>${r.religion || ''}</td>
-          <td>${r.upid || ''}</td>
-          <td>${r.phone_number || ''}</td>
           <td class="text-end">${actions}</td>
         </tr>`);
         });
@@ -415,8 +441,58 @@ function loadAncPatientDetails() {
                 showAncPdForm('edit', row);
             }
         });
+        $tb.find('button[data-view]').on('click', function() {
+            const id = parseInt(this.getAttribute('data-view'), 10);
+            const row = rows.find(x => parseInt(x.anc_patient_details_id, 10) === id);
+            if (row) {
+                showAncDetailsModal(row);
+            }
+        });
+
     });
 }
+
+function showAncDetailsModal(r) {
+    const fields = [
+        ["Visit Date", r.visit_date],
+        ["Gravida", r.gravida],
+        ["Abortions", r.abortions],
+        ["Blood Group", r.blood_group],
+        ["Marital Status", r.marital_status],
+        ["Religion", r.religion],
+        ["LMP Date", r.lmp_date],
+        ["EDD Date", r.edd_date],
+        ["Pregnancy Weeks", r.pregnancy_weeks],
+        ["Term Deliveries", r.term_deliveries],
+        ["Premature Deliveries", r.premature_deliveries],
+        ["Alive Children", r.alive_children],
+        ["Parity (Alive Births)", r.parity_with_alive_births],
+        ["Months Since Last Born", r.months_since_last_born],
+        ["Age of Last Born", r.age_of_last_born]
+    ];
+
+    let html = `
+        <div class="row g-3">
+    `;
+
+    fields.forEach(([label, value]) => {
+        html += `
+            <div class="col-md-6">
+                <div class="border rounded p-2 bg-light">
+                    <small class="text-muted fw-semibold">${label}</small><br>
+                    <span class="fs-6">${value || '<span class="text-muted">N/A</span>'}</span>
+                </div>
+            </div>
+        `;
+    });
+
+    html += `</div>`;
+
+    $("#anc-details-body").html(html);
+    $("#ancDetailsModal").modal("show");
+}
+
+
 
 function refreshAncPd() {
     hideAncPdForm();
@@ -475,10 +551,21 @@ function fillAncPdForm(r) {
     $f.find('[name=partner_id]').val(r.partner_id || '');
     $f.find('[name=visit_date]').val(r.visit_date || '');
     $f.find('[name=invoiced]').val(String(r.invoiced ?? '0'));
+    $f.find('[name=term_deliveries]').val(r.term_deliveries || '');
+    $f.find('[name=alive_children]').val(r.alive_children || '');
+    $f.find('[name=premature_deliveries]').val(r.premature_deliveries || '');
+    $f.find('[name=parity_with_alive_births]').val(r.parity_with_alive_births || '');
+    $f.find('[name=months_since_last_born]').val(r.months_since_last_born || '');
+    $f.find('[name=number_of_abortions]').val(r.number_of_abortions || '');
+    $f.find('[name=age_of_last_born]').val(r.age_of_last_born || '');
+
     $f.find('[name=gravida]').val(r.gravida || '');
     $f.find('[name=abortions]').val(r.abortions || '0');
     $f.find('[name=lmp_date]').val(r.lmp_date || '');
     $f.find('[name=edd_date]').val(r.edd_date || '');
+    $f.find('[name=pregnancy_weeks]').val(r.pregnancy_weeks || '');
+    document.getElementById('gravida').dispatchEvent(new Event('input'));
+
 }
 
 document.getElementById('gravida').addEventListener('input', function() {
@@ -507,7 +594,7 @@ function calculateParity() {
     const abortions = parseInt(document.getElementById('abortions').value) || 0;
 
     const parity = term + premature - abortions;
-    document.getElementById('parity_alive').value = parity >= 0 ? parity : 0;
+    document.getElementById('parity_with_alive_births').value = parity >= 0 ? parity : 0;
 }
 </script>
 <!-- calculating age in moths -->
