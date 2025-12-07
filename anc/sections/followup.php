@@ -330,16 +330,17 @@ $riskFactorsJson = json_encode($riskFactors);
                         <input type="number" name="us_fetuses_count" class="form-control">
                     </div>
 
-                    <div class="col-md-6">
+                    <!-- <div class="col-md-6">
                         <label class="form-label">Fetal presentation</label>
                         <select name="us_fetal_presentation" class="form-control">
                             <option value=""> --- Select </option>
+                            <option>Unknown</option>
                             <option>Cephalic</option>
                             <option>Breech</option>
                             <option>Transverse</option>
                             <option>Oblique</option>
                         </select>
-                    </div>
+                    </div> -->
 
                     <div class="col-md-6">
                         <label class="form-label">Placental location</label>

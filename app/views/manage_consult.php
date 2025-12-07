@@ -105,8 +105,16 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
 				<legend>Rapid Exams</legend>
 
 				<input class=" form-control border border-success" type="text" id="searchRapidExams" placeholder="Search Exams..." autocomplete="off" onkeyup="fetchRapidExam(this.value,<?= $insu_id ?>)">
-				<!-- input for rapid result -->
-				<input class=" form-control border border-success mx-3" type="text" name="rapidResult" id="rapidResult" placeholder="Rapid Result..." autocomplete="off">
+				<!-- input for rapid result select option-->
+				<!-- <input class=" form-control border border-success mx-3" type="text" name="rapidResult" id="rapidResult" placeholder="Rapid Result..." autocomplete="off"> -->
+				 <select name="rapidResult" id="rapidResult" class="form-control border border-success mx-3">
+					<option value="">Select Result</option>
+					<option value="Positive">Positive</option>
+					<option value="Negative">Negative</option>
+					<option value="Indeterminate">Indeterminate</option>
+					<option value="not done">Not done</option>
+				 </select>
+				
 				<button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
 			</fieldset>
 			<div id="searchResultsRapidExams" class="suggestions-box"></div>
