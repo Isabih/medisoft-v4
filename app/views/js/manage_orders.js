@@ -1,3 +1,4 @@
+
 $(document).ready(function () {
   // $(document).ready(function () {
   var code = $("#code").val(); // Retrieve client ID from hidden input
@@ -630,7 +631,6 @@ $(document).ready(function () {
         $("#orderExamForm")[0].reset();
         alert(response.message);
         loadExamOrders(code, date, service);
-        loadRapidTestOrders(code, date, service);
         fetchOrders(code, date, insu);
       },
       error: function () {
@@ -658,7 +658,6 @@ $(document).ready(function () {
       data: formData,
       success: function (response) {
         $("#orderRapidExamForm")[0].reset();
-        loadExamOrders(code, date, service);
         loadRapidTestOrders(code, date, service);
         fetchOrders(code, date, insu);
       },
