@@ -10,7 +10,7 @@ $date       = $_GET['date'] ?? date("Y-m-d");
 $service    = $_GET['service'] ?? 1;
 
 $page       = max(1, intval($_GET['page'] ?? 1));
-$limit      = max(1, intval($_GET['limit'] ?? 10));
+$limit      = max(1, intval($_GET['limit'] ?? 50)); // fetch more for safety
 $offset     = ($page - 1) * $limit;
 
 if (!$patient_id) {
@@ -18,24 +18,28 @@ if (!$patient_id) {
 	exit;
 }
 
-try {
+// Define only the vitals we want
+$allowedVitals = [1, 2, 3, 27, 28, 29, 20, 11, 12, 30];
+// bmi, height, weight, systolic, diastolic, oxygen, muac, pain, temp
 
-	// count for pagination
+try {
+	// count total
 	$countStmt = $conn->prepare("
         SELECT COUNT(*) 
         FROM vital_sign 
-        WHERE patient_id = ? AND date = ? AND service = ?
+        WHERE patient_id = ? AND date = ? AND service = ? AND vital_id IN (" . implode(",", $allowedVitals) . ")
     ");
 	$countStmt->execute([$patient_id, $date, $service]);
 	$totalRows = $countStmt->fetchColumn();
 
-	// SAFE — limit & offset inserted directly as integers
+	// fetch only allowed vitals
 	$sql = "
         SELECT vital_id, value, date, created_at
         FROM vital_sign
         WHERE patient_id = :pid
           AND date = :date
           AND service = :service
+          AND vital_id IN (" . implode(",", $allowedVitals) . ")
         ORDER BY created_at DESC
         LIMIT $limit OFFSET $offset
     ";
