@@ -25,10 +25,12 @@ $pdo = $db->connect();
 
 $resources = [
   // resource => [table, pk, columns]
+
+  
   "anc_patient_details" => [
     "anc_patient_details",
     "anc_patient_details_id",
-    ["patient_id", "upid", "religion", "marital_status", "blood_group", "phone_number", "accompanied_by_partner", "partner_name", "visit_date", "invoiced", "gravida", "abortions", "lmp_date", "edd_date"]
+    ["patient_id", "upid", "religion", "marital_status", "blood_group", "phone_number", "accompanied_by_partner", "partner_name", "visit_date", "invoiced", "gravida", "abortions", "lmp_date", "edd_date", "age_of_last_born", "term_deliveries", "alive_children", "premature_deliveries", "parity_with_alive_births", "months_since_last_born", "number_of_abortions", "pregnancy_weeks"]
   ],
   "anc_consultation" => [
     "anc_consultation",
