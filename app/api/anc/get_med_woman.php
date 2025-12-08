@@ -13,7 +13,7 @@ if (!isset($_GET['patient_id'])) {
 $patient_id = (int) $_GET['patient_id'];
 $date = isset($_GET['date']) ? $_GET['date'] : date('Y-m-d');
 
-$sql = "SELECT  
+$sql = "SELECT  distinct
             o.order_id,
             o.item,
             o.quantity,
