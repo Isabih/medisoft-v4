@@ -1,4 +1,3 @@
-
 $(document).ready(function () {
   // $(document).ready(function () {
   var code = $("#code").val(); // Retrieve client ID from hidden input
@@ -614,7 +613,7 @@ $(document).ready(function () {
     let service = $("#service").val(); // Get value of service input
     let insu = $("#insu").val(); // Get value of service input
 
-    // var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
+    var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     // alert(formData);
 
@@ -636,16 +635,16 @@ $(document).ready(function () {
     });
   });
 
-    $("#orderRapidExamForm").submit(function (e) {
+  $("#orderRapidExamForm").submit(function (e) {
     e.preventDefault();
     let code = $("#code").val(); // Get value of code input
     let date = $("#date").val(); // Get value of date input
     let service = $("#service").val(); // Get value of service input
     let insu = $("#insu").val(); // Get value of service input
 
-      var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
-      
-      // alert(formData);
+    var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
+
+    // alert(formData);
     console.log(formData);
 
     $.ajax({
@@ -665,13 +664,16 @@ $(document).ready(function () {
   });
 
   function loadRapidTestOrders(code, date, service) {
+    alert("Loading rapid tests...");
     if (!code || !date || !service) return;
 
     $.ajax({
-      url: base_url + `app/api/lab_results/get_rapid_tests.php?client_id=${code}&date=${date}&service=${service}`,
+      url:
+        base_url +
+        `app/api/lab_results/get_rapid_tests.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
-        const ordersRapidTable = $("#ordersRapidTestTable #rapid-test-data");
+        const ordersRapidTable = $("#ordersExamTable #exam-data");
         ordersRapidTable.empty();
 
         if (!Array.isArray(response)) {
@@ -690,11 +692,11 @@ $(document).ready(function () {
           grandTotal += total;
           let formattedTotal = total.toFixed(2).replace(".", ",");
 
-          let resultDisplay = test.result_interpretation || "Pending";
-          let resultClass = "text-muted";
-          if (test.result_interpretation) {
-            const result = test.result_interpretation.toLowerCase();
-            if (result.includes("positive")) {
+          let resultDisplay =
+            test.rapid_result || "<span class='text-muted'>Pending</span>";
+          let resultClass = "text-primary";
+          if (test.rapid_result) {
+            if (test.rapid_result.toLowerCase().includes("positive")) {
               resultClass = "text-danger";
             } else if (result.includes("negative")) {
               resultClass = "text-success";
@@ -739,7 +741,7 @@ $(document).ready(function () {
             action: "delete",
             client_id: clientId,
             exam_id: examId,
-            date: testDate
+            date: testDate,
           };
 
           $.ajax({
@@ -764,6 +766,7 @@ $(document).ready(function () {
       },
     });
   }
+
   function loadExamOrders(code, date, service) {
     if (!code || !date || !service) {
       return;
@@ -963,6 +966,7 @@ $(document).ready(function () {
       },
     });
   });
+
   function loadActsOrders(code, date, service) {
     $.ajax({
       url:
@@ -1078,6 +1082,7 @@ $(document).ready(function () {
       },
     });
   });
+
   function loadHospOrders(code, date, service) {
     if (!code || !date || !service) {
       console.error("Missing parameters:", { code, date, service });
@@ -1198,6 +1203,7 @@ $(document).ready(function () {
       },
     });
   });
+
   function loadAmbOrders(code, date, service) {
     $.ajax({
       url:
@@ -1299,6 +1305,7 @@ $(document).ready(function () {
       },
     });
   });
+  
   function loadDiagOrders(code, date, service) {
     if (!code || !date || !service) {
       console.error("loadDiagOrders called with invalid params:", {
