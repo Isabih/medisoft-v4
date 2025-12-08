@@ -26,8 +26,7 @@ try {
         exit;
     }
 
-    // ----------------- Prepare fields -----------------
-    // These must match your postpartum table columns
+    // ----------------- FIELDS -----------------
     $fields = [
         'done_on',
         'heart_rate',
@@ -39,26 +38,41 @@ try {
         'obervation'
     ];
 
-    $set = [];
-    $params = [];
-
+    // ----------------- VALIDATION (all required) -----------------
+    $missing = [];
     foreach ($fields as $f) {
-        if (isset($data[$f])) {
-            $set[] = "$f = :$f";
-            $params[":$f"] = $data[$f];
+        if (!isset($data[$f]) || trim($data[$f]) === '') {
+            $missing[] = $f;
         }
     }
 
-    // ----------------- UPDATE -----------------
+    if (!empty($missing)) {
+        echo json_encode([
+            'status' => 'error',
+            'message' => 'Please fill all required fields: ' . implode(', ', $missing)
+        ]);
+        exit;
+    }
+
+    // ----------------- PREPARE QUERY -----------------
+    $set = [];
+    $params = [];
+    foreach ($fields as $f) {
+        $set[] = "$f = :$f";
+        $params[":$f"] = trim($data[$f]);
+    }
+
     if ($id) {
         $params[':id'] = $id;
         $params[':patient_id'] = $patient_id;
+
         $sql = "UPDATE postpartum 
                 SET " . implode(',', $set) . " 
                 WHERE id = :id AND patient_id = :patient_id";
         $stmt = $db->prepare($sql);
         $stmt->execute($params);
-        echo json_encode(['status' => 'success', 'id' => $id, 'message' => 'Updated']);
+
+        echo json_encode(['status' => 'success', 'id' => $id, 'message' => 'Updated successfully']);
         exit;
     }
 
@@ -74,7 +88,7 @@ try {
     $stmt->execute($params);
     $newId = $db->lastInsertId();
 
-    echo json_encode(['status' => 'success', 'id' => $newId, 'message' => 'Inserted']);
+    echo json_encode(['status' => 'success', 'id' => $newId, 'message' => 'Inserted successfully']);
 } catch (PDOException $e) {
     echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
 }

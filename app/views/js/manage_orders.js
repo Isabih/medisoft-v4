@@ -664,7 +664,7 @@ $(document).ready(function () {
   });
 
   function loadRapidTestOrders(code, date, service) {
-    alert("Loading rapid tests...");
+    // alert("Loading rapid tests...");
     if (!code || !date || !service) return;
 
     $.ajax({
@@ -914,7 +914,7 @@ $(document).ready(function () {
                   // alert("Rapid result saved.");
                   loadExamOrders(clientId, examDate, service);
                 } else {
-                  alert("Failed to save result: " + json.message);
+                  // alert("Failed to save result: " + json.message);
                 }
               } catch (e) {
                 console.error("Invalid response:", res);
@@ -1305,7 +1305,7 @@ $(document).ready(function () {
       },
     });
   });
-  
+
   function loadDiagOrders(code, date, service) {
     if (!code || !date || !service) {
       console.error("loadDiagOrders called with invalid params:", {
@@ -1605,8 +1605,6 @@ $(document).ready(function () {
     });
   }
   // End referee
-  // vitals
-  // Load existing vitals
   // Vital ranges
   const vitalRanges = {
     1: [5, 80], // BMI
