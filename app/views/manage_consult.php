@@ -49,8 +49,8 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
 	</div>
 
 </nav>
-<div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent"
-	style="height: 220px; background:#daf0f0;">
+<div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent" style="height: 220px; background:#daf0f0;">
+	<!-- CONSULT -->
 	<div class="tab-pane fade show active mx-2 m-3" id="nav-consult" role="tabpanel" aria-labelledby="nav-consult-tab">
 		<form id="orderConsultForm">
 			<div class="d-flex">
@@ -78,13 +78,13 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
 		<input type="hidden" id="insu" value="<?php echo $insu; ?>" />
 		<input type="hidden" id="percentage" value="<?php echo 0; ?>" />
 	</div>
+	<!-- LAB -->
 	<div class="tab-pane fade mx-2 m-3 d-flex row" id="nav-exam" role="tabpanel" aria-labelledby="nav-exam-tab">
 		<form id="orderExamForm" class=" m-3 col-5">
 			<fieldset class=" d-flex">
 				<legend>Lab Exams</legend>
-				<input class=" form-control border border-success" type="text" id="searchExams"
-					placeholder="Search Exams..." autocomplete="off" onkeyup="fetchExam(this.value,<?= $insu_id ?>)">
-				<button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
+				<input class=" form-control border border-success" type="text" id="searchExams" placeholder="Search Exams..." autocomplete="off" onkeyup="fetchExam(this.value,<?= $insu_id ?>)">
+				<button type="submit" class="btn btn-primary mx-3">OK</button>
 			</fieldset>
 			<div id="searchResultsExams" class="suggestions-box"></div>
 			<input type="hidden" name="client_id" value="<?= $code ?>">
@@ -100,6 +100,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
 			<input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
 			<input type="hidden" id="insu" value="<?php echo $insu; ?>" />
 		</form>
+		<!-- rapid tests -->
 		<form id="orderRapidExamForm" class="m-3 col-6">
 			<fieldset class=" d-flex">
 				<legend>Rapid Exams</legend>
@@ -107,15 +108,15 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
 				<input class=" form-control border border-success" type="text" id="searchRapidExams" placeholder="Search Exams..." autocomplete="off" onkeyup="fetchRapidExam(this.value,<?= $insu_id ?>)">
 				<!-- input for rapid result select option-->
 				<!-- <input class=" form-control border border-success mx-3" type="text" name="rapidResult" id="rapidResult" placeholder="Rapid Result..." autocomplete="off"> -->
-				 <select name="rapidResult" id="rapidResult" class="form-control border border-success mx-3">
+				<select name="rapidResult" id="rapidResult" class="form-control border border-success mx-3">
 					<option value="">Select Result</option>
 					<option value="Positive">Positive</option>
 					<option value="Negative">Negative</option>
 					<option value="Indeterminate">Indeterminate</option>
 					<option value="not done">Not done</option>
-				 </select>
-				
-				<button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
+				</select>
+
+				<button type="submit" class="btn btn-primary mx-3">OK</button>
 			</fieldset>
 			<div id="searchResultsRapidExams" class="suggestions-box"></div>
 			<input type="hidden" name="client_id" value="<?= $code ?>">
@@ -132,7 +133,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
 			<input type="hidden" id="insu" value="<?php echo $insu; ?>" />
 		</form>
 	</div>
-
+	<!-- diagnostic -->
 	<div class="tab-pane fade mx-2 m-3" id="nav-diag" role="tabpanel" aria-labelledby="nav-diag-tab">
 		<form id="orderDiagForm">
 			<?php
@@ -173,8 +174,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
 			?>
 		</form>
 	</div>
-	<!-- in the belloa div let it be scrollable -->
-
+	<!-- Medicines -->
 	<div class="tab-pane fade mx-2 m-3" id="nav-med" role="tabpanel" aria-labelledby="nav-med-tab"
 		style="max-height: 200px; overflow-y: auto;">
 
@@ -210,6 +210,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
 			<div id="drugOrderMessage" class="text-danger mt-2"></div>
 		</form>
 	</div>
+	<!-- Consumables -->
 	<div class="tab-pane fade mx-2 m-3" id="nav-consum" role="tabpanel" aria-labelledby="nav-consum-tab">
 		<form id="orderConsumForm">
 			<div class="d-flex">
@@ -236,6 +237,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
 			<div id="qtyconsum-feedback" class="col-5"></div>
 		</form>
 	</div>
+	<!-- Acts -->
 	<div class="tab-pane fade mx-2 m-3" id="nav-act-med" role="tabpanel" aria-labelledby="nav-act-med-tab">
 		<form id="orderActForm">
 			<div class="d-flex">
@@ -259,6 +261,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
 			<input type="hidden" id="insu" value="<?php echo $insu; ?>" />
 		</form>
 	</div>
+	<!-- Hospitalisation -->
 	<div class="tab-pane fade mx-2 m-3" id="nav-hospital" role="tabpanel" aria-labelledby="nav-hospital-tab">
 		<form id="orderHospForm">
 			<div class="d-flex">
@@ -297,6 +300,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
 			<input type="hidden" id="insu" value="<?php echo $insu; ?>" />
 		</form>
 	</div>
+	<!-- Refer -->
 	<div class="tab-pane fade mx-2 m-3" id="nav-refer" role="tabpanel" aria-labelledby="nav-refer-tab">
 		<form id="orderreferForm">
 			<div class="d-flex">
@@ -314,6 +318,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
 			<input type="hidden" name="rhie_status" value="0" readonly>
 		</form>
 	</div>
+
 	<div class="tab-pane fade mx-2 m-3" id="nav-sec-diag" role="tabpanel" aria-labelledby="nav-sec-diag-tab">
 		<form id="orderSecondDiagForm">
 			<div class="d-flex">
@@ -331,6 +336,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
 			<input type="hidden" name="rhie_status" value="0" readonly>
 		</form>
 	</div>
+
 	<!-- vital signs -->
 	<div class="tab-pane fade mx-1 my-2" id="nav-vital-sign" role="tabpanel" aria-labelledby="nav-vital-sign-tab">
 		<form id="vitalSignsForm">
@@ -464,7 +470,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
 		</div>
 	</div>
 
-
+	<!-- NCDs Followup -->
 	<div class="tab-pane fade mx-2 m-3" id="nav-ncds-followup" role="tabpanel" aria-labelledby="nav-ncds-followup-tab">
 		<!-- call form from app/views ncds_form.php -->
 		<?php include_once(__DIR__ . '/../views/ncds_form.php'); ?>
