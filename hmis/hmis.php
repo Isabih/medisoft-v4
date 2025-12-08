@@ -4,7 +4,7 @@
 <head>
   <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-  <title>HC Monthly HMIS Report</title>
+  <title>MONTHLY HMIS REPORT</title>
   <style>
     table {
       width: 100%;
@@ -233,7 +233,156 @@
         <td></td>
         <td></td>
       </tr>
-      <!-- Additional rows following same pattern -->
+<tr>
+        <td>6</td>
+        <td>Acute respiratorydiseases other/Maladieaigues des voies respiratoires autres</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td>Malnutrition/ Mulnitrution</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td>HIV/AIDS related opportunistic infection/ infection opportuniste du HIV</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>9</td>
+        <td>Gastritis and duodenitis/Gastrete and duodenite</td>
+        <td>K29.9</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>10</td>
+        <td>Skin disease/ Maladie la peau</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr><tr>
+        <td>11</td>
+        <td>Scabies(crusted or classic scabies)</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>12</td>
+        <td>Tungiasis/Jigger disease (amavunja)</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>13</td>
+        <td>Abseccesses/Abces</td>
+        <td>D64.9</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>14</td>
+        <td>Anemia/Anemie (confirmee)</td>
+        <td>D64.9</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>15</td>
+        <td>viral hepatitis (B,C chronic)/Hepatite (B,C chronique)</td>
+        <td>(B15-B19)</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr><tr>
+        <td>16</td>
+        <td>Disease of urinary tract system/maladies du systeme urinaire</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>17</td>
+        <td>Bone and Joint diseases, other than fractures/maladies de os et des articulations, autres ques les traumatismes</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>18</td>
+        <td>Bone and Joint fracture/ fractures osseuse et articulaire</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>19</td>
+        <td>Phyisical traumes,other than frctures/traumatismes physiques, autres ques les fractures</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>20</td>
+        <td>Sepsis/Septicemie</td>
+        <td>IG40,1g41</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr><tr>
+        <td>21</td>
+        <td>Goitre/Goitre</td>
+        <td>E04.9</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>22</td>
+        <td>Gynecological problem/problemes gynecoligiques</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
     </table>
 
     <!-- Section F: Eye, Oral and Ear Diseases -->
@@ -296,7 +445,7 @@
       </tr>
       <tr>
         <td>4</td>
-        <td>Other eye, ear and oral diseases/Autres maladies des yeux, des oreilles et de la bouche</td>
+        <td>eye problem other/Affection ocukaire, autres</td>
         <td></td>
         <td></td>
         <td></td>
@@ -307,7 +456,7 @@
       </tr>
       <tr>
         <td>5</td>
-        <td>Other eye, ear and oral diseases/Autres maladies des yeux, des oreilles et de la bouche</td>
+        <td>Total eye cases consulted or screened/ Total cas consultes au depisted pour probleme des yeux</td>
         <td></td>
         <td></td>
         <td></td>
@@ -318,7 +467,7 @@
       </tr>
       <tr>
         <td>b</td>
-        <td>Other eye, ear and oral diseases/Autres maladies des yeux, des oreilles et de la bouche</td>
+        <td>Disease of ear/Maladie de l'oreille</td>
         <td></td>
         <td></td>
         <td></td>
@@ -329,7 +478,7 @@
       </tr>
       <tr>
         <td>1</td>
-        <td>Other eye, ear and oral diseases/Autres maladies des yeux, des oreilles et de la bouche</td>
+        <td>Titis externe,unspecified/otitis externe, non specifiee</td>
         <td></td>
         <td></td>
         <td></td>
@@ -340,7 +489,7 @@
       </tr>
       <tr>
         <td>2</td>
-        <td>Other eye, ear and oral diseases/Autres maladies des yeux, des oreilles et de la bouche</td>
+        <td>Disorder of external ear, unspecified/troubles de l'oreille externe, non specifies </td>
         <td></td>
         <td></td>
         <td></td>
@@ -351,7 +500,7 @@
       </tr>
       <tr>
         <td>3</td>
-        <td>Other eye, ear and oral diseases/Autres maladies des yeux, des oreilles et de la bouche</td>
+        <td>Supportive otitis media, unspecified/ otite moyenne suppuree,non specifie</td>
         <td></td>
         <td></td>
         <td></td>
@@ -362,7 +511,7 @@
       </tr>
       <tr>
         <td>4</td>
-        <td>Other eye, ear and oral diseases/Autres maladies des yeux, des oreilles et de la bouche</td>
+        <td>Hearing imparlement/ deafness/ deficiance auditive/surdite</td>
         <td></td>
         <td></td>
         <td></td>
@@ -373,7 +522,7 @@
       </tr>
       <tr>
         <td>5</td>
-        <td>Other eye, ear and oral diseases/Autres maladies des yeux, des oreilles et de la bouche</td>
+        <td>Other ear diseases (Autres maladies de l'oreille)</td>
         <td></td>
         <td></td>
         <td></td>
@@ -384,7 +533,7 @@
       </tr>
       <tr>
         <td>c</td>
-        <td>Other eye, ear and oral diseases/Autres maladies des yeux, des oreilles et de la bouche</td>
+        <td>Oral and dental problems</td>
         <td></td>
         <td></td>
         <td></td>
@@ -395,7 +544,7 @@
       </tr>
       <tr>
         <td>1</td>
-        <td>Other eye, ear and oral diseases/Autres maladies des yeux, des oreilles et de la bouche</td>
+        <td>total cases consulted for oro-buccal cavity and dental problems/ toutes cas consultespour problemede dentset gencive</td>
         <td></td>
         <td></td>
         <td></td>
@@ -406,7 +555,7 @@
       </tr>
       <tr>
         <td>2</td>
-        <td>Other eye, ear and oral diseases/Autres maladies des yeux, des oreilles et de la bouche</td>
+        <td>Dental carries/ caries dentaires</td>
         <td></td>
         <td></td>
         <td></td>
@@ -417,7 +566,7 @@
       </tr>
       <tr>
         <td>3</td>
-        <td>Other eye, ear and oral diseases/Autres maladies des yeux, des oreilles et de la bouche</td>
+        <td>Periodontal disease/ maladies periodantales</td>
         <td></td>
         <td></td>
         <td></td>
@@ -428,7 +577,7 @@
       </tr>
       <tr>
         <td>4</td>
-        <td>Other eye, ear and oral diseases/Autres maladies des yeux, des oreilles et de la bouche</td>
+        <td>Other teeth and oro-buccal cavity diseases/ Autres infectionsde dents et de la cavvite buccale </td>
         <td></td>
         <td></td>
         <td></td>
