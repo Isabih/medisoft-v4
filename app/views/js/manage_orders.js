@@ -749,6 +749,7 @@ $(document).ready(function () {
             success: function (res) {
               if (res.status === "success") {
                 loadRapidTestOrders(clientId, testDate, service);
+                loadExamOrders(code, date, service);
                 fetchOrders(clientId, testDate, $("#insu").val());
               }
             },

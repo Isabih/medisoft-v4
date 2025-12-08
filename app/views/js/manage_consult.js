@@ -183,7 +183,7 @@ function showRapidExams(exams) {
 
   exams.forEach((exam) => {
     const item = document.createElement("div");
-    item.classList.add("suggestion-item");
+    item.classList.add("suggestion-rapid-item");
     item.textContent = ` - ${exam.price} FRW -->${exam.act}`;
     item.onclick = () => insertValueRapidExam(exam);
     dropdown.appendChild(item);
