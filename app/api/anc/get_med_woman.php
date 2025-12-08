@@ -32,7 +32,7 @@ $sql = "SELECT
         WHERE o.client_id = ?
           AND o.type = 'med'
           AND o.service = 2
-          AND DATE(o.date) = ?
+          AND DATE(o.date) = ? AND o.deleted = 0
         ORDER BY o.date DESC";
 
 $stmt = $conn->prepare($sql);
