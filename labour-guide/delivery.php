@@ -123,7 +123,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
                     <select class="form-control autosave" id="mode_delivery" data-field="mode_delivery">
                         <option value="">-- Select --</option>
                         <option value="1" <?= ($labor['mode_delivery'] ?? '') == '1' ? 'selected' : '' ?>>SVD</option>
-                        <option value="2" <?= ($labor['mode_delivery'] ?? '') == '2' ? 'selected' : '' ?>>DVD</option>
+                        <option value="2" <?= ($labor['mode_delivery'] ?? '') == '2' ? 'selected' : '' ?>>AVD</option>
                         <option value="3" <?= ($labor['mode_delivery'] ?? '') == '3' ? 'selected' : '' ?>>C</option>
                         <option value="4" <?= ($labor['mode_delivery'] ?? '') == '4' ? 'selected' : '' ?>>Instrumental
                             Delivery
