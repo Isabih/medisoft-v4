@@ -654,6 +654,7 @@ $(document).ready(function () {
       data: formData,
       success: function (response) {
         $("#orderRapidExamForm")[0].reset();
+        loadExamOrders(code, date, service);
         loadRapidTestOrders(code, date, service);
         fetchOrders(code, date, insu);
       },
@@ -672,7 +673,7 @@ $(document).ready(function () {
         `app/api/lab_results/get_rapid_tests.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
-        const ordersRapidTable = $("#ordersRapidTestTable #rapid-test-data");
+        const ordersRapidTable = $("#ordersExamTable #exam-data");
         ordersRapidTable.empty();
 
         if (!Array.isArray(response)) {
@@ -723,7 +724,7 @@ $(document).ready(function () {
           `);
         });
 
-        $("#ordersRapidTestTable strong").text(
+        $("#ordersExamTable strong").text(
           `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`
         );
 
@@ -1528,6 +1529,7 @@ $(document).ready(function () {
       },
     });
   });
+  
   function loadReferOrders(code, date, service) {
     if (!code || !date || !service) return;
 
@@ -1601,6 +1603,7 @@ $(document).ready(function () {
       error: function () {},
     });
   }
+
   // End referee
   // vitals
   // Load existing vitals
