@@ -266,23 +266,23 @@
                             </option>
                             <option value="1" <?= ($labor['which_method'] ?? '') === '1' ? 'selected' : '' ?>>Implants
                             </option>
-                            <option value="1" <?= ($labor['which_method'] ?? '') === '1' ? 'selected' : '' ?>>Cycle
+                            <option value="2" <?= ($labor['which_method'] ?? '') === '2' ? 'selected' : '' ?>>Cycle
                                 beads
                             </option>
                             <option value="3" <?= ($labor['which_method'] ?? '') === '3' ? 'selected' : '' ?>>
                                 Injectables
                             </option>
-                            <option value="IUD" <?= ($labor['which_method'] ?? '') === 'IUD' ? 'selected' : '' ?>>IUD
+                            <option value="4" <?= ($labor['which_method'] ?? '') === '4' ? 'selected' : '' ?>>IUD
                             </option>
-                            <option value="4" <?= ($labor['which_method'] ?? '') === '4' ? 'selected' : '' ?>>Natural
+                            <option value="5" <?= ($labor['which_method'] ?? '') === '5' ? 'selected' : '' ?>>Natural
                                 Method</option>
-                            <option value="5" <?= ($labor['which_method'] ?? '') === '5' ? 'selected' : '' ?>>
+                            <option value="6" <?= ($labor['which_method'] ?? '') === '6' ? 'selected' : '' ?>>
                                 Condom</option>
-                            <option value="6" <?= ($labor['which_method'] ?? '') === '6' ? 'selected' : '' ?>>CCV
+                            <option value="7" <?= ($labor['which_method'] ?? '') === '7' ? 'selected' : '' ?>>CCV
                             </option>
-                            <option value="7" <?= ($labor['which_method'] ?? '') === '7' ? 'selected' : '' ?>>LAM
+                            <option value="8" <?= ($labor['which_method'] ?? '') === '8' ? 'selected' : '' ?>>LAM
                             </option>
-                            <option value="8" <?= ($labor['which_method'] ?? '') === 'others' ? 'selected' : '' ?>>
+                            <option value="9" <?= ($labor['which_method'] ?? '') === '9' ? 'selected' : '' ?>>
                                 Others</option>
                         </select>
                     </div>
