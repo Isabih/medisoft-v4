@@ -644,7 +644,7 @@ $(document).ready(function () {
 
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
-    alert(formData);
+    // alert(formData);
     console.log(formData);
 
     $.ajax({
