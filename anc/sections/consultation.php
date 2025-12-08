@@ -1,5 +1,6 @@
 
 
+
 <?php
 require_once __DIR__ . '/_common.php';
 require_once __DIR__ . '/../../link2.php';
@@ -9,7 +10,7 @@ $patient_id = get_patient_id();
 // session_start();
 ?>
 <link rel="stylesheet" href="../anc/assets/css/anc.css">
-<script src="../anc/assets/js/anc.js"></script>
+<script src="../anc/assets/js/anc.js?v=<?= time() . rand(1000,9999) ?>"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.14.0-beta3/dist/css/bootstrap-select.min.css">
 <script src="https://cdn.jsdelivr.net/npm/bootstrap-select@1.14.0-beta3/dist/js/bootstrap-select.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
@@ -25,7 +26,7 @@ $patient_id = get_patient_id();
   </div>
   <div class="card-body two-col">
 
-    <form id="form-anc-consultation">
+    <form id="form-anc-consultation" style="display:none;">
       <input type="hidden" name="patient_id" value="<?= (int)$patient_id ?>">
       <div class="row">
         <div class="col-md-6">
@@ -36,7 +37,7 @@ $patient_id = get_patient_id();
           <label class="form-label">Catchment Area</label>
           <select class="form-control" name="catchment_area" id="" required>
             <option value="">-- Select --</option>
-            <option value="zone">Zone</option>
+            <option value="zone" selected>Zone</option>
             <option value="hors zone">Hors Zone</option>
             <option value="hors district">Hors District</option>
           </select>
@@ -45,45 +46,60 @@ $patient_id = get_patient_id();
           <label class="form-label">Visit Date</label>
           <input type="date" class="form-control" name="visit_date" value="<?= date('Y-m-d') ?>" required>
         </div>
-        <div class="col-md-6">
-          <label class="form-label">Comment</label>
-          <textarea name="comment" class="form-control" rows="2"></textarea>
-        </div>
-      </div>
-      <div class="mt-2 d-flex gap-2">
-        <button class="btn btn-primary mx-2" type="submit">Save Consultation</button>
-        <button type="button" class="btn btn-outline-secondary" onclick="ancSetConsultationId(0)">Clear Active Visit</button>
       </div>
     </form>
 
-    <hr />
-    <div class="form-section-title">Existing Visits</div>
-    <div class="table-responsive">
-      <table class="table table-sm table-hover">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Date</th>
-            <th>Practitioner</th>
-            <th>Catchment Area</th>
-            <th>Risky</th>
-            <th class="text-end">Set Active</th>
-          </tr>
-        </thead>
-        <tbody id="tbl-consultations-body"></tbody>
-      </table>
-      <div class="small-note">Active consultation is stored in localStorage and used by all sub-forms below.</div>
+    <div id="consultation-table" style="display:none;">
+      <hr />
+      <div class="form-section-title">Existing Visits</div>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Date</th>
+              <th>Practitioner</th>
+              <th>Catchment Area</th>
+              <th>Risky</th>
+              <th class="text-end">Set Active</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-consultations-body"></tbody>
+        </table>
+        <div class="small-note">Active consultation is stored in localStorage and used by all sub-forms below.</div>
+      </div>
     </div>
   </div>
 </div>
 
+<div id="anc-accordion">
 <!-- General Info -->
 <div class="card anc-card mt-3">
-  <div class="card-header" data-bs-toggle="collapse" data-bs-target="#general-info-collapse" style="cursor: pointer;">
-    General Information Of Pregnant Woman <i class="fas fa-chevron-down float-end"></i>
+  <div class="card-header d-flex justify-content-between align-items-center" data-toggle="collapse" data-target="#general-info-collapse" style="cursor: pointer;">
+    <span>General Information Of Pregnant Woman <i class="fas fa-chevron-down"></i></span>
+    <button class="btn btn-sm btn-light anc-refresh" onclick="event.stopPropagation(); loadGeneralInfo()">Refresh</button>
   </div>
-  <div class="card-body collapse" id="general-info-collapse">
+  <div class="card-body collapse show" id="general-info-collapse">
+    <div class="table-responsive mb-3">
+      <table class="table table-sm table-striped">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Surgical/Cervical</th>
+            <th>Kidney</th>
+            <th>Diabetes</th>
+            <th>Hypertension</th>
+            <th>HIV Test</th>
+            <th>Risky</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tbl-general-info-body"></tbody>
+      </table>
+    </div>
+    <hr />
     <form id="form-anc-general-info">
+      <input type="hidden" name="anc_general_info_id" value="">
       <input type="hidden" name="consultation_id" value="">
       <div class="row">
         <?php
@@ -115,7 +131,7 @@ $patient_id = get_patient_id();
 
         <!-- Currently on medication for diabetes -->
         <div class="col-md-6" id="diabetes_med_group" style="display:none;">
-          <label class="form-label">Are you currently on medication for diabetes? <span style="color:red;">*</span></label>
+          <label class="form-label">Are you currently on medication for diabetes?</label>
           <select name="diabetes_medication" id="diabetes_medication" class="form-control">
             <?= $yesno ?>
           </select>
@@ -214,11 +230,12 @@ $patient_id = get_patient_id();
         </div>
 
         <div class="col-md-6">
-          <label class="form-label">TORCH Screening <span style="color:red">*</span></label>
+          <label class="form-label">TORCH Screening</label>
           <select name="torch_screening" class="form-control">
             <option value="">-- Select --</option>
             <option value="Yes">Yes</option>
             <option value="No">No</option>
+
           </select>
         </div>
 
@@ -233,11 +250,17 @@ $patient_id = get_patient_id();
         </div>
         <div class="col-md-6">
           <label class="form-label">Is Risky</label>
-          <select class="form-control" name="is_risky">
+          <select class="form-control" name="is_risky" id="is_risky_field">
             <option value="">Unknown</option>
             <option value="1">Yes</option>
             <option value="0">No</option>
           </select>
+        </div>
+        <div class="col-md-12">
+          <div id="risk-warning" class="alert alert-warning" style="display:none;">
+            <strong><i class="fas fa-exclamation-triangle"></i> This pregnancy is marked as RISKY because:</strong>
+            <ul id="risk-reasons" class="mb-0 mt-2"></ul>
+          </div>
         </div>
       </div>
       <button class="btn btn-primary mt-2" type="submit">Save General Info</button>
@@ -247,11 +270,30 @@ $patient_id = get_patient_id();
 
 <!-- Previous History -->
 <div class="card anc-card mt-3">
-  <div class="card-header" data-bs-toggle="collapse" data-bs-target="#clinical-consideration-collapse" style="cursor: pointer;">
-    Clinical Consideration of Pregnant Woman Consultation <i class="fas fa-chevron-down float-end"></i>
+  <div class="card-header d-flex justify-content-between align-items-center" data-toggle="collapse" data-target="#clinical-consideration-collapse" style="cursor: pointer;">
+    <span>Clinical Consideration of Pregnant Woman Consultation <i class="fas fa-chevron-down"></i></span>
+    <button class="btn btn-sm btn-light anc-refresh" onclick="event.stopPropagation(); loadPrevPreg()">Refresh</button>
   </div>
-  <div class="card-body collapse" id="clinical-consideration-collapse">
+  <div class="card-body collapse show" id="clinical-consideration-collapse">
+    <div class="table-responsive mb-3">
+      <table class="table table-sm table-striped">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Premature Delivery</th>
+            <th>Macrosomia</th>
+            <th>Hypertension</th>
+            <th>Previous C/S</th>
+            <th>Multiple Pregnancy</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tbl-prev-preg-body"></tbody>
+      </table>
+    </div>
+    <hr />
     <form id="form-anc-prev-preg">
+      <input type="hidden" name="anc_previous_pregnancy_id" value="">
       <input type="hidden" name="consultation_id" value="">
       <div class="row">
         <?php
@@ -327,11 +369,11 @@ $patient_id = get_patient_id();
 
 <!-- Obstetrical History (list + add) -->
 <div class="card anc-card mt-3">
-  <div class="card-header d-flex justify-content-between align-items-center" data-bs-toggle="collapse" data-bs-target="#obstetrical-history-collapse" style="cursor: pointer;">
+  <div class="card-header d-flex justify-content-between align-items-center" data-toggle="collapse" data-target="#obstetrical-history-collapse" style="cursor: pointer;">
     <span>Obstetrical History (Previous Pregnancies) <i class="fas fa-chevron-down"></i></span>
     <button class="btn btn-sm btn-light anc-refresh" onclick="event.stopPropagation(); loadObstHistory()">Refresh</button>
   </div>
-  <div class="card-body collapse" id="obstetrical-history-collapse">
+  <div class="card-body collapse show" id="obstetrical-history-collapse">
     <div class="table-responsive">
       <table class="table table-sm table-striped">
         <thead>
@@ -352,6 +394,7 @@ $patient_id = get_patient_id();
     </div>
 
     <form id="form-anc-obst" class="mt-3">
+      <input type="hidden" name="anc_obstetrical_history_id" value="">
       <input type="hidden" name="consultation_id" value="">
       <div class="row">
         <div class="col-md-6"><label class="form-label">Pregnancy Number</label><input type="number" name="pregnancy_number" class="form-control" required></div>
@@ -405,11 +448,27 @@ $patient_id = get_patient_id();
 
 <!-- Current pregnancy -->
 <div class="card anc-card mt-3">
-  <div class="card-header" data-bs-toggle="collapse" data-bs-target="#current-pregnancy-collapse" style="cursor: pointer;">
-    Information on Current Pregnancy <i class="fas fa-chevron-down float-end"></i>
+  <div class="card-header d-flex justify-content-between align-items-center" data-toggle="collapse" data-target="#current-pregnancy-collapse" style="cursor: pointer;">
+    <span>Information on Current Pregnancy <i class="fas fa-chevron-down"></i></span>
+    <button class="btn btn-sm btn-light anc-refresh" onclick="event.stopPropagation(); loadCurrentPreg()">Refresh</button>
   </div>
-  <div class="card-body collapse" id="current-pregnancy-collapse">
+  <div class="card-body collapse show" id="current-pregnancy-collapse">
+    <div class="table-responsive mb-3">
+      <table class="table table-sm table-striped">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Age Risk</th>
+            <th>Vaginal Bleeding</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tbl-current-preg-body"></tbody>
+      </table>
+    </div>
+    <hr />
     <form id="form-anc-current">
+      <input type="hidden" name="anc_current_pregnancy_id" value="">
       <input type="hidden" name="consultation_id" value="">
       <div class="row">
         <?php
@@ -437,6 +496,7 @@ $patient_id = get_patient_id();
       <button class="btn btn-primary mt-2" type="submit">Save Current Pregnancy Info</button>
     </form>
   </div>
+</div>
 </div>
 
 <script>
@@ -562,14 +622,63 @@ $patient_id = get_patient_id();
       }
     });
     
-    ancBindForm('form-anc-consultation', 'anc_consultation');
-    ancBindForm('form-anc-general-info', 'anc_general_info');
+
+    // ancBindForm('form-anc-general-info', 'anc_general_info');
     ancBindForm('form-anc-prev-preg', 'anc_previous_pregnancy');
     ancBindForm('form-anc-obst', 'anc_obstetrical_history');
     ancBindForm('form-anc-current', 'anc_current_pregnancy');
+    
+    // Direct form submission for general info
+    $('#form-anc-general-info').on('submit', function(e){
+      e.preventDefault();
+      if (!validateForm('form-anc-general-info')) return false;
+      
+      const formData = new FormData(this);
+      const data = Object.fromEntries(formData.entries());
+      data.patient_id = ancGetPatientId();
+      data.consultation_id = ancGetConsultationId();
+      
+      // Remove torch_screening if empty to avoid SET type error
+      if (!data.torch_screening || data.torch_screening.trim() === '') {
+        delete data.torch_screening;
+      }
+      
+      $.ajax({
+        url: '../anc/api/anc_api.php?action=save&resource=anc_general_info',
+        type: 'POST',
+        data: JSON.stringify({data}),
+        contentType: 'application/json',
+        dataType: 'json'
+      }).done(function(resp){
+        if(resp.status==='success'){
+          alert('Data saved successfully!');
+          $('#form-anc-general-info')[0].reset();
+          loadGeneralInfo();
+        } else {
+          alert(resp.message || 'Error saving data');
+        }
+      }).fail(function(xhr){
+        console.error('Error:', xhr.responseText);
+        alert('Error: ' + (xhr.responseJSON?.message || xhr.responseText || 'Failed to save'));
+      });
+    });
 
-    loadConsultations();
+    // Auto-create consultation on page load
+    setTimeout(() => {
+      console.log('🔍 Checking for existing consultation for patient:', ancGetPatientId());
+      loadConsultations();
+    }, 100);
     loadObstHistory();
+    loadGeneralInfo();
+    loadPrevPreg();
+    loadCurrentPreg();
+    
+    // Initialize collapse state
+    setTimeout(() => {
+      $('.collapse.show').each(function() {
+        $(this).closest('.card').find('.fa-chevron-down').removeClass('fa-chevron-down').addClass('fa-chevron-up');
+      });
+    }, 100);
   });
 
   function loadConsultations() {
@@ -580,21 +689,45 @@ $patient_id = get_patient_id();
         alert(err);
         return;
       }
-      const $tb = $('#tbl-consultations-body').empty();
+      
       if (!rows.length) {
-        $tb.append('<tr><td colspan="6"><em>No visits yet.</em></td></tr>');
+        // Auto-create consultation if none exists
+        const consultationData = {
+          patient_id: ancGetPatientId(),
+          practitioner_name: '<?= $_SESSION['name'] ?>',
+          catchment_area: 'zone',
+          visit_date: new Date().toISOString().split('T')[0]
+        };
+        
+        ancSave('anc_consultation', consultationData, function(err, data) {
+          if (err) {
+            console.error('Failed to create consultation:', err);
+            return;
+          }
+          // Set the new consultation as active
+          ancSetConsultationId(data.inserted);
+          $('form input[name=consultation_id]').val(data.inserted);
+          console.log('✅ Auto-created consultation ID:', data.inserted, 'for patient:', ancGetPatientId());
+        });
         return;
       }
-      const active = ancGetConsultationId();
-      rows.forEach(r => {
-        const risky = (r.is_risky === null || r.is_risky === '') ? 'Unknown' : (parseInt(r.is_risky) ? 'Yes' : 'No');
-        const setBtn = `<button class="btn btn-sm ${r.anc_consultation_id==active?'btn-success':'btn-outline-primary'}" onclick="ancSetConsultationId(${r.anc_consultation_id}); loadConsultations();">
-        ${r.anc_consultation_id==active?'Active':'Set Active'}
-      </button>`;
-        $tb.append(`<tr><td>${r.anc_consultation_id}</td><td>${r.visit_date||''}</td><td>${r.practitioner_name||''}</td><td>${r.catchment_area||''}</td><td>${risky}</td><td class="text-end">${setBtn}</td></tr>`);
-      });
+      
+      // Remove duplicates based on consultation_id
+      const uniqueRows = rows.filter((row, index, self) => 
+        index === self.findIndex(r => r.anc_consultation_id === row.anc_consultation_id)
+      );
+      
+      let active = ancGetConsultationId();
+      
+      // If no active consultation set, auto-set the first one
+      if (!active && uniqueRows.length > 0) {
+        active = uniqueRows[0].anc_consultation_id;
+        ancSetConsultationId(active);
+        console.log('✅ Auto-activated existing consultation ID:', active, 'for patient:', ancGetPatientId());
+      }
+      
       // write consultation_id into all subforms
-      $('form input[name=consultation_id]').val(ancGetConsultationId() || '');
+      $('form input[name=consultation_id]').val(active || '');
     });
   }
 
@@ -609,8 +742,57 @@ $patient_id = get_patient_id();
         alert(err);
         return;
       }
-      const cols = ['anc_obstetrical_history_id', 'pregnancy_number', 'gest_age_at_birth', 'outcome', 'birth_weight_kg', 'fetuses_count', 'child_alive_now', 'delivery_mode'];
-      ancRenderRows($('#tbl-obst-body'), rows, cols, 'anc_obstetrical_history_id', 'anc_obstetrical_history');
+      // Remove duplicates and render with proper indexing
+      const uniqueRows = rows.filter((row, index, self) => 
+        index === self.findIndex(r => r.anc_obstetrical_history_id === row.anc_obstetrical_history_id)
+      );
+      const cols = ['pregnancy_number', 'gest_age_at_birth', 'outcome', 'birth_weight_kg', 'fetuses_count', 'child_alive_now', 'delivery_mode'];
+      ancRenderRowsWithIndex($('#tbl-obst-body'), uniqueRows, cols, 'anc_obstetrical_history_id', 'anc_obstetrical_history', 'form-anc-obst');
+    });
+  }
+
+  function loadGeneralInfo() {
+    const filters = { patient_id: ancGetPatientId() };
+    const cid = ancGetConsultationId();
+    if (cid) filters.consultation_id = cid;
+    ancList('anc_general_info', filters, function(err, rows) {
+      if (err) { alert(err); return; }
+      // Remove duplicates and render with proper indexing
+      const uniqueRows = rows.filter((row, index, self) => 
+        index === self.findIndex(r => r.anc_general_info_id === row.anc_general_info_id)
+      );
+      const cols = ['surgical_cervical_trauma', 'kidney_history', 'diabetes_history', 'hypertension_history', 'hiv_test', 'is_risky'];
+      ancRenderRowsWithIndex($('#tbl-general-info-body'), uniqueRows, cols, 'anc_general_info_id', 'anc_general_info', 'form-anc-general-info');
+    });
+  }
+
+  function loadPrevPreg() {
+    const filters = { patient_id: ancGetPatientId() };
+    const cid = ancGetConsultationId();
+    if (cid) filters.consultation_id = cid;
+    ancList('anc_previous_pregnancy', filters, function(err, rows) {
+      if (err) { alert(err); return; }
+      // Remove duplicates and render with proper indexing
+      const uniqueRows = rows.filter((row, index, self) => 
+        index === self.findIndex(r => r.anc_previous_pregnancy_id === row.anc_previous_pregnancy_id)
+      );
+      const cols = ['premature_delivery', 'macrosomia', 'hypertension_disorders', 'previous_cs', 'multiple_pregnancy'];
+      ancRenderRowsWithIndex($('#tbl-prev-preg-body'), uniqueRows, cols, 'anc_previous_pregnancy_id', 'anc_previous_pregnancy', 'form-anc-prev-preg');
+    });
+  }
+
+  function loadCurrentPreg() {
+    const filters = { patient_id: ancGetPatientId() };
+    const cid = ancGetConsultationId();
+    if (cid) filters.consultation_id = cid;
+    ancList('anc_current_pregnancy', filters, function(err, rows) {
+      if (err) { alert(err); return; }
+      // Remove duplicates and render with proper indexing
+      const uniqueRows = rows.filter((row, index, self) => 
+        index === self.findIndex(r => r.anc_current_pregnancy_id === row.anc_current_pregnancy_id)
+      );
+      const cols = ['age_risk', 'vaginal_bleeding'];
+      ancRenderRowsWithIndex($('#tbl-current-preg-body'), uniqueRows, cols, 'anc_current_pregnancy_id', 'anc_current_pregnancy', 'form-anc-current');
     });
   }
 
@@ -639,7 +821,7 @@ $patient_id = get_patient_id();
 
   // Diabetes logic
   toggleField('diabetes_history', 'diabetes_med_group');
-  toggleField('diabetes_medication', 'diabetes_specify_group', 'Yes', true, 'diabetes_specify_label', 'Please specify diabetes medication', 'diabetes_medication_specify');
+  toggleField('diabetes_medication', 'diabetes_specify_group', 'Yes', false, 'diabetes_specify_label', 'Please specify diabetes medication', 'diabetes_medication_specify');
 
   // Allergies logic
   toggleField('medical_allergies', 'allergies_specify_group', 'Yes', true, 'allergies_specify_label', 'Specify allergies', 'allergies_specify');
@@ -661,25 +843,234 @@ $patient_id = get_patient_id();
   // Family planning: show FP methods list
   toggleField('fp_before_pregnancy', 'fp_method_group', 'Yes', true, 'fp_method_label', 'Select Family Planning Method', 'fp_method');
   
+  // Helper function to render rows with proper indexing (starting from 1)
+  function ancRenderRowsWithIndex($tbody, rows, cols, idCol, resource, formId) {
+    $tbody.empty();
+    if (!rows.length) {
+      $tbody.append(`<tr><td colspan="${cols.length + 2}"><em>No records yet.</em></td></tr>`);
+      return;
+    }
+    rows.forEach((row, index) => {
+      const cells = [`<td>${index + 1}</td>`]; // Start counting from 1
+      cols.forEach(col => {
+        cells.push(`<td>${row[col] || ''}</td>`);
+      });
+      const editBtn = `<button class="btn btn-sm btn-outline-primary" data-edit="${row[idCol]}" title="Edit"><i class="fas fa-edit"></i></button>`;
+      const viewBtn = `<button class="btn btn-sm btn-outline-info" data-view="${row[idCol]}" title="View"><i class="fas fa-eye"></i></button>`;
+      const deleteBtn = `<button class="btn btn-sm btn-outline-danger" data-del="${row[idCol]}" title="Delete"><i class="fas fa-trash"></i></button>`;
+      cells.push(`<td class="text-end">${editBtn} ${viewBtn} ${deleteBtn}</td>`);
+      $tbody.append(`<tr>${cells.join('')}</tr>`);
+    });
+    
+    // Bind event handlers
+    $tbody.find('button[data-view]').off('click').on('click', function(){
+      const id = parseInt(this.getAttribute('data-view'),10);
+      const record = rows.find(r => r[idCol] == id);
+      if(record) {
+        console.log('Viewing record:', record);
+        showRecordDetails(resource, record);
+      }
+    });
+    
+    $tbody.find('button[data-edit]').off('click').on('click', function(){
+      const id = parseInt(this.getAttribute('data-edit'),10);
+      const record = rows.find(r => r[idCol] === id);
+      if(record) editRecord(resource, record, formId);
+    });
+    
+    $tbody.find('button[data-del]').off('click').on('click', function(){
+      const id = parseInt(this.getAttribute('data-del'),10);
+      if(confirm('Are you sure you want to delete this record? This action cannot be undone.')) {
+        deleteRecord(resource, id);
+      }
+    });
+  }
+
+  // Show record details function
+  function showRecordDetails(resource, record) {
+    const fieldLabels = {
+      'surgical_cervical_trauma': 'Surgical/Cervical Trauma',
+      'kidney_history': 'Kidney History',
+      'taking_medicines': 'Taking Medicines',
+      'specify_medicines': 'Specify Medicines',
+      'diabetes_history': 'Diabetes History',
+      'diabetes_medication': 'Diabetes Medication',
+      'diabetes_medication_specify': 'Diabetes Medication Details',
+      'lung_disease_history': 'Lung Disease History',
+      'medical_allergies': 'Medical Allergies',
+      'allergy_spec': 'Allergy Specification',
+      'hypertension_history': 'Hypertension History',
+      'hypertension_medication': 'Hypertension Medication',
+      'hypertension_medication_specify': 'Hypertension Medication Details',
+      'alcohol_use': 'Alcohol Use',
+      'mental_illness': 'Mental Illness',
+      'tobacco_use': 'Tobacco Use',
+      'hiv_test': 'HIV Test',
+      'heart_disease_history': 'Heart Disease History',
+      'heart_disease_type': 'Heart Disease Type',
+      'heart_disease_med_specify': 'Heart Disease Medication',
+      'torch_screening': 'TORCH Screening',
+      'sti_screening': 'STI Screening',
+      'is_risky': 'Is Risky',
+      'premature_delivery': 'Premature Delivery',
+      'macrosomia': 'Macrosomia',
+      'congenital_malformation': 'Congenital Malformation',
+      'hypertension_disorders': 'Hypertension Disorders',
+      'hypertension_specific': 'Hypertension Details',
+      'previous_cs': 'Previous C/S',
+      'previous_cs_date': 'Previous C/S Date',
+      'multiple_pregnancy': 'Multiple Pregnancy',
+      'ante_post_bleeding': 'Ante/Post Bleeding',
+      'stillbirth_or_neonatal_death': 'Stillbirth/Neonatal Death',
+      'fp_before_pregnancy': 'Family Planning Before Pregnancy',
+      'fp_method': 'Family Planning Method',
+      'recurrent_pregnancy_loss': 'Recurrent Pregnancy Loss',
+      'lt_25kg_term': '< 2.5kg at Term',
+      'pregnancy_number': 'Pregnancy Number',
+      'gest_age_at_birth': 'Gestational Age at Birth',
+      'outcome': 'Outcome',
+      'birth_weight_kg': 'Birth Weight (kg)',
+      'fetuses_count': 'Number of Fetuses',
+      'child_alive_now': 'Child Alive Now',
+      'delivery_mode': 'Delivery Mode',
+      'child_death_time_months': 'Child Death Time (months)',
+      'age_risk': 'Age Risk',
+      'vaginal_bleeding': 'Vaginal Bleeding',
+      'created_at': 'Created At',
+      'updated_at': 'Updated At'
+    };
+    
+    // Filter out unwanted fields and numeric keys
+    const filteredRecord = {};
+    Object.keys(record).forEach(key => {
+      // Skip numeric keys, IDs, and system fields
+      if (!isNaN(key) || 
+          key.includes('_id') || 
+          key === 'patient_id' || 
+          key === 'consultation_id' ||
+          key === 'created_at' ||
+          key === 'updated_at') {
+        return;
+      }
+      filteredRecord[key] = record[key];
+    });
+    
+    let content = '<div class="table-responsive"><table class="table table-sm table-bordered">';
+    
+    Object.keys(filteredRecord).forEach(key => {
+      const label = fieldLabels[key] || key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+      let value = filteredRecord[key];
+      
+      // Format values
+      if (value === '1' || value === 1) {
+        value = '<span class="badge bg-success">Yes</span>';
+      } else if (value === '0' || value === 0) {
+        value = '<span class="badge bg-secondary">No</span>';
+      } else if (!value || value === '' || value === null) {
+        value = '<span class="text-muted">N/A</span>';
+      } else if (key.includes('date') && value) {
+        // Format dates
+        value = new Date(value).toLocaleDateString();
+      }
+      
+      content += `<tr><th style="width: 40%;">${label}</th><td>${value}</td></tr>`;
+    });
+    
+    content += '</table></div>';
+    
+    // Create and show modal
+    const modal = $(`
+      <div class="modal fade" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">View Record Details</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">${content}</div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `);
+    
+    modal.modal('show').on('hidden.bs.modal', function(){ modal.remove(); });
+  }
+  
+  // Edit record function
+  function editRecord(resource, record, formId) {
+    const $form = $('#' + formId);
+    if (!$form.length) {
+      alert('Form not found: ' + formId);
+      return;
+    }
+    
+    // Populate form fields
+    Object.keys(record).forEach(key => {
+      const $field = $form.find(`[name="${key}"]`);
+      if ($field.length) {
+        $field.val(record[key]);
+      }
+    });
+    
+    // Scroll to form
+    $form[0].scrollIntoView({behavior: 'smooth', block: 'center'});
+    
+    // Trigger change events for conditional fields
+    $form.find('select').trigger('change');
+  }
+  
+  // Delete record function
+  function deleteRecord(resource, id) {
+    ancDelete(resource, id, function(err) {
+      if (err) {
+        alert('Delete failed: ' + err);
+        return;
+      }
+      alert('Record deleted successfully!');
+      // Refresh the appropriate table
+      switch(resource) {
+        case 'anc_general_info':
+          loadGeneralInfo();
+          break;
+        case 'anc_previous_pregnancy':
+          loadPrevPreg();
+          break;
+        case 'anc_obstetrical_history':
+          loadObstHistory();
+          break;
+        case 'anc_current_pregnancy':
+          loadCurrentPreg();
+          break;
+        default:
+          $('.anc-refresh').click();
+      }
+    });
+  }
+  
   // Auto-assess risk based on form selections
   function assessRisk() {
-    const riskFactors = [
-      'surgical_cervical_trauma',
-      'kidney_history', 
-      'diabetes_history',
-      'lung_disease_history',
-      'medical_allergies',
-      'hypertension_history',
-      'mental_illness',
-      'heart_disease_history'
-    ];
+    const riskFactors = {
+      'surgical_cervical_trauma': 'Surgical history or cervical trauma',
+      'kidney_history': 'History of kidney problems',
+      'diabetes_history': 'History of Diabetes',
+      'lung_disease_history': 'Lung disease history',
+      'medical_allergies': 'Medical allergies',
+      'hypertension_history': 'History/current hypertension',
+      'mental_illness': 'Mental illness',
+      'heart_disease_history': 'History of heart disease'
+    };
     
     let isRisky = false;
+    const reasons = [];
     
-    riskFactors.forEach(factor => {
+    Object.keys(riskFactors).forEach(factor => {
       const field = document.querySelector(`[name="${factor}"]`);
       if (field && field.value === 'Yes') {
         isRisky = true;
+        reasons.push(riskFactors[factor]);
       }
     });
     
@@ -687,12 +1078,14 @@ $patient_id = get_patient_id();
     const hivTest = document.querySelector('[name="hiv_test"]');
     if (hivTest && hivTest.value === 'Positive') {
       isRisky = true;
+      reasons.push('HIV Test is Positive');
     }
     
     // Check STI screening for positive result
     const stiScreening = document.querySelector('[name="sti_screening"]');
     if (stiScreening && stiScreening.value === 'Positive') {
       isRisky = true;
+      reasons.push('STI Screening is Positive');
     }
     
     // Update is_risky field
@@ -700,16 +1093,66 @@ $patient_id = get_patient_id();
     if (isRiskyField) {
       isRiskyField.value = isRisky ? '1' : '0';
     }
+    
+    // Show/hide warning with reasons
+    const warningDiv = document.getElementById('risk-warning');
+    const reasonsList = document.getElementById('risk-reasons');
+    
+    if (isRisky && reasons.length > 0) {
+      reasonsList.innerHTML = reasons.map(r => `<li>${r}</li>`).join('');
+      warningDiv.style.display = 'block';
+    } else {
+      warningDiv.style.display = 'none';
+    }
   }
   
-  // Add event listeners to all risk factor fields
-  document.addEventListener('DOMContentLoaded', function() {
+  // Add event listeners to all risk factor fields when document is ready
+  $(document).ready(function() {
     const riskFields = document.querySelectorAll('[name="surgical_cervical_trauma"], [name="kidney_history"], [name="diabetes_history"], [name="lung_disease_history"], [name="medical_allergies"], [name="hypertension_history"], [name="mental_illness"], [name="heart_disease_history"], [name="hiv_test"], [name="sti_screening"]');
     
     riskFields.forEach(field => {
       field.addEventListener('change', assessRisk);
     });
+    
+    // Fix collapse functionality
+    $('.card-header[data-toggle="collapse"]').on('click', function(e) {
+      if (e.target.tagName === 'BUTTON') return; // Don't trigger on refresh button
+      
+      const target = $(this).data('target');
+      const $target = $(target);
+      const $icon = $(this).find('i');
+      
+      $target.collapse('toggle');
+      
+      $target.on('shown.bs.collapse', function() {
+        $icon.removeClass('fa-chevron-down').addClass('fa-chevron-up');
+      });
+      
+      $target.on('hidden.bs.collapse', function() {
+        $icon.removeClass('fa-chevron-up').addClass('fa-chevron-down');
+      });
+    });
   });
+</script>
+
+<style>
+.is-invalid {
+  border-color: #dc3545 !important;
+  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+}
+
+.is-invalid:focus {
+  border-color: #dc3545 !important;
+  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+}
+
+.validation-error {
+  color: #dc3545;
+  font-size: 0.875em;
+  margin-top: 0.25rem;
+}
+</style>
+
 </script>
 
 <style>

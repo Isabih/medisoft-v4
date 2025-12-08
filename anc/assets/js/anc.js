@@ -1,5 +1,15 @@
 // Simple ANC front-end helper functions (Bootstrap + jQuery assumed)
-const ANC_API_BASE = '../anc/api/anc_api.php';
+// Dynamic API base to work with remote IP access
+const ANC_API_BASE = (function() {
+  const path = window.location.pathname;
+  const segments = path.split('/');
+  const ancIndex = segments.lastIndexOf('anc');
+  if (ancIndex !== -1) {
+    const basePath = segments.slice(0, ancIndex + 1).join('/');
+    return basePath + '/api/anc_api.php';
+  }
+  return '../anc/api/anc_api.php'; // fallback
+})();
 
 // Global helpers
 function ancFmtDT(val){
@@ -45,9 +55,19 @@ function ancSetConsultationId(id) {
 }
 
 function ancList(resource, filters={}, cb){
-  $.get(ANC_API_BASE, Object.assign({action:'list', resource}, filters), function(resp){
+  $.ajax({
+    url: ANC_API_BASE,
+    type: 'GET',
+    data: Object.assign({action:'list', resource}, filters),
+    dataType: 'json',
+    crossDomain: true,
+    timeout: 30000
+  }).done(function(resp){
     if(resp.status==='success'){ cb(null, resp.data); } else { cb(resp.message || 'Error'); }
-  }, 'json').fail(function(xhr){ cb(xhr.responseText || 'Request failed'); });
+  }).fail(function(xhr){ 
+    console.error('ancList failed:', xhr);
+    cb(xhr.responseText || 'Request failed'); 
+  });
 }
 
 function ancSave(resource, data, cb){
@@ -56,8 +76,14 @@ function ancSave(resource, data, cb){
     type: 'POST',
     data: JSON.stringify({data}),
     contentType: 'application/json',
-    dataType: 'json'
+    dataType: 'json',
+    crossDomain: true,
+    xhrFields: {
+      withCredentials: false
+    },
+    timeout: 30000
   }).done(function(resp){
+    console.log('API Response:', resp);
     if(resp.status==='success'){ cb(null, resp.data); } else { 
       // Convert technical errors to user-friendly messages
       let errorMsg = resp.message || 'Error';
@@ -118,17 +144,38 @@ function ancSave(resource, data, cb){
       }
       cb(errorMsg);
     }
-  }).fail(function(xhr){ cb('Request failed. Please try again.'); });
+  }).fail(function(xhr){ 
+    console.error('API Error:', xhr.responseText);
+    try {
+      const err = JSON.parse(xhr.responseText);
+      cb(err.message || 'Request failed');
+    } catch(e) {
+      cb(xhr.responseText || 'Request failed. Please try again.');
+    }
+  });
 }
 
 function ancDelete(resource, id, cb){
-  $.post(ANC_API_BASE + '?action=delete&resource=' + encodeURIComponent(resource), {id}, function(resp){
+  console.log('Delete request:', resource, id);
+  $.ajax({
+    url: ANC_API_BASE + '?action=delete&resource=' + encodeURIComponent(resource),
+    type: 'POST',
+    data: {id},
+    dataType: 'json',
+    crossDomain: true,
+    timeout: 30000
+  }).done(function(resp){
+    console.log('Delete response:', resp);
     if(resp.status==='success'){ cb(null, resp.data); } else { cb(resp.message || 'Error'); }
-  }, 'json').fail(function(xhr){ cb(xhr.responseText || 'Request failed'); });
+  }).fail(function(xhr){ 
+    console.error('Delete error:', xhr.responseText);
+    cb(xhr.responseText || 'Request failed'); 
+  });
 }
 
 function ancBindForm(formId, resource, extraProvider) {
   const $form = $('#' + formId);
+  // alert(resource + ' form binding initialized.' + (extraProvider ? ' with extraProvider.' : ''));
   $form.on('submit', function(e){
     e.preventDefault();
     // Block submit when no patient is selected
@@ -227,25 +274,62 @@ function ancBindForm(formId, resource, extraProvider) {
   });
 }
 
-function ancRenderRows($tbody, rows, cols, pk, resource){
+function ancRenderRows($tbody, rows, cols, pk, resource, formId){
   $tbody.empty();
   if(!rows || !rows.length){
-    $tbody.append('<tr><td colspan="'+cols.length+'"><em>No records</em></td></tr>');
+    $tbody.append('<tr><td colspan="'+(cols.length+1)+'"><em>No records</em></td></tr>');
     return;
   }
-  rows.forEach(r => {
-    const tds = cols.map(c => `<td>${(r[c] ?? '')}</td>`).join('');
-    const delBtn = `<button class="btn btn-sm btn-outline-danger" data-del="${r[pk]}">Delete</button>`;
-    $tbody.append(`<tr>${tds}<td class="text-end">${delBtn}</td></tr>`);
+  rows.forEach((r, index) => {
+    // Skip first column (ID) and use index+1 instead
+    const tds = cols.slice(1).map(c => `<td>${(r[c] ?? '')}</td>`).join('');
+    const indexTd = `<td>${index + 1}</td>`;
+    const viewBtn = `<button class="btn btn-sm btn-outline-info me-1" data-view="${r[pk]}" title="View"><i class="fas fa-eye"></i></button>`;
+    const editBtn = `<button class="btn btn-sm btn-outline-primary me-1" data-edit="${r[pk]}" title="Edit"><i class="fas fa-edit"></i></button>`;
+    const delBtn = `<button class="btn btn-sm btn-outline-danger" data-del="${r[pk]}" title="Delete"><i class="fas fa-trash"></i></button>`;
+    $tbody.append(`<tr>${indexTd}${tds}<td class="text-end">${viewBtn}${editBtn}${delBtn}</td></tr>`);
   });
-  $tbody.find('button[data-del]').on('click', function(){
-    const id = parseInt(this.getAttribute('data-del'),10);
-    if(confirm('Delete this record?')){
-      ancDelete(resource, id, function(err){
-        if(err){ alert(err); return; }
-        $('.anc-refresh').click();
+  $tbody.find('button[data-view]').on('click', function(){
+    const id = parseInt(this.getAttribute('data-view'),10);
+    const record = rows.find(r => r[pk] === id);
+    if(record){
+      let html = '<div class="table-responsive"><table class="table table-sm table-bordered">';
+      Object.keys(record).forEach(k => {
+        html += `<tr><th>${k.replace(/_/g,' ')}</th><td>${record[k] ?? ''}</td></tr>`;
       });
+      html += '</table></div>';
+      const modal = $('<div class="modal fade" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">View Record</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body">'+html+'</div></div></div></div>');
+      modal.modal('show').on('hidden.bs.modal', function(){ modal.remove(); });
     }
+  });
+  $tbody.find('button[data-edit]').on('click', function(){
+    const id = parseInt(this.getAttribute('data-edit'),10);
+    const record = rows.find(r => r[pk] === id);
+    if(record){
+      const targetFormId = formId || ('form-anc-' + resource.replace('anc_','').replace(/_/g,'-'));
+      const $form = $('#'+targetFormId);
+      if($form.length){
+        Object.keys(record).forEach(k => {
+          const $field = $form.find(`[name="${k}"]`);
+          if($field.length) $field.val(record[k]);
+        });
+        $form[0].scrollIntoView({behavior:'smooth', block:'center'});
+      }
+    }
+  });
+  $tbody.find('button[data-del]').on('click', function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    const id = parseInt(this.getAttribute('data-del'),10);
+    if(!confirm('Are you sure you want to delete this record? This action cannot be undone.')) return;
+    ancDelete(resource, id, function(err){
+      if(err){ 
+        alert('Delete failed: ' + err); 
+        return; 
+      }
+      alert('Record deleted successfully!');
+      $('.anc-refresh').click();
+    });
   });
 }
 

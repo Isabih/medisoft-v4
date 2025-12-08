@@ -47,7 +47,7 @@ class Orders
       // ==========================================================================
       // 2. Prevent duplicate non-med / non-cons items (NFS, labs, acts, etc.)
       // ==========================================================================
-      if ($data['type'] !== "med" && $data['type'] !== "consommable") {
+      if ($data['type'] !== "med" && $data['type'] !== "consommable" && $data['type'] !== "laboratoire") {
 
         $find = $this->db->prepare("
                 SELECT order_id, deleted 
@@ -428,6 +428,9 @@ class Orders
     }
   }
 
+    // AND r.exam_id NOT IN(168)
+
+
   public function getExamOrders($client_id, $date = null, $service = null)
   {
     $sql = "SELECT 
@@ -453,6 +456,7 @@ class Orders
     LEFT JOIN acts a ON o.item = a.act_id 
     WHERE o.type = 'laboratoire' 
     AND o.client_id = :client_id 
+    AND a.act_id NOT IN(168)
     AND o.deleted = 0";
 
     if ($date) {

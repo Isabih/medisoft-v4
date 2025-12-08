@@ -1,4 +1,14 @@
-<?php require_once __DIR__ . '/_common.php'; ?>
+<?php 
+require_once __DIR__ . '/_common.php';
+require_once __DIR__ . '/../../link2.php';
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+$db = new Database();
+$pdo = $db->connect();
+?>
 <link rel="stylesheet" href="../anc/assets/css/anc.css">
 <script src="../anc/assets/js/anc.js"></script>
 
@@ -34,8 +44,6 @@ $address = $add->fetch(PDO::FETCH_ASSOC);
                         <th>Vaccine</th>
                         <th>Dosage</th>
                         <th>Practitioner</th>
-                        <th>Dispensed</th>
-                        <th>Invoiced</th>
                         <th>Health Center</th>
                         <th class="text-end">Actions</th>
                     </tr>
@@ -91,21 +99,21 @@ $address = $add->fetch(PDO::FETCH_ASSOC);
                         class="form-control">
                 </div>
 
-                <div class="col-md-6">
+                <!-- <div class="col-md-6">
                     <label class="form-label">Dispensed</label>
                     <select name="dispensed" class="form-control">
                         <option value="0">No</option>
                         <option value="1">Yes</option>
                     </select>
-                </div>
+                </div> -->
 
-                <div class="col-md-6">
+                <!-- <div class="col-md-6">
                     <label class="form-label">Invoiced</label>
                     <select name="invoiced" class="form-control">
                         <option value="0">No</option>
                         <option value="1">Yes</option>
                     </select>
-                </div>
+                </div> -->
 
                 <div class="col-md-6">
                     <label class="form-label">Health Center</label>
@@ -115,7 +123,8 @@ $address = $add->fetch(PDO::FETCH_ASSOC);
             </div>
 
             <button class="btn btn-primary mt-2" type="submit" id="btn-submit">Add Vaccination</button>
-            <button class="btn btn-secondary mt-2 ms-2" type="button" id="btn-cancel" onclick="resetForm()" style="display:none">Cancel</button>
+            <button class="btn btn-secondary mt-2 ms-2" type="button" id="btn-cancel" onclick="resetForm()"
+                style="display:none">Cancel</button>
         </form>
 
     </div>
@@ -149,8 +158,10 @@ function renderVaxRows(rows) {
         return;
     }
     rows.forEach((r, index) => {
-        const editBtn = `<button class="btn btn-sm btn-outline-primary me-1" onclick="editVax(${r.anc_vaccination_id})">Edit</button>`;
-        const delBtn = `<button class="btn btn-sm btn-outline-danger" onclick="deleteVax(${r.anc_vaccination_id})">Delete</button>`;
+        const editBtn =
+            `<button class="btn btn-sm btn-outline-primary me-1" onclick="editVax(${r.anc_vaccination_id})">Edit</button>`;
+        const delBtn =
+            `<button class="btn btn-sm btn-outline-danger" onclick="deleteVax(${r.anc_vaccination_id})">Delete</button>`;
         const dispensed = r.dispensed == 1 ? 'Yes' : 'No';
         const invoiced = r.invoiced == 1 ? 'Yes' : 'No';
         $tbody.append(`
@@ -160,8 +171,6 @@ function renderVaxRows(rows) {
                 <td>${r.vaccine || ''}</td>
                 <td>${r.dosage || ''}</td>
                 <td>${r.practitioner_name || ''}</td>
-                <td>${dispensed}</td>
-                <td>${invoiced}</td>
                 <td>${r.company || ''}</td>
                 <td class="text-end">${editBtn}${delBtn}</td>
             </tr>
@@ -170,9 +179,19 @@ function renderVaxRows(rows) {
 }
 
 function ancGet(resource, id, cb) {
-    $.get(ANC_API_BASE, {action: 'get', resource: resource, id: id}, function(resp) {
+    $.ajax({
+        url: ANC_API_BASE,
+        type: 'GET',
+        data: {action: 'get', resource: resource, id: id},
+        dataType: 'json',
+        crossDomain: true,
+        timeout: 30000
+    }).done(function(resp) {
         if (resp.status === 'success') { cb(null, resp.data); } else { cb(resp.message || 'Error'); }
-    }, 'json').fail(function(xhr) { cb(xhr.responseText || 'Request failed'); });
+    }).fail(function(xhr) { 
+        console.error('ancGet failed:', xhr);
+        cb(xhr.responseText || 'Request failed'); 
+    });
 }
 
 function editVax(id) {
@@ -187,8 +206,8 @@ function editVax(id) {
         $('select[name=dosage]').val(data.dosage);
         $('input[name=practitioner]').val(data.practitioner);
         $('input[name=practitioner_name]').val(data.practitioner_name);
-        $('select[name=dispensed]').val(data.dispensed);
-        $('select[name=invoiced]').val(data.invoiced);
+        // $('select[name=dispensed]').val(data.dispensed);
+        // $('select[name=invoiced]').val(data.invoiced);
         $('input[name=company]').val(data.company);
         $('#btn-submit').text('Update Vaccination');
         $('#btn-cancel').show();
@@ -198,7 +217,10 @@ function editVax(id) {
 function deleteVax(id) {
     if (confirm('Delete this vaccination record?')) {
         ancDelete('anc_vaccinations', id, function(err) {
-            if (err) { alert(err); return; }
+            if (err) {
+                alert(err);
+                return;
+            }
             loadVax();
         });
     }

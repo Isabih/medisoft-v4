@@ -271,69 +271,72 @@ include __DIR__ . '/php/fun-opd.php';
 								aria-selected="true">
 								Consultation (drugs,acts,diag,..)
 							</button>
+							<?php if ($gender == 'F') { ?>
+								<!-- New: Patient Details -->
+								<button class="nav-link mb-1 " id="tab-patient-tab" data-bs-toggle="pill"
+									data-bs-target="#tab-patient" type="button" role="tab" aria-controls="tab-patient"
+									aria-selected="true">
+									Patient Details
+								</button>
 
-							<!-- New: Patient Details -->
-							<button class="nav-link mb-1 " id="tab-patient-tab" data-bs-toggle="pill"
-								data-bs-target="#tab-patient" type="button" role="tab" aria-controls="tab-patient"
-								aria-selected="true">
-								Patient Details
-							</button>
+								<!-- Consultation (ANC visit header + sub-sections) -->
+								<button class="nav-link mb-1" id="tab-consultation-tab" data-bs-toggle="pill"
+									data-bs-target="#tab-consultation" type="button" role="tab"
+									aria-controls="tab-consultation" aria-selected="false">
+									Consultation (ANC)
+								</button>
 
-							<!-- Consultation (ANC visit header + sub-sections) -->
-							<button class="nav-link mb-1" id="tab-consultation-tab" data-bs-toggle="pill"
-								data-bs-target="#tab-consultation" type="button" role="tab"
-								aria-controls="tab-consultation" aria-selected="false">
-								Consultation (ANC)
-							</button>
+								<!-- Investigations (Woman & Partner) -->
+								<button class="nav-link mb-1" id="tab-investigation-tab" data-bs-toggle="pill"
+									data-bs-target="#tab-investigation" type="button" role="tab"
+									aria-controls="tab-investigation" aria-selected="false">
+									Investigation
+								</button>
 
-							<!-- Investigations (Woman & Partner) -->
-							<button class="nav-link mb-1" id="tab-investigation-tab" data-bs-toggle="pill"
-								data-bs-target="#tab-investigation" type="button" role="tab"
-								aria-controls="tab-investigation" aria-selected="false">
-								Investigation
-							</button>
+								<!-- Treatment / Medication administration -->
+								<button class="nav-link mb-1" id="tab-treatment-tab" data-bs-toggle="pill"
+									data-bs-target="#tab-treatment" type="button" role="tab" aria-controls="tab-treatment"
+									aria-selected="false">
+									Treatment
+								</button>
 
-							<!-- Treatment / Medication administration -->
-							<button class="nav-link mb-1" id="tab-treatment-tab" data-bs-toggle="pill"
-								data-bs-target="#tab-treatment" type="button" role="tab" aria-controls="tab-treatment"
-								aria-selected="false">
-								Treatment
-							</button>
+								<!-- Consumables (Woman & Partner) -->
+								<button class="nav-link mb-1" id="tab-consumables-tab" data-bs-toggle="pill"
+									data-bs-target="#tab-consumables" type="button" role="tab"
+									aria-controls="tab-consumables" aria-selected="false">
+									Consumables
+								</button>
 
-							<!-- Consumables (Woman & Partner) -->
-							<button class="nav-link mb-1" id="tab-consumables-tab" data-bs-toggle="pill"
-								data-bs-target="#tab-consumables" type="button" role="tab"
-								aria-controls="tab-consumables" aria-selected="false">
-								Consumables
-							</button>
+								<!-- Follow-up (includes ultrasound, vitals, lab panel, education) -->
+								<button class="nav-link mb-1" id="tab-followup-tab" data-bs-toggle="pill"
+									data-bs-target="#tab-followup" type="button" role="tab" aria-controls="tab-followup"
+									aria-selected="false">
+									Follow-up
+								</button>
 
-							<!-- Follow-up (includes ultrasound, vitals, lab panel, education) -->
-							<button class="nav-link mb-1" id="tab-followup-tab" data-bs-toggle="pill"
-								data-bs-target="#tab-followup" type="button" role="tab" aria-controls="tab-followup"
-								aria-selected="false">
-								Follow-up
-							</button>
+								<!-- Vaccination -->
+								<button class="nav-link mb-1" id="tab-vaccination-tab" data-bs-toggle="pill"
+									data-bs-target="#tab-vaccination" type="button" role="tab"
+									aria-controls="tab-vaccination" aria-selected="false">
+									TD Vaccination
+								</button>
 
-							<!-- Vaccination -->
-							<button class="nav-link mb-1" id="tab-vaccination-tab" data-bs-toggle="pill"
-								data-bs-target="#tab-vaccination" type="button" role="tab"
-								aria-controls="tab-vaccination" aria-selected="false">
-								TD Vaccination
-							</button>
-
-							<!-- Final Diagnosis -->
-							<!-- <button class="nav-link mb-1" id="tab-finaldx-tab" data-bs-toggle="pill"
+								<!-- Final Diagnosis -->
+								<!-- <button class="nav-link mb-1" id="tab-finaldx-tab" data-bs-toggle="pill"
                                 data-bs-target="#tab-finaldx" type="button" role="tab" aria-controls="tab-finaldx"
                                 aria-selected="false">
                                 Final Diagnosis
                             </button> -->
 
-							<!-- Discharge -->
-							<button class="nav-link mb-1" id="tab-discharge-tab" data-bs-toggle="pill"
-								data-bs-target="#tab-discharge" type="button" role="tab" aria-controls="tab-discharge"
-								aria-selected="false">
-								Discharge / Outcome
-							</button>
+								<!-- Discharge -->
+								<button class="nav-link mb-1" id="tab-discharge-tab" data-bs-toggle="pill"
+									data-bs-target="#tab-discharge" type="button" role="tab" aria-controls="tab-discharge"
+									aria-selected="false">
+									Discharge / Outcome
+								</button>
+							<?php } else { ?>
+								<div style="height: 540px;"></div>
+							<?php } ?>
 						</div>
 
 						<!-- CONTENT PANE -->

@@ -202,6 +202,21 @@ include 'php/fun-opd.php';
                                 aria-selected="false">
                                 Delivery
                             </button>
+                            <button class="nav-link mb-1" id="v-investigation-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-investigation" type="button" role="tab"
+                                aria-controls="v-investigation" aria-selected="false">
+                                Investigation
+                            </button>
+                            <button class="nav-link mb-1" id="v-treatment-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-treatment" type="button" role="tab" aria-controls="v-treatment"
+                                aria-selected="false">
+                                Treatment
+                            </button>
+                            <button class="nav-link mb-1" id="v-consumable-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-consumable" type="button" role="tab" aria-controls="v-consumable"
+                                aria-selected="false">
+                                Consumable
+                            </button>
 
                             <button class="nav-link mb-1" id="v-newborn-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-newborn" type="button" role="tab" aria-controls="v-newborn"
@@ -271,7 +286,23 @@ include 'php/fun-opd.php';
                             </div>
                             <div class="tab-pane fade" id="v-delivery" role="tabpanel" aria-labelledby="v-delivery-tab"
                                 style="height: auto;">
+
                                 <section class="questions"><?php include '../labour-guide/delivery.php' ?></section>
+                            </div>
+                            <div class="tab-pane fade" id="v-investigation" role="tabpanel"
+                                aria-labelledby="v-investigation-tab" style="height: auto;">
+                                <section class="questions"><?php include '../labour-guide/investigation.php' ?>
+                                </section>
+                            </div>
+                            <div class="tab-pane fade" id="v-treatment" role="tabpanel"
+                                aria-labelledby="v-treatment-tab" style="height: auto;">
+                                <section class="questions"><?php include '../labour-guide/treatments.php' ?>
+                                </section>
+                            </div>
+                            <div class="tab-pane fade" id="v-consumable" role="tabpanel"
+                                aria-labelledby="v-consumable-tab" style="height: auto;">
+                                <section class="questions"><?php include '../labour-guide/consumable.php' ?>
+                                </section>
                             </div>
                             <div class="tab-pane fade" id="v-newborn" role="tabpanel" aria-labelledby="v-newborn-tab"
                                 style="height: auto;">
