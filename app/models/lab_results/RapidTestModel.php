@@ -25,10 +25,27 @@ class RapidTestModel
   // Check if order exists
   public function orderExists($client_id, $item, $date)
   {
-    $sql = "SELECT order_id FROM orders WHERE client_id = :client_id AND item = :item AND date = :date LIMIT 1";
+    $sql = "SELECT order_id, deleted FROM orders WHERE client_id = :client_id AND item = :item AND date = :date LIMIT 1";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([':client_id' => $client_id, ':item' => $item, ':date' => $date]);
     return $stmt->fetch(PDO::FETCH_ASSOC);
+  }
+
+  // Restore deleted order
+  public function restoreOrder($data)
+  {
+    $sql = "UPDATE orders SET deleted = 0, quantity = :quantity, unityp = :unityp, status = :status, user = :user, time = NOW() 
+            WHERE client_id = :client_id AND item = :item AND date = :date";
+    $stmt = $this->db->prepare($sql);
+    return $stmt->execute([
+      ':quantity'  => $data['quantity'],
+      ':unityp'    => $data['unityp'],
+      ':status'    => $data['status'],
+      ':user'      => $data['user'],
+      ':client_id' => $data['client_id'],
+      ':item'      => $data['item'],
+      ':date'      => $data['date']
+    ]);
   }
 
   // Insert into ORDERS
@@ -59,12 +76,13 @@ class RapidTestModel
   // Update ORDERS
   public function updateOrder($data)
   {
-    $sql = "UPDATE orders SET quantity = :quantity, status = :status, user = :user, time = NOW() 
+    $sql = "UPDATE orders SET quantity = :quantity, unityp = :unityp, status = :status, user = :user, time = NOW() 
             WHERE client_id = :client_id AND item = :item AND date = :date";
 
     $stmt = $this->db->prepare($sql);
     return $stmt->execute([
       ':quantity'  => $data['quantity'],
+      ':unityp'    => $data['unityp'],
       ':status'    => $data['status'],
       ':user'      => $data['user'],
       ':client_id' => $data['client_id'],
@@ -85,16 +103,30 @@ class RapidTestModel
   // Insert into LAB_RESULTS
   public function insertLabResult($data)
   {
+    if($data['rapidResult'] == 1) {
+      $comment = 'Positive';
+    } elseif($data['rapidResult'] == 3) {
+      $comment = 'Negative';
+    } elseif($data['rapidResult'] == 2) {
+      $comment = 'Indeterminate';
+    }else{
+      $comment = 'Not Done';
+    }
+
+    $user = $_SESSION['name'] ?? $data['user'];
+
     $sql = "INSERT INTO lab_results
             (client_id, exam_id, pos_neg_result, service, exam, comment, date, lab_tech)
-            VALUES (:client_id, :exam_id, NULL, :service, NULL, :comment, :date, :lab_tech)";
+            VALUES (:client_id, :exam_id, :pos_neg_result, :service, :exam, :comment, :date, :lab_tech)";
 
     $stmt = $this->db->prepare($sql);
     return $stmt->execute([
       ':client_id' => $data['client_id'],
       ':exam_id'   => $data['item'],
       ':service'   => $data['service'],
-      ':comment'   => $data['rapidResult'],
+      ':pos_neg_result' => $data['rapidResult'],
+      ':comment'   => $comment,
+      ':exam'      => $user,
       ':date'      => $data['date'],
       ':lab_tech'  => $data['user']
     ]);
@@ -103,12 +135,23 @@ class RapidTestModel
   // Update LAB_RESULTS
   public function updateLabResult($data)
   {
-    $sql = "UPDATE lab_results SET comment = :comment, lab_tech = :lab_tech 
+    if($data['rapidResult'] == 1) {
+      $comment = 'Positive';
+    } elseif($data['rapidResult'] == 3) {
+      $comment = 'Negative';
+    } elseif($data['rapidResult'] == 2) {
+      $comment = 'Indeterminate';
+    }else{
+      $comment = 'Not Done';
+    }
+
+    $sql = "UPDATE lab_results SET pos_neg_result = :pos_neg_result, comment = :comment, lab_tech = :lab_tech 
             WHERE client_id = :client_id AND exam_id = :exam_id AND date = :date";
 
     $stmt = $this->db->prepare($sql);
     return $stmt->execute([
-      ':comment'   => $data['rapidResult'],
+      ':pos_neg_result' => $data['rapidResult'],
+      ':comment'   => $comment,
       ':lab_tech'  => $data['user'],
       ':client_id' => $data['client_id'],
       ':exam_id'   => $data['item'],

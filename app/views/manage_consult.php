@@ -244,10 +244,10 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
 
                             <select name="rapidResult" id="rapidResult" class="form-control border border-success mx-3">
                                 <option value="">Select Result</option>
-                                <option value="Positive">Positive</option>
-                                <option value="Negative">Negative</option>
-                                <option value="Indeterminate">Indeterminate</option>
-                                <option value="Not done">Not done</option>
+                                <option value="1">Positive</option>
+                                <option value="3">Negative</option>
+                                <option value="2">Indeterminate</option>
+                                <option value="4">Not done</option>
                             </select>
 
                             <button type="submit" class="btn btn-primary ms-3">OK</button>
