@@ -44,52 +44,72 @@ if (!isset($_SESSION['user_id'])) {
 
 $userId = $_SESSION['user_id'];
 $username = $_SESSION['name'];
+$today = date('Y-m-d');
+
 // vitals
 $query = "
     SELECT vital_id, value
     FROM vital_sign
     WHERE patient_id = :pid
-      AND date = CURDATE()
+      AND date = :today
       AND service = 5
 ";
 
 $stmt = $db->prepare($query);
-$stmt->execute([':pid' => $patient_id]);
+$stmt->execute([
+    ':pid'   => $patient_id,
+    ':today' => $today
+]);
 
 $vitals = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Initialize values
 $height = $weight = $systolic = $diastolic = $heart_rate = "";
+$zone_case = "";   // <-- corrected
 
-// Map the fetched vitals
+// Map vitals
 foreach ($vitals as $row) {
     switch ($row['vital_id']) {
+
         case 2:
             $height = $row['value'];
             break;
+
         case 3:
             $weight = $row['value'];
             break;
+
         case 11:
             $diastolic = $row['value'];
             break;
+
         case 12:
             $systolic = $row['value'];
             break;
+
         case 8:
-            $case = $row['value'];
+            $zone_case = $row['value'];
             break;
-            // Heart Rate: add your vital_id once confirmed
+
+            // Heart Rate — activate when vital_id is known
             // case 4:
             //     $heart_rate = $row['value'];
             //     break;
     }
-    // check if case is set and if 1 then set case to 'Z' 2 then 'Hors Zone' 3 then hors district
-
-    if (isset($case)) {
-        $case = ($case == 1) ? 'Z' : (($case == 2) ? 'Hors Zone' : 'Hors District');
-    }
 }
+
+// Convert zone case value AFTER loop
+if ($zone_case !== "") {
+    $zone_case = ($zone_case == 1)
+        ? 'Z'
+        : (($zone_case == 2)
+            ? 'Hors Zone'
+            : 'Hors District');
+}
+// else keep as empty string
+$case = $zone_case;
+
+
 
 ?>
 
