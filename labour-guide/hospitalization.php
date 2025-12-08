@@ -261,7 +261,7 @@
                         <label for="which_method" class="form-label">If Yes, Which Method?</label>
                         <select id="which_method" class="form-control autosave" data-field="which_method">
                             <option value="">-- Select --</option>
-                            <option value="pills" <?= ($labor['which_method'] ?? '') === 'pills' ? 'selected' : '' ?>>
+                            <option value="10" <?= ($labor['which_method'] ?? '') === '10' ? 'selected' : '' ?>>
                                 Pills
                             </option>
                             <option value="1" <?= ($labor['which_method'] ?? '') === '1' ? 'selected' : '' ?>>Implants
