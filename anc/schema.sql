@@ -15,10 +15,18 @@ CREATE TABLE IF NOT EXISTS anc_patient_details (
   invoiced TINYINT(1) NOT NULL DEFAULT 0,
   gravida INT NOT NULL,
   abortions INT NOT NULL DEFAULT 0,
+age_of_last_born INT
+    term_deliveries INT ,
+    alive_children INT  ,
+    premature_deliveries INT  ,
+    parity_with_alive_births INT  ,
+    months_since_last_born INT ,
+    pregnancy_weeks INT ,
   lmp_date DATE NOT NULL,
   edd_date DATE NOT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
   CONSTRAINT fk_anc_patient_details_patient
     FOREIGN KEY (patient_id) REFERENCES patients(patient_id)
     ON UPDATE CASCADE ON DELETE RESTRICT
@@ -63,7 +71,7 @@ CREATE TABLE IF NOT EXISTS anc_general_info (
   heart_disease_history ENUM('Yes','No') NOT NULL,
   heart_disease_type TEXT,
   heart_disease_med_specify TEXT,
-  torch_screening SET('Toxoplasmosis','Rubella','Cytomegalovirus','Herpes','Hepatitis') NULL,
+  torch_screening SET('Yes','No') NULL,
   sti_screening ENUM('Negative','Positive','Not Done','Not Applicable') NOT NULL,
   is_risky TINYINT(1) DEFAULT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -106,7 +114,7 @@ CREATE TABLE IF NOT EXISTS anc_obstetrical_history (
   birth_weight_kg DECIMAL(5,2),
   fetuses_count INT,
   child_alive_now ENUM('Yes','No') NOT NULL,
-  delivery_mode ENUM('C/S','SVD','N/A') NOT NULL,
+  delivery_mode ENUM('C/S','SVD','N/A','AVD') NOT NULL,
   child_death_time_months INT,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (patient_id) REFERENCES patients(patient_id),

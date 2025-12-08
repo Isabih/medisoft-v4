@@ -94,8 +94,10 @@ $ultrasoundStmt->execute([$patient_id]);
 $ultrasoundOrder = $ultrasoundStmt->fetch(PDO::FETCH_ASSOC);
 $hasUltrasoundOrder = $ultrasoundOrder && stripos($ultrasoundOrder['act'], 'Obstetric ultrasound by midwife') !== false;
 
-// Check ANC consultation for risk status and get risk factors from general info
-$riskSql = "SELECT c.is_risky, c.anc_consultation_id,
+// Check ANC general info for risk status first, then consultation
+$riskSql = "SELECT 
+    COALESCE(g.is_risky, c.is_risky) as is_risky,
+    c.anc_consultation_id,
     g.surgical_cervical_trauma, g.kidney_history, g.diabetes_history, 
     g.lung_disease_history, g.medical_allergies, g.hypertension_history,
     g.mental_illness, g.heart_disease_history, g.hiv_test, g.sti_screening
@@ -106,7 +108,7 @@ $riskSql = "SELECT c.is_risky, c.anc_consultation_id,
 $riskStmt = $pdo->prepare($riskSql);
 $riskStmt->execute([$patient_id]);
 $riskData = $riskStmt->fetch(PDO::FETCH_ASSOC);
-$isRiskyFromConsultation = $riskData ? ($riskData['is_risky'] == 1 ? 'Yes' : 'No') : '';
+$isRiskyFromConsultation = $riskData && $riskData['is_risky'] !== null ? ($riskData['is_risky'] == 1 ? 'Yes' : 'No') : '';
 
 // Build risk factors list
 $riskFactors = [];
@@ -234,7 +236,7 @@ $riskFactorsJson = json_encode($riskFactors);
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Is pregnancy risky?&nbsp;<font color=red>*</font></label>
-                    <select name="is_risky" id="is_risky_auto" class="form-control" required>
+                    <select name="is_risky" id="is_risky_auto" class="form-control" readonly disabled required>
                         <option value="">-- Assessing --</option>
                         <option value="Yes" <?= $isRiskyFromConsultation === 'Yes' ? 'selected' : '' ?>>Yes</option>
                         <option value="No" <?= $isRiskyFromConsultation === 'No' ? 'selected' : '' ?>>No</option>
@@ -1167,5 +1169,15 @@ function toggleUltrasoundSection() {
 // Risk factors from consultation
 window.consultationRiskFactors = <?= $riskFactorsJson ?>;
 window.isRiskyFromConsultation = '<?= $isRiskyFromConsultation ?>';
+
+// Auto-select risk status when form loads
+document.addEventListener('DOMContentLoaded', function() {
+    const riskySelect = document.getElementById('is_risky_auto');
+    if (riskySelect && window.isRiskyFromConsultation) {
+        riskySelect.value = window.isRiskyFromConsultation;
+        // Trigger change event to update any dependent fields
+        riskySelect.dispatchEvent(new Event('change'));
+    }
+});
 </script>
 <script src="../anc/js/followup.js"></script>

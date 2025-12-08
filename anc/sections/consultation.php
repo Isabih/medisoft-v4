@@ -17,13 +17,13 @@ $patient_id = get_patient_id();
 
 <div class="anc-guard-container"></div>
 
-<div class="card anc-card mt-2">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <span>Consultation (ANC Visit)</span>
-    <div>
-      <button class="btn btn-sm btn-light anc-refresh" onclick="loadConsultations()">Refresh</button>
-    </div>
-  </div>
+<!--<div class="card anc-card mt-2">-->
+<!--  <div class="card-header d-flex justify-content-between align-items-center">-->
+<!--    <span>Consultation (ANC Visit)</span>-->
+<!--    <div>-->
+<!--      <button class="btn btn-sm btn-light anc-refresh" onclick="loadConsultations()">Refresh</button>-->
+<!--    </div>-->
+<!--  </div>-->
   <div class="card-body two-col">
 
     <form id="form-anc-consultation" style="display:none;">
@@ -70,7 +70,7 @@ $patient_id = get_patient_id();
       </div>
     </div>
   </div>
-</div>
+<!--</div>-->
 
 <div id="anc-accordion">
 <!-- General Info -->
@@ -250,7 +250,7 @@ $patient_id = get_patient_id();
         </div>
         <div class="col-md-6">
           <label class="form-label">Is Risky</label>
-          <select class="form-control" name="is_risky" id="is_risky_field">
+          <select class="form-control" name="is_risky" id="is_risky_field" readonly disabled>
             <option value="">Unknown</option>
             <option value="1">Yes</option>
             <option value="0">No</option>
