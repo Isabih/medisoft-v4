@@ -250,9 +250,9 @@
                         <select id="family_planning" class="form-control autosave show-conditional"
                             data-field="family_planning" data-target="which_method_container">
                             <option value="">-- Select --</option>
-                            <option value="yes" <?= ($labor['family_planning'] ?? '') === 'yes' ? 'selected' : '' ?>>Yes
+                            <option value="1" <?= ($labor['family_planning'] ?? '') === '1' ? 'selected' : '' ?>>Yes
                             </option>
-                            <option value="no" <?= ($labor['family_planning'] ?? '') === 'no' ? 'selected' : '' ?>>No
+                            <option value="2" <?= ($labor['family_planning'] ?? '') === '2' ? 'selected' : '' ?>>No
                             </option>
                         </select>
                     </div>
