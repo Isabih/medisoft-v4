@@ -236,7 +236,7 @@ $riskFactorsJson = json_encode($riskFactors);
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Is pregnancy risky?&nbsp;<font color=red>*</font></label>
-                    <select name="is_risky" id="is_risky_auto" class="form-control" required>
+                    <select name="is_risky" id="is_risky_auto" class="form-control" readonly disabled required>
                         <option value="">-- Assessing --</option>
                         <option value="Yes" <?= $isRiskyFromConsultation === 'Yes' ? 'selected' : '' ?>>Yes</option>
                         <option value="No" <?= $isRiskyFromConsultation === 'No' ? 'selected' : '' ?>>No</option>
