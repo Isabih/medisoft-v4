@@ -212,11 +212,11 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
                             <input class="form-control border border-success" type="text" id="searchExams"
                                 placeholder="Search Exams..." autocomplete="off"
                                 onkeyup="fetchExam(this.value, <?= $insu_id ?>)">
-                            <button type="submit" class="btn btn-primary ms-3">OK</button>
+                            <button type="submit" class="btn btn-primary mx-3">OK</button>
                         </div>
                     </fieldset>
 
-                    <div id="searchResultsExams" class="suggestions-box"></div>
+                    <div id="searchResultsExams" class="suggestions-box w-75"></div>
 
                     <input type="hidden" name="client_id" value="<?= $code ?>">
                     <input type="hidden" name="item" id="act_id">
@@ -250,11 +250,11 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
                                 <option value="4">Not done</option>
                             </select>
 
-                            <button type="submit" class="btn btn-primary ms-3">OK</button>
+                            <button type="submit" class="btn btn-primary mx-1">OK</button>
                         </div>
                     </fieldset>
 
-                    <div id="searchResultsRapidExams" class="suggestions-box"></div>
+                    <div id="searchResultsRapidExams" class="suggestions-box w-50"></div>
 
                     <input type="hidden" name="client_id" value="<?= $code ?>">
                     <input type="hidden" name="item" id="rapid_act_id">
