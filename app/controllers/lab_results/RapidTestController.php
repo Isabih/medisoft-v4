@@ -21,12 +21,17 @@ class RapidTestController
       $db = $this->model->getDb();
       $db->beginTransaction();
 
-      // 1. Check if order exists, update or insert
+      // 1. Check if order exists
       $existingOrder = $this->model->orderExists($data['client_id'], $data['item'], $data['date']);
       
       if ($existingOrder) {
-        $this->model->updateOrder($data);
-        $orderId = $existingOrder['id'];
+        // If deleted, restore it; otherwise update
+        if ($existingOrder['deleted'] == 1) {
+          $this->model->restoreOrder($data);
+        } else {
+          $this->model->updateOrder($data);
+        }
+        $orderId = $existingOrder['order_id'];
       } else {
         $orderId = $this->model->insertOrder($data);
       }

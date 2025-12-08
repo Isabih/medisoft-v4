@@ -654,6 +654,7 @@ $(document).ready(function () {
       data: formData,
       success: function (response) {
         $("#orderRapidExamForm")[0].reset();
+        loadExamOrders(code, date, service);
         loadRapidTestOrders(code, date, service);
         fetchOrders(code, date, insu);
       },
@@ -664,7 +665,6 @@ $(document).ready(function () {
   });
 
   function loadRapidTestOrders(code, date, service) {
-    // alert("Loading rapid tests...");
     if (!code || !date || !service) return;
 
     $.ajax({
@@ -692,17 +692,15 @@ $(document).ready(function () {
           grandTotal += total;
           let formattedTotal = total.toFixed(2).replace(".", ",");
 
-          let resultDisplay =
-            test.rapid_result || "<span class='text-muted'>Pending</span>";
-          let resultClass = "text-primary";
-          if (test.rapid_result) {
-            if (test.rapid_result.toLowerCase().includes("positive")) {
-              resultClass = "text-danger";
-            } else if (result.includes("negative")) {
-              resultClass = "text-success";
-            } else if (result.includes("indeterminate")) {
-              resultClass = "text-warning";
-            }
+          let resultDisplay = test.result_interpretation || "Pending";
+          let resultClass = "text-muted";
+
+          if (test.pos_neg_result === "1") {
+            resultClass = "text-danger";
+          } else if (test.pos_neg_result === "3") {
+            resultClass = "text-success";
+          } else if (test.pos_neg_result === "2") {
+            resultClass = "text-warning";
           }
 
           ordersRapidTable.append(`
@@ -726,11 +724,10 @@ $(document).ready(function () {
           `);
         });
 
-        $("#ordersRapidTestTable strong").text(
+        $("#ordersExamTable strong").text(
           `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`
         );
 
-        // Delete rapid test
         $(".delete-rapid-test").click(function () {
           const orderId = $(this).data("id");
           const clientId = $(this).data("client");
@@ -826,6 +823,7 @@ $(document).ready(function () {
             </div>
           `;
           }
+          // alert(exams.act + " - " + exams.item + " - " + exams.result_interpretation);
 
           ordersExamTable.append(`
           <div class="border-bottom d-flex justify-content-between align-items-start py-2">
@@ -1531,6 +1529,7 @@ $(document).ready(function () {
       },
     });
   });
+
   function loadReferOrders(code, date, service) {
     if (!code || !date || !service) return;
 
@@ -1604,6 +1603,7 @@ $(document).ready(function () {
       error: function () {},
     });
   }
+
   // End referee
   // Vital ranges
   const vitalRanges = {
