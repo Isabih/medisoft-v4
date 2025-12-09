@@ -411,7 +411,8 @@ include __DIR__ . '/php/fun-opd.php';
 					</div>
 
 				</div>
-			</div><!-- row -->
+			</div>
+			<!-- row -->
 		</div>
 	</div>
 	</div>
