@@ -96,6 +96,19 @@ $service = isset($_GET['service']) ? (int)$_GET['service'] : 2;
 $labModel = new LabResultsModel();
 $lab_results = $labModel->getLabResults($patient_id, $date_sql);
 
+// Check if partner has rapid test data
+$partner_id = $_GET['partner_id'] ?? 0;
+$hasPartnerRapidTests = false;
+if ($partner_id) {
+    $partnerTestSql = "SELECT COUNT(*) as count FROM orders o 
+                      JOIN acts a ON o.item = a.act_id 
+                      WHERE o.client_id = ? AND a.act_id = 168 AND DATE(o.date) = ?";
+    $partnerTestStmt = $pdo->prepare($partnerTestSql);
+    $partnerTestStmt->execute([$partner_id, $date_sql]);
+    $partnerTestResult = $partnerTestStmt->fetch(PDO::FETCH_ASSOC);
+    $hasPartnerRapidTests = $partnerTestResult['count'] > 0;
+}
+
 // Check for ultrasound order
 $ultrasoundSql = "SELECT orders.item, acts.act FROM orders JOIN acts ON orders.item = acts.act_id WHERE orders.client_id = ? AND orders.type = 'soins'";
 $ultrasoundStmt = $pdo->prepare($ultrasoundSql);
@@ -549,7 +562,12 @@ $riskFactorsJson = json_encode($riskFactors);
                         if ($foundRow) {
                             $val = $computeVal($foundRow); // may still be '' (e.g., Not done)
                         }
-
+                        
+                        // For HIV Father, only show result if partner rapid tests exist
+                        if ($spec['label'] === 'Hiv Father' && !$hasPartnerRapidTests) {
+                            $val = '';
+                        }
+                        
                         // All fields are read-only display fields
                         $displayStyle = '';
                         if ($spec['label'] === 'Hiv Mother' || $spec['label'] === 'Hiv Father') {

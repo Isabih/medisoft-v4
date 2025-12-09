@@ -109,6 +109,7 @@ include __DIR__ . '/php/fun-opd.php';
 					<div class="row h5 bg-light m-2 border border-light p-2 rounded">
 						<?php
 						require_once __DIR__ . '/sections/patient.php';
+						echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )';
 						$date_opd = $date;
 						$period = date('F-Y', strtotime($date));
 						?>
@@ -167,7 +168,8 @@ include __DIR__ . '/php/fun-opd.php';
 									});
 								</script>
 							</div>
-							<?php include 'input_vitals.php'; ?>
+							<?php include __DIR__ . '/./plaintes.php' ?>
+							<?php //include 'input_vitals.php'; ?>
 							<div class="col-md-2 py-2 pl-4">
 								Transferée par CHW:
 								Oui
@@ -207,9 +209,8 @@ include __DIR__ . '/php/fun-opd.php';
 						</div>
 					</div>
 					<div class="row m-2 d-flex justify-content-between align-items-center rounded">
-						<?php include __DIR__ . '/./plaintes.php' ?>
 						<div class="col-md-5 p-2 rounded text-center">
-							<?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
+							<?php  ?>
 						</div>
 					</div>
 				</div>
