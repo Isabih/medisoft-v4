@@ -1,6 +1,8 @@
 <?php
 // app/api/anc/get_partner_lab_exams.php
 require_once __DIR__ . '/../../../link2.php';
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 
 header('Content-Type: application/json');
 
@@ -59,8 +61,11 @@ try {
     foreach ($rows as &$r) {
         if (isset($r['pos_neg_result'])) {
             switch ($r['pos_neg_result']) {
-                case 2:
+                case 1:
                     $r['result_text'] = "Positive";
+                    break;
+                case 2:
+                    $r['result_text'] = $r['comment'] ?: "Positive (no comment)";
                     break;
                 case 3:
                     $r['result_text'] = "Negative" . ($r['comment'] ? " ({$r['comment']})" : "");

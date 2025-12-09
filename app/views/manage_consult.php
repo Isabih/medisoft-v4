@@ -254,7 +254,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
                         </div>
                     </fieldset>
 
-                    <div id="searchResultsRapidExams" class="suggestions-box w-50"></div>
+                    <div id="searchResultsRapidExams" class="suggestions-box w-50 p-2"></div>
 
                     <input type="hidden" name="client_id" value="<?= $code ?>">
                     <input type="hidden" name="item" id="rapid_act_id">
