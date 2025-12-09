@@ -28,7 +28,7 @@ $cons = $consStmt->fetch(PDO::FETCH_ASSOC);
 $today = date('Y-m-d');
 
 $query = "
-    SELECT vital_id, value
+     SELECT vital_id, value
     FROM vital_sign
     WHERE patient_id = :pid
       AND date = :today
