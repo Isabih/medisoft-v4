@@ -250,7 +250,7 @@ $patient_id = get_patient_id();
         </div>
         <div class="col-md-6">
           <label class="form-label">Is Risky</label>
-          <select class="form-control" name="is_risky" id="is_risky_field" readonly disabled>
+          <select class="form-control" name="is_risky" id="is_risky_field">
             <option value="">Unknown</option>
             <option value="1">Yes</option>
             <option value="0">No</option>
