@@ -25,17 +25,24 @@ $consStmt = $pdo->prepare($consSql);
 $consStmt->execute([$patient_id, $date_sql]);
 $cons = $consStmt->fetch(PDO::FETCH_ASSOC);
 // Query to fetch vitals
+$today = date('Y-m-d');
+
 $query = "
-    SELECT vital_id, value
+     SELECT vital_id, value
     FROM vital_sign
     WHERE patient_id = :pid
-      AND date = CURDATE()
+      AND date = :today
       AND service = 2
 ";
 
 $stmt = $pdo->prepare($query);
-$stmt->execute([':pid' => $patient_id]);
+$stmt->execute([
+    ':pid'   => $patient_id,
+    ':today' => $today
+]);
+
 $vitals = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
 
 // Initialize values
 $bmi = $temperature = $muac = $height = $weight = $systolic = $diastolic = "";
@@ -70,6 +77,9 @@ foreach ($vitals as $row) {
 
         case 12: // Systolic BP
             $systolic = $row['value'];
+            break;
+        case 30: // Systolic BP
+            $heart_rate = $row['value'];
             break;
     }
 }
@@ -136,17 +146,17 @@ if ($riskData) {
         'mental_illness' => 'Mental illness',
         'heart_disease_history' => 'History of heart disease'
     ];
-    
+
     foreach ($riskMap as $field => $label) {
         if (isset($riskData[$field]) && $riskData[$field] === 'Yes') {
             $riskFactors[] = $label;
         }
     }
-    
+
     if (isset($riskData['hiv_test']) && $riskData['hiv_test'] === 'Positive') {
         $riskFactors[] = 'HIV Test is Positive';
     }
-    
+
     if (isset($riskData['sti_screening']) && $riskData['sti_screening'] === 'Positive') {
         $riskFactors[] = 'STI Screening is Positive';
     }
@@ -258,10 +268,11 @@ $riskFactorsJson = json_encode($riskFactors);
                 <?php if ($isRiskyFromConsultation === 'Yes' && !empty($riskFactors)): ?>
                 <div class="col-md-12">
                     <div class="alert alert-warning mt-3">
-                        <strong><i class="fas fa-exclamation-triangle"></i> HIGH-RISK pregnancy detected from consultation. Risk factors:</strong>
+                        <strong><i class="fas fa-exclamation-triangle"></i> HIGH-RISK pregnancy detected from
+                            consultation. Risk factors:</strong>
                         <ul class="mb-0 mt-2">
                             <?php foreach ($riskFactors as $factor): ?>
-                                <li><?= htmlspecialchars($factor) ?></li>
+                            <li><?= htmlspecialchars($factor) ?></li>
                             <?php endforeach; ?>
                         </ul>
                     </div>
@@ -299,7 +310,8 @@ $riskFactorsJson = json_encode($riskFactors);
                 <!-- Ultrasound -->
                 <div class="col-md-6">
                     <label class="form-label">Ultrasound</label>
-                    <select name="us_ultrasound" id="ultrasound" class="form-control" required onchange="toggleUltrasoundSection()">
+                    <select name="us_ultrasound" id="ultrasound" class="form-control" required
+                        onchange="toggleUltrasoundSection()">
                         <option value="">Select</option>
                         <option value="Yes">Yes</option>
                         <option value="No">No</option>
@@ -512,7 +524,7 @@ $riskFactorsJson = json_encode($riskFactors);
 
                 if (is_array($lab_results) && !empty($lab_results)) {
                     // Helper to compute display value from a lab row
-                    $computeVal = function($lr) {
+                    $computeVal = function ($lr) {
                         $val = '';
                         if (isset($lr['pos_neg_result']) && $lr['pos_neg_result'] !== '') {
                             $code = (int)$lr['pos_neg_result'];
@@ -540,7 +552,10 @@ $riskFactorsJson = json_encode($riskFactors);
                             $name = trim($lr['exam_name'] ?? ($lr['exam'] ?? ''));
                             if ($name === '') continue;
                             foreach ($spec['matches'] as $m) {
-                                if (stripos($name, $m) !== false) { $foundRow = $lr; break; }
+                                if (stripos($name, $m) !== false) {
+                                    $foundRow = $lr;
+                                    break;
+                                }
                             }
                             if ($foundRow) break;
                         }
@@ -568,19 +583,19 @@ $riskFactorsJson = json_encode($riskFactors);
                                 $displayStyle = 'style="color: blue; font-weight: bold;"';
                             }
                         }
-                        
+
                         echo '<div class="col-md-6">'
-                           . '<label class="form-label">' . htmlspecialchars($spec['label']) . '</label>'
-                           . '<input class="form-control" value="' . htmlspecialchars($val, ENT_QUOTES) . '" readonly ' . $displayStyle . '>'
-                           . '</div>';
+                            . '<label class="form-label">' . htmlspecialchars($spec['label']) . '</label>'
+                            . '<input class="form-control" value="' . htmlspecialchars($val, ENT_QUOTES) . '" readonly ' . $displayStyle . '>'
+                            . '</div>';
                     }
                 } else {
                     // Display all expected ANC panel exams even if no results
                     foreach ($panelSpecs as $spec) {
                         echo '<div class="col-md-6">'
-                           . '<label class="form-label">' . htmlspecialchars($spec['label']) . '</label>'
-                           . '<input class="form-control" value="" readonly placeholder="Not done">'
-                           . '</div>';
+                            . '<label class="form-label">' . htmlspecialchars($spec['label']) . '</label>'
+                            . '<input class="form-control" value="" readonly placeholder="Not done">'
+                            . '</div>';
                     }
                 }
                 ?>
@@ -598,7 +613,7 @@ $riskFactorsJson = json_encode($riskFactors);
             $mosquitoNetStmt = $pdo->prepare($mosquitoNetSql);
             $mosquitoNetStmt->execute([':client_id' => $patient_id, ':visit_date' => $date_sql]);
             $mosquitoNet = $mosquitoNetStmt->fetch(PDO::FETCH_ASSOC);
-            
+
             // Check for medical supplies (iron, folic, mebendazole, etc.)
             $medicalSuppliesSql = "SELECT orders.item, p.description 
                                  FROM orders 
@@ -609,14 +624,14 @@ $riskFactorsJson = json_encode($riskFactors);
             $medicalSuppliesStmt = $pdo->prepare($medicalSuppliesSql);
             $medicalSuppliesStmt->execute([':client_id' => $patient_id, ':visit_date' => $date_sql]);
             $medicalSupplies = $medicalSuppliesStmt->fetchAll(PDO::FETCH_ASSOC);
-            
+
             // Initialize flags for each item
             $hasMosquitoNet = !empty($mosquitoNet);
             $hasIronFolic = false;
             $hasMebendazole = false;
             $hasMMS = false;
             $hasCalcium = false;
-            
+
             // Check medical supplies
             foreach ($medicalSupplies as $supply) {
                 $desc = strtolower($supply['description'] ?? '');
@@ -641,7 +656,7 @@ $riskFactorsJson = json_encode($riskFactors);
                     'mosquito_net' => $hasMosquitoNet ? 'Yes' : 'No',
                     'uti_treatment' => '' // Keep UTI treatment as is since it's not in the queries
                 ];
-                
+
                 foreach ($yn_fields as $field => $default_value) {
                     $hasProvided = ($default_value === 'Yes');
                     echo '<div class="col-md-4">';
@@ -1051,9 +1066,9 @@ window.calculateBMI = function() {
     const weightInput = document.getElementById("weight_kg");
     const bmiInput = document.getElementById("anc_bmi");
     const bmiStatusInput = document.getElementById("bmi_status");
-    
+
     if (!heightInput || !weightInput || !bmiInput || !bmiStatusInput) return;
-    
+
     const height = parseFloat(heightInput.value);
     const weight = parseFloat(weightInput.value);
 
@@ -1072,9 +1087,9 @@ window.calculateBMI = function() {
 window.calculateBPStatus = function() {
     const bpInput = document.getElementById("bp");
     const bpStatusInput = document.getElementById("bp_status");
-    
+
     if (!bpInput || !bpStatusInput) return;
-    
+
     const [sys, dia] = bpInput.value.split("/").map(v => parseInt(v));
 
     if (!isNaN(sys) && !isNaN(dia)) {
@@ -1101,11 +1116,11 @@ document.addEventListener("DOMContentLoaded", function() {
         calculateBMI();
         calculateBPStatus();
     }, 50);
-    
+
     // Also recalculate when form becomes visible
     const observer = new MutationObserver(function(mutations) {
         mutations.forEach(function(mutation) {
-            if (mutation.target.id === 'form-followup-package' && 
+            if (mutation.target.id === 'form-followup-package' &&
                 mutation.target.style.display !== 'none') {
                 setTimeout(() => {
                     calculateBMI();
@@ -1114,10 +1129,13 @@ document.addEventListener("DOMContentLoaded", function() {
             }
         });
     });
-    
+
     const formElement = document.getElementById('form-followup-package');
     if (formElement) {
-        observer.observe(formElement, { attributes: true, attributeFilter: ['style'] });
+        observer.observe(formElement, {
+            attributes: true,
+            attributeFilter: ['style']
+        });
     }
 });
 </script>
@@ -1164,7 +1182,7 @@ window.addEventListener('DOMContentLoaded', function() {
 function toggleUltrasoundSection() {
     const ultrasoundSelect = document.getElementById('ultrasound');
     const ultrasoundSection = document.getElementById('ultrasound-section');
-    
+
     if (ultrasoundSelect.value === 'Yes') {
         ultrasoundSection.style.display = 'block';
     } else {
@@ -1188,68 +1206,3 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 <script src="../anc/js/followup.js"></script>
-<script>
-// Override editFollowupPackage to handle checkboxes properly
-window.editFollowupPackage = function(cid) {
-  if (!cid) {
-    alert("No consultation id");
-    return;
-  }
-  const pid = ancGetPatientId();
-  const $f = $("#form-followup-package");
-  if ($f[0] && $f[0].reset) $f[0].reset();
-  $f.find("[name=consultation_id]").val(cid);
-  $("#pkg-pid").text(pid || "");
-  $("#pkg-cid").text(cid || "");
-  
-  // Load followup data
-  ancList("anc_followup", { patient_id: pid, consultation_id: cid }, function (err, rows) {
-    if (rows && rows.length) {
-      const r = rows[0];
-      $f.find("[name=anc_followup_id]").val(r.anc_followup_id || "");
-      $f.find("[name=visit_type]").val(r.visit_type || "");
-      $f.find("[name=visit_label]").val(r.visit_label || "");
-      $f.find("[name=followup_date]").val(r.followup_date || "");
-      $f.find("[name=rendezvous]").val(r.rendezvous || "");
-      $f.find("[name=practitioner_name]").val(r.practitioner_name || "");
-      $f.find("[name=consultation_type]").val(r.consultation_type || "");
-      $f.find("[name=is_risky]").val(r.is_risky || "");
-      $f.find("[name=health_concern_details]").val(r.health_concern_details || "");
-    }
-  });
-  
-  // Load prevention education data and populate checkboxes
-  ancList("anc_prevention_education", { patient_id: pid, consultation_id: cid }, function (err, rows) {
-    if (rows && rows.length) {
-      const r = rows[0];
-      $f.find("[name=anc_prevention_education_id]").val(r.anc_prevention_education_id || "");
-      
-      // Handle Health Education checkboxes
-      [
-        "edu_family_planning",
-        "edu_ppfp", 
-        "edu_malaria_prevention",
-        "edu_hiv_prevention",
-        "edu_nutrition",
-        "edu_birth_preparedness",
-        "edu_anc_calendar",
-        "edu_preg_complications",
-        "edu_danger_signs",
-        "edu_mental_health",
-        "edu_avoid_violence",
-        "edu_avoid_tobacco_alcohol_meds",
-        "edu_caffeine",
-        "edu_hygiene",
-        "vital_signs_fetched",
-      ].forEach((k) => {
-        const checkbox = document.getElementById(k);
-        if (checkbox) {
-          checkbox.checked = (r[k] == 1 || r[k] === true || r[k] === '1');
-        }
-      });
-    }
-  });
-  
-  $f.show();
-};
-</script>
