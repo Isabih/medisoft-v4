@@ -1170,3 +1170,68 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 <script src="../anc/js/followup.js"></script>
+<script>
+// Override editFollowupPackage to handle checkboxes properly
+window.editFollowupPackage = function(cid) {
+  if (!cid) {
+    alert("No consultation id");
+    return;
+  }
+  const pid = ancGetPatientId();
+  const $f = $("#form-followup-package");
+  if ($f[0] && $f[0].reset) $f[0].reset();
+  $f.find("[name=consultation_id]").val(cid);
+  $("#pkg-pid").text(pid || "");
+  $("#pkg-cid").text(cid || "");
+  
+  // Load followup data
+  ancList("anc_followup", { patient_id: pid, consultation_id: cid }, function (err, rows) {
+    if (rows && rows.length) {
+      const r = rows[0];
+      $f.find("[name=anc_followup_id]").val(r.anc_followup_id || "");
+      $f.find("[name=visit_type]").val(r.visit_type || "");
+      $f.find("[name=visit_label]").val(r.visit_label || "");
+      $f.find("[name=followup_date]").val(r.followup_date || "");
+      $f.find("[name=rendezvous]").val(r.rendezvous || "");
+      $f.find("[name=practitioner_name]").val(r.practitioner_name || "");
+      $f.find("[name=consultation_type]").val(r.consultation_type || "");
+      $f.find("[name=is_risky]").val(r.is_risky || "");
+      $f.find("[name=health_concern_details]").val(r.health_concern_details || "");
+    }
+  });
+  
+  // Load prevention education data and populate checkboxes
+  ancList("anc_prevention_education", { patient_id: pid, consultation_id: cid }, function (err, rows) {
+    if (rows && rows.length) {
+      const r = rows[0];
+      $f.find("[name=anc_prevention_education_id]").val(r.anc_prevention_education_id || "");
+      
+      // Handle Health Education checkboxes
+      [
+        "edu_family_planning",
+        "edu_ppfp", 
+        "edu_malaria_prevention",
+        "edu_hiv_prevention",
+        "edu_nutrition",
+        "edu_birth_preparedness",
+        "edu_anc_calendar",
+        "edu_preg_complications",
+        "edu_danger_signs",
+        "edu_mental_health",
+        "edu_avoid_violence",
+        "edu_avoid_tobacco_alcohol_meds",
+        "edu_caffeine",
+        "edu_hygiene",
+        "vital_signs_fetched",
+      ].forEach((k) => {
+        const checkbox = document.getElementById(k);
+        if (checkbox) {
+          checkbox.checked = (r[k] == 1 || r[k] === true || r[k] === '1');
+        }
+      });
+    }
+  });
+  
+  $f.show();
+};
+</script>

@@ -268,6 +268,30 @@ function editFollowupPackage(cid) {
           $f.find(`[name=pe_${k}]`).val(r[k] || "");
         });
         $f.find("[name=pe_visit_completed]").val(r.visit_completed || "0");
+        
+        // Handle Health Education checkboxes
+        [
+          "edu_family_planning",
+          "edu_ppfp",
+          "edu_malaria_prevention",
+          "edu_hiv_prevention",
+          "edu_nutrition",
+          "edu_birth_preparedness",
+          "edu_anc_calendar",
+          "edu_preg_complications",
+          "edu_danger_signs",
+          "edu_mental_health",
+          "edu_avoid_violence",
+          "edu_avoid_tobacco_alcohol_meds",
+          "edu_caffeine",
+          "edu_hygiene",
+          "vital_signs_fetched",
+        ].forEach((k) => {
+          const checkbox = $f.find(`[name=${k}]`)[0];
+          if (checkbox) {
+            checkbox.checked = (r[k] == 1 || r[k] === true);
+          }
+        });
       }
     }
   );
