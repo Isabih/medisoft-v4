@@ -1019,7 +1019,7 @@
 
       </tr>
       <tr>
-
+<tr>
         <td align="left">3. Cystostomy</td>
         <!-- <td></td>
         <td></td> -->
@@ -1057,11 +1057,9 @@
       <tr>
 
         <td align="left">9. Incision and drainage of abscess</td>
-        <!-- <td></td>
-        <td></td> -->
+       
 
       </tr>
-
       <!-- Surgery Total -->
       <tr>
         <td rowspan="2">7</td>
