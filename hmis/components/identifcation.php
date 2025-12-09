@@ -18,3 +18,21 @@
         <td></td>
       </tr>
     </table>
+    
+    <table>
+      <tr class="header-row">
+        <th colspan="4">B) Report Approvals and Processing / Processus de validation et de transmission du rapport</th>
+      </tr>
+      <tr>
+        <td width="280">1. Name of Health Center Manager/ Nom du Titulaire</td>
+        <td></td>
+        <td>3 Date of Data Entry in HMIS / Date d'encodage dans HMIS</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td width="330">2. Signature /</td>
+        <td></td>
+        <td>4 Signature/ Signature</td>
+        <td></td>
+      </tr>
+    </table>
