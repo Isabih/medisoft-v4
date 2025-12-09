@@ -34,7 +34,6 @@ $query = "
       AND date = :today
       AND service = 2
 ";
-
 $stmt = $pdo->prepare($query);
 $stmt->execute([
     ':pid'   => $patient_id,
@@ -433,7 +432,7 @@ $riskFactorsJson = json_encode($riskFactors);
 
                 <div class="col-md-4">
                     <label class="form-label">Respiratory Rate&nbsp;<font color=red>*</font></label>
-                    <input type="number" name="vt_rr" class="form-control" required>
+                    <input type="number" name="vt_rr" class="form-control" value="<?= $heart_rate ?>" required>
                 </div>
 
                 <div class="col-md-4">
