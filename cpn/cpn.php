@@ -422,6 +422,12 @@ include __DIR__ . '/php/fun-opd.php';
 <script>
 	// Define CLIENT_ID from PHP
 	const CLIENT_ID = <?php echo json_encode($client_id); ?>;
+	
+	// Check discharge status and disable inputs if discharged
+	if(typeof ancCheckDischargeAndDisable === 'function'){
+		ancCheckDischargeAndDisable();
+	}
+	
 	document.addEventListener('DOMContentLoaded', function() {
 		const tabButtons = document.querySelectorAll('#v-pills-tab button');
 		const tabContent = document.getElementById('v-pills-tabContent');

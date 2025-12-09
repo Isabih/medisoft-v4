@@ -350,3 +350,22 @@ function ancGuardPatientDetails(cbIfOk){
   }, 'json');
 }
 
+function ancCheckDischargeAndDisable(){
+  const pid = ancGetPatientId();
+  if (!pid) return;
+  
+  const apiPath = window.location.pathname.split('/').slice(0, -1).join('/') + '/api/check_discharge.php';
+  $.get(apiPath, {patient_id: pid}, function(resp){
+    if(resp.status === 'success' && resp.discharged){
+      // Disable all inputs, textareas, selects, and buttons except in discharge tab
+      $('input, textarea, select, button').not('#tab-discharge input, #tab-discharge textarea, #tab-discharge select, #tab-discharge button').prop('disabled', true);
+      
+      // Show alert
+      const alertHtml = `<div class="alert alert-danger"><strong>Patient Discharged:</strong> This patient has been discharged with status "${resp.discharge_status}". All inputs are disabled.</div>`;
+      if(!$('.discharge-alert').length){
+        $('.anc-guard-container').prepend('<div class="discharge-alert">' + alertHtml + '</div>');
+      }
+    }
+  }, 'json');
+}
+
