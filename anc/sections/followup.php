@@ -4,6 +4,7 @@
 <?php
 // Get patient ID
 $patient_id = $_GET['client_id'] ?? 0;
+$date_sql = $_GET['date'] ?? date('Y-m-d');
 // Fetch LMP and EDD for this patient for today's visit
 $ancSql = "SELECT lmp_date, edd_date 
            FROM anc_patient_details 
@@ -562,12 +563,12 @@ $riskFactorsJson = json_encode($riskFactors);
                         if ($foundRow) {
                             $val = $computeVal($foundRow); // may still be '' (e.g., Not done)
                         }
-                        
+
                         // For HIV Father, only show result if partner rapid tests exist
                         if ($spec['label'] === 'Hiv Father' && !$hasPartnerRapidTests) {
                             $val = '';
                         }
-                        
+
                         // All fields are read-only display fields
                         $displayStyle = '';
                         if ($spec['label'] === 'Hiv Mother' || $spec['label'] === 'Hiv Father') {
