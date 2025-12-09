@@ -99,6 +99,8 @@ try {
     'time_diagnosis',
     'noted_complications',
     'hyper_management_given',
+    'quanty_blood_loss',
+    'placenta_delivery_time',
     'bp_diastolic',
     'bp_systolic',
     'hyper_outcome',

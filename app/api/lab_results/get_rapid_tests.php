@@ -23,10 +23,19 @@ try {
 		echo json_encode(['status' => 'error', 'message' => 'Database connection failed']);
 		exit;
 	}
+	      //   "item": "60",
+        // "quantity": 1,
+        // "order_id": 310990,
+        // "unityp": 1072,
+        // "tot": 1072,
+        // "act": "Capillary blood sugar",
+        // "pos_neg_result": "1",
+        // "comment": "",
+        // "result_interpretation": "positive"
 
 	$sql = "SELECT o.order_id, o.item, o.quantity, o.unityp, 
                    (o.quantity * o.unityp) as tot,
-                   lr.comment as result_interpretation,
+                   lr.comment as result_interpretation, lr.pos_neg_result,lr.comment,
                    a.act
             FROM orders o
             LEFT JOIN lab_results lr ON o.client_id = lr.client_id 

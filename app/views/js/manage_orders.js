@@ -1,4 +1,3 @@
-
 $(document).ready(function () {
   // $(document).ready(function () {
   var code = $("#code").val(); // Retrieve client ID from hidden input
@@ -9,8 +8,8 @@ $(document).ready(function () {
 
   // Load orders when the page loads
   loadConsultOrders(code, date, service);
-  loadExamOrders(code, date, service);
   loadRapidTestOrders(code, date, service);
+  loadExamOrders(code, date, service);
   loadDrugOrders(code, date, service);
   loadConsumOrders(code, date, service);
   loadActsOrders(code, date, service);
@@ -614,7 +613,7 @@ $(document).ready(function () {
     let service = $("#service").val(); // Get value of service input
     let insu = $("#insu").val(); // Get value of service input
 
-    // var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
+    var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     // alert(formData);
 
@@ -627,6 +626,7 @@ $(document).ready(function () {
         // console.log(response.message);
         $("#orderExamForm")[0].reset();
         loadExamOrders(code, date, service);
+        loadRapidTestOrders(code, date, service);
         fetchOrders(code, date, insu);
       },
       error: function () {
@@ -635,16 +635,16 @@ $(document).ready(function () {
     });
   });
 
-    $("#orderRapidExamForm").submit(function (e) {
+  $("#orderRapidExamForm").submit(function (e) {
     e.preventDefault();
     let code = $("#code").val(); // Get value of code input
     let date = $("#date").val(); // Get value of date input
     let service = $("#service").val(); // Get value of service input
     let insu = $("#insu").val(); // Get value of service input
 
-      var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
-      
-      // alert(formData);
+    var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
+
+    // alert(formData);
     console.log(formData);
 
     $.ajax({
@@ -654,6 +654,7 @@ $(document).ready(function () {
       data: formData,
       success: function (response) {
         $("#orderRapidExamForm")[0].reset();
+        loadExamOrders(code, date, service);
         loadRapidTestOrders(code, date, service);
         fetchOrders(code, date, insu);
       },
@@ -667,10 +668,12 @@ $(document).ready(function () {
     if (!code || !date || !service) return;
 
     $.ajax({
-      url: base_url + `app/api/lab_results/get_rapid_tests.php?client_id=${code}&date=${date}&service=${service}`,
+      url:
+        base_url +
+        `app/api/lab_results/get_rapid_tests.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
-        const ordersRapidTable = $("#ordersRapidTestTable #rapid-test-data");
+        const ordersRapidTable = $("#ordersExamTable #exam-data");
         ordersRapidTable.empty();
 
         if (!Array.isArray(response)) {
@@ -689,14 +692,15 @@ $(document).ready(function () {
           grandTotal += total;
           let formattedTotal = total.toFixed(2).replace(".", ",");
 
-          let resultDisplay = test.rapid_result || "<span class='text-muted'>Pending</span>";
-          let resultClass = "text-primary";
-          if (test.rapid_result) {
-            if (test.rapid_result.toLowerCase().includes("positive")) {
-              resultClass = "text-danger";
-            } else if (test.rapid_result.toLowerCase().includes("negative")) {
-              resultClass = "text-success";
-            }
+          let resultDisplay = test.result_interpretation || "Pending";
+          let resultClass = "text-muted";
+
+          if (test.pos_neg_result === "1") {
+            resultClass = "text-danger";
+          } else if (test.pos_neg_result === "3") {
+            resultClass = "text-success";
+          } else if (test.pos_neg_result === "2") {
+            resultClass = "text-warning";
           }
 
           ordersRapidTable.append(`
@@ -720,11 +724,10 @@ $(document).ready(function () {
           `);
         });
 
-        $("#ordersRapidTestTable strong").text(
+        $("#ordersExamTable strong").text(
           `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`
         );
 
-        // Delete rapid test
         $(".delete-rapid-test").click(function () {
           const orderId = $(this).data("id");
           const clientId = $(this).data("client");
@@ -735,7 +738,7 @@ $(document).ready(function () {
             action: "delete",
             client_id: clientId,
             exam_id: examId,
-            date: testDate
+            date: testDate,
           };
 
           $.ajax({
@@ -746,6 +749,7 @@ $(document).ready(function () {
             success: function (res) {
               if (res.status === "success") {
                 loadRapidTestOrders(clientId, testDate, service);
+                loadExamOrders(code, date, service);
                 fetchOrders(clientId, testDate, $("#insu").val());
               }
             },
@@ -760,6 +764,7 @@ $(document).ready(function () {
       },
     });
   }
+
   function loadExamOrders(code, date, service) {
     if (!code || !date || !service) {
       return;
@@ -819,6 +824,7 @@ $(document).ready(function () {
             </div>
           `;
           }
+          // alert(exams.act + " - " + exams.item + " - " + exams.result_interpretation);
 
           ordersExamTable.append(`
           <div class="border-bottom d-flex justify-content-between align-items-start py-2">
@@ -907,7 +913,7 @@ $(document).ready(function () {
                   // alert("Rapid result saved.");
                   loadExamOrders(clientId, examDate, service);
                 } else {
-                  alert("Failed to save result: " + json.message);
+                  // alert("Failed to save result: " + json.message);
                 }
               } catch (e) {
                 console.error("Invalid response:", res);
@@ -959,6 +965,7 @@ $(document).ready(function () {
       },
     });
   });
+
   function loadActsOrders(code, date, service) {
     $.ajax({
       url:
@@ -1074,6 +1081,7 @@ $(document).ready(function () {
       },
     });
   });
+
   function loadHospOrders(code, date, service) {
     if (!code || !date || !service) {
       console.error("Missing parameters:", { code, date, service });
@@ -1194,6 +1202,7 @@ $(document).ready(function () {
       },
     });
   });
+
   function loadAmbOrders(code, date, service) {
     $.ajax({
       url:
@@ -1295,6 +1304,7 @@ $(document).ready(function () {
       },
     });
   });
+
   function loadDiagOrders(code, date, service) {
     if (!code || !date || !service) {
       console.error("loadDiagOrders called with invalid params:", {
@@ -1520,6 +1530,7 @@ $(document).ready(function () {
       },
     });
   });
+
   function loadReferOrders(code, date, service) {
     if (!code || !date || !service) return;
 
@@ -1593,9 +1604,8 @@ $(document).ready(function () {
       error: function () {},
     });
   }
+
   // End referee
-  // vitals
-  // Load existing vitals
   // Vital ranges
   const vitalRanges = {
     1: [5, 80], // BMI

@@ -330,16 +330,18 @@ include 'php/fun-opd.php';
 
 </body>
 
+
+
 <script>
 (() => {
     console.log("✅ Autosave script initialized");
 
     const patientIdEl = document.getElementById('patient_id');
-    const patientId = patientIdEl ? patientIdEl.value : null;
+    const patientId = patientIdEl ? patientIdEl.value.trim() : null;
 
     const entryIdEl = document.getElementById('entry_id');
-    const saveBadge = document.getElementById('saveBadge');
-    const toastContainer = document.getElementById('toastContainer');
+    const sectionBadge = document.getElementById('saveBadge'); // global section badge
+    const confirmationEl = document.getElementById('confirmationMessage');
     const ENDPOINT = new URL('../labour-guide/save_field_maternity.php', window.location.href).toString();
 
     if (!entryIdEl) {
@@ -349,18 +351,59 @@ include 'php/fun-opd.php';
     if (!patientId) {
         console.error("❌ Missing #patient_id value. Autosave will not work.");
     }
-    if (!toastContainer) {
-        console.warn("⚠️ Toast container #toastContainer not found. Toasts will not be shown.");
-    }
 
-    const entryId = entryIdEl.value;
     const autosaveInputs = document.querySelectorAll('.autosave');
-    const totalFields = autosaveInputs.length;
-
     const touchedFields = new Set();
     const savedData = {};
 
-    // Utility: Calculate EDD from LMP (+280 days)
+    // --- Show global confirmation message ---
+    const showConfirmationMessage = (message, type = 'success') => {
+        if (!confirmationEl) return;
+        confirmationEl.textContent = message;
+        confirmationEl.className = `alert alert-${type}`;
+        confirmationEl.classList.remove('d-none');
+
+        setTimeout(() => confirmationEl.classList.add('d-none'), 5000);
+    };
+
+    // --- Show saved badge next to input ---
+    const showSavedBadge = (inputEl, message = 'Saved') => {
+        const badge = document.createElement('span');
+        badge.className = 'badge bg-success saved-badge';
+        badge.textContent = message;
+        badge.style.position = 'absolute';
+        badge.style.marginLeft = '10px';
+        badge.style.opacity = '1';
+        badge.style.transition = 'opacity 1s ease-out';
+
+        const rect = inputEl.getBoundingClientRect();
+        const parentRect = inputEl.offsetParent.getBoundingClientRect();
+        badge.style.top = `${rect.top - parentRect.top + inputEl.offsetHeight / 4}px`;
+        badge.style.left = `${rect.right - parentRect.left + 10}px`;
+
+        inputEl.offsetParent.appendChild(badge);
+
+        setTimeout(() => {
+            badge.style.opacity = '0';
+            setTimeout(() => badge.remove(), 1000);
+        }, 2000);
+    };
+
+    // --- Update global section badge ---
+    const updateSectionBadge = (status = 'Saved', type = 'success') => {
+        if (!sectionBadge) return;
+        sectionBadge.textContent = status;
+        sectionBadge.className = `badge bg-${type}`;
+        sectionBadge.style.transition = 'opacity 1s';
+        sectionBadge.style.opacity = '1';
+
+        // Optional: fade back to neutral after 3s
+        setTimeout(() => {
+            sectionBadge.style.opacity = '0.6';
+        }, 3000);
+    };
+
+    // --- Calculate EDD & Gestational Age ---
     const calculateEDD = (lmpDateStr) => {
         const lmpDate = new Date(lmpDateStr);
         if (isNaN(lmpDate)) return '';
@@ -368,48 +411,18 @@ include 'php/fun-opd.php';
         return lmpDate.toISOString().split('T')[0];
     };
 
-    // Utility: Calculate Gestational Age in weeks from LMP to today
     const calculateGestationalAgeWeeks = (lmpStr) => {
         if (!lmpStr) return '';
         const lmpDate = new Date(lmpStr);
         if (isNaN(lmpDate)) return '';
-
-        const today = new Date();
-        const diffTime = today - lmpDate; // milliseconds difference
-        if (diffTime < 0) return ''; // LMP can't be in the future
-
-        const diffDays = diffTime / (1000 * 60 * 60 * 24);
-        const weeks = Math.floor(diffDays / 7);
-        return weeks.toString();
+        const diffDays = (new Date() - lmpDate) / (1000 * 60 * 60 * 24);
+        if (diffDays < 0) return '';
+        return Math.floor(diffDays / 7).toString();
     };
 
-    const showToast = (message, type = 'success') => {
-        if (!toastContainer) return;
-        const toast = document.createElement('div');
-        toast.className = `toast align-items-center text-bg-${type} border-0 show m-1`;
-        toast.setAttribute('role', 'alert');
-        toast.innerHTML = `
-    <div class="d-flex">
-      <div class="toast-body">${message}</div>
-      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-    </div>`;
-        toastContainer.appendChild(toast);
-        setTimeout(() => toast.remove(), 3000);
-    };
-
-    const updateBadge = (text, type) => {
-        if (!saveBadge) return;
-        saveBadge.textContent = text;
-        saveBadge.className = `badge bg-${type}`;
-    };
-
-    const saveField = async (field, value) => {
-        if (!patientId) {
-            console.warn("🚨 Cannot save3: patient ID is missing.");
-            return;
-        }
-
-        console.log(`💾 Savingttt: ${field} =`, value);
+    // --- Save a field ---
+    const saveField = async (field, value, inputEl) => {
+        if (!patientId) return;
 
         try {
             const response = await fetch(ENDPOINT, {
@@ -419,101 +432,79 @@ include 'php/fun-opd.php';
                 },
                 body: JSON.stringify({
                     patient_id: patientId,
-                    field: field,
-                    value: value
+                    field,
+                    value
                 })
             });
 
             const result = await response.json();
-            console.log("📬 Server response:", result);
 
             if (result.ok) {
-                updateBadge('Saved', 'success');
                 savedData[field] = value;
-                showToast(`Saved: ${field}`, 'success');
+                showSavedBadge(inputEl, 'Saved');
+                showConfirmationMessage(`"${field}" saved successfully!`);
+                updateSectionBadge('Saved', 'success'); // update section badge
             } else {
-                updateBadge('Error', 'danger');
-                showToast(`Failed to save ${field}: ${result.error || 'Unknown error'}`, 'danger');
+                showSavedBadge(inputEl, 'Error');
+                showConfirmationMessage(`Failed to save "${field}"`, 'danger');
+                updateSectionBadge('Error', 'danger');
             }
         } catch (err) {
-            console.error("🚨 Save failed:", err);
-            updateBadge('Error', 'danger');
-            showToast('Network or server error while saving.', 'danger');
+            console.error("Save failed:", err);
+            showSavedBadge(inputEl, 'Error');
+            showConfirmationMessage('Network/server error while saving', 'danger');
+            updateSectionBadge('Error', 'danger');
         }
     };
 
-    const checkIfAllTouched = () => {
-        if (touchedFields.size === totalFields) {
-            console.log("🎉 All fields have been interacted with. Saved data summary:");
-            console.table(savedData);
-        }
-    };
-
+    // --- Bind blur event ---
     autosaveInputs.forEach(input => {
         const field = input.dataset.field;
-        if (!field) {
-            console.warn("⚠️ Skipping element without data-field attribute:", input);
-            return;
-        }
+        if (!field) return;
 
         input.addEventListener('blur', async () => {
             touchedFields.add(field);
 
             let value;
-            if (input.type === 'checkbox') {
-                value = input.checked ? '1' : '0';
-            } else if (input.type === 'radio') {
+            if (input.type === 'checkbox') value = input.checked ? '1' : '0';
+            else if (input.type === 'radio') {
                 if (!input.checked) return;
                 value = input.value;
-            } else {
-                value = input.value.trim();
-            }
+            } else value = input.value.trim();
 
-            if (value !== '') {
-                await saveField(field, value);
+            if (value !== '') await saveField(field, value, input);
 
-                if (field === 'lmp') {
-                    const edd = calculateEDD(value);
-                    const eddInput = document.getElementById('edd');
-                    if (edd && eddInput) {
-                        eddInput.value = edd;
-                        setTimeout(() => eddInput.dispatchEvent(new Event('blur')), 50);
-                    }
+            // Update LMP-dependent fields automatically
+            if (field === 'lmp') {
+                const eddInput = document.getElementById('edd');
+                const gestAgeInput = document.getElementById('gestational_age_weeks');
+                const edd = calculateEDD(value);
+                const gestAge = calculateGestationalAgeWeeks(value);
 
-                    const gestAgeWeeks = calculateGestationalAgeWeeks(value);
-                    const gestAgeInput = document.getElementById('gestational_age_weeks');
-                    if (gestAgeWeeks && gestAgeInput) {
-                        gestAgeInput.value = gestAgeWeeks;
-                        setTimeout(() => gestAgeInput.dispatchEvent(new Event('blur')), 50);
-                    }
+                if (eddInput && edd) {
+                    eddInput.value = edd;
+                    setTimeout(() => eddInput.dispatchEvent(new Event('blur')), 50);
                 }
-            } else {
-                console.warn(`⚠️ Field "${field}" is empty on blur.`);
+                if (gestAgeInput && gestAge) {
+                    gestAgeInput.value = gestAge;
+                    setTimeout(() => gestAgeInput.dispatchEvent(new Event('blur')), 50);
+                }
             }
-            checkIfAllTouched();
         });
-    });
-
-    window.addEventListener('DOMContentLoaded', () => {
-        const lmpInput = document.getElementById('lmp');
-        const eddInput = document.getElementById('edd');
-        const gestAgeInput = document.getElementById('gestational_age_weeks');
-
-        if (lmpInput && lmpInput.value) {
-            const edd = calculateEDD(lmpInput.value);
-            if (edd && eddInput) {
-                eddInput.value = edd;
-                setTimeout(() => eddInput.dispatchEvent(new Event('blur')), 50);
-            }
-            const gestAgeWeeks = calculateGestationalAgeWeeks(lmpInput.value);
-            if (gestAgeWeeks && gestAgeInput) {
-                gestAgeInput.value = gestAgeWeeks;
-                setTimeout(() => gestAgeInput.dispatchEvent(new Event('blur')), 50);
-            }
-        }
     });
 })();
 </script>
+
+<style>
+.saved-badge {
+    font-size: 0.8rem;
+    pointer-events: none;
+    z-index: 10;
+}
+</style>
+
+
+
 <!-- hospitalization -->
 <script>
 function bindAutosaveListeners() {
