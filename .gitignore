@@ -71,8 +71,8 @@ link2.php
 scrape_login01/
 scraping_old_folders/
 # # *.env_login
-# # scrape_login/login.js
-# # scrape_login/.env_login
+scrape_login/login.js
+scrape_login/.env_login
 # # scrape_login/browserWSEndpoint.json
 postman/
 crosscheck/
@@ -80,6 +80,6 @@ opd01/
 kwivuza01/
 
 app/api/debug_diagnostic.txt
-
+app/batch/batch_log.txt
 .tkb
 kanpilot.toml

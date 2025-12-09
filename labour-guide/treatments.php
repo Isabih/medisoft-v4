@@ -10,6 +10,7 @@
                 <tr>
                     <th>#</th>
                     <th>Drug & Presentation</th>
+                    <th>Qtty</th>
                     <th>Practitioner</th>
                     <th>Administered</th>
                     <th>Dosage</th>
@@ -63,6 +64,7 @@ function loadMedications() {
                     <tr>
                         <td>${i + 1}</td>
                         <td>${row.drug_description || 'N/A'}</td>
+                        <td>${row.quantity || 'N/A'}</td>
                         <td>${row.practitioner_name || 'N/A'}</td>
                         <td>${row.date || ''}</td>
                         <td>${row.dosage || ''} ${row.duration ? `(${row.duration})` : ''}</td>

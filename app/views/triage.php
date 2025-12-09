@@ -164,13 +164,7 @@
             pagination.append(createPageItem(currentPage + 1, "Next", false, currentPage === totalPages));
         }
 
-        // function loadTriagePatients(from, to) {
-        //     $.get("http://localhost/hie/medisoft/app/api/triage_status.php", { from, to }, function (data) {
-        //         allPatients = Array.isArray(data) ? data : [];
-        //         currentPage = 1;
-        //         renderTable();
-        //     });
-        // }
+
         $(document).on("click", "#triage-pagination .page-link", function (e) {
             e.preventDefault();
             const page = parseInt($(this).data("page"));

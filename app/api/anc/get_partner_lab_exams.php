@@ -1,5 +1,8 @@
 <?php
-require_once __DIR__ . '/../../link2.php';
+// app/api/anc/get_partner_lab_exams.php
+require_once __DIR__ . '/../../../link2.php';
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 
 header('Content-Type: application/json');
 
@@ -26,7 +29,7 @@ $sql = "SELECT
     o.order_id,
     a.act_id,
     a.act AS act_name,
-    a.code AS act_code,
+    a.rhic AS act_code,
     o.date,
     l.pos_neg_result,
     l.comment
@@ -37,7 +40,8 @@ LEFT JOIN lab_results l
     AND l.client_id = o.client_id
 WHERE o.client_id = ?
   AND o.service = 2
-  AND o.type = 'laboratoire'";
+  AND o.type = 'laboratoire'
+  AND o.deleted = 0";
 
 // Add date filter if provided
 $params = [$partner_id];
@@ -57,8 +61,11 @@ try {
     foreach ($rows as &$r) {
         if (isset($r['pos_neg_result'])) {
             switch ($r['pos_neg_result']) {
-                case 2:
+                case 1:
                     $r['result_text'] = "Positive";
+                    break;
+                case 2:
+                    $r['result_text'] = $r['comment'] ?: "Positive (no comment)";
                     break;
                 case 3:
                     $r['result_text'] = "Negative" . ($r['comment'] ? " ({$r['comment']})" : "");

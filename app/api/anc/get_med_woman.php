@@ -1,5 +1,6 @@
 <?php
-require_once __DIR__ . '/../../link2.php';
+// app/api/anc/get_med_woman.php
+require_once __DIR__ . '/../../../link2.php';
 
 $db = new Database();
 $conn = $db->connect();
@@ -12,7 +13,7 @@ if (!isset($_GET['patient_id'])) {
 $patient_id = (int) $_GET['patient_id'];
 $date = isset($_GET['date']) ? $_GET['date'] : date('Y-m-d');
 
-$sql = "SELECT  
+$sql = "SELECT  distinct
             o.order_id,
             o.item,
             o.quantity,
@@ -31,7 +32,7 @@ $sql = "SELECT
         WHERE o.client_id = ?
           AND o.type = 'med'
           AND o.service = 2
-          AND DATE(o.date) = ?
+          AND DATE(o.date) = ? AND o.deleted = 0
         ORDER BY o.date DESC";
 
 $stmt = $conn->prepare($sql);

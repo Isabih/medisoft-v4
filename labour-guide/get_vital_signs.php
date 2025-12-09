@@ -48,11 +48,12 @@ try {
             case 8:
                 $case = $row['value'];
                 break;
-                // case X: $heart_rate = $row['value']; break; // replace X with the correct vital_id
+            case 30:
+                $heart_rate = $row['value'];
+                break;
+                // Add other vitals as needed
         }
     }
-
-
 
     echo json_encode([
         'success'    => true,

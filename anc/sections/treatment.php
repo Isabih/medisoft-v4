@@ -16,10 +16,11 @@
                     <tr>
                         <th>#</th>
                         <th>Drug & Presentation</th>
-                        <th>Route</th>
+                        <th>Quantity</th>
+                        <th>Posologie</th>
+                        <th>Duration</th>
                         <th>Practitioner</th>
                         <th>Administered</th>
-                        <th>Dosage</th>
                         <th class="text-end">Actions</th>
                     </tr>
                 </thead>
@@ -35,10 +36,11 @@
                     <tr>
                         <th>#</th>
                         <th>Drug & Presentation</th>
-                        <th>Route</th>
+                        <th>Quantity</th>
+                        <th>Posologie</th>
+                        <th>Duration</th>
                         <th>Practitioner</th>
                         <th>Administered</th>
-                        <th>Dosage</th>
                         <th class="text-end">Actions</th>
                     </tr>
                 </thead>
@@ -48,17 +50,17 @@
 
     </div>
 </div>
+
 <script>
 $(function() {
     ancGuardPatientDetails(() => {});
     $('input[name=consultation_id]').val(ancGetConsultationId() || '');
 
-    // Load both on page load
     if (patientId) {
         loadMedAdmin(patientId, 'woman');
     } else {
         $("#tbl-med-woman").html(
-            `<tr><td colspan="7" class="text-center text-warning">No woman selected</td></tr>`
+            `<tr><td colspan="9" class="text-center text-warning">No woman selected</td></tr>`
         );
     }
 
@@ -66,11 +68,10 @@ $(function() {
         loadMedAdmin(partnerId, 'partner');
     } else {
         $("#tbl-med-partner").html(
-            `<tr><td colspan="7" class="text-center text-warning">No partner linked yet</td></tr>`
+            `<tr><td colspan="9" class="text-center text-warning">No partner linked yet</td></tr>`
         );
     }
 
-    // Refresh buttons
     $('.anc-refresh').on('click', function() {
         const who = $(this).data('who');
         if (who === 'woman' && patientId) loadMedAdmin(patientId, 'woman');
@@ -78,18 +79,13 @@ $(function() {
     });
 });
 
-/**
- * Load medication administration for woman or partner
- * @param {number} id - patient_id or partner_id
- * @param {'woman'|'partner'} who
- */
+
 function loadMedAdmin(id, who) {
     if (!id) return;
 
-    // EXACT SAME PATTERN AS CONSUMABLES
     const apiUrl = who === 'woman' ?
-        base_url + "app/api/get_med_woman.php" :
-        base_url + "app/api/get_med_partner.php";
+        base_url + "app/api/anc/get_med_woman.php" :
+        base_url + "app/api/anc/get_med_partner.php";
 
     const dataParam = who === 'woman' ? {
         patient_id: id,
@@ -109,9 +105,10 @@ function loadMedAdmin(id, who) {
         data: dataParam,
         dataType: "json",
         success: function(response) {
+
             if (!Array.isArray(response) || response.length === 0) {
                 $(tableBody).html(
-                    `<tr><td colspan="7" class="text-center text-muted">No medication data found</td></tr>`
+                    `<tr><td colspan="9" class="text-center text-muted">No medication data found</td></tr>`
                 );
                 return;
             }
@@ -119,17 +116,17 @@ function loadMedAdmin(id, who) {
             let rows = "";
             response.forEach((row, i) => {
                 const dateStr = row.date ? new Date(row.date).toLocaleDateString() : "-";
+
                 rows += `
                     <tr>
                         <td>${i + 1}</td>
                         <td>${row.drug_description || ""}</td>
-                        <td>${row.route || "-"}</td>
+                        <td>${row.quantity || ""}</td>
+                        <td>${row.dosage || ""}</td>
+                        <td>${row.duration || ""}</td>
                         <td>${row.practitioner_name || "-"}</td>
                         <td>${dateStr}</td>
-                        <td>${row.dosage || ""}${row.duration ? " for " + row.duration : ""}</td>
-                        <td class="text-end">
-                            <button class="btn btn-sm btn-outline-primary">View</button>
-                        </td>
+                        <td class="text-end"></td>
                     </tr>`;
             });
 
@@ -138,9 +135,10 @@ function loadMedAdmin(id, who) {
         error: function(xhr) {
             console.error(`Error loading ${who} medication:`, xhr.responseText);
             $(tableBody).html(
-                `<tr><td colspan="7" class="text-center text-danger">Failed to load medication data</td></tr>`
+                `<tr><td colspan="9" class="text-center text-danger">Failed to load medication data</td></tr>`
             );
         }
     });
 }
 </script>
+<!-- <button class="btn btn-sm btn-outline-primary">View</button> -->

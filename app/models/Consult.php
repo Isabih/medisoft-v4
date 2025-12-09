@@ -27,6 +27,22 @@ class Consult
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
+  public function getRapidExams($type, $insu, $search = '')
+  {
+    $priceColumn = $this->getPriceColumn($insu);
+    $sql = "SELECT act_id, act, code, $priceColumn AS price,insured FROM acts WHERE type = :type AND act LIKE :search AND rapid = 1 LIMIT 15";
+
+    $stmt = $this->db->prepare($sql);
+
+    $stmt->bindParam(':type', $type, PDO::PARAM_STR);
+
+    // Always bind :search, even if empty
+    $searchTerm = empty($search) ? '%' : "%$search%";
+    $stmt->bindParam(':search', $searchTerm, PDO::PARAM_STR);
+
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
   public function getActsNoInsured($insu, $search = '')
   {
     $priceColumn = $this->getPriceColumn($insu);

@@ -1,5 +1,6 @@
 <?php
-require_once __DIR__ . '/../../link2.php';
+// app/api/anc/get_med_partner.php
+require_once __DIR__ . '/../../../link2.php';
 
 $db = new Database();
 $conn = $db->connect();
