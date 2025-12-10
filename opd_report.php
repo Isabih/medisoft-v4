@@ -389,8 +389,7 @@ if (mysqli_num_rows($retfac1) > 0) {
         $plaintes .= $row['plainte'] . '<br>';
     }
 } else {
-    $plaintes = 'No plaintes found /
-     nta plaintes Zibonetse/Aucune plainte trouvée.
+    $plaintes = 'No plaintes 
      ';
 }
 
