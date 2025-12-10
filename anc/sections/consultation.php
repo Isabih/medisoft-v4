@@ -31,7 +31,7 @@ $patient_id = get_patient_id();
       <div class="row">
         <div class="col-md-6">
           <label class="form-label">Practitioner Name</label>
-          <input type="text" class="form-control" name="practitioner_name" value="<?= $_SESSION['name'] ?>" readonly>
+          <input type="text" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> name="practitioner_name" value="<?= $_SESSION['name'] ?>" readonly>
         </div>
         <div class="col-md-6">
           <label class="form-label">Catchment Area</label>
@@ -340,7 +340,7 @@ $patient_id = get_patient_id();
           <input type="date" name="previous_cs_date" id="previous_cs_date" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
         </div>
 
-        <!-- <div class="col-md-6"><label class="form-label">If yes, date</label><input type="date" name="previous_cs_date" class="form-control"></div> -->
+        <!-- <div class="col-md-6"><label class="form-label">If yes, date</label><input type="date" name="previous_cs_date" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div> -->
         <div class="col-md-6"><label class="form-label">Multiple pregnancy?&nbsp;<font color=red>*</font></label><select name="multiple_pregnancy" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?><?= $yesno ?></select></div>
         <div class="col-md-6"><label class="form-label">Antepartum/Postpartum bleeding&nbsp;<font color=red>*</font></label><select name="ante_post_bleeding" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?><?= $yesno ?></select></div>
         <div class="col-md-6"><label class="form-label">Stillbirth or neonatal death&nbsp;<font color=red>*</font></label><select name="stillbirth_or_neonatal_death" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?><?= $yesno ?></select></div>
@@ -367,7 +367,7 @@ $patient_id = get_patient_id();
             <option value="Other">Other</option>
           </select>
         </div>
-        <!-- <div class="col-md-6"><label class="form-label">If yes, method used</label><input type="text" name="fp_method" class="form-control"></div> -->
+        <!-- <div class="col-md-6"><label class="form-label">If yes, method used</label><input type="text" name="fp_method" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div> -->
         <div class="col-md-6"><label class="form-label">Recurrent pregnancy loss (≥3)&nbsp;<font color=red>*</font></label><select name="recurrent_pregnancy_loss" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?><?= $yesno ?></select></div>
         <div class="col-md-6"><label class="form-label">&lt; 2.5 kg at term&nbsp;<font color=red>*</font></label><select name="lt_25kg_term" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?><?= $yesno ?></select></div>
       </div>
@@ -495,7 +495,7 @@ $patient_id = get_patient_id();
 
         <div class="col-md-6">
           <label class="form-label">Vaginal bleeding?</label>
-          <select name="vaginal_bleeding" class="form-control">
+          <select name="vaginal_bleeding" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
             <option></option>
             <option>Yes</option>
             <option>No</option>
