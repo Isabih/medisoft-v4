@@ -269,20 +269,21 @@ function patient_dette($date1, $code) //show cash in dettes
   return $total_dettes;
 } //end of show cash in dettes  
 
-function isPatientDischarge($patient_id)
+function isPatientDischarge($patient_id, $date)
 {
   require_once  __DIR__ . '/../../link2.php';
   $database = new Database();
   $pdo = $database->connect();
 
+
   $stmt = $pdo->prepare("SELECT anc_discharge_id, status
         FROM anc_discharge
-        WHERE patient_id = ?
+        WHERE patient_id = ? AND date = ?
         ORDER BY created_at DESC
         LIMIT 1
     ");
 
-  $stmt->execute([$patient_id]);
+  $stmt->execute([$patient_id , $date]);
 
   $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
