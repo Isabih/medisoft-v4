@@ -201,6 +201,76 @@ class HmisModel
     }
 
     /**
+     * Get age/sex breakdown for a given diagnosis ID:
+     * - u5_m: Under 5 years, Male
+     * - u5_f: Under 5 years, Female
+     * - o5_m: 5 years and above, Male
+     * - o5_f: 5 years and above, Female
+     *
+     * Age is computed as DATEDIFF(visit_date, date_of_birth) in days,
+     * with 1826 days (~5 years) as the cutoff.
+     *
+     * @param string|int $diagId
+     * @param string|null $month "YYYY-MM" or null
+     * @return array{u5_m:int,u5_f:int,o5_m:int,o5_f:int}
+     */
+    public function getDiagAgeSexBreakdown($diagId, $month = null)
+    {
+        $diagId = (string)$diagId;
+        $month_like = ($month === null || $month === '') ? '%' : "%$month%";
+
+        $sql = "
+            SELECT
+                SUM(
+                    CASE
+                        WHEN DATEDIFF(diag_client.date, patients.dob) < 1826
+                             AND patients.sex = 'M'
+                        THEN 1 ELSE 0
+                    END
+                ) AS u5_m,
+                SUM(
+                    CASE
+                        WHEN DATEDIFF(diag_client.date, patients.dob) < 1826
+                             AND patients.sex = 'F'
+                        THEN 1 ELSE 0
+                    END
+                ) AS u5_f,
+                SUM(
+                    CASE
+                        WHEN DATEDIFF(diag_client.date, patients.dob) >= 1826
+                             AND patients.sex = 'M'
+                        THEN 1 ELSE 0
+                    END
+                ) AS o5_m,
+                SUM(
+                    CASE
+                        WHEN DATEDIFF(diag_client.date, patients.dob) >= 1826
+                             AND patients.sex = 'F'
+                        THEN 1 ELSE 0
+                    END
+                ) AS o5_f
+            FROM diag_client
+            JOIN patients ON patients.patient_id = diag_client.client_id
+            WHERE diag_client.diag_id = :diagid
+              AND diag_client.date LIKE :mon
+        ";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(':diagid', $diagId);
+        $stmt->bindValue(':mon', $month_like);
+        $stmt->execute();
+
+        $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+
+        return [
+            'u5_m' => isset($row['u5_m']) ? (int)$row['u5_m'] : 0,
+            'u5_f' => isset($row['u5_f']) ? (int)$row['u5_f'] : 0,
+            'o5_m' => isset($row['o5_m']) ? (int)$row['o5_m'] : 0,
+            'o5_f' => isset($row['o5_f']) ? (int)$row['o5_f'] : 0,
+        ];
+    }
+
+    /**
      * Count distinct client_id from orders where orders.cases = $case
      */
     private function countOrdersCase($caseId, $month_like)
