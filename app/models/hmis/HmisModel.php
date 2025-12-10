@@ -200,7 +200,7 @@ class HmisModel
         return (int)$stmt->fetchColumn();
     }
 
-    /**
+        /**
      * Get age/sex breakdown for a given diagnosis ID:
      * - u5_m: Under 5 years, Male
      * - u5_f: Under 5 years, Female
@@ -209,6 +209,10 @@ class HmisModel
      *
      * Age is computed as DATEDIFF(visit_date, date_of_birth) in days,
      * with 1826 days (~5 years) as the cutoff.
+     *
+     * NOTE:
+     * We use patients.age as the date-of-birth column
+     * to stay consistent with the legacy clients.age logic.
      *
      * @param string|int $diagId
      * @param string|null $month "YYYY-MM" or null
@@ -223,28 +227,28 @@ class HmisModel
             SELECT
                 SUM(
                     CASE
-                        WHEN DATEDIFF(diag_client.date, patients.dob) < 1826
+                        WHEN DATEDIFF(diag_client.date, patients.age) < 1826
                              AND patients.sex = 'M'
                         THEN 1 ELSE 0
                     END
                 ) AS u5_m,
                 SUM(
                     CASE
-                        WHEN DATEDIFF(diag_client.date, patients.dob) < 1826
+                        WHEN DATEDIFF(diag_client.date, patients.age) < 1826
                              AND patients.sex = 'F'
                         THEN 1 ELSE 0
                     END
                 ) AS u5_f,
                 SUM(
                     CASE
-                        WHEN DATEDIFF(diag_client.date, patients.dob) >= 1826
+                        WHEN DATEDIFF(diag_client.date, patients.age) >= 1826
                              AND patients.sex = 'M'
                         THEN 1 ELSE 0
                     END
                 ) AS o5_m,
                 SUM(
                     CASE
-                        WHEN DATEDIFF(diag_client.date, patients.dob) >= 1826
+                        WHEN DATEDIFF(diag_client.date, patients.age) >= 1826
                              AND patients.sex = 'F'
                         THEN 1 ELSE 0
                     END
