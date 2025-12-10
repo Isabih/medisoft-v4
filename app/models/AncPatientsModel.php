@@ -42,28 +42,35 @@ class AncPatientsModel
    * Search for male patients (partners) by UPID
    * Only those with ANC service_id = 2
    */
-  public function getMaleByUPID($upid)
+  public function getMaleByUPID($search)
   {
     $sql = "SELECT DISTINCT
-      p.patient_id,
-      p.beneficiary,
-      up.upid,
-      c.date,
-      s.service
-    FROM patients p
-    INNER JOIN clientts c ON c.client_id = p.patient_id
-    LEFT JOIN upid_patients up ON up.patient_id = p.patient_id
-    LEFT JOIN services s ON s.id = c.service_id
-    WHERE p.sex = 1
-      AND c.service_id = 2
-      AND up.upid LIKE ?
-    ORDER BY c.date DESC
-    LIMIT 5";
+              p.patient_id,
+              p.beneficiary,
+              up.upid,
+              c.date,
+              s.service
+            FROM patients p
+            INNER JOIN clientts c ON c.client_id = p.patient_id
+            LEFT JOIN upid_patients up ON up.patient_id = p.patient_id
+            LEFT JOIN services s ON s.id = c.service_id
+            WHERE p.sex = 1
+              AND c.service_id = 2
+              AND (
+                    up.upid LIKE ?
+                    OR p.beneficiary LIKE ?
+                    OR p.patient_id LIKE ?
+                  )
+            ORDER BY c.date DESC
+            LIMIT 5";
 
     $stmt = $this->conn->prepare($sql);
-    $stmt->execute(["%$upid%"]);
+    $like = "%$search%";
+    $stmt->execute([$like, $like, $like]);
+
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
+
 
   /**
    * Link or update partner in anc_patient_details
