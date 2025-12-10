@@ -210,7 +210,7 @@ $riskFactorsJson = json_encode($riskFactors);
             <div class="row">
                 <div class="col-md-6">
                     <label class="form-label">Visit Type&nbsp;<font color=red>*</font></label>
-                    <select name="visit_type" id="visit_type" class="form-control" required>
+                    <select name="visit_type" id="visit_type" class="form-control"  <?php if ($discharged === true) echo 'disabled'; ?> required>
                         <option value="">-- Select Visit Type --</option>
                         <option>Routine ANC Checkup (Standard)</option>
                         <option>Visit Due to Health Concern (Non-standard)</option>
@@ -220,7 +220,7 @@ $riskFactorsJson = json_encode($riskFactors);
 
                 <div class="col-md-6" id="visit_div" style="display:none;">
                     <label class="form-label">Visit&nbsp;<font color=red>*</font></label>
-                    <select name="visit_label" id="visit_label" class="form-control">
+                    <select name="visit_label" id="visit_label" class="form-control"    <?php if ($discharged === true) echo 'disabled'; ?>>
                         <option value="">-- Select Visit --</option>
                         <option value="">-- Select Visit --</option>
                         <option value="12">First Visit</option>
@@ -236,30 +236,30 @@ $riskFactorsJson = json_encode($riskFactors);
 
                 <div class="col-md-6" id="health_concern_div" style="display:none;">
                     <label class="form-label">If Health Concern, details</label>
-                    <textarea name="health_concern_details" id="health_concern_details" class="form-control"></textarea>
+                    <textarea name="health_concern_details" id="health_concern_details" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></textarea>
                 </div>
 
                 <div class="col-md-6">
                     <label class="form-label">Follow-up Date&nbsp;<font color="red">*</font></label>
-                    <input type="date" name="followup_date" id="followup_date" class="form-control" required
+                    <input type="date" name="followup_date" id="followup_date" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required
                         value="<?php echo date('Y-m-d'); ?>">
                 </div>
                 <div class="col-md-6"><label class="form-label">Rendezvous&nbsp;<font color=red>*</font></label><input
-                        type="datetime-local" name="rendezvous" id="rendezvous" class="form-control" required></div>
-                <!-- <div class="col-md-6"><label class="form-label">Practitioner</label><input name="practitioner" class="form-control"></div> -->
+                        type="datetime-local" name="rendezvous" id="rendezvous" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required></div>
+                <!-- <div class="col-md-6"><label class="form-label">Practitioner</label><input name="practitioner" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div> -->
                 <div class="col-md-6">
                     <label class="form-label">Practitioner Name</label>
-                    <!-- <input name="practitioner_name" class="form-control"> -->
-                    <input type="text" class="form-control" name="practitioner_name" value="<?= $_SESSION['name'] ?>"
+                    <!-- <input name="practitioner_name" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>> -->
+                    <input type="text" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> name="practitioner_name" value="<?= $_SESSION['name'] ?>"
                         readonly>
                 </div>
                 <div class="col-md-6"><label class="form-label">Consultation Type</label>
-                    <input name="consultation_type" class="form-control"
+                    <input name="consultation_type" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>
                         value="<?= htmlspecialchars($cons['act'] ?? '') ?>" readonly>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Is pregnancy risky?&nbsp;<font color=red>*</font></label>
-                    <select name="is_risky" id="is_risky_auto" class="form-control" readonly required>
+                    <select name="is_risky" id="is_risky_auto" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> readonly required>
                         <option value="">-- Assessing --</option>
                         <option value="Yes" <?= $isRiskyFromConsultation === 'Yes' ? 'selected' : '' ?>>Yes</option>
                         <option value="No" <?= $isRiskyFromConsultation === 'No' ? 'selected' : '' ?>>No</option>
@@ -282,35 +282,35 @@ $riskFactorsJson = json_encode($riskFactors);
 
             <div class="form-section-title mt-3">Ultrasound</div>
             <!-- <div class="row">
-        <div class="col-md-6"><label class="form-label">LMP</label><input type="date" name="us_lmp" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label">EDD</label><input type="date" name="us_edd" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label">Pregnancy Week(s)</label><input name="us_pregnancy_weeks" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label">Ultrasound</label><select name="us_ultrasound" class="form-control"><option value="">-- Select --</option><option>Yes</option><option>No</option></select></div>
-        <div class="col-md-12"><label class="form-label">Ultrasound Results</label><textarea name="us_ultrasound_results" class="form-control" rows="3"></textarea></div>
+        <div class="col-md-6"><label class="form-label">LMP</label><input type="date" name="us_lmp" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div>
+        <div class="col-md-6"><label class="form-label">EDD</label><input type="date" name="us_edd" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div>
+        <div class="col-md-6"><label class="form-label">Pregnancy Week(s)</label><input name="us_pregnancy_weeks" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div>
+        <div class="col-md-6"><label class="form-label">Ultrasound</label><select name="us_ultrasound" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>><option value="">-- Select --</option><option>Yes</option><option>No</option></select></div>
+        <div class="col-md-12"><label class="form-label">Ultrasound Results</label><textarea name="us_ultrasound_results" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> rows="3"></textarea></div>
       </div> -->
             <div class="row">
                 <!-- LMP Date -->
                 <div class="col-md-6">
                     <label class="form-label">LMP Date</label>
-                    <input type="date" name="us_lmp" id="lmp" class="form-control" value="<?= $lmp ?>" required>
+                    <input type="date" name="us_lmp" id="lmp" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> value="<?= $lmp ?>" required>
                 </div>
 
                 <div class="col-md-6">
                     <label class="form-label">Pregnancy Week(s)</label>
-                    <input type="text" name="us_pregnancy_weeks_day" id="pregnancy_weeks_day" class="form-control"
+                    <input type="text" name="us_pregnancy_weeks_day" id="pregnancy_weeks_day" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>
                         readonly required>
                 </div>
 
                 <div class="col-md-6">
                     <label class="form-label">EDD Date</label>
-                    <input type="date" name="us_edd" id="edd" class="form-control" value="<?= $edd ?>" readonly>
+                    <input type="date" name="us_edd" id="edd" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> value="<?= $edd ?>" readonly>
                 </div>
 
 
                 <!-- Ultrasound -->
                 <div class="col-md-6">
                     <label class="form-label">Ultrasound</label>
-                    <select name="us_ultrasound" id="ultrasound" class="form-control" required
+                    <select name="us_ultrasound" id="ultrasound" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required
                         onchange="toggleUltrasoundSection()">
                         <option value="">Select</option>
                         <option value="Yes">Yes</option>
@@ -324,12 +324,12 @@ $riskFactorsJson = json_encode($riskFactors);
                 <div class="row mt-3">
                     <div class="col-md-12">
                         <label class="form-label">Ultrasound Results</label>
-                        <textarea name="us_ultrasound_results" class="form-control" rows="3"></textarea>
+                        <textarea name="us_ultrasound_results" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> rows="3"></textarea>
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Pregnancy location</label>
-                        <select name="us_preg_location" class="form-control">
+                        <select name="us_preg_location" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                             <option value=""> --- Select </option>
                             <option>Intrauterine</option>
                             <option>Ectopic</option>
@@ -339,7 +339,7 @@ $riskFactorsJson = json_encode($riskFactors);
 
                     <div class="col-md-6">
                         <label class="form-label">Fetal heart activity</label>
-                        <select name="us_fhr_present" id="fhr_present" class="form-control">
+                        <select name="us_fhr_present" id="fhr_present" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                             <option value="">Select</option>
                             <option value="Yes">Yes</option>
                             <option value="No">No</option>
@@ -349,17 +349,17 @@ $riskFactorsJson = json_encode($riskFactors);
                     <!-- FHR Value (hidden by default) -->
                     <div class="col-md-12" id="fhr-value-section" style="display: none;">
                         <label class="form-label">If Yes, specify FHR</label>
-                        <input name="us_fhr_value" class="form-control" placeholder="e.g., 140 bpm">
+                        <input name="us_fhr_value" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> placeholder="e.g., 140 bpm">
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Number of fetuses</label>
-                        <input type="number" name="us_fetuses_count" class="form-control">
+                        <input type="number" name="us_fetuses_count" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                     </div>
 
                     <!-- <div class="col-md-6">
                         <label class="form-label">Fetal presentation</label>
-                        <select name="us_fetal_presentation" class="form-control">
+                        <select name="us_fetal_presentation" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                             <option value=""> --- Select </option>
                             <option>Unknown</option>
                             <option>Cephalic</option>
@@ -371,7 +371,7 @@ $riskFactorsJson = json_encode($riskFactors);
 
                     <div class="col-md-6">
                         <label class="form-label">Placental location</label>
-                        <select name="us_placental_location" class="form-control">
+                        <select name="us_placental_location" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                             <option value=""> --- Select </option>
                             <option>Fundal</option>
                             <option>Anterior</option>
@@ -383,27 +383,27 @@ $riskFactorsJson = json_encode($riskFactors);
 
                     <div class="col-md-6">
                         <label class="form-label">Estimated Fetal Weight</label>
-                        <input name="us_estimated_fetal_weight" class="form-control" placeholder="e.g., 2800 g">
+                        <input name="us_estimated_fetal_weight" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> placeholder="e.g., 2800 g">
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Crown rump length</label>
-                        <input name="us_crown_rump_length" class="form-control">
+                        <input name="us_crown_rump_length" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Amniotic fluid Index (cm)</label>
-                        <input type="number" step="0.1" name="us_afi_cm" class="form-control">
+                        <input type="number" step="0.1" name="us_afi_cm" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Estimated Gestational age</label>
-                        <input name="us_est_gest_age" class="form-control" placeholder="e.g., 32w + 4d">
+                        <input name="us_est_gest_age" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> placeholder="e.g., 32w + 4d">
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Ultrasound Due date (EDD)</label>
-                        <input type="date" name="us_ultrasound_edd" class="form-control">
+                        <input type="date" name="us_ultrasound_edd" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                     </div>
                 </div>
             </div>
@@ -412,66 +412,66 @@ $riskFactorsJson = json_encode($riskFactors);
                 <div class="col-md-4">
                     <label class="form-label">Temperature&nbsp;<font color=red>*</font></label>
                     <input type="number" step="0.1" name="vt_temperature" value="<?= $temperature ?>"
-                        class="form-control" required>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Height (cm)&nbsp;<font color=red>*</font></label>
                     <input type="number" step="0.1" name="vt_height_cm" id="height_cm" value="<?= $height ?>"
-                        class="form-control" required>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Weight (kg)&nbsp;<font color=red>*</font></label>
                     <input type="number" step="0.1" name="vt_weight_kg" id="weight_kg" value="<?= $weight ?>"
-                        class="form-control" required>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">BMI&nbsp;<font color=red>*</font></label>
                     <input type="number" step="0.1" name="vt_anc_bmi" id="anc_bmi" value="<?= $bmi ?>"
-                        class="form-control" readonly required>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> readonly required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">BMI Status</label>
-                    <input type="text" name="vt_bmi_status" id="bmi_status" class="form-control" readonly>
+                    <input type="text" name="vt_bmi_status" id="bmi_status" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> readonly>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">MUAC (cm)&nbsp;<font color=red>*</font></label>
-                    <input type="number" step="0.1" name="vt_muac_cm" value="<?= $muac ?>" class="form-control"
+                    <input type="number" step="0.1" name="vt_muac_cm" value="<?= $muac ?>" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>
                         required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Respiratory Rate&nbsp;<font color=red>*</font></label>
-                    <input type="number" name="vt_rr" class="form-control" value="<?= $heart_rate ?>" required>
+                    <input type="number" name="vt_rr" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> value="<?= $heart_rate ?>" required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Heart Rate&nbsp;<font color=red>*</font></label>
-                    <input type="number" name="vt_hr" class="form-control" required>
+                    <input type="number" name="vt_hr" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Blood Pressure (mm Hg)&nbsp;<font color=red>*</font></label>
-                    <input type="text" name="vt_bp" id="bp" value="<?= $bp_display ?>" class="form-control" required
+                    <input type="text" name="vt_bp" id="bp" value="<?= $bp_display ?>" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required
                         placeholder="120/80">
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Blood Pressure Status</label>
-                    <input type="text" name="vt_bp_status" id="bp_status" class="form-control" readonly>
+                    <input type="text" name="vt_bp_status" id="bp_status" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> readonly>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Fundal Height (cm)&nbsp;<font color=red>*</font></label>
-                    <input type="number" step="0.1" name="vt_fundal_height_cm" class="form-control" required>
+                    <input type="number" step="0.1" name="vt_fundal_height_cm" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Fetal Presentation&nbsp;<font color=red>*</font></label>
-                    <select name="vt_fetal_presentation" class="form-control">
+                    <select name="vt_fetal_presentation" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                         <option></option>
                         <option>Unknown</option>
                         <option>Cephalic</option>
@@ -483,12 +483,12 @@ $riskFactorsJson = json_encode($riskFactors);
 
                 <div class="col-md-4">
                     <label class="form-label">Fetal heart beat (b/min)&nbsp;<font color=red>*</font></label>
-                    <input type="number" name="vt_fetal_heartbeat_bpm" class="form-control" required>
+                    <input type="number" name="vt_fetal_heartbeat_bpm" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Fetal movement&nbsp;<font color=red>*</font></label>
-                    <select name="vt_fetal_movement" class="form-control" required>
+                    <select name="vt_fetal_movement" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                         <option value="">-- Select --</option>
                         <option value="Yes">Yes</option>
                         <option value="No">No</option>
@@ -672,7 +672,7 @@ $riskFactorsJson = json_encode($riskFactors);
                 }
                 ?>
                 <div class="col-md-4"><label class="form-label">Visit Completed</label><select name="pe_visit_completed"
-                        class="form-control">
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                         <option value="0">No</option>
                         <option value="1">Yes</option>
                     </select></div>
@@ -728,26 +728,26 @@ $riskFactorsJson = json_encode($riskFactors);
                 <!-- LMP Date -->
                 <div class="col-md-6">
                     <label class="form-label">LMP Date</label>
-                    <input type="date" name="lmp" id="lmp" class="form-control" required>
+                    <input type="date" name="lmp" id="lmp" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <!-- Pregnancy Weeks -->
                 <div class="col-md-6">
                     <label class="form-label">Pregnancy Week(s)</label>
-                    <input type="number" name="pregnancy_weeks_day" id="pregnancy_weeks_day" class="form-control"
+                    <input type="number" name="pregnancy_weeks_day" id="pregnancy_weeks_day" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>
                         readonly>
                 </div>
 
                 <!-- EDD Date -->
                 <div class="col-md-6">
                     <label class="form-label">EDD Date</label>
-                    <input type="date" name="edd" id="edd" class="form-control" readonly>
+                    <input type="date" name="edd" id="edd" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> readonly>
                 </div>
 
                 <!-- Ultrasound -->
                 <div class="col-md-6">
                     <label class="form-label">Ultrasound</label>
-                    <select name="ultrasound" id="ultrasound" class="form-control" required>
+                    <select name="ultrasound" id="ultrasound" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                         <option value="">Select</option>
                         <option value="Yes">Yes</option>
                         <option value="No">No</option>
@@ -760,12 +760,12 @@ $riskFactorsJson = json_encode($riskFactors);
                 <div class="row mt-3">
                     <div class="col-md-12">
                         <label class="form-label">Ultrasound Results</label>
-                        <textarea name="ultrasound_results" class="form-control" rows="3"></textarea>
+                        <textarea name="ultrasound_results" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> rows="3"></textarea>
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Pregnancy location</label>
-                        <select name="preg_location" class="form-control">
+                        <select name="preg_location" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                             <option value=""> --- Select </option>
                             <option>Intrauterine</option>
                             <option>Ectopic</option>
@@ -775,7 +775,7 @@ $riskFactorsJson = json_encode($riskFactors);
 
                     <div class="col-md-6">
                         <label class="form-label">Fetal heart activity</label>
-                        <select name="fhr_present" id="fhr_present" class="form-control">
+                        <select name="fhr_present" id="fhr_present" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                             <option value="">Select</option>
                             <option value="Yes">Yes</option>
                             <option value="No">No</option>
@@ -785,17 +785,17 @@ $riskFactorsJson = json_encode($riskFactors);
                     <!-- FHR Value (hidden by default) -->
                     <div class="col-md-12" id="fhr-value-section" style="display: none;">
                         <label class="form-label">If Yes, specify FHR</label>
-                        <input name="fhr_value" class="form-control" placeholder="e.g., 140 bpm">
+                        <input name="fhr_value" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> placeholder="e.g., 140 bpm">
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Number of fetuses</label>
-                        <input type="number" name="fetuses_count" class="form-control">
+                        <input type="number" name="fetuses_count" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Fetal presentation</label>
-                        <select name="fetal_presentation" class="form-control">
+                        <select name="fetal_presentation" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                             <option value=""> --- Select </option>
                             <option>Cephalic</option>
                             <option>Breech</option>
@@ -806,7 +806,7 @@ $riskFactorsJson = json_encode($riskFactors);
 
                     <div class="col-md-6">
                         <label class="form-label">Placental location</label>
-                        <select name="placental_location" class="form-control">
+                        <select name="placental_location" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                             <option value=""> --- Select </option>
                             <option>Fundal</option>
                             <option>Anterior</option>
@@ -818,27 +818,27 @@ $riskFactorsJson = json_encode($riskFactors);
 
                     <div class="col-md-6">
                         <label class="form-label">Estimated Fetal Weight</label>
-                        <input name="estimated_fetal_weight" class="form-control" placeholder="e.g., 2800 g">
+                        <input name="estimated_fetal_weight" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> placeholder="e.g., 2800 g">
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Crown rump length</label>
-                        <input name="crown_rump_length" class="form-control">
+                        <input name="crown_rump_length" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Amniotic fluid Index (cm)</label>
-                        <input type="number" step="0.1" name="afi_cm" class="form-control">
+                        <input type="number" step="0.1" name="afi_cm" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Estimated Gestational age</label>
-                        <input name="est_gest_age" class="form-control" placeholder="e.g., 32w + 4d">
+                        <input name="est_gest_age" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> placeholder="e.g., 32w + 4d">
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Ultrasound Due date (EDD)</label>
-                        <input type="date" name="ultrasound_edd" class="form-control">
+                        <input type="date" name="ultrasound_edd" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                     </div>
                 </div>
             </div>
@@ -858,7 +858,7 @@ $riskFactorsJson = json_encode($riskFactors);
             <div class="row">
                 <div class="col-md-4">
                     <label class="form-label">Temperature&nbsp;<font color=red>*</font></label>
-                    <input type="number" step="0.1" name="temperature" class="form-control" required>
+                    <input type="number" step="0.1" name="temperature" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <div class="col-md-4">
@@ -866,7 +866,7 @@ $riskFactorsJson = json_encode($riskFactors);
                         Height (cm) <span class="text-danger">*</span>
                     </label>
                     <input type="number" step="0.1" name="vt_height_cm" id="height_cm" value="<?= $height ?>"
-                        class="form-control" required>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <!-- Weight -->
@@ -875,7 +875,7 @@ $riskFactorsJson = json_encode($riskFactors);
                         Weight (kg) <span class="text-danger">*</span>
                     </label>
                     <input type="number" step="0.1" name="vt_weight_kg" id="weight_kg" value="<?= $weight ?>"
-                        class="form-control" required>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <!-- BMI (auto-calculated) -->
@@ -884,13 +884,13 @@ $riskFactorsJson = json_encode($riskFactors);
                         BMI <span class="text-danger">*</span>
                     </label>
                     <input type="number" step="0.1" name="vt_anc_bmi" id="anc_bmi" value="<?= $bmi ?>"
-                        class="form-control" readonly required>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> readonly required>
                 </div>
 
                 <!-- BMI Status -->
                 <div class="col-md-4">
                     <label for="bmi_status" class="form-label">BMI Status</label>
-                    <input type="text" name="vt_bmi_status" id="bmi_status" class="form-control" readonly>
+                    <input type="text" name="vt_bmi_status" id="bmi_status" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> readonly>
                 </div>
 
                 <!-- MUAC -->
@@ -899,7 +899,7 @@ $riskFactorsJson = json_encode($riskFactors);
                         MUAC (cm) <span class="text-danger">*</span>
                     </label>
                     <input type="number" step="0.1" name="vt_muac_cm" id="muac_cm" value="<?= $muac ?>"
-                        class="form-control" required>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <!-- Respiratory Rate -->
@@ -907,7 +907,7 @@ $riskFactorsJson = json_encode($riskFactors);
                     <label for="vt_rr" class="form-label">
                         Respiratory Rate <span class="text-danger">*</span>
                     </label>
-                    <input type="number" name="vt_rr" id="vt_rr" class="form-control" required>
+                    <input type="number" name="vt_rr" id="vt_rr" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <!-- Heart Rate -->
@@ -915,7 +915,7 @@ $riskFactorsJson = json_encode($riskFactors);
                     <label for="vt_hr" class="form-label">
                         Heart Rate <span class="text-danger">*</span>
                     </label>
-                    <input type="number" name="vt_hr" id="vt_hr" class="form-control" required>
+                    <input type="number" name="vt_hr" id="vt_hr" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <!-- Blood Pressure -->
@@ -924,23 +924,23 @@ $riskFactorsJson = json_encode($riskFactors);
                         Blood Pressure (mm Hg) <span class="text-danger">*</span>
                     </label>
                     <input type="text" name="vt_bp" id="bp" placeholder="120/80" value="<?= $bp_display ?>"
-                        class="form-control" required>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <!-- BP Status -->
                 <div class="col-md-4">
                     <label for="bp_status" class="form-label">Blood Pressure Status</label>
-                    <input type="text" name="vt_bp_status" id="bp_status" class="form-control" readonly>
+                    <input type="text" name="vt_bp_status" id="bp_status" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> readonly>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Fundal Height (cm)&nbsp;<font color=red>*</font></label>
-                    <input type="number" step="0.1" name="fundal_height_cm" class="form-control" required>
+                    <input type="number" step="0.1" name="fundal_height_cm" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Fetal Presentation&nbsp;<font color=red>*</font></label>
-                    <select name="fetal_presentation" class="form-control">
+                    <select name="fetal_presentation" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                         <option></option>
                         <option>Cephalic</option>
                         <option>Breech</option>
@@ -951,12 +951,12 @@ $riskFactorsJson = json_encode($riskFactors);
 
                 <div class="col-md-4">
                     <label class="form-label">Fetal heart beat (b/min)&nbsp;<font color=red>*</font></label>
-                    <input type="number" name="fetal_heartbeat_bpm" class="form-control" required>
+                    <input type="number" name="fetal_heartbeat_bpm" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Fetal movement&nbsp;<font color=red>*</font></label>
-                    <input name="fetal_movement" class="form-control" required>
+                    <input name="fetal_movement" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
             </div>
 
@@ -996,7 +996,7 @@ $riskFactorsJson = json_encode($riskFactors);
                 }
                 ?>
                 <div class="col-md-12"><label class="form-label">Additional Information</label><textarea
-                        name="additional_info" class="form-control"></textarea></div>
+                        name="additional_info" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></textarea></div>
             </div>
             <button class="btn btn-primary mt-2" type="submit">Save Lab Panel</button>
         </form>
@@ -1019,7 +1019,7 @@ $riskFactorsJson = json_encode($riskFactors);
                 ?>
                 <div class="col-md-4">
                     <label class="form-label">Visit Completed</label>
-                    <select name="visit_completed" class="form-control">
+                    <select name="visit_completed" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                         <option></option>
                         <option value="0">No</option>
                         <option value="1">Yes</option>

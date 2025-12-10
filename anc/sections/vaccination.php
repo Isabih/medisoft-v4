@@ -59,12 +59,12 @@ $address = $add->fetch(PDO::FETCH_ASSOC);
 
                 <div class="col-md-6">
                     <label class="form-label">Date Taken&nbsp;<font color=red>*</font></label>
-                    <input type="date" value="<?= date('Y-m-d') ?>" name="taken_on" class="form-control" required>
+                    <input type="date" value="<?= date('Y-m-d') ?>" name="taken_on" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <div class="col-md-6">
                     <label class="form-label">Vaccine</label>
-                    <select name="vaccine" class="form-control">
+                    <select name="vaccine" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                         <option value="">-- Select Vaccine --</option>
                         <option value="TETANUS ANTITOXIN">TETANUS ANTITOXIN</option>
                         <option value="TETANUS DIPHTHERIA">TETANUS DIPHTHERIA</option>
@@ -73,7 +73,7 @@ $address = $add->fetch(PDO::FETCH_ASSOC);
 
                 <div class="col-md-6">
                     <label class="form-label">Dosage&nbsp;<font color=red>*</font></label>
-                    <select name="dosage" class="form-control" required>
+                    <select name="dosage" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                         <option>TD1</option>
                         <option>TD2</option>
                         <option>TD3</option>
@@ -85,23 +85,23 @@ $address = $add->fetch(PDO::FETCH_ASSOC);
 
                 <div class="col-md-6">
                     <label class="form-label">Patient code</label>
-                    <input name="patient_code" value="<?= $_GET['client_id'] ?>" class="form-control">
+                    <input name="patient_code" value="<?= $_GET['client_id'] ?>" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                 </div>
 
                 <div class="col-md-6">
                     <label class="form-label">Healthcare Practitioner</label>
-                    <input type="text" name="practitioner" value="<?= $loggedUser['post'] ?>" class="form-control">
+                    <input type="text" name="practitioner" value="<?= $loggedUser['post'] ?>" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                 </div>
 
                 <div class="col-md-6">
                     <label class="form-label">Practitioner Name</label>
                     <input type="text" name="practitioner_name" value="<?= $loggedUser['fullname'] ?>"
-                        class="form-control">
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                 </div>
 
                 <!-- <div class="col-md-6">
                     <label class="form-label">Dispensed</label>
-                    <select name="dispensed" class="form-control">
+                    <select name="dispensed" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                         <option value="0">No</option>
                         <option value="1">Yes</option>
                     </select>
@@ -109,7 +109,7 @@ $address = $add->fetch(PDO::FETCH_ASSOC);
 
                 <!-- <div class="col-md-6">
                     <label class="form-label">Invoiced</label>
-                    <select name="invoiced" class="form-control">
+                    <select name="invoiced" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                         <option value="0">No</option>
                         <option value="1">Yes</option>
                     </select>
@@ -117,7 +117,7 @@ $address = $add->fetch(PDO::FETCH_ASSOC);
 
                 <div class="col-md-6">
                     <label class="form-label">Health Center</label>
-                    <input name="company" value="<?= $address['hc'] ?>" class="form-control" readonly>
+                    <input name="company" value="<?= $address['hc'] ?>" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> readonly>
                 </div>
 
             </div>

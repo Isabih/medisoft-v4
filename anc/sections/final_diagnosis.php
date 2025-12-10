@@ -10,8 +10,8 @@
     <form id="form-final-dx">
       <input type="hidden" name="consultation_id">
       <div class="row">
-        <div class="col-md-6"><label class="form-label">Department</label><input name="department" class="form-control"></div>
-        <div class="col-md-12"><label class="form-label">Treatment / Action Taken</label><textarea name="treatment_action" class="form-control" rows="4"></textarea></div>
+        <div class="col-md-6"><label class="form-label">Department</label><input name="department" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div>
+        <div class="col-md-12"><label class="form-label">Treatment / Action Taken</label><textarea name="treatment_action" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> rows="4"></textarea></div>
       </div>
       <button class="btn btn-primary mt-2" type="submit">Save Final Diagnosis</button>
     </form>
