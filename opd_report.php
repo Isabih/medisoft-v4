@@ -365,15 +365,38 @@ if ($res_location && mysqli_num_rows($res_location) > 0) {
                         $taille = $roc1['value'];
                     }
                     //----------------------Plaintes-------------  
+$plaintes = '';
 
-                    $fact = "SELECT comment FROM evaluations_old WHERE indicator_id=9 AND evaluations_old.date='$date' AND client_id=$code";  // Poids
-                    $retfac1 = mysqli_query($link, $fact);
-                    if (! $retfac1) {
-                        die('Could not get data: ' . mysqli_error($link));
-                    }
-                    while ($roc1 = mysqli_fetch_array($retfac1, MYSQLI_ASSOC)) {
-                        $plaintes = $roc1['comment'];
-                    }
+// Corrected query
+$fact = "
+    SELECT plaintes.plainte 
+    FROM plaintes
+    INNER JOIN vital_sign 
+      ON vital_sign.value = plaintes.id
+    WHERE vital_sign.vital_id = 9
+      AND vital_sign.date = '$date'
+      AND vital_sign.patient_id = $code
+";
+
+$retfac1 = mysqli_query($link, $fact);
+
+if (!$retfac1) {
+    die('Query error: ' . mysqli_error($link));
+}
+
+if (mysqli_num_rows($retfac1) > 0) {
+    while ($row = mysqli_fetch_assoc($retfac1)) {
+        $plaintes .= $row['plainte'] . '<br>';
+    }
+} else {
+    $plaintes = 'No plaintes found /
+     nta plaintes Zibonetse/Aucune plainte trouvée.
+     ';
+}
+
+// Debug: uncomment this to see what query returns
+// echo '<pre>' . print_r($plaintes, true) . '</pre>';
+
                     //===================================================
                     // Verso
                     //===================================================
