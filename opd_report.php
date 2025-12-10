@@ -173,10 +173,41 @@
                     $agedate = $row2['age'];
                     $sex = $row2['sex'];
                     $chef = $row2['chef'];
-                    $district = $row2['district'];
-                    $sector = $row2['section'];
-                    $cellule = $row2['cellule'];
-                    // $village=$row2['village'];
+                   // Get actual names from IDs
+$district_id = intval($row2['district']);
+$sector_id   = intval($row2['section']);
+$cell_id     = intval($row2['cellule']);
+$village_id  = intval($row2['village']); // If you have village ID stored
+
+$sql_location = "
+    SELECT 
+        d.district AS district_name,
+        s.sector AS sector_name,
+        c.cell AS cell_name,
+        v.village AS village_name
+    FROM villages v
+    JOIN cells_client c ON v.cell_id = c.cell_id
+    JOIN sectors_client s ON c.sector_id = s.sector_id
+    JOIN districts_client d ON s.district_id = d.district_id
+    WHERE v.village_id = $village_id
+    LIMIT 1
+";
+
+$res_location = mysqli_query($link, $sql_location);
+if ($res_location && mysqli_num_rows($res_location) > 0) {
+    $loc = mysqli_fetch_assoc($res_location);
+    $district = $loc['district_name']; // Bugesera
+    $sector   = $loc['sector_name'];
+    $cellule  = $loc['cell_name'];
+    $village  = $loc['village_name'];
+} else {
+    // Fallback if no match found
+    $district = 'Unknown';
+    $sector   = 'Unknown';
+    $cellule  = 'Unknown';
+    $village  = 'Unknown';
+}
+
                     $insur = $row2['insurance'];
                     $insur_code = $row2['insurance_code'];
                     $bene = $row2['beneficiary'];
