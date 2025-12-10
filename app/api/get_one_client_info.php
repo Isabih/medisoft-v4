@@ -278,7 +278,7 @@ function isPatientDischarge($patient_id, $date)
 
   $stmt = $pdo->prepare("SELECT anc_discharge_id, status
         FROM anc_discharge
-        WHERE patient_id = ? AND date = ?
+        WHERE patient_id = ? AND discharge_date = ?
         ORDER BY created_at DESC
         LIMIT 1
     ");
