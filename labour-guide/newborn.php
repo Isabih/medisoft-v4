@@ -730,7 +730,7 @@ th {
             <span>Delivery Provider Team Details</span>
         </div>
         <div class="card-body">
-            <input type="text" id="patient_id" value="<?= htmlspecialchars($patient_id ?? '') ?>">
+            <input type="hidden" id="patient_id" value="<?= htmlspecialchars($patient_id ?? '') ?>">
 
             <table id="providerTable" class="table table-bordered">
                 <thead>
@@ -1053,18 +1053,20 @@ th {
                 <span>Mother Postpartum care</span>
             </div>
             <div class="card-body">
+                <div id="message-box" style="margin-bottom:10px;"></div>
+
                 <table id="Table3">
                     <thead>
                         <tr>
                             <th>No.</th>
-                            <th>Done on</th>
-                            <th>Heart rate/pulse</th>
-                            <th>Temperature</th>
-                            <th>Breast</th>
-                            <th>Respiratory Rate</th>
-                            <th>Paleur Conjoctive</th>
-                            <th>Pertes</th>
-                            <th>Observation</th>
+                            <th>Done on <span style="color: #ee3507ff;">*</span></th>
+                            <th>Heart rate/pulse <span style="color: #ee3507ff;">*</span></th>
+                            <th>Temperature <span style="color: #ee3507ff;">*</span></th>
+                            <th style="width: 10%;">Breast <span style="color: #ee3507ff;">*</span></th>
+                            <th>Respiratory Rate <span style="color: #ee3507ff;">*</span></th>
+                            <th>Paleur Conjoctive <span style="color: #ee3507ff;">*</span></th>
+                            <th>Pertes <span style="color: #ee3507ff;">*</span></th>
+                            <th>Observation<span style="color: #ee3507ff;">*</span></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -1177,13 +1179,13 @@ th {
                         <thead>
                             <tr>
                                 <th>No.</th>
-                                <th>Done on</th>
-                                <th>FC</th>
-                                <th>Temperature</th>
-                                <th>Respiration Rate</th>
-                                <th>Conjunctive/Muqueuse</th>
-                                <th>Ombilic</th>
-                                <th>Observation</th>
+                                <th>Done on <span style="color:red">*</span></th>
+                                <th>FC <span style="color:red">*</span></th>
+                                <th>Temperature <span style="color:red">*</span></th>
+                                <th>Respiration Rate <span style="color:red">*</span></th>
+                                <th>Conjunctive/Muqueuse <span style="color:red">*</span></th>
+                                <th>Ombilic <span style="color:red">*</span></th>
+                                <th>Observation <span style="color:red">*</span></th>
                                 <th>Action</th>
                             </tr>
                         </thead>
@@ -1381,6 +1383,20 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 <!-- save postpartum -->
 <script>
+function showMessage(msg, type = 'info', duration = 5000) {
+    const box = document.getElementById('message-box');
+    if (!box) return;
+
+    const alertDiv = document.createElement('div');
+    alertDiv.textContent = msg;
+    alertDiv.className = `alert alert-${type}`;
+    box.appendChild(alertDiv);
+
+    setTimeout(() => {
+        alertDiv.remove();
+    }, duration);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     const patientId = document.getElementById('patient_id')?.value;
     const table = document.getElementById('Table3');
@@ -1471,17 +1487,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (result.status === 'success') {
                 if (result.id) row.dataset.id = result.id;
-                alert('Saved successfully!');
+                showMessage('Record saved successfully!', 'success');
             } else {
-                alert('Failed to save. See console for details.');
-                console.error(result);
+                console.error('Save failed:', result); // for developers
+                // Show friendly message to users
+                const userMsg = result.message ? result.message :
+                    'Failed to save the record. Please try again.';
+                showMessage(userMsg, 'danger');
             }
         } catch (err) {
-            console.error('Save error:', err);
-            alert('Save failed. Check console.');
+            console.error('Save error:', err); // for developers
+            showMessage(
+                'There was a problem saving the record. Please check your internet connection or try again.',
+                'danger');
         } finally {
             saveBtn.disabled = false;
         }
+
     }
 
     // ---------- Delete a Row ----------

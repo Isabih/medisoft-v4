@@ -109,6 +109,7 @@ include __DIR__ . '/php/fun-opd.php';
 					<div class="row h5 bg-light m-2 border border-light p-2 rounded">
 						<?php
 						require_once __DIR__ . '/sections/patient.php';
+						echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )';
 						$date_opd = $date;
 						$period = date('F-Y', strtotime($date));
 						?>
@@ -167,7 +168,9 @@ include __DIR__ . '/php/fun-opd.php';
 									});
 								</script>
 							</div>
-							<?php include 'input_vitals.php'; ?>
+							<?php include __DIR__ . '/./plaintes.php' ?>
+							<?php //include 'input_vitals.php'; 
+							?>
 							<div class="col-md-2 py-2 pl-4">
 								Transferée par CHW:
 								Oui
@@ -207,9 +210,8 @@ include __DIR__ . '/php/fun-opd.php';
 						</div>
 					</div>
 					<div class="row m-2 d-flex justify-content-between align-items-center rounded">
-						<?php include __DIR__ . '/./plaintes.php' ?>
 						<div class="col-md-5 p-2 rounded text-center">
-							<?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
+							<?php  ?>
 						</div>
 					</div>
 				</div>
@@ -410,7 +412,8 @@ include __DIR__ . '/php/fun-opd.php';
 					</div>
 
 				</div>
-			</div><!-- row -->
+			</div>
+			<!-- row -->
 		</div>
 	</div>
 	</div>
@@ -422,6 +425,12 @@ include __DIR__ . '/php/fun-opd.php';
 <script>
 	// Define CLIENT_ID from PHP
 	const CLIENT_ID = <?php echo json_encode($client_id); ?>;
+
+	// Check discharge status and disable inputs if discharged
+	if (typeof ancCheckDischargeAndDisable === 'function') {
+		ancCheckDischargeAndDisable();
+	}
+
 	document.addEventListener('DOMContentLoaded', function() {
 		const tabButtons = document.querySelectorAll('#v-pills-tab button');
 		const tabContent = document.getElementById('v-pills-tabContent');

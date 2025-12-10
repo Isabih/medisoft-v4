@@ -37,59 +37,79 @@ $address = $add->fetch(PDO::FETCH_ASSOC);
 session_start();
 
 if (!isset($_SESSION['user_id'])) {
-  // not logged in
-  header('Location: login.php');
-  exit;
+    // not logged in
+    header('Location: login.php');
+    exit;
 }
 
 $userId = $_SESSION['user_id'];
 $username = $_SESSION['name'];
+$today = date('Y-m-d');
+
 // vitals
 $query = "
     SELECT vital_id, value
     FROM vital_sign
     WHERE patient_id = :pid
-      AND date = CURDATE()
+      AND date = :today
       AND service = 5
 ";
 
 $stmt = $db->prepare($query);
-$stmt->execute([':pid' => $patient_id]);
+$stmt->execute([
+    ':pid'   => $patient_id,
+    ':today' => $today
+]);
 
 $vitals = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Initialize values
 $height = $weight = $systolic = $diastolic = $heart_rate = "";
+$zone_case = "";   // <-- corrected
 
-// Map the fetched vitals
+// Map vitals
 foreach ($vitals as $row) {
-  switch ($row['vital_id']) {
-    case 2:
-      $height = $row['value'];
-      break;
-    case 3:
-      $weight = $row['value'];
-      break;
-    case 11:
-      $diastolic = $row['value'];
-      break;
-    case 12:
-      $systolic = $row['value'];
-      break;
-    case 8:
-      $case = $row['value'];
-      break;
-      // Heart Rate: add your vital_id once confirmed
-      // case 4:
-      //     $heart_rate = $row['value'];
-      //     break;
-  }
-  // check if case is set and if 1 then set case to 'Z' 2 then 'Hors Zone' 3 then hors district
+    switch ($row['vital_id']) {
 
-  if (isset($case)) {
-    $case = ($case == 1) ? 'Z' : (($case == 2) ? 'Hors Zone' : 'Hors District');
-  }
+        case 2:
+            $height = $row['value'];
+            break;
+
+        case 3:
+            $weight = $row['value'];
+            break;
+
+        case 11:
+            $diastolic = $row['value'];
+            break;
+
+        case 12:
+            $systolic = $row['value'];
+            break;
+
+        case 8:
+            $zone_case = $row['value'];
+            break;
+
+            // Heart Rate — activate when vital_id is known
+            // case 4:
+            //     $heart_rate = $row['value'];
+            //     break;
+    }
 }
+
+// Convert zone case value AFTER loop
+if ($zone_case !== "") {
+    $zone_case = ($zone_case == 1)
+        ? 'Z'
+        : (($zone_case == 2)
+            ? 'Hors Zone'
+            : 'Hors District');
+}
+// else keep as empty string
+$case = $zone_case;
+
+
 
 ?>
 
@@ -114,8 +134,8 @@ foreach ($vitals as $row) {
                     <label class="form-label">Admission Date</label>
                     <input type="date" id="admission_date" name="admission_date" class="form-control autosave"
                         data-field="admission_date" value="<?= isset($labor['admission_date']) && !empty($labor['admission_date'])
-                                                  ? htmlspecialchars(date('Y-m-d', strtotime($labor['admission_date'])))
-                                                  : date('Y-m-d') ?>" placeholder="Enter Admission Date">
+                                                                ? htmlspecialchars(date('Y-m-d', strtotime($labor['admission_date'])))
+                                                                : date('Y-m-d') ?>" placeholder="Enter Admission Date">
                     <p>Africa/Kigali</p>
                 </div>
 
@@ -239,14 +259,7 @@ foreach ($vitals as $row) {
             <div class="row g-3">
                 <div class="form-group col-md-6">
                     <label class="form-label" for="area">Catchment Area</label>
-                    <!-- <select id="area" name="area" class="form-control autosave" data-field="area">
-                        <option value="">-- Select --</option>
-                        <option value="Z" <?= (isset($labor['area']) && $labor['area'] === 'Z') ? 'selected' : '' ?>>Z
-                        </option>
-                        <option value="Hors Zone"
-                            <?= (isset($labor['area']) && $labor['area'] === 'Hors Zone') ? 'selected' : '' ?>>
-                            Hors Zone</option>
-                    </select> -->
+
                     <input type="text" id="area" class="form-control" value="<?= htmlspecialchars($case) ?>" readonly>
                 </div>
 
@@ -318,10 +331,13 @@ foreach ($vitals as $row) {
 
 
 
-
+    <!-- Confirmation message container -->
+    <div id="confirmationMessage" class="alert alert-success d-none" role="alert"></div>
+    <span id="saveBadge" class="badge bg-secondary">Not saved</span>
     <div class="card mb-4">
         <div class="card-header d-flex align-items-center justify-content-between">
             <span>Obstetrics</span>
+
         </div>
         <div class="card-body">
             <div class="row g-3">
@@ -483,89 +499,91 @@ foreach ($vitals as $row) {
 
 
             </div>
-            <script>
-            document.getElementById('dob').addEventListener('change', function() {
-                const dob = new Date(this.value);
-                const today = new Date();
-                let age = today.getFullYear() - dob.getFullYear();
-                const m = today.getMonth() - dob.getMonth();
+        </div>
+    </div>
+    <script>
+    document.getElementById('dob').addEventListener('change', function() {
+        const dob = new Date(this.value);
+        const today = new Date();
+        let age = today.getFullYear() - dob.getFullYear();
+        const m = today.getMonth() - dob.getMonth();
 
-                if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
-                    age--;
-                }
+        if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+            age--;
+        }
 
-                document.getElementById('age').value = age;
-            });
+        document.getElementById('age').value = age;
+    });
 
-            window.addEventListener('DOMContentLoaded', () => {
-                const dobInput = document.getElementById('dob');
-                if (dobInput.value) {
-                    dobInput.dispatchEvent(new Event('change'));
-                }
-            });
-            </script>
-            <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const dischargeSelect = document.getElementById('vaginal_discharge');
-                const specifyGroup = document.getElementById('specify_discharge_group');
+    window.addEventListener('DOMContentLoaded', () => {
+        const dobInput = document.getElementById('dob');
+        if (dobInput.value) {
+            dobInput.dispatchEvent(new Event('change'));
+        }
+    });
+    </script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const dischargeSelect = document.getElementById('vaginal_discharge');
+        const specifyGroup = document.getElementById('specify_discharge_group');
 
-                function toggleSpecify() {
-                    if (dischargeSelect.value === 'Yes') {
-                        specifyGroup.style.display = 'block';
-                    } else {
-                        specifyGroup.style.display = 'none';
-                    }
-                }
-
-                // Run once on page load (to handle pre-filled data)
-                toggleSpecify();
-
-                // Run whenever the user changes the dropdown
-                dischargeSelect.addEventListener('change', toggleSpecify);
-            });
-            </script>
-            <script>
-            function refreshVitals() {
-                const patientId = "<?= $patient_id ?>"; // PHP variable for current patient
-
-                const btn = document.querySelector("#vitalSignsCard .btn");
-                btn.disabled = true;
-                btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Refreshing...';
-
-                fetch('../labour-guide/get_vital_signs.php?pid=' + patientId)
-                    .then(res => res.json())
-                    .then(data => {
-                        if (!data.success) {
-                            alert("Server error: " + (data.error || "Unknown"));
-                            return;
-                        }
-
-                        // Update form fields
-                        const map = {
-                            weight: data.weight,
-                            bpSystolic: data.systolic,
-                            bpDiastolic: data.diastolic,
-                            height: data.height,
-                            heartRate: data.heart_rate
-                        };
-
-                        for (const id in map) {
-                            document.getElementById(id).value = map[id] !== "" ? map[id] : "-";
-                        }
-                    })
-                    .catch(err => {
-                        console.error("Error fetching vitals:", err);
-                        alert("Could not refresh vital signs.");
-                    })
-                    .finally(() => {
-                        btn.disabled = false;
-                        btn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Refresh';
-                    });
+        function toggleSpecify() {
+            if (dischargeSelect.value === 'Yes') {
+                specifyGroup.style.display = 'block';
+            } else {
+                specifyGroup.style.display = 'none';
             }
+        }
 
-            // -------------------- Initial load --------------------
-            refreshVitals();
-            </script>
+        // Run once on page load (to handle pre-filled data)
+        toggleSpecify();
 
-            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
-            </script>
+        // Run whenever the user changes the dropdown
+        dischargeSelect.addEventListener('change', toggleSpecify);
+    });
+    </script>
+    <script>
+    function refreshVitals() {
+        const patientId = "<?= $patient_id ?>"; // PHP variable for current patient
+
+        const btn = document.querySelector("#vitalSignsCard .btn");
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Refreshing...';
+
+        fetch('../labour-guide/get_vital_signs.php?pid=' + patientId)
+            .then(res => res.json())
+            .then(data => {
+                if (!data.success) {
+                    alert("Server error: " + (data.error || "Unknown"));
+                    return;
+                }
+
+                // Update form fields
+                const map = {
+                    weight: data.weight,
+                    bpSystolic: data.systolic,
+                    bpDiastolic: data.diastolic,
+                    height: data.height,
+                    heartRate: data.heart_rate
+                };
+
+                for (const id in map) {
+                    document.getElementById(id).value = map[id] !== "" ? map[id] : "-";
+                }
+            })
+            .catch(err => {
+                console.error("Error fetching vitals:", err);
+                alert("Could not refresh vital signs.");
+            })
+            .finally(() => {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Refresh';
+            });
+    }
+
+    // -------------------- Initial load --------------------
+    refreshVitals();
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+    </script>

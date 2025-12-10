@@ -35,5 +35,13 @@
 $(function(){
   ancGuardPatientDetails(()=>{});
   ancBindForm('form-discharge','anc_discharge');
+  
+  // After successful discharge save, reload to apply disabled state
+  $('#form-discharge').on('submit', function(e){
+    const originalHandler = $(this).data('submit-handler');
+    setTimeout(function(){
+      location.reload();
+    }, 1500);
+  });
 });
 </script>

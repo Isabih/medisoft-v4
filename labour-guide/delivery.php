@@ -123,7 +123,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
                     <select class="form-control autosave" id="mode_delivery" data-field="mode_delivery">
                         <option value="">-- Select --</option>
                         <option value="1" <?= ($labor['mode_delivery'] ?? '') == '1' ? 'selected' : '' ?>>SVD</option>
-                        <option value="2" <?= ($labor['mode_delivery'] ?? '') == '2' ? 'selected' : '' ?>>DVD</option>
+                        <option value="2" <?= ($labor['mode_delivery'] ?? '') == '2' ? 'selected' : '' ?>>AVD</option>
                         <option value="3" <?= ($labor['mode_delivery'] ?? '') == '3' ? 'selected' : '' ?>>C</option>
                         <option value="4" <?= ($labor['mode_delivery'] ?? '') == '4' ? 'selected' : '' ?>>Instrumental
                             Delivery
@@ -401,7 +401,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
                         style="display:<?= !empty($labor['blood_loss_quantity']) ? 'block' : 'none' ?>;">
                         <label for="blood_loss_quantity" class="form-label">Quantity of Blood Loss (ml)</label>
                         <input type="number" id="blood_loss_quantity" class="form-control autosave"
-                            data-field="blood_loss_quantity" placeholder="Enter quantity in mL" min="0" step="1"
+                            data-field="quanty_blood_loss" placeholder="Enter quantity in mL" min="0" step="1"
                             value="<?= htmlspecialchars($labor['blood_loss_quantity'] ?? '') ?>">
                     </div>
                 </div>
@@ -439,8 +439,9 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
                 </div>
 
                 <!-- Cause of PPH -->
-                <div class="col-md-6">
-                    <label for="pph_cause" class="form-label">Cause of PPH (if known)</label>
+                <div class="col-md-6" id="pph_cause_group" style="display: none;">
+
+                    <label for=" pph_cause" class="form-label">Cause of PPH (if known)</label>
                     <select id="pph_cause" class="form-control autosave" data-field="cause_pph">
                         <option value="">-- Select --</option>
                         <option value="1" <?= ($labor['cause_pph'] ?? '') == '1' ? 'selected' : '' ?>>Uterine Atony
@@ -467,8 +468,12 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 
                 <!-- Management Given -->
                 <div class="col-md-6">
-                    <label for="pph_management" class="form-label">Management Given (select all that apply)</label>
-                    <select id="pph_management" class="form-control autosave" data-field="pph_management_given">
+                    <label for="pph_management" class="form-label">
+                        Management Given (select all that apply)
+                    </label>
+                    <select id="pph_management" class="form-control autosave" data-field="pph_management_given"
+                        multiple>
+                        <option value="">-- Select --</option> <!-- empty placeholder -->
                         <?php
                         $pphOptions = [
                             1 => 'Uterotonics – Oxytocin',
@@ -484,13 +489,18 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
                             11 => 'Blood transfusion',
                             12 => 'Referral to higher facility'
                         ];
+
+                        // Convert saved value into array
+                        $saved = explode(',', $labor['pph_management_given'] ?? '');
+
                         foreach ($pphOptions as $value => $label) {
-                            $selected = ($labor['pph_management_given'] ?? '') == $value ? 'selected' : '';
+                            $selected = in_array((string)$value, $saved) ? 'selected' : '';
                             echo "<option value='$value' $selected>$label</option>";
                         }
                         ?>
                     </select>
                 </div>
+
 
             </div>
 
@@ -668,6 +678,22 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 
 
     <script>
+    if (input.type === 'select-multiple') {
+        // Gather all selected values as comma-separated string
+        value = Array.from(input.selectedOptions)
+            .map(opt => opt.value)
+            .filter(v => v !== '') // ignore empty placeholder
+            .join(',');
+    } else if (input.type === 'checkbox') {
+        value = input.checked ? '1' : '0';
+    } else if (input.type === 'radio') {
+        if (!input.checked) return;
+        value = input.value;
+    } else value = input.value.trim();
+
+    if (value !== '') {
+        await saveField(field, value);
+    }
     document.addEventListener('DOMContentLoaded', () => {
         const hyperType = document.getElementById('hypertensive_type');
         const hyperOther = document.getElementById('hypertensive_other_container');
@@ -974,3 +1000,30 @@ document.getElementById('induction').addEventListener('change', function() {
 document.getElementById('induction').dispatchEvent(new Event('change'));
 </script>
 <!--  -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const pphDiagnosed = document.getElementById('pph_diagnosed');
+    const pphCauseGroup = document.getElementById('pph_cause_group');
+
+    function togglePPHCause() {
+        if (!pphDiagnosed || !pphCauseGroup) return;
+        if (pphDiagnosed.value === '1') { // Yes
+            pphCauseGroup.style.display = 'block';
+        } else { // No or empty
+            pphCauseGroup.style.display = 'none';
+            const causeInput = pphCauseGroup.querySelector('select');
+            if (causeInput) causeInput.value = '';
+        }
+    }
+
+    // Initial toggle on page load
+    togglePPHCause();
+
+    // Update whenever the diagnosis changes
+    pphDiagnosed.addEventListener('change', () => {
+        togglePPHCause();
+        // Trigger autosave for the diagnosis
+        pphDiagnosed.dispatchEvent(new Event('blur'));
+    });
+});
+</script>

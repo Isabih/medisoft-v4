@@ -250,9 +250,9 @@
                         <select id="family_planning" class="form-control autosave show-conditional"
                             data-field="family_planning" data-target="which_method_container">
                             <option value="">-- Select --</option>
-                            <option value="yes" <?= ($labor['family_planning'] ?? '') === 'yes' ? 'selected' : '' ?>>Yes
+                            <option value="1" <?= ($labor['family_planning'] ?? '') === '1' ? 'selected' : '' ?>>Yes
                             </option>
-                            <option value="no" <?= ($labor['family_planning'] ?? '') === 'no' ? 'selected' : '' ?>>No
+                            <option value="2" <?= ($labor['family_planning'] ?? '') === '2' ? 'selected' : '' ?>>No
                             </option>
                         </select>
                     </div>
@@ -261,29 +261,28 @@
                         <label for="which_method" class="form-label">If Yes, Which Method?</label>
                         <select id="which_method" class="form-control autosave" data-field="which_method">
                             <option value="">-- Select --</option>
-                            <option value="pills" <?= ($labor['which_method'] ?? '') === 'pills' ? 'selected' : '' ?>>
+                            <option value="10" <?= ($labor['which_method'] ?? '') === '10' ? 'selected' : '' ?>>
                                 Pills
                             </option>
-                            <option value="implants"
-                                <?= ($labor['which_method'] ?? '') === 'implants' ? 'selected' : '' ?>>Implants</option>
-                            <option value="cycle beads"
-                                <?= ($labor['which_method'] ?? '') === 'cycle beads' ? 'selected' : '' ?>>Cycle beads
+                            <option value="1" <?= ($labor['which_method'] ?? '') === '1' ? 'selected' : '' ?>>Implants
                             </option>
-                            <option value="injectables"
-                                <?= ($labor['which_method'] ?? '') === 'injectables' ? 'selected' : '' ?>>Injectables
+                            <option value="2" <?= ($labor['which_method'] ?? '') === '2' ? 'selected' : '' ?>>Cycle
+                                beads
                             </option>
-                            <option value="IUD" <?= ($labor['which_method'] ?? '') === 'IUD' ? 'selected' : '' ?>>IUD
+                            <option value="3" <?= ($labor['which_method'] ?? '') === '3' ? 'selected' : '' ?>>
+                                Injectables
                             </option>
-                            <option value="natural method"
-                                <?= ($labor['which_method'] ?? '') === 'Natural Method' ? 'selected' : '' ?>>Natural
+                            <option value="4" <?= ($labor['which_method'] ?? '') === '4' ? 'selected' : '' ?>>IUD
+                            </option>
+                            <option value="5" <?= ($labor['which_method'] ?? '') === '5' ? 'selected' : '' ?>>Natural
                                 Method</option>
-                            <option value="Condom" <?= ($labor['which_method'] ?? '') === 'Condom' ? 'selected' : '' ?>>
+                            <option value="6" <?= ($labor['which_method'] ?? '') === '6' ? 'selected' : '' ?>>
                                 Condom</option>
-                            <option value="CCV" <?= ($labor['which_method'] ?? '') === 'CCV' ? 'selected' : '' ?>>CCV
+                            <option value="7" <?= ($labor['which_method'] ?? '') === '7' ? 'selected' : '' ?>>CCV
                             </option>
-                            <option value="LAM" <?= ($labor['which_method'] ?? '') === 'LAM' ? 'selected' : '' ?>>LAM
+                            <option value="8" <?= ($labor['which_method'] ?? '') === '8' ? 'selected' : '' ?>>LAM
                             </option>
-                            <option value="others" <?= ($labor['which_method'] ?? '') === 'others' ? 'selected' : '' ?>>
+                            <option value="9" <?= ($labor['which_method'] ?? '') === '9' ? 'selected' : '' ?>>
                                 Others</option>
                         </select>
                     </div>
@@ -1323,7 +1322,7 @@
 
         if (familyPlanningSelect && whichMethodContainer) {
             function toggleWhichMethod() {
-                whichMethodContainer.style.display = (familyPlanningSelect.value === 'yes') ? 'block' : 'none';
+                whichMethodContainer.style.display = (familyPlanningSelect.value === '1') ? 'block' : 'none';
             }
             familyPlanningSelect.addEventListener('change', toggleWhichMethod);
             toggleWhichMethod();

@@ -4,6 +4,7 @@
 <?php
 // Get patient ID
 $patient_id = $_GET['client_id'] ?? 0;
+$date_sql = $_GET['date'] ?? date('Y-m-d');
 // Fetch LMP and EDD for this patient for today's visit
 $ancSql = "SELECT lmp_date, edd_date 
            FROM anc_patient_details 
@@ -25,17 +26,23 @@ $consStmt = $pdo->prepare($consSql);
 $consStmt->execute([$patient_id, $date_sql]);
 $cons = $consStmt->fetch(PDO::FETCH_ASSOC);
 // Query to fetch vitals
+$today = date('Y-m-d');
+
 $query = "
-    SELECT vital_id, value
+     SELECT vital_id, value
     FROM vital_sign
     WHERE patient_id = :pid
-      AND date = CURDATE()
+      AND date = :today
       AND service = 2
 ";
-
 $stmt = $pdo->prepare($query);
-$stmt->execute([':pid' => $patient_id]);
+$stmt->execute([
+    ':pid'   => $patient_id,
+    ':today' => $today
+]);
+
 $vitals = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
 
 // Initialize values
 $bmi = $temperature = $muac = $height = $weight = $systolic = $diastolic = "";
@@ -71,6 +78,9 @@ foreach ($vitals as $row) {
         case 12: // Systolic BP
             $systolic = $row['value'];
             break;
+        case 30: // Systolic BP
+            $heart_rate = $row['value'];
+            break;
     }
 }
 
@@ -87,6 +97,19 @@ $service = isset($_GET['service']) ? (int)$_GET['service'] : 2;
 $labModel = new LabResultsModel();
 $lab_results = $labModel->getLabResults($patient_id, $date_sql);
 
+// Check if partner has rapid test data
+$partner_id = $_GET['partner_id'] ?? 0;
+$hasPartnerRapidTests = false;
+if ($partner_id) {
+    $partnerTestSql = "SELECT COUNT(*) as count FROM orders o 
+                      JOIN acts a ON o.item = a.act_id 
+                      WHERE o.client_id = ? AND a.act_id = 168 AND DATE(o.date) = ?";
+    $partnerTestStmt = $pdo->prepare($partnerTestSql);
+    $partnerTestStmt->execute([$partner_id, $date_sql]);
+    $partnerTestResult = $partnerTestStmt->fetch(PDO::FETCH_ASSOC);
+    $hasPartnerRapidTests = $partnerTestResult['count'] > 0;
+}
+
 // Check for ultrasound order
 $ultrasoundSql = "SELECT orders.item, acts.act FROM orders JOIN acts ON orders.item = acts.act_id WHERE orders.client_id = ? AND orders.type = 'soins'";
 $ultrasoundStmt = $pdo->prepare($ultrasoundSql);
@@ -94,8 +117,10 @@ $ultrasoundStmt->execute([$patient_id]);
 $ultrasoundOrder = $ultrasoundStmt->fetch(PDO::FETCH_ASSOC);
 $hasUltrasoundOrder = $ultrasoundOrder && stripos($ultrasoundOrder['act'], 'Obstetric ultrasound by midwife') !== false;
 
-// Check ANC consultation for risk status and get risk factors from general info
-$riskSql = "SELECT c.is_risky, c.anc_consultation_id,
+// Check ANC general info for risk status first, then consultation
+$riskSql = "SELECT 
+    COALESCE(g.is_risky, c.is_risky) as is_risky,
+    c.anc_consultation_id,
     g.surgical_cervical_trauma, g.kidney_history, g.diabetes_history, 
     g.lung_disease_history, g.medical_allergies, g.hypertension_history,
     g.mental_illness, g.heart_disease_history, g.hiv_test, g.sti_screening
@@ -106,7 +131,7 @@ $riskSql = "SELECT c.is_risky, c.anc_consultation_id,
 $riskStmt = $pdo->prepare($riskSql);
 $riskStmt->execute([$patient_id]);
 $riskData = $riskStmt->fetch(PDO::FETCH_ASSOC);
-$isRiskyFromConsultation = $riskData ? ($riskData['is_risky'] == 1 ? 'Yes' : 'No') : '';
+$isRiskyFromConsultation = $riskData && $riskData['is_risky'] !== null ? ($riskData['is_risky'] == 1 ? 'Yes' : 'No') : '';
 
 // Build risk factors list
 $riskFactors = [];
@@ -121,17 +146,17 @@ if ($riskData) {
         'mental_illness' => 'Mental illness',
         'heart_disease_history' => 'History of heart disease'
     ];
-    
+
     foreach ($riskMap as $field => $label) {
         if (isset($riskData[$field]) && $riskData[$field] === 'Yes') {
             $riskFactors[] = $label;
         }
     }
-    
+
     if (isset($riskData['hiv_test']) && $riskData['hiv_test'] === 'Positive') {
         $riskFactors[] = 'HIV Test is Positive';
     }
-    
+
     if (isset($riskData['sti_screening']) && $riskData['sti_screening'] === 'Positive') {
         $riskFactors[] = 'STI Screening is Positive';
     }
@@ -234,7 +259,7 @@ $riskFactorsJson = json_encode($riskFactors);
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Is pregnancy risky?&nbsp;<font color=red>*</font></label>
-                    <select name="is_risky" id="is_risky_auto" class="form-control" required>
+                    <select name="is_risky" id="is_risky_auto" class="form-control" readonly required>
                         <option value="">-- Assessing --</option>
                         <option value="Yes" <?= $isRiskyFromConsultation === 'Yes' ? 'selected' : '' ?>>Yes</option>
                         <option value="No" <?= $isRiskyFromConsultation === 'No' ? 'selected' : '' ?>>No</option>
@@ -243,10 +268,11 @@ $riskFactorsJson = json_encode($riskFactors);
                 <?php if ($isRiskyFromConsultation === 'Yes' && !empty($riskFactors)): ?>
                 <div class="col-md-12">
                     <div class="alert alert-warning mt-3">
-                        <strong><i class="fas fa-exclamation-triangle"></i> HIGH-RISK pregnancy detected from consultation. Risk factors:</strong>
+                        <strong><i class="fas fa-exclamation-triangle"></i> HIGH-RISK pregnancy detected from
+                            consultation. Risk factors:</strong>
                         <ul class="mb-0 mt-2">
                             <?php foreach ($riskFactors as $factor): ?>
-                                <li><?= htmlspecialchars($factor) ?></li>
+                            <li><?= htmlspecialchars($factor) ?></li>
                             <?php endforeach; ?>
                         </ul>
                     </div>
@@ -284,7 +310,8 @@ $riskFactorsJson = json_encode($riskFactors);
                 <!-- Ultrasound -->
                 <div class="col-md-6">
                     <label class="form-label">Ultrasound</label>
-                    <select name="us_ultrasound" id="ultrasound" class="form-control" required onchange="toggleUltrasoundSection()">
+                    <select name="us_ultrasound" id="ultrasound" class="form-control" required
+                        onchange="toggleUltrasoundSection()">
                         <option value="">Select</option>
                         <option value="Yes">Yes</option>
                         <option value="No">No</option>
@@ -419,7 +446,7 @@ $riskFactorsJson = json_encode($riskFactors);
 
                 <div class="col-md-4">
                     <label class="form-label">Respiratory Rate&nbsp;<font color=red>*</font></label>
-                    <input type="number" name="vt_rr" class="form-control" required>
+                    <input type="number" name="vt_rr" class="form-control" value="<?= $heart_rate ?>" required>
                 </div>
 
                 <div class="col-md-4">
@@ -497,7 +524,7 @@ $riskFactorsJson = json_encode($riskFactors);
 
                 if (is_array($lab_results) && !empty($lab_results)) {
                     // Helper to compute display value from a lab row
-                    $computeVal = function($lr) {
+                    $computeVal = function ($lr) {
                         $val = '';
                         if (isset($lr['pos_neg_result']) && $lr['pos_neg_result'] !== '') {
                             $code = (int)$lr['pos_neg_result'];
@@ -525,7 +552,10 @@ $riskFactorsJson = json_encode($riskFactors);
                             $name = trim($lr['exam_name'] ?? ($lr['exam'] ?? ''));
                             if ($name === '') continue;
                             foreach ($spec['matches'] as $m) {
-                                if (stripos($name, $m) !== false) { $foundRow = $lr; break; }
+                                if (stripos($name, $m) !== false) {
+                                    $foundRow = $lr;
+                                    break;
+                                }
                             }
                             if ($foundRow) break;
                         }
@@ -533,45 +563,39 @@ $riskFactorsJson = json_encode($riskFactors);
                         if ($foundRow) {
                             $val = $computeVal($foundRow); // may still be '' (e.g., Not done)
                         }
-                        
-                        // Special handling for HIV fields - make them dropdowns
-                        if ($spec['label'] === 'Hiv Mother' || $spec['label'] === 'Hiv Father') {
-                            $fieldName = strtolower(str_replace(' ', '_', $spec['label']));
-                            echo '<div class="col-md-6">'
-                               . '<label class="form-label">' . htmlspecialchars($spec['label']) . '</label>'
-                               . '<select name="lp_' . $fieldName . '" class="form-control">'
-                               . '<option value="">-- Select --</option>'
-                               . '<option value="Negative"' . ($val === 'Negative' ? ' selected' : '') . '>Negative</option>'
-                               . '<option value="Positive"' . ($val === 'Positive' ? ' selected' : '') . '>Positive</option>'
-                               . '</select>'
-                               . '</div>';
-                        } else {
-                            echo '<div class="col-md-6">'
-                               . '<label class="form-label">' . htmlspecialchars($spec['label']) . '</label>'
-                               . '<input class="form-control" value="' . htmlspecialchars($val, ENT_QUOTES) . '" readonly>'
-                               . '</div>';
+
+                        // For HIV Father, only show result if partner rapid tests exist
+                        if ($spec['label'] === 'Hiv Father' && !$hasPartnerRapidTests) {
+                            $val = '';
                         }
+
+                        // All fields are read-only display fields
+                        $displayStyle = '';
+                        if ($spec['label'] === 'Hiv Mother' || $spec['label'] === 'Hiv Father') {
+                            // Apply color styling for HIV rapid test results
+                            if ($val === 'Negative') {
+                                $displayStyle = 'style="color: green; font-weight: bold;"';
+                            } elseif ($val === 'Positive') {
+                                $displayStyle = 'style="color: salmon; font-weight: bold;"';
+                            } elseif ($val === 'Pending') {
+                                $displayStyle = 'style="color: orange; font-weight: bold;"';
+                            } else {
+                                $displayStyle = 'style="color: blue; font-weight: bold;"';
+                            }
+                        }
+
+                        echo '<div class="col-md-6">'
+                            . '<label class="form-label">' . htmlspecialchars($spec['label']) . '</label>'
+                            . '<input class="form-control" value="' . htmlspecialchars($val, ENT_QUOTES) . '" readonly ' . $displayStyle . '>'
+                            . '</div>';
                     }
                 } else {
                     // Display all expected ANC panel exams even if no results
                     foreach ($panelSpecs as $spec) {
-                        // Special handling for HIV fields - make them dropdowns
-                        if ($spec['label'] === 'Hiv Mother' || $spec['label'] === 'Hiv Father') {
-                            $fieldName = strtolower(str_replace(' ', '_', $spec['label']));
-                            echo '<div class="col-md-6">'
-                               . '<label class="form-label">' . htmlspecialchars($spec['label']) . '</label>'
-                               . '<select name="lp_' . $fieldName . '" class="form-control">'
-                               . '<option value="">-- Select --</option>'
-                               . '<option value="Negative">Negative</option>'
-                               . '<option value="Positive">Positive</option>'
-                               . '</select>'
-                               . '</div>';
-                        } else {
-                            echo '<div class="col-md-6">'
-                               . '<label class="form-label">' . htmlspecialchars($spec['label']) . '</label>'
-                               . '<input class="form-control" value="" readonly placeholder="Not done">'
-                               . '</div>';
-                        }
+                        echo '<div class="col-md-6">'
+                            . '<label class="form-label">' . htmlspecialchars($spec['label']) . '</label>'
+                            . '<input class="form-control" value="" readonly placeholder="Not done">'
+                            . '</div>';
                     }
                 }
                 ?>
@@ -589,7 +613,7 @@ $riskFactorsJson = json_encode($riskFactors);
             $mosquitoNetStmt = $pdo->prepare($mosquitoNetSql);
             $mosquitoNetStmt->execute([':client_id' => $patient_id, ':visit_date' => $date_sql]);
             $mosquitoNet = $mosquitoNetStmt->fetch(PDO::FETCH_ASSOC);
-            
+
             // Check for medical supplies (iron, folic, mebendazole, etc.)
             $medicalSuppliesSql = "SELECT orders.item, p.description 
                                  FROM orders 
@@ -600,14 +624,14 @@ $riskFactorsJson = json_encode($riskFactors);
             $medicalSuppliesStmt = $pdo->prepare($medicalSuppliesSql);
             $medicalSuppliesStmt->execute([':client_id' => $patient_id, ':visit_date' => $date_sql]);
             $medicalSupplies = $medicalSuppliesStmt->fetchAll(PDO::FETCH_ASSOC);
-            
+
             // Initialize flags for each item
             $hasMosquitoNet = !empty($mosquitoNet);
             $hasIronFolic = false;
             $hasMebendazole = false;
             $hasMMS = false;
             $hasCalcium = false;
-            
+
             // Check medical supplies
             foreach ($medicalSupplies as $supply) {
                 $desc = strtolower($supply['description'] ?? '');
@@ -632,7 +656,7 @@ $riskFactorsJson = json_encode($riskFactors);
                     'mosquito_net' => $hasMosquitoNet ? 'Yes' : 'No',
                     'uti_treatment' => '' // Keep UTI treatment as is since it's not in the queries
                 ];
-                
+
                 foreach ($yn_fields as $field => $default_value) {
                     $hasProvided = ($default_value === 'Yes');
                     echo '<div class="col-md-4">';
@@ -1042,9 +1066,9 @@ window.calculateBMI = function() {
     const weightInput = document.getElementById("weight_kg");
     const bmiInput = document.getElementById("anc_bmi");
     const bmiStatusInput = document.getElementById("bmi_status");
-    
+
     if (!heightInput || !weightInput || !bmiInput || !bmiStatusInput) return;
-    
+
     const height = parseFloat(heightInput.value);
     const weight = parseFloat(weightInput.value);
 
@@ -1063,9 +1087,9 @@ window.calculateBMI = function() {
 window.calculateBPStatus = function() {
     const bpInput = document.getElementById("bp");
     const bpStatusInput = document.getElementById("bp_status");
-    
+
     if (!bpInput || !bpStatusInput) return;
-    
+
     const [sys, dia] = bpInput.value.split("/").map(v => parseInt(v));
 
     if (!isNaN(sys) && !isNaN(dia)) {
@@ -1092,11 +1116,11 @@ document.addEventListener("DOMContentLoaded", function() {
         calculateBMI();
         calculateBPStatus();
     }, 50);
-    
+
     // Also recalculate when form becomes visible
     const observer = new MutationObserver(function(mutations) {
         mutations.forEach(function(mutation) {
-            if (mutation.target.id === 'form-followup-package' && 
+            if (mutation.target.id === 'form-followup-package' &&
                 mutation.target.style.display !== 'none') {
                 setTimeout(() => {
                     calculateBMI();
@@ -1105,10 +1129,13 @@ document.addEventListener("DOMContentLoaded", function() {
             }
         });
     });
-    
+
     const formElement = document.getElementById('form-followup-package');
     if (formElement) {
-        observer.observe(formElement, { attributes: true, attributeFilter: ['style'] });
+        observer.observe(formElement, {
+            attributes: true,
+            attributeFilter: ['style']
+        });
     }
 });
 </script>
@@ -1155,7 +1182,7 @@ window.addEventListener('DOMContentLoaded', function() {
 function toggleUltrasoundSection() {
     const ultrasoundSelect = document.getElementById('ultrasound');
     const ultrasoundSection = document.getElementById('ultrasound-section');
-    
+
     if (ultrasoundSelect.value === 'Yes') {
         ultrasoundSection.style.display = 'block';
     } else {
@@ -1167,5 +1194,15 @@ function toggleUltrasoundSection() {
 // Risk factors from consultation
 window.consultationRiskFactors = <?= $riskFactorsJson ?>;
 window.isRiskyFromConsultation = '<?= $isRiskyFromConsultation ?>';
+
+// Auto-select risk status when form loads
+document.addEventListener('DOMContentLoaded', function() {
+    const riskySelect = document.getElementById('is_risky_auto');
+    if (riskySelect && window.isRiskyFromConsultation) {
+        riskySelect.value = window.isRiskyFromConsultation;
+        // Trigger change event to update any dependent fields
+        riskySelect.dispatchEvent(new Event('change'));
+    }
+});
 </script>
 <script src="../anc/js/followup.js"></script>
