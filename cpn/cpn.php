@@ -169,7 +169,8 @@ include __DIR__ . '/php/fun-opd.php';
 								</script>
 							</div>
 							<?php include __DIR__ . '/./plaintes.php' ?>
-							<?php //include 'input_vitals.php'; ?>
+							<?php //include 'input_vitals.php'; 
+							?>
 							<div class="col-md-2 py-2 pl-4">
 								Transferée par CHW:
 								Oui
@@ -424,12 +425,12 @@ include __DIR__ . '/php/fun-opd.php';
 <script>
 	// Define CLIENT_ID from PHP
 	const CLIENT_ID = <?php echo json_encode($client_id); ?>;
-	
+
 	// Check discharge status and disable inputs if discharged
-	if(typeof ancCheckDischargeAndDisable === 'function'){
+	if (typeof ancCheckDischargeAndDisable === 'function') {
 		ancCheckDischargeAndDisable();
 	}
-	
+
 	document.addEventListener('DOMContentLoaded', function() {
 		const tabButtons = document.querySelectorAll('#v-pills-tab button');
 		const tabContent = document.getElementById('v-pills-tabContent');
