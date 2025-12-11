@@ -39,33 +39,33 @@
             <input type="hidden" name="consultation_id"><input type="hidden" name="who" value="Woman">
             <div class="row">
                 <div class="col-md-6"><label class="form-label">Item Code&nbsp;<font color=red>*</font></label><input
-                        name="item_code" class="form-control" required></div>
+                        name="item_code" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required></div>
                 <div class="col-md-6"><label class="form-label">Stock Quantity</label><input type="number"
-                        name="stock_qty" class="form-control"></div>
+                        name="stock_qty" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div>
                 <div class="col-md-6"><label class="form-label">Name / Description</label><input name="name_desc"
-                        class="form-control"></div>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div>
                 <div class="col-md-6"><label class="form-label">Quantity&nbsp;<font color=red>*</font></label><input
-                        type="number" name="qty" class="form-control" required></div>
+                        type="number" name="qty" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required></div>
                 <div class="col-md-6"><label class="form-label">UOM&nbsp;<font color=red>*</font></label><input
-                        name="uom" class="form-control" required></div>
+                        name="uom" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required></div>
                 <div class="col-md-6"><label class="form-label">Date&nbsp;<font color=red>*</font></label><input
-                        type="date" name="inv_date" class="form-control" required></div>
+                        type="date" name="inv_date" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required></div>
                 <div class="col-md-6"><label class="form-label">Invoiced</label><select name="invoiced"
-                        class="form-control">
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                         <option value="0">No</option>
                         <option value="1">Yes</option>
                     </select></div>
                 <div class="col-md-6"><label class="form-label">Dispensed</label><select name="dispensed"
-                        class="form-control">
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                         <option value="0">No</option>
                         <option value="1">Yes</option>
                     </select></div>
                 <div class="col-md-6"><label class="form-label">Patient code</label><input name="patient_code"
-                        class="form-control"></div>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div>
                 <div class="col-md-6"><label class="form-label">Company</label><input name="company"
-                        class="form-control"></div>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div>
                 <div class="col-md-12"><label class="form-label">Comment</label><textarea name="comment"
-                        class="form-control"></textarea></div>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></textarea></div>
             </div>
             <div class="mt-2 d-flex gap-2">
                 <button class="btn btn-primary mx-2" type="submit">Save</button>
@@ -101,33 +101,33 @@
             <input type="hidden" name="consultation_id"><input type="hidden" name="who" value="Partner">
             <div class="row">
                 <div class="col-md-6"><label class="form-label">Item Code&nbsp;<font color=red>*</font></label><input
-                        name="item_code" class="form-control" required></div>
+                        name="item_code" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required></div>
                 <div class="col-md-6"><label class="form-label">Stock Quantity</label><input type="number"
-                        name="stock_qty" class="form-control"></div>
+                        name="stock_qty" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div>
                 <div class="col-md-6"><label class="form-label">Name / Description</label><input name="name_desc"
-                        class="form-control"></div>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div>
                 <div class="col-md-6"><label class="form-label">Quantity&nbsp;<font color=red>*</font></label><input
-                        type="number" name="qty" class="form-control" required></div>
+                        type="number" name="qty" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required></div>
                 <div class="col-md-6"><label class="form-label">UOM&nbsp;<font color=red>*</font></label><input
-                        name="uom" class="form-control" required></div>
+                        name="uom" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required></div>
                 <div class="col-md-6"><label class="form-label">Date&nbsp;<font color=red>*</font></label><input
-                        type="date" name="inv_date" class="form-control" required></div>
+                        type="date" name="inv_date" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required></div>
                 <div class="col-md-6"><label class="form-label">Invoiced</label><select name="invoiced"
-                        class="form-control">
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                         <option value="0">No</option>
                         <option value="1">Yes</option>
                     </select></div>
                 <div class="col-md-6"><label class="form-label">Dispensed</label><select name="dispensed"
-                        class="form-control">
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                         <option value="0">No</option>
                         <option value="1">Yes</option>
                     </select></div>
                 <div class="col-md-6"><label class="form-label">Patient code</label><input name="patient_code"
-                        class="form-control"></div>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div>
                 <div class="col-md-6"><label class="form-label">Company</label><input name="company"
-                        class="form-control"></div>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div>
                 <div class="col-md-12"><label class="form-label">Comment</label><textarea name="comment"
-                        class="form-control"></textarea></div>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></textarea></div>
             </div>
             <div class="mt-2 d-flex gap-2">
                 <button class="btn btn-primary mx-2" type="submit">Save</button>

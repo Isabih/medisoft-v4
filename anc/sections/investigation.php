@@ -80,7 +80,7 @@ require_once __DIR__ . '/_common.php';
 	//     WOMAN TESTS
 	// ============================
 	function loadWomanTests(patient_id, date) {
-		const url = `/hie/medisoft/app/api/anc/get_woman_lab_exams.php?patient_id=${patient_id}&date=${date}`;
+		const url = base_url + `app/api/anc/get_woman_lab_exams.php?patient_id=${patient_id}&date=${date}`;
 
 		fetch(url)
 			.then(r => r.json())
@@ -155,7 +155,7 @@ require_once __DIR__ . '/_common.php';
 
 	function loadPartnerTests(partner_id, date) {
 		// Removed checkbox logic entirely ↓↓↓
-		const url = `/hie/medisoft/app/api/anc/get_partner_lab_exams.php?partner_id=${partner_id}&date=${date}`;
+		const url = base_url + `app/api/anc/get_partner_lab_exams.php?partner_id=${partner_id}&date=${date}`;
 
 		fetch(url)
 			.then(r => r.json())
