@@ -54,6 +54,7 @@ if ($client['age_group'] == 'White') {
 
 $service_name = htmlspecialchars($client['service']);
 include __DIR__ . '/php/fun-opd.php';
+$discharged = isPatientDischarge($client_id, $date);
 ?>
 
 <head>

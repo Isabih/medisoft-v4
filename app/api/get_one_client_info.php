@@ -1,5 +1,5 @@
 <?php
-error_reporting(1|0);
+error_reporting(1 | 0);
 // ini_set('display_errors', 1);
 
 function getClientInfo($code)
@@ -142,7 +142,7 @@ function getClientsWithDiagnosis($link, $client_id)
   return $diagnoses;
 }
 
-function getClientPlaint($link, $client_id, $table, $column, $values = [], $date = null,$id)
+function getClientPlaint($link, $client_id, $table, $column, $values = [], $date = null, $id)
 {
   $client_id = intval($client_id); // prevent injection
   $date = mysqli_real_escape_string($link, $date); // escape date
@@ -268,3 +268,28 @@ function patient_dette($date1, $code) //show cash in dettes
   $_SESSION['tdette'] = $total_dettes;
   return $total_dettes;
 } //end of show cash in dettes  
+
+function isPatientDischarge($patient_id, $date)
+{
+  require_once  __DIR__ . '/../../link2.php';
+  $database = new Database();
+  $pdo = $database->connect();
+
+
+  $stmt = $pdo->prepare("SELECT anc_discharge_id, status
+        FROM anc_discharge
+        WHERE patient_id = ? AND discharge_date = ?
+        ORDER BY created_at DESC
+        LIMIT 1
+    ");
+
+  $stmt->execute([$patient_id , $date]);
+
+  $result = $stmt->fetch(PDO::FETCH_ASSOC);
+
+  if ($result && $result['status'] === 'Discharged') {
+    return true;
+  } else {
+    return false;
+  }
+}
