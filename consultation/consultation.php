@@ -27,17 +27,14 @@ include_once(__DIR__ . '/../app/api/get_one_client_info.php');
 $client = getClientInfo($code);
 if ($client['age_group'] == 'White' && $client['service_id'] == 2) {
   $service = $client['service_id'];
-  $date = $client['date'];
   header("Location: ../pcmi/pcmi.php?service=$service&client_id=$code&date=$date");
   exit;
 } elseif ($client['age_group'] == 'Yellow' && $client['service_id'] == 2) {
   $service = $client['service_id'];
-  $date = $client['date'];
   header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
   exit;
 } elseif ($client['age_group'] == 'Red' && $client['service_id'] == 2) {
   $service = $client['service_id'];
-  $date = $client['date'];
   header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
   exit;
 }

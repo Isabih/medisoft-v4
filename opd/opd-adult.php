@@ -42,16 +42,12 @@ function redirectIfNotSame($target, $currentFile)
 }
 
 if ($client['age_group'] == 'White') {
-  $date = $date ?? date('Y-m-d');
   redirectIfNotSame("../pcmi/pcmi.php?service=7&client_id=$code&date=$date", $currentFile);
 } elseif ($client['age_group'] == 'Yellow') {
-  $date = $date ?? date('Y-m-d');
   redirectIfNotSame("../pcmi/pcmi-yellow.php?service=7&client_id=$code&date=$date", $currentFile);
 } elseif ($client['age_group'] == 'Red') {
-  $date = $date ?? date('Y-m-d');
   redirectIfNotSame("../pcmi/pcmi-red.php?service=7&client_id=$code&date=$date", $currentFile);
 } else {
-  $date = $date ?? date('Y-m-d');
 
   if (!empty($code)) {
     switch ($service) {
