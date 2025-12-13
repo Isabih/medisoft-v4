@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Identification Component
  * Dynamically retrieves Identification data from HMIS API.
@@ -13,7 +14,7 @@ $selectedMonth = trim($selectedMonth, "\"' ");
 // Build API endpoint URL
 $apiUrl = "http://localhost/hie/medisoft/app/api/hmis/identification.php";
 if ($selectedMonth) {
-    $apiUrl .= "?month=" . urlencode($selectedMonth);
+	$apiUrl .= "?month=" . urlencode($selectedMonth);
 }
 
 // Request API
@@ -21,83 +22,83 @@ $apiResponse = @file_get_contents($apiUrl);
 $data = null;
 
 if ($apiResponse !== false) {
-    $json = json_decode($apiResponse, true);
-    if (isset($json['status']) && $json['status'] === 'success') {
-        $data = $json['identification'];
-    }
+	$json = json_decode($apiResponse, true);
+	if (isset($json['status']) && $json['status'] === 'success') {
+		$data = $json['identification'];
+	}
 }
 
 // Default fallback if API fails
 $facility = [
-    'hc' => '',
-    'province' => '',
-    'district' => '',
-    'hospital' => '',
-    'titulaire' => '',
+	'hc' => '',
+	'province' => '',
+	'district' => '',
+	'hospital' => '',
+	'titulaire' => '',
 ];
 $reportMonth = '';
 $reportYear = '';
 
 if ($data) {
-    $facility = $data['facility'];
-    $reportMonth = $data['report_month'];
-    $reportYear = $data['report_year'];
+	$facility = $data['facility'];
+	$reportMonth = $data['report_month'];
+	$reportYear = $data['report_year'];
 
-    // Convert month code (2025-01 → January)
-    if ($reportMonth) {
-        $reportMonthName = date("F", strtotime($reportMonth . "-01"));
-    } else {
-        $reportMonthName = '';
-    }
+	// Convert month code (2025-01 → January)
+	if ($reportMonth) {
+		$reportMonthName = date("F", strtotime($reportMonth . "-01"));
+	} else {
+		$reportMonthName = '';
+	}
 } else {
-    $reportMonthName = '';
+	$reportMonthName = '';
 }
 
 ?>
 
 <!-- Section I: Identification -->
 <table>
-    <tr class="header-row">
-        <th colspan="4">I. Identification / Identification</th>
-    </tr>
-    <tr class="header-row">
-        <th colspan="4">A) Report Identification / Identification</th>
-    </tr>
+	<tr class="header-row">
+		<th colspan="4">I. Identification / Identification</th>
+	</tr>
+	<tr class="header-row">
+		<th colspan="4">A) Report Identification / Identification</th>
+	</tr>
 
-    <tr>
-        <td width="280">1. Facility Name / Nom de la formation sanitaire</td>
-        <td><?php echo htmlspecialchars($facility['hc']); ?></td>
+	<tr>
+		<td width="280">1. Facility Name / Nom de la formation sanitaire</td>
+		<td><?php echo htmlspecialchars($facility['hc']); ?></td>
 
-        <td>4. Year / Année</td>
-        <td><?php echo htmlspecialchars($reportYear); ?></td>
-    </tr>
+		<td>4. Year / Année</td>
+		<td><?php echo htmlspecialchars($reportYear); ?></td>
+	</tr>
 
-    <tr>
-        <td width="330">2. Catchment Area Population</td>
-        <td><!-- empty until API adds this --></td>
+	<tr>
+		<td width="330">2. Catchment Area Population</td>
+		<td><!-- empty until API adds this --></td>
 
-        <td>4. Month / Mois</td>
-        <td><?php echo htmlspecialchars($reportMonthName); ?></td>
-    </tr>
+		<td>4. Month / Mois</td>
+		<td><?php echo htmlspecialchars($reportMonthName); ?></td>
+	</tr>
 </table>
 
 <table>
-    <tr class="header-row">
-        <th colspan="4">B) Report Approvals and Processing</th>
-    </tr>
+	<tr class="header-row">
+		<th colspan="4">B) Report Approvals and Processing</th>
+	</tr>
 
-    <tr>
-        <td width="280">1. Name of Health Center Manager / Nom du Titulaire</td>
-        <td><?php echo htmlspecialchars($facility['titulaire']); ?></td>
+	<tr>
+		<td width="280">1. Name of Health Center Manager / Nom du Titulaire</td>
+		<td><?php echo htmlspecialchars($facility['titulaire']); ?></td>
 
-        <td>3. Date of Data Entry in HMIS</td>
-        <td><?php echo date('Y-m-d'); ?></td>
-    </tr>
+		<td>3. Date of Data Entry in HMIS</td>
+		<td><?php echo date('Y-m-d'); ?></td>
+	</tr>
 
-    <tr>
-        <td width="330">2. Signature</td>
-        <td></td>
-        <td>4. Signature</td>
-        <td></td>
-    </tr>
+	<tr>
+		<td width="330">2. Signature</td>
+		<td></td>
+		<td>4. Signature</td>
+		<td></td>
+	</tr>
 </table>
