@@ -625,6 +625,7 @@ $(document).ready(function () {
       success: function (response) {
         // console.log(response.message);
         $("#orderExamForm")[0].reset();
+        alert(response.message);
         loadExamOrders(code, date, service);
         loadRapidTestOrders(code, date, service);
         fetchOrders(code, date, insu);
@@ -663,108 +664,6 @@ $(document).ready(function () {
       },
     });
   });
-
-  function loadRapidTestOrders(code, date, service) {
-    if (!code || !date || !service) return;
-
-    $.ajax({
-      url:
-        base_url +
-        `app/api/lab_results/get_rapid_tests.php?client_id=${code}&date=${date}&service=${service}`,
-      type: "GET",
-      success: function (response) {
-        const ordersRapidTable = $("#ordersExamTable #exam-data");
-        ordersRapidTable.empty();
-
-        if (!Array.isArray(response)) {
-          try {
-            response = JSON.parse(response);
-          } catch (e) {
-            console.error("Invalid JSON:", response);
-            return;
-          }
-        }
-
-        let grandTotal = 0;
-
-        response.forEach(function (test) {
-          let total = parseFloat(test.tot) || 0;
-          grandTotal += total;
-          let formattedTotal = total.toFixed(2).replace(".", ",");
-
-          let resultDisplay = test.result_interpretation || "Pending";
-          let resultClass = "text-muted";
-
-          if (test.pos_neg_result === "1") {
-            resultClass = "text-danger";
-          } else if (test.pos_neg_result === "3") {
-            resultClass = "text-success";
-          } else if (test.pos_neg_result === "2") {
-            resultClass = "text-warning";
-          }
-
-          ordersRapidTable.append(`
-            <div class="border-bottom d-flex justify-content-between align-items-start py-2">
-              <div>
-                <b class="text-dark">${test.act}</b>
-                (<span class="text-dark">${test.quantity}</span> x 
-                <span class="text-dark">${test.unityp}</span> =
-                <b class="text-dark">${formattedTotal} Frw</b>)
-                <br>
-                <span class="${resultClass}">Result: ${resultDisplay}</span>
-              </div>
-              <button class="btn btn-sm btn-danger delete-rapid-test"
-                data-id="${test.order_id}" 
-                data-client="${code}" 
-                data-date="${date}"
-                data-exam="${test.item}">
-                X
-              </button>
-            </div>
-          `);
-        });
-
-        $("#ordersExamTable strong").text(
-          `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`
-        );
-
-        $(".delete-rapid-test").click(function () {
-          const orderId = $(this).data("id");
-          const clientId = $(this).data("client");
-          const testDate = $(this).data("date");
-          const examId = $(this).data("exam");
-
-          const deletePayload = {
-            action: "delete",
-            client_id: clientId,
-            exam_id: examId,
-            date: testDate,
-          };
-
-          $.ajax({
-            url: base_url + "app/api/lab_results/rapid_test_api.php",
-            type: "POST",
-            contentType: "application/json",
-            data: JSON.stringify(deletePayload),
-            success: function (res) {
-              if (res.status === "success") {
-                loadRapidTestOrders(clientId, testDate, service);
-                loadExamOrders(code, date, service);
-                fetchOrders(clientId, testDate, $("#insu").val());
-              }
-            },
-            error: function () {
-              console.log("Error deleting rapid test!");
-            },
-          });
-        });
-      },
-      error: function () {
-        console.log("Error loading rapid tests!");
-      },
-    });
-  }
-
   function loadExamOrders(code, date, service) {
     if (!code || !date || !service) {
       return;
@@ -940,6 +839,108 @@ $(document).ready(function () {
       },
     });
   }
+  function loadRapidTestOrders(code, date, service) {
+    if (!code || !date || !service) return;
+
+    $.ajax({
+      url:
+        base_url +
+        `app/api/lab_results/get_rapid_tests.php?client_id=${code}&date=${date}&service=${service}`,
+      type: "GET",
+      success: function (response) {
+        const ordersRapidTable = $("#ordersExamTable #exam-data");
+        ordersRapidTable.empty();
+
+        if (!Array.isArray(response)) {
+          try {
+            response = JSON.parse(response);
+          } catch (e) {
+            console.error("Invalid JSON:", response);
+            return;
+          }
+        }
+
+        let grandTotal = 0;
+
+        response.forEach(function (test) {
+          let total = parseFloat(test.tot) || 0;
+          grandTotal += total;
+          let formattedTotal = total.toFixed(2).replace(".", ",");
+
+          let resultDisplay = test.result_interpretation || "Pending";
+          let resultClass = "text-muted";
+
+          if (test.pos_neg_result === "1") {
+            resultClass = "text-danger";
+          } else if (test.pos_neg_result === "3") {
+            resultClass = "text-success";
+          } else if (test.pos_neg_result === "2") {
+            resultClass = "text-warning";
+          }
+
+          ordersRapidTable.append(`
+            <div class="border-bottom d-flex justify-content-between align-items-start py-2">
+              <div>
+                <b class="text-dark">${test.act}</b>
+                (<span class="text-dark">${test.quantity}</span> x 
+                <span class="text-dark">${test.unityp}</span> =
+                <b class="text-dark">${formattedTotal} Frw</b>)
+                <br>
+                <span class="${resultClass}">Result: ${resultDisplay}</span>
+              </div>
+              <button class="btn btn-sm btn-danger delete-rapid-test"
+                data-id="${test.order_id}" 
+                data-client="${code}" 
+                data-date="${date}"
+                data-exam="${test.item}">
+                X
+              </button>
+            </div>
+          `);
+        });
+
+        $("#ordersExamTable strong").text(
+          `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`
+        );
+
+        $(".delete-rapid-test").click(function () {
+          const orderId = $(this).data("id");
+          const clientId = $(this).data("client");
+          const testDate = $(this).data("date");
+          const examId = $(this).data("exam");
+
+          const deletePayload = {
+            action: "delete",
+            client_id: clientId,
+            exam_id: examId,
+            date: testDate,
+          };
+
+          $.ajax({
+            url: base_url + "app/api/lab_results/rapid_test_api.php",
+            type: "POST",
+            contentType: "application/json",
+            data: JSON.stringify(deletePayload),
+            success: function (res) {
+              if (res.status === "success") {
+                loadRapidTestOrders(clientId, testDate, service);
+                loadExamOrders(code, date, service);
+                fetchOrders(clientId, testDate, $("#insu").val());
+              }
+            },
+            error: function () {
+              console.log("Error deleting rapid test!");
+            },
+          });
+        });
+      },
+      error: function () {
+        console.log("Error loading rapid tests!");
+      },
+    });
+  }
+
+
 
   $("#orderActForm").submit(function (e) {
     e.preventDefault();
