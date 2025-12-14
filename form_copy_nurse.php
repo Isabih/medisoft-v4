@@ -1,4 +1,7 @@
 <?php
+// Start output buffering so we can capture all HTML and convert it to PDF
+ob_start();
+
 session_start();
 // $service = $_GET['service'];
 ?>
@@ -150,7 +153,7 @@ session_start();
             <col width="132" />
             <col width="95" />
             <tr>
-                <th colspan="8" width="381">RWANDA SOCIAL SECURITY BOARD (RSSB) </th> <br>
+                <th colspan="8" width="381">RWANDA SOCIAL SECURITY BOARD (RSSB) </th> <br>
             </tr>
             <tr>
                 <th colspan="8" width="449">Community Based Health Insurance (CBHI)</th>
@@ -512,7 +515,7 @@ session_start();
 								} else {
 									echo '<th colspan="">Outpatient/Ambulatoire</th>
 									<th colspan="">
-									<table border="1" class=" mt-1 ml-1">
+									<table border="1" class=" mt-1 ml-1>
 									<tr>
 									<th style="width:20px;">&nbsp;<b>&#10004;</b> </th> 
 									</tr> 
@@ -1561,7 +1564,7 @@ session_start();
                             </th>
                         </tr>
                         <tr>
-                            <th colspan="15">Amount to be paid by RSSB-CBHI/Montant à payer par RSSB-CBHI </th>
+                            <th colspan="15">Amount to be paid by RSSB-CBHI/Montant à payer par RSSB-CBHI </th>
                             <th colspan="5">
                                 <center><b><?php echo $gt - $ttm; ?> Rwf</b></center>
                             </th>
@@ -1600,19 +1603,22 @@ session_start();
 						if (!$retval) die('Could not get data: ' . mysqli_error($link));
 
 						if (mysqli_num_rows($retval) > 0)
-							echo '&nbsp;&nbsp;<font color="blue" id="sign">Signed</font>';
+							echo '&nbsp;&nbsp;<font color="blue">Signed</font>';
 						else
-							echo '&nbsp;&nbsp;<font color="red" id="nosign">No Signature</font>';
+							echo '&nbsp;&nbsp;<font color="red">No Signature</font>';
 						?>
                     </div>
 
                     <!-- RIGHT SIDE: SIGNATURE IMAGE -->
                     <div>
                         <?php
-						while ($row = mysqli_fetch_assoc($retval)) {
-							$sign = $row['signature'];
-							echo '<img id="signature" style="width:120px; height:45px; border:0px solid #ccc; display:none;" 
+						if ($retval && mysqli_num_rows($retval) > 0) {
+							mysqli_data_seek($retval, 0);
+							while ($row = mysqli_fetch_assoc($retval)) {
+								$sign = $row['signature'];
+								echo '<img style="width:120px; height:45px; border:0px solid #ccc;" 
                          src="' . $sign . '" />';
+							}
 						}
 						?>
                     </div>
@@ -1663,6 +1669,7 @@ session_start();
 
             <?php
 			// 2) Fetch chosen nurse's signature using FULLNAME (string)
+			$imageSrc = '';
 			if ($chosen_nurse) {
 
 				if ($stmt = $link->prepare("SELECT fullname, signature FROM users WHERE fullname = ?")) {
@@ -1686,8 +1693,6 @@ session_start();
 				} else {
 					die('Error preparing statement: ' . $link->error);
 				}
-			} else {
-				$imageSrc = '';
 			}
 			?>
 
@@ -1728,23 +1733,35 @@ session_start();
 </body>
 
 </html>
-<script type="text/javascript">
-let a = document.getElementById('sign')
-let b = document.getElementById('nosign')
-let c = document.getElementById('signature')
+<?php
+// ===================== PDF GENERATION SECTION (SINGLE FILE) =====================
 
-window.print();
-window.addEventListener('beforeprint', (event) => {
-    if (a) {
-        a.style.display = 'none'
-        c.style.display = 'block'
-    }
-});
+// 1) Grab all the HTML we just rendered
+$html = ob_get_clean();   // this gets everything from the start of the file
 
-window.addEventListener('afterprint', (event) => {
-    if (a) {
-        a.style.display = 'block'
-        c.style.display = 'none'
-    }
-});
-</script>
+// 2) Load Dompdf (you must install it once with: composer require dompdf/dompdf)
+require_once __DIR__ . '/vendor/autoload.php';
+
+use Dompdf\Dompdf;
+use Dompdf\Options;
+
+// 3) Configure Dompdf
+$options = new Options();
+$options->set('isRemoteEnabled', true); // allows loading images/CSS if needed
+
+$dompdf = new Dompdf($options);
+$dompdf->loadHtml($html, 'UTF-8');
+
+// You can keep your custom @page size in CSS; here we just pick something close:
+$dompdf->setPaper('A4', 'portrait'); // or adjust to match your actual paper
+
+$dompdf->render();
+
+// 4) Stream PDF to browser (inline, not forced download)
+$filename = "fiche_musa_{$id}_{$date}.pdf";
+$dompdf->stream($filename, ['Attachment' => false]);
+
+exit; // make sure nothing else is sent
+?>
+
+
