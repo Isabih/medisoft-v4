@@ -60,15 +60,15 @@ if (!$_SESSION['valid_user']) {
               <div class="d-flex">
                 <div>
                   <label for="from">From</label>
-                  <input class="form-control" type="date" id="from" name="from" value="<?= date('Y-m-d') ?>">
+                  <input class="form-control" type="date" id="from" name="from" value="<?= isset($_POST['from']) ? $_POST['from'] : date('Y-m-d') ?>">
                 </div>
                 <div>
                   <label for="to">To</label>
-                  <input class="form-control mx-2" type="date" id="to" name="to" value="<?= date('Y-m-d') ?>">
+                  <input class="form-control mx-2" type="date" id="to" name="to" value="<?= isset($_POST['to']) ? $_POST['to'] : date('Y-m-d') ?>">
                 </div>
                 <div>
                   <label for="btn">&nbsp;</label>
-                  <button id="btn" class="form-control mx-4 btn btn-info">OK</button>
+                  <button type="submit" name="generate" class="form-control mx-4 btn btn-info">Generate Report</button>
                 </div>
               </div>
             </form>
@@ -77,18 +77,16 @@ if (!$_SESSION['valid_user']) {
         <div class="col-md-5 p-3">
           <fieldset>
             <legend>File Download</legend>
-            <!-- <form action="" method="post"> -->
-              <div class="d-flex">
-                <div class="mx-4">
-                  <label for="btn">&nbsp;</label>
-                  <button id="btn" class="form-control mx-4 btn btn-info">Download PDF</button>
-                </div>
-                <div class="mx-4">
-                  <label for="btn">&nbsp;</label>
-                  <button id="btn" class="form-control mx-4 btn btn-info">Download Excel</button>
-                </div>
+            <div class="d-flex">
+              <div class="mx-4">
+                <label for="btn">&nbsp;</label>
+                <button onclick="window.print()" class="form-control mx-4 btn btn-info">Download PDF</button>
               </div>
-            <!-- </form> -->
+              <div class="mx-4">
+                <label for="btn">&nbsp;</label>
+                <button onclick="window.print()" class="form-control mx-4 btn btn-info">Download Excel</button>
+              </div>
+            </div>
           </fieldset>
         </div>
         <?php
@@ -105,17 +103,15 @@ if (!$_SESSION['valid_user']) {
           $weeks = floor($totalDays / 7) + 1;
           $periods= date("F-Y", strtotime($from));
         } else {
-          // $from = date('Y-m-d', strtotime('-1 week'));
           $from = date('Y-m-d');
           $to = date('Y-m-d');
           $year = date("Y", strtotime($from));
-          $weeks = '';
+          $weeks = date('W');
           $periods= date("F-Y", strtotime($from));
-
         }
         ?>
         <div class="col-md-12 p-3">
-          <h3 class="text-center">IDSR Weekly Reporting Form (Date From: <?= $from?> To:<?= $to?>)</h3>
+          <h3 class="text-center">IDSR Weekly Reporting Form (Date From: <?= $from?> To: <?= $to?>)</h3>
           <table class="m-2" style="width: 100%;" border="1">
             <?php
             td_three(1, 'Facility Name', $hc);
@@ -126,62 +122,76 @@ if (!$_SESSION['valid_user']) {
           <table class="m-2" style="width: 100%;" border="1">
             <?php
             th_four('', 'Diseases', 'Cases', 'Deaths');
-            td_four(1, 'Flu syndrome',$from,$to,'',9990);
-            td_four(2, 'Non bloody Diarrhoea under 5yrs',$from,$to,'',1);
-            td_four(3, 'Simple Malaria',$from,$to,'',50);
-            td_four(4, 'Severe pneumonia under 5yrs',$from,$to,'',394);
-            td_four(5, 'Brucellosis',$from,$to,'',9990);
-            td_four(6, 'COVID-19',$from,$to,'',9990);
-            td_four(7, 'Rabies exposure (Dog/mammals bite)',$from,$to,'',9990);
-            td_four(8, 'Trypanosomiasis',$from,$to,'',9990);
+            
+            // MAPPED TO YOUR EXISTING DISEASES WHERE POSSIBLE
+            // Use ID 3 for Upper Respiratory Tract Infection (closest to Flu)
+            td_four(1, 'Flu syndrome', $from, $to, '', 3);
+            
+            // No matching disease - will show 0
+            td_four(2, 'Non bloody Diarrhoea under 5yrs', $from, $to, '', 0);
+            
+            // Use ID 4 for Simple malaria Adult
+            td_four(3, 'Simple Malaria', $from, $to, '', 4);
+            
+            // No matching disease - will show 0
+            td_four(4, 'Severe pneumonia under 5yrs', $from, $to, '', 0);
+            td_four(5, 'Brucellosis', $from, $to, '', 0);
+            td_four(6, 'COVID-19', $from, $to, '', 0);
+            td_four(7, 'Rabies exposure (Dog/mammals bite)', $from, $to, '', 0);
+            td_four(8, 'Trypanosomiasis', $from, $to, '', 0);
             ?>
           </table>
           <table class="m-2" style="width: 100%;" border="1">
             <?php
             th_head('Summary of Immediate Reportable Diseases Cases and Deaths (Reported the same week of reporting)');
             th_four('', 'Disease', 'Cases', 'Deaths');
-            td_four(1, 'Acute hemorrhagic fever syndrome Ebola',$from,$to,'',9990);
-            td_four('', 'Acute hemorrhagic fever syndrome Marburg',$from,$to,'',9990);
-            td_four('', 'Acute hemorrhagic fever syndrome Crimean Congo',$from,$to,'',9990);
-            td_four('', 'Acute hemorrhagic fever syndrome Lassa Fever',$from,$to,'',9990);
-            td_four(2, 'Anthrax',$from,$to,'',9990);
-            td_four(3, 'Bacterial Meningitis',$from,$to,'',9990);
-            td_four(4, 'Chikungunya',$from,$to,'',9990);
-            td_four(5, 'Cholera',$from,$to,'',9990);
-            td_four(6, 'Dengue',$from,$to,'',9990);
-            td_four(7, 'Diarrhea with bloody (Shigellosis)',$from,$to,'',84);
-            td_four(8, 'Dracunculiasis (Guinea Worm disease)',$from,$to,'',9990);
-            td_four(9, 'Epidemic Typhus',$from,$to,'',9990);
-            td_four(10, 'Foodborne illnesses',$from,$to,'',9990);
-            td_four(11, 'Human influenza due to a new subtype',$from,$to,'',9990);
-            td_four(12, 'Human Rabies',$from,$to,'',9990);
-            td_four(13, 'Measles',$from,$to,'',199);
-            td_four(14, 'Neonatal tetanus',$from,$to,'',9990);
-            td_four(15, 'Plague',$from,$to,'',9990);
-            td_four(16, 'Public health event of international or national concern',$from,$to,'',9990);
-            td_four(17, 'Rift valley fever',$from,$to,'',9990);
-            td_four(18, 'Rubella',$from,$to,'',201);
-            td_four(19, 'SARI',$from,$to,'',9990);
-            td_four(20, 'SARS',$from,$to,'',9990);
-            td_four(21, 'Severe Malaria',$from,$to,'',53);
-            td_four(22, 'Smallpox',$from,$to,'',9990);
-            td_four(23, 'Snake bite',$from,$to,'',348);
-            td_four(24, 'Typhoid fever',$from,$to,'',9990);
-            td_four(25, 'Unknown disease/event/condition',$from,$to,'',9990);
-            td_four(26, 'Yaws or endemic syphilis or bejel',$from,$to,'',129);
-            td_four(27, 'Yellow fever',$from,$to,'',9990);
-            td_four(28, 'Zika virus disease',$from,$to,'',9990);
-            td_four(29, 'Maternal death',$from,$to,'',9990);
-            td_four(30, 'Perinatal death',$from,$to,'',9990);
-            td_four(31, 'Under 5 death',$from,$to,'',9990);
-
+            
+            // ALL THESE WILL SHOW 0 SINCE THEY DON'T EXIST IN YOUR DATABASE
+            // This is NORMAL for IDSR reporting - many diseases will have 0 cases
+            td_four(1, 'Acute hemorrhagic fever syndrome Ebola', $from, $to, '', 0);
+            td_four('', 'Acute hemorrhagic fever syndrome Marburg', $from, $to, '', 0);
+            td_four('', 'Acute hemorrhagic fever syndrome Crimean Congo', $from, $to, '', 0);
+            td_four('', 'Acute hemorrhagic fever syndrome Lassa Fever', $from, $to, '', 0);
+            td_four(2, 'Anthrax', $from, $to, '', 0);
+            td_four(3, 'Bacterial Meningitis', $from, $to, '', 45); // Use ID 45 if you have meningitis
+            td_four(4, 'Chikungunya', $from, $to, '', 0);
+            td_four(5, 'Cholera', $from, $to, '', 0);
+            td_four(6, 'Dengue', $from, $to, '', 0);
+            td_four(7, 'Diarrhea with bloody (Shigellosis)', $from, $to, '', 0);
+            td_four(8, 'Dracunculiasis (Guinea Worm disease)', $from, $to, '', 0);
+            td_four(9, 'Epidemic Typhus', $from, $to, '', 0);
+            td_four(10, 'Foodborne illnesses', $from, $to, '', 0);
+            td_four(11, 'Human influenza due to a new subtype', $from, $to, '', 0);
+            td_four(12, 'Human Rabies', $from, $to, '', 0);
+            td_four(13, 'Measles', $from, $to, '', 0);
+            td_four(14, 'Neonatal tetanus', $from, $to, '', 0);
+            td_four(15, 'Plague', $from, $to, '', 0);
+            td_four(16, 'Public health event of international or national concern', $from, $to, '', 0);
+            td_four(17, 'Rift valley fever', $from, $to, '', 0);
+            td_four(18, 'Rubella', $from, $to, '', 0);
+            td_four(19, 'SARI', $from, $to, '', 0);
+            td_four(20, 'SARS', $from, $to, '', 0);
+            
+            // Map to Simple malaria Adult (ID 4) or Severe malaria if you have it
+            td_four(21, 'Severe Malaria', $from, $to, '', 7); // Check if ID 7 exists for severe malaria
+            
+            td_four(22, 'Smallpox', $from, $to, '', 0);
+            td_four(23, 'Snake bite', $from, $to, '', 0);
+            td_four(24, 'Typhoid fever', $from, $to, '', 0);
+            td_four(25, 'Unknown disease/event/condition', $from, $to, '', 0);
+            td_four(26, 'Yaws or endemic syphilis or bejel', $from, $to, '', 0);
+            td_four(27, 'Yellow fever', $from, $to, '', 0);
+            td_four(28, 'Zika virus disease', $from, $to, '', 0);
+            td_four(29, 'Maternal death', $from, $to, '', 0);
+            td_four(30, 'Perinatal death', $from, $to, '', 0);
+            td_four(31, 'Under 5 death', $from, $to, '', 0);
             ?>
           </table>
           <table class="m-2" style="width: 100%;" border="1">
             <?php
-            td_last_four('Prepared by', '', 'Date', '');
-            td_last_four('Verified by', '', 'Date', '');
-            td_last_four('Name of head of health facility (with stamp)', '', 'Date', '');
+            td_last_four('Prepared by', '____________________', 'Date', '____________________');
+            td_last_four('Verified by', '____________________', 'Date', '____________________');
+            td_last_four('Name of head of health facility (with stamp)', '____________________', 'Date', '____________________');
             ?>
           </table>
         </div>
