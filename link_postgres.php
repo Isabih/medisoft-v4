@@ -1,12 +1,13 @@
 <?php
 class DatabasePgsql
 {
-  private $host = "104.251.216.154";
-  private $port = "5432";
-  private $db_name = "MedisoftDb";
-  private $username = "postgres";
-  private $password = "raymond1";
+  private $host = "localhost";
+  private $port = "3307";
+  private $db_name = "remera_new";
+  private $username = "root";
+  private $password = "password123";
   public $conn;
+
 
 
   public function connect()

@@ -22,7 +22,7 @@ class ComposerAutoloaderInitc19ed8a0dd86df0dbf499fc81fd9e929
             return self::$loader;
         }
 
-        spl_autoload_register(array('ComposerAutoloaderInitc19ed8a0dd86df0dbf499fc81fd9e929', 'loadClassLoader'), true, true);
+        spl_autoload_register(array('ComposerAutoloaderInit50bb6ca5460f8c2a03867a84c863620d', 'loadClassLoader'), true, true);
         self::$loader = $loader = new \Composer\Autoload\ClassLoader(\dirname(__DIR__));
         spl_autoload_unregister(array('ComposerAutoloaderInitc19ed8a0dd86df0dbf499fc81fd9e929', 'loadClassLoader'));
 
