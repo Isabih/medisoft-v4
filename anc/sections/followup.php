@@ -183,10 +183,17 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Is pregnancy risky?&nbsp;<font color=red>*</font></label>
+<<<<<<< HEAD
                     <select name="is_risky" class="form-control">
                         <option value="">-- Select --</option>
                         <option>Yes</option>
                         <option>No</option>
+=======
+                    <select name="is_risky" id="is_risky_auto" class="form-control" readonly>
+                        <option value="">-- Assessing --</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
                     </select>
                 </div>
             </div>
@@ -404,6 +411,7 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
 
             <div class="row">
                 <?php
+<<<<<<< HEAD
                 // Dynamic read-only display of lab results exactly as found
                 if (is_array($lab_results) && !empty($lab_results)) {
                     // Deduplicate by exam label (latest first due to ORDER BY time DESC)
@@ -416,6 +424,34 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                         $norm = strtolower($label);
                         if (isset($seen[$norm])) continue;
                         $seen[$norm] = true;
+=======
+                // Show only the expected ANC panel exams if they were taken on this date/service.
+                // Mapping: Canonical Label => one or more lab exam names to match
+                $panelSpecs = [
+                    ['label' => 'Glucosuria',    'matches' => ['GLUCOSE GEN 3']],
+                    ['label' => 'Hiv Mother',    'matches' => ['Hiv']],
+                    ['label' => 'Hepatitis B',   'matches' => ['Hepatitis B']],
+                    ['label' => 'Ecbu',          'matches' => ['Urinalysis microscopic panel (Urine sed)']],
+                    ['label' => 'Hemoglobin',    'matches' => ['Hemoglobin']],
+                    ['label' => 'Hiv Father',    'matches' => ['Hiv']],
+                    ['label' => 'Hepatitis C',   'matches' => ['Hepatitis C']],
+                    ['label' => 'Glycemia',      'matches' => ['Capillary blood sugar']],
+                    // 'Additional Information' is user-entered, not a lab exam; excluded from lab display
+                    ['label' => 'Albuminuria',   'matches' => ['Qualitative dipstick albumin/protein']],
+                    ['label' => 'Rpr Mother',    'matches' => ['Syphilis [vdrl/rpr]']],
+                    ['label' => 'Rbc',           'matches' => ['Red Blood Cell']],
+                    ['label' => 'Gs Rhesus',     'matches' => ['Abo and rh blood group test']],
+                    ['label' => 'Malaria',       'matches' => ['Blood thin smear']],
+                    ['label' => 'Rpr Father',    'matches' => ['Syphilis [vdrl/rpr]']],
+                    ['label' => 'Wbc',           'matches' => ['WHITE BLOOD CELL COUNT']],
+                    ['label' => 'Platelets',     'matches' => ['Platelets']],
+                ];
+
+                if (is_array($lab_results) && !empty($lab_results)) {
+                    // Helper to compute display value from a lab row
+                    $computeVal = function($lr) {
+                        $val = '';
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
                         if (isset($lr['pos_neg_result']) && $lr['pos_neg_result'] !== '') {
                             $code = (int)$lr['pos_neg_result'];
                             if ($code === 1) {
@@ -425,14 +461,42 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                             } elseif ($code === 2) {
                                 $val = trim((string)($lr['comment'] ?? ''));
                             } elseif ($code === 4) {
+<<<<<<< HEAD
                                 $val = 'Not done';
+=======
+                                // Not done: treat as not taken -> skip by returning empty
+                                $val = '';
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
                             } else {
                                 $val = (string)$lr['pos_neg_result'];
                             }
                         }
                         if ($val === '' && isset($lr['comment']) && $lr['comment'] !== '') $val = $lr['comment'];
+<<<<<<< HEAD
                         echo '<div class="col-md-6">'
                            . '<label class="form-label">' . htmlspecialchars($label) . '</label>'
+=======
+                        return trim((string)$val);
+                    };
+
+                    foreach ($panelSpecs as $spec) {
+                        $foundRow = null;
+                        foreach ($lab_results as $lr) {
+                            if (isset($lr['service']) && (int)$lr['service'] !== $service) continue;
+                            $name = trim($lr['exam_name'] ?? ($lr['exam'] ?? ''));
+                            if ($name === '') continue;
+                            foreach ($spec['matches'] as $m) {
+                                if (stripos($name, $m) !== false) { $foundRow = $lr; break; }
+                            }
+                            if ($foundRow) break;
+                        }
+                        $val = '';
+                        if ($foundRow) {
+                            $val = $computeVal($foundRow); // may still be '' (e.g., Not done)
+                        }
+                        echo '<div class="col-md-6">'
+                           . '<label class="form-label">' . htmlspecialchars($spec['label']) . '</label>'
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
                            . '<input class="form-control" value="' . htmlspecialchars($val, ENT_QUOTES) . '" readonly>'
                            . '</div>';
                     }
@@ -443,11 +507,81 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
             </div>
 
             <div class="form-section-title mt-3">Preventive Measures & Health Education</div>
+<<<<<<< HEAD
             <div class="row">
                 <?php
                 $yn_fields = ['iron_folic', 'mebendazole', 'uti_treatment', 'mms', 'calcium', 'mosquito_net'];
                 foreach ($yn_fields as $f) {
                     echo '<div class="col-md-4"><label class="form-label">' . ucwords(str_replace('_', ' ', $f)) . '</label><select name="pe_' . $f . '" class="form-control"><option value="">-- Select --</option><option>No</option><option>Yes</option></select></div>';
+=======
+            <div id="risk-assessment-alert" class="alert" style="display:none;">
+                <strong>Risk Assessment:</strong> <span id="risk-message"></span>
+            </div>
+            <?php
+            // Check for mosquito net
+            $mosquitoNetSql = "SELECT orders.item, orders.date, c.name_consommable 
+                             FROM orders 
+                             JOIN consommables c ON orders.item = c.id 
+                             WHERE orders.client_id = :client_id 
+                             AND orders.type = 'consommable' 
+                             AND DATE(orders.date) = :visit_date";
+            $mosquitoNetStmt = $pdo->prepare($mosquitoNetSql);
+            $mosquitoNetStmt->execute([':client_id' => $patient_id, ':visit_date' => $date_sql]);
+            $mosquitoNet = $mosquitoNetStmt->fetch(PDO::FETCH_ASSOC);
+            
+            // Check for medical supplies (iron, folic, mebendazole, etc.)
+            $medicalSuppliesSql = "SELECT orders.item, p.description 
+                                 FROM orders 
+                                 JOIN products p ON orders.item = p.prod_id 
+                                 WHERE orders.client_id = :client_id 
+                                 AND orders.type = 'medical'
+                                 AND DATE(orders.date) = :visit_date";
+            $medicalSuppliesStmt = $pdo->prepare($medicalSuppliesSql);
+            $medicalSuppliesStmt->execute([':client_id' => $patient_id, ':visit_date' => $date_sql]);
+            $medicalSupplies = $medicalSuppliesStmt->fetchAll(PDO::FETCH_ASSOC);
+            
+            // Initialize flags for each item
+            $hasMosquitoNet = !empty($mosquitoNet);
+            $hasIronFolic = false;
+            $hasMebendazole = false;
+            $hasMMS = false;
+            $hasCalcium = false;
+            
+            // Check medical supplies
+            foreach ($medicalSupplies as $supply) {
+                $desc = strtolower($supply['description'] ?? '');
+                if (strpos($desc, 'iron') !== false && strpos($desc, 'folic') !== false) {
+                    $hasIronFolic = true;
+                } elseif (strpos($desc, 'mebendazole') !== false) {
+                    $hasMebendazole = true;
+                } elseif (strpos($desc, 'mms') !== false || strpos($desc, 'multiple micronutrient') !== false) {
+                    $hasMMS = true;
+                } elseif (strpos($desc, 'calcium') !== false) {
+                    $hasCalcium = true;
+                }
+            }
+            ?>
+            <div class="row">
+                <?php
+                $yn_fields = [
+                    'iron_folic' => $hasIronFolic ? 'Yes' : 'No',
+                    'mebendazole' => $hasMebendazole ? 'Yes' : 'No',
+                    'mms' => $hasMMS ? 'Yes' : 'No',
+                    'calcium' => $hasCalcium ? 'Yes' : 'No',
+                    'mosquito_net' => $hasMosquitoNet ? 'Yes' : 'No',
+                    'uti_treatment' => '' // Keep UTI treatment as is since it's not in the queries
+                ];
+                
+                foreach ($yn_fields as $field => $default_value) {
+                    echo '<div class="col-md-4">';
+                    echo '<label class="form-label">' . ucwords(str_replace('_', ' ', $field)) . '</label>';
+                    echo '<select name="pe_' . $field . '" class="form-control">';
+                    echo '<option value="">-- Select --</option>';
+                    echo '<option value="No"' . ($default_value === 'No' ? ' selected' : '') . '>No</option>';
+                    echo '<option value="Yes"' . ($default_value === 'Yes' ? ' selected' : '') . '>Yes</option>';
+                    echo '</select>';
+                    echo '</div>';
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
                 }
                 ?>
                 <div class="col-md-4"><label class="form-label">Visit Completed</label><select name="pe_visit_completed"
@@ -920,4 +1054,83 @@ document.getElementById('lmp').addEventListener('change', calculatePregnancyWeek
 </script>
 
 
+<<<<<<< HEAD
+=======
+<script>
+// High-risk pregnancy assessment
+function assessPregnancyRisk() {
+    const bmi = parseFloat(document.getElementById('anc_bmi')?.value || 0);
+    const systolic = parseInt('<?= $systolic ?>' || 0);
+    const diastolic = parseInt('<?= $diastolic ?>' || 0);
+    
+    // Check preventive measures
+    const ironFolic = document.querySelector('[name="pe_iron_folic"]')?.value === 'Yes';
+    const mebendazole = document.querySelector('[name="pe_mebendazole"]')?.value === 'Yes';
+    const utiTreatment = document.querySelector('[name="pe_uti_treatment"]')?.value === 'Yes';
+    const mms = document.querySelector('[name="pe_mms"]')?.value === 'Yes';
+    const calcium = document.querySelector('[name="pe_calcium"]')?.value === 'Yes';
+    
+    let isRisky = false;
+    let riskFactors = [];
+    
+    // BMI-based risk
+    if (bmi < 18.5 || bmi > 30) {
+        isRisky = true;
+        riskFactors.push('BMI (' + bmi + ')');
+    }
+    
+    // Blood pressure risk
+    if (systolic >= 140 || diastolic >= 90) {
+        isRisky = true;
+        riskFactors.push('High blood pressure');
+    }
+    
+    // Preventive measures indicate risk
+    if (ironFolic || mebendazole || utiTreatment || mms || calcium) {
+        isRisky = true;
+        riskFactors.push('Preventive treatment required');
+    }
+    
+    // Update UI
+    const riskSelect = document.getElementById('is_risky_auto');
+    const alertDiv = document.getElementById('risk-assessment-alert');
+    const messageSpan = document.getElementById('risk-message');
+    
+    if (riskSelect) {
+        riskSelect.value = isRisky ? 'Yes' : 'No';
+    }
+    
+    if (alertDiv && messageSpan) {
+        if (isRisky) {
+            alertDiv.className = 'alert alert-warning';
+            alertDiv.style.display = 'block';
+            messageSpan.textContent = 'HIGH-RISK pregnancy detected. Risk factors: ' + riskFactors.join(', ');
+        } else {
+            alertDiv.className = 'alert alert-success';
+            alertDiv.style.display = 'block';
+            messageSpan.textContent = 'Normal risk pregnancy.';
+        }
+    }
+    
+
+}
+
+// Run assessment when form loads and when relevant fields change
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(assessPregnancyRisk, 500);
+    
+    // Monitor preventive measures changes
+    const preventiveSelects = document.querySelectorAll('[name^="pe_"]');
+    preventiveSelects.forEach(select => {
+        select.addEventListener('change', assessPregnancyRisk);
+    });
+    
+    // Monitor vital signs changes
+    const vitalInputs = document.querySelectorAll('#anc_bmi, #bp');
+    vitalInputs.forEach(input => {
+        input.addEventListener('input', assessPregnancyRisk);
+    });
+});
+</script>
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
 <script src="../anc/js/followup.js"></script>

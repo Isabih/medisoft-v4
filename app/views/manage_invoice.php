@@ -59,6 +59,7 @@
 
 </table>
 <div class="container mt-4">
+<<<<<<< HEAD
 	<div class="row">
 		<div class="col-md-4">
 			<table class="table table-bordered table-sm text-center align-middle">
@@ -111,4 +112,58 @@
 			</table>
 		</div>
 	</div>
+=======
+    <div class="row">
+        <div class="col-md-4">
+            <table class="table table-bordered table-sm text-center align-middle">
+                <thead>
+                    <tr bgcolor="#D2E9FF">
+                        <th colspan="2" class="fs-5">Diagnostic Principale</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="bg-light fs-6">
+                        <td class="border-bottom" id="ordersDiagTable">
+                            <div id="diag-data"></div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="col-md-4">
+            <table class="table table-bordered table-sm text-center align-middle">
+                <thead>
+                    <tr bgcolor="#D2E9FF">
+                        <th colspan="2" class="fs-5">Second Diagnostic</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="bg-light fs-6">
+                        <td class="border-bottom" id="ordersSecDiagTable">
+                            <div id="secdiag-data"></div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="col-md-4">
+            <table class="table table-bordered table-sm text-center align-middle">
+                <thead>
+                    <tr bgcolor="#D2E9FF">
+                        <th colspan="2" class="fs-5">References</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="bg-light fs-6">
+                        <td class="border-bottom" id="ordersreferTable">
+                            <div id="refer-data"></div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
 </div>

@@ -2,6 +2,7 @@
 class Database
 {
   private $host = "localhost";
+<<<<<<< HEAD
   private $port = "3307";
   private $db_name = "remera_new";
   private $username = "root";
@@ -9,6 +10,14 @@ class Database
   public $conn;
 
 
+=======
+  private $port = "5433";
+  private $db_name = "medisoft_db";
+  private $username = "postgres";
+  private $password = "raymond1";
+  public $conn;
+
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
   public function connect()
   {
     $this->conn = null;

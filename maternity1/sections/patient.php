@@ -12,7 +12,11 @@ function fetchAPIOPDNew($url)
 
 if ($code):
   // echo $code;
+<<<<<<< HEAD
   $response = fetchAPIOPDNew("http://localhost/hie/medisoft/app/api/all_patients.php?code=" . $code);
+=======
+  $response = fetchAPIOPDNew(BASE_URL . "app/api/all_patients.php?code=" . $code);
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
   $data = json_decode($response, true);
   // echo $response;
   // Check if the response contains an error

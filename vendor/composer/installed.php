@@ -3,7 +3,11 @@
         'name' => '__root__',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
+<<<<<<< HEAD
         'reference' => 'db527b3ece5c77b4b67b2f2f198db24499919308',
+=======
+        'reference' => 'd77c7b1f20a697a0fa08c8ff7161781bf7372e50',
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +17,11 @@
         '__root__' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
+<<<<<<< HEAD
             'reference' => 'db527b3ece5c77b4b67b2f2f198db24499919308',
+=======
+            'reference' => 'd77c7b1f20a697a0fa08c8ff7161781bf7372e50',
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -28,6 +36,7 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
+<<<<<<< HEAD
         'dompdf/dompdf' => array(
             'pretty_version' => 'v3.1.4',
             'version' => '3.1.4.0',
@@ -55,6 +64,8 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
+=======
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
         'maennchen/zipstream-php' => array(
             'pretty_version' => '3.1.1',
             'version' => '3.1.1.0',
@@ -82,6 +93,7 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
+<<<<<<< HEAD
         'masterminds/html5' => array(
             'pretty_version' => '2.10.0',
             'version' => '2.10.0.0',
@@ -91,6 +103,8 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
+=======
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
         'mpdf/mpdf' => array(
             'pretty_version' => 'v8.2.5',
             'version' => '8.2.5.0',
@@ -199,6 +213,7 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
+<<<<<<< HEAD
         'sabberworm/php-css-parser' => array(
             'pretty_version' => 'v8.9.0',
             'version' => '8.9.0.0',
@@ -208,6 +223,8 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
+=======
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
         'setasign/fpdi' => array(
             'pretty_version' => 'v2.6.3',
             'version' => '2.6.3.0',

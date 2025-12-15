@@ -39,10 +39,17 @@ require_once __DIR__ . '/_common.php';
                 <tbody id="tbl-lab-woman"></tbody>
             </table>
         </div>
+<<<<<<< HEAD
         <div class="mt-2">
             <button class="btn btn-outline-primary" type="button" onclick="ancShowForm('lab-woman')">Add New Lab
                 Test</button>
         </div>
+=======
+        <!-- <div class="mt-2">
+            <button class="btn btn-outline-primary" type="button" onclick="ancShowForm('lab-woman')">Add New Lab
+                Test</button>
+        </div> -->
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
         <form id="form-lab-woman" class="two-col mt-2" style="display:none;">
             <input type="hidden" name="consultation_id">
             <input type="hidden" name="who" value="Woman">
@@ -121,10 +128,17 @@ require_once __DIR__ . '/_common.php';
                 <tbody id="tbl-lab-partner"></tbody>
             </table>
         </div>
+<<<<<<< HEAD
         <div class="mt-2">
             <button class="btn btn-outline-primary" type="button" onclick="ancShowForm('lab-partner')">Add New Lab
                 Test</button>
         </div>
+=======
+        <!-- <div class="mt-2">
+            <button class="btn btn-outline-primary" type="button" onclick="ancShowForm('lab-partner')">Add New Lab
+                Test</button>
+        </div> -->
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
         <form id="form-lab-partner" class="two-col mt-2" style="display:none;">
             <input type="hidden" name="consultation_id">
             <input type="hidden" name="who" value="Partner">
@@ -201,10 +215,17 @@ require_once __DIR__ . '/_common.php';
                 <tbody id="tbl-rapid-woman"></tbody>
             </table>
         </div>
+<<<<<<< HEAD
         <div class="mt-2">
             <button class="btn btn-outline-primary" type="button" onclick="ancShowForm('rapid-woman')">Add New Rapid
                 Test</button>
         </div>
+=======
+        <!-- <div class="mt-2">
+            <button class="btn btn-outline-primary" type="button" onclick="ancShowForm('rapid-woman')">Add New Rapid
+                Test</button>
+        </div> -->
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
         <form id="form-rapid-woman" class="two-col mt-2" style="display:none;">
             <input type="hidden" name="consultation_id"><input type="hidden" name="who" value="Woman">
             <div class="row">
@@ -255,10 +276,17 @@ require_once __DIR__ . '/_common.php';
                 <tbody id="tbl-rapid-partner"></tbody>
             </table>
         </div>
+<<<<<<< HEAD
         <div class="mt-2">
             <button class="btn btn-outline-primary" type="button" onclick="ancShowForm('rapid-partner')">Add New Rapid
                 Test</button>
         </div>
+=======
+        <!-- <div c    <button class="btn btn-outline-primary" type="button" onclick="ancShowForm('rapid-partner')">Add New Rapid
+                Test</button>
+        </div>lass="mt-2"> -->
+        
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
         <form id="form-rapid-partner" class="two-col mt-2" style="display:none;">
             <input type="hidden" name="consultation_id"><input type="hidden" name="who" value="Partner">
             <div class="row">

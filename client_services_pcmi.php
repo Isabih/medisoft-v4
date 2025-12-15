@@ -493,7 +493,7 @@ $date = $_GET['date'];
               $itm = $row['item'];
               echo '<div style=" border-bottom:1px solid #000;"><b>&nbsp;- ' . $row['act'] . '</b>';
 
-              $pos = "SELECT pos_neg_result,comment FROM lab_results WHERE exam_id='$itm' AND client_id='$client' ";
+              $pos = "SELECT pos_neg_result,comment FROM lab_results WHERE exam_id='$itm' AND client_id='$client' AND date BETWEEN '$p1' AND '$p2' AND date='$datex' ";
               $retval1 = mysqli_query($link, $pos);
               if (!$retval1) {
                 die('Could not get data: ' . mysqli_error($link));
@@ -518,7 +518,7 @@ $date = $_GET['date'];
             echo '</td>';
             // acts
             echo '<td width="75">';
-            $defper = "SELECT * FROM orders,acts WHERE orders.date='$datex' AND orders.client_id=$client AND orders.date BETWEEN '$p1' AND '$p2'AND orders.item=acts.act_id AND orders.type='soins' ORDER BY item ASC";
+            $defper = "SELECT * FROM orders,acts WHERE orders.date='$datex' AND orders.client_id=$client AND orders.date BETWEEN '$p1' AND '$p2'AND orders.item=acts.act_id AND orders.type IN ('soins','ambulance') ORDER BY item ASC";
             $retvalper = mysqli_query($link, $defper);
             if (!$retvalper) {
               die('Could not get data: ' . mysqli_error($link));

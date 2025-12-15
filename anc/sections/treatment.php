@@ -27,10 +27,17 @@
             </table>
         </div>
 
+<<<<<<< HEAD
         <div class="mt-2">
             <button class="btn btn-outline-primary" type="button" onclick="showMedAdminForm()">Add New
                 Administration</button>
         </div>
+=======
+        <!-- <div class="mt-2">
+            <button class="btn btn-outline-primary" type="button" onclick="showMedAdminForm()">Add New
+                Administration</button>
+        </div> -->
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
 
         <form id="form-med-admin" class="mt-3" style="display:none;">
             <input type="hidden" name="consultation_id">

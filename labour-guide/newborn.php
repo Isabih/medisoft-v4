@@ -1137,7 +1137,11 @@ $patient = $stmt->fetch(PDO::FETCH_ASSOC);
         providers.forEach(provider => addRow(provider));
       } catch (err) {
         console.error('Failed to load providers', err);
+<<<<<<< HEAD
         alert('Failed to load providers. See console for details.');
+=======
+        // alert('Failed to load providers. See console for details.');
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
       }
     }
 

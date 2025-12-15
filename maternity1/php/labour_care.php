@@ -129,4 +129,8 @@ function getdates($column,$client_id, $date)
     }else {   
         echo '___/___/_____'; // Skin to skin is null
     }   
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b

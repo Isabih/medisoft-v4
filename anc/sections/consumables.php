@@ -33,10 +33,17 @@
                 <tbody id="tbl-cons-woman"></tbody>
             </table>
         </div>
+<<<<<<< HEAD
         <div class="mt-2">
             <button class="btn btn-outline-primary" type="button" onclick="ancShowConsForm('woman')">Add New
                 Consumable</button>
         </div>
+=======
+        <!-- <div class="mt-2">
+            <button class="btn btn-outline-primary" type="button" onclick="ancShowConsForm('woman')">Add New
+                Consumable</button>
+        </div> -->
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
         <form id="form-cons-woman" class="mt-2" style="display:none;">
             <input type="hidden" name="consultation_id"><input type="hidden" name="who" value="Woman">
             <div class="row">
@@ -97,10 +104,17 @@
                 <tbody id="tbl-cons-partner"></tbody>
             </table>
         </div>
+<<<<<<< HEAD
         <div class="mt-2">
             <button class="btn btn-outline-primary" type="button" onclick="ancShowConsForm('partner')">Add New
                 Consumable</button>
         </div>
+=======
+        <!-- <div class="mt-2">
+            <button class="btn btn-outline-primary" type="button" onclick="ancShowConsForm('partner')">Add New
+                Consumable</button>
+        </div> -->
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
         <form id="form-cons-partner" class="mt-2" style="display:none;">
             <input type="hidden" name="consultation_id"><input type="hidden" name="who" value="Partner">
             <div class="row">

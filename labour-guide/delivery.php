@@ -129,10 +129,17 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
           <select class="form-control autosave" id="location" data-field="delivery_location">
             <option value="">-- Select --</option>
             <option value="1" <?= ($labor['delivery_location'] ?? '') == '1' ? 'selected' : '' ?>>Home</option>
+<<<<<<< HEAD
             <option value="2" <?= ($labor['delivery_location'] ?? '') == '2' ? 'selected' : '' ?>>Health Center</option>
             <option value="3" <?= ($labor['delivery_location'] ?? '') == '3' ? 'selected' : '' ?>>District Hospital
             </option>
             <option value="4" <?= ($labor['delivery_location'] ?? '') == '4' ? 'selected' : '' ?>>Referral Hospital
+=======
+            <option value="2" <?= ($labor['delivery_location'] ?? '') == '2' ? 'selected' : '' ?>>Health Facility</option>
+            <!-- <option value="3" <?= ($labor['delivery_location'] ?? '') == '3' ? 'selected' : '' ?>>District Hospital -->
+            </option>
+            <!-- <option value="4" <?= ($labor['delivery_location'] ?? '') == '4' ? 'selected' : '' ?>>Referral Hospital -->
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
             </option>
           </select>
         </div>

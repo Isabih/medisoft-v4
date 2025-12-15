@@ -136,12 +136,21 @@ class OrdersAPI
                         break;
                 }
 
+<<<<<<< HEAD
                 // require_once __DIR__ . '/OpenMRS/process_registration.php';
 
             // echo json_encode(["message" => "Ref is there", "ref" => $orderData['ref'], "fname" => $first_name, "mname" => $middle_name, "lname" => $last_name, "date_of_birth" => $date_of_birth, "gender" => $gender, "district" => $district, "sector" => $sector, "cell" => $cell, "village" => $village]);
         }
         $diagResult = $this->diagModel->insertdiagnostic($orderData);
         // $diagResult = 0;
+=======
+                require_once __DIR__ . '/OpenMRS/process_registration.php';
+
+            // echo json_encode(["message" => "Ref is there", "ref" => $orderData['ref'], "fname" => $first_name, "mname" => $middle_name, "lname" => $last_name, "date_of_birth" => $date_of_birth, "gender" => $gender, "district" => $district, "sector" => $sector, "cell" => $cell, "village" => $village]);
+        }
+        // $diagResult = $this->diagModel->insertdiagnostic($orderData);
+        $diagResult = 0;
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
 
         if ($diagResult['status'] === 'success') {
             http_response_code(201);

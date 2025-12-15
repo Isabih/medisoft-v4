@@ -60,6 +60,10 @@ $patient_id = get_patient_id();
 
         echo '<div class="col-md-6"><div class="form-section-title">Demographics</div>';
         echo '<div class="mb-2"><label class="form-label">Patient Name</label><input class="form-control" value="' . h($name) . '" readonly></div>';
+<<<<<<< HEAD
+=======
+        echo '<div class="mb-2"><label class="form-label">Age</label><input class="form-control" value="' . h($p['age'] ?? 'Not set') . '" readonly></div>';
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
         echo '<div class="mb-2"><label class="form-label">Phone (patients.tel)</label><input class="form-control" value="' . h($tel) . '" readonly></div>';
         echo '</div>';
         echo '</div>';

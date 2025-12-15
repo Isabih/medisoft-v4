@@ -1,5 +1,9 @@
 <?php
+<<<<<<< HEAD
 error_reporting(0);
+=======
+error_reporting(1 | 0);
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
 // ini_set('display_errors', 1);
 $title = "Register Patient";
 include __DIR__ . '/app/views/layouts/header.php';
@@ -193,4 +197,9 @@ $online = $offline['offline'];
 
 			</div>
 		</div>
+<<<<<<< HEAD
 		<?php include __DIR__ . '/app/views/layouts/footer.php'; ?>
+=======
+		<?php include __DIR__ . '/app/views/layouts/footer.php'; ?>
+	</div>
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b

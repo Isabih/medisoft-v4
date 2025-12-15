@@ -1,1 +1,5 @@
+<<<<<<< HEAD
 TimeoutError: Navigation timeout of 30000 ms exceeded    at async run (C:\xampp\htdocs\hie\medisoft\scrape_login\rssb.js:25:5)
+=======
+TimeoutError: Waiting for selector `label[for="out-patient"]` failed: Waiting failed: 30000ms exceededundefined
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b

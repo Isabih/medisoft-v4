@@ -278,7 +278,11 @@ function red_check_box($date, $code, $checked, $disabled)
             </div>
           </div>
           <div class="row m-2 d-flex justify-content-between align-items-center rounded">
+<<<<<<< HEAD
             <?php if(!empty($client)){include __DIR__ . '/./plaintes.php';}else echo ""; ?>
+=======
+            <?php include __DIR__ . '/./plaintes-red.php' ?>
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
             <div class="col-md-5 p-2 rounded text-center">
               <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
             </div>

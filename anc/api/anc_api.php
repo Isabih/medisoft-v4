@@ -2,6 +2,11 @@
 // Generic CRUD API for ANC resources
 // URL: /anc/api/anc_api.php?action=list&resource=anc_consultation&patient_id=123
 // POST JSON for save: {resource, data:{...}} with optional primary key to update
+<<<<<<< HEAD
+=======
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
 
 header('Content-Type: application/json');
 require_once(__DIR__ . '/../../link2.php');

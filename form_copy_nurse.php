@@ -1,7 +1,10 @@
 <?php
+<<<<<<< HEAD
 // Start output buffering so we can capture all HTML and convert it to PDF
 ob_start();
 
+=======
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
 session_start();
 // $service = $_GET['service'];
 ?>
@@ -153,7 +156,11 @@ session_start();
             <col width="132" />
             <col width="95" />
             <tr>
+<<<<<<< HEAD
                 <th colspan="8" width="381">RWANDA SOCIAL SECURITY BOARD (RSSB) </th> <br>
+=======
+                <th colspan="8" width="381">RWANDA SOCIAL SECURITY BOARD (RSSB) </th> <br>
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
             </tr>
             <tr>
                 <th colspan="8" width="449">Community Based Health Insurance (CBHI)</th>
@@ -515,7 +522,11 @@ session_start();
 								} else {
 									echo '<th colspan="">Outpatient/Ambulatoire</th>
 									<th colspan="">
+<<<<<<< HEAD
 									<table border="1" class=" mt-1 ml-1>
+=======
+									<table border="1" class=" mt-1 ml-1">
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
 									<tr>
 									<th style="width:20px;">&nbsp;<b>&#10004;</b> </th> 
 									</tr> 
@@ -1564,7 +1575,11 @@ session_start();
                             </th>
                         </tr>
                         <tr>
+<<<<<<< HEAD
                             <th colspan="15">Amount to be paid by RSSB-CBHI/Montant à payer par RSSB-CBHI </th>
+=======
+                            <th colspan="15">Amount to be paid by RSSB-CBHI/Montant à payer par RSSB-CBHI </th>
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
                             <th colspan="5">
                                 <center><b><?php echo $gt - $ttm; ?> Rwf</b></center>
                             </th>
@@ -1603,15 +1618,22 @@ session_start();
 						if (!$retval) die('Could not get data: ' . mysqli_error($link));
 
 						if (mysqli_num_rows($retval) > 0)
+<<<<<<< HEAD
 							echo '&nbsp;&nbsp;<font color="blue">Signed</font>';
 						else
 							echo '&nbsp;&nbsp;<font color="red">No Signature</font>';
+=======
+							echo '&nbsp;&nbsp;<font color="blue" id="sign">Signed</font>';
+						else
+							echo '&nbsp;&nbsp;<font color="red" id="nosign">No Signature</font>';
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
 						?>
                     </div>
 
                     <!-- RIGHT SIDE: SIGNATURE IMAGE -->
                     <div>
                         <?php
+<<<<<<< HEAD
 						if ($retval && mysqli_num_rows($retval) > 0) {
 							mysqli_data_seek($retval, 0);
 							while ($row = mysqli_fetch_assoc($retval)) {
@@ -1619,6 +1641,12 @@ session_start();
 								echo '<img style="width:120px; height:45px; border:0px solid #ccc;" 
                          src="' . $sign . '" />';
 							}
+=======
+						while ($row = mysqli_fetch_assoc($retval)) {
+							$sign = $row['signature'];
+							echo '<img id="signature" style="width:120px; height:45px; border:0px solid #ccc; display:none;" 
+                         src="' . $sign . '" />';
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
 						}
 						?>
                     </div>
@@ -1669,7 +1697,10 @@ session_start();
 
             <?php
 			// 2) Fetch chosen nurse's signature using FULLNAME (string)
+<<<<<<< HEAD
 			$imageSrc = '';
+=======
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
 			if ($chosen_nurse) {
 
 				if ($stmt = $link->prepare("SELECT fullname, signature FROM users WHERE fullname = ?")) {
@@ -1693,6 +1724,11 @@ session_start();
 				} else {
 					die('Error preparing statement: ' . $link->error);
 				}
+<<<<<<< HEAD
+=======
+			} else {
+				$imageSrc = '';
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
 			}
 			?>
 
@@ -1733,6 +1769,7 @@ session_start();
 </body>
 
 </html>
+<<<<<<< HEAD
 <?php
 // ===================== PDF GENERATION SECTION (SINGLE FILE) =====================
 
@@ -1765,3 +1802,25 @@ exit; // make sure nothing else is sent
 ?>
 
 
+=======
+<script type="text/javascript">
+let a = document.getElementById('sign')
+let b = document.getElementById('nosign')
+let c = document.getElementById('signature')
+
+window.print();
+window.addEventListener('beforeprint', (event) => {
+    if (a) {
+        a.style.display = 'none'
+        c.style.display = 'block'
+    }
+});
+
+window.addEventListener('afterprint', (event) => {
+    if (a) {
+        a.style.display = 'block'
+        c.style.display = 'none'
+    }
+});
+</script>
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b

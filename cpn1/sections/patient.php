@@ -12,7 +12,11 @@ function fetchAPIOPDNew($url)
 
 if ($code):
   // echo $code;
+<<<<<<< HEAD
   $response = fetchAPIOPDNew(BASE_URL . "app/api/all_patients.php?anc_code=" . $code);
+=======
+  $response = fetchAPIOPDNew("http://localhost/hie/medisoft/app/api/all_patients.php?code=" . $code);
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
   $data = json_decode($response, true);
   // echo $response;
   // Check if the response contains an error
@@ -53,8 +57,11 @@ if ($code):
     $period = date('F-Y', strtotime($date));
     $use_id = htmlspecialchars($data['user_id']);
     $name = htmlspecialchars($data['beneficiary']);
+<<<<<<< HEAD
     $partner_id = htmlspecialchars($data['partner_id']);
     $partner_name = htmlspecialchars($data['partner_fullname']);
+=======
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
     if ($insu == 'MUSA') {
       $categorie = $data['categorie'];
       $cat = $data['categorie'];
@@ -108,6 +115,7 @@ if ($code):
       }
       ?>&nbsp;
     </div>
+<<<<<<< HEAD
     <div class="p-2 bd-highlight d-none d-md-block"><strong>Partner Code:</strong> 
     <b style="color: salmon;">
       <?php
@@ -126,6 +134,8 @@ if ($code):
         echo htmlspecialchars($data['partner_fullname']);
       }
       ?>&nbsp;
+=======
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
 <?php
   endif;
 else:

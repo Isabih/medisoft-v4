@@ -2,6 +2,7 @@
     "require": {
         "mpdf/mpdf": "^8.2",
         "zircote/swagger-php": "^5.1",
+<<<<<<< HEAD
         "phpoffice/phpspreadsheet": "^4.4",
         "dompdf/dompdf": "^3.1"
     },
@@ -9,4 +10,9 @@
     "config": {
         "platform-check": false
     }
+=======
+        "phpoffice/phpspreadsheet": "^4.4"
+    },
+    "minimum-stability": "stable"
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
 }

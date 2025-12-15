@@ -428,18 +428,49 @@ $date = $_GET['date'];
               echo ' * ' . $defrowpr['value'] . '<br>';
             }
           } else {
+<<<<<<< HEAD
             $med_fallback = "SELECT value 
             FROM vital_sign vs
             JOIN vital v ON v.vital_id = vs.vital_id
             WHERE vs.patient_id = $client 
             AND vs.vital_id = 29 
             AND vs.date BETWEEN '$p1' AND '$p2' ";
+=======
+            // $med_fallback = "SELECT value 
+            // FROM vital_sign vs
+            // JOIN vital v ON v.vital_id = vs.vital_id
+            // WHERE vs.patient_id = $client 
+            // AND vs.vital_id = 29 
+            // AND vs.date BETWEEN '$p1' AND '$p2' ";
+            $med_fallback = "SELECT `value` 
+            FROM vital_sign
+            WHERE patient_id = $client 
+            AND vital_id = 29 
+            AND date BETWEEN '$p1' AND '$p2' ";
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
 
             $retval_fallback = mysqli_query($link, $med_fallback);
 
             if (!$retval_fallback) {
               die('Could not get data from vital_sign: ' . mysqli_error($link));
             }
+<<<<<<< HEAD
+=======
+ // if {
+            // Step 2: Fallback
+            if ($serv == 10) {
+              // Check ncds for service 10
+              $med_fallback = "SELECT `value` 
+            FROM ncds
+            WHERE client_id = $client 
+            AND vitael_id = 29 
+            AND date BETWEEN '$p1' AND '$p2' "; }
+            $retval_fallback = mysqli_query($link, $med_fallback);
+
+            if (!$retval_fallback) {
+              die('Could not get data from vital_sign: ' . mysqli_error($link));
+            }
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
 
             if (mysqli_num_rows($retval_fallback) > 0) {
               while ($defrowpr_fallback = mysqli_fetch_array($retval_fallback, MYSQLI_ASSOC)) {
@@ -582,7 +613,11 @@ $date = $_GET['date'];
 
             echo '<div style=" border-bottom:1px solid #000;"><b>&nbsp;- ' . $row['act'] . '</b>';
 
+<<<<<<< HEAD
             $pos = "SELECT pos_neg_result, comment, client_id, date FROM lab_results WHERE exam_id='$itm' AND client_id=$clts";
+=======
+            $pos = "SELECT pos_neg_result, comment, client_id, date FROM lab_results WHERE exam_id='$itm' AND client_id=$clts AND date BETWEEN '$p1' AND '$p2' AND date='$datex'";
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
             $retval1 = mysqli_query($link, $pos);
 
             if (!$retval1) {
@@ -615,12 +650,20 @@ $date = $_GET['date'];
             // echo'<br>';			 				  
           }
           echo '</td>';
+<<<<<<< HEAD
           //--------------------------------------------------------SOINS---------------------------------------------------------------------//										  
+=======
+          //--------------------------------------------------------SOINS AND AMBULANCE---------------------------------------------------------------------//										  
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
         
 
           echo '<td width="75">';
           $defper = "SELECT * FROM orders,acts WHERE orders.date='$datex' AND orders.client_id=$client 
+<<<<<<< HEAD
           AND orders.date BETWEEN '$p1' AND '$p2'AND orders.item=acts.act_id AND orders.type='soins' 
+=======
+          AND orders.date BETWEEN '$p1' AND '$p2'AND orders.item=acts.act_id AND orders.type IN ('soins','ambulance')
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
           ORDER BY item ASC";
           $retvalper = mysqli_query($link, $defper);
           if (!$retvalper) {
