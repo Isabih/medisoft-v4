@@ -21,6 +21,14 @@ class VitalSignController
     ]);
   }
 
+    public function vital_from_online()
+  {
+    echo json_encode([
+      "status" => "success",
+      "data"   => $this->model->getAll()
+    ]);
+  }
+
   /** POST API (ZakHealth) */
   public function store()
   {
