@@ -1,3 +1,4 @@
+
 $(document).ready(function () {
   // $(document).ready(function () {
   var code = $("#code").val(); // Retrieve client ID from hidden input
@@ -10,6 +11,7 @@ $(document).ready(function () {
   loadConsultOrders(code, date, service);
   loadRapidTestOrders(code, date, service);
   loadExamOrders(code, date, service);
+  loadRapidTestOrders(code, date, service);
   loadDrugOrders(code, date, service);
   loadConsumOrders(code, date, service);
   loadActsOrders(code, date, service);
@@ -617,6 +619,8 @@ $(document).ready(function () {
 
     // alert(formData);
 
+    // alert(formData);
+
     $.ajax({
       url: base_url + "app/api/order_exams.php",
       type: "POST",
@@ -627,7 +631,6 @@ $(document).ready(function () {
         $("#orderExamForm")[0].reset();
         alert(response.message);
         loadExamOrders(code, date, service);
-        loadRapidTestOrders(code, date, service);
         fetchOrders(code, date, insu);
       },
       error: function () {
@@ -655,7 +658,6 @@ $(document).ready(function () {
       data: formData,
       success: function (response) {
         $("#orderRapidExamForm")[0].reset();
-        loadExamOrders(code, date, service);
         loadRapidTestOrders(code, date, service);
         fetchOrders(code, date, insu);
       },
@@ -664,6 +666,104 @@ $(document).ready(function () {
       },
     });
   });
+
+  function loadRapidTestOrders(code, date, service) {
+    if (!code || !date || !service) return;
+
+    $.ajax({
+      url: base_url + `app/api/lab_results/get_rapid_tests.php?client_id=${code}&date=${date}&service=${service}`,
+      type: "GET",
+      success: function (response) {
+        const ordersRapidTable = $("#ordersRapidTestTable #rapid-test-data");
+        ordersRapidTable.empty();
+
+        if (!Array.isArray(response)) {
+          try {
+            response = JSON.parse(response);
+          } catch (e) {
+            console.error("Invalid JSON:", response);
+            return;
+          }
+        }
+
+        let grandTotal = 0;
+
+        response.forEach(function (test) {
+          let total = parseFloat(test.tot) || 0;
+          grandTotal += total;
+          let formattedTotal = total.toFixed(2).replace(".", ",");
+
+          let resultDisplay = test.rapid_result || "<span class='text-muted'>Pending</span>";
+          let resultClass = "text-primary";
+          if (test.rapid_result) {
+            if (test.rapid_result.toLowerCase().includes("positive")) {
+              resultClass = "text-danger";
+            } else if (test.rapid_result.toLowerCase().includes("negative")) {
+              resultClass = "text-success";
+            }
+          }
+
+          ordersRapidTable.append(`
+            <div class="border-bottom d-flex justify-content-between align-items-start py-2">
+              <div>
+                <b class="text-dark">${test.act}</b>
+                (<span class="text-dark">${test.quantity}</span> x 
+                <span class="text-dark">${test.unityp}</span> =
+                <b class="text-dark">${formattedTotal} Frw</b>)
+                <br>
+                <span class="${resultClass}">Result: ${resultDisplay}</span>
+              </div>
+              <button class="btn btn-sm btn-danger delete-rapid-test"
+                data-id="${test.order_id}" 
+                data-client="${code}" 
+                data-date="${date}"
+                data-exam="${test.item}">
+                X
+              </button>
+            </div>
+          `);
+        });
+
+        $("#ordersRapidTestTable strong").text(
+          `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`
+        );
+
+        // Delete rapid test
+        $(".delete-rapid-test").click(function () {
+          const orderId = $(this).data("id");
+          const clientId = $(this).data("client");
+          const testDate = $(this).data("date");
+          const examId = $(this).data("exam");
+
+          const deletePayload = {
+            action: "delete",
+            client_id: clientId,
+            exam_id: examId,
+            date: testDate
+          };
+
+          $.ajax({
+            url: base_url + "app/api/lab_results/rapid_test_api.php",
+            type: "POST",
+            contentType: "application/json",
+            data: JSON.stringify(deletePayload),
+            success: function (res) {
+              if (res.status === "success") {
+                loadRapidTestOrders(clientId, testDate, service);
+                fetchOrders(clientId, testDate, $("#insu").val());
+              }
+            },
+            error: function () {
+              console.log("Error deleting rapid test!");
+            },
+          });
+        });
+      },
+      error: function () {
+        console.log("Error loading rapid tests!");
+      },
+    });
+  }
   function loadExamOrders(code, date, service) {
     if (!code || !date || !service) {
       return;
@@ -1605,6 +1705,216 @@ $(document).ready(function () {
       error: function () {},
     });
   }
+  // End referee
+  // vitals
+  // Load existing vitals
+  // Vital ranges
+  const vitalRanges = {
+    1: [5, 80], // BMI
+    2: [30, 300], // Height
+    3: [1, 500], // Weight
+    27: [5, 60], // MUAC
+    28: [0, 10], // Pain
+    29: [25, 45], // Temperature
+    20: [50, 100], // Oxygen
+    11: [50, 250], // Systolic
+    12: [30, 150], // Diastolic
+    30: [30, 200], // Heart Rate
+  };
+
+  // Map IDs to human-readable names
+  function getVitalName(vitalId) {
+    const names = {
+      1: "BMI",
+      2: "Height (cm)",
+      3: "Weight (kg)",
+      27: "MUAC (cm)",
+      28: "Pain Score",
+      29: "Temperature (°C)",
+      20: "Oxygen (%)",
+      11: "Systolic (mmHg)",
+      12: "Diastolic (mmHg)",
+      30: "Heart Rate",
+    };
+    return names[vitalId] || "Unknown";
+  }
+
+  // Save a single vital
+  function saveVital(vitalId, value, patientId) {
+    $.ajax({
+      url: base_url + "app/api/opd/save_input_vitals.php",
+      type: "POST",
+      data: {
+        patient_id: patientId,
+        vital_id: vitalId,
+        value: value,
+        date: $("input[name='date']").val(),
+        service: $("input[name='service']").val(),
+        user_id: $("input[name='user_id']").val(),
+      },
+      success: function (res) {
+        $("#vital-status").text(
+          res.message || `Saved ${getVitalName(vitalId)}: ${value}`
+        );
+      },
+    });
+  }
+
+  // Handle input changes
+  $(document).on("blur", ".vital-input", function () {
+    const patientId = $("#vital-patient-id").val();
+    if (!patientId) return;
+
+    const vitalId = $(this).data("vital-id");
+    const valueStr = $(this).val();
+    if (!valueStr) return;
+
+    let value = parseFloat(valueStr);
+
+    // Validate
+    if (vitalRanges[vitalId]) {
+      const [min, max] = vitalRanges[vitalId];
+      if (value < min || value > max) {
+        $(this).addClass("is-invalid");
+        $("#vital-status").text(`Value out of range: ${min} - ${max}`);
+        return;
+      } else {
+        $(this).removeClass("is-invalid");
+      }
+    }
+
+    // Save
+    saveVital(vitalId, value, patientId);
+
+    // BMI update
+    if (vitalId === 2 || vitalId === 3) calculateBMI();
+  });
+
+  // Calculate BMI
+  function calculateBMI() {
+    const height = parseFloat($("#vital-height").val()) || 0;
+    const weight = parseFloat($("#vital-weight").val()) || 0;
+    const bmi =
+      height && weight ? (weight / (height / 100) ** 2).toFixed(1) : 0;
+    $("#vital-bmi").val(bmi);
+
+    if (bmi > 0) {
+      saveVital(1, bmi, $("#vital-patient-id").val());
+    }
+  }
+
+  // Load latest vitals for input fields and fill modal for all readings
+  function loadVitals(patientId) {
+    if (!patientId) return;
+
+    const date = $("input[name='date']").val();
+    const service = $("input[name='service']").val();
+
+    $.ajax({
+      url: base_url + "app/api/opd/get_vitals.php",
+      type: "GET",
+      data: { patient_id: patientId, date: date, service: service },
+      dataType: "json",
+      success: function (res) {
+        if (!res || res.status !== "success") return;
+
+        // Fill latest values in input fields
+        const latestVitals = {};
+        res.data.forEach((v) => {
+          latestVitals[v.vital_id] = v.value;
+        });
+        Object.keys(latestVitals).forEach((vitalId) => {
+          const input = $(`.vital-input[data-vital-id="${vitalId}"]`);
+          if (input.length) input.val(latestVitals[vitalId]);
+        });
+
+        calculateBMI();
+
+        // Fill modal with all readings
+        const tbody = $("#all-vitals-body").empty();
+        res.data.forEach((v) => {
+          tbody.append(`
+          <tr>
+            <td>${getVitalName(v.vital_id)}</td>
+            <td>${v.value}</td>
+            <td>${v.created_at || v.date}</td>
+          </tr>
+        `);
+        });
+      },
+    });
+  }
+
+  // Show modal
+  // new bootstrap.Modal(document.getElementById("vitalsModal")).show();
+  const vitalsModal = new bootstrap.Modal(
+    document.getElementById("vitalsModal")
+  );
+  $("#view-vitals-btn").click(function () {
+    const patientId = $("#vital-patient-id").val();
+    const date = $("input[name='date']").val(); // selected date
+    const service = $("input[name='service']").val();
+
+    if (!patientId) return;
+
+    // Update modal title with date
+    $("#vitalsModalLabel").text(`All Vitals for ${date}`);
+
+    $.ajax({
+      url: base_url + "app/api/opd/get_input_vitals.php",
+      type: "GET",
+      data: {
+        patient_id: patientId,
+        date: date,
+        service: service,
+        page: 1,
+        limit: 50,
+      },
+      dataType: "json",
+      success: function (res) {
+        const table = $("#all-vitals-body").closest("table");
+        const tbody = $("#all-vitals-body").empty();
+        const thead = table.find("thead").empty();
+
+        if (!res || res.status !== "success" || !res.data.length) {
+          tbody.append("<tr><td colspan='10'>No vitals recorded</td></tr>");
+          return;
+        }
+
+        const grouped = {};
+        const times = [];
+
+        res.data.forEach((v) => {
+          if (!grouped[v.vital_id]) grouped[v.vital_id] = {};
+          const t = v.created_at.substring(11, 16); // HH:mm
+          grouped[v.vital_id][t] = v.value;
+          if (!times.includes(t)) times.push(t);
+        });
+
+        times.sort();
+
+        let header = "<tr><th>Vital</th>";
+        times.forEach((t) => (header += `<th>${t}</th>`));
+        header += "</tr>";
+        thead.append(header);
+
+        Object.keys(grouped).forEach((vitalId) => {
+          let row = `<tr><td><strong>${getVitalName(vitalId)}</strong></td>`;
+          times.forEach(
+            (t) => (row += `<td>${grouped[vitalId][t] ?? "-"}</td>`)
+          );
+          row += "</tr>";
+          tbody.append(row);
+        });
+      },
+    });
+  });
+
+  // Initial load
+  $(document).ready(function () {
+    const patientId = $("#vital-patient-id").val();
+    loadVitals(patientId);
+  });
 
   // End referee
   // Vital ranges

@@ -223,7 +223,7 @@ try {
   // ================================
   echo json_encode([
     "status" => "success",
-    "orders_insured" => $ordersInsured,
+    "orders_insured" => $line_total_insured,
     "orders_not_insured" => $ordersNotInsured,
     "orders_ambulance" => $ambulanceData,
     "total_insured" => round($total_insured, 2),
