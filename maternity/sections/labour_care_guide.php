@@ -339,14 +339,15 @@
                 <div class="col-9">
                     <table class="table table-bordered border border-dark antenatal-table">
                         <tbody>
-                        <tbody>
+
+                            <!-- Baseline FHR -->
                             <tr>
-                                <td rowspan="6" style="width: 56px;"><span class="rotate-text">Baby</span></td>
-                                <td style="width: 139px;">Baseline FHR</td>
-                                <td style="width: 89px;">
-                                    <=110, ≥160 </td>
-                                <td><?php echo getbaby('cs_count', $client_id, $date) ?></td>
-                                <td></td>
+                                <td rowspan="6" style="width:56px;">
+                                    <span class="rotate-text">Baby</span>
+                                </td>
+                                <td style="width:139px;">Baseline FHR</td>
+                                <td style="width:89px;">≤110, ≥160</td>
+                                <td><?= getbaby('fhr', $client_id, $date) ?></td>
                                 <td></td>
                                 <td></td>
                                 <td></td>
@@ -359,14 +360,13 @@
                                 <td></td>
                             </tr>
                             <?php
-							function baby($name, $initial = '', $column, $client_id, $date)
+							function baby($name, $column, $client_id, $date, $initial = '')
 							{
-
 							?>
                             <tr>
-                                <td><?= $name ?></td>
-                                <td><?= $initial ?></td>
-                                <td><?php echo getbaby($column, $client_id, $date) ?></td>
+                                <td><?= htmlspecialchars($name) ?></td>
+                                <td><?= htmlspecialchars($initial) ?></td>
+                                <td><?= getbaby($column, $client_id, $date) ?></td>
                                 <td></td>
                                 <td></td>
                                 <td></td>
@@ -381,17 +381,19 @@
                             </tr>
                             <?php
 							}
-
-							// Example usage
-							baby('FHR deceleration', 'L', 'cs_count', $client_id, $date);
-							baby('Amniotic fluid', 'M+++, B', 'prolonged_labour', $client_id, $date);
-							baby('Fetal position', 'P, T', 'pregnancy_term', $client_id, $date);
-							baby('Caput', '+++', 'provider', $client_id, $date);
-							baby('Moulding', '+++', 'complications', $client_id, $date);
 							?>
+                            <?php
+							baby('FHR deceleration', 'sfh', $client_id, $date, 'L');
+							baby('Amniotic fluid', 'prolonged_labour', $client_id, $date, 'M+++, B');
+							baby('Fetal position', 'pregnancy_term', $client_id, $date, 'P, T');
+							baby('Caput', 'molding', $client_id, $date, '+++');
+							baby('Moulding', 'complications', $client_id, $date, '+++');
+							?>
+
                         </tbody>
                     </table>
                 </div>
+
                 <div class="col-3">
                     <table class="table table-bordered border border-dark antenatal-table">
                         <tbody>

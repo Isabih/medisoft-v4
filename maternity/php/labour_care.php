@@ -68,38 +68,37 @@ function getsupportivecare($column, $client_id, $date)
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     return $row ? $row[$column] : '';
 }
+// 
 
 
-function getbaby(int|string $column, int|string $client_id, string $date): string
+// 
+
+function getbaby(string $column, int|string $client_id, string $date): string
 {
     require_once __DIR__ . '/../../link2.php';
 
     $database = new Database();
     $link = $database->connect();
-    try {
-        // verify the column exists in maternity
-        $stmt = $link->query("SHOW COLUMNS FROM maternity");
-        $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
-        if (!in_array($column, $columns)) {
-            throw new Exception("Invalid column name: " . $column);
-        }
+    // Verify column
+    $stmt = $link->query("SHOW COLUMNS FROM gynecology");
+    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
-        // ✅ Prepare query (adjust table name to yours, e.g. labour_care, baby_monitoring…)
-        $sql = "SELECT $column FROM maternity WHERE client_id = :client_id LIMIT 1";
-
-        $stmt = $link->prepare($sql);
-        $stmt->execute([
-            ':client_id' => $client_id
-        ]);
-
-        $value = $stmt->fetchColumn();
-
-        return $value !== false ? htmlspecialchars($value) : '';
-    } catch (Exception $e) {
-        return ''; // You might log $e->getMessage() for debugging
+    if (!in_array($column, $columns)) {
+        return '[INVALID COLUMN]';
     }
+
+    $sql = "SELECT $column FROM gynecology WHERE patient_id = :id LIMIT 1";
+    $stmt = $link->prepare($sql);
+    $stmt->execute([':id' => $client_id]);
+
+    $value = $stmt->fetchColumn();
+
+    return ($value !== false && $value !== null)
+        ? htmlspecialchars($value)
+        : '';
 }
+
 
 function getnewborn_option($column, $response, $client_id, $date)
 { // condition for checking if skin to skin isn't null in maternity
