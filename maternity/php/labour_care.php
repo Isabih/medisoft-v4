@@ -1,4 +1,51 @@
 <?php
+function getPatientDetails($client_id): array
+{
+    require_once __DIR__ . '/../../link2.php';
+
+    $database = new Database();
+    $link = $database->connect();
+
+    $sql = "SELECT patient_id, beneficiary 
+            FROM patients 
+            WHERE patient_id = :client_id 
+            LIMIT 1";
+
+    $stmt = $link->prepare($sql);
+    $stmt->execute([
+        ':client_id' => $client_id
+    ]);
+
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    return $row ?: [];
+}
+function getMaternityValue(string $column, int|string $client_id): string
+{
+    require_once __DIR__ . '/../../link2.php';
+
+    $database = new Database();
+    $link = $database->connect();
+
+    // Verify column exists
+    $stmt = $link->query("SHOW COLUMNS FROM maternity");
+    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    if (!in_array($column, $columns)) {
+        throw new Exception("Invalid column name: " . $column);
+    }
+
+    $sql = "SELECT $column FROM maternity WHERE patient_id = ? LIMIT 1";
+    $stmt = $link->prepare($sql);
+    $stmt->execute([$client_id]);
+
+    $value = $stmt->fetchColumn();
+
+    return ($value !== false && $value !== null && $value !== '')
+        ? htmlspecialchars($value)
+        : '___';
+}
+
 
 function getsupportivecare($column, $client_id, $date)
 {
@@ -62,13 +109,13 @@ function getnewborn_option($column, $response, $client_id, $date)
     $database = new Database();
     $link = $database->connect();
     // verify the column exists in maternity
-    $stmt = $link->query("SHOW COLUMNS FROM maternity");
+    $stmt = $link->query("SHOW COLUMNS FROM newborn_details");
     $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
     if (!in_array($column, $columns)) {
         throw new Exception("Invalid column name: " . $column);
     }
-    $query = "SELECT $column FROM maternity WHERE client_id = ? LIMIT 1";
+    $query = "SELECT $column FROM newborn_details WHERE patient_id = ? LIMIT 1";
     $stmt = $link->prepare($query);
     $stmt->execute([$client_id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -87,13 +134,13 @@ function getinput($column, $client_id, $date)
     $database = new Database();
     $link = $database->connect();
     // verify the column exists in maternity
-    $stmt = $link->query("SHOW COLUMNS FROM maternity");
+    $stmt = $link->query("SHOW COLUMNS FROM newborn_details");
     $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
     if (!in_array($column, $columns)) {
         throw new Exception("Invalid column name: " . $column);
     }
-    $query = "SELECT $column FROM maternity WHERE client_id = ? LIMIT 1";
+    $query = "SELECT $column FROM newborn_details WHERE patient_id = ? LIMIT 1";
     $stmt = $link->prepare($query);
     $stmt->execute([$client_id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -118,7 +165,7 @@ function getdates($column, $client_id, $date)
     if (!in_array($column, $columns)) {
         throw new Exception("Invalid column name: " . $column);
     }
-    $query = "SELECT $column FROM maternity WHERE client_id = ? LIMIT 1";
+    $query = "SELECT $column FROM maternity WHERE patient_id = ? LIMIT 1";
     $stmt = $link->prepare($query);
     $stmt->execute([$client_id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -126,5 +173,73 @@ function getdates($column, $client_id, $date)
         echo '<font color="black"><u>' . htmlspecialchars($row[$column]) . '</u></font>';
     } else {
         echo '___/___/_____'; // Skin to skin is null
+    }
+}
+function mapDangerSigns(int|string $value): string
+{
+    $map = [
+        1 => 'Postpartum Hemorrhage (PPH)',
+        2 => 'Retained Placenta / membranes',
+        3 => 'Genital tract trauma (lacerations, rupture, hematoma)',
+        4 => 'Infection / Sepsis',
+        5 => 'Hypertensive Disorders (Preeclampsia, Eclampsia)',
+        6 => 'Shock',
+        7 => 'Other'
+    ];
+
+    // Support multiple values: "1,3,5"
+    if (str_contains((string)$value, ',')) {
+        $items = explode(',', $value);
+        $labels = [];
+
+        foreach ($items as $item) {
+            if (isset($map[(int)$item])) {
+                $labels[] = $map[(int)$item];
+            }
+        }
+
+        return implode(', ', $labels);
+    }
+
+    return $map[(int)$value] ?? '';
+}
+
+
+function getDangerSigns(
+    string $column,
+    int|string $client_id,
+    string $table = 'maternity'
+): void {
+    require_once __DIR__ . '/../../link2.php';
+
+    $database = new Database();
+    $link = $database->connect();
+
+    // Verify column exists
+    $stmt = $link->query("SHOW COLUMNS FROM $table");
+    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    if (!in_array($column, $columns)) {
+        throw new Exception("Invalid column name: " . $column);
+    }
+
+    $sql = "SELECT $column FROM $table WHERE patient_id = ? LIMIT 1";
+    $stmt = $link->prepare($sql);
+    $stmt->execute([$client_id]);
+
+    $value = $stmt->fetchColumn();
+
+    $hasValue = !empty($value);
+
+    echo 'Yes ' . ($hasValue ? '✅' : '☐');
+    echo '&nbsp;&nbsp;';
+    echo 'No ' . (!$hasValue ? '✅' : '☐');
+    echo '&nbsp;&nbsp;';
+    echo 'If yes, list: ';
+
+    if ($hasValue) {
+        echo '<u>' . htmlspecialchars(mapDangerSigns($value)) . '</u>';
+    } else {
+        echo '______________';
     }
 }
