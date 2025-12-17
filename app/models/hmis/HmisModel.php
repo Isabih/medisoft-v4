@@ -243,20 +243,22 @@ class HmisModel
 				THEN CONCAT(e.client_id,'|',e.date) END
 			) AS u5_f
 		FROM (
-			SELECT client_id, date FROM evaluations WHERE pcmid = :ind AND date LIKE :mon
+			SELECT client_id, date FROM evaluations WHERE pcmid = ? AND date LIKE ?
 			UNION ALL
-			SELECT client_id, date FROM evaluations_yellow WHERE pcmid = :ind AND date LIKE :mon
+			SELECT client_id, date FROM evaluations_yellow WHERE pcmid = ? AND date LIKE ?
 			UNION ALL
-			SELECT client_id, date FROM evaluations_red WHERE pcmid = :ind AND date LIKE :mon
+			SELECT client_id, date FROM evaluations_red WHERE pcmid = ? AND date LIKE ?
 		) e
 		JOIN patients ON patients.patient_id = e.client_id";
 
 		$stmt = $this->db->prepare($sqlU5);
-		$stmt->bindValue(':ind', $indicatorId, PDO::PARAM_INT);
-		$stmt->bindValue(':mon', $month_like);
-		$stmt->execute();
-		$u5 = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+		$stmt->execute([
+			$indicatorId, $month_like,
+			$indicatorId, $month_like,
+			$indicatorId, $month_like,
+		]);
 
+		$u5 = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 		$u5_m = isset($u5['u5_m']) ? (int)$u5['u5_m'] : 0;
 		$u5_f = isset($u5['u5_f']) ? (int)$u5['u5_f'] : 0;
 
@@ -276,15 +278,13 @@ class HmisModel
 			) AS o5_f
 		FROM evaluations_old e
 		JOIN patients ON patients.patient_id = e.client_id
-		WHERE e.indicator_id = :ind
-		AND e.date LIKE :mon";
+		WHERE e.indicator_id = ?
+		AND e.date LIKE ?";
 
 		$stmt = $this->db->prepare($sqlO5);
-		$stmt->bindValue(':ind', $indicatorId, PDO::PARAM_INT);
-		$stmt->bindValue(':mon', $month_like);
-		$stmt->execute();
-		$o5 = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+		$stmt->execute([$indicatorId, $month_like]);
 
+		$o5 = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 		$o5_m = isset($o5['o5_m']) ? (int)$o5['o5_m'] : 0;
 		$o5_f = isset($o5['o5_f']) ? (int)$o5['o5_f'] : 0;
 
