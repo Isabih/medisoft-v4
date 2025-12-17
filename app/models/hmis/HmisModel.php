@@ -32,13 +32,13 @@ class HmisModel
 
 			// --- Identification (no numeric indicators required here as they are metadata) ---
 			// --- Outpatient / Priority diseases (examples) ---
-			"101" => ['section' => 'priority_diseases', 'description' => 'Diarrheal diseases', 'type' => 'diag'],
+			"101" => ['section' => 'priority_diseases', 'description' => 'Diarrhea diseases', 'type' => 'diag'],
 			"218" => ['section' => 'priority_diseases', 'description' => 'Intestinal parasites', 'type' => 'diag'],
 			"348" => ['section' => 'priority_diseases', 'description' => 'Snake bite', 'type' => 'diag'],
 			"394" => ['section' => 'priority_diseases', 'description' => 'Pneumonia', 'type' => 'diag'],
 			"54"  => ['section' => 'priority_diseases', 'description' => 'Bronchitis', 'type' => 'diag'],
 			"12"  => ['section' => 'priority_diseases', 'description' => 'Acute respiratory diseases other', 'type' => 'diag'],
-			"10"  => ['section' => 'priority_diseases', 'description' => 'Malnutrition', 'type' => 'diag'],
+			"10"  => ['section' => 'priority_diseases', 'description' => 'Acute malnutrition', 'type' => 'diag'],
 			"202" => ['section' => 'priority_diseases', 'description' => 'HIV/AIDS related opportunistic infection', 'type' => 'diag'],
 			"178" => ['section' => 'priority_diseases', 'description' => 'Gastritis and duodenitis', 'type' => 'diag'],
 			"275" => ['section' => 'priority_diseases', 'description' => 'Skin diseases', 'type' => 'diag'],
@@ -218,16 +218,20 @@ class HmisModel
 		$diagId = (string)$diagId;
 		$month_like = ($month === null || $month === '') ? '%' : "%$month%";
 
+		$dobExpr = "COALESCE(
+			STR_TO_DATE(patients.age, '%Y-%m-%d'),
+			STR_TO_DATE(patients.age, '%d-%m-%Y')
+		)";
+
 		$sql = "SELECT
-			SUM( CASE WHEN DATEDIFF(diag_client.date, patients.age) < 1826 AND patients.sex = 'M' THEN 1 ELSE 0 END ) AS u5_m,
-			SUM( CASE WHEN DATEDIFF(diag_client.date, patients.age) < 1826 AND patients.sex = 'F' THEN 1 ELSE 0 END) AS u5_f,
-			SUM( CASE WHEN DATEDIFF(diag_client.date, patients.age) >= 1826 AND patients.sex = 'M' THEN 1 ELSE 0 END) AS o5_m,
-			SUM(CASE WHEN DATEDIFF(diag_client.date, patients.age) >= 1826 AND patients.sex = 'F' THEN 1 ELSE 0 END) AS o5_f
+		SUM(CASE WHEN $dobExpr IS NOT NULL AND DATEDIFF(diag_client.date, $dobExpr) < 1826 AND patients.sex = 1 THEN 1 ELSE 0 END) AS u5_m,
+		SUM(CASE WHEN $dobExpr IS NOT NULL AND DATEDIFF(diag_client.date, $dobExpr) < 1826 AND patients.sex = 2 THEN 1 ELSE 0 END) AS u5_f,
+		SUM(CASE WHEN $dobExpr IS NOT NULL AND DATEDIFF(diag_client.date, $dobExpr) >= 1826 AND patients.sex = 1 THEN 1 ELSE 0 END) AS o5_m,
+		SUM(CASE WHEN $dobExpr IS NOT NULL AND DATEDIFF(diag_client.date, $dobExpr) >= 1826 AND patients.sex = 2 THEN 1 ELSE 0 END) AS o5_f
 		FROM diag_client
 		JOIN patients ON patients.patient_id = diag_client.client_id
 		WHERE diag_client.diag_id = :diagid
-			AND diag_client.date LIKE :mon
-		";
+		AND diag_client.date LIKE :mon";
 
 		$stmt = $this->db->prepare($sql);
 		$stmt->bindValue(':diagid', $diagId);
