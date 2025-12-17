@@ -1,115 +1,78 @@
 <?php
-// medisoft/hmis/components/outpatient.php
-// Section II: Outpatient Consultations (NC/AC) rendered server-side.
-
+// Pull selected period from the manager form (POST) or allow direct ?month=YYYY-MM usage (GET)
 $month = $_POST['period'] ?? ($_GET['month'] ?? null);
 
-$nc = ['u5_m' => 0, 'u5_f' => 0, 'o5_m' => 0, 'o5_f' => 0, 'total' => 0];
-$ac = ['u5_m' => 0, 'u5_f' => 0, 'o5_m' => 0, 'o5_f' => 0, 'total' => 0];
-
-$periodLabel = '';
-if (!empty($month) && preg_match('/^\d{4}-\d{2}$/', $month)) {
-	try {
-		$dt = new DateTime($month . '-01');
-		$periodLabel = $dt->format('F Y');
-	} catch (Throwable $e) {
-		$periodLabel = $month;
-	}
-}
+// Default safe values
+$nc = ['u5_m' => 0, 'u5_f' => 0, 'o5_m' => 0, 'o5_f' => 0];
+$ac = ['u5_m' => 0, 'u5_f' => 0, 'o5_m' => 0, 'o5_f' => 0];
 
 try {
-	require_once __DIR__ . '/../../controllers/hmis/OutpatientController.php';
-	$ctrl = new OutpatientController();
-	$data = $ctrl->get($month);
+	require_once __DIR__ . '/../../app/models/hmis/HmisModel.php';
+	$model = new HmisModel();
 
-	$ncData = $data['outpatient']['new_cases'] ?? null;
-	$acData = $data['outpatient']['old_cases'] ?? null;
-
-	if (is_array($ncData)) {
-		$nc = array_merge($nc, [
-			'u5_m' => (int)($ncData['u5_m'] ?? 0),
-			'u5_f' => (int)($ncData['u5_f'] ?? 0),
-			'o5_m' => (int)($ncData['o5_m'] ?? 0),
-			'o5_f' => (int)($ncData['o5_f'] ?? 0),
-			'total' => (int)($ncData['total'] ?? 0),
-		]);
+	// These are the public methods your OutpatientController is calling
+	if (method_exists($model, 'getOutpatientNcAgeSexBreakdown')) {
+		$nc = $model->getOutpatientNcAgeSexBreakdown($month);
 	}
 
-	if (is_array($acData)) {
-		$ac = array_merge($ac, [
-			'u5_m' => (int)($acData['u5_m'] ?? 0),
-			'u5_f' => (int)($acData['u5_f'] ?? 0),
-			'o5_m' => (int)($acData['o5_m'] ?? 0),
-			'o5_f' => (int)($acData['o5_f'] ?? 0),
-			'total' => (int)($acData['total'] ?? 0),
-		]);
+	// Old cases (AC) method name may vary depending on what you created
+	if (method_exists($model, 'getOutpatientAcAgeSexBreakdown')) {
+		$ac = $model->getOutpatientAcAgeSexBreakdown($month);
+	} elseif (method_exists($model, 'getOutpatientOldAgeSexBreakdown')) {
+		$ac = $model->getOutpatientOldAgeSexBreakdown($month);
 	}
 } catch (Throwable $e) {
-	// Keep zeros to avoid breaking report rendering.
+	// Keep zeros if anything fails (report must still render)
 }
 
-function h($v) {
-	return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
+function n($v): int
+{
+	return is_numeric($v) ? (int)$v : 0;
 }
 ?>
 
-<table class="hmis-outpatient">
-	<thead>
-		<tr class="header-row">
-			<th colspan="5">
-				II. Outpatient Consultations / Consultations Externes
-				<?php if (!empty($periodLabel)): ?>
-					<span style="font-weight: normal;">— Period: <?= h($periodLabel) ?></span>
-				<?php endif; ?>
-			</th>
-		</tr>
-		<tr>
-			<td align='center' colspan="5"> A) Outpatient Morbidity summary table/ Tableau synthétique : Consultations externes </td>
-			<td rowspan="5" width="45"></td>
-			<td align='center'> B) Health insurance status of new cases/ Assurance maladies pour nouveaux cas </td>
-			<td align='center' width="110">Total</td>
-		</tr>
+<!-- Section II: Outpatient Consultations -->
+<table>
+	<tr class="header-row">
+		<th colspan="8">II. Outpatient Consultations / Consultations Externes</th>
+	</tr>
+	<tr>
+		<td align='center' colspan="5"> A) Outpatient Morbidity summary table/ Tableau synthétique : Consultations externes </td>
+		<td rowspan="5" width="45"></td>
+		<td align='center'> B) Health insurance status of new cases/ Assurance maladies pour nouveaux cas </td>
+		<td align='center' width="110">Total</td>
+	</tr>
+	<tr>
+		<td align='center' rowspan="2">Outpatient visits/ Consultations Externes</td>
+		<td align='center' colspan="2" width="110">&lt;5 yr</td>
+		<td align='center' colspan="2">5 year and above</td>
+		<td align='center' rowspan="4"> Insured (Mutuelle or other insurance members)/ Assurés (Mutuelle ou autres assurances) </td>
+		<td align='center' rowspan="4"></td>
+	</tr>
+	<tr>
+		<td align='center'>M</td>
+		<td align='center'>F</td>
+		<td align='center'>M</td>
+		<td align='center'>F</td>
+	</tr>
 
-		<tr>
-			<th rowspan="2" style="width: 40%;">Outpatient visits / Consultations Externes</th>
-			<th colspan="2" style="width: 30%;">&lt; 5 years</th>
-			<th colspan="2" style="width: 30%;">5 years and above</th>
-			<td align='center' rowspan="4"> Insured (Mutuelle or other insurance members)/ Assurés (Mutuelle ou autres assurances) </td>
-			<td align='center' rowspan="4"></td>
-		</tr>
-		<tr>
-			<th style="width: 15%;">M</th>
-			<th style="width: 15%;">F</th>
-			<th style="width: 15%;">M</th>
-			<th style="width: 15%;">F</th>
-		</tr>
-	</thead>
+	<!-- NEW CASES (NC) — indicator 2 -->
+	<tr>
+		<td align='center'>New cases (NC)/ Nouveaux cas</td>
+		<td align="center"><?php echo n($nc['u5_m'] ?? 0); ?></td>
+		<td align="center"><?php echo n($nc['u5_f'] ?? 0); ?></td>
+		<td align="center"><?php echo n($nc['o5_m'] ?? 0); ?></td>
+		<td align="center"><?php echo n($nc['o5_f'] ?? 0); ?></td>
+	</tr>
 
-	<tbody>
-		<tr>
-			<td>New cases (NC) / Nouveaux cas</td>
-			<td align="right"><?= h($nc['u5_m']) ?></td>
-			<td align="right"><?= h($nc['u5_f']) ?></td>
-			<td align="right"><?= h($nc['o5_m']) ?></td>
-			<td align="right"><?= h($nc['o5_f']) ?></td>
-		</tr>
-
-		<tr>
-			<td>Old cases (AC) / Anciens cas</td>
-			<td align="right"><?= h($ac['u5_m']) ?></td>
-			<td align="right"><?= h($ac['u5_f']) ?></td>
-			<td align="right"><?= h($ac['o5_m']) ?></td>
-			<td align="right"><?= h($ac['o5_f']) ?></td>
-		</tr>
-
-		<tr>
-			<td colspan="5" style="background:#fafafa;">
-				<strong>Summary:</strong>
-				NC Total = <?= h($nc['total']) ?> &nbsp; | &nbsp;
-				AC Total = <?= h($ac['total']) ?>
-			</td>
-		</tr>
-	</tbody>
+	<!-- OLD CASES (AC) — indicator 3 -->
+	<tr>
+		<td align='center'>Old cases/ Anciens cas</td>
+		<td align="center"><?php echo n($ac['u5_m'] ?? 0); ?></td>
+		<td align="center"><?php echo n($ac['u5_f'] ?? 0); ?></td>
+		<td align="center"><?php echo n($ac['o5_m'] ?? 0); ?></td>
+		<td align="center"><?php echo n($ac['o5_f'] ?? 0); ?></td>
+	</tr>
 </table>
 
 <div style="display: flex; gap: 20px;">
@@ -127,6 +90,7 @@ function h($v) {
 			<td></td>
 		</tr>
 	</table>
+
 	<table style="flex: 1;">
 		<tr>
 			<td>D) Origin of outpatients/ Origine du Malade</td>
