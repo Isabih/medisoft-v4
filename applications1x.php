@@ -23,7 +23,7 @@
             // app_card('MATERNITY','img/maternity.jpg','consultation/consultation.php?service=5');
           // }
           app_card('PCIME KIDS','img/opdd.png','pcmi/pcmi.php?service=7');
-          app_card('ARV','img/arv.JPG','consultation/consultation.php?service=6');
+          app_card('ARV','img/arv.jpg','consultation/consultation.php?service=6');
           app_card('PF','img/pf.png','consultation/consultation.php?service=4');
           app_card('SURGERY','img/surgery.jpg','consultation/consultation.php?service=8');
           app_card('DENTISTRY','img/dent.png','opd/opd-adult.php?service=9');
