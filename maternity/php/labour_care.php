@@ -98,6 +98,81 @@ function getbaby(string $column, int|string $client_id, string $date): string
         ? htmlspecialchars($value)
         : '';
 }
+// get woman
+function getwoman(string $column, int|string $client_id, string $date): string
+{
+    require_once __DIR__ . '/../../link2.php';
+
+    $database = new Database();
+    $link = $database->connect();
+
+    // Verify column
+    $stmt = $link->query("SHOW COLUMNS FROM surveillance");
+    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    if (!in_array($column, $columns)) {
+        return '[INVALID COLUMN]';
+    }
+
+    $sql = "SELECT $column FROM surveillance WHERE patient_id = :id LIMIT 1";
+    $stmt = $link->prepare($sql);
+    $stmt->execute([':id' => $client_id]);
+
+    $value = $stmt->fetchColumn();
+
+    return ($value !== false && $value !== null)
+        ? htmlspecialchars($value)
+        : '';
+}
+// get contractions
+function getcontractions(string $column, int|string $client_id, string $date = ''): ?string
+{
+    require_once __DIR__ . '/../../link2.php';
+
+    $database = new Database();
+    $link = $database->connect();
+
+    // Verify column
+    $stmt = $link->query("SHOW COLUMNS FROM surveillance");
+    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    if (!in_array($column, $columns)) {
+        return '[INVALID COLUMN]';
+    }
+
+    $sql = "SELECT $column FROM surveillance WHERE patient_id = :id LIMIT 1";
+    $stmt = $link->prepare($sql);
+    $stmt->execute([':id' => $client_id]);
+
+    $value = $stmt->fetchColumn();
+
+    return ($value !== false && $value !== null)
+        ? htmlspecialchars($value)
+        : '';
+}
+// shared decision
+function get_shared_decision_value(string $column, string $response, string $client_id): string
+{
+    require_once __DIR__ . '/../../link2.php';
+    $database = new Database();
+    $link = $database->connect();
+
+    $stmt = $link->query("SHOW COLUMNS FROM progress_note");
+    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    if (!in_array($column, $columns)) {
+        return '☐'; // safe fallback
+    }
+
+    $stmt = $link->prepare(
+        "SELECT $column FROM progress_note WHERE patient_id = ? LIMIT 1"
+    );
+    $stmt->execute([$client_id]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    // return value from db not ticks
+    return ($row !== false && $row[$column] !== null) ? htmlspecialchars($row[$column]) : '';
+    // return ($row && $row[$column] == $response) ? $response : '';
+}
 
 
 function getnewborn_option($column, $response, $client_id, $date)
@@ -115,6 +190,31 @@ function getnewborn_option($column, $response, $client_id, $date)
         throw new Exception("Invalid column name: " . $column);
     }
     $query = "SELECT $column FROM newborn_details WHERE patient_id = ? LIMIT 1";
+    $stmt = $link->prepare($query);
+    $stmt->execute([$client_id]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($row && $row[$column] == $response) {
+        echo '✅'; // Skin to skin is not null
+    } else {
+        echo '☐'; // Skin to skin is null
+    }
+}
+// labor summary
+function getlaborsummary($column, $response, $client_id, $date)
+{ // condition for checking if skin to skin isn't null in maternity
+    //if not null display emoji with check box empty else checked
+
+    require_once __DIR__ . '/../../link2.php'; // or wherever your Database class is
+    $database = new Database();
+    $link = $database->connect();
+    // verify the column exists in maternity
+    $stmt = $link->query("SHOW COLUMNS FROM maternity");
+    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    if (!in_array($column, $columns)) {
+        throw new Exception("Invalid column name: " . $column);
+    }
+    $query = "SELECT $column FROM maternity WHERE patient_id = ? LIMIT 1";
     $stmt = $link->prepare($query);
     $stmt->execute([$client_id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);

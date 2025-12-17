@@ -132,19 +132,44 @@
                     </span>
                 </div>
                 <div class="col-3 border-0 ">
-                    <span class="h5">Labour onset __________________</span>
+                    <span class="h5">Labour onset :
+                        <?=
+						// if value is 1 then show spontaneous else show induced else show line 
+
+						getMaternityValue('labor_onset', $client_id) == 1 ? 'Spontaneous' : 'Induced'
+
+						// getMaternityValue('labor_onset', $client_id) ?: '__________________' 
+						?></span>
                 </div>
                 <div class="col-3 border-0 ">
                     <span class="h5">Active labour diagnosis [Date : <?= date('Y-m-d') ?>]</span>
                 </div>
             </div>
             <div class="row mt-3">
+                <?php
+				// Fetch the raw datetime from DB
+				$membraneDT = getcontractions('date_time_membrane', $client_id);
+
+				// Format date and time separately
+				$membraneDate = $membraneDT ? date('Y-m-d', strtotime($membraneDT)) : '';
+				$membraneTime = $membraneDT ? date('H:i', strtotime($membraneDT)) : '';
+				?>
+
                 <div class="col-3 border-0">
-                    <span class="h5">Ruptured membranes [Date______________</span>
+                    <!-- display date_time_membrane -->
+                    <span class="h5">
+                        Ruptured membranes [Date:
+                        <?= $membraneDate ?: '__________________' ?>
+                        ]
+                    </span>
+                    <!-- <span class="h5">Ruptured membranes [Date: ______________</span> -->
                 </div>
 
+
                 <div class="col-2 border-0">
-                    <span class="h5">Time ___:___ ] Risk factors</span>
+                    <span class="h5">
+                        Time <?= $membraneTime ?: '___:___' ?> ] Risk factors
+                    </span>
                 </div>
 
                 <div class="col-1">
@@ -425,9 +450,10 @@
                         <tbody>
                             <tr>
                                 <td rowspan="8" style="width: 56px;"><span class="rotate-text">Women</span></td>
-                                <td style="width: 139px;">Pulse</td>
-                                <td style="width: 89px;">
-                                    <60, ≥120 </td>
+                                <!-- <td style="width: 139px;">Pulse</td> -->
+                                <!-- <td style="width: 89px;">
+                                    <60, ≥120 </td> -->
+                                <td><?= women('pulse', 'heart_rate', $client_id, $date, '<60, ≥120'); ?></td>
                                 <td></td>
                                 <td></td>
                                 <td></td>
@@ -441,12 +467,13 @@
                                 <td></td>
                                 <td></td>
                             </tr>
-                            <?php function women($name, $initial = '')
+                            <?php function women($name, $column, $client_id, $date, $initial = '')
 							{ ?>
                             <tr>
-                                <td><?= $name ?></td>
-                                <td><?= $initial ?></td>
-                                <td></td>
+                                <td><?= htmlspecialchars($name) ?></td>
+                                <td><?= htmlspecialchars($initial) ?></td>
+                                <td><?= getwoman($column, $client_id, $date) ?></td>
+
                                 <td></td>
                                 <td></td>
                                 <td></td>
@@ -461,13 +488,14 @@
                             </tr>
                             <?php
 							}
-							women('Respirations', '<12, ≥20');
-							women('Oral fluid', 'N');
-							women('Systolic BP', '<80, ≥140');
-							women('Diastolic BP', '≥90');
-							women('Temperature ºC', '<35.0,≥ 37.5');
-							women('Urine', 'P++, A++');
-							women('Urine volume', '<30 mL/hr');
+
+							women('Respirations', 'respirations', $client_id, $date, '<12, ≥20');
+							women('Oral fluid', 'oral_fluid', $client_id, $date, ' N');
+							women('Systolic BP', 'bp_systolic', $client_id, $date, '<80, ≥140');
+							women('Diastolic BP', 'bp_diastolic', $client_id, $date, '≥90');
+							women('Temperature ºC', 'temperature', $client_id, $date, '<35.0,≥ 37.5');
+							women('Urine', 'P++, A++', $client_id, $date);
+							women('Urine volume', '', $client_id, $date, '<30 mL/hr');
 							?>
                         </tbody>
                     </table>
@@ -507,7 +535,7 @@
                                 </td>
                                 <td style="width: 139px;">Contractions per 10 min</td>
                                 <td style="width: 89px;">≤2, >5</td>
-                                <td></td>
+                                <td><?= getcontractions('duration_min', $client_id, $date) ?></td>
                                 <td></td>
                                 <td></td>
                                 <td></td>
@@ -520,12 +548,14 @@
                                 <td></td>
                                 <td></td>
                             </tr>
-                            <?php function labour_one($name, $initial = '')
-							{ ?>
+                            <?php function getcontraction($name, $column, $client_id, $date, $initial = '')
+							{
+							?>
                             <tr>
-                                <td><?= $name ?></td>
-                                <td><?= $initial ?></td>
-                                <td></td>
+                                <td><?= htmlspecialchars($name) ?></td>
+                                <td><?= htmlspecialchars($initial) ?></td>
+                                <td><?= getwoman($column, $client_id, $date) ?></td>
+                                <!-- <td></td> -->
                                 <td></td>
                                 <td></td>
                                 <td></td>
@@ -540,7 +570,7 @@
                             </tr>
                             <?php
 							}
-							labour_one('Duration of contractions ', '<20, >60');
+							getcontraction('Duration of contractions ', 'duration_sec', $client_id, $date, '<20, >60');
 							?>
                         </tbody>
                     </table>
@@ -797,7 +827,6 @@
                             <tr>
                                 <td rowspan="4" style="width: 56px;"><span class="rotate-text"> SHARED
                                         DECISION-MAKING</span></td>
-                                <td style="width: 139px;">ASSESSMENT</td>
                                 <td style="width: 89px;"></td>
                                 <td></td>
                                 <td></td>
@@ -812,13 +841,12 @@
                                 <td></td>
                                 <td></td>
                             </tr>
-                            <?php function shared_decision($name, $initial = '')
-							{ ?>
+                            <?php function render_shared_decision_row($name, $column, $response, $client_id)
+							{
+							?>
                             <tr>
-                                <td><?= $name ?></td>
-                                <td><?= $initial ?></td>
-                                <td></td>
-                                <td></td>
+                                <td><?= htmlspecialchars($name) ?></td>
+                                <td><?= get_shared_decision_value($column, $response, $client_id) ?></td>
                                 <td></td>
                                 <td></td>
                                 <td></td>
@@ -832,8 +860,11 @@
                             </tr>
                             <?php
 							}
-							shared_decision('PLAN', '');
-							shared_decision('INITIALS', '');
+
+							render_shared_decision_row('ASSESSMENT', 'assessment', 'Yes', $client_id);
+							render_shared_decision_row('PLAN', 'plan', 'Yes', $client_id);
+							render_shared_decision_row('INITIALS', 'shared_initials', 'Yes', $client_id);
+
 
 							?>
                         </tbody>
@@ -877,12 +908,28 @@
                                 <div class="col-3 border-0 " style="border:3px solid #000;">☐Vacuum-assisted birth</div>
                             </div>
                             <div class="row ml-3">
-                                <div class="col-4 border-0 h6" style="border:3px solid #000; ">Conducted by</div>
+                                <div class="col-4 border-0 h6" style="border:3px solid #000;">Conducted by</div>
                                 <div class="col-3 border-0" style="border:3px solid #000;">
-                                    _________________________________________</div>
-                                <div class="col-4 border-0" style="border:3px solid #000;">Obstetrician / Midwife/ Nurse
-                                    /Other</div>
+                                    <?php
+									$providerValue = getMaternityValue('qualification_provider', $client_id);
+
+									// Map numbers to roles
+									$roles = [
+										1 => 'Doctor',
+										2 => 'Nurse',
+										3 => 'Midwife',
+										4 => 'Other'
+									];
+
+									// Display the corresponding role or a default
+									echo isset($roles[$providerValue]) ? $roles[$providerValue] : '									_________________________________________
+';
+									?>
+                                </div>
+                                <div class="col-4 border-0" style="border:3px solid #000;">Obstetrician / Midwife /
+                                    Nurse / Other</div>
                             </div>
+
                             <div class="row ml-3">
                                 <div class="col-4 border-0 h6" style="border:3px solid #000;">Uterotonics for AMTSL:
                                 </div>
@@ -893,10 +940,50 @@
                                     ___:___ </div>
                             </div>
                             <div class="row ml-3">
-                                <div class="col-4 border-0" style="border:3px solid #000;">Placenta delivery:</div>
-                                <div class="col-2 border-0" style="border:3px solid #000;"> Time:___:___</div>
-                                <div class="col-3 border-0" style="border:3px solid #000;">Spontaneous ☐ Manual removal
-                                    ☐</div>
+
+                                <div class="col-4 border-0" style="border:3px solid #000;">
+                                    Placenta delivery: <?php getdates('placenta_delivery_time', $client_id, $date); ?>
+                                </div>
+
+                                <div class="col-2 border-0" style="border:3px solid #000;">
+                                    Time: <?php
+											// getdates() currently outputs the full datetime, so extract time manually
+											$column = 'placenta_delivery_time';
+											if (function_exists('getdates')) {
+												require_once __DIR__ . '/../../link2.php'; // or wherever your Database class is
+												$database = new Database();
+												$link = $database->connect();
+												$query = "SELECT $column FROM maternity WHERE patient_id = ? LIMIT 1";
+												$stmt = $link->prepare($query);
+												$stmt->execute([$client_id]);
+												$row = $stmt->fetch(PDO::FETCH_ASSOC);
+												if ($row && !empty($row[$column])) {
+													$datetime = new DateTime($row[$column]);
+													echo $datetime->format('H:i');
+												} else {
+													echo '___:___';
+												}
+											}
+											?>
+                                </div>
+
+                                <div class="col-12 border-0" style="border:3px solid #000;">
+                                    <div class="row">
+                                        <div class="col-4 border-0" style="border:3px solid #000;">
+                                            Spontaneous
+                                            <?php echo getlaborsummary('placenta_delivery', 1, $client_id, $date); ?>
+                                        </div>
+                                        <div class="col-4 border-0" style="border:3px solid #000;">
+                                            Manual removal
+                                            <?php echo getlaborsummary('placenta_delivery', 3, $client_id, $date); ?>
+                                        </div>
+                                        <div class="col-4 border-0" style="border:3px solid #000;">
+                                            Assisted
+                                            <?php echo getlaborsummary('placenta_delivery', 2, $client_id, $date); ?>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <div class="col-3 border-0" style="border:3px solid #000;">Complete ☐ Incomplete ☐</div>
                             </div>
                             <div class="row ml-3">
@@ -935,9 +1022,19 @@
                             </div>
                             <div class="row ml-3">
                                 <div class="col-4 border-0" style="border:3px solid #000;">PPH diagnosis:</div>
-                                <div class="col-3 border-0" style="border:3px solid #000;">Date: __/___ </div>
-                                <div class="col-4 border-0" style="border:3px solid #000;">Time:___:___</div>
+
+                                <?php
+								$datetime = getMaternityValue('time_diagnosis', $client_id);
+								$date = $datetime ? date('d/m/Y', strtotime($datetime)) : '__/__/____';
+								$time = $datetime ? date('H:i', strtotime($datetime)) : '__:__';
+								?>
+
+                                <div class="col-3 border-0" style="border:3px solid #000;">Date: <?php echo $date; ?>
+                                </div>
+                                <div class="col-4 border-0" style="border:3px solid #000;">Time: <?php echo $time; ?>
+                                </div>
                             </div>
+
                             <div class="row ml-3">
                                 <div class="col-4 border-0" style="border:3px solid #000;">Diagnosis based on: Clinical
                                     judgement</div>
@@ -1366,8 +1463,55 @@
                                                 negative / positive ☐ RPR catch-up negative/ positive</div>
                                             <div class="col-12 border-0 h6" style="border:3px solid #000;">
                                                 Prevention/Treatment/Referral:</div>
-                                            <div class="col-12 border-0" style="border:3px solid #000;"> ☐ FP method
-                                                received: Yes ☐ No ☐ Method: ________________________</div>
+                                            <div class="col-12 border-0" style="border:3px solid #000;">
+                                                <!-- ☐ FP method -->
+                                                <!-- received: Yes ☐ No ☐ -->
+                                                <div class="row">
+                                                    <div class="col-6 d-flex align-items-center">
+                                                        <div>NO</div>
+                                                        <div style="margin-left:5px;">
+                                                            <?php echo getlaborsummary('family_planning_method', 2, $client_id, $date); ?>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-6 d-flex align-items-center">
+                                                        <div>YES</div>
+                                                        <div style="margin-left:5px;">
+                                                            <?php echo getlaborsummary('family_planning_method', 1, $client_id, $date); ?>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- if yes show method -->
+                                                <?php
+												// Check if YES is recorded
+												$fp_yes = getlaborsummary('family_planning_method', 1, $client_id, $date);
+												if ($fp_yes):
+													// Map the numeric value to method name
+													$methods = [
+														1 => 'Pills',
+														2 => 'Implants',
+														3 => 'Cycle beads',
+														4 => 'Injectables',
+														5 => 'IUD',
+														6 => 'Natural Method',
+														7 => 'Condom',
+														8 => 'CCV',
+														9 => 'LAM',
+														10 => 'Others'
+													];
+
+													$selected_method_number = $labor['which_method'] ?? null;
+													$selected_method = $selected_method_number && isset($methods[$selected_method_number])
+														? $methods[$selected_method_number]
+														: 'Not recorded';
+												?>
+                                                <div class="mt-2">
+                                                    Method: <?php echo htmlspecialchars($selected_method); ?>
+                                                </div>
+                                                <?php endif; ?>
+
+
+                                                Method: ________________________
+                                            </div>
                                             <div class="col-12 border-0" style="border:3px solid #000;"> ☐ Iron/Folate
                                                 __ tablets __x/day</div>
                                             <div class="col-11 border-0" style="border:3px solid #000;">Advice on:
