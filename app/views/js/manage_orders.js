@@ -629,7 +629,7 @@ $(document).ready(function () {
       success: function (response) {
         // console.log(response.message);
         $("#orderExamForm")[0].reset();
-        alert(response.message);
+        // alert(response.message);
         loadExamOrders(code, date, service);
         fetchOrders(code, date, insu);
       },
