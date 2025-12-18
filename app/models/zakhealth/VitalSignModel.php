@@ -14,7 +14,7 @@ class VitalSignModel
   /** GET all vital signs */
   public function getAll()
   {
-    $sql = "SELECT * FROM vital_sign ORDER BY created_at DESC";
+    $sql = "SELECT patient_id,beneficiary FROM vital_sign ORDER BY created_at DESC";
     $stmt = $this->conn->prepare($sql);
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);

@@ -1572,6 +1572,10 @@ session_start();
             </tr>
         </table>
     </div>
+				<br><br><br><br><br><br><br><br><br>
+
+
+
     <!-- =============================END DETAILS OF MEDICAL============================ -->
     <table border="0" class="ml-4 mb-3 border border-white" cellspacing="0" cellpadding="0" style="width:95%;">
         <col width="81" />
@@ -1583,7 +1587,7 @@ session_start();
         <col width="132" />
         <col width="95" />
         <tr>
-            <th colspan="6" width="381" style="padding:6px;">
+            <th colspan="6" width="381" style="padding:6px;" >
 
                 <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
 

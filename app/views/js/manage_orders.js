@@ -1,3 +1,4 @@
+
 $(document).ready(function () {
   // $(document).ready(function () {
   var code = $("#code").val(); // Retrieve client ID from hidden input
@@ -625,7 +626,7 @@ $(document).ready(function () {
       success: function (response) {
         // console.log(response.message);
         $("#orderExamForm")[0].reset();
-        alert(response.message);
+        // alert(response.message);
         loadExamOrders(code, date, service);
         loadRapidTestOrders(code, date, service);
         fetchOrders(code, date, insu);

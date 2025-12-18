@@ -1,5 +1,5 @@
 <!DOCTYPE html
-    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+	PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
@@ -13,51 +13,73 @@
 </head>
 
 <body>
-    <?php
-    $med1 = "SELECT *  FROM address ";
-    $retvalmed1 = mysqli_query($link, $med1);
-    if (! $retvalmed1) {
-        die('Could not get data: ' . mysqli_error($link));
-    }
-    while ($rowmed1 = mysqli_fetch_array($retvalmed1, MYSQLI_ASSOC)) {
-        $ds = $rowmed1['district'];
-        $hc = $rowmed1['hc'];
-    }
-    ?>
-    REPUBLIC OF RWANDA <br />
-    <img src="img/header.JPG" /><br />
-    MINISTRY OF HEALTH<br />
-    <?php echo strtoupper($ds); ?> DISTRICT<br />
-    <?php echo strtoupper($hc); ?> HC<br />
-    <h2> RELEVE DE CAISSE DU <?php echo $date   ?></h2>
-    <table style="font-size:13px; border-collapse: collapse;" width="0" border="1" bordercolor="#999999" cellspacing="0"
-        cellpadding="0">
-        <tr bgcolor="#CCCCCC">
-            <td><strong>No</strong></td>
-            <td><strong>CLIENT CODE</strong></td>
-            <td><strong>RECEIPT ID</strong></td>
-            <td><strong>ITEMS</strong></td>
-            <td><strong>TOTAL</strong></td>
-        </tr>
-        <?php
-        ini_set('memory_limit', '5000M');
-        ini_set('max_execution_time', 0);
-        $i = 0;
-        $gtot = 0;
-        $products = "SELECT DISTINCT receipt_id, client_id FROM receipts WHERE receipt_date='$date' AND active NOT IN(0,2)";
-        $retval = mysqli_query($link, $products);
-        if (! $retval) {
-            die('Could not get data: ' . mysqli_error($link));
-        }
-        while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-            $i++;
-            echo '<tr>';
-            echo ' <td>' . $i . '</td>';
-            echo ' <td>' . $row['client_id'] . '</td>';
-            echo ' <td>' . $row['receipt_id'] . '</td>';
-            echo '  <td>';
-            $t = 0;
-            $tot = 0;
+	<?php
+	$med1 = "SELECT *  FROM address ";
+	$retvalmed1 = mysqli_query($link, $med1);
+	if (!$retvalmed1) {
+		die('Could not get data: ' . mysqli_error($link));
+	}
+	while ($rowmed1 = mysqli_fetch_array($retvalmed1, MYSQLI_ASSOC)) {
+		$ds = $rowmed1['district'];
+		$hc = $rowmed1['hc'];
+	}
+	?>
+	REPUBLIC OF RWANDA <br />
+	<img src="img/header.JPG" /><br />
+	MINISTRY OF HEALTH<br />
+	<?php echo strtoupper($ds); ?> DISTRICT<br />
+	<?php echo strtoupper($hc); ?> HC<br />
+	<h2> RELEVE DE CAISSE DU <?php echo $date ?></h2>
+	<table style="font-size:13px; border-collapse: collapse;" width="0" border="1" bordercolor="#999999" cellspacing="0"
+		cellpadding="0">
+		<tr bgcolor="#CCCCCC">
+			<td><strong>No</strong></td>
+			<td><strong>CLIENT CODE</strong></td>
+			<td><strong>CLIENT NAME</strong></td>
+			<td><strong>RECEIPT ID</strong></td>
+			<td><strong>INSURANCE</strong></td>
+			<td><strong>ITEMS</strong></td>
+			<td><strong>TOTAL</strong></td>
+			<td><strong>Receptionist</strong></td>
+		</tr>
+
+		<?php
+		ini_set('memory_limit', '5000M');
+		ini_set('max_execution_time', 0);
+
+		$i = 0;
+		$gtot = 0;
+
+		$products = "SELECT DISTINCT r.receipt_id, r.client_id, i.insurance, p.beneficiary
+        FROM receipts r
+        JOIN patients p ON r.client_id = p.patient_id
+        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+        LEFT JOIN insurances i ON ip.insu_id = i.id
+        WHERE r.receipt_date='$date' AND r.active NOT IN(0,2)";
+
+		$retval = mysqli_query($link, $products);
+		if (!$retval) {
+			die('Could not get data: ' . mysqli_error($link));
+		}
+
+		while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+			$client_id = $row['client_id'];
+			$receipt_id = $row['receipt_id'];
+
+			// Get paid and reste from dettes2
+			$dettesQuery = "SELECT SUM(paid) AS total_paid, SUM(reste) AS total_reste 
+            FROM dettes2 
+            WHERE date = '$date' AND client_id = $client_id AND receipt_id = $receipt_id";
+			$dettesRes = mysqli_query($link, $dettesQuery);
+			$paid = 0;
+			$reste = 0;
+			if ($dettesRes && $rD = mysqli_fetch_array($dettesRes, MYSQLI_ASSOC)) {
+				$paid = (float) ($rD['total_paid'] ?? 0);
+				$reste = (float) ($rD['total_reste'] ?? 0);
+			}
+
+			$isRemboursement = ($paid > 0 );
+			$tot = 0;
 
 			if ($isRemboursement) {
 				$tot = $paid; // Only use the paid amount

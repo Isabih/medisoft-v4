@@ -153,8 +153,10 @@ try {
   }
 
   foreach ($ordersNotInsured as &$order) {
-    $order['line_total_not_insured'] = calculateLineTotal($order['quantity'], $order['unityp']);
-    $total_not_insured += $order['line_total_not_insured'];
+    if ($order['type'] !== 'TM') {
+      $order['line_total_not_insured'] = calculateLineTotal($order['quantity'], $order['unityp']);
+      $total_not_insured += $order['line_total_not_insured'];
+    }
   }
 
 
@@ -191,7 +193,8 @@ try {
   // ================================
   $tmOrder = fetchTM($pdo, $client_id, $date, $insu);
 
-  if ($insu === 'PRIVE' || $insu === 'GBV') {
+  // if ($insu === 'PRIVE' || $insu === 'GBV') {
+  if ($insu === 'PRIVE') {
 
     $tm_amount = $total_insured + $total_not_insured + $tm_ambulance_amount;
   } elseif ($insu === 'MUSA') {
@@ -223,7 +226,7 @@ try {
   // ================================
   echo json_encode([
     "status" => "success",
-    "orders_insured" => $ordersInsured,
+    "orders_insured" => $line_total_insured,
     "orders_not_insured" => $ordersNotInsured,
     "orders_ambulance" => $ambulanceData,
     "total_insured" => round($total_insured, 2),
