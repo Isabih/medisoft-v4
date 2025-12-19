@@ -33,7 +33,7 @@ $(document).ready(function () {
     console.log("Go Button Clicked", { client_id, service_id, date });
 
     $.ajax({
-      url: base_url + "../app/api/add_service.php",
+      url: base_url  + "app/api/add_service.php",
       type: "POST",
       data: {
         client_id,
@@ -72,7 +72,7 @@ let servicesList = [];
 // ✅ Fetch services and store them in servicesList
 async function fetchServices() {
   try {
-    const response = await fetch(base_url + "../app/api/get_services.php");
+    const response = await fetch(base_url  + "app/api/get_services.php");
     const data = await response.json();
     if (data.status === "success") {
       servicesList = data.data;
@@ -89,7 +89,7 @@ async function fetchServices() {
 async function fetchPatients(query = "") {
   try {
     const response = await fetch(
-      base_url + `../app/api/get_client_by_any.php?any=${query}`
+      base_url + `app/api/get_client_by_any.php?any=${query}`
     );
     const data = await response.json();
     if (data.status === "success") {
@@ -117,7 +117,7 @@ function showNoPatientsMessage() {
 async function fetchPatientsCode(query = "") {
   try {
     const response = await fetch(
-      base_url + `../app/api/get_client_by_client_id.php?code=${query}`
+      base_url + `app/api/get_client_by_client_id.php?code=${query}`
     );
     const data = await response.json();
     if (data.status === "success") {
@@ -203,7 +203,7 @@ function updatePatient(clientId) {
 async function fetchPatientDetails(patientId) {
   try {
     const response = await fetch(
-      base_url + `../app/api/get_patient_details.php?patient_id=${patientId}`
+      base_url + `app/api/get_patient_details.php?patient_id=${patientId}`
     );
     const text = await response.text(); // Get raw response text
     const data = JSON.parse(text); // Try to parse the raw response into JSON
@@ -265,7 +265,7 @@ document.getElementById("updatePatientForm").onsubmit = async function (e) {
   const patientId = formData.get("patient_id");
 
   try {
-    const response = await fetch(base_url + "../app/api/update_patient.php", {
+    const response = await fetch(base_url  + "app/api/update_patient.php", {
       method: "POST",
       body: formData,
     });
@@ -389,7 +389,7 @@ function injectUpdatePatientModal() {
     else if (sexValue === "Female") formData.set("sex", 2);
 
     try {
-      const response = await fetch(base_url + "../app/api/update_patient.php", {
+      const response = await fetch(base_url  + "app/api/update_patient.php", {
         method: "POST",
         body: formData,
       });
@@ -414,7 +414,7 @@ function injectUpdatePatientModal() {
     }
   };
   async function loadInsuranceOptions(selectedId = "") {
-  const response = await fetch(base_url + "../app/api/get_insurances.php");
+  const response = await fetch(base_url  + "app/api/get_insurances.php");
   const insurances = await response.json();
   const insuranceSelect = document.getElementById("updateInsurance");
   insuranceSelect.innerHTML = ""; // Clear any old options
@@ -459,7 +459,7 @@ function loadPaymentStatus() {
   $("#selected-date-label").text(selectedDate);
 
   $.ajax({
-    url: base_url + "../app/api/payment_status.php",
+    url: base_url  + "app/api/payment_status.php",
     method: "GET",
     data: {
       date: selectedDate,
