@@ -7,9 +7,8 @@ $isHttps =
 $protocol = $isHttps ? 'https' : 'http';
 $host = $_SERVER['HTTP_HOST'];
 
-// project root
-$base_path = "/hie/medisoft/";
+// Detect project root dynamically
+$scriptDir = dirname($_SERVER['SCRIPT_NAME']);
+$base_path = rtrim($scriptDir, '/') . '/';
 
 define('BASE_URL', $protocol . '://' . $host . $base_path);
-?>
-

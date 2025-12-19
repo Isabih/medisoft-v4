@@ -896,7 +896,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url + "app/api/order_act_medicals.php",
+      url: base_url + "../app/api/order_act_medicals.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -916,8 +916,7 @@ $(document).ready(function () {
   function loadActsOrders(code, date, service) {
     $.ajax({
       url:
-        base_url +
-        `app/api/order_act_medicals.php?client_id=${code}&date=${date}&service=${service}`,
+        base_url +`../app/api/order_act_medicals.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         var ordersActMedicalTable = $(
@@ -972,7 +971,7 @@ $(document).ready(function () {
             };
 
             $.ajax({
-              url: base_url + "app/api/order_act_medicals.php",
+              url: base_url + "../app/api/order_act_medicals.php",
               type: "PUT",
               contentType: "application/json",
               data: JSON.stringify(deletePayload),
@@ -1014,7 +1013,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url + "app/api/order_hospitalized.php",
+      url: base_url + "../app/api/order_hospitalized.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -1038,8 +1037,7 @@ $(document).ready(function () {
 
     $.ajax({
       url:
-        base_url +
-        `app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`,
+        base_url +`../app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersHospTable = $("#ordersHospTable #hosp-data");
@@ -1106,7 +1104,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: base_url + "app/api/order_hospitalized.php",
+            url: base_url + "../app/api/order_hospitalized.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -1138,7 +1136,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url + "app/api/order_ambulance.php",
+      url: base_url + "../app/api/order_ambulance.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -1158,8 +1156,7 @@ $(document).ready(function () {
   function loadAmbOrders(code, date, service) {
     $.ajax({
       url:
-        base_url +
-        `app/api/order_ambulance.php?client_id=${code}&date=${date}&service=${service}`,
+        base_url +`../app/api/order_ambulance.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersAmbTable = $("#ordersAmbTable #amb-data");
@@ -1224,7 +1221,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: base_url + "app/api/order_ambulance.php",
+            url: base_url + "../app/api/order_ambulance.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -1265,7 +1262,7 @@ $(document).ready(function () {
     };
 
     $.ajax({
-      url: base_url + "app/api/order_ambulance.php",
+      url: base_url + "../app/api/order_ambulance.php",
       type: "PUT",
       contentType: "application/json",
       data: JSON.stringify(deletePayload),
