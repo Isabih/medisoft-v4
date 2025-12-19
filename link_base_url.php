@@ -1,15 +1,15 @@
 <?php
-// $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http";
-// $host = $_SERVER['HTTP_HOST'];
-// $script = $_SERVER['SCRIPT_NAME'];
-// $path = str_replace(basename($script), '', $script);
+$isHttps =
+    (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')
+    || (!empty($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443);
 
-// define('BASE_URL', $protocol . "://" . $host . $path);
-
-$protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http";
+$protocol = $isHttps ? 'https' : 'http';
 $host = $_SERVER['HTTP_HOST'];
 
-// This is the root of your project 
+// project root
 $base_path = "/hie/medisoft/";
 
-define('BASE_URL', $protocol . "://" . $host . $base_path);
+define('BASE_URL', $protocol . '://' . $host . $base_path);
+?>
+
