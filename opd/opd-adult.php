@@ -163,7 +163,7 @@ include __DIR__ . '/php/fun-opd.php';
                                 // Function to update NAC selection via API.
                                 function updateNACSelection(selectedValue, date, client, service) {
                                     $.ajax({
-                                        url: base_url + "APIs/opd/updateNACSelection.php",
+                                        url: base_url + "../APIs/opd/updateNACSelection.php",
                                         type: "GET",
                                         data: "value=" + selectedValue +
                                             "&date=" + date +
@@ -182,7 +182,7 @@ include __DIR__ . '/php/fun-opd.php';
                                 // On page load, retrieve the existing NAC selection and pre-check the radio button.
                                 $(document).ready(function() {
                                     $.ajax({
-                                        url: base_url + "APIs/opd/updateNACSelection.php",
+                                        url: base_url + "../APIs/opd/updateNACSelection.php",
                                         type: "GET",
                                         data: "action=get" +
                                             "&date=" + "<?= $date_opd ?>" +
@@ -210,7 +210,7 @@ include __DIR__ . '/php/fun-opd.php';
                                 <input type="checkbox" id="chwCheckbox" onchange="updateChwTransfer(this.checked)" />
                                 <script>
                                 function updateChwTransfer(checked) {
-                                    $.get(base_url + `APIs/pcm/updateChwTransfer.php`, {
+                                    $.get(base_url + `../APIs/pcm/updateChwTransfer.php`, {
                                         value: checked ? 1 : 0,
                                         client: clientId,
                                         service: serviceId,
@@ -221,7 +221,7 @@ include __DIR__ . '/php/fun-opd.php';
                                 }
 
                                 function fetchChwTransfer() {
-                                    $.get(base_url + `APIs/pcm/updateChwTransfer.php`, {
+                                    $.get(base_url + `../APIs/pcm/updateChwTransfer.php`, {
                                         action: 'get',
                                         client: clientId,
                                         service: serviceId,
@@ -382,7 +382,7 @@ include __DIR__ . '/php/fun-opd.php';
                                 // Function to update fever history selection via API.
                                 function updateFeverHistorySelection(selectedValue, date, client, service) {
                                     $.ajax({
-                                        url: base_url + "APIs/opd/updateFeverHistorySelection.php",
+                                        url: base_url + "../APIs/opd/updateFeverHistorySelection.php",
                                         type: "GET",
                                         data: {
                                             value: selectedValue,
@@ -403,7 +403,7 @@ include __DIR__ . '/php/fun-opd.php';
                                 // On page load, retrieve the existing fever history selection and pre-check the corresponding radio button.
                                 $(document).ready(function() {
                                     $.ajax({
-                                        url: base_url + "APIs/opd/updateFeverHistorySelection.php",
+                                        url: base_url + "../APIs/opd/updateFeverHistorySelection.php",
                                         type: "GET",
                                         data: {
                                             action: "get",
@@ -453,7 +453,7 @@ include __DIR__ . '/php/fun-opd.php';
                                 // Function to update outcome selection via API.
                                 function updateOutcomeSelection(selectedValue, date, client, service) {
                                     $.ajax({
-                                        url: base_url + "APIs/opd/updateOutcomeSelection.php",
+                                        url: base_url + "../APIs/opd/updateOutcomeSelection.php",
                                         type: "GET",
                                         data: "value=" + selectedValue +
                                             "&date=" + date +
@@ -472,7 +472,7 @@ include __DIR__ . '/php/fun-opd.php';
                                 // On page load, retrieve the existing outcome selection and pre-check the corresponding radio button.
                                 $(document).ready(function() {
                                     $.ajax({
-                                        url: base_url + "APIs/opd/updateOutcomeSelection.php",
+                                        url: base_url + "../APIs/opd/updateOutcomeSelection.php",
                                         type: "GET",
                                         data: "action=get" +
                                             "&date=" + "<?= $date_opd ?>" +
@@ -526,7 +526,7 @@ include __DIR__ . '/php/fun-opd.php';
                                                 // Function to update TB screening selection via API.
                                                 function updateTBSelection(selectedValue, date, client, service) {
                                                     $.ajax({
-                                                        url: base_url + "APIs/opd/updateTBSelection.php",
+                                                        url: base_url + "../APIs/opd/updateTBSelection.php",
                                                         type: "GET",
                                                         data: "value=" + selectedValue +
                                                             "&date=" + date +
@@ -548,7 +548,7 @@ include __DIR__ . '/php/fun-opd.php';
                                                 $(document).ready(function() {
                                                     $.ajax({
                                                         url: base_url +
-                                                            "APIs/opd/updateTBSelection.php",
+                                                            "../APIs/opd/updateTBSelection.php",
                                                         type: "GET",
                                                         data: "action=get" +
                                                             "&date=" + "<?= $date_opd ?>" +
@@ -605,7 +605,7 @@ include __DIR__ . '/php/fun-opd.php';
                                                 // Function to update HIV selection via API.
                                                 function updateHIVSelection(selectedValue, date, client, service) {
                                                     $.ajax({
-                                                        url: base_url + "APIs/opd/updateHIVSelection.php",
+                                                        url: base_url + "../APIs/opd/updateHIVSelection.php",
                                                         type: "GET",
                                                         data: "value=" + selectedValue +
                                                             "&date=" + date +
@@ -627,7 +627,7 @@ include __DIR__ . '/php/fun-opd.php';
                                                 $(document).ready(function() {
                                                     $.ajax({
                                                         url: base_url +
-                                                            "APIs/opd/updateHIVSelection.php",
+                                                            "../APIs/opd/updateHIVSelection.php",
                                                         type: "GET",
                                                         data: "action=get" +
                                                             "&date=" + "<?= $date_opd ?>" +
@@ -679,7 +679,7 @@ include __DIR__ . '/php/fun-opd.php';
                                                 // Function to update Eye screening selection via API.
                                                 function updateEyeSelection(selectedValue, date, client, service) {
                                                     $.ajax({
-                                                        url: base_url + "APIs/opd/updateEyeSelection.php",
+                                                        url: base_url + "../APIs/opd/updateEyeSelection.php",
                                                         type: "GET",
                                                         data: "value=" + selectedValue +
                                                             "&date=" + date +
@@ -701,7 +701,7 @@ include __DIR__ . '/php/fun-opd.php';
                                                 $(document).ready(function() {
                                                     $.ajax({
                                                         url: base_url +
-                                                            "APIs/opd/updateEyeSelection.php",
+                                                            "../APIs/opd/updateEyeSelection.php",
                                                         type: "GET",
                                                         data: "action=get" +
                                                             "&date=" + "<?= $date_opd ?>" +
@@ -762,7 +762,7 @@ include __DIR__ . '/php/fun-opd.php';
                                                 function updateISTSelection(selectedValue, date, client, service,
                                                     comment = "") {
                                                     $.ajax({
-                                                        url: base_url + "APIs/opd/updateISTSelection.php",
+                                                        url: base_url + "../APIs/opd/updateISTSelection.php",
                                                         type: "GET",
                                                         data: {
                                                             value: selectedValue,
@@ -788,7 +788,7 @@ include __DIR__ . '/php/fun-opd.php';
                                                 $(document).ready(function() {
                                                     $.ajax({
                                                         url: base_url +
-                                                            "APIs/opd/updateISTSelection.php",
+                                                            "../APIs/opd/updateISTSelection.php",
                                                         type: "GET",
                                                         data: {
                                                             action: "get",
@@ -843,7 +843,7 @@ include __DIR__ . '/php/fun-opd.php';
                                                 function updateNutritionSelection(selectedValue, date, client,
                                                     service) {
                                                     $.ajax({
-                                                        url: base_url + "APIs/opd/updateNutritionSelection.php",
+                                                        url: base_url + "../APIs/opd/updateNutritionSelection.php",
                                                         type: "GET",
                                                         data: {
                                                             value: selectedValue,
@@ -868,7 +868,7 @@ include __DIR__ . '/php/fun-opd.php';
                                                 $(document).ready(function() {
                                                     $.ajax({
                                                         url: base_url +
-                                                            "APIs/opd/updateNutritionSelection.php",
+                                                            "../APIs/opd/updateNutritionSelection.php",
                                                         type: "GET",
                                                         data: {
                                                             action: "get",
@@ -931,7 +931,7 @@ include __DIR__ . '/php/fun-opd.php';
                                                 function updateNCDsSelection(selectedValue, date, client, service,
                                                     comment = "") {
                                                     $.ajax({
-                                                        url: base_url + "APIs/opd/updateNCDsSelection.php",
+                                                        url: base_url + "../APIs/opd/updateNCDsSelection.php",
                                                         type: "GET",
                                                         data: {
                                                             value: selectedValue,
@@ -957,7 +957,7 @@ include __DIR__ . '/php/fun-opd.php';
                                                 $(document).ready(function() {
                                                     $.ajax({
                                                         url: base_url +
-                                                            "APIs/opd/updateNCDsSelection.php",
+                                                            "../APIs/opd/updateNCDsSelection.php",
                                                         type: "GET",
                                                         data: {
                                                             action: "get",
@@ -1017,7 +1017,7 @@ include __DIR__ . '/php/fun-opd.php';
                                                     service) {
                                                     $.ajax({
                                                         url: base_url +
-                                                            "APIs/opd/updateStatusEnregistrement.php",
+                                                            "../APIs/opd/updateStatusEnregistrement.php",
                                                         type: "GET",
                                                         data: {
                                                             value: selectedValue,
@@ -1042,7 +1042,7 @@ include __DIR__ . '/php/fun-opd.php';
                                                 $(document).ready(function() {
                                                     $.ajax({
                                                         url: base_url +
-                                                            "APIs/opd/updateStatusEnregistrement.php",
+                                                            "../APIs/opd/updateStatusEnregistrement.php",
                                                         type: "GET",
                                                         data: {
                                                             action: "get",
@@ -1090,7 +1090,7 @@ include __DIR__ . '/php/fun-opd.php';
                                                     service) {
                                                     $.ajax({
                                                         url: base_url +
-                                                            "APIs/opd/updateGravidiqueSelection.php",
+                                                            "../APIs/opd/updateGravidiqueSelection.php",
                                                         type: "GET",
                                                         data: "value=" + selectedValue +
                                                             "&date=" + date +
@@ -1113,7 +1113,7 @@ include __DIR__ . '/php/fun-opd.php';
                                                 $(document).ready(function() {
                                                     $.ajax({
                                                         url: base_url +
-                                                            "APIs/opd/updateGravidiqueSelection.php",
+                                                            "../APIs/opd/updateGravidiqueSelection.php",
                                                         type: "GET",
                                                         data: "action=get" +
                                                             "&date=" + "<?= $date_opd ?>" +
@@ -1165,7 +1165,7 @@ include __DIR__ . '/php/fun-opd.php';
                                                     client, service, comment = "") {
                                                     $.ajax({
                                                         url: base_url +
-                                                            "APIs/opd/updateExParasitologiqueSelection.php",
+                                                            "../APIs/opd/updateExParasitologiqueSelection.php",
                                                         type: "GET",
                                                         data: {
                                                             value: selectedValue,
@@ -1190,7 +1190,7 @@ include __DIR__ . '/php/fun-opd.php';
                                                 $(document).ready(function() {
                                                     $.ajax({
                                                         url: base_url +
-                                                            "APIs/opd/updateExParasitologiqueSelection.php",
+                                                            "../APIs/opd/updateExParasitologiqueSelection.php",
                                                         type: "GET",
                                                         data: {
                                                             action: "get",

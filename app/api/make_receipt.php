@@ -217,7 +217,11 @@ try {
   // ================================
   // 4. CALCULATE GLOBAL TOTAL
   // ================================
-  $total_global = $total_not_insured + $tm_amount + $tm_ambulance_amount;
+  if ($insu === 'PRIVE'){
+    $total_global = $total_not_insured + $total_insured + $tm_ambulance_amount;
+  } else {
+    $total_global = $total_not_insured + $tm_amount + $tm_ambulance_amount;
+  }
   $total_global = round($total_global, 2);
 
 

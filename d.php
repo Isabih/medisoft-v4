@@ -276,90 +276,8 @@
 			</div>
 		</div>
 
-		<!-- <div class="col-lg-6">
-	<div class="row">
-	  <div class="col-md-6">
-		<label class="form-label">Tel</label>
-		<input type="text" name="tel" class="form-control">
-	  </div>
-	  <div class="col-md-6">
-		<label class="form-label">District</label>
-		<input type="text" name="district" class="form-control">
-	  </div>
-	  <div class="col-md-6">
-		<label class="form-label">Secteur</label>
-		<input type="text" name="sec" class="form-control">
-	  </div>
-	  <div class="col-md-6">
-		<label class="form-label">Cellule</label>
-		<input type="text" name="cell" class="form-control">
-	  </div>
-	  <div class="col-md-6">
-		<label class="form-label">Village</label>
-		<input type="text" name="village" class="form-control">
-	  </div>
-	  <div class="col-md-6">
-		<label class="form-label">Montant total à payer</label>
-		<input type="text" name="amount" class="form-control" value="<?= $gt ?>" readonly>
-	  </div>
-	  <div class="col-md-6">
-		<label class="form-label">Montant disponible</label>
-		<input type="text" name="dispo" class="form-control" required>
-	  </div>
-	  <div class="col-md-3">
-		<label class="form-label">Date</label>
-		<input type="text" name="date" class="form-control" value="<?= date('Y-m-d') ?>">
-	  </div>
-	</div>
-  </div> -->
-
 	<?php endif; ?>
 
-	<?php
-	// if (!empty($reason)) {
-	// 	echo '<div class="alert alert-danger fw-bold mb-3">';
-	// 	echo 'NB: CANCELED due: ' . htmlspecialchars($reason);
-	// 	echo '</div>';
-	// }
-	
-	// if (isset($_POST['receipt'])) {
-	// 	$_SESSION['cname'] = $cname;
-	// 	$_SESSION['name'] = $name;
-	// 	$_SESSION['tm'] = $tm;
-	// 	$_SESSION['gt'] = $gt;
-	
-	// 	echo '<div class="d-flex align-items-center gap-3 mb-3">';
-	
-	// 	$printUrl = "receipt_copy.php?receipt=" . urlencode($receipt) . "&client_id=" . urlencode($id) . "&cname=" . urlencode($cname);
-	// 	echo '<a href="' . $printUrl . '" onclick="return hs.htmlExpand(this, { objectType: \'iframe\' })" title="Print Receipt">';
-	// 	echo '<img src="img/print-button.png" width="24" height="24" alt="Print">';
-	// 	echo '</a>';
-	
-	// 	if (in_array($_SESSION['acc'], ['accountant']) || in_array($_SESSION['titu'], ['titulaire']) || in_array($_SESSION['adm'], ['admin'])) {
-	// 		echo '<form action="d.php" method="POST" class="m-0">';
-	// 		echo '<input type="hidden" name="creceipt" value="' . htmlspecialchars($receipt) . '">';
-	// 		echo '<input type="hidden" name="gt" value="' . htmlspecialchars($gt) . '">';
-	// 		echo '<input type="hidden" name="cancel" value="1">';
-	// 		echo '<button type="submit" class="btn btn-danger btn-sm">Cancel</button>';
-	// 		echo '</form>';
-	
-	// 		echo '<form action="d.php" method="POST" class="m-0">';
-	// 		echo '<input type="hidden" name="creceipt" value="' . htmlspecialchars($receipt) . '">';
-	// 		echo '<input type="hidden" name="client_id" value="' . htmlspecialchars($id) . '">';
-	// 		echo '<input type="hidden" name="date" value="' . htmlspecialchars($date) . '">';
-	// 		echo '<input type="hidden" name="gt" value="' . htmlspecialchars($gt) . '">';
-	// 		echo '<input type="hidden" name="dette" value="1">';
-	// 		echo '<button type="submit" class="btn btn-warning btn-sm">Register Debt1</button>';
-	// 		echo '</form>';
-	// 	} else {
-	// 		echo '<span class="text-success fs-5 fw-semibold">';
-	// 		echo 'To Cancel a Receipt or to Register a Debt, Ask permission from The Accountant or Titulaire!';
-	// 		echo '</span>';
-	// 	}
-	
-	// 	echo '</div>';
-	// }
-	?>
 
 	<div class="coment p-3 rounded shadow position-absolute"
 		style="left: 183px; top: 6px; max-width: 400px; background: #fff;">
@@ -588,8 +506,8 @@
 			$type = 'debts';
 			$unityp = $reste;
 
-			$c = mysqli_query($link, "INSERT INTO orders (client_id, item, type, unityp, date, period) 
-        VALUES ($client_id, '$item', '$type', $unityp, '$date', '$period')");
+			$c = mysqli_query($link, "INSERT INTO orders (client_id, item, type, unityp, status, date, period) 
+        VALUES ($client_id, '$item', '$type', $unityp, 1, '$date', '$period')");
 
 			if (!$c) {
 				die('Could not insert into orders: ' . mysqli_error($link));
@@ -598,16 +516,24 @@
 			$order_id = mysqli_insert_id($link);
 
 			$b = mysqli_query($link, "INSERT INTO receipts (receipt_id, client_id, order_id, receipt_date, active, deleted) 
-        VALUES ($receipt, $client_id, $order_id, '$date', 3, 3)");
+        VALUES ($receipt, $client_id, $order_id, '$date', 3, 0)");
 
 			if (!$b) {
 				die('Could not insert into receipts: ' . mysqli_error($link));
 			}
 			// Insert paid amount into orders as "Remboursement"
-			$d = mysqli_query($link, "INSERT INTO orders (client_id, item, type, quantity, unityp, date, period)
-				VALUES ($client_id, 'remboursement-dette', 'Remboursement', 1, $dispo, '$date', '$period')");
+			$d = mysqli_query($link, "INSERT INTO orders (client_id, item, type, quantity, unityp, status, date, period)
+				VALUES ($client_id, 'remboursement-dette', 'Remboursement', 1, $dispo, 1, '$date', '$period')");
 			if (!$d) {
 				die('Could not insert remboursement into orders: ' . mysqli_error($link));
+			}
+			$reboursement_order_id = mysqli_insert_id($link);
+
+			// Insert paid amount into receipts as "Remboursement"
+			$e = mysqli_query($link, "INSERT INTO receipts (receipt_id, client_id, order_id, receipt_date, active, deleted)
+				VALUES ($receipt, $client_id, $reboursement_order_id, '$date', 3, 0)");
+			if (!$e) {
+				die('Could not insert remboursement into receipts: ' . mysqli_error($link));
 			}
 
 			echo '<div class="alert alert-success" style="font-size:20px;">Une dette de:<b>' . htmlspecialchars($reste) . '</b> a été éffectué avec succés!</div>';
