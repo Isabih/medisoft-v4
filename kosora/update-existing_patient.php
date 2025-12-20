@@ -140,7 +140,7 @@ $patientsWithTPNIDA = $conn->query($query2)->fetchAll(PDO::FETCH_ASSOC);
     document.getElementById('patientForm').onsubmit = async function(e) {
       e.preventDefault();
       const formData = new FormData(this);
-      const res = await fetch('http://localhost/hie/medisoft/kosora/update_patient.php', {
+      const res = await fetch(base_url + '../kosora/update_patient.php', {
         method: 'POST',
         body: formData
       });
@@ -156,7 +156,7 @@ $patientsWithTPNIDA = $conn->query($query2)->fetchAll(PDO::FETCH_ASSOC);
         return;
       }
 
-      fetch(`http://localhost/hie/medisoft/kosora/generate_upid.php?patientID=${patientID}&nida=${nida}`)
+      fetch(base_url + `../kosora/generate_upid.php?patientID=${patientID}&nida=${nida}`)
         .then(res => res.text()) // first treat it as plain text
         .then(text => {
           console.log('Raw response:', text); // inspect what was returned
@@ -207,7 +207,7 @@ $patientsWithTPNIDA = $conn->query($query2)->fetchAll(PDO::FETCH_ASSOC);
     }
 
     // Initialize AJAX search
-    searchPatients('http://localhost/hie/medisoft/kosora/search_no_upid.php', 'searchNoUpid', 'tableNoUpid');
+    searchPatients(base_url + '../kosora/search_no_upid.php', 'searchNoUpid', 'tableNoUpid');
     liveSearch('searchNoUpid', 'tableNoUpid');
     liveSearch('searchWithTP', 'tableWithTP');
   </script>

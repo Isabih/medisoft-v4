@@ -88,7 +88,7 @@ async function fetchServices() {
 async function fetchPatients(query = "") {
   try {
     const response = await fetch(
-      base_url + `../app/api/get_client_by_any.php?any=${query}`
+      base_url + `app/api/get_client_by_any.php?any=${query}`
     );
     const data = await response.json();
     if (data.status === "success") {
@@ -116,7 +116,7 @@ function showNoPatientsMessage() {
 async function fetchPatientsCode(query = "") {
   try {
     const response = await fetch(
-      base_url + `../app/api/get_client_by_client_id.php?code=${query}`
+      base_url + `app/api/get_client_by_client_id.php?code=${query}`
     );
     const data = await response.json();
     if (data.status === "success") {
@@ -202,7 +202,7 @@ function updatePatient(clientId) {
 async function fetchPatientDetails(patientId) {
   try {
     const response = await fetch(
-      base_url + `../app/api/get_patient_details.php?patient_id=${patientId}`
+      base_url + `app/api/get_patient_details.php?patient_id=${patientId}`
     );
     const text = await response.text(); // Get raw response text
     const data = JSON.parse(text); // Try to parse the raw response into JSON
