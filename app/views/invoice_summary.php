@@ -40,7 +40,7 @@
     document.getElementById('insu').textContent = insu ?? '-';
 
     if (client_id && date && insu) {
-      fetch(base_url + `app/api/make_tot_invoice.php?client_id=${client_id}&date=${date}&insu=${insu}`)
+      fetch(base_url + `../app/api/make_tot_invoice.php?client_id=${client_id}&date=${date}&insu=${insu}`)
         .then(response => response.json())
         .then(data => {
           if (data.status === 'success') {

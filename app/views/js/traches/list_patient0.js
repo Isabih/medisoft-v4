@@ -1,6 +1,6 @@
 // Function to fetch and display patients
 function fetchPatients(query = "") {
-  fetch(`http://localhost/medisoft/app/api/get_client_by_any.php?any=${query}`)
+  fetch(base_url + `../app/api/get_client_by_any.php?any=${query}`)
     .then((response) => response.json())
     .then((data) => {
       if (data.status === "success") {
@@ -18,9 +18,7 @@ function fetchPatients(query = "") {
     .catch((error) => console.error("Error fetching patients:", error));
 }
 function fetchPatientsCode(query = "") {
-  fetch(
-    `http://localhost/medisoft/app/api/get_client_by_client_id.php?code=${query}`
-  )
+  fetch(base_url + `../app/api/get_client_by_client_id.php?code=${query}`)
     .then((response) => response.json())
     .then((data) => {
       if (data.status === "success") {
@@ -96,7 +94,7 @@ $(document).on("change", ".service", function () {
 
   // Send data to the backend via AJAX
   $.ajax({
-    url: "http://localhost/medisoft/app/api/add_service.php",
+    url: base_url + "../app/api/add_service.php",
     type: "POST",
     data: {
       client_id: client_id,

@@ -1,4 +1,3 @@
-
 $(document).ready(function () {
   // $(document).ready(function () {
   var code = $("#code").val(); // Retrieve client ID from hidden input
@@ -33,7 +32,7 @@ $(document).ready(function () {
     try {
       const response = await fetch(
         base_url +
-          `app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}`
+          `../app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}`
       );
 
       const result = await response.json(); // parse once!
@@ -161,7 +160,8 @@ $(document).ready(function () {
 
     $.ajax({
       url:
-        base_url +`../app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
+        base_url +
+        `../app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersConsultTable = $("#ordersConsultTable #consultation-data");
@@ -369,7 +369,7 @@ $(document).ready(function () {
 
     const url =
       base_url +
-      `app/api/order_drugs.php?client_id=${encodeURIComponent(
+      `../app/api/order_drugs.php?client_id=${encodeURIComponent(
         code
       )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(
         service
@@ -517,7 +517,8 @@ $(document).ready(function () {
   function loadConsumOrders(code, date, service) {
     $.ajax({
       url:
-        base_url +`app/api/order_consums.php?client_id=${code}&date=${date}&service=${service}`,
+        base_url +
+        `../app/api/order_consums.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         var ordersConsumTable = $("#ordersConsumTable #consumable-data");
@@ -671,7 +672,7 @@ $(document).ready(function () {
     $.ajax({
       url:
         base_url +
-        `app/api/order_exams.php?client_id=${code}&date=${date}&service=${service}`,
+        `../app/api/order_exams.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersExamTable = $("#ordersExamTable #exam-data");
@@ -844,7 +845,7 @@ $(document).ready(function () {
     $.ajax({
       url:
         base_url +
-        `app/api/lab_results/get_rapid_tests.php?client_id=${code}&date=${date}&service=${service}`,
+        `../app/api/lab_results/get_rapid_tests.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersRapidTable = $("#ordersExamTable #exam-data");
@@ -939,8 +940,6 @@ $(document).ready(function () {
     });
   }
 
-
-
   $("#orderActForm").submit(function (e) {
     e.preventDefault();
     let code = $("#code").val(); // Get value of code input
@@ -969,7 +968,8 @@ $(document).ready(function () {
   function loadActsOrders(code, date, service) {
     $.ajax({
       url:
-        base_url +`../app/api/order_act_medicals.php?client_id=${code}&date=${date}&service=${service}`,
+        base_url +
+        `../app/api/order_act_medicals.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         var ordersActMedicalTable = $(
@@ -1090,7 +1090,7 @@ $(document).ready(function () {
     $.ajax({
       url:
         base_url +
-        `app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`,
+        `../app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersHospTable = $("#ordersHospTable #hosp-data");
@@ -1205,7 +1205,8 @@ $(document).ready(function () {
   function loadAmbOrders(code, date, service) {
     $.ajax({
       url:
-        base_url + `../app/api/order_ambulance.php?client_id=${code}&date=${date}&service=${service}`,
+        base_url +
+        `../app/api/order_ambulance.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersAmbTable = $("#ordersAmbTable #amb-data");
@@ -1315,7 +1316,7 @@ $(document).ready(function () {
 
     const encodedUrl =
       base_url +
-      `app/api/order_diagnostic.php?client_id=${encodeURIComponent(
+      `../app/api/order_diagnostic.php?client_id=${encodeURIComponent(
         code
       )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(
         service
@@ -1324,7 +1325,7 @@ $(document).ready(function () {
     $.ajax({
       url:
         base_url +
-        `app/api/order_diagnostic.php?client_id=${code}&date=${date}&service=${service}`,
+        `../app/api/order_diagnostic.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersDiagTable = $("#ordersDiagTable #diag-data");
@@ -1422,7 +1423,7 @@ $(document).ready(function () {
 
     const encodedUrl =
       base_url +
-      `app/api/order_seconddiagnostic.php?client_id=${encodeURIComponent(
+      `../app/api/order_seconddiagnostic.php?client_id=${encodeURIComponent(
         code
       )}&date=${encodeURIComponent(date)}`;
 
@@ -1534,7 +1535,7 @@ $(document).ready(function () {
 
     const encodedUrl =
       base_url +
-      `app/api/order_reference.php?client_id=${encodeURIComponent(
+      `../app/api/order_reference.php?client_id=${encodeURIComponent(
         code
       )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(
         service
@@ -1543,7 +1544,7 @@ $(document).ready(function () {
     $.ajax({
       url:
         base_url +
-        `app/api/order_reference.php?client_id=${code}&date=${date}&service=${service}`,
+        `../app/api/order_reference.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersReferTable = $("#ordersreferTable #refer-data");

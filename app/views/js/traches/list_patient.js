@@ -7,7 +7,7 @@ let servicesList = [];
 // ✅ Fetch services and store them in servicesList
 async function fetchServices() {
   try {
-    const response = await fetch("http://localhost/medisoft/app/api/get_services.php");
+    const response = await fetch(base_url + "../app/api/get_services.php");
     const data = await response.json();
     if (data.status === "success") {
       servicesList = data.data;
@@ -23,7 +23,9 @@ async function fetchServices() {
 // ✅ Fetch patients by search query
 async function fetchPatients(query = "") {
   try {
-    const response = await fetch(`http://localhost/medisoft/app/api/get_client_by_any.php?any=${query}`);
+    const response = await fetch(
+      base_url + `../app/api/get_client_by_any.php?any=${query}`
+    );
     const data = await response.json();
     if (data.status === "success") {
       displayPatients(data.data);
@@ -38,7 +40,9 @@ async function fetchPatients(query = "") {
 // ✅ Fetch patients by ID
 async function fetchPatientsCode(query = "") {
   try {
-    const response = await fetch(`http://localhost/medisoft/app/api/get_client_by_client_id.php?code=${query}`);
+    const response = await fetch(
+      base_url + `../app/api/get_client_by_client_id.php?code=${query}`
+    );
     const data = await response.json();
     if (data.status === "success") {
       displayPatients(data.data);
@@ -137,7 +141,7 @@ $(document).on("change", ".service", function () {
 
   // Send data to the backend via AJAX
   $.ajax({
-    url: "http://localhost/medisoft/app/api/add_service.php",
+    url: base_url + "../app/api/add_service.php",
     type: "POST",
     data: {
       client_id: client_id,
@@ -181,6 +185,3 @@ document.addEventListener("DOMContentLoaded", function () {
       fetchPatientsCode(this.value.trim());
     });
 });
-
-
-

@@ -105,7 +105,7 @@
 
       // -------- Load Saved Data --------
       function loadSavedData() {
-        fetch(base_url + `app/api/cpn/save_obstrestic.php?client_id=${clientId}`)
+        fetch(base_url + `../app/api/cpn/save_obstrestic.php?client_id=${clientId}`)
           .then(res => res.json())
           .then(data => {
             if (data.success && data.data) {
