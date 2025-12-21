@@ -159,9 +159,7 @@ $(document).ready(function () {
     }
 
     $.ajax({
-      url:
-        base_url +
-        `../app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
+      url: base_url + `../app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersConsultTable = $("#ordersConsultTable #consultation-data");
@@ -491,7 +489,7 @@ $(document).ready(function () {
     const formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url + "app/api/order_consums.php",
+      url: base_url + "../app/api/order_consums.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -585,7 +583,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: base_url + "app/api/order_consums.php",
+            url: base_url + "../app/api/order_consums.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),

@@ -139,9 +139,7 @@ $(document).ready(function () {
       return;
     }
     const catPercent = parseFloat(cat) || 0;
-    const apiUrl =
-      base_url +
-      `../app/api/make_tot_invoice.php?client_id=${encodeURIComponent(
+    const apiUrl =base_url + `../app/api/make_tot_invoice.php?client_id=${encodeURIComponent(
         clientId
       )}&date=${encodeURIComponent(date)}&insu=${encodeURIComponent(
         insurance
@@ -341,8 +339,7 @@ $(document).ready(function () {
     }
 
     $.ajax({
-      url:
-        base_url +`../app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
+      url: base_url + `../app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersConsultTable = $("#ordersConsultTable #consultation-data");
