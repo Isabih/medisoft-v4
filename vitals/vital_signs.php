@@ -128,7 +128,7 @@
       clearTimeout(typingTimer);
       const pid = this.value;
 
-      if (pid.length < 1) {
+      if (pid.length < 3) {
         resetPatient();
         return;
       }
