@@ -173,7 +173,7 @@ function ancDelete(resource, id, cb){
   });
 }
 
-function ancBindForm(formId, resource, extraProvider) {
+function ancBindForm(formId, resource, extraProvider, successCallback) {
   const $form = $('#' + formId);
   // alert(resource + ' form binding initialized.' + (extraProvider ? ' with extraProvider.' : ''));
   $form.on('submit', function(e){
@@ -270,6 +270,15 @@ function ancBindForm(formId, resource, extraProvider) {
       alert('Data saved successfully!');
       $form[0].reset();
       $('.anc-refresh').click(); // convention: any list refresh button
+      
+      // Call success callback if provided
+      if(typeof successCallback === 'function'){
+        try {
+          successCallback(data);
+        } catch (e) {
+          console.error('successCallback error:', e);
+        }
+      }
     });
   });
 }
