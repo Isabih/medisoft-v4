@@ -111,8 +111,8 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
   <script>
-    const API_GET = "http://medisoft.rw/vitals/get_vital_sign.php?client_id=";
-    const API_INSERT = "http://medisoft.rw/vitals/vital_sign_insert.php";
+    const API_GET = "https://medisoft.rw/vitals/get_vital_sign.php?client_id=";
+    const API_INSERT = "https://medisoft.rw/vitals/vital_sign_insert.php";
 
     let typingTimer;
 
