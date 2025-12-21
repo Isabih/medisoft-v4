@@ -28,7 +28,7 @@ class VitalSignOnlineModel
                 status,
                 created_at
             FROM vital_sign_online
-            WHERE patient_id = :patient_id AND vital_value IS NOT NULL
+            WHERE patient_id = :patient_id
             ORDER BY measurement_time DESC
         ";
 
