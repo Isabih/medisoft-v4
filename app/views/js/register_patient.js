@@ -311,7 +311,7 @@ document.getElementById("documentNumber").addEventListener("blur", function () {
   let docNumber = this.value.trim();
   if (!/^\d{16}$/.test(docNumber)) return;
 
-  fetch(`app/views/layouts/search_nid.php?documentNumber=${docNumber}`)
+  fetch(`../app/views/layouts/search_nid.php?documentNumber=${docNumber}`)
     .then((response) => response.json())
     .then((data) => handleFetchedDataFromNID(data))
     .catch((error) => console.error("NID fetch error:", error));
@@ -321,7 +321,7 @@ document.getElementById("documentUPID").addEventListener("blur", function () {
   let upid = this.value.trim();
   if (!/^\d{6}-\d{4}-\d{4}$/.test(upid)) return;
 
-  fetch(`app/views/layouts/search_upi.php?documentUPID=${upid}`)
+  fetch(`../app/views/layouts/search_upi.php?documentUPID=${upid}`)
     .then((response) => response.json())
     .then((data) => handleFetchedDataUPID(data))
     .catch((error) => console.error("UPI fetch error:", error));

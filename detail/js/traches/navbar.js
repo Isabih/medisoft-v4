@@ -50,7 +50,7 @@ $(document).ready(function () {
     let query = $(this).val();
     if (query.length > 1) {
       $.ajax({
-        url: "http://localhost/medisoft/app/api/search_patients.php",
+        url: base_url + "../app/api/search_patients.php",
         method: "GET",
         data: { search: query },
         dataType: "json",
@@ -143,7 +143,7 @@ $(document).ready(function () {
     let today = new Date().toISOString().split("T")[0];
 
     $.ajax({
-      url: "http://localhost/medisoft/app/api/search_patients_complete.php",
+      url: base_url + "../app/api/search_patients_complete.php",
       method: "GET",
       data: { service: serviceId, search: searchQuery },
       dataType: "json",
@@ -228,7 +228,7 @@ $(document).ready(function () {
     let today = new Date().toISOString().split("T")[0];
 
     $.ajax({
-      url: "http://localhost/medisoft/app/api/search_patients_lab_results.php",
+      url: base_url + "../app/api/search_patients_lab_results.php",
       method: "GET",
       data: { service: serviceId, search: searchQuery },
       dataType: "json",

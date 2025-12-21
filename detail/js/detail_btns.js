@@ -13,7 +13,7 @@ document.getElementById("completeBtn").addEventListener("click", () => {
   formData.append("code", code);
   formData.append("date", date);
 
-  fetch(base_url +"app/api/update_complete.php", {
+  fetch(base_url +"../app/api/update_complete.php", {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
@@ -52,7 +52,7 @@ document.getElementById("deleteTmBtn").addEventListener("click", () => {
   formData.append("date", date);
   formData.append("tm_item", tm_item);
 
-  fetch(base_url + "app/api/delete_tm.php", {
+  fetch(base_url + "../app/api/delete_tm.php", {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",

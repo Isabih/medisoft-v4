@@ -1,5 +1,4 @@
 $(document).ready(function () {
-  
   $(document).ready(function () {
     var code = $("#code").val(); // Retrieve client ID from hidden input
     var date = $("#date").val(); // Retrieve date from hidden input
@@ -48,7 +47,8 @@ $(document).ready(function () {
       // alert(`${code} ~~ ${insu} --- ${date}`);
 
       const response = await fetch(
-        base_url +`app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}`
+        base_url +
+          `../app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}`
       );
 
       const result = await response.json();
@@ -121,7 +121,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url +"app/api/order_consults.php",
+      url: base_url + "../app/api/order_consults.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -147,7 +147,9 @@ $(document).ready(function () {
     }
 
     $.ajax({
-      url: base_url +`app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
+      url:
+        base_url +
+        `../app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersConsultTable = $("#ordersConsultTable #consultation-data");
@@ -218,7 +220,7 @@ $(document).ready(function () {
     const formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url +"app/api/order_consums.php",
+      url: base_url + "../app/api/order_consums.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -249,12 +251,18 @@ $(document).ready(function () {
       return;
     }
 
-    const encodedUrl = `http://localhost/medisoft/app/api/order_exams.php?client_id=${encodeURIComponent(
-      code
-    )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
+    const encodedUrl =
+      base_url +
+      `../app/api/order_exams.php?client_id=${encodeURIComponent(
+        code
+      )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(
+        service
+      )}`;
 
     $.ajax({
-      url: base_url +`app/api/order_exams.php?client_id=${code}&date=${date}&service=${service}`,
+      url:
+        base_url +
+        `../app/api/order_exams.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersExamTable = $("#ordersExamTable #exam-data");
@@ -309,7 +317,7 @@ $(document).ready(function () {
     const formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url +"app/api/order_drugs.php",
+      url: base_url + "../app/api/order_drugs.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -331,12 +339,18 @@ $(document).ready(function () {
       return;
     }
 
-    const encodedUrl = `http://localhost/medisoft/app/api/order_drugs.php?client_id=${encodeURIComponent(
-      code
-    )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
+    const encodedUrl =
+      base_url +
+      `../app/api/order_drugs.php?client_id=${encodeURIComponent(
+        code
+      )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(
+        service
+      )}`;
 
     $.ajax({
-      url: base_url +`app/api/order_drugs.php?client_id=${code}&date=${date}&service=${service}`,
+      url:
+        base_url +
+        `../app/api/order_drugs.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersDrugTable = $("#ordersDrugTable #medicines-data");
@@ -418,7 +432,7 @@ $(document).ready(function () {
     const formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url +"app/api/order_consums.php",
+      url: base_url + "../app/api/order_consums.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -445,7 +459,9 @@ $(document).ready(function () {
   });
   function loadConsumOrders(code, date, service) {
     $.ajax({
-      url: base_url +`app/api/order_consums.php?client_id=${code}&date=${date}&service=${service}`,
+      url:
+        base_url +
+        `../app/api/order_consums.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         var ordersConsumTable = $("#ordersConsumTable #consumable-data");
@@ -492,7 +508,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: base_url +"app/api/order_consums.php",
+            url: base_url + "../app/api/order_consums.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -522,7 +538,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url +"app/api/order_act_medicals.php",
+      url: base_url + "../app/api/order_act_medicals.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -540,7 +556,9 @@ $(document).ready(function () {
   });
   function loadActsOrders(code, date, service) {
     $.ajax({
-      url: base_url +`app/api/order_act_medicals.php?client_id=${code}&date=${date}&service=${service}`,
+      url:
+        base_url +
+        `../app/api/order_act_medicals.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         var ordersActMedicalTable = $(
@@ -589,7 +607,7 @@ $(document).ready(function () {
             };
 
             $.ajax({
-              url: base_url +"app/api/order_act_medicals.php",
+              url: base_url + "../app/api/order_act_medicals.php",
               type: "PUT",
               contentType: "application/json",
               data: JSON.stringify(deletePayload),
@@ -629,7 +647,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url +"app/api/order_hospitalized.php",
+      url: base_url + "../app/api/order_hospitalized.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -650,11 +668,15 @@ $(document).ready(function () {
       return;
     }
 
-    const url = base_url +`app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`;
+    const url =
+      base_url +
+      `../app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`;
     console.log("Fetching hospitalized orders from:", url);
 
     $.ajax({
-      url: base_url +`app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`,
+      url:
+        base_url +
+        `../app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         console.log("Hospitalized order response:", response);
@@ -723,7 +745,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url +"app/api/order_ambulance.php",
+      url: base_url + "../app/api/order_ambulance.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -741,7 +763,9 @@ $(document).ready(function () {
   });
   function loadAmbOrders(code, date, service) {
     $.ajax({
-      url: base_url +`app/api/order_ambulance.php?client_id=${code}&date=${date}&service=${service}`,
+      url:
+        base_url +
+        `../app/api/order_ambulance.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersAmbTable = $("#ordersAmbTable #amb-data");
@@ -794,7 +818,7 @@ $(document).ready(function () {
     };
 
     $.ajax({
-      url: base_url +"app/api/order_ambulance.php",
+      url: base_url + "../app/api/order_ambulance.php",
       type: "PUT",
       contentType: "application/json",
       data: JSON.stringify(deletePayload),
@@ -830,7 +854,7 @@ $(document).ready(function () {
     const client_id = $('input[name="client_id"]').val();
     const receipt_date = $('input[name="date"]').val();
     const service = $('input[name="service"]').val();
-  
+
     // If already successful, fetch orders again and print receipt
     if (button.classList.contains("btn-success")) {
       try {
@@ -838,39 +862,39 @@ $(document).ready(function () {
       } catch (err) {
         console.error("Failed to re-fetch orders before print:", err);
       }
-  
+
       // Print the receipt from the iframe
       document.getElementById("receipt-iframe").contentWindow.print();
       return;
     }
-  
+
     button.disabled = true;
     button.innerHTML = "<span>Processing...</span>";
-  
+
     try {
       // Step 1: Insert receipt
-      const response = await fetch(
-        base_url +"app/api/insert_receipt.php",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            client_id: client_id,
-            receipt_date: receipt_date,
-            all: 1,
-          }),
-        }
-      );
-  
+      const response = await fetch(base_url + "../app/api/insert_receipt.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          client_id: client_id,
+          receipt_date: receipt_date,
+          all: 1,
+        }),
+      });
+
       const data = await response.json();
-  
+
       if (data.status === "success") {
         try {
           await fetchOrders(client_id, receipt_date, null); // Fetch updated orders
         } catch (fetchErr) {
-          console.error("Error fetching updated orders after receipt:", fetchErr);
+          console.error(
+            "Error fetching updated orders after receipt:",
+            fetchErr
+          );
         }
-  
+
         button.classList.remove("btn-primary");
         button.classList.add("btn-success");
         button.innerHTML = "<span>PRINT</span>";
@@ -889,20 +913,21 @@ $(document).ready(function () {
       button.disabled = false;
       return;
     }
-  
+
     // Step 2: Fetch TM values and insert orders
     try {
       const tmResponse = await fetch(
-        base_url +`app/api/make_receipt.php?client_id=${client_id}&date=${receipt_date}`
+        base_url +
+          `../app/api/make_receipt.php?client_id=${client_id}&date=${receipt_date}`
       );
       const tmData = await tmResponse.json();
-  
+
       if (tmData.status === "success") {
         const total_tm = parseFloat(tmData.total_tm || 0);
         const tm_ambulance = parseFloat(tmData.tm_ambulance || 0);
         const insutype = tmData.insutype || "RSSB";
         const insertedOrderIds = [];
-  
+
         async function insertTM(unityp, insuType) {
           const tmPayload = {
             client_id: client_id,
@@ -915,33 +940,33 @@ $(document).ready(function () {
             tm_item: `TM-${insuType}`,
             insu: insuType,
           };
-  
+
           const insertResp = await fetch(
-            base_url +"app/api/insert_tm.php",
+            base_url + "../app/api/insert_tm.php",
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(tmPayload),
             }
           );
-  
+
           const insertData = await insertResp.json();
-  
+
           if (insertData.status === "success") {
             insertedOrderIds.push(insertData.order_id);
           } else if (!insertData.message.includes("Duplicate entry")) {
             throw new Error("TM Insert Error: " + insertData.message);
           }
         }
-  
+
         if (total_tm > 0) {
           await insertTM(total_tm, insutype);
         }
-  
+
         if (tm_ambulance > 0) {
           await insertTM(tm_ambulance, insutype);
         }
-  
+
         console.log("Inserted TM order IDs:", insertedOrderIds);
       } else {
         console.error("TM data fetch failed:", tmData.message);
@@ -950,7 +975,6 @@ $(document).ready(function () {
       console.error("Error in TM processing:", error);
     }
   });
-  
 
   // Helper function to safely set text content
   function setText(id, value) {
@@ -977,9 +1001,13 @@ $(document).ready(function () {
     }
 
     // Construct the API URL
-    const apiUrl = base_url +`app/api/make_tot_invoice.php?client_id=${encodeURIComponent(
-      clientId
-    )}&date=${encodeURIComponent(date)}&insu=${encodeURIComponent(insurance)}`;
+    const apiUrl =
+      base_url +
+      `../app/api/make_tot_invoice.php?client_id=${encodeURIComponent(
+        clientId
+      )}&date=${encodeURIComponent(date)}&insu=${encodeURIComponent(
+        insurance
+      )}`;
 
     try {
       // Fetch data from the API
@@ -999,9 +1027,9 @@ $(document).ready(function () {
         // Calculate and display total medical cost (tm)
         if (insurance === "PRIVE") {
           const tm =
-          parseInt(data.total_insured || 0) +
-          parseInt(data.total_ambulance || 0) +
-          parseInt(data.total_not_insured || 0);
+            parseInt(data.total_insured || 0) +
+            parseInt(data.total_ambulance || 0) +
+            parseInt(data.total_not_insured || 0);
           setText("insured", tm);
         } else {
           const tm = parseFloat(data.total_insured || 0).toFixed(2);
@@ -1010,9 +1038,9 @@ $(document).ready(function () {
 
         if (insurance === "PRIVE") {
           const tm =
-          parseInt(data.total_insured || 0) +
-          parseInt(data.total_ambulance || 0) +
-          parseInt(data.total_not_insured || 0);
+            parseInt(data.total_insured || 0) +
+            parseInt(data.total_ambulance || 0) +
+            parseInt(data.total_not_insured || 0);
           setText("tm", tm);
         } else {
           // If insurance is not "prive", calculate tm as total insured - total ambulance
@@ -1022,31 +1050,32 @@ $(document).ready(function () {
 
         // Calculate and display insured ambulance total
         const insuredAmbulance =
-        parseInt(data.total_insured || 0) +
-        parseInt(data.total_ambulance || 0);
+          parseInt(data.total_insured || 0) +
+          parseInt(data.total_ambulance || 0);
         setText("insured_ambulance", insuredAmbulance);
 
         // Calculate and display assurance amount
         if (insurance === "PRIVE") {
           const assurance =
-          parseInt(data.total_insured || 0) +
-          parseInt(data.total_ambulance || 0) +
-          parseInt(data.total_not_insured || 0);
+            parseInt(data.total_insured || 0) +
+            parseInt(data.total_ambulance || 0) +
+            parseInt(data.total_not_insured || 0);
           setText("assurance", assurance);
         } else {
-          const assurance = parseInt(data.total_insured || 0) - parseInt(data.tm || 0);
+          const assurance =
+            parseInt(data.total_insured || 0) - parseInt(data.tm || 0);
           setText("assurance", assurance);
         }
         // Calculate and display TOTAL to be paid amount
         if (insurance === "PRIVE") {
           const to_be_paid =
-          parseInt(data.total_insured || 0) +
-          parseInt(data.total_ambulance || 0) +
-          parseInt(data.total_not_insured || 0);
+            parseInt(data.total_insured || 0) +
+            parseInt(data.total_ambulance || 0) +
+            parseInt(data.total_not_insured || 0);
           setText("to_be_paid", to_be_paid);
         } else {
           const to_be_paid =
-          parseInt(data.total_not_insured || 0) + parseInt(data.tm || 0);
+            parseInt(data.total_not_insured || 0) + parseInt(data.tm || 0);
           setText("to_be_paid", to_be_paid);
         }
       } else {
@@ -1066,137 +1095,135 @@ $(document).ready(function () {
   }
 });
 
-document.addEventListener('DOMContentLoaded', function () {
-  const factureTab = document.getElementById('nav-facture-tab');
-  const payerBtn = document.getElementById('payer-btn');
-  const iframe = document.getElementById('receipt-iframe');
+document.addEventListener("DOMContentLoaded", function () {
+  const factureTab = document.getElementById("nav-facture-tab");
+  const payerBtn = document.getElementById("payer-btn");
+  const iframe = document.getElementById("receipt-iframe");
 
   // Refresh iframe and reset button when tab is shown
-  factureTab.addEventListener('shown.bs.tab', function () {
-      if (iframe) {
-          iframe.src = iframe.src;
-      }
-      if (payerBtn) {
-          payerBtn.disabled = false;
-          payerBtn.classList.remove('btn-success');
-          payerBtn.classList.add('btn-primary');
-          payerBtn.innerHTML = "<span>PAYER</span>";
-      }
+  factureTab.addEventListener("shown.bs.tab", function () {
+    if (iframe) {
+      iframe.src = iframe.src;
+    }
+    if (payerBtn) {
+      payerBtn.disabled = false;
+      payerBtn.classList.remove("btn-success");
+      payerBtn.classList.add("btn-primary");
+      payerBtn.innerHTML = "<span>PAYER</span>";
+    }
   });
 
   // Button click handler
   $("#payer-btn").on("click", async function () {
-      const button = this;
-      const client_id = $('input[name="client_id"]').val();
-      const receipt_date = $('input[name="date"]').val();
-      const service = $('input[name="service"]').val();
+    const button = this;
+    const client_id = $('input[name="client_id"]').val();
+    const receipt_date = $('input[name="date"]').val();
+    const service = $('input[name="service"]').val();
 
-      if (button.classList.contains("btn-success")) {
-          try {
-              document.getElementById("receipt-iframe").contentWindow.print();
-          } catch (err) {
-              console.error("Print failed:", err);
-          }
-          return;
-      }
-
-      button.disabled = true;
-      button.innerHTML = "<span>Processing...</span>";
-
+    if (button.classList.contains("btn-success")) {
       try {
-          const response = await fetch(
-              base_url +"app/api/insert_receipt.php",
-              {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                      client_id: client_id,
-                      receipt_date: receipt_date,
-                      all: 1,
-                  }),
-              }
-          );
-
-          const data = await response.json();
-
-          if (data.status === "success") {
-              try {
-                  await fetchOrders(client_id, receipt_date, null);
-              } catch (fetchErr) {
-                  console.error("Fetch updated orders error:", fetchErr);
-              }
-
-              button.classList.remove("btn-primary");
-              button.classList.add("btn-success");
-              button.innerHTML = "<span>PRINT</span>";
-              button.disabled = false;
-              $("#receipt-iframe").css("border", "2px solid green");
-          } else {
-              alert("Error: " + data.message);
-              button.innerHTML = "<span>PAYER</span>";
-              button.disabled = false;
-              return;
-          }
+        document.getElementById("receipt-iframe").contentWindow.print();
       } catch (err) {
-          console.error("Insert receipt failed:", err);
-          alert("Failed to insert receipt");
-          button.innerHTML = "<span>PAYER</span>";
-          button.disabled = false;
-          return;
+        console.error("Print failed:", err);
       }
+      return;
+    }
 
-      try {
-          const tmResponse = await fetch(
-              base_url +`app/api/make_receipt.php?client_id=${client_id}&date=${receipt_date}`
+    button.disabled = true;
+    button.innerHTML = "<span>Processing...</span>";
+
+    try {
+      const response = await fetch(base_url + "../app/api/insert_receipt.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          client_id: client_id,
+          receipt_date: receipt_date,
+          all: 1,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.status === "success") {
+        try {
+          await fetchOrders(client_id, receipt_date, null);
+        } catch (fetchErr) {
+          console.error("Fetch updated orders error:", fetchErr);
+        }
+
+        button.classList.remove("btn-primary");
+        button.classList.add("btn-success");
+        button.innerHTML = "<span>PRINT</span>";
+        button.disabled = false;
+        $("#receipt-iframe").css("border", "2px solid green");
+      } else {
+        alert("Error: " + data.message);
+        button.innerHTML = "<span>PAYER</span>";
+        button.disabled = false;
+        return;
+      }
+    } catch (err) {
+      console.error("Insert receipt failed:", err);
+      alert("Failed to insert receipt");
+      button.innerHTML = "<span>PAYER</span>";
+      button.disabled = false;
+      return;
+    }
+
+    try {
+      const tmResponse = await fetch(
+        base_url +
+          `../app/api/make_receipt.php?client_id=${client_id}&date=${receipt_date}`
+      );
+      const tmData = await tmResponse.json();
+
+      if (tmData.status === "success") {
+        const total_tm = parseFloat(tmData.total_tm || 0);
+        const tm_ambulance = parseFloat(tmData.tm_ambulance || 0);
+        const insutype = tmData.insutype || "RSSB";
+        const insertedOrderIds = [];
+
+        async function insertTM(unityp, insuType) {
+          const tmPayload = {
+            client_id: client_id,
+            service: service,
+            date: receipt_date,
+            user: "system",
+            quantity: 1,
+            unityp: unityp,
+            type: "TM",
+            tm_item: `TM-${insuType}`,
+            insu: insuType,
+          };
+
+          const insertResp = await fetch(
+            base_url + "../app/api/insert_tm.php",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(tmPayload),
+            }
           );
-          const tmData = await tmResponse.json();
 
-          if (tmData.status === "success") {
-              const total_tm = parseFloat(tmData.total_tm || 0);
-              const tm_ambulance = parseFloat(tmData.tm_ambulance || 0);
-              const insutype = tmData.insutype || "RSSB";
-              const insertedOrderIds = [];
+          const insertData = await insertResp.json();
 
-              async function insertTM(unityp, insuType) {
-                  const tmPayload = {
-                      client_id: client_id,
-                      service: service,
-                      date: receipt_date,
-                      user: "system",
-                      quantity: 1,
-                      unityp: unityp,
-                      type: "TM",
-                      tm_item: `TM-${insuType}`,
-                      insu: insuType,
-                  };
-
-                  const insertResp = await fetch(
-                      base_url +"app/api/insert_tm.php",
-                      {
-                          method: "POST",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify(tmPayload),
-                      }
-                  );
-
-                  const insertData = await insertResp.json();
-
-                  if (insertData.status === "success") {
-                      insertedOrderIds.push(insertData.order_id);
-                  } else if (!insertData.message.includes("Duplicate entry")) {
-                      throw new Error("TM Insert Error: " + insertData.message);
-                  }
-              }
-
-              if (total_tm > 0) await insertTM(total_tm, insutype);
-              if (tm_ambulance > 0) await insertTM(tm_ambulance, insutype);
-
-              console.log("Inserted TM order IDs:", insertedOrderIds);
-          } else {
-              console.error("TM data fetch failed:", tmData.message);
+          if (insertData.status === "success") {
+            insertedOrderIds.push(insertData.order_id);
+          } else if (!insertData.message.includes("Duplicate entry")) {
+            throw new Error("TM Insert Error: " + insertData.message);
           }
-      } catch (error) {
-          console.error("Error in TM processing:", error);
+        }
+
+        if (total_tm > 0) await insertTM(total_tm, insutype);
+        if (tm_ambulance > 0) await insertTM(tm_ambulance, insutype);
+
+        console.log("Inserted TM order IDs:", insertedOrderIds);
+      } else {
+        console.error("TM data fetch failed:", tmData.message);
       }
+    } catch (error) {
+      console.error("Error in TM processing:", error);
+    }
   });
 });

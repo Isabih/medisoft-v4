@@ -4,7 +4,7 @@ $(document).ready(function () {
     let today = new Date().toISOString().split("T")[0];
 
     $.ajax({
-      url: "http://localhost/medisoft/app/api/search_patients_complete.php",
+      url: base_url + "../app/api/search_patients_complete.php",
       method: "GET",
       data: { service: serviceId, search: query },
       dataType: "json",

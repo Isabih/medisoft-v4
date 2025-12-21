@@ -22,8 +22,7 @@ class AncUploadModel
      */
     public function getPendingRecords(): array
     {
-        $sql = "
-            SELECT 
+        $sql = "SELECT 
                 apd.patient_id,
                 apd.partner_name,
                 p.beneficiary,
@@ -70,8 +69,7 @@ class AncUploadModel
      */
     public function markAsUploaded(int $patient_id): bool
     {
-        $sql = "
-            UPDATE anc_patient_details
+        $sql = "UPDATE anc_patient_details
             SET uploaded = 1
             WHERE patient_id = :id
                OR partner_name = :id
