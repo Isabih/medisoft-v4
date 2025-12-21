@@ -124,7 +124,7 @@
     let typingTimer;
 
     /* ================= PATIENT LOOKUP ================= */
-    document.getElementById("patient_id").addEventListener("input", function () {
+    document.getElementById("patient_id").addEventListener("input", function() {
       clearTimeout(typingTimer);
       const pid = this.value;
 
@@ -145,9 +145,9 @@
             return;
           }
 
-          beneficiary.value = data.data.length > 0
-            ? data.data[0].beneficiary || ""
-            : "";
+          beneficiary.value = data.data.length > 0 ?
+            data.data[0].beneficiary || "" :
+            "";
 
           vitalFields.disabled = false;
           loadVitals(pid);
@@ -183,7 +183,7 @@
     }
 
     /* ================= INSERT ================= */
-    vitalForm.addEventListener("submit", function (e) {
+    vitalForm.addEventListener("submit", function(e) {
       e.preventDefault();
 
       const payload = {
@@ -196,13 +196,13 @@
       };
 
       fetch(API_INSERT, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Basic emFraGVhbHRoOlpha2hlYWx0aF8yMDI2"
-        },
-        body: JSON.stringify(payload)
-      })
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Basic emFraGVhbHRoOlpha2hlYWx0aF8yMDI2"
+          },
+          body: JSON.stringify(payload)
+        })
         .then(res => res.json())
         .then(r => {
           if (r.status === "success") {
@@ -287,11 +287,11 @@
       if (!confirm("Delete this vital?")) return;
 
       fetch("https://medisoft.rw/vitals/delete_vital.php?id=" + id, {
-        method: "DELETE",
-        headers: {
-          "Authorization": "Basic emFraGVhbHRoOlpha2hlYWx0aF8yMDI2"
-        }
-      })
+          method: "DELETE",
+          headers: {
+            "Authorization": "Basic emFraGVhbHRoOlpha2hlYWx0aF8yMDI2"
+          }
+        })
         .then(res => res.json())
         .then(r => {
           if (r.status === "success") {
