@@ -36,7 +36,7 @@ foreach ($required as $field) {
 }
 
 /* ---------------- CONNECTION ---------------- */
-$db = (new Database())->connect();
+$db = (new OnlineDatabase())->connect();
 
 /* ---------------- CONSTANTS ---------------- */
 $fosaid = $data['fosaid'] ?? '0025';

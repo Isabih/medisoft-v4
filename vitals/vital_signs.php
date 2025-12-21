@@ -1,3 +1,7 @@
+<?php
+include __DIR__ . '/../link_base_url.php';
+
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -32,6 +36,9 @@
       background: #f0f6ff;
     }
   </style>
+  <script>
+    const base_url = "<?= BASE_URL ?>";
+  </script>
 </head>
 
 <body>
@@ -118,8 +125,8 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
   <script>
-    const API_GET = "https://medisoft.rw/app/api/zakhealth/display_vital_sign_online.php?patient_id=";
-    const API_INSERT = "https://medisoft.rw/vitals/vital_sign_insert.php";
+    const API_GET = base_url + "../app/api/zakhealth/display_vital_sign_online.php?patient_id=";
+    const API_INSERT = base_url + "../vitals/vital_sign_insert.php";
 
     let typingTimer;
 
@@ -128,7 +135,7 @@
       clearTimeout(typingTimer);
       const pid = this.value;
 
-      if (pid.length < 3) {
+      if (!pid) {
         resetPatient();
         return;
       }
@@ -138,22 +145,31 @@
 
     function fetchPatient(pid) {
       fetch(API_GET + pid)
-        .then(res => res.json())
+        .then(res => {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
         .then(data => {
           if (data.status !== "success") {
             resetPatient();
             return;
           }
 
-          beneficiary.value = data.data.length > 0 ?
+          beneficiary.value = data.data.length ?
             data.data[0].beneficiary || "" :
             "";
 
           vitalFields.disabled = false;
-          loadVitals(pid);
+
+          // ✅ render directly
+          renderVitals(data.data);
         })
-        .catch(resetPatient);
+        .catch(err => {
+          console.error("Fetch failed:", err);
+          resetPatient();
+        });
     }
+
 
     function resetPatient() {
       beneficiary.value = "";
@@ -216,67 +232,56 @@
     });
 
     /* ================= LOAD VITALS ================= */
-    function loadVitals(pid) {
+    function renderVitals(vitals) {
       const box = document.getElementById("vitalCards");
       const loader = document.getElementById("vitalLoader");
 
+      loader.classList.add("d-none");
       box.innerHTML = "";
-      loader.classList.remove("d-none");
 
-      fetch(API_GET + pid)
-        .then(res => res.json())
-        .then(data => {
-          loader.classList.add("d-none");
+      if (!vitals || vitals.length === 0) {
+        box.innerHTML = "<p class='text-muted'>No vitals recorded.</p>";
+        return;
+      }
 
-          if (!data.data || data.data.length === 0) {
-            box.innerHTML = "<p class='text-muted'>No vitals recorded.</p>";
-            return;
-          }
+      const grouped = {};
 
-          const grouped = {};
-          data.data.forEach(v => {
-            const d = v.measurement_time.split(" ")[0];
-            if (!grouped[d]) grouped[d] = [];
-            grouped[d].push(v);
-          });
+      vitals.forEach(v => {
+        const dateTime = v.measurement_time ?? "";
+        const d = dateTime ? dateTime.split(" ")[0] : "Unknown date";
 
-          let isFirst = true;
+        if (!grouped[d]) grouped[d] = [];
+        grouped[d].push(v);
+      });
 
-          Object.keys(grouped).forEach(date => {
-            box.innerHTML += `<h6 class="text-secondary mt-3">${date}</h6>`;
+      let isFirst = true;
 
-            grouped[date].forEach(v => {
-              const badge = v.status == 2 ? "badge-warning" : "badge-normal";
-              const text = v.status == 2 ? "NEEDS ATTENTION" : "NORMAL";
-              const latest = isFirst ? "latest-vital" : "";
-              isFirst = false;
+      Object.keys(grouped).forEach(date => {
+        box.innerHTML += `<h6 class="text-secondary mt-3">${date}</h6>`;
 
-              box.innerHTML += `
-                <div class="card vital-card ${latest}">
-                  <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                      <h6 class="mb-1">${v.vital_name}</h6>
-                      <h4 class="fw-bold">${v.vital_value}</h4>
-                      <small class="text-muted">${v.measurement_time}</small>
-                    </div>
-                    <div class="text-end">
-                      <span class="badge ${badge} mb-2">${text}</span><br>
-                      <button class="btn btn-sm btn-outline-primary me-1"
-                        onclick="editVital(${v.id})">Edit</button>
-                      <button class="btn btn-sm btn-outline-danger"
-                        onclick="deleteVital(${v.id})">Delete</button>
-                    </div>
-                  </div>
-                </div>
-              `;
-            });
-          });
-        })
-        .catch(() => {
-          loader.classList.add("d-none");
-          box.innerHTML = "<p class='text-danger'>Failed to load vitals.</p>";
+        grouped[date].forEach(v => {
+          const badge = v.status == 2 ? "badge-warning" : "badge-normal";
+          const text = v.status == 2 ? "NEEDS ATTENTION" : "NORMAL";
+          const latest = isFirst ? "latest-vital" : "";
+          isFirst = false;
+
+          box.innerHTML += `
+        <div class="card vital-card ${latest}">
+          <div class="card-body d-flex justify-content-between align-items-center">
+            <div>
+              <h6 class="mb-1">${v.vital_name}</h6>
+              <h4 class="fw-bold">${v.vital_value ?? "N/A"}</h4>
+              <small class="text-muted">${v.measurement_time ?? "N/A"}</small>
+            </div>
+            <span class="badge ${badge}">${text}</span>
+          </div>
+        </div>
+      `;
         });
+      });
     }
+
+
 
     /* ================= ACTIONS ================= */
     function editVital(id) {
