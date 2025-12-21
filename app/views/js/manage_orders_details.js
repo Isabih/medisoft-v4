@@ -342,8 +342,7 @@ $(document).ready(function () {
 
     $.ajax({
       url:
-        base_url +
-        `../app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
+        base_url +`../app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersConsultTable = $("#ordersConsultTable #consultation-data");
