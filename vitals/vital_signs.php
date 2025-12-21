@@ -26,6 +26,11 @@
     .badge-warning {
       background: #dc3545;
     }
+
+    .latest-vital {
+      border-left: 6px solid #0d6efd;
+      background: #f0f6ff;
+    }
   </style>
 </head>
 
@@ -52,11 +57,6 @@
             <div class="col-md-4">
               <label class="form-label">Beneficiary</label>
               <input type="text" id="beneficiary" class="form-control" readonly>
-            </div>
-
-            <div class="col-md-5">
-              <label class="form-label">Full Name</label>
-              <input type="text" id="full_name" class="form-control" readonly>
             </div>
           </div>
 
@@ -102,22 +102,29 @@
       </div>
     </div>
 
-    <!-- ================= VITAL CARDS ================= -->
+    <!-- ================= VITALS ================= -->
     <h5 class="mb-3">Recorded Vitals</h5>
+
+    <div id="vitalLoader" class="text-center my-3 d-none">
+      <div class="spinner-border text-primary"></div>
+      <p class="mt-2 text-muted">Loading vitals...</p>
+    </div>
+
     <div id="vitalCards"></div>
 
   </div>
 
+  <!-- Bootstrap -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
   <script>
-    const API_GET = "https://medisoft.rw/vitals/get_vital_sign.php?client_id=";
+    const API_GET = "https://medisoft.rw/app/api/zakhealth/display_vital_sign_online.php?patient_id=";
     const API_INSERT = "https://medisoft.rw/vitals/vital_sign_insert.php";
 
     let typingTimer;
 
-    /* ================= LIVE PATIENT LOOKUP ================= */
-    document.getElementById("patient_id").addEventListener("input", function() {
+    /* ================= PATIENT LOOKUP ================= */
+    document.getElementById("patient_id").addEventListener("input", function () {
       clearTimeout(typingTimer);
       const pid = this.value;
 
@@ -133,14 +140,14 @@
       fetch(API_GET + pid)
         .then(res => res.json())
         .then(data => {
-          if (data.status !== "success" || !data.patient) {
+          if (data.status !== "success") {
             resetPatient();
             return;
           }
 
-          const p = data.patient;
-          beneficiary.value = p.beneficiary || "";
-          full_name.value = ((p.family_name || "") + " " + (p.given_name || "")).trim();
+          beneficiary.value = data.data.length > 0
+            ? data.data[0].beneficiary || ""
+            : "";
 
           vitalFields.disabled = false;
           loadVitals(pid);
@@ -150,7 +157,6 @@
 
     function resetPatient() {
       beneficiary.value = "";
-      full_name.value = "";
       vitalFields.disabled = true;
       document.getElementById("vitalCards").innerHTML = "";
     }
@@ -160,24 +166,24 @@
     vital_value.addEventListener("input", autoStatus);
 
     function autoStatus() {
-      let status = 1;
-      let text = "NORMAL";
+      let s = 1;
+      let t = "NORMAL";
 
       const v = vital_name.value;
       const val = parseFloat(vital_value.value);
 
-      if (v === "Heart Rate" && val > 100) status = 2;
-      if (v === "Temperature" && val >= 38) status = 2;
-      if (v === "Respiration Rate" && val > 20) status = 2;
+      if (v === "Heart Rate" && val > 100) s = 2;
+      if (v === "Temperature" && val >= 38) s = 2;
+      if (v === "Respiration Rate" && val > 20) s = 2;
 
-      if (status === 2) text = "NEEDS ATTENTION";
+      if (s === 2) t = "NEEDS ATTENTION";
 
-      status_text.value = text;
-      status.value = status;
+      status.value = s;
+      status_text.value = t;
     }
 
     /* ================= INSERT ================= */
-    vitalForm.addEventListener("submit", function(e) {
+    vitalForm.addEventListener("submit", function (e) {
       e.preventDefault();
 
       const payload = {
@@ -190,13 +196,13 @@
       };
 
       fetch(API_INSERT, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": "Basic emFraGVhbHRoOlpha2hlYWx0aF8yMDI2"
-          },
-          body: JSON.stringify(payload)
-        })
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Basic emFraGVhbHRoOlpha2hlYWx0aF8yMDI2"
+        },
+        body: JSON.stringify(payload)
+      })
         .then(res => res.json())
         .then(r => {
           if (r.status === "success") {
@@ -211,34 +217,88 @@
 
     /* ================= LOAD VITALS ================= */
     function loadVitals(pid) {
+      const box = document.getElementById("vitalCards");
+      const loader = document.getElementById("vitalLoader");
+
+      box.innerHTML = "";
+      loader.classList.remove("d-none");
+
       fetch(API_GET + pid)
         .then(res => res.json())
         .then(data => {
-          const box = document.getElementById("vitalCards");
-          box.innerHTML = "";
+          loader.classList.add("d-none");
 
           if (!data.data || data.data.length === 0) {
             box.innerHTML = "<p class='text-muted'>No vitals recorded.</p>";
             return;
           }
 
+          const grouped = {};
           data.data.forEach(v => {
-            const badge = v.status == 2 ? "badge-warning" : "badge-normal";
-            const text = v.status == 2 ? "NEEDS ATTENTION" : "NORMAL";
-
-            box.innerHTML += `
-                    <div class="card vital-card">
-                        <div class="card-body d-flex justify-content-between align-items-center">
-                            <div>
-                                <h6 class="mb-1">${v.vital_name}</h6>
-                                <h4 class="fw-bold">${v.vital_value}</h4>
-                                <small class="text-muted">${v.measurement_time}</small>
-                            </div>
-                            <span class="badge ${badge} px-3 py-2">${text}</span>
-                        </div>
-                    </div>
-                `;
+            const d = v.measurement_time.split(" ")[0];
+            if (!grouped[d]) grouped[d] = [];
+            grouped[d].push(v);
           });
+
+          let isFirst = true;
+
+          Object.keys(grouped).forEach(date => {
+            box.innerHTML += `<h6 class="text-secondary mt-3">${date}</h6>`;
+
+            grouped[date].forEach(v => {
+              const badge = v.status == 2 ? "badge-warning" : "badge-normal";
+              const text = v.status == 2 ? "NEEDS ATTENTION" : "NORMAL";
+              const latest = isFirst ? "latest-vital" : "";
+              isFirst = false;
+
+              box.innerHTML += `
+                <div class="card vital-card ${latest}">
+                  <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                      <h6 class="mb-1">${v.vital_name}</h6>
+                      <h4 class="fw-bold">${v.vital_value}</h4>
+                      <small class="text-muted">${v.measurement_time}</small>
+                    </div>
+                    <div class="text-end">
+                      <span class="badge ${badge} mb-2">${text}</span><br>
+                      <button class="btn btn-sm btn-outline-primary me-1"
+                        onclick="editVital(${v.id})">Edit</button>
+                      <button class="btn btn-sm btn-outline-danger"
+                        onclick="deleteVital(${v.id})">Delete</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            });
+          });
+        })
+        .catch(() => {
+          loader.classList.add("d-none");
+          box.innerHTML = "<p class='text-danger'>Failed to load vitals.</p>";
+        });
+    }
+
+    /* ================= ACTIONS ================= */
+    function editVital(id) {
+      alert("Edit Vital ID: " + id + " (API ready)");
+    }
+
+    function deleteVital(id) {
+      if (!confirm("Delete this vital?")) return;
+
+      fetch("https://medisoft.rw/vitals/delete_vital.php?id=" + id, {
+        method: "DELETE",
+        headers: {
+          "Authorization": "Basic emFraGVhbHRoOlpha2hlYWx0aF8yMDI2"
+        }
+      })
+        .then(res => res.json())
+        .then(r => {
+          if (r.status === "success") {
+            loadVitals(patient_id.value);
+          } else {
+            alert("Delete failed");
+          }
         });
     }
   </script>
