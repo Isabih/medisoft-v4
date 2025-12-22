@@ -241,270 +241,252 @@ $show_report = $_SERVER['REQUEST_METHOD'] === 'POST';
 
            
 
-// Set default dates
-$today = date('Y-m-d');
-$p1 = $_POST['p1'] ?? $today;
-$p2 = $_POST['p2'] ?? $today;
 
-// Query distinct clients and dates
-$query1 = "SELECT DISTINCT client_id, date 
-           FROM ncds 
-           WHERE date BETWEEN '$p1' AND '$p2'
-           ORDER BY date ASC";
 
-$result1 = mysqli_query($link, $query1);
 
-if (!$result1) {
-    die('Query1 failed: ' . mysqli_error($link));
-}
+            $query1 = "SELECT DISTINCT client_id,date FROM ncds WHERE date BETWEEN '$p1' AND '$p2' ORDER BY date ASC";
+            $result1 = mysqli_query($link, $query1);
+            while ($row1 = mysqli_fetch_array($result1)) {
+                $code = $row1['client_id'];
+                $date = $row1['date'];
+                $code = $row1['client_id'];
+                // $date = $row1['date'];
+                // $jour = $row1['journalier'];
+                // $mensuel = $row1['mensuel'];
+                $query2 = "SELECT * FROM patients WHERE patient_id=$code  ";
+                $result2 = mysqli_query($link, $query2);
+                $diagnostic = "SELECT vitael_id, value FROM ncds 
+               WHERE client_id = $code 
+               AND date BETWEEN '$p1' AND '$p2'";
+                $results1 = mysqli_query($link, $diagnostic);
 
-// Loop through clients
-while ($row1 = mysqli_fetch_assoc($result1)) {
-    $code = (int)$row1['client_id'];
-    $date = $row1['date'];
+                if (!$results1) {
+                    die('Could not get data: ' . mysqli_error($link));
+                }
 
-    // Initialize variables
-    $diagnostics = [];
-    $poids = null;
-    $height = null;
-    $plaint = null;
+                $diagnostics = []; // store all matching diagnoses
 
-    // Query diagnostics/NCDs for this client and date
-    $diagnostic_query = "SELECT n.vitael_id, v.vitael AS vitael_name, n.value
-                         FROM ncds n
-                         JOIN vitael_sign v ON v.id = n.vitael_id
-                         WHERE n.client_id = $code
-                           AND n.date = '$date'";
-
-    $results1 = mysqli_query($link, $diagnostic_query);
-
-    if ($results1 && mysqli_num_rows($results1) > 0) {
-        while ($rows1 = mysqli_fetch_assoc($results1)) {
-            $vitael_id = $rows1['vitael_id'];
-            $value = $rows1['value'];
-
-            switch ($vitael_id) {
-                case 19: // Diagnostics
-                    $diagnostics_map = [
-                        1 => 'Asthma',
-                        2 => 'Diabetes',
-                        3 => 'Heart Failure',
-                        4 => 'Hypertension'
-                    ];
-                    if (isset($diagnostics_map[$value])) {
-                        $diagnostics[] = $diagnostics_map[$value];
+                while ($rows1 = mysqli_fetch_assoc($results1)) {
+                    $vitael_id = $rows1['vitael_id'];
+                    $value = $rows1['value'];
+                    if ($rows1['vitael_id'] == 19) {
+                        switch ($rows1['value']) {
+                            case 1:
+                                $diagnostics[] = 'Asthma';
+                                break;
+                            case 2:
+                                $diagnostics[] = 'Diabetes';
+                                break;
+                            case 3:
+                                $diagnostics[] = 'Heart Failure';
+                                break;
+                            case 4:
+                                $diagnostics[] = 'Hypertension';
+                                break;
+                        }
                     }
-                    break;
-
-                case 3: // Weight
-                    $poids = $value;
-                    break;
-
-                case 2: // Height
-                    $height = $value;
-                    break;
-
-                case 18: // Plainte
-                    $plainte_id = (int)$value;
+                    // add condition checking vitael_id 3 to get it's value
+                    if ($vitael_id == 3) {
+                        $poids = $value;
+                    } 
+                    if ($vitael_id == 2) {
+                        $height = $value;
+                    } 
+                    if ($vitael_id == 18) {
+                    $plainte_id = (int) $value; 
                     $get_plaintes = "SELECT plainte FROM plaintes WHERE id = $plainte_id";
                     $result_plaintes = mysqli_query($link, $get_plaintes);
 
                     if ($result_plaintes && mysqli_num_rows($result_plaintes) > 0) {
                         $row_plaintes = mysqli_fetch_assoc($result_plaintes);
                         $plaint = $row_plaintes['plainte'];
+
                     } else {
-                        $plaint = null;
+                        echo '<span style="color:gray;">Plainte not found (ID: ' . $plainte_id . ')</span><br>';
                     }
-                    break;
-            }
-        }
-    }
+                }
 
-    // Fetch client details
-    $query2 = "SELECT * FROM clients WHERE client_id = $code";
-    $result2 = mysqli_query($link, $query2);
+                }
 
-    if ($result2 && mysqli_num_rows($result2) > 0) {
-        while ($row2 = mysqli_fetch_assoc($result2)) {
-            $i++;
-            $k++;
-            $agedate = $row2['age'];
-            $sex = $row2['sex'];
-            $chef = $row2['chef'];
-           $district_id = intval($row2['district']);
-        $sector_id   = intval($row2['section']);
-         $cell_id     = intval($row2['cellule']);
-         $village_id  = intval($row2['village']); 
-
-         
-            $insur = $row2['insurance'];
-            $insur_code = $row2['insurance_code'];
-            $bene = $row2['beneficiary'];
-            $hd = $row2['department_aff'];
-
-            // Calculate age
-            $today_ts = strtotime($today);
-            $age_ts = strtotime($agedate);
-            $years = $age_ts ? round(($today_ts - $age_ts) / (60 * 60 * 24 * 365), 0) : null;
-            $months = $age_ts ? round(($today_ts - $age_ts) / (60 * 60 * 24 * 30), 0) : null;
-            $days = $age_ts ? round(($today_ts - $age_ts) / (60 * 60 * 24), 0) : null;
-        }
-    }
-
-    // Now you can safely use $diagnostics, $poids, $height, $plaint, $years, $months, etc.
-}
+                while ($row2 = mysqli_fetch_array($result2)) {
+                    $i++;
+                    $k++;
+                    $agedate = $row2['age'];
+                    $sex = $row2['sex'];
+                    $chef = $row2['chef'];
+                    $district = $row2['district'];
+                    $sector = $row2['section'];
+                    $cellule = $row2['cellule'];
+                    $village=$row2['village'];
+                    $insur = $row2['insurance'];
+                    $insur_code = $row2['insurance_code'];
+                    $bene = $row2['beneficiary'];
+                    $hd = $row2['department_aff'];
+                    $today = date('Y-m-d');
+                    $age = strtotime($agedate);
+                    $years = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24 / 30 / 12, 0);
+                    $months = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24 / 30, 0);
+                    $days = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24, 0);
 
                     // i need to get 
                     //==============================
                     // recto
                     //==============================
-                // Make sure $date is set and not empty
-if (!empty($date)) {
+                    $select  = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date BETWEEN '$p1' AND '$p2' AND indicator_id=1";
 
-    $select = "SELECT * FROM evaluations_old 
-               WHERE client_id='$code' 
-                 AND date='$date' 
-                 AND indicator_id=4";
+                    $retval_select = mysqli_query($link, $select);
+                    if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
+                        $chw = '<span style="font-family:zapfdingbats;">3</span>';
+                    } else {
+                        $chw = '';
+                    }
 
-    $retval_select = mysqli_query($link, $select);
+                    //====================NC/AC========================
+                    $select  = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date BETWEEN '$p1' AND '$p2' AND indicator_id IN (2,3)";
+                    $retval_select = mysqli_query($link, $select);
+                    while ($qry_ret = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
+                        $nc_ac = $qry_ret['indicator_id'];
+                        if ($nc_ac == 2) {
+                            $nc_ac = 'NC';
+                        } else {
+                            $nc_ac = 'AC';
+                        }
+                    }
 
-    if (!$retval_select) {
-        die('Query failed: ' . mysqli_error($link));
-    }
+                    //=========Statut d'enregistrement=============
+                    $select = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id=4";
+                    $retval_select = mysqli_query($link, $select);
+                    if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
+                        while ($rowfac1 = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
+                            $cas = $rowfac1['indicator_id'];
+                            $Statut = '1<br>';
+                        }
+                    } else {
+                        $Statut = '';
+                    }
+                    $select = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id=5";
+                    $retval_select = mysqli_query($link, $select);
+                    if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
+                        while ($rowfac1 = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
+                            $cas = $rowfac1['indicator_id'];
+                            $Statut = '2<br>';
+                        }
+                    } else {
+                        if ($Statut != '') {
+                            $Statut = $Statut;
+                        } else {
+                            $Statut = '';
+                        }
+                    }
 
-    $Statut = '';
-    if (mysqli_num_rows($retval_select) > 0) {
-        while ($rowfac1 = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
-            $cas = $rowfac1['indicator_id'];
-            $Statut = '1<br>';
-        }
-    }
-
-} else {
-    // fallback if date is empty
-    $Statut = '';
-}
-// Only run if $code and $date are set and $date is not empty
-if (!empty($code) && !empty($date)) {
-
-    $Statut = ''; // initialize
-
-    // Loop through indicator IDs 4,5,6
-    foreach ([4 => '1<br>', 5 => '2<br>', 6 => '3<br>'] as $indicator => $status) {
-        $select = "SELECT * FROM evaluations_old 
-                   WHERE client_id='$code' 
-                     AND date='$date' 
-                     AND indicator_id=$indicator";
-
-        $retval_select = mysqli_query($link, $select);
-
-        if (!$retval_select) {
-            die('Query failed: ' . mysqli_error($link));
-        }
-
-        if (mysqli_num_rows($retval_select) > 0) {
-            // If multiple rows, you can just take the first
-            $rowfac1 = mysqli_fetch_assoc($retval_select);
-            $Statut .= $status;
-        }
-    }
-
-} else {
-    $Statut = ''; // fallback if date or code is missing
-}
-
- //===================================================
-// Age categories
-$mois11 = ($months >= 0 && $months <= 11) ? $years : '';
-$years1_4 = ($years >= 1 && $years <= 4) ? $years : '';
-$years5_9 = ($years >= 5 && $years <= 9) ? $years : '';
-$years10_14 = ($years >= 10 && $years <= 14) ? $years : '';
-$years15_19 = ($years >= 15 && $years <= 19) ? $years : '';
-$years20_24 = ($years >= 20 && $years <= 24) ? $years : '';
-$years25_29 = ($years >= 25 && $years <= 29) ? $years : '';
-$years30_34 = ($years >= 30 && $years <= 34) ? $years : '';
-$years35_49 = ($years >= 35 && $years <= 49) ? $years : '';
-$years50_70 = ($years >= 50 && $years <= 70) ? $years : '';
-$years70 = ($years >= 70) ? $years : '';
-
-//===================================================
-// Fetch "Poids" safely
-$kg = '';
-if (!empty($date) && !empty($code)) {
-    $fact = "SELECT value FROM evaluations_old WHERE indicator_id=7 AND evaluations_old.date='$date' AND client_id=$code";
-    $retfac1 = mysqli_query($link, $fact);
-
-    if ($retfac1) {
-        $roc1 = mysqli_fetch_assoc($retfac1);
-        $kg = $roc1['value'] ?? '';
-    } else {
-        // Optional: debug message
-        // echo "Query error (Poids): " . mysqli_error($link);
-        $kg = '';
-    }
-}
-
-//===================================================
-// Fetch "Taille" safely
-$taille = '';
-if (!empty($date) && !empty($code)) {
-    $fact = "SELECT value FROM evaluations_old WHERE indicator_id=8 AND evaluations_old.date='$date' AND client_id=$code";
-    $retfac1 = mysqli_query($link, $fact);
-
-    if ($retfac1) {
-        $roc1 = mysqli_fetch_assoc($retfac1);
-        $taille = $roc1['value'] ?? '';
-    } else {
-        // Optional: debug message
-        // echo "Query error (Taille): " . mysqli_error($link);
-        $taille = '';
-    }
-}
-
+                    $select = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id=6";
+                    $retval_select = mysqli_query($link, $select);
+                    if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
+                        while ($rowfac1 = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
+                            $cas = $rowfac1['indicator_id'];
+                            $Statut = '3<br>';
+                        }
+                    } else {
+                        if ($Statut != '') {
+                            $Statut = $Statut;
+                        } else {
+                            $Statut = '';
+                        }
+                    }
+                    //===================================================
+                    if ($months >= 0  && $months <= 11) {
+                        $mois11 = $years;
+                    } else {
+                        $mois11 = '';
+                    }
+                    //===================================================
+                    if ($years >= 1  && $years <= 4) {
+                        $years1_4 = $years;
+                    } else {
+                        $years1_4 = '';
+                    }
+                    //===================================================
+                    if ($years >= 5  && $years <= 9) {
+                        $years5_9 = $years;
+                    } else {
+                        $years5_9 = '';
+                    }
+                    //===================================================
+                    if ($years >= 10  && $years <= 14) {
+                        $years10_14 = $years;
+                    } else {
+                        $years10_14 = '';
+                    }
+                    //===================================================
+                    if ($years >= 15  && $years <= 19) {
+                        $years15_19 = $years;
+                    } else {
+                        $years15_19 = '';
+                    }
+                    //===================================================
+                    if ($years >= 20  && $years <= 24) {
+                        $years20_24 = $years;
+                    } else {
+                        $years20_24 = '';
+                    }
+                    //===================================================
+                    if ($years >= 25  && $years <= 29) {
+                        $years25_29 = $years;
+                    } else {
+                        $years25_29 = '';
+                    }
+                    //===================================================
+                    if ($years >= 30  && $years <= 34) {
+                        $years30_34 = $years;
+                    } else {
+                        $years30_34 = '';
+                    }
+                    //===================================================
+                    if ($years >= 35  && $years <= 49) {
+                        $years35_49 = $years;
+                    } else {
+                        $years35_49 = '';
+                    }
+                    //===================================================
+                    if ($years >= 50  && $years <= 70) {
+                        $years50_70 = $years;
+                    } else {
+                        $years50_70 = '';
+                    }
+                    //===================================================
+                    if ($years >= 70) {
+                        $years70 = $years;
+                    } else {
+                        $years70 = '';
+                    }
+                    //===================================================
+                    $fact = "SELECT value FROM evaluations_old WHERE indicator_id=7 AND evaluations_old.date='$date' AND client_id=$code";  // Poids
+                    $retfac1 = mysqli_query($link, $fact);
+                    if (! $retfac1) {
+                        die('Could not get data: ' . mysqli_error($link));
+                    }
+                    while ($roc1 = mysqli_fetch_array($retfac1, MYSQLI_ASSOC)) {
+                        $kg = $roc1['value'];
+                    }
+                    //===================================================
+                    $fact = "SELECT value FROM evaluations_old WHERE indicator_id=8 AND evaluations_old.date='$date' AND client_id=$code";  // Tailles
+                    $retfac1 = mysqli_query($link, $fact);
+                    if (! $retfac1) {
+                        die('Could not get data: ' . mysqli_error($link));
+                    }
+                    while ($roc1 = mysqli_fetch_array($retfac1, MYSQLI_ASSOC)) {
+                        $taille = $roc1['value'];
+                    }
                     //----------------------Plaintes-------------  
-    $plaintes = 'None';
 
-if (!empty($p1) && !empty($p2) && !empty($code) && is_numeric($code)) {
-    $sql = "
-        SELECT p.plainte
-        FROM ncds n
-        INNER JOIN plaintes p ON n.value = p.id
-        WHERE n.vitael_id = 18
-          AND n.client_id = ?
-          AND n.date BETWEEN ? AND ?
-    ";
-
-    $stmt = mysqli_prepare($link, $sql);
-    if ($stmt) {
-        mysqli_stmt_bind_param($stmt, "iss", $code, $p1, $p2);
-        mysqli_stmt_execute($stmt);
-        $result = mysqli_stmt_get_result($stmt);
-
-        if ($result) {
-            if (mysqli_num_rows($result) > 0) {
-                $plaintes_arr = [];
-                while ($row = mysqli_fetch_assoc($result)) {
-                    $plaintes_arr[] = $row['plainte'];
-                }
-                $plaintes = implode(', ', $plaintes_arr);
-            } else {
-                $plaintes = 'No plaintes found in this date range';
-            }
-        } else {
-            $plaintes = 'Query failed: ' . mysqli_error($link);
-        }
-
-        mysqli_stmt_close($stmt);
-    } else {
-        die('Prepare failed: ' . mysqli_error($link));
-    }
-}
-
-// Display safely
-echo htmlspecialchars($plaintes);
-
-
-
+                    $fact = "SELECT comment FROM evaluations_old WHERE indicator_id=9 AND evaluations_old.date='$date' AND client_id=$code";  // Poids
+                    $retfac1 = mysqli_query($link, $fact);
+                    if (! $retfac1) {
+                        die('Could not get data: ' . mysqli_error($link));
+                    }
+                    while ($roc1 = mysqli_fetch_array($retfac1, MYSQLI_ASSOC)) {
+                        $plaintes = $roc1['comment'];
+                    }
                     //===================================================
                     // Verso
                     //===================================================
@@ -574,40 +556,24 @@ echo htmlspecialchars($plaintes);
 
 
                     //===================Etat Gravidique======================
-  // Ensure $date and $code are not empty
-if (!empty($date) && !empty($code)) {
-
-    $select = "SELECT * FROM evaluations_old 
-               WHERE client_id = ? 
-                 AND date = ? 
-                 AND indicator_id IN (10,11,12)";
-
-    $stmt = mysqli_prepare($link, $select);
-    mysqli_stmt_bind_param($stmt, "is", $code, $date); // i = int, s = string
-    mysqli_stmt_execute($stmt);
-    $retval_select = mysqli_stmt_get_result($stmt);
-
-    $etat = ''; // default value
-    if ($retval_select && mysqli_num_rows($retval_select) > 0) {
-        while ($rowfac1 = mysqli_fetch_assoc($retval_select)) {
-            $cas = $rowfac1['indicator_id'];
-            switch ($cas) {
-                case 10:
-                    $etat = '<center>1</center><br>';
-                    break;
-                case 11:
-                    $etat = '<center>2</center><br>';
-                    break;
-                case 12:
-                    $etat = '<center>3</center><br>';
-                    break;
-            }
-        }
-    }
-
-} else {
-    $etat = ''; // no date or code, default empty
-}
+                    $select = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id IN (10,11,12)";
+                    $retval_select = mysqli_query($link, $select);
+                    if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
+                        while ($rowfac1 = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
+                            $cas = $rowfac1['indicator_id'];
+                            if ($cas == 10) {
+                                $etat = '<center>1</center><br>';
+                            }
+                            if ($cas == 11) {
+                                $etat =  '<center>2</center><br>';
+                            }
+                            if ($cas == 12) {
+                                $etat =  '<center>3</center><br>';
+                            }
+                        }
+                    } else {
+                        $etat = '';
+                    }
 
                     //=====================diagnostic principal==============================
                     $i = 0;
@@ -686,43 +652,27 @@ if (!empty($date) && !empty($code)) {
                     }
 
                     //===================================================
-              // Ensure $date and $code are valid
-if (!empty($date) && !empty($code)) {
-
-    $select = "SELECT * FROM evaluations_old 
-               WHERE client_id = ? 
-                 AND date = ? 
-                 AND indicator_id IN (13,14,15,16)";
-
-    $stmt = mysqli_prepare($link, $select);
-    mysqli_stmt_bind_param($stmt, "is", $code, $date); // i = int, s = string
-    mysqli_stmt_execute($stmt);
-    $retval_select = mysqli_stmt_get_result($stmt);
-
-    $dep = ''; // default
-    if ($retval_select && mysqli_num_rows($retval_select) > 0) {
-        while ($rowfac1 = mysqli_fetch_assoc($retval_select)) {
-            switch ($rowfac1['indicator_id']) {
-                case 13:
-                    $dep = 'P<br>';
-                    break;
-                case 14:
-                    $dep = 'N<br>';
-                    break;
-                case 15:
-                    $dep = 'PF<br>';
-                    break;
-                case 16:
-                    $dep = 'PA<br>';
-                    break;
-            }
-        }
-    }
-
-} else {
-    $dep = ''; // if date or code is empty
-}
-
+                    $select = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id IN (13,14,15,16)";
+                    $retval_select = mysqli_query($link, $select);
+                    if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
+                        while ($rowfac1 = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
+                            $cas = $rowfac1['indicator_id'];
+                            if ($cas == 13) {
+                                $dep = 'P<br>';
+                            }
+                            if ($cas == 14) {
+                                $dep = 'N<br>';
+                            }
+                            if ($cas == 15) {
+                                $dep = 'PF<br>';
+                            }
+                            if ($cas == 16) {
+                                $dep = 'PA <br>';
+                            }
+                        }
+                    } else {
+                        $dep = '';
+                    }
                     //===================================================
                     $select = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id IN (17,18,19,20)";
                     $retval_select = mysqli_query($link, $select);
@@ -880,158 +830,120 @@ if (!empty($date) && !empty($code)) {
                                 echo '(None)'; ?></td>
                         <td><?php echo $chef; ?></td>
                         <td>
-                           <div style="border-bottom:1px solid #000;text-align:center;">
-    <br><br><br>
-    <?php
-    $district_name = '';
-    $sector_name = '';
+                            <div style=" border-bottom:1px solid #000;text-align:center;">
+                                <br><br><br><?php //echo $district
+                                // 
+                                $retval_las = mysqli_query($link, "SELECT sector, district FROM sectors_client, districts_client WHERE sectors_client.district_id = districts_client.district_id AND sectors_client.sector_id = $sector");
 
-    if (!empty($sector) && is_numeric($sector)) {
+                                if (!$retval_las) {
+                                    die('Could not get data: ' . mysqli_error($link));
+                                }
 
-        $sql = "
-            SELECT s.sector, d.district
-            FROM sectors_client s
-            JOIN districts_client d 
-              ON s.district_id = d.district_id
-            WHERE s.sector_id = ?
-        ";
+                                while ($rowlas = mysqli_fetch_array($retval_las, MYSQLI_ASSOC)) {
+                                    echo $rowlas['district'];
+                                }
+                                  ?>&nbsp;
+                            </div><?php //echo $sector; 
+                            $retval_las = mysqli_query($link, "SELECT sector, district FROM sectors_client, districts_client WHERE sectors_client.district_id = districts_client.district_id AND sectors_client.sector_id = $sector");
 
-        $stmt = mysqli_prepare($link, $sql);
-        mysqli_stmt_bind_param($stmt, "i", $sector);
-        mysqli_stmt_execute($stmt);
-        $result = mysqli_stmt_get_result($stmt);
+                            if (!$retval_las) {
+                                die('Could not get data: ' . mysqli_error($link));
+                            }
 
-        if ($result && mysqli_num_rows($result) > 0) {
-            $row = mysqli_fetch_assoc($result);
-            $district_name = $row['district'];
-            $sector_name = $row['sector'];
-        }
-    }
+                            while ($rowlas = mysqli_fetch_array($retval_las, MYSQLI_ASSOC)) {
+                                echo $rowlas['sector'];
+                            }
+                            ?>
+                        </td>
+                        <td>
+                            <div style=" border-bottom:1px solid #000;text-align:center;">
+                                <br><br><br><br><?php 
+                                $retval_las = mysqli_query($link, "SELECT cell FROM cells_client WHERE cell_id = $cellule");
+                                if (!$retval_las) {
+                                    die('Could not get data: ' . mysqli_error($link));
+                                }
+                                while ($rowlas = mysqli_fetch_array($retval_las, MYSQLI_ASSOC)) {
+                                    echo $rowlas['cell'];
+                                }
+                                ?>&nbsp;
+                            </div><?php
+                            //  echo $village; 
+                             $retval_las = mysqli_query($link, "SELECT village FROM villages WHERE village_id = $village");
+                            if (!$retval_las) {
+                                die('Could not get data: ' . mysqli_error($link));
+                            }
+                            while ($rowlas = mysqli_fetch_array($retval_las, MYSQLI_ASSOC)) {
+                                echo $rowlas['village'];
+                            }
+                             ?>
+                        </td>
+                        <!-- <td><?php //echo //$chw; 
+                                    ?></td> -->
+                        <td><?php
+                            // foreach($eva as $eval ):
+                            //     if($eval->indicator_id == 1 && $eval->period == $opd->period && $eval->date == $opd->date ){echo 'Yes';}
+                            // endforeach;
 
-    echo htmlspecialchars($district_name);
-    ?>
-    &nbsp;
-</div>
+                            foreach ($eva as $eval) {
+                                if (($eval->period == $opd->period && $eval->date == $opd->date) && $eval->client_id == $opd->client_id) {
+                                    if ($eval->indicator_id == 1) {
+                                        $chw = $eval->indicator_id;
+                                        $cid = $eval->client_id;
+                                    }
+                                }
+                            }
+                            if ($chw == 1 && $cid == $opd->client_id)
+                                echo 'Yes';
+                            else
+                                echo "No";
+                            ?></td>
+                        <td><?php echo $hd; ?></td>
+                        <td><?php echo $nc_ac; ?></td>
+                        <td><?php echo $Statut; ?></td>
+                        <td><?php echo $mois11; ?></td>
+                        <td><?php echo $years1_4; ?></td>
+                        <td><?php echo $years5_9; ?></td>
+                        <td><?php echo $years10_14; ?></td>
+                        <td><?php echo $years15_19; ?></td>
+                        <td><?php echo $years20_24; ?></td>
+                        <td><?php echo $years25_29; ?></td>
+                        <td><?php echo $years30_34; ?></td>
+                        <td><?php echo $years35_49; ?></td>
+                        <td><?php echo $years50_70; ?></td>
+                        <td><?php echo $years70; ?></td>
+                        <td><?php echo $sex == 1 ? 'M' : 'F';           ?></td>
+                        <td><?php  echo $poids; ?></td>
+                        <td><?php echo $height; ?></td>
+                        <td><?php echo $plaint; ?></td>
+                        <td><?php echo $tb; ?></td>
+                        <td><?php echo $vih; ?></td>
+                        <td><?php echo $dep; ?></td>
+                        <td><?php echo $dep_nutr; ?></td>
+                        <td><?php echo $ncd; ?></td>
+                        <td><?php echo $hours; ?></td>
+                        <td><?php while ($row3 = mysqli_fetch_array($result3)) {
+                                $Temperature = $row3['value'];
+                                echo $Temperature;
+                            } ?>
+                        </td>
+                        <td><?php echo $exam; ?></td>
+                        <td><?php echo $resultt; ?></td>
+                        <td><?php echo $etat; ?></td>
+                        <td><?php echo $etat; ?></td>
+                        <td><?php echo $diag; ?></td>
+                        <td>&nbsp;</td>
+                        <td><?php echo $diag2; ?></td>
+                        <td>&nbsp;</td>
+                        <td><?php echo $traitmnt; ?></td>
+                        <td><?php echo $res; ?></td>
+                        <td><?php echo $insur . '<br>' . $insur_code; ?></td>
+                        <td><?php }
+                    } ?></td>
 
-<?php
-// Display sector
-echo htmlspecialchars($sector_name);
-?>
-<td>
-    <!-- CELL -->
-    <div style="border-bottom:1px solid #000;text-align:center;">
-        <br><br><br><br>
-        <?php
-        $cell_name = '';
+                    </tr>
 
-        if (!empty($cellule) && is_numeric($cellule)) {
-            $stmt = mysqli_prepare($link, "SELECT cell FROM cells_client WHERE cell_id = ?");
-            mysqli_stmt_bind_param($stmt, "i", $cellule);
-            mysqli_stmt_execute($stmt);
-            $result = mysqli_stmt_get_result($stmt);
-
-            if ($row = mysqli_fetch_assoc($result)) {
-                $cell_name = $row['cell'];
-            }
-        }
-
-        echo htmlspecialchars($cell_name);
-        ?>
-        &nbsp;
+        </table>
     </div>
-
-    <!-- VILLAGE -->
-    <?php
-    $village_name = '';
-
-    if (!empty($village) && is_numeric($village)) {
-        $stmt = mysqli_prepare($link, "SELECT village FROM villages WHERE village_id = ?");
-        mysqli_stmt_bind_param($stmt, "i", $village);
-        mysqli_stmt_execute($stmt);
-        $result = mysqli_stmt_get_result($stmt);
-
-        if ($row = mysqli_fetch_assoc($result)) {
-            $village_name = $row['village'];
-        }
-    }
-
-    echo htmlspecialchars($village_name);
-    ?>
-</td>
-
-<!-- CHW -->
-<td>
-<?php
-$chw = 0;
-$cid = 0;
-
-foreach ($eva as $eval) {
-    if (
-        $eval->period == $opd->period &&
-        $eval->date == $opd->date &&
-        $eval->client_id == $opd->client_id &&
-        $eval->indicator_id == 1
-    ) {
-        $chw = 1;
-        $cid = $eval->client_id;
-        break;
-    }
-}
-
-echo ($chw == 1 && $cid == $opd->client_id) ? 'Yes' : 'No';
-?>
-</td>
-
-<td><?php echo $hd ?? ''; ?></td>
-<td><?php echo $nc_ac ?? ''; ?></td>
-<td><?php echo $Statut ?? ''; ?></td>
-
-<td><?php echo $mois11 ?? ''; ?></td>
-<td><?php echo $years1_4 ?? ''; ?></td>
-<td><?php echo $years5_9 ?? ''; ?></td>
-<td><?php echo $years10_14 ?? ''; ?></td>
-<td><?php echo $years15_19 ?? ''; ?></td>
-<td><?php echo $years20_24 ?? ''; ?></td>
-<td><?php echo $years25_29 ?? ''; ?></td>
-<td><?php echo $years30_34 ?? ''; ?></td>
-<td><?php echo $years35_49 ?? ''; ?></td>
-<td><?php echo $years50_70 ?? ''; ?></td>
-<td><?php echo $years70 ?? ''; ?></td>
-
-<td><?php echo ($sex == 1) ? 'M' : 'F'; ?></td>
-<td><?php echo $poids ?? ''; ?></td>
-<td><?php echo $height ?? ''; ?></td>
-<td><?php echo $plaint ?? ''; ?></td>
-<td><?php echo $tb ?? ''; ?></td>
-<td><?php echo $vih ?? ''; ?></td>
-<td><?php echo $dep ?? ''; ?></td>
-<td><?php echo $dep_nutr ?? ''; ?></td>
-<td><?php echo $ncd ?? ''; ?></td>
-<td><?php echo $hours ?? ''; ?></td>
-
-<td>
-<?php
-if (!empty($result3)) {
-    while ($row3 = mysqli_fetch_assoc($result3)) {
-        echo $row3['value'];
-    }
-}
-?>
-</td>
-
-<td><?php echo $exam ?? ''; ?></td>
-<td><?php echo $resultt ?? ''; ?></td>
-<td><?php echo $etat ?? ''; ?></td>
-<td><?php echo $etat ?? ''; ?></td>
-<td><?php echo $diag ?? ''; ?></td>
-<td>&nbsp;</td>
-<td><?php echo $diag2 ?? ''; ?></td>
-<td>&nbsp;</td>
-<td><?php echo $traitmnt ?? ''; ?></td>
-<td><?php echo $res ?? ''; ?></td>
-<td><?php echo ($insur ?? '') . '<br>' . ($insur_code ?? ''); ?></td>
-<td>&nbsp;</td>
-
 
     <script type="application/javascript">
         function tableSearch() {
