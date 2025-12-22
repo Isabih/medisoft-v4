@@ -159,7 +159,9 @@ $(document).ready(function () {
     }
 
     $.ajax({
-      url: base_url + `../app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
+      url:
+        base_url +
+        `../app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersConsultTable = $("#ordersConsultTable #consultation-data");
@@ -1745,7 +1747,7 @@ $(document).ready(function () {
   //
   function saveAllVitals(vitals, patientId) {
     $.ajax({
-      url: base_url + "app/api/opd/save_input_vitals.php",
+      url: base_url + "../app/api/opd/save_input_vitals.php",
       type: "POST",
       contentType: "application/json", // 🔥 REQUIRED
       dataType: "json",
@@ -1827,7 +1829,7 @@ $(document).ready(function () {
       $("#vitals-loading").removeClass("d-none");
 
       $.ajax({
-        url: base_url + "app/api/opd/get_input_vitals.php", // Use the working endpoint
+        url: base_url + "../app/api/opd/get_input_vitals.php", // Use the working endpoint
         type: "GET",
         data: {
           patient_id: patientId,
