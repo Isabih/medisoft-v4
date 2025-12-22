@@ -32,7 +32,7 @@ $(document).ready(function () {
     try {
       const response = await fetch(
         base_url +
-          `app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}`
+          `../app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}`
       );
 
       const result = await response.json(); // parse once!
@@ -133,7 +133,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url + "app/api/order_consults.php",
+      url: base_url + "../app/api/order_consults.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -159,9 +159,7 @@ $(document).ready(function () {
     }
 
     $.ajax({
-      url:
-        base_url +
-        `app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
+      url: base_url + `../app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersConsultTable = $("#ordersConsultTable #consultation-data");
@@ -220,7 +218,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: base_url + "app/api/order_consults.php",
+            url: base_url + "../app/api/order_consults.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -278,7 +276,7 @@ $(document).ready(function () {
 
     // Step 1: Check if diagnostic exists
     $.ajax({
-      url: base_url + "app/api/check_diagnostic.php",
+      url: base_url + "../app/api/check_diagnostic.php",
       type: "POST",
       contentType: "application/json",
       dataType: "json",
@@ -296,7 +294,7 @@ $(document).ready(function () {
             });
 
           $.ajax({
-            url: base_url + "app/api/order_drugs.php",
+            url: base_url + "../app/api/order_drugs.php",
             type: "POST",
             contentType: "application/json",
             dataType: "json",
@@ -369,7 +367,7 @@ $(document).ready(function () {
 
     const url =
       base_url +
-      `app/api/order_drugs.php?client_id=${encodeURIComponent(
+      `../app/api/order_drugs.php?client_id=${encodeURIComponent(
         code
       )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(
         service
@@ -437,7 +435,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: base_url + "app/api/order_drugs.php",
+            url: base_url + "../app/api/order_drugs.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -491,7 +489,7 @@ $(document).ready(function () {
     const formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url + "app/api/order_consums.php",
+      url: base_url + "../app/api/order_consums.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -518,7 +516,7 @@ $(document).ready(function () {
     $.ajax({
       url:
         base_url +
-        `app/api/order_consums.php?client_id=${code}&date=${date}&service=${service}`,
+        `../app/api/order_consums.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         var ordersConsumTable = $("#ordersConsumTable #consumable-data");
@@ -585,7 +583,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: base_url + "app/api/order_consums.php",
+            url: base_url + "../app/api/order_consums.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -618,7 +616,7 @@ $(document).ready(function () {
     // alert(formData);
 
     $.ajax({
-      url: base_url + "app/api/order_exams.php",
+      url: base_url + "../app/api/order_exams.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -649,7 +647,7 @@ $(document).ready(function () {
     console.log(formData);
 
     $.ajax({
-      url: base_url + "app/api/lab_results/rapid_test_api.php",
+      url: base_url + "../app/api/lab_results/rapid_test_api.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -672,7 +670,7 @@ $(document).ready(function () {
     $.ajax({
       url:
         base_url +
-        `app/api/order_exams.php?client_id=${code}&date=${date}&service=${service}`,
+        `../app/api/order_exams.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersExamTable = $("#ordersExamTable #exam-data");
@@ -762,7 +760,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: base_url + "app/api/order_exams.php",
+            url: base_url + "../app/api/order_exams.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -801,7 +799,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: base_url + "app/api/update_rapid_result.php", // You'll create this
+            url: base_url + "../app/api/update_rapid_result.php", // You'll create this
             type: "POST",
             contentType: "application/json",
             data: JSON.stringify(updatePayload),
@@ -845,7 +843,7 @@ $(document).ready(function () {
     $.ajax({
       url:
         base_url +
-        `app/api/lab_results/get_rapid_tests.php?client_id=${code}&date=${date}&service=${service}`,
+        `../app/api/lab_results/get_rapid_tests.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersRapidTable = $("#ordersExamTable #exam-data");
@@ -917,7 +915,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: base_url + "app/api/lab_results/rapid_test_api.php",
+            url: base_url + "../app/api/lab_results/rapid_test_api.php",
             type: "POST",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -949,7 +947,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url + "app/api/order_act_medicals.php",
+      url: base_url + "../app/api/order_act_medicals.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -969,7 +967,7 @@ $(document).ready(function () {
     $.ajax({
       url:
         base_url +
-        `app/api/order_act_medicals.php?client_id=${code}&date=${date}&service=${service}`,
+        `../app/api/order_act_medicals.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         var ordersActMedicalTable = $(
@@ -1024,7 +1022,7 @@ $(document).ready(function () {
             };
 
             $.ajax({
-              url: base_url + "app/api/order_act_medicals.php",
+              url: base_url + "../app/api/order_act_medicals.php",
               type: "PUT",
               contentType: "application/json",
               data: JSON.stringify(deletePayload),
@@ -1065,7 +1063,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url + "app/api/order_hospitalized.php",
+      url: base_url + "../app/api/order_hospitalized.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -1090,7 +1088,7 @@ $(document).ready(function () {
     $.ajax({
       url:
         base_url +
-        `app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`,
+        `../app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersHospTable = $("#ordersHospTable #hosp-data");
@@ -1157,7 +1155,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: base_url + "app/api/order_hospitalized.php",
+            url: base_url + "../app/api/order_hospitalized.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -1187,7 +1185,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url + "app/api/order_ambulance.php",
+      url: base_url + "../app/api/order_ambulance.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -1206,7 +1204,7 @@ $(document).ready(function () {
     $.ajax({
       url:
         base_url +
-        `app/api/order_ambulance.php?client_id=${code}&date=${date}&service=${service}`,
+        `../app/api/order_ambulance.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersAmbTable = $("#ordersAmbTable #amb-data");
@@ -1259,7 +1257,7 @@ $(document).ready(function () {
     };
 
     $.ajax({
-      url: base_url + "app/api/order_ambulance.php",
+      url: base_url + "../app/api/order_ambulance.php",
       type: "PUT",
       contentType: "application/json",
       data: JSON.stringify(deletePayload),
@@ -1289,7 +1287,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url + "app/api/order_diagnostic.php",
+      url: base_url + "../app/api/order_diagnostic.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -1316,7 +1314,7 @@ $(document).ready(function () {
 
     const encodedUrl =
       base_url +
-      `app/api/order_diagnostic.php?client_id=${encodeURIComponent(
+      `../app/api/order_diagnostic.php?client_id=${encodeURIComponent(
         code
       )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(
         service
@@ -1325,7 +1323,7 @@ $(document).ready(function () {
     $.ajax({
       url:
         base_url +
-        `app/api/order_diagnostic.php?client_id=${code}&date=${date}&service=${service}`,
+        `../app/api/order_diagnostic.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersDiagTable = $("#ordersDiagTable #diag-data");
@@ -1362,7 +1360,7 @@ $(document).ready(function () {
           const diagDate = $(this).data("date");
 
           $.ajax({
-            url: base_url + "app/api/order_diagnostic.php",
+            url: base_url + "../app/api/order_diagnostic.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify({
@@ -1402,7 +1400,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url + "app/api/order_seconddiagnostic.php",
+      url: base_url + "../app/api/order_seconddiagnostic.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -1423,7 +1421,7 @@ $(document).ready(function () {
 
     const encodedUrl =
       base_url +
-      `app/api/order_seconddiagnostic.php?client_id=${encodeURIComponent(
+      `../app/api/order_seconddiagnostic.php?client_id=${encodeURIComponent(
         code
       )}&date=${encodeURIComponent(date)}`;
 
@@ -1472,7 +1470,7 @@ $(document).ready(function () {
           const diagDate = $(this).data("date");
 
           $.ajax({
-            url: base_url + "app/api/order_seconddiagnostic.php",
+            url: base_url + "../app/api/order_seconddiagnostic.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify({
@@ -1515,7 +1513,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url + "app/api/order_reference.php",
+      url: base_url + "../app/api/order_reference.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -1535,7 +1533,7 @@ $(document).ready(function () {
 
     const encodedUrl =
       base_url +
-      `app/api/order_reference.php?client_id=${encodeURIComponent(
+      `../app/api/order_reference.php?client_id=${encodeURIComponent(
         code
       )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(
         service
@@ -1544,7 +1542,7 @@ $(document).ready(function () {
     $.ajax({
       url:
         base_url +
-        `app/api/order_reference.php?client_id=${code}&date=${date}&service=${service}`,
+        `../app/api/order_reference.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersReferTable = $("#ordersreferTable #refer-data");
@@ -1580,7 +1578,7 @@ $(document).ready(function () {
           const referDate = $(this).data("date");
 
           $.ajax({
-            url: base_url + "app/api/order_reference.php",
+            url: base_url + "../app/api/order_reference.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify({
@@ -1639,7 +1637,7 @@ $(document).ready(function () {
   // Save a single vital
   function saveVital(vitalId, value, patientId) {
     $.ajax({
-      url: base_url + "app/api/opd/save_input_vitals.php",
+      url: base_url + "../app/api/opd/save_input_vitals.php",
       type: "POST",
       data: {
         patient_id: patientId,
@@ -1966,7 +1964,7 @@ $(document).ready(function () {
     const service = $("input[name='service']").val();
 
     $.ajax({
-      url: base_url + "app/api/opd/get_vitals.php",
+      url: base_url + "../app/api/opd/get_vitals.php",
       type: "GET",
       data: { patient_id: patientId, date: date, service: service },
       dataType: "json",
@@ -2030,7 +2028,7 @@ $(document).ready(function () {
     button.innerHTML = "<span>Processing...</span>";
 
     try {
-      const response = await fetch(base_url + "app/api/insert_receipt.php", {
+      const response = await fetch(base_url + "../app/api/insert_receipt.php", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

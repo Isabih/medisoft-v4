@@ -22,6 +22,9 @@ class FilterTwoDatesModel
     CASE
       WHEN o.type = 'consommable' THEN c.name_consommable
       WHEN o.type = 'med' THEN pr.description
+      WHEN o.type = 'debts' THEN o.item
+      WHEN o.type = 'Remboursement' THEN o.item
+      WHEN o.type ='TM' THEN o.item
       ELSE a.act
     END AS item_name,
 
@@ -32,8 +35,10 @@ class FilterTwoDatesModel
     o.user,
     (o.quantity * o.unityp) AS total_item
 
-    FROM receipts r
-    INNER JOIN orders o ON o.order_id = r.order_id
+    -- FROM receipts r
+    -- INNER JOIN orders o ON o.order_id = r.order_id
+    FROM orders o
+    INNER JOIN receipts r ON r.order_id = o.order_id
 
     LEFT JOIN acts a ON a.act_id = o.item
     LEFT JOIN consommables c ON c.id = o.item

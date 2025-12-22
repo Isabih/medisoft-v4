@@ -12,25 +12,25 @@ $client_id = $_GET['client_id'] ?? null;
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 
     <style>
-    .feedback {
-        margin-top: 10px;
-    }
+        .feedback {
+            margin-top: 10px;
+        }
 
-    .loading {
-        color: #007bff;
-        font-style: italic;
-    }
+        .loading {
+            color: #007bff;
+            font-style: italic;
+        }
 
-    .form-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-        gap: 16px;
-    }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+        }
 
-    .radio-container {
-        display: flex;
-        gap: 16px;
-    }
+        .radio-container {
+            display: flex;
+            gap: 16px;
+        }
     </style>
 </head>
 
@@ -137,181 +137,181 @@ $client_id = $_GET['client_id'] ?? null;
     </div>
 
     <script>
-    let isLoading = false;
+        let isLoading = false;
 
-    function getAntenatalFormData() {
-        const form = document.getElementById("antenatalForm");
-        const foetus_presentation = form.querySelector('input[name="foetus_presentation"]:checked');
+        function getAntenatalFormData() {
+            const form = document.getElementById("antenatalForm");
+            const foetus_presentation = form.querySelector('input[name="foetus_presentation"]:checked');
 
-        return {
-            client_id: document.getElementById("client_id")?.value || "",
-            weight: form.weight.value || null,
-            pulse: form.pulse.value || null,
-            gestity: form.gestity.value || null,
-            parity: form.parity.value || null,
-            DDR: form.DDR.value || null,
-            DPA: form.DPA.value || null,
-            gest_age: form.gest_age.value || null,
-            blood_pressure: form.bp.value || null,
-            fetal_heart_rate: form.bpm.value || null,
-            foetus_presentation: foetus_presentation ? foetus_presentation.value : null,
-            cs_count: form.cs_count.value || null,
-            last_birth_date: form.last_birth_date.value || null
-            // pregnancy_term removed here
-        };
-    }
-
-    function getClientId() {
-        let client_id = document.getElementById("client_id")?.value;
-        if (!client_id) {
-            const urlParams = new URLSearchParams(window.location.search);
-            client_id = urlParams.get('client_id');
-        }
-        if (!client_id && typeof(Storage) !== "undefined") {
-            client_id = sessionStorage.getItem('client_id');
-        }
-        if (!client_id && typeof window.CLIENT_ID !== 'undefined') {
-            client_id = window.CLIENT_ID;
-        }
-        return client_id;
-    }
-
-    function loadExistingData() {
-        const client_id = getClientId();
-        if (!client_id) {
-            showFeedback("⚠️ No client ID available. Please ensure client ID is provided.", "warning");
-            setTimeout(() => {
-                document.getElementById("feedback").innerHTML = "";
-            }, 3000);
-            return;
+            return {
+                client_id: document.getElementById("client_id")?.value || "",
+                weight: form.weight.value || null,
+                pulse: form.pulse.value || null,
+                gestity: form.gestity.value || null,
+                parity: form.parity.value || null,
+                DDR: form.DDR.value || null,
+                DPA: form.DPA.value || null,
+                gest_age: form.gest_age.value || null,
+                blood_pressure: form.bp.value || null,
+                fetal_heart_rate: form.bpm.value || null,
+                foetus_presentation: foetus_presentation ? foetus_presentation.value : null,
+                cs_count: form.cs_count.value || null,
+                last_birth_date: form.last_birth_date.value || null
+                // pregnancy_term removed here
+            };
         }
 
-        isLoading = true;
-        showFeedback("🔄 Loading existing data...", "info");
-
-        const apiUrl = base_url +
-            `app/api/maternity/get_maternal_record.php?client_id=${encodeURIComponent(client_id)}&latest=1`;
-
-        fetch(apiUrl, {
-                method: "GET",
-                headers: {
-                    "Content-Type": "application/json"
-                }
-            })
-            .then(response => {
-                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-                return response.text();
-            })
-            .then(text => {
-                try {
-                    const data = JSON.parse(text);
-                    if (data.success && data.data && Object.keys(data.data).length > 0) {
-                        populateForm(data.data);
-                        showFeedback("Data loaded successfully", "success");
-                    } else {
-                        showFeedback("No existing data found", "info");
-                    }
-                } catch {
-                    showFeedback("Invalid response from server", "danger");
-                }
-            })
-            .catch(error => {
-                showFeedback("Could not load existing data: " + error.message, "warning");
-            })
-            .finally(() => {
-                isLoading = false;
-                setTimeout(() => {
-                    const feedback = document.getElementById("feedback");
-                    if (/Loading|loaded|No existing/.test(feedback.innerText)) feedback.innerHTML = "";
-                }, 3000);
-            });
-    }
-
-    function populateForm(data) {
-        const form = document.getElementById("antenatalForm");
-        const fieldMap = {
-            'weight': 'weight',
-            'pulse': 'pulse',
-            'gestity': 'gestity',
-            'parity': 'parity',
-            'DDR': 'DDR',
-            'DPA': 'DPA',
-            'gest_age': 'gest_age',
-            'blood_pressure': 'bp',
-            'fetal_heart_rate': 'bpm',
-            'foetus_presentation': 'foetus_presentation',
-            'cs_count': 'cs_count',
-            'last_birth_date': 'last_birth_date'
-            // 'pregnancy_term' removed
-        };
-
-        Object.entries(fieldMap).forEach(([apiField, formField]) => {
-            const value = data[apiField];
-            if (value === null || value === undefined || value === '') return;
-
-            const element = form.querySelector(`[name="${formField}"]`);
-            if (!element) return;
-
-            if (element.type === 'radio') {
-                const radioButton = form.querySelector(`input[name="${formField}"][value="${value}"]`);
-                if (radioButton) radioButton.checked = true;
-            } else {
-                element.value = value;
+        function getClientId() {
+            let client_id = document.getElementById("client_id")?.value;
+            if (!client_id) {
+                const urlParams = new URLSearchParams(window.location.search);
+                client_id = urlParams.get('client_id');
             }
-        });
-    }
-
-    function submitAntenatalForm() {
-        if (isLoading) return;
-
-        const jsonData = getAntenatalFormData();
-        if (!jsonData.client_id) {
-            showFeedback("Client ID is required.", "danger");
-            return;
+            if (!client_id && typeof(Storage) !== "undefined") {
+                client_id = sessionStorage.getItem('client_id');
+            }
+            if (!client_id && typeof window.CLIENT_ID !== 'undefined') {
+                client_id = window.CLIENT_ID;
+            }
+            return client_id;
         }
 
-        fetch(base_url + "app/api/maternity/save_maternity_record.php", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(jsonData)
-            })
-            .then(response => response.text())
-            .then(text => {
-                try {
-                    const data = JSON.parse(text);
-                    if (data.success) showFeedback("✅ " + data.message, "success");
-                    else showFeedback("❌ " + data.message, "danger");
-                } catch {
-                    showFeedback("❌ Server returned invalid JSON.", "info");
+        function loadExistingData() {
+            const client_id = getClientId();
+            if (!client_id) {
+                showFeedback("⚠️ No client ID available. Please ensure client ID is provided.", "warning");
+                setTimeout(() => {
+                    document.getElementById("feedback").innerHTML = "";
+                }, 3000);
+                return;
+            }
+
+            isLoading = true;
+            showFeedback("🔄 Loading existing data...", "info");
+
+            const apiUrl = base_url +
+                `../app/api/maternity/get_maternal_record.php?client_id=${encodeURIComponent(client_id)}&latest=1`;
+
+            fetch(apiUrl, {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json"
+                    }
+                })
+                .then(response => {
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    return response.text();
+                })
+                .then(text => {
+                    try {
+                        const data = JSON.parse(text);
+                        if (data.success && data.data && Object.keys(data.data).length > 0) {
+                            populateForm(data.data);
+                            showFeedback("Data loaded successfully", "success");
+                        } else {
+                            showFeedback("No existing data found", "info");
+                        }
+                    } catch {
+                        showFeedback("Invalid response from server", "danger");
+                    }
+                })
+                .catch(error => {
+                    showFeedback("Could not load existing data: " + error.message, "warning");
+                })
+                .finally(() => {
+                    isLoading = false;
+                    setTimeout(() => {
+                        const feedback = document.getElementById("feedback");
+                        if (/Loading|loaded|No existing/.test(feedback.innerText)) feedback.innerHTML = "";
+                    }, 3000);
+                });
+        }
+
+        function populateForm(data) {
+            const form = document.getElementById("antenatalForm");
+            const fieldMap = {
+                'weight': 'weight',
+                'pulse': 'pulse',
+                'gestity': 'gestity',
+                'parity': 'parity',
+                'DDR': 'DDR',
+                'DPA': 'DPA',
+                'gest_age': 'gest_age',
+                'blood_pressure': 'bp',
+                'fetal_heart_rate': 'bpm',
+                'foetus_presentation': 'foetus_presentation',
+                'cs_count': 'cs_count',
+                'last_birth_date': 'last_birth_date'
+                // 'pregnancy_term' removed
+            };
+
+            Object.entries(fieldMap).forEach(([apiField, formField]) => {
+                const value = data[apiField];
+                if (value === null || value === undefined || value === '') return;
+
+                const element = form.querySelector(`[name="${formField}"]`);
+                if (!element) return;
+
+                if (element.type === 'radio') {
+                    const radioButton = form.querySelector(`input[name="${formField}"][value="${value}"]`);
+                    if (radioButton) radioButton.checked = true;
+                } else {
+                    element.value = value;
                 }
-            })
-            .catch(() => showFeedback("❌ Error submitting data. Please try again.", "info"));
-    }
-
-    function showFeedback(message, type) {
-        const feedback = document.getElementById("feedback");
-        feedback.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
-        if (!message.includes("Loading")) {
-            setTimeout(() => {
-                feedback.innerHTML = "";
-            }, 3000);
+            });
         }
-    }
 
-    document.addEventListener("DOMContentLoaded", function() {
-        const form = document.getElementById("antenatalForm");
-        const fields = form.querySelectorAll('input, select');
+        function submitAntenatalForm() {
+            if (isLoading) return;
 
-        loadExistingData();
+            const jsonData = getAntenatalFormData();
+            if (!jsonData.client_id) {
+                showFeedback("Client ID is required.", "danger");
+                return;
+            }
 
-        fields.forEach(field => {
-            field.addEventListener("change", function() {
-                setTimeout(submitAntenatalForm, 100);
+            fetch(base_url + "app/api/maternity/save_maternity_record.php", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(jsonData)
+                })
+                .then(response => response.text())
+                .then(text => {
+                    try {
+                        const data = JSON.parse(text);
+                        if (data.success) showFeedback("✅ " + data.message, "success");
+                        else showFeedback("❌ " + data.message, "danger");
+                    } catch {
+                        showFeedback("❌ Server returned invalid JSON.", "info");
+                    }
+                })
+                .catch(() => showFeedback("❌ Error submitting data. Please try again.", "info"));
+        }
+
+        function showFeedback(message, type) {
+            const feedback = document.getElementById("feedback");
+            feedback.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            if (!message.includes("Loading")) {
+                setTimeout(() => {
+                    feedback.innerHTML = "";
+                }, 3000);
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const form = document.getElementById("antenatalForm");
+            const fields = form.querySelectorAll('input, select');
+
+            loadExistingData();
+
+            fields.forEach(field => {
+                field.addEventListener("change", function() {
+                    setTimeout(submitAntenatalForm, 100);
+                });
             });
         });
-    });
     </script>
 </body>
 

@@ -10,7 +10,7 @@ $selectedMonth = $_POST['period'] ?? $_GET['month'] ?? null;
 $selectedMonth = trim($selectedMonth, "\"' ");
 
 // Build API URL
-$apiUrl = "http://localhost/hie/medisoft/app/api/hmis/malaria.php";
+$apiUrl = BASE_URL . "app/api/hmis/malaria.php";
 if ($selectedMonth) {
     $apiUrl .= "?month=" . urlencode($selectedMonth);
 }
