@@ -1,4 +1,3 @@
-
 $(document).ready(function () {
   // $(document).ready(function () {
   var code = $("#code").val(); // Retrieve client ID from hidden input
@@ -941,8 +940,6 @@ $(document).ready(function () {
     });
   }
 
-
-
   $("#orderActForm").submit(function (e) {
     e.preventDefault();
     let code = $("#code").val(); // Get value of code input
@@ -1661,53 +1658,311 @@ $(document).ready(function () {
   }
 
   // Handle input changes
-  $(document).on("blur", ".vital-input", function () {
+  // $(document).on("blur", ".vital-input", function () {
+  //   const patientId = $("#vital-patient-id").val();
+  //   if (!patientId) return;
+
+  //   const vitalId = $(this).data("vital-id");
+  //   const valueStr = $(this).val();
+  //   if (!valueStr) return;
+
+  //   let value = parseFloat(valueStr);
+
+  //   // Validate
+  //   if (vitalRanges[vitalId]) {
+  //     const [min, max] = vitalRanges[vitalId];
+  //     if (value < min || value > max) {
+  //       $(this).addClass("is-invalid");
+  //       $("#vital-status").text(`Value out of range: ${min} - ${max}`);
+  //       return;
+  //     } else {
+  //       $(this).removeClass("is-invalid");
+  //     }
+  //   }
+
+  //   // Save
+  //   saveVital(vitalId, value, patientId);
+
+  //   // BMI update
+  //   if (vitalId === 2 || vitalId === 3) calculateBMI();
+  // });
+  $("#save-vitals-btn").on("click", function () {
     const patientId = $("#vital-patient-id").val();
     if (!patientId) return;
 
-    const vitalId = $(this).data("vital-id");
-    const valueStr = $(this).val();
-    if (!valueStr) return;
+    $(".vital-input").removeClass("is-invalid");
+    $("#vital-status").text("");
 
-    let value = parseFloat(valueStr);
+    const REQUIRED_VITALS = [2, 3, 27, 28, 29, 20, 11, 12, 30];
+    let vitalsData = [];
+    let hasError = false;
 
-    // Validate
-    if (vitalRanges[vitalId]) {
-      const [min, max] = vitalRanges[vitalId];
-      if (value < min || value > max) {
-        $(this).addClass("is-invalid");
-        $("#vital-status").text(`Value out of range: ${min} - ${max}`);
+    REQUIRED_VITALS.forEach((vitalId) => {
+      const input = $(`.vital-input[data-vital-id="${vitalId}"]`);
+      const valueStr = input.val();
+
+      if (valueStr === "" || valueStr === null) {
+        input.addClass("is-invalid");
+        hasError = true;
         return;
-      } else {
-        $(this).removeClass("is-invalid");
       }
+
+      const value = parseFloat(valueStr);
+      if (isNaN(value)) {
+        input.addClass("is-invalid");
+        hasError = true;
+        return;
+      }
+
+      if (vitalRanges[vitalId]) {
+        const [min, max] = vitalRanges[vitalId];
+        if (value < min || value > max) {
+          input.addClass("is-invalid");
+          hasError = true;
+          return;
+        }
+      }
+
+      vitalsData.push({ vital_id: vitalId, value });
+    });
+
+    if (hasError) {
+      $("#vital-status").text("Please correct highlighted fields.");
+      return;
     }
 
-    // Save
-    saveVital(vitalId, value, patientId);
+    // BMI auto
+    const height = parseFloat($("#vital-height").val());
+    const weight = parseFloat($("#vital-weight").val());
 
-    // BMI update
-    if (vitalId === 2 || vitalId === 3) calculateBMI();
+    if (height && weight) {
+      const bmi = (weight / Math.pow(height / 100, 2)).toFixed(1);
+      $("#vital-bmi").val(bmi);
+      vitalsData.push({ vital_id: 1, value: bmi });
+    }
+
+    saveAllVitals(vitalsData, patientId);
   });
+
+  //
+  function saveAllVitals(vitals, patientId) {
+    $.ajax({
+      url: base_url + "app/api/opd/save_input_vitals.php",
+      type: "POST",
+      contentType: "application/json", // 🔥 REQUIRED
+      dataType: "json",
+      data: JSON.stringify({
+        patient_id: patientId,
+        vitals: vitals,
+        date: $("input[name='date']").val(),
+        service: $("input[name='service']").val(),
+      }),
+      success: function (res) {
+        if (res.status === "success") {
+          $("#vital-status")
+            .text(res.message)
+            .removeClass("text-danger")
+            .addClass("text-success");
+          resetVitalsForm();
+        } else {
+          $("#vital-status")
+            .text(res.message)
+            .removeClass("text-success")
+            .addClass("text-danger");
+        }
+      },
+      error: function () {
+        $("#vital-status")
+          .text("Server error saving vitals")
+          .addClass("text-danger");
+      },
+    });
+  }
+  // reset vitals form
+  function resetVitalsForm() {
+    // Clear all inputs
+    $(".vital-input").val("").removeClass("is-invalid");
+
+    // Clear BMI
+    $("#vital-bmi").val("");
+
+    // Clear status text after a short delay (optional)
+    setTimeout(() => {
+      $("#vital-status").text("");
+    }, 2000);
+  }
 
   // Calculate BMI
   function calculateBMI() {
-    const height = parseFloat($("#vital-height").val()) || 0;
-    const weight = parseFloat($("#vital-weight").val()) || 0;
-    const bmi =
-      height && weight ? (weight / (height / 100) ** 2).toFixed(1) : 0;
-    $("#vital-bmi").val(bmi);
+    const height = parseFloat($("#vital-height").val());
+    const weight = parseFloat($("#vital-weight").val());
 
-    if (bmi > 0) {
-      saveVital(1, bmi, $("#vital-patient-id").val());
+    if (!height || !weight) {
+      $("#vital-bmi").val("");
+      return null;
     }
+
+    const bmi = (weight / Math.pow(height / 100, 2)).toFixed(1);
+    $("#vital-bmi").val(bmi);
+    return bmi;
   }
 
+  // Recalculate whenever height or weight changes
+  $("#vital-height, #vital-weight").on("input", calculateBMI);
+
   // Load latest vitals for input fields and fill modal for all readings
+  $(document).ready(function () {
+    const patientId = $("#vital-patient-id").val();
+    if (!patientId) return;
+
+    // 1. Set date picker to today
+    const today = new Date().toISOString().split("T")[0];
+    $("#vitals-filter-date").val(today);
+
+    // 2. Load vitals function using the working endpoint
+    function loadVitals(patientId, date) {
+      if (!patientId || !date) return;
+
+      const service = $("input[name='service']").val();
+
+      $("#all-vitals-body").empty();
+      $("#vitals-loading").removeClass("d-none");
+
+      $.ajax({
+        url: base_url + "app/api/opd/get_input_vitals.php", // Use the working endpoint
+        type: "GET",
+        data: {
+          patient_id: patientId,
+          date: date,
+          service: service,
+          page: 1,
+          limit: 50,
+        },
+        dataType: "json",
+        success: function (res) {
+          $("#vitals-loading").addClass("d-none");
+
+          if (!res || res.status !== "success" || !res.data.length) {
+            $("#all-vitals-body").append(
+              "<tr><td colspan='10'>No vitals recorded</td></tr>"
+            );
+            return;
+          }
+
+          const tbody = $("#all-vitals-body").empty();
+          const table = tbody.closest("table");
+          const thead = table.find("thead").empty();
+
+          const grouped = {};
+          const times = [];
+
+          res.data.forEach((v) => {
+            if (!grouped[v.vital_id]) grouped[v.vital_id] = {};
+            const t = v.created_at.substring(11, 16); // HH:mm
+            grouped[v.vital_id][t] = v.value;
+            if (!times.includes(t)) times.push(t);
+          });
+
+          times.sort();
+
+          let header = "<tr><th>Vital</th>";
+          times.forEach((t) => (header += `<th>${t}</th>`));
+          header += "</tr>";
+          thead.append(header);
+
+          Object.keys(grouped).forEach((vitalId) => {
+            let row = `<tr><td><strong>${getVitalName(vitalId)}</strong></td>`;
+            times.forEach(
+              (t) => (row += `<td>${grouped[vitalId][t] ?? "-"}</td>`)
+            );
+            row += "</tr>";
+            tbody.append(row);
+          });
+        },
+        error: function (xhr, status, error) {
+          $("#vitals-loading").addClass("d-none");
+          console.error("AJAX error:", status, error, xhr.responseText);
+          $("#all-vitals-body").append(
+            "<tr><td colspan='10'>Error loading vitals</td></tr>"
+          );
+        },
+      });
+    }
+    // render vitals modal
+    function renderVitalsTable(data) {
+      const tbody = $("#all-vitals-body").empty();
+      const table = tbody.closest("table");
+      const thead = table.find("thead").empty();
+
+      if (!data || !data.length) {
+        tbody.append("<tr><td colspan='10'>No vitals recorded</td></tr>");
+        return;
+      }
+
+      const grouped = {};
+      const times = [];
+
+      data.forEach((v) => {
+        if (!grouped[v.vital_id]) grouped[v.vital_id] = {};
+        const t = v.created_at.substring(11, 16);
+        grouped[v.vital_id][t] = v.value;
+        if (!times.includes(t)) times.push(t);
+      });
+
+      times.sort();
+
+      // Build header
+      let header = "<tr><th>Vital</th>";
+      times.forEach((t) => (header += `<th>${t}</th>`));
+      header += "</tr>";
+      thead.append(header);
+
+      // Build rows
+      Object.keys(grouped).forEach((vitalId) => {
+        let row = `<tr><td><strong>${getVitalName(vitalId)}</strong></td>`;
+        times.forEach((t) => {
+          const value = grouped[vitalId][t] ?? "-";
+          let cellClass = "";
+
+          // Highlight abnormal values
+          if (value !== "-" && vitalRanges[vitalId]) {
+            const [min, max] = vitalRanges[vitalId];
+            if (value < min || value > max) {
+              cellClass = "table-danger"; // red background for abnormal
+            }
+          }
+
+          row += `<td class="${cellClass}">${value}</td>`;
+        });
+        row += "</tr>";
+        tbody.append(row);
+      });
+    }
+
+    // 3. Load vitals on page load
+    loadVitals(patientId, $("#vitals-filter-date").val());
+
+    // 4. Filter button
+    $("#filter-vitals-btn").click(function () {
+      const date = $("#vitals-filter-date").val();
+      loadVitals(patientId, date);
+      $("#vitalsModalLabel").text(`All Vitals for ${date}`);
+    });
+
+    // 5. Modal open button
+    $("#view-vitals-btn").click(function () {
+      const date = $("#vitals-filter-date").val();
+      loadVitals(patientId, date);
+      $("#vitalsModalLabel").text(`All Vitals for ${date}`);
+      new bootstrap.Modal(document.getElementById("vitalsModal")).show();
+    });
+  });
+
+  // Your existing loadVitals function stays the same
   function loadVitals(patientId) {
     if (!patientId) return;
 
-    const date = $("input[name='date']").val();
+    const date = $("input[name='date']").val(); // uses the datepicker value
     const service = $("input[name='service']").val();
 
     $.ajax({
@@ -1743,78 +1998,19 @@ $(document).ready(function () {
         });
       },
     });
-  }
+    // When closing the modal, reset everything
+    $("#vitalsModal").on("hidden.bs.modal", function () {
+      // Remove any leftover backdrops
+      $(".modal-backdrop").remove();
 
-  // Show modal
-  // new bootstrap.Modal(document.getElementById("vitalsModal")).show();
-  const vitalsModal = new bootstrap.Modal(
-    document.getElementById("vitalsModal")
-  );
-  $("#view-vitals-btn").click(function () {
-    const patientId = $("#vital-patient-id").val();
-    const date = $("input[name='date']").val(); // selected date
-    const service = $("input[name='service']").val();
+      // Clear table and loading spinner
+      $("#all-vitals-body").empty();
+      $("#vitals-loading").addClass("d-none");
 
-    if (!patientId) return;
-
-    // Update modal title with date
-    $("#vitalsModalLabel").text(`All Vitals for ${date}`);
-
-    $.ajax({
-      url: base_url + "app/api/opd/get_input_vitals.php",
-      type: "GET",
-      data: {
-        patient_id: patientId,
-        date: date,
-        service: service,
-        page: 1,
-        limit: 50,
-      },
-      dataType: "json",
-      success: function (res) {
-        const table = $("#all-vitals-body").closest("table");
-        const tbody = $("#all-vitals-body").empty();
-        const thead = table.find("thead").empty();
-
-        if (!res || res.status !== "success" || !res.data.length) {
-          tbody.append("<tr><td colspan='10'>No vitals recorded</td></tr>");
-          return;
-        }
-
-        const grouped = {};
-        const times = [];
-
-        res.data.forEach((v) => {
-          if (!grouped[v.vital_id]) grouped[v.vital_id] = {};
-          const t = v.created_at.substring(11, 16); // HH:mm
-          grouped[v.vital_id][t] = v.value;
-          if (!times.includes(t)) times.push(t);
-        });
-
-        times.sort();
-
-        let header = "<tr><th>Vital</th>";
-        times.forEach((t) => (header += `<th>${t}</th>`));
-        header += "</tr>";
-        thead.append(header);
-
-        Object.keys(grouped).forEach((vitalId) => {
-          let row = `<tr><td><strong>${getVitalName(vitalId)}</strong></td>`;
-          times.forEach(
-            (t) => (row += `<td>${grouped[vitalId][t] ?? "-"}</td>`)
-          );
-          row += "</tr>";
-          tbody.append(row);
-        });
-      },
+      // Optionally reset input fields
+      $(".vital-input").val("").removeClass("is-invalid");
     });
-  });
-
-  // Initial load
-  $(document).ready(function () {
-    const patientId = $("#vital-patient-id").val();
-    loadVitals(patientId);
-  });
+  }
 
   // ✅ Payer button click handler
   $("#payer-btn").on("click", async function () {
