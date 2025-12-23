@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", () => {
   loadData(); // Load services and patients when the page loads
   injectUpdatePatientModal(); // Inject the update patient modal when the page loads
@@ -235,7 +234,8 @@ function populateUpdateModal(patient) {
   document.getElementById("updateSex").value =
     patient.sex === 1 ? "Male" : patient.sex === 2 ? "Female" : "";
   document.getElementById("updateNida").value = patient.nida || "";
-  document.getElementById("updateInsuranceCode").value = patient.insurance_code || "";
+  document.getElementById("updateInsuranceCode").value =
+    patient.insurance_code || "";
   document.getElementById("updatePhone").value = patient.tel || "";
 }
 
@@ -253,7 +253,8 @@ function populateUpdateModal(patient) {
   document.getElementById("updateSex").value =
     patient.sex === 1 ? "Male" : patient.sex === 2 ? "Female" : "";
   document.getElementById("updateNida").value = patient.nida || "";
-  document.getElementById("updateInsuranceCode").value = patient.insurance_code || "";
+  document.getElementById("updateInsuranceCode").value =
+    patient.insurance_code || "";
   document.getElementById("updateInsurance").value = patient.insurance_id || "";
   document.getElementById("updatePhone").value = patient.tel || "";
 }
@@ -406,7 +407,7 @@ function injectUpdatePatientModal() {
         $("#patientUpdateModal").modal("hide");
         fetchPatients();
       } else {
-        alert("Failed to update patient: " + (data.message || 'Unknown error'));
+        alert("Failed to update patient: " + (data.message || "Unknown error"));
       }
     } catch (error) {
       console.error("Error updating patient:", error);
@@ -414,35 +415,32 @@ function injectUpdatePatientModal() {
     }
   };
   async function loadInsuranceOptions(selectedId = "") {
-  const response = await fetch(base_url + "app/api/get_insurances.php");
-  const insurances = await response.json();
-  const insuranceSelect = document.getElementById("updateInsurance");
-  insuranceSelect.innerHTML = ""; // Clear any old options
+    const response = await fetch(base_url + "app/api/get_insurances.php");
+    const insurances = await response.json();
+    const insuranceSelect = document.getElementById("updateInsurance");
+    insuranceSelect.innerHTML = ""; // Clear any old options
 
-  // 🔹 Add placeholder
-  const placeholder = document.createElement("option");
-  placeholder.textContent = "Select insurance";
-  placeholder.disabled = true;
-  placeholder.selected = !selectedId; // Only selected if nothing is pre-selected
-  insuranceSelect.appendChild(placeholder);
+    // 🔹 Add placeholder
+    const placeholder = document.createElement("option");
+    placeholder.textContent = "Select insurance";
+    placeholder.disabled = true;
+    placeholder.selected = !selectedId; // Only selected if nothing is pre-selected
+    insuranceSelect.appendChild(placeholder);
 
-  // 🔹 Add real options
-  insurances.forEach((ins) => {
-    const option = document.createElement("option");
-    option.value = ins.id;
-    option.textContent = `${ins.insurance} --> (${ins.percentage}%)`;
+    // 🔹 Add real options
+    insurances.forEach((ins) => {
+      const option = document.createElement("option");
+      option.value = ins.id;
+      option.textContent = `${ins.insurance} --> (${ins.percentage}%)`;
 
-    if (String(ins.id) === String(selectedId)) {
-      option.selected = true;
-      placeholder.selected = false; // Override placeholder selection
-    }
+      if (String(ins.id) === String(selectedId)) {
+        option.selected = true;
+        placeholder.selected = false; // Override placeholder selection
+      }
 
-    insuranceSelect.appendChild(option);
-  });
-}
-
-
-
+      insuranceSelect.appendChild(option);
+    });
+  }
 
   // Call the function to load insurance options
   loadInsuranceOptions();

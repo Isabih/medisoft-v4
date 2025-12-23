@@ -21,7 +21,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
     alert("Code: ", code, "Date: ", date, "Service: ", service);
     $.ajax({
-      url: "http://localhost/medisoft/app/api/order_drugs.php",
+      url: base_url + "../app/api/order_drugs.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -39,7 +39,7 @@ $(document).ready(function () {
   // Load orders dynamically
   function loadDrugOrders(code, date, service) {
     $.ajax({
-      url: `http://localhost/medisoft/app/api/order_drugs.php?client_id=${code}&date=${date}&service=${service}`,
+      url: base_url +`../app/api/order_drugs.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         var ordersDrugTable = $("#ordersDrugTable #medicines-data");
@@ -73,7 +73,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/medisoft/app/api/order_consums.php",
+      url: base_url + "../app/api/order_consums.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -93,7 +93,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/medisoft/app/api/order_exams.php",
+      url: base_url + "../app/api/order_exams.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -113,7 +113,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/medisoft/app/api/order_consults.php",
+      url: base_url + "../app/api/order_consults.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -133,7 +133,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/medisoft/app/api/order_act_medicals.php",
+      url: base_url + "../app/api/order_act_medicals.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -153,7 +153,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/medisoft/app/api/order_hospitalized.php",
+      url: base_url + "../app/api/order_hospitalized.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -170,7 +170,7 @@ $(document).ready(function () {
 
   function loadConsumOrders() {
     $.ajax({
-      url: "http://localhost/medisoft/app/api/order_consums.php?client_id=695&date=2025-04-04", // Change to dynamic client_id
+      url: base_url + "../app/api/order_consums.php?client_id=695&date=2025-04-04", // Change to dynamic client_id
       type: "GET",
       success: function (response) {
         var ordersConsumTable = $("#ordersConsumTable #consumable-data");

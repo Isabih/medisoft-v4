@@ -38,7 +38,7 @@ $(document).ready(function () {
   async function fetchServices() {
     try {
       const response = await fetch(
-        base_url +"app/api/get_services.php"
+        base_url +"../app/api/get_services.php"
       );
       const data = await response.json();
       if (data.status === "success") {
@@ -60,7 +60,7 @@ $(document).ready(function () {
     let query = $(this).val();
     if (query.length > 0) {
       $.ajax({
-        url: base_url +"app/api/search_patients.php",
+        url: base_url +"../app/api/search_patients.php",
         method: "GET",
         data: { search: query },
         dataType: "json",
@@ -128,7 +128,7 @@ $(document).ready(function () {
 
     // Add service via API
     $.ajax({
-      url: base_url +"app/api/add_service.php",
+      url: base_url +"../app/api/add_service.php",
       type: "POST",
       data: {
         client_id: client_id,
@@ -198,7 +198,7 @@ $(document).ready(function () {
     let today = new Date().toISOString().split("T")[0];
 
     $.ajax({
-      url: base_url +"app/api/payment_status.php",
+      url: base_url +"../app/api/payment_status.php",
       method: "GET",
       data: { service: serviceId, search: searchQuery },
       dataType: "json",
@@ -263,87 +263,14 @@ function getUrlParam(name) {
   return urlParams.get(name);
 }
 
-// 🧠 On click of button, load data and open modal
-// $("#viewStatusBtn").on("click", function () {
-//   const selectedDate = getUrlParam("date") || new Date().toISOString().split("T")[0];
-//   $("#selected-date-label").text(selectedDate);
-
-//   $.ajax({
-//     url: base_url +"app/api/payment_status.php",
-//     method: "GET",
-//     data: { date: selectedDate },
-//     dataType: "json",
-//     success: function (response) {
-//       let paid = 0;
-//       let unpaid = 0;
-//       let rows = "";
-
-//       if (Array.isArray(response)) {
-//         response.forEach((client, index) => {
-//           const isPaid = client.payment_status === "Paid";
-//           const badge = isPaid
-//             ? "<span class='badge bg-success'>Paid</span>"
-//             : "<span class='badge bg-danger'>Not Paid</span>";
-
-//           if (isPaid) paid++;
-//           else unpaid++;
-
-//           const servedAt = new Date(client.token_start).toLocaleTimeString([], {
-//             hour: "2-digit",
-//             minute: "2-digit",
-//             hour12: false,
-//           });
-
-//           rows += `<tr>
-//             <td>${index + 1}</td>
-//             <td>${client.client_id}</td>
-//             <td>${client.beneficiary}</td>
-//             <td>${client.upid}</td>
-//             <td>${client.token}</td>
-//             <td>${servedAt}</td>
-//             <td>${badge}</td><input type='hidden' class='form-control visit-date' value='${selectedDate}'>
-//             <td><a href='#' class='btn btn-primary go-btn-complete' data-id='${client.client_id}'>Go</a></td>
-
-//           </tr>`;
-//         });
-//       } else {
-//         rows = `<tr><td colspan="6" class="text-center text-muted">No data found</td></tr>`;
-//       }
-
-//       $("#payment-status-body").html(rows);
-//       $("#payment-summary").html(
-//         `<span class="badge bg-success me-2">Paid: ${paid}</span>
-//          <span class="badge bg-danger">Not Paid: ${unpaid}</span>`
-//       );
-
-//       // Show modal
-//       const modal = new bootstrap.Modal(document.getElementById("paymentStatusModal"));
-//       modal.show();
-//     },
-//     error: function (xhr, status, error) {
-//       alert("Failed to load payment status.\n" + xhr.responseText);
-//     },
-//   });
-
-//   $(document).on("click", ".go-btn-complete", function (e) {
-//     e.preventDefault();
-//     let client_id = $(this).data("id");
-//     let date = $(this).closest("tr").find(".visit-date").val();
-//     let serviceId = getQueryParam("service"); // Get latest service ID
-//     if (serviceId) {
-//       window.location.href = `details.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
-//     } else {
-//       alert("Service ID missing! Cannot proceed.");
-//     }
-//   });
-// });
+// View Payment Status Modal
 
 $("#viewStatusBtn").on("click", function () {
   const selectedDate = getUrlParam("date") || new Date().toISOString().split("T")[0];
   $("#selected-date-label").text(selectedDate);
 
   $.ajax({
-    url: base_url +"app/api/payment_status.php",
+    url: base_url +"../app/api/payment_status.php",
     method: "GET",
     data: { date: selectedDate },
     dataType: "json",

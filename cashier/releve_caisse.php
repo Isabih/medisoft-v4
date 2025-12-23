@@ -64,7 +64,7 @@
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
-  const API_URL = "http://localhost/hie/medisoft/app/api/cashier/releve_caisse.php?startDate=2025-11-01&endDate=2025-11-30";
+  const API_URL = base_url + "app/api/cashier/releve_caisse.php?startDate=2025-11-01&endDate=2025-11-30";
 
   fetch(API_URL)
     .then(res => res.json())

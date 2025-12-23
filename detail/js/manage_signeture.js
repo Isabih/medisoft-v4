@@ -14,8 +14,8 @@ canvas.addEventListener("mousemove", (e) => {
     ctx.stroke();
   }
 });
-canvas.addEventListener("mouseup", () => drawing = false);
-canvas.addEventListener("mouseleave", () => drawing = false);
+canvas.addEventListener("mouseup", () => (drawing = false));
+canvas.addEventListener("mouseleave", () => (drawing = false));
 
 // Clear signature
 document.getElementById("clearSig").addEventListener("click", () => {
@@ -28,33 +28,36 @@ document.getElementById("saveSig").addEventListener("click", () => {
   const code = document.getElementById("clientId").value;
   const date = document.getElementById("clientDate").value;
 
-  fetch(base_url +"app/api/insert_signature.php", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: new URLSearchParams({
-        image: dataURL,
-        client: code,
-        date: date,
-      }),
-    })
-    .then(response => response.text())
-    .then(result => {
+  fetch(base_url + "../app/api/insert_signature.php", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: new URLSearchParams({
+      image: dataURL,
+      client: code,
+      date: date,
+    }),
+  })
+    .then((response) => response.text())
+    .then((result) => {
       alert(result + " Signature uploaded successfully.");
 
       const sigLink = document.getElementById("signatureLink");
       const lowerResult = result.toLowerCase();
 
       // If success or already exists, stop blinking and show green
-      if (lowerResult.includes("✅") || lowerResult.includes("already exists")) {
+      if (
+        lowerResult.includes("✅") ||
+        lowerResult.includes("already exists")
+      ) {
         sigLink.classList.remove("bg-danger", "blinking");
         sigLink.classList.add("bg-success");
         sigLink.textContent = "Signature Available ✔️";
       }
 
       // Close all modals
-      document.querySelectorAll('.modal.show').forEach(modalEl => {
+      document.querySelectorAll(".modal.show").forEach((modalEl) => {
         const modalInstance = bootstrap.Modal.getInstance(modalEl);
         if (modalInstance) modalInstance.hide();
       });
@@ -71,9 +74,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const date = document.getElementById("clientDate").value;
   const sigLink = document.getElementById("signatureLink");
 
-  fetch(`http://localhost/hie/medisoft/app/api/check_signature.php?client=${clientId}&date=${date}`)
-    .then(response => response.text())
-    .then(result => {
+  fetch(
+    base_url`../app/api/check_signature.php?client=${clientId}&date=${date}`
+  )
+    .then((response) => response.text())
+    .then((result) => {
       if (result.trim() === "exists") {
         sigLink.classList.remove("bg-danger", "blinking");
         sigLink.classList.add("bg-success");
@@ -85,5 +90,5 @@ document.addEventListener("DOMContentLoaded", () => {
                   <font size="-4"><strong>NB:</strong> NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI</font>`;
       }
     })
-    .catch(err => console.error("Failed to check signature:", err));
+    .catch((err) => console.error("Failed to check signature:", err));
 });

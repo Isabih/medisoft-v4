@@ -15,8 +15,9 @@ document.getElementById("nida").addEventListener("input", compareInputs);
 
 function compareInputs() {
   var insuranceValue = document.getElementById("insurance_id").value;
-  
-  if (insuranceValue === "1") { // Ensure it's a string comparison
+
+  if (insuranceValue === "1") {
+    // Ensure it's a string comparison
     var familleValue = document.getElementById("famille").value;
     var nidaValue = document.getElementById("nida").value;
 
@@ -34,7 +35,6 @@ function compareInputs() {
     }
   }
 }
-
 
 function toggleInsurance() {
   let selectValue = parseInt(document.getElementById("insurance_id").value, 10);
@@ -80,8 +80,20 @@ function toggleInsurance() {
   let ubf = ["ubf", "bene", "ubf_percentages", "card_ubf"];
   let eden = ["eden", "bene", "eden_percentages", "card_eden"];
   let ur = ["ur", "bene", "ur_percentages", "card_ur"];
-  let sanlam = ["sanlam", "bene","san_percentages", "serie_san","affiliation_san"];
-  let radiant = ["radiant", "bene","rad_percentages", "serie_rad","affiliation_rad"];
+  let sanlam = [
+    "sanlam",
+    "bene",
+    "san_percentages",
+    "serie_san",
+    "affiliation_san",
+  ];
+  let radiant = [
+    "radiant",
+    "bene",
+    "rad_percentages",
+    "serie_rad",
+    "affiliation_rad",
+  ];
   let prisoner = ["prisoners", "bene"];
   let save = ["save", "bene"];
 
@@ -98,7 +110,7 @@ function toggleInsurance() {
     ...sanlam,
     ...radiant,
     ...prisoner,
-    ...save
+    ...save,
   ];
 
   // Hide all fields initially
@@ -131,12 +143,18 @@ function toggleInsurance() {
     eden.forEach((id) => (document.getElementById(id).style.display = "block"));
   else if (selectValue === 9)
     ur.forEach((id) => (document.getElementById(id).style.display = "block"));
-   else if (selectValue === 16)
-    sanlam.forEach((id) => (document.getElementById(id).style.display = "block"));
-   else if (selectValue === 17)
-    radiant.forEach((id) => (document.getElementById(id).style.display = "block"));
-   else if (selectValue === 18)
-    prisoner.forEach((id) => (document.getElementById(id).style.display = "block"));
+  else if (selectValue === 16)
+    sanlam.forEach(
+      (id) => (document.getElementById(id).style.display = "block")
+    );
+  else if (selectValue === 17)
+    radiant.forEach(
+      (id) => (document.getElementById(id).style.display = "block")
+    );
+  else if (selectValue === 18)
+    prisoner.forEach(
+      (id) => (document.getElementById(id).style.display = "block")
+    );
   else if (selectValue === 19)
     save.forEach((id) => (document.getElementById(id).style.display = "block"));
 }
@@ -152,7 +170,7 @@ function fetchClientByAny(query) {
   // Only fetch suggestions if input length is 3 or more
   if (query.length >= 1) {
     $.ajax({
-      url: "http://localhost/medisoft/app/api/get_client_by_any.php",
+      url: base_url + "../app/api/get_client_by_any.php",
       method: "GET",
       data: { any: query },
       dataType: "json",
@@ -193,7 +211,10 @@ document.getElementById("documentNumber").addEventListener("blur", function () {
   let docNumber = this.value.trim();
   if (docNumber.length < 6) return; // Avoid unnecessary API calls for short input
 
-  fetch(`app/views/layouts/search_patient.php?documentNumber=${docNumber}`)
+  fetch(
+    base_url +
+      `../app/views/layouts/search_patient.php?documentNumber=${docNumber}`
+  )
     .then((response) => response.json())
     .then((data) => {
       let nidaInput = document.getElementById("nida");

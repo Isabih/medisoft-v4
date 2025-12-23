@@ -5,13 +5,12 @@ session_start();
 
 $db   = new Database();
 $conn = $db->connect();
-
-$patient_id = $_POST['patient_id'] ?? null;
-$vital_id   = $_POST['vital_id'] ?? null;
-$value      = $_POST['value'] ?? null;
-$service    = $_POST['service'] ?? 1;
+$input = json_decode(file_get_contents("php://input"), true);
+$patient_id = $input['patient_id'] ?? null;
+$vitals     = $input['vitals'] ?? null; // Expecting array: [['vital_id'=>2,'value'=>170], ...]
+$service    = $input['service'] ?? 1;
 $user_id    = $_SESSION['user_id'] ?? 1;
-$date       = $_POST['date'] ?? date("Y-m-d");
+$date       = $input['date'] ?? date("Y-m-d");
 
 // -------- VALIDATION --------
 function validateVital($vital_id, $value)
@@ -19,58 +18,70 @@ function validateVital($vital_id, $value)
   $value = floatval($value);
   switch ((int)$vital_id) {
     case 2:
-      return $value >= 30 && $value <= 300;
+      return $value >= 30 && $value <= 300;   // Height
     case 3:
-      return $value >= 1 && $value <= 500;
+      return $value >= 1 && $value <= 500;    // Weight
     case 1:
-      return $value >= 5 && $value <= 80;
+      return $value >= 5 && $value <= 80;     // BMI
     case 27:
-      return $value >= 5 && $value <= 60;
+      return $value >= 5 && $value <= 60;     // MUAC
     case 28:
-      return $value >= 0 && $value <= 10;
+      return $value >= 0 && $value <= 10;     // Pain
     case 29:
-      return $value >= 25 && $value <= 45;
+      return $value >= 25 && $value <= 45;    // Temp
     case 20:
-      return $value >= 50 && $value <= 100;
+      return $value >= 50 && $value <= 100;   // Oxygen
     case 11:
-      return $value >= 50 && $value <= 250;
+      return $value >= 50 && $value <= 250;   // Systolic
     case 12:
-      return $value >= 30 && $value <= 150;
+      return $value >= 30 && $value <= 150;   // Diastolic
+    case 30:
+      return $value >= 30 && $value <= 200;   // Heart Rate
     default:
       return true;
   }
 }
 
-if (!$patient_id || !$vital_id || $value === null) {
-  echo json_encode(["status" => "error", "message" => "Missing fields"]);
+// -------- CHECK REQUIRED FIELDS --------
+if (!$patient_id || !$vitals || !is_array($vitals)) {
+  echo json_encode(["status" => "error", "message" => "Missing patient or vitals data"]);
   exit;
 }
 
-if (!validateVital($vital_id, $value)) {
-  echo json_encode(["status" => "error", "message" => "Invalid value"]);
+// -------- CHECK ALL MANDATORY VITALS --------
+$required_vitals = [1, 2, 3, 27, 28, 29, 20, 11, 12, 30]; // list of all required vital_ids
+$submitted_ids   = array_column($vitals, 'vital_id');
+
+$missing = array_diff($required_vitals, $submitted_ids);
+if (!empty($missing)) {
+  echo json_encode(["status" => "error", "message" => "All vitals are mandatory"]);
   exit;
 }
 
 try {
-  // check existing
-  $stmt = $conn->prepare("SELECT COUNT(*) FROM vital_sign 
-                          WHERE patient_id=? AND vital_id=? AND date=? AND service=?");
-  $stmt->execute([$patient_id, $vital_id, $date, $service]);
-  $exists = $stmt->fetchColumn();
+  // Use transaction for atomic save
+  $conn->beginTransaction();
 
-  if ($exists > 0) {
-    $update = $conn->prepare("UPDATE vital_sign 
-                SET value=?, user_id=? 
-                WHERE patient_id=? AND vital_id=? AND date=? AND service=?");
-    $update->execute([$value, $user_id, $patient_id, $vital_id, $date, $service]);
-    echo json_encode(["status" => "success", "message" => "Updated successfully"]);
-  } else {
-    $sql = "INSERT INTO vital_sign (patient_id, vital_id, value, date, service, user_id) 
-            VALUES (?, ?, ?, ?, ?, ?)";
-    $stmt = $conn->prepare($sql);
+  $stmt = $conn->prepare("INSERT INTO vital_sign (patient_id, vital_id, value, date, service, user_id) VALUES (?, ?, ?, ?, ?, ?)");
+
+  foreach ($vitals as $v) {
+    $vital_id = $v['vital_id'];
+    $value    = $v['value'];
+
+    // Validate
+    if (!validateVital($vital_id, $value)) {
+      $conn->rollBack();
+      echo json_encode(["status" => "error", "message" => "Invalid value for vital_id $vital_id"]);
+      exit;
+    }
+
+    // Insert new record (allow multiple per day)
     $stmt->execute([$patient_id, $vital_id, $value, $date, $service, $user_id]);
-    echo json_encode(["status" => "success", "message" => "Inserted successfully"]);
   }
+
+  $conn->commit();
+  echo json_encode(["status" => "success", "message" => "All vitals saved successfully"]);
 } catch (PDOException $e) {
+  $conn->rollBack();
   echo json_encode(["status" => "error", "message" => $e->getMessage()]);
 }

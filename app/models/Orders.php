@@ -47,7 +47,7 @@ class Orders
       // ==========================================================================
       // 2. Prevent duplicate non-med / non-cons items (NFS, labs, acts, etc.)
       // ==========================================================================
-      if ($data['type'] !== "med" && $data['type'] !== "consommable") {
+      if ($data['type'] !== "med" && $data['type'] !== "consommable" && $data['type'] !== "laboratoire") {
 
         $find = $this->db->prepare("
                 SELECT order_id, deleted 
@@ -72,28 +72,28 @@ class Orders
           // -------------------------------------------
           // CASE A → Exists but DELETED → RESTORE
           // -------------------------------------------
-          // if ($existing["deleted"] == 1) {
+          if ($existing["deleted"] == 1) {
 
-          //   // Restore order
-          //   $this->db->prepare("UPDATE orders SET deleted = 0 WHERE order_id = :id")
-          //     ->execute([":id" => $existing["order_id"]]);
+            // Restore order
+            $this->db->prepare("UPDATE orders SET deleted = 0 WHERE order_id = :id")
+              ->execute([":id" => $existing["order_id"]]);
 
-          //   // Restore receipt
-          //   $this->db->prepare("UPDATE receipts SET deleted = 0 WHERE order_id = :id")
-          //     ->execute([":id" => $existing["order_id"]]);
+            // Restore receipt
+            $this->db->prepare("UPDATE receipts SET deleted = 0 WHERE order_id = :id")
+              ->execute([":id" => $existing["order_id"]]);
 
-          //   //Restore hospitals
-          //   $this->db->prepare("UPDATE hospitals SET deleted = 0 WHERE order_id = :id")
-          //     ->execute([":id" => $existing["order_id"]]);
+            //Restore hospitals
+            $this->db->prepare("UPDATE hospitals SET deleted = 0 WHERE order_id = :id")
+              ->execute([":id" => $existing["order_id"]]);
 
-          //   $this->db->commit();
+            $this->db->commit();
 
-          //   return [
-          //     "status"   => "restored",
-          //     "order_id" => $existing["order_id"],
-          //     "message"  => "Item restored (was deleted)"
-          //   ];
-          // }
+            return [
+              "status"   => "restored",
+              "order_id" => $existing["order_id"],
+              "message"  => "Item restored (was deleted)"
+            ];
+          }
 
           // -------------------------------------------
           // CASE B → Exists and NOT deleted → UPDATE ONLY
@@ -354,10 +354,6 @@ class Orders
       $deleteStmt->execute();
 
       $this->db->commit();
-<<<<<<< HEAD
-
-      return ['status' => 'success', 'message' => 'Medicine deleted and stock updated.'];
-=======
       http_response_code(200);
       echo json_encode([
         'status' => 'success',
@@ -366,7 +362,6 @@ class Orders
       return;
 
       // return ['status' => 'success', 'message' => 'Medicine deleted and stock updated.'];
->>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
     } catch (Exception $e) {
       $this->db->rollBack();
       http_response_code(500);
@@ -432,6 +427,9 @@ class Orders
       return ['status' => 'error', 'message' => $e->getMessage()];
     }
   }
+
+    // AND r.exam_id NOT IN(168)
+
 
   public function getExamOrders($client_id, $date = null, $service = null)
   {

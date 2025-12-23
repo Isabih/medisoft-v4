@@ -1,7 +1,7 @@
 async function fetchConsults(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "consultation";
-  const url = base_url +`app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = base_url +`../app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -15,7 +15,7 @@ async function fetchConsults(query, insu) {
 async function fetchExam(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "laboratoire";
-  const url = base_url +`app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = base_url +`../app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -26,8 +26,24 @@ async function fetchExam(query, insu) {
     console.error("Error fetching data:", error);
   }
 }
+
+async function fetchRapidExam(query, insu) {
+  // const insu = 2; // Change this dynamically if needed
+  const type = "laboratoire";
+  const url = base_url +`../app/api/lab_results/get_rapid_exam.php?type=${type}&insu=${insu}&query=${query}`;
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("API Error");
+    const data = await response.json();
+    showRapidExams(data);
+  } catch (error) {
+    console.error("Error fetching data:", error);
+  }
+}
+
 async function fetchDiag(query) {
-  const url = base_url +`app/api/get_diagnostic.php?query=${query}`;
+  const url = base_url +`../app/api/get_diagnostic.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -39,7 +55,7 @@ async function fetchDiag(query) {
   }
 }
 async function fetchSecondDiag(query) {
-  const url = base_url +`app/api/get_diagnostic_sec.php?query=${query}`;
+  const url = base_url +`../app/api/get_diagnostic_sec.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -53,7 +69,7 @@ async function fetchSecondDiag(query) {
 async function fetchConsum(query) {
   // const insu = 2; // Change this dynamically if needed
   const type = "consommable";
-  const url = base_url +`app/api/get_consumable.php?query=${query}`;
+  const url = base_url +`../app/api/get_consumable.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -67,7 +83,7 @@ async function fetchConsum(query) {
 async function fetchConsumDetails(query) {
   // const insu = 2; // Change this dynamically if needed
   const type = "consommable";
-  const url = base_url +`app/api/get_consumable_no_med.php?query=${query}`;
+  const url = base_url +`../app/api/get_consumable_no_med.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -79,7 +95,7 @@ async function fetchConsumDetails(query) {
   }
 }
 async function fetchActsDetails(query, insu) {
-  const url = base_url +`app/api/get_act_not_insured.php?insu=${insu}&query=${query}`;
+  const url = base_url +`../app/api/get_act_not_insured.php?insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -94,7 +110,7 @@ async function fetchActs(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "soins";
   // alert("Fetching acts for type: " + type + ", insurance: " + insu + ", query: " + query);
-  const url = base_url +`app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = base_url +`../app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -108,7 +124,7 @@ async function fetchActs(query, insu) {
 async function fetchHosp(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "hospitalisation";
-  const url = base_url +`app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = base_url +`../app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -122,7 +138,7 @@ async function fetchHosp(query, insu) {
 async function fetchAmb(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "ambulance";
-  const url = base_url +`app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = base_url +`../app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -156,6 +172,20 @@ function showExams(exams) {
     item.classList.add("suggestion-item");
     item.textContent = ` - ${exam.price} FRW -->${exam.act}`;
     item.onclick = () => insertValueExam(exam);
+    dropdown.appendChild(item);
+  });
+
+  dropdown.style.display = exams.length > 0 ? "block" : "none";
+}
+function showRapidExams(exams) {
+  const dropdown = document.getElementById("searchResultsRapidExams");
+  dropdown.innerHTML = ""; // Clear previous suggestions
+
+  exams.forEach((exam) => {
+    const item = document.createElement("div");
+    item.classList.add("suggestion-item");
+    item.textContent = ` - ${exam.price} FRW -->${exam.act}`;
+    item.onclick = () => insertValueRapidExam(exam);
     dropdown.appendChild(item);
   });
 
@@ -289,7 +319,7 @@ async function fetchDrugs(query) {
     return;
   }
 
-  const url = base_url +`app/api/get_drug.php?query=${query}`;
+  const url = base_url +`../app/api/get_drug.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -432,6 +462,13 @@ function insertValueExam(exam) {
   document.getElementById("act_id").value = exam.act_id;
   document.getElementById("insured_exam").value = exam.insured;
   document.getElementById("searchResultsExams").style.display = "none";
+}
+function insertValueRapidExam(exam) {
+  document.getElementById("searchRapidExams").value = exam.act;
+  document.getElementById("priceRapidExam").value = exam.price;
+  document.getElementById("rapid_act_id").value = exam.act_id;
+  document.getElementById("rapid_insured_exam").value = exam.insured;
+  document.getElementById("searchResultsRapidExams").style.display = "none";
 }
 function insertValueDiag(diag) {
   document.getElementById("searchDiag").value = diag.english;

@@ -7,16 +7,6 @@ require_once __DIR__ . '/../link.php';
 
 // Create PDO connection
 try {
-<<<<<<< HEAD
-  $pdo = new PDO(
-    "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4",
-    DB_USER,
-    DB_PASS,
-    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-  );
-} catch (Exception $e) {
-  die("Database connection error: " . $e->getMessage());
-=======
     $pdo = new PDO(
         "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4",
         DB_USER,
@@ -25,7 +15,6 @@ try {
     );
 } catch (Exception $e) {
     die("Database connection error: " . $e->getMessage());
->>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
 }
 
 // Get client and user
@@ -164,7 +153,7 @@ $cons = $consStmt->fetch(PDO::FETCH_ASSOC);
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
     (() => {
-        const API_URL = 'http://localhost/hie/medisoft/labour-guide/progress_api.php';
+        const API_URL = base_url + 'labour-guide/progress_api.php';
 
         const clientId = parseInt(document.getElementById('client_id').value);
         const userId = parseInt(document.getElementById('user_id').value);
@@ -327,26 +316,16 @@ $cons = $consStmt->fetch(PDO::FETCH_ASSOC);
                         if (!confirm('Delete this progress note?')) return;
                         try {
                             const res = await fetch(API_URL, {
-<<<<<<< HEAD
-                                method: 'DELETE',
-=======
                                 method: 'POST',
->>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
                                 headers: {
                                     'Content-Type': 'application/json'
                                 },
                                 body: JSON.stringify({
-<<<<<<< HEAD
-                                    id
-                                })
-                            });
-=======
                                     action: 'delete',
                                     id: id
                                 })
                             });
 
->>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
                             const json = await res.json();
                             if (res.ok && json.status === 'success') {
                                 loadProgressNotes();

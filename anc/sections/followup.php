@@ -4,6 +4,7 @@
 <?php
 // Get patient ID
 $patient_id = $_GET['client_id'] ?? 0;
+$date_sql = $_GET['date'] ?? date('Y-m-d');
 // Fetch LMP and EDD for this patient for today's visit
 $ancSql = "SELECT lmp_date, edd_date 
            FROM anc_patient_details 
@@ -25,17 +26,23 @@ $consStmt = $pdo->prepare($consSql);
 $consStmt->execute([$patient_id, $date_sql]);
 $cons = $consStmt->fetch(PDO::FETCH_ASSOC);
 // Query to fetch vitals
+$today = date('Y-m-d');
+
 $query = "
-    SELECT vital_id, value
+     SELECT vital_id, value
     FROM vital_sign
     WHERE patient_id = :pid
-      AND date = CURDATE()
+      AND date = :today
       AND service = 2
 ";
-
 $stmt = $pdo->prepare($query);
-$stmt->execute([':pid' => $patient_id]);
+$stmt->execute([
+    ':pid'   => $patient_id,
+    ':today' => $today
+]);
+
 $vitals = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
 
 // Initialize values
 $bmi = $temperature = $muac = $height = $weight = $systolic = $diastolic = "";
@@ -71,6 +78,9 @@ foreach ($vitals as $row) {
         case 12: // Systolic BP
             $systolic = $row['value'];
             break;
+        case 30: // Systolic BP
+            $heart_rate = $row['value'];
+            break;
     }
 }
 
@@ -86,6 +96,72 @@ echo ($date_sql);
 $service = isset($_GET['service']) ? (int)$_GET['service'] : 2;
 $labModel = new LabResultsModel();
 $lab_results = $labModel->getLabResults($patient_id, $date_sql);
+
+// Check if partner has rapid test data
+$partner_id = $_GET['partner_id'] ?? 0;
+$hasPartnerRapidTests = false;
+if ($partner_id) {
+    $partnerTestSql = "SELECT COUNT(*) as count FROM orders o 
+                      JOIN acts a ON o.item = a.act_id 
+                      WHERE o.client_id = ? AND a.act_id = 168 AND DATE(o.date) = ?";
+    $partnerTestStmt = $pdo->prepare($partnerTestSql);
+    $partnerTestStmt->execute([$partner_id, $date_sql]);
+    $partnerTestResult = $partnerTestStmt->fetch(PDO::FETCH_ASSOC);
+    $hasPartnerRapidTests = $partnerTestResult['count'] > 0;
+}
+
+// Check for ultrasound order
+$ultrasoundSql = "SELECT orders.item, acts.act FROM orders JOIN acts ON orders.item = acts.act_id WHERE orders.client_id = ? AND orders.type = 'soins'";
+$ultrasoundStmt = $pdo->prepare($ultrasoundSql);
+$ultrasoundStmt->execute([$patient_id]);
+$ultrasoundOrder = $ultrasoundStmt->fetch(PDO::FETCH_ASSOC);
+$hasUltrasoundOrder = $ultrasoundOrder && stripos($ultrasoundOrder['act'], 'Obstetric ultrasound by midwife') !== false;
+
+// Check ANC general info for risk status first, then consultation
+$riskSql = "SELECT 
+    COALESCE(g.is_risky, c.is_risky) as is_risky,
+    c.anc_consultation_id,
+    g.surgical_cervical_trauma, g.kidney_history, g.diabetes_history, 
+    g.lung_disease_history, g.medical_allergies, g.hypertension_history,
+    g.mental_illness, g.heart_disease_history, g.hiv_test, g.sti_screening
+    FROM anc_consultation c
+    LEFT JOIN anc_general_info g ON c.anc_consultation_id = g.consultation_id
+    WHERE c.patient_id = ? 
+    ORDER BY c.anc_consultation_id DESC LIMIT 1";
+$riskStmt = $pdo->prepare($riskSql);
+$riskStmt->execute([$patient_id]);
+$riskData = $riskStmt->fetch(PDO::FETCH_ASSOC);
+$isRiskyFromConsultation = $riskData && $riskData['is_risky'] !== null ? ($riskData['is_risky'] == 1 ? 'Yes' : 'No') : '';
+
+// Build risk factors list
+$riskFactors = [];
+if ($riskData) {
+    $riskMap = [
+        'surgical_cervical_trauma' => 'Surgical history or cervical trauma',
+        'kidney_history' => 'History of kidney problems',
+        'diabetes_history' => 'History of Diabetes',
+        'lung_disease_history' => 'Lung disease history',
+        'medical_allergies' => 'Medical allergies',
+        'hypertension_history' => 'History/current hypertension',
+        'mental_illness' => 'Mental illness',
+        'heart_disease_history' => 'History of heart disease'
+    ];
+
+    foreach ($riskMap as $field => $label) {
+        if (isset($riskData[$field]) && $riskData[$field] === 'Yes') {
+            $riskFactors[] = $label;
+        }
+    }
+
+    if (isset($riskData['hiv_test']) && $riskData['hiv_test'] === 'Positive') {
+        $riskFactors[] = 'HIV Test is Positive';
+    }
+
+    if (isset($riskData['sti_screening']) && $riskData['sti_screening'] === 'Positive') {
+        $riskFactors[] = 'STI Screening is Positive';
+    }
+}
+$riskFactorsJson = json_encode($riskFactors);
 
 ?>
 
@@ -103,7 +179,7 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
             <table class="table table-sm table-striped">
                 <thead>
                     <tr>
-                        <th>#</th>
+                        <th>No.</th>
                         <th>Visit Type</th>
                         <th>Visit</th>
                         <th>Date</th>
@@ -134,7 +210,7 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
             <div class="row">
                 <div class="col-md-6">
                     <label class="form-label">Visit Type&nbsp;<font color=red>*</font></label>
-                    <select name="visit_type" id="visit_type" class="form-control" required>
+                    <select name="visit_type" id="visit_type" class="form-control"  <?php if ($discharged === true) echo 'disabled'; ?> required>
                         <option value="">-- Select Visit Type --</option>
                         <option>Routine ANC Checkup (Standard)</option>
                         <option>Visit Due to Health Concern (Non-standard)</option>
@@ -144,7 +220,7 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
 
                 <div class="col-md-6" id="visit_div" style="display:none;">
                     <label class="form-label">Visit&nbsp;<font color=red>*</font></label>
-                    <select name="visit_label" id="visit_label" class="form-control">
+                    <select name="visit_label" id="visit_label" class="form-control"    <?php if ($discharged === true) echo 'disabled'; ?>>
                         <option value="">-- Select Visit --</option>
                         <option value="">-- Select Visit --</option>
                         <option value="12">First Visit</option>
@@ -160,75 +236,82 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
 
                 <div class="col-md-6" id="health_concern_div" style="display:none;">
                     <label class="form-label">If Health Concern, details</label>
-                    <textarea name="health_concern_details" id="health_concern_details" class="form-control"></textarea>
+                    <textarea name="health_concern_details" id="health_concern_details" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></textarea>
                 </div>
 
                 <div class="col-md-6">
                     <label class="form-label">Follow-up Date&nbsp;<font color="red">*</font></label>
-                    <input type="date" name="followup_date" id="followup_date" class="form-control" required
+                    <input type="date" name="followup_date" id="followup_date" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required
                         value="<?php echo date('Y-m-d'); ?>">
                 </div>
                 <div class="col-md-6"><label class="form-label">Rendezvous&nbsp;<font color=red>*</font></label><input
-                        type="datetime-local" name="rendezvous" id="rendezvous" class="form-control" required></div>
-                <!-- <div class="col-md-6"><label class="form-label">Practitioner</label><input name="practitioner" class="form-control"></div> -->
+                        type="datetime-local" name="rendezvous" id="rendezvous" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required></div>
+                <!-- <div class="col-md-6"><label class="form-label">Practitioner</label><input name="practitioner" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div> -->
                 <div class="col-md-6">
                     <label class="form-label">Practitioner Name</label>
-                    <!-- <input name="practitioner_name" class="form-control"> -->
-                    <input type="text" class="form-control" name="practitioner_name" value="<?= $_SESSION['name'] ?>"
+                    <!-- <input name="practitioner_name" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>> -->
+                    <input type="text" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> name="practitioner_name" value="<?= $_SESSION['name'] ?>"
                         readonly>
                 </div>
                 <div class="col-md-6"><label class="form-label">Consultation Type</label>
-                    <input name="consultation_type" class="form-control"
+                    <input name="consultation_type" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>
                         value="<?= htmlspecialchars($cons['act'] ?? '') ?>" readonly>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Is pregnancy risky?&nbsp;<font color=red>*</font></label>
-<<<<<<< HEAD
-                    <select name="is_risky" class="form-control">
-                        <option value="">-- Select --</option>
-                        <option>Yes</option>
-                        <option>No</option>
-=======
-                    <select name="is_risky" id="is_risky_auto" class="form-control" readonly>
+                    <select name="is_risky" id="is_risky_auto" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> readonly required>
                         <option value="">-- Assessing --</option>
-                        <option value="Yes">Yes</option>
-                        <option value="No">No</option>
->>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
+                        <option value="Yes" <?= $isRiskyFromConsultation === 'Yes' ? 'selected' : '' ?>>Yes</option>
+                        <option value="No" <?= $isRiskyFromConsultation === 'No' ? 'selected' : '' ?>>No</option>
                     </select>
                 </div>
+                <?php if ($isRiskyFromConsultation === 'Yes' && !empty($riskFactors)): ?>
+                <div class="col-md-12">
+                    <div class="alert alert-warning mt-3">
+                        <strong><i class="fas fa-exclamation-triangle"></i> HIGH-RISK pregnancy detected from
+                            consultation. Risk factors:</strong>
+                        <ul class="mb-0 mt-2">
+                            <?php foreach ($riskFactors as $factor): ?>
+                            <li><?= htmlspecialchars($factor) ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                </div>
+                <?php endif; ?>
             </div>
 
             <div class="form-section-title mt-3">Ultrasound</div>
             <!-- <div class="row">
-        <div class="col-md-6"><label class="form-label">LMP</label><input type="date" name="us_lmp" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label">EDD</label><input type="date" name="us_edd" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label">Pregnancy Week(s)</label><input name="us_pregnancy_weeks" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label">Ultrasound</label><select name="us_ultrasound" class="form-control"><option value="">-- Select --</option><option>Yes</option><option>No</option></select></div>
-        <div class="col-md-12"><label class="form-label">Ultrasound Results</label><textarea name="us_ultrasound_results" class="form-control" rows="3"></textarea></div>
+        <div class="col-md-6"><label class="form-label">LMP</label><input type="date" name="us_lmp" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div>
+        <div class="col-md-6"><label class="form-label">EDD</label><input type="date" name="us_edd" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div>
+        <div class="col-md-6"><label class="form-label">Pregnancy Week(s)</label><input name="us_pregnancy_weeks" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div>
+        <div class="col-md-6"><label class="form-label">Ultrasound</label><select name="us_ultrasound" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>><option value="">-- Select --</option><option>Yes</option><option>No</option></select></div>
+        <div class="col-md-12"><label class="form-label">Ultrasound Results</label><textarea name="us_ultrasound_results" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> rows="3"></textarea></div>
       </div> -->
             <div class="row">
                 <!-- LMP Date -->
                 <div class="col-md-6">
                     <label class="form-label">LMP Date</label>
-                    <input type="date" name="us_lmp" id="lmp" class="form-control" value="<?= $lmp ?>" required>
+                    <input type="date" name="us_lmp" id="lmp" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> value="<?= $lmp ?>" required>
                 </div>
 
                 <div class="col-md-6">
                     <label class="form-label">Pregnancy Week(s)</label>
-                    <input type="text" name="us_pregnancy_weeks_day" id="pregnancy_weeks_day" class="form-control"
-                        readonly>
+                    <input type="text" name="us_pregnancy_weeks_day" id="pregnancy_weeks_day" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>
+                        readonly required>
                 </div>
 
                 <div class="col-md-6">
                     <label class="form-label">EDD Date</label>
-                    <input type="date" name="us_edd" id="edd" class="form-control" value="<?= $edd ?>" readonly>
+                    <input type="date" name="us_edd" id="edd" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> value="<?= $edd ?>" readonly>
                 </div>
 
 
                 <!-- Ultrasound -->
                 <div class="col-md-6">
                     <label class="form-label">Ultrasound</label>
-                    <select name="us_ultrasound" id="ultrasound" class="form-control" required>
+                    <select name="us_ultrasound" id="ultrasound" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required
+                        onchange="toggleUltrasoundSection()">
                         <option value="">Select</option>
                         <option value="Yes">Yes</option>
                         <option value="No">No</option>
@@ -236,17 +319,17 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                 </div>
             </div>
 
-            <!-- Ultrasound Details Section (hidden by default) -->
+            <!-- Ultrasound Details Section -->
             <div id="ultrasound-section" style="display: none;">
                 <div class="row mt-3">
                     <div class="col-md-12">
                         <label class="form-label">Ultrasound Results</label>
-                        <textarea name="us_ultrasound_results" class="form-control" rows="3"></textarea>
+                        <textarea name="us_ultrasound_results" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> rows="3"></textarea>
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Pregnancy location</label>
-                        <select name="us_preg_location" class="form-control">
+                        <select name="us_preg_location" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                             <option value=""> --- Select </option>
                             <option>Intrauterine</option>
                             <option>Ectopic</option>
@@ -256,7 +339,7 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
 
                     <div class="col-md-6">
                         <label class="form-label">Fetal heart activity</label>
-                        <select name="us_fhr_present" id="fhr_present" class="form-control">
+                        <select name="us_fhr_present" id="fhr_present" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                             <option value="">Select</option>
                             <option value="Yes">Yes</option>
                             <option value="No">No</option>
@@ -266,28 +349,29 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                     <!-- FHR Value (hidden by default) -->
                     <div class="col-md-12" id="fhr-value-section" style="display: none;">
                         <label class="form-label">If Yes, specify FHR</label>
-                        <input name="us_fhr_value" class="form-control" placeholder="e.g., 140 bpm">
+                        <input name="us_fhr_value" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> placeholder="e.g., 140 bpm">
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Number of fetuses</label>
-                        <input type="number" name="us_fetuses_count" class="form-control">
+                        <input type="number" name="us_fetuses_count" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                     </div>
 
-                    <div class="col-md-6">
+                    <!-- <div class="col-md-6">
                         <label class="form-label">Fetal presentation</label>
-                        <select name="us_fetal_presentation" class="form-control">
+                        <select name="us_fetal_presentation" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                             <option value=""> --- Select </option>
+                            <option>Unknown</option>
                             <option>Cephalic</option>
                             <option>Breech</option>
                             <option>Transverse</option>
                             <option>Oblique</option>
                         </select>
-                    </div>
+                    </div> -->
 
                     <div class="col-md-6">
                         <label class="form-label">Placental location</label>
-                        <select name="us_placental_location" class="form-control">
+                        <select name="us_placental_location" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                             <option value=""> --- Select </option>
                             <option>Fundal</option>
                             <option>Anterior</option>
@@ -299,27 +383,27 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
 
                     <div class="col-md-6">
                         <label class="form-label">Estimated Fetal Weight</label>
-                        <input name="us_estimated_fetal_weight" class="form-control" placeholder="e.g., 2800 g">
+                        <input name="us_estimated_fetal_weight" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> placeholder="e.g., 2800 g">
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Crown rump length</label>
-                        <input name="us_crown_rump_length" class="form-control">
+                        <input name="us_crown_rump_length" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Amniotic fluid Index (cm)</label>
-                        <input type="number" step="0.1" name="us_afi_cm" class="form-control">
+                        <input type="number" step="0.1" name="us_afi_cm" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Estimated Gestational age</label>
-                        <input name="us_est_gest_age" class="form-control" placeholder="e.g., 32w + 4d">
+                        <input name="us_est_gest_age" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> placeholder="e.g., 32w + 4d">
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Ultrasound Due date (EDD)</label>
-                        <input type="date" name="us_ultrasound_edd" class="form-control">
+                        <input type="date" name="us_ultrasound_edd" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                     </div>
                 </div>
             </div>
@@ -328,67 +412,68 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                 <div class="col-md-4">
                     <label class="form-label">Temperature&nbsp;<font color=red>*</font></label>
                     <input type="number" step="0.1" name="vt_temperature" value="<?= $temperature ?>"
-                        class="form-control" required>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Height (cm)&nbsp;<font color=red>*</font></label>
                     <input type="number" step="0.1" name="vt_height_cm" id="height_cm" value="<?= $height ?>"
-                        class="form-control" required>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Weight (kg)&nbsp;<font color=red>*</font></label>
                     <input type="number" step="0.1" name="vt_weight_kg" id="weight_kg" value="<?= $weight ?>"
-                        class="form-control" required>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">BMI&nbsp;<font color=red>*</font></label>
                     <input type="number" step="0.1" name="vt_anc_bmi" id="anc_bmi" value="<?= $bmi ?>"
-                        class="form-control" readonly required>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> readonly required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">BMI Status</label>
-                    <input type="text" name="vt_bmi_status" id="bmi_status" class="form-control" readonly>
+                    <input type="text" name="vt_bmi_status" id="bmi_status" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> readonly>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">MUAC (cm)&nbsp;<font color=red>*</font></label>
-                    <input type="number" step="0.1" name="vt_muac_cm" value="<?= $muac ?>" class="form-control"
+                    <input type="number" step="0.1" name="vt_muac_cm" value="<?= $muac ?>" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>
                         required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Respiratory Rate&nbsp;<font color=red>*</font></label>
-                    <input type="number" name="vt_rr" class="form-control" required>
+                    <input type="number" name="vt_rr" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> value="<?= $heart_rate ?>" required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Heart Rate&nbsp;<font color=red>*</font></label>
-                    <input type="number" name="vt_hr" class="form-control" required>
+                    <input type="number" name="vt_hr" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Blood Pressure (mm Hg)&nbsp;<font color=red>*</font></label>
-                    <input type="text" name="vt_bp" id="bp" value="<?= $bp_display ?>" class="form-control" required
+                    <input type="text" name="vt_bp" id="bp" value="<?= $bp_display ?>" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required
                         placeholder="120/80">
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Blood Pressure Status</label>
-                    <input type="text" name="vt_bp_status" id="bp_status" class="form-control" readonly>
+                    <input type="text" name="vt_bp_status" id="bp_status" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> readonly>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Fundal Height (cm)&nbsp;<font color=red>*</font></label>
-                    <input type="number" step="0.1" name="vt_fundal_height_cm" class="form-control" required>
+                    <input type="number" step="0.1" name="vt_fundal_height_cm" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Fetal Presentation&nbsp;<font color=red>*</font></label>
-                    <select name="vt_fetal_presentation" class="form-control">
+                    <select name="vt_fetal_presentation" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                         <option></option>
+                        <option>Unknown</option>
                         <option>Cephalic</option>
                         <option>Breech</option>
                         <option>Transverse</option>
@@ -398,12 +483,16 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
 
                 <div class="col-md-4">
                     <label class="form-label">Fetal heart beat (b/min)&nbsp;<font color=red>*</font></label>
-                    <input type="number" name="vt_fetal_heartbeat_bpm" class="form-control" required>
+                    <input type="number" name="vt_fetal_heartbeat_bpm" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Fetal movement&nbsp;<font color=red>*</font></label>
-                    <input name="vt_fetal_movement" class="form-control" required>
+                    <select name="vt_fetal_movement" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
+                        <option value="">-- Select --</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                    </select>
                 </div>
             </div>
 
@@ -411,20 +500,6 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
 
             <div class="row">
                 <?php
-<<<<<<< HEAD
-                // Dynamic read-only display of lab results exactly as found
-                if (is_array($lab_results) && !empty($lab_results)) {
-                    // Deduplicate by exam label (latest first due to ORDER BY time DESC)
-                    $seen = [];
-                    foreach ($lab_results as $lr) {
-                        if (isset($lr['service']) && (int)$lr['service'] !== $service) continue;
-                        $label = trim($lr['exam_name'] ?? ($lr['exam'] ?? ''));
-                        $val = '';
-                        if ($label === '') continue;
-                        $norm = strtolower($label);
-                        if (isset($seen[$norm])) continue;
-                        $seen[$norm] = true;
-=======
                 // Show only the expected ANC panel exams if they were taken on this date/service.
                 // Mapping: Canonical Label => one or more lab exam names to match
                 $panelSpecs = [
@@ -449,9 +524,8 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
 
                 if (is_array($lab_results) && !empty($lab_results)) {
                     // Helper to compute display value from a lab row
-                    $computeVal = function($lr) {
+                    $computeVal = function ($lr) {
                         $val = '';
->>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
                         if (isset($lr['pos_neg_result']) && $lr['pos_neg_result'] !== '') {
                             $code = (int)$lr['pos_neg_result'];
                             if ($code === 1) {
@@ -461,21 +535,13 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                             } elseif ($code === 2) {
                                 $val = trim((string)($lr['comment'] ?? ''));
                             } elseif ($code === 4) {
-<<<<<<< HEAD
-                                $val = 'Not done';
-=======
                                 // Not done: treat as not taken -> skip by returning empty
                                 $val = '';
->>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
                             } else {
                                 $val = (string)$lr['pos_neg_result'];
                             }
                         }
                         if ($val === '' && isset($lr['comment']) && $lr['comment'] !== '') $val = $lr['comment'];
-<<<<<<< HEAD
-                        echo '<div class="col-md-6">'
-                           . '<label class="form-label">' . htmlspecialchars($label) . '</label>'
-=======
                         return trim((string)$val);
                     };
 
@@ -486,7 +552,10 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                             $name = trim($lr['exam_name'] ?? ($lr['exam'] ?? ''));
                             if ($name === '') continue;
                             foreach ($spec['matches'] as $m) {
-                                if (stripos($name, $m) !== false) { $foundRow = $lr; break; }
+                                if (stripos($name, $m) !== false) {
+                                    $foundRow = $lr;
+                                    break;
+                                }
                             }
                             if ($foundRow) break;
                         }
@@ -494,29 +563,45 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                         if ($foundRow) {
                             $val = $computeVal($foundRow); // may still be '' (e.g., Not done)
                         }
+
+                        // For HIV Father, only show result if partner rapid tests exist
+                        if ($spec['label'] === 'Hiv Father' && !$hasPartnerRapidTests) {
+                            $val = '';
+                        }
+
+                        // All fields are read-only display fields
+                        $displayStyle = '';
+                        if ($spec['label'] === 'Hiv Mother' || $spec['label'] === 'Hiv Father') {
+                            // Apply color styling for HIV rapid test results
+                            if ($val === 'Negative') {
+                                $displayStyle = 'style="color: green; font-weight: bold;"';
+                            } elseif ($val === 'Positive') {
+                                $displayStyle = 'style="color: salmon; font-weight: bold;"';
+                            } elseif ($val === 'Pending') {
+                                $displayStyle = 'style="color: orange; font-weight: bold;"';
+                            } else {
+                                $displayStyle = 'style="color: blue; font-weight: bold;"';
+                            }
+                        }
+
                         echo '<div class="col-md-6">'
-                           . '<label class="form-label">' . htmlspecialchars($spec['label']) . '</label>'
->>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
-                           . '<input class="form-control" value="' . htmlspecialchars($val, ENT_QUOTES) . '" readonly>'
-                           . '</div>';
+                            . '<label class="form-label">' . htmlspecialchars($spec['label']) . '</label>'
+                            . '<input class="form-control" value="' . htmlspecialchars($val, ENT_QUOTES) . '" readonly ' . $displayStyle . '>'
+                            . '</div>';
                     }
                 } else {
-                    echo '<div class="col-12"><em>No lab results for this date/service.</em></div>';
+                    // Display all expected ANC panel exams even if no results
+                    foreach ($panelSpecs as $spec) {
+                        echo '<div class="col-md-6">'
+                            . '<label class="form-label">' . htmlspecialchars($spec['label']) . '</label>'
+                            . '<input class="form-control" value="" readonly placeholder="Not done">'
+                            . '</div>';
+                    }
                 }
                 ?>
             </div>
 
             <div class="form-section-title mt-3">Preventive Measures & Health Education</div>
-<<<<<<< HEAD
-            <div class="row">
-                <?php
-                $yn_fields = ['iron_folic', 'mebendazole', 'uti_treatment', 'mms', 'calcium', 'mosquito_net'];
-                foreach ($yn_fields as $f) {
-                    echo '<div class="col-md-4"><label class="form-label">' . ucwords(str_replace('_', ' ', $f)) . '</label><select name="pe_' . $f . '" class="form-control"><option value="">-- Select --</option><option>No</option><option>Yes</option></select></div>';
-=======
-            <div id="risk-assessment-alert" class="alert" style="display:none;">
-                <strong>Risk Assessment:</strong> <span id="risk-message"></span>
-            </div>
             <?php
             // Check for mosquito net
             $mosquitoNetSql = "SELECT orders.item, orders.date, c.name_consommable 
@@ -528,7 +613,7 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
             $mosquitoNetStmt = $pdo->prepare($mosquitoNetSql);
             $mosquitoNetStmt->execute([':client_id' => $patient_id, ':visit_date' => $date_sql]);
             $mosquitoNet = $mosquitoNetStmt->fetch(PDO::FETCH_ASSOC);
-            
+
             // Check for medical supplies (iron, folic, mebendazole, etc.)
             $medicalSuppliesSql = "SELECT orders.item, p.description 
                                  FROM orders 
@@ -539,14 +624,14 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
             $medicalSuppliesStmt = $pdo->prepare($medicalSuppliesSql);
             $medicalSuppliesStmt->execute([':client_id' => $patient_id, ':visit_date' => $date_sql]);
             $medicalSupplies = $medicalSuppliesStmt->fetchAll(PDO::FETCH_ASSOC);
-            
+
             // Initialize flags for each item
             $hasMosquitoNet = !empty($mosquitoNet);
             $hasIronFolic = false;
             $hasMebendazole = false;
             $hasMMS = false;
             $hasCalcium = false;
-            
+
             // Check medical supplies
             foreach ($medicalSupplies as $supply) {
                 $desc = strtolower($supply['description'] ?? '');
@@ -571,26 +656,28 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                     'mosquito_net' => $hasMosquitoNet ? 'Yes' : 'No',
                     'uti_treatment' => '' // Keep UTI treatment as is since it's not in the queries
                 ];
-                
+
                 foreach ($yn_fields as $field => $default_value) {
+                    $hasProvided = ($default_value === 'Yes');
                     echo '<div class="col-md-4">';
-                    echo '<label class="form-label">' . ucwords(str_replace('_', ' ', $field)) . '</label>';
+                    echo '<label class="form-label">' . ucwords(str_replace('_', ' ', $field));
+                    if ($hasProvided) echo ' <span class="badge bg-success">Provided</span>';
+                    echo '</label>';
                     echo '<select name="pe_' . $field . '" class="form-control">';
                     echo '<option value="">-- Select --</option>';
                     echo '<option value="No"' . ($default_value === 'No' ? ' selected' : '') . '>No</option>';
                     echo '<option value="Yes"' . ($default_value === 'Yes' ? ' selected' : '') . '>Yes</option>';
                     echo '</select>';
                     echo '</div>';
->>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
                 }
                 ?>
                 <div class="col-md-4"><label class="form-label">Visit Completed</label><select name="pe_visit_completed"
-                        class="form-control">
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                         <option value="0">No</option>
                         <option value="1">Yes</option>
                     </select></div>
             </div>
-            <div class="form-section-title">Health Education (check all that apply)</div>
+            <div class="form-section-title mt-3">Health Education (check all that apply)</div>
             <div class="row mx-2">
                 <?php
                 $edus = [
@@ -641,26 +728,26 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                 <!-- LMP Date -->
                 <div class="col-md-6">
                     <label class="form-label">LMP Date</label>
-                    <input type="date" name="lmp" id="lmp" class="form-control" required>
+                    <input type="date" name="lmp" id="lmp" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <!-- Pregnancy Weeks -->
                 <div class="col-md-6">
                     <label class="form-label">Pregnancy Week(s)</label>
-                    <input type="number" name="pregnancy_weeks_day" id="pregnancy_weeks_day" class="form-control"
+                    <input type="number" name="pregnancy_weeks_day" id="pregnancy_weeks_day" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>
                         readonly>
                 </div>
 
                 <!-- EDD Date -->
                 <div class="col-md-6">
                     <label class="form-label">EDD Date</label>
-                    <input type="date" name="edd" id="edd" class="form-control" readonly>
+                    <input type="date" name="edd" id="edd" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> readonly>
                 </div>
 
                 <!-- Ultrasound -->
                 <div class="col-md-6">
                     <label class="form-label">Ultrasound</label>
-                    <select name="ultrasound" id="ultrasound" class="form-control" required>
+                    <select name="ultrasound" id="ultrasound" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                         <option value="">Select</option>
                         <option value="Yes">Yes</option>
                         <option value="No">No</option>
@@ -673,12 +760,12 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                 <div class="row mt-3">
                     <div class="col-md-12">
                         <label class="form-label">Ultrasound Results</label>
-                        <textarea name="ultrasound_results" class="form-control" rows="3"></textarea>
+                        <textarea name="ultrasound_results" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> rows="3"></textarea>
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Pregnancy location</label>
-                        <select name="preg_location" class="form-control">
+                        <select name="preg_location" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                             <option value=""> --- Select </option>
                             <option>Intrauterine</option>
                             <option>Ectopic</option>
@@ -688,7 +775,7 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
 
                     <div class="col-md-6">
                         <label class="form-label">Fetal heart activity</label>
-                        <select name="fhr_present" id="fhr_present" class="form-control">
+                        <select name="fhr_present" id="fhr_present" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                             <option value="">Select</option>
                             <option value="Yes">Yes</option>
                             <option value="No">No</option>
@@ -698,17 +785,17 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                     <!-- FHR Value (hidden by default) -->
                     <div class="col-md-12" id="fhr-value-section" style="display: none;">
                         <label class="form-label">If Yes, specify FHR</label>
-                        <input name="fhr_value" class="form-control" placeholder="e.g., 140 bpm">
+                        <input name="fhr_value" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> placeholder="e.g., 140 bpm">
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Number of fetuses</label>
-                        <input type="number" name="fetuses_count" class="form-control">
+                        <input type="number" name="fetuses_count" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Fetal presentation</label>
-                        <select name="fetal_presentation" class="form-control">
+                        <select name="fetal_presentation" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                             <option value=""> --- Select </option>
                             <option>Cephalic</option>
                             <option>Breech</option>
@@ -719,7 +806,7 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
 
                     <div class="col-md-6">
                         <label class="form-label">Placental location</label>
-                        <select name="placental_location" class="form-control">
+                        <select name="placental_location" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                             <option value=""> --- Select </option>
                             <option>Fundal</option>
                             <option>Anterior</option>
@@ -731,27 +818,27 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
 
                     <div class="col-md-6">
                         <label class="form-label">Estimated Fetal Weight</label>
-                        <input name="estimated_fetal_weight" class="form-control" placeholder="e.g., 2800 g">
+                        <input name="estimated_fetal_weight" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> placeholder="e.g., 2800 g">
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Crown rump length</label>
-                        <input name="crown_rump_length" class="form-control">
+                        <input name="crown_rump_length" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Amniotic fluid Index (cm)</label>
-                        <input type="number" step="0.1" name="afi_cm" class="form-control">
+                        <input type="number" step="0.1" name="afi_cm" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Estimated Gestational age</label>
-                        <input name="est_gest_age" class="form-control" placeholder="e.g., 32w + 4d">
+                        <input name="est_gest_age" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> placeholder="e.g., 32w + 4d">
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Ultrasound Due date (EDD)</label>
-                        <input type="date" name="ultrasound_edd" class="form-control">
+                        <input type="date" name="ultrasound_edd" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                     </div>
                 </div>
             </div>
@@ -771,7 +858,7 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
             <div class="row">
                 <div class="col-md-4">
                     <label class="form-label">Temperature&nbsp;<font color=red>*</font></label>
-                    <input type="number" step="0.1" name="temperature" class="form-control" required>
+                    <input type="number" step="0.1" name="temperature" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <div class="col-md-4">
@@ -779,7 +866,7 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                         Height (cm) <span class="text-danger">*</span>
                     </label>
                     <input type="number" step="0.1" name="vt_height_cm" id="height_cm" value="<?= $height ?>"
-                        class="form-control" required>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <!-- Weight -->
@@ -788,7 +875,7 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                         Weight (kg) <span class="text-danger">*</span>
                     </label>
                     <input type="number" step="0.1" name="vt_weight_kg" id="weight_kg" value="<?= $weight ?>"
-                        class="form-control" required>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <!-- BMI (auto-calculated) -->
@@ -797,13 +884,13 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                         BMI <span class="text-danger">*</span>
                     </label>
                     <input type="number" step="0.1" name="vt_anc_bmi" id="anc_bmi" value="<?= $bmi ?>"
-                        class="form-control" readonly required>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> readonly required>
                 </div>
 
                 <!-- BMI Status -->
                 <div class="col-md-4">
                     <label for="bmi_status" class="form-label">BMI Status</label>
-                    <input type="text" name="vt_bmi_status" id="bmi_status" class="form-control" readonly>
+                    <input type="text" name="vt_bmi_status" id="bmi_status" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> readonly>
                 </div>
 
                 <!-- MUAC -->
@@ -812,7 +899,7 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                         MUAC (cm) <span class="text-danger">*</span>
                     </label>
                     <input type="number" step="0.1" name="vt_muac_cm" id="muac_cm" value="<?= $muac ?>"
-                        class="form-control" required>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <!-- Respiratory Rate -->
@@ -820,7 +907,7 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                     <label for="vt_rr" class="form-label">
                         Respiratory Rate <span class="text-danger">*</span>
                     </label>
-                    <input type="number" name="vt_rr" id="vt_rr" class="form-control" required>
+                    <input type="number" name="vt_rr" id="vt_rr" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <!-- Heart Rate -->
@@ -828,7 +915,7 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                     <label for="vt_hr" class="form-label">
                         Heart Rate <span class="text-danger">*</span>
                     </label>
-                    <input type="number" name="vt_hr" id="vt_hr" class="form-control" required>
+                    <input type="number" name="vt_hr" id="vt_hr" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <!-- Blood Pressure -->
@@ -837,23 +924,23 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                         Blood Pressure (mm Hg) <span class="text-danger">*</span>
                     </label>
                     <input type="text" name="vt_bp" id="bp" placeholder="120/80" value="<?= $bp_display ?>"
-                        class="form-control" required>
+                        class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <!-- BP Status -->
                 <div class="col-md-4">
                     <label for="bp_status" class="form-label">Blood Pressure Status</label>
-                    <input type="text" name="vt_bp_status" id="bp_status" class="form-control" readonly>
+                    <input type="text" name="vt_bp_status" id="bp_status" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> readonly>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Fundal Height (cm)&nbsp;<font color=red>*</font></label>
-                    <input type="number" step="0.1" name="fundal_height_cm" class="form-control" required>
+                    <input type="number" step="0.1" name="fundal_height_cm" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Fetal Presentation&nbsp;<font color=red>*</font></label>
-                    <select name="fetal_presentation" class="form-control">
+                    <select name="fetal_presentation" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                         <option></option>
                         <option>Cephalic</option>
                         <option>Breech</option>
@@ -864,12 +951,12 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
 
                 <div class="col-md-4">
                     <label class="form-label">Fetal heart beat (b/min)&nbsp;<font color=red>*</font></label>
-                    <input type="number" name="fetal_heartbeat_bpm" class="form-control" required>
+                    <input type="number" name="fetal_heartbeat_bpm" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Fetal movement&nbsp;<font color=red>*</font></label>
-                    <input name="fetal_movement" class="form-control" required>
+                    <input name="fetal_movement" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                 </div>
             </div>
 
@@ -909,7 +996,7 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                 }
                 ?>
                 <div class="col-md-12"><label class="form-label">Additional Information</label><textarea
-                        name="additional_info" class="form-control"></textarea></div>
+                        name="additional_info" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></textarea></div>
             </div>
             <button class="btn btn-primary mt-2" type="submit">Save Lab Panel</button>
         </form>
@@ -932,7 +1019,7 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
                 ?>
                 <div class="col-md-4">
                     <label class="form-label">Visit Completed</label>
-                    <select name="visit_completed" class="form-control">
+                    <select name="visit_completed" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
                         <option></option>
                         <option value="0">No</option>
                         <option value="1">Yes</option>
@@ -973,47 +1060,56 @@ $lab_results = $labModel->getLabResults($patient_id, $date_sql);
     </div>
 </div>
 <script>
-document.addEventListener("DOMContentLoaded", function() {
-
+// Make functions global so they can be called from other scripts
+window.calculateBMI = function() {
     const heightInput = document.getElementById("height_cm");
     const weightInput = document.getElementById("weight_kg");
     const bmiInput = document.getElementById("anc_bmi");
     const bmiStatusInput = document.getElementById("bmi_status");
+
+    if (!heightInput || !weightInput || !bmiInput || !bmiStatusInput) return;
+
+    const height = parseFloat(heightInput.value);
+    const weight = parseFloat(weightInput.value);
+
+    if (!isNaN(height) && height > 0 && !isNaN(weight) && weight > 0) {
+        const bmi = weight / Math.pow(height / 100, 2);
+        bmiInput.value = bmi.toFixed(1);
+
+        bmiStatusInput.value =
+            bmi < 18.5 ? "Underweight" :
+            bmi < 25 ? "Normal" :
+            bmi < 30 ? "Overweight" :
+            "Obese";
+    }
+};
+
+window.calculateBPStatus = function() {
     const bpInput = document.getElementById("bp");
     const bpStatusInput = document.getElementById("bp_status");
 
-    function calculateBMI() {
-        const height = parseFloat(heightInput.value);
-        const weight = parseFloat(weightInput.value);
+    if (!bpInput || !bpStatusInput) return;
 
-        if (!isNaN(height) && height > 0 && !isNaN(weight) && weight > 0) {
-            const bmi = weight / Math.pow(height / 100, 2);
-            bmiInput.value = bmi.toFixed(1);
+    const [sys, dia] = bpInput.value.split("/").map(v => parseInt(v));
 
-            bmiStatusInput.value =
-                bmi < 18.5 ? "Underweight" :
-                bmi < 25 ? "Normal" :
-                bmi < 30 ? "Overweight" :
-                "Obese";
-        }
+    if (!isNaN(sys) && !isNaN(dia)) {
+        bpStatusInput.value =
+            sys < 90 || dia < 60 ? "Low Blood Pressure" :
+            sys < 120 && dia < 80 ? "Normal" :
+            sys < 140 && dia < 90 ? "Pre-hypertension" :
+            "High Blood Pressure";
     }
+};
 
-    function calculateBPStatus() {
-        const [sys, dia] = bpInput.value.split("/").map(v => parseInt(v));
-
-        if (!isNaN(sys) && !isNaN(dia)) {
-            bpStatusInput.value =
-                sys < 90 || dia < 60 ? "Low Blood Pressure" :
-                sys < 120 && dia < 80 ? "Normal" :
-                sys < 140 && dia < 90 ? "Pre-hypertension" :
-                "High Blood Pressure";
-        }
-    }
+document.addEventListener("DOMContentLoaded", function() {
+    const heightInput = document.getElementById("height_cm");
+    const weightInput = document.getElementById("weight_kg");
+    const bpInput = document.getElementById("bp");
 
     // Listeners
-    heightInput.addEventListener("input", calculateBMI);
-    weightInput.addEventListener("input", calculateBMI);
-    bpInput.addEventListener("input", calculateBPStatus);
+    if (heightInput) heightInput.addEventListener("input", calculateBMI);
+    if (weightInput) weightInput.addEventListener("input", calculateBMI);
+    if (bpInput) bpInput.addEventListener("input", calculateBPStatus);
 
     // FORCE calculation after prefilled values load
     setTimeout(() => {
@@ -1021,14 +1117,38 @@ document.addEventListener("DOMContentLoaded", function() {
         calculateBPStatus();
     }, 50);
 
+    // Also recalculate when form becomes visible
+    const observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+            if (mutation.target.id === 'form-followup-package' &&
+                mutation.target.style.display !== 'none') {
+                setTimeout(() => {
+                    calculateBMI();
+                    calculateBPStatus();
+                }, 100);
+            }
+        });
+    });
+
+    const formElement = document.getElementById('form-followup-package');
+    if (formElement) {
+        observer.observe(formElement, {
+            attributes: true,
+            attributeFilter: ['style']
+        });
+    }
 });
 </script>
 <script>
-function calculatePregnancyWeeks() {
+window.calculatePregnancyWeeks = function() {
     const lmpInput = document.getElementById('lmp');
     const weeksInput = document.getElementById('pregnancy_weeks_day');
 
-    if (!lmpInput.value) return;
+    if (!lmpInput || !weeksInput) return;
+    if (!lmpInput.value) {
+        weeksInput.value = "";
+        return;
+    }
 
     const lmpDate = new Date(lmpInput.value);
     const today = new Date();
@@ -1044,93 +1164,45 @@ function calculatePregnancyWeeks() {
     const days = diffDays % 7;
 
     weeksInput.value = `${weeks}.${days}`; // e.g., 12.3
-}
+};
 
 // Calculate on page load
-window.addEventListener('DOMContentLoaded', calculatePregnancyWeeks);
-
-// Recalculate if LMP changes
-document.getElementById('lmp').addEventListener('change', calculatePregnancyWeeks);
-</script>
-
-
-<<<<<<< HEAD
-=======
-<script>
-// High-risk pregnancy assessment
-function assessPregnancyRisk() {
-    const bmi = parseFloat(document.getElementById('anc_bmi')?.value || 0);
-    const systolic = parseInt('<?= $systolic ?>' || 0);
-    const diastolic = parseInt('<?= $diastolic ?>' || 0);
-    
-    // Check preventive measures
-    const ironFolic = document.querySelector('[name="pe_iron_folic"]')?.value === 'Yes';
-    const mebendazole = document.querySelector('[name="pe_mebendazole"]')?.value === 'Yes';
-    const utiTreatment = document.querySelector('[name="pe_uti_treatment"]')?.value === 'Yes';
-    const mms = document.querySelector('[name="pe_mms"]')?.value === 'Yes';
-    const calcium = document.querySelector('[name="pe_calcium"]')?.value === 'Yes';
-    
-    let isRisky = false;
-    let riskFactors = [];
-    
-    // BMI-based risk
-    if (bmi < 18.5 || bmi > 30) {
-        isRisky = true;
-        riskFactors.push('BMI (' + bmi + ')');
+window.addEventListener('DOMContentLoaded', function() {
+    calculatePregnancyWeeks();
+    const lmpInput = document.getElementById('lmp');
+    if (lmpInput) {
+        lmpInput.addEventListener('change', calculatePregnancyWeeks);
     }
-    
-    // Blood pressure risk
-    if (systolic >= 140 || diastolic >= 90) {
-        isRisky = true;
-        riskFactors.push('High blood pressure');
-    }
-    
-    // Preventive measures indicate risk
-    if (ironFolic || mebendazole || utiTreatment || mms || calcium) {
-        isRisky = true;
-        riskFactors.push('Preventive treatment required');
-    }
-    
-    // Update UI
-    const riskSelect = document.getElementById('is_risky_auto');
-    const alertDiv = document.getElementById('risk-assessment-alert');
-    const messageSpan = document.getElementById('risk-message');
-    
-    if (riskSelect) {
-        riskSelect.value = isRisky ? 'Yes' : 'No';
-    }
-    
-    if (alertDiv && messageSpan) {
-        if (isRisky) {
-            alertDiv.className = 'alert alert-warning';
-            alertDiv.style.display = 'block';
-            messageSpan.textContent = 'HIGH-RISK pregnancy detected. Risk factors: ' + riskFactors.join(', ');
-        } else {
-            alertDiv.className = 'alert alert-success';
-            alertDiv.style.display = 'block';
-            messageSpan.textContent = 'Normal risk pregnancy.';
-        }
-    }
-    
-
-}
-
-// Run assessment when form loads and when relevant fields change
-document.addEventListener('DOMContentLoaded', function() {
-    setTimeout(assessPregnancyRisk, 500);
-    
-    // Monitor preventive measures changes
-    const preventiveSelects = document.querySelectorAll('[name^="pe_"]');
-    preventiveSelects.forEach(select => {
-        select.addEventListener('change', assessPregnancyRisk);
-    });
-    
-    // Monitor vital signs changes
-    const vitalInputs = document.querySelectorAll('#anc_bmi, #bp');
-    vitalInputs.forEach(input => {
-        input.addEventListener('input', assessPregnancyRisk);
-    });
 });
 </script>
->>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
+
+
+
+<script>
+function toggleUltrasoundSection() {
+    const ultrasoundSelect = document.getElementById('ultrasound');
+    const ultrasoundSection = document.getElementById('ultrasound-section');
+
+    if (ultrasoundSelect.value === 'Yes') {
+        ultrasoundSection.style.display = 'block';
+    } else {
+        ultrasoundSection.style.display = 'none';
+    }
+}
+</script>
+<script>
+// Risk factors from consultation
+window.consultationRiskFactors = <?= $riskFactorsJson ?>;
+window.isRiskyFromConsultation = '<?= $isRiskyFromConsultation ?>';
+
+// Auto-select risk status when form loads
+document.addEventListener('DOMContentLoaded', function() {
+    const riskySelect = document.getElementById('is_risky_auto');
+    if (riskySelect && window.isRiskyFromConsultation) {
+        riskySelect.value = window.isRiskyFromConsultation;
+        // Trigger change event to update any dependent fields
+        riskySelect.dispatchEvent(new Event('change'));
+    }
+});
+</script>
 <script src="../anc/js/followup.js"></script>

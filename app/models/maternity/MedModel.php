@@ -11,7 +11,7 @@ class MedModel
     public function getMedications($patient_id, $date = "")
     {
         $sql = "
-        SELECT  
+        SELECT  distinct
             o.order_id,
             o.item,
             o.quantity,
@@ -29,7 +29,7 @@ class MedModel
         LEFT JOIN users u ON u.id = o.user
         WHERE o.client_id = ?
           AND o.type = 'med'
-          AND o.service = 5
+          AND o.service = 5 AND o.deleted = 0
         ";
 
         if ($date !== '') {

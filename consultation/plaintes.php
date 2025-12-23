@@ -55,7 +55,7 @@ if (!is_array($initial)) $initial = [];
     const client_id = <?= $client_id ?>; // you can change if needed
     const date = "<?= $date ?>";
 
-    const url = `http://localhost/hie/medisoft/app/api/plaintes/plaintes_api.php?mode=initial&client_id=${client_id}&date=${date}`;
+    const url = base_url + `../app/api/plaintes/plaintes_api.php?mode=initial&client_id=${client_id}&date=${date}`;
 
     fetch(url)
       .then(res => res.json())

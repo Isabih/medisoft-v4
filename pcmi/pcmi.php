@@ -34,12 +34,10 @@ if ($client['age_group'] == 'Adult') {
 	exit;
 } elseif ($client['age_group'] == 'Yellow') {
 	$service = $client['service_id'];
-	$date = $client['date'];
 	header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
 	exit;
 } elseif ($client['age_group'] == 'Red') {
 	$service = $client['service_id'];
-	$date = $client['date'];
 	header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
 	exit;
 }

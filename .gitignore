@@ -22,6 +22,9 @@ notes
 # uselater/
 # # # Maven
 ncds2
+anc11/
+maternity1/
+cpn1/
 # # target/
 # # dist/
 notes
@@ -44,7 +47,6 @@ notes
 vs_db/
 settings.json
 diag_log.txt
-app/batch/batch_log.txt
 encounter_log.txt
 client_registry_log.txt
 plaint_log.txt
@@ -68,14 +70,12 @@ link2.php
 
 # rhie
 # insurances2
-scrape_login/.env_rssb_test
-scrape_login/error.txt
-scrape_login/voucher.txt
+# scrape_login/
 scrape_login01/
 scraping_old_folders/
 # # *.env_login
-# # scrape_login/login.js
-# # scrape_login/.env_login
+scrape_login/login.js
+scrape_login/.env_login
 # # scrape_login/browserWSEndpoint.json
 postman/
 crosscheck/
@@ -83,6 +83,6 @@ opd01/
 kwivuza01/
 
 app/api/debug_diagnostic.txt
-
+app/batch/batch_log.txt
 .tkb
 kanpilot.toml

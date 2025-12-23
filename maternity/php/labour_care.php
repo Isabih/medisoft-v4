@@ -1,344 +1,51 @@
 <?php
-<<<<<<< HEAD
-require_once __DIR__ . '/../../link2.php';
-
-function dbConnect()
-{
-    $database = new Database();
-    return $database->connect();
-}
-
-/** ========== SHARED UTILITY ========== */
-function columnExists(PDO $db, string $table, string $column): bool
-{
-    $stmt = $db->query("SHOW COLUMNS FROM $table");
-    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
-    return in_array($column, $columns, true);
-}
-
-/** ========== SUPPORTIVE CARE ========== */
-function getsupportivecare($column, $client_id, string $date): string
-{
-    $db = dbConnect();
-    try {
-        if (!columnExists($db, 'labour_care_entries', $column)) {
-            return '';
-        }
-        $sql = "SELECT $column
-                  FROM labour_care_entries
-                 WHERE patient_id = :client_id
-                   AND DATE(created_at) = :date
-                 LIMIT 1";
-        $stmt = $db->prepare($sql);
-        $stmt->execute([':client_id' => $client_id, ':date' => $date]);
-        $value = $stmt->fetchColumn();
-        return ($value !== false && trim((string)$value) !== '')
-            ? htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8')
-            : '';
-    } catch (Exception $e) {
-        // error_log($e->getMessage());
-        return '';
-    }
-}
-
-/** ========== BABY ========== */
-function getbaby($column, $client_id, string $date): string
-{
-    $db = dbConnect();
-    try {
-        if (!columnExists($db, 'labour_care_entries', $column)) {
-            return '';
-        }
-        $sql = "SELECT $column FROM labour_care_entries
-                WHERE patient_id = :client_id
-                  AND DATE(created_at) = :date
-                LIMIT 1";
-        $stmt = $db->prepare($sql);
-        $stmt->execute([':client_id' => $client_id, ':date' => $date]);
-        $value = $stmt->fetchColumn();
-        return ($value !== false)
-            ? htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8')
-            : '';
-    } catch (Exception $e) {
-        return '';
-    }
-}
-
-/** ========== WOMEN ========== */
-function getwomen($column, $client_id, string $date): string
-{
-    return getbaby($column, $client_id, $date);
-}
-
-/** ========== MEDICATION ========== */
-function getmedication($column, $client_id, string $date): string
-{
-    return getsupportivecare($column, $client_id, $date);
-}
-
-/** ========== SHARED DECISION-MAKING ========== */
-function getshareddecision($column, $client_id, string $date): string
-{
-    return getsupportivecare($column, $client_id, $date);
-}
-
-/** ========== CHECKED (checkbox) ========== */
-function getchecked($column, $client_id, string $date): string
-{
-    $db = dbConnect();
-    try {
-        if (!columnExists($db, 'labour_care_entries', $column)) {
-            return '';
-        }
-        $sql = "SELECT $column FROM labour_care_entries
-                WHERE patient_id = :client_id
-                  AND DATE(created_at) = :date
-                LIMIT 1";
-        $stmt = $db->prepare($sql);
-        $stmt->execute([':client_id' => $client_id, ':date' => $date]);
-        $value = $stmt->fetchColumn();
-        if ($value === false || $value === null) {
-            return '';
-        }
-        $v = strtolower(trim((string)$value));
-        $truthy = ['1', 'yes', 'on', 'true', 'y', 'checked'];
-        return in_array($v, $truthy, true) ? 'checked' : '';
-    } catch (Exception $e) {
-        return '';
-    }
-}
-
-/** ========== LABOUR PROGRESS ========== */
-function getlabourprogress($column, $client_id, string $date): string
-{
-    return getsupportivecare($column, $client_id, $date);
-}
-
-function getnewborn_option(string $column, string $response, $client_id, ?string $date = null): void
+function getPatientDetails($client_id): array
 {
     require_once __DIR__ . '/../../link2.php';
+
     $database = new Database();
     $link = $database->connect();
 
-    // Whitelist column
-    $cols = $link->query("SHOW COLUMNS FROM labour_care_entries")
-                 ->fetchAll(PDO::FETCH_COLUMN);
-    if (!in_array($column, $cols, true)) {
-        echo '☐';
-        return;
-    }
-    // Build query: by day (DATE(created_at)) if a date is provided; otherwise latest row
-    if (!empty($date)) {
-        $sql  = "SELECT $column
-                 FROM labour_care_entries
-                 WHERE patient_id = ?
-                   AND DATE(created_at) = ?
-                 ORDER BY created_at DESC
-                 LIMIT 1";
-        $args = [$client_id, $date];          // $date must be 'YYYY-MM-DD'
-    } else {
-        $sql  = "SELECT $column
-                 FROM labour_care_entries
-                 WHERE patient_id = ?
-                 ORDER BY created_at DESC
-                 LIMIT 1";
-        $args = [$client_id];
-    }
+    $sql = "SELECT patient_id, beneficiary 
+            FROM patients 
+            WHERE patient_id = :client_id 
+            LIMIT 1";
 
     $stmt = $link->prepare($sql);
-    $stmt->execute($args);
+    $stmt->execute([
+        ':client_id' => $client_id
+    ]);
+
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    // Normalize values: accept Y/N, yes/no, 1/0, on/off, true/false
-    $normalize = function ($v): string {
-        $v = strtolower(trim((string)$v));
-        $truthy = ['p','positive','y','yes','1','on','true','t','checked'];
-        $falsy  = ['n','negative','no','0','off','false','f','unchecked'];
-        if (in_array($v, $truthy, true)) return 'Y';
-        if (in_array($v, $falsy,  true)) return 'N';
-        return strtoupper($v); // fallback if already 'Y' or 'N'
-    };
-
-    $dbVal   = $row ? $normalize($row[$column] ?? '') : '';
-    $expect  = $normalize($response);
-
-    echo ($dbVal === $expect) ? '✅' : '☐';
+    return $row ?: [];
 }
-
-/** ========== INPUT FIELD (underlined) ========== */
-function getinput($column, $client_id, $date)
-{   // Fetch a value from labour_care_entries; if empty show "___"
+function getMaternityValue(string $column, int|string $client_id): string
+{
     require_once __DIR__ . '/../../link2.php';
+
     $database = new Database();
     $link = $database->connect();
 
-    // Whitelist column
-    $stmt = $link->query("SHOW COLUMNS FROM labour_care_entries");
+    // Verify column exists
+    $stmt = $link->query("SHOW COLUMNS FROM maternity");
     $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
-    if (!in_array($column, $columns, true)) {
-        // If invalid column, render empty placeholder (or throw if you prefer)
-        echo '___';
-        return;
+
+    if (!in_array($column, $columns)) {
+        throw new Exception("Invalid column name: " . $column);
     }
 
-    // If $date is provided (YYYY-MM-DD), match by day; else take latest row
-    if (!empty($date)) {
-        $query = "SELECT {$column}
-                  FROM labour_care_entries
-                  WHERE patient_id = ?
-                    AND DATE(created_at) = ?
-                  ORDER BY created_at DESC
-                  LIMIT 1";
-        $args = [$client_id, $date];
-    } else {
-        $query = "SELECT {$column}
-                  FROM labour_care_entries
-                  WHERE patient_id = ?
-                  ORDER BY created_at DESC
-                  LIMIT 1";
-        $args = [$client_id];
-    }
+    $sql = "SELECT $column FROM maternity WHERE patient_id = ? LIMIT 1";
+    $stmt = $link->prepare($sql);
+    $stmt->execute([$client_id]);
 
-    $stmt = $link->prepare($query);
-    $stmt->execute($args);
-    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    $value = $stmt->fetchColumn();
 
-    $val = $row[$column] ?? '';
-    if (isset($val)) {
-        $val = trim((string)$val);
-    }
-
-    if ($row && $val !== '') {
-        echo '<font color="black" size="+1"><u><b>' . htmlspecialchars($val, ENT_QUOTES, 'UTF-8') . '</b></u></font>';
-    } else {
-        echo '___';
-    }
+    return ($value !== false && $value !== null && $value !== '')
+        ? htmlspecialchars($value)
+        : '___';
 }
 
-function getdates($column, $client_id, $date)
-{
-    // Fetch a date-like value from labour_care_entries; show formatted or ___/___/_____
-    require_once __DIR__ . '/../../link2.php';
-    $database = new Database();
-    $link = $database->connect();
-
-    // Whitelist column
-    $stmt = $link->query("SHOW COLUMNS FROM labour_care_entries");
-    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
-    if (!in_array($column, $columns, true)) {
-        echo '___/___/_____';
-        return;
-    }
-
-    // Query: by day if $date given (YYYY-MM-DD), else latest row
-    if (!empty($date)) {
-        $query = "SELECT {$column}
-                  FROM labour_care_entries
-                  WHERE patient_id = ?
-                    AND DATE(created_at) = ?
-                  ORDER BY created_at DESC
-                  LIMIT 1";
-        $args = [$client_id, $date];
-    } else {
-        $query = "SELECT {$column}
-                  FROM labour_care_entries
-                  WHERE patient_id = ?
-                  ORDER BY created_at DESC
-                  LIMIT 1";
-        $args = [$client_id];
-    }
-
-    $stmt = $link->prepare($query);
-    $stmt->execute($args);
-    $row = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    $val = $row[$column] ?? '';
-    $val = is_string($val) ? trim($val) : (string)$val;
-
-    if ($row && $val !== '') {
-        // Try to format to DD/MM/YYYY if it parses as a date/datetime
-        $ts = strtotime($val);
-        $out = $ts ? date('d/m/Y', $ts) : $val;
-        echo '<font color="black"><u>' . htmlspecialchars($out, ENT_QUOTES, 'UTF-8') . '</u></font>';
-    } else {
-        echo '___/___/_____';
-    }
-}
-
-
-function gettime($column, $client_id, $date)
-{
-    // Fetch a time-like value; show formatted HH:MM or ___:___
-    require_once __DIR__ . '/../../link2.php';
-    $database = new Database();
-    $link = $database->connect();
-
-    // Whitelist column
-    $stmt = $link->query("SHOW COLUMNS FROM labour_care_entries");
-    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
-    if (!in_array($column, $columns, true)) {
-        echo '___:___';
-        return;
-    }
-
-    // Query by day if $date given (YYYY-MM-DD); else latest row
-    if (!empty($date)) {
-        $query = "SELECT {$column}
-                  FROM labour_care_entries
-                  WHERE patient_id = ?
-                    AND DATE(created_at) = ?
-                  ORDER BY created_at DESC
-                  LIMIT 1";
-        $args = [$client_id, $date];
-    } else {
-        $query = "SELECT {$column}
-                  FROM labour_care_entries
-                  WHERE patient_id = ?
-                  ORDER BY created_at DESC
-                  LIMIT 1";
-        $args = [$client_id];
-    }
-
-    $stmt = $link->prepare($query);
-    $stmt->execute($args);
-    $row = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    $val = $row[$column] ?? '';
-    $val = is_string($val) ? trim($val) : (string)$val;
-
-    if ($row && $val !== '') {
-        // Try to format to HH:MM (24h). If parse fails, show raw safely.
-        $ts  = strtotime($val);
-        $out = $ts ? date('H:i', $ts) : $val;
-        echo '<font color="black"><u>' . htmlspecialchars($out, ENT_QUOTES, 'UTF-8') . '</u></font>';
-    } else {
-        echo '___:___';
-    }
-}
-
-function getvital($vital_id, $client_id, $date, $service)
-{
-    $db = dbConnect();
-    try {
-        $sql = "SELECT `value`
-                  FROM vital_sign
-                 WHERE patient_id = ?
-                   AND `date` = ?
-                   AND service = ?
-                   AND vital_id = ?
-              ORDER BY vital_sign_id DESC
-                 LIMIT 1";
-        $stmt = $db->prepare($sql);
-        $stmt->execute([$client_id, $date, $service, $vital_id]);
-        $value = $stmt->fetchColumn();
-        return ($value !== false && trim((string)$value) !== '')
-            ? htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8')
-            : '___';
-    } catch (Exception $e) {
-        return '___';
-    }
-}
-=======
 
 function getsupportivecare($column, $client_id, $date)
 {
@@ -346,7 +53,7 @@ function getsupportivecare($column, $client_id, $date)
 
     $database = new Database();
     $link = $database->connect();
-    // verify the column exists in maternal_records
+    // verify the column exists in maternity
     $stmt = $link->query("SHOW COLUMNS FROM maternal_records");
     $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
@@ -361,113 +68,277 @@ function getsupportivecare($column, $client_id, $date)
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     return $row ? $row[$column] : '';
 }
+// 
 
 
-function getbaby(int|string $column, int|string $client_id, string $date): string
+// 
+
+function getbaby(string $column, int|string $client_id, string $date): string
 {
     require_once __DIR__ . '/../../link2.php';
 
     $database = new Database();
     $link = $database->connect();
-    try {
-        // verify the column exists in maternal_records
-        $stmt = $link->query("SHOW COLUMNS FROM maternal_records");
-        $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
-        if (!in_array($column, $columns)) {
-            throw new Exception("Invalid column name: " . $column);
-        }
+    // Verify column
+    $stmt = $link->query("SHOW COLUMNS FROM gynecology");
+    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
-        // ✅ Prepare query (adjust table name to yours, e.g. labour_care, baby_monitoring…)
-        $sql = "SELECT $column FROM maternal_records WHERE client_id = :client_id LIMIT 1";
-
-        $stmt = $link->prepare($sql);
-        $stmt->execute([
-            ':client_id' => $client_id
-        ]);
-
-        $value = $stmt->fetchColumn();
-
-        return $value !== false ? htmlspecialchars($value) : '';
-    } catch (Exception $e) {
-        return ''; // You might log $e->getMessage() for debugging
+    if (!in_array($column, $columns)) {
+        return '[INVALID COLUMN]';
     }
+
+    $sql = "SELECT $column FROM gynecology WHERE patient_id = :id LIMIT 1";
+    $stmt = $link->prepare($sql);
+    $stmt->execute([':id' => $client_id]);
+
+    $value = $stmt->fetchColumn();
+
+    return ($value !== false && $value !== null)
+        ? htmlspecialchars($value)
+        : '';
+}
+// get woman
+function getwoman(string $column, int|string $client_id, string $date): string
+{
+    require_once __DIR__ . '/../../link2.php';
+
+    $database = new Database();
+    $link = $database->connect();
+
+    // Verify column
+    $stmt = $link->query("SHOW COLUMNS FROM surveillance");
+    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    if (!in_array($column, $columns)) {
+        return '[INVALID COLUMN]';
+    }
+
+    $sql = "SELECT $column FROM surveillance WHERE patient_id = :id LIMIT 1";
+    $stmt = $link->prepare($sql);
+    $stmt->execute([':id' => $client_id]);
+
+    $value = $stmt->fetchColumn();
+
+    return ($value !== false && $value !== null)
+        ? htmlspecialchars($value)
+        : '';
+}
+// get contractions
+function getcontractions(string $column, int|string $client_id, string $date = ''): ?string
+{
+    require_once __DIR__ . '/../../link2.php';
+
+    $database = new Database();
+    $link = $database->connect();
+
+    // Verify column
+    $stmt = $link->query("SHOW COLUMNS FROM surveillance");
+    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    if (!in_array($column, $columns)) {
+        return '[INVALID COLUMN]';
+    }
+
+    $sql = "SELECT $column FROM surveillance WHERE patient_id = :id LIMIT 1";
+    $stmt = $link->prepare($sql);
+    $stmt->execute([':id' => $client_id]);
+
+    $value = $stmt->fetchColumn();
+
+    return ($value !== false && $value !== null)
+        ? htmlspecialchars($value)
+        : '';
+}
+// shared decision
+function get_shared_decision_value(string $column, string $response, string $client_id): string
+{
+    require_once __DIR__ . '/../../link2.php';
+    $database = new Database();
+    $link = $database->connect();
+
+    $stmt = $link->query("SHOW COLUMNS FROM progress_note");
+    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    if (!in_array($column, $columns)) {
+        return '☐'; // safe fallback
+    }
+
+    $stmt = $link->prepare(
+        "SELECT $column FROM progress_note WHERE patient_id = ? LIMIT 1"
+    );
+    $stmt->execute([$client_id]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    // return value from db not ticks
+    return ($row !== false && $row[$column] !== null) ? htmlspecialchars($row[$column]) : '';
+    // return ($row && $row[$column] == $response) ? $response : '';
 }
 
-function getnewborn_option($column,$response,$client_id, $date)
-{ // condition for checking if skin to skin isn't null in maternal_records
-//if not null display emoji with check box empty else checked
+
+function getnewborn_option($column, $response, $client_id, $date)
+{ // condition for checking if skin to skin isn't null in maternity
+    //if not null display emoji with check box empty else checked
 
     require_once __DIR__ . '/../../link2.php'; // or wherever your Database class is
     $database = new Database();
     $link = $database->connect();
-    // verify the column exists in maternal_records
-    $stmt = $link->query("SHOW COLUMNS FROM maternal_records");
+    // verify the column exists in maternity
+    $stmt = $link->query("SHOW COLUMNS FROM newborn_details");
     $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
     if (!in_array($column, $columns)) {
         throw new Exception("Invalid column name: " . $column);
-    }  
-    $query = "SELECT $column FROM maternal_records WHERE client_id = ? LIMIT 1";
+    }
+    $query = "SELECT $column FROM newborn_details WHERE patient_id = ? LIMIT 1";
     $stmt = $link->prepare($query);
     $stmt->execute([$client_id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($row && $row[$column] == $response) {
         echo '✅'; // Skin to skin is not null
-    }else {
+    } else {
         echo '☐'; // Skin to skin is null
-    } 
-
-
+    }
 }
-
-function getinput($column,$client_id, $date)
-{ // conditions for fetching input value from maternal_records
-//if null display empty else display the value
+// labor summary
+function getlaborsummary($column, $response, $client_id, $date)
+{ // condition for checking if skin to skin isn't null in maternity
+    //if not null display emoji with check box empty else checked
 
     require_once __DIR__ . '/../../link2.php'; // or wherever your Database class is
     $database = new Database();
     $link = $database->connect();
-    // verify the column exists in maternal_records
-    $stmt = $link->query("SHOW COLUMNS FROM maternal_records");
+    // verify the column exists in maternity
+    $stmt = $link->query("SHOW COLUMNS FROM maternity");
     $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
     if (!in_array($column, $columns)) {
         throw new Exception("Invalid column name: " . $column);
-    }  
-    $query = "SELECT $column FROM maternal_records WHERE client_id = ? LIMIT 1";
+    }
+    $query = "SELECT $column FROM maternity WHERE patient_id = ? LIMIT 1";
     $stmt = $link->prepare($query);
     $stmt->execute([$client_id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
-    if ($row && !empty($row[$column])) {
-        echo '<font color="black" size=+1><u>'.htmlspecialchars($row[$column]).'</u></font>'; 
-    }else {   
-        echo '___'; // Skin to skin is null
-    }   
+    if ($row && $row[$column] == $response) {
+        echo '✅'; // Skin to skin is not null
+    } else {
+        echo '☐'; // Skin to skin is null
+    }
 }
-function getdates($column,$client_id, $date)
-{ 
-    // conditions for fetching input value from maternal_records
+
+function getinput($column, $client_id, $date)
+{ // conditions for fetching input value from maternity
     //if null display empty else display the value
 
     require_once __DIR__ . '/../../link2.php'; // or wherever your Database class is
     $database = new Database();
     $link = $database->connect();
-    // verify the column exists in maternal_records
-    $stmt = $link->query("SHOW COLUMNS FROM maternal_records");
+    // verify the column exists in maternity
+    $stmt = $link->query("SHOW COLUMNS FROM newborn_details");
     $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
     if (!in_array($column, $columns)) {
         throw new Exception("Invalid column name: " . $column);
-    }  
-    $query = "SELECT $column FROM maternal_records WHERE client_id = ? LIMIT 1";
+    }
+    $query = "SELECT $column FROM newborn_details WHERE patient_id = ? LIMIT 1";
     $stmt = $link->prepare($query);
     $stmt->execute([$client_id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($row && !empty($row[$column])) {
-        echo '<font color="black"><u>'.htmlspecialchars($row[$column]).'</u></font>'; 
-    }else {   
-        echo '___/___/_____'; // Skin to skin is null
-    }   
+        echo '<font color="black" size=+1><u>' . htmlspecialchars($row[$column]) . '</u></font>';
+    } else {
+        echo '___'; // Skin to skin is null
+    }
 }
->>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
+function getdates($column, $client_id, $date)
+{
+    // conditions for fetching input value from maternity
+    //if null display empty else display the value
+
+    require_once __DIR__ . '/../../link2.php'; // or wherever your Database class is
+    $database = new Database();
+    $link = $database->connect();
+    // verify the column exists in maternity
+    $stmt = $link->query("SHOW COLUMNS FROM maternity");
+    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    if (!in_array($column, $columns)) {
+        throw new Exception("Invalid column name: " . $column);
+    }
+    $query = "SELECT $column FROM maternity WHERE patient_id = ? LIMIT 1";
+    $stmt = $link->prepare($query);
+    $stmt->execute([$client_id]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($row && !empty($row[$column])) {
+        echo '<font color="black"><u>' . htmlspecialchars($row[$column]) . '</u></font>';
+    } else {
+        echo '___/___/_____'; // Skin to skin is null
+    }
+}
+function mapDangerSigns(int|string $value): string
+{
+    $map = [
+        1 => 'Postpartum Hemorrhage (PPH)',
+        2 => 'Retained Placenta / membranes',
+        3 => 'Genital tract trauma (lacerations, rupture, hematoma)',
+        4 => 'Infection / Sepsis',
+        5 => 'Hypertensive Disorders (Preeclampsia, Eclampsia)',
+        6 => 'Shock',
+        7 => 'Other'
+    ];
+
+    // Support multiple values: "1,3,5"
+    if (str_contains((string)$value, ',')) {
+        $items = explode(',', $value);
+        $labels = [];
+
+        foreach ($items as $item) {
+            if (isset($map[(int)$item])) {
+                $labels[] = $map[(int)$item];
+            }
+        }
+
+        return implode(', ', $labels);
+    }
+
+    return $map[(int)$value] ?? '';
+}
+
+
+function getDangerSigns(
+    string $column,
+    int|string $client_id,
+    string $table = 'maternity'
+): void {
+    require_once __DIR__ . '/../../link2.php';
+
+    $database = new Database();
+    $link = $database->connect();
+
+    // Verify column exists
+    $stmt = $link->query("SHOW COLUMNS FROM $table");
+    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    if (!in_array($column, $columns)) {
+        throw new Exception("Invalid column name: " . $column);
+    }
+
+    $sql = "SELECT $column FROM $table WHERE patient_id = ? LIMIT 1";
+    $stmt = $link->prepare($sql);
+    $stmt->execute([$client_id]);
+
+    $value = $stmt->fetchColumn();
+
+    $hasValue = !empty($value);
+
+    echo 'Yes ' . ($hasValue ? '✅' : '☐');
+    echo '&nbsp;&nbsp;';
+    echo 'No ' . (!$hasValue ? '✅' : '☐');
+    echo '&nbsp;&nbsp;';
+    echo 'If yes, list: ';
+
+    if ($hasValue) {
+        echo '<u>' . htmlspecialchars(mapDangerSigns($value)) . '</u>';
+    } else {
+        echo '______________';
+    }
+}

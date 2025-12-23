@@ -85,7 +85,7 @@
 
       // 1️⃣ Prefill form on page load
       try {
-        const res = await fetch(base_url + `app/api/cpn/save_obstrestic.php?client_id=${clientId}`);
+        const res = await fetch(base_url + `../app/api/cpn/save_obstrestic.php?client_id=${clientId}`);
         const data = await res.json();
 
         if (data && data.success && data.data) {

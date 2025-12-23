@@ -1,26 +1,5 @@
-<<<<<<< HEAD
 <?php
-require_once __DIR__ . '/../models/UpdateComplete.php';
-header('Content-Type: application/json');
 
-// if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-//     $complete = new Complete();
-//     $response = $complete->insertTmAndReceipt();
-//     echo json_encode($response);
-// } else {
-//     echo json_encode(['status' => 'error', 'message' => 'Invalid request method']);
-// }
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // DEBUG ONLY
-    // file_put_contents('debug_post.txt', print_r($_POST, true));  // see what actually arrived
-
-    $complete = new Complete();
-    $response = $complete->insertTmAndReceipt();
-    echo json_encode($response);
-}
-=======
-<?php
 declare(strict_types=1);
 
 header('Vary: Origin');
@@ -32,18 +11,23 @@ header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
 
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-$allow = ['http://localhost','http://127.0.0.1','https://remera.medisoft.rw','https://callback.medisoft.rw'];
+$allow = ['http://localhost', 'http://127.0.0.1', 'https://remera.medisoft.rw', 'https://callback.medisoft.rw'];
 header('Access-Control-Allow-Origin: ' . (in_array($origin, $allow, true) ? $origin : '*'));
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+  http_response_code(204);
+  exit;
+}
 
 require_once __DIR__ . '/../../link2.php';
 
 /* ---------------- Helpers ---------------- */
-function envv(string $key, ?string $default=null): ?string {
+function envv(string $key, ?string $default = null): ?string
+{
   $v = getenv($key);
   return ($v === false || $v === '') ? $default : $v;
 }
-function json_response(array $data, int $status=200): void {
+function json_response(array $data, int $status = 200): void
+{
   http_response_code($status);
   header('Content-Type: application/json; charset=utf-8');
   echo json_encode($data, JSON_UNESCAPED_SLASHES);
@@ -51,13 +35,14 @@ function json_response(array $data, int $status=200): void {
 }
 
 /** Verify Irembo webhook signature using LIVE secret. Header: "t=<ms>,s=<hex_hmac>" */
-function verifyIremboHardcoded(string $rawBody, string $header, int $toleranceSec = 300): bool {
+function verifyIremboHardcoded(string $rawBody, string $header, int $toleranceSec = 300): bool
+{
   $secret = envv('IREMBO_SECRET', 'sk_live_65dd30fbc6bf4935aa5bd4cd57bac28d');
   if ($secret === '' || $header === '') return false;
 
   $t = $s = null;
   foreach (explode(',', $header) as $part) {
-    [$k,$v] = array_map('trim', explode('=', $part, 2));
+    [$k, $v] = array_map('trim', explode('=', $part, 2));
     if ($k === 't') $t = $v;
     if ($k === 's') $s = $v;
   }
@@ -74,53 +59,60 @@ function verifyIremboHardcoded(string $rawBody, string $header, int $toleranceSe
 }
 
 /* ---------------- Main class ---------------- */
-class Complete {
+class Complete
+{
   private PDO $db;
 
-  public function __construct() {
+  public function __construct()
+  {
     $database = new Database(true);
     $this->db = $database->connect();
     $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $this->db->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
   }
 
-  private function logIrembo(string $line): void {
+  private function logIrembo(string $line): void
+  {
     $dir = __DIR__ . '/../../storage/logs';
     if (!is_dir($dir)) @mkdir($dir, 0775, true);
-    @file_put_contents($dir.'/irembo.log','['.date('c').'] '.$line.PHP_EOL, FILE_APPEND);
+    @file_put_contents($dir . '/irembo.log', '[' . date('c') . '] ' . $line . PHP_EOL, FILE_APPEND);
   }
 
-  private function columnExists(string $table, string $column): bool {
+  private function columnExists(string $table, string $column): bool
+  {
     $schema = $this->db->query("SELECT DATABASE()")->fetchColumn();
     if (!$schema) return false;
     $sql = "SELECT COUNT(*) FROM information_schema.COLUMNS
             WHERE TABLE_SCHEMA = :schema AND TABLE_NAME = :table AND COLUMN_NAME = :column";
     $st = $this->db->prepare($sql);
-    $st->execute([':schema'=>$schema, ':table'=>$table, ':column'=>$column]);
+    $st->execute([':schema' => $schema, ':table' => $table, ':column' => $column]);
     return (bool)$st->fetchColumn();
   }
 
-  private function makeLocalInvoiceNo(int $receiptNo): string {
-    return 'LOC-'.date('Ymd').'-'.$receiptNo;
+  private function makeLocalInvoiceNo(int $receiptNo): string
+  {
+    return 'LOC-' . date('Ymd') . '-' . $receiptNo;
   }
 
   /** Normalize Rwanda phone to 07xxxxxxxx; throw on invalid */
-  private function normalizeRwPhone(string $msisdn): string {
-    $d = preg_replace('~\D~','', $msisdn ?? '');
+  private function normalizeRwPhone(string $msisdn): string
+  {
+    $d = preg_replace('~\D~', '', $msisdn ?? '');
     // 2507xxxxxxxx -> 07xxxxxxxx
     if (strpos($d, '2507') === 0 && strlen($d) === 12) $d = substr($d, 2);
     if (strpos($d, '07') !== 0 || strlen($d) !== 10) {
       throw new RuntimeException('Phone must be 10 digits like 07xxxxxxxx');
     }
     $pfx = substr($d, 0, 3);
-    if (!in_array($pfx, ['072','073','078','079'], true)) {
+    if (!in_array($pfx, ['072', '073', '078', '079'], true)) {
       throw new RuntimeException('Use MTN (078/079) or Airtel (072/073) numbers');
     }
     return $d;
   }
 
   /** Infer provider from 07x prefix */
-  private function guessProviderFromPhone(string $msisdn07): ?string {
+  private function guessProviderFromPhone(string $msisdn07): ?string
+  {
     $p = substr($msisdn07, 0, 3);
     if ($p === '078' || $p === '079') return 'MTN';
     if ($p === '072' || $p === '073') return 'AIRTEL';
@@ -128,7 +120,8 @@ class Complete {
   }
 
   /** Build LIVE (production) config */
-  public function buildIremboConfigFromRequest(?string $forceEnv = null): array {
+  public function buildIremboConfigFromRequest(?string $forceEnv = null): array
+  {
     $API_BASE      = envv('IREMBO_API_BASE',      'https://api.irembopay.com/payments');
     $CHECKOUT_BASE = envv('IREMBO_CHECKOUT_BASE', 'https://checkout.irembopay.com');
 
@@ -143,11 +136,15 @@ class Complete {
 
     $itemCode = isset($_POST['irembo_item_code']) && $_POST['irembo_item_code'] !== ''
       ? trim((string)$_POST['irembo_item_code'])
-      : envv('IREMBO_ITEM_CODE','PC-1dbddb416e');
+      : envv('IREMBO_ITEM_CODE', 'PC-1dbddb416e');
 
     $this->logIrembo(sprintf(
       'CFG env=PRODUCTION sandbox=no api=%s pai=%s item=%s secret_set=%s callback=%s',
-      $API_BASE, $pai ?: '<empty>', $itemCode, $secret !== '' ? 'yes' : 'no', $callback
+      $API_BASE,
+      $pai ?: '<empty>',
+      $itemCode,
+      $secret !== '' ? 'yes' : 'no',
+      $callback
     ));
 
     return [
@@ -167,8 +164,9 @@ class Complete {
   }
 
   /** Generic HTTP to Irembo, supports GET (no body) and POST (json body) */
-  private function iremboRequest(string $method, string $path, ?array $body, array $cfg): array {
-    $base = rtrim($cfg['API_BASE'],'/'); // e.g. .../payments
+  private function iremboRequest(string $method, string $path, ?array $body, array $cfg): array
+  {
+    $base = rtrim($cfg['API_BASE'], '/'); // e.g. .../payments
     $path = '/' . ltrim($path, '/');     // normalize leading slash
 
     // If base already ends with /payments and caller passed /payments/... strip the duplicate
@@ -209,7 +207,7 @@ class Complete {
       $err = curl_error($ch);
       curl_close($ch);
       $this->logIrembo("ERR CURL {$err}");
-      throw new RuntimeException('Curl error: '.$err);
+      throw new RuntimeException('Curl error: ' . $err);
     }
     $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
@@ -251,8 +249,8 @@ class Complete {
     }
 
     $txId = isset($_POST['transactionId']) && $_POST['transactionId'] !== ''
-      ? preg_replace('~[^A-Za-z0-9\-_]~','', (string)$_POST['transactionId'])
-      : ('PRD-'.$clientId.'-'.time());
+      ? preg_replace('~[^A-Za-z0-9\-_]~', '', (string)$_POST['transactionId'])
+      : ('PRD-' . $clientId . '-' . time());
 
     $payload = [
       "transactionId"            => $txId,
@@ -260,7 +258,7 @@ class Complete {
       "customer" => [
         "email"       => $pemail !== '' ? $pemail : 'user@email.com',
         "phoneNumber" => $pphone !== '' ? $pphone : '0780000000',
-        "name"        => $pname  !== '' ? $pname  : ('Client #'.$clientId),
+        "name"        => $pname  !== '' ? $pname  : ('Client #' . $clientId),
       ],
       "paymentItems" => [[
         "unitAmount" => $amountRwf,
@@ -282,7 +280,7 @@ class Complete {
     $paymentStatus  = $resp['data']['paymentStatus']  ?? 'NEW';
 
     if (!$paymentLinkUrl && $invoiceNumber) {
-      $paymentLinkUrl = rtrim($cfg['CHECKOUT_BASE'],'/').'/'.$invoiceNumber;
+      $paymentLinkUrl = rtrim($cfg['CHECKOUT_BASE'], '/') . '/' . $invoiceNumber;
     }
 
     if ($invoiceNumber) {
@@ -302,40 +300,42 @@ class Complete {
   }
 
   /** GET /invoices/{ref} */
-  public function getInvoiceStatus(): array {
+  public function getInvoiceStatus(): array
+  {
     $ref = $_GET['ref'] ?? $_POST['ref'] ?? '';
-    if ($ref === '') return ['status'=>'error','message'=>'Missing ref'];
+    if ($ref === '') return ['status' => 'error', 'message' => 'Missing ref'];
     $cfg = $this->buildIremboConfigFromRequest();
-    $resp = $this->iremboRequest('GET', '/invoices/'.rawurlencode($ref), null, $cfg);
-    return ['status'=>'success','data'=>$resp['data'] ?? $resp];
+    $resp = $this->iremboRequest('GET', '/invoices/' . rawurlencode($ref), null, $cfg);
+    return ['status' => 'success', 'data' => $resp['data'] ?? $resp];
   }
 
   /** POST /transactions/initiate (server-side MoMo push) */
-  public function initiatePush(): array {
+  public function initiatePush(): array
+  {
     $invoice = $_POST['invoiceNumber'] ?? '';
     $phone   = $_POST['phone'] ?? '';
     $provIn  = $_POST['provider'] ?? '';
 
     if (!$invoice || !$phone) {
-      return ['status'=>'error','message'=>'invoiceNumber and phone are required'];
+      return ['status' => 'error', 'message' => 'invoiceNumber and phone are required'];
     }
 
     // Normalize and infer provider if needed
     try {
       $msisdn = $this->normalizeRwPhone($phone);
     } catch (\Throwable $e) {
-      return ['status'=>'error','message'=>$e->getMessage()];
+      return ['status' => 'error', 'message' => $e->getMessage()];
     }
 
     $provider = strtoupper(trim($provIn));
     if ($provider === '' || $provider === 'AUTO') {
       $g = $this->guessProviderFromPhone($msisdn);
-      if (!$g) return ['status'=>'error','message'=>'Cannot infer provider from phone'];
+      if (!$g) return ['status' => 'error', 'message' => 'Cannot infer provider from phone'];
       $provider = $g;
     }
 
-    if (!in_array($provider, ['MTN','AIRTEL'], true)) {
-      return ['status'=>'error','message'=>'Provider must be MTN or AIRTEL'];
+    if (!in_array($provider, ['MTN', 'AIRTEL'], true)) {
+      return ['status' => 'error', 'message' => 'Provider must be MTN or AIRTEL'];
     }
 
     $cfg = $this->buildIremboConfigFromRequest();
@@ -348,15 +348,16 @@ class Complete {
     try {
       $this->logIrembo("PUSH attempt invoice={$invoice} provider={$provider} msisdn={$msisdn}");
       $res = $this->iremboRequest('POST', '/transactions/initiate', $body, $cfg);
-      return ['status'=>'success','data'=>$res['data'] ?? $res];
+      return ['status' => 'success', 'data' => $res['data'] ?? $res];
     } catch (\Throwable $e) {
       // Return the real reason (maps to Irembo error codes)
-      return ['status'=>'error','message'=>$e->getMessage()];
+      return ['status' => 'error', 'message' => $e->getMessage()];
     }
   }
 
   /* ---------------- Core flow ---------------- */
-  public function insertTmAndReceipt(): array {
+  public function insertTmAndReceipt(): array
+  {
     $this->db->beginTransaction();
 
     try {
@@ -368,7 +369,7 @@ class Complete {
       $period     = date('F-Y', strtotime($date));
 
       $user       = $_POST['user'] ?? '';
-      $item       = $_POST['tm_item'] ?? ('TM-'.($_POST['insu'] ?? 'UNKNOWN'));
+      $item       = $_POST['tm_item'] ?? ('TM-' . ($_POST['insu'] ?? 'UNKNOWN'));
       $type       = $_POST['tm_type'] ?? ($_POST['type'] ?? 'TM');
 
       $unityp     = isset($_POST['unityp']) ? (int)$_POST['unityp'] : 200;
@@ -377,7 +378,7 @@ class Complete {
       $amountRwf  = ($total_due !== null && $total_due > 0) ? $total_due : ($unityp + $tmAmb);
       if ($amountRwf < 0) $amountRwf = 0;
 
-      $custName   = $_POST['customer_name']  ?? ('Client #'.$client_id);
+      $custName   = $_POST['customer_name']  ?? ('Client #' . $client_id);
       $custPhone  = $_POST['customer_phone'] ?? '0780000000';
       $custEmail  = $_POST['customer_email'] ?? 'user@email.com';
 
@@ -413,7 +414,7 @@ class Complete {
       // Insert/ensure orders
       $checkSql = "SELECT order_id FROM orders WHERE client_id=:client_id AND item=:item AND date=:date";
       $checkStmt = $this->db->prepare($checkSql);
-      $checkStmt->execute([':client_id'=>$client_id, ':item'=>$item, ':date'=>$date]);
+      $checkStmt->execute([':client_id' => $client_id, ':item' => $item, ':date' => $date]);
       $existingOrderId = $checkStmt->fetchColumn();
 
       if (!$existingOrderId) {
@@ -423,9 +424,18 @@ class Complete {
           (:client_id, :voucher_no, :item, :type, :unityp, :quantity, :service, :period, :date, :status, :insured, :user)";
         $insertStmt = $this->db->prepare($insertSql);
         $insertStmt->execute([
-          ':client_id'=>$client_id, ':voucher_no'=>$voucher_no, ':item'=>$item, ':type'=>$type,
-          ':unityp'=>$unityp, ':quantity'=>$quantity, ':service'=>$service, ':period'=>$period,
-          ':date'=>$date, ':status'=>$status, ':insured'=>$insured, ':user'=>$user
+          ':client_id' => $client_id,
+          ':voucher_no' => $voucher_no,
+          ':item' => $item,
+          ':type' => $type,
+          ':unityp' => $unityp,
+          ':quantity' => $quantity,
+          ':service' => $service,
+          ':period' => $period,
+          ':date' => $date,
+          ':status' => $status,
+          ':insured' => $insured,
+          ':user' => $user
         ]);
       }
 
@@ -436,9 +446,18 @@ class Complete {
           (:client_id, :voucher_no, :item, :type, :unityp, :quantity, :service, :period, :date, :status, :insured, :user)";
         $insertAmbStmt = $this->db->prepare($insertAmbSql);
         $insertAmbStmt->execute([
-          ':client_id'=>$client_id, ':voucher_no'=>$voucher_no, ':item'=>'TM-AMB', ':type'=>$type,
-          ':unityp'=>$tmAmb, ':quantity'=>1, ':service'=>$service, ':period'=>$period,
-          ':date'=>$date, ':status'=>$status, ':insured'=>$insured, ':user'=>$user
+          ':client_id' => $client_id,
+          ':voucher_no' => $voucher_no,
+          ':item' => 'TM-AMB',
+          ':type' => $type,
+          ':unityp' => $tmAmb,
+          ':quantity' => 1,
+          ':service' => $service,
+          ':period' => $period,
+          ':date' => $date,
+          ':status' => $status,
+          ':insured' => $insured,
+          ':user' => $user
         ]);
       }
 
@@ -448,7 +467,7 @@ class Complete {
 
       $orders = $this->db->prepare("SELECT order_id FROM orders
         WHERE client_id=:client_id AND date=:date AND status='finished' AND deleted=0");
-      $orders->execute([':client_id'=>$client_id, ':date'=>$date]);
+      $orders->execute([':client_id' => $client_id, ':date' => $date]);
       $orderList = $orders->fetchAll(PDO::FETCH_COLUMN);
 
       if (empty($orderList)) throw new Exception("No finished orders found for receipt.");
@@ -459,37 +478,44 @@ class Complete {
       );
       foreach ($orderList as $order_id) {
         $insertReceipt->execute([
-          ':receipt_id'=>$new_receipt_id, ':client_id'=>$client_id,
-          ':order_id'=>(int)$order_id, ':receipt_date'=>$date
+          ':receipt_id' => $new_receipt_id,
+          ':client_id' => $client_id,
+          ':order_id' => (int)$order_id,
+          ':receipt_date' => $date
         ]);
       }
 
       if ($iremboNormalized || $iremboError) {
         $updates = [];
-        $params  = [':rid'=>$new_receipt_id];
+        $params  = [':rid' => $new_receipt_id];
 
         if ($iremboNormalized) {
           $invoiceNo = $iremboNormalized['invoiceNumber'] ?? $this->makeLocalInvoiceNo($new_receipt_id);
 
-          if ($invoiceNo !== '' && $this->columnExists('receipts','irembo_invoice')) {
-            $updates[] = "irembo_invoice = :inv";  $params[':inv'] = $invoiceNo;
+          if ($invoiceNo !== '' && $this->columnExists('receipts', 'irembo_invoice')) {
+            $updates[] = "irembo_invoice = :inv";
+            $params[':inv'] = $invoiceNo;
           }
-          if (!empty($iremboNormalized['env']) && $this->columnExists('receipts','irembo_env')) {
-            $updates[] = "irembo_env = :env";      $params[':env'] = strtolower($iremboNormalized['env']);
+          if (!empty($iremboNormalized['env']) && $this->columnExists('receipts', 'irembo_env')) {
+            $updates[] = "irembo_env = :env";
+            $params[':env'] = strtolower($iremboNormalized['env']);
           }
-          if (!empty($iremboNormalized['paymentStatus']) && $this->columnExists('receipts','irembo_status')) {
-            $updates[] = "irembo_status = :pstat"; $params[':pstat'] = $iremboNormalized['paymentStatus'];
+          if (!empty($iremboNormalized['paymentStatus']) && $this->columnExists('receipts', 'irembo_status')) {
+            $updates[] = "irembo_status = :pstat";
+            $params[':pstat'] = $iremboNormalized['paymentStatus'];
           }
-          if (!empty($iremboNormalized['transactionId']) && $this->columnExists('receipts','irembo_txid')) {
-            $updates[] = "irembo_txid = :tx";      $params[':tx'] = $iremboNormalized['transactionId'];
+          if (!empty($iremboNormalized['transactionId']) && $this->columnExists('receipts', 'irembo_txid')) {
+            $updates[] = "irembo_txid = :tx";
+            $params[':tx'] = $iremboNormalized['transactionId'];
           }
-          if (!empty($iremboNormalized['paymentLinkUrl']) && $this->columnExists('receipts','irembo_link')) {
-            $updates[] = "irembo_link = :plink";   $params[':plink'] = $iremboNormalized['paymentLinkUrl'];
+          if (!empty($iremboNormalized['paymentLinkUrl']) && $this->columnExists('receipts', 'irembo_link')) {
+            $updates[] = "irembo_link = :plink";
+            $params[':plink'] = $iremboNormalized['paymentLinkUrl'];
           }
         }
 
         if (!empty($updates)) {
-          $sql = "UPDATE receipts SET ".implode(', ',$updates)." WHERE receipt_id = :rid";
+          $sql = "UPDATE receipts SET " . implode(', ', $updates) . " WHERE receipt_id = :rid";
           $st  = $this->db->prepare($sql);
           $st->execute($params);
         }
@@ -498,14 +524,14 @@ class Complete {
       // Mark orders as processed
       $update = $this->db->prepare("UPDATE orders SET status = 1
         WHERE client_id=:client_id AND date=:date AND status='finished'");
-      $update->execute([':client_id'=>$client_id, ':date'=>$date]);
+      $update->execute([':client_id' => $client_id, ':date' => $date]);
 
       $this->db->commit();
 
       $resp = [
         "status"      => "success",
         "message"     => $existingOrderId ? "TM already existed, skipped insert. Receipt created."
-                                          : "TM inserted and receipt created.",
+          : "TM inserted and receipt created.",
         "receipt_id"  => $new_receipt_id,
         "total_items" => count($orderList),
         "irembo"      => null,
@@ -523,7 +549,6 @@ class Complete {
       }
 
       return $resp;
-
     } catch (Exception $e) {
       $this->db->rollBack();
       return ['status' => 'error', 'message' => $e->getMessage()];
@@ -531,17 +556,18 @@ class Complete {
   }
 
   /* ---------------- Webhook endpoint ---------------- */
-  public function handleIremboNotify(): void {
+  public function handleIremboNotify(): void
+  {
     $hdr = $_SERVER['HTTP_IREMBOPAY_SIGNATURE'] ?? '';
     $raw = file_get_contents('php://input') ?: '';
 
     if (!verifyIremboHardcoded($raw, $hdr, 300)) {
       $this->logIrembo('WEBHOOK invalid signature or stale timestamp');
-      json_response(['status'=>'error','message'=>'invalid signature'], 401);
+      json_response(['status' => 'error', 'message' => 'invalid signature'], 401);
     }
 
     $json = json_decode($raw, true);
-    if (!is_array($json)) json_response(['status'=>'error','message'=>'bad json'], 400);
+    if (!is_array($json)) json_response(['status' => 'error', 'message' => 'bad json'], 400);
 
     $data   = $json['data'] ?? [];
     $inv    = $data['invoiceNumber']   ?? null;
@@ -551,29 +577,35 @@ class Complete {
     $curr   = $data['currency']        ?? null;
     $paidAt = $data['paidAt']          ?? null;
 
-    if (!$inv) json_response(['status'=>'error','message'=>'missing invoiceNumber'], 400);
+    if (!$inv) json_response(['status' => 'error', 'message' => 'missing invoiceNumber'], 400);
 
-    $sets = []; $params = [':inv'=>$inv];
+    $sets = [];
+    $params = [':inv' => $inv];
 
     if ($this->columnExists('receipts', 'irembo_status') && $status !== null) {
-      $sets[] = "irembo_status = :st";  $params[':st'] = $status;
+      $sets[] = "irembo_status = :st";
+      $params[':st'] = $status;
     }
     if ($this->columnExists('receipts', 'irembo_txid') && $txid !== null) {
-      $sets[] = "irembo_txid = :tx";    $params[':tx'] = $txid;
+      $sets[] = "irembo_txid = :tx";
+      $params[':tx'] = $txid;
     }
     if ($this->columnExists('receipts', 'paid_amount') && $amount !== null) {
-      $sets[] = "paid_amount = :amt";   $params[':amt'] = (int)$amount;
+      $sets[] = "paid_amount = :amt";
+      $params[':amt'] = (int)$amount;
     }
     if ($this->columnExists('receipts', 'currency') && $curr !== null) {
-      $sets[] = "currency = :cur";      $params[':cur'] = $curr;
+      $sets[] = "currency = :cur";
+      $params[':cur'] = $curr;
     }
     if ($this->columnExists('receipts', 'paid_at') && $paidAt !== null) {
       $ts = strtotime($paidAt);
-      $sets[] = "paid_at = :pt";        $params[':pt'] = $ts ? date('Y-m-d H:i:s', $ts) : date('Y-m-d H:i:s');
+      $sets[] = "paid_at = :pt";
+      $params[':pt'] = $ts ? date('Y-m-d H:i:s', $ts) : date('Y-m-d H:i:s');
     }
 
     if (!empty($sets)) {
-      $sql = "UPDATE receipts SET ".implode(', ', $sets)." WHERE irembo_invoice = :inv";
+      $sql = "UPDATE receipts SET " . implode(', ', $sets) . " WHERE irembo_invoice = :inv";
       $st  = $this->db->prepare($sql);
       $st->execute($params);
     }
@@ -588,7 +620,7 @@ class Complete {
 $ctype = $_SERVER['CONTENT_TYPE'] ?? '';
 $raw = '';
 $payload = [];
-if (stripos($ctype,'application/json') !== false) {
+if (stripos($ctype, 'application/json') !== false) {
   $raw = file_get_contents('php://input') ?: '';
   $json = json_decode($raw, true);
   if (json_last_error() === JSON_ERROR_NONE && is_array($json)) $payload = $json;
@@ -627,9 +659,8 @@ try {
       break;
 
     default:
-      json_response(['status'=>'error','message'=>'Unknown action'], 400);
+      json_response(['status' => 'error', 'message' => 'Unknown action'], 400);
   }
 } catch (Throwable $e) {
-  json_response(['status'=>'error','message'=>$e->getMessage()], 500);
+  json_response(['status' => 'error', 'message' => $e->getMessage()], 500);
 }
->>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
