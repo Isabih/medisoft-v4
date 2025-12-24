@@ -133,7 +133,7 @@
       <td></td>
     </tr>
     <tr>
-      <td style="background-color:#010505;font-size: 16px;"></td>
+      <td style="background-color:#090909FF;font-size: 16px;"></td>
       <td colspan="3"> <center>Positive</center></td>
       <td style="background-color:#E5E5E5FF;font-size: 16px;"></td>
       <td style="background-color:#E4E7E7FF;font-size: 16px;"></td>
@@ -340,5 +340,36 @@
       <td></td>
       <td></td>
       <td colspan="3"></td>
+    </tr>
+    <tr>
+      <td></td>
+      <td>6.13. HCV (Hepatitis C Virus)</td>
+      <td></td>
+      <td></td>
+      <td colspan="3"></td>
+    </tr>
+    <tr>
+      <td colspan="2">7. Cerebro Spinal fluid / Liquide cérebro spinale</td>
+      <td></td>
+      <td></td>
+      <td colspan="3"></td>
+    </tr>
+    <tr>
+      <td colspan="2">8. Other Lab tests/ Autres tests de laboratoires</td>
+      <td></td>
+      <td></td>
+      <td colspan="3"></td>
+    </tr>
+    <tr>
+      <td colspan="2">9. Total Test Conducted in Laboratory</td>
+      <td></td>
+      <td></td>
+      <td colspan="3"></td>
+    </tr>
+    <tr>
+      <td colspan="2" style="color:#E93706FF;">10.Total Test Conducted in laboratory specific to an outbreak</td>
+      <td></td>
+      <td></td>
+      <td colspan="3" style="background-color:#060606FF;font-size: 16px;"></td>
     </tr>
   </table>
