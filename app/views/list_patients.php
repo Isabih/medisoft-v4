@@ -26,17 +26,17 @@
         <th></th>
       </tr>
       <tr>
-        <th>Code</th>
-        <th>NIDA</th>
-        <th>Beneficiary</th>
-        <th>UPID</th>
-        <th>Chef Manage</th>
-        <th>Age</th>
-        <th>Sex</th>
-        <th>Insurance</th>
-        <th>Date</th>
-        <th>Service</th>
-        <th>Actions</th>
+        <th width="3%">Code</th>
+        <th width="8%">NIDA</th>
+        <th width="16%">Beneficiary</th>
+        <th width="8%">UPID</th>
+        <th width="16%">Chef Manage</th>
+        <th width="2%">Age</th>
+        <th width="2%">Sex</th>
+        <th width="4%">Insurance</th>
+        <th width="7%">Date</th>
+        <th width="12%">Service</th>
+        <th width="8%">Actions</th>
       </tr>
     </thead>
 

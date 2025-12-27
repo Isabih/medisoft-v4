@@ -174,15 +174,15 @@ $online = $offline['offline'];
                 </div>
               </div>
 
-<!-- Update UPID for TP-NIDA Patients -->
-<div class="tab-pane fade" id="tpNida" role="tabpanel" aria-labelledby="tp-nida-tab">
-  <div class="p-3">
-    <h5>Update UPID for TP-NIDA Patients</h5>
-    <div class="col-12" id="tpNidaContent">
-      <?php include __DIR__ . '/kosora/update-existing_patient.php'; ?>
-    </div>
-  </div>
-</div>
+              <!-- Update UPID for TP-NIDA Patients -->
+              <div class="tab-pane fade" id="tpNida" role="tabpanel" aria-labelledby="tp-nida-tab">
+                <div class="p-3">
+                  <h5>Update UPID for TP-NIDA Patients</h5>
+                  <div class="col-12" id="tpNidaContent">
+                    <?php include __DIR__ . '/kosora/update-existing_patient.php'; ?>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
