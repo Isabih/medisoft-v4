@@ -126,7 +126,7 @@ $discharged = isPatientDischarge($client_id, $date);
 									// Function to update NAC selection via API.
 									function updateNACSelection(selectedValue, date, client, service) {
 										$.ajax({
-											url: base_url + "APIs/opd/updateNACSelection.php",
+											url: base_url + "../APIs/opd/updateNACSelection.php",
 											type: "GET",
 											data: "value=" + selectedValue +
 												"&date=" + date +
@@ -145,7 +145,7 @@ $discharged = isPatientDischarge($client_id, $date);
 									// On page load, retrieve the existing NAC selection and pre-check the radio button.
 									$(document).ready(function() {
 										$.ajax({
-											url: base_url + "APIs/opd/updateNACSelection.php",
+											url: base_url + "../APIs/opd/updateNACSelection.php",
 											type: "GET",
 											data: "action=get" +
 												"&date=" + "<?= $date_opd ?>" +
@@ -175,7 +175,7 @@ $discharged = isPatientDischarge($client_id, $date);
 								<input type="checkbox" id="chwCheckbox" onchange="updateChwTransfer(this.checked)" />
 								<script>
 									function updateChwTransfer(checked) {
-										$.get(base_url + `APIs/pcm/updateChwTransfer.php`, {
+										$.get(base_url + `../APIs/pcm/updateChwTransfer.php`, {
 											value: checked ? 1 : 0,
 											client: clientId,
 											service: serviceId,
@@ -186,7 +186,7 @@ $discharged = isPatientDischarge($client_id, $date);
 									}
 
 									function fetchChwTransfer() {
-										$.get(base_url + `APIs/pcm/updateChwTransfer.php`, {
+										$.get(base_url + `../APIs/pcm/updateChwTransfer.php`, {
 											action: 'get',
 											client: clientId,
 											service: serviceId,
@@ -221,7 +221,7 @@ $discharged = isPatientDischarge($client_id, $date);
 				</div>
 				<?php
 				require_once __DIR__ . '/../app/rhie/history_popup.php';
-				require_once __DIR__ . '/sections/CPN_followup.php';
+				// require_once __DIR__ . '/sections/CPN_followup.php';
 				?>
 				<div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
 					<div class="row">

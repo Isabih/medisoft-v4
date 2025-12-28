@@ -209,7 +209,7 @@ $paid = isset($_POST['paid']) ? 1 : 0;
             total_due: totalDue
         };
 
-        const res = await fetch(`${base_url}app/api/insert_tm_and_receipt.php`, {
+        const res = await fetch(base_url + `../../app/api/insert_tm_and_receipt.php`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/x-www-form-urlencoded"
