@@ -1,196 +1,35 @@
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml">
-<?php
-session_start(); // Start the session
-include __DIR__ . '/../../link_base_url.php';
-
-include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (district), $hc (health center)
-include_once(__DIR__ . '/../../app/api/get_receipt.php');  // populates $no, $code, $name, $insu, totals, etc.
-$client_id = $_GET['code'] ?? null; // Get client ID from URL parameter
-$name = htmlspecialchars($_GET['name']) ?? ''; // Escape special characters
-$insu = htmlspecialchars($_GET['insu']) ?? ''; // Escape special characters
-$service = htmlspecialchars($_GET['service']) ?? ''; // Escape special characters
-$perc = htmlspecialchars($_GET['percentage']) ?? 0; // Escape special characters
-$cat = $_GET['cat'] ?? 0; // Escape special characters
-$date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special characters
-$user = $_SESSION['user_id'];
-$paid = 0;
-if (isset($_POST['paid'])) {
-	$paid = 1;
-}
-?>
-
-<head>
-	<meta charset="utf-8">
-	<title>Print Receipt</title>
-	<link rel="shortcut icon" href="../../img/favicon.ico" type="image/x-icon" />
-	<link href="../css/bill.css" rel="stylesheet" type="text/css" />
-	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-</head>
-
-<body style="overflow-x:hidden;">
-
-	<!-- Hidden Inputs for JS -->
-	<input type="hidden" id="code" value="<?php echo $client_id; ?>" />
-	<input type="hidden" id="date" value="<?php echo $date; ?>" />
-	<input type="text" id="insu" value="<?php echo $insu; ?>" hidden />
-	<input type="text" id="userId" value="<?php echo $user; ?>" hidden />
-	<input type="text" id="service" value="17" hidden />
-	<input type="hidden" id="tm_type" value="TM" />
-	<input type="hidden" id="tm_item" value="TM-<?php echo $insu; ?>" />
-	<input type="text" id="categorie" value="<?php echo $cat; ?>" tyle="display: none; position: absolute; left: 247px; top: -23px;" />
-
-	<button id="printBtn" class="payer-btn button" style="display: none; position: absolute; left: 267px; top: 3px;" onclick="printDiv('printMe')">Print</button>
-
-	<button type="button" id="payerBtn" class="print-btn button" style="position: absolute; left: 267px; top: 3px;">
-		<span>PAYER</span>
-	</button>
 
 
-	<div class="printme" id="printMe" style="position: fixed; background-color:#FFF; overflow: auto; height: 220px; box-shadow:0px 0px 10px 0px; width: 230px; top: 1px; border:solid 3px <?php echo $borderColor; ?>; left:10px; font-size: 10px; padding: 10px;">
-		<div id="receipt" style="margin: auto; text-align: center;">
-			<font size="-2" face="Tahoma, Geneva, sans-serif">
-				<div class="center">
+i need form in bootstrap 5 with the following fields: concatenate family name /surname and given name /postname into a single field called 
+"beneficiary" and beneficiary ready only, and make the following fields required those above with numbers greater than or equal to 13 and 
+optional those with numbers less than 13. also add appropriate input types for each field. make select options for insurance and some 
+form according to the insurance will be shown or hidden based on the selected insurance and those insurance will be in (). change 
+the placeholder according to the insurance selected in (). dont't forget to add labels for each field and validation messages. here are the fields:
+1. nida [15]
+2. upid [15]
+3. sex/gender [15]
+4. dob [15]
+5. family name /surname [15]
+6. given name /postname [15]
+7. beneficiary [13]
+8. date [13]
+9. phone [13]
+10. district [13]
+11. sector [13]
+12. cell [13]
+13. village [13]
+14. percentage [13]
+15. num d'affiliation (sanlam,radiant,rssb,mmi)/ card num (edn,ubf,ur,prime)[8]
+16. serie [4] (sanlam,radiant,rssb,mmi)
+17. service [13]
+18. zone [13]
+19. scheme name(prime) / nom d'adherent (mmi,rssb)/ nom du chef de menage(musa) [4] 
+20. departement [1] (rssb)
+21. father name [1]
+22. mother name [1]
+23. marital status [1]
+24. spouse name [1]
 
-					REPUBLIC OF RWANDA<br>
-					MINISTRY OF HEALTH<br>
-					<?php echo strtoupper($district); ?> DISTRICT<br>
-					<?php echo strtoupper($hc); ?> HC<br>
-					<hr>
-					RECEIPT #: <?php echo $no; ?><br>
-					CLIENT (#:<?php echo $client_id; ?>)<br>
-					INSURANCE (#:<?php echo $insu; ?>)<br>
-					<strong><?php echo $name; ?></strong><br>
-					<hr>
-				</div>
-
-				<table>
-					<tbody id="orders-body">
-						<!-- Orders inserted by JS -->
-					</tbody>
-				</table>
-				<hr>
-
-				<div>
-					<div><strong>TOTAL:</strong> <span class="right" id="total-amount">0 RWF</span></div>
-                    <?php if (!in_array($insu, ['PRIVE'])) : ?>
-                        <div><strong>TM-Ambulance:</strong> <span id="tm-ambulance-amount">0 RWF</span></div>
-					    <div><strong>TM:</strong> <span id="tm-amount">0 RWF</span></div>
-                    <?php endif; ?>
-					<?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
-						<div><strong>Total (insured):</strong> <span id="total-insured">0 RWF</span></div>
-						<div><strong>Total (not insured):</strong> <span id="total-not-insured">0 RWF</span></div>
-						<div><strong>TOTAL DUE:</strong> <span id="tot-due-amount">0 RWF</span></div>
-					<?php endif; ?>
-				</div>
-
-				<hr>
-				Date: <?php echo date('d/m/Y') . ' @ ' . date('H:i:s'); ?>&nbsp;&nbsp;
-				By: <?php echo $_SESSION['name']; ?><br>
-			</font>
-		</div>
-	</div>
-	<script>
-		const base_url = "<?= BASE_URL ?>";
-
-		document.addEventListener("DOMContentLoaded", () => {
-			const printBtn = document.getElementById("printBtn");
-			const receiptBox = document.getElementById("printMe");
-			const payerBtn = document.getElementById("payerBtn");
-
-			if (!payerBtn) {
-				console.error("❌ payerBtn not found in DOM");
-				return;
-			}
-
-			payerBtn.addEventListener("click", async (event) => {
-				event.preventDefault();
-				console.log("✅ Payer button clicked");
-
-				const client_id = document.getElementById("code")?.value?.trim();
-				const receipt_date = document.getElementById("date")?.value?.trim();
-				const insu = document.getElementById("insu")?.value?.trim();
-				const cat = document.getElementById("categorie")?.value?.trim();
-				const service = document.getElementById("service")?.value?.trim();
-				const user = document.getElementById("userId")?.value?.trim();
-				const tm_type = document.getElementById("tm_type")?.value?.trim();
-				const tm_item = document.getElementById("tm_item")?.value?.trim();
-				const tmAmount = document.getElementById("tm-amount").textContent.trim();
-				const tmValue = parseInt(tmAmount, 10) || 0;
-
-				const tmAmb = document.getElementById("tm-ambulance-amount").textContent.trim();
-				const tmAmbValue = parseInt(tmAmb, 10) || 0;
-
-
-				if (!client_id || !receipt_date || !service || !user || !insu || cat === undefined) {
-					alert("Missing required information.");
-					return;
-				}
-
-				const formData = new URLSearchParams({
-					client_id,
-					insu,
-					date: receipt_date,
-					service,
-					user,
-					tm_type,
-					tm_item,
-					unityp: tmValue,
-					ambulance: tmAmbValue,
-					cat
-				}).toString();
-				// alert("🧾 Sending data to API: " + formData);
-				// console.log("🧾 Sending data to API:", formData);
-
-				try {
-					const response = await fetch(`${base_url}app/api/insert_tm_and_receipt.php`, {
-						method: "POST",
-						headers: {
-							"Content-Type": "application/x-www-form-urlencoded"
-						},
-						body: formData
-					});
-
-					const result = await response.json();
-					console.log("🧾 Combined API response:", result);
-
-					if (result.status === "success") {
-						// Enable print UI
-						payerBtn.style.display = "none";
-						printBtn.style.display = "inline-block";
-						if (receiptBox) receiptBox.style.border = "3px solid green";
-					} else {
-						alert("❌ Failed: " + result.message);
-					}
-				} catch (err) {
-					console.error("❌ Error:", err);
-					alert("An unexpected error occurred while processing.");
-				}
-			});
-
-			// Only trigger print when user clicks "PRINT"
-			printBtn.addEventListener("click", () => {
-				printDiv("printMe");
-			});
-		});
-
-		function printDiv(divId) {
-			const printContents = document.getElementById(divId).innerHTML;
-			const originalContents = document.body.innerHTML;
-
-			document.body.innerHTML = printContents;
-
-			window.onafterprint = function() {
-				document.body.innerHTML = originalContents;
-				location.reload(); // Refresh page after print
-			};
-
-			window.print();
-		}
-	</script>
-
-	<script src="../../app/views/js/manage_orders_details.js"></script>
-	<!-- <script src="../../app/views/js/manage_orders.js"></script> -->
-</body>
-
-</html>
+we need also a select field for sex/gender with options: male, female and another select field for marital status with options: 
+  single, married, divorced, widowed. Please make sure to use appropriate Bootstrap 5 classes for styling and layout.
+list the insurance options as: sanlam, radiant, rssb, mmi, edn, ubf, ur, prime, musa, indigent, prive, save the children, prisoner.

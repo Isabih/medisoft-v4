@@ -176,10 +176,10 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
                 </div>
               </div>
 
-              <!-- Existing Patients -->
-              <div class="tab-pane fade" id="existing" role="tabpanel" aria-labelledby="existing-tab">
-                <div class="col-12" id="existingPatientList">
-                  <?php include __DIR__ . '/app/views/list_patients.php'; ?>
+              <!-- Add New Patient -->
+              <div class="tab-pane fade" id="addPatient" role="tabpanel" aria-labelledby="add-patient-tab">
+                <div id="addPatientForm" onmousemove="compareInputs()">
+                  <?php include __DIR__ . '/app/views/forms/registration.php'; ?>
                 </div>
               </div>
 
@@ -243,8 +243,8 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
     </div>
   </div>
 </body>
-<script src="app/views/js/register_patient.js"></script>
-<script src="app/views/js/locations.js"></script>
+<!-- <script src="app/views/js/register_patient.js"></script>
+<script src="app/views/js/locations.js"></script> -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
