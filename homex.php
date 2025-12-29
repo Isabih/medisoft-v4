@@ -124,13 +124,13 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
             <ul class="nav nav-tabs my-2" id="patientTabs" role="tablist">
 
               <li class="nav-item">
-                <a class="nav-link active text-primary border border-primary mx-1 bg-light" id="add-patient-tab" data-bs-toggle="tab"
+                <a class="nav-link text-primary border border-primary mx-1 bg-light" id="add-patient-tab" data-bs-toggle="tab"
                   href="#addPatient" role="tab" aria-controls="addPatient" aria-selected="false">
                   Add New Patient
                 </a>
               </li>
               <li class="nav-item">
-                <a class="nav-link text-primary border border-primary mx-1 bg-light" id="existing-tab" data-bs-toggle="tab"
+                <a class="nav-link active text-primary border border-primary mx-1 bg-light" id="existing-tab" data-bs-toggle="tab"
                   href="#existing" role="tab" aria-controls="existing" aria-selected="true">
                   Existing
                 </a>
@@ -169,15 +169,15 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
             </ul>
             <div class="tab-content w-100 p-2 bg-light border border-secondary m-1 rounded" id="patientTabContent">
 
-              <!-- Add New Patient  onmousemove="compareInputs()" -->
-              <div class="tab-pane fade show active " id="addPatient" role="tabpanel" aria-labelledby="add-patient-tab">
-                <div id="addPatientForm">
-                  <?php include __DIR__ . '/app/views/forms/registration.php'; ?>
+              <!-- Existing Patients -->
+              <div class="tab-pane fade" id="existing" role="tabpanel" aria-labelledby="existing-tab">
+                <div class="col-12" id="existingPatientList">
+                  <?php include __DIR__ . '/app/views/list_patients.php'; ?>
                 </div>
               </div>
 
               <!-- Add New Patient -->
-              <div class="tab-pane fade" id="addPatient" role="tabpanel" aria-labelledby="add-patient-tab">
+              <div class="tab-pane fade show active " id="addPatient" role="tabpanel" aria-labelledby="add-patient-tab">
                 <div id="addPatientForm" onmousemove="compareInputs()">
                   <?php include __DIR__ . '/app/views/forms/registration.php'; ?>
                 </div>
@@ -243,8 +243,8 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
     </div>
   </div>
 </body>
-<!-- <script src="app/views/js/register_patient.js"></script>
-<script src="app/views/js/locations.js"></script> -->
+<script src="app/views/js/register_patient.js"></script>
+<script src="app/views/js/locations.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
