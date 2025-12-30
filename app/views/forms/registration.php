@@ -25,17 +25,17 @@
             <label class="form-label">Insurance</label>
             <select id="insurance" class="form-select" required disabled>
               <option value="">-- Select Insurance --</option>
-              <option>sanlam</option>
-              <option>radiant</option>
+              <option>musa</option>
               <option>rssb</option>
               <option>mmi</option>
+              <option>prive</option>
+              <option>sanlam</option>
+              <option>radiant</option>
               <option>edn</option>
               <option>ubf</option>
               <option>ur</option>
               <option>prime</option>
-              <option>musa</option>
               <option>indigent</option>
-              <option>prive</option>
               <option>save the children</option>
               <option>prisoner</option>
             </select>
@@ -45,9 +45,37 @@
           <!-- ================= DATE ================= -->
           <div class="col-md-3">
             <label class="form-label">Date</label>
-            <input type="date" class="form-control controlled" required disabled>
+            <input type="date" value="<?= date('Y-m-d') ?>" class="form-control controlled" required disabled>
             <div class="invalid-feedback">Date is required.</div>
           </div>
+
+          <!-- Identifier (only for MUSA) -->
+          <div class="col-md-4 mb-3 d-none" id="identifierWrapper">
+            <label class="form-label" id="identifierLabel">
+              Identifier
+            </label>
+            <input
+              type="text"
+              id="identifier"
+              class="form-control"
+              placeholder="Enter identifier">
+          </div>
+
+
+          <!-- Hidden scheme -->
+          <input type="hidden" id="scheme" value="">
+
+          <!-- Members dropdown -->
+          <div class="col-md-4 mb-3 d-none" id="membersWrapper">
+            <label class="form-label">Select Member</label>
+            <select id="members" class="form-select">
+              <option value="">-- Select Member --</option>
+            </select>
+          </div>
+
+          <!-- Status -->
+          <div id="statusBox" class="alert d-none"></div>
+
 
           <!-- ================= NIDA ================= -->
           <div class="col-md-4">
@@ -278,4 +306,163 @@
     });
 
   });
+
+  /* ================= INSURANCE ELIGIBILITY CHECK ================= */
+  const insuranceSelect = document.getElementById('insurance');
+  const identifierWrapper = document.getElementById('identifierWrapper');
+  const identifierInput = document.getElementById('identifier');
+  const schemeInput = document.getElementById('scheme');
+  const membersWrapper = document.getElementById('membersWrapper');
+  const membersSelect = document.getElementById('members');
+  const statusBox = document.getElementById('statusBox');
+
+  insuranceSelect.addEventListener('change', () => {
+    resetUI();
+
+    if (insuranceSelect.value === 'musa') {
+      schemeInput.value = 'cbhi';
+      identifierWrapper.classList.remove('d-none');
+
+      document.getElementById('identifierLabel').textContent =
+        'Head of Household Identifier';
+
+      identifierInput.placeholder = 'Enter Head of Household Identifier';
+    }
+
+    if (insuranceSelect.value === 'rssb') {
+      schemeInput.value = 'rama';
+      identifierWrapper.classList.remove('d-none');
+
+      document.getElementById('identifierLabel').textContent =
+        'Card ID';
+
+      identifierInput.placeholder = 'Enter RSSB Card ID';
+    }
+  });
+
+  
+
+  identifierInput.addEventListener('blur', () => {
+    if (!identifierInput.value || !schemeInput.value) return;
+    fetchEligibility();
+  });
+
+  function fetchEligibility() {
+    statusBox.className = 'alert alert-info';
+    statusBox.textContent = 'Checking eligibility...';
+    statusBox.classList.remove('d-none');
+
+    membersWrapper.classList.add('d-none');
+    membersSelect.innerHTML = '';
+
+    const url = `http://localhost/hie/medisoft/app/api/rssb_lookup.php?scheme=${schemeInput.value}&identifier=${identifierInput.value}`;
+
+    fetch(url)
+      .then(res => res.json())
+      .then(json => {
+
+        /* =========================
+           HOUSEHOLD / AFFILIATE NOT FOUND
+        ========================== */
+        if (
+          json.status === 'error' &&
+          json.http === 404
+        ) {
+          statusBox.className = 'alert alert-warning';
+          statusBox.innerHTML = `
+          <strong>Not found.</strong><br>
+          Please verify the identifier or confirm insurance enrollment.
+        `;
+          return;
+        }
+
+        /* =========================
+           GENERAL ERROR
+        ========================== */
+        if (json.status !== 'success') {
+          statusBox.className = 'alert alert-danger';
+          statusBox.textContent = json.message || 'Eligibility check failed';
+          return;
+        }
+
+        /* =========================
+           NOT ELIGIBLE
+        ========================== */
+        if (!json.data.is_eligible) {
+          statusBox.className = 'alert alert-danger';
+          statusBox.textContent = 'Patient is not eligible';
+          return;
+        }
+
+        /* =========================
+           MUSA (CBHI) — MULTIPLE MEMBERS
+        ========================== */
+        if (schemeInput.value === 'cbhi') {
+          populateCbhiMembers(json.data.details.members);
+          statusBox.className = 'alert alert-success';
+          statusBox.textContent = 'CBHI eligibility confirmed';
+        }
+
+        /* =========================
+           RSSB (RAMA) — SINGLE PERSON
+        ========================== */
+        if (schemeInput.value === 'rama') {
+          populateRssbMember(json.data.details);
+          statusBox.className = 'alert alert-success';
+          statusBox.textContent = 'RSSB eligibility confirmed';
+        }
+      })
+      .catch(() => {
+        statusBox.className = 'alert alert-danger';
+        statusBox.textContent = 'Unable to reach insurance service';
+      });
+  }
+
+  /* =========================
+     CBHI MEMBERS
+  ========================== */
+  function populateCbhiMembers(members) {
+    membersSelect.innerHTML = '<option value="">-- Select Member --</option>';
+
+    members.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m.memberId;
+      opt.textContent = `${m.firstName} ${m.lastName} (${m.type})`;
+      opt.dataset.document = m.documentNumber ?? '';
+      membersSelect.appendChild(opt);
+    });
+
+    membersWrapper.classList.remove('d-none');
+  }
+
+  /* =========================
+     RSSB SINGLE MEMBER
+  ========================== */
+  function populateRssbMember(d) {
+    membersSelect.innerHTML = '';
+
+    const opt = document.createElement('option');
+    opt.value = d.cardId;
+    opt.textContent = `${d.firstName} ${d.lastName} (RSSB)`;
+    opt.selected = true;
+
+    opt.dataset.nationalId = d.nationalId;
+    opt.dataset.gender = d.gender;
+    opt.dataset.dob = d.dateOfBirth;
+
+    membersSelect.appendChild(opt);
+    membersWrapper.classList.remove('d-none');
+  }
+
+  /* =========================
+     RESET UI
+  ========================== */
+  function resetUI() {
+    identifierWrapper.classList.add('d-none');
+    membersWrapper.classList.add('d-none');
+    statusBox.classList.add('d-none');
+    identifierInput.value = '';
+    schemeInput.value = '';
+    membersSelect.innerHTML = '';
+  }
 </script>
