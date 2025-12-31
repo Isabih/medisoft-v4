@@ -288,61 +288,36 @@ ini_set('display_errors', 1);
     echo '<td style="text-align:center;">' . $years . '-' . $months . '-' . $days . '</td>';
     echo '<td style="text-align:center;">' . $years . ' years</td>';
 
-  /* ---------- PLAINTES ---------- */
-echo '<td style="padding-left:5px;">';
+                     //----------------------Plaintes-------------  
+$plaintes = '';
 
-$retv = null;
+// Corrected query
+$fact = "
+    SELECT plaintes.plainte 
+    FROM plaintes
+    INNER JOIN vital_sign 
+      ON vital_sign.value = plaintes.id
+    WHERE vital_sign.vital_id = 9
+      AND vital_sign.date = '$date'
+      AND vital_sign.patient_id = $code
+";
 
-// Determine which table to query based on age in years
-if ($years < 1) {
-    // Infants: use evaluations_yellow
-    $query = "SELECT comment 
-              FROM evaluations_yellow 
-              WHERE pcmid = 309 
-                AND client_id = $code 
-                AND DATE(`date`) = '$date'";
-} elseif ($years < 5) {
-    // Children: use evaluations
-    $query = "SELECT comment 
-              FROM evaluations 
-              WHERE pcmid = 215 
-                AND client_id = $code 
-                AND DATE(`date`) = '$date'";
-} elseif ($years < 18) {
-    // Adolescents: use evaluations_red
-    $query = "SELECT comment 
-              FROM evaluations_red 
-              WHERE pcmid = 222 
-                AND client_id = $code 
-                AND DATE(`date`) = '$date'";
-} else {
-    // Adults: use evaluations_old
-    $query = "SELECT comment 
-              FROM evaluations_old 
-              WHERE indicator_id = 9 
-                AND client_id = $code 
-                AND DATE(`date`) = '$date'";
+$retfac1 = mysqli_query($link, $fact);
+
+if (!$retfac1) {
+    die('Query error: ' . mysqli_error($link));
 }
 
-// Execute query and check for errors
-$retv = mysqli_query($link, $query);
-if (!$retv) {
-    die('PLAINTES query failed: ' . mysqli_error($link));
-}
-
-// Display results
-if (mysqli_num_rows($retv) > 0) {
-    echo '<ul style="margin:0;padding-left:15px">';
-    while ($ro = mysqli_fetch_assoc($retv)) {
-        echo '<li>' . htmlspecialchars($ro['comment']) . '</li>';
+if (mysqli_num_rows($retfac1) > 0) {
+    while ($row = mysqli_fetch_assoc($retfac1)) {
+        $plaintes .= $row['plainte'] . '<br>';
     }
-    echo '</ul>';
 } else {
-    echo '<em style="color:#888">No plaintes recorded</em>';
+    $plaintes = 'No plaintes 
+     ';
 }
-
-echo '</td>';
-
+echo '<td>' . $plaintes . '</td>';
+					 //----------------------End Plaintes-------------
     /* ---------- DIAGNOSTICS ---------- */
     echo '<td>';
     $retv = mysqli_query($link,
