@@ -8,10 +8,9 @@ $today     = date('Y-m-d');
 $yesterday = date('Y-m-d', strtotime('-1 day'));
 $tomorrow  = date('Y-m-d', strtotime('+1 day'));
 
-// ----------------------------
-// ✅ Date period filter (GET)
-// If not provided => keep old behavior (no filter)
-// ----------------------------
+
+// Date period filter 
+
 function safe_date($value)
 {
   if (!is_string($value)) return null;
@@ -23,15 +22,13 @@ function safe_date($value)
 $from = safe_date($_GET['from'] ?? '');
 $to   = safe_date($_GET['to'] ?? '');
 
-// Validate from_date <= to_date
+// Validate from_date 
 if ($from && $to && $from > $to) {
   $tmp = $from;
   $from = $to;
   $to = $tmp;
 }
-
-// 1) ✅ Unique NCDs clients count (filtered by period if provided)
-// Use date_erollement (DATE) and fallback to DATE(date) when date_erollement is NULL.
+// Use date_erollement 
 if ($from && $to) {
   $stmt = mysqli_prepare(
     $link,
@@ -53,7 +50,7 @@ if ($from && $to) {
 
 $currentYear = date('Y');
 
-// 2) ✅ Appointments Today (filtered by period if provided)
+//  Appointments Today 
 if ($from && $to) {
   $stmt = mysqli_prepare(
     $link,
@@ -79,7 +76,7 @@ mysqli_stmt_bind_result($stmt, $appointmentsToday);
 mysqli_stmt_fetch($stmt);
 mysqli_stmt_close($stmt);
 
-// 3) ✅ Missed Yesterday (filtered by period if provided)
+//  Missed Yesterday 
 if ($from && $to) {
   $stmt = mysqli_prepare(
     $link,
@@ -107,7 +104,7 @@ mysqli_stmt_bind_result($stmt, $missedYesterday);
 mysqli_stmt_fetch($stmt);
 mysqli_stmt_close($stmt);
 
-// 4) Tomorrow's Appointments List (by app_date)
+// Tomorrow's Appointments List (by app_date)
 // If date period is provided and tomorrow is outside, return empty list.
 $tomorrowList = [];
 $tomorrowAllowed = true;
@@ -140,7 +137,7 @@ if ($tomorrowAllowed) {
   mysqli_stmt_close($stmt);
 }
 
-// 5) ✅ All upcoming appointments for JS (filtered at query level if provided)
+// All upcoming appointments 
 $allAppointments = [];
 
 if ($from && $to) {
@@ -275,7 +272,7 @@ $lowCount = count($lowProducts);
       ?>
       <!-- header section end -->
 
-      <!-- ✅ NCDS Reports Date Filter (From / To) -->
+      <!-- NCDS Reports Date Filter (From / To) -->
       <div class="row mb-3">
         <div class="col">
           <div class="card shadow-sm">
