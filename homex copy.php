@@ -129,7 +129,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 									class="form-control border border-secondary ml-1">
 								<div class="input-group-append">
 									<input type="hidden" name="nida" id="" value="1111">
-									<button class="btn btn-outline-info" type="submit">OK</button>
+									<button class="btn btn-outline-info" type="submit">OKkkk</button>
 								</div>
 							</form>
 						</div>
@@ -390,10 +390,10 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 											echo '<input type="hidden" name="code" value="' . htmlspecialchars($row['client_id']) . '">';
 											echo '<input type="hidden" name="upid" value="' . htmlspecialchars($row['upid'] ?? '') . '">';
 											echo '<input type="hidden" name="nida" value="' . htmlspecialchars($row['nida']) . '">';
-											echo '<button class="btn btn-success" name="existing"><span>OK</span></button>';
+											echo '<button class="btn btn-success" name="existing"><span>OKkkkkk</span></button>';
 											echo '</form>';
 											echo '</td>';
-											echo '<td><a style="text-decoration:none;" class="btn btn-warning" href="nu1.php?client_id2=' . htmlspecialchars($row['client_id']) . '"><span>Update</span></a></td>';
+											echo '<td><a style="text-decoration:none;" class="btn btn-warning" href="nu1.php?client_id2=' . htmlspecialchars($row['client_id']) . '"><span>Updateeeeee</span></a></td>';
 											echo '</tr>';
 										}
 										?>
