@@ -290,24 +290,36 @@
     /* =============================
       FETCH CITIZEN DATA FROM HIE
     ============================== */
-    function fetchCitizenData(documentType, documentNumber) {
+    function fetchCitizenData(documentTypeValue, documentNumberValue) {
+      const HIE_USERNAME = 'MRS_MEDISOFT';
+      const HIE_PASSWORD = 'Medisoft@hie2025';
 
       statusBox.className = 'alert alert-info';
       statusBox.textContent = 'Fetching citizen data...';
       statusBox.classList.remove('d-none');
 
+      const authHeader = 'Basic ' + btoa(
+        `${HIE_USERNAME}:${HIE_PASSWORD}`
+      );
+
       fetch('https://devhie.moh.gov.rw:5000/api/v1/citizens/getCitizen', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'Authorization': authHeader
         },
         body: JSON.stringify({
-          documentType: documentType,
-          documentNumber: documentNumber,
+          documentType: documentTypeValue,
+          documentNumber: documentNumberValue,
           fosaid: '0023'
         })
       })
-      .then(res => res.json())
+      .then(res => {
+        if (!res.ok) {
+          throw new Error('Unauthorized or service unavailable');
+        }
+        return res.json();
+      })
       .then(resp => {
 
         if (resp.status !== 'ok') {
@@ -319,9 +331,9 @@
         const d = resp.data;
 
         /* =============================
-          AUTOFILL CORE IDENTITY
+          AUTOFILL FROM HIE
         ============================== */
-        documentType.value = d.documentType;
+        documentType.value = d.documentType || 'NID';
         nida.value = d.nid || d.documentNumber || '';
         upid.value = d.upi || '';
 
@@ -329,9 +341,6 @@
         givenName.value = d.postNames || '';
         beneficiary.value = `${d.surName || ''} ${d.postNames || ''}`.trim();
 
-        /* =============================
-          OPTIONAL EXTRA DATA
-        ============================== */
         if (document.getElementById('gender')) {
           document.getElementById('gender').value = d.sex || '';
         }
@@ -343,10 +352,46 @@
         statusBox.className = 'alert alert-success';
         statusBox.textContent = 'Citizen data loaded successfully';
       })
-      .catch(() => {
+      .catch(err => {
+        console.error(err);
         statusBox.className = 'alert alert-danger';
-        statusBox.textContent = 'HIE service unavailable — manual entry allowed';
+        statusBox.textContent =
+          'HIE service unavailable or unauthorized — manual entry allowed';
       });
     }
 
+    function fetchCitizen() {
+      const documentNumber = docInput.value.trim();
+      const documentType = docType.value;
+
+      if (!documentNumber) return;
+
+      fetch('fetch_citizen.php', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          documentType: documentType,
+          documentNumber: documentNumber
+        })
+      })
+      .then(res => res.json())
+      .then(json => {
+        if (json.status !== 'ok') {
+          alert(json.message || 'Citizen not found');
+          return;
+        }
+
+        const d = json.data;
+        Object.keys(d).forEach(key => {
+          const el = document.getElementById(key);
+          if (el) el.value = d[key];
+        });
+      })
+      .catch(err => {
+        console.error(err);
+        alert('Failed to fetch citizen data');
+      });
+    }
   });
