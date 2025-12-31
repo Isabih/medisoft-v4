@@ -311,7 +311,9 @@ document.getElementById("documentNumber").addEventListener("blur", function () {
   let docNumber = this.value.trim();
   if (!/^\d{16}$/.test(docNumber)) return;
 
-  fetch(base_url + `app/views/layouts/search_nid.php?documentNumber=${docNumber}`)
+  fetch(
+    base_url + `app/views/layouts/search_nid.php?documentNumber=${docNumber}`
+  )
     .then((response) => response.json())
     .then((data) => handleFetchedDataFromNID(data))
     .catch((error) => console.error("NID fetch error:", error));

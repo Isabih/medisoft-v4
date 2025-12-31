@@ -4,104 +4,104 @@
 
 <head>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-        }
+    body {
+        font-family: Arial, sans-serif;
+    }
 
-        .container {
-            max-width: 1000px;
-            margin: 20px auto;
-        }
+    .container {
+        max-width: 1000px;
+        margin: 20px auto;
+    }
 
-        h3 {
-            font-size: 24px;
-            color: #333;
-            margin-bottom: 20px;
-            text-align: center;
-        }
+    h3 {
+        font-size: 24px;
+        color: #333;
+        margin-bottom: 20px;
+        text-align: center;
+    }
 
-        .table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-            background-color: #fff;
-        }
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        background-color: #fff;
+    }
+
+    .table th,
+    .table td {
+        padding: 12px 15px;
+        text-align: left;
+        border: 1px solid #ddd;
+    }
+
+    .table th {
+        background-color: #f4f4f9;
+        color: #333;
+        font-weight: bold;
+    }
+
+    .table td {
+        color: #555;
+    }
+
+    .table tr:hover {
+        background-color: #f1f1f1;
+    }
+
+    .btn-success {
+        background-color: #28a745;
+        color: white;
+        padding: 6px 12px;
+        font-size: 14px;
+        border-radius: 4px;
+        text-decoration: none;
+    }
+
+    .btn-success:hover {
+        background-color: #218838;
+        text-decoration: none;
+    }
+
+    .btn-sm {
+        font-size: 12px;
+        padding: 4px 8px;
+    }
+
+    .dropdown {
+        display: inline-block;
+    }
+
+    .dropdown select {
+        padding: 5px;
+        font-size: 14px;
+        border-radius: 5px;
+    }
+
+    @media (max-width: 768px) {
 
         .table th,
         .table td {
-            padding: 12px 15px;
-            text-align: left;
-            border: 1px solid #ddd;
-        }
-
-        .table th {
-            background-color: #f4f4f9;
-            color: #333;
-            font-weight: bold;
-        }
-
-        .table td {
-            color: #555;
-        }
-
-        .table tr:hover {
-            background-color: #f1f1f1;
-        }
-
-        .btn-success {
-            background-color: #28a745;
-            color: white;
-            padding: 6px 12px;
-            font-size: 14px;
-            border-radius: 4px;
-            text-decoration: none;
-        }
-
-        .btn-success:hover {
-            background-color: #218838;
-            text-decoration: none;
-        }
-
-        .btn-sm {
             font-size: 12px;
-            padding: 4px 8px;
+            padding: 8px 10px;
         }
 
-        .dropdown {
-            display: inline-block;
+        h3 {
+            font-size: 20px;
         }
+    }
 
-        .dropdown select {
-            padding: 5px;
-            font-size: 14px;
-            border-radius: 5px;
-        }
+    .search-container {
+        margin-bottom: 20px;
+        text-align: center;
+    }
 
-        @media (max-width: 768px) {
-
-            .table th,
-            .table td {
-                font-size: 12px;
-                padding: 8px 10px;
-            }
-
-            h3 {
-                font-size: 20px;
-            }
-        }
-
-        .search-container {
-            margin-bottom: 20px;
-            text-align: center;
-        }
-
-        .search-input {
-            padding: 10px;
-            font-size: 16px;
-            border-radius: 4px;
-            border: 1px solid #ddd;
-            width: 200px;
-        }
+    .search-input {
+        padding: 10px;
+        font-size: 16px;
+        border-radius: 4px;
+        border: 1px solid #ddd;
+        width: 200px;
+    }
     </style>
 </head>
 
@@ -154,12 +154,34 @@
             <?php
             $i = 0;
 
-            $med = "SELECT DISTINCT orders.client_id, patients.beneficiary, patients.insurance, orders.date, orders.service
-                    FROM orders 
-                    JOIN patients ON orders.client_id = patients.patient_id 
-                    WHERE orders.service = '$service_id' 
-                    AND orders.date = '$date_filter' 
-                    ORDER BY orders.date";
+            $med = "SELECT DISTINCT 
+    o.client_id,
+    p.patient_id,
+    p.beneficiary,
+    ip.categorie,
+    i.insurance,
+    o.service,
+    o.date
+FROM orders o
+JOIN patients p 
+    ON o.client_id = p.patient_id
+
+-- insurance joins
+LEFT JOIN insurance_patients ip 
+    ON p.insurance_id = ip.id
+LEFT JOIN insurances i 
+    ON ip.insu_id = i.id
+
+-- service joins
+LEFT JOIN clientts c
+    ON o.client_id = c.client_id
+LEFT JOIN services s
+    ON s.id = o.service   -- or s.id = c.service_id
+
+WHERE o.service = '$service_id'
+  AND o.date = '$date_filter'
+ORDER BY o.date
+";
 
             $retvalmed = mysqli_query($link, $med);
             if (!$retvalmed) {
@@ -204,56 +226,56 @@
 </div>
 
 <script>
-    // Function to toggle the service dropdown
-    function toggleServiceDropdown(clientId) {
-        var serviceCell = document.getElementById('service-' + clientId);
-        var serviceName = serviceCell.querySelector('.service-name');
-        var dropdown = serviceCell.querySelector('.dropdown');
+// Function to toggle the service dropdown
+function toggleServiceDropdown(clientId) {
+    var serviceCell = document.getElementById('service-' + clientId);
+    var serviceName = serviceCell.querySelector('.service-name');
+    var dropdown = serviceCell.querySelector('.dropdown');
 
-        if (dropdown.style.display === 'none') {
-            serviceName.style.display = 'none'; // Hide the service name
-            dropdown.style.display = 'block'; // Show the dropdown
-        } else {
-            serviceName.style.display = 'block'; // Show the service name
-            dropdown.style.display = 'none'; // Hide the dropdown
-        }
+    if (dropdown.style.display === 'none') {
+        serviceName.style.display = 'none'; // Hide the service name
+        dropdown.style.display = 'block'; // Show the dropdown
+    } else {
+        serviceName.style.display = 'block'; // Show the service name
+        dropdown.style.display = 'none'; // Hide the dropdown
     }
+}
 
-    // Function to handle service selection and update
-    function updateService(selectElement) {
-        var client_id = selectElement.closest('td').getAttribute('data-client');
-        var new_service = selectElement.value;
+// Function to handle service selection and update
+function updateService(selectElement) {
+    var client_id = selectElement.closest('td').getAttribute('data-client');
+    var new_service = selectElement.value;
 
-        if (new_service && client_id) {
-            var xhr = new XMLHttpRequest();
-            xhr.open('POST', 'service_update.php', true);
-            xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
-            xhr.onload = function() {
-                if (xhr.status === 200) {
-                    alert('Service updated successfully!');
-                    window.location.href = 'user_service_display.php';
-                } else {
-                    alert('Error updating service');
-                }
-            };
-            xhr.send('client=' + client_id + '&service=' + new_service);
-        }
-    }
-
-    // Function to search for client by client ID
-    function searchClient() {
-        var input = document.getElementById('search-client').value.toLowerCase();
-        var rows = document.querySelectorAll('.client-row');
-
-        rows.forEach(function(row) {
-            var clientId = row.getAttribute('data-client-id');
-            if (clientId && clientId.toString().includes(input)) {
-                row.style.display = ''; // Show row if it matches search
+    if (new_service && client_id) {
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', 'service_update.php', true);
+        xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+        xhr.onload = function() {
+            if (xhr.status === 200) {
+                alert('Service updated successfully!');
+                window.location.href = 'user_service_display.php';
             } else {
-                row.style.display = 'none'; // Hide row if it doesn't match
+                alert('Error updating service');
             }
-        });
+        };
+        xhr.send('client=' + client_id + '&service=' + new_service);
     }
+}
+
+// Function to search for client by client ID
+function searchClient() {
+    var input = document.getElementById('search-client').value.toLowerCase();
+    var rows = document.querySelectorAll('.client-row');
+
+    rows.forEach(function(row) {
+        var clientId = row.getAttribute('data-client-id');
+        if (clientId && clientId.toString().includes(input)) {
+            row.style.display = ''; // Show row if it matches search
+        } else {
+            row.style.display = 'none'; // Hide row if it doesn't match
+        }
+    });
+}
 </script>
 
 </body>
