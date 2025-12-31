@@ -8,9 +8,10 @@ $today     = date('Y-m-d');
 $yesterday = date('Y-m-d', strtotime('-1 day'));
 $tomorrow  = date('Y-m-d', strtotime('+1 day'));
 
-
-// Date period filter 
-
+// ----------------------------
+// ✅ Date period filter (GET)
+// If not provided => keep old behavior (no filter)
+// ----------------------------
 function safe_date($value)
 {
   if (!is_string($value)) return null;
@@ -22,13 +23,15 @@ function safe_date($value)
 $from = safe_date($_GET['from'] ?? '');
 $to   = safe_date($_GET['to'] ?? '');
 
-// Validate from_date 
+// Validate from_date <= to_date
 if ($from && $to && $from > $to) {
   $tmp = $from;
   $from = $to;
   $to = $tmp;
 }
-// Use date_erollement 
+
+// 1) ✅ Unique NCDs clients count (filtered by period if provided)
+// Use date_erollement (DATE) and fallback to DATE(date) when date_erollement is NULL.
 if ($from && $to) {
   $stmt = mysqli_prepare(
     $link,
@@ -50,7 +53,7 @@ if ($from && $to) {
 
 $currentYear = date('Y');
 
-//  Appointments Today 
+// 2) ✅ Appointments Today (filtered by period if provided)
 if ($from && $to) {
   $stmt = mysqli_prepare(
     $link,
@@ -76,7 +79,7 @@ mysqli_stmt_bind_result($stmt, $appointmentsToday);
 mysqli_stmt_fetch($stmt);
 mysqli_stmt_close($stmt);
 
-//  Missed Yesterday 
+// 3) ✅ Missed Yesterday (filtered by period if provided)
 if ($from && $to) {
   $stmt = mysqli_prepare(
     $link,
@@ -104,7 +107,7 @@ mysqli_stmt_bind_result($stmt, $missedYesterday);
 mysqli_stmt_fetch($stmt);
 mysqli_stmt_close($stmt);
 
-// Tomorrow's Appointments List (by app_date)
+// 4) Tomorrow's Appointments List (by app_date)
 // If date period is provided and tomorrow is outside, return empty list.
 $tomorrowList = [];
 $tomorrowAllowed = true;
@@ -137,7 +140,7 @@ if ($tomorrowAllowed) {
   mysqli_stmt_close($stmt);
 }
 
-// All upcoming appointments 
+// 5) ✅ All upcoming appointments for JS (filtered at query level if provided)
 $allAppointments = [];
 
 if ($from && $to) {
@@ -182,6 +185,10 @@ if ($from && $to) {
 // 6) Products low in stock
 $res = mysqli_query(
   $link,
+  "SELECT description, qtty
+       FROM products
+      WHERE qtty < 300
+        AND ncds != '0'
   "SELECT description, qtty
        FROM products
       WHERE qtty < 300
@@ -268,7 +275,7 @@ $lowCount = count($lowProducts);
       ?>
       <!-- header section end -->
 
-      <!-- NCDS Reports Date Filter (From / To) -->
+      <!-- ✅ NCDS Reports Date Filter (From / To) -->
       <div class="row mb-3">
         <div class="col">
           <div class="card shadow-sm">
@@ -309,6 +316,7 @@ $lowCount = count($lowProducts);
                 <h6>NCDs Patients</h6>
                 <h2 class="fw-bold"><?= $ncdsCount ?></h2>
                 <small><?= ($from && $to) ? htmlspecialchars($from . " - " . $to) : "Year " . $currentYear ?></small>
+                <small><?= ($from && $to) ? htmlspecialchars($from . " - " . $to) : "Year " . $currentYear ?></small>
               </div>
             </div>
           </div>
@@ -319,7 +327,9 @@ $lowCount = count($lowProducts);
               <span class="iconify icon-xl me-3" data-icon="mdi:calendar-check"></span>
               <div>
                 <h6>Appointments <?= ($from && $to) ? '' : 'Today' ?></h6>
+                <h6>Appointments <?= ($from && $to) ? '' : 'Today' ?></h6>
                 <h2 class="fw-bold"><?= $appointmentsToday ?></h2>
+                <small><?= ($from && $to) ? htmlspecialchars($from . " - " . $to) : $today ?></small>
                 <small><?= ($from && $to) ? htmlspecialchars($from . " - " . $to) : $today ?></small>
               </div>
             </div>
@@ -331,7 +341,9 @@ $lowCount = count($lowProducts);
               <span class="iconify icon-xl me-3" data-icon="mdi:alert-circle-outline"></span>
               <div>
                 <h6>Missed <?= ($from && $to) ? '' : 'Yesterday' ?></h6>
+                <h6>Missed <?= ($from && $to) ? '' : 'Yesterday' ?></h6>
                 <h2 class="fw-bold"><?= $missedYesterday ?></h2>
+                <small><?= ($from && $to) ? htmlspecialchars($from . " - " . $to) : $yesterday ?></small>
                 <small><?= ($from && $to) ? htmlspecialchars($from . " - " . $to) : $yesterday ?></small>
               </div>
             </div>
@@ -360,6 +372,18 @@ $lowCount = count($lowProducts);
               <h6 class="mb-0">Tomorrow's Appointments (<?= count($tomorrowList) ?>)</h6>
             </div>
             <ul class="list-group list-group-flush">
+              <?php if ($from && $to && ($tomorrow < $from || $tomorrow > $to)): ?>
+                <li class="list-group-item text-muted">Tomorrow is outside selected period</li>
+              <?php else: ?>
+                <?php if ($tomorrowList): foreach ($tomorrowList as $t): ?>
+                    <li class="list-group-item">
+                      <?= htmlspecialchars($t['date']) ?> –
+                      <strong><?= htmlspecialchars($t['name']) ?></strong>
+                    </li>
+                  <?php endforeach;
+                else: ?>
+                  <li class="list-group-item text-muted">No appointments tomorrow</li>
+                <?php endif; ?>
               <?php if ($from && $to && ($tomorrow < $from || $tomorrow > $to)): ?>
                 <li class="list-group-item text-muted">Tomorrow is outside selected period</li>
               <?php else: ?>
@@ -578,3 +602,4 @@ $lowCount = count($lowProducts);
 </body>
 
 </html>
+
