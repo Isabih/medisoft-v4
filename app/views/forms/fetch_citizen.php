@@ -5,8 +5,21 @@ header('Content-Type: application/json');
 // Read JSON input
 $data = json_decode(file_get_contents('php://input'), true);
 
-// Validate input
-if (empty($data['documentNumber'])) {
+// Normalize inputs
+$documentType   = strtoupper(trim($data['documentType'] ?? 'NID'));
+$documentNumber = $data['documentNumber'] ?? null;
+
+// Validate documentType
+if (!$documentType) {
+  echo json_encode([
+    'status' => 'error',
+    'message' => 'Missing document type'
+  ]);
+  exit;
+}
+
+// Validate documentNumber
+if ($documentType !== 'TEMPID' && ($documentNumber === null || $documentNumber === '')) {
   echo json_encode([
     'status' => 'error',
     'message' => 'Missing document number'
@@ -16,8 +29,8 @@ if (empty($data['documentNumber'])) {
 
 // Prepare payload for HIE
 $payload = json_encode([
-  'documentType'   => $data['documentType'] ?? 'NID',
-  'documentNumber' => $data['documentNumber'],
+  'documentType'   => $documentType,
+  'documentNumber' => $documentNumber,
   'fosaid'         => '0023'
 ]);
 
@@ -53,14 +66,20 @@ if ($response === false) {
 $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 curl_close($ch);
 
-// HTTP error
-if ($httpCode !== 200) {
-  echo json_encode([
-    'status'  => 'error',
-    'message' => "HIE returned HTTP $httpCode"
-  ]);
+// Try to decode HIE response
+$decoded = json_decode($response, true);
+
+// If JSON is valid and status is ok → ACCEPT IT
+if (json_last_error() === JSON_ERROR_NONE && ($decoded['status'] ?? '') === 'ok') {
+  echo $response;
   exit;
 }
 
-// ✅ SUCCESS — return HIE response ONLY
-echo $response;
+// Otherwise treat as error
+echo json_encode([
+  'status'  => 'error',
+  'http'    => $httpCode,
+  'message' => $decoded['message'] ?? 'HIE request failed'
+]);
+exit;
+
