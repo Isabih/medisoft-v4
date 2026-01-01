@@ -35,6 +35,7 @@ table {
     width: 100%;
     border-collapse: collapse;
     margin-top: 15px;
+    table-layout: fixed; /* Ensures fixed table layout */
 }
 
 th,
@@ -46,6 +47,21 @@ td {
 
 th {
     background-color: #f7f7f7;
+}
+
+/* Target only the fc column */
+td.col-fc {
+  width: 80px;            
+  max-width: 80px;
+  overflow: hidden;
+}
+
+/* Force input to stay inside */
+td.col-fc .form-control {
+  width: 100%;
+  min-width: 0;
+  padding: 2px 4px;
+  box-sizing: border-box;
 }
 
 .add-row-btn {
@@ -1180,7 +1196,7 @@ th {
                             <tr>
                                 <th>No.</th>
                                 <th>Done on <span style="color:red">*</span></th>
-                                <th>FC <span style="color:red">*</span></th>
+                                <th>FC <span style="color:red; size:20px;">*</span></th>
                                 <th>Temperature <span style="color:red">*</span></th>
                                 <th>Respiration Rate <span style="color:red">*</span></th>
                                 <th>Conjunctive/Muqueuse <span style="color:red">*</span></th>
@@ -1614,7 +1630,7 @@ document.addEventListener('DOMContentLoaded', () => {
         newRow.innerHTML = `
         <td class="row-number">${rowNumber}</td>
         <td><input type="date" class="form-control" data-field="done_on" value="${doneOn}"></td>
-        <td><input type="number" class="form-control" data-field="fc" value="${record?.fc || ''}"></td>
+        <td class="col-fc"><input type="number" class="form-control" data-field="fc" value="${record?.fc || ''}"></td> 
         <td><input type="number" class="form-control" data-field="temperature" value="${record?.temperature || ''}" step="any"></td>
         <td><input type="number" class="form-control" data-field="respiration_rate" value="${record?.respiration_rate || ''}"></td>
         <td><input type="text" class="form-control" data-field="conjuctive_muqueuse" value="${record?.conjuctive_muqueuse || ''}"></td>
