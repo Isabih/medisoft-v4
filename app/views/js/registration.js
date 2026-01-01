@@ -147,11 +147,12 @@
         nida.disabled = false;
         upid.disabled = false;
 
+        fetchCitizen('TEMPID', '0' , identifierInput.value);
+
         statusBox.className = 'alert alert-warning';
         statusBox.textContent = 'No NID found — please register with TEMPID';
         statusBox.classList.remove('d-none');
 
-        fetchCitizen('TEMPID', documentNumber);
 
         // return;
       } else {
@@ -163,7 +164,7 @@
         nida.disabled = false;
         upid.disabled = true;
 
-        fetchCitizen('NID', documentNumber);
+        fetchCitizen('NID', documentNumber, identifierInput.value);
       }
     });
 
@@ -296,11 +297,13 @@
       FETCH CITIZEN DATA FROM HIE
     ============================== */
 
-    function fetchCitizen(documentTypeValue, documentNumberValue) {
+    function fetchCitizen(documentTypeValue, documentNumberValue, identifierValue) {
       const documentNumber = documentNumberValue;
       const documentType = documentTypeValue;
 
-      if (!documentNumber) return;
+      alert(documentType + ': ' + documentNumber);
+
+      // if (!documentNumber) return;
 
       fetch(base_url + 'app/views/forms/fetch_citizen.php', {
         method: 'POST',
@@ -339,7 +342,7 @@
 
         document.getElementById('marital').value = d.maritalStatus || '';
         document.getElementById('beneficiary').value = `${d.surName || ''} ${d.postNames || ''}`.trim();
-        document.getElementById('insuranceNumber').value = documentNumber || '';
+        document.getElementById('insuranceNumber').value = identifierValue || '';
       })
       .catch(err => {
         console.error(err);
