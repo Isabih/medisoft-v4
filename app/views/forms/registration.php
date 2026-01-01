@@ -90,7 +90,7 @@
           <!-- ================= SEX ================= -->
           <div class="col-md-4">
             <label class="form-label">Sex / Gender</label>
-            <select class="form-select controlled" required disabled>
+            <select id="sex" class="form-select controlled" required disabled>
               <option value="">-- Select --</option>
               <option>Male</option>
               <option>Female</option>
@@ -99,10 +99,19 @@
           </div>
 
           <!-- ================= DOB ================= -->
-          <div class="col-md-4">
-            <label class="form-label">Date of Birth</label>
-            <input type="date" value="<?= date('Y-m-d') ?>" class="form-control controlled" required disabled>
-            <div class="invalid-feedback">Date of birth is required.</div>
+          <div class="col-md-2">
+            <label class="form-label">Day of Birth</label>
+            <input type="text" id="dob_day" class="form-control controlled" required disabled>
+          </div>
+
+          <div class="col-md-2">
+            <label class="form-label">Month of Birth</label>
+            <input type="text" id="dob_month" class="form-control controlled" required disabled>
+          </div>
+
+          <div class="col-md-2">
+            <label class="form-label">Year of Birth</label>
+            <input type="text" id="dob_year" class="form-control controlled" required disabled>
           </div>
 
           <!-- ================= FAMILY NAME ================= -->
@@ -172,7 +181,7 @@
           <!-- ================= MARITAL ================= -->
           <div class="col-md-4">
             <label class="form-label">Marital Status</label>
-            <select class="form-select controlled" disabled>
+            <select class="form-select controlled" id="marital" disabled>
               <option value="">-- Select --</option>
               <option>Single</option>
               <option>Married</option>
@@ -182,9 +191,9 @@
           </div>
 
           <!-- ================= PARENTS ================= -->
-          <div class="col-md-4"><label class="form-label">Father Name</label><input type="text" class="form-control controlled" disabled></div>
-          <div class="col-md-4"><label class="form-label">Mother Name</label><input type="text" class="form-control controlled" disabled></div>
-          <div class="col-md-4"><label class="form-label">Spouse Name</label><input type="text" class="form-control controlled" disabled></div>
+          <div class="col-md-4"><label class="form-label">Father Name</label><input id="fatherName" type="text" class="form-control controlled" disabled></div>
+          <div class="col-md-4"><label class="form-label">Mother Name</label><input id="motherName" type="text" class="form-control controlled" disabled></div>
+          <div class="col-md-4"><label class="form-label">Spouse Name</label><input id="spouse" type="text" class="form-control controlled" disabled></div>
 
           <!-- ================= SUBMIT ================= -->
           <div class="col-12 text-end">
