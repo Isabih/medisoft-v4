@@ -151,7 +151,7 @@
         statusBox.textContent = 'No NID found — please register with TEMPID';
         statusBox.classList.remove('d-none');
 
-        fetchCitizenData('TEMPID', documentNumber);
+        fetchCitizen('TEMPID', documentNumber);
 
         // return;
       } else {
@@ -163,8 +163,7 @@
         nida.disabled = false;
         upid.disabled = true;
 
-        fetchCitizenData('NID', documentNumber);
-        // fetchCitizen();
+        fetchCitizen('NID', documentNumber);
       }
     });
 
@@ -296,87 +295,14 @@
     /* =============================
       FETCH CITIZEN DATA FROM HIE
     ============================== */
-    function fetchCitizenData(documentTypeValue, documentNumberValue) {
-      const HIE_USERNAME = 'MRS_MEDISOFT';
-      const HIE_PASSWORD = 'Medisoft@hie2025';
 
-      statusBox.className = 'alert alert-info';
-      statusBox.textContent = 'Fetching citizen data...';
-      statusBox.classList.remove('d-none');
-
-      const authHeader = 'Basic ' + btoa(
-        `${HIE_USERNAME}:${HIE_PASSWORD}`
-      );
-
-      alert(documentNumberValue + ' ...' + documentTypeValue);
-
-
-      fetch('https://devhie.moh.gov.rw:5000/api/v1/citizens/getCitizen', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': authHeader
-        },
-        body: JSON.stringify({
-          documentType: documentTypeValue,
-          documentNumber: documentNumberValue,
-          fosaid: '0023'
-        })
-      })
-      .then(res => {
-        if (!res.ok) {
-          throw new Error('Unauthorized or service unavailable');
-        }
-        alert(res);
-        return res.json();
-      })
-      .then(resp => {
-
-        if (resp.status !== 'ok') {
-          statusBox.className = 'alert alert-warning';
-          statusBox.textContent = 'Citizen not found in HIE';
-          return;
-        }
-
-        const d = resp.data;
-
-        /* =============================
-          AUTOFILL FROM HIE
-        ============================== */
-        documentType.value = d.documentType || 'NID';
-        nida.value = d.nid || d.documentNumber || '';
-        upid.value = d.upi || '';
-
-        familyName.value = d.surName || '';
-        givenName.value = d.postNames || '';
-        beneficiary.value = `${d.surName || ''} ${d.postNames || ''}`.trim();
-
-        if (document.getElementById('gender')) {
-          document.getElementById('gender').value = d.sex || '';
-        }
-
-        if (document.getElementById('dob')) {
-          document.getElementById('dob').value = d.dateOfBirth || '';
-        }
-
-        statusBox.className = 'alert alert-success';
-        statusBox.textContent = 'Citizen data loaded successfully';
-      })
-      .catch(err => {
-        console.error(err);
-        statusBox.className = 'alert alert-danger';
-        statusBox.textContent =
-          'HIE service unavailable or unauthorized — manual entry allowed';
-      });
-    }
-
-    function fetchCitizen() {
-      const documentNumber = docInput.value.trim();
-      const documentType = docType.value;
+    function fetchCitizen(documentTypeValue, documentNumberValue) {
+      const documentNumber = documentNumberValue;
+      const documentType = documentTypeValue;
 
       if (!documentNumber) return;
 
-      fetch('fetch_citizen.php', {
+      fetch(base_url + 'app/views/forms/fetch_citizen.php', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -394,10 +320,26 @@
         }
 
         const d = json.data;
-        Object.keys(d).forEach(key => {
-          const el = document.getElementById(key);
-          if (el) el.value = d[key];
-        });
+        document.getElementById('nida').value = d.nid || d.documentNumber || '';
+        document.getElementById('upid').value = d.upi || '';
+        document.getElementById('familyName').value = d.surName || '';
+        document.getElementById('givenName').value = d.postNames || '';
+        document.getElementById('fatherName').value = d.fatherName || '';
+        document.getElementById('motherName').value = d.motherName || '';
+        document.getElementById('spouse').value = d.spouse || '';
+        document.getElementById('sex').value = d.sex || '';
+        if (d.dateOfBirth && d.dateOfBirth.includes('/')) {
+          const parts = d.dateOfBirth.split('/');
+          if (parts.length === 3) {
+            document.getElementById('dob_day').value = parts[0];
+            document.getElementById('dob_month').value = parts[1];
+            document.getElementById('dob_year').value = parts[2];
+          }
+        }
+
+        document.getElementById('marital').value = d.maritalStatus || '';
+        document.getElementById('beneficiary').value = `${d.surName || ''} ${d.postNames || ''}`.trim();
+        document.getElementById('insuranceNumber').value = documentNumber || '';
       })
       .catch(err => {
         console.error(err);
