@@ -1,4 +1,6 @@
-  document.addEventListener('DOMContentLoaded', function() {
+  // app/views/js/registration.js
+
+  document.addEventListener('DOMContentLoaded', function () {
 
     const documentType = document.getElementById('documentType');
     const insurance = document.getElementById('insurance');
@@ -149,17 +151,21 @@
         statusBox.textContent = 'No NID found — please register with TEMPID';
         statusBox.classList.remove('d-none');
 
-        return;
+        fetchCitizenData('TEMPID', documentNumber);
+
+        // return;
+      } else {
+
+        /* =============================
+          NID → FETCH FROM HIE
+        ============================== */
+        documentType.value = 'NID';
+        nida.disabled = false;
+        upid.disabled = true;
+
+        fetchCitizenData('NID', documentNumber);
+        // fetchCitizen();
       }
-
-      /* =============================
-        NID → FETCH FROM HIE
-      ============================== */
-      documentType.value = 'NID';
-      nida.disabled = false;
-      upid.disabled = true;
-
-      fetchCitizenData('NID', documentNumber);
     });
 
 
@@ -302,6 +308,9 @@
         `${HIE_USERNAME}:${HIE_PASSWORD}`
       );
 
+      alert(documentNumberValue + ' ...' + documentTypeValue);
+
+
       fetch('https://devhie.moh.gov.rw:5000/api/v1/citizens/getCitizen', {
         method: 'POST',
         headers: {
@@ -318,6 +327,7 @@
         if (!res.ok) {
           throw new Error('Unauthorized or service unavailable');
         }
+        alert(res);
         return res.json();
       })
       .then(resp => {
