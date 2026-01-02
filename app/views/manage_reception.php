@@ -24,7 +24,11 @@
                 <font size="-4"><strong>NB:</strong> NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI</font>
             </a>
         <?php endif; ?>
-        <?php include __DIR__ . '/debt_status_notice.php'; ?>
+        <a href="#" class="bg-info text-white text-center rounded p-1 mr-1 blinking"
+            data-bs-toggle="modal" style="text-decoration: none;">
+            <!-- <font size="-1">Click To Upload Client's Signature</font><br> -->
+            <font size="-4"><strong>NB:</strong> already in debts</font>
+        </a>
     </div>
 </nav>
 <!-- signature -->
