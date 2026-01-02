@@ -165,12 +165,12 @@ function displayPatients(patients) {
           <option value=''>Select Service</option>
         </select>
       </td>
-      <td>
-        
-        <a href='#' class='btn btn-primary btn-sm go-btn h6' data-id='${patient.patient_id}'>Ok</a>
+      <td style="white-space: nowrap;">
+  <a href="#" class="btn btn-primary btn-sm go-btn" data-id="${patient.patient_id}">OK</a>
+  <button type="button" class="btn btn-warning btn-sm" onclick="updatePatient('${patient.patient_id}')">Update</button>
+  <button type="button" class="btn btn-danger btn-sm delete-btn" data-id="${patient.patient_id}">Delete</button>
+</td>
 
-        <button class="btn btn-warning btn-sm h6" onclick="updatePatient('${patient.patient_id}')">Update</button>
-      </td>
     `;
 
     // Append row to table
