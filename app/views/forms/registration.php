@@ -74,7 +74,7 @@
           <!-- ================= NIDA ================= -->
           <div class="col-md-4">
             <label for="nida" class="form-label">NIDA</label>
-            <input type="text" id="nida" name="nida" class="form-control" required disabled pattern="[0-9]{16}" maxlength="16" minlength="16" inputmode="numeric" placeholder="16-digit National ID">
+            <input type="text" id="nida" name="nida" class="form-control" required disabled  minlength="16" inputmode="numeric" oninput="this.value = this.value.replace(/\D/g, '')" placeholder="16-digit National ID">
             <div class="invalid-feedback">
               NIDA must contain exactly 16 numeric digits.
             </div>
