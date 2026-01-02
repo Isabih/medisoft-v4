@@ -182,64 +182,64 @@
       const url = `http://localhost/hie/medisoft/app/api/rssb_lookup.php?scheme=${schemeInput.value}&identifier=${identifierInput.value}`;
 
       fetch(url)
-        .then(res => res.json())
-        .then(json => {
+      .then(res => res.json())
+      .then(json => {
 
-          /* =========================
-             HOUSEHOLD / AFFILIATE NOT FOUND
-          ========================== */
-          if (
-            json.status === 'error' &&
-            json.http === 404
-          ) {
-            statusBox.className = 'alert alert-warning';
-            statusBox.innerHTML = `
-          <strong>Not found.</strong><br>
-          Please verify the identifier or confirm insurance enrollment.
-        `;
-            return;
-          }
+        /* =========================
+            HOUSEHOLD / AFFILIATE NOT FOUND
+        ========================== */
+        if (
+          json.status === 'error' &&
+          json.http === 404
+        ) {
+          statusBox.className = 'alert alert-warning';
+          statusBox.innerHTML = `
+            <strong>Not found.</strong><br>
+            Please verify the identifier or confirm insurance enrollment.
+          `;
+          return;
+        }
 
-          /* =========================
-             GENERAL ERROR
-          ========================== */
-          if (json.status !== 'success') {
-            statusBox.className = 'alert alert-danger';
-            statusBox.textContent = json.message || 'Eligibility check failed';
-            return;
-          }
-
-          /* =========================
-             NOT ELIGIBLE
-          ========================== */
-          if (!json.data.is_eligible) {
-            statusBox.className = 'alert alert-danger';
-            statusBox.textContent = 'Patient is not eligible';
-            return;
-          }
-
-          /* =========================
-             MUSA (CBHI) — MULTIPLE MEMBERS
-          ========================== */
-          if (schemeInput.value === 'cbhi') {
-            populateCbhiMembers(json.data.details.members);
-            statusBox.className = 'alert alert-success';
-            statusBox.textContent = 'CBHI eligibility confirmed';
-          }
-
-          /* =========================
-             RSSB (RAMA) — SINGLE PERSON
-          ========================== */
-          if (schemeInput.value === 'rama') {
-            populateRssbMember(json.data.details);
-            statusBox.className = 'alert alert-success';
-            statusBox.textContent = 'RSSB eligibility confirmed';
-          }
-        })
-        .catch(() => {
+        /* =========================
+            GENERAL ERROR
+        ========================== */
+        if (json.status !== 'success') {
           statusBox.className = 'alert alert-danger';
-          statusBox.textContent = 'Unable to reach insurance service';
-        });
+          statusBox.textContent = json.message || 'Eligibility check failed';
+          return;
+        }
+
+        /* =========================
+            NOT ELIGIBLE
+        ========================== */
+        if (!json.data.is_eligible) {
+          statusBox.className = 'alert alert-danger';
+          statusBox.textContent = 'Patient is not eligible';
+          return;
+        }
+
+        /* =========================
+            MUSA (CBHI) — MULTIPLE MEMBERS
+        ========================== */
+        if (schemeInput.value === 'cbhi') {
+          populateCbhiMembers(json.data.details.members);
+          statusBox.className = 'alert alert-success';
+          statusBox.textContent = 'CBHI eligibility confirmed';
+        }
+
+        /* =========================
+            RSSB (RAMA) — SINGLE PERSON
+        ========================== */
+        if (schemeInput.value === 'rama') {
+          populateRssbMember(json.data.details);
+          statusBox.className = 'alert alert-success';
+          statusBox.textContent = 'RSSB eligibility confirmed';
+        }
+      })
+      .catch(() => {
+        statusBox.className = 'alert alert-danger';
+        statusBox.textContent = 'Unable to reach insurance service';
+      });
     }
 
     /* =========================
