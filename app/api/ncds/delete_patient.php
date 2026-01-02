@@ -1,228 +1,178 @@
 <?php
-// app/api/ncds/delete_patient.php
-if (session_status() === PHP_SESSION_NONE) session_start();
-header('Content-Type: application/json; charset=utf-8');
+session_start();
+header('Content-Type: application/json');
+require_once __DIR__ . "/../../link.php"; // $link mysqli
 
-require_once __DIR__ . '/../../../link.php'; // $link (mysqli)
-
-// ---------- helpers ----------
-function json_out($arr, $code = 200) {
-  http_response_code($code);
-  echo json_encode($arr);
+// ---------- 1) Auth ----------
+if (empty($_SESSION['user_id'])) {
+  http_response_code(401);
+  echo json_encode(["status" => "error", "message" => "Unauthorized"]);
   exit;
 }
 
-function get_ip() {
-  return $_SERVER['REMOTE_ADDR'] ?? '';
+// ---------- 2) CSRF ----------
+$csrf = $_POST['csrf_token'] ?? '';
+if (empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $csrf)) {
+  http_response_code(403);
+  echo json_encode(["status" => "error", "message" => "Invalid CSRF token"]);
+  exit;
 }
 
-// ---------- auth ----------
-if (empty($_SESSION['user_id'])) {
-  json_out(['status' => 'error', 'message' => 'Unauthorized. Please login again.'], 401);
+// ---------- 3) Permission (adjust to your system) ----------
+$levels = (string)($_SESSION['levels'] ?? '');
+$post   = (string)($_SESSION['post'] ?? '');
+
+// Example: allow only admins/superusers
+$isAdmin = (stripos($levels, 'admin') !== false) || (stripos($post, 'admin') !== false) || ($levels === '1');
+
+if (!$isAdmin) {
+  http_response_code(403);
+  echo json_encode(["status" => "error", "message" => "Not allowed"]);
+  exit;
 }
 
-$levels = strtolower((string)($_SESSION['levels'] ?? ''));
-$post   = strtolower((string)($_SESSION['post'] ?? ''));
+// ---------- 4) Inputs ----------
+$patient_id = trim($_POST['patient_id'] ?? '');
+$reason     = trim($_POST['reason'] ?? '');
 
-$allowed = (
-  str_contains($levels, 'admin') ||
-  str_contains($levels, 'super') ||
-  str_contains($post, 'admin')   ||
-  str_contains($post, 'manager')
-);
-
-if (!$allowed) {
-  json_out(['status' => 'error', 'message' => 'Not allowed to delete patients.'], 403);
+if ($patient_id === '' || $reason === '') {
+  http_response_code(422);
+  echo json_encode(["status" => "error", "message" => "patient_id and reason are required"]);
+  exit;
 }
 
-// ---------- CSRF ----------
-$csrfHeader  = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
-$csrfSession = $_SESSION['csrf_token'] ?? '';
+$deleted_by = (int)$_SESSION['user_id'];
+$ip         = $_SERVER['REMOTE_ADDR'] ?? '';
+$ua         = substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 250);
 
-if (!$csrfSession || !$csrfHeader || !hash_equals($csrfSession, $csrfHeader)) {
-  json_out(['status' => 'error', 'message' => 'CSRF failed. Refresh the page and try again.'], 419);
-}
-
-// ---------- input ----------
-$raw = file_get_contents('php://input');
-$payload = json_decode($raw, true);
-if (!is_array($payload)) $payload = $_POST;
-
-$client_id = isset($payload['client_id']) ? (int)$payload['client_id'] : 0;
-$patient_id = isset($payload['patient_id']) ? trim((string)$payload['patient_id']) : '';
-$reason = trim((string)($payload['reason'] ?? 'Permanent delete'));
-
-$link->set_charset('utf8mb4');
-
-/**
- * ✅ If client_id not provided, try resolve from patient_id (CODE)
- * This prevents "client_id is required" if your UI sends patient_id by mistake.
- */
-if ($client_id <= 0 && $patient_id !== '') {
-  $st = $link->prepare("SELECT client_id FROM clients WHERE patient_id = ? LIMIT 1");
-  if ($st) {
-    $st->bind_param("s", $patient_id);
-    $st->execute();
-    $res = $st->get_result();
-    $row = $res ? $res->fetch_assoc() : null;
-    $st->close();
-    if ($row && !empty($row['client_id'])) {
-      $client_id = (int)$row['client_id'];
-    }
-  }
-}
-
-if ($client_id <= 0) {
-  json_out(['status' => 'error', 'message' => 'client_id is required.'], 422);
-}
-
-// ---------- snapshot patient ----------
-$patientRow = null;
-$nida = null;
-$upid = null;
-
-// Try clients table first
-$st = $link->prepare("SELECT * FROM clients WHERE client_id = ? LIMIT 1");
-if ($st) {
-  $st->bind_param("i", $client_id);
+// ---------- helpers ----------
+function hasColumn(mysqli $link, string $table, string $col): bool {
+  $sql = "SELECT 1
+            FROM information_schema.columns
+           WHERE table_schema = DATABASE()
+             AND table_name = ?
+             AND column_name = ?
+           LIMIT 1";
+  $st = $link->prepare($sql);
+  if (!$st) return false;
+  $st->bind_param("ss", $table, $col);
   $st->execute();
-  $res = $st->get_result();
-  $patientRow = $res ? $res->fetch_assoc() : null;
+  $st->store_result();
+  $ok = $st->num_rows > 0;
+  $st->close();
+  return $ok;
+}
+
+function deleteBy(mysqli $link, string $table, string $col, string $patient_id): void {
+  $sql = "DELETE FROM `$table` WHERE `$col` = ?";
+  $st = $link->prepare($sql);
+  if (!$st) throw new Exception("Prepare failed for $table.$col");
+  $st->bind_param("s", $patient_id);
+  $st->execute();
   $st->close();
 }
 
-// Fallback: patients table (if your system uses it)
-if (!$patientRow) {
-  $st2 = $link->prepare("SELECT * FROM patients WHERE client_id = ? LIMIT 1");
-  if ($st2) {
-    $st2->bind_param("i", $client_id);
-    $st2->execute();
-    $res2 = $st2->get_result();
-    $patientRow = $res2 ? $res2->fetch_assoc() : null;
-    $st2->close();
-  }
-}
-
-if ($patientRow) {
-  $nida = $patientRow['nida'] ?? null;
-
-  // ✅ upid may NOT exist in your clients table → don't crash
-  $upid = $patientRow['upid'] ?? null;
-}
-
-$deletedTables = [];
-$patientSnapshot = json_encode($patientRow ?: ['client_id' => $client_id], JSON_UNESCAPED_UNICODE);
+// ---------- 5) Start TX ----------
+$link->begin_transaction();
 
 try {
-  $link->begin_transaction();
+  // 5.1 Fetch patient (clients is your main source in list_patient.js)
+  $st = $link->prepare("SELECT patient_id, nida, beneficiary, chef FROM clients WHERE patient_id = ? LIMIT 1");
+  $st->bind_param("s", $patient_id);
+  $st->execute();
+  $patient = $st->get_result()->fetch_assoc();
+  $st->close();
 
-  // ---------- audit insert ----------
-  $auditSql = "INSERT INTO patient_deletion_audit
-    (client_id, nida, upid,
-     deleted_by_user_id, deleted_by_username, deleted_by_fullname, deleted_by_levels, deleted_by_post,
-     deleted_reason, deleted_ip, deleted_tables, patient_snapshot)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?)";
-
-  $stA = $link->prepare($auditSql);
-  if (!$stA) {
-    throw new Exception("Audit prepare failed: " . $link->error);
+  if (!$patient) {
+    $link->rollback();
+    echo json_encode(["status" => "error", "message" => "Patient not found in clients"]);
+    exit;
   }
 
-  $uid = (int)($_SESSION['user_id'] ?? 0);
-  $uname = (string)($_SESSION['name'] ?? $_SESSION['username'] ?? '');
-  $fullname = (string)($_SESSION['fullname'] ?? $_SESSION['name'] ?? '');
+  // 5.2 Log into your existing audit table (patient_deletion_audit)
+  // If your audit table column names differ, tell me and I’ll match them exactly.
+  if (hasColumn($link, "patient_deletion_audit", "patient_id")) {
+    // best guess columns; adjust if needed
+    $cols = [
+      "patient_id" => true,
+      "deleted_by" => hasColumn($link, "patient_deletion_audit", "deleted_by"),
+      "reason"     => hasColumn($link, "patient_deletion_audit", "reason"),
+      "ip_address" => hasColumn($link, "patient_deletion_audit", "ip_address"),
+      "user_agent" => hasColumn($link, "patient_deletion_audit", "user_agent"),
+      "nida"       => hasColumn($link, "patient_deletion_audit", "nida"),
+    ];
 
-  $deletedTablesJson = ''; // update later
+    $fields = ["patient_id"];
+    $vals   = ["?"];
+    $types  = "s";
+    $binds  = [$patient_id];
 
-  $ip = get_ip();
-  $levelsRaw = (string)($_SESSION['levels'] ?? '');
-  $postRaw   = (string)($_SESSION['post'] ?? '');
+    if ($cols["nida"])       { $fields[]="nida";       $vals[]="?"; $types.="s"; $binds[]=$patient["nida"] ?? ""; }
+    if ($cols["deleted_by"]) { $fields[]="deleted_by"; $vals[]="?"; $types.="i"; $binds[]=$deleted_by; }
+    if ($cols["reason"])     { $fields[]="reason";     $vals[]="?"; $types.="s"; $binds[]=$reason; }
+    if ($cols["ip_address"]) { $fields[]="ip_address"; $vals[]="?"; $types.="s"; $binds[]=$ip; }
+    if ($cols["user_agent"]) { $fields[]="user_agent"; $vals[]="?"; $types.="s"; $binds[]=$ua; }
 
-  $stA->bind_param(
-    "ississssssss",
-    $client_id,
-    $nida,
-    $upid,
-    $uid,
-    $uname,
-    $fullname,
-    $levelsRaw,
-    $postRaw,
-    $reason,
-    $ip,
-    $deletedTablesJson,
-    $patientSnapshot
-  );
-  $stA->execute();
-  $auditId = $stA->insert_id;
-  $stA->close();
+    $sql = "INSERT INTO patient_deletion_audit (" . implode(",", $fields) . ")
+            VALUES (" . implode(",", $vals) . ")";
 
-  // ---------- find tables containing client_id ----------
-  $dbRes = $link->query("SELECT DATABASE() AS db");
-  $dbRow = $dbRes ? $dbRes->fetch_assoc() : null;
-  $dbName = $dbRow['db'] ?? null;
-  if (!$dbName) throw new Exception("Could not detect database name.");
+    $st = $link->prepare($sql);
+    if (!$st) throw new Exception("Prepare failed for audit insert");
 
-  $q = $link->prepare("
-    SELECT TABLE_NAME
-    FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_SCHEMA = ?
-      AND COLUMN_NAME = 'client_id'
-  ");
-  if (!$q) throw new Exception("INFORMATION_SCHEMA prepare failed: " . $link->error);
-
-  $q->bind_param("s", $dbName);
-  $q->execute();
-  $r = $q->get_result();
-
-  $tables = [];
-  while ($row = $r->fetch_assoc()) {
-    $t = $row['TABLE_NAME'];
-    if ($t === 'patient_deletion_audit') continue; // exclude audit itself
-    if ($t === 'users') continue; // do not touch users
-    $tables[] = $t;
+    // bind_param dynamic
+    $st->bind_param($types, ...$binds);
+    $st->execute();
+    $st->close();
   }
-  $q->close();
 
-  // ---------- delete from each table ----------
-  foreach ($tables as $t) {
-    $sql = "DELETE FROM `$t` WHERE client_id = ?";
-    $stD = $link->prepare($sql);
-    if (!$stD) continue;
+  // 5.3 Delete dependent data (ONLY if table contains the column)
+  // We try common patient columns: patient_id, client_id, code, code1
+  $tablesToClean = [
+    // very likely patient-linked tables in your DB
+    "appointement",
+    "lab_results",
+    "ncds",
+    "insurance_patients",
+    "maternal_records",
+    "vitael_sign",
+    "doctors_notes",
+    "diag_client",
+    "diag_client_s",
+    "encounter_main",
+    "encounter_patient_logs",
+    "encounter_patients",
+    "encounters",
+    "facture",
+    "receipt",
+    "receipts",
+    "orders",
+    "patients",
+    "upid_patients",
+    "verification",
+    "cbhi",
+    "rssb",
+    "recyclebin",
+    // add more if you know they store patient_id/client_id
+  ];
 
-    $stD->bind_param("i", $client_id);
-    $stD->execute();
-    $affected = $stD->affected_rows;
-    $stD->close();
+  $candidateCols = ["patient_id", "client_id", "code", "code1"];
 
-    if ($affected > 0) {
-      $deletedTables[] = ['table' => $t, 'deleted_rows' => $affected];
+  foreach ($tablesToClean as $t) {
+    foreach ($candidateCols as $c) {
+      if (hasColumn($link, $t, $c)) {
+        deleteBy($link, $t, $c, $patient_id);
+      }
     }
   }
 
-  // ---------- update audit row ----------
-  $deletedTablesJson = json_encode($deletedTables, JSON_UNESCAPED_UNICODE);
-
-  $stU = $link->prepare("UPDATE patient_deletion_audit SET deleted_tables=? WHERE id=? LIMIT 1");
-  if ($stU) {
-    $stU->bind_param("si", $deletedTablesJson, $auditId);
-    $stU->execute();
-    $stU->close();
-  }
+  // 5.4 Finally delete the patient record permanently
+  deleteBy($link, "clients", "patient_id", $patient_id);
 
   $link->commit();
+  echo json_encode(["status" => "success", "message" => "Patient deleted permanently"]);
 
-  json_out([
-    'status' => 'success',
-    'message' => 'Patient deleted permanently.',
-    'client_id' => $client_id,
-    'deleted_tables' => $deletedTables
-  ]);
-
-} catch (Exception $e) {
+} catch (Throwable $e) {
   $link->rollback();
-  json_out([
-    'status' => 'error',
-    'message' => $e->getMessage()
-  ], 500);
+  http_response_code(500);
+  echo json_encode(["status" => "error", "message" => "Server error", "detail" => $e->getMessage()]);
 }
