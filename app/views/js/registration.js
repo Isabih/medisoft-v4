@@ -13,7 +13,6 @@
     const insuranceNumber = document.getElementById('insuranceNumber');
     const form = document.getElementById('patientForm');
     const saveBtn = document.getElementById('savePatient');
-    const insuranceSelect = document.getElementById('insurance');
     const identifierWrapper = document.getElementById('identifierWrapper');
     const identifierInput = document.getElementById('identifier');
     const schemeInput = document.getElementById('scheme');
@@ -28,7 +27,7 @@
     familyName.addEventListener('input', updateBeneficiary);
     givenName.addEventListener('input', updateBeneficiary);
 
-    /* ================= DOCUMENT TYPE LOGIC ================= */
+      /* ================= INSURANCE LOGIC ================= */
     insurance.addEventListener('change', function() {
 
       documentType.addEventListener('change', function() {
@@ -45,9 +44,6 @@
           upid.disabled = false;
         }
       });
-
-      /* ================= INSURANCE LOGIC ================= */
-      // insurance.addEventListener('change', function() {
 
       const val = this.value;
       const enable = val !== '';
@@ -69,6 +65,75 @@
       insuranceNumber.placeholder = ['edn', 'ubf', 'ur', 'prime'].includes(val) ?
         'Card Number' :
         "Num d'affiliation";
+      
+      /* ================= INSURANCE ELIGIBILITY CHECK ================= */
+      
+      resetUI();
+
+      if (insurance.value === 'musa') {
+        schemeInput.value = 'cbhi';
+        identifierWrapper.classList.remove('d-none');
+
+        document.getElementById('identifierLabel').textContent =
+          'Head of Household Identifier';
+
+        identifierInput.placeholder = 'Enter Head of Household Identifier';
+      }
+
+      if (insurance.value === 'rssb') {
+        schemeInput.value = 'rama';
+        identifierWrapper.classList.remove('d-none');
+
+        document.getElementById('identifierLabel').textContent =
+          'Card ID';
+
+        identifierInput.placeholder = 'Enter RSSB Card ID';
+      }
+
+
+    });
+
+    /* ================= MEMBER SELECTION ================= */
+    membersSelect.addEventListener('change', () => {
+
+      const selected = membersSelect.options[membersSelect.selectedIndex];
+      if (!selected || !selected.value) return;
+
+      const documentNumber = selected.dataset.document || '';
+      const nationalId = selected.dataset.nationalId || '';
+      alert('Selected document: ' + documentNumber + ', NID: ' + nationalId + ', Identifier: ' + identifierInput.value);
+
+      /* =============================
+        DOCUMENT TYPE DECISION
+      ============================== */
+      if (!documentNumber && nationalId === '0') {
+        documentType.value = 'TEMPID';
+        nida.value = '';
+        nida.disabled = false;
+        upid.disabled = false;
+
+        fetchCitizen('TEMPID', '0' , identifierInput.value,'');
+
+        statusBox.className = 'alert alert-warning';
+        statusBox.textContent = 'No NID found — please register with TEMPID';
+        statusBox.classList.remove('d-none');
+
+
+        // return;
+      } else {
+
+        /* =============================
+          NID → FETCH FROM HIE
+        ============================== */
+        documentType.value = 'NID';
+        nida.disabled = false;
+        upid.disabled = true;
+        if (documentNumber) {
+          fetchCitizen('NID', documentNumber, identifierInput.value, 'musa');
+        }else if (nationalId && nationalId !== '0') {
+          fetchCitizen('NID', nationalId, identifierInput.value, 'rssb');
+        }
+      }
     });
 
     /* ================= AJAX SUBMIT ================= */
@@ -100,74 +165,6 @@
         })
         .catch(() => alert('Server error occurred'));
     });
-
-    // });
-
-    /* ================= INSURANCE ELIGIBILITY CHECK ================= */
-
-
-    insuranceSelect.addEventListener('change', () => {
-      resetUI();
-
-      if (insuranceSelect.value === 'musa') {
-        schemeInput.value = 'cbhi';
-        identifierWrapper.classList.remove('d-none');
-
-        document.getElementById('identifierLabel').textContent =
-          'Head of Household Identifier';
-
-        identifierInput.placeholder = 'Enter Head of Household Identifier';
-      }
-
-      if (insuranceSelect.value === 'rssb') {
-        schemeInput.value = 'rama';
-        identifierWrapper.classList.remove('d-none');
-
-        document.getElementById('identifierLabel').textContent =
-          'Card ID';
-
-        identifierInput.placeholder = 'Enter RSSB Card ID';
-      }
-    });
-
-    /* ================= MEMBER SELECTION ================= */
-    membersSelect.addEventListener('change', () => {
-
-      const selected = membersSelect.options[membersSelect.selectedIndex];
-      if (!selected || !selected.value) return;
-
-      const documentNumber = selected.dataset.document || '';
-
-      /* =============================
-        DOCUMENT TYPE DECISION
-      ============================== */
-      if (!documentNumber) {
-        documentType.value = 'TEMPID';
-        nida.value = '';
-        nida.disabled = false;
-        upid.disabled = false;
-
-        fetchCitizen('TEMPID', '0' , identifierInput.value);
-
-        statusBox.className = 'alert alert-warning';
-        statusBox.textContent = 'No NID found — please register with TEMPID';
-        statusBox.classList.remove('d-none');
-
-
-        // return;
-      } else {
-
-        /* =============================
-          NID → FETCH FROM HIE
-        ============================== */
-        documentType.value = 'NID';
-        nida.disabled = false;
-        upid.disabled = true;
-
-        fetchCitizen('NID', documentNumber, identifierInput.value);
-      }
-    });
-
 
     identifierInput.addEventListener('blur', () => {
       if (!identifierInput.value || !schemeInput.value) return;
@@ -266,7 +263,7 @@
        RSSB SINGLE MEMBER
     ========================== */
     function populateRssbMember(d) {
-      membersSelect.innerHTML = '';
+      membersSelect.innerHTML = '<option value="">-- Select Member --</option>';
 
       const opt = document.createElement('option');
       opt.value = d.cardId;
@@ -297,11 +294,11 @@
       FETCH CITIZEN DATA FROM HIE
     ============================== */
 
-    function fetchCitizen(documentTypeValue, documentNumberValue, identifierValue) {
+    function fetchCitizen(documentTypeValue, documentNumberValue, identifierValue, insu) {
       const documentNumber = documentNumberValue;
       const documentType = documentTypeValue;
 
-      alert(documentType + ': ' + documentNumber);
+      // alert(documentType + ': ' + documentNumber + ' (Identifier: ' + identifierValue + ')' + ' (Insurance: ' + insu + ')');
 
       // if (!documentNumber) return;
 
