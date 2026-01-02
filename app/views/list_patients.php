@@ -36,7 +36,7 @@
       <th>Insurance</th>
       <th>Date</th>
       <th>Service</th>
-      <th>Actions</th>
+      <th>Action</th>
     </tr>
   </thead>
 

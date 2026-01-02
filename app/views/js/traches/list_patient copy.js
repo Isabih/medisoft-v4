@@ -1,3 +1,4 @@
+
 // Function to fetch and display patients
 function fetchPatients(query = "") {
   fetch(base_url + `../app/api/get_client_by_any.php?any=${query}`)
@@ -54,7 +55,7 @@ function displayPatients(patients) {
     <td>${patient.insurance}</td>
     <td><input type='date' class='form-control visit-date' value='${today}'></td>
     <td>
-    <a href='#' class='btn btn-primary btn-sm go-btn' data-id='${patient.patient_id}'>OK</a>
+    <a href='#' class='btn btn-primary btn-sm go-btn' data-id='${patient.patient_id}'>Ok</a>
     <button class="btn btn-warning btn-sm" onclick="updatePatient('${patient.patient_id}')">Update</button>
     </td>
     </tr>
