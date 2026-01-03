@@ -148,29 +148,12 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
         </div>
       </div>
 
-      <!-- ===== Tabs (removed Verify OTP tab) ===== -->
-      <div class="card border-primary">
-        <div class="card-header bg-white">
-          <ul class="nav nav-tabs card-header-tabs" id="patientTabs" role="tablist">
-            <li class="nav-item"><button class="nav-link text-primary active" data-bs-toggle="tab" data-bs-target="#existing" type="button">Existing</button></li>
-            <li class="nav-item"><button class="nav-link text-primary" data-bs-toggle="tab" data-bs-target="#addPatient" type="button">Add New Patient</button></li>
-            <li class="nav-item"><button class="nav-link text-primary" data-bs-toggle="tab" data-bs-target="#newService" type="button">Get New Service</button></li>
-            <li class="nav-item"><button class="nav-link text-primary" data-bs-toggle="tab" data-bs-target="#ncds" type="button">NCDS Patients</button></li>
-            <li class="nav-item"><button class="nav-link text-primary" data-bs-toggle="tab" data-bs-target="#triage" type="button">Triage</button></li>
-            <li class="nav-item"><button class="nav-link text-primary" data-bs-toggle="tab" data-bs-target="#tpNida" type="button">Update UPID</button></li>
-            <li class="nav-item"><button class="nav-link text-primary" data-bs-toggle="tab" data-bs-target="#receptionMMI" type="button">MMIPatientReceptionVist</button></li>
-          </ul>
-        </div>
-
-        <div class="card-body border border-primary" style="height:600px; overflow-y:auto; background:#daf0f0;">
-          <div class="tab-content">
-            <div class="tab-pane fade show active" id="existing">
-              <div class="row mt-3" id="existingPatientList"><?php include __DIR__ . '/app/views/list_patients.php'; ?></div>
-            </div>
-
-            <div class="tab-pane fade" id="addPatient">
-              <div id="addPatientForm" onmousemove="compareInputs()"><?php include __DIR__ . '/app/views/register_patient.php'; ?></div>
-            </div>
+              <!-- Add New Patient  onmousemove="compareInputs()" -->
+              <div class="tab-pane fade show active " id="addPatient" role="tabpanel" aria-labelledby="add-patient-tab">
+                <div id="addPatientForm">
+                  <?php include __DIR__ . '/app/views/forms/registration.php'; ?>
+                </div>
+              </div>
 
             <div class="tab-pane fade" id="newService">
               <div class="p-3">
