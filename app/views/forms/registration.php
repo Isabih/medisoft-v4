@@ -151,10 +151,13 @@ require __DIR__ . '/../register/manage_adress.php';
 
           <!-- ================= PERCENTAGE ================= -->
           <div class="col-md-4">
-            <label class="form-label">Percentage</label>
-            <input type="number" min="0" max="100" class="form-control controlled" required disabled>
+            <label id="percentageLabel" class="form-label">Percentage</label>
+            <select id="percentage" class="form-select controlled" required disabled >
+              <option value="">-- Select --</option>
+            </select>
             <div class="invalid-feedback">Percentage is required.</div>
           </div>
+
 
           <!-- ================= INSURANCE NUMBER ================= -->
           <div class="col-md-4">

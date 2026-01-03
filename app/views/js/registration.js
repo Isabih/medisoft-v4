@@ -90,6 +90,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       document.getElementById("identifierLabel").textContent =
         "Head of Household Identifier";
+      document.getElementById("percentageLabel").textContent = "Category";
 
       identifierInput.placeholder = "Enter Head of Household Identifier";
     }
@@ -102,6 +103,44 @@ document.addEventListener("DOMContentLoaded", function () {
 
       identifierInput.placeholder = "Enter RSSB Card ID";
     }
+
+    const percentageLabel = document.getElementById("percentageLabel");
+    const percentageSelect = document.getElementById("percentage");
+
+    /* ================= PERCENTAGE LOGIC ================= */
+
+    if (insurance.value === "musa") {
+      // MUSA uses categories
+      percentageLabel.textContent = "Category";
+      setPercentageOptions([1, 2, 3]);
+    }
+
+    else if (insurance.value === "rssb" || insurance.value === "mmi") {
+      // RSSB / MMI fixed 15%
+      percentageLabel.textContent = "Percentage";
+      setPercentageOptions([15], 15);
+    }
+
+    else if (
+      insurance.value === "prive" ||
+      insurance.value === "indigent" ||
+      insurance.value === "prisoner"
+    ) {
+      // Fully covered
+      percentageLabel.textContent = "Percentage";
+      setPercentageOptions([100], 100);
+    }
+
+    else if (insurance.value !== "") {
+      // Other insurances
+      percentageLabel.textContent = "Percentage";
+      setPercentageOptions([0, 5, 10, 25, 50, 100]);
+    }
+
+    else {
+      percentageSelect.disabled = true;
+    }
+
   });
 
   /* ================= MEMBER SELECTION ======================== */
@@ -456,9 +495,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
           /* ---------- GENDER ---------- */
           if (document.getElementById("sex")) {
-            document.getElementById("sex").value = p.gender
-              ? p.gender.toUpperCase()
-              : "";
+            setSelectByText("sex", p.gender);
+
           }
 
           /* ---------- PHONE ---------- */
@@ -477,7 +515,11 @@ document.addEventListener("DOMContentLoaded", function () {
           });
 
           nida.disabled = false;
+          /* ---------- NID / UPI ---------- */
+          let nid = p.identifier?.[0]?.value?.[0] || "";
 
+          // alert(nid);
+          
           nida.value = nidaValue || "";
           upid.value = upiValue || documentNumberValue;
 
@@ -517,7 +559,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }else{
           upid.disabled = true;
         }
-        // upid.value = d.upi || "";
 
         /* ---------- NAME ---------- */
         if (d.surName || d.postNames) {
@@ -528,7 +569,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         /* ---------- GENDER ---------- */
         if (document.getElementById("sex")) {
-          document.getElementById("sex").value = d.sex || "";
+          setSelectByText("sex", d.sex);
         }
 
         /* ---------- DOB & AGE ---------- */
@@ -550,8 +591,8 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("fatherName").value = d.fatherName || "";
         document.getElementById("motherName").value = d.motherName || "";
         document.getElementById("spouse").value = d.spouse || "";
-        document.getElementById("marital").value = d.maritalStatus || "";
-
+        setSelectByText("marital", d.maritalStatus);
+        
         /* ---------- INSURANCE NUMBER ---------- */
         document.getElementById("insuranceNumber").value =
           identifierValue || "";
@@ -583,4 +624,47 @@ document.addEventListener("DOMContentLoaded", function () {
   function isOtherInsurance() {
     return insurance.value !== "musa" && insurance.value !== "rssb";
   }
+
+  function setSelectByText(selectId, incomingValue) {
+    if (!incomingValue) return;
+
+    const select = document.getElementById(selectId);
+    if (!select) return;
+
+    // Enable select before setting
+    select.disabled = false;
+
+    const normalized = incomingValue.toString().toLowerCase().trim();
+
+    for (const option of select.options) {
+      if (option.text.toLowerCase() === normalized) {
+        select.value = option.text;
+        select.dispatchEvent(new Event("change"));
+        return;
+      }
+    }
+  }
+
+  /* ======================================================
+    HELPER: SET PERCENTAGE OPTIONS
+  ====================================================== */
+  function setPercentageOptions(options, autoSelect = null) {
+    const select = document.getElementById("percentage");
+    if (!select) return;
+
+    select.innerHTML = '<option value="">-- Select --</option>';
+    select.disabled = false;
+
+    options.forEach(val => {
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = val;
+      select.appendChild(opt);
+    });
+
+    if (autoSelect !== null) {
+      select.value = autoSelect.toString();
+    }
+  }
+
 });
