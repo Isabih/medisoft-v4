@@ -18,6 +18,8 @@ document.addEventListener("DOMContentLoaded", function () {
   const membersWrapper = document.getElementById("membersWrapper");
   const membersSelect = document.getElementById("members");
   const statusBox = document.getElementById("statusBox");
+  const resultsDiv = document.getElementById('results');
+  let debounceTimer = null;
 
   /* ================= BENEFICIARY AUTO-FILL ================= */
   function updateBeneficiary() {
@@ -204,9 +206,59 @@ document.addEventListener("DOMContentLoaded", function () {
     fetchCitizen("NID", documentNumber, identifierInput.value, "musa");
   });
 
-  /* ================= DOCUMENT IDENTIFIER BLUR ======================== */
-  nida.addEventListener("blur", () => {
+  //
+  identifierInput.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
 
+    debounceTimer = setTimeout(() => {
+      const insuranceSelect = insurance.value;
+      const keyword = identifierInput.value.trim();
+
+      if (!insuranceSelect || keyword.length < 3) {
+        resultsDiv.innerHTML = '';
+        return;
+      }
+
+      fetch(
+        `/hie/medisoft/app/api/patients/patient_search_api.php?insurance=${insuranceSelect}&keyword=${keyword}`
+      )
+        .then(res => res.json())
+        .then(data => renderResults(data))
+        .catch(err => {
+          console.error(err);
+          resultsDiv.innerHTML = `
+            <div class="col-12">
+              <div class="alert alert-danger">Failed to fetch patients</div>
+            </div>`;
+        });
+    }, 350); // debounce
+  });
+
+  /* ================= DOCUMENT IDENTIFIER BLUR ======================== */
+  nida.addEventListener("input", () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      const insuranceSelect = insurance.value;
+      const keyword = nida.value.trim();
+
+      if (!insuranceSelect || keyword.length < 3) {
+        resultsDiv.innerHTML = '';
+        return;
+      }
+
+      fetch(
+        `/hie/medisoft/app/api/patients/patient_search_api.php?insurance=${insuranceSelect}&keyword=${keyword}`
+      )
+        .then(res => res.json())
+        .then(data => renderResults(data))
+        .catch(err => {
+          console.error(err);
+          resultsDiv.innerHTML = `
+            <div class="col-12">
+              <div class="alert alert-danger">Failed to fetch patients</div>
+            </div>`;
+        });
+    }, 350); // debounce
     // Only for non-musa / non-rssb
     if (!isOtherInsurance()) return;
 
@@ -259,7 +311,30 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   /* ================= UPID BLUR EVENT ======================== */
-  upid.addEventListener("blur", () => {
+  upid.addEventListener("input", () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      const insuranceSelect = insurance.value;
+      const keyword = upid.value.trim();
+
+      if (!insuranceSelect || keyword.length < 3) {
+        resultsDiv.innerHTML = '';
+        return;
+      }
+
+      fetch(
+        `/hie/medisoft/app/api/patients/patient_search_api.php?insurance=${insuranceSelect}&keyword=${keyword}`
+      )
+        .then(res => res.json())
+        .then(data => renderResults(data))
+        .catch(err => {
+          console.error(err);
+          resultsDiv.innerHTML = `
+            <div class="col-12">
+              <div class="alert alert-danger">Failed to fetch patients</div>
+            </div>`;
+        });
+    }, 350); // debounce
     if (!isOtherInsurance()) return;
 
     const upidValue = upid.value.trim();
@@ -327,60 +402,60 @@ document.addEventListener("DOMContentLoaded", function () {
     const url = `http://localhost/hie/medisoft/app/api/rssb_lookup.php?scheme=${schemeInput.value}&identifier=${identifierInput.value}`;
 
     fetch(url)
-      .then((res) => res.json())
-      .then((json) => {
-        /* =========================
-            HOUSEHOLD / AFFILIATE NOT FOUND
-        ========================== */
-        if (json.status === "error" && json.http === 404) {
-          statusBox.className = "alert alert-warning";
-          statusBox.innerHTML = `
-            <strong>Not found.</strong><br>
-            Please verify the Head of Household Identifier.
-          `;
-          return;
-        }
+    .then((res) => res.json())
+    .then((json) => {
+      /* =========================
+        HOUSEHOLD / AFFILIATE NOT FOUND
+      ========================== */
+      if (json.status === "error" && json.http === 404) {
+        statusBox.className = "alert alert-warning";
+        statusBox.innerHTML = `
+          <strong>Not found.</strong><br>
+          Please verify the Head of Household Identifier.
+        `;
+        return;
+      }
 
-        /* =========================
-            GENERAL ERROR
-        ========================== */
-        if (json.status !== "success") {
-          statusBox.className = "alert alert-danger";
-          statusBox.textContent = json.message || "Eligibility check failed";
-          return;
-        }
-
-        /* =========================
-            NOT ELIGIBLE
-        ========================== */
-        if (!json.data.is_eligible) {
-          statusBox.className = "alert alert-danger";
-          statusBox.textContent = "Patient is not eligible";
-          return;
-        }
-
-        /* =========================
-            MUSA (CBHI) — MULTIPLE MEMBERS
-        ========================== */
-        if (schemeInput.value === "cbhi") {
-          populateCbhiMembers(json.data.details.members);
-          statusBox.className = "alert alert-success";
-          statusBox.textContent = "CBHI eligibility confirmed";
-        }
-
-        /* =========================
-            RSSB (RAMA) — SINGLE PERSON
-        ========================== */
-        if (schemeInput.value === "rama") {
-          populateRssbMember(json.data.details);
-          statusBox.className = "alert alert-success";
-          statusBox.textContent = "RSSB eligibility confirmed";
-        }
-      })
-      .catch(() => {
+      /* =========================
+          GENERAL ERROR
+      ========================== */
+      if (json.status !== "success") {
         statusBox.className = "alert alert-danger";
-        statusBox.textContent = "Unable to reach insurance service";
-      });
+        statusBox.textContent = json.message || "Eligibility check failed";
+        return;
+      }
+
+      /* =========================
+          NOT ELIGIBLE
+      ========================== */
+      if (!json.data.is_eligible) {
+        statusBox.className = "alert alert-danger";
+        statusBox.textContent = "Patient is not eligible";
+        return;
+      }
+
+      /* =========================
+          MUSA (CBHI) — MULTIPLE MEMBERS
+      ========================== */
+      if (schemeInput.value === "cbhi") {
+        populateCbhiMembers(json.data.details.members);
+        statusBox.className = "alert alert-success";
+        statusBox.textContent = "CBHI eligibility confirmed";
+      }
+
+      /* =========================
+          RSSB (RAMA) — SINGLE PERSON
+      ========================== */
+      if (schemeInput.value === "rama") {
+        populateRssbMember(json.data.details);
+        statusBox.className = "alert alert-success";
+        statusBox.textContent = "RSSB eligibility confirmed";
+      }
+    })
+    .catch(() => {
+      statusBox.className = "alert alert-danger";
+      statusBox.textContent = "Unable to reach insurance service";
+    });
   }
 
   /* =========================
@@ -666,5 +741,51 @@ document.addEventListener("DOMContentLoaded", function () {
       select.value = autoSelect.toString();
     }
   }
+  function renderResults(response) {
+    resultsDiv.innerHTML = '';
 
+    if (response.status !== 'success' || response.count === 0) {
+      resultsDiv.innerHTML = `
+        <div class="col-12">
+          <div class="alert alert-warning">No patient found</div>
+        </div>`;
+      return;
+    }
+
+    response.data.forEach(patient => {
+      const card = `
+        <div class="col-md-12 col-lg-12 mb-3">
+          <div class="card patient-card shadow-sm border border-info h-100">
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-3 col-lg-3 text-left p-1 rounded">
+                  <strong>${patient.patient_id} </strong> <br> ${patient.beneficiary}
+                </div>
+                <div class="col-md-1 col-lg-1 text-left p-1 rounded">
+                  <strong>Sex:</strong> ${patient.sex} <br> <strong>Age:</strong> ${patient.age}
+                </div>
+                <div class="col-md-3 col-lg-3 text-left p-1 rounded ">
+                  <strong>NID:</strong> <br> ${patient.nida ?? '-'}
+                </div>
+                <div class="col-md-2 col-lg-2 text-left p-1 rounded ">
+                  <strong>UPID:</strong> <br> ${patient.upid ?? '-'}
+                </div>
+                <div class="col-md-2 col-lg-2 text-left p-1 rounded ">
+                  <strong>Insu:</strong> <br> ${patient.insurance_code ?? '-'}
+                </div>
+                <div class="col-md-1 col-lg-1 text-left p-1 rounded ">
+                <a href="http://localhost/hie/medisoft/detail/details.php?client_id=${patient.patient_id}&date=2026-01-03&service=17" class="btn btn-primary btn-sm w-100">
+                  View
+                </a>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      `;
+
+      resultsDiv.insertAdjacentHTML('beforeend', card);
+    });
+  }
 });

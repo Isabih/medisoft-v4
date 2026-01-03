@@ -209,9 +209,12 @@ require __DIR__ . '/../register/manage_adress.php';
 
         </form>
       </div>
-      <div class="col-md-6 bg-light p-4 border rounded"></div>
+      <div class="col-md-6 bg-light p-4 border rounded">
+        <div class="row" id="results"></div>
+      </div>
     </div>
   </div>
 </div>
 
 <script src="app/views/js/registration.js"></script>
+<script src="app/views/js/search.js"></script>
