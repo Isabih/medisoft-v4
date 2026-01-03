@@ -141,7 +141,7 @@ require __DIR__ . '/../register/manage_adress.php';
           <!-- ================= PHONE ================= -->
           <div class="col-md-3">
             <label class="form-label">Phone</label>
-            <input type="tel" class="form-control controlled" required disabled>
+            <input type="tel" id="phone" class="form-control controlled" required disabled>
             <div class="invalid-feedback">Phone number is required.</div>
           </div>
 
