@@ -179,13 +179,24 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /* =============================
-        DOCUMENT TYPE DECISION
-      ============================== */
-    if (!documentNumber) {
+      DOCUMENT TYPE DECISION
+    ============================== */
+
+    if (documentNumber === "") {
+
       documentType.value = "TEMPID";
+
       nida.value = "";
       nida.disabled = false;
       upid.disabled = false;
+
+      // IMPORTANT: send a valid TEMPID placeholder
+      fetchCitizen(
+        "TEMPID",
+        identifierInput.value || "0",
+        identifierInput.value,
+        "musa"
+      );
 
       statusBox.className = "alert alert-warning";
       statusBox.textContent = "No NID found — TEMPID required";
@@ -193,6 +204,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       return;
     }
+
 
     /* =============================
         NID PRESENT → AUTOFILL + HIE
