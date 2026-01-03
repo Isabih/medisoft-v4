@@ -180,9 +180,9 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
                 </div>
               </div>
 
-              <!-- Add New Patient -->
+              <!-- Add New Patient  onmousemove="compareInputs()" -->
               <div class="tab-pane fade show active " id="addPatient" role="tabpanel" aria-labelledby="add-patient-tab">
-                <div id="addPatientForm" onmousemove="compareInputs()">
+                <div id="addPatientForm">
                   <?php include __DIR__ . '/app/views/forms/registration.php'; ?>
                 </div>
               </div>
