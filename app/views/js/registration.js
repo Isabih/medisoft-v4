@@ -1,220 +1,264 @@
-  // app/views/js/registration.js
+// app/views/js/registration.js
 
-  document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener("DOMContentLoaded", function () {
+  const documentType = document.getElementById("documentType");
+  const insurance = document.getElementById("insurance");
+  const nida = document.getElementById("nida");
+  const upid = document.getElementById("upid");
+  const controlled = document.querySelectorAll(".controlled");
+  const familyName = document.getElementById("familyName");
+  const givenName = document.getElementById("givenName");
+  const beneficiary = document.getElementById("beneficiary");
+  const insuranceNumber = document.getElementById("insuranceNumber");
+  const form = document.getElementById("patientForm");
+  const saveBtn = document.getElementById("savePatient");
+  const identifierWrapper = document.getElementById("identifierWrapper");
+  const identifierInput = document.getElementById("identifier");
+  const schemeInput = document.getElementById("scheme");
+  const membersWrapper = document.getElementById("membersWrapper");
+  const membersSelect = document.getElementById("members");
+  const statusBox = document.getElementById("statusBox");
 
-    const documentType = document.getElementById('documentType');
-    const insurance = document.getElementById('insurance');
-    const nida = document.getElementById('nida');
-    const upid = document.getElementById('upid');
-    const controlled = document.querySelectorAll('.controlled');
-    const familyName = document.getElementById('familyName');
-    const givenName = document.getElementById('givenName');
-    const beneficiary = document.getElementById('beneficiary');
-    const insuranceNumber = document.getElementById('insuranceNumber');
-    const form = document.getElementById('patientForm');
-    const saveBtn = document.getElementById('savePatient');
-    const identifierWrapper = document.getElementById('identifierWrapper');
-    const identifierInput = document.getElementById('identifier');
-    const schemeInput = document.getElementById('scheme');
-    const membersWrapper = document.getElementById('membersWrapper');
-    const membersSelect = document.getElementById('members');
-    const statusBox = document.getElementById('statusBox');
+  /* ================= BENEFICIARY AUTO-FILL ================= */
+  function updateBeneficiary() {
+    beneficiary.value = (familyName.value + " " + givenName.value).trim();
+  }
+  familyName.addEventListener("input", updateBeneficiary);
+  givenName.addEventListener("input", updateBeneficiary);
 
-    /* ================= BENEFICIARY AUTO-FILL ================= */
-    function updateBeneficiary() {
-      beneficiary.value = (familyName.value + ' ' + givenName.value).trim();
-    }
-    familyName.addEventListener('input', updateBeneficiary);
-    givenName.addEventListener('input', updateBeneficiary);
+  /* ================= INSURANCE LOGIC ======================== */
+  insurance.addEventListener("change", function () {
+    documentType.addEventListener("change", function () {
+      insurance.disabled = this.value === "";
 
-      /* ================= INSURANCE LOGIC ================= */
-    insurance.addEventListener('change', function() {
-
-      documentType.addEventListener('change', function() {
-
-        insurance.disabled = this.value === '';
-
-        nida.disabled = true;
-        upid.disabled = true;
-
-        if (this.value === 'NID') nida.disabled = false;
-        if (this.value === 'UPI') upid.disabled = false;
-        if (this.value === 'TEMPID') {
-          nida.disabled = false;
-          upid.disabled = false;
-        }
-      });
-
-      const val = this.value;
-      const enable = val !== '';
-
-      controlled.forEach(el => el.disabled = !enable);
-      saveBtn.disabled = !enable;
-
-      document.querySelectorAll('.insurance-extra').forEach(e => e.classList.add('d-none'));
-      document.querySelectorAll('.rssb-only').forEach(e => e.classList.add('d-none'));
-
-      if (['sanlam', 'radiant', 'rssb', 'mmi'].includes(val)) {
-        document.querySelectorAll('.insurance-extra').forEach(e => e.classList.remove('d-none'));
-      }
-
-      if (val === 'rssb') {
-        document.querySelectorAll('.rssb-only').forEach(e => e.classList.remove('d-none'));
-      }
-
-      insuranceNumber.placeholder = ['edn', 'ubf', 'ur', 'prime'].includes(val) ?
-        'Card Number' :
-        "Num d'affiliation";
-      
-      /* ================= INSURANCE ELIGIBILITY CHECK ================= */
-      
-      resetUI();
-
-      if (insurance.value === 'musa') {
-        schemeInput.value = 'cbhi';
-        identifierWrapper.classList.remove('d-none');
-
-        document.getElementById('identifierLabel').textContent =
-          'Head of Household Identifier';
-
-        identifierInput.placeholder = 'Enter Head of Household Identifier';
-      }
-
-      if (insurance.value === 'rssb') {
-        schemeInput.value = 'rama';
-        identifierWrapper.classList.remove('d-none');
-
-        document.getElementById('identifierLabel').textContent =
-          'Card ID';
-
-        identifierInput.placeholder = 'Enter RSSB Card ID';
-      }
-
-
-    });
-
-    /* ================= MEMBER SELECTION ================= */
-    membersSelect.addEventListener('change', () => {
-
-      const selected = membersSelect.options[membersSelect.selectedIndex];
-      if (!selected || !selected.value) return;
-
-      const firstName = selected.dataset.firstName || '';
-      const lastName  = selected.dataset.lastName || '';
-      const gender    = selected.dataset.gender || '';
-      const dob       = selected.dataset.dob || '';
-      const documentNumber = selected.dataset.document || '';
-
-      /* =============================
-        AUTOFILL FROM ELIGIBILITY
-      ============================== */
-      familyName.value = lastName;
-      givenName.value = firstName;
-      beneficiary.value = `${lastName} ${firstName}`.trim();
-
-      if (document.getElementById('sex')) {
-        document.getElementById('sex').value = gender;
-      }
-
-      if (document.getElementById('age')) {
-        document.getElementById('age').value = calculateAge(dob);
-      }
-
-      if (dob && dob.includes('-')) {
-        const [year, month, day] = dob.split('-');
-        document.getElementById('dob_day').value = day || '';
-        document.getElementById('dob_month').value = month || '';
-        document.getElementById('dob_year').value = year || '';
-      }
-
-      /* =============================
-        DOCUMENT TYPE DECISION
-      ============================== */
-      if (!documentNumber) {
-        documentType.value = 'TEMPID';
-        nida.value = '';
-        nida.disabled = false;
-        upid.disabled = false;
-
-        statusBox.className = 'alert alert-warning';
-        statusBox.textContent = 'No NID found — TEMPID required';
-        statusBox.classList.remove('d-none');
-
-        return;
-      }
-
-      /* =============================
-        NID PRESENT → AUTOFILL + HIE
-      ============================== */
-      documentType.value = 'NID';
-      nida.value = documentNumber;
-      nida.disabled = false;
+      nida.disabled = true;
       upid.disabled = true;
 
-      /* OPTIONAL: ENRICH FROM HIE */
-      fetchCitizen('NID', documentNumber, identifierInput.value, 'musa');
-    });
-
-    /* ================= AJAX SUBMIT ================= */
-    saveBtn.addEventListener('click', function() {
-
-      form.classList.remove('was-validated');
-
-      if (!form.checkValidity()) {
-        form.classList.add('was-validated');
-        return;
+      if (this.value === "NID") nida.disabled = false;
+      if (this.value === "UPI") upid.disabled = false;
+      if (this.value === "TEMPID") {
+        nida.disabled = false;
+        upid.disabled = false;
       }
-
-      fetch('app/controllers/PatientController.php', {
-          method: 'POST',
-          body: new FormData(form)
-        })
-        .then(res => res.json())
-        .then(data => {
-          if (data.status === 'success') {
-            alert('Patient saved successfully');
-            form.reset();
-            beneficiary.value = '';
-            insurance.disabled = true;
-            controlled.forEach(el => el.disabled = true);
-            saveBtn.disabled = true;
-          } else {
-            alert(data.message || 'Failed to save patient');
-          }
-        })
-        .catch(() => alert('Server error occurred'));
     });
 
-    identifierInput.addEventListener('blur', () => {
-      if (!identifierInput.value || !schemeInput.value) return;
-      fetchEligibility();
-    });
+    const val = this.value;
+    const enable = val !== "";
 
-    function fetchEligibility() {
-      statusBox.className = 'alert alert-info';
-      statusBox.textContent = 'Checking eligibility...';
-      statusBox.classList.remove('d-none');
+    controlled.forEach((el) => (el.disabled = !enable));
+    saveBtn.disabled = !enable;
 
-      membersWrapper.classList.add('d-none');
-      membersSelect.innerHTML = '';
+    document
+      .querySelectorAll(".insurance-extra")
+      .forEach((e) => e.classList.add("d-none"));
+    document
+      .querySelectorAll(".rssb-only")
+      .forEach((e) => e.classList.add("d-none"));
 
-      const url = `http://localhost/hie/medisoft/app/api/rssb_lookup.php?scheme=${schemeInput.value}&identifier=${identifierInput.value}`;
+    if (["sanlam", "radiant", "rssb", "mmi"].includes(val)) {
+      document
+        .querySelectorAll(".insurance-extra")
+        .forEach((e) => e.classList.remove("d-none"));
+    }
 
-      fetch(url)
-      .then(res => res.json())
-      .then(json => {
+    if (val === "rssb") {
+      document
+        .querySelectorAll(".rssb-only")
+        .forEach((e) => e.classList.remove("d-none"));
+    }
 
+    insuranceNumber.placeholder = ["edn", "ubf", "ur", "prime"].includes(val)
+      ? "Card Number"
+      : "Num d'affiliation";
+
+    /* ================= INSURANCE ELIGIBILITY CHECK ================= */
+
+    resetUI();
+
+    if (insurance.value === "musa") {
+      schemeInput.value = "cbhi";
+      identifierWrapper.classList.remove("d-none");
+
+      document.getElementById("identifierLabel").textContent =
+        "Head of Household Identifier";
+
+      identifierInput.placeholder = "Enter Head of Household Identifier";
+    }
+
+    if (insurance.value === "rssb") {
+      schemeInput.value = "rama";
+      identifierWrapper.classList.remove("d-none");
+
+      document.getElementById("identifierLabel").textContent = "Card ID";
+
+      identifierInput.placeholder = "Enter RSSB Card ID";
+    }
+  });
+
+  /* ================= MEMBER SELECTION ======================== */
+  membersSelect.addEventListener("change", () => {
+    const selected = membersSelect.options[membersSelect.selectedIndex];
+    if (!selected || !selected.value) return;
+
+    const firstName = selected.dataset.firstName || "";
+    const lastName = selected.dataset.lastName || "";
+    const gender = selected.dataset.gender || "";
+    const dob = selected.dataset.dob || "";
+    const documentNumber = selected.dataset.document || "";
+
+    /* =============================
+        AUTOFILL FROM ELIGIBILITY
+      ============================== */
+    familyName.value = lastName;
+    givenName.value = firstName;
+    beneficiary.value = `${lastName} ${firstName}`.trim();
+
+    if (document.getElementById("sex")) {
+      document.getElementById("sex").value = gender;
+    }
+
+    if (document.getElementById("age")) {
+      document.getElementById("age").value = calculateAge(dob);
+    }
+
+    if (dob && dob.includes("-")) {
+      const [year, month, day] = dob.split("-");
+      document.getElementById("dob_day").value = day || "";
+      document.getElementById("dob_month").value = month || "";
+      document.getElementById("dob_year").value = year || "";
+    }
+
+    /* =============================
+        DOCUMENT TYPE DECISION
+      ============================== */
+    if (!documentNumber) {
+      documentType.value = "TEMPID";
+      nida.value = "";
+      nida.disabled = false;
+      upid.disabled = false;
+
+      statusBox.className = "alert alert-warning";
+      statusBox.textContent = "No NID found — TEMPID required";
+      statusBox.classList.remove("d-none");
+
+      return;
+    }
+
+    /* =============================
+        NID PRESENT → AUTOFILL + HIE
+      ============================== */
+    documentType.value = "NID";
+    nida.value = documentNumber;
+    nida.disabled = false;
+    upid.disabled = true;
+
+    /* OPTIONAL: ENRICH FROM HIE */
+    fetchCitizen("NID", documentNumber, identifierInput.value, "musa");
+  });
+
+  /* ================= NID BLUR EVENT ======================== */
+  nida.addEventListener("blur", () => {
+    if (!isOtherInsurance()) return;
+
+    const nidaValue = nida.value.trim();
+
+    if (!nidaValue || nidaValue.length < 16) return;
+
+    documentType.value = "NID";
+    nida.disabled = false;
+    upid.disabled = true;
+
+    statusBox.className = "alert alert-info";
+    // statusBox.textContent = 'Fetching citizen data...';
+    statusBox.classList.remove("d-none");
+
+    fetchCitizen(
+      "NID",
+      nidaValue,
+      insuranceNumber.value || "",
+      insurance.value
+    );
+  });
+
+  /* ================= UPID BLUR EVENT ======================== */
+  upid.addEventListener("blur", () => {
+    if (!isOtherInsurance()) return;
+
+    const upidValue = upid.value.trim();
+
+    if (!upidValue || upidValue.length < 16) return;
+
+    documentType.value = "UPI";
+    upid.disabled = false;
+    nida.disabled = true;
+
+    statusBox.className = "alert alert-info";
+    // statusBox.textContent = 'Fetching citizen data...';
+    statusBox.classList.remove("d-none");
+
+    fetchCitizen(
+      "UPI",
+      upidValue,
+      insuranceNumber.value || "",
+      insurance.value
+    );
+  });
+
+  /* ================= AJAX SUBMIT ============================= */
+  saveBtn.addEventListener("click", function () {
+    form.classList.remove("was-validated");
+
+    if (!form.checkValidity()) {
+      form.classList.add("was-validated");
+      return;
+    }
+
+    fetch("app/controllers/PatientController.php", {
+      method: "POST",
+      body: new FormData(form),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.status === "success") {
+          alert("Patient saved successfully");
+          form.reset();
+          beneficiary.value = "";
+          insurance.disabled = true;
+          controlled.forEach((el) => (el.disabled = true));
+          saveBtn.disabled = true;
+        } else {
+          alert(data.message || "Failed to save patient");
+        }
+      })
+      .catch(() => alert("Server error occurred"));
+  });
+
+  identifierInput.addEventListener("blur", () => {
+    if (!identifierInput.value || !schemeInput.value) return;
+    fetchEligibility();
+  });
+
+  function fetchEligibility() {
+    statusBox.className = "alert alert-info";
+    statusBox.textContent = "Checking eligibility...";
+    statusBox.classList.remove("d-none");
+
+    membersWrapper.classList.add("d-none");
+    membersSelect.innerHTML = "";
+
+    const url = `http://localhost/hie/medisoft/app/api/rssb_lookup.php?scheme=${schemeInput.value}&identifier=${identifierInput.value}`;
+
+    fetch(url)
+      .then((res) => res.json())
+      .then((json) => {
         /* =========================
             HOUSEHOLD / AFFILIATE NOT FOUND
         ========================== */
-        if (
-          json.status === 'error' &&
-          json.http === 404
-        ) {
-          statusBox.className = 'alert alert-warning';
+        if (json.status === "error" && json.http === 404) {
+          statusBox.className = "alert alert-warning";
           statusBox.innerHTML = `
             <strong>Not found.</strong><br>
-            Please verify the identifier or confirm insurance enrollment.
+            Please verify the Head of Household Identifier.
           `;
           return;
         }
@@ -222,9 +266,9 @@
         /* =========================
             GENERAL ERROR
         ========================== */
-        if (json.status !== 'success') {
-          statusBox.className = 'alert alert-danger';
-          statusBox.textContent = json.message || 'Eligibility check failed';
+        if (json.status !== "success") {
+          statusBox.className = "alert alert-danger";
+          statusBox.textContent = json.message || "Eligibility check failed";
           return;
         }
 
@@ -232,152 +276,267 @@
             NOT ELIGIBLE
         ========================== */
         if (!json.data.is_eligible) {
-          statusBox.className = 'alert alert-danger';
-          statusBox.textContent = 'Patient is not eligible';
+          statusBox.className = "alert alert-danger";
+          statusBox.textContent = "Patient is not eligible";
           return;
         }
 
         /* =========================
             MUSA (CBHI) — MULTIPLE MEMBERS
         ========================== */
-        if (schemeInput.value === 'cbhi') {
+        if (schemeInput.value === "cbhi") {
           populateCbhiMembers(json.data.details.members);
-          statusBox.className = 'alert alert-success';
-          statusBox.textContent = 'CBHI eligibility confirmed';
+          statusBox.className = "alert alert-success";
+          statusBox.textContent = "CBHI eligibility confirmed";
         }
 
         /* =========================
             RSSB (RAMA) — SINGLE PERSON
         ========================== */
-        if (schemeInput.value === 'rama') {
+        if (schemeInput.value === "rama") {
           populateRssbMember(json.data.details);
-          statusBox.className = 'alert alert-success';
-          statusBox.textContent = 'RSSB eligibility confirmed';
+          statusBox.className = "alert alert-success";
+          statusBox.textContent = "RSSB eligibility confirmed";
         }
       })
       .catch(() => {
-        statusBox.className = 'alert alert-danger';
-        statusBox.textContent = 'Unable to reach insurance service';
+        statusBox.className = "alert alert-danger";
+        statusBox.textContent = "Unable to reach insurance service";
       });
-    }
+  }
 
-    /* =========================
-       CBHI MEMBERS
+  /* =========================
+      CBHI MEMBERS
     ========================== */
-    function populateCbhiMembers(members) {
-      membersSelect.innerHTML = '<option value="">-- Select Member --</option>';
+  function populateCbhiMembers(members) {
+    membersSelect.innerHTML = '<option value="">-- Select Member --</option>';
 
-      members.forEach(m => {
-        const opt = document.createElement('option');
-        opt.value = m.memberId;
-        opt.textContent = `${m.firstName} ${m.lastName} (${m.type})`;
+    members.forEach((m) => {
+      const opt = document.createElement("option");
+      opt.value = m.memberId;
+      opt.textContent = `${m.firstName} ${m.lastName} (${m.type})`;
 
-        /* STORE ELIGIBILITY DATA */
-        opt.dataset.firstName = m.firstName || '';
-        opt.dataset.lastName = m.lastName || '';
-        opt.dataset.gender = m.gender || '';
-        opt.dataset.dob = m.dateOfBirth || '';
-        opt.dataset.document = m.documentNumber || '';
-
-        membersSelect.appendChild(opt);
-      });
-
-      membersWrapper.classList.remove('d-none');
-    }
-
-
-    /* =========================
-       RSSB SINGLE MEMBER
-    ========================== */
-    function populateRssbMember(d) {
-      membersSelect.innerHTML = '<option value="">-- Select Member --</option>';
-
-      const opt = document.createElement('option');
-      opt.value = d.cardId;
-      opt.textContent = `${d.firstName} ${d.lastName} (RSSB)`;
-      opt.selected = true;
-
-      opt.dataset.nationalId = d.nationalId;
-      opt.dataset.gender = d.gender;
-      opt.dataset.dob = d.dateOfBirth;
+      /* STORE ELIGIBILITY DATA */
+      opt.dataset.firstName = m.firstName || "";
+      opt.dataset.lastName = m.lastName || "";
+      opt.dataset.gender = m.gender || "";
+      opt.dataset.dob = m.dateOfBirth || "";
+      opt.dataset.document = m.documentNumber || "";
 
       membersSelect.appendChild(opt);
-      membersWrapper.classList.remove('d-none');
-    }
+    });
 
-    /* =========================
-       RESET UI
+    membersWrapper.classList.remove("d-none");
+  }
+
+  /* =========================
+      RSSB SINGLE MEMBER
     ========================== */
-    function resetUI() {
-      identifierWrapper.classList.add('d-none');
-      membersWrapper.classList.add('d-none');
-      statusBox.classList.add('d-none');
-      identifierInput.value = '';
-      schemeInput.value = '';
-      membersSelect.innerHTML = '';
-    }
+  function populateRssbMember(d) {
+    membersSelect.innerHTML = '<option value="">-- Select Member --</option>';
 
-    /* =============================
+    const opt = document.createElement("option");
+    opt.value = d.cardId;
+    opt.textContent = `${d.firstName} ${d.lastName} (RSSB)`;
+    // opt.selected = true;
+
+    /* STORE ELIGIBILITY DATA */
+    opt.dataset.firstName = d.firstName || "";
+    opt.dataset.lastName = d.lastName || "";
+    opt.dataset.gender = d.gender || "";
+    opt.dataset.dob = d.dateOfBirth || "";
+    opt.dataset.document = d.nationalId || "";
+
+    membersSelect.appendChild(opt);
+    membersWrapper.classList.remove("d-none");
+  }
+
+  /* =========================
+      RESET UI
+    ========================== */
+  function resetUI() {
+    identifierWrapper.classList.add("d-none");
+    membersWrapper.classList.add("d-none");
+    statusBox.classList.add("d-none");
+    identifierInput.value = "";
+    schemeInput.value = "";
+    membersSelect.innerHTML = "";
+  }
+
+  /* =============================
       FETCH CITIZEN DATA FROM HIE
     ============================== */
 
-    function fetchCitizen(documentTypeValue, documentNumberValue, identifierValue, insu) {
-      const documentNumber = documentNumberValue;
-      const documentType = documentTypeValue;
+  function fetchCitizen(
+    documentTypeValue,
+    documentNumberValue,
+    identifierValue,
+    insu
+  ) {
+    if (!documentNumberValue) return;
 
-      // alert(documentType + ': ' + documentNumber + ' (Identifier: ' + identifierValue + ')' + ' (Insurance: ' + insu + ')');
+    statusBox.className = "alert alert-info";
+    statusBox.textContent = "Fetching citizen data...";
+    statusBox.classList.remove("d-none");
 
-      // if (!documentNumber) return;
-
-      fetch(base_url + 'app/views/forms/fetch_citizen.php', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          documentType: documentType,
-          documentNumber: documentNumber
-        })
-      })
-      .then(res => res.json())
-      .then(json => {
-        if (json.status !== 'ok') {
-          alert(json.message || 'Citizen not found');
+    fetch(base_url + "app/views/forms/fetch_citizen.php", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        documentType: documentTypeValue,
+        documentNumber: documentNumberValue,
+      }),
+    })
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.status !== "ok") {
+          statusBox.className = "alert alert-warning";
+          statusBox.textContent = json.message || "Citizen not found";
           return;
         }
 
-        const d = json.data;
-        if (documentNumber > 16) {
-          document.getElementById('nida').value = documentNumber;
-        }else{
-          document.getElementById('nida').value = d.nid || '';
+        /* =================================================
+          CASE 1: CLIENT REGISTRY (FHIR Patient)
+          source = CLIENT_REGISTRY
+        ================================================= */
+        if (json.source === "CLIENT_REGISTRY") {
+          const p = json.data; // FHIR Patient resource
+
+          // alert(JSON.stringify(p));
+
+          /* ---------- NAME ---------- */
+          const family = p.name?.[0]?.family || "";
+          const given = p.name?.[0]?.given?.[0] || "";
+
+          familyName.value = family;
+          givenName.value = given;
+          beneficiary.value = `${family} ${given}`.trim();
+
+
+          /* ---------- GENDER ---------- */
+          if (document.getElementById("sex")) {
+            document.getElementById("sex").value = p.gender
+              ? p.gender.toUpperCase()
+              : "";
+          }
+
+          /* ---------- PHONE ---------- */
+          const phone = p.telecom?.find((t) => t.system === "phone");
+          if (phone && document.getElementById("phone")) {
+            document.getElementById("phone").value = phone.value || "";
+          }
+
+          /* ---------- IDENTIFIERS ---------- */
+          let nidaValue = "";
+          let upiValue = "";
+
+          (p.identifier || []).forEach((id) => {
+            if (id.system === "NID") nidaValue = id.value;
+            if (id.system === "UPI") upiValue = id.value;
+          });
+
+          nida.disabled = false;
+
+          nida.value = nidaValue || "";
+          upid.value = upiValue || documentNumberValue;
+
+          /* ---------- AGE (FHIR often missing DOB) ---------- */
+          if (p.birthDate && document.getElementById("age")) {
+            document.getElementById("age").value = calculateAge(p.birthDate);
+          }
+
+          statusBox.className = "alert alert-success";
+          statusBox.textContent = "Citizen loaded from Client Registry";
+          return;
         }
-        document.getElementById('upid').value = d.upi || '';
-        document.getElementById('fatherName').value = d.fatherName || '';
-        document.getElementById('motherName').value = d.motherName || '';
-        document.getElementById('spouse').value = d.spouse || '';
 
-        document.getElementById('marital').value = d.maritalStatus || '';
-        document.getElementById('insuranceNumber').value = identifierValue || '';
+        /* =================================================
+          CASE 2: HIE getCitizen (National ID Registry)
+          source = HIE or LOCAL
+        ================================================= */
+        const d = json.data;
+
+        /* ---------- NID / UPI ---------- */
+
+        nida.disabled = false;
+        if (d.documentNumber.length > 16 || documentNumberValue.length > 16) {
+          nida.value = documentNumberValue;
+        } else {
+          nida.value = d.nid || "";
+        }
+
+        if (d.upi.length > 0) {
+          upid.disabled = false;
+          upid.value = d.upi;
+        }else{
+          upid.disabled = true;
+        }
+        // upid.value = d.upi || "";
+
+        /* ---------- NAME ---------- */
+        if (d.surName || d.postNames) {
+          familyName.value = d.surName || "";
+          givenName.value = d.postNames || "";
+          beneficiary.value = `${familyName.value} ${givenName.value}`.trim();
+        }
+
+        /* ---------- GENDER ---------- */
+        if (document.getElementById("sex")) {
+          document.getElementById("sex").value = d.sex || "";
+        }
+
+        /* ---------- DOB & AGE ---------- */
+        if (d.dateOfBirth && d.dateOfBirth.includes("/")) {
+          const [day, month, year] = d.dateOfBirth.split("/");
+
+          document.getElementById("dob_day").value = day || "";
+          document.getElementById("dob_month").value = month || "";
+          document.getElementById("dob_year").value = year || "";
+
+          if (document.getElementById("age")) {
+            document.getElementById("age").value = calculateAge(
+              `${year}-${month}-${day}`
+            );
+          }
+        }
+
+        /* ---------- FAMILY ---------- */
+        document.getElementById("fatherName").value = d.fatherName || "";
+        document.getElementById("motherName").value = d.motherName || "";
+        document.getElementById("spouse").value = d.spouse || "";
+        document.getElementById("marital").value = d.maritalStatus || "";
+
+        /* ---------- INSURANCE NUMBER ---------- */
+        document.getElementById("insuranceNumber").value =
+          identifierValue || "";
+
+        statusBox.className = "alert alert-success";
+        statusBox.textContent = "Citizen data loaded successfully";
       })
-      .catch(err => {
+      .catch((err) => {
         console.error(err);
-        alert('Failed to fetch citizen data');
+        statusBox.className = "alert alert-danger";
+        statusBox.textContent = "Failed to fetch citizen data";
       });
+  }
+
+  function calculateAge(dob) {
+    if (!dob) return "";
+    const birth = new Date(dob);
+    if (isNaN(birth)) return "";
+
+    const today = new Date();
+    let age = today.getFullYear() - birth.getFullYear();
+    const m = today.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
+      age--;
     }
+    return age;
+  }
 
-    function calculateAge(dob) {
-      if (!dob) return '';
-      const birth = new Date(dob);
-      if (isNaN(birth)) return '';
-
-      const today = new Date();
-      let age = today.getFullYear() - birth.getFullYear();
-      const m = today.getMonth() - birth.getMonth();
-      if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
-        age--;
-      }
-      return age;
-    }
-
-  });
+  function isOtherInsurance() {
+    return insurance.value !== "musa" && insurance.value !== "rssb";
+  }
+});
