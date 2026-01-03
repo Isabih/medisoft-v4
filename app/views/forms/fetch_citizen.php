@@ -148,6 +148,12 @@ if (
 // 5. IF HIE IS UP & DATA OK → RETURN IT
 // ===============================
 if (!$systemDown && is_array($decoded) && ($decoded['status'] ?? '') === 'ok') {
+    // ---- Generate TEMPID ----
+  $lastId = $pdo->query("SELECT MAX(patient_id) FROM patients")->fetchColumn() ?? 0;
+  $nextId = str_pad($lastId + 1, 4, '0', STR_PAD_LEFT);
+  $random = rand(1000, 9999);
+  $tempid = "TP-$nextId-$fosaid-$random";
+
   echo json_encode([
     'status' => 'ok',
     'source' => 'HIE',
