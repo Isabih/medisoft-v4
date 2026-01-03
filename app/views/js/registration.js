@@ -99,41 +99,60 @@
       const selected = membersSelect.options[membersSelect.selectedIndex];
       if (!selected || !selected.value) return;
 
+      const firstName = selected.dataset.firstName || '';
+      const lastName  = selected.dataset.lastName || '';
+      const gender    = selected.dataset.gender || '';
+      const dob       = selected.dataset.dob || '';
       const documentNumber = selected.dataset.document || '';
-      const nationalId = selected.dataset.nationalId || '';
-      alert('Selected document: ' + documentNumber + ', NID: ' + nationalId + ', Identifier: ' + identifierInput.value);
+
+      /* =============================
+        AUTOFILL FROM ELIGIBILITY
+      ============================== */
+      familyName.value = lastName;
+      givenName.value = firstName;
+      beneficiary.value = `${lastName} ${firstName}`.trim();
+
+      if (document.getElementById('sex')) {
+        document.getElementById('sex').value = gender;
+      }
+
+      if (document.getElementById('age')) {
+        document.getElementById('age').value = calculateAge(dob);
+      }
+
+      if (dob && dob.includes('-')) {
+        const [year, month, day] = dob.split('-');
+        document.getElementById('dob_day').value = day || '';
+        document.getElementById('dob_month').value = month || '';
+        document.getElementById('dob_year').value = year || '';
+      }
 
       /* =============================
         DOCUMENT TYPE DECISION
       ============================== */
-      if (!documentNumber && nationalId === '0') {
+      if (!documentNumber) {
         documentType.value = 'TEMPID';
         nida.value = '';
         nida.disabled = false;
         upid.disabled = false;
 
-        fetchCitizen('TEMPID', '0' , identifierInput.value,'');
-
         statusBox.className = 'alert alert-warning';
-        statusBox.textContent = 'No NID found — please register with TEMPID';
+        statusBox.textContent = 'No NID found — TEMPID required';
         statusBox.classList.remove('d-none');
 
-
-        // return;
-      } else {
-
-        /* =============================
-          NID → FETCH FROM HIE
-        ============================== */
-        documentType.value = 'NID';
-        nida.disabled = false;
-        upid.disabled = true;
-        if (documentNumber) {
-          fetchCitizen('NID', documentNumber, identifierInput.value, 'musa');
-        }else if (nationalId && nationalId !== '0') {
-          fetchCitizen('NID', nationalId, identifierInput.value, 'rssb');
-        }
+        return;
       }
+
+      /* =============================
+        NID PRESENT → AUTOFILL + HIE
+      ============================== */
+      documentType.value = 'NID';
+      nida.value = documentNumber;
+      nida.disabled = false;
+      upid.disabled = true;
+
+      /* OPTIONAL: ENRICH FROM HIE */
+      fetchCitizen('NID', documentNumber, identifierInput.value, 'musa');
     });
 
     /* ================= AJAX SUBMIT ================= */
@@ -252,12 +271,20 @@
         const opt = document.createElement('option');
         opt.value = m.memberId;
         opt.textContent = `${m.firstName} ${m.lastName} (${m.type})`;
-        opt.dataset.document = m.documentNumber ?? '';
+
+        /* STORE ELIGIBILITY DATA */
+        opt.dataset.firstName = m.firstName || '';
+        opt.dataset.lastName = m.lastName || '';
+        opt.dataset.gender = m.gender || '';
+        opt.dataset.dob = m.dateOfBirth || '';
+        opt.dataset.document = m.documentNumber || '';
+
         membersSelect.appendChild(opt);
       });
 
       membersWrapper.classList.remove('d-none');
     }
+
 
     /* =========================
        RSSB SINGLE MEMBER
@@ -320,25 +347,17 @@
         }
 
         const d = json.data;
-        document.getElementById('nida').value = d.nid || d.documentNumber || '';
+        if (documentNumber > 16) {
+          document.getElementById('nida').value = documentNumber;
+        }else{
+          document.getElementById('nida').value = d.nid || '';
+        }
         document.getElementById('upid').value = d.upi || '';
-        document.getElementById('familyName').value = d.surName || '';
-        document.getElementById('givenName').value = d.postNames || '';
         document.getElementById('fatherName').value = d.fatherName || '';
         document.getElementById('motherName').value = d.motherName || '';
         document.getElementById('spouse').value = d.spouse || '';
-        document.getElementById('sex').value = d.sex || '';
-        if (d.dateOfBirth && d.dateOfBirth.includes('/')) {
-          const parts = d.dateOfBirth.split('/');
-          if (parts.length === 3) {
-            document.getElementById('dob_day').value = parts[0];
-            document.getElementById('dob_month').value = parts[1];
-            document.getElementById('dob_year').value = parts[2];
-          }
-        }
 
         document.getElementById('marital').value = d.maritalStatus || '';
-        document.getElementById('beneficiary').value = `${d.surName || ''} ${d.postNames || ''}`.trim();
         document.getElementById('insuranceNumber').value = identifierValue || '';
       })
       .catch(err => {
@@ -346,4 +365,19 @@
         alert('Failed to fetch citizen data');
       });
     }
+
+    function calculateAge(dob) {
+      if (!dob) return '';
+      const birth = new Date(dob);
+      if (isNaN(birth)) return '';
+
+      const today = new Date();
+      let age = today.getFullYear() - birth.getFullYear();
+      const m = today.getMonth() - birth.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
+        age--;
+      }
+      return age;
+    }
+
   });

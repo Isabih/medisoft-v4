@@ -1,3 +1,6 @@
+<?php 
+require __DIR__ . '/../register/manage_adress.php';
+?>
 <div class="card shadow-sm">
   <div class="card-header fw-bold">
     Patient & Insurance Information
@@ -51,7 +54,7 @@
 
           <!-- Status -->
           <div id="statusBox" class="alert d-none"></div>
-          
+
           <!-- ================= DOCUMENT TYPE ================= -->
           <div class="col-md-4">
             <label class="form-label">Document Type</label>
@@ -62,13 +65,6 @@
               <option value="TEMPID">Unknown</option>
             </select>
             <div class="invalid-feedback">Document type is required.</div>
-          </div>
-
-          <!-- ================= DATE ================= -->
-          <div class="col-md-3">
-            <label class="form-label">Date</label>
-            <input type="date" value="<?= date('Y-m-d') ?>" class="form-control controlled" required disabled>
-            <div class="invalid-feedback">Date is required.</div>
           </div>
 
           <!-- ================= NIDA ================= -->
@@ -86,17 +82,14 @@
             <input type="text" id="upid" class="form-control" required disabled>
             <div class="invalid-feedback">UPID is required.</div>
           </div>
-
-          <!-- ================= SEX ================= -->
-          <div class="col-md-4">
-            <label class="form-label">Sex / Gender</label>
-            <select id="sex" class="form-select controlled" required disabled>
-              <option value="">-- Select --</option>
-              <option>Male</option>
-              <option>Female</option>
-            </select>
-            <div class="invalid-feedback">Please select gender.</div>
+          
+          <!-- ================= DATE ================= -->
+          <div class="col-md-3">
+            <label class="form-label">Date</label>
+            <input type="date" value="<?= date('Y-m-d') ?>" class="form-control controlled" required disabled>
+            <div class="invalid-feedback">Date is required.</div>
           </div>
+
 
           <!-- ================= DOB ================= -->
           <div class="col-md-2">
@@ -129,9 +122,20 @@
           </div>
 
           <!-- ================= BENEFICIARY ================= -->
-          <div class="col-md-6">
+          <div class="col-md-4">
             <label class="form-label">Beneficiary</label>
             <input type="text" id="beneficiary" class="form-control controlled" readonly disabled>
+          </div>
+
+          <!-- ================= SEX ================= -->
+          <div class="col-md-3">
+            <label class="form-label">Sex / Gender</label>
+            <select id="sex" class="form-select controlled" required disabled>
+              <option value="">-- Select --</option>
+              <option>Male</option>
+              <option>Female</option>
+            </select>
+            <div class="invalid-feedback">Please select gender.</div>
           </div>
 
           <!-- ================= PHONE ================= -->
@@ -142,10 +146,8 @@
           </div>
 
           <!-- ================= LOCATION ================= -->
-          <div class="col-md-3"><label class="form-label">District</label><input type="text" class="form-control controlled" required disabled></div>
-          <div class="col-md-3"><label class="form-label">Sector</label><input type="text" class="form-control controlled" required disabled></div>
-          <div class="col-md-3"><label class="form-label">Cell</label><input type="text" class="form-control controlled" required disabled></div>
-          <div class="col-md-3"><label class="form-label">Village</label><input type="text" class="form-control controlled" required disabled></div>
+          <?php location(); ?>
+
 
           <!-- ================= PERCENTAGE ================= -->
           <div class="col-md-4">
