@@ -28,19 +28,28 @@ document.addEventListener("DOMContentLoaded", function () {
 
   /* ================= INSURANCE LOGIC ======================== */
   insurance.addEventListener("change", function () {
-    documentType.addEventListener("change", function () {
-      insurance.disabled = this.value === "";
+    documentType.addEventListener('change', () => {
 
       nida.disabled = true;
       upid.disabled = true;
 
-      if (this.value === "NID") nida.disabled = false;
-      if (this.value === "UPI") upid.disabled = false;
-      if (this.value === "TEMPID") {
+      if (documentType.value === 'NID') {
         nida.disabled = false;
+        nida.focus();
+      }
+
+      if (documentType.value === 'UPI') {
         upid.disabled = false;
+        upid.focus();
+      }
+
+      if (documentType.value === 'TEMPID') {
+        nida.disabled = false;   // TEMPID is typed in NIDA field
+        upid.disabled = false;   // allow UPID if exists
+        nida.focus();
       }
     });
+
 
     const val = this.value;
     const enable = val !== "";
@@ -156,28 +165,58 @@ document.addEventListener("DOMContentLoaded", function () {
     fetchCitizen("NID", documentNumber, identifierInput.value, "musa");
   });
 
-  /* ================= NID BLUR EVENT ======================== */
+  /* ================= DOCUMENT IDENTIFIER BLUR ======================== */
   nida.addEventListener("blur", () => {
+
+    // Only for non-musa / non-rssb
     if (!isOtherInsurance()) return;
 
-    const nidaValue = nida.value.trim();
+    const value = nida.value.trim();
 
-    if (!nidaValue || nidaValue.length < 16) return;
+    /* =============================
+      CASE 1: UNKNOWN → TEMPID
+      🔥 DIRECT CALL (NO VALIDATION)
+    ============================== */
+    if (documentType.value === "TEMPID") {
 
-    documentType.value = "NID";
-    nida.disabled = false;
-    upid.disabled = true;
+      nida.disabled = false;
+      upid.disabled = false;
 
-    statusBox.className = "alert alert-info";
-    // statusBox.textContent = 'Fetching citizen data...';
-    statusBox.classList.remove("d-none");
+      statusBox.className = "alert alert-warning";
+      statusBox.textContent = "Registering unknown patient...";
+      statusBox.classList.remove("d-none");
 
-    fetchCitizen(
-      "NID",
-      nidaValue,
-      insuranceNumber.value || "",
-      insurance.value
-    );
+      fetchCitizen(
+        "TEMPID",
+        value || "0",     // backend will generate if empty
+        insuranceNumber.value || "",
+        insurance.value
+      );
+      return;
+    }
+
+    /* =============================
+      CASE 2: NID
+    ============================== */
+    if (documentType.value === "NID") {
+
+      if (!value || value.length !== 16) return;
+
+      nida.disabled = false;
+      upid.disabled = true;
+
+      statusBox.className = "alert alert-info";
+      statusBox.textContent = "Fetching citizen by NID...";
+      statusBox.classList.remove("d-none");
+
+      fetchCitizen(
+        "NID",
+        value,
+        insuranceNumber.value || "",
+        insurance.value
+      );
+      return;
+    }
   });
 
   /* ================= UPID BLUR EVENT ======================== */
@@ -460,11 +499,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
         /* ---------- NID / UPI ---------- */
 
-        nida.disabled = false;
         if (d.documentNumber.length > 16 || documentNumberValue.length > 16) {
-          nida.value = documentNumberValue;
+          nida.disabled = false;
+          nida.value = documentNumberValue || d.documentNumber;
         } else {
-          nida.value = d.nid || "";
+          nida.disabled = false;
+          if (d.documentType === "NID") {
+            nida.value = d.nid || "";
+          }else{
+            nida.value = d.documentNumber || "";
+          }
         }
 
         if (d.upi.length > 0) {
