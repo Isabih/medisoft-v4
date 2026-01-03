@@ -31,6 +31,65 @@ if ($documentType !== 'TEMPID' && ($documentNumber === null || $documentNumber =
 }
 
 // ===============================
+// 3A. UPI → CLIENT REGISTRY
+// ===============================
+if ($documentType === 'UPI') {
+
+  $upi = trim($documentNumber);
+
+  if ($upi === '') {
+    echo json_encode([
+      'status' => 'error',
+      'message' => 'Missing UPI'
+    ]);
+    exit;
+  }
+
+  $url = 'https://devhie.moh.gov.rw:5000/clientregistry/Patient?identifier=' . urlencode($upi);
+
+  $ch = curl_init($url);
+
+  curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_HTTPHEADER => [
+      'Authorization: Basic ' . base64_encode('MRS_MEDISOFT:Medisoft@hie2025'),
+      'Accept: application/json'
+    ],
+    CURLOPT_CONNECTTIMEOUT => 3,
+    CURLOPT_TIMEOUT => 5,
+
+    // DEV ONLY
+    CURLOPT_SSL_VERIFYPEER => false,
+    CURLOPT_SSL_VERIFYHOST => false,
+  ]);
+
+  $response = curl_exec($ch);
+  $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+  curl_close($ch);
+
+  $decoded = json_decode($response, true);
+
+  if (
+    $httpCode === 200 &&
+    isset($decoded['entry'][0]['resource'])
+  ) {
+    echo json_encode([
+      'status' => 'ok',
+      'source' => 'CLIENT_REGISTRY',
+      'data' => $decoded['entry'][0]['resource']
+    ]);
+    exit;
+  }
+
+  echo json_encode([
+    'status' => 'error',
+    'message' => 'UPI not found in Client Registry'
+  ]);
+  exit;
+}
+
+
+// ===============================
 // 3. CALL HIE
 // ===============================
 $payload = json_encode([
