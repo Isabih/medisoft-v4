@@ -818,7 +818,17 @@ document.addEventListener("DOMContentLoaded", function () {
       spouse: document.getElementById("spouse")?.value || null,
       dob_day: document.getElementById("dob_day")?.value || null,
       dob_month: document.getElementById("dob_month")?.value || null,
-      dob_year: document.getElementById("dob_year")?.value || null
+      dob_year: document.getElementById("dob_year")?.value || null,
+      departement: document.getElementById("departement")?.value || null,
+      disability: document.getElementById("disability")?.checked ? 1 : 0,
+      prisoner: document.getElementById("prisoner")?.checked ? 1 : 0,
+      chefHouseholdName: document.getElementById("chefHouseholdName")?.value || null,
+      service_id: document.getElementById("service_id")?.value || 1,
+      date: document.getElementById("date")?.value || null,
+      district: document.getElementById("district")?.value || null,
+      sector: document.getElementById("sector")?.value || null,
+      cellule: document.getElementById("cellule")?.value || null,
+      village: document.getElementById("village")?.value || null
     };
 
     fetch(base_url + "app/controllers/PatientController.php", {
