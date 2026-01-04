@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/../../link2.php';
+error_reporting(E_ALL);
+ini_set('display_errors', 0); // IMPORTANT: do NOT output HTML errors
 
 class Patient
 {
@@ -100,7 +102,8 @@ class Patient
       return $patient_id;
     } catch (Exception $e) {
       $this->db->rollBack();
-      die("<div class='alert alert-danger'>Error: " . $e->getMessage() . "</div>");
+      // die("<div class='alert alert-danger'>Error: " . $e->getMessage() . "</div>");
+      die("Error: " . $e->getMessage());
     }
   }
 

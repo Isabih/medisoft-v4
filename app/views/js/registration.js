@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const familyName = document.getElementById("familyName");
   const givenName = document.getElementById("givenName");
   const beneficiary = document.getElementById("beneficiary");
+  const chefHouseholdName = document.getElementById("chefHouseholdName");
   const insuranceNumber = document.getElementById("insuranceNumber");
   const form = document.getElementById("patientForm");
   const saveBtn = document.getElementById("savePatient");
@@ -162,6 +163,21 @@ document.addEventListener("DOMContentLoaded", function () {
     familyName.value = lastName;
     givenName.value = firstName;
     beneficiary.value = `${lastName} ${firstName}`.trim();
+
+    // Chef of Household
+    if (insurance.value === "musa") {
+
+      const chefOption = Array.from(membersSelect.options)
+        .find(opt => opt.dataset.type === "HEAD");
+
+      if (chefOption) {
+        chefHouseholdName.value =
+          `${chefOption.dataset.lastName || ""} ${chefOption.dataset.firstName || ""}`.trim();
+      } else {
+        chefHouseholdName.value = "";
+      }
+    }
+
 
     if (document.getElementById("sex")) {
       document.getElementById("sex").value = gender;
@@ -369,34 +385,7 @@ document.addEventListener("DOMContentLoaded", function () {
     );
   });
 
-  /* ================= AJAX SUBMIT ============================= */
-  saveBtn.addEventListener("click", function () {
-    form.classList.remove("was-validated");
 
-    if (!form.checkValidity()) {
-      form.classList.add("was-validated");
-      return;
-    }
-
-    fetch("app/controllers/PatientController.php", {
-      method: "POST",
-      body: new FormData(form),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.status === "success") {
-          alert("Patient saved successfully");
-          form.reset();
-          beneficiary.value = "";
-          insurance.disabled = true;
-          controlled.forEach((el) => (el.disabled = true));
-          saveBtn.disabled = true;
-        } else {
-          alert(data.message || "Failed to save patient");
-        }
-      })
-      .catch(() => alert("Server error occurred"));
-  });
 
   identifierInput.addEventListener("blur", () => {
     if (!identifierInput.value || !schemeInput.value) return;
@@ -487,6 +476,7 @@ document.addEventListener("DOMContentLoaded", function () {
       opt.dataset.gender = m.gender || "";
       opt.dataset.dob = m.dateOfBirth || "";
       opt.dataset.document = m.documentNumber || "";
+      opt.dataset.type = m.type || "";
 
       membersSelect.appendChild(opt);
     });
@@ -800,4 +790,58 @@ document.addEventListener("DOMContentLoaded", function () {
       resultsDiv.insertAdjacentHTML('beforeend', card);
     });
   }
+
+  /* ================= AJAX SUBMIT ============================= */
+  saveBtn.addEventListener("click", function () {
+    form.classList.remove("was-validated");
+
+    if (!form.checkValidity()) {
+      form.classList.add("was-validated");
+      return;
+    }
+
+    const payload = {
+      documentType: documentType.value,
+      nida: nida.value || null,
+      upid: upid.value || null,
+      familyName: familyName.value || null,
+      givenName: givenName.value || null,
+      beneficiary: beneficiary.value || null,
+      sex: document.getElementById("sex")?.value || null,
+      marital: document.getElementById("marital")?.value || null,
+      percentage: document.getElementById("percentage")?.value || null,
+      insurance: insurance.value || null,
+      insuranceNumber: insuranceNumber.value || null,
+      phone: document.getElementById("phone")?.value || null,
+      fatherName: document.getElementById("fatherName")?.value || null,
+      motherName: document.getElementById("motherName")?.value || null,
+      spouse: document.getElementById("spouse")?.value || null,
+      dob_day: document.getElementById("dob_day")?.value || null,
+      dob_month: document.getElementById("dob_month")?.value || null,
+      dob_year: document.getElementById("dob_year")?.value || null
+    };
+
+    fetch(base_url + "app/controllers/PatientController.php", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.status === "success") {
+        alert("Patient saved successfully");
+        form.reset();
+        beneficiary.value = "";
+        saveBtn.disabled = true;
+      } else {
+        alert(data.message || "Failed to save patient");
+      }
+    })
+    .catch(err => {
+      console.error(err);
+      alert("Server error occurred" + err.message);
+    });
+  });
 });
