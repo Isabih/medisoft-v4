@@ -841,15 +841,16 @@ document.addEventListener("DOMContentLoaded", function () {
     .then(res => res.json())
     .then(data => {
       if (data.status === "success") {
-        alert("Patient saved successfully");
+        // alert("Patient saved successfully");
         form.reset();
         beneficiary.value = "";
         saveBtn.disabled = true;
+            window.location.href =base_url + `detail/details.php?client_id=${data.patient_id}&date=${data.date}&service=${data.service_id}`;
+
       } else {
         alert(data.message || "Failed to save patient");
       }
-    })
-    .catch(err => {
+    }).catch(err => {
       console.error(err);
       alert("Server error occurred" + err.message);
     });
