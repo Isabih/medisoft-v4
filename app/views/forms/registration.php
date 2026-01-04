@@ -166,7 +166,7 @@ require __DIR__ . '/../register/manage_adress.php';
           <!-- ================= SERVICE ================= -->
           <div class="col-md-4">
             <label class="form-label">Service</label>
-            <select id="services" name="service_id" class="form-control border border-secondary my-2" required>
+            <select id="service_id" name="service_id" class="form-control border border-secondary my-2" required>
               <option value="">Select a Service</option>
             </select>
           </div>
@@ -243,7 +243,7 @@ require __DIR__ . '/../register/manage_adress.php';
       .then(response => response.json())
       .then(data => {
         if (data.status === 'success') {
-          const serviceSelect = document.getElementById('services');
+          const serviceSelect = document.getElementById('service_id');
           // Loop through the services data and create an option for each
           data.data.forEach(service => {
             const option = document.createElement('option');
