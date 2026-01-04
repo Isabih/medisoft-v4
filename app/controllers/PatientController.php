@@ -3,7 +3,7 @@
 
 header('Content-Type: application/json');
 error_reporting(E_ALL);
-ini_set('display_errors', 0);
+ini_set('display_errors', 0); // IMPORTANT: do NOT output HTML errors
 
 require_once __DIR__ . '/../models/Patient.php';
 
@@ -26,146 +26,86 @@ class PatientController
       exit;
     }
 
-    try {
+    $post = $_POST;
 
+    // -------------------------------
+    // BUILD DATA SAFELY
+    // -------------------------------
+    $data = [
+      'insurance_code' => $post['insuranceNumber'] ?? '',
+      'nida'     => htmlspecialchars($post['nida'] ?? ''),
+      'upid'    => htmlspecialchars($post['upid'] ?? ''),
+      'date' => $post['date'] ?? date('Y-m-d'),
+      'age' => htmlspecialchars(
+        ($post['dob_year'] ?? '') . '-' .
+        ($post['dob_month'] ?? '') . '-' .
+        ($post['dob_day'] ?? '')
+      ),
+      'family_name' => htmlspecialchars($post['familyName'] ?? ''),
+      'given_name'  => htmlspecialchars($post['givenName'] ?? ''),
+      'beneficiary'   => htmlspecialchars($post['beneficiary'] ?? ''),
+      'district' => (int) ($post['district'] ?? 0),
+      'section'  => (int) ($post['section'] ?? 0),
+      'sector'   => (int) ($post['sector'] ?? 0),
+      'cellule'  => (int) ($post['cellule'] ?? 0),
+      'village'  => (int) ($post['village'] ?? 0),
+      'sex' => htmlspecialchars($post['sex'] ?? ''),
+      'tel' => htmlspecialchars($post['phone'] ?? ''),
+      'insurance_id'   => $post['percentage'] ?? '',
+      'chef'          => htmlspecialchars($post['chefHouseholdName'] ?? ''),
+      'service_id' => (int) ($post['service_id'] ?? 0),
+      'serie' => $post['serie'] ?? '',
+      'adherent' => $post['adherent'] ?? '',
+      'department_aff'=> htmlspecialchars($post['departement'] ?? ''),
+      'marital_status' => htmlspecialchars($post['marital'] ?? ''),
+      'father_name' => htmlspecialchars($post['fatherName'] ?? ''),
+      'mother_name' => htmlspecialchars($post['motherName'] ?? ''),
+      'spouse_name' => htmlspecialchars($post['spouse'] ?? ''),
 
+      // 'num_affiliation' => htmlspecialchars($post['num_affiliation'] ?? ''),
 
-      /* =============================
-         BUILD DATA SAFELY
-      ============================== */
-      $raw = file_get_contents('php://input');
-      $json = json_decode($raw, true);
-      $post = is_array($json) ? $json : $_POST;
-      $age = $post['dob_year'].'-'.$post['dob_month'].'-'.$post['dob_day'] ?? date('Y-m-d');
-      $percentage = $this->patientModel->getInsuranceId( $post['percentage'], $post['insurance']);
+      'disability' => (int) ($post['disability'] ?? 0),
+      'prisoner'  => (int) ($post['prisoner'] ?? 0),
 
-      if (isset($post['sex'])) {
-        $sex = null;
-        if (($post['sex']) === 'Male' || $post['sex'] === '1') {
-          $sex = 1;
-        } elseif (($post['sex']) === 'Female' || $post['sex'] === '2') {
-          $sex = 2;
-        }
-      }
+      'user_id' => isset($_SESSION['user_id'])
+        ? (int) $_SESSION['user_id']
+        : (int) ($post['user_id'] ?? 0),
 
-      if (isset($post['marital'])) {
-        $marital_status = null;
-        if (($post['marital']) === 'Single' || $post['marital'] === '1') {
-          $marital_status = 1;
-        } elseif (($post['marital']) === 'Married' || $post['marital'] === '2') {
-          $marital_status = 2;
-        } elseif (($post['marital']) === 'Divorced' || $post['marital'] === '3') {
-          $marital_status = 3;
-        } elseif (($post['marital']) === 'Separated' || $post['marital'] === '4') {
-          $marital_status = 4;
-        } elseif (($post['marital']) === 'Widowed' || $post['marital'] === '5') {
-          $marital_status = 5;
-        }
-      }
+      'doctype' => htmlspecialchars($post['documentType'] ?? ''),
+    ];
 
-      /* =============================
-         dapartment affiliation
-      ============================== */
-      if ($post['insurance'] == 'prisoner') {
-        $department_aff = $post['station'] ?? null;
-      }else if ($post['insurance'] == 'musa') {
-        $department_aff = $post['zone'] ?? null;
-      }else {
-        $department_aff = $post['departement'] ?? null;
-      }
+    // ===============================
+    // INSERT PATIENT
+    // ===============================
+    $patient_id = $this->patientModel->insertPatient($data);
 
-
-      $data = [
-        'insurance_code' => $post['insuranceNumber'] ?? null,
-        'insurance_id'   => $percentage ?? null,
-
-        'nida' => $post['nida'] ?? null,
-        'upid' => $post['upid'] ?? null,
-        'cbhi_nida' => $post['cbhi_nida'] ?? null,
-
-        'family_name' => $post['familyName'] ?? null,
-        'given_name'  => $post['givenName'] ?? null,
-        'beneficiary' => $post['beneficiary'] ?? null,
-        'chef'        => $post['chefHouseholdName'] ?? null,
-
-        'district' => (int)($post['district'] ?? 1),
-        'section'  => (int)($post['section'] ?? 1),
-        'sector'   => (int)($post['sector'] ?? 1),
-        'cell'  => (int)($post['cell'] ?? 1),
-        'village'  => (int)($post['village'] ?? 1),
-
-        'sex' => $sex,
-        'marital_status' => $marital_status,
-
-        'father_name' => $post['fatherName'] ?? null,
-        'mother_name' => $post['motherName'] ?? null,
-        'spouse_name' => $post['spouse'] ?? null,
-
-        'tel' => $post['phone'] ?? null,
-        'num_affiliation' => $post['num_affiliation'] ?? null,
-        'serie' => $post['serie'] ?? null,
-        'adherent' => $post['adherent'] ?? null,
-
-        'department_aff' => $department_aff,
-        'disability' => (int)($post['disability'] ?? 0),
-        'prisoner'  => (int)($post['prisoner'] ?? 0),
-
-        'doctype' => $post['documentType'] ?? null,
-        'age' => $age ,
-
-        'service_id' => (int)($post['service_id'] ?? 1),
-        'date' => $post['date'] ?? date('Y-m-d'),
-        'user_id' => (int)($post['user_id'] ?? 1),
-      ];
-
-      /* =============================
-         INSERT PATIENT
-      ============================== */
-      $patient_id = $this->patientModel->insertPatient($data);
-
-      if (!$patient_id) {
-        echo json_encode([
-          'status' => 'error',
-          'message' => 'Unable to insert patient'
-        ]);
-        exit;
-      }
-
-      /* =============================
-         INSERT SERVICE
-      ============================== */
-      $serviceResult = $this->patientModel->insertService(
-        $patient_id,
-        $data['service_id'],
-        $data['date'],
-        $data['user_id']
-      );
-
-      if (!empty($serviceResult['already_exists'])) {
-        echo json_encode([
-          'status' => 'success',
-          'patient_id' => $patient_id,
-          'service_exists' => true
-        ]);
-        exit;
-      }
-
-      echo json_encode([
-        'status' => 'success',
-        'patient_id' => $patient_id,
-        'service_id' => $data['service_id'],
-        'date' => $data['date']
-      ]);
-      exit;
-    } catch (Exception $e) {
+    if (!$patient_id) {
       echo json_encode([
         'status' => 'error',
-        'message' => $e->getMessage()
+        'message' => 'Error inserting patient'
       ]);
       exit;
     }
+
+    // ===============================
+    // INSERT SERVICE
+    // ===============================
+    $this->patientModel->insertService(
+      $patient_id,
+      $data['service_id'],
+      $data['date']
+    );
+
+    echo json_encode([
+      'status' => 'success',
+      'patient_id' => $patient_id,
+      'date' => $data['date'],
+      'service_id' => $data['service_id']
+    ]);
+    exit;
   }
 }
 
 $controller = new PatientController();
 $controller->handleRequest();
+

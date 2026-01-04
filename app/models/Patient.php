@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/../../link2.php';
 error_reporting(E_ALL);
-ini_set('display_errors', 0);
+ini_set('display_errors', 0); // IMPORTANT: do NOT output HTML errors
 
 class Patient
 {
@@ -107,20 +107,9 @@ class Patient
       return $patient_id;
     } catch (Exception $e) {
       $this->db->rollBack();
-
-      throw new Exception(json_encode([
-        'error' => 'Patient insert failed',
-        'message' => $e->getMessage(),
-        'sql' => $sql,
-        'expected_placeholders' => array_keys($insertData),
-        'provided_keys' => array_keys($data)
-      ]));
+      // die("<div class='alert alert-danger'>Error: " . $e->getMessage() . "</div>");
+      die("Error: " . $e->getMessage());
     }
-
-    // catch (Exception $e) {
-    //   $this->db->rollBack();
-    //   throw new Exception("Patient insert failed: " . $e->getMessage());
-    // }
   }
 
   /* =============================
