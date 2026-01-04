@@ -36,7 +36,7 @@ require __DIR__ . '/../register/manage_adress.php';
           <!-- Identifier (only for MUSA) -->
           <div class="col-md-4 mb-3 d-none" id="identifierWrapper">
             <label class="form-label" id="identifierLabel"> Identifier </label>
-            <input type="text" id="identifier" class="form-control controlled" placeholder="Enter identifier" required disabled>
+            <input type="text" id="identifier" name="identifier" class="form-control controlled" placeholder="Enter identifier" required disabled>
             <div class="invalid-feedback">Head of Household / Card ID RSSB is required.</div>
           </div>
 
@@ -58,7 +58,7 @@ require __DIR__ . '/../register/manage_adress.php';
           <!-- ================= DOCUMENT TYPE ================= -->
           <div class="col-md-4">
             <label class="form-label">Document Type</label>
-            <select id="documentType" class="form-select controlled" required disabled>
+            <select id="documentType" name="documentType" class="form-select controlled" required disabled>
               <option value="">-- Select Document Type --</option>
               <option value="NID">NIDA</option>
               <option value="UPI">UPID</option>
@@ -79,14 +79,14 @@ require __DIR__ . '/../register/manage_adress.php';
           <!-- ================= UPID ================= -->
           <div class="col-md-4">
             <label class="form-label">UPID</label>
-            <input type="text" id="upid" class="form-control" required disabled>
+            <input type="text" id="upid" name="upid" class="form-control" required disabled>
             <div class="invalid-feedback">UPID is required.</div>
           </div>
           
           <!-- ================= DATE ================= -->
           <div class="col-md-3">
             <label class="form-label">Date</label>
-            <input type="date" value="<?= date('Y-m-d') ?>" class="form-control controlled" required disabled>
+            <input type="date" id="date" name="date" value="<?= date('Y-m-d') ?>" class="form-control controlled" required disabled>
             <div class="invalid-feedback">Date is required.</div>
           </div>
 
@@ -94,43 +94,52 @@ require __DIR__ . '/../register/manage_adress.php';
           <!-- ================= DOB ================= -->
           <div class="col-md-2">
             <label class="form-label">Day of Birth</label>
-            <input type="text" id="dob_day" class="form-control controlled" required disabled>
+            <input type="text" id="dob_day" name="dob_day" class="form-control controlled" required disabled>
           </div>
 
           <div class="col-md-2">
             <label class="form-label">Month of Birth</label>
-            <input type="text" id="dob_month" class="form-control controlled" required disabled>
+            <input type="text" id="dob_month" name="dob_month" class="form-control controlled" required disabled>
           </div>
 
           <div class="col-md-2">
             <label class="form-label">Year of Birth</label>
-            <input type="text" id="dob_year" class="form-control controlled" required disabled>
+            <input type="text" id="dob_year" name="dob_year" class="form-control controlled" required disabled>
           </div>
 
           <!-- ================= FAMILY NAME ================= -->
           <div class="col-md-4">
             <label class="form-label">Family Name / Surname</label>
-            <input type="text" id="familyName" class="form-control controlled" required disabled>
+            <input type="text" id="familyName" name="familyName" class="form-control controlled" required disabled>
             <div class="invalid-feedback">Family name is required.</div>
           </div>
 
           <!-- ================= GIVEN NAME ================= -->
           <div class="col-md-4">
             <label class="form-label">Given Name / Postname</label>
-            <input type="text" id="givenName" class="form-control controlled" required disabled>
+            <input type="text" id="givenName" name="givenName" class="form-control controlled" required disabled>
             <div class="invalid-feedback">Given name is required.</div>
           </div>
 
           <!-- ================= BENEFICIARY ================= -->
           <div class="col-md-4">
             <label class="form-label">Beneficiary</label>
-            <input type="text" id="beneficiary" class="form-control controlled" readonly disabled>
+            <input type="text" id="beneficiary" name="beneficiary" class="form-control controlled" readonly disabled>
           </div>
+
+          <!-- ================= CHEF HOUSEHOLD NAME ================= -->
+          <div class="col-md-4">
+            <label class="form-label">Chef of Household</label>
+            <input type="text" id="chefHouseholdName" name="chefHouseholdName" class="form-control controlled" readonly disabled>
+          </div>
+
+          <!-- ================= LOCATION ================= -->
+          <?php location(); ?>
 
           <!-- ================= SEX ================= -->
           <div class="col-md-3">
             <label class="form-label">Sex / Gender</label>
-            <select id="sex" class="form-select controlled" required disabled>
+            <select id="sex" name="sex" class="form-select controlled" required disabled>
               <option value="">-- Select --</option>
               <option>Male</option>
               <option>Female</option>
@@ -141,52 +150,55 @@ require __DIR__ . '/../register/manage_adress.php';
           <!-- ================= PHONE ================= -->
           <div class="col-md-3">
             <label class="form-label">Phone</label>
-            <input type="tel" id="phone" class="form-control controlled" required disabled>
+            <input type="tel" id="phone" name="phone" class="form-control controlled" required disabled>
             <div class="invalid-feedback">Phone number is required.</div>
           </div>
-
-          <!-- ================= LOCATION ================= -->
-          <?php location(); ?>
-
 
           <!-- ================= PERCENTAGE ================= -->
           <div class="col-md-4">
             <label id="percentageLabel" class="form-label">Percentage</label>
-            <select id="percentage" class="form-select controlled" required disabled >
+            <select id="percentage" name="percentage" class="form-select controlled" required disabled >
               <option value="">-- Select --</option>
             </select>
             <div class="invalid-feedback">Percentage is required.</div>
           </div>
 
+          <!-- ================= SERVICE ================= -->
+          <div class="col-md-4">
+            <label class="form-label">Service</label>
+            <select id="services" name="service_id" class="form-control border border-secondary my-2" required>
+              <option value="">Select a Service</option>
+            </select>
+          </div>
 
           <!-- ================= INSURANCE NUMBER ================= -->
           <div class="col-md-4">
             <label class="form-label">Insurance / Card Number</label>
-            <input type="text" id="insuranceNumber" class="form-control controlled" disabled>
+            <input type="text" id="insuranceNumber" name="insuranceNumber" class="form-control controlled" disabled>
           </div>
 
           <!-- ================= SERIE ================= -->
           <div class="col-md-4 insurance-extra d-none">
             <label class="form-label">Serie</label>
-            <input type="text" class="form-control controlled" disabled>
+            <input type="text" name="serie" class="form-control controlled" disabled>
           </div>
 
           <!-- ================= SCHEME ================= -->
           <div class="col-md-4 insurance-extra d-none">
             <label class="form-label">Scheme / Adherent Name</label>
-            <input type="text" class="form-control controlled" disabled>
+            <input type="text" id="adherent" name="adherent" class="form-control controlled" disabled>
           </div>
 
           <!-- ================= RSSB ================= -->
           <div class="col-md-4 rssb-only d-none">
             <label class="form-label">Departement</label>
-            <input type="text" class="form-control controlled" disabled>
+            <input type="text" id="departement" name="departement" class="form-control controlled" disabled>
           </div>
 
           <!-- ================= MARITAL ================= -->
           <div class="col-md-4">
             <label class="form-label">Marital Status</label>
-            <select class="form-select controlled" id="marital" disabled>
+            <select class="form-select controlled" id="marital" name="marital" disabled>
               <option value="">-- Select --</option>
               <option>Single</option>
               <option>Married</option>
@@ -196,9 +208,12 @@ require __DIR__ . '/../register/manage_adress.php';
           </div>
 
           <!-- ================= PARENTS ================= -->
-          <div class="col-md-4"><label class="form-label">Father Name</label><input id="fatherName" type="text" class="form-control controlled" disabled></div>
-          <div class="col-md-4"><label class="form-label">Mother Name</label><input id="motherName" type="text" class="form-control controlled" disabled></div>
-          <div class="col-md-4"><label class="form-label">Spouse Name</label><input id="spouse" type="text" class="form-control controlled" disabled></div>
+          <div class="col-md-4">
+            <label class="form-label">Father Name</label>
+            <input id="fatherName" name="fatherName" type="text" class="form-control controlled" disabled>
+          </div>
+          <div class="col-md-4"><label class="form-label">Mother Name</label><input id="motherName" name="motherName" type="text" class="form-control controlled" disabled></div>
+          <div class="col-md-4"><label class="form-label">Spouse Name</label><input id="spouse" name="spouse" type="text" class="form-control controlled" disabled></div>
 
           <!-- ================= SUBMIT ================= -->
           <div class="col-12 text-end">
@@ -217,4 +232,27 @@ require __DIR__ . '/../register/manage_adress.php';
 </div>
 
 <script src="app/views/js/registration.js"></script>
-<script src="app/views/js/search.js"></script>
+<script>
+  // Function to fetch services and populate the select dropdown
+  window.onload = function() {
+    // API endpoint
+    const apiUrl = base_url + 'app/api/get_services.php';
+
+    // Fetch data from the API
+    fetch(apiUrl)
+      .then(response => response.json())
+      .then(data => {
+        if (data.status === 'success') {
+          const serviceSelect = document.getElementById('services');
+          // Loop through the services data and create an option for each
+          data.data.forEach(service => {
+            const option = document.createElement('option');
+            option.value = service.id;
+            option.textContent = service.service;
+            serviceSelect.appendChild(option);
+          });
+        }
+      })
+      .catch(error => console.error('Error fetching services:', error));
+  };
+</script>
