@@ -35,13 +35,27 @@ class PatientController
       $json = json_decode($raw, true);
       $post = is_array($json) ? $json : $_POST;
       $age = $post['dob_year'].'-'.$post['dob_month'].'-'.$post['dob_day'] ?? date('Y-m-d');
-      // if sex is male it's 1, female it's 2
       if (isset($post['sex'])) {
         $sex = null;
         if (($post['sex']) === 'Male' || $post['sex'] === '1') {
           $sex = 1;
         } elseif (($post['sex']) === 'Female' || $post['sex'] === '2') {
           $sex = 2;
+        }
+      }
+
+      if (isset($post['marital_status'])) {
+        $marital_status = null;
+        if (($post['marital_status']) === 'Single' || $post['marital_status'] === '1') {
+          $marital_status = 1;
+        } elseif (($post['marital_status']) === 'Married' || $post['marital_status'] === '2') {
+          $marital_status = 2;
+        } elseif (($post['marital_status']) === 'Divorced' || $post['marital_status'] === '3') {
+          $marital_status = 3;
+        } elseif (($post['marital_status']) === 'Separated' || $post['marital_status'] === '4') {
+          $marital_status = 4;
+        } elseif (($post['marital_status']) === 'Widowed' || $post['marital_status'] === '5') {
+          $marital_status = 5;
         }
       }
 
@@ -64,7 +78,7 @@ class PatientController
         'village'  => (int)($post['village'] ?? 1),
 
         'sex' => $sex,
-        'marital_status' => isset($post['marital']) ? (int)$post['marital'] : null,
+        'marital_status' => $marital_status,
 
         'father_name' => $post['fatherName'] ?? null,
         'mother_name' => $post['motherName'] ?? null,
