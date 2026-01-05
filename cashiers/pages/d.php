@@ -284,7 +284,7 @@
             <td>District</td>
             <td><input type="text" name="district"></td>
         </tr>
-        <tr style="">
+        <tr>
             <td>Secteur</td>
             <td><input type="text" name="sec"></td>
         </tr>
