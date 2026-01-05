@@ -2,15 +2,9 @@
 <html lang="en">
 
 <head>
-<<<<<<< HEAD
-    <?php include(__dir__ . '../fragments/head.php'); ?>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script type="text/javascript" language="javascript">
-=======
   <?php include('../fragments/head.php'); ?>
   <script src="https://cdn.tailwindcss.com"></script>
   <script type="text/javascript" language="javascript">
->>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
     function getVote1(int) {
         if (window.XMLHttpRequest) {
             xmlhttp = new XMLHttpRequest();
@@ -54,13 +48,8 @@
 </head>
 
 <body class="bg-gray-50 min-h-screen">
-<<<<<<< HEAD
-    <?php
-  include(__dir__ . '../../link.php');
-=======
   <?php
   include('../../link.php');
->>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
   if (isset($_POST['user']) && ($_POST['date'])) {
     $user = $_POST['user'];
     $date = $_POST['date'];
