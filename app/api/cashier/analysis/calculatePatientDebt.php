@@ -32,6 +32,7 @@ class PatientDebtService
     {
         $sql = "
             SELECT 
+                p.id AS internal_id,
                 p.patient_id,
                 p.beneficiary,
                 ip.categorie,
@@ -43,6 +44,11 @@ class PatientDebtService
         ";
 
         $params = [":patient_code" => $identifier];
+
+        if (ctype_digit($identifier)) {
+            $sql .= " OR p.id = :patient_numeric_id";
+            $params[":patient_numeric_id"] = (int) $identifier;
+        }
 
         $sql .= " LIMIT 1";
 
@@ -56,6 +62,7 @@ class PatientDebtService
         }
 
         return [
+            "internal_id" => (int) $row["internal_id"],
             "patient_id" => $row["patient_id"],
             "beneficiary" => $row["beneficiary"],
             "categorie" => $row["categorie"] !== null ? (float) $row["categorie"] : null,
@@ -228,11 +235,6 @@ try {
     $orders = $service->fetchUnpaidOrders($patient["patient_id"], $dateFilter);
     $calculation = $service->calculateDebt($orders, $patient["insurance"], $patient["categorie"]);
 
-    $totalQuantity = 0.0;
-    foreach ($calculation["items"] as $it) {
-        $totalQuantity += (float) ($it["quantity"] ?? 0);
-    }
-
     echo json_encode([
         "status" => "success",
         "patient" => $patient,
@@ -241,12 +243,6 @@ try {
             "date" => $dateFilter
         ],
         "totals" => $calculation["totals"],
-        "summary" => [
-            "order_count" => count($calculation["items"]),
-            "total_quantity" => $totalQuantity,
-            "total_amount_all_items" => $calculation["totals"]["total"],
-            "total_debt_due" => $calculation["totals"]["due"]
-        ],
         "items" => $calculation["items"]
     ]);
 } catch (Throwable $e) {
