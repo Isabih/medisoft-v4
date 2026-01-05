@@ -8,11 +8,7 @@ $date = date("Y-m-d", strtotime($period));
 $date2 = date("Y-m-t", strtotime($period));
 function bytype($period, $date, $typ)
 {
-<<<<<<< HEAD
-    include(__dir__ . '../../../link1.php');
-=======
     include('../../../link1.php');
->>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
     $date2 = date("Y-m-t", strtotime($period));
     $h = 0;
     $gtotc = 0;
@@ -45,11 +41,7 @@ function bytype($period, $date, $typ)
 }
 function tout($period, $date, $item)
 {
-<<<<<<< HEAD
-    include(__dir__ . '../../../link1.php');
-=======
     include('../../../link1.php');
->>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
     $date2 = date("Y-m-t", strtotime($period));
     $h = 0;
     $gtotc = 0;
