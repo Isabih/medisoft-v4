@@ -53,7 +53,6 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     });
 
-
     const val = this.value;
     const enable = val !== "";
 
@@ -65,6 +64,13 @@ document.addEventListener("DOMContentLoaded", function () {
       .forEach((e) => e.classList.add("d-none"));
     document
       .querySelectorAll(".rssb-only")
+      .forEach((e) => e.classList.add("d-none"));
+    document
+      .querySelectorAll(".musa-only")
+      .forEach((e) => e.classList.add("d-none"));
+    
+    document
+      .querySelectorAll(".prisoner-only")
       .forEach((e) => e.classList.add("d-none"));
 
     if (["sanlam", "radiant", "rssb", "mmi"].includes(val)) {
@@ -79,9 +85,17 @@ document.addEventListener("DOMContentLoaded", function () {
         .forEach((e) => e.classList.remove("d-none"));
     }
 
-    insuranceNumber.placeholder = ["edn", "ubf", "ur", "prime"].includes(val)
-      ? "Card Number"
-      : "Num d'affiliation";
+    if (val === "musa") {
+      document
+        .querySelectorAll(".musa-only")
+        .forEach((e) => e.classList.remove("d-none"));
+    }
+
+    if (val === "prisoner") {
+      document
+        .querySelectorAll(".prisoner-only")
+        .forEach((e) => e.classList.remove("d-none"));
+    }
 
     /* ================= INSURANCE ELIGIBILITY CHECK ================= */
 
@@ -91,8 +105,7 @@ document.addEventListener("DOMContentLoaded", function () {
       schemeInput.value = "cbhi";
       identifierWrapper.classList.remove("d-none");
 
-      document.getElementById("identifierLabel").textContent =
-        "Head of Household Identifier";
+      document.getElementById("identifierLabel").textContent = "Head of Household Identifier";
       document.getElementById("percentageLabel").textContent = "Category";
 
       identifierInput.placeholder = "Enter Head of Household Identifier";
@@ -122,13 +135,10 @@ document.addEventListener("DOMContentLoaded", function () {
       // RSSB / MMI fixed 15%
       percentageLabel.textContent = "Percentage";
       setPercentageOptions([15], 15);
+      insuranceNumber.placeholder = "Num d'affiliation";
     }
 
-    else if (
-      insurance.value === "prive" ||
-      insurance.value === "indigent" ||
-      insurance.value === "prisoner"
-    ) {
+    else if (insurance.value === "prive" || insurance.value === "indigent" || insurance.value === "prisoner") {
       // Fully covered
       percentageLabel.textContent = "Percentage";
       setPercentageOptions([100], 100);
@@ -138,6 +148,7 @@ document.addEventListener("DOMContentLoaded", function () {
       // Other insurances
       percentageLabel.textContent = "Percentage";
       setPercentageOptions([0, 5, 10, 25, 50, 100]);
+      insuranceNumber.placeholder = "Card Number";
     }
 
     else {
@@ -247,9 +258,7 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
       }
 
-      fetch(
-        `/hie/medisoft/app/api/patients/patient_search_api.php?insurance=${insuranceSelect}&keyword=${keyword}`
-      )
+      fetch(base_url + `app/api/patients/patient_search_api.php?insurance=${insuranceSelect}&keyword=${keyword}`)
         .then(res => res.json())
         .then(data => renderResults(data))
         .catch(err => {
@@ -262,7 +271,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }, 350); // debounce
   });
 
-  /* ================= DOCUMENT IDENTIFIER BLUR ======================== */
+  /* ================= DOCUMENT IDENTIFIER BLUR ================= */
   nida.addEventListener("input", () => {
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => {
@@ -274,9 +283,7 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
       }
 
-      fetch(
-        `/hie/medisoft/app/api/patients/patient_search_api.php?insurance=${insuranceSelect}&keyword=${keyword}`
-      )
+      fetch(base_url + `app/api/patients/patient_search_api.php?insurance=${insuranceSelect}&keyword=${keyword}`)
         .then(res => res.json())
         .then(data => renderResults(data))
         .catch(err => {
@@ -338,7 +345,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  /* ================= UPID BLUR EVENT ======================== */
+  /* ================= UPID BLUR EVENT ========================== */
   upid.addEventListener("input", () => {
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => {
@@ -350,9 +357,7 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
       }
 
-      fetch(
-        `/hie/medisoft/app/api/patients/patient_search_api.php?insurance=${insuranceSelect}&keyword=${keyword}`
-      )
+      fetch(base_url + `app/api/patients/patient_search_api.php?insurance=${insuranceSelect}&keyword=${keyword}`)
         .then(res => res.json())
         .then(data => renderResults(data))
         .catch(err => {
@@ -400,7 +405,7 @@ document.addEventListener("DOMContentLoaded", function () {
     membersWrapper.classList.add("d-none");
     membersSelect.innerHTML = "";
 
-    const url = `http://localhost/hie/medisoft/app/api/rssb_lookup.php?scheme=${schemeInput.value}&identifier=${identifierInput.value}`;
+    const url =base_url + `app/api/rssb_lookup.php?scheme=${schemeInput.value}&identifier=${identifierInput.value}`;
 
     fetch(url)
     .then((res) => res.json())
@@ -743,6 +748,7 @@ document.addEventListener("DOMContentLoaded", function () {
       select.value = autoSelect.toString();
     }
   }
+
   function renderResults(response) {
     resultsDiv.innerHTML = '';
 
@@ -753,7 +759,9 @@ document.addEventListener("DOMContentLoaded", function () {
         </div>`;
       return;
     }
-
+    // date today
+    date = new Date();
+    today = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
     response.data.forEach(patient => {
       const card = `
         <div class="col-md-12 col-lg-12 mb-3">
@@ -776,7 +784,7 @@ document.addEventListener("DOMContentLoaded", function () {
                   <strong>Insu:</strong> <br> ${patient.insurance_code ?? '-'}
                 </div>
                 <div class="col-md-1 col-lg-1 text-left p-1 rounded ">
-                <a href="http://localhost/hie/medisoft/detail/details.php?client_id=${patient.patient_id}&date=2026-01-03&service=17" class="btn btn-primary btn-sm w-100">
+                <a href="${base_url}detail/details.php?client_id=${patient.patient_id}&date=${today}&service=17" class="btn btn-primary btn-sm w-100">
                   View
                 </a>
                 </div>
@@ -828,7 +836,8 @@ document.addEventListener("DOMContentLoaded", function () {
       district: document.getElementById("district")?.value || null,
       sector: document.getElementById("sector")?.value || null,
       cellule: document.getElementById("cellule")?.value || null,
-      village: document.getElementById("village")?.value || null
+      village: document.getElementById("village")?.value || null,
+      station: document.getElementById("station")?.value || null
     };
 
     fetch(base_url + "app/controllers/PatientController.php", {
@@ -845,7 +854,7 @@ document.addEventListener("DOMContentLoaded", function () {
         form.reset();
         beneficiary.value = "";
         saveBtn.disabled = true;
-            window.location.href =base_url + `detail/details.php?client_id=${data.patient_id}&date=${data.date}&service=${data.service_id}`;
+          window.location.href =base_url + `detail/details.php?client_id=${data.patient_id}&date=${data.date}&service=${data.service_id}`;
 
       } else {
         alert(data.message || "Failed to save patient");
