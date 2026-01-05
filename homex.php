@@ -38,6 +38,7 @@ $_SESSION['timeout'] = time();
 /* ===== data ===== */
 $insurances = $link->query("SELECT id, insurance FROM insurances");
 $services   = $link->query("SELECT id, service FROM services");
+$stations    = $link->query("SELECT sector_id, sector FROM sectors_client");
 $sections   = $link->query("SELECT fosaid FROM address");
 $section    = $sections->fetch_assoc() ?: [];
 $user       = $_SESSION['user_id'] ?? '';
