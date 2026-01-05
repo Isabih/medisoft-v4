@@ -52,6 +52,32 @@
         </div>
     </div>
 </div>
+<!-- Debt Modal -->
+<div class="modal fade" id="debtModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">Client Debt Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div id="debtContent" class="text-center">
+                    <span class="spinner-border text-info"></span>
+                    <p class="mt-2">Loading debt information...</p>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
 <div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent"
     style="height: 250px; background:#daf0f0;">
 
