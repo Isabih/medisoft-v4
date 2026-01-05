@@ -22,26 +22,32 @@ $(document).ready(function () {
 
 // Fetch suggestions as the user types in the document number field
 function fetchClientByNida(query) {
-  let suggestionsClientByNida = document.getElementById("suggestionsClientByNida");
+  let suggestionsClientByNida = document.getElementById(
+    "suggestionsClientByNida"
+  );
   suggestionsClientByNida.innerHTML = "";
   suggestionsClientByNida.style.display = "none";
 
   // Only fetch suggestions if input length is 3 or more
   if (query.length >= 3) {
     $.ajax({
-      url: "http://localhost/medisoft/app/api/get_client_by_any.php",
+      url: base_url + "../app/api/get_client_by_any.php",
       method: "GET",
       data: { any: query },
       dataType: "json",
       success: function (response) {
         console.log("Response received:", response);
         // alert(response.data[0].nida.length);
-        if (response && response.status === "success" && response.data[0].nida.length == 16) {
+        if (
+          response &&
+          response.status === "success" &&
+          response.data[0].nida.length == 16
+        ) {
           suggestionsClientByNida.style.display = "block";
 
-          response.data.forEach(item => {
-            const li = document.createElement('li');
-            li.className = 'list-group-item list-group-item-action';
+          response.data.forEach((item) => {
+            const li = document.createElement("li");
+            li.className = "list-group-item list-group-item-action";
             li.textContent = `${item.client_id}-${item.nida} (${item.beneficiary}) [${item.upid}]`;
             li.onclick = () => selectSuggestionNida(item.client_id);
             suggestionsClientByNida.appendChild(li);
@@ -62,16 +68,17 @@ function fetchClientByNida(query) {
   }
 }
 
-
 function fetchClientByName(query) {
-  let suggestionsClientByName = document.getElementById("suggestionsClientByName");
+  let suggestionsClientByName = document.getElementById(
+    "suggestionsClientByName"
+  );
   suggestionsClientByName.innerHTML = "";
   suggestionsClientByName.style.display = "none";
 
   // Only fetch suggestions if input length is 3 or more
   if (query.length >= 3) {
     $.ajax({
-      url: "http://localhost/medisoft/app/api/get_client_by_name.php",
+      url: base_url + "../app/api/get_client_by_name.php",
       method: "GET",
       data: { bene: query },
       dataType: "json",
@@ -81,9 +88,9 @@ function fetchClientByName(query) {
         if (response && response.status === "success") {
           suggestionsClientByName.style.display = "block";
 
-          response.data.forEach(item => {
-            const li = document.createElement('li');
-            li.className = 'list-group-item list-group-item-action';
+          response.data.forEach((item) => {
+            const li = document.createElement("li");
+            li.className = "list-group-item list-group-item-action";
             li.textContent = `${item.client_id}-${item.nida} (${item.beneficiary}) [${item.upid}]`;
             li.onclick = () => selectSuggestionName(item.client_id);
             suggestionsClientByName.appendChild(li);
@@ -105,14 +112,16 @@ function fetchClientByName(query) {
 }
 
 function fetchClientByUPID(query) {
-  let suggestionsClientByUPID = document.getElementById("suggestionsClientByUPID");
+  let suggestionsClientByUPID = document.getElementById(
+    "suggestionsClientByUPID"
+  );
   suggestionsClientByUPID.innerHTML = "";
   suggestionsClientByUPID.style.display = "none";
 
   // Only fetch suggestions if input length is 3 or more
   if (query.length >= 3) {
     $.ajax({
-      url: "http://localhost/medisoft/app/api/get_client_by_upid.php",
+      url: base_url + "../app/api/get_client_by_upid.php",
       method: "GET",
       data: { upid: query },
       dataType: "json",
@@ -122,9 +131,9 @@ function fetchClientByUPID(query) {
         if (response && response.status === "success") {
           suggestionsClientByUPID.style.display = "block";
 
-          response.data.forEach(item => {
-            const li = document.createElement('li');
-            li.className = 'list-group-item list-group-item-action';
+          response.data.forEach((item) => {
+            const li = document.createElement("li");
+            li.className = "list-group-item list-group-item-action";
             li.textContent = `${item.client_id}-${item.nida} (${item.beneficiary}) [${item.upid}]`;
             li.onclick = () => selectSuggestionUPID(item.client_id);
             suggestionsClientByUPID.appendChild(li);
@@ -146,14 +155,16 @@ function fetchClientByUPID(query) {
 }
 
 function fetchClientByCode(query) {
-  let suggestionsClientByCode = document.getElementById("suggestionsClientByCode");
+  let suggestionsClientByCode = document.getElementById(
+    "suggestionsClientByCode"
+  );
   suggestionsClientByCode.innerHTML = "";
   suggestionsClientByCode.style.display = "none";
 
   // Only fetch suggestions if input length is 3 or more
   if (query.length >= 0) {
     $.ajax({
-      url: "http://localhost/medisoft/app/api/get_client_by_client_id.php",
+      url: base_url + "../app/api/get_client_by_client_id.php",
       method: "GET",
       data: { code: query },
       dataType: "json",
@@ -163,9 +174,9 @@ function fetchClientByCode(query) {
         if (response && response.status === "success") {
           suggestionsClientByCode.style.display = "block";
 
-          response.data.forEach(item => {
-            const li = document.createElement('li');
-            li.className = 'list-group-item list-group-item-action';
+          response.data.forEach((item) => {
+            const li = document.createElement("li");
+            li.className = "list-group-item list-group-item-action";
             li.textContent = `${item.client_id}-${item.nida} (${item.beneficiary}) [${item.Code}]`;
             li.onclick = () => selectSuggestionCode(item.client_id);
             suggestionsClientByCode.appendChild(li);
@@ -203,4 +214,3 @@ function selectSuggestionCode(nida) {
   document.getElementById("documentNumber").value = nida;
   document.getElementById("suggestionsClientByNida").style.display = "none";
 }
-

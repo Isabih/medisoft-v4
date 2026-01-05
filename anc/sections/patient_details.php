@@ -80,7 +80,7 @@ $patient_id = get_patient_id();
           </div> -->
 					<div class="col-md-6">
 						<label class="form-label">Religion</label>
-						<select name="religion_select" id="religion_select" class="form-control">
+						<select name="religion_select" id="religion_select" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
 							<option value="">-- Select --</option>
 							<option value="Catholic">Catholic</option>
 							<option value="Adventist">Adventist</option>
@@ -96,7 +96,7 @@ $patient_id = get_patient_id();
 
 					<div class="col-md-6">
 						<label class="form-label">Marital Status</label>
-						<select name="marital_status" class="form-control">
+						<select name="marital_status" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
 							<option value="">-- Select --</option>
 							<option>Single</option>
 							<option>Married</option>
@@ -107,7 +107,7 @@ $patient_id = get_patient_id();
 					</div>
 					<div class="col-md-6">
 						<label class="form-label">Blood Group</label>
-						<select name="blood_group" class="form-control">
+						<select name="blood_group" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
 							<option value="">-- Select --</option>
 							<option>A+</option>
 							<option>A-</option>
@@ -128,7 +128,7 @@ $patient_id = get_patient_id();
 					<!-- Accompanied by Partner -->
 					<div class="col-md-6">
 						<label class="form-label">Accompanied by partner</label>
-						<select name="accompanied_by_partner" id="accompanied_by_partner" class="form-control" required>
+						<select name="accompanied_by_partner" id="accompanied_by_partner" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
 							<option value="">-- Select --</option>
 							<option value="1">Yes</option>
 							<option value="0">No</option>
@@ -144,7 +144,7 @@ $patient_id = get_patient_id();
 
 					<div class="col-md-6">
 						<label class="form-label">Date</label>
-						<input type="date" value="<?= date('Y-m-d') ?>" name="visit_date" class="form-control" required>
+						<input type="date" value="<?= date('Y-m-d') ?>" name="visit_date" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
 					</div>
 
 					<!-- <div class="col-md-6">
@@ -157,7 +157,7 @@ $patient_id = get_patient_id();
 					<!-- <div class="row g-3"> -->
 					<div class="col-md-6">
 						<label class="form-label">Gravida (G)&nbsp;<font color=red>*</font></label>
-						<input type="number" name="gravida" id="gravida" class="form-control" required>
+						<input type="number" name="gravida" id="gravida" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
 					</div>
 					<!-- </div> -->
 
@@ -165,37 +165,37 @@ $patient_id = get_patient_id();
 					<div id="previousPregnancySection" class="row px-3" style="display:none;">
 						<div class="col-md-6">
 							<label class="form-label">Age of Last Born (years)&nbsp;<font color=red>*</font></label>
-							<input type="number" name="age_of_last_born" id="age_last_born" class="form-control"
+							<input type="number" name="age_of_last_born" id="age_last_born" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>
 								required>
 						</div>
 
 						<div class="col-md-6">
 							<label class="form-label">Months Since Last Born&nbsp;<font color=red>*</font></label>
 							<input type="number" name="months_since_last_born" id="months_last_born"
-								class="form-control" required>
+								class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
 						</div>
 
 						<div class="col-md-6">
 							<label class="form-label">Term Deliveries&nbsp;<font color=red>*</font></label>
-							<input type="number" name="term_deliveries" id="term_deliveries" class="form-control"
+							<input type="number" name="term_deliveries" id="term_deliveries" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>
 								required>
 						</div>
 
 						<div class="col-md-6">
 							<label class="form-label">Premature Deliveries&nbsp;<font color=red>*</font></label>
 							<input type="number" name="premature_deliveries" id="premature_deliveries"
-								class="form-control" required>
+								class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
 						</div>
 
 						<div class="col-md-6">
 							<label class="form-label">Alive Children&nbsp;<font color=red>*</font></label>
-							<input type="number" name="alive_children" id="alive_children" class="form-control"
+							<input type="number" name="alive_children" id="alive_children" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>
 								required>
 						</div>
 
 						<div class="col-md-6">
 							<label class="form-label">Number of Abortions&nbsp;<font color=red>*</font></label>
-							<input type="number" name="abortions" id="abortions" class="form-control" required>
+							<input type="number" name="abortions" id="abortions" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
 						</div>
 
 						<div class="col-md-6">
@@ -208,7 +208,7 @@ $patient_id = get_patient_id();
 					<!-- LMP Date -->
 					<div class="col-md-6">
 						<label class="form-label">LMP Date</label>
-						<input type="date" name="lmp_date" id="lmp_date" class="form-control" required>
+						<input type="date" name="lmp_date" id="lmp_date" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
 					</div>
 
 					<!-- Pregnancy Weeks -->

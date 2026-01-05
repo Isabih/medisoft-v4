@@ -65,40 +65,54 @@
 								<div class="p-1 bd-highlight">
 									&nbsp;<b>Mode d'admission</b>&nbsp;:&nbsp; <?= $vitals['Mode'] ?? 'N/A'; ?></td>
 
-								</div>
-								<div class="p-1 bd-highlight">
-									&nbsp;<b>Date d'enrolement</b>&nbsp;:&nbsp;<?= $date; ?>
-								</div>
-								<div class="p-1 bd-highlight">
-									&nbsp;<b>District</b>&nbsp;:&nbsp;<?= strtoupper($data['district']); ?>
-								</div>
-								<div class="p-1 bd-highlight">
-									&nbsp;<b>Sector</b>&nbsp;:&nbsp;<?= strtoupper($data['sector']); ?>
-								</div>
-								<div class="p-1 bd-highlight">
-									&nbsp;<b>Cell</b>&nbsp;:&nbsp;<?= strtoupper($data['cell']); ?>
-								</div>
-								<div class="p-1 bd-highlight">
-									&nbsp;<b>Village</b>&nbsp;:&nbsp;<?= strtoupper($data['village']); ?>
-								</div>
-							</div>
-							<fieldset class="col-md-5 border border-warning rounded m-1" style="font-size:16px;">
-								<legend class="text-info" style="font-size:medium;">Status du patient au debut de
-									Treatement</legend>
-								<div class="d-flex">
-									<div class="mr-4" style="width: 50%;">
-										<div class="p-1 bd-highlight">
-											&nbsp;<b>Comorbidity</b>&nbsp;:&nbsp;<?= 'Gastric'; ?>
-										</div>
-										<div class="p-1 bd-highlight">
-											&nbsp;<b>Poids</b>&nbsp;:&nbsp;<?= $vitals['Poids'] ?? 'N/A'; ?>
-										</div>
-										<div class="p-1 bd-highlight">
-											&nbsp;<b>BMI</b>&nbsp;:&nbsp;<?= $vitals['BMI'] ?? 'N/A'; ?>
-										</div>
-										<div class="p-1 bd-highlight">
-											&nbsp;<b>Height</b>&nbsp;:&nbsp;<?= $vitals['Height'] ?? 'N/A'; ?>
-										</div>
+                <div class="p-1 bd-highlight">
+                    &nbsp;<b>AGE</b>&nbsp;:&nbsp;
+                    <font color=salmon size=+1>
+                        <?php
+						if ($years < 1 && $mons < 1) {
+							echo $days . ' days';
+						} else if ($years < 1) {
+							echo $mons . ' mons';
+						} else {
+							echo $years . ' yrs';
+						}
+						echo ' </font>(' . '' . $day . ' ' . $mon . ' ' . $year . ')'
+						?>&nbsp;
+                </div>
+                <div class="p-1 bd-highlight">
+                    &nbsp;<b>Sex:</b>&nbsp;:&nbsp;<?= $gender ?>
+                </div>
+                <div class="p-1 bd-highlight d-none d-md-block">
+                    &nbsp;<b>(<?= $data['insurance']; ?></b>:&nbsp;- <?= $data['famille']; ?>&nbsp;)
+                </div>
+                <div class="p-1 bd-highlight d-none d-md-block">
+                    <b>CATEGORY</b>:&nbsp;<font color="salmon" size=+1><?= $cate ?? ''; ?></font>
+                </div>
+                <div class="p-1 bd-highlight">
+                    &nbsp;<b>Chef de Famille</b>&nbsp;:&nbsp;<?= strtoupper($data['chef']); ?>
+                </div>
+                <div class="p-1 bd-highlight">
+                    &nbsp;<b>PHONE</b>&nbsp;:&nbsp;<?= strtoupper($data['tel']); ?>
+                </div>
+                <button type="button" class="close" onclick="closePopupNCDs()">
+                    <span class="close text-danger text-align-right border border-danger rounded"
+                        style=" float: right; font-size: 28px; font-weight: bold; cursor: pointer;">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" style="font-size:22px;">
+                <div class="row mx-1">
+                    <div class="col-md-4 col-lg-11 text-sm bg-light mb-3 border border-light rounded bg-name">
+                        <div class="row">
+                            <div class="col-md-3 border border-warning rounded m-1" style="font-size:16px;">
+                                <div class="p-1 bd-highlight">
+                                </div>
+                                <div class="p-1 bd-highlight">
+                                    &nbsp;<b>Date d'admission</b>&nbsp;:&nbsp;<?= $date; ?>
+                                </div>
+                                <?php require_once __DIR__ . '/vitals.php';
+								?>
+                                <div class="p-1 bd-highlight">
+                                    &nbsp;<b>Mode d'admission</b>&nbsp;:&nbsp; <?= $vitals['Mode'] ?? 'N/A'; ?></td>
 
 										<div class="p-1 bd-highlight">
 											<b>TA (Pressure/Rate)</b> :

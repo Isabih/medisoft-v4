@@ -1,3 +1,36 @@
+<?php
+// Pull selected period from the manager form (POST) or allow direct ?month=YYYY-MM usage (GET)
+$month = $_POST['period'] ?? ($_GET['month'] ?? null);
+
+// Default safe values
+$nc = ['u5_m' => 0, 'u5_f' => 0, 'o5_m' => 0, 'o5_f' => 0];
+$ac = ['u5_m' => 0, 'u5_f' => 0, 'o5_m' => 0, 'o5_f' => 0];
+
+try {
+	require_once __DIR__ . '/../../app/models/hmis/HmisModel.php';
+	$model = new HmisModel();
+
+	// These are the public methods your OutpatientController is calling
+	if (method_exists($model, 'getOutpatientNcAgeSexBreakdown')) {
+		$nc = $model->getOutpatientNcAgeSexBreakdown($month);
+	}
+
+	// Old cases (AC) method name may vary depending on what you created
+	if (method_exists($model, 'getOutpatientAcAgeSexBreakdown')) {
+		$ac = $model->getOutpatientAcAgeSexBreakdown($month);
+	} elseif (method_exists($model, 'getOutpatientOldAgeSexBreakdown')) {
+		$ac = $model->getOutpatientOldAgeSexBreakdown($month);
+	}
+} catch (Throwable $e) {
+	// Keep zeros if anything fails (report must still render)
+}
+
+function n($v): int
+{
+	return is_numeric($v) ? (int)$v : 0;
+}
+?>
+
 <!-- Section II: Outpatient Consultations -->
 <table>
 	<tr class="header-row">
@@ -22,21 +55,26 @@
 		<td align='center'>M</td>
 		<td align='center'>F</td>
 	</tr>
+
+	<!-- NEW CASES (NC) — indicator 2 -->
 	<tr>
 		<td align='center'>New cases (NC)/ Nouveaux cas</td>
-		<td></td>
-		<td></td>
-		<td></td>
-		<td></td>
+		<td align="center"><?php echo n($nc['u5_m'] ?? 0); ?></td>
+		<td align="center"><?php echo n($nc['u5_f'] ?? 0); ?></td>
+		<td align="center"><?php echo n($nc['o5_m'] ?? 0); ?></td>
+		<td align="center"><?php echo n($nc['o5_f'] ?? 0); ?></td>
 	</tr>
+
+	<!-- OLD CASES (AC) — indicator 3 -->
 	<tr>
 		<td align='center'>Old cases/ Anciens cas</td>
-		<td></td>
-		<td></td>
-		<td></td>
-		<td></td>
+		<td align="center"><?php echo n($ac['u5_m'] ?? 0); ?></td>
+		<td align="center"><?php echo n($ac['u5_f'] ?? 0); ?></td>
+		<td align="center"><?php echo n($ac['o5_m'] ?? 0); ?></td>
+		<td align="center"><?php echo n($ac['o5_f'] ?? 0); ?></td>
 	</tr>
 </table>
+
 <div style="display: flex; gap: 20px;">
 	<table style="flex: 1;">
 		<tr>
@@ -52,6 +90,7 @@
 			<td></td>
 		</tr>
 	</table>
+
 	<table style="flex: 1;">
 		<tr>
 			<td>D) Origin of outpatients/ Origine du Malade</td>

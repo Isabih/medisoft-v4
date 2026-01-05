@@ -37,23 +37,21 @@ include_once('../app/api/get_one_client_info.php');
 $client = getClientInfo($code);
 if ($client['age_group'] == 'White') {
 	$service = $client['service_id'];
-	$date = $client['date'] ?? date('Y-m-d');
 	header("Location: ../pcmi/pcmi.php?service=$service&client_id=$code&date=$date");
 	exit;
 } elseif ($client['age_group'] == 'Yellow') {
 	$service = $client['service_id'];
-	$date = $client['date'] ?? date('Y-m-d');
 	header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
 	exit;
 } elseif ($client['age_group'] == 'Red') {
 	$service = $client['service_id'];
-	$date = $client['date'] ?? date('Y-m-d');
 	header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
 	exit;
 }
 
 $service_name = htmlspecialchars($client['service']);
 include __DIR__ . '/php/fun-opd.php';
+$discharged = isPatientDischarge($client_id, $date);
 ?>
 
 <head>
@@ -128,7 +126,7 @@ include __DIR__ . '/php/fun-opd.php';
 									// Function to update NAC selection via API.
 									function updateNACSelection(selectedValue, date, client, service) {
 										$.ajax({
-											url: base_url + "APIs/opd/updateNACSelection.php",
+											url: base_url + "../APIs/opd/updateNACSelection.php",
 											type: "GET",
 											data: "value=" + selectedValue +
 												"&date=" + date +
@@ -147,7 +145,7 @@ include __DIR__ . '/php/fun-opd.php';
 									// On page load, retrieve the existing NAC selection and pre-check the radio button.
 									$(document).ready(function() {
 										$.ajax({
-											url: base_url + "APIs/opd/updateNACSelection.php",
+											url: base_url + "../APIs/opd/updateNACSelection.php",
 											type: "GET",
 											data: "action=get" +
 												"&date=" + "<?= $date_opd ?>" +
@@ -169,14 +167,15 @@ include __DIR__ . '/php/fun-opd.php';
 								</script>
 							</div>
 							<?php include __DIR__ . '/./plaintes.php' ?>
-							<?php //include 'input_vitals.php'; ?>
+							<?php //include 'input_vitals.php'; 
+							?>
 							<div class="col-md-2 py-2 pl-4">
 								Transferée par CHW:
 								Oui
 								<input type="checkbox" id="chwCheckbox" onchange="updateChwTransfer(this.checked)" />
 								<script>
 									function updateChwTransfer(checked) {
-										$.get(base_url + `APIs/pcm/updateChwTransfer.php`, {
+										$.get(base_url + `../APIs/pcm/updateChwTransfer.php`, {
 											value: checked ? 1 : 0,
 											client: clientId,
 											service: serviceId,
@@ -187,7 +186,7 @@ include __DIR__ . '/php/fun-opd.php';
 									}
 
 									function fetchChwTransfer() {
-										$.get(base_url + `APIs/pcm/updateChwTransfer.php`, {
+										$.get(base_url + `../APIs/pcm/updateChwTransfer.php`, {
 											action: 'get',
 											client: clientId,
 											service: serviceId,
@@ -222,7 +221,7 @@ include __DIR__ . '/php/fun-opd.php';
 				</div>
 				<?php
 				require_once __DIR__ . '/../app/rhie/history_popup.php';
-				require_once __DIR__ . '/sections/CPN_followup.php';
+				// require_once __DIR__ . '/sections/CPN_followup.php';
 				?>
 				<div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
 					<div class="row">
@@ -424,12 +423,12 @@ include __DIR__ . '/php/fun-opd.php';
 <script>
 	// Define CLIENT_ID from PHP
 	const CLIENT_ID = <?php echo json_encode($client_id); ?>;
-	
+
 	// Check discharge status and disable inputs if discharged
-	if(typeof ancCheckDischargeAndDisable === 'function'){
+	if (typeof ancCheckDischargeAndDisable === 'function') {
 		ancCheckDischargeAndDisable();
 	}
-	
+
 	document.addEventListener('DOMContentLoaded', function() {
 		const tabButtons = document.querySelectorAll('#v-pills-tab button');
 		const tabContent = document.getElementById('v-pills-tabContent');

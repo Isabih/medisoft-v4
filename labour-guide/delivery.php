@@ -89,7 +89,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
                         style="display:<?= !empty($labor['induction_specify']) ? 'block' : 'none' ?>;">
                         <label class="form-label">Specify Induction Method</label>
                         <input type="text" class="form-control autosave" name="induction_specify"
-                            data-field="induction_specify"
+                            data-field="induction_specify" placeholder="e.g. Oxytocin, Foley catheter, Misoprostol"
                             value="<?= htmlspecialchars($labor['induction_specify'] ?? '') ?>">
                     </div>
                 </div>
