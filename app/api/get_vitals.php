@@ -21,7 +21,7 @@ if ($date) {
             MAX(CASE WHEN vital_id = 2 THEN value END) AS taille,
             MAX(CASE WHEN vital_id = 29 THEN value END) AS temperature,
             MAX(CASE WHEN vital_id = 11 THEN value END) AS systolic,
-            MAX(CASE WHEN vital_id = 12 THEN value END) AS distolic,
+            MAX(CASE WHEN vital_id = 12 THEN value END) AS diastolic,
             MAX(CASE WHEN vital_id = 20 THEN value END) AS oxygen,
             MAX(CASE WHEN vital_id = 1 THEN value END) AS bmi,
             MAX(CASE WHEN vital_id = 27 THEN value END) AS muac,
@@ -43,7 +43,7 @@ if ($date) {
             MAX(CASE WHEN vital_id = 2 THEN value END) AS taille,
             MAX(CASE WHEN vital_id = 29 THEN value END) AS temperature,
             MAX(CASE WHEN vital_id = 11 THEN value END) AS systolic,
-            MAX(CASE WHEN vital_id = 12 THEN value END) AS distolic,
+            MAX(CASE WHEN vital_id = 12 THEN value END) AS diastolic,
             MAX(CASE WHEN vital_id = 38 THEN value END) AS oxygen,
         FROM vital_sign
         WHERE patient_id = ?
