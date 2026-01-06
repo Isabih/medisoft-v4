@@ -33,7 +33,7 @@
           app_card('EMERGENCY','img/emergency.jpg','opd/opd-adult.php?service=13');
           app_card('ULTRA-SOUND','img/ultra.jpg','consultation/consultation.php?service=14');
           app_card('PHYSIOTHERAPY','img/physiot.png','opd/opd-adult.php?service=15');
-          app_card('','img/noapp.png','opd/opd-adult.php?service=12');
+          app_card('INTER-TRANSFER','img/it.png','opd/opd-adult.php?service=16');
           app_card('','img/noapp.png','opd/opd-adult.php?service=12');
   
           ?>
