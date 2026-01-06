@@ -18,11 +18,11 @@
             data-bs-target="#nav-facture" type="button" role="tab" aria-controls="nav-facture"
             aria-selected="false"><?= substr('FACTURE', 0, 15); ?></button>
         <?php if ($insu == "MUSA"): ?>
-        <a href="#" id="signatureLink" class="bg-danger text-white text-center rounded p-1 mr-1 blinking"
-            data-bs-toggle="modal" data-bs-target="#signatureModal" style="text-decoration: none;">
-            <font size="-1">Click To Upload Client's Signature</font><br>
-            <font size="-4"><strong>NB:</strong> NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI</font>
-        </a>
+            <a href="#" id="signatureLink" class="bg-danger text-white text-center rounded p-1 mr-1 blinking"
+                data-bs-toggle="modal" data-bs-target="#signatureModal" style="text-decoration: none;">
+                <font size="-1">Click To Upload Client's Signature</font><br>
+                <font size="-4"><strong>NB:</strong> NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI</font>
+            </a>
         <?php endif; ?>
         <?php include __DIR__ . '/debt_status_notice.php'; ?>
     </div>
@@ -52,31 +52,6 @@
         </div>
     </div>
 </div>
-<!-- Debt Modal -->
-<div class="modal fade" id="debtModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content">
-
-            <div class="modal-header bg-info text-white">
-                <h5 class="modal-title">Client Debt Details</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-
-            <div class="modal-body">
-                <div id="debtContent" class="text-center">
-                    <span class="spinner-border text-info"></span>
-                    <p class="mt-2">Loading debt information...</p>
-                </div>
-            </div>
-
-            <div class="modal-footer">
-                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            </div>
-
-        </div>
-    </div>
-</div>
-
 
 <div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent"
     style="height: 250px; background:#daf0f0;">
@@ -172,9 +147,9 @@
 </div>
 <!-- Add this JavaScript -->
 <script>
-document.getElementById("nav-facture-tab").addEventListener("click", function() {
-    const iframe = document.getElementById("nav-facture");
-    iframe.src = iframe.src;
-});
+    document.getElementById("nav-facture-tab").addEventListener("click", function() {
+        const iframe = document.getElementById("nav-facture");
+        iframe.src = iframe.src;
+    });
 </script>
 <script src="js/manage_signeture.js"></script>
