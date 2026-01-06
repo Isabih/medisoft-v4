@@ -18,20 +18,16 @@
             data-bs-target="#nav-facture" type="button" role="tab" aria-controls="nav-facture"
             aria-selected="false"><?= substr('FACTURE', 0, 15); ?></button>
         <?php if ($insu == "MUSA"): ?>
-        <a href="#" id="signatureLink" class="bg-danger text-white text-center rounded p-1 mr-1 blinking"
-            data-bs-toggle="modal" data-bs-target="#signatureModal" style="text-decoration: none;">
-            <font size="-1">Click To Upload Client's Signature</font><br>
-            <font size="-4"><strong>NB:</strong> NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI</font>
-        </a>
+            <a href="#" id="signatureLink" class="bg-danger text-white text-center rounded p-1 mr-1 blinking"
+                data-bs-toggle="modal" data-bs-target="#signatureModal" style="text-decoration: none;">
+                <font size="-1">Click To Upload Client's Signature</font><br>
+                <font size="-4"><strong>NB:</strong> NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI</font>
+            </a>
         <?php endif; ?>
-     <a href="#"
-   id="debtLink"
-   class="bg-info text-white text-center rounded p-1 mr-1 blinking"
-   data-bs-toggle="modal"
-   data-bs-target="#debtModal"
-   style="text-decoration: none;">
-    <font size="-4"><strong>NB:</strong> already in debts</font>
-</a>
+        <a href="#" class="bg-primary text-white text-center rounded p-1 mr-1 blinking" style="text-decoration: none;">
+            <font size="-4"><strong>NB:</strong> already in debts</font>
+        </a>
+    </div>
 
 </nav>
 <!-- signature -->
@@ -59,31 +55,6 @@
         </div>
     </div>
 </div>
-<!-- Debt Modal -->
-<div class="modal fade" id="debtModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content">
-
-            <div class="modal-header bg-info text-white">
-                <h5 class="modal-title">Client Debt Details</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-
-            <div class="modal-body">
-                <div id="debtContent" class="text-center">
-                    <span class="spinner-border text-info"></span>
-                    <p class="mt-2">Loading debt information...</p>
-                </div>
-            </div>
-
-            <div class="modal-footer">
-                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            </div>
-
-        </div>
-    </div>
-</div>
-
 
 <div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent"
     style="height: 250px; background:#daf0f0;">
@@ -179,86 +150,41 @@
 </div>
 <!-- Add this JavaScript -->
 <script>
-document.getElementById("nav-facture-tab").addEventListener("click", function() {
-    const iframe = document.getElementById("nav-facture");
-    iframe.src = iframe.src;
-});
+    document.getElementById("nav-facture-tab").addEventListener("click", function() {
+        const iframe = document.getElementById("nav-facture");
+        iframe.src = iframe.src;
+    });
 </script>
 <script src="js/manage_signeture.js"></script>
 
 <script>
-document.getElementById('debtModal').addEventListener('show.bs.modal', function () {
 
-    const code      = document.getElementById('code').value;
-    const date      = document.getElementById('date').value;
-    const service   = document.getElementById('service').value;
-    const insu      = document.getElementById('insu').value;
-    const categorie = document.getElementById('categorie').value;
+document.addEventListener("DOMContentLoaded", function () {
+
+    const debtLink = document.getElementById("debtLink");
+    const code = document.getElementById("code")?.value;
+    if (!debtLink || !code) return;
 
     fetch("../app/api/cashier/analysis/calculatePatientDebt.php", {
         method: "POST",
         headers: {
             "Content-Type": "application/x-www-form-urlencoded"
         },
-        body:
-            "code=" + encodeURIComponent(code) +
-            "&date=" + encodeURIComponent(date) +
-            "&service=" + encodeURIComponent(service) +
-            "&insu=" + encodeURIComponent(insu) +
-            "&categorie=" + encodeURIComponent(categorie)
+        body: "code=" + encodeURIComponent(code)   // ✅ NO DATE
     })
     .then(res => res.json())
     .then(data => {
 
-        if (data.status === "success") {
-
-            let html = `
-                <table class="table table-bordered">
-                    <tr>
-                        <th>Total Debt</th>
-                        <td class="text-danger fw-bold">${data.totalDebt} RWF</td>
-                    </tr>
-                </table>
-            `;
-
-            if (data.details && data.details.length > 0) {
-                html += `
-                    <table class="table table-sm table-striped mt-3">
-                        <thead class="table-info">
-                            <tr>
-                                <th>Date</th>
-                                <th>Service</th>
-                                <th>Amount</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                `;
-
-                data.details.forEach(d => {
-                    html += `
-                        <tr>
-                            <td>${d.date}</td>
-                            <td>${d.service}</td>
-                            <td class="text-danger">${d.amount}</td>
-                        </tr>
-                    `;
-                });
-
-                html += `</tbody></table>`;
-            }
-
-            document.getElementById("debtContent").innerHTML = html;
-
+        if (
+            data.status === "success" &&
+            Number(data.summary.total_debt_due) > 0
+        ) {
+            debtLink.classList.remove("d-none");
         } else {
-            document.getElementById("debtContent").innerHTML =
-                `<div class="alert alert-warning">${data.message}</div>`;
+            debtLink.classList.add("d-none");
         }
 
     })
-    .catch(() => {
-        document.getElementById("debtContent").innerHTML =
-            `<div class="alert alert-danger">Unable to load debt information</div>`;
-    });
-
+    .catch(() => debtLink.classList.add("d-none"));
 });
 </script>
