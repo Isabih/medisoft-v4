@@ -72,28 +72,28 @@ class Orders
           // -------------------------------------------
           // CASE A → Exists but DELETED → RESTORE
           // -------------------------------------------
-          // if ($existing["deleted"] == 1) {
+          if ($existing["deleted"] == 1) {
 
-          //   // Restore order
-          //   $this->db->prepare("UPDATE orders SET deleted = 0 WHERE order_id = :id")
-          //     ->execute([":id" => $existing["order_id"]]);
+            // Restore order
+            $this->db->prepare("UPDATE orders SET deleted = 0 WHERE order_id = :id")
+              ->execute([":id" => $existing["order_id"]]);
 
-          //   // Restore receipt
-          //   $this->db->prepare("UPDATE receipts SET deleted = 0 WHERE order_id = :id")
-          //     ->execute([":id" => $existing["order_id"]]);
+            // Restore receipt
+            $this->db->prepare("UPDATE receipts SET deleted = 0 WHERE order_id = :id")
+              ->execute([":id" => $existing["order_id"]]);
 
-          //   //Restore hospitals
-          //   $this->db->prepare("UPDATE hospitals SET deleted = 0 WHERE order_id = :id")
-          //     ->execute([":id" => $existing["order_id"]]);
+            //Restore hospitals
+            $this->db->prepare("UPDATE hospitals SET deleted = 0 WHERE order_id = :id")
+              ->execute([":id" => $existing["order_id"]]);
 
-          //   $this->db->commit();
+            $this->db->commit();
 
-          //   return [
-          //     "status"   => "restored",
-          //     "order_id" => $existing["order_id"],
-          //     "message"  => "Item restored (was deleted)"
-          //   ];
-          // }
+            return [
+              "status"   => "restored",
+              "order_id" => $existing["order_id"],
+              "message"  => "Item restored (was deleted)"
+            ];
+          }
 
           // -------------------------------------------
           // CASE B → Exists and NOT deleted → UPDATE ONLY

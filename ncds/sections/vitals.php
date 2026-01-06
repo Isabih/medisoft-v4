@@ -10,11 +10,11 @@ if (!$clientId || !$date) {
 
 error_log("client_id: $clientId, date: $date");
 
-$apiUrl = BASE_URL . "app/api/vitals.php?client_id=$clientId&date=$date";
+$apiUrl = BASE_URL . "../app/api/vitals.php?client_id=$clientId&date=$date";
 $month = date('m', strtotime($date));
 $year = date('Y', strtotime($date));
-$pressureApiUrl = BASE_URL . "app/api/pressure.php?client_id=$clientId&year=$year";
-$tttApiUrl = BASE_URL . "app/api/ttt.php?client_id=$clientId&mois=$mois";
+$pressureApiUrl = BASE_URL . "../app/api/pressure.php?client_id=$clientId&year=$year";
+$tttApiUrl = BASE_URL . "../app/api/ttt.php?client_id=$clientId&mois=$mois";
 
 $tttData = [];
 
@@ -153,18 +153,6 @@ if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
 		$vitaelId = $row['vitael_id'];
 		$vitaelKey = $row['vitael'];
 
-
-		// if ($vitaelId == 10) {
-		// 	// Map conditions for vitael_id == 10
-		// 	$conditionMap = [
-		// 		1 => 'Asthma',
-		// 		2 => 'Diabetes',
-		// 		3 => 'Heart Failure',
-		// 		4 => 'Hypertension'
-		// 	];
-		// 	$value = $row['value'] ?? null;
-		// 	$vitals[$vitaelKey] = isset($conditionMap[$value]) ? $conditionMap[$value] : $value;
-		// } 
 		if ($vitaelId == 17) {
 			// Existing severity mapping for vitael_id == 17
 			$severityMap = [
@@ -181,31 +169,6 @@ if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
 		}
 	}
 }
-
-
-
-
-
-// $monthlyVitals17 = array_fill(1, 12, '');
-
-// if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
-//     foreach ($dataDecoded['vitals'] as $row) {
-//         if (!isset($row['vitael_id'], $row['vitael'], $row['value'], $row['date'])) {
-//             continue;
-//         }
-
-//         if ((int)$row['vitael_id'] === 17) {
-//             $month = (int)date('n', strtotime($row['date']));
-//             $severityMap = [
-//                 1 => 'Mild',
-//                 2 => 'Moderate',
-//                 3 => 'Severe'
-//             ];
-//             $severity = $severityMap[$row['value']] ?? $row['value'];
-//             $monthlyVitals17[$month] = $severity;
-//         }
-//     }
-// }
 
 // Process pressure
 // Get monthly pressure directly from API result
@@ -225,11 +188,6 @@ $labResults = [];
 if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results'])) {
 	foreach ($dataDecoded['lab_results'] as $lab) {
 		$examId = (int)$lab['vitael_id'];
-
-		// Skip if not within window
-		// if (isset($lab['within_window']) && !$lab['within_window']) {
-		// 	continue;
-		// }
 
 		// Skip if mois not set
 		if (!isset($lab['mois'])) {

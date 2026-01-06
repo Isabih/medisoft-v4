@@ -18,13 +18,13 @@ Medisoft HIS is a modular Hospital Information System for outpatient and inpatie
 - **HIE/RHI Integration**:
   - FHIR resources push: `RHI/` (Encounter, Observation, MedicationRequest, ServiceRequest)
   - Client Registry uploader: `encounters/client_registry_uploader.php`, `insurances/client_registry_uploader.php`
-- **Batch & Utilities**: Background tasks and transfers in `app/batch/`.
+- **Batch & Utilities**: Background tasks and transfers in `../app/batch/`.
 - **Reporting & Exports**: Multiple exports in `reportz/`, printable PDFs with TCPDF in `register-pdf/`, `fiche/`, `fiche-ten/`.
 - **Front-end Assets**: Bootstrap-based UI under `assets/`, `dist/`, `bootstrap/`, `fontawesome-free-5.15.3-web/`.
 
 ## Tech Stack
 
-- **Language**: PHP (procedural + light MVC in `app/`)
+- **Language**: PHP (procedural + light MVC in `../app/`)
 - **Database**: MySQL/MariaDB
 - **UI**: Bootstrap, jQuery, DataTables
 - **PDF**: TCPDF (`tcpdf/`, `register-pdf/`, `fiche/`)
@@ -50,7 +50,7 @@ Medisoft HIS is a modular Hospital Information System for outpatient and inpatie
 
 Several modules have their own configuration files. Update these to match your environment.
 
-- **Database connection**: `app/config/Database.php` includes `app/link2.php` (relative path `__DIR__ . '/../../link2.php'`). Create `app/link2.php` with your DB credentials, for example:
+- **Database connection**: `../app/config/Database.php` includes `../app/link2.php` (relative path `__DIR__ . '/../../link2.php'`). Create `../app/link2.php` with your DB credentials, for example:
 
 ```php
 <?php
@@ -66,7 +66,7 @@ if ($mysqli->connect_errno) {
 ?>
 ```
 
-- **HIE Integration (App-level)**: `app/config/hie_config.php`
+- **HIE Integration (App-level)**: `../app/config/hie_config.php`
 
 ```php
 <?php
@@ -88,7 +88,8 @@ $hie_password = '<HIE_PASSWORD>';
 ```
 
 - **Environment files (optional)**:
-  - Root `.env` and `app/.env_data` may store local flags.
+
+  - Root `.env` and `../app/.env_data` may store local flags.
   - `scrape_login/.env_rssb` and `scrape_login/.env_rssb_test` for RSSB scraping utilities.
 
 - **Base URLs and endpoints**:
@@ -97,6 +98,7 @@ $hie_password = '<HIE_PASSWORD>';
 ## Running & Modules Overview
 
 - **Entry points**: Many modules expose their own landing pages, e.g.,
+
   - OPD: `opd/`
   - ANC: `anc/anc.php`, `anc1/anc.php`
   - Maternity: `maternity/`
@@ -104,9 +106,9 @@ $hie_password = '<HIE_PASSWORD>';
   - Tariffication: `tarification/acts.php`, `tarification/products.php`
   - Lab: `laboratory/`, `labo/`, `examin/`
 
-- **APIs**: REST-like PHP endpoints in `app/api/` and `APIs/` organized by domain (OPD, PCM, etc.).
+- **APIs**: REST-like PHP endpoints in `../app/api/` and `APIs/` organized by domain (OPD, PCM, etc.).
 
-- **Batch jobs**: `app/batch/` contains scripts such as `batch_master.php`, `batch_transfer.php`. If scheduling is needed, configure cron (Linux) or Task Scheduler (Windows) to invoke these via CLI or web hits.
+- **Batch jobs**: `../app/batch/` contains scripts such as `batch_master.php`, `batch_transfer.php`. If scheduling is needed, configure cron (Linux) or Task Scheduler (Windows) to invoke these via CLI or web hits.
 
 ## HIE/RHI Integration
 
@@ -127,7 +129,8 @@ Ensure the HIE credentials and URLs are correct and reachable from the host mach
 ## Development Notes
 
 - **Directory highlights**:
-  - `app/controllers/`, `app/api/`, `app/config/` for core logic and APIs
+
+  - `../app/controllers/`, `../app/api/`, `../app/config/` for core logic and APIs
   - `admin/` for insurance/services admin
   - `pharmacy/`, `laboratory/`, `examin/` for clinical services
   - `cashier/`, `tarification/`, `invoices/`, `reports/` for billing & finance
@@ -138,7 +141,7 @@ Ensure the HIE credentials and URLs are correct and reachable from the host mach
 ## Security
 
 - Do not commit real credentials. Replace values in:
-  - `app/config/hie_config.php`
+  - `../app/config/hie_config.php`
   - `encounters/hie_credential.php`
   - Any `.env*` files under `scrape_login/`
 - Restrict access to admin and API endpoints via server config and authentication middleware.
@@ -146,7 +149,7 @@ Ensure the HIE credentials and URLs are correct and reachable from the host mach
 ## Contributing
 
 - Use feature branches and submit PRs for review.
-- Keep module-specific logic within its directory and reuse shared helpers in `common/` and `app/`.
+- Keep module-specific logic within its directory and reuse shared helpers in `common/` and `../app/`.
 
 ## License
 
@@ -159,6 +162,6 @@ If applicable, add your license information here.
 ## Quick Start (TL;DR)
 
 1. Import DB from `db/` into MySQL.
-2. Create `app/link2.php` with DB credentials.
-3. Configure HIE in `app/config/hie_config.php` and `encounters/hie_credential.php`.
+2. Create `../app/link2.php` with DB credentials.
+3. Configure HIE in `../app/config/hie_config.php` and `encounters/hie_credential.php`.
 4. Start Apache/MySQL and open `http://localhost/hie/medisoft/`.

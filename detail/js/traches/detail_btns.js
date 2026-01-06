@@ -96,7 +96,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // alert to check if no clientId or date and tm_item is selected
   // alert(clientId + " " + date + " " + item);
   fetch(
-    base_url + `app/api/check_tm_api.php?client_id=${clientId}&date=${date}&item=${item}`
+    base_url +
+      `../app/api/check_tm_api.php?client_id=${clientId}&date=${date}&item=${item}`
   )
     .then((response) => response.json())
     .then((data) => {

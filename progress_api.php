@@ -1,5 +1,6 @@
 <?php
 // progress_api.php - robust, UTF-8-safe JSON API for progress_note (GET, POST insert, POST update)
+include __DIR__ . '/link_base_url.php';
 
 ini_set('display_errors', 0);
 error_reporting(E_ALL);
@@ -66,7 +67,8 @@ function respond($statusCode, $payload) {
 }
 
 /* include DB credentials */
-$linkPath = __DIR__ . 'http://localhost/hie/medisoft/link.php'; // <-- adjust this if link.php is elsewhere
+// USE BASE_URL TO FIND link.php
+$linkPath = __DIR__ . '/link.php'; // <-- adjust this if link.php is elsewhere
 if (!file_exists($linkPath)) {
     api_log("link.php not found at $linkPath");
     respond(500, ["status"=>"error","message"=>"Server configuration error (link.php missing)"]);

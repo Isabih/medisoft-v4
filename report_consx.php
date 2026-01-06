@@ -147,6 +147,7 @@ error_reporting(E_ERROR | E_PARSE);
                     <th>&nbsp;ACTS</th>
                     <th>&nbsp;HISTORY <br> OF <br> FEVER</th>
                     <th>&nbsp;New/Old Case</th>
+                    <th>COMPLETENESS</th>
                 </tr>
             </thead>
             <tbody>
@@ -154,7 +155,8 @@ error_reporting(E_ERROR | E_PARSE);
                 $i = 0;
                 $j = 0;
                 $tot = 0;
-                if (isset($_POST['p1']) && ($_POST['p2'])) {
+
+                               if (isset($_POST['p1']) && ($_POST['p2'])) {
 
                     $med = "SELECT DISTINCT 
                         o.client_id AS client_id,
@@ -598,7 +600,111 @@ error_reporting(E_ERROR | E_PARSE);
                             echo '<span style="background-color:#f80;">NO CASE</span>';
                         }
                         echo '</td>';
-                        echo '<td>';
+
+                                                /* ------------------ COMPLETENESS CHECK (INSERTED) ------------------ */
+                        // Evaluate required fields for completeness (ALL fields required per your request)
+                        $complete = true;
+
+                        // Basic required variables (from this loop)
+                        // Note: keep same variable names to avoid changing other logic
+                        $required_check_values = [
+                            $client,
+                            $ben,
+                            isset($dist) ? $dist : null,   // district retrieved earlier in original code (not directly set to variable in original)
+                            isset($sec) ? $sec : null,     // sector name (if any)
+                            $cel,
+                            $vil,
+                            $sexe,
+                            $dob,
+                            $department,
+                            // outcome check: ensure at least one outcome indicator found for this client/date
+                        ];
+
+                        // Check if outcome exists (21-25)
+                        $outcome_exists = false;
+                        $q_out = "SELECT indicator_id FROM evaluations_old WHERE indicator_id IN (21,22,23,24,25) AND client_id=$client AND date='$datex' LIMIT 1";
+                        $r_out = mysqli_query($link, $q_out);
+                        if ($r_out && mysqli_num_rows($r_out) > 0) $outcome_exists = true;
+                        if (!$outcome_exists) $complete = false;
+
+                        // Temperature check
+                        $temp_exists = false;
+                        $q_temp = "SELECT value FROM evaluations_old WHERE client_id=$client AND indicator_id=37 AND date='$datex' LIMIT 1";
+                        $r_temp = mysqli_query($link, $q_temp);
+                        if ($r_temp && mysqli_num_rows($r_temp) > 0) $temp_exists = true;
+                        if (!$temp_exists) $complete = false;
+
+                        // Complaint check
+                        $compl_exists = false;
+                        $q_compl = "SELECT 1 FROM evaluations_old WHERE client_id=$client AND indicator_id=9 AND date='$datex' LIMIT 1";
+                        $r_compl = mysqli_query($link, $q_compl);
+                        if ($r_compl && mysqli_num_rows($r_compl) > 0) $compl_exists = true;
+                        // fallback to vital_sign if needed
+                        if (!$compl_exists) {
+                            $q_fb = "SELECT 1 FROM vital_sign WHERE patient_id=$client AND vital_id=9 AND date='$datex' LIMIT 1";
+                            $r_fb = mysqli_query($link, $q_fb);
+                            if ($r_fb && mysqli_num_rows($r_fb) > 0) $compl_exists = true;
+                        }
+                        if (!$compl_exists) $complete = false;
+
+                        // Diagnosis check
+                        $diag_exists = false;
+                        $q_diag = "SELECT 1 FROM diag_client WHERE client_id=$client AND date='$datex' LIMIT 1";
+                        $r_diag = mysqli_query($link, $q_diag);
+                        if ($r_diag && mysqli_num_rows($r_diag) > 0) $diag_exists = true;
+                        if (!$diag_exists) $complete = false;
+
+                        // Medicine check
+                        $med_exists = false;
+                        $q_med = "SELECT 1 FROM orders WHERE client_id=$client AND date='$datex' AND type='med' LIMIT 1";
+                        $r_med = mysqli_query($link, $q_med);
+                        if ($r_med && mysqli_num_rows($r_med) > 0) $med_exists = true;
+                        if (!$med_exists) $complete = false;
+
+                        // Exams check
+                        $exam_exists = false;
+                        $q_exam = "SELECT 1 FROM orders WHERE client_id=$client AND date='$datex' AND type='laboratoire' LIMIT 1";
+                        $r_exam = mysqli_query($link, $q_exam);
+                        if ($r_exam && mysqli_num_rows($r_exam) > 0) $exam_exists = true;
+                        if (!$exam_exists) $complete = false;
+
+                        // Acts check
+                        $acts_exists = false;
+                        $q_acts = "SELECT 1 FROM orders WHERE client_id=$client AND date='$datex' AND type='soins' LIMIT 1";
+                        $r_acts = mysqli_query($link, $q_acts);
+                        if ($r_acts && mysqli_num_rows($r_acts) > 0) $acts_exists = true;
+                        if (!$acts_exists) $complete = false;
+
+                        // Fever history check (indicator 35 or 36)
+                        $hf_exists = false;
+                        $q_hf = "SELECT indicator_id FROM evaluations_old WHERE client_id=$client AND date='$datex' AND indicator_id IN (35,36) LIMIT 1";
+                        $r_hf = mysqli_query($link, $q_hf);
+                        if ($r_hf && mysqli_num_rows($r_hf) > 0) $hf_exists = true;
+                        if (!$hf_exists) $complete = false;
+
+                        // New/Old check (indicator 2 or 3)
+                        $no_exists = false;
+                        $q_no = "SELECT indicator_id FROM evaluations_old WHERE client_id=$client AND date='$datex' AND indicator_id IN (2,3) LIMIT 1";
+                        $r_no = mysqli_query($link, $q_no);
+                        if ($r_no && mysqli_num_rows($r_no) > 0) $no_exists = true;
+                        if (!$no_exists) $complete = false;
+
+                        // Basic required fields (client, beneficiary, etc.)
+                        foreach ($required_check_values as $val) {
+                            if ($val === "" || $val === null) {
+                                $complete = false;
+                                break;
+                            }
+                        }
+
+                        // Output completeness cell
+                        if ($complete) {
+                            echo "<td><span style='color:green;font-weight:bold;'>COMPLETE</span></td>";
+                        } else {
+                            echo "<td><span style='color:red;font-weight:bold;'>INCOMPLETE</span></td>";
+                        }
+                        /* ------------------ END COMPLETENESS CHECK ------------------ */
+
                         echo '</tr>';
                     }
                 }

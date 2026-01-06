@@ -80,7 +80,7 @@ require_once __DIR__ . '/_common.php';
 	//     WOMAN TESTS
 	// ============================
 	function loadWomanTests(patient_id, date) {
-		const url = `/hie/medisoft/app/api/anc/get_woman_lab_exams.php?patient_id=${patient_id}&date=${date}`;
+		const url = base_url + `../app/api/anc/get_woman_lab_exams.php?patient_id=${patient_id}&date=${date}`;
 
 		fetch(url)
 			.then(r => r.json())
@@ -155,7 +155,7 @@ require_once __DIR__ . '/_common.php';
 
 	function loadPartnerTests(partner_id, date) {
 		// Removed checkbox logic entirely ↓↓↓
-		const url = `/hie/medisoft/app/api/anc/get_partner_lab_exams.php?partner_id=${partner_id}&date=${date}`;
+		const url = base_url + `../app/api/anc/get_partner_lab_exams.php?partner_id=${partner_id}&date=${date}`;
 
 		fetch(url)
 			.then(r => r.json())
@@ -182,7 +182,7 @@ require_once __DIR__ . '/_common.php';
 
 		// NORMAL ROWS
 		normalRows.forEach((r, i) => {
-tbody.innerHTML += `
+			tbody.innerHTML += `
     <tr>
         <td>${i + 1}</td>
         <td>${r.act_code}</td>
@@ -205,7 +205,7 @@ tbody.innerHTML += `
             </tr>
         `;
 
-tbody.innerHTML += `
+			tbody.innerHTML += `
     <tr>
         <td>${normalRows.length + 1}</td>
         <td>${rapid168.act_code}</td>

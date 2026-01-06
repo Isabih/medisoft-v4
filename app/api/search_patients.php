@@ -1,6 +1,9 @@
 <?php
 require_once  __DIR__ . '/../../link2.php';
 
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
 header('Content-Type: application/json');
 
 if ($_SERVER["REQUEST_METHOD"] === "GET") {

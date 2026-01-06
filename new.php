@@ -335,9 +335,6 @@ $service1 = '';
          $complain .= " - " . strtoupper(htmlspecialchars($row['plainte'])) . "<br>";
         }
 
-        // Now echo it inside your table cell:
-        echo "<td>$plaint</td>";
-
 
         // Labs & results
         $lab = "";

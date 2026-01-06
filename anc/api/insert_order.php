@@ -44,7 +44,8 @@ try {
         'date' => $date,
         'status' => $status,
         'insured' => $_POST['insured'] ?? 0,
-        'user' => $_SESSION['user_id'] ?? null
+        'user' => $_SESSION['user_id'] ?? null,
+        'insured' => $_POST['insured'] ?? 1,
     ]);
     error_log('Insert order result: ' . json_encode($result));
     echo json_encode($result);

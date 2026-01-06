@@ -1,12 +1,12 @@
-$(document).ready(function(){
-  $("#addPatientBtn").click(function(){
-      $("#patientList").addClass("d-none");  // Hide existing patients
-      $("#addPatientForm").removeClass("d-none");  // Show the form
+$(document).ready(function () {
+  $("#addPatientBtn").click(function () {
+    $("#patientList").addClass("d-none"); // Hide existing patients
+    $("#addPatientForm").removeClass("d-none"); // Show the form
   });
 
-  $("#cancelBtn").click(function(){
-      $("#addPatientForm").addClass("d-none");  // Hide form
-      $("#patientList").removeClass("d-none");  // Show existing patients
+  $("#cancelBtn").click(function () {
+    $("#addPatientForm").addClass("d-none"); // Hide form
+    $("#patientList").removeClass("d-none"); // Show existing patients
   });
 });
 
@@ -50,7 +50,7 @@ $(document).ready(function () {
       $("#ur").hide();
       $("#nidaField").hide();
       $("#nidaField").hide();
-    }else if (selectedValue == "4") {
+    } else if (selectedValue == "4") {
       $("#mmi").show();
       $("#rssb").hide();
       $("#musa").hide();
@@ -62,7 +62,7 @@ $(document).ready(function () {
       $("#ur").hide();
       $("#nidaField").hide();
       $("#nidaField").hide();
-    }else if (selectedValue == "5") {
+    } else if (selectedValue == "5") {
       $("#indigents").show();
       $("#mmi").hide();
       $("#rssb").hide();
@@ -74,7 +74,7 @@ $(document).ready(function () {
       $("#ur").hide();
       $("#nidaField").hide();
       $("#nidaField").hide();
-    }else if (selectedValue == "6") {
+    } else if (selectedValue == "6") {
       $("#prime").show();
       $("#indigents").hide();
       $("#mmi").hide();
@@ -85,7 +85,7 @@ $(document).ready(function () {
       $("#ur").hide();
       $("#nidaField").hide();
       $("#nidaField").hide();
-    }else if (selectedValue == "7") {
+    } else if (selectedValue == "7") {
       $("#ubf").show();
       $("#prime").hide();
       $("#indigents").hide();
@@ -96,7 +96,7 @@ $(document).ready(function () {
       $("#ur").hide();
       $("#nidaField").hide();
       $("#nidaField").hide();
-    }else if (selectedValue == "8") {
+    } else if (selectedValue == "8") {
       $("#eden").show();
       $("#ubf").hide();
       $("#prime").hide();
@@ -108,7 +108,7 @@ $(document).ready(function () {
       $("#ur").hide();
       $("#nidaField").hide();
       $("#nidaField").hide();
-    }else if (selectedValue == "9") {
+    } else if (selectedValue == "9") {
       $("#ur").show();
       $("#eden").hide();
       $("#ubf").hide();
@@ -120,34 +120,42 @@ $(document).ready(function () {
       $("#prive").hide();
       $("#nidaField").hide();
       $("#nidaField").hide();
-    }else {
-      $("#musa,#rssb,#prive,#mmi,#indigents,#prime,#ubf,#eden,#ur, #upidField").hide();
+    } else {
+      $(
+        "#musa,#rssb,#prive,#mmi,#indigents,#prime,#ubf,#eden,#ur, #upidField"
+      ).hide();
     }
   });
 });
 
 // Fetch suggestions as the user types in the document number field
 function fetchClientByAny(query) {
-  let suggestionsClientByNida = document.getElementById("suggestionsClientByNida");
+  let suggestionsClientByNida = document.getElementById(
+    "suggestionsClientByNida"
+  );
   suggestionsClientByNida.innerHTML = "";
   suggestionsClientByNida.style.display = "none";
 
   // Only fetch suggestions if input length is 3 or more
   if (query.length >= 1) {
     $.ajax({
-      url: "http://localhost/medisoft/app/api/get_client_by_any.php",
+      url: base_url + "../app/api/get_client_by_any.php",
       method: "GET",
       data: { any: query },
       dataType: "json",
       success: function (response) {
         console.log("Response received:", response);
         // alert(response.data[0].nida.length);
-        if (response && response.status === "success" && response.data[0].nida.length == 16) {
+        if (
+          response &&
+          response.status === "success" &&
+          response.data[0].nida.length == 16
+        ) {
           suggestionsClientByNida.style.display = "block";
 
-          response.data.forEach(item => {
-            const li = document.createElement('li');
-            li.className = 'list-group-item list-group-item-action';
+          response.data.forEach((item) => {
+            const li = document.createElement("li");
+            li.className = "list-group-item list-group-item-action";
             li.textContent = `${item.client_id}-${item.nida} (${item.beneficiary}) [${item.upid}]`;
             li.onclick = () => selectSuggestionNida(item.client_id);
             suggestionsClientByNida.appendChild(li);
@@ -168,81 +176,93 @@ function fetchClientByAny(query) {
   }
 }
 
+document
+  .getElementById("documentNumberUipd")
+  .addEventListener("blur", function () {
+    let docNumber = this.value.trim();
+    if (!/^\d{6}-\d{4}-\d{4}$/.test(docNumber)) return; // Validate UPI format
 
-document.getElementById('documentNumberUipd').addEventListener('blur', function () {
-  let docNumber = this.value.trim();
-  if (!/^\d{6}-\d{4}-\d{4}$/.test(docNumber)) return; // Validate UPI format
+    fetch(`../app/api/search_upi_from_rhie.php?documentNumberUipd=${docNumber}`)
+      .then((response) => response.json())
+      .then((data) => {
+        let upidInput = document.getElementById("upid");
+        let nidaInput = document.getElementById("nida");
+        let nameInput = document.getElementById("name");
+        let genderInput = document.getElementById("gender");
+        let dobInput = document.getElementById("dob");
 
-  fetch(`app/api/search_upi_from_rhie.php?documentNumberUipd=${docNumber}`)
-    .then(response => response.json())
-    .then(data => {
-      let upidInput = document.getElementById('upid');
-      let nidaInput = document.getElementById('nida');
-      let nameInput = document.getElementById('name');
-      let genderInput = document.getElementById('gender');
-      let dobInput = document.getElementById('dob');
+        if (data.entry && data.entry.length > 0) {
+          let patient = data.entry[0].resource;
 
-      if (data.entry && data.entry.length > 0) {
-        let patient = data.entry[0].resource;
+          let upi =
+            patient.identifier.find((id) => id.system === "UPI")?.value || "";
+          let nid =
+            patient.identifier.find((id) => id.system === "NID")?.value || "";
+          let name = patient.name
+            ? patient.name[0].family + " " + patient.name[0].given[0]
+            : "";
+          let gender = patient.gender || "";
+          let dob = patient.birthDate || "";
 
-        let upi = patient.identifier.find(id => id.system === "UPI")?.value || "";
-        let nid = patient.identifier.find(id => id.system === "NID")?.value || "";
-        let name = patient.name ? patient.name[0].family + " " + patient.name[0].given[0] : "";
-        let gender = patient.gender || "";
-        let dob = patient.birthDate || "";
+          // Assign values to input fields
+          upidInput.value = upi;
+          nidaInput.value = nid;
+          nameInput.value = name;
+          genderInput.value = gender;
+          dobInput.value = dob;
+        } else {
+          upidInput.value = "";
+          nidaInput.value = "";
+          nameInput.value = "";
+          genderInput.value = "";
+          dobInput.value = "";
+        }
+      })
+      .catch((error) => console.error("Error fetching UPI data:", error));
+  });
 
-        // Assign values to input fields
-        upidInput.value = upi;
-        nidaInput.value = nid;
-        nameInput.value = name;
-        genderInput.value = gender;
-        dobInput.value = dob;
-      } else {
-        upidInput.value = "";
-        nidaInput.value = "";
-        nameInput.value = "";
-        genderInput.value = "";
-        dobInput.value = "";
-      }
+document
+  .getElementById("documentNumberNida")
+  .addEventListener("blur", function () {
+    let docNumber = this.value.trim();
+    if (!/^\d{16}$/.test(docNumber)) return; // Validate NID format
+
+    fetch("app/api/search_nid_from_nida.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ documentNumberNida: docNumber }),
     })
-    .catch(error => console.error('Error fetching UPI data:', error));
-});
+      .then((response) => response.json())
+      .then((data) => {
+        let nidaInput = document.getElementById("nida");
+        let nameInput = document.getElementById("name");
+        let genderInput = document.getElementById("gender");
+        let dobInput = document.getElementById("dob");
 
+        if (data.error) {
+          nidaInput.value = "";
+          nameInput.value = "";
+          genderInput.value = "";
+          dobInput.value = "";
+        } else {
+          let nida = docNumber;
+          let name = data.entry
+            ? data.entry[0]?.resource?.name[0]?.family +
+              " " +
+              data.entry[0]?.resource?.name[0]?.given[0]
+            : data.data?.postNames + " " + data.data?.surName;
+          let gender = data.entry
+            ? data.entry[0]?.resource?.gender
+            : data.data?.sex;
+          let dob = data.entry
+            ? data.entry[0]?.resource?.birthDate
+            : data.data?.dateOfBirth;
 
-document.getElementById('documentNumberNida').addEventListener('blur', function () {
-  let docNumber = this.value.trim();
-  if (!/^\d{16}$/.test(docNumber)) return; // Validate NID format
-
-  fetch('app/api/search_nid_from_nida.php', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ documentNumberNida: docNumber })
-  })
-    .then(response => response.json())
-    .then(data => {
-      let nidaInput = document.getElementById('nida');
-      let nameInput = document.getElementById('name');
-      let genderInput = document.getElementById('gender');
-      let dobInput = document.getElementById('dob');
-
-      if (data.error) {
-        nidaInput.value = "";
-        nameInput.value = "";
-        genderInput.value = "";
-        dobInput.value = "";
-      } else {
-        let nida = docNumber;
-        let name = data.entry
-          ? data.entry[0]?.resource?.name[0]?.family + " " + data.entry[0]?.resource?.name[0]?.given[0]
-          : data.data?.postNames + " " + data.data?.surName;
-        let gender = data.entry ? data.entry[0]?.resource?.gender : data.data?.sex;
-        let dob = data.entry ? data.entry[0]?.resource?.birthDate : data.data?.dateOfBirth;
-
-        nidaInput.value = nida || "";
-        nameInput.value = name || "";
-        genderInput.value = gender || "";
-        dobInput.value = dob || "";
-      }
-    })
-    .catch(error => console.error('Error fetching NID data:', error));
-});
+          nidaInput.value = nida || "";
+          nameInput.value = name || "";
+          genderInput.value = gender || "";
+          dobInput.value = dob || "";
+        }
+      })
+      .catch((error) => console.error("Error fetching NID data:", error));
+  });

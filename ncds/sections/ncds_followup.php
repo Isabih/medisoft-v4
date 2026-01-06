@@ -173,47 +173,44 @@
 					<nav>
 						<div class="nav nav-tabs mx-4" id="nav-tab" role="tablist">
 							<?php
-							$diagnoses = getClientsWithDiagnosis($link, $client_id);
+							$diagnoses = getClientsWithDiagnosis($link, $data['client_id']);
 							?>
 
-							<?php foreach ($diagnoses as $diag) : if ($diag === 'Asthma'):?>
-								<button class="nav-link border border-info mr-1 custom-hover" id="nav-asthma-tab"
-									data-bs-toggle="tab" data-bs-target="#nav-asthma" type="button" role="tab"
-									aria-controls="nav-asthma" aria-selected="false"
-									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
-									<?= $diag ?>
-								</button>&nbsp;
-							<?php endif; endforeach; ?>
-							<?php foreach ($diagnoses as $diag) : if ($diag === 'Diabetes'):?>
-
-							<?php //if (in_array('Diabetes', $diagnoses)) : ?>
-								<button class="nav-link border border-info mr-1 custom-hover" id="nav-diabete-tab"
+							<?php if (in_array('Diabetes', $diagnoses)) : ?>
+								<button class="nav-link border border-info mr-1 active custom-hover" id="nav-diabete-tab"
 									data-bs-toggle="tab" data-bs-target="#nav-diabete" type="button" role="tab"
 									aria-controls="nav-diabete" aria-selected="true"
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 									<?= substr('DIABETE', 0, 7); ?>
 								</button>&nbsp;
-							<?php endif; endforeach; ?>
-							<?php foreach ($diagnoses as $diag) : if ($diag === 'Heart Failure'):?>
-							
-							<?php //if (in_array('Heart Failure', $diagnoses)) : ?>
+							<?php endif; ?>
+
+							<?php if (in_array('Asthma', $diagnoses)) : ?>
+								<button class="nav-link border border-info mr-1 custom-hover" id="nav-asthma-tab"
+									data-bs-toggle="tab" data-bs-target="#nav-asthma" type="button" role="tab"
+									aria-controls="nav-asthma" aria-selected="false"
+									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
+									<?= substr('ASTHMA', 0, 8); ?>
+								</button>&nbsp;
+							<?php endif; ?>
+
+							<?php if (in_array('Heart Failure', $diagnoses)) : ?>
 								<button class="nav-link border border-info mr-1" id="nav-heart-failure-tab"
 									data-bs-toggle="tab" data-bs-target="#nav-heart-failure" type="button" role="tab"
 									aria-controls="nav-heart-failure" aria-selected="false"
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 									<?= substr('HEART FAILURE', 0, 13); ?>
 								</button>&nbsp;
-							<?php endif; endforeach; ?>
-							<?php foreach ($diagnoses as $diag) : if ($diag === 'Hypertension'):?>
+							<?php endif; ?>
 
-							<?php //if (in_array('Hypertension', $diagnoses)) : ?>
+							<?php if (in_array('Hypertension', $diagnoses)) : ?>
 								<button class="nav-link border border-info mr-1" id="nav-hypertansion-tab"
 									data-bs-toggle="tab" data-bs-target="#nav-hypertansion" type="button" role="tab"
 									aria-controls="nav-hypertansion" aria-selected="false"
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 									<?= substr('HYPERTANSION', 0, 12); ?>
 								</button>&nbsp;
-							<?php endif; endforeach; ?>
+							<?php endif; ?>
 
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 							<button class="btn btn-secondary m-1"
@@ -239,7 +236,78 @@
 					</div>
 					<div class="tab-pane fade mx-2 m-3" id="nav-asthma" role="tabpanel"
 						aria-labelledby="nav-asthma-tab">
-						<?php include 'asthma-table.php' ?>
+						<table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
+							<tr>
+								<th colspan="18" style="text-align:center;">ASTHMA<?php echo $como = 1; ?></th>
+
+							</tr>
+							<tr style="font-size: small;">
+								<td>Mois 0 <br> Month 0 </td>
+								<td>Mois 1 <br> Month 1 </td>
+								<td>Mois 2 <br> Month 2 </td>
+								<td>Mois 3 <br> Month 3 </td>
+								<td>Mois 4 <br> Month 4 </td>
+								<td>Mois 5 <br> Month 5 </td>
+								<td>Mois 6 <br> Month 6 </td>
+								<td>Mois 7 <br> Month 7 </td>
+								<td>Mois 8 <br> Month 8 </td>
+								<td>Mois 9 <br> Month 9 </td>
+								<td>Mois 10 <br> Month 10 </td>
+								<td>Mois 11 <br> Month 11 </td>
+								<td>Mois 12 <br> Month 12</td>
+							</tr>
+							<tr style="font-size: small;">
+								<td>Asthma classification <br> /TTT</td>
+								<td>Asthma classification <br> /TTT</td>
+								<td>Asthma classification <br> /TTT</td>
+								<td>Asthma classification <br> /TTT</td>
+								<td>Asthma classification <br> /TTT</td>
+								<td>Asthma classification <br> /TTT</td>
+								<td>Asthma classification <br>/TTT</td>
+								<td>Asthma classification <br> /TTT</td>
+								<td>Asthma classification <br> /TTT</td>
+								<td>Asthma classification <br> /TTT</td>
+								<td>Asthma classification <br> /TTT</td>
+								<td>Asthma classification <br> /TTT</td>
+								<td>Asthma classification <br>/TTT</td>
+							</tr>
+							<tr style="font-size: medium;">
+							<tr>
+								<td></td>
+								<?php
+								for ($m = 1; $m <= 12; $m++) {
+									$value = $monthlyVitals17[$m] ?? '';
+									echo "<td>" . (!empty($value) ? htmlspecialchars($value) : '&nbsp;') . "</td>";
+								}
+								?>
+
+							</tr>
+
+							<tr style="font-size: medium;">
+								<td><?= '1AS' ?? 'N/A'; ?> + 3 </td>
+
+								<?php for ($m = 1; $m <= 12; $m++): ?>
+									<td>
+										<?php
+										if (!empty($monthlyTTT[$m]['value_1'])) {
+											$value1 = $monthlyTTT[$m]['value_1'];
+											$items = [];
+
+											if (!empty($value1['group_66_198'])) {
+												$items[] = implode(', ', $value1['group_66_198']);
+											}
+
+											if (!empty($value1['add_plus_3'])) {
+												$items[] = '+3';
+											}
+
+											echo htmlspecialchars(implode(', ', $items));
+										}
+										?>
+									</td>
+								<?php endfor; ?>
+
+						</table>
 					</div>
 					<div class="tab-pane fade mx-2 m-3" id="nav-heart-failure" role="tabpanel"
 						aria-labelledby="nav-heart-failure-tab">
