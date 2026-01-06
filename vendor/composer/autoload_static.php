@@ -14,6 +14,17 @@ class ComposerStaticInit50bb6ca5460f8c2a03867a84c863620d
     );
 
     public static $prefixLengthsPsr4 = array (
+<<<<<<< HEAD
+        's' =>
+        array (
+            'setasign\\Fpdi\\' => 14,
+        ),
+        'Z' =>
+        array (
+            'ZipStream\\' => 10,
+        ),
+        'S' =>
+=======
         's' => 
         array (
             'setasign\\Fpdi\\' => 14,
@@ -23,12 +34,20 @@ class ComposerStaticInit50bb6ca5460f8c2a03867a84c863620d
             'ZipStream\\' => 10,
         ),
         'S' => 
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
         array (
             'Symfony\\Polyfill\\Ctype\\' => 23,
             'Symfony\\Component\\Yaml\\' => 23,
             'Symfony\\Component\\Finder\\' => 25,
+<<<<<<< HEAD
+            'Svg\\' => 4,
+            'Sabberworm\\CSS\\' => 15,
+        ),
+        'P' =>
+=======
         ),
         'P' => 
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
         array (
             'Psr\\SimpleCache\\' => 16,
             'Psr\\Log\\' => 8,
@@ -37,22 +56,45 @@ class ComposerStaticInit50bb6ca5460f8c2a03867a84c863620d
             'PhpParser\\' => 10,
             'PhpOffice\\PhpSpreadsheet\\' => 25,
         ),
+<<<<<<< HEAD
+        'O' =>
+        array (
+            'OpenApi\\' => 8,
+        ),
+        'M' =>
+=======
         'O' => 
         array (
             'OpenApi\\' => 8,
         ),
         'M' => 
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
         array (
             'Mpdf\\PsrLogAwareTrait\\' => 22,
             'Mpdf\\PsrHttpMessageShim\\' => 24,
             'Mpdf\\' => 5,
             'Matrix\\' => 7,
+<<<<<<< HEAD
+            'Masterminds\\' => 12,
+        ),
+        'F' =>
+        array (
+            'FontLib\\' => 8,
+        ),
+        'D' =>
+        array (
+            'Dompdf\\' => 7,
+            'DeepCopy\\' => 9,
+        ),
+        'C' =>
+=======
         ),
         'D' => 
         array (
             'DeepCopy\\' => 9,
         ),
         'C' => 
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
         array (
             'Composer\\Pcre\\' => 14,
             'Complex\\' => 8,
@@ -60,6 +102,102 @@ class ComposerStaticInit50bb6ca5460f8c2a03867a84c863620d
     );
 
     public static $prefixDirsPsr4 = array (
+<<<<<<< HEAD
+        'setasign\\Fpdi\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/setasign/fpdi/src',
+        ),
+        'ZipStream\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/maennchen/zipstream-php/src',
+        ),
+        'Symfony\\Polyfill\\Ctype\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/symfony/polyfill-ctype',
+        ),
+        'Symfony\\Component\\Yaml\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/symfony/yaml',
+        ),
+        'Symfony\\Component\\Finder\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/symfony/finder',
+        ),
+        'Svg\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/dompdf/php-svg-lib/src/Svg',
+        ),
+        'Sabberworm\\CSS\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/sabberworm/php-css-parser/src',
+        ),
+        'Psr\\SimpleCache\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/psr/simple-cache/src',
+        ),
+        'Psr\\Log\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/psr/log/src',
+        ),
+        'Psr\\Http\\Message\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/psr/http-factory/src',
+            1 => __DIR__ . '/..' . '/psr/http-message/src',
+        ),
+        'Psr\\Http\\Client\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/psr/http-client/src',
+        ),
+        'PhpParser\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/nikic/php-parser/lib/PhpParser',
+        ),
+        'PhpOffice\\PhpSpreadsheet\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet',
+        ),
+        'OpenApi\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/zircote/swagger-php/src',
+        ),
+        'Mpdf\\PsrLogAwareTrait\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/mpdf/psr-log-aware-trait/src',
+        ),
+        'Mpdf\\PsrHttpMessageShim\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/mpdf/psr-http-message-shim/src',
+        ),
+        'Mpdf\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/mpdf/mpdf/src',
+        ),
+        'Matrix\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/markbaker/matrix/classes/src',
+        ),
+        'Masterminds\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/masterminds/html5/src',
+        ),
+        'FontLib\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/dompdf/php-font-lib/src/FontLib',
+        ),
+        'Dompdf\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/dompdf/dompdf/src',
+        ),
+        'DeepCopy\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/myclabs/deep-copy/src/DeepCopy',
+        ),
+        'Composer\\Pcre\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/composer/pcre/src',
+        ),
+        'Complex\\' =>
+=======
         'setasign\\Fpdi\\' => 
         array (
             0 => __DIR__ . '/..' . '/setasign/fpdi/src',
@@ -134,6 +272,7 @@ class ComposerStaticInit50bb6ca5460f8c2a03867a84c863620d
             0 => __DIR__ . '/..' . '/composer/pcre/src',
         ),
         'Complex\\' => 
+>>>>>>> febee735744b725ca994111e6d77e85bd7e9d89b
         array (
             0 => __DIR__ . '/..' . '/markbaker/complex/classes/src',
         ),
@@ -141,6 +280,7 @@ class ComposerStaticInit50bb6ca5460f8c2a03867a84c863620d
 
     public static $classMap = array (
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
+        'Dompdf\\Cpdf' => __DIR__ . '/..' . '/dompdf/dompdf/lib/Cpdf.php',
     );
 
     public static function getInitializer(ClassLoader $loader)

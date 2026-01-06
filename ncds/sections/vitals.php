@@ -7,7 +7,7 @@ $date = $_GET['date'] ?? date('Y-m-d');
 if (!$clientId || !$date) {
 	return;
 }
-
+  
 error_log("client_id: $clientId, date: $date");
 
 $apiUrl = BASE_URL . "../app/api/vitals.php?client_id=$clientId&date=$date";
