@@ -1,6 +1,6 @@
 <?php
 header('Content-Type: application/json');
-require_once __DIR__ . '/../../link2.php';
+require_once __DIR__ . '/../../link.php';
 
 session_start();
 
@@ -18,49 +18,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     
     try {
-        $database = new Database();
-        $pdo = $database->connect();
-        
-        // Begin transaction
-        $pdo->beginTransaction();
-        
-        // 1. Record the transfer reason
-        $stmt = $pdo->prepare("INSERT INTO internal_transfers (client_id, from_service_id, to_service_id, transfer_date, transfer_reason, transferred_by, created_at) VALUES (?, ?, ?, ?, ?, ?, NOW())");
-        $stmt->execute([$client_id, $from_service_id, $to_service_id, $transfer_date, $reason, $user_id]);
-        
-        // 2. Check if patient already has this service today
-        $stmt = $pdo->prepare("SELECT COUNT(*) FROM clientts WHERE client_id = ? AND service_id = ? AND date = ?");
-        $stmt->execute([$client_id, $to_service_id, $transfer_date]);
-        $exists = $stmt->fetchColumn();
+        // Check if patient already has this service today
+        $stmt = $mysqli->prepare("SELECT COUNT(*) FROM clientts WHERE client_id = ? AND service_id = ? AND date = ?");
+        $stmt->bind_param("sis", $client_id, $to_service_id, $transfer_date);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $exists = $result->fetch_row()[0];
         
         if ($exists == 0) {
-            // 3. Get next token number for this patient on this date
-            $stmt = $pdo->prepare("SELECT COUNT(*) FROM clientts WHERE client_id = ? AND date = ?");
-            $stmt->execute([$client_id, $transfer_date]);
-            $token = $stmt->fetchColumn() + 1;
+            // Get next token number for this patient on this date
+            $stmt = $mysqli->prepare("SELECT COUNT(*) FROM clientts WHERE client_id = ? AND date = ?");
+            $stmt->bind_param("ss", $client_id, $transfer_date);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $token = $result->fetch_row()[0] + 1;
             
-            // 4. Add patient to new service
-            $stmt = $pdo->prepare("INSERT INTO clientts (client_id, service_id, date, token, time, user_id) VALUES (?, ?, ?, ?, NOW(), ?)");
-            $stmt->execute([$client_id, $to_service_id, $transfer_date, $token, $user_id]);
+            // Add patient to new service
+            $stmt = $mysqli->prepare("INSERT INTO clientts (client_id, service_id, date, token, time, user_id) VALUES (?, ?, ?, ?, NOW(), ?)");
+            $stmt->bind_param("sisii", $client_id, $to_service_id, $transfer_date, $token, $user_id);
+            $stmt->execute();
         }
         
-        // Commit transaction
-        $pdo->commit();
+        // Store transfer reason in internal_transfers table
+        $stmt = $mysqli->prepare("INSERT INTO internal_transfers (client_id, from_service_id, to_service_id, transfer_date, transfer_reason, transferred_by) VALUES (?, ?, ?, ?, ?, ?)");
+        $stmt->bind_param("siissi", $client_id, $from_service_id, $to_service_id, $transfer_date, $reason, $user_id);
+        $stmt->execute();
         
         echo json_encode([
             'status' => 'success', 
-            'message' => 'Patient transferred successfully',
-            'redirect_url' => "../consultation/consultation.php?service={$to_service_id}&client_id={$client_id}&date={$transfer_date}"
+            'message' => 'Patient transferred successfully'
         ]);
         
     } catch (Exception $e) {
-        // Rollback transaction on error
-        if ($pdo->inTransaction()) {
-            $pdo->rollback();
-        }
         echo json_encode(['status' => 'error', 'message' => 'Transfer failed: ' . $e->getMessage()]);
     }
 } else {
     echo json_encode(['status' => 'error', 'message' => 'Invalid request method']);
 }
+
+$mysqli->close();
 ?>

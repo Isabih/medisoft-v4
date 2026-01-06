@@ -57,6 +57,7 @@ if ($client['age_group'] == 'White') {
             case 11:
             case 13:
             case 15:
+            case 18:
                 redirectIfNotSame("../opd/opd-adult.php?service=$service&client_id=$code&date=$date", $currentFile);
                 break;
             case 10:
@@ -73,6 +74,7 @@ if ($client['age_group'] == 'White') {
             case 11:
             case 13:
             case 15:
+            case 18:
                 redirectIfNotSame("../opd/opd-adult.php?service=$service", $currentFile);
                 break;
             case 10:
@@ -148,6 +150,30 @@ include __DIR__ . '/php/fun-opd.php';
                                     $date_opd = $date;
                                     $period = date('F-Y', strtotime($date));
                                     echo ', <div class="mt-1">Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )</div>';
+                                    
+                                    // Display transfer info if service is 18
+                                    if ($service == 18 && !empty($code)) {
+                                        $db = new Database();
+                                        $pdo = $db->connect();
+                                        if ($pdo) {
+                                            $transfer_query = "SELECT it.transfer_reason, s.service as from_service 
+                                                              FROM internal_transfers it 
+                                                              LEFT JOIN services s ON it.from_service_id = s.id 
+                                                              WHERE it.client_id = ? AND it.to_service_id = 18 
+                                                              ORDER BY it.created_at DESC LIMIT 1";
+                                            $stmt = $pdo->prepare($transfer_query);
+                                            $stmt->execute([$code]);
+                                            $transfer_row = $stmt->fetch(PDO::FETCH_ASSOC);
+                                            
+                                            if ($transfer_row) {
+                                                echo '<div class="mt-2 p-2 bg-warning rounded">';
+                                                echo '<strong>Transfer Information:</strong><br>';
+                                                echo 'From Service: ' . htmlspecialchars($transfer_row['from_service'] ?? 'Unknown') . '<br>';
+                                                echo 'Reason: ' . htmlspecialchars($transfer_row['transfer_reason']);
+                                                echo '</div>';
+                                            }
+                                        }
+                                    }
 
                                     ?>
                                 </div>
