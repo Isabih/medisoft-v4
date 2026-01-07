@@ -425,9 +425,7 @@ include __DIR__ . '/php/fun-opd.php';
                                                     if (response.status === 'success') {
                                                         alert('Patient transferred successfully!');
                                                         $('#internalOrientationModal').modal('hide');
-                                                        // Redirect to service 18
-                                                        const redirectUrl = `../consultation/consultation.php?service=18&client_id=<?= $code ?>&date=<?= $date ?>`;
-                                                        window.location.href = redirectUrl;
+                                                        location.reload();
                                                     } else {
                                                         alert('Transfer failed: ' + response.message);
                                                     }
