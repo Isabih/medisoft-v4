@@ -54,9 +54,9 @@
             const due = Number.isFinite(dueFromSummary) ? dueFromSummary : 0;
 
             if (due <= 0) {
-                setState('Patient has no outstanding debt', 'bg-success');
+                setState('Umurwayi nta mwenda afite', 'bg-success');
             } else {
-                setState('Outstanding debt: ' + due.toLocaleString() + ' FRW', 'bg-danger');
+                setState('Umwenda utarishyurwa: ' + due.toLocaleString() + ' FRW', 'bg-danger');
             }
         })
         .catch((err) => {
