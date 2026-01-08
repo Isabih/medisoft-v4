@@ -87,7 +87,6 @@ if (isset($_POST['completed'])) {
       else if ($service == 18)
         $redirect = "../../opd/opd-adult.php?service=18&client_id=$client_id&date=$date";
 
-
       header("Location: $redirect&client_id=$client_id&date=$date&completed=0");
       exit();
     }
