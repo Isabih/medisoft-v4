@@ -1,7 +1,4 @@
 <?php
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
-
 // rhie/api/view_upid_data.php
 header('Content-Type: application/json');
 

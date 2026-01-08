@@ -145,9 +145,54 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
             </form>
           </div>
 
-          <div class="col-12 col-md-3 col-lg-3"></div>
-        </div>
-      </div>
+          <div class="col-12 col-md-12 col-lg-12">
+            <ul class="nav nav-tabs my-2" id="patientTabs" role="tablist">
+
+              <li class="nav-item">
+                <a class="nav-link text-primary border border-primary mx-1 bg-light" id="add-patient-tab" data-bs-toggle="tab"
+                  href="#addPatient" role="tab" aria-controls="addPatient" aria-selected="false">
+                  Add New Patient
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link active text-primary border border-primary mx-1 bg-light" id="existing-tab" data-bs-toggle="tab"
+                  href="#existing" role="tab" aria-controls="existing" aria-selected="true">
+                  Existing
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link text-primary border border-primary mx-1 bg-light" id="new-service-tab" data-bs-toggle="tab"
+                  href="#newService" role="tab" aria-controls="newService" aria-selected="false">
+                  Get New Service
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link text-primary border border-primary mx-1 bg-light" id="ncds-tab" data-bs-toggle="tab" href="#ncds" role="tab"
+                  aria-controls="ncds" aria-selected="false">
+                  NCDS Patients
+                </a>
+              </li>
+              <!-- ANC PATIENTS -->
+              <li class="nav-item">
+                <a class="nav-link text-primary border border-primary mx-1 bg-light" id="anc-tab" data-bs-toggle="tab" href="#anc" role="tab"
+                  aria-controls="anc" aria-selected="false">
+                  ANC Patients
+                </a>
+              </li>
+              <!-- Triage Tab -->
+              <li class="nav-item">
+                <a class="nav-link text-primary border border-primary mx-1 bg-light" id="triage-tab" data-bs-toggle="tab" href="#triage"
+                  role="tab" aria-controls="triage" aria-selected="false">
+                  Triage
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link text-primary border border-primary mx-1 bg-light" id="tp-nida-tab" data-bs-toggle="tab" href="#tpNida"
+                  role="tab" aria-controls="tpNida" aria-selected="false">
+                  Update UPID
+                </a>
+            </ul>
+            <div class="tab-content w-100 p-2 bg-light border border-secondary m-1 rounded" id="patientTabContent">
 
               <!-- Add New Patient  onmousemove="compareInputs()" -->
               <div class="tab-pane fade show active " id="addPatient" role="tabpanel" aria-labelledby="add-patient-tab">
@@ -156,31 +201,31 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
                 </div>
               </div>
 
-            <div class="tab-pane fade" id="newService">
-              <div class="p-3">
-                <h5>New Service</h5>
-                <div class="row mt-3" id="newServicePatientList"><?php include __DIR__ . '/app/views/new_service.php'; ?></div>
+              <!-- Existing Patients -->
+              <div class="tab-pane fade" id="existing" role="tabpanel" aria-labelledby="existing-tab">
+                <div class="col-12" id="existingPatientList">
+                  <?php include __DIR__ . '/app/views/list_patients.php'; ?>
+                </div>
               </div>
-            </div>
 
-            <div class="tab-pane fade" id="ncds">
-              <div class="p-3">
-                <h5>NCDS Patients</h5>
-                <div class="row mt-3" id="ncdsPatientList"><?php include __DIR__ . '/app/views/ncds_patients.php'; ?></div>
+              <!-- New Service -->
+              <div class="tab-pane fade" id="newService" role="tabpanel" aria-labelledby="new-service-tab">
+                <div class="p-3">
+                  <h5>New Service</h5>
+                  <div class="col-12" id="newServicePatientList">
+                    <?php include __DIR__ . '/app/views/new_service.php'; ?>
+                  </div>
+                </div>
               </div>
-            </div>
 
-            <div class="tab-pane fade" id="triage">
-              <div class="p-3">
-                <h5>Triage</h5>
-                <div class="row mt-3" id="triageContent"><?php include __DIR__ . '/app/views/triage.php'; ?></div>
-              </div>
-            </div>
-
-            <div class="tab-pane fade" id="tpNida">
-              <div class="p-3">
-                <h5>Update UPID for TP-NIDA Patients</h5>
-                <div class="row mt-3" id="tpNidaContent"><?php include __DIR__ . '/kosora/update-existing_patient.php'; ?></div>
+              <!-- NCDS Patients -->
+              <div class="tab-pane fade" id="ncds" role="tabpanel" aria-labelledby="ncds-tab">
+                <div class="p-3">
+                  <h5>NCDS Patients</h5>
+                  <div class="col-12" id="ncdsPatientList">
+                    <?php include __DIR__ . '/app/views/ncds_patients.php'; ?>
+                  </div>
+                </div>
               </div>
             </div>
 

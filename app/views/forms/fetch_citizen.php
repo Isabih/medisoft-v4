@@ -45,14 +45,14 @@ if ($documentType === 'UPI') {
     exit;
   }
 
-  $url = 'https://devhie.moh.gov.rw:5000/clientregistry/Patient?identifier=' . urlencode($upi);
+  $url = 'https://197.243.24.138:5001/clientregistry/Patient?identifier=' . urlencode($upi);
 
   $ch = curl_init($url);
 
   curl_setopt_array($ch, [
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_HTTPHEADER => [
-      'Authorization: Basic ' . base64_encode('MRS_MEDISOFT:Medisoft@hie2025'),
+      'Authorization: Basic ' . base64_encode('medisoft:medisoft@hie2024'),
       'Accept: application/json'
     ],
     CURLOPT_CONNECTTIMEOUT => 3,
@@ -98,14 +98,14 @@ $payload = json_encode([
   'fosaid'         => $fosaid
 ]);
 
-$ch = curl_init('https://devhie.moh.gov.rw:5000/api/v1/citizens/getCitizen');
+$ch = curl_init('http://197.243.24.138:5001/api/v1/citizens/getCitizen');
 
 curl_setopt_array($ch, [
   CURLOPT_RETURNTRANSFER    => true,
   CURLOPT_POST              => true,
   CURLOPT_POSTFIELDS        => $payload,
   CURLOPT_HTTPHEADER        => [
-    'Authorization: Basic ' . base64_encode('MRS_MEDISOFT:Medisoft@hie2025'),
+    'Authorization: Basic ' . base64_encode('medisoft:medisoft@hie2024'),
     'Content-Type: application/json'
   ],
 

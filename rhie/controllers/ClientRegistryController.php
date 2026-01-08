@@ -11,199 +11,78 @@ class ClientRegistryController
   public function __construct($model, $config)
   {
     $this->model = $model;
-    $this->hie_url = $config['url']; // http://197.243.24.138:5001
+    $this->hie_url = $config['url'];
     $this->hie_username = $config['username'];
     $this->hie_password = $config['password'];
   }
 
-  /**
-   * Main entry point
-   */
   public function processClient($clientID)
   {
     $upids = $this->model->getUpidsByClient($clientID);
-
     if (empty($upids)) {
-      echo json_encode([
-        "success" => false,
-        "message" => "No UPIDs found for client ID: $clientID",
-        "log" => []
-      ], JSON_PRETTY_PRINT);
+      echo json_encode(["message" => "No UPIDs found for client ID: $clientID"]);
       return;
     }
 
-    $log = [];
+    $log = "";
 
     foreach ($upids as $upid) {
-
-      $entry = [
-        "client_id" => $clientID,
-        "upid" => $upid,
-        "steps" => []
-      ];
-
-      // --------------------------------------------------
-      // STEP 1: Fetch local data
-      // --------------------------------------------------
       $data = $this->getClientDataFromAPI($upid);
 
       if (!$data) {
-        $entry['steps'][] = [
-          "step" => "fetch_local_data",
-          "success" => false,
-          "message" => "No local data found BASE_URL: " . BASE_URL
-        ];
-        $this->model->updateUpidStatus($upid, 3);
-        $log[] = $entry;
+        $log .= "No data for UPID: $upid\n";
         continue;
       }
 
-      $entry['steps'][] = [
-        "step" => "fetch_local_data",
-        "success" => true,
-        "data" => $data
+      $provinceNames = [
+        1 => 'Eastern Province',
+        2 => 'Kigali Province',
+        3 => 'Northern Province',
+        4 => 'Southern Province',
+        5 => 'Western Province'
       ];
 
-      // --------------------------------------------------
-      // STEP 2: Build FHIR Patient payload
-      // --------------------------------------------------
-      $patientPayload = $this->buildPatientPayload($data);
+      $province = $provinceNames[$data['state_id']] ?? '';
+      $gender = ($data['gender'] == '1' || $data['gender'] == 'm') ? 'male' : 'female';
+      $names = explode(' ', trim($data['full_names']));
+      $given = $names[0];
+      $family = count($names) > 1 ? implode(' ', array_slice($names, 1)) : '';
 
-      $entry['steps'][] = [
-        "step" => "build_patient_payload",
-        "payload" => $patientPayload
+      $clientData = [
+        "resourceType" => "Patient",
+        "age" => (int)$data['age'],
+        "name" => [["given" => $given, "family" => $family]],
+        "gender" => $gender,
+        "id" => $data['UPID'],
+        "telecom" => ["system" => "phone", "use" => "mobile", "value" => $data['phone']],
+        "address" => [
+          ["country" => "Rwanda", "state" => $province, "district" => $data['district'], "line" => $data['line'] . "|postal", "type" => "physical"],
+          ["country" => "Rwanda", "state" => $province, "district" => $data['district'], "line" => $data['line'] . "|RESIDENTIAL", "type" => "physical"]
+        ],
+        "identifier" => [
+          ["system" => "NID", "value" => $data['nida']],
+          ["system" => "UPI", "value" => $data['UPID']]
+        ],
+        "birthDate" => $data['birthdate']
       ];
 
-      // --------------------------------------------------
-      // STEP 3: Send to HIE
-      // --------------------------------------------------
-      $result = $this->sendToHIE($patientPayload);
+      $result = $this->sendToHIE($clientData);
 
-      $entry['steps'][] = [
-        "step" => "send_to_hie",
-        "success" => $result['success'],
-        "http_status" => $result['status'] ?? null,
-        "response" => $result['response'] ?? null
-      ];
-
-      // --------------------------------------------------
-      // STEP 4: Update status
-      // --------------------------------------------------
       if ($result['success']) {
         $this->model->updateUpidStatus($upid, 2);
+        $log .= "UPID $upid successfully registered.\n";
       } else {
         $this->model->updateUpidStatus($upid, 3);
+        $log .= "Failed to register UPID $upid: {$result['error']}\n";
       }
-
-      $log[] = $entry;
     }
 
-    echo json_encode([
-      "success" => true,
-      "message" => "Client registry process completed",
-      "log" => $log
-    ], JSON_PRETTY_PRINT);
+    echo json_encode(["message" => "Client registry process completed.", "log" => $log]);
   }
 
-  /**
-   * Build Patient payload EXACTLY as accepted by HIE
-   */
-  private function buildPatientPayload(array $data): array
+  private function getClientDataFromAPI($upid)
   {
-    // Gender normalization
-    $gender = in_array(strtolower($data['gender']), ['m', 'male', '1']) ? 'male' : 'female';
-
-    // Name split
-    $names  = explode(' ', trim($data['full_names']));
-    $given  = $data['last_name'];
-    $family = $data['first_name'];
-
-    // Marital status mapping
-    $maritalMap = [
-      '0' => ['code' => 'S', 'display' => 'Single'],
-      '1' => ['code' => 'M', 'display' => 'Married'],
-      '2' => ['code' => 'W', 'display' => 'Widowed'],
-      '3' => ['code' => 'D', 'display' => 'Divorced'],
-    ];
-
-    $ms = $maritalMap[$data['marital_status']] ?? $maritalMap['0'];
-
-    return [
-      "resourceType" => "Patient",
-
-      // REQUIRED by this registry (non-standard FHIR)
-      "id" => $data['UPID'],
-      // "id" => "602645-3179-7909",
-
-      "identifier" => [
-        [
-          "system" => "UPI",
-          "value"  => $data['UPID']
-        ],
-        [
-          "system" => "NID",
-          "value"  => $data['nida']
-        ]
-      ],
-
-      "active" => true,
-
-      "name" => [
-        [
-          "family" => $family,
-          "given"  => [$given]
-        ]
-      ],
-
-      "gender"     => $gender,
-      "birthDate" => $data['birthdate'],
-      "deceasedBoolean" => true,
-
-      "telecom" => [
-        [
-          "system" => "phone",
-          "value"  => "+25" . $data['phone'],
-          "use"    => "mobile"
-        ]
-      ],
-
-      // ONLY ONE address – exactly as registry expects
-      "address" => [
-        [
-          "type"       => "physical",
-          "country"    => "Rwanda",
-          "state"      => "Kigali",
-          "district"   => $data['district'],
-          "line"       => $data['line'],
-          "city"       => "Kigali",
-          "postalCode" => ""
-        ]
-      ],
-
-      "maritalStatus" => [
-        "coding" => [
-          [
-            "system"  => "http://terminology.hl7.org/CodeSystem/v3-MaritalStatus",
-            "code"    => $ms['code'],
-            "display" => $ms['display']
-          ]
-        ]
-      ],
-
-      // REQUIRED but empty (registry quirk)
-      "extension" => [
-        new stdClass()
-      ]
-    ];
-  }
-
-  /**
-   * Fetch local mapped patient data
-   */
-  private function getClientDataFromAPI(string $upid): ?array
-  {
-    // BASE_URL .
-    $url = "http://localhost/hie/medisoft/rhie/api/view_upid_data.php?upid=" . urlencode($upid);
+    $url =BASE_URL . "rhie/api/view_upid_data.php?upid=" . urlencode($upid);
 
     $ch = curl_init($url);
     curl_setopt_array($ch, [
@@ -215,52 +94,34 @@ class ClientRegistryController
     curl_close($ch);
 
     $decoded = json_decode($response, true);
-
-    if (!$decoded || empty($decoded['success']) || empty($decoded['data'])) {
+    if (!$decoded || !$decoded['success'] || empty($decoded['data'])) {
       return null;
     }
 
     return $decoded['data'];
   }
 
-  /**
-   * Send Patient to HIE Client Registry
-   */
-  private function sendToHIE(array $payload): array
+  private function sendToHIE($data)
   {
-    $ch = curl_init($this->hie_url . "/clientregistry/Patient");
-
+    $ch = curl_init("http://197.243.24.138:5001/clientregistry/Patient");
     curl_setopt_array($ch, [
       CURLOPT_RETURNTRANSFER => true,
       CURLOPT_POST => true,
-      CURLOPT_HTTPHEADER => [
-        'Content-Type: application/fhir+json',
-        'Accept: application/fhir+json'
-      ],
-      CURLOPT_USERPWD => $this->hie_username . ':' . $this->hie_password,
-      CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_SLASHES)
+      CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json'],
+      CURLOPT_USERPWD => "medisoft:medisoft@hie2024",
+      CURLOPT_POSTFIELDS => json_encode($data)
     ]);
 
     $response = curl_exec($ch);
-    $status   = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-
-    if ($response === false) {
-      $error = curl_error($ch);
-      curl_close($ch);
-
-      return [
-        'success' => false,
-        'status' => null,
-        'response' => $error
-      ];
-    }
-
+    $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
 
-    return [
-      'success' => in_array($status, [200, 201]),
-      'status' => $status,
-      'response' => json_decode($response, true) ?? $response
-    ];
+    if ($status == 201) {
+      return ['success' => true];
+    }
+
+    $decoded = json_decode($response, true);
+    $error = $decoded['message'] ?? 'Unknown error';
+    return ['success' => false, 'error' => $error];
   }
 }
