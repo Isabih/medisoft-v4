@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <!-- Favicon icon -->
+  <link rel="shortcut icon" href="../../img/favicon.ico" type="image/x-icon" />
   <title>Health Dashboard</title>
 
   <!-- Bootstrap CSS -->
@@ -11,7 +13,12 @@
 
   <style>
     body {
-      background-color: #f5f7fb;
+      margin: 0;
+      padding: 0;
+      background-image: url('../../img/31.jpg');
+      background-size: cover;
+      background-attachment: fixed;
+      font-family: 'Arial', sans-serif;
     }
 
     .filter-bar {
@@ -68,7 +75,7 @@
 <div class="container-fluid p-4">
 
   <!-- FILTER BAR -->
-  <div class="filter-bar mb-4">
+  <div class="filter-bar mb-4 bg-light">
     <div class="row g-2 align-items-center">
       <div class="col-md-2">
         <select class="form-select">
@@ -105,7 +112,7 @@
   </div>
 
   <!-- STAT CARDS -->
-  <div class="row g-4">
+  <div class="row g-4 bg-light">
 
     <!-- CARD -->
     <div class="col-xl-3 col-md-6">
