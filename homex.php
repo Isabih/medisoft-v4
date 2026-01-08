@@ -171,17 +171,17 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
             </ul>
             <div class="tab-content w-100 p-2 bg-light border border-secondary m-1 rounded" id="patientTabContent">
 
-              <!-- Existing Patients -->
-              <div class="tab-pane fade" id="existing" role="tabpanel" aria-labelledby="existing-tab">
-                <div class="col-12" id="existingPatientList">
-                  <?php include __DIR__ . '/app/views/list_patients.php'; ?>
-                </div>
-              </div>
-
               <!-- Add New Patient  onmousemove="compareInputs()" -->
               <div class="tab-pane fade show active " id="addPatient" role="tabpanel" aria-labelledby="add-patient-tab">
                 <div id="addPatientForm">
                   <?php include __DIR__ . '/app/views/forms/registration.php'; ?>
+                </div>
+              </div>
+
+              <!-- Existing Patients -->
+              <div class="tab-pane fade" id="existing" role="tabpanel" aria-labelledby="existing-tab">
+                <div class="col-12" id="existingPatientList">
+                  <?php include __DIR__ . '/app/views/list_patients.php'; ?>
                 </div>
               </div>
 
