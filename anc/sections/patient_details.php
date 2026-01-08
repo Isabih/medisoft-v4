@@ -365,6 +365,11 @@ $patient_id = get_patient_id();
 			return {
 				religion: val
 			};
+		}, function() {
+			// Success callback - refresh tab protection
+			if (typeof window.refreshTabProtection === 'function') {
+				window.refreshTabProtection();
+			}
 		});
 		loadAncPatientDetails();
 	});

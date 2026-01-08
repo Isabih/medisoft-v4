@@ -1,15 +1,14 @@
 <style>
   .is-invalid {
-  border-color: red !important;
-  background-color: #ffe6e6;
-}
+    border-color: red !important;
+    background-color: #ffe6e6;
+  }
 
-.error-message {
-  color: red;
-  font-size: 0.85em;
-  margin-top: 2px;
-}
-
+  .error-message {
+    color: red;
+    font-size: 0.85em;
+    margin-top: 2px;
+  }
 </style>
 <form id="ncd-form" class="container-fluid">
   <div class="d-flex flex-wrap gap-2">
@@ -63,9 +62,8 @@
 <div id="preview"></div>
 
 <script>
-
   document.querySelectorAll('.live-input').forEach(input => {
-    input.addEventListener('blur', function () {
+    input.addEventListener('blur', function() {
       const client_id = document.getElementById('client_id').value;
       const date = document.getElementById('date').value;
       if (!client_id || this.value.length < 1) return;
@@ -74,12 +72,30 @@
       const value = parseFloat(this.value);
 
       const limits = {
-        oxygene: { min: 50, max: 100 },
-        height: { min: 50, max: 250 },
-        poids: { min: 10, max: 300 },
-        systolic: { min: 80, max: 200 },
-        diastolic: { min: 40, max: 130 },
-        rate: { min: 30, max: 200 }
+        oxygene: {
+          min: 50,
+          max: 100
+        },
+        height: {
+          min: 50,
+          max: 250
+        },
+        poids: {
+          min: 10,
+          max: 300
+        },
+        systolic: {
+          min: 80,
+          max: 200
+        },
+        diastolic: {
+          min: 40,
+          max: 130
+        },
+        rate: {
+          min: 30,
+          max: 200
+        }
       };
 
       // Remove old error message if exists
@@ -89,7 +105,10 @@
       }
 
       if (limits[field]) {
-        const { min, max } = limits[field];
+        const {
+          min,
+          max
+        } = limits[field];
         if (isNaN(value) || value < min || value > max) {
           this.classList.add('is-invalid');
 
@@ -125,7 +144,7 @@
 
 
 
-  document.addEventListener('change', function (event) {
+  document.addEventListener('change', function(event) {
     const target = event.target;
     if (target.matches('input[type="radio"], select')) {
       const client_id = document.getElementById('client_id').value;
@@ -155,13 +174,14 @@
       });
     }
   });
+
   function loadInsertedValues(client_id, date = null) {
-    fetch(base_url + `app/api/fetch_mate.php?client_id=${client_id}&date=${date || ''}`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
+    fetch(base_url + `../app/api/fetch_mate.php?client_id=${client_id}&date=${date || ''}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      })
       .then(res => res.json())
       .then(data => {
         const mappings = {
@@ -239,7 +259,4 @@
       loadInsertedValues(client_id, date);
     }
   });
-
-
-
 </script>

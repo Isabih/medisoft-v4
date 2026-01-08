@@ -22,7 +22,7 @@ function fetchAndDisplayInvoiceData(clientId, date, insurance, categorie) {
   }
 
   // Construct the API URL
-  const apiUrl = base_url +`app/api/make_tot_invoice.php?client_id=${encodeURIComponent(
+  const apiUrl = base_url +`../app/api/make_tot_invoice.php?client_id=${encodeURIComponent(
     clientId
   )}&date=${encodeURIComponent(date)}&insu=${encodeURIComponent(insurance)}`;
 

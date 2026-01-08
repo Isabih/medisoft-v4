@@ -141,7 +141,7 @@ if (isset($_POST['paid'])) {
 				// console.log("🧾 Sending data to API:", formData);
 
 				try {
-					const response = await fetch(`${base_url}app/api/insert_tm_and_receipt.php`, {
+					const response = await fetch(base_url + `../app/api/insert_tm_and_receipt.php`, {
 						method: "POST",
 						headers: {
 							"Content-Type": "application/x-www-form-urlencoded"

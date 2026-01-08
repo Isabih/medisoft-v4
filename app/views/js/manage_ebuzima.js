@@ -136,7 +136,7 @@ function fetchClientByAny(query) {
   // Only fetch suggestions if input length is 3 or more
   if (query.length >= 1) {
     $.ajax({
-      url: base_url +"app/api/get_client_by_any.php",
+      url: base_url + "../app/api/get_client_by_any.php",
       method: "GET",
       data: { any: query },
       dataType: "json",
@@ -177,7 +177,10 @@ document.getElementById("documentNumber").addEventListener("blur", function () {
   let docNumber = this.value.trim();
   if (docNumber.length < 6) return; // Avoid unnecessary API calls for short input
 
-  fetch(base_url + `../app/views/layouts/search_patient.php?documentNumber=${docNumber}`)
+  fetch(
+    base_url +
+      `../app/views/layouts/search_patient.php?documentNumber=${docNumber}`
+  )
     .then((response) => response.json())
     .then((data) => {
       let nidaInput = document.getElementById("nida");

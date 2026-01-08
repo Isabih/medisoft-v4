@@ -12,7 +12,7 @@ function fetchAPIOPDNew($url)
 
 if ($code):
   // echo $code;
-  $response = fetchAPIOPDNew(BASE_URL . "app/api/all_patients.php?anc_code=" . $code);
+  $response = fetchAPIOPDNew(BASE_URL . "../app/api/all_patients.php?anc_code=" . $code);
   $data = json_decode($response, true);
   // echo $response;
   // Check if the response contains an error

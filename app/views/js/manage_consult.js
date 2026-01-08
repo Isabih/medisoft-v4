@@ -1,7 +1,7 @@
 async function fetchConsults(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "consultation";
-  const url = base_url +`app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = base_url +`../app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -15,7 +15,7 @@ async function fetchConsults(query, insu) {
 async function fetchExam(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "laboratoire";
-  const url = base_url +`app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = base_url +`../app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -30,7 +30,7 @@ async function fetchExam(query, insu) {
 async function fetchRapidExam(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "laboratoire";
-  const url = base_url +`app/api/lab_results/get_rapid_exam.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = base_url +`../app/api/lab_results/get_rapid_exam.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -43,7 +43,7 @@ async function fetchRapidExam(query, insu) {
 }
 
 async function fetchDiag(query) {
-  const url = base_url +`app/api/get_diagnostic.php?query=${query}`;
+  const url = base_url +`../app/api/get_diagnostic.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -55,7 +55,7 @@ async function fetchDiag(query) {
   }
 }
 async function fetchSecondDiag(query) {
-  const url = base_url +`app/api/get_diagnostic_sec.php?query=${query}`;
+  const url = base_url +`../app/api/get_diagnostic_sec.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -69,7 +69,7 @@ async function fetchSecondDiag(query) {
 async function fetchConsum(query) {
   // const insu = 2; // Change this dynamically if needed
   const type = "consommable";
-  const url = base_url +`app/api/get_consumable.php?query=${query}`;
+  const url = base_url +`../app/api/get_consumable.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -83,7 +83,7 @@ async function fetchConsum(query) {
 async function fetchConsumDetails(query) {
   // const insu = 2; // Change this dynamically if needed
   const type = "consommable";
-  const url = base_url +`app/api/get_consumable_no_med.php?query=${query}`;
+  const url = base_url +`../app/api/get_consumable_no_med.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -95,7 +95,7 @@ async function fetchConsumDetails(query) {
   }
 }
 async function fetchActsDetails(query, insu) {
-  const url = base_url +`app/api/get_act_not_insured.php?insu=${insu}&query=${query}`;
+  const url = base_url +`../app/api/get_act_not_insured.php?insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -110,7 +110,7 @@ async function fetchActs(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "soins";
   // alert("Fetching acts for type: " + type + ", insurance: " + insu + ", query: " + query);
-  const url = base_url +`app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = base_url +`../app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -124,7 +124,7 @@ async function fetchActs(query, insu) {
 async function fetchHosp(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "hospitalisation";
-  const url = base_url +`app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = base_url +`../app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -138,7 +138,7 @@ async function fetchHosp(query, insu) {
 async function fetchAmb(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "ambulance";
-  const url = base_url +`app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = base_url +`../app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -319,7 +319,7 @@ async function fetchDrugs(query) {
     return;
   }
 
-  const url = base_url +`app/api/get_drug.php?query=${query}`;
+  const url = base_url +`../app/api/get_drug.php?query=${query}`;
 
   try {
     const response = await fetch(url);

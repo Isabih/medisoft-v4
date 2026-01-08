@@ -1,8 +1,8 @@
-<input type="hidden" id="code" value="<?php echo $code; ?>" />
-<input type="hidden" id="date" value="<?php echo $date; ?>" />
-<input type="hidden" id="insu" value="<?php echo $insu; ?>" />
-<input type="hidden" id="percentage" value="<?php echo $perc; ?>" />
-<input type="hidden" id="categorie" value="<?php echo $cat; ?>" />
+<input type="hidden" id="code" value="<?= $code; ?>" />
+<input type="hidden" id="date" value="<?= $date; ?>" />
+<input type="hidden" id="insu" value="<?= $insu; ?>" />
+<input type="hidden" id="percentage" value="<?= $perc; ?>" />
+<input type="hidden" id="categorie" value="<?= $cat; ?>" />
 <?php
 include(__DIR__ . '/../link.php');
 session_start();
@@ -312,176 +312,175 @@ function prive($client_id, $date, $insu, $no, $client_idd, $name, $user, $paid, 
 
 ?>
 <!DOCTYPE html
-    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+	PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>Untitled Document</title>
-    <style>
-    .printme {
-        background-color: #CCC;
-    }
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<title>Untitled Document</title>
+	<style>
+		.printme {
+			background-color: #CCC;
+		}
 
-    .button {
-        border: hidden;
-        display: inline-block;
-        border-radius: 4px;
-        background-color: #096;
-        color: #FFFFFF;
-        text-align: center;
-        font-size: 16px;
-        padding: 10px;
-        width: auto;
-        transition: all 0.5s;
-        cursor: pointer;
-        margin: 2px;
-    }
+		.button {
+			border: hidden;
+			display: inline-block;
+			border-radius: 4px;
+			background-color: #096;
+			color: #FFFFFF;
+			text-align: center;
+			font-size: 16px;
+			padding: 10px;
+			width: auto;
+			transition: all 0.5s;
+			cursor: pointer;
+			margin: 2px;
+		}
 
-    .button span {
-        cursor: pointer;
-        display: inline-block;
-        position: relative;
-        transition: 0.5s;
-    }
+		.button span {
+			cursor: pointer;
+			display: inline-block;
+			position: relative;
+			transition: 0.5s;
+		}
 
-    .button span:after {
-        content: '>>';
-        position: absolute;
-        opacity: 0;
-        top: 0;
-        right: -20px;
-        transition: 0.5s;
-    }
+		.button span:after {
+			content: '>>';
+			position: absolute;
+			opacity: 0;
+			top: 0;
+			right: -20px;
+			transition: 0.5s;
+		}
 
-    .button:hover span {
-        padding-right: 25px;
-    }
+		.button:hover span {
+			padding-right: 25px;
+		}
 
-    .button1 {
+		.button1 {
 
-        border: hidden;
-        display: inline-block;
-        border-radius: 4px;
-        color: #FFFFFF;
-        text-align: center;
-        font-size: 16px;
-        padding: 3px;
-        width: auto;
-        transition: all 0.5s;
-        cursor: pointer;
-        margin: 2px;
-        background-image: url(img/print-button.png);
-        background-repeat: no-repeat;
-    }
+			border: hidden;
+			display: inline-block;
+			border-radius: 4px;
+			color: #FFFFFF;
+			text-align: center;
+			font-size: 16px;
+			padding: 3px;
+			width: auto;
+			transition: all 0.5s;
+			cursor: pointer;
+			margin: 2px;
+			background-image: url(img/print-button.png);
+			background-repeat: no-repeat;
+		}
 
-    .button1 span {
-        cursor: pointer;
-        display: inline-block;
-        position: relative;
-        transition: 0.5s;
-    }
+		.button1 span {
+			cursor: pointer;
+			display: inline-block;
+			position: relative;
+			transition: 0.5s;
+		}
 
-    .button:hover span:after {
-        opacity: 1;
-        right: 0;
-    }
+		.button:hover span:after {
+			opacity: 1;
+			right: 0;
+		}
 
-    .test:hover {
-        background-color: #F4F4F4;
-    }
+		.test:hover {
+			background-color: #F4F4F4;
+		}
 
-    input,
-    select {
-        border: 1px solid #069;
-        height: 17px;
-        padding-left: 30px;
-        font-size: 16px;
-    }
-    </style>
+		input,
+		select {
+			border: 1px solid #069;
+			height: 17px;
+			padding-left: 30px;
+			font-size: 16px;
+		}
+	</style>
 
-    <script>
-    function printDiv(printme) {
-        var printContents = document.getElementById(printme).innerHTML;
-        var originalContents = document.body.innerHTML;
-        document.body.innerHTML = printContents;
-        window.print();
-        document.body.innerHTML = originalContents;
-    }
-    </script>
+	<script>
+		function printDiv(printme) {
+			var printContents = document.getElementById(printme).innerHTML;
+			var originalContents = document.body.innerHTML;
+			document.body.innerHTML = printContents;
+			window.print();
+			document.body.innerHTML = originalContents;
+		}
+	</script>
 </head>
 
 <body>
 
-    <?php
+	<?php
 	if ($paid == 0) {
 
 	?>
-    <div class="printme" id="printMe"
-        style="position: fixed; background-color:#FFF;  overflow: auto; height: 220px; box-shadow:0px 0px  10px 0px;  width: 230px; top: 1px; border:solid 3px #000000; left:10px;">
+		<div class="printme" id="printMe"
+			style="position: fixed; background-color:#FFF;  overflow: auto; height: 220px; box-shadow:0px 0px  10px 0px;  width: 230px; top: 1px; border:solid 3px #000000; left:10px;">
 
-        <?php
+		<?php
 	}
 
 	if ($paid == 1) {
 		?>
-        <div class="printme" id="printMe"
-            style="position: fixed; background-color:#FFF;  overflow: auto; height: 220px; box-shadow:0px 0px  10px 0px;  width: 230px; top: 1px; border:solid 3px #00CC00; left:10px;">
+			<div class="printme" id="printMe"
+				style="position: fixed; background-color:#FFF;  overflow-y: auto; height: 720px; box-shadow:0px 0px  10px 0px;  width: 230px; top: 1px; border:solid 3px #00CC00; left:10px;">
 
-            <?php
+			<?php
 		}
-
 			?>
 
-            <font size="-2" face="Tahoma, Geneva, sans-serif">
-                <center>
-                    <strong>RECEIPT</strong><br />
-                    -------------------------------------<br />
-                    <!-- _________________________<br /> -->
-                    <table class="table table-sm table-borderless mb-1">
-                        <tbody id="orders-body" class=" justify-content-between "></tbody>
-                    </table>
-                    -------------------------------------<br />
+			<font size="-2" face="Tahoma, Geneva, sans-serif">
+				<center>
+					<strong>RECEIPT</strong><br />
+					-------------------------------------<br />
+					<!-- _________________________<br /> -->
+					<table class="table table-sm table-borderless mb-1">
+						<tbody id="orders-body" class=" justify-content-between "></tbody>
+					</table>
+					-------------------------------------<br />
 
-                    <div class="d-flex justify-content-between ">
-                        <span><strong>TOTAL</strong></span>
-                        <span id="total-amount"><strong>0 RWF</strong></span>
-                    </div>
-                    <?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
-                    <div class="d-flex justify-content-between">
-                        <span><strong>Total (insured):</strong></span>
-                        <span id="total-insured"><strong>0 RWF</strong></span>
-                    </div>
-                    <div class="d-flex justify-content-between">
-                        <span><strong>Total (not insured):</strong></span>
-                        <span id="total-not-insured"><strong>0 RWF</strong></span>
-                    </div>
-                    <div class="d-flex justify-content-between">
-                        <span><strong>TM:</strong></span>
-                        <span id="tm-amount"><strong>0 RWF</strong></span>
-                    </div>
-                    <div class="d-flex justify-content-between">
-                        <span><strong>TM-Ambulance:</strong></span>
-                        <span id="tm-ambulance-amount"><strong>0 RWF</strong></span>
-                    </div>
-                    <div class="d-flex justify-content-between h6">
-                        <span><strong>TOTAL DUE:</strong></span>
-                        <span id="tot-due-amount"><strong>0 RWF</strong></span>
-                    </div>
-                    <?php endif; ?>
+					<div class="d-flex justify-content-between ">
+						<span><strong>TOTAL</strong></span>
+						<span id="total-amount"><strong>0 RWF</strong></span>
+					</div>
+					<?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
+						<div class="d-flex justify-content-between">
+							<span><strong>Total (insured):</strong></span>
+							<span id="total-insured"><strong>0 RWF</strong></span>
+						</div>
+						<div class="d-flex justify-content-between">
+							<span><strong>Total (not insured):</strong></span>
+							<span id="total-not-insured"><strong>0 RWF</strong></span>
+						</div>
+						<div class="d-flex justify-content-between">
+							<span><strong>TM:</strong></span>
+							<span id="tm-amount"><strong>0 RWF</strong></span>
+						</div>
+						<div class="d-flex justify-content-between">
+							<span><strong>TM-Ambulance:</strong></span>
+							<span id="tm-ambulance-amount"><strong>0 RWF</strong></span>
+						</div>
+						<div class="d-flex justify-content-between h6">
+							<span><strong>TOTAL DUE:</strong></span>
+							<span id="tot-due-amount"><strong>0 RWF</strong></span>
+						</div>
+					<?php endif; ?>
 
-                    <hr style="border:1px solid #000;" />
-                    Dateeeee: <?php echo date('d/m/Y') . ' @ ' . date('H:i:s'); ?><br />
-                    By: <?php echo $_SESSION['name'] ?? ''; ?><br />
-                </center>
-            </font>
-        </div>
-        <?php
+					<hr style="border:1px solid #000;" />
+					Dateeeee: <?php echo date('d/m/Y') . ' @ ' . date('H:i:s'); ?><br />
+					By: <?php echo $_SESSION['name'] ?? ''; ?><br />
+				</center>
+			</font>
+			</div>
+			<?php
 			if ($paid == 1)
 				mysqli_query($link, "UPDATE orders SET status ='1'  WHERE client_id =$client_id AND date='$date'");
 			?>
 
-        <?php
+			<?php
 			//3£££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££333
 			$user = $_SESSION['name'];
 			$levels = null;
@@ -502,12 +501,12 @@ function prive($client_id, $date, $insu, $no, $client_idd, $name, $user, $paid, 
 			//3££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££
 			if ($paid == 1) {
 			?>
-        <button style="position: absolute; left: 221px; top: 100px;" class="button"
-            onclick="printDiv('printMe')"><span>Print</span></button>
-        <?php
+				<button style="position: absolute; left: 221px; top: 100px;" class="button"
+					onclick="printDiv('printMe')"><span>Print</span></button>
+			<?php
 			}
 			?>
-        <?php
+			<?php
 			//3£££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££333
 			$user = $_SESSION['name'];
 			$query = "SELECT * FROM users WHERE username='$user'";
@@ -526,14 +525,14 @@ function prive($client_id, $date, $insu, $no, $client_idd, $name, $user, $paid, 
 			//3££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££
 			if ($paid == 0 && $total > 0) {
 			?>
-        <form action="bill.php?id=<?php echo $client_id; ?>&date=<?php echo $date; ?>" method="post">
-            <input type="hidden" name="paid" value="1">
-            <button style="position: absolute; left: 247px; top: 3px;" class="button"><span>PAYER</span></button>
-        </form>
-        <?php
+				<form action="bill.php?id=<?= urldecode($client_id); ?>&date=<?= urldecode($date); ?>" method="post">
+					<input type="hidden" name="paid" value="1">
+					<button class="btn btn-warning" style="position: absolute; left: 247px; top: 3px;" class="button"><span>PAYER</span></button>
+				</form>
+			<?php
 			}
 			?>
-        <!-- <a href="fiche_display_client.php?client=<?= $client_id; ?>" style="position: absolute; left: 247px; top: 180px;" class="button" target="_blank"><span>PRINT FICHE DU PATIENT</span></a> -->
+			<!-- <a href="fiche_display_client.php?client=<?= $client_id; ?>" style="position: absolute; left: 247px; top: 180px;" class="button" target="_blank"><span>PRINT FICHE DU PATIENT</span></a> -->
 </body>
 
 </html>

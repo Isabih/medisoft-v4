@@ -81,7 +81,7 @@
       const client_id = document.getElementById('client_id').value;
       const date = document.getElementById('date').value;
       if (!client_id || !date) return;
-      
+
       const field = target.name;
       const value = target.value;
 
@@ -106,7 +106,7 @@
 
   // Function to load inserted values and display them
   function loadInsertedValues(client_id, date = null) {
-    fetch(base_url + `app/api/fetch_cpn.php?client_id=${client_id}&date=${date || ''}`, {
+    fetch(base_url + `../app/api/fetch_cpn.php?client_id=${client_id}&date=${date || ''}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json'
@@ -143,8 +143,8 @@
             const heightInput = document.querySelector('input[name="height"]');
             if (heightInput) {
               heightInput.value = value;
-              heightInput.readOnly = false;  // Unlock the field for editing
-              heightInput.classList.remove('bg-light');  // Optional: remove background color if any
+              heightInput.readOnly = false; // Unlock the field for editing
+              heightInput.classList.remove('bg-light'); // Optional: remove background color if any
             }
           }
 
@@ -162,7 +162,7 @@
             <strong class="me-2">${d.vitael}:</strong>
             <span>${displayValue}</span>
           </div>
-        `; 
+        `;
         });
 
         // Inject preview to DOM
@@ -181,5 +181,4 @@
         }
       });
   }
-
 </script>

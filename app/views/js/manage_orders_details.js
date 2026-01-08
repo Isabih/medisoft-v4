@@ -25,7 +25,7 @@ async function fetchOrders(code, date, insu, cat) {
 
     const response = await fetch(
       base_url +
-        `app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}&cat=${cat}`
+        `../app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}&cat=${cat}`
     );
 
     const result = await response.json();
@@ -139,9 +139,7 @@ $(document).ready(function () {
       return;
     }
     const catPercent = parseFloat(cat) || 0;
-    const apiUrl =
-      base_url +
-      `app/api/make_tot_invoice.php?client_id=${encodeURIComponent(
+    const apiUrl =base_url + `../app/api/make_tot_invoice.php?client_id=${encodeURIComponent(
         clientId
       )}&date=${encodeURIComponent(date)}&insu=${encodeURIComponent(
         insurance
@@ -268,7 +266,7 @@ $(document).ready(function () {
       };
 
       try {
-        const response = await fetch(base_url + "app/api/insert_receipt.php", {
+        const response = await fetch(base_url + "../app/api/insert_receipt.php", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
@@ -314,7 +312,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url + "app/api/order_consults.php",
+      url: base_url + "../app/api/order_consults.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -341,9 +339,7 @@ $(document).ready(function () {
     }
 
     $.ajax({
-      url:
-        base_url +
-        `app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
+      url: base_url + `../app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersConsultTable = $("#ordersConsultTable #consultation-data");
@@ -402,7 +398,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: base_url + "app/api/order_consults.php",
+            url: base_url + "../app/api/order_consults.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -463,7 +459,7 @@ $(document).ready(function () {
     const formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url + "app/api/order_consums.php",
+      url: base_url + "../app/api/order_consums.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -498,7 +494,7 @@ $(document).ready(function () {
     $.ajax({
       url:
         base_url +
-        `app/api/order_exams.php?client_id=${code}&date=${date}&service=${service}`,
+        `../app/api/order_exams.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersExamTable = $("#ordersExamTable #exam-data");
@@ -571,7 +567,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: base_url + "app/api/order_exams.php",
+            url: base_url + "../app/api/order_exams.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -616,7 +612,7 @@ $(document).ready(function () {
     const formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url + "app/api/order_drugs.php",
+      url: base_url + "../app/api/order_drugs.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -642,7 +638,7 @@ $(document).ready(function () {
 
     const url =
       base_url +
-      `app/api/order_drugs.php?client_id=${encodeURIComponent(
+      `../app/api/order_drugs.php?client_id=${encodeURIComponent(
         code
       )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(
         service
@@ -710,7 +706,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: base_url + "app/api/order_drugs.php",
+            url: base_url + "../app/api/order_drugs.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -768,7 +764,7 @@ $(document).ready(function () {
     const formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url + "app/api/order_consums.php",
+      url: base_url + "../app/api/order_consums.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -798,7 +794,7 @@ $(document).ready(function () {
     $.ajax({
       url:
         base_url +
-        `app/api/order_consums.php?client_id=${code}&date=${date}&service=${service}`,
+        `../app/api/order_consums.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         var ordersConsumTable = $("#ordersConsumTable #consumable-data");
@@ -865,7 +861,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: base_url + "app/api/order_consums.php",
+            url: base_url + "../app/api/order_consums.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -1396,7 +1392,7 @@ $(document).ready(function () {
 
             try {
               const response = await fetch(
-                base_url + "app/api/insert_receipt.php",
+                base_url + "../app/api/insert_receipt.php",
                 {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
@@ -1455,7 +1451,7 @@ $(document).ready(function () {
             try {
               const tmResponse = await fetch(
                 base_url +
-                  `app/api/make_receipt.php?client_id=${client_id}&date=${receipt_date}&insu=${insu}&cat=${cat}`
+                  `../app/api/make_receipt.php?client_id=${client_id}&date=${receipt_date}&insu=${insu}&cat=${cat}`
               );
               const tmData = await tmResponse.json();
 
@@ -1479,7 +1475,7 @@ $(document).ready(function () {
                   };
 
                   const insertResp = await fetch(
-                    base_url + "app/api/insert_tm_other_insurance.php",
+                    base_url + "../app/api/insert_tm_other_insurance.php",
                     {
                       method: "POST",
                       headers: { "Content-Type": "application/json" },
@@ -1554,7 +1550,7 @@ $(document).ready(function () {
 
       const formData = new URLSearchParams(data).toString();
 
-      const response = await fetch(base_url + "app/api/toggle_tm.php", {
+      const response = await fetch(base_url + "../app/api/toggle_tm.php", {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
@@ -1610,7 +1606,7 @@ $(document).ready(function () {
     });
 
     const res = await fetch(
-      base_url + `app/api/check_tm_status.php?${params.toString()}`
+      base_url + `../app/api/check_tm_status.php?${params.toString()}`
     );
     const json = await res.json();
 

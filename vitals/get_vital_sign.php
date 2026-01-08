@@ -15,7 +15,7 @@ if (!$clientId) {
     exit;
 }
 
-$db = (new Database())->connect();
+$db = (new OnlineDatabase())->connect();
 
 /* Check patient existence */
 $sql = "SELECT patient_id, beneficiary, family_name, given_name

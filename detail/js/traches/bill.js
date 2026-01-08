@@ -1,4 +1,3 @@
-
 const urlParams = new URLSearchParams(window.location.search);
 // const clientId = urlParams.get("client_id") || "9643"; // Default to 9643 if not found
 const clientId = urlParams.get("code1"); // Uncomment if you want to use dynamic client ID
@@ -8,7 +7,7 @@ const date = urlParams.get("date"); // Uncomment if you want to use dynamic date
 
 async function fetchOrders() {
   const response = await fetch(
-    `http://localhost/medisoft/app/api/make_receipt.php?client_id=${clientId}&date=${date}`
+    base_url + `../app/api/make_receipt.php?client_id=${clientId}&date=${date}`
   );
   const result = await response.json();
   const tableBody = document.querySelector("#orders-body");
