@@ -63,6 +63,18 @@ class PatientController
         }
       }
 
+      /* =============================
+         dapartment affiliation
+      ============================== */
+      if ($post['insurance'] == 'prisoner') {
+        $department_aff = $post['station'] ?? null;
+      }else if ($post['insurance'] == 'musa') {
+        $department_aff = $post['zone'] ?? null;
+      }else {
+        $department_aff = $post['departement'] ?? null;
+      }
+
+
       $data = [
         'insurance_code' => $post['insuranceNumber'] ?? null,
         'insurance_id'   => $percentage ?? null,
@@ -94,7 +106,7 @@ class PatientController
         'serie' => $post['serie'] ?? null,
         'adherent' => $post['adherent'] ?? null,
 
-        'department_aff' => $post['departement'] ?? 'Z',
+        'department_aff' => $department_aff,
         'disability' => (int)($post['disability'] ?? 0),
         'prisoner'  => (int)($post['prisoner'] ?? 0),
 

@@ -205,9 +205,17 @@ class Patient
     $stmt->execute([$insurance]);
     $insurance_id = $stmt->fetchColumn();
 
-    $stmt = $this->db->prepare(
-      "SELECT id FROM insurance_patients WHERE percentage = ? AND insu_id = ?"
-    );
+    if ($insurance == 'musa') {
+      
+      $stmt = $this->db->prepare(
+        "SELECT id FROM insurance_patients WHERE categorie = ? AND insu_id = ?"
+      );
+    }else{
+      $stmt = $this->db->prepare(
+        "SELECT id FROM insurance_patients WHERE percentage = ? AND insu_id = ?"
+      );
+    }
+    
     $stmt->execute([$percentage, $insurance_id]);
     $insurance_patient_id = $stmt->fetchColumn();
 
