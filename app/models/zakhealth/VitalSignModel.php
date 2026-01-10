@@ -11,7 +11,7 @@ class VitalSignModel
     $this->conn = (new DatabasePgsql())->connect();
   }
 
-  /** GET all vital signs */
+  /** GET all vital signs */ 
   public function getAll()
   {
     $sql = "SELECT patient_id,beneficiary FROM vital_sign ORDER BY created_at DESC";
