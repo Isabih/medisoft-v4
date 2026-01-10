@@ -11,7 +11,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
-require_once __DIR__ . '/../../../link2.php';
+// move three levels up to project root where link2.php lives: app/api/opd/reference -> app/api/opd -> app/api -> app -> medisoft (link2.php)
+require_once __DIR__ . '/../../../../link2.php';
 
 try {
     $db = (new Database())->connect();
