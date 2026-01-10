@@ -852,7 +852,8 @@ document.addEventListener("DOMContentLoaded", function () {
       section: document.getElementById("section")?.value || null,
       cell: document.getElementById("cell")?.value || null,
       village: document.getElementById("village")?.value || null,
-      station: document.getElementById("station")?.value || null
+      station: document.getElementById("station")?.value || null,
+      zone: document.getElementById("zone")?.value || null
     };
 
     fetch(base_url + "app/controllers/PatientController.php", {
