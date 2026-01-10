@@ -44,17 +44,17 @@ class PatientController
         }
       }
 
-      if (isset($post['marital_status'])) {
+      if (isset($post['marital'])) {
         $marital_status = null;
-        if (($post['marital_status']) === 'Single' || $post['marital_status'] === '1') {
+        if (($post['marital']) === 'Single' || $post['marital'] === '1') {
           $marital_status = 1;
-        } elseif (($post['marital_status']) === 'Married' || $post['marital_status'] === '2') {
+        } elseif (($post['marital']) === 'Married' || $post['marital'] === '2') {
           $marital_status = 2;
-        } elseif (($post['marital_status']) === 'Divorced' || $post['marital_status'] === '3') {
+        } elseif (($post['marital']) === 'Divorced' || $post['marital'] === '3') {
           $marital_status = 3;
-        } elseif (($post['marital_status']) === 'Separated' || $post['marital_status'] === '4') {
+        } elseif (($post['marital']) === 'Separated' || $post['marital'] === '4') {
           $marital_status = 4;
-        } elseif (($post['marital_status']) === 'Widowed' || $post['marital_status'] === '5') {
+        } elseif (($post['marital']) === 'Widowed' || $post['marital'] === '5') {
           $marital_status = 5;
         }
       }
@@ -74,7 +74,7 @@ class PatientController
         'district' => (int)($post['district'] ?? 1),
         'section'  => (int)($post['section'] ?? 1),
         'sector'   => (int)($post['sector'] ?? 1),
-        'cellule'  => (int)($post['cellule'] ?? 1),
+        'cell'  => (int)($post['cell'] ?? 1),
         'village'  => (int)($post['village'] ?? 1),
 
         'sex' => $sex,

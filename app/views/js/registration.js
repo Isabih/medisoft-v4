@@ -109,6 +109,8 @@ document.addEventListener("DOMContentLoaded", function () {
       document.getElementById("percentageLabel").textContent = "Category";
 
       identifierInput.placeholder = "Enter Head of Household Identifier";
+      // identifierInput is required
+      identifierInput.required = true;
     }
 
     if (insurance.value === "rssb") {
@@ -118,6 +120,8 @@ document.addEventListener("DOMContentLoaded", function () {
       document.getElementById("identifierLabel").textContent = "Card ID";
 
       identifierInput.placeholder = "Enter RSSB Card ID";
+      // identifierInput is required
+      identifierInput.required = true;
     }
 
     const percentageLabel = document.getElementById("percentageLabel");
@@ -835,7 +839,8 @@ document.addEventListener("DOMContentLoaded", function () {
       date: document.getElementById("date")?.value || null,
       district: document.getElementById("district")?.value || null,
       sector: document.getElementById("sector")?.value || null,
-      cellule: document.getElementById("cellule")?.value || null,
+      section: document.getElementById("section")?.value || null,
+      cell: document.getElementById("cell")?.value || null,
       village: document.getElementById("village")?.value || null,
       station: document.getElementById("station")?.value || null
     };
