@@ -95,12 +95,17 @@ if (isset($link)) {
 (function () {
     const form = document.getElementById('orderreferForm');
     const feedback = document.getElementById('reference-feedback');
+    const hospitalSelect = document.getElementById('reference-hospital');
+    const reasonSelect = document.getElementById('reference-reason');
+    const refSummary = document.getElementById('reference-summary');
 
     if (!form) return;
 
-    // Remove any existing submit handlers (e.g., from legacy JS) to avoid duplicate calls
+    // Remove any legacy handler after DOM is ready to prevent double submission.
     if (window.jQuery) {
-        jQuery(form).off('submit');
+        jQuery(function () {
+            jQuery(form).off('submit');
+        });
     }
 
     function buildEndpoint() {
@@ -119,6 +124,14 @@ if (isset($link)) {
 
         const hospitalId = form.reference_hospital_id.value;
         const reasonId = form.reference_reason_id.value;
+
+        // Ensure the hidden ref summary is populated even if change events did not fire
+        if (hospitalSelect && reasonSelect && refSummary && !refSummary.value) {
+            const hospitalText = hospitalSelect.options[hospitalSelect.selectedIndex]?.text || '';
+            const reasonText = reasonSelect.options[reasonSelect.selectedIndex]?.text || '';
+            refSummary.value = (hospitalId && reasonId) ? `${hospitalText} - ${reasonText}` : '';
+        }
+
         const refText = form.ref.value;
 
         if (!hospitalId || !reasonId || !refText) {
@@ -164,11 +177,11 @@ if (isset($link)) {
                 // reset hidden ref summary
                 document.getElementById('reference-summary').value = '';
             } else {
-                feedback.textContent = data.message || 'Failed to save reference.';
+                feedback.textContent = data.message || data.detail || 'Failed to save reference.';
                 feedback.className = 'mt-2 small text-danger';
             }
         } catch (err) {
-            feedback.textContent = 'Error saving reference.';
+            feedback.textContent = 'Error saving reference. Please retry.';
             feedback.className = 'mt-2 small text-danger';
             console.error('Reference submission error:', err);
         }
