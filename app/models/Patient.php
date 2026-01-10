@@ -57,7 +57,7 @@ class Patient
         'district'        => $data['district'],
         'section'         => $data['section'],
         'sector'          => $data['sector'],
-        'cellule'         => $data['cellule'],
+        'cellule'         => $data['cell'],
         'village'         => $data['village'],
         'nida'            => $data['nida'],
         'insurance_code'  => $data['insurance_code'],

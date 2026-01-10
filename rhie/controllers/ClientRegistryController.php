@@ -51,7 +51,7 @@ class ClientRegistryController
         $entry['steps'][] = [
           "step" => "fetch_local_data",
           "success" => false,
-          "message" => "No local data found"
+          "message" => "No local data found BASE_URL: " . BASE_URL
         ];
         $this->model->updateUpidStatus($upid, 3);
         $log[] = $entry;
@@ -203,7 +203,7 @@ class ClientRegistryController
   private function getClientDataFromAPI(string $upid): ?array
   {
     // BASE_URL .
-    $url =  "http://localhost/hie/medisoft/rhie/api/view_upid_data.php?upid=" . urlencode($upid);
+    $url = "http://localhost/hie/medisoft/rhie/api/view_upid_data.php?upid=" . urlencode($upid);
 
     $ch = curl_init($url);
     curl_setopt_array($ch, [
