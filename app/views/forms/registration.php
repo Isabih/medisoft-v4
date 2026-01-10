@@ -36,13 +36,16 @@ require __DIR__ . '/../register/manage_adress.php';
           <!-- Identifier (only for MUSA) -->
           <div class="col-md-4 mb-3 d-none" id="identifierWrapper">
             <label class="form-label" id="identifierLabel"> Identifier </label>
-            <input type="text" id="identifier" name="identifier" class="form-control border border-secondary controlled" placeholder="Enter identifier" required disabled>
+            <input type="text" id="identifier" name="identifier" class="form-control border border-secondary controlled" placeholder="Enter identifier"  disabled>
             <div class="invalid-feedback">Head of Household / Card ID RSSB is required.</div>
           </div>
 
 
           <!-- Hidden scheme -->
           <input type="hidden" id="scheme" value="">
+          <input type="hidden" name="section"    value="<?= htmlspecialchars($sectionFosa); ?>">
+          <input type="hidden" name="user_id"    value="<?= htmlspecialchars($users); ?>">
+          <input type="hidden" name="service_id" value="1">
 
           <!-- Members dropdown -->
           <div class="col-md-4 mb-3 d-none" id="membersWrapper">
