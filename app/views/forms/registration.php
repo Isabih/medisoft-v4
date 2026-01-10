@@ -42,10 +42,13 @@ require __DIR__ . '/../register/manage_adress.php';
 
 
           <!-- Hidden scheme -->
+          <?php 
+            $users          = $users          ?? '';
+            $sectionFosa    = $section['fosaid'] ?? '';
+          ?>
           <input type="hidden" id="scheme" value="">
-          <input type="hidden" name="section"    value="<?= htmlspecialchars($sectionFosa); ?>">
-          <input type="hidden" name="user_id"    value="<?= htmlspecialchars($users); ?>">
-          <input type="hidden" name="service_id" value="1">
+          <input type="hidden" id="section" name="section" value="<?= htmlspecialchars($sectionFosa); ?>">
+          <input type="hidden" id="user_id" name="user_id" value="<?= htmlspecialchars($users); ?>">
 
           <!-- Members dropdown -->
           <div class="col-md-4 mb-3 d-none" id="membersWrapper">
@@ -86,6 +89,15 @@ require __DIR__ . '/../register/manage_adress.php';
             <div class="invalid-feedback">UPID is required.</div>
           </div>
           
+          <!-- ================= CBHI NIDA ================= -->
+          <div class="col-md-3 musa-only d-none">
+            <label for="cbhi_nida" class="form-label">CBHI NIDA</label>
+            <input type="text" id="cbhi_nida" name="cbhi_nida" class="form-control border border-secondary" required disabled  minlength="16" inputmode="numeric" oninput="this.value = this.value.replace(/\D/g, '')" placeholder="16-digit National ID" readonly>
+            <div class="invalid-feedback">
+              NIDA must contain exactly 16 numeric digits.
+            </div>
+          </div>
+
           <!-- ================= DATE ================= -->
           <div class="col-md-3">
             <label class="form-label">Date</label>

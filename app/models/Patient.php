@@ -34,17 +34,16 @@ class Patient
         }
       }
 
-      $sql = "
-        INSERT INTO patients (
+      $sql = "INSERT INTO patients (
           district, section, sector, cellule, village,
-          nida, insurance_code, insurance_id, department_aff,
+          nida, famille, insurance_code, insurance_id, department_aff,
           family_name, given_name, beneficiary, chef,
           marital_status, father_name, mother_name, spouse_name,
           age, sex, tel, num_affiliation, serie, adherent,
           disability, prisoner, created_at, updated_at
         ) VALUES (
           :district, :section, :sector, :cellule, :village,
-          :nida, :insurance_code, :insurance_id, :department_aff,
+          :nida, :cbhi_nida, :insurance_code, :insurance_id, :department_aff,
           :family_name, :given_name, :beneficiary, :chef,
           :marital_status, :father_name, :mother_name, :spouse_name,
           :age, :sex, :tel, :num_affiliation, :serie, :adherent,
@@ -60,6 +59,7 @@ class Patient
         'cellule'         => $data['cell'],
         'village'         => $data['village'],
         'nida'            => $data['nida'],
+        'cbhi_nida'       => $data['cbhi_nida'],
         'insurance_code'  => $data['insurance_code'],
         'insurance_id'    => $data['insurance_id'],
         'department_aff'  => $data['department_aff'],
@@ -105,18 +105,17 @@ class Patient
 
       $this->db->commit();
       return $patient_id;
-    } 
-    catch (Exception $e) {
-  $this->db->rollBack();
+    } catch (Exception $e) {
+      $this->db->rollBack();
 
-  throw new Exception(json_encode([
-    'error' => 'Patient insert failed',
-    'message' => $e->getMessage(),
-    'sql' => $sql,
-    'expected_placeholders' => array_keys($insertData),
-    'provided_keys' => array_keys($data)
-  ]));
-}
+      throw new Exception(json_encode([
+        'error' => 'Patient insert failed',
+        'message' => $e->getMessage(),
+        'sql' => $sql,
+        'expected_placeholders' => array_keys($insertData),
+        'provided_keys' => array_keys($data)
+      ]));
+    }
 
     // catch (Exception $e) {
     //   $this->db->rollBack();
@@ -168,5 +167,26 @@ class Patient
     ]);
 
     return ['success' => true];
+  }
+
+  /* =============================
+    get insurance id
+  ============================== */
+
+  public function getInsuranceId($percentage, $insurance)
+  {
+    $stmt = $this->db->prepare(
+      "SELECT id FROM insurances WHERE insurance = ?"
+    );
+    $stmt->execute([$insurance]);
+    $insurance_id = $stmt->fetchColumn();
+
+    $stmt = $this->db->prepare(
+      "SELECT id FROM insurance_patients WHERE percentage = ? AND insu_id = ?"
+    );
+    $stmt->execute([$percentage, $insurance_id]);
+    $insurance_patient_id = $stmt->fetchColumn();
+
+    return $insurance_patient_id;
   }
 }
