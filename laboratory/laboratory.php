@@ -5,7 +5,6 @@ if (!$_SESSION['valid_user']) {
 	exit;
 }
 include __DIR__ . '/../link_base_url.php';
-
 ?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
@@ -39,8 +38,6 @@ include __DIR__ . '/../link_base_url.php';
 </head>
 
 <body>
-	<?php //include "sections/sidenav.html"; 
-	?>
 	<div class="container-fluid ">
 		<div class="container">
 
@@ -55,25 +52,19 @@ include __DIR__ . '/../link_base_url.php';
 			createHeaderlaboratory('home', $_SESSION['name'], $_SESSION['post']);
 			?>
 			<!-- header section end -->
+
 			<!-- content section -->
 			<div class="row">
 				<div class="col-md-4 col-sm-12 sidebar">
-					<!-- side bar section -->
 					<?php include __DIR__ . '/../lib/section/inservice-labo.php'; ?>
-					<!-- side bar section end -->
+
 					<?php
-					// Define two DateTime objects
 					$dateTime1 = new DateTime('2024-04-22 1:07:55');
 					$dateTime2 = new DateTime();
-
-					// Calculate the difference
 					$difference = $dateTime1->diff($dateTime2);
 
-					// Output the difference
-					// echo $difference->format('%H:%i');
 					if (isset($_POST['submit'])) {
 						$service = $_GET["service"];
-						// $date = date('Y-m-d');
 						$code = $_GET["code"];
 						$date = $_GET["date"];
 						$insu = $_GET["insu"];
@@ -89,7 +80,6 @@ include __DIR__ . '/../link_base_url.php';
 						$pending = $_POST["pending"];
 					} elseif (isset($_POST['date'])) {
 						$service = $_POST["service"];
-						// $date = date('Y-m-d');
 						$code = $_POST["code"];
 						$date = $_POST["date"];
 						$insu = $_POST["insurance"];
@@ -101,41 +91,75 @@ include __DIR__ . '/../link_base_url.php';
 						$pending = 0;
 						$insu = "";
 					}
+
+					/* =======================
+					   ✅ ADDED: SERVER SIDE PAYMENT GATE FOR PRIVE
+					   ======================= */
+					$paidCandidates = [
+						__DIR__ . '/php/manage_pointage.php',
+						__DIR__ . '/../php/manage_pointage.php',
+						__DIR__ . '/../pharmacy/php/manage_pointage.php',
+						__DIR__ . '/../../pharmacy/php/manage_pointage.php',
+						__DIR__ . '/../../../pharmacy/php/manage_pointage.php',
+					];
+
+					foreach ($paidCandidates as $f) {
+						if (file_exists($f)) {
+							require_once $f;
+							break;
+						}
+					}
+
+					if (!function_exists('isPrive')) {
+						function isPrive($insu)
+						{
+							return strtoupper(trim((string)$insu)) === 'PRIVE';
+						}
+					}
+
+					$blockPrive = false;
+					if (!empty($code) && !empty($date) && isPrive($insu)) {
+						if (function_exists('paid')) {
+							$blockPrive = (paid($link, $code, $date) != 0);
+						} else {
+							$blockPrive = true; // secure default
+						}
+					}
 					?>
 				</div>
+
 				<div class="col-md-8 col-sm-12 mainContent">
 					<div class="row">
-						<div class="col-md-12 border border-primary rounded bg-white mt-0"
-							style="height: 570px;overflow:auto;">
+						<div class="col-md-12 border border-primary rounded bg-white mt-0" style="height: 570px;overflow:auto;">
 							<?php
-							// identification($code, $link, $date); // sections manage laboratory
 							require_once __DIR__ . '/sections/patient.php';
 
-							card_laboratory($link, $insu, $code, $date, $service); // sections manage laboratory
-
+							// ✅ If PRIVE not paid, do NOT show results
+							if ($blockPrive) {
+								echo '<div class="p-4">
+										<label class="shadow m-4 p-2 bg-danger rounded">
+											<font size=+2 color=white>Not PAID (return to reception first to pay)</font>
+										</label>
+									  </div>';
+							} else {
+								card_laboratory($link, $insu, $code, $date, $service);
+							}
 							?>
 						</div>
 					</div>
+
 					<div class="col-md-12 bg-info rounded m-1">
 						<div class="row">
 							<div class="col-md-3 m-2 d-flex" id="sms_result">
-								<?php  ?>
-								<form
-									action="?code=<?= $code ?>&service=<?= $service ?>&pending=<?= $pending ?>&insu=<?= $insu ?>"
-									method="post" class="d-flex">
-									<?php
-									discharge($link, $code, $date);
-									?>
-								</form>
-								<form
-									action="?code=<?= $code ?>&service=<?= $service ?>&pending=<?= $pending ?>&insu=<?= $insu ?>&date=<?= $date ?>"
-									method="post" class="d-flex">
-									<?php
-									sending_sms($link, $code, $date)
-									?>
+								<form action="?code=<?= $code ?>&service=<?= $service ?>&pending=<?= $pending ?>&insu=<?= $insu ?>" method="post" class="d-flex">
+									<?php discharge($link, $code, $date); ?>
 								</form>
 
+								<form action="?code=<?= $code ?>&service=<?= $service ?>&pending=<?= $pending ?>&insu=<?= $insu ?>&date=<?= $date ?>" method="post" class="d-flex">
+									<?php sending_sms($link, $code, $date); ?>
+								</form>
 							</div>
+
 							<div class="col-md-2 m-2">
 								<b>Pending</b>:
 								<font color="salmon" size=+1>
@@ -144,8 +168,8 @@ include __DIR__ . '/../link_base_url.php';
 									</span>
 								</font>
 							</div>
-							<?php diag_nurse($link, $code);  // sections manage laboratory 
-							?>
+
+							<?php diag_nurse($link, $code); ?>
 						</div>
 					</div>
 				</div>
@@ -157,122 +181,27 @@ include __DIR__ . '/../link_base_url.php';
 		const searchInput = document.getElementById('searchInput');
 		const tableBody = document.getElementById('tableBody');
 
-		searchInput.addEventListener('input', function() {
-			const searchValue = this.value.toLowerCase();
-
-			// Loop through each row in the table body
-			const rows = tableBody.getElementsByTagName('tr');
-			for (let i = 0; i < rows.length; i++) {
-				const row = rows[i];
-				const cells = row.getElementsByTagName('td');
-
-				// Check if any cell in the row contains the search value
-				let found = false;
-				for (let j = 0; j < cells.length; j++) {
-					const cellValue = cells[j].textContent.toLowerCase();
-					if (cellValue.includes(searchValue)) {
-						found = true;
-						break;
+		if (searchInput && tableBody) {
+			searchInput.addEventListener('input', function() {
+				const searchValue = this.value.toLowerCase();
+				const rows = tableBody.getElementsByTagName('tr');
+				for (let i = 0; i < rows.length; i++) {
+					const row = rows[i];
+					const cells = row.getElementsByTagName('td');
+					let found = false;
+					for (let j = 0; j < cells.length; j++) {
+						const cellValue = cells[j].textContent.toLowerCase();
+						if (cellValue.includes(searchValue)) {
+							found = true;
+							break;
+						}
 					}
+					row.style.display = found ? '' : 'none';
 				}
-
-				// Show or hide the row based on search result
-				if (found) {
-					row.style.display = '';
-				} else {
-					row.style.display = 'none';
-				}
-			}
-		});
+			});
+		}
 	</script>
-	<script>
-		function insertData(i) {
-			var inputResult = document.getElementById("dataResult" + i).value;
-			// var inputComment = document.getElementById("dataComment" + i).value;
-			var inputComment = encodeURIComponent(document.getElementById("dataComment" + i).value);
-			var inputId = document.getElementById("dataId").value;
-			var inputDate = document.getElementById("dataDate").value;
-			var inputAct = document.getElementById("dataAct" + i).value;
-			var inputService = document.getElementById("dataService").value;
-			var inputUser = document.getElementById("dataUser").value;
-			// alert(i + '--' + inputResult + '--' + inputComment + '--' + inputId + '--' + inputDate + '--' + inputAct + '--' + inputUser);
-			var xhr = new XMLHttpRequest();
-			xhr.open("POST", "process.php", true);
-			xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
 
-			xhr.onreadystatechange = function() {
-				if (xhr.readyState == 4 && xhr.status == 200) {
-					// Display the response from the server
-					// document.getElementById("status").innerHTML = xhr.responseText; 
-					// alert(xhr.responseText);
-					refreshInputData(inputId, inputDate, inputAct, i, 'comment_result');
-					refreshSmsresult(inputId, inputDate, inputAct, i, 'msg_result');
-				}
-			};
-			var requestData = "dataResult=" + inputResult + "&dataComment=" + inputComment + "&dataId=" + inputId +
-				"&dataDate=" + inputDate + "&dataAct=" + inputAct + "&dataUser=" + inputUser + "&dataService=" +
-				inputService;
-
-			// Send data to the server
-			xhr.send(requestData);
-		}
-
-		function refreshInputData(id, date, item, i, type) {
-
-			var xhr = new XMLHttpRequest();
-			xhr.open("POST", "php/manage_card_refresh.php", true);
-			xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
-			// alert(id + '~~' +  date + '~~' + item + '~~' + type + '~~' + type);
-
-			xhr.onreadystatechange = function() {
-				if (xhr.readyState == 4 && xhr.status == 200) {
-					document.getElementById("cmt_result" + i).innerHTML = xhr
-						.responseText; // Display the response from the server
-					// console.log(xhr.responseText);
-				}
-			};
-			var requestData = "type=" + type + "&code=" + id + "&date=" + date + "&item=" + item;
-			// Send data to the server
-			xhr.send(requestData);
-		}
-
-		function refreshSmsresult(id, date, item, i, type) {
-
-			var xhr = new XMLHttpRequest();
-			xhr.open("POST", "php/manage_card_refresh.php", true);
-			xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
-			// alert(id + '~~' +  date + '~~' + item + '~~' + type + '~~' + type);
-
-			xhr.onreadystatechange = function() {
-				if (xhr.readyState == 4 && xhr.status == 200) {
-					document.getElementById("sms_result").innerHTML = xhr
-						.responseText; // Display the response from the server
-					// console.log(xhr.responseText);
-				}
-			};
-			var requestData = "type=" + type + "&code=" + id + "&date=" + date + "&item=" + item;
-			// Send data to the server
-			xhr.send(requestData);
-		}
-
-		function nodiag() {
-			alert('No Diagnostics !');
-		}
-
-		function openModal() {
-			document.getElementById('myModal').style.display = 'block';
-		}
-
-		function closeModal() {
-			document.getElementById('myModal').style.display = 'none';
-		}
-
-		window.onclick = function(event) {
-			if (event.target === document.getElementById('myModal')) {
-				closeModal();
-			}
-		};
-	</script>
 	<script type="text/javascript" src="../js/jquery.js"></script>
 	<script type="text/javascript" src="../bootstrap/js/bootstrap.js"></script>
 </body>
