@@ -1,4 +1,3 @@
-<!-- Send reference api -->
 <?php
 // app/api/opd/reference/sendReference.php
 // Endpoint to store patient references into diag_client.
