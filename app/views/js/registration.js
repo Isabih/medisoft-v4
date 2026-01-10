@@ -4,6 +4,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const documentType = document.getElementById("documentType");
   const insurance = document.getElementById("insurance");
   const nida = document.getElementById("nida");
+  const cbhi_nida = document.getElementById("cbhi_nida");
   const upid = document.getElementById("upid");
   const controlled = document.querySelectorAll(".controlled");
   const familyName = document.getElementById("familyName");
@@ -142,12 +143,18 @@ document.addEventListener("DOMContentLoaded", function () {
       insuranceNumber.placeholder = "Num d'affiliation";
     }
 
-    else if (insurance.value === "prive" || insurance.value === "indigent" || insurance.value === "prisoner") {
+    else if (insurance.value === "indigent" || insurance.value === "prisoner") {
       // Fully covered
       percentageLabel.textContent = "Percentage";
       setPercentageOptions([100], 100);
     }
-
+      
+    else if (insurance.value === "prive" ) {
+      // Fully covered
+      percentageLabel.textContent = "Percentage";
+      setPercentageOptions([0], 0);
+    }
+      
     else if (insurance.value !== "") {
       // Other insurances
       percentageLabel.textContent = "Percentage";
@@ -241,7 +248,7 @@ document.addEventListener("DOMContentLoaded", function () {
         NID PRESENT → AUTOFILL + HIE
       ============================== */
     documentType.value = "NID";
-    nida.value = documentNumber;
+    cbhi_nida.value = documentNumber;
     nida.disabled = false;
     upid.disabled = true;
 
@@ -690,6 +697,8 @@ document.addEventListener("DOMContentLoaded", function () {
         console.error(err);
         statusBox.className = "alert alert-danger";
         statusBox.textContent = "Failed to fetch citizen data";
+        nida.value = "";
+        nida.focus();
       });
   }
 
@@ -819,6 +828,7 @@ document.addEventListener("DOMContentLoaded", function () {
       familyName: familyName.value || null,
       givenName: givenName.value || null,
       beneficiary: beneficiary.value || null,
+      cbhi_nida: document.getElementById("cbhi_nida")?.value || null,
       sex: document.getElementById("sex")?.value || null,
       marital: document.getElementById("marital")?.value || null,
       percentage: document.getElementById("percentage")?.value || null,
