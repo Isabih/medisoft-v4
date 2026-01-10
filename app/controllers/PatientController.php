@@ -28,6 +28,8 @@ class PatientController
 
     try {
 
+
+
       /* =============================
          BUILD DATA SAFELY
       ============================== */
@@ -35,6 +37,8 @@ class PatientController
       $json = json_decode($raw, true);
       $post = is_array($json) ? $json : $_POST;
       $age = $post['dob_year'].'-'.$post['dob_month'].'-'.$post['dob_day'] ?? date('Y-m-d');
+      $percentage = $this->patientModel->getInsuranceId( $post['percentage'], $post['insurance']);
+
       if (isset($post['sex'])) {
         $sex = null;
         if (($post['sex']) === 'Male' || $post['sex'] === '1') {
@@ -61,10 +65,11 @@ class PatientController
 
       $data = [
         'insurance_code' => $post['insuranceNumber'] ?? null,
-        'insurance_id'   => (int)($post['percentage'] ?? 1),
+        'insurance_id'   => $percentage ?? null,
 
         'nida' => $post['nida'] ?? null,
         'upid' => $post['upid'] ?? null,
+        'cbhi_nida' => $post['cbhi_nida'] ?? null,
 
         'family_name' => $post['familyName'] ?? null,
         'given_name'  => $post['givenName'] ?? null,
