@@ -148,6 +148,30 @@ require __DIR__ . '/../register/manage_adress.php';
             <input type="text" id="chefHouseholdName" name="chefHouseholdName" class="form-control border border-secondary controlled" readonly disabled>
           </div>
 
+          <!-- ================= Zone ================= -->
+           <div class="col-md-3 musa-only d-none">
+            <label class="form-label">Zone</label>
+            <select id="zone" name="zone" class="form-control border border-secondary controlled flex-fill">
+              <option value="">Select a Zone</option>
+              <option value="Z">Zone</option>
+              <option value="HZ">Hors Zone</option>
+              <option value="HD">Hors District</option>
+            </select>
+          </div>
+
+          <!-- ================= DISABLED / PRISONER (MUSA: checkbox yes/no for both) ================= -->
+           <div class="col-md-3 musa-only d-none">
+            <label class="form-label">Disabled / Prisoner</label>
+            <div class="form-check">
+              <input class="form-check-input controlled border border-secondary" type="checkbox" id="disability" name="disability" value="1" disabled>
+              <label class="form-check-label" for="disability">Disability</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input controlled border border-secondary" type="checkbox" id="prisoner" name="prisoner" value="1" disabled>
+              <label class="form-check-label" for="prisoner">Prisoner</label>
+            </div>
+          </div>
+
           <!-- ================= LOCATION ================= -->
           <?php location(); ?>
 
