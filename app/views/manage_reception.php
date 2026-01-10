@@ -143,10 +143,10 @@
         </form>
     </div>
 
-    <iframe class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-facture" role="tabpanel" aria-labelledby="nav-facture-tab"
-        src="../detail/sections/bill.php?code=<?= urldecode($code) ?>&date=<?= urldecode($date) ?>&insu=<?= $insu ?>&name=<?= urldecode($name) ?>&service=<?= urldecode($service) ?>&cat=<?= urldecode($cat) ?>"
-        style="border: none; width: 44%; height: 720px; top: -2px; overflow-y:scroll;">
-    </iframe>
+    <iframe class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-facture" role="tabpanel"
+        aria-labelledby="nav-facture-tab"
+        src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>&service=<?= $service ?>&cat=<?= $cat ?>"
+        style="border: none; width: 44%; height: 220px; top: -2px; overflow-y:scroll;"></iframe>
 </div>
 <!-- Add this JavaScript -->
 <script>
