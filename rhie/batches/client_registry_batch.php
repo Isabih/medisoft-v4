@@ -38,7 +38,8 @@ $config = [
 
     // Basic auth credentials
     'username' => 'medisoft',
-    'password' => 'medisoft@hie2024'
+    'password' => 'medisoft@hie2024',
+    'local_api_url' => BASE_URL // ← MUST end with /
 ];
 
 // --------------------------------------------------

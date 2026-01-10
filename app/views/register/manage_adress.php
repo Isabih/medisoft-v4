@@ -21,7 +21,7 @@ function location()
   <div class="d-flex m-1">
     <div id="cellWrapper" class="form-group m-1 w-50" style="display:none;">
       <label class="form-label">Cell</label>
-      <select id="cell" class="form-control border border-secondary controlled" name="cellule" required>
+      <select id="cell" class="form-control border border-secondary controlled" name="cell" required>
         <option value="" disabled selected>Select a cell</option>
       </select>
     </div>
