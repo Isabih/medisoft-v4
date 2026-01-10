@@ -169,7 +169,18 @@ if (isset($link)) {
                 body: JSON.stringify(payload)
             });
 
-            const data = await res.json();
+            const rawText = await res.text();
+
+            let data;
+            try {
+                data = JSON.parse(rawText);
+            } catch (jsonErr) {
+                console.error('Reference response not JSON:', rawText);
+                feedback.textContent = `Unexpected response (${res.status}): ${rawText.slice(0, 120)}...`;
+                feedback.className = 'mt-2 small text-danger';
+                return;
+            }
+
             if (data.status === 'success') {
                 feedback.textContent = 'Reference saved successfully.';
                 feedback.className = 'mt-2 small text-success';
@@ -177,8 +188,10 @@ if (isset($link)) {
                 // reset hidden ref summary
                 document.getElementById('reference-summary').value = '';
             } else {
-                feedback.textContent = data.message || data.detail || 'Failed to save reference.';
+                const detail = data.detail ? ` (${data.detail})` : '';
+                feedback.textContent = (data.message || 'Failed to save reference.') + detail;
                 feedback.className = 'mt-2 small text-danger';
+                console.error('Reference save error:', data);
             }
         } catch (err) {
             feedback.textContent = 'Error saving reference. Please retry.';
