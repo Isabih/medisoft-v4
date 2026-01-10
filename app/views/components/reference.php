@@ -63,6 +63,7 @@ if (isset($link)) {
         <input type="hidden" name="online" value="0" readonly>
         <input type="hidden" id="insu" value="<?php echo $insu; ?>" />
         <input type="hidden" name="rhie_status" value="0" readonly>
+        <div class="mt-2 small text-muted" id="reference-feedback"></div>
     </form>
 </div>
 
@@ -89,5 +90,88 @@ if (isset($link)) {
 
     hospitalSelect.addEventListener('change', updateSummary);
     reasonSelect.addEventListener('change', updateSummary);
+})();
+
+(function () {
+    const form = document.getElementById('orderreferForm');
+    const feedback = document.getElementById('reference-feedback');
+
+    if (!form) return;
+
+    // Remove any existing submit handlers (e.g., from legacy JS) to avoid duplicate calls
+    if (window.jQuery) {
+        jQuery(form).off('submit');
+    }
+
+    function buildEndpoint() {
+        if (typeof base_url === 'string' && base_url.length > 0) {
+            return base_url + "../app/api/opd/reference/sendReference.php";
+        }
+        const parts = window.location.pathname.split('/').filter(Boolean);
+        const idx = parts.indexOf('medisoft');
+        if (idx === -1) return null;
+        const base = '/' + parts.slice(0, idx + 1).join('/');
+        return window.location.origin + base + '/app/api/opd/reference/sendReference.php';
+    }
+
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const hospitalId = form.reference_hospital_id.value;
+        const reasonId = form.reference_reason_id.value;
+        const refText = form.ref.value;
+
+        if (!hospitalId || !reasonId || !refText) {
+            feedback.textContent = 'Please select both hospital and reason.';
+            feedback.className = 'mt-2 small text-danger';
+            return;
+        }
+
+        const endpoint = buildEndpoint();
+        if (!endpoint) {
+            feedback.textContent = 'Endpoint not reachable.';
+            feedback.className = 'mt-2 small text-danger';
+            return;
+        }
+
+        const payload = {
+            client_id: form.client_id.value,
+            diag_id: form.diag_id.value || 0,
+            diag_id_sec: form.diag_id_sec.value || 0,
+            date: form.date.value,
+            ref: refText,
+            reference_hospital_id: hospitalId,
+            reference_reason_id: reasonId,
+            user: form.user.value || '',
+            rhie_status: form.rhie_status.value || 0
+        };
+
+        feedback.textContent = 'Saving reference...';
+        feedback.className = 'mt-2 small text-muted';
+
+        try {
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await res.json();
+            if (data.status === 'success') {
+                feedback.textContent = 'Reference saved successfully.';
+                feedback.className = 'mt-2 small text-success';
+                form.reset();
+                // reset hidden ref summary
+                document.getElementById('reference-summary').value = '';
+            } else {
+                feedback.textContent = data.message || 'Failed to save reference.';
+                feedback.className = 'mt-2 small text-danger';
+            }
+        } catch (err) {
+            feedback.textContent = 'Error saving reference.';
+            feedback.className = 'mt-2 small text-danger';
+            console.error('Reference submission error:', err);
+        }
+    });
 })();
 </script>
