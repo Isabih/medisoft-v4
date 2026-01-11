@@ -143,7 +143,7 @@
                 </form>
 
                 <div class="text-center mt-4">
-                    <small>For support, call <b>0788210800</b></small>
+                    <small>For support, call <b>0796602482</b></small>
                 </div>
             </div>
         </div>
