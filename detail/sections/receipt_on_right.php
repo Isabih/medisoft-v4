@@ -1,3 +1,4 @@
+<!-- detail/sections/receipt_on_right.php -->
 <input type="hidden" id="code" value="<?php echo $code; ?>" />
 <input type="hidden" id="date" value="<?php echo $date; ?>" />
 <input type="hidden" id="insu" value="<?php echo $insu; ?>" />

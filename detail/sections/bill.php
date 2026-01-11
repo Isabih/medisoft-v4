@@ -33,12 +33,12 @@ if (isset($_POST['paid'])) {
 	<!-- Hidden Inputs for JS -->
 	<input type="hidden" id="code" value="<?php echo $client_id; ?>" />
 	<input type="hidden" id="date" value="<?php echo $date; ?>" />
-	<input type="text" id="insu" value="<?php echo $insu; ?>" hidden />
-	<input type="text" id="userId" value="<?php echo $user; ?>" hidden />
-	<input type="text" id="service" value="17" hidden />
+	<input type="hidden" id="insu" value="<?php echo $insu; ?>" hidden />
+	<input type="hidden" id="userId" value="<?php echo $user; ?>" hidden />
+	<input type="hidden" id="service" value="17" hidden />
 	<input type="hidden" id="tm_type" value="TM" />
 	<input type="hidden" id="tm_item" value="TM-<?php echo $insu; ?>" />
-	<input type="text" id="categorie" value="<?php echo $cat; ?>" tyle="display: none; position: absolute; left: 247px; top: -23px;" />
+	<input type="hidden" id="categorie" value="<?php echo $cat; ?>" tyle="display: none; position: absolute; left: 247px; top: -23px;" />
 
 	<button id="printBtn" class="payer-btn button" style="display: none; position: absolute; left: 267px; top: 3px;" onclick="printDiv('printMe')">Print</button>
 
@@ -143,7 +143,7 @@ if (isset($_POST['paid'])) {
 				// console.log("🧾 Sending data to API:", formData);
 
 				try {
-					const response = await fetch(`${base_url}app/api/insert_tm_and_receipt.php`, {
+					const response = await fetch(base_url + `../../app/api/insert_tm_and_receipt.php`, {
 						method: "POST",
 						headers: {
 							"Content-Type": "application/x-www-form-urlencoded"
@@ -189,7 +189,7 @@ if (isset($_POST['paid'])) {
 		}
 	</script>
 
-	<script src="../../app/views/js/manage_orders_details.js"></script>
+	<!-- <script src="../app/views/js/manage_orders_details.js"></script> -->
 	<!-- <script src="../../app/views/js/manage_orders.js"></script> -->
 </body>
 
