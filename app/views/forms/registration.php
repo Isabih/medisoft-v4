@@ -157,6 +157,7 @@ require __DIR__ . '/../register/manage_adress.php';
               <option value="HZ">Hors Zone</option>
               <option value="HD">Hors District</option>
             </select>
+            <div class="invalid-feedback">Zone is required.</div>
           </div>
 
           <!-- ================= DISABLED / PRISONER (MUSA: checkbox yes/no for both) ================= -->
