@@ -129,13 +129,13 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
             <ul class="nav nav-tabs my-2" id="patientTabs" role="tablist">
 
               <li class="nav-item">
-                <a class="nav-link text-primary border border-primary mx-1 bg-light" id="add-patient-tab" data-bs-toggle="tab"
+                <a class="nav-link active text-primary border border-primary mx-1 bg-light" id="add-patient-tab" data-bs-toggle="tab"
                   href="#addPatient" role="tab" aria-controls="addPatient" aria-selected="false">
                   Add New Patient
                 </a>
               </li>
               <li class="nav-item">
-                <a class="nav-link active text-primary border border-primary mx-1 bg-light" id="existing-tab" data-bs-toggle="tab"
+                <a class="nav-link text-primary border border-primary mx-1 bg-light" id="existing-tab" data-bs-toggle="tab"
                   href="#existing" role="tab" aria-controls="existing" aria-selected="true">
                   Existing
                 </a>
