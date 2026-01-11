@@ -308,41 +308,43 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
     <div class="tab-pane fade mx-2 m-3" id="nav-diag" role="tabpanel" aria-labelledby="nav-diag-tab">
         <form id="orderDiagForm">
             <?php
-			if ($service == 1 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
-				displayDiagnosticForm($code, $date);
-			elseif ($service == 2 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [8, 9, 20, 2, 3, 11, 12, 5, 18], $date, 'patient_id')):
-				displayDiagnosticForm($code, $date);
-			elseif ($service == 3 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
-				displayDiagnosticForm($code, $date);
-			elseif ($service == 4 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
-				displayDiagnosticForm($code, $date);
-			elseif ($service == 5 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
-				displayDiagnosticForm($code, $date);
-			elseif ($service == 6 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
-				displayDiagnosticForm($code, $date);
-			elseif ($service == 7 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 2, 1, 8], $date, 'patient_id')):
-				displayDiagnosticForm($code, $date);
-			elseif ($service == 8 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
-				displayDiagnosticForm($code, $date);
-			elseif ($service == 9 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
-				displayDiagnosticForm($code, $date);
-			elseif ($service == 10 && getClientPlaint($link, $code, 'ncds', 'vitael_id', [18], $date, 'client_id')):
-				displayDiagnosticForm($code, $date);
-			elseif ($service == 11 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
-				displayDiagnosticForm($code, $date);
-			elseif ($service == 13 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
-				displayDiagnosticForm($code, $date);
-			elseif ($service == 14 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
-				displayDiagnosticForm($code, $date);
-			elseif ($service == 15 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
-				displayDiagnosticForm($code, $date);
-			?>
+            if ($service == 1 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 2 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [8, 9, 20, 2, 3, 11, 12, 5, 18], $date, 'patient_id')):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 3 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 4 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 5 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 6 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 7 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 2, 1, 8], $date, 'patient_id')):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 8 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 9 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 10 && getClientPlaint($link, $code, 'ncds', 'vitael_id', [18], $date, 'client_id')):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 11 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 13 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 14 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 15 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 18 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
+                displayDiagnosticForm($code, $date);
+            ?>
 
             <?php
-			else:
-				echo '<div class="alert alert-danger">' . $date . ' You cannot add diagnostics to this patient. Please check the patient\'s complaints.</div>';
-			endif;
-			?>
+            else:
+                echo '<div class="alert alert-danger">' . $date . ' You cannot add diagnostics to this patient. Please check the patient\'s complaints.</div>';
+            endif;
+            ?>
         </form>
     </div>
     <!-- Medicines -->
@@ -653,20 +655,20 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
 function displayDiagnosticForm($code, $date)
 {
 ?>
-<div class="d-flex">
-    <input class="col-5 form-control border border-success" type="text" id="searchDiag"
-        placeholder="Search diagnostic..." autocomplete="off" onkeyup="fetchDiag(this.value)">
-    <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
-</div>
-<div id="searchResultsDiag" class="suggestions-box"></div>
-<input type="hidden" name="client_id" value="<?= $code ?>">
-<input type="hidden" name="diag_id" id="diagid" readonly>
-<input type="hidden" name="diag_id_sec" value="0" readonly>
-<input type="hidden" name="date" value="<?= $date ?>">
-<input type="hidden" name="ref" value="none" readonly>
-<input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
-<input type="hidden" name="online" value="0" readonly>
-<input type="hidden" name="rhie_status" value="0" readonly>
+    <div class="d-flex">
+        <input class="col-5 form-control border border-success" type="text" id="searchDiag"
+            placeholder="Search diagnostic..." autocomplete="off" onkeyup="fetchDiag(this.value)">
+        <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
+    </div>
+    <div id="searchResultsDiag" class="suggestions-box"></div>
+    <input type="hidden" name="client_id" value="<?= $code ?>">
+    <input type="hidden" name="diag_id" id="diagid" readonly>
+    <input type="hidden" name="diag_id_sec" value="0" readonly>
+    <input type="hidden" name="date" value="<?= $date ?>">
+    <input type="hidden" name="ref" value="none" readonly>
+    <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
+    <input type="hidden" name="online" value="0" readonly>
+    <input type="hidden" name="rhie_status" value="0" readonly>
 <?php
 }
 ?>

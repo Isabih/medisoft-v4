@@ -36,13 +36,19 @@ require __DIR__ . '/../register/manage_adress.php';
           <!-- Identifier (only for MUSA) -->
           <div class="col-md-4 mb-3 d-none" id="identifierWrapper">
             <label class="form-label" id="identifierLabel"> Identifier </label>
-            <input type="text" id="identifier" name="identifier" class="form-control border border-secondary controlled" placeholder="Enter identifier" required disabled>
+            <input type="text" id="identifier" name="identifier" class="form-control border border-secondary controlled" placeholder="Enter identifier"  disabled>
             <div class="invalid-feedback">Head of Household / Card ID RSSB is required.</div>
           </div>
 
 
           <!-- Hidden scheme -->
+          <?php 
+            $users          = $users          ?? '';
+            $sectionFosa    = $section['fosaid'] ?? '';
+          ?>
           <input type="hidden" id="scheme" value="">
+          <input type="hidden" id="section" name="section" value="<?= htmlspecialchars($sectionFosa); ?>">
+          <input type="hidden" id="user_id" name="user_id" value="<?= htmlspecialchars($users); ?>">
 
           <!-- Members dropdown -->
           <div class="col-md-4 mb-3 d-none" id="membersWrapper">
@@ -83,6 +89,15 @@ require __DIR__ . '/../register/manage_adress.php';
             <div class="invalid-feedback">UPID is required.</div>
           </div>
           
+          <!-- ================= CBHI NIDA ================= -->
+          <div class="col-md-3 musa-only d-none">
+            <label for="cbhi_nida" class="form-label">CBHI NIDA</label>
+            <input type="text" id="cbhi_nida" name="cbhi_nida" class="form-control border border-secondary" required disabled  minlength="16" inputmode="numeric" oninput="this.value = this.value.replace(/\D/g, '')" placeholder="16-digit National ID" readonly>
+            <div class="invalid-feedback">
+              NIDA must contain exactly 16 numeric digits.
+            </div>
+          </div>
+
           <!-- ================= DATE ================= -->
           <div class="col-md-3">
             <label class="form-label">Date</label>
@@ -131,6 +146,31 @@ require __DIR__ . '/../register/manage_adress.php';
           <div class="col-md-4 musa-only d-none">
             <label class="form-label">Chef of Household</label>
             <input type="text" id="chefHouseholdName" name="chefHouseholdName" class="form-control border border-secondary controlled" readonly disabled>
+          </div>
+
+          <!-- ================= Zone ================= -->
+           <div class="col-md-3 musa-only d-none">
+            <label class="form-label">Zone</label>
+            <select id="zone" name="zone" class="form-control border border-secondary controlled flex-fill">
+              <option value="">Select a Zone</option>
+              <option value="Z">Zone</option>
+              <option value="HZ">Hors Zone</option>
+              <option value="HD">Hors District</option>
+            </select>
+            <div class="invalid-feedback">Zone is required.</div>
+          </div>
+
+          <!-- ================= DISABLED / PRISONER (MUSA: checkbox yes/no for both) ================= -->
+           <div class="col-md-3 musa-only d-none">
+            <label class="form-label">Disabled / Prisoner</label>
+            <div class="form-check">
+              <input class="form-check-input controlled border border-secondary" type="checkbox" id="disability" name="disability" value="1" disabled>
+              <label class="form-check-label" for="disability">Disability</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input controlled border border-secondary" type="checkbox" id="prisoner" name="prisoner" value="1" disabled>
+              <label class="form-check-label" for="prisoner">Prisoner</label>
+            </div>
           </div>
 
           <!-- ================= LOCATION ================= -->
