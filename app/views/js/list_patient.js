@@ -166,9 +166,7 @@ function displayPatients(patients) {
         </select>
       </td>
       <td>
-        
         <a href='#' class='btn btn-primary btn-sm go-btn h6' data-id='${patient.patient_id}'>OK</a>
-
         <button class="btn btn-warning btn-sm h6" onclick="updatePatient('${patient.patient_id}')">Update</button>
       </td>
     `;
