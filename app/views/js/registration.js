@@ -56,6 +56,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const val = this.value;
     const enable = val !== "";
+    identifierInput.required = false;
 
     controlled.forEach((el) => (el.disabled = !enable));
     saveBtn.disabled = !enable;
@@ -158,7 +159,7 @@ document.addEventListener("DOMContentLoaded", function () {
     else if (insurance.value !== "") {
       // Other insurances
       percentageLabel.textContent = "Percentage";
-      setPercentageOptions([0, 5, 10, 25, 50, 100]);
+      setPercentageOptions([0, 5, 10, 15, 20, 25, 50, 100]);
       insuranceNumber.placeholder = "Card Number";
     }
 
