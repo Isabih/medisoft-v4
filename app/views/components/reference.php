@@ -96,6 +96,7 @@ if (isset($link)) {
 
         const hospitalId = form.reference_hospital_id.value;
         const reasonId = form.reference_reason_id.value;
+        const reasonText = form.reference_reason_id.options[form.reference_reason_id.selectedIndex]?.text || '';
 
         if (!hospitalId || !reasonId) {
             feedback.textContent = 'Please select both hospital and reason.';
@@ -117,6 +118,7 @@ if (isset($link)) {
             date: form.date.value,
             reference_hospital_id: hospitalId,
             reference_reason_id: reasonId,
+            reference_reason_name: reasonText,
             user: form.user.value || '',
             rhie_status: form.rhie_status.value || 0
         };
