@@ -39,17 +39,17 @@ $clientId = input_value($payload ?? [], 'client_id');
 $diagId = input_value($payload ?? [], 'diag_id') ?? 0;
 $diagIdSec = input_value($payload ?? [], 'diag_id_sec') ?? 0;
 $date = input_value($payload ?? [], 'date') ?? date('Y-m-d');
-$refText = input_value($payload ?? [], 'ref') ?? '';
 $referenceHospital = input_value($payload ?? [], 'reference_hospital_id') ?? 0;
 $referenceReason = input_value($payload ?? [], 'reference_reason_id') ?? 0;
+$refText = $referenceReason;
 $user = input_value($payload ?? [], 'user') ?? '';
 $rhieStatus = input_value($payload ?? [], 'rhie_status') ?? 0;
 
-if (!$clientId || !$refText) {
+if (!$clientId || !$referenceReason) {
     http_response_code(400);
     echo json_encode([
         "status" => "error",
-        "message" => "client_id and ref are required"
+        "message" => "client_id and reference_reason_id are required"
     ]);
     exit;
 }
@@ -63,7 +63,6 @@ try {
             date,
             ref,
             reference_hospital,
-            reference_reason,
             user,
             rhie_status,
             time,
@@ -75,7 +74,6 @@ try {
             :date,
             :ref,
             :reference_hospital,
-            :reference_reason,
             :user,
             :rhie_status,
             NOW(),
@@ -90,7 +88,6 @@ try {
         ':date' => $date,
         ':ref' => $refText,
         ':reference_hospital' => $referenceHospital,
-        ':reference_reason' => $referenceReason,
         ':user' => $user,
         ':rhie_status' => $rhieStatus
     ]);
