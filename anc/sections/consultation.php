@@ -142,7 +142,7 @@ $patient_id = get_patient_id();
                         </select>
                     </div>
                     <!-- Specify Medicines (hidden by default) -->
-                    <div class="col-md-6" id="specify_medicines_group" style="display:none;">
+                    <div class="col-md-6 dependent-group" id="specify_medicines_group" style="display:none;">
                         <label class="form-label" id="specify_medicines_label">Specify Medicines</label>
                         <input type="text" name="specify_medicines" id="specify_medicines"
                             class="form-control green-input" <?php if ($discharged === true) echo 'disabled'; ?>>
@@ -186,24 +186,24 @@ $patient_id = get_patient_id();
                     </div>
 
                     <!-- On medication for hypertension -->
-                    <div class="col-md-6" id="hypertension_med_group" style="display:none;">
+                    <div class="col-md-6 dependent-group" id="hypertension_med_group" style="display:none;">
                         <label class="form-label">Are you currently on medication for hypertension? <span
                                 style="color:red;">*</span></label>
                         <select name="hypertension_medication" id="hypertension_medication" class="form-control"
-                            <?php if ($discharged === true) echo 'disabled'; ?> required>
+                            <?php if ($discharged === true) echo 'disabled'; ?>>
                             <?= $yesno ?>
                         </select>
                     </div>
 
 
                     <!-- Specify allergies -->
-                    <div class="col-md-6" id="allergies_specify_group" style="display:none;">
+                    <div class="col-md-6 dependent-group" id="allergies_specify_group" style="display:none;">
                         <label class="form-label" id="allergies_specify_label">Specify allergies</label>
                         <input type="text" name="allergy_spec" id="allergies_specify" class="form-control green-input
                      " <?php if ($discharged === true) echo 'disabled'; ?>>
                     </div>
                     <!-- Specify hypertension medication -->
-                    <div class="col-md-6" id="hypertension_specify_group" style="display:none;">
+                    <div class="col-md-6 dependent-group" id="hypertension_specify_group" style="display:none;">
                         <label class="form-label" id="hypertension_specify_label">Specify medication of
                             hypertension</label>
                         <input type="text" name="hypertension_medication_specify" id="hypertension_medication_specify"
@@ -259,7 +259,7 @@ $patient_id = get_patient_id();
                     </div>
 
                     <!-- Specify heart disease medication -->
-                    <div class="col-md-6" id="heart_disease_med_group" style="display:none;">
+                    <div class="col-md-6 dependent-group" id="heart_disease_med_group" style="display:none;">
                         <label class="form-label" id="heart_disease_med_label">Please specify heart disease
                             medication</label>
                         <input type="text" name="heart_disease_med_specify" id="heart_disease_med_specify"
@@ -748,12 +748,15 @@ $(function() {
         });
 
         $('#diabetes_history').on('change', function() {
-            toggleGroup(
-                $(this).val() === 'Yes',
-                '#diabetes_med_group',
-                '#diabetes_medication'
-            );
+            const show = $(this).val() === 'Yes';
+
+            toggleGroup(show, '#diabetes_med_group', '#diabetes_medication');
+
+            if (!show) {
+                toggleGroup(false, '#diabetes_specify_group', '#diabetes_medication_specify');
+            }
         });
+
 
         $('#diabetes_medication').on('change', function() {
             toggleGroup(
