@@ -1563,9 +1563,19 @@ $(document).ready(function () {
             .toFixed(2)
             .replace(".", ",");
 
+          const hospitalName =
+            refer.reference_hospital_name || "";
+          const reasonName =
+            refer.reference_reason_name || "";
+          const label =
+            refer.reference_label ||
+            [hospitalName, reasonName].filter(Boolean).join(" - ") ||
+            refer.ref ||
+            "Unknown reference";
+
           ordersReferTable.append(`
           <div class="border-bottom d-flex justify-content-between align-items-center">
-            <span><b class="text-dark">${refer.ref}</b></span>
+            <span><b class="text-dark">${label}</b></span>
             <button class="btn btn-sm btn-danger delete-refer"
               data-id="${refer.id}" 
               data-client="${code}" 

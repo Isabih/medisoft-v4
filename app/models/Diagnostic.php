@@ -149,7 +149,17 @@ class Diagnostic
 
     public function getReferOrders($client_id, $date = null)
     {
-        $sql = "SELECT ref, id FROM diag_client WHERE client_id = :client_id AND ref != 'none' AND deleted = 0";
+        $sql = "SELECT CONCAT_WS(' - ', rh.name, rr.name) AS ref,
+                       dc.ref AS reference_reason_id,
+                       dc.reference_hospital AS reference_hospital_id,
+                       dc.id,
+                       rh.name AS reference_hospital_name,
+                       rr.name AS reference_reason_name,
+                       CONCAT_WS(' - ', rh.name, rr.name) AS reference_label
+                FROM diag_client dc
+                LEFT JOIN reference_hospital rh ON rh.id = dc.reference_hospital
+                LEFT JOIN reference_reasons rr ON rr.id = dc.ref
+                WHERE dc.client_id = :client_id AND dc.ref != 'none' AND dc.deleted = 0";
 
         if ($date) {
             $sql .= " AND date = :date";
