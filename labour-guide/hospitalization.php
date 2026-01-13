@@ -245,47 +245,66 @@
                             value="<?= htmlspecialchars($labor['which_allergy'] ?? '') ?>"
                             placeholder="Specify the allergy">
                     </div>
+                    <!-- Any Family Planning -->
                     <div class="col-md-6">
                         <label for="family_planning" class="form-label">Any Family Planning Methods?</label>
-                        <select id="family_planning" class="form-control autosave show-conditional"
-                            data-field="family_planning" data-target="which_method_container">
+                        <select id="family_planning" class="form-control autosave" data-field="family_planning">
                             <option value="">-- Select --</option>
-                            <option value="1" <?= ($labor['family_planning'] ?? '') === '1' ? 'selected' : '' ?>>Yes
+                            <option value="1" <?= ($labor['family_planning'] ?? '') == '1' ? 'selected' : '' ?>>Yes
                             </option>
-                            <option value="2" <?= ($labor['family_planning'] ?? '') === '2' ? 'selected' : '' ?>>No
+                            <option value="2" <?= ($labor['family_planning'] ?? '') == '2' ? 'selected' : '' ?>>No
                             </option>
                         </select>
                     </div>
 
+                    <!-- If YES: Which Method -->
                     <div class="col-md-6" id="which_method_container" style="display:none;">
                         <label for="which_method" class="form-label">If Yes, Which Method?</label>
                         <select id="which_method" class="form-control autosave" data-field="which_method">
                             <option value="">-- Select --</option>
-                            <option value="10" <?= ($labor['which_method'] ?? '') === '10' ? 'selected' : '' ?>>
-                                Pills
+                            <option value="10" <?= ($labor['which_method'] ?? '') == '10' ? 'selected' : '' ?>>Pills
                             </option>
-                            <option value="1" <?= ($labor['which_method'] ?? '') === '1' ? 'selected' : '' ?>>Implants
+                            <option value="1" <?= ($labor['which_method'] ?? '') == '1' ? 'selected' : '' ?>>Implants
                             </option>
-                            <option value="2" <?= ($labor['which_method'] ?? '') === '2' ? 'selected' : '' ?>>Cycle
-                                beads
+                            <option value="2" <?= ($labor['which_method'] ?? '') == '2' ? 'selected' : '' ?>>Cycle
+                                beads</option>
+                            <option value="3" <?= ($labor['which_method'] ?? '') == '3' ? 'selected' : '' ?>>
+                                Injectables</option>
+                            <option value="4" <?= ($labor['which_method'] ?? '') == '4' ? 'selected' : '' ?>>IUD
                             </option>
-                            <option value="3" <?= ($labor['which_method'] ?? '') === '3' ? 'selected' : '' ?>>
-                                Injectables
-                            </option>
-                            <option value="4" <?= ($labor['which_method'] ?? '') === '4' ? 'selected' : '' ?>>IUD
-                            </option>
-                            <option value="5" <?= ($labor['which_method'] ?? '') === '5' ? 'selected' : '' ?>>Natural
+                            <option value="5" <?= ($labor['which_method'] ?? '') == '5' ? 'selected' : '' ?>>Natural
                                 Method</option>
-                            <option value="6" <?= ($labor['which_method'] ?? '') === '6' ? 'selected' : '' ?>>
-                                Condom</option>
-                            <option value="7" <?= ($labor['which_method'] ?? '') === '7' ? 'selected' : '' ?>>CCV
+                            <option value="6" <?= ($labor['which_method'] ?? '') == '6' ? 'selected' : '' ?>>Condom
                             </option>
-                            <option value="8" <?= ($labor['which_method'] ?? '') === '8' ? 'selected' : '' ?>>LAM
+                            <option value="7" <?= ($labor['which_method'] ?? '') == '7' ? 'selected' : '' ?>>CCV
                             </option>
-                            <option value="9" <?= ($labor['which_method'] ?? '') === '9' ? 'selected' : '' ?>>
-                                Others</option>
+                            <option value="8" <?= ($labor['which_method'] ?? '') == '8' ? 'selected' : '' ?>>LAM
+                            </option>
+                            <option value="9" <?= ($labor['which_method'] ?? '') == '9' ? 'selected' : '' ?>>Others
+                            </option>
                         </select>
                     </div>
+
+                    <!-- If YES: FP User Type -->
+                    <div class="col-md-6" id="fp_user_type_container" style="display:none;">
+                        <label class="form-label">Family Planning Status</label>
+
+                        <div class="form-check">
+                            <input class="form-check-input autosave" type="radio" name="fp_user_type" value="1"
+                                data-field="fp_user_type"
+                                <?= ($labor['fp_user_type'] ?? '') === '1' ? 'checked' : '' ?>>
+                            <label class="form-check-label">New Acceptor</label>
+                        </div>
+
+                        <div class="form-check">
+                            <input class="form-check-input autosave" type="radio" name="fp_user_type" value="2"
+                                data-field="fp_user_type"
+                                <?= ($labor['fp_user_type'] ?? '') === '2' ? 'checked' : '' ?>>
+                            <label class="form-check-label">New User</label>
+                        </div>
+                    </div>
+
+
 
 
                 </div>
@@ -1319,14 +1338,31 @@
         // ========== 3. Family Planning Method Toggle ==========
         const familyPlanningSelect = document.getElementById('family_planning');
         const whichMethodContainer = document.getElementById('which_method_container');
+        const fpUserTypeContainer = document.getElementById('fp_user_type_container');
+        const whichMethodSelect = document.getElementById('which_method');
+        const fpUserRadios = document.querySelectorAll('input[name="fp_user_type"]');
 
-        if (familyPlanningSelect && whichMethodContainer) {
-            function toggleWhichMethod() {
-                whichMethodContainer.style.display = (familyPlanningSelect.value === '1') ? 'block' : 'none';
+        function toggleFamilyPlanningFields(clearOnNo = false) {
+            const show = familyPlanningSelect.value === '1';
+
+            // Show / hide dependent fields
+            whichMethodContainer.style.display = show ? 'block' : 'none';
+            fpUserTypeContainer.style.display = show ? 'block' : 'none';
+
+            // Clear dependent fields ONLY if user actively switched to No
+            if (!show && clearOnNo) {
+                whichMethodSelect.value = '';
+                fpUserRadios.forEach(radio => radio.checked = false);
             }
-            familyPlanningSelect.addEventListener('change', toggleWhichMethod);
-            toggleWhichMethod();
         }
+
+        // Run on page load (do NOT clear)
+        toggleFamilyPlanningFields(false);
+
+        // Run when user changes (clear if switching to No)
+        familyPlanningSelect.addEventListener('change', () => toggleFamilyPlanningFields(true));
+
+
 
 
         // ========== 4. Auto-set "Done On" Datetime ==========

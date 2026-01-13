@@ -63,6 +63,7 @@ try {
     'any_allergy',
     'which_allergy',
     'family_planning',
+    'fp_user_type',
     'which_method',
     'temperature',
     'inspection',
