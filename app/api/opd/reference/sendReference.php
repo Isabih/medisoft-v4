@@ -61,28 +61,7 @@ if ($referenceReasonId === null && $referenceReasonFallback !== null) {
 }
 $referenceReasonId = is_numeric($referenceReasonId) ? (int) $referenceReasonId : 0;
 
-$refText = '';
-$resolvedReason = null;
-if ($referenceReasonId > 0) {
-    try {
-        $reasonStmt = $db->prepare("SELECT name FROM reference_reasons WHERE id = :id LIMIT 1");
-        $reasonStmt->execute([':id' => $referenceReasonId]);
-        $resolvedReason = $reasonStmt->fetch();
-        if ($resolvedReason && isset($resolvedReason['name'])) {
-            $refText = trim($resolvedReason['name']);
-        }
-    } catch (Throwable $e) {
-        http_response_code(500);
-        echo json_encode([
-            "status" => "error",
-            "message" => "Failed to resolve reference reason",
-            "detail" => $e->getMessage()
-        ]);
-        exit;
-    }
-} elseif ($referenceReasonName !== null) {
-    $refText = trim($referenceReasonName);
-}
+$refText = $referenceReasonId;
 $user = input_value($payload ?? [], 'user') ?? '';
 $rhieStatus = input_value($payload ?? [], 'rhie_status') ?? 0;
 
@@ -95,11 +74,11 @@ if ($referenceReasonId > 0 && $refText === '') {
     exit;
 }
 
-if (!$clientId || $referenceHospital <= 0 || $refText === '') {
+if (!$clientId || $referenceHospital <= 0 || $referenceReasonId <= 0) {
     http_response_code(400);
     echo json_encode([
         "status" => "error",
-        "message" => "client_id, reference_hospital_id, and reference_reason are required"
+        "message" => "client_id, reference_hospital_id, and reference_reason_id are required"
     ]);
     exit;
 }
