@@ -1,11 +1,18 @@
 <?php
-error_reporting(1 | 0);
-// ini_set('display_errors', 1);
-error_reporting(1 | 0);
-// ini_set('display_errors', 1);
+// homex.php — FINAL
+// - MMI: success text ONLY in SweetAlert loader, then open modal with an inline OTP box
+// - No separate “Verify OTP (MMI)” tab
+// - RSSB/RAMA/CBHI unchanged (members modal)
+// - No inline status message in the left panel
+
+error_reporting(1|0);
 $title = "Register Patient";
+
+/* ===== session ===== */
+if (session_status() !== PHP_SESSION_ACTIVE) { session_start(); }
+
+/* ===== includes ===== */
 include __DIR__ . '/app/views/layouts/header.php';
-session_start();
 include __DIR__ . '/link.php';
 include __DIR__ . '/encounters/hie_credential.php';
 include_once __DIR__ . '/app/api/get_one_client_info.php';
@@ -23,15 +30,61 @@ if (isset($_SESSION['timeout'])) {
   }
 }
 $_SESSION['timeout'] = time();
-/////////////////////
+
+/* ===== data ===== */
 $insurances = $link->query("SELECT id, insurance FROM insurances");
-$services = $link->query("SELECT id, service FROM services");
-$sections = $link->query("SELECT fosaid FROM address");
-$section = $sections->fetch_assoc();
-$users = $_SESSION['user_id'] ?? '';
-$offline = getOffline();
-$online = $offline['offline'];
+$services   = $link->query("SELECT id, service FROM services");
+$stations    = $link->query("SELECT sector_id, sector FROM sectors_client");
+$sections   = $link->query("SELECT fosaid FROM address");
+$section    = $sections->fetch_assoc() ?: [];
+$user       = $_SESSION['user_id'] ?? '';
+$offline    = getOffline();
+$online     = (int)($offline['offline'] ?? 0);
+
+/* ===== robust BASE URL ===== */
+$doc = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
+$dir = realpath(__DIR__);
+if ($doc && $dir && strpos($dir, $doc) === 0) {
+  $rel = str_replace(DIRECTORY_SEPARATOR, '/', substr($dir, strlen($doc)));
+  $PHP_BASE = rtrim($rel, '/') . '/';
+  if ($PHP_BASE === '//' || $PHP_BASE === '') $PHP_BASE = '/';
+} else {
+  $dirFromScript = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/\\');
+  $PHP_BASE = ($dirFromScript === '' || $dirFromScript === '.') ? '/' : $dirFromScript . '/';
+}
+
+/* ===== origin ===== */
+$scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : ($_SERVER['REQUEST_SCHEME'] ?? 'http');
+$host   = $_SERVER['HTTP_HOST'] ?? 'localhost';
+$ORIGIN = $scheme . '://' . $host;
+
+/* ===== RHIP Origin ===== */
+$RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?? 'http://localhost');
 ?>
+<script>
+(function(){
+  const ORIGIN = <?= json_encode($ORIGIN) ?>;
+  const BASE   = <?= json_encode($PHP_BASE) ?>;
+  const ROOT   = ORIGIN + (BASE.startsWith('/') ? BASE : ('/' + BASE));
+
+  window.API = {
+    rssbLookup  : ROOT + 'app/api/rssb_lookup.php',
+    mmiLookup   : ROOT + 'app/api/mmi_lookup.php',
+    mmiVerify   : ROOT + 'app/api/mmi_verify_otp.php',
+    mmiReception: ROOT + 'app/api/mmi_patient_reception.php',
+    getServices : ROOT + 'app/api/get_services.php',
+    nidaLookup1 : ROOT + 'app/api/nida_lookup.php',
+    nidaLookup2 : ROOT + 'app/api/get_one_client_info.php',
+    nidaLookup3 : ROOT + 'app/api/nida_by_nid.php',
+    ROOT,
+    rhipOrigin  : <?= json_encode($RHIP_ORIGIN) ?>
+  };
+  window.base_url = BASE;
+})();
+</script>
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <body>
   <!-- <div class="container-scroller mx-1 px-1 bg-danger"> -->
@@ -74,16 +127,17 @@ $online = $offline['offline'];
 
           <div class="col-12 col-md-12 col-lg-12">
             <ul class="nav nav-tabs my-2" id="patientTabs" role="tablist">
+
               <li class="nav-item">
-                <a class="nav-link active text-primary border border-primary mx-1 bg-light" id="existing-tab" data-bs-toggle="tab"
-                  href="#existing" role="tab" aria-controls="existing" aria-selected="true">
-                  Existing
+                <a class="nav-link active text-primary border border-primary mx-1 bg-light" id="add-patient-tab" data-bs-toggle="tab"
+                  href="#addPatient" role="tab" aria-controls="addPatient" aria-selected="false">
+                  Add New Patient
                 </a>
               </li>
               <li class="nav-item">
-                <a class="nav-link text-primary border border-primary mx-1 bg-light" id="add-patient-tab" data-bs-toggle="tab"
-                  href="#addPatient" role="tab" aria-controls="addPatient" aria-selected="false">
-                  Add New Patient
+                <a class="nav-link text-primary border border-primary mx-1 bg-light" id="existing-tab" data-bs-toggle="tab"
+                  href="#existing" role="tab" aria-controls="existing" aria-selected="true">
+                  Existing
                 </a>
               </li>
               <li class="nav-item">
@@ -120,17 +174,17 @@ $online = $offline['offline'];
             </ul>
             <div class="tab-content w-100 p-2 bg-light border border-secondary m-1 rounded" id="patientTabContent">
 
-              <!-- Existing Patients -->
-              <div class="tab-pane fade show active " id="existing" role="tabpanel" aria-labelledby="existing-tab">
-                <div class="col-12" id="existingPatientList">
-                  <?php include __DIR__ . '/app/views/list_patients.php'; ?>
+              <!-- Add New Patient  onmousemove="compareInputs()" -->
+              <div class="tab-pane fade show active " id="addPatient" role="tabpanel" aria-labelledby="add-patient-tab">
+                <div id="addPatientForm">
+                  <?php include __DIR__ . '/app/views/forms/registration.php'; ?>
                 </div>
               </div>
 
-              <!-- Add New Patient -->
-              <div class="tab-pane fade" id="addPatient" role="tabpanel" aria-labelledby="add-patient-tab">
-                <div id="addPatientForm" onmousemove="compareInputs()">
-                  <?php include __DIR__ . '/app/views/register_patient.php'; ?>
+              <!-- Existing Patients -->
+              <div class="tab-pane fade" id="existing" role="tabpanel" aria-labelledby="existing-tab">
+                <div class="col-12" id="existingPatientList">
+                  <?php include __DIR__ . '/app/views/list_patients.php'; ?>
                 </div>
               </div>
 

@@ -56,12 +56,7 @@
 </head>
 
 <body>
-<<<<<<< HEAD
-    <<<<<<< HEAD <?php require '../../../link.php'; ?>=======<?php require __dir__ . '../../../link.php'; ?>>>>>>>>
-        f69b0312466f84356b08a4ac46e6f7ce7a4b0bad
-=======
     <?php require '../../../link.php'; ?>
->>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
 
         <?php
         if (isset($_POST['period'])) {
@@ -144,18 +139,6 @@
                     $itemCounter++;
                 }
                 ?>
-<<<<<<< HEAD
-=======
-                <th>
-                    <center>Total</center>
-                </th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php
-            require 'logic.php';
->>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
-
                 <tr>
                     <td colspan="2"><strong>Grand Total</strong></td>
                     <td colspan="<?php echo $daysInMonth; ?>"></td>

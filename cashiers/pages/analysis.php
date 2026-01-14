@@ -18,20 +18,12 @@
     <?php
     ini_set('memory_limit', '5000M');
     ini_set('max_execution_time', 0);
-<<<<<<< HEAD
-    include(__dir__ . '../../link.php');
-=======
     include('../../link.php');
->>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
     $p1 = $_GET['p1'];
     $p2 = $_GET['p2'];
     function should($pa, $pb)
     {
-<<<<<<< HEAD
-        include(__dir__ . 'link1.php');
-=======
         include('link1.php');
->>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
         echo '<tr><td colspan="3"><strong><em>Pour les prives</em></strong></td></tr>';
         $p1 = $pa;
         $p2 = $pb;

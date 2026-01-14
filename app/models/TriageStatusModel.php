@@ -10,10 +10,10 @@ class TriageStatusModel
     }
 
     public function getTriageStatusByDateRange($fromDate, $toDate)
-{
-    $params = [$fromDate, $toDate];
+    {
+        $params = [$fromDate, $toDate];
 
-    $sql = "
+        $sql = "
         SELECT
             c.client_id,
             c.date,
@@ -32,28 +32,28 @@ class TriageStatusModel
         AND s.service NOT IN ('DENTISTRY', 'NCDs', 'CPN', 'LABORATORY')
     ";
 
-    if (isset($_GET['search']) && !empty($_GET['search'])) {
-        $search = '%' . $_GET['search'] . '%';
-        $sql .= " AND (p.beneficiary LIKE ? OR c.client_id LIKE ?)";
-        $params[] = $search;
-        $params[] = $search;
+        if (isset($_GET['search']) && !empty($_GET['search'])) {
+            $search = '%' . $_GET['search'] . '%';
+            $sql .= " AND (p.beneficiary LIKE ? OR c.client_id LIKE ?)";
+            $params[] = $search;
+            $params[] = $search;
+        }
+
+        $sql .= " ORDER BY c.date DESC";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute($params);
+        $stmt->setFetchMode(PDO::FETCH_ASSOC);
+        $clients = $stmt->fetchAll();
+
+        // Add status: Pending / Completed
+        foreach ($clients as &$client) {
+            $client['age'] = $this->calculateAge($client['birth_date']);
+            $client['triage_status'] = $this->hasTriage($client['client_id'], $client['age']) ? "Completed" : "Pending";
+        }
+
+        return $clients;
     }
-
-    $sql .= " ORDER BY c.date DESC";
-
-    $stmt = $this->conn->prepare($sql);
-    $stmt->execute($params);
-    $stmt->setFetchMode(PDO::FETCH_ASSOC);
-    $clients = $stmt->fetchAll();
-
-    // Add status: Pending / Completed
-    foreach ($clients as &$client) {
-        $client['age'] = $this->calculateAge($client['birth_date']);
-        $client['triage_status'] = $this->hasTriage($client['client_id'], $client['age']) ? "Completed" : "Pending";
-    }
-
-    return $clients;
-}
 
 
     private function calculateAge($birthDate)
@@ -66,20 +66,15 @@ class TriageStatusModel
 
     private function hasTriage($client_id, $age)
     {
-        if ($age >= 5) {
-            $sql = "
-                SELECT COUNT(*) FROM evaluations_old 
-                WHERE client_id = ? AND indicator_id IN (45, 7, 8, 37)
-            ";
-        } else {
-            $sql = "
-                SELECT COUNT(*) FROM evaluations 
-                WHERE client_id = ? AND pcmid IN (215, 211, 212)
-            ";
-        }
+        $required_vitals = $age >= 5 ? [3, 2, 29, 11, 12] : [3, 2, 29, 27]; // example
+        $placeholders = implode(',', array_fill(0, count($required_vitals), '?'));
+
+        $sql = "SELECT COUNT(DISTINCT vital_id) FROM vital_sign 
+            WHERE patient_id = ? AND vital_id IN ($placeholders)";
 
         $stmt = $this->conn->prepare($sql);
-        $stmt->execute([$client_id]);
-        return $stmt->fetchColumn() > 0;
+        $stmt->execute(array_merge([$client_id], $required_vitals));
+
+        return $stmt->fetchColumn() == count($required_vitals);
     }
 }

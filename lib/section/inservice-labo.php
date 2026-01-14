@@ -2,6 +2,7 @@
   <div class="col-md-12 form-group d-flex mt-2">
     <input type="text" class="form-control border border-warning mt-2" placeholder="Search " id="searchInput">
   </div>
+
   <div class="m-1 bg-light p-1" style="width:fit-content;height: 650px; overflow-y: auto;">
     <table border="1" style="font-size:15px; border-collapse: collapse;">
       <tr bgcolor="#CCCCCC">
@@ -10,16 +11,37 @@
         <td width="150"><strong>BENEFICIARY</strong></td>
         <td><strong>TIME</strong></td>
         <td width="50"><strong>SERVICE</strong></td>
-        <!-- <td><strong>DONE</strong></td> -->
         <td><strong>Action</strong></td>
-
       </tr>
+
       <tbody id="tableBody">
         <?php
+        
+        $paidCandidates = [
+          __DIR__ . '/php/manage_pointage.php',
+          __DIR__ . '/../php/manage_pointage.php',
+          __DIR__ . '/../pharmacy/php/manage_pointage.php',
+          __DIR__ . '/../../pharmacy/php/manage_pointage.php',
+          __DIR__ . '/../../../pharmacy/php/manage_pointage.php',
+        ];
+
+        foreach ($paidCandidates as $f) {
+          if (file_exists($f)) {
+            require_once $f;
+            break;
+          }
+        }
+
+        if (!function_exists('isPrive')) {
+          function isPrive($insu)
+          {
+            return strtoupper(trim((string)$insu)) === 'PRIVE';
+          }
+        }
+
         // Define the number of records per page
         $records_per_page = 10;
         $date = date('Y-m-d');
-        // $date = "2024-06-01";
 
         // Get the current page from the URL, default to 1 if not set
         if (isset($_GET['page']) && is_numeric($_GET['page'])) {
@@ -48,6 +70,7 @@
         AND o.date='$date' 
         AND item NOT IN(288) AND (o.type='laboratoire') AND discharge NOT IN (2) 
         LIMIT $start_record, $records_per_page";
+
         $retvalanaly = mysqli_query($link, $analy);
         if (!$retvalanaly) {
           die('Could not get data: ' . mysqli_error($link));
@@ -95,22 +118,53 @@
 
           $ser = $services[$service] ?? 'Unknown';
 
+       
+          $notPaid = false;
+          if (isPrive($insu)) {
+            if (function_exists('paid')) {
+              $notPaid = (paid($link, $code, $date) != 0); // same as pharmacy usage
+            } else {
+              $notPaid = true; 
+            }
+          }
+
           $i++;
           $row_color = ($i % 2 == 0) ? '#F1F1F1' : '';
           echo '<tr bgcolor="' . $row_color . '">';
           echo '<td width="23">' . $i . '</td>';
           echo '<td width="23">' . $code . '</td>';
           echo '<td>' . $bene . '</td>';
-          echo '<td align="center"><font color="salmon" size=+2><span style="background:indigo;padding:3px;border-radius: 4px; margin:3px;">' . $pending . '</span></font></td>';
+
+        
+          if ($notPaid) {
+            echo '<td align="center">
+                    <span style="background:purple;padding:3px 8px;border-radius:4px;color:#fff;font-weight:bold;">
+                      Not paid
+                    </span>
+                  </td>';
+          } else {
+            echo '<td align="center"><font color="salmon" size=+2><span style="background:indigo;padding:3px;border-radius: 4px; margin:3px;">' . $pending . '</span></font></td>';
+          }
+
           echo '<td>' . substr($ser, 0, 5) . '</td>';
-          echo '<td>					  
-            <form action="../laboratory/laboratory.php?code=' . $code . '&pending=' . $pending . '&service=' . $service . '&insu=' . $insu . '&date=' . $date . '" method="post">
-            <input type="hidden" name="code" value="' . $code . '" >
-            <input type="hidden" name="date" value="' . $date . '" >
-            <input type="hidden" name="loss" value="1" >
-            <button style="submit" class="btn btn-info m-1" name="submit" ><span>OK</span></button>
-            </form>					  
-            </td>';
+
+          
+          echo '<td>';
+          if ($notPaid) {
+           
+            echo '<span class="btn btn-secondary m-1" style="opacity:0.7;cursor:not-allowed;" onclick="alert(\'PRIVE: you have to pay first (return to reception)\')">
+                    <span>OK</span>
+                  </span>';
+          } else {
+            echo '<form action="../laboratory/laboratory.php?code=' . $code . '&pending=' . $pending . '&service=' . $service . '&insu=' . $insu . '&date=' . $date . '" method="post">
+                    <input type="hidden" name="code" value="' . $code . '" >
+                    <input type="hidden" name="date" value="' . $date . '" >
+                    <input type="hidden" name="loss" value="1" >
+                    <button style="submit" class="btn btn-info m-1" name="submit" ><span>OK</span></button>
+                  </form>';
+          }
+          echo '</td>';
+
           echo '</tr>';
         }
 
@@ -123,6 +177,7 @@
         ?>
       </tbody>
     </table>
+
     <?php
     function tdHeader($title)
     {
