@@ -106,6 +106,10 @@
             $calendarData = displayDataForMonth($link, $date, $date2);
 
             $grandTotalAmount = 0;
+            $dailyTotals = [];
+            for ($d = 1; $d <= $daysInMonth; $d++) {
+                $dailyTotals[str_pad($d, 2, '0', STR_PAD_LEFT)] = 0;
+            }
             $itemCounter = 1;
 
             foreach ($calendarData as $itemName => $item_data) {
@@ -122,6 +126,7 @@
                     $dayFormatted = str_pad($day, 2, '0', STR_PAD_LEFT);
                     if (isset($item_data['daily'][$dayFormatted])) {
                         $dailyTotal = $item_data['daily'][$dayFormatted]['total'];
+                        $dailyTotals[$dayFormatted] += $dailyTotal;
                         echo "<td><center>$dailyTotal</center></td>";
                     } else {
                         echo "<td>0</td>";
@@ -135,6 +140,18 @@
                 $itemCounter++;
             }
             ?>
+
+            <tr>
+                <td colspan="2"><strong>Total per day</strong></td>
+                <?php
+                for ($day = 1; $day <= $daysInMonth; $day++) {
+                    $dayFormatted = str_pad($day, 2, '0', STR_PAD_LEFT);
+                    $daySum = isset($dailyTotals[$dayFormatted]) ? $dailyTotals[$dayFormatted] : 0;
+                    echo "<td><strong>$daySum</strong></td>";
+                }
+                ?>
+                <td><strong><?php echo $grandTotalAmount; ?></strong></td>
+            </tr>
 
             <tr>
                 <td colspan="2"><strong>Grand Total</strong></td>

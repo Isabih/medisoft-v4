@@ -1,10 +1,6 @@
 <?php
 error_reporting(E_ERROR | E_PARSE);
-<<<<<<< HEAD
-include(__dir__ . '../../link.php');
-=======
 include('../../link.php');
->>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
 session_start();
 if (!$_SESSION['valid_user']) {
   header("Location: login.php");
@@ -16,14 +12,6 @@ if (!$_SESSION['valid_user']) {
 <html lang="en">
 
 <head>
-<<<<<<< HEAD
-    <?php include(__dir__ . '../fragments/head.php'); ?>
-</head>
-
-<body class="bg-gray-50">
-    <div class="flex min-h-screen">
-        <?php include(__dir__ . '../fragments/sidebar.php'); ?>
-=======
   <?php include('../fragments/head.php'); ?>
 </head>
 
@@ -42,7 +30,6 @@ if (!$_SESSION['valid_user']) {
             <p class="text-gray-600">Générer des copies de factures et relevés de caisse par jour</p>
             <div class="mt-4 w-24 h-1 bg-blue-600 mx-auto rounded-full"></div>
           </div>
->>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
 
         <div class="flex-1 flex flex-col">
             <?php include(__dir__ . '../fragments/navbar.php'); ?>
