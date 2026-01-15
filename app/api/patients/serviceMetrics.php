@@ -27,6 +27,31 @@ function normalize_date(?string $value, string $fieldName): ?string
     return $value;
 }
 
+function build_page_url(int $page): ?string
+{
+    if ($page < 1) {
+        return null;
+    }
+
+    $host = $_SERVER['HTTP_HOST'] ?? '';
+    $uri = $_SERVER['REQUEST_URI'] ?? '';
+    if ($host === '' || $uri === '') {
+        return null;
+    }
+
+    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+    $parts = parse_url($uri);
+    $path = $parts['path'] ?? $uri;
+    $query = [];
+    if (!empty($parts['query'])) {
+        parse_str($parts['query'], $query);
+    }
+    $query['page'] = $page;
+    $queryString = http_build_query($query);
+
+    return $scheme . '://' . $host . $path . ($queryString !== '' ? '?' . $queryString : '');
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     respond_json(405, [
         'status' => 'error',
@@ -57,26 +82,28 @@ if ($page < 1) {
 $limit = 100;
 $offset = ($page - 1) * $limit;
 
-$serviceFilter = isset($_GET['service']) ? trim((string) $_GET['service']) : '';
-if ($serviceFilter !== '') {
-    $allowedServices = [
-        'OPD',
-        'Laboratory',
-        'Pharmacy',
-        'IMCI',
-        'Maternity',
-        'ANC',
-        'Family Planning',
-        'Mental Health',
-        'NCDs Management',
-        'IPD'
-    ];
-    if (!in_array($serviceFilter, $allowedServices, true)) {
+$serviceIdParam = $_GET['service_id'] ?? null;
+$serviceId = null;
+if ($serviceIdParam !== null && $serviceIdParam !== '') {
+    if (!ctype_digit((string) $serviceIdParam)) {
         respond_json(400, [
             'status' => 'error',
-            'message' => 'Invalid service filter.'
+            'message' => 'Invalid service_id. Expected a positive integer.'
         ]);
     }
+    $serviceId = (int) $serviceIdParam;
+    if ($serviceId <= 0) {
+        respond_json(400, [
+            'status' => 'error',
+            'message' => 'Invalid service_id. Expected a positive integer.'
+        ]);
+    }
+}
+if (($serviceIdParam === null || $serviceIdParam === '') && !empty($_GET['service'])) {
+    respond_json(400, [
+        'status' => 'error',
+        'message' => 'Use service_id instead of service.'
+    ]);
 }
 
 try {
@@ -110,6 +137,18 @@ END";
 
 try {
     $useRange = ($fromDate && $toDate) ? 1 : 0;
+    $serviceWhere = '';
+    $metricsParams = [
+        ':today' => $today,
+        ':use_range' => $useRange,
+        ':from_date' => $fromDate ?? $today,
+        ':to_date' => $toDate ?? $today
+    ];
+    if ($serviceId !== null) {
+        $serviceWhere = " AND c.service_id = :service_id";
+        $metricsParams[':service_id'] = $serviceId;
+    }
+
     $serviceStmt = $db->prepare(
         "SELECT
             {$serviceCase} AS service_group,
@@ -119,16 +158,11 @@ try {
          FROM clientts c
          INNER JOIN patients p ON p.patient_id = c.client_id
          LEFT JOIN services s ON s.id = c.service_id
-         WHERE {$baseWhere}
+         WHERE {$baseWhere}{$serviceWhere}
          GROUP BY service_group
          HAVING service_group IS NOT NULL"
     );
-    $serviceStmt->execute([
-        ':today' => $today,
-        ':use_range' => $useRange,
-        ':from_date' => $fromDate ?? $today,
-        ':to_date' => $toDate ?? $today
-    ]);
+    $serviceStmt->execute($metricsParams);
     $rows = $serviceStmt->fetchAll();
 
     $serviceKeys = [
@@ -174,9 +208,9 @@ try {
         $params[':from_date'] = $fromDate;
         $params[':to_date'] = $toDate;
     }
-    if ($serviceFilter !== '') {
-        $dateClause .= " AND {$serviceCase} = :service_filter";
-        $params[':service_filter'] = $serviceFilter;
+    if ($serviceId !== null) {
+        $dateClause .= " AND c.service_id = :service_id";
+        $params[':service_id'] = $serviceId;
     }
 
     $countStmt = $db->prepare(
@@ -221,13 +255,17 @@ try {
     ]);
 }
 
+$totalPages = $limit > 0 ? (int) ceil($totalRecords / $limit) : 0;
+$nextPage = $page < $totalPages ? $page + 1 : null;
+$prevPage = $page > 1 ? $page - 1 : null;
+
 respond_json(200, [
     'status' => 'success',
     'filters' => [
         'from_date' => $fromDate,
         'to_date' => $toDate,
         'today' => $today,
-        'service' => $serviceFilter !== '' ? $serviceFilter : null
+        'service_id' => $serviceId
     ],
     'services' => array_values($serviceStats),
     'records' => $records,
@@ -235,6 +273,10 @@ respond_json(200, [
         'page' => $page,
         'limit' => $limit,
         'total_records' => $totalRecords,
-        'total_pages' => $limit > 0 ? (int) ceil($totalRecords / $limit) : 0
+        'total_pages' => $totalPages,
+        'next_page' => $nextPage,
+        'prev_page' => $prevPage,
+        'next_url' => $nextPage ? build_page_url($nextPage) : null,
+        'prev_url' => $prevPage ? build_page_url($prevPage) : null
     ]
 ]);
