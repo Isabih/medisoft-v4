@@ -27,6 +27,31 @@ function normalize_date(?string $value, string $fieldName): ?string
     return $value;
 }
 
+function build_page_url(int $page): ?string
+{
+    if ($page < 1) {
+        return null;
+    }
+
+    $host = $_SERVER['HTTP_HOST'] ?? '';
+    $uri = $_SERVER['REQUEST_URI'] ?? '';
+    if ($host === '' || $uri === '') {
+        return null;
+    }
+
+    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+    $parts = parse_url($uri);
+    $path = $parts['path'] ?? $uri;
+    $query = [];
+    if (!empty($parts['query'])) {
+        parse_str($parts['query'], $query);
+    }
+    $query['page'] = $page;
+    $queryString = http_build_query($query);
+
+    return $scheme . '://' . $host . $path . ($queryString !== '' ? '?' . $queryString : '');
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     respond_json(405, [
         'status' => 'error',
@@ -148,6 +173,10 @@ try {
     ]);
 }
 
+$totalPages = $limit > 0 ? (int) ceil($totalRecords / $limit) : 0;
+$nextPage = $page < $totalPages ? $page + 1 : null;
+$prevPage = $page > 1 ? $page - 1 : null;
+
 respond_json(200, [
     'status' => 'success',
     'filters' => [
@@ -165,6 +194,10 @@ respond_json(200, [
         'page' => $page,
         'limit' => $limit,
         'total_records' => $totalRecords,
-        'total_pages' => $limit > 0 ? (int) ceil($totalRecords / $limit) : 0
+        'total_pages' => $totalPages,
+        'next_page' => $nextPage,
+        'prev_page' => $prevPage,
+        'next_url' => $nextPage ? build_page_url($nextPage) : null,
+        'prev_url' => $prevPage ? build_page_url($prevPage) : null
     ]
 ]);
