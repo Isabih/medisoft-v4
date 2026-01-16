@@ -30,7 +30,64 @@ class EncounterController
     );
   }
 
-  public function generateEncounters($startDate = '2026-01-15')
+  public function generateEncountersVisit($startDate = '2026-01-10')
+  {
+    $sql = "SELECT c.date, c.time, c.client_id, u.upid
+            FROM clientts c
+            JOIN upid_patients u ON c.client_id = u.patient_id
+            WHERE c.rhie_status = 0 AND c.date BETWEEN ? AND CURRENT_DATE() AND c.deleted = 0
+            ORDER BY c.date, c.client_id, c.time";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$startDate]);
+    $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $grouped = [];
+    foreach ($orders as $order) {
+      $key = $order['client_id'] . '_' . $order['date'];
+      $grouped[$key][] = $order;
+    }
+
+    foreach ($grouped as $group) {
+      $first = $group[0];
+      $client_id = $first['client_id'];
+      $upid = $first['upid'];
+      $date = $first['date'];
+      $time = $first['time'];
+
+      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'VISIT_ENCOUNTER')) {
+        $this->model->insertMainEncounter([
+          $this->generateUuid(),
+          'VISIT_ENCOUNTER',
+          $upid,
+          $client_id,
+          $date,
+          $time,
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+      }
+
+      foreach ($group as $order) {
+        $this->model->insertEncounter([
+          $this->generateUuid(),
+          'visit',
+          $upid,
+          $client_id,
+          $order['client_id'],
+          'clientts',
+          $order['date'],
+          $order['time'],
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+        $this->model->markVisitAsUploaded($order['client_id']);
+      }
+    }
+
+    echo "✔️ Inserted encounter for Patient ID {$orders['client_id']}" . PHP_EOL;
+  }
+
+  public function generateEncounters($startDate = '2026-01-10')
   {
     $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid
             FROM orders o
@@ -87,7 +144,7 @@ class EncounterController
     echo "✔️ Inserted encounter for Medicine ID {$orders['order_id']}" . PHP_EOL;
   }
 
-  public function generateLabEncounters($startDate = '2026-01-15')
+  public function generateLabEncounters($startDate = '2026-01-10')
   {
     $sql = "SELECT l.test_id, l.date, l.time, l.client_id, u.upid
             FROM lab_results l
@@ -144,7 +201,7 @@ class EncounterController
     }
   }
 
-  public function generateDiagEncounters($startDate = '2026-01-15')
+  public function generateDiagEncounters($startDate = '2026-01-10')
   {
     $sql = "WITH ranked_diags AS ( 
     SELECT 
@@ -217,7 +274,7 @@ class EncounterController
     }
   }
 
-  public function generatePlaintEvalOldEncounters($startDate = '2026-01-15')
+  public function generatePlaintEvalOldEncounters($startDate = '2026-01-10')
   {
     $sql = "SELECT upid, client_id, id AS source_id, date AS source_date
     FROM (
@@ -284,7 +341,7 @@ class EncounterController
     }
   }
 
-  public function generateVitalSignEncounters($startDate = '2026-01-15')
+  public function generateVitalSignEncounters($startDate = '2026-01-10')
   {
     $sql = "SELECT u.upid, vs.patient_id, vs.vital_sign_id AS source_id, vs.date AS source_date
     FROM vital_sign vs 
@@ -311,7 +368,7 @@ class EncounterController
       if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'encountervital')) {
         $this->model->insertMainEncounter([
           $this->generateUuid(),
-          'encountervital',
+          'encounter_vital',
           $upid,
           $client_id,
           $date,
@@ -341,7 +398,7 @@ class EncounterController
     }
   }
 
-  public function generateVitalNCDsEncounters($startDate = '2026-01-15')
+  public function generateVitalNCDsEncounters($startDate = '2026-01-10')
   {
     $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date
     FROM ncds nc 
@@ -398,7 +455,7 @@ class EncounterController
     }
   }
 
-  public function generatePlaintesNCDsEncounters($startDate = '2026-01-15')
+  public function generatePlaintesNCDsEncounters($startDate = '2026-01-10')
   {
     $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date
     FROM ncds nc 
@@ -455,7 +512,7 @@ class EncounterController
     }
   }
 
-  public function generateDiagnosticNCDsEncounters($startDate = '2026-01-15')
+  public function generateDiagnosticNCDsEncounters($startDate = '2026-01-10')
   {
     $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date
     FROM ncds nc 

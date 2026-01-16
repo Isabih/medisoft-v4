@@ -10,6 +10,11 @@ $controller = new EncounterController();
 
 echo "🟡 Starting batch encounter generation..." . PHP_EOL;
 
+// --- VISIT ENCOUNTERS ---
+echo "🔸 Generating visit encounters..." . PHP_EOL;
+$visitResult = $controller->generateEncountersVisit();
+echo "✅ Medicine: {$visitResult['message']}" . PHP_EOL;
+
 // --- MEDICINE ENCOUNTERS ---
 echo "🔸 Generating medicine encounters..." . PHP_EOL;
 $medResult = $controller->generateEncounters();

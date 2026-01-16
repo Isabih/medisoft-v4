@@ -25,6 +25,13 @@ class EncounterModel
     return $stmt->execute($data);
   }
 
+  public function markVisitAsUploaded($order_id)
+  {
+    $sql = "UPDATE clientts SET rhie_status = 1 WHERE client_id = ?";
+    $stmt = $this->db->prepare($sql);
+    return $stmt->execute([$order_id]);
+  }
+
   public function markOrderAsUploaded($order_id)
   {
     $sql = "UPDATE orders SET rhie_status = 1 WHERE order_id = ?";
