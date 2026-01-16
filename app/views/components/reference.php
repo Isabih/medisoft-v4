@@ -54,7 +54,6 @@ if (isset($link)) {
             </div>
         </div>
 
-        <input type="hidden" name="ref" id="reference-summary" value="">
         <input type="hidden" name="client_id" value="<?= $code ?>">
         <input type="hidden" name="diag_id" value="0" readonly>
         <input type="hidden" name="diag_id_sec" value="0" readonly>
@@ -69,35 +68,8 @@ if (isset($link)) {
 
 <script>
 (function () {
-    const hospitalSelect = document.getElementById('reference-hospital');
-    const reasonSelect = document.getElementById('reference-reason');
-    const refSummary = document.getElementById('reference-summary');
-
-    if (!hospitalSelect || !reasonSelect || !refSummary) {
-        return;
-    }
-
-    function updateSummary() {
-        const hospitalText = hospitalSelect.options[hospitalSelect.selectedIndex]?.text || '';
-        const reasonText = reasonSelect.options[reasonSelect.selectedIndex]?.text || '';
-
-        if (hospitalSelect.value && reasonSelect.value) {
-            refSummary.value = `${hospitalText} - ${reasonText}`;
-        } else {
-            refSummary.value = '';
-        }
-    }
-
-    hospitalSelect.addEventListener('change', updateSummary);
-    reasonSelect.addEventListener('change', updateSummary);
-})();
-
-(function () {
     const form = document.getElementById('orderreferForm');
     const feedback = document.getElementById('reference-feedback');
-    const hospitalSelect = document.getElementById('reference-hospital');
-    const reasonSelect = document.getElementById('reference-reason');
-    const refSummary = document.getElementById('reference-summary');
 
     if (!form) return;
 
@@ -124,17 +96,9 @@ if (isset($link)) {
 
         const hospitalId = form.reference_hospital_id.value;
         const reasonId = form.reference_reason_id.value;
+        const reasonText = form.reference_reason_id.options[form.reference_reason_id.selectedIndex]?.text || '';
 
-        // Ensure the hidden ref summary is populated even if change events did not fire
-        if (hospitalSelect && reasonSelect && refSummary && !refSummary.value) {
-            const hospitalText = hospitalSelect.options[hospitalSelect.selectedIndex]?.text || '';
-            const reasonText = reasonSelect.options[reasonSelect.selectedIndex]?.text || '';
-            refSummary.value = (hospitalId && reasonId) ? `${hospitalText} - ${reasonText}` : '';
-        }
-
-        const refText = form.ref.value;
-
-        if (!hospitalId || !reasonId || !refText) {
+        if (!hospitalId || !reasonId) {
             feedback.textContent = 'Please select both hospital and reason.';
             feedback.className = 'mt-2 small text-danger';
             return;
@@ -152,9 +116,9 @@ if (isset($link)) {
             diag_id: form.diag_id.value || 0,
             diag_id_sec: form.diag_id_sec.value || 0,
             date: form.date.value,
-            ref: refText,
             reference_hospital_id: hospitalId,
             reference_reason_id: reasonId,
+            reference_reason_name: reasonText,
             user: form.user.value || '',
             rhie_status: form.rhie_status.value || 0
         };
@@ -185,8 +149,6 @@ if (isset($link)) {
                 feedback.textContent = 'Reference saved successfully.';
                 feedback.className = 'mt-2 small text-success';
                 form.reset();
-                // reset hidden ref summary
-                document.getElementById('reference-summary').value = '';
             } else {
                 const detail = data.detail ? ` (${data.detail})` : '';
                 feedback.textContent = (data.message || 'Failed to save reference.') + detail;

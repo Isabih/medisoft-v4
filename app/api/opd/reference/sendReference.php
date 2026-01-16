@@ -24,7 +24,11 @@ try {
     exit;
 }
 
-$payload = json_decode(file_get_contents("php://input"), true);
+$rawBody = file_get_contents("php://input");
+$payload = json_decode($rawBody, true);
+if (!is_array($payload)) {
+    $payload = [];
+}
 
 // Accept either JSON body or form-urlencoded fallback.
 function input_value(array $payload, string $key)
@@ -39,17 +43,42 @@ $clientId = input_value($payload ?? [], 'client_id');
 $diagId = input_value($payload ?? [], 'diag_id') ?? 0;
 $diagIdSec = input_value($payload ?? [], 'diag_id_sec') ?? 0;
 $date = input_value($payload ?? [], 'date') ?? date('Y-m-d');
-$refText = input_value($payload ?? [], 'ref') ?? '';
-$referenceHospital = input_value($payload ?? [], 'reference_hospital_id') ?? 0;
-$referenceReason = input_value($payload ?? [], 'reference_reason_id') ?? 0;
+$referenceHospital = input_value($payload, 'reference_hospital_id');
+if ($referenceHospital === null) {
+    $referenceHospital = input_value($payload, 'reference_hospital');
+}
+$referenceHospital = is_numeric($referenceHospital) ? (int) $referenceHospital : 0;
+
+$referenceReasonId = input_value($payload, 'reference_reason_id');
+$referenceReasonName = input_value($payload, 'reference_reason_name');
+$referenceReasonFallback = input_value($payload, 'reference_reason');
+if ($referenceReasonId === null && $referenceReasonFallback !== null) {
+    if (is_numeric($referenceReasonFallback)) {
+        $referenceReasonId = $referenceReasonFallback;
+    } else {
+        $referenceReasonName = $referenceReasonFallback;
+    }
+}
+$referenceReasonId = is_numeric($referenceReasonId) ? (int) $referenceReasonId : 0;
+
+$refText = $referenceReasonId;
 $user = input_value($payload ?? [], 'user') ?? '';
 $rhieStatus = input_value($payload ?? [], 'rhie_status') ?? 0;
 
-if (!$clientId || !$refText) {
+if ($referenceReasonId > 0 && $refText === '') {
     http_response_code(400);
     echo json_encode([
         "status" => "error",
-        "message" => "client_id and ref are required"
+        "message" => "Invalid reference_reason_id"
+    ]);
+    exit;
+}
+
+if (!$clientId || $referenceHospital <= 0 || $referenceReasonId <= 0) {
+    http_response_code(400);
+    echo json_encode([
+        "status" => "error",
+        "message" => "client_id, reference_hospital_id, and reference_reason_id are required"
     ]);
     exit;
 }
@@ -63,7 +92,6 @@ try {
             date,
             ref,
             reference_hospital,
-            reference_reason,
             user,
             rhie_status,
             time,
@@ -75,7 +103,6 @@ try {
             :date,
             :ref,
             :reference_hospital,
-            :reference_reason,
             :user,
             :rhie_status,
             NOW(),
@@ -90,7 +117,6 @@ try {
         ':date' => $date,
         ':ref' => $refText,
         ':reference_hospital' => $referenceHospital,
-        ':reference_reason' => $referenceReason,
         ':user' => $user,
         ':rhie_status' => $rhieStatus
     ]);
