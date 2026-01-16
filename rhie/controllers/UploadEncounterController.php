@@ -16,6 +16,9 @@ class UploadEncounterController
   {
     // Determine the correct data retrieval method
     switch ($type) {
+      case "VISIT_ENCOUNTER": // For visit encounters
+        $allData = $this->model->getVisitEncounterData($client_id, $date);
+        break;
       case "encountermedicine":
         $allData = $this->model->getEncounterData($client_id, $date);
         break;
