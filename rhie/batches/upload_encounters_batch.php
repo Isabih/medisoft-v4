@@ -22,7 +22,7 @@ $query = "SELECT DISTINCT client_id, date, type, upid
     FROM encounter_main 
     WHERE 
       (type = 'consultation' AND rhie_status IN (1, 2)) OR 
-      (type != 'consultation' AND rhie_status = 2) AND date BETWEEN '2026-01-15' AND CURRENT_DATE()
+      (type != 'consultation' AND rhie_status = 2) AND date BETWEEN '2026-01-10' AND CURRENT_DATE()
     ORDER BY date ASC
 ";
 $stmt = $db->prepare($query);
