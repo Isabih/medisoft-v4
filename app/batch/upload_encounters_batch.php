@@ -1,4 +1,5 @@
 <?php
+// app/batch/upload_encounters_batch.php
 require_once __DIR__ . '/../models/UploadEncounterModel.php';
 require_once __DIR__ . '/../controllers/UploadEncounterController.php';
 require_once __DIR__ . '/../../link2.php'; // DB connection

@@ -32,8 +32,8 @@ echo "✅ Plaint Eval Old: {$plaintResult['message']}" . PHP_EOL;
 
 // --- Vital ENCOUNTERS ---
 echo "🔸 Generating Vital encounters..." . PHP_EOL;
-$vitalResult = $controller->generateVitalEvalOldEncounters();
-echo "✅ Vital Eval Old: {$vitalResult['message']}" . PHP_EOL;
+$vitalResult = $controller->generateVitalSignEncounters();
+echo "✅ Vital Sign: {$vitalResult['message']}" . PHP_EOL;
 
 // --- NCDs Vital ENCOUNTERS ---
 echo "🔸 Generating NCDs Vital encounters..." . PHP_EOL;
