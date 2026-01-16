@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // Required fields
-$required = ['client_id', 'date', 'age'];
+$required = ['client_id', 'date', 'age', 'service'];
 foreach ($required as $field) {
     if (!isset($_POST[$field]) || $_POST[$field] === '') {
         http_response_code(400);
@@ -22,6 +22,7 @@ foreach ($required as $field) {
 // Sanitize inputs
 $client_id   = intval($_POST['client_id']);
 $date        = $_POST['date'];
+$service     = isset($_POST['service']) ? intval($_POST['service']) : null; // default service 5
 $age         = intval($_POST['age']);
 $poids       = isset($_POST['poids']) ? floatval($_POST['poids']) : null;
 $taille      = isset($_POST['taille']) ? floatval($_POST['taille']) : null;
@@ -97,10 +98,10 @@ try {
         if ($value === null || $value === '') continue;
 
         $insertSql = "INSERT INTO vital_sign (patient_id, vital_id, value, date, service, user_id)
-                      VALUES (?, ?, ?, ?, 5, ?)";
+                      VALUES (?, ?, ?, ?, ?, ?)";
 
         $stmt = $conn->prepare($insertSql);
-        $stmt->execute([$client_id, $vital_id, $value, $date, $user_id]);
+        $stmt->execute([$client_id, $vital_id, $value, $date, $service, $user_id]);
         $inserted[] = $vital_id;
     }
 
