@@ -62,584 +62,376 @@
 
 
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const today = new Date().toISOString().split("T")[0];
-        $("#triageFrom").val(today);
-        $("#triageTo").val(today);
+document.addEventListener("DOMContentLoaded", function() {
 
-        let allPatients = [];
-        let currentPage = 1;
-        const itemsPerPage = 10;
+    const today = new Date().toISOString().split("T")[0];
+    $("#triageFrom").val(today);
+    $("#triageTo").val(today);
 
-        const initialSearch = $("#triage-search-input").val().trim();
-        loadTriagePatients(today, today, initialSearch);
+    let allPatients = [];
+    let currentPage = 1;
+    const itemsPerPage = 10;
 
-        $("#filterTriage").on("click", function () {
-            const from = $("#triageFrom").val();
-            const to = $("#triageTo").val();
-            const search = $("#triage-search-input").val().trim();
-            if (!from || !to) {
-                alert("Please select both dates.");
-                return;
-            }
-            loadTriagePatients(from, to, search);
+    const REQUIRED_FIELDS = ["poids", "taille", "temperature", "tension", "oxygen", "muac", "pain"];
+    const FIELD_RANGES = {
+        poids: {
+            min: 1,
+            max: 500
+        },
+        taille: {
+            min: 30,
+            max: 250
+        },
+        muac: {
+            min: 5,
+            max: 40
+        },
+        temperature: {
+            min: 35,
+            max: 42
+        },
+        oxygen: {
+            min: 50,
+            max: 100
+        },
+        pain: {
+            min: 1,
+            max: 10
+        }
+    };
+
+    let triageContext = null;
+    let autoSaveTimer = null;
+
+    // =========================
+    // LOAD PATIENTS
+    // =========================
+    loadTriagePatients(today, today, "");
+
+    $("#filterTriage").on("click", () => {
+        loadTriagePatients($("#triageFrom").val(), $("#triageTo").val(), $("#triage-search-input").val()
+            .trim());
+    });
+
+    $("#triage-search-input").on("keyup", function() {
+        loadTriagePatients($("#triageFrom").val(), $("#triageTo").val(), $(this).val().trim());
+    });
+
+    function loadTriagePatients(from, to, search) {
+        $.get(base_url + "/app/api/triage_status.php", {
+            from,
+            to,
+            search
+        }, data => {
+            allPatients = Array.isArray(data) ? data : [];
+            currentPage = 1;
+            renderTable();
+        });
+    }
+
+    function renderTable() {
+        const tbody = $("#triage-patient-table-body");
+        if (!allPatients.length) {
+            tbody.html(`<tr><td colspan="8" class="text-center text-muted">No patients found</td></tr>`);
+            $("#triage-pagination").empty();
+            return;
+        }
+
+        const pending = [],
+            completed = [];
+        allPatients.forEach(c => {
+            const badge = c.triage_status === "Completed" ?
+                `<span class="badge bg-success">Completed</span>` :
+                `<span class="badge bg-warning text-dark">Pending</span>`;
+            const row = `<tr data-client-id="${c.client_id}" data-date="${c.date}" data-age="${c.age}" data-service-id="${c.service_id}">
+                <td>${c.client_id}</td>
+                <td>${c.beneficiary}</td>
+                <td>${c.age}</td>
+                <td>${c.upid||"-"}</td>
+                <td>${c.service||"-"}</td>
+                <td>${c.date}</td>
+                <td class="triage-status">${badge}</td>
+                <td><button class="btn btn-sm btn-primary start-triage-btn">Start</button></td>
+            </tr>`;
+            c.triage_status === "Completed" ? completed.push(row) : pending.push(row);
         });
 
+        const rows = [...pending, ...completed];
+        tbody.html(rows.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).join(""));
+        renderPagination(rows.length);
+    }
 
-        $("#triage-search-input").on("keyup", function () {
-            const from = $("#triageFrom").val();
-            const to = $("#triageTo").val();
-            const search = $(this).val().trim();
-            loadTriagePatients(from, to, search);
-        });
-
-        function loadTriagePatients(from, to, search = "") {
-            //
-
-            $.get(base_url + "/app/api/triage_status.php", { from, to, search }, function (data) {
-                allPatients = Array.isArray(data) ? data : [];
-                currentPage = 1;
-                renderTable();
-            });
+    function renderPagination(total) {
+        const pages = Math.ceil(total / itemsPerPage);
+        const p = $("#triage-pagination").empty();
+        if (pages <= 1) return;
+        for (let i = 1; i <= pages; i++) {
+            p.append(`<li class="page-item ${i===currentPage?"active":""}">
+                <a class="page-link" href="#" data-page="${i}">${i}</a></li>`);
         }
+    }
 
-        function renderTable() {
-            const tableBody = $("#triage-patient-table-body");
+    $(document).on("click", "#triage-pagination .page-link", function(e) {
+        e.preventDefault();
+        currentPage = parseInt($(this).data("page"));
+        renderTable();
+    });
 
-            if (!allPatients.length) {
-                tableBody.html(`<tr><td colspan="8" class="text-center text-muted">No patients found.</td></tr>`);
-                $("#triage-pagination").empty();
-                return;
+    // =========================
+    // START TRIAGE
+    // =========================
+    $(document).on("click", ".start-triage-btn", function() {
+        const row = $(this).closest("tr");
+        triageContext = {
+            client_id: row.data("client-id"),
+            date: row.data("date"),
+            age: row.data("age"),
+            service: row.data("service-id")
+        };
+        const name = row.find("td:nth-child(2)").text();
+
+        $("#triage-form-container").html(buildForm(name, triageContext.date));
+        initLivePreview();
+        loadVitalsHistory(triageContext.client_id);
+    });
+
+    // =========================
+    // BUILD FORM
+    // =========================
+    window.buildForm = function(name, date) {
+        return `<div class="card">
+            <div class="card-header bg-primary text-white">Triage for <strong>${name}</strong> (${date})</div>
+            <div class="card-body">
+                <form id="triage-form" class="row g-3">
+                    ${window.input("Poids (kg)","poids","number")}
+                    ${window.input("Taille (cm)","taille","number")}
+                    ${window.input("BMI","bmi","text",true)}
+                    ${window.input("MUAC (cm)","muac","number")}
+                    ${window.input("Temp (°C)","temperature","number")}
+                    ${window.input("Tension (SYS/DIA)","tension","text")}
+                    ${window.input("Oxygen (%)","oxygen","number")}
+                    ${window.inputPain()}
+                </form>
+                ${window.livePreview()}
+                <div id="form-status" class="small mt-2 text-muted"></div>
+            </div>
+        </div>`;
+    };
+
+    window.input = function(label, id, type, readonly = false) {
+        return `<div class="col-md-6">
+            <label class="form-label small">${label}</label>
+            <input id="${id}" type="${type}" class="form-control form-control-sm" ${readonly?"readonly":""}>
+        </div>`;
+    };
+
+    window.inputPain = function() {
+        return `<div class="col-md-6">
+            <label class="form-label small">Pain Score (1-10)</label>
+            <input id="pain_score" type="number" class="form-control form-control-sm" min="1" max="10" placeholder="Enter 1 to 10">
+        </div>`;
+    };
+
+    window.livePreview = function() {
+        return `<div class="border p-3 mt-4 bg-light">
+            <strong>Live Preview</strong>
+            <div class="row mt-2">
+                ${preview("Poids","poids")}
+                ${preview("Taille","taille")}
+                ${preview("BMI","bmi")}
+                ${preview("MUAC","muac")}
+                ${preview("Temp","temperature")}
+                ${preview("Tension","tension")}
+                ${preview("Oxygen","oxygen")}
+                ${preview("Pain","pain")}
+            </div>
+        </div>`;
+    };
+
+    function preview(label, id) {
+        return `<div class="col-md-6">${label}: <strong><span id="p-${id}">-</span></strong></div>`;
+    }
+
+    // =========================
+    // LIVE PREVIEW + BMI
+    // =========================
+    function initLivePreview() {
+        let autoCheckTimer = null;
+
+        $(document).on("input change", "#triage-form input, #triage-form select", function() {
+            const id = this.id;
+            const val = this.value || "-";
+
+            // Update live preview
+            $("#p-" + (id === "pain_score" ? "pain" : id)).text(val);
+
+            // BMI calculation
+            if (id === "poids" || id === "taille") {
+                const w = parseFloat($("#poids").val());
+                const h = parseFloat($("#taille").val());
+                if (w > 0 && h > 0) {
+                    const bmi = (w / ((h / 100) ** 2)).toFixed(2);
+                    $("#bmi").val(bmi);
+                    $("#p-bmi").text(bmi);
+                }
             }
 
-            const pending = [], completed = [];
-            allPatients.forEach((client, i) => {
-                const statusBadge = client.triage_status === "Completed"
-                    ? `<span class="badge bg-success p-2">Completed</span>`
-                    : `<span class="badge bg-warning text-dark p-2">Pending</span>`;
+            // Remove previous highlights and messages
+            $("#triage-form input").removeClass("is-invalid");
+            $(".invalid-feedback").remove();
 
-                const row = `
-                <tr data-client-id="${client.client_id}" data-date="${client.date}" data-age="${client.age}">
-                    <td>${client.client_id}</td>
-                    <td>${client.beneficiary}</td>
-                    <td>${client.age}</td>
-                    <td>${client.upid || "-"}</td>
-                    <td>${client.service || "-"}</td>
-                    <td>${client.date}</td>
-                    <td class="triage-status">${statusBadge}</td>
-                    <td><button class="btn btn-sm btn-primary start-triage-btn">Start</button></td>
-                </tr>`;
-                if (client.triage_status === "Completed") completed.push(row);
-                else pending.push(row);
-            });
+            // Clear previous timer
+            clearTimeout(autoCheckTimer);
 
-            const allRows = [...pending, ...completed];
-            const paginatedRows = paginate(allRows, itemsPerPage, currentPage);
-            tableBody.html(paginatedRows.join(""));
-            renderPagination(allRows.length, itemsPerPage, currentPage);
-        }
+            // Start 3-second timer
+            autoCheckTimer = setTimeout(() => {
+                const payload = {
+                    ...triageContext,
+                    poids: $("#poids").val(),
+                    taille: $("#taille").val(),
+                    temperature: $("#temperature").val(),
+                    tension: $("#tension").val(),
+                    oxygen: $("#oxygen").val(),
+                    muac: $("#muac").val(),
+                    pain: $("#pain_score").val()
+                };
 
+                let errorFields = [];
 
+                REQUIRED_FIELDS.forEach(f => {
+                    const v = payload[f];
+                    const inputEl = $(`#${f}`);
+                    let msg = "";
 
-        function paginate(array, page_size, page_number) {
-            return array.slice((page_number - 1) * page_size, page_number * page_size);
-        }
-
-        function renderPagination(totalItems, itemsPerPage, currentPage) {
-            const totalPages = Math.ceil(totalItems / itemsPerPage);
-            const pagination = $("#triage-pagination");
-            pagination.empty();
-
-            if (totalPages <= 1) return;
-
-            const createPageItem = (page, label = page, active = false, disabled = false) => `
-            <li class="page-item ${active ? "active" : ""} ${disabled ? "disabled" : ""}">
-                <a class="page-link" href="#" data-page="${page}">${label}</a>
-            </li>`;
-
-            pagination.append(createPageItem(currentPage - 1, "Previous", false, currentPage === 1));
-            for (let i = 1; i <= totalPages; i++) {
-                pagination.append(createPageItem(i, i, currentPage === i));
-            }
-            pagination.append(createPageItem(currentPage + 1, "Next", false, currentPage === totalPages));
-        }
-
-
-        $(document).on("click", "#triage-pagination .page-link", function (e) {
-            e.preventDefault();
-            const page = parseInt($(this).data("page"));
-            const totalPages = Math.ceil(allPatients.length / itemsPerPage);
-            if (page >= 1 && page <= totalPages) {
-                currentPage = page;
-                renderTable();
-            }
-        });
-        function loadTriagePatients(from, to, search = "") {
-            $.get(base_url + "/app/api/triage_status.php", { from, to, search }, function (data) {
-                allPatients = Array.isArray(data) ? data : [];
-                currentPage = 1;
-                renderTable();
-            });
-        }
-
-        function renderTable() {
-            const tableBody = $("#triage-patient-table-body");
-
-            if (!allPatients.length) {
-                tableBody.html(`<tr><td colspan="8" class="text-center text-muted">No patients found.</td></tr>`);
-                $("#triage-pagination").empty();
-                return;
-            }
-
-            const pending = [], completed = [];
-            allPatients.forEach((client, i) => {
-                const statusBadge = client.triage_status === "Completed"
-                    ? `<span class="badge bg-success p-2">Completed</span>`
-                    : `<span class="badge bg-warning text-dark p-2">Pending</span>`;
-
-                const row = `
-                <tr data-client-id="${client.client_id}" data-date="${client.date}" data-age="${client.age}">
-                    <td>${client.client_id}</td>
-                    <td>${client.beneficiary}</td>
-                    <td>${client.age}</td>
-                    <td>${client.upid || "-"}</td>
-                    <td>${client.service || "-"}</td>
-                    <td>${client.date}</td>
-                    <td class="triage-status">${statusBadge}</td>
-                    <td><button class="btn btn-sm btn-primary start-triage-btn">Start</button></td>
-                </tr>`;
-                if (client.triage_status === "Completed") completed.push(row);
-                else pending.push(row);
-            });
-
-            const allRows = [...pending, ...completed];
-            const paginatedRows = paginate(allRows, itemsPerPage, currentPage);
-            tableBody.html(paginatedRows.join(""));
-            renderPagination(allRows.length, itemsPerPage, currentPage);
-        }
-
-        $(document).on("click", "#triage-pagination .page-link", function (e) {
-            e.preventDefault();
-            const page = parseInt($(this).data("page"));
-            const totalPages = Math.ceil(allPatients.length / itemsPerPage);
-            if (page >= 1 && page <= totalPages) {
-                currentPage = page;
-                renderTable();
-            }
-        });
-
-        // -- Start triage button logic, now also fetches vitals history for that client --
-
-        $(document).on("click", ".start-triage-btn", function () {
-            const row = $(this).closest("tr");
-            const client_id = row.data("client-id");
-            const date = row.data("date");
-            const age = row.data("age");
-            const name = row.find("td:nth-child(2)").text();
-
-            console.log("Fetching vitals for:", { client_id, date, age });
-
-            // Fetch current vitals for selected date
-            $.get(base_url + "/app/api/get_vitals.php", {
-                client_id,
-                date
-            })
-                .done(function (vitals) {
-                    console.log("Vitals received:", vitals);
-
-                    if (!vitals || typeof vitals !== 'object') {
-                        console.warn("Unexpected response format from get_vitals.php:", vitals);
-                        alert("Warning: Unexpected response received from server.");
-                        return;
-                    }
-
-                    const poids = vitals.poids || "";
-                    const taille = vitals.taille || "";
-                    const temperature = vitals.temperature || "";
-                    const tension = vitals.tension || "";
-                    const oxygen = vitals.oxygen || "";
-
-                    // Build the triage form HTML
-                    const formHTML = `
-                            <div class="card">
-                                <div class="card-header bg-primary text-white">
-                                    Triage for <strong>${name}</strong>
-                                </div>
-                                <div class="card-body">
-                                     <form id="triage-form" class="row g-3">
-                                        <!-- First row of inputs -->
-                                        <div class="col-md-3">
-                                            <label class="form-label small mb-1">Poids (kg)</label>
-                                            <input id="poids" class="form-control form-control-sm" type="number" value="${poids}" placeholder="kg" />
-                                            <div class="invalid-feedback">Poids must be between 1 and 250 kg.</div>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label class="form-label small mb-1">Taille (cm)</label>
-                                            <input id="taille" class="form-control form-control-sm" type="number" value="${taille}" placeholder="cm" />
-                                            <div class="invalid-feedback">Taille must be between 30 and 250 cm.</div>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label class="form-label small mb-1">BMI</label>
-                                            <input id="bmi" class="form-control form-control-sm" type="text" value="${vitals.bmi || ''}" placeholder="Auto" readonly />
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label class="form-label small mb-1">MUAC (cm)</label>
-                                            <input id="muac" class="form-control form-control-sm" type="number" value="${vitals.muac || ''}" placeholder="cm" />
-                                            <div class="invalid-feedback">MUAC must be between 5 and 50 cm.</div>
-                                        </div>
-
-                                        <!-- Second row of inputs -->
-                                        <div class="col-md-3">
-                                            <label class="form-label small mb-1">Temp (°C)</label>
-                                            <input id="temperature" class="form-control form-control-sm" type="number" value="${temperature}" placeholder="°C" />
-                                            <div class="invalid-feedback">Température must be between 34°C and 42°C.</div>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label class="form-label small mb-1">Tension (SYS/DIA)</label>
-                                            <input id="tension" class="form-control form-control-sm" type="text" value="${vitals.systolic}/${vitals.distolic}" placeholder="120/80" />
-                                            <div class="invalid-feedback">Tension must be in format SYS/DIA (e.g. 120/80).</div>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label class="form-label small mb-1">Oxygen (%)</label>
-                                            <input id="oxygen" class="form-control form-control-sm" type="number" value="${oxygen}" placeholder="%" />
-                                            <div class="invalid-feedback">Oxygen must be between 50% and 100%.</div>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label class="form-label small mb-1">Pain Score</label>
-                                            <select id="pain_score" class="form-control form-control-sm">
-                                            <option value="">--</option>
-                                            ${Array.from({ length: 11 }, (_, i) => `
-                                                <option value="${i}" ${vitals.pain_score == i ? 'selected' : ''}>${i}</option>
-                                            `).join("")}
-                                            </select>
-                                            <div class="invalid-feedback">Pain score must be between 0 and 10.</div>
-                                        </div>
-                                        </form>
-
-                                    <!-- Live preview -->
-                                    <div class="my-4 p-3 border bg-light" style="font-size: 1rem;">
-                                        <strong>Live Preview: ${date}</strong><br />
-                                        <div class="row">
-                                            <div class="col-md-6">Poids: <span id="p-poids">${poids || "-"}</span> kg</div>
-                                            <div class="col-md-6">Taille: <span id="p-taille">${taille || "-"}</span> cm</div>
-                                            <div class="col-md-6">BMI: <span id="p-bmi">${vitals.bmi || "-"}</span></div>
-                                            <div class="col-md-6">MUAC: <span id="p-muac">${vitals.muac || "-"}</span> cm</div>
-                                            <div class="col-md-6">Temp: <span id="p-temperature">${temperature || "-"}</span> °C</div>
-                                            <div class="col-md-6">Tension: <span id="p-tension">${vitals.systolic}/${vitals.distolic || "-"}</span></div>
-                                            <div class="col-md-6">Oxygen: <span id="p-oxygen">${oxygen || "-"}</span>%</div>
-                                            <div class="col-md-6">Pain: <span id="p-pain">${(vitals.pain_score !== undefined && vitals.pain_score !== null) ? vitals.pain_score : "-"}
-                                            </span>/10</div>
-                                        </div>
-                                </div>
-
-                                    <!-- Autosave status -->
-                                    <div id="autosave-status" class="mt-2 small text-muted"></div>
-                                </div>
-                            </div>`;
-
-                    $("#triage-form-container").html(formHTML);
-                    console.log("🔍 Fetching vitals history for client_id:", client_id);
-
-                    if (!client_id) {
-                        console.error("❌ client_id is undefined! Cannot fetch history.");
-                    }
-                    let historySaveTimers = {};  // ✅ Add this
-                    $.get(base_url + "/app/api/get_vitals_history.php", { client_id })
-                        .done(function (history) {
-                            console.log("🔍 Vitals history response:", history);
-
-                            if (!Array.isArray(history) || history.length === 0) {
-                                $("#triage-form-container").append('<div class="alert alert-info mt-3">No previous vitals history found.</div>');
-                                return;
-                            }
-
-                            const filteredHistory = history.filter(v => v.date !== date);
-                            if (filteredHistory.length === 0) return;
-
-                            const historyHTML = filteredHistory.map(v => `
-                            <tr data-client-id="${client_id}" data-date="${v.date}" data-age="${v.age || ''}">
-                                <td>${v.date}</td>
-                                <td><input class="form-control form-control-sm history-input" data-field="poids" value="${v.poids || ''}"></td>
-                                <td><input class="form-control form-control-sm history-input" data-field="taille" value="${v.taille || ''}"></td>
-                                <td><input class="form-control form-control-sm history-input" data-field="bmi" value="${v.bmi || ''}" readonly></td>
-                                <td><input class="form-control form-control-sm history-input" data-field="muac" value="${v.muac || ''}"></td>
-                                <td><input class="form-control form-control-sm history-input" data-field="temperature" value="${v.temperature || ''}"></td>
-                                <td><input class="form-control form-control-sm history-input" data-field="tension" value="${v.tension || ''}"></td>
-                                <td><input class="form-control form-control-sm history-input" data-field="oxygen" value="${v.oxygen || ''}"></td>
-                                <td><select class="form-control form-control-sm history-input" data-field="pain_score">
-                                    ${Array.from({ length: 11 }, (_, i) => `<option value="${i}" ${v.pain_score == i ? 'selected' : ''}>${i}</option>`).join("")}
-                                </select></td>
-                                <td><div class="history-status small text-muted"></div></td>
-                            </tr>
-                            `).join("");
-
-
-
-                            const historyTable = `
-                            <div class="card mt-3">
-                                <div class="card-header bg-secondary text-white">Previous Vital Signs</div>
-                                <div class="card-body p-0">
-                                    <div class="table-responsive">
-                                        <table class="table table-sm table-striped m-0">
-                                            <thead>
-                                                <tr>
-                                                    <th>Date</th>
-                                                    <th>Poids</th>
-                                                    <th>Taille</th>
-                                                    <th>BMI</th>
-                                                    <th>MUAC</th>
-                                                    <th>Temp</th>
-                                                    <th>Tension</th>
-                                                    <th>Oxygen</th>
-                                                    <th>Pain</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>${historyHTML}</tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                         `;
-                            $("#triage-form-container").append(historyTable);
-
-                            // Input listener
-                            let historySaveTimers = {};
-                            $(document).on("input", ".history-input", function () {
-                                const input = $(this);
-                                const row = input.closest("tr");
-
-                                const date = row.data("date");
-                                const age = row.data("age") || "";
-                                const client_id = row.data("client-id");
-
-                                console.log("🔍 Editing input:", {
-                                    client_id,
-                                    date,
-                                    age,
-                                    field: input.data("field"),
-                                    value: input.val()
-                                });
-
-                                if (!client_id || !date) {
-                                    console.error("❌ Missing client_id or date for this row", row);
-                                    return;
-                                }
-
-                                const field = input.data("field");
-                                const value = input.val().trim();
-                                const statusCell = row.find(".history-status");
-
-                                const validators = {
-                                    poids: v => {
-                                        const num = parseFloat(v);
-                                        return !isNaN(num) && num >= 1 && num <= 250;
-                                    },
-                                    taille: v => {
-                                        const num = parseFloat(v);
-                                        return !isNaN(num) && num >= 30 && num <= 250;
-                                    },
-                                    temperature: v => {
-                                        const num = parseFloat(v);
-                                        return !isNaN(num) && num >= 34 && num <= 42;
-                                    },
-                                    tension: v => typeof v === "string" && /^\d{2,3}\/\d{2,3}$/.test(v.trim()),
-                                    oxygen: v => {
-                                        const num = parseInt(v);
-                                        return !isNaN(num) && num >= 50 && num <= 100;
-                                    },
-                                    bmi: v => {
-                                        const num = parseFloat(v);
-                                        return !isNaN(num) && num > 0;
-                                    },
-                                    muac: v => {
-                                        const num = parseFloat(v);
-                                        return !isNaN(num) && num >= 5 && num <= 50;
-                                    },
-                                    pain_score: v => {
-                                        const num = parseInt(v);
-                                        return !isNaN(num) && num >= 0 && num <= 10;
-                                    }
-                                };
-
-
-
-                                if (validators[field] && !validators[field](value)) {
-                                    input.addClass("is-invalid");
-                                    statusCell.text("Invalid").removeClass("text-muted text-success").addClass("text-danger");
-                                    return;
-                                } else {
-                                    input.removeClass("is-invalid");
-                                    statusCell.text("Saving...").removeClass("text-success text-danger").addClass("text-muted");
-                                }
-
-
-                                const key = `${date}-${field}`;
-                                clearTimeout(historySaveTimers[key]);
-                                historySaveTimers[key] = setTimeout(() => {
-                                    console.log("🔍 Payload before POST:", { client_id, date, age, [field]: value });
-                                    $.post(base_url + "/app/api/update_vitals.php", {
-                                        client_id,
-                                        date,
-                                        age,
-                                        [field]: value
-                                    }).done(() => {
-                                        console.log("✅ Auto-saved:", { client_id, date, field, value });
-                                        statusCell.text("Saved").removeClass("text-muted text-danger").addClass("text-success");
-                                    }).fail((xhr) => {
-                                        console.error("❌ Auto-save error:", xhr.status, xhr.responseText);
-                                        statusCell.text("Error").removeClass("text-muted text-success").addClass("text-danger");
-                                    });
-                                }, 800);
-                            });
-                        })
-                        .fail(function (xhr, status, error) {
-                            console.error("❌ Failed to fetch vitals history:", { status, error, responseText: xhr.responseText });
-                        });
-
-                    // Live preview input listeners + autosave logic
-
-                    // Debounce timer
-                    function calculateBMI() {
-                        const poids = parseFloat($("#poids").val());
-                        const taille = parseFloat($("#taille").val());
-
-                        if (!isNaN(poids) && !isNaN(taille) && taille > 0) {
-                            const bmi = (poids / ((taille / 100) ** 2)).toFixed(2);
-                            $("#bmi").val(bmi);
-                            $("#p-bmi").text(bmi);
-                            return bmi;
-                        } else {
-                            $("#bmi").val("");
-                            $("#p-bmi").text("-");
-                            return "";
+                    // Required check
+                    if (!v && v !== 0) {
+                        msg = "This field is required.";
+                    } else if (FIELD_RANGES[f]) {
+                        const num = parseFloat(v);
+                        if (isNaN(num) || num < FIELD_RANGES[f].min || num >
+                            FIELD_RANGES[f].max) {
+                            msg =
+                                `Value must be between ${FIELD_RANGES[f].min} and ${FIELD_RANGES[f].max}.`;
                         }
                     }
 
-                    let saveTimer = null;
-
-                    function autoSaveField() {
-                        clearTimeout(saveTimer);
-                        $("#autosave-status").text("Saving...").removeClass("text-success").addClass("text-muted");
-
-                        saveTimer = setTimeout(() => {
-                            const bmi = calculateBMI(); // ✅ recalc BMI before saving
-
-                            const payload = { client_id, date, age };
-                            ["poids", "taille", "temperature", "tension", "oxygen", "bmi", "muac", "pain"].forEach(f => {
-                                const val = $(`#${f === 'pain' ? 'pain_score' : f}`).val();
-                                if (val !== "") payload[f] = val;
-                                // const val = $(`#${f}`).val();
-                                // if (val !== "") payload[f] = val;
-                            });
-
-                            const validators = {
-                                poids: v => {
-                                    const num = parseFloat(v);
-                                    return !isNaN(num) && num >= 1 && num <= 250;
-                                },
-                                taille: v => {
-                                    const num = parseFloat(v);
-                                    return !isNaN(num) && num >= 30 && num <= 250;
-                                },
-                                temperature: v => {
-                                    const num = parseFloat(v);
-                                    return !isNaN(num) && num >= 34 && num <= 42;
-                                },
-                                tension: v => typeof v === "string" && /^\d{2,3}\/\d{2,3}$/.test(v.trim()),
-                                oxygen: v => {
-                                    const num = parseInt(v);
-                                    return !isNaN(num) && num >= 50 && num <= 100;
-                                },
-                                bmi: v => {
-                                    const num = parseFloat(v);
-                                    return !isNaN(num) && num > 0;
-                                },
-                                muac: v => {
-                                    const num = parseFloat(v);
-                                    return !isNaN(num) && num >= 5 && num <= 50;
-                                },
-                                pain_score: v => {
-                                    const num = parseInt(v);
-                                    return !isNaN(num) && num >= 0 && num <= 10;
-                                }
-                            };
-
-
-                            let valid = true;
-                            Object.keys(payload).forEach(field => {
-                                if (validators[field] && !validators[field](payload[field])) {
-                                    $(`#${field}`).addClass("is-invalid");
-                                    valid = false;
-                                } else $(`#${field}`).removeClass("is-invalid");
-                            });
-
-                            if (!valid) {
-                                $("#autosave-status").text("Fix invalid values").removeClass("text-success").addClass("text-danger");
-                                return;
-                            }
-
-                            $.post(base_url + "/app/api/save_vitals.php", payload)
-                                .done(() => {
-                                    $("#autosave-status").text("All changes saved.").removeClass("text-muted text-danger").addClass("text-success");
-                                    updateTriageStatusBadge(client_id, "Completed");
-                                })
-                                .fail(() => {
-                                    $("#autosave-status").text("Error saving").removeClass("text-success").addClass("text-danger");
-                                });
-
-                        }, 1000);
+                    if (msg) {
+                        inputEl.addClass("is-invalid");
+                        if (inputEl.next(".invalid-feedback").length === 0) {
+                            inputEl.after(`<div class="invalid-feedback">${msg}</div>`);
+                        }
+                        errorFields.push(f);
                     }
-
-                    // 2️⃣ Attach input listeners AFTER defining autoSaveField
-                    ["poids", "taille"].forEach(field => {
-                        $(`#${field}`).on("input", e => {
-                            const poids = parseFloat($("#poids").val());
-                            const taille = parseFloat($("#taille").val());
-
-
-                            // Update live preview
-                            $("#p-" + field).text(e.target.value || "-");
-
-                            // Calculate BMI if both values exist
-                            if (!isNaN(poids) && !isNaN(taille) && taille > 0) {
-                                const bmi = (poids / ((taille / 100) ** 2)).toFixed(2);
-                                $("#p-bmi").text(bmi);    // live preview
-                                $("#bmi").val(bmi);       // update hidden/real input
-                            }
-
-                            autoSaveField();
-                        });
-                    });
-
-
-                    $("#muac").on("input", e => { $("#p-muac").text(e.target.value || "-"); autoSaveField(); });
-                    $("#pain_score").on("change", e => { $("#p-pain").text(e.target.value || "-"); autoSaveField(); });
-                    $("#temperature").on("input", e => { $("#p-temperature").text(e.target.value || "-"); autoSaveField(); });
-                    $("#tension").on("input", e => { $("#p-tension").text(e.target.value || "-"); autoSaveField(); });
-                    $("#oxygen").on("input", e => { $("#p-oxygen").text(e.target.value || "-"); autoSaveField(); });
-
-                    calculateBMI(); // initial BMI calculation on form render
-                })
-                .fail(function (xhr, status, error) {
-                    console.error("Error fetching vitals:", {
-                        status,
-                        error,
-                        responseText: xhr.responseText
-                    });
-                    alert(`Failed to fetch vitals.
-                Status: ${status}
-                Error: ${error}
-                Details: ${xhr.responseText}`);
                 });
-        });
 
-        // Helper to update status badge in table after save
-        function updateTriageStatusBadge(client_id, status) {
-            const row = $(`#triage-patient-table-body tr[data-client-id='${client_id}']`);
-            const badge = status === "Completed"
-                ? `<span class="badge bg-success p-2">Completed</span>`
-                : `<span class="badge bg-warning text-dark p-2">Pending</span>`;
-            row.find(".triage-status").html(badge);
+                if (errorFields.length) {
+                    $("#form-status")
+                        .text("Please correct highlighted fields")
+                        .removeClass("text-success")
+                        .addClass("text-danger");
+                } else {
+                    // All valid → auto-submit
+                    $.post(base_url + "/app/api/save_vitals.php", payload)
+                        .done(() => {
+                            $("#form-status")
+                                .text("Saved successfully")
+                                .removeClass("text-danger")
+                                .addClass("text-success");
+                            $("#triage-form")[0].reset();
+                            $("#bmi").val("");
+                            $("[id^='p-']").text("-");
+                            loadVitalsHistory(triageContext.client_id);
+                        })
+                        .fail(() => {
+                            $("#form-status")
+                                .text("Save failed")
+                                .removeClass("text-success")
+                                .addClass("text-danger");
+                        });
+                }
+            }, 3000);
+        });
+    }
+
+
+
+    function validateFields(payload) {
+        for (let field of REQUIRED_FIELDS) {
+            if (!payload[field] && payload[field] !== 0) return `${field} is required`;
+            if (FIELD_RANGES[field]) {
+                const val = parseFloat(payload[field]);
+                if (isNaN(val) || val < FIELD_RANGES[field].min || val > FIELD_RANGES[field].max) {
+                    return `${field} must be between ${FIELD_RANGES[field].min} and ${FIELD_RANGES[field].max}`;
+                }
+            }
         }
-    });
+        return null;
+    }
+
+    function attemptAutoSubmit() {
+        if (!triageContext) return;
+        const payload = {
+            ...triageContext,
+            poids: $("#poids").val(),
+            taille: $("#taille").val(),
+            temperature: $("#temperature").val(),
+            tension: $("#tension").val(),
+            oxygen: $("#oxygen").val(),
+            muac: $("#muac").val(),
+            pain: $("#pain_score").val()
+        };
+
+        const error = validateFields(payload);
+        if (error) return; // still incomplete → show warning
+
+        $.post(base_url + "/app/api/save_vitals.php", payload)
+            .done(() => {
+                $("#form-status").text("Saved successfully").removeClass("text-danger").addClass(
+                    "text-success");
+                $("#triage-form")[0].reset();
+                $("#bmi").val("");
+                $("[id^='p-']").text("-");
+                loadVitalsHistory(triageContext.client_id);
+            })
+            .fail(() => {
+                $("#form-status").text("Save failed").removeClass("text-success").addClass("text-danger");
+            });
+    }
+
+    function loadVitalsHistory(client_id) {
+        $.get(base_url + "/app/api/get_vitals_history.php", {
+            client_id
+        }, h => {
+            if (!Array.isArray(h) || !h.length) return;
+            let rows = h.map(v => `<tr>
+                <td>${v.date||"-"}</td>
+                <td>${v.poids||"-"}</td>
+                <td>${v.taille||"-"}</td>
+                <td>${v.bmi||"-"}</td>
+                <td>${v.muac||"-"}</td>
+                <td>${v.temperature||"-"}</td>
+                <td>${v.systolic && v.diastolic? v.systolic+"/"+v.diastolic : (v.tension||"-")}</td>
+                <td>${v.oxygen||"-"}</td>
+                <td>${v.pain_score||"-"}</td>
+            </tr>`).join("");
+            $("#previous-history").remove();
+            $("#triage-form-container").append(`<div id="previous-history" class="card mt-4">
+                <div class="card-header bg-secondary text-white">Previous Vital Signs</div>
+                <div class="card-body p-0">
+                    <table class="table table-sm table-striped m-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th><th>Poids</th><th>Taille</th><th>BMI</th>
+                                <th>MUAC</th><th>Temp</th><th>Tension</th>
+                                <th>Oxygen</th><th>Pain</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>
+            </div>`);
+        });
+    }
+
+});
 </script>
