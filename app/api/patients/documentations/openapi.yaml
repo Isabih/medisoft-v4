@@ -1,0 +1,259 @@
+openapi: 3.0.3
+info:
+  title: Medisoft Patient Metrics APIs
+  version: 1.0.0
+  description: APIs for patient metrics and service-based filtering.
+servers:
+  - url: http://localhost/RHIE-MEDISOFT
+paths:
+  /app/api/patients/patientMetrics.php:
+    get:
+      summary: General patient metrics
+      description: Returns total patients (all-time, today, optional date range) plus a paginated list of records.
+      parameters:
+        - in: query
+          name: from_date
+          schema:
+            type: string
+            format: date
+          required: false
+          description: Start date (YYYY-MM-DD).
+        - in: query
+          name: to_date
+          schema:
+            type: string
+            format: date
+          required: false
+          description: End date (YYYY-MM-DD).
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          required: false
+          description: Page number for pagination (limit is fixed at 100).
+      responses:
+        "200":
+          description: Metrics and paginated records.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatientMetricsResponse"
+        "400":
+          description: Invalid input (date format or range).
+        "405":
+          description: Method not allowed.
+        "500":
+          description: Server error.
+  /app/api/patients/serviceMetrics.php:
+    get:
+      summary: Service-based patient metrics
+      description: Returns patient counts grouped by service category plus a paginated list of records.
+      parameters:
+        - in: query
+          name: from_date
+          schema:
+            type: string
+            format: date
+          required: false
+          description: Start date (YYYY-MM-DD).
+        - in: query
+          name: to_date
+          schema:
+            type: string
+            format: date
+          required: false
+          description: End date (YYYY-MM-DD).
+        - in: query
+          name: service_id
+          schema:
+            type: integer
+            minimum: 1
+          required: false
+          description: Filter by service id (numeric).
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          required: false
+          description: Page number for pagination (limit is fixed at 100).
+      responses:
+        "200":
+          description: Service metrics and paginated records.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceMetricsResponse"
+        "400":
+          description: Invalid input (date format or range, service_id).
+        "405":
+          description: Method not allowed.
+        "500":
+          description: Server error.
+components:
+  schemas:
+    PatientMetricsResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        filters:
+          type: object
+          properties:
+            from_date:
+              type: string
+              format: date
+              nullable: true
+            to_date:
+              type: string
+              format: date
+              nullable: true
+            today:
+              type: string
+              format: date
+        metrics:
+          type: object
+          properties:
+            total_patients_all:
+              type: integer
+              example: 13539
+            total_patients_today:
+              type: integer
+              example: 0
+            total_patients_range:
+              type: integer
+              example: 2287
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/PatientRecord"
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+    ServiceMetricsResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        filters:
+          type: object
+          properties:
+            from_date:
+              type: string
+              format: date
+              nullable: true
+            to_date:
+              type: string
+              format: date
+              nullable: true
+            today:
+              type: string
+              format: date
+            service_id:
+              type: integer
+              nullable: true
+        services:
+          type: array
+          items:
+            $ref: "#/components/schemas/ServiceMetric"
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/ServiceRecord"
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+    PatientRecord:
+      type: object
+      properties:
+        mouvement_id:
+          type: integer
+          example: 19379
+        client_id:
+          type: integer
+          example: 10592
+        patient_name:
+          type: string
+          example: Solange Uwingabire
+        service_id:
+          type: integer
+          example: 5
+        service_name:
+          type: string
+          example: MATERNITY
+        date:
+          type: string
+          format: date
+          example: 2025-07-31
+    ServiceRecord:
+      type: object
+      properties:
+        mouvement_id:
+          type: integer
+          example: 13470
+        client_id:
+          type: integer
+          example: 3480
+        patient_name:
+          type: string
+          example: Meretrida Mutuyimana
+        service_id:
+          type: integer
+          example: 1
+        service_name:
+          type: string
+          example: OPD ADULTS
+        service_group:
+          type: string
+          example: OPD
+        date:
+          type: string
+          format: date
+          example: 2025-07-31
+    ServiceMetric:
+      type: object
+      properties:
+        service:
+          type: string
+          example: OPD
+        total_patients:
+          type: integer
+          example: 13539
+        total_patients_today:
+          type: integer
+          example: 0
+        total_patients_range:
+          type: integer
+          example: 2287
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+          example: 1
+        limit:
+          type: integer
+          example: 100
+        total_records:
+          type: integer
+          example: 4763
+        total_pages:
+          type: integer
+          example: 48
+        next_page:
+          type: integer
+          nullable: true
+          example: 2
+        prev_page:
+          type: integer
+          nullable: true
+          example: null
+        next_url:
+          type: string
+          nullable: true
+        prev_url:
+          type: string
+          nullable: true
