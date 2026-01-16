@@ -1,4 +1,5 @@
 <?php
+// rhie/batch/upload_encounters_batch.php
 require_once __DIR__ . '/../models/UploadEncounterModel.php';
 require_once __DIR__ . '/../controllers/UploadEncounterController.php';
 require_once __DIR__ . '/../../link2.php'; // DB connection
@@ -6,8 +7,8 @@ require_once __DIR__ . '/../../link2.php'; // DB connection
 // Setup RHIE credentials
 $creds = [
   'url' => 'http://197.243.24.138:5001',
-  'username' => 'MRS_MEDISOFT',
-  'password' => 'Medisoft@hie2025'
+  'username' => 'medisoft',
+  'password' => 'medisoft@hie2024'
 ];
 
 // Initialize DB and MVC
@@ -21,7 +22,7 @@ $query = "SELECT DISTINCT client_id, date, type, upid
     FROM encounter_main 
     WHERE 
       (type = 'consultation' AND rhie_status IN (1, 2)) OR 
-      (type != 'consultation' AND rhie_status = 2) AND date BETWEEN '2025-04-18' AND CURRENT_DATE()
+      (type != 'consultation' AND rhie_status = 2) AND date BETWEEN '2026-01-15' AND CURRENT_DATE()
     ORDER BY date ASC
 ";
 $stmt = $db->prepare($query);
