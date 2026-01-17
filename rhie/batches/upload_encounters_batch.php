@@ -7,8 +7,8 @@ require_once __DIR__ . '/../../link_base_url.php';
 
 $creds = [
   'url' => 'http://197.243.24.138:5001',
-  'username' => 'medisoft',
-  'password' => 'medisoft@hie2024'
+  'username' => 'test',
+  'password' => 'test@hie2024'
 ];
 
 $db = (new Database())->connect();

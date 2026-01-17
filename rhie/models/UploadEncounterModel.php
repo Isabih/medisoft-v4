@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../link_base_url.php';
 
 class UploadEncounterModel
 {
@@ -9,13 +10,29 @@ class UploadEncounterModel
     $this->conn = $db;
   }
 
-  /* ================= VISIT ================= */
-
   public function getVisitEncounterData($client_id, $date)
   {
-    $url = BASE_URL . "rhie/api/get_visit_encounter_api.php?date=$date&client_id=$client_id";
-    return $this->fetchApi($url);
+
+    $url =  "http://localhost/hie/medisoft/rhie/api/get_visit_encounter_api.php?date=$date&client_id=$client_id";
+    echo ">>> CALLING URL: $url\n";
+
+    $response = file_get_contents($url);
+
+    if ($response === false) {
+      echo ">>> FAILED to fetch API\n";
+      return [];
+    }
+
+    $json = json_decode($response, true);
+
+    if ($json === null) {
+      echo ">>> FAILED to decode JSON\n";
+      return [];
+    }
+
+    return ($json['status'] === 'success') ? $json['data'] : [];
   }
+
 
   /* ================= OBSERVATIONS ================= */
 
@@ -66,10 +83,10 @@ class UploadEncounterModel
   public function markVisitUploaded($visit_id, $fhir_id)
   {
     $sql = "UPDATE encounter_main
-                SET rhie_status = 1, rhie_uploaded_at = NOW(), rhie_fhir_id = ?
+                SET rhie_status = 1, rhie_uploaded_at = NOW()
                 WHERE encount_id = ?";
     $stmt = $this->conn->prepare($sql);
-    $stmt->execute([$fhir_id, $visit_id]);
+    $stmt->execute([$visit_id]);
   }
 
   public function markObservationUploaded($encount_id)

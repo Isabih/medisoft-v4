@@ -14,12 +14,12 @@ class EncounterModel
 	public function getVisitEncounterData($date, $client_id)
 	{
 		$sql = "SELECT 
-			em.encount_id AS main_encount_id,
+			em.encount_id AS visit_encount_id,
 			em.upid,
 			em.client_id,
-			em.date AS main_date,
+			em.date AS visit_date,
 
-			'VISIT_ENCOUNTER' AS main_display,
+			'VISIT_ENCOUNTER' AS visit_display,
 			'Visit' AS display,
 			'Visit Encounter' AS div_display,
 			c.time AS order_time,

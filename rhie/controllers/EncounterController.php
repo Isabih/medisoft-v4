@@ -67,21 +67,21 @@ class EncounterController
         ]);
       }
 
-      foreach ($group as $order) {
-        $this->model->insertEncounter([
-          $this->generateUuid(),
-          'visit',
-          $upid,
-          $client_id,
-          $order['client_id'],
-          'clientts',
-          $order['date'],
-          $order['time'],
-          2,
-          date('Y-m-d H:i:s')
-        ]);
-        $this->model->markVisitAsUploaded($order['client_id']);
-      }
+      // foreach ($group as $order) {
+      //   $this->model->insertEncounter([
+      //     $this->generateUuid(),
+      //     'visit',
+      //     $upid,
+      //     $client_id,
+      //     $order['client_id'],
+      //     'clientts',
+      //     $order['date'],
+      //     $order['time'],
+      //     2,
+      //     date('Y-m-d H:i:s')
+      //   ]);
+      //   $this->model->markVisitAsUploaded($order['client_id']);
+      // }
     }
 
     echo "✔️ Inserted encounter for Patient ID {$orders['client_id']}" . PHP_EOL;
@@ -111,18 +111,18 @@ class EncounterController
       $date = $first['date'];
       $time = $first['time'];
 
-      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'encountermedicine')) {
-        $this->model->insertMainEncounter([
-          $this->generateUuid(),
-          'encountermedicine',
-          $upid,
-          $client_id,
-          $date,
-          $time,
-          2,
-          date('Y-m-d H:i:s')
-        ]);
-      }
+      // if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'encountermedicine')) {
+      //   $this->model->insertMainEncounter([
+      //     $this->generateUuid(),
+      //     'encountermedicine',
+      //     $upid,
+      //     $client_id,
+      //     $date,
+      //     $time,
+      //     2,
+      //     date('Y-m-d H:i:s')
+      //   ]);
+      // }
 
       foreach ($group as $order) {
         $this->model->insertEncounter([
@@ -168,18 +168,18 @@ class EncounterController
       $date = $first['date'];
       $time = $first['time'];
 
-      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'encounterlabo')) {
-        $this->model->insertMainEncounter([
-          $this->generateUuid(),
-          'encounterlabo',
-          $upid,
-          $client_id,
-          $date,
-          $time,
-          2,
-          date('Y-m-d H:i:s')
-        ]);
-      }
+      // if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'encounterlabo')) {
+      //   $this->model->insertMainEncounter([
+      //     $this->generateUuid(),
+      //     'encounterlabo',
+      //     $upid,
+      //     $client_id,
+      //     $date,
+      //     $time,
+      //     2,
+      //     date('Y-m-d H:i:s')
+      //   ]);
+      // }
 
       foreach ($group as $lab) {
         $this->model->insertEncounter([
@@ -308,18 +308,18 @@ class EncounterController
       $date = $first['source_date'];
       $time = date('Y-m-d H:i:s');
 
-      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'consultation')) {
-        $this->model->insertMainEncounter([
-          $this->generateUuid(),
-          'consultation',
-          $upid,
-          $client_id,
-          $date,
-          $time,
-          2,
-          date('Y-m-d H:i:s')
-        ]);
-      }
+      // if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'consultation')) {
+      //   $this->model->insertMainEncounter([
+      //     $this->generateUuid(),
+      //     'consultation',
+      //     $upid,
+      //     $client_id,
+      //     $date,
+      //     $time,
+      //     2,
+      //     date('Y-m-d H:i:s')
+      //   ]);
+      // }
 
       foreach ($group as $plainte) {
         $this->model->insertEncounter([
@@ -365,18 +365,18 @@ class EncounterController
       $date = $first['source_date'];
       $time = date('Y-m-d H:i:s');
 
-      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'encountervital')) {
-        $this->model->insertMainEncounter([
-          $this->generateUuid(),
-          'encounter_vital',
-          $upid,
-          $client_id,
-          $date,
-          $time,
-          2,
-          date('Y-m-d H:i:s')
-        ]);
-      }
+      // if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'encountervital')) {
+      //   $this->model->insertMainEncounter([
+      //     $this->generateUuid(),
+      //     'encounter_vital',
+      //     $upid,
+      //     $client_id,
+      //     $date,
+      //     $time,
+      //     2,
+      //     date('Y-m-d H:i:s')
+      //   ]);
+      // }
 
       foreach ($group as $vital_sign) {
         $this->model->insertEncounter([
