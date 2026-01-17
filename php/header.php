@@ -52,7 +52,7 @@ function createHeaderHome($icon, $heading, $sub_heading)
 ?>
   <section class="row content-header">
 
-    <div class="header-title col-md-12 d-flex bg-light">
+    <div class="header-title col-md-12 d-flex bg-white p-2 rounded">
       <div class="col-md-2 col-sm-4 col-xs-12">
         <img src="img/logo.png" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="" srcset="">
       </div>
@@ -66,18 +66,9 @@ function createHeaderHome($icon, $heading, $sub_heading)
                 }
                 ?>
         </p>
-        <!-- &emsp;&emsp;&emsp;<small class="font-weight-bold h6"><?= $sub_heading ?></small> -->
       </div>
       <div class="col-md-1 col-sm-6 col-xs-12">
-        <!-- <form class="row mt-4" method="POST" action="" onsubmit="senddata(event);alert('You are logged in..!')" >
-          <div class="col-sm-8 d-flex">
-            <input type="text" class="form-control" placeholder="Tel" name="username" id="username" value="">
-            <input type="password" class="form-control ml-2" placeholder="Enter password" name="pswd" id="pswd" value="">
-          </div>
-          <div class="col-sm-1">
-            <button type="submit" id="login_btn" class="btn btn-primary">Login</button>
-          </div>
-        </form> -->
+
       </div>
       <div class="col-md-5 col-lg-5 ms-auto d-flex align-items-center justify-content-end gap-3 p-2 rounded">
         <a href="kwivuza.php" class="nav-link text-light" target="_blank">

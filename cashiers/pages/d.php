@@ -17,11 +17,7 @@
     $name = $_SESSION['name'];
     ?>
     <?php
-<<<<<<< HEAD
-    include(__dir__ . 'link.php');
-=======
     include('../../link.php');
->>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
     ?>
     <style>
     .coment:hover {
@@ -288,7 +284,7 @@
             <td>District</td>
             <td><input type="text" name="district"></td>
         </tr>
-        <tr style="">
+        <tr>
             <td>Secteur</td>
             <td><input type="text" name="sec"></td>
         </tr>

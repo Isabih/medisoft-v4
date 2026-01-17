@@ -280,42 +280,42 @@ $discharged = isPatientDischarge($client_id, $date);
 								</button>
 
 								<!-- Consultation (ANC visit header + sub-sections) -->
-								<button class="nav-link mb-1" id="tab-consultation-tab" data-bs-toggle="pill"
+								<button class="nav-link mb-1 anc-protected-tab" id="tab-consultation-tab" data-bs-toggle="pill"
 									data-bs-target="#tab-consultation" type="button" role="tab"
 									aria-controls="tab-consultation" aria-selected="false">
 									Consultation (ANC)
 								</button>
 
 								<!-- Investigations (Woman & Partner) -->
-								<button class="nav-link mb-1" id="tab-investigation-tab" data-bs-toggle="pill"
+								<button class="nav-link mb-1 anc-protected-tab" id="tab-investigation-tab" data-bs-toggle="pill"
 									data-bs-target="#tab-investigation" type="button" role="tab"
 									aria-controls="tab-investigation" aria-selected="false">
 									Investigation
 								</button>
 
 								<!-- Treatment / Medication administration -->
-								<button class="nav-link mb-1" id="tab-treatment-tab" data-bs-toggle="pill"
+								<button class="nav-link mb-1 anc-protected-tab" id="tab-treatment-tab" data-bs-toggle="pill"
 									data-bs-target="#tab-treatment" type="button" role="tab" aria-controls="tab-treatment"
 									aria-selected="false">
 									Treatment
 								</button>
 
 								<!-- Consumables (Woman & Partner) -->
-								<button class="nav-link mb-1" id="tab-consumables-tab" data-bs-toggle="pill"
+								<button class="nav-link mb-1 anc-protected-tab" id="tab-consumables-tab" data-bs-toggle="pill"
 									data-bs-target="#tab-consumables" type="button" role="tab"
 									aria-controls="tab-consumables" aria-selected="false">
 									Consumables
 								</button>
 
 								<!-- Follow-up (includes ultrasound, vitals, lab panel, education) -->
-								<button class="nav-link mb-1" id="tab-followup-tab" data-bs-toggle="pill"
+								<button class="nav-link mb-1 anc-protected-tab" id="tab-followup-tab" data-bs-toggle="pill"
 									data-bs-target="#tab-followup" type="button" role="tab" aria-controls="tab-followup"
 									aria-selected="false">
 									Follow-up
 								</button>
 
 								<!-- Vaccination -->
-								<button class="nav-link mb-1" id="tab-vaccination-tab" data-bs-toggle="pill"
+								<button class="nav-link mb-1 anc-protected-tab" id="tab-vaccination-tab" data-bs-toggle="pill"
 									data-bs-target="#tab-vaccination" type="button" role="tab"
 									aria-controls="tab-vaccination" aria-selected="false">
 									TD Vaccination
@@ -329,7 +329,7 @@ $discharged = isPatientDischarge($client_id, $date);
                             </button> -->
 
 								<!-- Discharge -->
-								<button class="nav-link mb-1" id="tab-discharge-tab" data-bs-toggle="pill"
+								<button class="nav-link mb-1 anc-protected-tab" id="tab-discharge-tab" data-bs-toggle="pill"
 									data-bs-target="#tab-discharge" type="button" role="tab" aria-controls="tab-discharge"
 									aria-selected="false">
 									Discharge / Outcome
@@ -424,10 +424,88 @@ $discharged = isPatientDischarge($client_id, $date);
 	// Define CLIENT_ID from PHP
 	const CLIENT_ID = <?php echo json_encode($client_id); ?>;
 
+	// Function to check patient details and disable tabs (moved outside DOMContentLoaded)
+	function checkPatientDetailsAndDisableTabs() {
+		const clientId = <?php echo json_encode($client_id); ?>;
+		if (!clientId) return;
+
+		// Use the same API endpoint as ANC sections
+		$.ajax({
+			url: '../anc/api/anc_api.php',
+			type: 'GET',
+			data: {
+				action: 'list',
+				resource: 'anc_patient_details',
+				patient_id: clientId
+			},
+			dataType: 'json',
+			success: function(response) {
+				if (response.status === 'success' && response.data && response.data.length > 0) {
+					// Patient details exist - enable all tabs
+					$('.anc-protected-tab').removeClass('disabled').removeAttr('disabled');
+					$('.anc-protected-tab').css({
+						'opacity': '1',
+						'pointer-events': 'auto',
+						'color': ''
+					});
+					$('.anc-protected-tab').off('click.patientDetails');
+					$('.anc-protected-tab').removeAttr('data-bs-toggle data-bs-target');
+					$('.anc-protected-tab').attr('data-bs-toggle', 'pill');
+					$('.anc-protected-tab').each(function() {
+						const target = $(this).attr('id').replace('-tab', '');
+						$(this).attr('data-bs-target', '#' + target);
+					});
+				} else {
+					// No patient details - disable protected tabs
+					$('.anc-protected-tab').addClass('disabled').attr('disabled', true);
+					$('.anc-protected-tab').css({
+						'opacity': '0.5',
+						'pointer-events': 'none',
+						'color': '#6c757d'
+					});
+					// Remove Bootstrap tab functionality
+					$('.anc-protected-tab').removeAttr('data-bs-toggle data-bs-target');
+					
+					// Add click handler to show message and prevent tab switching
+					$('.anc-protected-tab').off('click.patientDetails').on('click.patientDetails', function(e) {
+						e.preventDefault();
+						e.stopPropagation();
+						e.stopImmediatePropagation();
+						alert('Patient detail of pregnant woman needed. Please fill the Patient Details tab.');
+						return false;
+					});
+				}
+			},
+			error: function() {
+				// On error, disable tabs as safety measure
+				$('.anc-protected-tab').addClass('disabled').attr('disabled', true);
+				$('.anc-protected-tab').css({
+					'opacity': '0.5',
+					'pointer-events': 'none',
+					'color': '#6c757d'
+				});
+				$('.anc-protected-tab').removeAttr('data-bs-toggle data-bs-target');
+			}
+		});
+	}
+
+	// Global function to refresh tab protection
+	window.refreshTabProtection = function() {
+		checkPatientDetailsAndDisableTabs();
+	};
+
 	// Check discharge status and disable inputs if discharged
 	if (typeof ancCheckDischargeAndDisable === 'function') {
 		ancCheckDischargeAndDisable();
 	}
+
+	// Check patient details and disable protected tabs if not provided
+	checkPatientDetailsAndDisableTabs();
+
+	// Initial check on page load
+	$(document).ready(function() {
+		checkPatientDetailsAndDisableTabs();
+	});
 
 	document.addEventListener('DOMContentLoaded', function() {
 		const tabButtons = document.querySelectorAll('#v-pills-tab button');
@@ -482,11 +560,23 @@ $discharged = isPatientDischarge($client_id, $date);
 
 		// Add event listener for tab clicks
 		tabButtons.forEach(button => {
-			button.addEventListener('click', function() {
-				const targetTabId = this.getAttribute('data-bs-target').substring(1); // remove #
-				localStorage.setItem('activeTabId', targetTabId);
+			button.addEventListener('click', function(e) {
+				// Check if this is a protected tab and if it's disabled
+				if (this.classList.contains('anc-protected-tab') && this.classList.contains('disabled')) {
+					e.preventDefault();
+					e.stopPropagation();
+					e.stopImmediatePropagation();
+					alert('Patient detail of pregnant woman needed. Please fill the Patient Details tab.');
+					return false;
+				}
+				const targetTabId = this.getAttribute('data-bs-target');
+				if (targetTabId) {
+					localStorage.setItem('activeTabId', targetTabId.substring(1)); // remove #
+				}
 			});
 		});
+
+
 	});
 </script>
 

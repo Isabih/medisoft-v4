@@ -18,13 +18,15 @@
             data-bs-target="#nav-facture" type="button" role="tab" aria-controls="nav-facture"
             aria-selected="false"><?= substr('FACTURE', 0, 15); ?></button>
         <?php if ($insu == "MUSA"): ?>
-        <a href="#" id="signatureLink" class="bg-danger text-white text-center rounded p-1 mr-1 blinking"
-            data-bs-toggle="modal" data-bs-target="#signatureModal" style="text-decoration: none;">
-            <font size="-1">Click To Upload Client's Signature</font><br>
-            <font size="-4"><strong>NB:</strong> NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI</font>
-        </a>
+            <a href="#" id="signatureLink" class="bg-danger text-white text-center rounded p-1 mr-1 blinking"
+                data-bs-toggle="modal" data-bs-target="#signatureModal" style="text-decoration: none;">
+                <font size="-1">Click To Upload Client's Signature</font><br>
+                <font size="-4"><strong>NB:</strong> NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI</font>
+            </a>
         <?php endif; ?>
+        <?php include __DIR__ . '/debt_status_notice.php'; ?>
     </div>
+
 </nav>
 <!-- signature -->
 <div class="modal fade" id="signatureModal" tabindex="-1" aria-labelledby="signatureModalLabel" aria-hidden="true">
@@ -51,6 +53,7 @@
         </div>
     </div>
 </div>
+
 <div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent"
     style="height: 250px; background:#daf0f0;">
 
@@ -138,16 +141,48 @@
         </form>
     </div>
 
-    <iframe class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-facture" role="tabpanel" aria-labelledby="nav-facture-tab"
-        src="../detail/sections/bill.php?code=<?= urldecode($code) ?>&date=<?= urldecode($date) ?>&insu=<?= $insu ?>&name=<?= urldecode($name) ?>&service=<?= urldecode($service) ?>&cat=<?= urldecode($cat) ?>"
-        style="border: none; width: 44%; height: 720px; top: -2px; overflow-y:scroll;">
-    </iframe>
+    <iframe class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-facture" role="tabpanel"
+        aria-labelledby="nav-facture-tab"
+        src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>&service=<?= $service ?>&cat=<?= $cat ?>"
+        style="border: none; width: 44%; height: 220px; top: -2px; overflow-y:scroll;"></iframe>
 </div>
 <!-- Add this JavaScript -->
 <script>
-document.getElementById("nav-facture-tab").addEventListener("click", function() {
-    const iframe = document.getElementById("nav-facture");
-    iframe.src = iframe.src;
-});
+    document.getElementById("nav-facture-tab").addEventListener("click", function() {
+        const iframe = document.getElementById("nav-facture");
+        iframe.src = iframe.src;
+    });
 </script>
 <script src="js/manage_signeture.js"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const debtLink = document.getElementById("debtLink");
+    const code = document.getElementById("code")?.value;
+    if (!debtLink || !code) return;
+
+    fetch("../app/api/cashier/analysis/calculatePatientDebt.php", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: "code=" + encodeURIComponent(code)   // ✅ NO DATE
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        if (
+            data.status === "success" &&
+            Number(data.summary.total_debt_due) > 0
+        ) {
+            debtLink.classList.remove("d-none");
+        } else {
+            debtLink.classList.add("d-none");
+        }
+
+    })
+    .catch(() => debtLink.classList.add("d-none"));
+});
+</script>

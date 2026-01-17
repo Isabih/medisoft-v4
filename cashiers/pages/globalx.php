@@ -140,61 +140,11 @@
 
 
 
-<<<<<<< HEAD
-    session_start();
-    if (!$_SESSION['valid_user']) {
-        header("Location: login.php");
-        exit;
-    }
-
-    $p1 = $_POST['p1'] ?? date('Y-m-01');
-    $p2 = $_POST['p2'] ?? date('Y-m-d');
-
-    // Total in Caisse
-    $cashQuery = "SELECT SUM(unitp * qtty) AS total FROM receipt WHERE active = 1 AND date BETWEEN '$p1' AND '$p2'";
-    $cashResult = mysqli_query($con, $cashQuery);
-    $cashRow = mysqli_fetch_assoc($cashResult);
-    $tcashier = 125000;
-
-    // Total Debts
-    $debtQuery = "SELECT SUM(unitp * qtty) AS total FROM receipt WHERE active = 2 AND date BETWEEN '$p1' AND '$p2'";
-    $debtResult = mysqli_query($con, $debtQuery);
-    $debtRow = mysqli_fetch_assoc($debtResult);
-    $tdette = $debtRow['total'] ?? 0;
-
-    $_SESSION['tcashier'] = $tcashier;
-    $_SESSION['tdette'] = $tdette;
-
-    // Weekly Income
-    $weeklyQuery = "SELECT DAYOFWEEK(date) AS day, SUM(unitp * qtty) AS total FROM receipt WHERE active = 1 AND YEARWEEK(date, 1) = YEARWEEK(CURDATE(), 1) GROUP BY DAYOFWEEK(date)";
-    $weeklyResult = mysqli_query($con, $weeklyQuery);
-    $weeklyData = array_fill(1, 7, 0);
-    while ($row = mysqli_fetch_assoc($weeklyResult)) {
-        $weeklyData[$row['day']] = $row['total'];
-    }
-
-    // Monthly Income
-    $monthlyQuery = "SELECT MONTH(date) AS month, SUM(unitp * qtty) AS total FROM receipt WHERE active = 1 AND YEAR(date) = YEAR(CURDATE()) GROUP BY MONTH(date)";
-    $monthlyResult = mysqli_query($con, $monthlyQuery);
-    $monthlyData = array_fill(1, 12, 0);
-    while ($row = mysqli_fetch_assoc($monthlyResult)) {
-        $monthlyData[$row['month']] = $row['total'];
-    }
-
-    $tcashier = 150000;  // Dummy total cash
-    $tdette = 50000;     // Dummy debts
-
-    $weeklyData = [0, 10000, 15000, 20000, 18000, 12000, 22000]; // Sun to Sat
-    $monthlyData = [10000, 12000, 18000, 15000, 20000, 22000, 25000, 23000, 24000, 26000, 28000, 30000];
-    ?>
-
-=======
     // Get or set default dates
     $p1 = $_POST['p1'] ?? date('Y-m-01'); // default: start of current month
     $p2 = $_POST['p2'] ?? date('Y-m-d');  // default: today
     
     ?>
->>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
 
 </head>
 
