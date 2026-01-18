@@ -65,23 +65,9 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
+        $this->model->markVisitAsUploaded($client_id);
       }
 
-      // foreach ($group as $order) {
-      //   $this->model->insertEncounter([
-      //     $this->generateUuid(),
-      //     'visit',
-      //     $upid,
-      //     $client_id,
-      //     $order['client_id'],
-      //     'clientts',
-      //     $order['date'],
-      //     $order['time'],
-      //     2,
-      //     date('Y-m-d H:i:s')
-      //   ]);
-      //   $this->model->markVisitAsUploaded($order['client_id']);
-      // }
     }
 
     echo "✔️ Inserted encounter for Patient ID {$orders['client_id']}" . PHP_EOL;
@@ -274,21 +260,21 @@ class EncounterController
     }
   }
 
-  public function generatePlaintEvalOldEncounters($startDate = '2026-01-10')
+  public function generateComplaintEncounters($startDate = '2026-01-10')
   {
-    $sql = "SELECT upid, client_id, id AS source_id, date AS source_date
+    $sql = "SELECT upid, patient_id, vital_sign_id AS source_id, date AS source_date
     FROM (
       SELECT 
         u.upid,
-        evo.client_id,
-        evo.id,
-        evo.date,
-        ROW_NUMBER() OVER (PARTITION BY u.upid ORDER BY evo.date ASC, evo.id ASC) AS rn
-      FROM evaluations_old evo
-      JOIN upid_patients u ON evo.client_id = u.client_id
-      WHERE evo.indicator_id = 9
-        AND evo.rhie_status = 0
-        AND evo.date BETWEEN ? AND CURRENT_DATE()
+        vs.patient_id,
+        vs.vital_sign_id ,
+        vs.date,
+        ROW_NUMBER() OVER (PARTITION BY u.upid ORDER BY vs.date ASC, vs.vital_sign_id ASC) AS rn
+      FROM vital_sign vs
+      JOIN upid_patients u ON vs.patient_id = u.patient_id
+      WHERE vs.vital_id = 9
+        AND vs.rhie_status = 0
+        AND vs.date BETWEEN ? AND CURRENT_DATE()
     ) AS filtered
     WHERE rn = 1";
     $stmt = $this->db->prepare($sql);
@@ -297,47 +283,34 @@ class EncounterController
 
     $grouped = [];
     foreach ($plaintes as $plainte) {
-      $key = $plainte['client_id'] . '_' . $plainte['source_date'];
+      $key = $plainte['patient_id'] . '_' . $plainte['source_date'];
       $grouped[$key][] = $plainte;
     }
 
     foreach ($grouped as $group) {
       $first = $group[0];
-      $client_id = $first['client_id'];
+      $client_id = $first['patient_id'];
       $upid = $first['upid'];
       $date = $first['source_date'];
       $time = date('Y-m-d H:i:s');
 
-      // if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'consultation')) {
-      //   $this->model->insertMainEncounter([
-      //     $this->generateUuid(),
-      //     'consultation',
-      //     $upid,
-      //     $client_id,
-      //     $date,
-      //     $time,
-      //     2,
-      //     date('Y-m-d H:i:s')
-      //   ]);
-      // }
-
       foreach ($group as $plainte) {
         $this->model->insertEncounter([
           $this->generateUuid(),
-          'plaint_eval_old',
+          'complaint',
           $upid,
           $client_id,
           $plainte['source_id'],
-          'evaluations_old',
+          'vital_sign',
           $plainte['source_date'],
           date('Y-m-d H:i:s'),
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markPlaintEvalOldAsUploaded($client_id,$date);
+        $this->model->markComplaintAsUploaded($client_id,$date);
       }
 
-      echo "✔️ Inserted encounter for Plaint Eval_old ID {$plainte['source_id']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for Complainte ID {$plainte['source_id']}" . PHP_EOL;
     }
   }
 
