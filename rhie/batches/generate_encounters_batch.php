@@ -1,4 +1,5 @@
 <?php
+// rhie/batches/generate_encounters_batch.php
 
 require_once __DIR__ . '/../../link2.php';
 require_once __DIR__ . '/../controllers/EncounterController.php';
@@ -15,6 +16,11 @@ echo "🔸 Generating visit encounters..." . PHP_EOL;
 $visitResult = $controller->generateEncountersVisit();
 echo "✅ Medicine: {$visitResult['message']}" . PHP_EOL;
 
+// --- Complaint ENCOUNTERS ---
+echo "🔸 Generating Complaint encounters..." . PHP_EOL;
+$complaintResult = $controller->generateComplaintEncounters();
+echo "✅ Complaint: {$plaintResult['message']}" . PHP_EOL;
+
 // --- MEDICINE ENCOUNTERS ---
 echo "🔸 Generating medicine encounters..." . PHP_EOL;
 $medResult = $controller->generateEncounters();
@@ -30,10 +36,6 @@ echo "🔸 Generating diag encounters..." . PHP_EOL;
 $diagResult = $controller->generateDiagEncounters();
 echo "✅ Diagnostic: {$diagResult['message']}" . PHP_EOL;
 
-// --- Plaint ENCOUNTERS ---
-echo "🔸 Generating plaint encounters..." . PHP_EOL;
-$plaintResult = $controller->generatePlaintEvalOldEncounters();
-echo "✅ Plaint Eval Old: {$plaintResult['message']}" . PHP_EOL;
 
 // --- Vital ENCOUNTERS ---
 echo "🔸 Generating Vital encounters..." . PHP_EOL;

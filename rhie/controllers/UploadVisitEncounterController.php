@@ -23,11 +23,10 @@ class UploadVisitEncounterController
 
     
     foreach ($visits as $visit) {
-      // $this->model->markVisitUploaded(); update encounter_main when uploading
       $payload = $this->buildFHIRPayload($visit);
       $results[] = $this->sendToHIE($payload);
+      $this->model->markVisitUploaded($visit['visit_encount_id']);
       if (!$visit['visit_encount_id']) continue;
-      $this->model->markVisitUploaded($visit['visit_id'], $visit['visit_encount_id']);
       
     }
 

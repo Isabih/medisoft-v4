@@ -53,9 +53,9 @@ class EncounterModel
     return $stmt->execute([$client_id,$date]);
   }
   
-  public function markPlaintEvalOldAsUploaded($client_id,$date)
+  public function markComplaintAsUploaded($client_id,$date)
   {
-    $sql = "UPDATE evaluations_old SET rhie_status = 1 WHERE client_id = ? AND indicator_id = 9 AND date = ?";
+    $sql = "UPDATE vital_sign SET rhie_status = 1 WHERE patient_id = ? AND vital_id = 9 AND date = ?";
     $stmt = $this->db->prepare($sql);
     return $stmt->execute([$client_id,$date]);
   }

@@ -14,7 +14,6 @@ class UploadEncounterModel
   {
 
     $url =  "http://localhost/hie/medisoft/rhie/api/get_visit_encounter_api.php?date=$date&client_id=$client_id";
-    echo ">>> CALLING URL: $url\n";
 
     $response = file_get_contents($url);
 
@@ -73,39 +72,27 @@ class UploadEncounterModel
 
   public function getFosaDetails()
   {
-    return $this->conn
-      ->query("SELECT hc, fosaid FROM address WHERE address_id = 1")
-      ->fetch(PDO::FETCH_ASSOC);
+    return $this->conn->query("SELECT hc, fosaid FROM address WHERE address_id = 1")->fetch(PDO::FETCH_ASSOC);
   }
 
   /* ================= STATUS UPDATES ================= */
 
-  public function markVisitUploaded($visit_id, $fhir_id)
+  public function markVisitUploaded($visit_id)
   {
-    $sql = "UPDATE encounter_main
-                SET rhie_status = 1, rhie_uploaded_at = NOW()
-                WHERE encount_id = ?";
+    $sql = "UPDATE encounter_main SET rhie_status = 1, rhie_uploaded_at = NOW() WHERE encount_id = ?";
     $stmt = $this->conn->prepare($sql);
     $stmt->execute([$visit_id]);
   }
 
   public function markObservationUploaded($encount_id)
   {
-    $stmt = $this->conn->prepare(
-      "UPDATE encounter_patients
-             SET rhie_status = 1, rhie_uploaded_at = NOW()
-             WHERE encount_id = ?"
-    );
+    $stmt = $this->conn->prepare("UPDATE encounter_patients SET rhie_status = 1, rhie_uploaded_at = NOW() WHERE encount_id = ?");
     $stmt->execute([$encount_id]);
   }
 
   public function markMedicationUploaded($order_id)
   {
-    $stmt = $this->conn->prepare(
-      "UPDATE orders
-             SET rhie_status = 1, rhie_uploaded_at = NOW()
-             WHERE order_id = ?"
-    );
+    $stmt = $this->conn->prepare("UPDATE orders SET rhie_status = 1, rhie_uploaded_at = NOW() WHERE order_id = ?");
     $stmt->execute([$order_id]);
   }
 }

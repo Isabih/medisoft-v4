@@ -16,7 +16,7 @@ $model = new UploadEncounterModel($db);
 $controller = new UploadVisitEncounterController($model, $creds);
 
 /* ONLY VISIT */
-$sql = "SELECT DISTINCT client_id, date
+$sql = "SELECT DISTINCT client_id, date, encount_id AS visit_encount_id
 FROM encounter_main
 WHERE type = 'VISIT_ENCOUNTER'
 AND rhie_status = 2
@@ -39,7 +39,7 @@ foreach ($rows as $r) {
     "status" => "success",
     "date" => $r['date'],
     "client_id" => $r['client_id'],
-    "uploaded" => $result
+    "visit_encount_id" => $r['visit_encount_id']
   ], JSON_PRETTY_PRINT);
 }
 
