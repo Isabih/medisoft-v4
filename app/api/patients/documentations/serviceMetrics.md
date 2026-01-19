@@ -1,7 +1,7 @@
 
 ```markdown
 # Service-Based Patient Metrics API
-**Endpoint:** `GET /hie/medisoft/app/api/patients/serviceMetrics.php`  
+**Endpoint:** `GET /RHIE-MEDISOFT/app/api/patients/serviceMetrics.php`  
 **Purpose:** Returns patient counts grouped by service category + a paginated record list. Supports filtering by `service_id`.
 
 ## Query Parameters
