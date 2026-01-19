@@ -26,6 +26,7 @@
         <?php endif; ?>
         <?php include __DIR__ . '/debt_status_notice.php'; ?>
     </div>
+
 </nav>
 <!-- signature -->
 <div class="modal fade" id="signatureModal" tabindex="-1" aria-labelledby="signatureModalLabel" aria-hidden="true">
