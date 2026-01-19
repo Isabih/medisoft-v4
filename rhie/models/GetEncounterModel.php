@@ -114,11 +114,12 @@ class EncounterModel
             'Chief Complaint' AS div_display,
             pl.plainte AS full_description,
             vs.created_at AS order_time,
-            vs.user_id AS user,
+            u.fullname AS practitioner_name,
             'Complaint-000' AS code
         FROM vital_sign vs
         INNER JOIN encounter_patients ep ON ep.source_id = vs.vital_sign_id AND ep.client_id = vs.patient_id AND ep.date = vs.date AND ep.type = 'complaint' AND ep.rhie_status = 2
         INNER JOIN encounter_main em ON em.client_id = vs.patient_id AND em.date = vs.date 
+				LEFT JOIN users u ON vs.user_id = u.id
         LEFT JOIN plaintes pl ON pl.id = vs.value
         WHERE em.date = '$date' AND em.client_id = $client_id;
 

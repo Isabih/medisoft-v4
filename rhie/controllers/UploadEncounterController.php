@@ -56,20 +56,82 @@ class UploadEncounterController
 
   /* ================= BUILDERS ================= */
 
-  private function buildObservation($observation, $visitId)
+  private function buildObservation(array $observation, string $visitId): array
   {
-    return [
+    // Force UTC time (FHIR requirement)
+    $date = new DateTime($observation['order_time']);
+    $date->setTimezone(new DateTimeZone('UTC'));
+    echo "  - Observation date: " . $date->format('Y-m-d\TH:i:sP') . "\n";
+    // Base Observation structure
+    $payload = [
       "resourceType" => "Observation",
+      "id" => $observation['observation_encount_id'],
       "status" => "final",
-      "code" => ["text" => $observation['display']],
-      "subject" => ["reference" => "Patient/" . $observation['upid']],
-      "encounter" => ["reference" => "Encounter/" . $visitId],
-      "effectiveDateTime" => date('c', strtotime($observation['order_time'])),
-      isset($observation['value'])
-        ? ["valueQuantity" => ["value" => $observation['value']]]
-        : ["valueString" => $observation['full_description']]
+
+      "code" => [
+        "coding" => [
+          [
+            "system"  => "http://loinc.org",
+            "code"    => "33747-0",
+            "display" => $observation['display']
+          ]
+        ]
+      ],
+
+      "category" => [
+        [
+          "coding" => [
+            [
+              "system"  => "http://terminology.hl7.org/CodeSystem/observation-category",
+              "code"    => "survey",
+              "display" => "survey"
+            ]
+          ]
+        ]
+      ],
+
+      "subject" => [
+        "reference" => "Patient/" . $observation['upid']
+      ],
+
+      "encounter" => [
+        "reference" => "Encounter/" . $visitId
+      ],
+
+      "performer" => [
+        [
+          "reference" => "Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653",
+          "display"   => $observation['practitioner_name']
+        ]
+      ],
+
+      "effectiveDateTime" => $date->format('Y-m-d\TH:i:sP')
     ];
+
+    /**
+     * Value handling
+     * - Chief Complaint → valueString
+     * - Everything else → valueQuantity
+     */
+    if (
+      strtolower($observation['display']) === 'chief complaint' ||
+      strtolower($observation['display']) === 'chief complaints'
+    ) {
+
+      $payload['valueString'] = $observation['value_string'];
+    } else {
+
+      $payload['valueQuantity'] = [
+        "value"  => $observation['value'],
+        "unit"   => $observation['unit'],
+        "system" => "http://unitsofmeasure.org"
+      ];
+    }
+
+    return $payload;
   }
+
+
 
   private function buildMedicationRequest($m, $visitId)
   {
