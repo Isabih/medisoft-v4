@@ -7,8 +7,8 @@ require_once __DIR__ . '/../../link_base_url.php';
 
 $creds = [
   'url' => 'http://197.243.24.138:5001',
-  'username' => 'test',
-  'password' => 'test@hie2024'
+  'username' => 'medisoft',
+  'password' => 'medisoft@hie2024'
 ];
 
 $db = (new Database())->connect();
@@ -16,10 +16,10 @@ $model = new UploadEncounterModel($db);
 $controller = new UploadEncounterController($model, $creds);
 
 /* ONLY VISIT */
-$sql = "SELECT DISTINCT client_id, date
+$sql = "SELECT DISTINCT client_id, date, encount_id
 FROM encounter_main
 WHERE type = 'VISIT_ENCOUNTER'
-AND rhie_status = 2
+AND rhie_status = 1
 ORDER BY date ASC
 ";
 
@@ -33,7 +33,7 @@ if (!$rows) {
 }
 
 foreach ($rows as $r) {
-  $controller->uploadVisit($r['client_id'], $r['date']);
+  $controller->uploadEncounter($r['client_id'], $r['date'], $r['encount_id']);
   echo "-----------------------------\n";
 }
 

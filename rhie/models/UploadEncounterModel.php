@@ -32,8 +32,12 @@ class UploadEncounterModel
     return ($json['status'] === 'success') ? $json['data'] : [];
   }
 
-
   /* ================= OBSERVATIONS ================= */
+
+  public function getComplaintEncounterData($client_id, $date)
+  {
+    return $this->fetchApi("http://localhost/hie/medisoft/rhie/api/get_complaint_encounter_api.php?date=$date&client_id=$client_id");
+  }
 
   public function getVitalEncounterData($client_id, $date)
   {
@@ -45,10 +49,6 @@ class UploadEncounterModel
     return $this->fetchApi(BASE_URL . "rhie/api/get_labo_encounter_api.php?date=$date&client_id=$client_id");
   }
 
-  public function getPlaintEncounterData($client_id, $date)
-  {
-    return $this->fetchApi(BASE_URL . "rhie/api/get_plaint_encounter_api.php?date=$date&client_id=$client_id");
-  }
 
   public function getDiagEncounterData($client_id, $date)
   {

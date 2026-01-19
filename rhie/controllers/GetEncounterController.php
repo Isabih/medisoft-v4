@@ -16,6 +16,12 @@ class EncounterController
     return $data;
   }
 
+  public function fetchComplaintEncounterDetails($date, $client_id)
+  {
+    $data = $this->model->getComplaintEncounterData($date, $client_id);
+    return $data;
+  }
+
   public function fetchEncounterDetails($date, $client_id)
   {
     $data = $this->model->getEncounterData($date, $client_id);
@@ -25,12 +31,6 @@ class EncounterController
   public function fetchDiagEncounterDetails($date, $client_id)
   {
     $data = $this->model->getDiagEncounterData($date, $client_id);
-    return $data;
-  }
-
-  public function fetchPlaintEncounterDetails($date, $client_id)
-  {
-    $data = $this->model->getPlaintEncounterData($date, $client_id);
     return $data;
   }
 

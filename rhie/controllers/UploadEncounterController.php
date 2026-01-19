@@ -17,13 +17,13 @@ class UploadEncounterController
 
   /* ================= ENTRY POINT ================= */
 
-  public function uploadVisit($client_id, $date)
+  public function uploadEncounter($client_id, $date, $encount_id)
   {
-    echo "▶ VISIT upload: client=$client_id date=$date\n";
+    echo "▶ VISIT upload: client=$client_id date=$date encounter=$encount_id\n";
 
     /* 1️⃣ VISIT */
     $visitRows = $this->model->getVisitEncounterData($client_id, $date);
-    if (!$visitRows) {
+    if (!$encount_id) {
       echo "❌ No VISIT found\n";
       return;
     }
@@ -31,61 +31,43 @@ class UploadEncounterController
     $visit = $visitRows[0];
     $fosa = $this->model->getFosaDetails();
 
-    $visitPayload = $this->buildVisitEncounter($visit, $fosa);
-    $visitResp = $this->send('Encounter', $visitPayload);
+    // $visitPayload = $this->buildVisitEncounter($visit, $fosa);
+    // $visitResp = $this->send('Encounter', $visitPayload);
 
-    if (!$visitResp['success']) {
-      echo "❌ VISIT upload failed\n";
-      echo $visitResp['response'] . "\n";
-      return;
-    }
+    // if (!$visitResp['success']) {
+    //   echo "❌ VISIT upload failed\n";
+    //   echo $visitResp['response'] . "\n";
+    //   return;
+    // }
 
-    $visitFhirId = $this->extractId($visitResp['response']);
-    $this->model->markVisitUploaded($visit['visit_id'], $visitFhirId);
+    // $visitFhirId = $this->extractId($visitResp['response']);
+    // $this->model->markVisitUploaded($visit['visit_id'], $visitFhirId);
 
-    echo "✅ VISIT uploaded: $visitFhirId\n";
+    // echo "✅ VISIT uploaded: $visitFhirId\n";
 
     /* 2️⃣ OBSERVATIONS */
-    $this->uploadObservations($client_id, $date, $visitFhirId);
+    $this->uploadObservations($client_id, $date, $encount_id);
 
     /* 3️⃣ MEDICATION */
-    $this->uploadMedications($client_id, $date, $visitFhirId);
+    $this->uploadMedications($client_id, $date, $encount_id);
 
     echo "✔ VISIT completed\n";
   }
 
   /* ================= BUILDERS ================= */
 
-  private function buildVisitEncounter($d, $fosa)
-  {
-    return [
-      "resourceType" => "Encounter",
-      "status" => "finished",
-      "class" => ["code" => "AMB"],
-      "type" => [["coding" => [["display" => "VISIT_ENCOUNTER"]]]],
-      "period" => ["start" => date('c', strtotime($d['date']))],
-      "subject" => ["reference" => "Patient/" . $d['upid']],
-      "location" => [[
-        "location" => [
-          "identifier" => ["value" => "FOSAID:" . $fosa['fosaid']],
-          "display" => $fosa['hc']
-        ]
-      ]]
-    ];
-  }
-
-  private function buildObservation($o, $visitId)
+  private function buildObservation($observation, $visitId)
   {
     return [
       "resourceType" => "Observation",
       "status" => "final",
-      "code" => ["text" => $o['display']],
-      "subject" => ["reference" => "Patient/" . $o['upid']],
+      "code" => ["text" => $observation['display']],
+      "subject" => ["reference" => "Patient/" . $observation['upid']],
       "encounter" => ["reference" => "Encounter/" . $visitId],
-      "effectiveDateTime" => date('c', strtotime($o['order_time'])),
-      isset($o['value'])
-        ? ["valueQuantity" => ["value" => $o['value']]]
-        : ["valueString" => $o['full_description']]
+      "effectiveDateTime" => date('c', strtotime($observation['order_time'])),
+      isset($observation['value'])
+        ? ["valueQuantity" => ["value" => $observation['value']]]
+        : ["valueString" => $observation['full_description']]
     ];
   }
 
@@ -122,13 +104,14 @@ class UploadEncounterController
   private function uploadObservations($client_id, $date, $visitId)
   {
     $obs = array_merge(
+      $this->model->getComplaintEncounterData($client_id, $date),
       $this->model->getVitalEncounterData($client_id, $date),
       $this->model->getLaboEncounterData($client_id, $date),
-      $this->model->getPlaintEncounterData($client_id, $date),
       $this->model->getDiagEncounterData($client_id, $date)
     );
-
+    echo "▶ Observations: " . count($obs) . "\n";
     foreach ($obs as $o) {
+      echo "  - Observations display: " . $o['display'] . "\n";
       $resp = $this->send('Observation', $this->buildObservation($o, $visitId));
       if ($resp['success']) {
         $this->model->markObservationUploaded($o['med_encount_id']);
