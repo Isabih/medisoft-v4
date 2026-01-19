@@ -8,6 +8,9 @@
 // require_once 'config/database.php';
 // require_once 'backend-integration.php';
 
+// Include DB link and initialize PDO connection
+
+
 // Get current date for "Today" calculations
 $currentDate = date('Y-m-d');
 $currentDateDisplay = date('d/m/Y');
@@ -16,8 +19,13 @@ $todayFormatted = date('M d, Y');
 // Initialize filter values (these would come from POST/GET in production)
 $fromDate = isset($_GET['from_date']) ? $_GET['from_date'] : date('Y-m-01');
 $toDate = isset($_GET['to_date']) ? $_GET['to_date'] : date('Y-m-d');
+include(__DIR__ . '/../../link.php');
+include(__DIR__ . '/../../link_base_url.php');
+$facilities   = $link->query("SELECT hc FROM address");
+$facility    = $facilities->fetch_assoc() ?: [];
 
-$facilityName = 'Remera Health Center';
+
+$facilityName = $facility['hc']. ' Health Center';
 
 // Format dates for display (dd/mm/yyyy)
 $fromDateDisplay = DateTime::createFromFormat('Y-m-d', $fromDate)->format('d/m/Y');
@@ -43,8 +51,8 @@ $serverName = $_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? 'localhost';
 $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
 $apiBaseUrl = $isHttps . '://' . $serverName;
 
-$apiPatientMetricsUrl = 'api/patientMetrics.php';
-$apiServiceMetricsUrl = 'api/serviceMetrics.php';
+$apiPatientMetricsUrl = BASE_URL . 'app/api/patientMetrics.php';
+$apiServiceMetricsUrl = BASE_URL . 'app/api/serviceMetrics.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -471,8 +479,10 @@ $apiServiceMetricsUrl = 'api/serviceMetrics.php';
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     
     <script>
-        const API_PATIENT_METRICS = '/RHIE-MEDISOFT/app/api/patients/patientMetrics.php';
-        const API_SERVICE_METRICS = '/RHIE-MEDISOFT/app/api/patients/serviceMetrics.php';
+		const base_url = "<?= BASE_URL ?>";
+
+        const API_PATIENT_METRICS = base_url + '../../app/api/patients/patientMetrics.php';
+        const API_SERVICE_METRICS = base_url + '../../app/api/patients/serviceMetrics.php';
 
         async function loadMetrics() {
             const fromDate = document.getElementById('from_date').value;
