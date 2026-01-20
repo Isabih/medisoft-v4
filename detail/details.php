@@ -231,7 +231,6 @@ $service = $service1 ? $service1 : $service2;
 			</div>
 		</div>
 	</div>
-	<script src="js/bill.js"></script>
 </body>
 <script src="js/navbar.js"></script>
 <script src="../app/views/js/manage_orders_details.js"></script>
