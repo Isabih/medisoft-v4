@@ -72,7 +72,8 @@ document.addEventListener("DOMContentLoaded", function() {
     let currentPage = 1;
     const itemsPerPage = 10;
 
-    const REQUIRED_FIELDS = ["poids", "taille", "temperature", "tension", "oxygen", "muac", "pain"];
+    const REQUIRED_FIELDS = ["poids", "taille", "temperature", "tension", "oxygen", "muac", "pain",
+        "heart_rate"];
     const FIELD_RANGES = {
         poids: {
             min: 1,
@@ -97,6 +98,10 @@ document.addEventListener("DOMContentLoaded", function() {
         pain: {
             min: 1,
             max: 10
+        },
+        heart_rate: {
+            min: 30,
+            max: 200
         }
     };
 
@@ -211,6 +216,7 @@ document.addEventListener("DOMContentLoaded", function() {
                     ${window.input("Tension (SYS/DIA)","tension","text")}
                     ${window.input("Oxygen (%)","oxygen","number")}
                     ${window.inputPain()}
+                    ${window.input("Heart Rate (bpm)","heart_rate","number")}
                 </form>
                 ${window.livePreview()}
                 <div id="form-status" class="small mt-2 text-muted"></div>
@@ -231,6 +237,14 @@ document.addEventListener("DOMContentLoaded", function() {
             <input id="pain_score" type="number" class="form-control form-control-sm" min="1" max="10" placeholder="Enter 1 to 10">
         </div>`;
     };
+    // heart rate input 
+    window.inputHeartRate = function() {
+        return `<div class="col-md-6">
+            <label class="form-label small">Heart Rate (bpm)</label>
+            <input id="heart_rate" type="number" class="form-control form-control-sm" min="30" max="200" placeholder="Enter heart rate in bpm">
+        </div>`;
+    };
+
 
     window.livePreview = function() {
         return `<div class="border p-3 mt-4 bg-light">
@@ -244,6 +258,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 ${preview("Tension","tension")}
                 ${preview("Oxygen","oxygen")}
                 ${preview("Pain","pain")}
+                ${preview("Heart Rate","heart_rate")}
             </div>
         </div>`;
     };
@@ -293,7 +308,8 @@ document.addEventListener("DOMContentLoaded", function() {
                     tension: $("#tension").val(),
                     oxygen: $("#oxygen").val(),
                     muac: $("#muac").val(),
-                    pain: $("#pain_score").val()
+                    pain: $("#pain_score").val(),
+                    heart_rate: $("#heart_rate").val()
                 };
 
                 let errorFields = [];
@@ -378,7 +394,8 @@ document.addEventListener("DOMContentLoaded", function() {
             tension: $("#tension").val(),
             oxygen: $("#oxygen").val(),
             muac: $("#muac").val(),
-            pain: $("#pain_score").val()
+            pain: $("#pain_score").val(),
+            heart_rate: $("#heart_rate").val()
         };
 
         const error = validateFields(payload);
@@ -413,6 +430,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 <td>${v.systolic && v.diastolic? v.systolic+"/"+v.diastolic : (v.tension||"-")}</td>
                 <td>${v.oxygen||"-"}</td>
                 <td>${v.pain_score||"-"}</td>
+                <td>${v.heart_rate||"-"}</td>
             </tr>`).join("");
             $("#previous-history").remove();
             $("#triage-form-container").append(`<div id="previous-history" class="card mt-4">
@@ -423,7 +441,7 @@ document.addEventListener("DOMContentLoaded", function() {
                             <tr>
                                 <th>Date</th><th>Poids</th><th>Taille</th><th>BMI</th>
                                 <th>MUAC</th><th>Temp</th><th>Tension</th>
-                                <th>Oxygen</th><th>Pain</th>
+                                <th>Oxygen</th><th>Pain</th><th>Heart Rate</th>
                             </tr>
                         </thead>
                         <tbody>${rows}</tbody>
