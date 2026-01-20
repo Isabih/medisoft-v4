@@ -38,7 +38,6 @@ async function fetchOrders(code, date, insu, cat) {
 
         const amount = Number(order[`line_total_${key}`]) || 0;
         const unit = Number(order.unityp) || 0;
-
         // All details in one cell
         row.innerHTML = `
       <td colspan="2">
