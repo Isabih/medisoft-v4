@@ -30,7 +30,7 @@ class TriageStatusModel
         LEFT JOIN services s ON s.id = c.service_id
         WHERE c.date BETWEEN ? AND ?
         AND c.token_end IS NULL
-        AND s.service NOT IN ('DENTISTRY', 'NCDs', 'CPN', 'LABORATORY')
+        AND s.service NOT IN ('DENTISTRY',  'LABORATORY')
     ";
 
         if (isset($_GET['search']) && !empty($_GET['search'])) {

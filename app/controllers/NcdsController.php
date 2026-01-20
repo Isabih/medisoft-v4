@@ -18,24 +18,25 @@ class NcdsController
   {
     $vitael_map = [
       'bmi' => 1,
-      'height' => 2,
-      'poids' => 3,
-      'pressure' => 4,
-      'rate' => 5,
+      // 'height' => 2,
+      // 'poids' => 3,
+      // 'pressure' => 4,
+      // 'rate' => 5,
       'mode_admission' => 6,
       'raison' => 7,
       'zone' => 8,
       'case' => 9,
       'comorbidity' => 10,
-      'systolic' => 11,
-      'diastolic' => 12,
+      // 'systolic' => 11,
+      // 'diastolic' => 12,
       'bg' => 13,
       'hba1c' => 14,
       'classification' => 17,
       'diagnosis' => 19,
-      'oxygene' => 20,
-      'temperature' => 29,
+      // 'oxygene' => 20,
+      // 'temperature' => 29,
       'mois' => 21,
+      'glucemie' => 27,
     ];
 
     if (!isset($vitael_map[$field])) return;
@@ -120,9 +121,9 @@ class NcdsController
           ':client_id' => $client_id,
           ':date' => $date
         ]);
-        
+
         $classificationExists = $stmtCheck17->fetch();
-        
+
         if (!$classificationExists) {
           // Try to get the latest previous classification value for the same client
           $stmtLastValue = $this->conn->prepare("SELECT value FROM ncds 
@@ -133,15 +134,15 @@ class NcdsController
           $stmtLastValue->execute([
             ':client_id' => $client_id
           ]);
-          
+
           $last = $stmtLastValue->fetch();
           $lastValue = $last ? $last['value'] : 1; // if not found, use 1 as default
-          
+
           // Insert classification with either last value or 1
           $stmtInsert17 = $this->conn->prepare("INSERT INTO ncds (client_id, date_erollement, date, vitael_id, value, mois) 
           VALUES (:client_id, CURDATE(), :date, 17, :value, :mois)
           ");
-          
+
           $stmtInsert17->execute([
             ':client_id' => $client_id,
             ':date' => $date,
