@@ -64,6 +64,33 @@ $ORIGIN = $scheme . '://' . $host;
 
 /* ===== RHIP Origin ===== */
 $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?? 'http://localhost');
+$services   = $link->query("SELECT id, service FROM services");
+$stations    = $link->query("SELECT sector_id, sector FROM sectors_client");
+$sections   = $link->query("SELECT fosaid FROM address");
+$section    = $sections->fetch_assoc() ?: [];
+$user       = $_SESSION['user_id'] ?? '';
+$offline    = getOffline();
+$online     = (int)($offline['offline'] ?? 0);
+
+/* ===== robust BASE URL ===== */
+$doc = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
+$dir = realpath(__DIR__);
+if ($doc && $dir && strpos($dir, $doc) === 0) {
+  $rel = str_replace(DIRECTORY_SEPARATOR, '/', substr($dir, strlen($doc)));
+  $PHP_BASE = rtrim($rel, '/') . '/';
+  if ($PHP_BASE === '//' || $PHP_BASE === '') $PHP_BASE = '/';
+} else {
+  $dirFromScript = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/\\');
+  $PHP_BASE = ($dirFromScript === '' || $dirFromScript === '.') ? '/' : $dirFromScript . '/';
+}
+
+/* ===== origin ===== */
+$scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : ($_SERVER['REQUEST_SCHEME'] ?? 'http');
+$host   = $_SERVER['HTTP_HOST'] ?? 'localhost';
+$ORIGIN = $scheme . '://' . $host;
+
+/* ===== RHIP Origin ===== */
+$RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?? 'http://localhost');
 ?>
 <script>
 (function(){
@@ -148,10 +175,18 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
           <div class="col-12 col-md-12 col-lg-12">
             <ul class="nav nav-tabs my-2" id="patientTabs" role="tablist">
 
+
               <li class="nav-item">
+                <a class="nav-link active text-primary border border-primary mx-1 bg-light" id="add-patient-tab" data-bs-toggle="tab"
                 <a class="nav-link active text-primary border border-primary mx-1 bg-light" id="add-patient-tab" data-bs-toggle="tab"
                   href="#addPatient" role="tab" aria-controls="addPatient" aria-selected="false">
                   Add New Patient
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link text-primary border border-primary mx-1 bg-light" id="existing-tab" data-bs-toggle="tab"
+                  href="#existing" role="tab" aria-controls="existing" aria-selected="true">
+                  Existing
                 </a>
               </li>
               <li class="nav-item">
@@ -201,7 +236,15 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
                 </div>
               </div>
 
+              <!-- Add New Patient  onmousemove="compareInputs()" -->
+              <div class="tab-pane fade show active " id="addPatient" role="tabpanel" aria-labelledby="add-patient-tab">
+                <div id="addPatientForm">
+                  <?php include __DIR__ . '/app/views/forms/registration.php'; ?>
+                </div>
+              </div>
+
               <!-- Existing Patients -->
+              <div class="tab-pane fade" id="existing" role="tabpanel" aria-labelledby="existing-tab">
               <div class="tab-pane fade" id="existing" role="tabpanel" aria-labelledby="existing-tab">
                 <div class="col-12" id="existingPatientList">
                   <?php include __DIR__ . '/app/views/list_patients.php'; ?>

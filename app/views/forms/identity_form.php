@@ -216,6 +216,36 @@
       })
       .then(res => res.json())
       .then(json => {
+  <script>
+    const docInput = document.getElementById('documentNumber');
+    const docType = document.getElementById('documentType');
+
+    docInput.addEventListener('blur', fetchCitizen);
+    docInput.addEventListener('keypress', e => {
+      // if (e.key === 'Enter') {
+        e.preventDefault();
+        fetchCitizen();
+      // }
+    });
+
+    function fetchCitizen() {
+      const documentNumber = docInput.value.trim();
+      const documentType = docType.value;
+
+      if (!documentNumber) return;
+
+      fetch('fetch_citizen.php', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          documentType: documentType,
+          documentNumber: documentNumber
+        })
+      })
+      .then(res => res.json())
+      .then(json => {
         if (json.status !== 'ok') {
           alert(json.message || 'Citizen not found');
           return;
@@ -224,6 +254,20 @@
         }
 
         const d = json.data;
+        document.getElementById('upi').value = d.upi || '';
+        document.getElementById('surName').value = d.surName || '';
+        document.getElementById('postNames').value = d.postNames || '';
+        document.getElementById('fatherName').value = d.fatherName || '';
+        document.getElementById('motherName').value = d.motherName || '';
+        document.getElementById('sex').value = d.sex || '';
+        document.getElementById('dateOfBirth').value = d.dateOfBirth || '';
+        document.getElementById('placeOfBirth').value = d.placeOfBirth || '';
+        document.getElementById('domicileDistrict').value = d.domicileDistrict || '';
+        document.getElementById('domicileSector').value = d.domicileSector || '';
+        document.getElementById('domicileVillage').value = d.villageId || '';
+
+      })
+      .catch(err => {
         document.getElementById('upi').value = d.upi || '';
         document.getElementById('surName').value = d.surName || '';
         document.getElementById('postNames').value = d.postNames || '';

@@ -79,21 +79,26 @@ document.addEventListener("DOMContentLoaded", function() {
             min: 1,
             max: 500
         },
+        },
         taille: {
             min: 30,
             max: 250
+        },
         },
         muac: {
             min: 5,
             max: 40
         },
+        },
         temperature: {
             min: 35,
             max: 42
         },
+        },
         oxygen: {
             min: 50,
             max: 100
+        },
         },
         pain: {
             min: 1,
@@ -116,9 +121,12 @@ document.addEventListener("DOMContentLoaded", function() {
     $("#filterTriage").on("click", () => {
         loadTriagePatients($("#triageFrom").val(), $("#triageTo").val(), $("#triage-search-input").val()
             .trim());
+        loadTriagePatients($("#triageFrom").val(), $("#triageTo").val(), $("#triage-search-input").val()
+            .trim());
     });
 
     $("#triage-search-input").on("keyup", function() {
+        loadTriagePatients($("#triageFrom").val(), $("#triageTo").val(), $(this).val().trim());
         loadTriagePatients($("#triageFrom").val(), $("#triageTo").val(), $(this).val().trim());
     });
 
@@ -148,6 +156,7 @@ document.addEventListener("DOMContentLoaded", function() {
             const badge = c.triage_status === "Completed" ?
                 `<span class="badge bg-success">Completed</span>` :
                 `<span class="badge bg-warning text-dark">Pending</span>`;
+            const row = `<tr data-client-id="${c.client_id}" data-date="${c.date}" data-age="${c.age}" data-service-id="${c.service_id}">
             const row = `<tr data-client-id="${c.client_id}" data-date="${c.date}" data-age="${c.age}" data-service-id="${c.service_id}">
                 <td>${c.client_id}</td>
                 <td>${c.beneficiary}</td>
@@ -185,8 +194,17 @@ document.addEventListener("DOMContentLoaded", function() {
     // =========================
     // START TRIAGE
     // =========================
+    // =========================
+    // START TRIAGE
+    // =========================
     $(document).on("click", ".start-triage-btn", function() {
         const row = $(this).closest("tr");
+        triageContext = {
+            client_id: row.data("client-id"),
+            date: row.data("date"),
+            age: row.data("age"),
+            service: row.data("service-id")
+        };
         triageContext = {
             client_id: row.data("client-id"),
             date: row.data("date"),
@@ -196,10 +214,18 @@ document.addEventListener("DOMContentLoaded", function() {
         const name = row.find("td:nth-child(2)").text();
 
         $("#triage-form-container").html(buildForm(name, triageContext.date));
+        $("#triage-form-container").html(buildForm(name, triageContext.date));
         initLivePreview();
+        loadVitalsHistory(triageContext.client_id);
         loadVitalsHistory(triageContext.client_id);
     });
 
+    // =========================
+    // BUILD FORM
+    // =========================
+    window.buildForm = function(name, date) {
+        return `<div class="card">
+            <div class="card-header bg-primary text-white">Triage for <strong>${name}</strong> (${date})</div>
     // =========================
     // BUILD FORM
     // =========================
@@ -219,18 +245,25 @@ document.addEventListener("DOMContentLoaded", function() {
                     ${window.input("Heart Rate (bpm)","heart_rate","number")}
                 </form>
                 ${window.livePreview()}
+                ${window.livePreview()}
                 <div id="form-status" class="small mt-2 text-muted"></div>
             </div>
         </div>`;
     };
+    };
 
+    window.input = function(label, id, type, readonly = false) {
+        return `<div class="col-md-6">
     window.input = function(label, id, type, readonly = false) {
         return `<div class="col-md-6">
             <label class="form-label small">${label}</label>
             <input id="${id}" type="${type}" class="form-control form-control-sm" ${readonly?"readonly":""}>
         </div>`;
     };
+    };
 
+    window.inputPain = function() {
+        return `<div class="col-md-6">
     window.inputPain = function() {
         return `<div class="col-md-6">
             <label class="form-label small">Pain Score (1-10)</label>
@@ -248,6 +281,8 @@ document.addEventListener("DOMContentLoaded", function() {
 
     window.livePreview = function() {
         return `<div class="border p-3 mt-4 bg-light">
+    window.livePreview = function() {
+        return `<div class="border p-3 mt-4 bg-light">
             <strong>Live Preview</strong>
             <div class="row mt-2">
                 ${preview("Poids","poids")}
@@ -262,6 +297,7 @@ document.addEventListener("DOMContentLoaded", function() {
             </div>
         </div>`;
     };
+    };
 
     function preview(label, id) {
         return `<div class="col-md-6">${label}: <strong><span id="p-${id}">-</span></strong></div>`;
@@ -270,7 +306,13 @@ document.addEventListener("DOMContentLoaded", function() {
     // =========================
     // LIVE PREVIEW + BMI
     // =========================
+    // =========================
+    // LIVE PREVIEW + BMI
+    // =========================
     function initLivePreview() {
+        let autoCheckTimer = null;
+
+        $(document).on("input change", "#triage-form input, #triage-form select", function() {
         let autoCheckTimer = null;
 
         $(document).on("input change", "#triage-form input, #triage-form select", function() {
@@ -278,8 +320,11 @@ document.addEventListener("DOMContentLoaded", function() {
             const val = this.value || "-";
 
             // Update live preview
+
+            // Update live preview
             $("#p-" + (id === "pain_score" ? "pain" : id)).text(val);
 
+            // BMI calculation
             // BMI calculation
             if (id === "poids" || id === "taille") {
                 const w = parseFloat($("#poids").val());

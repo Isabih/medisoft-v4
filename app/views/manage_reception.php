@@ -23,11 +23,17 @@
                 <font size="-1">Click To Upload Client's Signature</font><br>
                 <font size="-4"><strong>NB:</strong> NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI</font>
             </a>
+            <a href="#" id="signatureLink" class="bg-danger text-white text-center rounded p-1 mr-1 blinking"
+                data-bs-toggle="modal" data-bs-target="#signatureModal" style="text-decoration: none;">
+                <font size="-1">Click To Upload Client's Signature</font><br>
+                <font size="-4"><strong>NB:</strong> NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI</font>
+            </a>
         <?php endif; ?>
         <a href="#" class="bg-primary text-white text-center rounded p-1 mr-1 blinking" style="text-decoration: none;">
             <font size="-4"><strong>NB:</strong> already in debts</font>
         </a>
     </div>
+
 
 </nav>
 <!-- signature -->
@@ -55,6 +61,7 @@
         </div>
     </div>
 </div>
+
 
 <div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent"
     style="height: 250px; background:#daf0f0;">
@@ -147,9 +154,17 @@
         aria-labelledby="nav-facture-tab"
         src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>&service=<?= $service ?>&cat=<?= $cat ?>"
         style="border: none; width: 44%; height: 220px; top: -2px; overflow-y:scroll;"></iframe>
+    <iframe class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-facture" role="tabpanel"
+        aria-labelledby="nav-facture-tab"
+        src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>&service=<?= $service ?>&cat=<?= $cat ?>"
+        style="border: none; width: 44%; height: 220px; top: -2px; overflow-y:scroll;"></iframe>
 </div>
 <!-- Add this JavaScript -->
 <script>
+    document.getElementById("nav-facture-tab").addEventListener("click", function() {
+        const iframe = document.getElementById("nav-facture");
+        iframe.src = iframe.src;
+    });
     document.getElementById("nav-facture-tab").addEventListener("click", function() {
         const iframe = document.getElementById("nav-facture");
         iframe.src = iframe.src;

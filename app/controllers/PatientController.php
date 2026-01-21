@@ -169,4 +169,3 @@ class PatientController
 
 $controller = new PatientController();
 $controller->handleRequest();
-
