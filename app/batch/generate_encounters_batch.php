@@ -1,4 +1,5 @@
 <?php
+// app/batch/generate_encounters_batch.php
 
 require_once __DIR__ . '/../../link2.php';
 require_once __DIR__ . '/../controllers/EncounterController.php';
