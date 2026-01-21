@@ -56,8 +56,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['service'])) {
                             <option value="1">PCME REPORT</option>
                             <option value="2">PCME-RED REPORT</option>
                             <option value="3">PCME-YELLOW REPORT</option>
-                            <option value="4">OPD REPORT</option>
+                            <option value="4">OPD ADULTS REPORT</option>
+                                <option value="5">MATERNITY REPORT</option>
+                        <option value="6">ARV REPORT</option>
+                        <option value="8">SURGERY REPORT</option>
+                        <option value="9">DENTISTRY REPORT</option>
+                            
                             <option value="10">NCDS REPORT</option>
+                            <option value="11">MENTAL HEALTH REPORT</option>
+                        <option value="12">BABYL REPORT</option>
+                        <option value="13">EMERGENCY REPORT</option>
+                        <option value="14">ECHOGRAPHY REPORT</option>
+                        <option value="15">PHYSIOTHERAPY REPORT</option>
+                        
                         </select>
                     </td>
                 </tr>
