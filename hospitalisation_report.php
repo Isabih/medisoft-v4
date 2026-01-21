@@ -36,7 +36,7 @@ ini_set('display_errors', 1);
 		$tot = 0;
 		global $due;
 		$due = 0;
-		$histo = "SELECT * FROM orders WHERE client_id=$code AND DATE(`date`) = '$date'"; // get the date 						  
+		$histo = "SELECT * FROM orders WHERE client_id=$code AND date='$date'"; // get the date 						  
 		$retval1 = mysqli_query($con, $histo);
 		if (!$retval1) {
 			die('Could not get data: ' . mysqli_error($con));
@@ -264,106 +264,91 @@ ini_set('display_errors', 1);
 			if (!$retvalanaly) {
 				die('Could not get data: ' . mysqli_error($link));
 			}
-	while ($rowanaly = mysqli_fetch_array($retvalanaly, MYSQLI_ASSOC)) {
+			while ($rowanaly = mysqli_fetch_array($retvalanaly, MYSQLI_ASSOC)) {
+				$code = $rowanaly['client_id'];
+				$insu = $rowanaly['insurance'];
+				$date = $rowanaly['date'];
+				$cat = $rowanaly['categorie'];
+				$agedate = $rowanaly['age'];
+				$age = strtotime($agedate);
+				$today = date('Y-m-d');
+				$years = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24 / 30 / 12, 0);
+				$months = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24 / 30, 0);
+				$days = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24, 0);
+				$i++;
+				if ($i % 2 == 0) {
+					echo '<tr bgcolor="#D9FFD9">';
+				} else {
+					echo '<tr bgcolor="">';
+				}
+				echo '<td style="text-align:center;">' . $i . '</td>';
+				echo '<td style="text-align:center;">' . $rowanaly['client_id'] . '</td>';
+				echo '<td>' . strtoupper($rowanaly['beneficiary']) . '</td>';
+				echo '<td style="text-align:center;">' . $rowanaly['insurance'] . '</td>';
+				echo '<td style="text-align:center;">' . $years . '-' . $months . '-' . $days . '</td>';
+				echo '<td style="text-align:center;">' . $years . 'years</td>';
+				echo '<td style="padding-left:5px;">';
 
-    $code = $rowanaly['client_id'];
-    $insu = $rowanaly['insurance'];
-    $date = $rowanaly['date'];
-    $cat  = $rowanaly['categorie'];
-    $agedate = $rowanaly['age'];
+				if ($days <= 7) {
+					$retv = mysqli_query($link, "SELECT comment FROM evaluations_yellow WHERE pcmid=309 AND client_id=$code AND date='$date'");
+				}
 
-    $today = date('Y-m-d');
-    $years  = floor((strtotime($today) - strtotime($agedate)) / (365*24*60*60));
-    $months = floor((strtotime($today) - strtotime($agedate)) / (30*24*60*60));
-    $days   = floor((strtotime($today) - strtotime($agedate)) / (24*60*60));
+				if ($days >= 7 && $months < 2) {
+					$retv = mysqli_query($link, "SELECT comment FROM evaluations_red WHERE pcmid=222 AND client_id=$code AND date='$date'");
+				}
 
-    $i++;
+				if ($months >= 2 && $years < 5) {
+					$retv = mysqli_query($link, "SELECT comment FROM evaluations WHERE pcmid=215 AND client_id=$code AND date='$date'");
+				}
 
-    echo ($i % 2 == 0) ? '<tr bgcolor="#D9FFD9">' : '<tr>';
-
-    echo '<td style="text-align:center;">' . $i . '</td>';
-    echo '<td style="text-align:center;">' . $code . '</td>';
-    echo '<td>' . strtoupper($rowanaly['beneficiary']) . '</td>';
-    echo '<td style="text-align:center;">' . $insu . '</td>';
-    echo '<td style="text-align:center;">' . $years . '-' . $months . '-' . $days . '</td>';
-    echo '<td style="text-align:center;">' . $years . ' years</td>';
-
-                     //----------------------Plaintes-------------  
-$plaintes = '';
-
-// Corrected query
-$fact = "
-    SELECT plaintes.plainte 
-    FROM plaintes
-    INNER JOIN vital_sign 
-      ON vital_sign.value = plaintes.id
-    WHERE vital_sign.vital_id = 9
-      AND vital_sign.date = '$date'
-      AND vital_sign.patient_id = $code
-";
-
-$retfac1 = mysqli_query($link, $fact);
-
-if (!$retfac1) {
-    die('Query error: ' . mysqli_error($link));
-}
-
-if (mysqli_num_rows($retfac1) > 0) {
-    while ($row = mysqli_fetch_assoc($retfac1)) {
-        $plaintes .= $row['plainte'] . '<br>';
-    }
-} else {
-    $plaintes = 'No plaintes 
-     ';
-}
-echo '<td>' . $plaintes . '</td>';
-					 //----------------------End Plaintes-------------
-    /* ---------- DIAGNOSTICS ---------- */
-    echo '<td>';
-    $retv = mysqli_query($link,
-        "SELECT diagnostic 
-         FROM diag_client 
-         JOIN diagnostic ON diagnostic.id=diag_client.diag_id
-         WHERE client_id=$code AND DATE(`date`) = '$date'");
-    while ($ro = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
-        echo htmlspecialchars($ro['diagnostic']) . '<br>';
-    }
-    echo '</td>';
-
-    /* ---------- AMBULANCE ---------- */
-    echo '<td>';
-   $retv = mysqli_query($link,
-    "SELECT acts.act 
-     FROM acts 
-     JOIN orders ON acts.act_id = orders.item
-     WHERE orders.date = '$date'
-       AND orders.client_id = $code
-       AND orders.type = 'ambulance'"
-);
-
-    while ($ro = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
-        echo htmlspecialchars($ro['act']) . '<br>';
-    }
-    echo '</td>';
-
-    /* ---------- DATES ---------- */
-    echo '<td>';
-    $retv = mysqli_query($link,
-        "SELECT entry_date,exit_date FROM hospitals 
-         WHERE client_id=$code AND DATE(`date`) = '$date'");
-    while ($ro = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
-        echo 'Entry: '.$ro['entry_date'].'<br>';
-        echo 'Exit: '.$ro['exit_date'].'<br>';
-    }
-    echo '</td>';
-
-    /* ---------- ITEMS ---------- */
-    echo '<td>';
-    gaby($insu, $code, $date, $cat);
-    echo '</td>';
-
-    echo '</tr>';
-}
+				if ($years >= 5) {
+					$retv = mysqli_query($link, "SELECT comment FROM evaluations_old WHERE indicator_id=9 AND client_id=$code AND date='$date'");
+				}
+				if (!$retv) {
+					die('Could not get data: ' . mysqli_error($con));
+				}
+				while ($ro = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+					$plaintes = $ro['comment'];
+					echo $plaintes;
+				}
+				echo '</td>';
+				echo '<td style="padding-left:5px;">';
+				$retv = mysqli_query($link, "SELECT diagnostic FROM diag_client,diagnostic WHERE diagnostic.id=diag_client.diag_id AND client_id=$code AND date='$date'");
+				if (!$retv) {
+					die('Could not get data: ' . mysqli_error($con));
+				}
+				while ($ro = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+					$diag = $ro['diagnostic'];
+					echo $diag;
+				}
+				echo '</td>';
+				echo '<td>';
+				$retv = mysqli_query($link, "SELECT act FROM acts,orders WHERE acts.act_id=orders.item AND orders.date='$date' AND client_id=$code AND orders.type='ambulance'");
+				if (!$retv) {
+					die('Could not get data: ' . mysqli_error($con));
+				}
+				while ($ro = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+					$amb = $ro['act'];
+					echo $amb;
+				}
+				echo '</td>';
+				echo '<td style="width:140px;">';
+				$retv = mysqli_query($link, "SELECT DISTINCT entry_date,exit_date FROM hospitals WHERE client_id=$code AND date='$date'");
+				if (!$retv) {
+					die('Could not get data: ' . mysqli_error($con));
+				}
+				while ($ro = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+					$entry = $ro['entry_date'];
+					$exit = $ro['exit_date'];
+					echo 'Entry date:&nbsp;' . $entry . '<br>';
+					echo 'Exit date:&nbsp;' . $exit . '<br>';
+				}
+				echo '</td>';
+				echo '<td>'; //items				
+				gaby($insu, $code, $date, $cat);
+				echo '</td>';
+			}
+			echo '</tr>';
 			?>
 		</table>
 	</center>

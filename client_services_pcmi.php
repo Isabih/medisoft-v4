@@ -400,15 +400,7 @@ $date = $_GET['date'];
                 echo ' * ' . $defrowpr['value'] . '<br>';
               }
             } else {
-              $retvalpm = mysqli_query($link, "SELECT value FROM vital_sign WHERE vital_sign.patient_id = $client AND vital_id=29 AND vital_sign.date BETWEEN '$p1' AND '$p2' AND vital_sign.date='$datex'");
-                if (!$retvalpm) { die('Could not get data5: ' . mysqli_error($link)); }
-                if (mysqli_num_rows($retvalpm) > 0) {
-                  while ($defrowprl = mysqli_fetch_array($retvalpm, MYSQLI_ASSOC)) {
-                    echo ' - ' . $defrowprl['value'] . '<br>';
-                  }
-                } else {
-                  echo '<span style="background-color:#f80;">NO TEMPERATURE</span>';
-                }
+              echo '<span style="background-color:#f80;">NO TEMPERATURE</span>';
             }
 
             '</td>';
@@ -416,21 +408,15 @@ $date = $_GET['date'];
               echo '<td>';
               $medd = "SELECT value FROM evaluations WHERE evaluations.client_id = $client AND pcmid=75 AND evaluations.date BETWEEN '$p1' AND '$p2' AND evaluations.date='$datex'";
               $retvalp = mysqli_query($link, $medd);
-              if (!$retvalp) { die('Could not get data5: ' . mysqli_error($link)); }
+              if (!$retvalp) {
+                die('Could not get data5: ' . mysqli_error($link));
+              }
               if (mysqli_num_rows($retvalp) > 0) {
                 while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
                   echo ' - ' . $defrowpr['value'] . '<br>';
                 }
               } else {
-                $retvalpm = mysqli_query($link, "SELECT value FROM vital_sign WHERE vital_sign.patient_id = $client AND vital_id=27 AND vital_sign.date BETWEEN '$p1' AND '$p2' AND vital_sign.date='$datex' AND service=7");
-                if (!$retvalpm) { die('Could not get data5: ' . mysqli_error($link)); }
-                if (mysqli_num_rows($retvalpm) > 0) {
-                  while ($defrowprl = mysqli_fetch_array($retvalpm, MYSQLI_ASSOC)) {
-                    echo ' - ' . $defrowprl['value'] . '<br>';
-                  }
-                } else {
-                  echo '<span style="background-color:#f80;">NO MUAC</span>';
-                }
+                echo '<span style="background-color:#f80;">NO MUAC</span>';
               }
               echo '</td>';
             }
@@ -460,31 +446,8 @@ $date = $_GET['date'];
                 echo ' - ' . $defrowpr['plainte'] . '<br>';
               }
               
-            } else {                  
-                  $fallback_query = "
-                SELECT DISTINCT p.plainte
-                FROM vital_sign v
-                INNER JOIN plaintes p ON v.value = p.id
-                WHERE v.vital_id = 9
-                  AND v.date = '$datex'
-                  AND v.patient_id = '$client'
-                  AND v.date BETWEEN '$p1' AND '$p2'
-                ORDER BY p.plainte DESC
-            ";
-                }
-
-                $fallback_result = mysqli_query($link, $fallback_query);
-                if (!$fallback_result)
-                  die('Could not get fallback data: ' . mysqli_error($link));
-
-                if (mysqli_num_rows($fallback_result) > 0) {
-                  while ($row = mysqli_fetch_assoc($fallback_result)) {
-                    echo ' - ' . $row['plainte'] . '<br>';
-                  }
-                } else {
-                  echo '<span style="background-color:#f80;">NO PLAINTES</span>';
-                // }
-              // }
+            } else {
+              echo '<span style="background-color:#f80;">NO PLAINTES</span>';
             }
             echo '</td>';
             echo '<td>';
@@ -530,7 +493,7 @@ $date = $_GET['date'];
               $itm = $row['item'];
               echo '<div style=" border-bottom:1px solid #000;"><b>&nbsp;- ' . $row['act'] . '</b>';
 
-              $pos = "SELECT pos_neg_result,comment FROM lab_results WHERE exam_id='$itm' AND client_id='$client' AND date BETWEEN '$p1' AND '$p2' AND date='$datex' ";
+              $pos = "SELECT pos_neg_result,comment FROM lab_results WHERE exam_id='$itm' AND client_id='$client' ";
               $retval1 = mysqli_query($link, $pos);
               if (!$retval1) {
                 die('Could not get data: ' . mysqli_error($link));
@@ -555,7 +518,7 @@ $date = $_GET['date'];
             echo '</td>';
             // acts
             echo '<td width="75">';
-            $defper = "SELECT * FROM orders,acts WHERE orders.date='$datex' AND orders.client_id=$client AND orders.date BETWEEN '$p1' AND '$p2'AND orders.item=acts.act_id AND orders.type IN ('soins','ambulance') ORDER BY item ASC";
+            $defper = "SELECT * FROM orders,acts WHERE orders.date='$datex' AND orders.client_id=$client AND orders.date BETWEEN '$p1' AND '$p2'AND orders.item=acts.act_id AND orders.type='soins' ORDER BY item ASC";
             $retvalper = mysqli_query($link, $defper);
             if (!$retvalper) {
               die('Could not get data: ' . mysqli_error($link));

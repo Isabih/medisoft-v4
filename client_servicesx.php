@@ -1,806 +1,648 @@
 <?php
-
 error_reporting(E_ERROR | E_PARSE);
 session_start();
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
-
-// idle logout
+////////////////////////
 $idletime = 900;
 if (isset($_SESSION['timeout'])) {
-	$session_life = time() - $_SESSION['timeout'];
-	if ($session_life > $idletime) {
-		header("Location: logout.php");
-		exit;
-	}
+  $session_life = time() - $_SESSION['timeout'];
+  if ($session_life > $idletime) {
+    header("Location: logout.php");
+  }
 }
 $_SESSION['timeout'] = time();
-
-// Include DB link and initialize PDO connection
-include(__DIR__ . '/link2.php');
-$database = new Database();
-$pdo = $database->connect();
-
-// ---- helper functions ----
-function safe_get($key, $default = '')
-{
-	return isset($_REQUEST[$key]) ? trim($_REQUEST[$key]) : $default;
-}
-function valid_date($d)
-{
-	if (empty($d)) return false;
-	$t = strtotime($d);
-	return $t ? date('Y-m-d', $t) : false;
-}
-function esc($pdo, $v)
-{
-	return $v; // PDO handles escaping through prepared statements
-}
-function h($s)
-{
-	return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
-}
-
-// Sanitize inputs
-$id   = (int) safe_get('id', 0);
-$insu = safe_get('insu', '');
-$date = safe_get('date', '');
-
-$service = 0;
-$p1 = date('Y-m-d');
-$p2 = date('Y-m-d');
-$color = 'opd_only';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-	$service = isset($_POST['service']) ? (int) $_POST['service'] : 0;
-	$p1 = valid_date($_POST['p1'] ?? '') ?: date('Y-m-d');
-	$p2 = valid_date($_POST['p2'] ?? '') ?: date('Y-m-d');
-	$color = isset($_POST['color']) ? $_POST['color'] : 'opd_only';
-} else {
-	// allow defaults also to be filled from GET if desired
-	$p1 = valid_date(safe_get('p1')) ?: $p1;
-	$p2 = valid_date(safe_get('p2')) ?: $p2;
-	$service = (int) safe_get('service', $service);
-}
-
-// Ensure p1 <= p2
-if ($p1 > $p2) {
-	$tmp = $p1;
-	$p1 = $p2;
-	$p2 = $tmp;
-}
-
-// used later in queries
-$esc_p1 = $p1;
-$esc_p2 = $p2;
-$esc_service = (int)$service;
-$esc_insu = $insu;
-
-$meds_sql = "
- SELECT o.client_id, o.date AS ord_date,
-   GROUP_CONCAT(DISTINCT CONCAT(p.description,' (Qtty = ',o.quantity,')') SEPARATOR '|||') AS meds
- FROM orders o
- LEFT JOIN products p ON o.item = p.prod_id AND o.type = 'med'
- WHERE o.date BETWEEN ? AND ?
- GROUP BY o.client_id, o.date
-";
-$meds_map = [];
-try {
-	$stmt = $pdo->prepare($meds_sql);
-	$stmt->execute([$esc_p1, $esc_p2]);
-	while ($r = $stmt->fetch(PDO::FETCH_ASSOC)) {
-		$key = $r['client_id'] . '|' . $r['ord_date'];
-		$meds_map[$key] = $r['meds'];
-	}
-} catch (PDOException $e) {
-	error_log('reports_musa.php meds_sql error: ' . $e->getMessage());
-}
-
-// 2) diagnostics (diag_client -> diags)
-$diags_sql = " SELECT dc.client_id, dc.date AS dc_date,
-  GROUP_CONCAT(DISTINCT di.english SEPARATOR '|||') AS diags
- FROM diag_client dc
- LEFT JOIN diags di ON dc.diag_id = di.id
- WHERE dc.date BETWEEN ? AND ?
- GROUP BY dc.client_id, dc.date
-";
-$diags_map = [];
-try {
-	$stmt = $pdo->prepare($diags_sql);
-	$stmt->execute([$esc_p1, $esc_p2]);
-	while ($r = $stmt->fetch(PDO::FETCH_ASSOC)) {
-		$key = $r['client_id'] . '|' . $r['dc_date'];
-		$diags_map[$key] = $r['diags'];
-	}
-} catch (PDOException $e) {
-	error_log('reports_musa.php diags_sql error: ' . $e->getMessage());
-}
-
-// 3) complaints (evaluations_old.indicator_id = 9 -> plaintes)
-$compl_sql = " SELECT e.client_id, e.date AS e_date,
-  GROUP_CONCAT(DISTINCT p.plainte SEPARATOR '|||') AS complaints
- FROM evaluations_old e
- LEFT JOIN plaintes p ON e.value = p.id AND e.indicator_id = 9
- WHERE e.date BETWEEN ? AND ? AND e.indicator_id = 9
- GROUP BY e.client_id, e.date
-";
-$compl_map = [];
-try {
-	$stmt = $pdo->prepare($compl_sql);
-	$stmt->execute([$esc_p1, $esc_p2]);
-	while ($r = $stmt->fetch(PDO::FETCH_ASSOC)) {
-		$key = $r['client_id'] . '|' . $r['e_date'];
-		$compl_map[$key] = $r['complaints'];
-	}
-} catch (PDOException $e) {
-	error_log('reports_musa.php compl_sql error: ' . $e->getMessage());
-}
-
-// 4) acts / exams (orders.type = 'laboratoire' join acts)
-$acts_sql = "SELECT o.client_id, o.date AS o_date,
-  GROUP_CONCAT(DISTINCT a.act SEPARATOR '|||') AS acts_list
- FROM orders o
- LEFT JOIN acts a ON o.item = a.act_id AND o.type = 'laboratoire'
- WHERE o.date BETWEEN ? AND ?
- GROUP BY o.client_id, o.date
-";
-$acts_map = [];
-try {
-	$stmt = $pdo->prepare($acts_sql);
-	$stmt->execute([$esc_p1, $esc_p2]);
-	while ($r = $stmt->fetch(PDO::FETCH_ASSOC)) {
-		$key = $r['client_id'] . '|' . $r['o_date'];
-		$acts_map[$key] = $r['acts_list'];
-	}
-} catch (PDOException $e) {
-	error_log('reports_musa.php acts_sql error: ' . $e->getMessage());
-}
-
-// 5) lab results (lab_results)
-$lab_sql = "SELECT exam_id, client_id, date,
-  GROUP_CONCAT(CONCAT(COALESCE(pos_neg_result,''),':',COALESCE(comment,'')) SEPARATOR '|||') AS labinfo
- FROM lab_results
- WHERE date BETWEEN ? AND ?
- GROUP BY exam_id, client_id, date
-";
-$lab_map = [];
-try {
-	$stmt = $pdo->prepare($lab_sql);
-	$stmt->execute([$esc_p1, $esc_p2]);
-	while ($r = $stmt->fetch(PDO::FETCH_ASSOC)) {
-		$key = $r['client_id'] . '|' . $r['date'];
-		if (!isset($lab_map[$key])) $lab_map[$key] = [];
-		$lab_map[$key][] = $r['labinfo'];
-	}
-} catch (PDOException $e) {
-	error_log('reports_musa.php lab_sql error: ' . $e->getMessage());
-}
-
-// 6) temperature: evaluations_old.indicator_id = 37 OR vital_sign vital_id = 29
-$temp_sql = "SELECT e.client_id, e.date AS e_date, GROUP_CONCAT(DISTINCT e.value SEPARATOR '|||') AS temps
- FROM evaluations_old e
- WHERE e.indicator_id = 37 AND e.date BETWEEN ? AND ?
- GROUP BY e.client_id, e.date
-";
-$temp_map = [];
-try {
-	$stmt = $pdo->prepare($temp_sql);
-	$stmt->execute([$esc_p1, $esc_p2]);
-	while ($r = $stmt->fetch(PDO::FETCH_ASSOC)) {
-		$key = $r['client_id'] . '|' . $r['e_date'];
-		$temp_map[$key] = $r['temps'];
-	}
-} catch (PDOException $e) {
-	error_log('reports_musa.php temp_sql error: ' . $e->getMessage());
-}
-// also check vital_sign for fallback
-$temp_vs_sql = "SELECT vs.patient_id, vs.date, GROUP_CONCAT(DISTINCT vs.value SEPARATOR '|||') AS temps_vs
- FROM vital_sign vs
- WHERE vs.vital_id = 29 AND vs.date BETWEEN ? AND ?
- GROUP BY vs.patient_id, vs.date
-";
-try {
-	$stmt = $pdo->prepare($temp_vs_sql);
-	$stmt->execute([$esc_p1, $esc_p2]);
-	while ($r = $stmt->fetch(PDO::FETCH_ASSOC)) {
-		$key = $r['patient_id'] . '|' . $r['date'];
-		if (!isset($temp_map[$key])) $temp_map[$key] = $r['temps_vs'];
-	}
-} catch (PDOException $e) {
-	error_log('reports_musa.php temp_vs_sql error: ' . $e->getMessage());
-}
-
-
-
-$main_sql = "SELECT DISTINCT o.client_id, o.date AS datex, o.service, p.beneficiary, p.sex, p.age AS dob,
-   p.department_aff, p.village AS village_id, p.insurance_id, ip.insu_id, i.insurance AS insurance_name,
-   p.section AS sector_id
- FROM orders o
- JOIN patients p ON o.client_id = p.patient_id
- LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
- LEFT JOIN insurances i ON ip.insu_id = i.id
- WHERE o.date BETWEEN ? AND ?
-";
-$params = [$esc_p1, $esc_p2];
-if ($esc_service) {
-	$main_sql .= " AND o.service = ?";
-	$params[] = $esc_service;
-}
-$main_sql .= " ORDER BY o.date, o.client_id";
-
-// execute main query
-try {
-	$main_stmt = $pdo->prepare($main_sql);
-	$main_stmt->execute($params);
-} catch (PDOException $e) {
-	error_log('reports_musa.php main_sql error: ' . $e->getMessage());
-	echo '<div class="alert alert-danger">Unable to load consultations. Contact admin.</div>';
-	exit;
-}
-
-// ---- helper caches to avoid repeated queries ----
-$sector_cache = []; // sector_id => ['sector'=>..., 'district'=>...]
-$village_cache = []; // village_id => ['village'=>..., 'cell'=>...]
-
-// function to get sector/district
-function get_sector_district($pdo, $sector_id, &$cache)
-{
-	$sid = (int)$sector_id;
-	if (isset($cache[$sid])) return $cache[$sid];
-	$sql = "SELECT sc.sector, dc.district
-            FROM sectors_client sc
-            JOIN districts_client dc ON sc.district_id = dc.district_id
-            WHERE sc.sector_id = ?
-            LIMIT 1";
-	$out = ['sector' => '', 'district' => ''];
-	try {
-		$stmt = $pdo->prepare($sql);
-		$stmt->execute([$sid]);
-		if ($r = $stmt->fetch(PDO::FETCH_ASSOC)) {
-			$out['sector'] = $r['sector'];
-			$out['district'] = $r['district'];
-		}
-	} catch (PDOException $e) {
-		error_log('get_sector_district error: ' . $e->getMessage());
-	}
-	$cache[$sid] = $out;
-	return $out;
-}
-
-// function to get village and cell
-function get_village_cell($pdo, $village_id, &$cache)
-{
-	$vid = (int)$village_id;
-	if (isset($cache[$vid])) return $cache[$vid];
-	$out = ['village' => '', 'cell' => ''];
-	$sql = "SELECT v.village, c.cell 
-            FROM villages v
-            LEFT JOIN cells_client c ON v.cell_id = c.cell_id
-            WHERE v.village_id = ?
-            LIMIT 1";
-	try {
-		$stmt = $pdo->prepare($sql);
-		$stmt->execute([$vid]);
-		if ($r = $stmt->fetch(PDO::FETCH_ASSOC)) {
-			$out['village'] = $r['village'];
-			$out['cell'] = $r['cell'];
-		}
-	} catch (PDOException $e) {
-		error_log('get_village_cell error: ' . $e->getMessage());
-	}
-	$cache[$vid] = $out;
-	return $out;
-}
-
-// mapping service id to label (kept from your original)
-function service_label($id)
-{
-	switch ((int)$id) {
-		case 1:
-			return 'OPD ADULTS';
-		case 2:
-			return 'CPN';
-		case 3:
-			return 'OPTHALMOLOGY';
-		case 4:
-			return 'PF';
-		case 5:
-			return 'Maternity';
-		case 6:
-			return 'ARV';
-		case 7:
-			return 'OPD KIDS';
-		case 8:
-			return 'SURGERY';
-		case 9:
-			return 'DENTISTRY';
-		case 10:
-			return 'NCDs';
-		case 11:
-			return 'MENTAL HEALTH';
-		case 12:
-			return 'BABYL';
-		case 13:
-			return 'EMERGENCY';
-		case 14:
-			return 'ECHOGRAPHY';
-		case 15:
-			return 'PHYSIOTHERAPY';
-		default:
-			return '';
-	}
-}
-
-// ---- Output HTML (preserve your layout and styles) ----
+/////////////////////
+$id = $_GET['id'];
+$insu = $_GET['insu'];
+$date = $_GET['date'];
 ?>
-<!DOCTYPE html>
+<!DOCTYPE html
+  PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
-	<meta http-equiv="refresh" content="">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link href="bootstrap/css/jquery.dataTables.min.css">
-	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-	<title>Diagnostic par utilisateur</title>
-	<link href="dist/css/style.min.css" rel="stylesheet">
-	<link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
-	<style>
-		.button {
-			border: hidden;
-			display: inline-block;
-			border-radius: 4px;
-			background-color: #096;
-			color: #FFFFFF;
-			text-align: center;
-			font-size: 16px;
-			padding: 10px;
-			width: auto;
-			transition: all 0.5s;
-			cursor: pointer;
-			margin: 2px;
-		}
+  <meta http-equiv="refresh" content="">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="bootstrap/css/jquery.dataTables.min.css">
 
-		.button span {
-			cursor: pointer;
-			display: inline-block;
-			position: relative;
-			transition: 0.5s;
-		}
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <title>Untitled Document</title>
+  <link href="dist/css/style.min.css" rel="stylesheet">
+  <link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .button {
+      border: hidden;
+      display: inline-block;
+      border-radius: 4px;
+      background-color: #096;
+      color: #FFFFFF;
+      text-align: center;
+      font-size: 16px;
+      padding: 10px;
+      width: auto;
+      transition: all 0.5s;
+      cursor: pointer;
+      margin: 2px;
+    }
 
-		.button span:after {
-			content: 'OK';
-			position: absolute;
-			opacity: 0;
-			top: 0;
-			right: -20px;
-			transition: 0.5s;
-		}
+    .button span {
+      cursor: pointer;
+      display: inline-block;
+      position: relative;
+      transition: 0.5s;
+    }
 
-		.button:hover span:after {
-			opacity: 1;
-			right: 0;
-		}
+    .button span:after {
+      content: 'OK';
+      position: absolute;
+      opacity: 0;
+      top: 0;
+      right: -20px;
+      transition: 0.5s;
+    }
 
-		input,
-		select {
-			border: 1px solid #069;
-			height: 22px;
-			padding-left: 30px;
-			font-size: 16px;
-		}
+    /* .button:hover span { padding-right: 25px;} */
+    .button:hover span:after {
+      opacity: 1;
+      right: 0;
+    }
 
-		tr:hover {
-			border: 1px thin #BDF;
-		}
+    input,
+    select {
+      border: 1px solid #069;
+      height: 22px;
+      padding-left: 30px;
+      font-size: 16px;
+    }
 
-		.incomplete {
-			background-color: #ffe6e6;
-		}
+    tr:hover {
+      border: 1px thin #BDF;
+    }
 
-		.complete {
-			background-color: #e9ffe9;
-		}
-
-		.no-temp {
-			background-color: #f80;
-			color: #fff;
-			padding: 2px 4px;
-			border-radius: 3px;
-			font-weight: bold;
-		}
-
-		.no-plaint {
-			background-color: #f80;
-			color: #fff;
-			padding: 2px 4px;
-			border-radius: 3px;
-			font-weight: bold;
-		}
-	</style>
+    /* td{padding-left:10px;} */
+  </style>
 </head>
 
 <body>
-	<form action="client_servicesx.php" method="POST" target="_blank">
-		<table bgcolor="#CCC">
-			<tr>
-				<td>
-					<select class="form-control" style="width:150px;" name="service" required>
-						<option value="">Select Service...</option>
-						<option value="1" <?php if ($service == 1) echo 'selected'; ?>>OPD ADULTS</option>
-						<option value="2" <?php if ($service == 2) echo 'selected'; ?>>CPN</option>
-						<option value="3" <?php if ($service == 3) echo 'selected'; ?>>OPTHALMOLOGY</option>
-						<option value="4" <?php if ($service == 4) echo 'selected'; ?>>PF</option>
-						<option value="5" <?php if ($service == 5) echo 'selected'; ?>>MATERNITY</option>
-						<option value="6" <?php if ($service == 6) echo 'selected'; ?>>ARV</option>
-						<option value="8" <?php if ($service == 8) echo 'selected'; ?>>SURGERY</option>
-						<option value="9" <?php if ($service == 9) echo 'selected'; ?>>DENTISTRY</option>
-						<option value="10" <?php if ($service == 10) echo 'selected'; ?>>NCDs</option>
-						<option value="11" <?php if ($service == 11) echo 'selected'; ?>>MENTAL HEALTH</option>
-						<option value="12" <?php if ($service == 12) echo 'selected'; ?>>BABYL</option>
-						<option value="13" <?php if ($service == 13) echo 'selected'; ?>>EMERGENCY</option>
-						<option value="14" <?php if ($service == 14) echo 'selected'; ?>>ECHOGRAPHY</option>
-						<option value="15" <?php if ($service == 15) echo 'selected'; ?>>PHYSIOTHERAPY</option>
-					</select>
-				</td>
-				<input type="hidden" value="<?php echo h($id); ?>" name="id" />
-				<input type="hidden" value="<?php echo h($insu); ?>" name="insu" />
-				<input type="hidden" value="<?php echo h($date); ?>" name="date" />
-				<input type="hidden" value="<?php echo 'opd_only' ?>" name="color" />
-				<td>&nbsp;Period:&nbsp;&nbsp;From</td>
-				<td>
-					<input type="date" size="7" value="<?php echo h($p1); ?>" name="p1">&nbsp;&nbsp;
-					To<input type="date" size="7" value="<?php echo h($p2); ?>" name="p2">
-				</td>
-				<td><button class="button"><span>OK</span></button></td>
-			</tr>
-		</table>
-	</form>
-	<hr />
-	<div class="p-2" style="overflow-y: scroll;">
-		<table width="99%" border="1" id="serviceTable" class="display" cellspacing="0" cellpadding="0">
-			<thead>
-				<tr bgcolor="#AAD5FF">
-					<th colspan="25">
-						<center>From <i><u><?php echo h($p1); ?></u></i>&nbsp; Au &nbsp;<i><u><?php echo h($p2); ?></u></i></center>
-					</th>
-				</tr>
-				<tr bgcolor="#CCCCCC">
-					<th>No</th>
-					<th>CLIENT ID</th>
-					<th>BENEFICIARY</th>
-					<th>DISTRICT</th>
-					<th>SECTOR</th>
-					<th>CELL</th>
-					<th>VILLAGE</th>
-					<th>SEX</th>
-					<th>D.O.B</th>
-					<th>AGE</th>
-					<th>Z/HZ/HD</th>
-					<th>Résultats outcome [A,H,R,C,D]</th>
-					<th>INSURANCE</th>
-					<th>DATE</th>
-					<th>SERVICE</th>
-					<th>TEMPERATURE</th>
-					<th>COMPLAINTS</th>
-					<th>DIAGNOSTICS</th>
-					<th>MEDICINES</th>
-					<th>EXAMS/RESULTS</th>
-					<th>ACTS</th>
-					<th>HISTORY OF FEVER</th>
-					<th>New/Old Case</th>
-					<th>CONSULTANT</th>
-					<th>RECORDS</th>
-					<th>COMPLETENESS</th>
-				</tr>
-			</thead>
-			<tbody>
-				<?php
-				$i = 0;
-				while ($rowmed = $main_stmt->fetch(PDO::FETCH_ASSOC)) {
-					$i++;
-					$client = $rowmed['client_id'];
-					$ben = $rowmed['beneficiary'];
-					$serv = $rowmed['service'];
-					$sector_id = $rowmed['sector_id'];
-					$dob = $rowmed['dob']; // stored date-of-birth or date string depending on your schema
-					$insur = $rowmed['insurance_name'] ?? '';
-					$datex = $rowmed['datex'];
-					$department_aff = $rowmed['department_aff'];
-					$village_id = $rowmed['village_id'];
-					$sex_raw = $rowmed['sex'];
+  <form action="client_servicesx.php" method="POST" target="_blank">
+    <table bgcolor="#CCC">
+      <tr>
+        <td>
+          <select class="form-control" style="width:150px;" name="service" required>
+            <option value="">Select Service...</option>
+            <option value="1">OPD ADULTS</option>
+            <!-- <option  value="7">OPD KIDS</option> -->
+            <option value="2">CPN</option>
+            <option value="3">OPTHALMOLOGY</option>
+            <option value="4">PF</option>
+            <option value="5">MATERNITY</option>
+            <option value="6">ARV</option>
+            <option value="8">SURGERY</option>
+            <option value="9">DENTISTRY</option>
+            <option value="10">NCDs</option>
+            <option value="11">MENTAL HEALTH</option>
+            <option value="12">BABYL</option>
+            <option value="13">EMERGENCY</option>
+            <option value="14">ECHOGRAPHY</option>
+            <option value="15">PHYSIOTHERAPY</option>
+          </select>
+        </td>
+        <input type="hidden" value="<?php echo $id; ?>" name="id" />
+        <input type="hidden" value="<?php echo $insu; ?>" name="insu" />
+        <input type="hidden" value="<?php echo $date; ?>" name="date" />
+        <input type="hidden" value="<?php echo 'opd_only' ?>" name="color" />
 
-					// Convert SEX
-					if ($sex_raw === '1' || $sex_raw === 1) $sex = 'M';
-					elseif ($sex_raw === '2' || $sex_raw === 2) $sex = 'F';
-					else $sex = is_string($sex_raw) ? $sex_raw : '';
+        <td>&nbsp;Period:&nbsp;&nbsp;From</td>
+        <td><input type="date" size="7" value="<?php echo date('Y-m-d') ?>" name="p1">&nbsp;&nbsp;To<input
+            type="date" size="7" value="<?php echo date('Y-m-d') ?>" name="p2"></td>
+        <td><button class="button"><span>OK</span></button></td>
+      </tr>
+    </table>
+  </form>
+  <hr />
+  <div class="p-2" style="overflow-y: scroll;">
+    <?php
+    error_reporting(E_ERROR | E_PARSE);
+    include(__DIR__ . '/link.php');
+    if (isset($_POST['p1']) && ($_POST['p2'])) {
+      $service = $_POST['service'];
+      $p1 = $_POST['p1'];
+      $p2 = $_POST['p2'];
+      // echo'<th colspan="6"><center>From <i><u>'.$p1.'</u></i>&nbsp; Au &nbsp;<i><u>'.$p2.'</u></i></th>';
+    }
+    // if($service==1){
+    //   // echo '1';
+    //   $color=$_POST['color'];
+    //   include(__DIR__ . '/client_services_pcmi.php');
+    // }else{
+    ?>
+    <table width="99%" border="1" id="serviceTable" class="display" cellspacing="0" cellpadding="0">
+      <thead>
+        <tr bgcolor="#AAD5FF">
+          <th colspan="25">
+            <center>From <i><u><?= $p1 ?></u></i>&nbsp; Au &nbsp;<i><u><?= $p2 ?></u></i>
+          </th>
+        </tr>
+        <tr bgcolor="#CCCCCC">
+          <th>No</th>
+          <th>&nbsp;CLIENT ID</th>
+          <th>&nbsp;BENEFICIARY</th>
+          <th>&nbsp;DISTRICT</th>
+          <th>&nbsp;SECTOR</th>
+          <th>&nbsp;CELL</th>
+          <th>&nbsp;VILLAGE</th>
+          <th>&nbsp;SEX</th>
+          <th>&nbsp;D.O.B</th>
+          <th>&nbsp;AGE</th>
+          <th>&nbsp;Z/HZ/HD</th>
+          <th>&nbsp;Résultats <br> outcome <br> [A,H,R,C,D]</th>
+          <th>&nbsp;INSURANCE</th>
+          <th>&nbsp;DATE</th>
+          <th>&nbsp;SERVICE</th>
+          <th>&nbsp;TEMPERATURE</th>
+          <th>&nbsp;COMPLAINTS</th>
+          <th style="text-align:center;">&nbsp;DIAGNOSTICS</th>
+          <th>&nbsp;MEDICINES</th>
+          <th>&nbsp;EXAMS</th>
+          <th>&nbsp;ACTS</th>
+          <th>&nbsp;HISTORY <br> OF <br> FEVER</th>
+          <th>&nbsp;New/Old Case</th>
+          <th>&nbsp;CONSULTANT</th>
+          <th>&nbsp;RECORDS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php
+        $i = 0;
+        $j = 0;
+        $tot = 0;
+        $med = "SELECT DISTINCT o.client_id,i.insurance,sector,
+         cellule,village,beneficiary,sex,age,department_aff,service,o.date FROM 
+        orders o,patients  p
+        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+        LEFT JOIN insurances i ON ip.insu_id = i.id
+        WHERE  
+        o.client_id = p.patient_id AND o.service='$service' AND o.date BETWEEN '$p1' AND '$p2' order by o.date";
+        $retvalmed = mysqli_query($link, $med);
+        if (!$retvalmed) {
+          die('Could not get data: ' . mysqli_error($link));
+        }
+        while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
+          $i++;
+          $client = $rowmed['client_id'];
+          $ben = $rowmed['beneficiary'];
+          $serv = $rowmed['service'];
+          $sector = $rowmed['sector'];
+          // $sexe=$rowmed['sex'];
+          switch ($serv) {
+            case "1":
+              $service1 = 'OPD ADULTS';
+              break;
+            case "2":
+              $service1 = 'CPN';
+              break;
+            case "3":
+              $service1 = 'OPTHALMOLOGY';
+              break;
+            case "4":
+              $service1 = 'PF';
+              break;
+            case "5":
+              $service1 = 'Maternity';
+              break;
+            case "6":
+              $service1 = 'ARV';
+              break;
+            case "7":
+              $service1 = 'OPD KIDS';
+              break;
+            case "8":
+              $service1 = 'SURGERY';
+              break;
+            case "9":
+              $service1 = 'DENTISTRY';
+              break;
+            case "10":
+              $service1 = 'NCDs';
+              break;
+            case "11":
+              $service1 = 'MENTAL HEALTH';
+              break;
+            case "12":
+              $service1 = 'BABYL';
+              break;
+            case "13":
+              $service1 = 'EMERGENCY';
+              break;
+            case "14":
+              $service1 = 'ECHOGRAPHY';
+              break;
+            case "15":
+              $service1 = 'PHYSIOTHERAPY';
+              break;
+            // case "16":
+            //   $service1 = 'OPTHALMOLOGY';
+            //   break;
+            default:
+              //echo "No Insurance";
+          }
+          $dob = $rowmed['age'];
 
-					// Age calculation (if dob is a date)
-					$years = $months = $days = 0;
-					if ($dob && strtotime($dob)) {
-						$today = date('Y-m-d');
-						$years = intval((strtotime($today) - strtotime($dob)) / (60 * 60 * 24 * 365));
-						$months = intval((strtotime($today) - strtotime($dob)) / (60 * 60 * 24 * 30));
-						$days = intval((strtotime($today) - strtotime($dob)) / (60 * 60 * 24));
-					}
+          $insur = $rowmed['insurance'];
+          $servic = $rowmed['service'];
+          $datex = $rowmed['date'];
+          $agedate = $dob;
+          // $age=strtotime($agedate);
+          $today = date('Y-m-d');
+          $years = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24 / 30 / 12, 0);
+          $months = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24 / 30, 0);
+          $days = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24, 0);
+          $sexe = $rowmed['sex'];
+          // if sexe is 1 then it's Male, if 2 then it's Female
+          if ($sexe == 1) {
+            $sexe = 'M';
+          } elseif ($sexe == 2) {
+            $sexe = 'F';
+          }
 
-					// service label
-					$service1 = service_label($serv);
+          if ($insu !== 'MUSA') {
+            $department = 'Z';
+          } else {
+            $department = $rowmed['department_aff'];
+          }
+          $datex = $rowmed['date'];
+          $village_id = $rowmed['village'];
+          //echo '<tr>
+          if ($i % 2 == 0)
+            echo '<tr bgcolor="#D9FFD9">';
+          else
+            echo '<tr>';
+          echo '<td style="padding-left:10px;">' . $i . '</td>';
+          echo '<td style="padding-left:10px;">' . $client . '</td>';
+          echo '<td style="padding-left:10px;">' . $ben . '</td>';
+          ///
+          echo ' <td>';
 
-					// village & cell
-					$vc = get_village_cell($pdo, $village_id, $village_cache);
-					$vil = $vc['village'];
-					$cel = $vc['cell'];
+          echo '<b>';
+          $retval_las = mysqli_query($link, "SELECT sector, district FROM sectors_client, districts_client 
+          WHERE sectors_client.district_id = districts_client.district_id AND sectors_client.sector_id = $sector");
 
-					// sector & district
-					$sd = get_sector_district($pdo, $sector_id, $sector_cache);
-					$sector_name = $sd['sector'];
-					$district_name = $sd['district'];
+          if (!$retval_las) {
+            die('Could not get data: ' . mysqli_error($link));
+          }
 
-					// department / zone
-					$department = ($esc_insu === 'MUSA') ? $department_aff : 'Z';
+          while ($rowlas = mysqli_fetch_array($retval_las, MYSQLI_ASSOC)) {
+            echo $rowlas['district'];
+          }
 
-					// Complaints, Diagnostics, Medicines, Acts keys
-					$key = $client . '|' . $datex;
-					$complaints_raw = $compl_map[$key] ?? '';
-					$diags_raw = $diags_map[$key] ?? '';
-					$meds_raw = $meds_map[$key] ?? '';
-					$acts_raw = $acts_map[$key] ?? '';
-					$labs_raw = isset($lab_map[$key]) ? implode('|||', $lab_map[$key]) : '';
-					$temp_raw = $temp_map[$key] ?? '';
+          echo '</td>';
+          // Sector
+          echo ' <td>';
 
-					// Format lists for display (replace '|||' separator with <br>)
-					$complaints_html = $complaints_raw ? str_replace('|||', '<br>- ', h($complaints_raw)) : '';
-					if ($complaints_html) $complaints_html = '- ' . $complaints_html;
-					$diags_html = $diags_raw ? str_replace('|||', '<br>- ', h($diags_raw)) : '';
-					if ($diags_html) $diags_html = '- ' . $diags_html;
-					$meds_html = $meds_raw ? str_replace('|||', '<br>- ', h($meds_raw)) : '';
-					if ($meds_html) $meds_html = '- ' . $meds_html;
-					$acts_html = $acts_raw ? str_replace('|||', '<br>- ', h($acts_raw)) : '';
-					if ($acts_html) $acts_html = '- ' . $acts_html;
+          echo '<b>';
+          $retval_las = mysqli_query($link, "SELECT sector, district FROM sectors_client, districts_client WHERE sectors_client.district_id = districts_client.district_id AND sectors_client.sector_id = $sector");
 
-					// Temperature display
-					$temp_display = '';
-					if ($temp_raw) {
-						$tmp_arr = explode('|||', $temp_raw);
-						$temp_display = '';
-						foreach ($tmp_arr as $t) {
-							$temp_display .= ' * ' . h($t) . '<br>';
-						}
-					} else {
-						$temp_display = '<span class="no-temp">NO TEMPERATURE</span>';
-					}
+          if (!$retval_las) {
+            die('Could not get data: ' . mysqli_error($link));
+          }
 
-					// Exams / lab results: if acts exist but no lab results => show No results
-					$exams_html = '';
-					if ($acts_raw) {
-						// we need to show acts and lab info. labs_raw may be empty
-						$acts_items = explode('|||', $acts_raw);
-						foreach ($acts_items as $act_item) {
-							$exams_html .= '- ' . h($act_item);
-							// lab results for this client/date exist?
-							if (!empty($labs_raw)) {
-								$exams_html .= ' (' . h($labs_raw) . ')';
-							} else {
-								$exams_html .= '(<span style="color:red">No results</span>)';
-							}
-							$exams_html .= '<br>';
-						}
-					}
+          while ($rowlas = mysqli_fetch_array($retval_las, MYSQLI_ASSOC)) {
+            echo $rowlas['sector'];
+          }
 
-					// HISTORY OF FEVER (indicator_id 35 -> YES, 36 -> NO)
-					$history_fever = '';
-					$hf_sql = "SELECT indicator_id FROM evaluations_old WHERE client_id = ? AND date = ? AND indicator_id IN (35,36)";
-					try {
-						$hf_stmt = $pdo->prepare($hf_sql);
-						$hf_stmt->execute([(int)$client, $datex]);
-						while ($hf = $hf_stmt->fetch(PDO::FETCH_ASSOC)) {
-							if ($hf['indicator_id'] == 35) $history_fever .= ' - YES<br>';
-							if ($hf['indicator_id'] == 36) $history_fever .= ' - NO<br>';
-						}
-					} catch (PDOException $e) {
-						error_log('history_fever error: ' . $e->getMessage());
-					}
+          echo '</td>';
+          // end sector
+          $chkStmt = $dbh->prepare("SELECT * FROM villages WHERE village_id = :vill");
+          $chkStmt->bindParam(":vill", $village_id, PDO::PARAM_INT);
+          if ($chkStmt->execute()) {
+            $result = $chkStmt->fetch(PDO::FETCH_ASSOC);
+            $vil = $result['village'];
+            $cell_id = $result['cell_id'];
+            $ckStt = $dbh->prepare("SELECT * FROM cells_client WHERE cell_id = :cell");
+            $ckStt->bindParam(":cell", $cell_id, PDO::PARAM_INT);
+            if ($ckStt->execute()) {
+              $resultt = $ckStt->fetch(PDO::FETCH_ASSOC);
+              $cel = $resultt['cell'];
+            }
+          } else {
+            $error = $chkStmt->errorInfo();
+            echo "Error: " . $error[2];
+          }
+          ///
+          echo '<td>' . $cel . '</td>';
+          echo '<td>' . $vil . '</td>';
+          echo '<td>' . $sexe . '</td>';
+          echo '<td width="75">' . $dob . '</td>';
+          if ($years != 0 && $months >= 12) {
+            echo '<td>' . $years . ' Years</td>';
+          }
+          if ($months != 0 && $months < 12) {
+            echo '<td>' . $months . ' Months</td>';
+          }
+          if ($days != 0 && $days <= 31 && $months == 0) {
+            echo '<td>' . $days . ' Days</td>';
+          }
+          echo '<td>' . $department . '</td>';
+          echo '<td>';
+          $query = "SELECT indicator_id FROM evaluations_old WHERE indicator_id IN (21, 22, 23, 24, 25) AND evaluations_old.client_id=$client AND  evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.date='$datex'";
+          $result = mysqli_query($link, $query);
 
-					// New/Old case (indicator_id 2 -> NC, 3 -> AC)
-					$case_html = '';
-					$case_sql = "SELECT indicator_id FROM evaluations_old WHERE client_id = ? AND date = ? AND indicator_id IN (2,3)";
-					try {
-						$case_stmt = $pdo->prepare($case_sql);
-						$case_stmt->execute([(int)$client, $datex]);
-						$has_case = false;
-						while ($cr = $case_stmt->fetch(PDO::FETCH_ASSOC)) {
-							$has_case = true;
-							if ($cr['indicator_id'] == 2) $case_html .= ' - NC<br>';
-							if ($cr['indicator_id'] == 3) $case_html .= ' - AC<br>';
-						}
-						if (!$has_case) {
-							$case_html = '<span style="background-color:#f80;color:#fff;padding:2px 4px;border-radius:3px;">NO CASE</span>';
-						}
-					} catch (PDOException $e) {
-						error_log('case error: ' . $e->getMessage());
-						$case_html = '<span style="background-color:#f80;color:#fff;padding:2px 4px;border-radius:3px;">NO CASE</span>';
-					}
+          if ($result) {
+            while ($row = mysqli_fetch_assoc($result)) {
+              switch ($row['indicator_id']) {
+                case 21:
+                  echo "A<br>";
+                  break;
+                case 22:
+                  echo "H<br>";
+                  break;
+                case 23:
+                  echo "R<br>";
+                  break;
+                case 24:
+                  echo "C<br>";
+                  break;
+                case 25:
+                  echo "D<br>";
+                  break;
+                default:
+                  echo "No OutCome<br>";
+                  break;
+              }
+            }
+          }
+          '</td>';
+          echo '<td>' . $insur . '</td>';
+          echo '<td width="75">' . $datex . '</td>';
+          echo '<td width="75">' . $service1 . '</td>';
+          echo '<td width="75">';
+          $med = "SELECT value FROM evaluations_old WHERE evaluations_old.client_id = $client AND indicator_id=37 AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.date='$datex'";
 
-					// Outcomes (indicator_id 21..25)
-					$outcome_html = '';
-					$out_sql = "SELECT DISTINCT indicator_id FROM evaluations_old WHERE client_id = ? AND date = ? AND indicator_id IN (21,22,23,24,25)";
-					try {
-						$out_stmt = $pdo->prepare($out_sql);
-						$out_stmt->execute([(int)$client, $datex]);
-						while ($or = $out_stmt->fetch(PDO::FETCH_ASSOC)) {
-							switch ($or['indicator_id']) {
-								case 21:
-									$outcome_html .= 'A<br>';
-									break;
-								case 22:
-									$outcome_html .= 'H<br>';
-									break;
-								case 23:
-									$outcome_html .= 'R<br>';
-									break;
-								case 24:
-									$outcome_html .= 'C<br>';
-									break;
-								case 25:
-									$outcome_html .= 'D<br>';
-									break;
-							}
-						}
-					} catch (PDOException $e) {
-						error_log('outcome error: ' . $e->getMessage());
-					}
+          $retvalp = mysqli_query($link, $med);
+          if (!$retvalp) {
+            die('Could not get data5: ' . mysqli_error($link));
+          }
+          if (mysqli_num_rows($retvalp) > 0) {
+            while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
+              echo ' * ' . $defrowpr['value'] . '<br>';
+            }
+          } else {
+            echo '<span style="background-color:#f80;">NO TEMPERATURE</span>';
+          }
 
-					// CONSULTANT: aggregated diag_client.user (distinct)
-					$consultant_html = '';
-					$cons_sql = "SELECT DISTINCT user FROM diag_client WHERE client_id = ? AND date = ? LIMIT 5";
-					try {
-						$cons_stmt = $pdo->prepare($cons_sql);
-						$cons_stmt->execute([(int)$client, $datex]);
-						while ($cr = $cons_stmt->fetch(PDO::FETCH_ASSOC)) {
-							$consultant_html .= ' - ' . h($cr['user']) . '<br>';
-						}
-					} catch (PDOException $e) {
-						error_log('consultant error: ' . $e->getMessage());
-					}
+          '</td>';
+          if ($color == 'white') {
+            echo '<td>';
+            
+            $medd = "SELECT DISTINCT plaintes.plainte FROM evaluations_old, plaintes WHERE evaluations_old.indicator_id=9 AND evaluations_old.value=plaintes.id AND evaluations_old.date='$datex' AND evaluations_old.client_id='$client' AND evaluations_old.date BETWEEN $p1 AND $p2 ORDER BY plaintes.plainte DESC'";
+            $retvalp = mysqli_query($link, $medd);
+            if (!$retvalp) {
+              die('Could not get data5: ' . mysqli_error($link));
+            }
+            if (mysqli_num_rows($retvalp) > 0) {
+              while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
+                echo ' - ' . $defrowpr['plainte'] . '<br>';
+              }
+            } else {
+              echo '<span style="background-color:#f80;">NO PLAINT</span>';
+            }
+            echo '</td>';
+          }
+          echo '<td width="75">';
+          
+          $medd = "SELECT DISTINCT plaintes.plainte FROM evaluations_old, plaintes WHERE evaluations_old.indicator_id=9 AND evaluations_old.value=plaintes.id AND evaluations_old.date='$datex' AND evaluations_old.client_id='$client' AND evaluations_old.date BETWEEN '$p1' AND '$p2' ORDER BY plaintes.plainte DESC";
+          $retvalp = mysqli_query($link, $medd);
+          if (!$retvalp) {
+            die('Could not get data5: ' . mysqli_error($link));
+          }
+          if (mysqli_num_rows($retvalp) > 0) {
+            while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
+              echo ' - ' . $defrowpr['plainte'] . '<br>';
+            }
+          } else {
+            echo '<span style="background-color:#f80;">NO MUAC</span>';
+          }
+          echo '</td>';
 
-					// Check completeness: consider a consultation incomplete if any of these are missing:
-					// beneficiary, service, complaints, diagnostics, medicines, outcome, consultant
-					$is_complete = true;
-					if (empty($ben) || empty($service1) || empty($complaints_raw) || empty($diags_raw) || empty($meds_raw) || empty($outcome_html) || empty($consultant_html)) {
-						$is_complete = false;
-					}
+          echo '<td width="75">';
+          $retvalmed1 = mysqli_query($link, "SELECT english,date FROM diag_client,diags WHERE diag_client.client_id ='$client' AND diag_client.diag_id=diags.id AND diag_client.date BETWEEN '$p1' AND '$p2'");
+          if (!$retvalmed1) {
+            die('Could not get data: ' . mysqli_error($link));
+          }
+          while ($rowmed1 = mysqli_fetch_array($retvalmed1, MYSQLI_ASSOC)) {
+            echo '- ' . $rowmed1['english'] . '<br>';
+          }
+          echo '</td>';
+          // echo'</td>';
+          //     echo'<table border="1" width="100%">';
+          //       echo'<tr>';
+          //         echo'<td style="padding-left:10px;width:50%;">';
+          //           $retvalmed1 = mysqli_query($link,"SELECT english,date FROM diag_client,diags WHERE diag_client.client_id ='$client' AND diag_client.diag_id=diags.id AND diag_client.date BETWEEN '$p1' AND '$p2'");
+          //           if(! $retvalmed1 ){  die('Could not get data: ' . mysqli_error($link));     }    
+          //           while($rowmed1 = mysqli_fetch_array($retvalmed1, MYSQLI_ASSOC))
+          //           {        
+          //             echo '- '.$rowmed1['date'].'<br>';
+          //           }
+          //           echo'</td>';
+          //           echo'<td style="padding-left:10px;width:50%;">';
+          //           $retvalmed1 = mysqli_query($link,"SELECT english,date FROM diag_client,diags WHERE diag_client.client_id ='$client' AND diag_client.diag_id=diags.id AND diag_client.date BETWEEN '$p1' AND '$p2'");
+          //           if(! $retvalmed1 ){  die('Could not get data: ' . mysqli_error($link));     }    
+          //           while($rowmed1 = mysqli_fetch_array($retvalmed1, MYSQLI_ASSOC))
+          //           {        
+          //             echo '- '.$rowmed1['english'].'<br>';
+          //           }
+          //         echo'</td>';
+          echo '<td>';
+          if ($color == 'opd') {
+            $retvalmed1 = mysqli_query($link, "SELECT english,date FROM diag_client,diags 
+            WHERE diag_client.client_id ='$client' AND diag_client.diag_id=diags.id 
+            AND diag_client.date BETWEEN '$p1' AND '$p2'");
 
-					// Row coloring
-					$row_class = $is_complete ? 'complete' : 'incomplete';
-					echo '<tr class="' . $row_class . '">';
-					echo '<td style="padding-left:10px;">' . $i . '</td>';
-					echo '<td style="padding-left:10px;">' . h($client) . '</td>';
-					echo '<td style="padding-left:10px;">' . h($ben) . '</td>';
-					echo '<td><b>' . h($district_name) . '</b></td>';
-					echo '<td><b>' . h($sector_name) . '</b></td>';
-					echo '<td>' . h($cel) . '</td>';
-					echo '<td>' . h($vil) . '</td>';
-					echo '<td>' . h($sex) . '</td>';
-					echo '<td width="75">' . h($dob) . '</td>';
-					// Age display
-					if ($years != 0 && $months >= 12) {
-						echo '<td>' . h($years) . ' Years</td>';
-					} elseif ($months != 0 && $months < 12) {
-						echo '<td>' . h($months) . ' Months</td>';
-					} elseif ($days != 0 && $days <= 31 && $months == 0) {
-						echo '<td>' . h($days) . ' Days</td>';
-					} else {
-						echo '<td>-</td>';
-					}
-					echo '<td>' . h($department) . '</td>';
-					echo '<td>' . $outcome_html . '</td>';
-					echo '<td>' . h($insur) . '</td>';
-					echo '<td width="75">' . h($datex) . '</td>';
-					echo '<td width="75">' . h($service1) . '</td>';
-					echo '<td width="75">' . $temp_display . '</td>';
-					echo '<td>' . ($complaints_html ?: '<span class="no-plaint">NO PLAINT</span>') . '</td>';
-					echo '<td>' . ($diags_html ?: '') . '</td>';
-					echo '<td>' . ($meds_html ?: '') . '</td>';
-					echo '<td>' . ($exams_html ?: '') . '</td>';
-					echo '<td>' . ($acts_html ?: '') . '</td>';
-					echo '<td>' . ($history_fever ?: '') . '</td>';
-					echo '<td>' . $case_html . '</td>';
-					echo '<td>' . ($consultant_html ?: '') . '</td>';
-					echo '<td><a href="histor.php?client=' . h($client) . '" target="_blank"><span class="badge badge-success" style="height:15px;padding-top:1px;">RECORDS</span></a></td>';
-					echo '<td>' . ($is_complete ? '<span style="color:green;font-weight:bold">COMPLETE</span>' : '<span style="color:red;font-weight:bold">INCOMPLETE</span>') . '</td>';
-					echo '</tr>';
-				} // end while main_res
-				?>
-			</tbody>
-			<tr bgcolor="#CCCCCC">
-				<th colspan="7">&nbsp;</th>
-				<th colspan="0">
-					<?php
-					// stats using COUNT DISTINCT to avoid duplicates
-					function counting_sex($pdo, $sex, $service, $p1, $p2)
-					{
-						if ($sex === '') {
-							$sql = "SELECT COUNT(DISTINCT orders.client_id) AS cnt
-                                FROM orders
-                                JOIN patients ON orders.client_id = patients.patient_id
-                                WHERE orders.service = ? AND orders.date BETWEEN ? AND ?";
-							$params = [$service, $p1, $p2];
-						} else {
-							$sql = "SELECT COUNT(DISTINCT orders.client_id) AS cnt
-                                FROM orders
-                                JOIN patients ON orders.client_id = patients.patient_id
-                                WHERE orders.service = ? AND orders.date BETWEEN ? AND ? AND patients.sex = ?";
-							$params = [$service, $p1, $p2, $sex];
-						}
-						try {
-							$stmt = $pdo->prepare($sql);
-							$stmt->execute($params);
-							$r = $stmt->fetch(PDO::FETCH_ASSOC);
-							return (int)$r['cnt'];
-						} catch (PDOException $e) {
-							error_log('counting_sex error: ' . $e->getMessage());
-							return 0;
-						}
-					}
-					function counting_zone($pdo, $zone, $service, $p1, $p2)
-					{
-						if ($zone === '') {
-							$sql = "SELECT COUNT(DISTINCT orders.client_id) AS cnt
-                                FROM orders
-                                JOIN patients ON orders.client_id = patients.patient_id
-                                WHERE orders.service = ? AND orders.date BETWEEN ? AND ?";
-							$params = [$service, $p1, $p2];
-						} else {
-							$sql = "SELECT COUNT(DISTINCT orders.client_id) AS cnt
-                                FROM orders
-                                JOIN patients ON orders.client_id = patients.patient_id
-                                WHERE orders.service = ? AND orders.date BETWEEN ? AND ? AND patients.department_aff = ?";
-							$params = [$service, $p1, $p2, $zone];
-						}
-						try {
-							$stmt = $pdo->prepare($sql);
-							$stmt->execute($params);
-							$r = $stmt->fetch(PDO::FETCH_ASSOC);
-							return (int)$r['cnt'];
-						} catch (PDOException $e) {
-							error_log('counting_zone error: ' . $e->getMessage());
-							return 0;
-						}
-					}
+            $defper = "SELECT * FROM orders,products WHERE orders.date BETWEEN '$p1' AND '$p2' AND orders.client_id=$client AND orders.item=products.prod_id AND orders.type='med' AND orders.date='$datex' AND orders.service='$serv' ORDER BY orders.item ASC ";
+          } elseif ($color == 'opd_only') {
+            $defper = "SELECT * FROM orders,products WHERE orders.date BETWEEN '$p1' AND '$p2' AND orders.client_id=$client AND orders.item=products.prod_id AND orders.type='med' AND orders.date='$datex' AND orders.service='$serv' ORDER BY orders.item ASC ";
+          } else {
+            $defper = "SELECT * FROM orders,products WHERE orders.date BETWEEN '$p1' AND '$p2' AND orders.client_id=$client AND orders.item=products.prod_id AND orders.type='med' AND orders.date='$datex' AND orders.service='$service' ORDER BY orders.item ASC ";
+          }
+          $retvalper = mysqli_query($link, $defper);
+          if (!$retvalper) {
+            die('Could not get data3: ' . mysqli_error($link));
+          }
+          while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
+            echo ' - ' . $defrowper['description'] . ' --- (Qtty =' . $defrowper['quantity'] . ')<br>';
+          }
+          echo '</td>';
+          echo '<td>';
+          $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$client AND orders.type='laboratoire' AND orders.date BETWEEN '$p1' AND '$p2' AND orders.date='$datex'";
+          $retval = mysqli_query($link, $products);
+          if (!$retval) {
+            die('Could not get data: ' . mysqli_error($link));
+          }
+          while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+            $j++;
+            $itm = $row['item'];
+            $clts = $row['client_id'];
 
-					$m = counting_sex($pdo, '1', $service, $p1, $p2);
-					$f = counting_sex($pdo, '2', $service, $p1, $p2);
-					$nsex = counting_sex($pdo, '', $service, $p1, $p2);
-					$z = counting_zone($pdo, 'Z', $service, $p1, $p2);
-					$oz = counting_zone($pdo, '', $service, $p1, $p2);
-					$hz = counting_zone($pdo, 'HZ', $service, $p1, $p2);
-					$hd = counting_zone($pdo, 'HD', $service, $p1, $p2);
-					?>
-					M:<?php echo $m; ?> <br> F:<?php echo $f; ?> <br> n-S:<?php echo $nsex; ?>
-				</th>
-				<th colspan="2">&nbsp;</th>
-				<th colspan="">
-					Z:<?php echo $z; ?> <br> HZ:<?php echo $hz; ?> <br> HD:<?php echo $hd; ?> <br> n-Z:<?php echo $oz; ?>
-				</th>
-				<th colspan="16">&nbsp;</th>
-			</tr>
-		</table>
-	</div>
+            echo '<div style=" border-bottom:1px solid #000;"><b>&nbsp;- ' . $row['act'] . '</b>';
 
-	<script src="js/jquery-3.6.0.min.js"></script>
-	<link href="bootstrap/css/jquery.dataTables.min.css">
-	<script>
-		$(document).ready(function() {
-			$('#serviceTable').DataTable({
-				"pageLength": 25,
-				"lengthChange": false,
-				"searching": true,
-				"ordering": false,
-				"info": true,
-				"autoWidth": false
-			});
-		});
-	</script>
+            $pos = "SELECT pos_neg_result, comment, client_id, date FROM lab_results WHERE exam_id='$itm' AND client_id=$clts";
+              $retval1 = mysqli_query($link, $pos);
+
+              if (!$retval1) {
+                die('Could not get data: ' . mysqli_error($link));
+              }
+
+              $found = false; // Add this flag
+
+              while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
+                $azm = $rowp['pos_neg_result'];
+                $azc = $rowp['comment'];
+                $clt = $rowp['client_id'];
+                $found = true;
+
+                if ($azm == 1 && $clt == $clts) {
+                  echo '<b>(<font color="red">Positive</font>)</b></div><br>';
+                } elseif ($azm == 3 && $clt == $clts) {
+                  echo '<b>(<font color="green">Negative</font>)</b></div><br>';
+                } elseif ($azc != '' && $clt == $clts) {
+                  echo '<b>(<font color="blue">' . $azc . '</font>)</b></div><br>';
+                }
+              }
+
+              if (!$found) {
+                // No rows were returned
+                echo '<b>(<font color="red">No results</font>)</b>';
+              }
+
+
+            // echo'<br>';			 				  
+          }
+          echo '</td>';
+          //--------------------------------------------------------SOINS---------------------------------------------------------------------//										  
+
+
+          echo '<td width="75">';
+          $defper = "SELECT * FROM orders,acts WHERE orders.date='$datex' AND orders.client_id=$client 
+          AND orders.date BETWEEN '$p1' AND '$p2'AND orders.item=acts.act_id AND orders.type='soins' 
+          ORDER BY item ASC";
+          $retvalper = mysqli_query($link, $defper);
+          if (!$retvalper) {
+            die('Could not get data: ' . mysqli_error($link));
+          }
+          while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
+            echo ' - ' . $defrowper['act'] . ' --- (Qtty =' . $defrowper['quantity'] . ')<br>';
+          }
+          echo '</td>';
+          echo '<td width="75">';
+          $med = "SELECT * FROM evaluations_old WHERE evaluations_old.client_id = $client 
+          AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.date='$datex'";
+          $retvalp = mysqli_query($link, $med);
+          if (!$retvalp) {
+            die('Could not get data5: ' . mysqli_error($link));
+          }
+          if (mysqli_num_rows($retvalp) > 0) {
+            while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
+              if ($defrowpr['indicator_id'] == 35)
+                echo ' - YES <br>';
+              if ($defrowpr['indicator_id'] == 36)
+                echo ' - NO <br>';
+            }
+          }
+          echo '</td>';
+          echo '<td width="75">';
+          $med = "SELECT * FROM evaluations_old WHERE evaluations_old.client_id = $client AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.date='$datex'";
+          $retvalp = mysqli_query($link, $med);
+          if (!$retvalp) {
+            die('Could not get data5: ' . mysqli_error($link));
+          }
+          if (mysqli_num_rows($retvalp) > 0) {
+            while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
+              if ($defrowpr['indicator_id'] == 2)
+                echo ' - NC <br>';
+              if ($defrowpr['indicator_id'] == 3)
+                echo ' - AC <br>';
+            }
+          } else {
+            echo '<span style="background-color:#f80;">NO CASE</span>';
+          }
+          echo '</td>';
+          echo '<td>';
+          if ($color == 'opd') {
+            $defper = "SELECT DISTINCT diag_client.user, diags.french FROM orders,diag_client,diags WHERE diags.id=diag_client.diag_id AND diag_client.client_id=orders.client_id AND diag_client.date BETWEEN '$p1' AND '$p2' AND diag_client.date='$datex' AND orders.client_id=$client AND orders.service!='$service' ORDER BY diags.french DESC ";
+          } elseif ($color == 'opd_only') {
+            $defper = "SELECT DISTINCT diag_client.user,  diags.french FROM orders,diag_client,diags WHERE diags.id=diag_client.diag_id AND diag_client.client_id=orders.client_id AND diag_client.date BETWEEN '$p1' AND '$p2' AND diag_client.date='$datex' AND orders.client_id=$client AND orders.service!='$serv' ORDER BY diags.french DESC ";
+          } else {
+            $defper = "SELECT DISTINCT diag_client.user , diags.french FROM orders,diag_client,diags WHERE diags.id=diag_client.diag_id AND diag_client.client_id=orders.client_id AND diag_client.date BETWEEN '$p1' AND '$p2' AND diag_client.date='$datex' AND orders.client_id=$client AND orders.service='$service' ORDER BY diags.french DESC ";
+          }
+          $retvalper = mysqli_query($link, $defper);
+          if (!$retvalper) {
+            die('Could not get data4: ' . mysqli_error($link));
+          }
+          while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
+            echo ' - ' . $defrowper['user'] . '<br>';
+          }
+          echo '</td>';
+          echo '<td><a href="histor.php?client=' . $client . '" target="_blank"><span class="badge badge-success" style="height:15px;padding-top:1px;">RECORDS</span></a></td>';
+
+          // echo'</tr>';
+          // echo'</table>';    
+          // echo '</td>';
+          // echo'<td><a href="histor.php?client='.$client.'" target="_blank"><span class="badge badge-success" style="height:15px;padding-top:1px;">RECORDS</span></a></td>';		       		
+          //echo'<td>'.$servic.'</td></tr>';
+        }
+        ?>
+
+      </tbody>
+      <tr bgcolor="#CCCCCC">
+        <th colspan="7">&nbsp;</th>
+        <th colspan="0">
+          <?php
+          $m = counting_sex($link, 'client_id', '1', $service, $p1, $p2);
+          $f = counting_sex($link, 'client_id', '2', $service, $p1, $p2);
+          $nsex = counting_sex($link, 'client_id', '', $service, $p1, $p2);
+          $z = counting_zone($link, 'client_id', 'Z', $service, $p1, $p2);
+          $oz = counting_zone($link, 'client_id', '', $service, $p1, $p2);
+          $hz = counting_zone($link, 'client_id', 'HZ', $service, $p1, $p2);
+          $hd = counting_zone($link, 'client_id', 'HD', $service, $p1, $p2);
+          ?>
+          <!-- <div style="display:flex">| -->
+          M:<?= $m ?> <br> F:<?= $f ?> <br> n-S:<?= $nsex ?>
+          <!-- </div> -->
+        </th>
+        <th colspan="2">&nbsp;</th>
+        <th colspan="">
+          Z:<?= $z ?> <br> HZ:<?= $hz ?> <br> HD:<?= $hd ?> <br> n-Z:<?= $oz ?>
+        </th>
+
+        <th colspan="16">&nbsp;</th>
+      </tr>
+    </table>
+    <?php //} 
+    ?>
+  </div>
+  <?php
+  function counting_sex($link, $column, $sex, $service, $p1, $p2)
+  {
+    $compte = mysqli_query($link, "SELECT DISTINCT orders.$column,orders.date FROM orders,patients WHERE  orders.client_id = patients.patient_id AND orders.service='$service' AND orders.date BETWEEN '$p1' AND '$p2' AND sex = '$sex'");
+    $counted = mysqli_num_rows($compte);
+    return $counted;
+  }
+  function counting_zone($link, $column, $zone, $service, $p1, $p2)
+  {
+    $zone = mysqli_query($link, "SELECT DISTINCT orders.$column,orders.date FROM orders,patients WHERE  orders.client_id = patients.patient_id AND orders.service='$service' AND orders.date BETWEEN '$p1' AND '$p2' AND department_aff = '$zone'");
+    $counted_zone = mysqli_num_rows($zone);
+    return $counted_zone;
+  }
+  ?>
+  <script src="js/jquery-3.6.0.min.js"></script>
+  <link href="bootstrap/css/jquery.dataTables.min.css">
+
+  <script>
+    $(document).ready(function() {
+      $('#serviceTable').DataTable();
+    });
+  </script>
 </body>
 
 </html>
