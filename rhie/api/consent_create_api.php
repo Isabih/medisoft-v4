@@ -1,15 +1,13 @@
 <?php
+// rhie/api/consent_create_api.php
+
 require_once __DIR__ . '/../controllers/ConsentController.php';
 
 header("Content-Type: application/json");
 
-// Get Authorization header
-$authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
-
 $input = json_decode(file_get_contents("php://input"), true);
 
-$patientId = $input['patient_id'] ?? null;
-$scope = $input['scope'] ?? 'treatment';
+$upid = $input['upid'] ?? null;
 
 $controller = new ConsentController();
-echo json_encode($controller->create($patientId, $scope, $authHeader));
+echo json_encode($controller->create($upid), JSON_PRETTY_PRINT);

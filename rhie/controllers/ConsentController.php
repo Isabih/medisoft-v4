@@ -1,4 +1,6 @@
 <?php
+// rhie/controllers/ConsentController.php
+
 require_once __DIR__ . '/../models/ConsentModel.php';
 
 class ConsentController
@@ -10,26 +12,29 @@ class ConsentController
     $this->model = new ConsentModel();
   }
 
-  public function create($patientId, $scope, $authHeader)
+  public function create(string $upid): array
   {
-    if (!$patientId) {
-      return ["status" => "error", "message" => "Patient ID required"];
+    if (empty($upid)) {
+      return [
+        "status" => "error",
+        "message" => "UPID is required"
+      ];
     }
 
-    $payload = $this->model->buildConsent($patientId, $scope);
-    $result = $this->model->sendConsent($payload, $authHeader);
+    $payload = $this->model->buildConsent($upid);
+    $result  = $this->model->sendConsent($payload);
 
     if ($result['code'] === 201) {
       return [
         "status" => "success",
-        "consent_id" => $result['response']['id'] ?? null
+        "consent" => $result['response']
       ];
     }
 
     return [
       "status" => "error",
       "http_code" => $result['code'],
-      "response" => $result['response']
+      "response" => $result['response'] ?? $result['error'] ?? null
     ];
   }
 }

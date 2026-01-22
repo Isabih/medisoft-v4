@@ -1,82 +1,79 @@
 <?php
+
 class ConsentModel
 {
-  private $fhirBaseUrl;
+  private $shrBaseUrl;
+  private $authHeader;
 
   public function __construct()
   {
-    $this->fhirBaseUrl = "http://197.243.24.138:5001/shr";
+    // SHR base URL (MANDATORY)
+    $this->shrBaseUrl = "http://197.243.24.138:5001/shr";
+
+    // RHIE / SHR credentials (MANDATORY)
+    // MRS_TEST : Ubuzima1.
+    $this->authHeader = "Authorization: Basic TVJTX1RFU1Q6VWJ1emltYTEu";
   }
 
-  public function buildConsent($patientId, $scope = 'treatment')
+  public function buildConsent(string $upid): array
   {
     return [
       "resourceType" => "Consent",
       "status" => "active",
       "scope" => [
         "coding" => [[
-          "system" => "http://terminology.hl7.org/CodeSystem/consentscope",
-          "code" => "patient-privacy",
-          "display"=>"Privacy Consent"
-        ]],
-        "text" => "Privacy Consent"
+          "system"  => "http://terminology.hl7.org/CodeSystem/consentscope",
+          "code"    => "patient-privacy",
+          "display" => "Privacy Consent"
+        ]]
       ],
       "category" => [[
         "coding" => [[
-          "system" => "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-          "code" => "INFA",
-          "display"=>"information access"
-        ]],
-        "text" => "Information Access"
-
+          "system"  => "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code"    => "INFA",
+          "display" => "information access"
+        ]]
       ]],
       "patient" => [
-        "reference" => "Patient/" . $patientId
+        "reference" => "Patient/" . $upid
       ],
-      "dateTime" => gmdate("Y-m-d\TH:i:s\Z"),
-      "organization" => [
-        [
-          "reference" => "Organization/Masaka-DH-1234"
-        ]
-      ],
-      "policyRule" => [
-        "coding" => [[
-          "system" => "http://terminology.hl7.org/CodeSystem/consentpolicycodes",
-          "code" => "opt-in",
-          "display"=>"Opt-in consent"
-        ]]
-      ]
+      "dateTime" => gmdate("Y-m-d\TH:i:s+00:00")
     ];
   }
 
-  public function sendConsent(array $payload, $authHeader)
+  public function sendConsent(array $payload): array
   {
-    $url = $this->fhirBaseUrl . "/Consent";
-
-    $headers = [
-      "Content-Type: application/fhir+json",
-      "Accept: application/fhir+json"
-    ];
-
-    // Forward Authorization header
-    if (!empty($authHeader)) {
-      $headers[] = $authHeader;
-    }
+    $url = $this->shrBaseUrl . "/Consent";
 
     $ch = curl_init($url);
     curl_setopt_array($ch, [
       CURLOPT_RETURNTRANSFER => true,
-      CURLOPT_POST => true,
-      CURLOPT_HTTPHEADER => $headers,
-      CURLOPT_POSTFIELDS => json_encode($payload)
+      CURLOPT_POST           => true,
+      CURLOPT_HTTPHEADER     => [
+        "Content-Type: application/fhir+json",
+        "Accept: application/fhir+json",
+        $this->authHeader
+      ],
+      CURLOPT_POSTFIELDS     => json_encode($payload),
+      CURLOPT_TIMEOUT        => 30
     ]);
 
     $response = curl_exec($ch);
-    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+    if ($response === false) {
+      $error = curl_error($ch);
+      curl_close($ch);
+      return [
+        "code" => 0,
+        "error" => $error
+      ];
+    }
+
     curl_close($ch);
 
     return [
-      "code" => $code,
+      "code" => $httpCode,
       "response" => json_decode($response, true)
     ];
   }
