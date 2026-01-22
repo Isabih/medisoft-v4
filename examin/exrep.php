@@ -1,3 +1,4 @@
+\\exrep.php
 <?php
 error_reporting(E_ERROR | E_PARSE);
 include(__DIR__ . '/../link.php');
