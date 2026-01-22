@@ -80,6 +80,7 @@ $apiServiceMetricsUrl = 'api/serviceMetrics.php';
             max-width: 1400px;
             min-height: calc(90vh - 30px);
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-left:240px;
         }
 
         .page-title {

@@ -27,23 +27,26 @@
 </head>
 
 <body>
-  <?php include "sections/sidenav.html"; ?>
+ 
   <div class="container-fluid">
-    <div class="container">
-      <!-- header section -->
-      <?php
+     <?php include "sections/sidenav.html"; ?>
+  <div class="container me-5">
+
+         <?php
       require "../php/reports-header.php";
       createHeaderDash('home', 'Dashboard', 'Underconstraction');
       ?>
-      <!-- header section end -->
-
-      <!-- form content -->
+ </div>
+ 
       <div class="row">
 
+        <!-- DASHBOARD CONTENT INCLUDED (ADDED ONLY) -->
+        <?php include "../rhie/views/dashboard.php"; ?>
+        <!-- END DASHBOARD INCLUDE -->
 
       </div>
 
-    </div>
+   
   </div>
 </body>
 
