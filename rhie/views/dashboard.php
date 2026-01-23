@@ -340,11 +340,19 @@ $apiServiceMetricsUrl = $base_url . '/serviceMetrics.php';
             </h1>
 
             <!-- Facility display as logo section instead of with dates -->
-            <div class="facility-logo">
-                <div class="facility-logo-name">
-                    <i class="bi bi-building me-2"></i><?php echo htmlspecialchars($facilityName); ?>
+            <div class="facility-logo d-flex align-items-center justify-content-between">
+                <div class="facility-logo-name d-flex align-items-center">
+                    <i class="bi bi-building me-2"></i>
+                    <?php echo htmlspecialchars($facilityName); ?>
+                </div>
+                <div id="dashboard-date-range" class="text-white px-3 py-1 rounded"
+                    style="background-color: #0d6efd; font-size: 0.9em; text-align: center;">
+                    <!-- Date range will be displayed here -->
                 </div>
             </div>
+
+
+
 
             <!-- Add error alert container -->
             <div id="errorAlert" class="alert alert-danger alert-error" role="alert">
@@ -607,6 +615,20 @@ $apiServiceMetricsUrl = $base_url . '/serviceMetrics.php';
         showLoadingState();
         hideError();
 
+        // Update date range display
+        const el = document.getElementById('dashboard-date-range');
+        if (el) {
+            if (fromDate && toDate) {
+                el.textContent = `From ${fromDate} to ${toDate}`;
+            } else if (fromDate) {
+                el.textContent = `From ${fromDate}`;
+            } else if (toDate) {
+                el.textContent = `Up to ${toDate}`;
+            } else {
+                el.textContent = '';
+            }
+        }
+
         try {
             const [patientResp, serviceResp] = await Promise.all([
                 fetch(`${API_PATIENT_METRICS}?from_date=${fromDate}&to_date=${toDate}`),
@@ -627,12 +649,14 @@ $apiServiceMetricsUrl = $base_url . '/serviceMetrics.php';
         }
     }
 
+
     // Show loading placeholder
     function showLoadingState() {
         document.querySelectorAll('.stat-value').forEach(el => {
             if (el.id) el.textContent = '-';
         });
     }
+
 
     // Hide error alert
     function hideError() {
