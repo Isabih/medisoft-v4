@@ -554,7 +554,7 @@ $apiServiceMetricsUrl = $base_url . '/serviceMetrics.php';
                 </div>
                 <!-- Transfer -->
                 <div class="stat-card border-purple">
-                    <div class="stat-title">Transfer</div>
+                    <div class="stat-title">INTERNAL Transfer</div>
                     <div class="stat-value" id="transfer">-</div>
                     <div class="stat-today text-info">
                         <span id="transfer_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
