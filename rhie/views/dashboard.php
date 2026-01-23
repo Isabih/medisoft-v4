@@ -1,14 +1,5 @@
 <?php
 require_once __DIR__ . '/../../link2.php';
-// usage-metrics.php
-// Session and authentication would go here
-// session_start();
-// if (!isset($_SESSION['user_id'])) { header('Location: login.php'); exit; }
-
-// Database connection would be initialized here
-// require_once 'config/database.php';
-// require_once 'backend-integration.php';
-
 // Get current date for "Today" calculations
 $currentDate = date('Y-m-d');
 $currentDateDisplay = date('d/m/Y');
@@ -586,218 +577,155 @@ $apiServiceMetricsUrl = $base_url . '/serviceMetrics.php';
     const API_PATIENT_METRICS = "<?= $apiPatientMetricsUrl ?>";
     const API_SERVICE_METRICS = "<?= $apiServiceMetricsUrl ?>";
 
+    // Map service group names from API to dashboard element IDs
+    const serviceKeyMap = {
+        'OPD': 'opd_patients',
+        'LABORATORY': 'lab_exams', // Laboratory included
+        'PHARMACY': 'pharmacy', // Pharmacy included
+        'IMCI': 'imci_visits',
+        'MATERNITY': 'maternity_visits',
+        'ANC': 'anc_visits',
+        'FAMILY PLANNING': 'family_planning',
+        'MENTAL HEALTH': 'mental_health',
+        'NCDS MANAGEMENT': 'ncds_management',
+        'IPD': 'ipd_visits',
+        'DENTISTRY': 'dentistry',
+        'TRANSFER': 'transfer',
+        'OPHTALMOLOGY': 'ophthalmology'
+    };
+
+    // Load metrics from APIs
     async function loadMetrics() {
         const fromDate = document.getElementById('from_date').value;
         const toDate = document.getElementById('to_date').value;
 
-        // Validate dates
         if (fromDate && toDate && fromDate > toDate) {
             showError('From Date cannot be later than To Date');
             return;
         }
 
-        // Show loading state
         showLoadingState();
         hideError();
 
         try {
-            console.log('[v0] Starting metrics load with dates:', fromDate, 'to', toDate);
-
-            // Fetch both APIs in parallel
-            const [patientResponse, serviceResponse] = await Promise.all([
+            const [patientResp, serviceResp] = await Promise.all([
                 fetch(`${API_PATIENT_METRICS}?from_date=${fromDate}&to_date=${toDate}`),
                 fetch(`${API_SERVICE_METRICS}?from_date=${fromDate}&to_date=${toDate}`)
             ]);
 
-            console.log('[v0] Patient Metrics Response:', patientResponse.status);
-            console.log('[v0] Service Metrics Response:', serviceResponse.status);
+            if (!patientResp.ok) throw new Error(`Patient API error: ${patientResp.status}`);
+            if (!serviceResp.ok) throw new Error(`Service API error: ${serviceResp.status}`);
 
-            const patientText = await patientResponse.text();
-            const serviceText = await serviceResponse.text();
+            const patientData = await patientResp.json();
+            const serviceData = await serviceResp.json();
 
-            console.log('[v0] Patient Metrics Response Text:', patientText);
-            console.log('[v0] Service Metrics Response Text:', serviceText);
-
-            console.log('[v0] Patient API URL Called:',
-                `${API_PATIENT_METRICS}?from_date=${fromDate}&to_date=${toDate}`);
-            console.log('[v0] Service API URL Called:',
-                `${API_SERVICE_METRICS}?from_date=${fromDate}&to_date=${toDate}`);
-
-            if (!patientResponse.ok) {
-                console.error('[v0] ❌ PATIENT API FAILED');
-                console.error('[v0] Status Code:', patientResponse.status);
-                console.error('[v0] Status Text:', patientResponse.statusText);
-                console.error('[v0] Response Body:', patientText);
-                console.error('[v0] API URL:', `${API_PATIENT_METRICS}?from_date=${fromDate}&to_date=${toDate}`);
-                throw new Error(
-                    `Patient Metrics API error: ${patientResponse.status} ${patientResponse.statusText}`);
-            }
-
-            if (!serviceResponse.ok) {
-                console.error('[v0] ❌ SERVICE API FAILED');
-                console.error('[v0] Status Code:', serviceResponse.status);
-                console.error('[v0] Status Text:', serviceResponse.statusText);
-                console.error('[v0] Response Body:', serviceText);
-                console.error('[v0] API URL:', `${API_SERVICE_METRICS}?from_date=${fromDate}&to_date=${toDate}`);
-                throw new Error(
-                    `Service Metrics API error: ${serviceResponse.status} ${serviceResponse.statusText}`);
-            }
-
-            let patientData, serviceData;
-            try {
-                patientData = JSON.parse(patientText);
-                console.log('[v0] ✅ Patient Data Parsed Successfully:', patientData);
-            } catch (e) {
-                console.error('[v0] ❌ Failed to parse Patient JSON');
-                console.error('[v0] JSON Parse Error:', e.message);
-                console.error('[v0] Raw Response (first 1000 chars):', patientText.substring(0, 1000));
-                throw new Error('Patient API returned invalid JSON');
-            }
-
-            try {
-                serviceData = JSON.parse(serviceText);
-                console.log('[v0] ✅ Service Data Parsed Successfully:', serviceData);
-            } catch (e) {
-                console.error('[v0] ❌ Failed to parse Service JSON');
-                console.error('[v0] JSON Parse Error:', e.message);
-                console.error('[v0] Raw Response (first 1000 chars):', serviceText.substring(0, 1000));
-                throw new Error('Service API returned invalid JSON');
-            }
-
-            // Map the data to dashboard
             mapDataToDashboard(patientData, serviceData);
-            console.log('[v0] Metrics loaded successfully');
-        } catch (error) {
-            console.error('[v0] Error loading metrics:', error);
-            showError('Failed to load metrics: ' + error.message);
+
+        } catch (err) {
+            console.error('Error loading metrics:', err);
+            showError('Failed to load metrics: ' + err.message);
         }
     }
 
+    // Show loading placeholder
     function showLoadingState() {
         document.querySelectorAll('.stat-value').forEach(el => {
-            if (el.id) {
-                el.textContent = '-';
-            }
+            if (el.id) el.textContent = '-';
         });
     }
 
+    // Hide error alert
     function hideError() {
         const errorAlert = document.getElementById('errorAlert');
-        errorAlert.style.display = 'none';
+        if (errorAlert) errorAlert.style.display = 'none';
     }
 
+    // Show error alert
     function showError(message) {
         const errorAlert = document.getElementById('errorAlert');
         const errorMessage = document.getElementById('errorMessage');
-        errorMessage.textContent = message;
-        errorAlert.style.display = 'block';
+        if (errorAlert && errorMessage) {
+            errorMessage.textContent = message;
+            errorAlert.style.display = 'block';
+        }
     }
 
+    // Map API data to dashboard elements
     function mapDataToDashboard(patientData, serviceData) {
-        console.log('[v0] Mapping data to dashboard...');
-        console.log('[v0] Patient Data:', patientData);
-        console.log('[v0] Service Data:', serviceData);
-
-        // Map patient metrics - use the correct field names from API response
+        // Patient totals
         if (patientData.metrics) {
-            const pMetrics = patientData.metrics;
-            document.getElementById('total_patients').textContent = (pMetrics.total_patients_range || 0)
-                .toLocaleString();
-            document.getElementById('total_patients_today').textContent = (pMetrics.total_patients_today || 0);
-            console.log('[v0] ✅ Total patients mapped:', pMetrics.total_patients_range);
-        } else {
-            console.error('[v0] ❌ No metrics found in patient data');
+            setText('total_patients', patientData.metrics.total_patients_range ?? 0);
+            setText('total_patients_today', patientData.metrics.total_patients_today ?? 0);
         }
 
-        // Map service metrics - API returns services array with service_group
+        // Service metrics
         if (serviceData.services && Array.isArray(serviceData.services)) {
-            const services = serviceData.services;
-
-            console.log('[v0] Services array:', services);
-
-            // Create a map of services by service name (which is the display name)
             const serviceMap = {};
-            services.forEach(service => {
-                const serviceName = service.service?.toLowerCase();
-                if (serviceName) {
-                    serviceMap[serviceName] = service;
-                    console.log(`[v0] Mapped service: ${serviceName}`, service);
-                }
+            serviceData.services.forEach(s => {
+                if (s.service) serviceMap[s.service.toUpperCase()] = s; // <-- FIXED
             });
 
-            console.log('[v0] Service Map:', serviceMap);
+            Object.entries(serviceKeyMap).forEach(([apiKey, elementId]) => {
+                const service = serviceMap[apiKey.toUpperCase()]; // match 'service' field
+                setText(elementId, service?.total_patients_range ?? 0);
+                setText(elementId + '_today', service?.total_patients_today ?? 0);
+            });
 
-            // Map each service to dashboard using the service names from API
-            updateServiceMetric('opd_patients', serviceMap, 'opd');
-            updateServiceMetric('lab_exams', serviceMap, 'laboratory');
-            updateServiceMetric('pharmacy', serviceMap, 'pharmacy');
-            updateServiceMetric('imci_visits', serviceMap, 'imci');
-            updateServiceMetric('maternity_visits', serviceMap, 'maternity');
-            updateServiceMetric('anc_visits', serviceMap, 'anc');
-            updateServiceMetric('family_planning', serviceMap, 'family planning');
-            updateServiceMetric('mental_health', serviceMap, 'mental health');
-            updateServiceMetric('ncds_management', serviceMap, 'ncds management');
-            updateServiceMetric('ipd_visits', serviceMap, 'ipd');
-            updateServiceMetric('dentistry', serviceMap, 'dentistry');
-            updateServiceMetric('transfer', serviceMap, 'transfer');
-            updateServiceMetric('ophthalmology', serviceMap, 'ophthalmology');
-
-            // Note: Sales Invoices doesn't appear in your service data, set to 0
-            document.getElementById('sales_invoices').textContent = '0';
-            document.getElementById('sales_invoices_today').textContent = '0';
-            console.log('[v0] Sales invoices set to 0 (not in API data)');
-        } else {
-            console.error('[v0] ❌ No services array found in service data');
+            // Sales invoices default to 0
+            setText('sales_invoices', 0);
+            setText('sales_invoices_today', 0);
         }
     }
 
-    function updateServiceMetric(elementId, serviceMap, serviceKey) {
-        const service = serviceMap[serviceKey.toLowerCase()];
-        const element = document.getElementById(elementId);
-        const todayElement = document.getElementById(elementId + '_today');
 
-        console.log(`[v0] Updating ${elementId} with service key: ${serviceKey}`, service);
-
-        if (service) {
-            const totalValue = (service.total_patients_range || 0);
-            const todayValue = (service.total_patients_today || 0);
-
-            element.textContent = totalValue.toLocaleString();
-            if (todayElement) {
-                todayElement.textContent = todayValue;
-            }
-            console.log(`[v0] ✅ ${elementId} set to: ${totalValue} (today: ${todayValue})`);
-        } else {
-            element.textContent = '0';
-            if (todayElement) {
-                todayElement.textContent = '0';
-            }
-            console.log(`[v0] ⚠️ ${elementId} not found in service data, set to 0`);
-        }
+    // Safely set text for an element
+    function setText(id, value) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value.toLocaleString ? value.toLocaleString() : value;
     }
 
-    // Date validation
+    // Reload metrics without refreshing page
+    function reloadStats() {
+        const fromInput = document.getElementById('from_date');
+        const toInput = document.getElementById('to_date');
+
+        // Get today in YYYY-MM-DD format
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0'); // months are 0-based
+        const dd = String(today.getDate()).padStart(2, '0');
+
+        const todayStr = `${yyyy}-${mm}-${dd}`;
+        const firstOfMonth = `${yyyy}-${mm}-01`;
+
+        // Reset input fields to default month range
+        if (fromInput) fromInput.value = firstOfMonth;
+        if (toInput) toInput.value = todayStr;
+
+        // Reset dashboard numbers while fetching new data
+        document.querySelectorAll('.stat-value').forEach(el => el.textContent = '-');
+
+        // Reload metrics
+        loadMetrics();
+    }
+
+
+
+    // Date validation on form submit
     document.getElementById('filterForm').addEventListener('submit', function(e) {
         const fromDate = document.getElementById('from_date').value;
         const toDate = document.getElementById('to_date').value;
-
         if (fromDate && toDate && fromDate > toDate) {
             e.preventDefault();
             alert('From Date cannot be later than To Date');
-            return false;
         }
     });
 
-    function reloadStats() {
-        location.reload();
-    }
-
-    // Load metrics on page load
-    document.addEventListener('DOMContentLoaded', function() {
-        console.log('[v0] Page loaded, initializing metrics...');
-        loadMetrics();
-    });
+    // Load metrics when page loads
+    document.addEventListener('DOMContentLoaded', loadMetrics);
     </script>
+
+
 </body>
 
 </html>
