@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../link2.php';
 // usage-metrics.php
 // Session and authentication would go here
 // session_start();
@@ -16,8 +17,14 @@ $todayFormatted = date('M d, Y');
 // Initialize filter values (these would come from POST/GET in production)
 $fromDate = isset($_GET['from_date']) ? $_GET['from_date'] : date('Y-m-01');
 $toDate = isset($_GET['to_date']) ? $_GET['to_date'] : date('Y-m-d');
+// get hc from address table
+$db = (new Database())->connect();
+$add = $db->prepare("SELECT hc FROM address WHERE address_id = 1");
+$add->execute();
+$address = $add->fetch(PDO::FETCH_ASSOC);
 
-$facilityName = 'Remera Health Center';
+
+$facilityName = $address['hc'] . ' Health Center';
 
 // Format dates for display (dd/mm/yyyy)
 $fromDateDisplay = DateTime::createFromFormat('Y-m-d', $fromDate)->format('d/m/Y');
@@ -35,10 +42,11 @@ $metricsData = [
     'family_planning' => ['total' => 0, 'today' => 0],
     'mental_health' => ['total' => 0, 'today' => 0],
     'ncds_management' => ['total' => 0, 'today' => 0],
-    'ipd_visits' => ['total' => 0, 'today' => 0]
+    'ipd_visits' => ['total' => 0, 'today' => 0],
+    'dentistry' => ['total' => 0, 'today' => 0],
+    'transfer' => ['total' => 0, 'today' => 0],
+    'ophthalmology' => ['total' => 0, 'today' => 0]
 ];
-// include __DIR__ . '../../link_base_url.php';
-// include __DIR__ . '/../../link_base_url.php';
 
 
 // Get the current request path and adjust API base path accordingly
@@ -533,6 +541,40 @@ $apiServiceMetricsUrl = $base_url . '/serviceMetrics.php';
                         <i class="bi bi-hospital-fill"></i>
                     </div>
                 </div>
+                <!-- Dentistry -->
+                <div class="stat-card border-green">
+                    <div class="stat-title">Dentistry</div>
+                    <div class="stat-value" id="dentistry">-</div>
+                    <div class="stat-today text-success">
+                        <span id="dentistry_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
+                    </div>
+                    <div class="stat-icon bg-green">
+                        <i class="bi bi-tooth"></i>
+                    </div>
+                </div>
+                <!-- Transfer -->
+                <div class="stat-card border-purple">
+                    <div class="stat-title">Transfer</div>
+                    <div class="stat-value" id="transfer">-</div>
+                    <div class="stat-today text-info">
+                        <span id="transfer_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
+                    </div>
+                    <div class="stat-icon bg-purple">
+                        <i class="bi bi-arrow-right-circle"></i>
+                    </div>
+                </div>
+                <!-- Ophthalmology -->
+                <div class="stat-card border-pink">
+                    <div class="stat-title">Ophthalmology</div>
+                    <div class="stat-value" id="ophthalmology">-</div>
+                    <div class="stat-today text-danger">
+                        <span id="ophthalmology_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
+                    </div>
+                    <div class="stat-icon bg-pink">
+                        <i class="bi bi-eye-fill"></i>
+                    </div>
+                </div>
+
             </div>
         </div>
     </div>
@@ -696,6 +738,9 @@ $apiServiceMetricsUrl = $base_url . '/serviceMetrics.php';
             updateServiceMetric('mental_health', serviceMap, 'mental health');
             updateServiceMetric('ncds_management', serviceMap, 'ncds management');
             updateServiceMetric('ipd_visits', serviceMap, 'ipd');
+            updateServiceMetric('dentistry', serviceMap, 'dentistry');
+            updateServiceMetric('transfer', serviceMap, 'transfer');
+            updateServiceMetric('ophthalmology', serviceMap, 'ophthalmology');
 
             // Note: Sales Invoices doesn't appear in your service data, set to 0
             document.getElementById('sales_invoices').textContent = '0';

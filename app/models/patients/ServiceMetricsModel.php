@@ -39,6 +39,9 @@ class ServiceMetricsModel
             WHEN LOWER(s.service) LIKE 'pf%' OR LOWER(s.service) LIKE 'family planning%' THEN 'Family Planning'
             WHEN LOWER(s.service) LIKE 'mental health%' THEN 'Mental Health'
             WHEN LOWER(s.service) LIKE 'ncd%' THEN 'NCDs Management'
+            WHEN LOWER(s.service) LIKE 'dentistry%' OR LOWER(s.service) LIKE 'dental%' THEN 'DENTISTRY'
+            WHEN LOWER(s.service) LIKE 'transfer%' THEN 'TRANSFER'
+            WHEN LOWER(s.service) LIKE 'ophthalmology%' OR LOWER(s.service) LIKE 'OPHTALMOLOGY%' THEN 'OPHTALMOLOGY'
             WHEN LOWER(s.service) LIKE 'ipd%' OR LOWER(s.service) LIKE 'hospital%' THEN 'IPD'
             ELSE NULL
         END";
@@ -86,7 +89,11 @@ class ServiceMetricsModel
             'Family Planning',
             'Mental Health',
             'NCDs Management',
-            'IPD'
+            'IPD',
+            'DENTISTRY',
+            'TRANSFER',
+            'OPHTALMOLOGY'
+
         ];
         $serviceStats = [];
         foreach ($serviceKeys as $key) {
