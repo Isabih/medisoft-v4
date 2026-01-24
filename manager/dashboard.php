@@ -104,7 +104,7 @@ $apiServiceMetricsUrl = $base_url . '/serviceMetrics.php';
 					</button>
 				</div>
 			</div>
-			<div class="row p-3" id="captureArea">
+			<div class="row p-3" id="captureArea" style="background: rgba(156, 227, 236, 0.95); border-radius: 15px;">
 
 				<!-- DASHBOARD CONTENT INCLUDED (ADDED ONLY) -->
 				<?php include "../rhie/views/dashboard.php"; ?>
