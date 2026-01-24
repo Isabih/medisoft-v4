@@ -22,28 +22,33 @@ class ServiceMetricsModel
         $this->db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
     }
 
+    // Base WHERE clause for all queries
     private function baseWhere(): string
     {
         return "c.discharge = 0 AND p.patient_id IS NOT NULL AND p.beneficiary IS NOT NULL AND p.beneficiary <> ''";
     }
 
+    // Map services into service groups
     private function serviceCase(): string
     {
         return "CASE
             WHEN LOWER(s.service) LIKE 'opd%' THEN 'OPD'
-            WHEN LOWER(s.service) LIKE 'laboratory%' THEN 'Laboratory'
-            WHEN LOWER(s.service) LIKE 'pharmacy%' THEN 'Pharmacy'
+            WHEN LOWER(s.service) LIKE 'pharmacy%' THEN 'PHARMACY'
             WHEN LOWER(s.service) LIKE 'pcime%' OR LOWER(s.service) LIKE 'imci%' THEN 'IMCI'
             WHEN LOWER(s.service) LIKE 'maternity%' THEN 'Maternity'
             WHEN LOWER(s.service) LIKE 'cpn%' OR LOWER(s.service) LIKE 'anc%' THEN 'ANC'
             WHEN LOWER(s.service) LIKE 'pf%' OR LOWER(s.service) LIKE 'family planning%' THEN 'Family Planning'
             WHEN LOWER(s.service) LIKE 'mental health%' THEN 'Mental Health'
             WHEN LOWER(s.service) LIKE 'ncd%' THEN 'NCDs Management'
+            WHEN LOWER(s.service) LIKE 'dentistry%' OR LOWER(s.service) LIKE 'dental%' THEN 'DENTISTRY'
+            WHEN LOWER(s.service) LIKE 'transfer%' THEN 'TRANSFER'
+            WHEN LOWER(s.service) LIKE 'ophthalmology%' OR LOWER(s.service) LIKE 'ophthalmology%' THEN 'OPHTALMOLOGY'
             WHEN LOWER(s.service) LIKE 'ipd%' OR LOWER(s.service) LIKE 'hospital%' THEN 'IPD'
             ELSE NULL
         END";
     }
 
+    // Get service stats including lab metrics
     public function getServiceStats(?string $fromDate, ?string $toDate, string $today, ?int $serviceId): array
     {
         $useRange = ($fromDate && $toDate) ? 1 : 0;
@@ -60,6 +65,7 @@ class ServiceMetricsModel
             $params[':service_id'] = $serviceId;
         }
 
+        // Fetch normal service stats (excluding lab, pharmacy handled separately)
         $stmt = $this->db->prepare(
             "SELECT
                 {$this->serviceCase()} AS service_group,
@@ -73,21 +79,28 @@ class ServiceMetricsModel
              GROUP BY service_group
              HAVING service_group IS NOT NULL"
         );
+
         $stmt->execute($params);
         $rows = $stmt->fetchAll();
 
+        // Define all service keys (including Laboratory)
         $serviceKeys = [
             'OPD',
             'Laboratory',
-            'Pharmacy',
+            'PHARMACY',
             'IMCI',
             'Maternity',
             'ANC',
             'Family Planning',
             'Mental Health',
             'NCDs Management',
-            'IPD'
+            'IPD',
+            'DENTISTRY',
+            'TRANSFER',
+            'OPHTALMOLOGY'
         ];
+
+        // Initialize service stats with 0
         $serviceStats = [];
         foreach ($serviceKeys as $key) {
             $serviceStats[$key] = [
@@ -98,16 +111,28 @@ class ServiceMetricsModel
             ];
         }
 
+        // Fill normal services from clientts
         foreach ($rows as $row) {
             $key = $row['service_group'];
-            if (!isset($serviceStats[$key])) {
-                continue;
-            }
-            $serviceStats[$key]['total_patients'] = (int) $row['total_all'];
-            $serviceStats[$key]['total_patients_today'] = (int) $row['total_today'];
-            $serviceStats[$key]['total_patients_range'] = (int) $row['total_range'];
+            if (!isset($serviceStats[$key])) continue;
+
+            $serviceStats[$key]['total_patients'] = (int)$row['total_all'];
+            $serviceStats[$key]['total_patients_today'] = (int)$row['total_today'];
+            $serviceStats[$key]['total_patients_range'] = (int)$row['total_range'];
         }
 
+        // Add laboratory metrics (independent of service)
+        $lab = $this->getLabMetrics($fromDate ?? $today, $toDate ?? $today, $today);
+        $serviceStats['Laboratory']['total_patients'] = (int)$lab['total_range'];
+        $serviceStats['Laboratory']['total_patients_today'] = (int)$lab['total_today'];
+        $serviceStats['Laboratory']['total_patients_range'] = (int)$lab['total_range'];
+        // pharmacy handled separately
+        $pharmacy = $this->getPharmacyMetrics($fromDate ?? $today, $toDate ?? $today, $today);
+        $serviceStats['PHARMACY']['total_patients'] = (int)$pharmacy['total_range'];
+        $serviceStats['PHARMACY']['total_patients_today'] = (int)$pharmacy['total_today'];
+        $serviceStats['PHARMACY']['total_patients_range'] = (int)$pharmacy['total_range'];
+
+        // If no range specified, total_range = total_patients
         if (!$useRange) {
             foreach ($serviceStats as $key => $stats) {
                 $serviceStats[$key]['total_patients_range'] = $stats['total_patients'];
@@ -117,15 +142,68 @@ class ServiceMetricsModel
         return array_values($serviceStats);
     }
 
+    // Get lab metrics independently of services
+    public function getLabMetrics(string $fromDate, string $toDate, string $today): array
+    {
+        $sql = "
+        SELECT
+            COUNT(DISTINCT lr.client_id) AS total_range,
+            COUNT(DISTINCT CASE WHEN lr.date = :today THEN lr.client_id END) AS total_today
+        FROM lab_results lr
+        INNER JOIN patients p ON lr.client_id = p.patient_id
+        WHERE lr.date BETWEEN :from AND :to
+        ";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':from' => $fromDate,
+            ':to' => $toDate,
+            ':today' => $today
+        ]);
+
+        return $stmt->fetch() ?: ['total_range' => 0, 'total_today' => 0];
+    }
+    // pharmacy handled separately
+    public function getPharmacyMetrics(string $fromDate, string $toDate, string $today): array
+    {
+        $sql = "
+        SELECT
+            COUNT(DISTINCT o.client_id) AS total_range,
+            COUNT(DISTINCT CASE WHEN o.date = :today THEN o.client_id END) AS total_today
+        FROM orders o
+        LEFT JOIN patients p ON o.client_id = p.patient_id
+        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+        LEFT JOIN insurances i ON ip.insu_id = i.id
+        WHERE o.item NOT IN (288)
+          AND o.done NOT IN (2)
+          AND o.type = 'med'
+          AND o.quantity > 0
+          AND o.date BETWEEN :from AND :to
+    ";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':from' => $fromDate,
+            ':to' => $toDate,
+            ':today' => $today
+        ]);
+
+        return $stmt->fetch() ?: ['total_range' => 0, 'total_today' => 0];
+    }
+
+
+    // Count total records for optional service/date range
     public function countRecords(?string $fromDate, ?string $toDate, ?int $serviceId): int
     {
         $dateClause = '';
         $params = [];
+
         if ($fromDate && $toDate) {
             $dateClause = " AND c.date BETWEEN :from_date AND :to_date";
             $params[':from_date'] = $fromDate;
             $params[':to_date'] = $toDate;
         }
+
         if ($serviceId !== null) {
             $dateClause .= " AND c.service_id = :service_id";
             $params[':service_id'] = $serviceId;
@@ -138,21 +216,25 @@ class ServiceMetricsModel
              LEFT JOIN services s ON s.id = c.service_id
              WHERE {$this->baseWhere()}{$dateClause}"
         );
+
         $stmt->execute($params);
         $row = $stmt->fetch();
 
         return (int) ($row['total_records'] ?? 0);
     }
 
+    // Get paginated records for optional service/date range
     public function getRecords(?string $fromDate, ?string $toDate, ?int $serviceId, int $limit, int $offset): array
     {
         $dateClause = '';
         $params = [];
+
         if ($fromDate && $toDate) {
             $dateClause = " AND c.date BETWEEN :from_date AND :to_date";
             $params[':from_date'] = $fromDate;
             $params[':to_date'] = $toDate;
         }
+
         if ($serviceId !== null) {
             $dateClause .= " AND c.service_id = :service_id";
             $params[':service_id'] = $serviceId;

@@ -147,7 +147,6 @@ error_reporting(E_ERROR | E_PARSE);
                     <th>&nbsp;ACTS</th>
                     <th>&nbsp;HISTORY <br> OF <br> FEVER</th>
                     <th>&nbsp;New/Old Case</th>
-                    <th>COMPLETENESS</th>
                 </tr>
             </thead>
             <tbody>
@@ -155,8 +154,7 @@ error_reporting(E_ERROR | E_PARSE);
                 $i = 0;
                 $j = 0;
                 $tot = 0;
-
-                               if (isset($_POST['p1']) && ($_POST['p2'])) {
+                if (isset($_POST['p1']) && ($_POST['p2'])) {
 
                     $med = "SELECT DISTINCT 
                         o.client_id AS client_id,
@@ -394,7 +392,7 @@ error_reporting(E_ERROR | E_PARSE);
                         if ($color == 'white') {
                             echo '<td>';
 
-                            $medd = "SELECT DISTINCT plaintes.plainte FROM evaluations_old, plaintes WHERE evaluations_old.indicator_id=9 AND evaluations_old.value=plaintes.id AND evaluations_old.date='$datex' AND evaluations_old.client_id='$client' AND evaluations_old.date BETWEEN $p1 AND $p2 evaluations_old ='$servic' ORDER BY plaintes.plainte DESC'";
+                            $medd = "SELECT DISTINCT plaintes.plainte FROM evaluations_old, plaintes WHERE evaluations_old.indicator_id=9 AND evaluations_old.value=plaintes.id AND evaluations_old.date='$datex' AND evaluations_old.client_id='$client' AND evaluations_old.date BETWEEN $p1 AND $p2 ORDER BY plaintes.plainte DESC'";
                             $retvalp = mysqli_query($link, $medd);
                             if (!$retvalp) {
                                 die('Could not get data5: ' . mysqli_error($link));
@@ -408,69 +406,20 @@ error_reporting(E_ERROR | E_PARSE);
                             }
                             echo '</td>';
                         }
-                        echo '<td>';
+                        echo '<td width="75">';
 
-                        // Step 1: Check evaluations_old
-                        $query = "
-            SELECT DISTINCT p.plainte
-            FROM evaluations_old e
-            INNER JOIN plaintes p ON e.value = p.id
-            WHERE e.indicator_id = 9
-              AND e.client_id = '$client'
-              AND e.date BETWEEN '$p1' AND '$p2'
-              AND e.service = '$serv'
-            ORDER BY p.plainte DESC
-        ";
-                        $result = mysqli_query($link, $query);
-                        if (!$result)
-                            die('Could not get data from evaluations_old: ' . mysqli_error($link));
-
-                        if (mysqli_num_rows($result) > 0) {
-                            while ($row = mysqli_fetch_assoc($result)) {
-                                echo ' - ' . $row['plainte'] . '<br>';
+                        $medd = "SELECT DISTINCT plaintes.plainte FROM evaluations_old, plaintes WHERE evaluations_old.indicator_id=9 AND evaluations_old.value=plaintes.id AND evaluations_old.date='$datex' AND evaluations_old.client_id='$client' AND evaluations_old.date BETWEEN '$p1' AND '$p2' ORDER BY plaintes.plainte DESC";
+                        $retvalp = mysqli_query($link, $medd);
+                        if (!$retvalp) {
+                            die('Could not get data5: ' . mysqli_error($link));
+                        }
+                        if (mysqli_num_rows($retvalp) > 0) {
+                            while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
+                                echo ' - ' . $defrowpr['plainte'] . '<br>';
                             }
                         } else {
-                            // Step 2: Fallback
-                            if ($serv == 10) {
-                                // Check ncds for service 10
-                                $fallback_query = "
-            SELECT DISTINCT p.plainte
-            FROM ncds n
-            INNER JOIN plaintes p ON n.value = p.id
-            WHERE n.vitael_id = 18
-              AND n.client_id = '$client'
-              AND n.date = '$datex'
-              AND n.date BETWEEN '$p1' AND '$p2'
-            ORDER BY p.plainte DESC
-        ";
-                            } else {
-                                // Check vital_sign for other services
-                                $fallback_query = "
-            SELECT DISTINCT p.plainte
-            FROM vital_sign v
-            INNER JOIN plaintes p ON v.value = p.id
-            WHERE v.vital_id = 9
-              AND v.date = '$datex'
-              AND v.patient_id = '$client'
-              AND v.date BETWEEN '$p1' AND '$p2'
-              AND v.service = '$serv'
-            ORDER BY p.plainte DESC
-        ";
-                            }
-
-                            $fallback_result = mysqli_query($link, $fallback_query);
-                            if (!$fallback_result)
-                                die('Could not get fallback data: ' . mysqli_error($link));
-
-                            if (mysqli_num_rows($fallback_result) > 0) {
-                                while ($row = mysqli_fetch_assoc($fallback_result)) {
-                                    echo ' - ' . $row['plainte'] . '<br>';
-                                }
-                            } else {
-                                echo '<span style="background-color:#f80;">NO PLAINT</span>';
-                            }
+                            echo '<span style="background-color:#f80;">NO MUAC</span>';
                         }
-
                         echo '</td>';
                         echo '<td>';
                         $med1 = "SELECT diagnostic FROM diag_client,diagnostic WHERE diag_client.client_id ='$client' AND diag_client.diag_id=diagnostic.id AND diag_client.date BETWEEN '$p1' AND '$p2' ";
@@ -494,24 +443,24 @@ error_reporting(E_ERROR | E_PARSE);
                             echo ' - ' . $defrowper['description'] . ' --- (Qtty =' . $defrowper['quantity'] . ')<br>';
                         }
                         echo '</td>';
-                        // echo '<td>';
-                        // if ($color == 'opd') {
-                        //     $retvalmed1 = mysqli_query($link, "SELECT english,date FROM diag_client,diags WHERE diag_client.client_id ='$client' AND diag_client.diag_id=diags.id AND diag_client.date BETWEEN '$p1' AND '$p2'");
-                
-                        //     $defper = "SELECT * FROM orders,products WHERE orders.date BETWEEN '$p1' AND '$p2' AND orders.client_id=$client AND orders.item=products.prod_id AND orders.type='med' AND orders.date='$datex' AND orders.service='$serv' ORDER BY orders.item ASC ";
-                        // } elseif ($color == 'opd_only') {
-                        //     $defper = "SELECT * FROM orders,products WHERE orders.date BETWEEN '$p1' AND '$p2' AND orders.client_id=$client AND orders.item=products.prod_id AND orders.type='med' AND orders.date='$datex' AND orders.service='$serv' ORDER BY orders.item ASC ";
-                        // } else {
-                        //     $defper = "SELECT * FROM orders,products WHERE orders.date BETWEEN '$p1' AND '$p2' AND orders.client_id=$client AND orders.item=products.prod_id AND orders.type='med' AND orders.date='$datex' AND orders.service='$service' ORDER BY orders.item ASC ";
-                        // }
-                        // $retvalper = mysqli_query($link, $defper);
-                        // if (!$retvalper) {
-                        //     die('Could not get data3: ' . mysqli_error($link));
-                        // }
-                        // while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-                        //     echo ' - ' . $defrowper['description'] . ' --- (Qtty =' . $defrowper['quantity'] . ')<br>';
-                        // }
-                        // echo '</td>';
+                        echo '<td>';
+                        if ($color == 'opd') {
+                            $retvalmed1 = mysqli_query($link, "SELECT english,date FROM diag_client,diags WHERE diag_client.client_id ='$client' AND diag_client.diag_id=diags.id AND diag_client.date BETWEEN '$p1' AND '$p2'");
+
+                            $defper = "SELECT * FROM orders,products WHERE orders.date BETWEEN '$p1' AND '$p2' AND orders.client_id=$client AND orders.item=products.prod_id AND orders.type='med' AND orders.date='$datex' AND orders.service='$serv' ORDER BY orders.item ASC ";
+                        } elseif ($color == 'opd_only') {
+                            $defper = "SELECT * FROM orders,products WHERE orders.date BETWEEN '$p1' AND '$p2' AND orders.client_id=$client AND orders.item=products.prod_id AND orders.type='med' AND orders.date='$datex' AND orders.service='$serv' ORDER BY orders.item ASC ";
+                        } else {
+                            $defper = "SELECT * FROM orders,products WHERE orders.date BETWEEN '$p1' AND '$p2' AND orders.client_id=$client AND orders.item=products.prod_id AND orders.type='med' AND orders.date='$datex' AND orders.service='$service' ORDER BY orders.item ASC ";
+                        }
+                        $retvalper = mysqli_query($link, $defper);
+                        if (!$retvalper) {
+                            die('Could not get data3: ' . mysqli_error($link));
+                        }
+                        while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
+                            echo ' - ' . $defrowper['description'] . ' --- (Qtty =' . $defrowper['quantity'] . ')<br>';
+                        }
+                        echo '</td>';
                         echo '<td>';
                         $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$client AND orders.type='laboratoire' AND orders.date BETWEEN '$p1' AND '$p2' AND orders.date='$datex'";
                         $retval = mysqli_query($link, $products);
@@ -600,131 +549,27 @@ error_reporting(E_ERROR | E_PARSE);
                             echo '<span style="background-color:#f80;">NO CASE</span>';
                         }
                         echo '</td>';
-
-                                                /* ------------------ COMPLETENESS CHECK (INSERTED) ------------------ */
-                        // Evaluate required fields for completeness (ALL fields required per your request)
-                        $complete = true;
-
-                        // Basic required variables (from this loop)
-                        // Note: keep same variable names to avoid changing other logic
-                        $required_check_values = [
-                            $client,
-                            $ben,
-                            isset($dist) ? $dist : null,   // district retrieved earlier in original code (not directly set to variable in original)
-                            isset($sec) ? $sec : null,     // sector name (if any)
-                            $cel,
-                            $vil,
-                            $sexe,
-                            $dob,
-                            $department,
-                            // outcome check: ensure at least one outcome indicator found for this client/date
-                        ];
-
-                        // Check if outcome exists (21-25)
-                        $outcome_exists = false;
-                        $q_out = "SELECT indicator_id FROM evaluations_old WHERE indicator_id IN (21,22,23,24,25) AND client_id=$client AND date='$datex' LIMIT 1";
-                        $r_out = mysqli_query($link, $q_out);
-                        if ($r_out && mysqli_num_rows($r_out) > 0) $outcome_exists = true;
-                        if (!$outcome_exists) $complete = false;
-
-                        // Temperature check
-                        $temp_exists = false;
-                        $q_temp = "SELECT value FROM evaluations_old WHERE client_id=$client AND indicator_id=37 AND date='$datex' LIMIT 1";
-                        $r_temp = mysqli_query($link, $q_temp);
-                        if ($r_temp && mysqli_num_rows($r_temp) > 0) $temp_exists = true;
-                        if (!$temp_exists) $complete = false;
-
-                        // Complaint check
-                        $compl_exists = false;
-                        $q_compl = "SELECT 1 FROM evaluations_old WHERE client_id=$client AND indicator_id=9 AND date='$datex' LIMIT 1";
-                        $r_compl = mysqli_query($link, $q_compl);
-                        if ($r_compl && mysqli_num_rows($r_compl) > 0) $compl_exists = true;
-                        // fallback to vital_sign if needed
-                        if (!$compl_exists) {
-                            $q_fb = "SELECT 1 FROM vital_sign WHERE patient_id=$client AND vital_id=9 AND date='$datex' LIMIT 1";
-                            $r_fb = mysqli_query($link, $q_fb);
-                            if ($r_fb && mysqli_num_rows($r_fb) > 0) $compl_exists = true;
-                        }
-                        if (!$compl_exists) $complete = false;
-
-                        // Diagnosis check
-                        $diag_exists = false;
-                        $q_diag = "SELECT 1 FROM diag_client WHERE client_id=$client AND date='$datex' LIMIT 1";
-                        $r_diag = mysqli_query($link, $q_diag);
-                        if ($r_diag && mysqli_num_rows($r_diag) > 0) $diag_exists = true;
-                        if (!$diag_exists) $complete = false;
-
-                        // Medicine check
-                        $med_exists = false;
-                        $q_med = "SELECT 1 FROM orders WHERE client_id=$client AND date='$datex' AND type='med' LIMIT 1";
-                        $r_med = mysqli_query($link, $q_med);
-                        if ($r_med && mysqli_num_rows($r_med) > 0) $med_exists = true;
-                        if (!$med_exists) $complete = false;
-
-                        // Exams check
-                        $exam_exists = false;
-                        $q_exam = "SELECT 1 FROM orders WHERE client_id=$client AND date='$datex' AND type='laboratoire' LIMIT 1";
-                        $r_exam = mysqli_query($link, $q_exam);
-                        if ($r_exam && mysqli_num_rows($r_exam) > 0) $exam_exists = true;
-                        if (!$exam_exists) $complete = false;
-
-                        // Acts check
-                        $acts_exists = false;
-                        $q_acts = "SELECT 1 FROM orders WHERE client_id=$client AND date='$datex' AND type='soins' LIMIT 1";
-                        $r_acts = mysqli_query($link, $q_acts);
-                        if ($r_acts && mysqli_num_rows($r_acts) > 0) $acts_exists = true;
-                        if (!$acts_exists) $complete = false;
-
-                        // Fever history check (indicator 35 or 36)
-                        $hf_exists = false;
-                        $q_hf = "SELECT indicator_id FROM evaluations_old WHERE client_id=$client AND date='$datex' AND indicator_id IN (35,36) LIMIT 1";
-                        $r_hf = mysqli_query($link, $q_hf);
-                        if ($r_hf && mysqli_num_rows($r_hf) > 0) $hf_exists = true;
-                        if (!$hf_exists) $complete = false;
-
-                        // New/Old check (indicator 2 or 3)
-                        $no_exists = false;
-                        $q_no = "SELECT indicator_id FROM evaluations_old WHERE client_id=$client AND date='$datex' AND indicator_id IN (2,3) LIMIT 1";
-                        $r_no = mysqli_query($link, $q_no);
-                        if ($r_no && mysqli_num_rows($r_no) > 0) $no_exists = true;
-                        if (!$no_exists) $complete = false;
-
-                        // Basic required fields (client, beneficiary, etc.)
-                        foreach ($required_check_values as $val) {
-                            if ($val === "" || $val === null) {
-                                $complete = false;
-                                break;
-                            }
-                        }
-
-                        // Output completeness cell
-                        if ($complete) {
-                            echo "<td><span style='color:green;font-weight:bold;'>COMPLETE</span></td>";
-                        } else {
-                            echo "<td><span style='color:red;font-weight:bold;'>INCOMPLETE</span></td>";
-                        }
-                        /* ------------------ END COMPLETENESS CHECK ------------------ */
-
+                        echo '<td>';
                         echo '</tr>';
                     }
                 }
                 ?>
             </tbody>
         </table>
-        </center>
-        <br />
-        <script src="js/jquery.dataTables.min.js"></script>
-        <script src="js/jquery-3.6.0.min.js"></script>
-        <script>
-            $(document).ready(function () {
-                $('#reportConsTable').DataTable();
-            });
-        </script>
-    </body>
-
+    </center>
+    <br />
+    <script src="js/jquery.dataTables.min.js"></script>
+    <script src="js/jquery-3.6.0.min.js"></script>
     <script>
         $(document).ready(function () {
-            $('#reportConsTable').DataTable({
-                "pageLength": 25
-            });
+            $('#reportConsTable').DataTable();
         });
+    </script>
+</body>
+
+        <script>
+            $(document).ready(function() {
+                $('#reportConsTable').DataTable({
+                    "pageLength": 25
+                });
+            });
