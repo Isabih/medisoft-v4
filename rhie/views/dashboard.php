@@ -1,211 +1,233 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <!-- Favicon icon -->
-  <link rel="shortcut icon" href="../../img/favicon.ico" type="image/x-icon" />
-  <title>Health Dashboard</title>
-
-  <!-- Bootstrap CSS -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <!-- Bootstrap Icons -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
-
-  <style>
-    body {
-      margin: 0;
-      padding: 0;
-      background-image: url('../../img/31.jpg');
-      background-size: cover;
-      background-attachment: fixed;
-      font-family: 'Arial', sans-serif;
-    }
-
-    .filter-bar {
-      background: #fff;
-      border-radius: 10px;
-      padding: 15px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-    }
-
-    .stat-card {
-      background: #fff;
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
-      position: relative;
-      height: 100%;
-    }
-
-    .stat-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      position: absolute;
-      right: 20px;
-      top: 20px;
-      font-size: 20px;
-    }
-
-    .stat-title {
-      font-size: 12px;
-      color: #8c9aa5;
-      text-transform: uppercase;
-      font-weight: 600;
-    }
-
-    .stat-value {
-      font-size: 28px;
-      font-weight: 700;
-      margin: 5px 0;
-    }
-
-    .stat-today {
-      font-size: 13px;
-      font-weight: 600;
-    }
-  </style>
-</head>
-<body>
-
-<div class="container-fluid p-4">
-
-  <!-- FILTER BAR -->
-  <div class="filter-bar mb-4 bg-light">
-    <div class="row g-2 align-items-center">
-      <div class="col-md-2">
-        <select class="form-select">
-          <option>Select Facility</option>
-        </select>
-      </div>
-
-      <div class="col-md-2">
-        <input type="date" class="form-control">
-      </div>
-
-      <div class="col-md-2">
-        <input type="date" class="form-control">
-      </div>
-
-      <div class="col-md-1">
-        <button class="btn btn-primary w-100">
-          <i class="bi bi-funnel"></i> Filter
-        </button>
-      </div>
-
-      <div class="col-md-3 ms-auto">
-        <select class="form-select">
-          <option>Select District</option>
-        </select>
-      </div>
-
-      <div class="col-md-2">
-        <button class="btn btn-primary w-100">
-          <i class="bi bi-download"></i> Download CSV
-        </button>
-      </div>
+<!-- Facility display as logo section instead of with dates -->
+<div class="facility-logo d-flex align-items-center justify-content-between">
+    <div class="facility-logo-name d-flex align-items-center">
+        <i class="bi bi-building me-2"></i>
+        <?php echo htmlspecialchars($facilityName); ?>
     </div>
-  </div>
-
-  <!-- STAT CARDS -->
-  <div class="row g-4 bg-light">
-
-    <!-- CARD -->
-    <div class="col-xl-3 col-md-6">
-      <div class="stat-card">
-        <div class="stat-title">Total Patient Received</div>
-        <div class="stat-value">1,384.0</div>
-        <div class="stat-today text-danger">30.0 Today</div>
-        <div class="stat-icon bg-danger">
-          <i class="bi bi-hospital"></i>
-        </div>
-      </div>
+    <div id="dashboard-date-range" class="text-white px-3 py-1 rounded"
+        style="background-color: #0d6efd; font-size: 0.9em; text-align: center;">
+        <!-- Date range will be displayed here -->
     </div>
-
-    <div class="col-xl-3 col-md-6">
-      <div class="stat-card">
-        <div class="stat-title">Total OPD Patients</div>
-        <div class="stat-value">710</div>
-        <div class="stat-today text-success">23 Today</div>
-        <div class="stat-icon bg-info">
-          <i class="bi bi-stethoscope"></i>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-xl-3 col-md-6">
-      <div class="stat-card">
-        <div class="stat-title">Total Lab Exams</div>
-        <div class="stat-value">610</div>
-        <div class="stat-today text-warning">0 Today</div>
-        <div class="stat-icon bg-warning">
-          <i class="bi bi-beaker"></i>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-xl-3 col-md-6">
-      <div class="stat-card">
-        <div class="stat-title">Total Pharmacy Dispensed</div>
-        <div class="stat-value">935</div>
-        <div class="stat-today text-success">0 Today</div>
-        <div class="stat-icon bg-success">
-          <i class="bi bi-capsule"></i>
-        </div>
-      </div>
-    </div>
-
-    <!-- SECOND ROW -->
-    <div class="col-xl-3 col-md-6">
-      <div class="stat-card">
-        <div class="stat-title">IMCI Visits</div>
-        <div class="stat-value">195</div>
-        <div class="stat-today text-primary">7 Today</div>
-        <div class="stat-icon bg-primary">
-          <i class="bi bi-person"></i>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-xl-3 col-md-6">
-      <div class="stat-card">
-        <div class="stat-title">Sales Invoices</div>
-        <div class="stat-value">1,556</div>
-        <div class="stat-today text-dark">31 Today</div>
-        <div class="stat-icon bg-dark">
-          <i class="bi bi-receipt"></i>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-xl-3 col-md-6">
-      <div class="stat-card">
-        <div class="stat-title">Maternity Visits</div>
-        <div class="stat-value">3</div>
-        <div class="stat-today text-danger">0 Today</div>
-        <div class="stat-icon bg-pink" style="background:#e83e8c">
-          <i class="bi bi-gender-female"></i>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-xl-3 col-md-6">
-      <div class="stat-card">
-        <div class="stat-title">ANC Visits</div>
-        <div class="stat-value">36</div>
-        <div class="stat-today text-muted">0 Today</div>
-        <div class="stat-icon bg-secondary">
-          <i class="bi bi-heart-pulse"></i>
-        </div>
-      </div>
-    </div>
-
-  </div>
 </div>
 
-</body>
-</html>
+<!-- Add error alert container -->
+<div id="errorAlert" class="alert alert-danger alert-error" role="alert">
+    <i class="bi bi-exclamation-triangle me-2"></i>
+    <span id="errorMessage"></span>
+</div>
+
+<!-- Filter Bar -->
+<div class="filter-bar">
+    <form method="GET" action="" id="filterForm">
+        <div class="row g-2 align-items-end">
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <label for="from_date" class="form-label">
+                    <i class="bi bi-calendar-event"></i> From Date
+                </label>
+                <input type="date" name="from_date" id="from_date" class="form-control"
+                    value="<?php echo htmlspecialchars($fromDate); ?>" required>
+            </div>
+
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <label for="to_date" class="form-label">
+                    <i class="bi bi-calendar-check"></i> To Date
+                </label>
+                <input type="date" name="to_date" id="to_date" class="form-control"
+                    value="<?php echo htmlspecialchars($toDate); ?>" required>
+            </div>
+
+            <div class="col-lg-2 col-md-3 col-sm-6">
+                <button type="button" class="btn btn-primary w-100 btn-sm-custom" onclick="loadMetrics()">
+                    <i class="bi bi-funnel"></i> Filter
+                </button>
+            </div>
+
+            <div class="col-lg-2 col-md-3 col-sm-6">
+                <button type="button" class="btn btn-info w-100 btn-sm-custom" onclick="reloadStats()">
+                    <i class="bi bi-arrow-clockwise"></i> Reload
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Metrics Grid -->
+<div class="metrics-grid">
+    <!-- Total Patients Received -->
+    <div class="stat-card border-red">
+        <div class="stat-title">Total Patient Received</div>
+        <div class="stat-value" id="total_patients">-</div>
+        <div class="stat-today text-danger">
+            <span id="total_patients_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
+        </div>
+        <div class="stat-icon bg-red">
+            <i class="bi bi-hospital"></i>
+        </div>
+    </div>
+
+    <!-- OPD Patients -->
+    <div class="stat-card border-cyan">
+        <div class="stat-title">Total OPD Patients</div>
+        <div class="stat-value" id="opd_patients">-</div>
+        <div class="stat-today text-info">
+            <span id="opd_patients_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
+        </div>
+        <div class="stat-icon bg-cyan">
+            <i class="bi bi-stethoscope"></i>
+        </div>
+    </div>
+
+    <!-- Lab Exams -->
+    <div class="stat-card border-yellow">
+        <div class="stat-title">Total Lab Exams</div>
+        <div class="stat-value" id="lab_exams">-</div>
+        <div class="stat-today text-warning">
+            <span id="lab_exams_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
+        </div>
+        <div class="stat-icon bg-yellow">
+            <i class="bi bi-beaker"></i>
+        </div>
+    </div>
+
+    <!-- Pharmacy Dispensed -->
+    <div class="stat-card border-green">
+        <div class="stat-title">Total Pharmacy Dispensed</div>
+        <div class="stat-value" id="pharmacy">-</div>
+        <div class="stat-today text-success">
+            <span id="pharmacy_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
+        </div>
+        <div class="stat-icon bg-green">
+            <i class="bi bi-capsule"></i>
+        </div>
+    </div>
+
+    <!-- IMCI Visits -->
+    <div class="stat-card border-blue">
+        <div class="stat-title">IMCI Visits</div>
+        <div class="stat-value" id="imci_visits">-</div>
+        <div class="stat-today text-primary">
+            <span id="imci_visits_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
+        </div>
+        <div class="stat-icon bg-blue">
+            <i class="bi bi-person-check"></i>
+        </div>
+    </div>
+
+    <!-- Sales Invoices -->
+    <div class="stat-card border-dark">
+        <div class="stat-title">Sales Invoices</div>
+        <div class="stat-value" id="sales_invoices">-</div>
+        <div class="stat-today text-dark">
+            <span id="sales_invoices_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
+        </div>
+        <div class="stat-icon bg-dark-gradient">
+            <i class="bi bi-receipt"></i>
+        </div>
+    </div>
+
+    <!-- Maternity Visits -->
+    <div class="stat-card border-pink">
+        <div class="stat-title">Maternity Visits</div>
+        <div class="stat-value" id="maternity_visits">-</div>
+        <div class="stat-today text-danger">
+            <span id="maternity_visits_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
+        </div>
+        <div class="stat-icon bg-pink">
+            <i class="bi bi-gender-female"></i>
+        </div>
+    </div>
+
+    <!-- ANC Visits -->
+    <div class="stat-card border-gray">
+        <div class="stat-title">ANC Visits</div>
+        <div class="stat-value" id="anc_visits">-</div>
+        <div class="stat-today text-secondary">
+            <span id="anc_visits_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
+        </div>
+        <div class="stat-icon bg-gray">
+            <i class="bi bi-people"></i>
+        </div>
+    </div>
+
+    <!-- Family Planning -->
+    <div class="stat-card border-teal">
+        <div class="stat-title">Family Planning</div>
+        <div class="stat-value" id="family_planning">-</div>
+        <div class="stat-today text-info">
+            <span id="family_planning_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
+        </div>
+        <div class="stat-icon bg-teal">
+            <i class="bi bi-heart"></i>
+        </div>
+    </div>
+
+    <!-- Mental Health Care -->
+    <div class="stat-card border-orange">
+        <div class="stat-title">Mental Health Care</div>
+        <div class="stat-value" id="mental_health">-</div>
+        <div class="stat-today text-warning">
+            <span id="mental_health_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
+        </div>
+        <div class="stat-icon bg-orange">
+            <i class="bi bi-brain"></i>
+        </div>
+    </div>
+
+    <!-- NCDs Management -->
+    <div class="stat-card border-cyan">
+        <div class="stat-title">NCDs Management</div>
+        <div class="stat-value" id="ncds_management">-</div>
+        <div class="stat-today text-info">
+            <span id="ncds_management_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
+        </div>
+        <div class="stat-icon bg-cyan">
+            <i class="bi bi-heart-pulse-fill"></i>
+        </div>
+    </div>
+
+    <!-- IPD Visits -->
+    <div class="stat-card border-blue">
+        <div class="stat-title">IPD Visits</div>
+        <div class="stat-value" id="ipd_visits">-</div>
+        <div class="stat-today text-primary">
+            <span id="ipd_visits_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
+        </div>
+        <div class="stat-icon bg-blue">
+            <i class="bi bi-hospital-fill"></i>
+        </div>
+    </div>
+    <!-- Dentistry -->
+    <div class="stat-card border-green">
+        <div class="stat-title">Dentistry</div>
+        <div class="stat-value" id="dentistry">-</div>
+        <div class="stat-today text-success">
+            <span id="dentistry_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
+        </div>
+        <div class="stat-icon bg-green">
+            <i class="bi bi-tooth"></i>
+        </div>
+    </div>
+    <!-- Transfer -->
+    <div class="stat-card border-purple">
+        <div class="stat-title">INTERNAL Transfer</div>
+        <div class="stat-value" id="transfer">-</div>
+        <div class="stat-today text-info">
+            <span id="transfer_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
+        </div>
+        <div class="stat-icon bg-purple">
+            <i class="bi bi-arrow-right-circle"></i>
+        </div>
+    </div>
+    <!-- Ophthalmology -->
+    <div class="stat-card border-pink">
+        <div class="stat-title">Ophthalmology</div>
+        <div class="stat-value" id="ophthalmology">-</div>
+        <div class="stat-today text-danger">
+            <span id="ophthalmology_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
+        </div>
+        <div class="stat-icon bg-pink">
+            <i class="bi bi-eye-fill"></i>
+        </div>
+    </div>
+
+</div>

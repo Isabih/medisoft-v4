@@ -22,14 +22,15 @@ class TriageStatusModel
             s.service,
             p.beneficiary,
             p.age AS birth_date,
-            up.upid
+            up.upid,
+            c.service_id
         FROM clientts c
         INNER JOIN patients p ON p.patient_id = c.client_id
         LEFT JOIN upid_patients up ON up.patient_id = p.patient_id
         LEFT JOIN services s ON s.id = c.service_id
         WHERE c.date BETWEEN ? AND ?
         AND c.token_end IS NULL
-        AND s.service NOT IN ('DENTISTRY', 'NCDs', 'CPN', 'LABORATORY')
+        AND s.service NOT IN ('DENTISTRY',  'LABORATORY')
     ";
 
         if (isset($_GET['search']) && !empty($_GET['search'])) {
@@ -70,7 +71,7 @@ class TriageStatusModel
         $placeholders = implode(',', array_fill(0, count($required_vitals), '?'));
 
         $sql = "SELECT COUNT(DISTINCT vital_id) FROM vital_sign 
-            WHERE patient_id = ? AND vital_id IN ($placeholders)";
+            WHERE patient_id = ? AND vital_id IN ($placeholders) AND date = CURDATE()";
 
         $stmt = $this->conn->prepare($sql);
         $stmt->execute(array_merge([$client_id], $required_vitals));

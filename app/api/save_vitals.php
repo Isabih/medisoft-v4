@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // Required fields
-$required = ['client_id', 'date', 'age'];
+$required = ['client_id', 'date', 'age', 'service'];
 foreach ($required as $field) {
     if (!isset($_POST[$field]) || $_POST[$field] === '') {
         http_response_code(400);
@@ -22,6 +22,7 @@ foreach ($required as $field) {
 // Sanitize inputs
 $client_id   = intval($_POST['client_id']);
 $date        = $_POST['date'];
+$service     = isset($_POST['service']) ? intval($_POST['service']) : null; // default service 5
 $age         = intval($_POST['age']);
 $poids       = isset($_POST['poids']) ? floatval($_POST['poids']) : null;
 $taille      = isset($_POST['taille']) ? floatval($_POST['taille']) : null;
@@ -30,6 +31,7 @@ $oxygen      = isset($_POST['oxygen']) ? intval($_POST['oxygen']) : null;
 $tension     = isset($_POST['tension']) ? trim($_POST['tension']) : null;
 $muac        = isset($_POST['muac']) ? floatval($_POST['muac']) : null;
 $pain        = isset($_POST['pain']) ? intval($_POST['pain']) : null;
+$heart_rate  = isset($_POST['heart_rate']) ? intval($_POST['heart_rate']) : null;
 $user_id     = isset($_POST['user_id']) ? intval($_POST['user_id']) : 1; // default 1 if not set
 
 // Validation
@@ -46,6 +48,10 @@ if ($temperature !== null && ($temperature < 34 || $temperature > 42)) {
 }
 if ($oxygen !== null && ($oxygen < 50 || $oxygen > 100)) {
     $errors[] = "Oxygen (%) must be between 50 and 100.";
+}
+// heart rate validation
+if ($heart_rate !== null && ($heart_rate < 30 || $heart_rate > 200)) {
+    $errors[] = "Heart Rate (bpm) must be between 30 and 200.";
 }
 if ($tension !== null && !preg_match('/^\d{2,3}\/\d{2,3}$/', $tension)) {
     $errors[] = "Tension must be in format SYS/DIA (e.g. 120/80).";
@@ -73,6 +79,7 @@ $vitals = [
     ['vital_id' => 1,  'value' => $bmi],         // BMI
     ['vital_id' => 27, 'value' => $muac],        // MUAC
     ['vital_id' => 28, 'value' => $pain],        // Pain Score
+    ['vital_id' => 30, 'value' => $heart_rate],        // Heart Rate
 ];
 
 // Split blood pressure into systolic and diastolic
@@ -97,10 +104,10 @@ try {
         if ($value === null || $value === '') continue;
 
         $insertSql = "INSERT INTO vital_sign (patient_id, vital_id, value, date, service, user_id)
-                      VALUES (?, ?, ?, ?, 5, ?)";
+                      VALUES (?, ?, ?, ?, ?, ?)";
 
         $stmt = $conn->prepare($insertSql);
-        $stmt->execute([$client_id, $vital_id, $value, $date, $user_id]);
+        $stmt->execute([$client_id, $vital_id, $value, $date, $service, $user_id]);
         $inserted[] = $vital_id;
     }
 
