@@ -32,21 +32,22 @@ class ServiceMetricsModel
     private function serviceCase(): string
     {
         return "CASE
-            WHEN LOWER(s.service) LIKE 'opd%' THEN 'OPD'
-            WHEN LOWER(s.service) LIKE 'pharmacy%' THEN 'PHARMACY'
-            WHEN LOWER(s.service) LIKE 'pcime%' OR LOWER(s.service) LIKE 'imci%' THEN 'IMCI'
-            WHEN LOWER(s.service) LIKE 'maternity%' THEN 'Maternity'
-            WHEN LOWER(s.service) LIKE 'cpn%' OR LOWER(s.service) LIKE 'anc%' THEN 'ANC'
-            WHEN LOWER(s.service) LIKE 'pf%' OR LOWER(s.service) LIKE 'family planning%' THEN 'Family Planning'
-            WHEN LOWER(s.service) LIKE 'mental health%' THEN 'Mental Health'
-            WHEN LOWER(s.service) LIKE 'ncd%' THEN 'NCDs Management'
-            WHEN LOWER(s.service) LIKE 'dentistry%' OR LOWER(s.service) LIKE 'dental%' THEN 'DENTISTRY'
-            WHEN LOWER(s.service) LIKE 'transfer%' THEN 'TRANSFER'
-            WHEN LOWER(s.service) LIKE 'ophthalmology%' OR LOWER(s.service) LIKE 'ophthalmology%' THEN 'OPHTALMOLOGY'
-            WHEN LOWER(s.service) LIKE 'ipd%' OR LOWER(s.service) LIKE 'hospital%' THEN 'IPD'
-            ELSE NULL
-        END";
+        WHEN UPPER(s.service) LIKE 'OPD%' THEN 'OPD'
+        WHEN UPPER(s.service) LIKE 'PHARMACY%' THEN 'PHARMACY'
+        WHEN UPPER(s.service) LIKE 'PCIME%' OR UPPER(s.service) LIKE 'IMCI%' THEN 'IMCI'
+        WHEN UPPER(s.service) LIKE 'MATERNITY%' THEN 'MATERNITY'
+        WHEN UPPER(s.service) LIKE 'CPN%' OR UPPER(s.service) LIKE 'ANC%' THEN 'ANC'
+        WHEN UPPER(s.service) LIKE 'PF%' OR UPPER(s.service) LIKE 'FAMILY PLANNING%' THEN 'FAMILY PLANNING'
+        WHEN UPPER(s.service) LIKE 'MENTAL HEALTH%' THEN 'MENTAL HEALTH'
+        WHEN UPPER(s.service) LIKE 'NCD%' THEN 'NCDS MANAGEMENT'
+        WHEN UPPER(s.service) LIKE 'DENTISTRY%' OR UPPER(s.service) LIKE 'DENTAL%' THEN 'DENTISTRY'
+        WHEN UPPER(s.service) LIKE 'TRANSFER%' THEN 'TRANSFER'
+        WHEN UPPER(s.service) LIKE 'OPHTALMOLOGY%' THEN 'OPHTALMOLOGY'
+        WHEN UPPER(s.service) LIKE 'IPD%' OR UPPER(s.service) LIKE 'HOSPITAL%' THEN 'IPD'
+        ELSE NULL
+    END";
     }
+
 
     // Get service stats including lab metrics
     public function getServiceStats(?string $fromDate, ?string $toDate, string $today, ?int $serviceId): array
@@ -97,7 +98,8 @@ class ServiceMetricsModel
             'IPD',
             'DENTISTRY',
             'TRANSFER',
-            'OPHTALMOLOGY'
+            'OPHTALMOLOGY',
+            'SALES INVOICES'
         ];
 
         // Initialize service stats with 0
@@ -131,6 +133,20 @@ class ServiceMetricsModel
         $serviceStats['PHARMACY']['total_patients'] = (int)$pharmacy['total_range'];
         $serviceStats['PHARMACY']['total_patients_today'] = (int)$pharmacy['total_today'];
         $serviceStats['PHARMACY']['total_patients_range'] = (int)$pharmacy['total_range'];
+        // sales invoice metrics
+        // Sales invoices (independent metric)
+        $sales = $this->getSalesInvoiceMetrics($fromDate ?? $today, $toDate ?? $today, $today);
+
+        $serviceStats['SALES INVOICES']['total_patients'] =
+            (int)$sales['total_range'];
+
+        $serviceStats['SALES INVOICES']['total_patients_today'] =
+            (int)$sales['total_today'];
+
+        $serviceStats['SALES INVOICES']['total_patients_range'] =
+            (int)$sales['total_range'];
+
+
 
         // If no range specified, total_range = total_patients
         if (!$useRange) {
@@ -190,6 +206,35 @@ class ServiceMetricsModel
 
         return $stmt->fetch() ?: ['total_range' => 0, 'total_today' => 0];
     }
+    // sales invoice metrics can be added similarly
+    public function getSalesInvoiceMetrics(string $fromDate, string $toDate, string $today): array
+    {
+        $sql = "
+        SELECT
+    COUNT(DISTINCT o.client_id) AS total_range,
+    COUNT(DISTINCT CASE WHEN o.date = :today THEN o.client_id END) AS total_today
+FROM orders o
+INNER JOIN patients p ON p.patient_id = o.client_id
+WHERE o.insured = 1
+  AND o.done NOT IN (2)
+  AND o.quantity > 0
+  AND o.date BETWEEN :from AND :to;
+
+    ";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':from'  => $fromDate,
+            ':to'    => $toDate,
+            ':today' => $today
+        ]);
+
+        return $stmt->fetch() ?: [
+            'total_range' => 0,
+            'total_today' => 0
+        ];
+    }
+
 
 
     // Count total records for optional service/date range

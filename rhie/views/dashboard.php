@@ -588,8 +588,9 @@ $apiServiceMetricsUrl = $base_url . '/serviceMetrics.php';
     // Map service group names from API to dashboard element IDs
     const serviceKeyMap = {
         'OPD': 'opd_patients',
-        'LABORATORY': 'lab_exams', // Laboratory included
-        'PHARMACY': 'pharmacy', // Pharmacy included
+        'LABORATORY': 'lab_exams',
+        'PHARMACY': 'pharmacy',
+        'SALES INVOICES': 'sales_invoices',
         'IMCI': 'imci_visits',
         'MATERNITY': 'maternity_visits',
         'ANC': 'anc_visits',
@@ -696,8 +697,8 @@ $apiServiceMetricsUrl = $base_url . '/serviceMetrics.php';
             });
 
             // Sales invoices default to 0
-            setText('sales_invoices', 0);
-            setText('sales_invoices_today', 0);
+            // setText('sales_invoices', 0);
+            // setText('sales_invoices_today', 0);
         }
     }
 
