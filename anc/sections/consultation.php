@@ -112,8 +112,8 @@ $patient_id = get_patient_id();
                 <input type="hidden" name="consultation_id" value="">
                 <div class="row">
                     <?php
-          $yesno = '<option>... Select ...</option><option>Yes</option><option>No</option>';
-          ?>
+                    $yesno = '<option>... Select ...</option><option>Yes</option><option>No</option>';
+                    ?>
                     <div class="col-md-6">
                         <label class="form-label">Surgical history or cervical trauma or cerclage&nbsp;<font color=red>*
                             </font></label>
@@ -142,34 +142,30 @@ $patient_id = get_patient_id();
                         </select>
                     </div>
                     <!-- Specify Medicines (hidden by default) -->
-                    <div class="col-md-6" id="specify_medicines_group" style="display:none;">
+                    <div class="col-md-6 dependent-group" id="specify_medicines_group" style="display:none;">
                         <label class="form-label" id="specify_medicines_label">Specify Medicines</label>
                         <input type="text" name="specify_medicines" id="specify_medicines"
                             class="form-control green-input" <?php if ($discharged === true) echo 'disabled'; ?>>
                     </div>
 
                     <!-- Currently on medication for diabetes -->
-                    <div class="col-md-6" id="diabetes_med_group" style="display:none;">
+                    <div class="col-md-6 dependent-group" id="diabetes_med_group" style="display:none;">
                         <label class="form-label">Are you currently on medication for diabetes?</label>
                         <select name="diabetes_medication" id="diabetes_medication" class="form-control"
-                            <?php if ($discharged === true) echo 'disabled'; ?> required>
+                            <?php if ($discharged === true) echo 'disabled'; ?>>
                             <?= $yesno ?>
                         </select>
                     </div>
-
-
 
                     <div class="col-md-6"><label class="form-label">Lung disease history&nbsp;<font color=red>*</font>
                         </label><select name="lung_disease_history" class="form-control"
                             <?php if ($discharged === true) echo 'disabled'; ?> required><?= $yesno ?></select></div>
                     <!-- Specify diabetes medication -->
-                    <div class="col-md-6" id="diabetes_specify_group" style="display:none;">
+                    <div class="col-md-6 dependent-group" id="diabetes_specify_group" style="display:none;">
                         <label class="form-label" id="diabetes_specify_label">Please specify diabetes medication</label>
                         <input type="text" name="diabetes_medication_specify" id="diabetes_medication_specify"
-                            class="form-control green-input" <?php if ($discharged === true) echo 'disabled'; ?>
-                            required>
+                            class="form-control green-input" <?php if ($discharged === true) echo 'disabled'; ?>>
                     </div>
-
 
                     <!-- Hypertension -->
                     <div class="col-md-6">
@@ -190,29 +186,28 @@ $patient_id = get_patient_id();
                     </div>
 
                     <!-- On medication for hypertension -->
-                    <div class="col-md-6" id="hypertension_med_group" style="display:none;">
+                    <div class="col-md-6 dependent-group" id="hypertension_med_group" style="display:none;">
                         <label class="form-label">Are you currently on medication for hypertension? <span
                                 style="color:red;">*</span></label>
                         <select name="hypertension_medication" id="hypertension_medication" class="form-control"
-                            <?php if ($discharged === true) echo 'disabled'; ?> required>
+                            <?php if ($discharged === true) echo 'disabled'; ?>>
                             <?= $yesno ?>
                         </select>
                     </div>
 
 
                     <!-- Specify allergies -->
-                    <div class="col-md-6" id="allergies_specify_group" style="display:none;">
+                    <div class="col-md-6 dependent-group" id="allergies_specify_group" style="display:none;">
                         <label class="form-label" id="allergies_specify_label">Specify allergies</label>
                         <input type="text" name="allergy_spec" id="allergies_specify" class="form-control green-input
-" <?php if ($discharged === true) echo 'disabled'; ?>>
+                     " <?php if ($discharged === true) echo 'disabled'; ?>>
                     </div>
                     <!-- Specify hypertension medication -->
-                    <div class="col-md-6" id="hypertension_specify_group" style="display:none;">
+                    <div class="col-md-6 dependent-group" id="hypertension_specify_group" style="display:none;">
                         <label class="form-label" id="hypertension_specify_label">Specify medication of
                             hypertension</label>
                         <input type="text" name="hypertension_medication_specify" id="hypertension_medication_specify"
-                            class="form-control green-input
-" <?php if ($discharged === true) echo 'disabled'; ?>>
+                            class="form-control green-input " <?php if ($discharged === true) echo 'disabled'; ?>>
                     </div>
                     <div class="col-md-6"><label class="form-label">Does she take alcohol?&nbsp;<font color=red>*</font>
                         </label><select name="alcohol_use" class="form-control"
@@ -235,8 +230,6 @@ $patient_id = get_patient_id();
                             <option>Unknown</option>
                         </select>
                     </div>
-
-
                     <!-- Heart Disease -->
                     <div class="col-md-6">
                         <label class="form-label">History of heart disease <span style="color:red;">*</span></label>
@@ -245,7 +238,6 @@ $patient_id = get_patient_id();
                             <?= $yesno ?>
                         </select>
                     </div>
-
                     <!-- Select heart disease types -->
                     <div class="col-md-6" id="heart_disease_type_group" style="display:block;">
                         <label class="form-label">Select all that apply <span style="color:red;">*</span></label>
@@ -267,11 +259,11 @@ $patient_id = get_patient_id();
                     </div>
 
                     <!-- Specify heart disease medication -->
-                    <div class="col-md-6" id="heart_disease_med_group" style="display:none;">
+                    <div class="col-md-6 dependent-group" id="heart_disease_med_group" style="display:none;">
                         <label class="form-label" id="heart_disease_med_label">Please specify heart disease
                             medication</label>
-                        <input type="text" name="heart_disease_med_specify" id="heart_disease_med_specify" class="form-control green-input
-" <?php if ($discharged === true) echo 'disabled'; ?>>
+                        <input type="text" name="heart_disease_med_specify" id="heart_disease_med_specify"
+                            class="form-control green-input" <?php if ($discharged === true) echo 'disabled'; ?>>
                     </div>
 
                     <div class="col-md-6">
@@ -348,8 +340,8 @@ $patient_id = get_patient_id();
                 <input type="hidden" name="consultation_id" value="">
                 <div class="row">
                     <?php
-          $yesno = '<option>... Select ...</option><option>Yes</option><option>No</option>';
-          ?>
+                    $yesno = '<option>... Select ...</option><option>Yes</option><option>No</option>';
+                    ?>
                     <div class="col-md-6">
                         <label class="form-label">History of premature delivery&nbsp;<font color=red>*</font></label>
                         <select name="premature_delivery" class="form-control"
@@ -572,8 +564,8 @@ $patient_id = get_patient_id();
                 <input type="hidden" name="consultation_id" value="">
                 <div class="row">
                     <?php
-          $isRisk = ($year < 18 || $year > 35);
-          ?>
+                    $isRisk = ($year < 18 || $year > 35);
+                    ?>
 
                     <div class="col-md-6">
                         <label class="form-label">Age &lt;18 or &gt;35 at first pregnancy</label>
@@ -731,42 +723,193 @@ $(function() {
     ancBindForm('form-anc-current', 'anc_current_pregnancy');
 
     // Direct form submission for general info
-    $('#form-anc-general-info').on('submit', function(e) {
-        e.preventDefault();
-        if (!validateForm('form-anc-general-info')) return false;
+    $(document).ready(function() {
 
-        const formData = new FormData(this);
-        const data = Object.fromEntries(formData.entries());
-        data.patient_id = ancGetPatientId();
-        data.consultation_id = ancGetConsultationId();
+        /* ---------------------------
+         DEPENDENCY TOGGLING
+        ---------------------------- */
 
-        // Remove torch_screening if empty to avoid SET type error
-        if (!data.torch_screening || data.torch_screening.trim() === '') {
-            delete data.torch_screening;
+        function toggleGroup(show, groupSelector, inputSelector) {
+            if (show) {
+                $(groupSelector).show();
+                $(inputSelector).prop('disabled', false);
+            } else {
+                $(groupSelector).hide();
+                $(inputSelector).prop('disabled', true).val('');
+            }
         }
 
-        $.ajax({
-            url: '../anc/api/anc_api.php?action=save&resource=anc_general_info',
-            type: 'POST',
-            data: JSON.stringify({
-                data
-            }),
-            contentType: 'application/json',
-            dataType: 'json'
-        }).done(function(resp) {
-            if (resp.status === 'success') {
-                alert('Data saved successfully!');
-                $('#form-anc-general-info')[0].reset();
-                loadGeneralInfo();
-            } else {
-                alert(resp.message || 'Error saving data');
-            }
-        }).fail(function(xhr) {
-            console.error('Error:', xhr.responseText);
-            alert('Error: ' + (xhr.responseJSON?.message || xhr.responseText ||
-                'Failed to save'));
+        $('#taking_medicines').on('change', function() {
+            toggleGroup(
+                $(this).val() === 'Yes',
+                '#specify_medicines_group',
+                '#specify_medicines'
+            );
         });
+
+        $('#diabetes_history').on('change', function() {
+            const show = $(this).val() === 'Yes';
+
+            toggleGroup(show, '#diabetes_med_group', '#diabetes_medication');
+
+            if (!show) {
+                toggleGroup(false, '#diabetes_specify_group', '#diabetes_medication_specify');
+            }
+        });
+
+
+        $('#diabetes_medication').on('change', function() {
+            toggleGroup(
+                $(this).val() === 'Yes',
+                '#diabetes_specify_group',
+                '#diabetes_medication_specify'
+            );
+        });
+
+        $('#hypertension_history').on('change', function() {
+            toggleGroup(
+                $(this).val() === 'Yes',
+                '#hypertension_med_group',
+                '#hypertension_medication'
+            );
+        });
+
+        $('#hypertension_medication').on('change', function() {
+            toggleGroup(
+                $(this).val() === 'Yes',
+                '#hypertension_specify_group',
+                '#hypertension_medication_specify'
+            );
+        });
+
+        $('#medical_allergies').on('change', function() {
+            toggleGroup(
+                $(this).val() === 'Yes',
+                '#allergies_specify_group',
+                '#allergies_specify'
+            );
+        });
+
+        $('#heart_disease_history').on('change', function() {
+            toggleGroup(
+                $(this).val() === 'Yes',
+                '#heart_disease_med_group',
+                '#heart_disease_med_specify'
+            );
+        });
+
+        /* ---------------------------
+         CUSTOM VALIDATION
+        ---------------------------- */
+
+        function showError(msg) {
+            alert(msg);
+            return false;
+        }
+
+        function validateDependentFields() {
+
+            if ($('#taking_medicines').val() === 'Yes' &&
+                !$('#specify_medicines').val().trim()) {
+                return showError('Please specify the medicines.');
+            }
+
+            if ($('#diabetes_history').val() === 'Yes') {
+                if (!$('#diabetes_medication').val()) {
+                    return showError('Please indicate if you are on diabetes medication.');
+                }
+
+                if ($('#diabetes_medication').val() === 'Yes' &&
+                    !$('#diabetes_medication_specify').val().trim()) {
+                    return showError('Please specify diabetes medication.');
+                }
+            }
+
+            if ($('#hypertension_history').val() === 'Yes') {
+                if (!$('#hypertension_medication').val()) {
+                    return showError('Please indicate if you are on hypertension medication.');
+                }
+
+                if ($('#hypertension_medication').val() === 'Yes' &&
+                    !$('#hypertension_medication_specify').val().trim()) {
+                    return showError('Please specify hypertension medication.');
+                }
+            }
+
+            if ($('#medical_allergies').val() === 'Yes' &&
+                !$('#allergies_specify').val().trim()) {
+                return showError('Please specify medical allergies.');
+            }
+
+            if ($('#heart_disease_history').val() === 'Yes' &&
+                !$('#heart_disease_med_specify').val().trim()) {
+                return showError('Please specify heart disease medication.');
+            }
+
+            return true;
+        }
+
+        /* ---------------------------
+         FORM SUBMIT
+        ---------------------------- */
+
+        $('#form-anc-general-info').on('submit', function(e) {
+            e.preventDefault();
+
+            // Native validation for non-dependent required fields
+            if (!this.checkValidity()) {
+                this.reportValidity();
+                return;
+            }
+
+            // Custom dependent validation
+            if (!validateDependentFields()) {
+                return;
+            }
+
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData.entries());
+
+            data.patient_id = ancGetPatientId();
+            data.consultation_id = ancGetConsultationId();
+
+            if (!data.torch_screening || data.torch_screening.trim() === '') {
+                delete data.torch_screening;
+            }
+
+            $.ajax({
+                    url: '../anc/api/anc_api.php?action=save&resource=anc_general_info',
+                    type: 'POST',
+                    data: JSON.stringify({
+                        data
+                    }),
+                    contentType: 'application/json',
+                    dataType: 'json'
+                })
+                .done(function(resp) {
+                    if (resp.status === 'success') {
+                        alert('Data saved successfully!');
+                        $('#form-anc-general-info')[0].reset();
+                        $('.dependent-group').hide()
+                            .find('input, select')
+                            .prop('disabled', true)
+                            .val('');
+                        loadGeneralInfo();
+                    } else {
+                        alert(resp.message || 'Error saving data');
+                    }
+                })
+                .fail(function(xhr) {
+                    alert(
+                        xhr.responseJSON?.message ||
+                        xhr.responseText ||
+                        'Failed to save data'
+                    );
+                });
+        });
+
     });
+
 
     // Auto-create consultation on page load
     setTimeout(() => {

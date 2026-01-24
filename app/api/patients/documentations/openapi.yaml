@@ -4,7 +4,7 @@ info:
   version: 1.0.0
   description: APIs for patient metrics and service-based filtering.
 servers:
-  - url: http://localhost/RHIE-MEDISOFT
+  - url: http://localhost/hie/medisoft
 paths:
   /app/api/patients/patientMetrics.php:
     get:

@@ -18,7 +18,7 @@
     body {
         margin: 0;
         padding: 0;
-        background-image: url('../img/31.jpg');
+        background-image: url('../../img/31.jpg');
         background-size: cover;
         background-attachment: fixed;
         font-family: 'Arial', sans-serif;
