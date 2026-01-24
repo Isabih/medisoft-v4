@@ -13,7 +13,7 @@ class VitalSignOnlineSyncModel
 
   public function getPendingOnlineRecords()
   {
-    $sql = "SELECT * FROM vital_sign_online WHERE is_downloaded = 0 ORDER BY id ASC LIMIT 100";
+    $sql = "SELECT * FROM vital_sign_online WHERE is_downloaded = 0 AND vital_value IS NOT NULL ORDER BY id ASC LIMIT 100";
     return $this->onlineDb->query($sql)->fetchAll();
   }
 

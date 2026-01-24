@@ -1,8 +1,11 @@
 <?php
+// app/api/zakhealth/sync_vital_sign_online.php
 header('Content-Type: application/json');
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 
-require_once __DIR__ . '/../../link2.php';
-require_once __DIR__ . '/../controllers/zakhealth/VitalSignOnlineSyncController.php';
+require_once __DIR__ . '/../../../link2.php';
+require_once __DIR__ . '/../../controllers/zakhealth/VitalSignOnlineSyncController.php';
 
 try {
   // Create DB connections

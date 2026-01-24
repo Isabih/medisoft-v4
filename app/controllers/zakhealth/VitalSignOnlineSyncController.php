@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../models/zakhealth/VitalSignOnlineSyncModel.php';
+require_once __DIR__ . '/../../models/zakhealth/VitalSignOnlineSyncModel.php';
 
 class VitalSignOnlineSyncController
 {
