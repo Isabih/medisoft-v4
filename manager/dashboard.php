@@ -93,7 +93,18 @@ $apiServiceMetricsUrl = $base_url . '/serviceMetrics.php';
 			require "../php/reports-header.php";
 			createHeaderDash('home', 'Dashboard', 'Usage Metrics Dashboard');
 			?>
-			<div class="row p-3">
+			<div class="row">
+				<div class="col-md-10">
+
+				</div>
+				<div class="col-md-2">
+					
+					<button id="screenshotBtn" class="btn btn-warning mb-2">
+						📸 Screenshot
+					</button>
+				</div>
+			</div>
+			<div class="row p-3" id="captureArea">
 
 				<!-- DASHBOARD CONTENT INCLUDED (ADDED ONLY) -->
 				<?php include "../rhie/views/dashboard.php"; ?>
@@ -109,6 +120,7 @@ $apiServiceMetricsUrl = $base_url . '/serviceMetrics.php';
 
 	<!-- Bootstrap 5 JS Bundle -->
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 
 	<script>
 		const API_PATIENT_METRICS = "<?= $apiPatientMetricsUrl ?>";
@@ -263,7 +275,6 @@ $apiServiceMetricsUrl = $base_url . '/serviceMetrics.php';
 		}
 
 
-
 		// Date validation on form submit
 		document.getElementById('filterForm').addEventListener('submit', function(e) {
 			const fromDate = document.getElementById('from_date').value;
@@ -276,6 +287,20 @@ $apiServiceMetricsUrl = $base_url . '/serviceMetrics.php';
 
 		// Load metrics when page loads
 		document.addEventListener('DOMContentLoaded', loadMetrics);
+
+		document.getElementById("screenshotBtn").addEventListener("click", function() {
+			const element = document.getElementById("captureArea");
+
+			html2canvas(element, {
+				scale: 2, // better quality
+				useCORS: true
+			}).then(canvas => {
+				const link = document.createElement("a");
+				link.download = "screenshot.png";
+				link.href = canvas.toDataURL("image/png");
+				link.click();
+			});
+		});
 	</script>
 </body>
 
