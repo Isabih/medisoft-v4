@@ -216,7 +216,7 @@ class ServiceMetricsModel
 FROM orders o
 INNER JOIN patients p ON p.patient_id = o.client_id
 WHERE o.insured = 1
-  AND o.done NOT IN (2)
+  AND o.deleted = 0
   AND o.quantity > 0
   AND o.date BETWEEN :from AND :to;
 
