@@ -1,0 +1,40 @@
+<?php
+
+class VitalSignOnlineSyncModel
+{
+  private $onlineDb;
+  private $localDb;
+
+  public function __construct(PDO $onlineDb, PDO $localDb)
+  {
+    $this->onlineDb = $onlineDb;
+    $this->localDb  = $localDb;
+  }
+
+  public function getPendingOnlineRecords()
+  {
+    $sql = "SELECT * FROM vital_sign_online WHERE is_downloaded = 0 ORDER BY id ASC LIMIT 100";
+    return $this->onlineDb->query($sql)->fetchAll();
+  }
+
+  public function insertLocalRecord(array $row)
+  {
+    unset($row['id'], $row['is_downloaded']);
+
+    $cols = array_keys($row);
+    $fields = implode(',', $cols);
+    $params = ':' . implode(',:', $cols);
+
+    $sql = "INSERT INTO vital_sign_online ($fields) VALUES ($params)";
+    $stmt = $this->localDb->prepare($sql);
+    return $stmt->execute($row);
+  }
+
+  public function markAsDownloaded($id)
+  {
+    $stmt = $this->onlineDb->prepare(
+      "UPDATE vital_sign_online SET is_downloaded = 1 WHERE id = :id"
+    );
+    return $stmt->execute(['id' => $id]);
+  }
+}
