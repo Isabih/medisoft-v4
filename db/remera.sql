@@ -6239,7 +6239,7 @@ INSERT INTO `insurances` (`id`, `insurance`) VALUES
 (16, 'SANLAM'),
 (17, 'RADIANT'),
 (18, 'PRISONER'),
-(19, 'SAVE THE CHILDREN');
+(19, 'ALIGHT/UNHCR');
 
 -- --------------------------------------------------------
 

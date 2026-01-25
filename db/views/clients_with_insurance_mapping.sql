@@ -19,8 +19,8 @@ WITH ranked_clients AS (
         -- Assign insurance_patient_id based on insurance_id and insu_id logic
         CASE
             WHEN cl.insurance = 'PRIVE' THEN 62
-            WHEN cl.insurance = 'SAVE THE CHILDREN' THEN 60
-            WHEN cl.insurance = 'SAVE THE CHILDREN' THEN 61
+            WHEN cl.insurance = 'ALIGHT/UNHCR' THEN 60
+            WHEN cl.insurance = 'ALIGHT/UNHCR' THEN 61
             WHEN cl.insurance = 'RSSB' AND cl.categorie = 15 THEN 6
             WHEN cl.insurance = 'MMI' AND cl.categorie = 15 THEN 9
             WHEN cl.insurance ='PRIME' AND cl.categorie IN ('10', '15', '20', '25', '25', '100') THEN 

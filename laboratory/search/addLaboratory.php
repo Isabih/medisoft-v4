@@ -104,7 +104,7 @@ if (isset($_POST['labo'])) {
         case "UBF":
           $insu = 12;
           break;
-        case "Save the Children":
+        case "ALIGHT/UNHCR":
           $insu = 13;
           break;
         case "PRISONER":
@@ -174,7 +174,7 @@ if (isset($_POST['labo'])) {
       case "UBF":
         $tarif = $td;
         break;
-      case "Save the Children":
+      case "ALIGHT/UNHCR":
         $tarif = $ta;
         break;
       case "PRISONER":

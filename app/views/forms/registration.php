@@ -16,19 +16,19 @@ require __DIR__ . '/../register/manage_adress.php';
             <label class="form-label">Insurance</label>
             <select id="insurance" class="form-select border border-secondary" required>
               <option value="">-- Select Insurance --</option>
-              <option>musa</option>
-              <option>rssb</option>
-              <option>mmi</option>
-              <option>prive</option>
-              <option>sanlam</option>
-              <option>radiant</option>
-              <option>edn</option>
-              <option>ubf</option>
-              <option>ur</option>
-              <option>prime</option>
-              <option>indigent</option>
-              <option>save the children</option>
-              <option>prisoner</option>
+              <option>MUSA</option>
+              <option>RSSB</option>
+              <option>MMI</option>
+              <option>PRIVE</option>
+              <option>SANLAM</option>
+              <option>RADIANT</option>
+              <option>EDEN CARE</option>
+              <option>UBF</option>
+              <option>MIS.UR</option>
+              <option>PRIME</option>
+              <option>INDIGENT</option>
+              <option>ALIGHT/UNHCR</option>
+              <option>PRISONER</option>
             </select>
             <div class="invalid-feedback">Insurance is required.</div>
           </div>
