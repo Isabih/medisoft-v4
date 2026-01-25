@@ -244,7 +244,7 @@ require __DIR__ . '/../register/manage_adress.php';
           <!-- ================= RSSB ================= -->
           <div class="col-md-4 rssb-only d-none">
             <label class="form-label">Departement</label>
-            <input type="text" id="departement" name="departement" class="form-control border border-secondary controlled" required disabled>
+            <input type="text" id="departement" name="departement" class="form-control border border-secondary controlled" disabled>
           </div>
 
           <!-- ================= MARITAL ================= -->
