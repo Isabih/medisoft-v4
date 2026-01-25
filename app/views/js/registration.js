@@ -857,6 +857,8 @@ document.addEventListener("DOMContentLoaded", function () {
       zone: document.getElementById("zone")?.value || null
     };
 
+    alert(JSON.stringify(payload));
+
     fetch(base_url + "app/controllers/PatientController.php", {
       method: "POST",
       headers: {
