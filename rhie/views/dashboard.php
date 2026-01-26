@@ -103,7 +103,7 @@
 
     <!-- IMCI Visits -->
     <div class="stat-card border-blue">
-        <div class="stat-title">IMCI Visits</div>
+        <div class="stat-title">PCMIE Visits</div>
         <div class="stat-value" id="imci_visits">-</div>
         <div class="stat-today text-primary">
             <span id="imci_visits_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
@@ -187,7 +187,7 @@
 
     <!-- IPD Visits -->
     <div class="stat-card border-blue">
-        <div class="stat-title">IPD Visits</div>
+        <div class="stat-title">Hospitalization Visits</div>
         <div class="stat-value" id="ipd_visits">-</div>
         <div class="stat-today text-primary">
             <span id="ipd_visits_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
