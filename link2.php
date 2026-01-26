@@ -1,23 +1,20 @@
-
 <?php
-// ini_set('display_errors', 1);
-// ini_set('display_startup_errors', 1);  250210-0022-1579
-error_reporting(0 | 1);
+error_reporting(1 | 0);
 // require_once 'vendor/autoload.php';
-define("DB_HOST", "104.251.216.154"); // set database host 
+define("DB_HOST", "127.0.0.1"); // set database host 
 define("DB_USER", "root"); // set database user
 define("DB_PASS", "raymond1"); // set database password
-define("DB_NAME", "rhie_medisoft_db"); // set database name
+define("DB_NAME", "kinyinya_25"); // set database name
 $link = mysqli_connect(DB_HOST, DB_USER, DB_PASS) or die("Couldn't make connection.");
 $db = mysqli_select_db($link, DB_NAME) or die("Couldn't select database");
 date_default_timezone_set('Africa/Kigali');
 
 class DBController
 {
-  private $host = "104.251.216.154";
+  private $host = "127.0.0.1";
   private $user = "root";
   private $password = "raymond1";
-  private $database = "rhie_medisoft_db";
+  private $database = "kinyinya_25";
   private $conn;
 
   function __construct()
@@ -51,8 +48,8 @@ class DBController
 
 class Databasee
 {
-  private $host = "104.251.216.154"; // Change if necessary
-  private $db_name = "rhie_medisoft_db"; // Set your database name
+  private $host = "127.0.0.1"; // Change if necessary
+  private $db_name = "kinyinya_25"; // Set your database name
   private $username = "root"; // Set your DB username
   private $password = "raymond1"; // Set your DB password
   public $link;
@@ -79,7 +76,7 @@ class DBConnection
   public static function connect()
   {
     if (self::$conn === null) {
-      self::$conn = new mysqli("104.251.216.154", "root", "raymond1", "rhie_medisoft_db");
+      self::$conn = new mysqli("127.0.0.1", "root", "raymond1", "kinyinya_25");
 
       if (self::$conn->connect_error) {
         die("Connection failed: " . self::$conn->connect_error);
@@ -91,8 +88,8 @@ class DBConnection
 
 class Database
 {
-  private $host = "104.251.216.154";
-  private $db_name = "rhie_medisoft_db";
+  private $host = "127.0.0.1";
+  private $db_name = "kinyinya_25";
   private $username = "root";
   private $password = "raymond1";
   public $conn;
@@ -113,26 +110,16 @@ class Database
     return $this->conn;
   }
 }
-
 class OnlineDatabase
 {
   private $host = "104.251.216.154";
   private $db_name = "rhie_medisoft_db";
   private $username = "root";
   private $password = "raymond1";
-
   public function connect(): PDO
   {
     try {
-      $conn = new PDO(
-        "mysql:host={$this->host};dbname={$this->db_name};charset=utf8mb4",
-        $this->username,
-        $this->password,
-        [
-          PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-          PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-        ]
-      );
+      $conn = new PDO("mysql:host={$this->host};dbname={$this->db_name};charset=utf8mb4", $this->username, $this->password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
       return $conn;
     } catch (PDOException $e) {
       die("Online DB Connection Error: " . $e->getMessage());
