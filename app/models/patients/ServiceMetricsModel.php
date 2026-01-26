@@ -33,7 +33,6 @@ class ServiceMetricsModel
     {
         return "CASE
         WHEN UPPER(s.service) LIKE 'OPD%' THEN 'OPD'
-        WHEN UPPER(s.service) LIKE 'PHARMACY%' THEN 'PHARMACY'
         WHEN UPPER(s.service) LIKE 'PCIME%' OR UPPER(s.service) LIKE 'IMCI%' THEN 'IMCI'
         WHEN UPPER(s.service) LIKE 'MATERNITY%' THEN 'MATERNITY'
         WHEN UPPER(s.service) LIKE 'CPN%' OR UPPER(s.service) LIKE 'ANC%' THEN 'ANC'
@@ -43,10 +42,10 @@ class ServiceMetricsModel
         WHEN UPPER(s.service) LIKE 'DENTISTRY%' OR UPPER(s.service) LIKE 'DENTAL%' THEN 'DENTISTRY'
         WHEN UPPER(s.service) LIKE 'TRANSFER%' THEN 'TRANSFER'
         WHEN UPPER(s.service) LIKE 'OPHTALMOLOGY%' THEN 'OPHTALMOLOGY'
-        WHEN UPPER(s.service) LIKE 'IPD%' OR UPPER(s.service) LIKE 'HOSPITAL%' THEN 'IPD'
         ELSE NULL
     END";
     }
+
 
 
     // Get service stats including lab metrics
@@ -90,11 +89,11 @@ class ServiceMetricsModel
             'Laboratory',
             'PHARMACY',
             'IMCI',
-            'Maternity',
+            'MATERNITY',
             'ANC',
-            'Family Planning',
-            'Mental Health',
-            'NCDs Management',
+            'FAMILY PLANNING',
+            'MENTAL HEALTH',
+            'NCDS MANAGEMENT',
             'IPD',
             'DENTISTRY',
             'TRANSFER',
@@ -134,7 +133,6 @@ class ServiceMetricsModel
         $serviceStats['PHARMACY']['total_patients_today'] = (int)$pharmacy['total_today'];
         $serviceStats['PHARMACY']['total_patients_range'] = (int)$pharmacy['total_range'];
         // sales invoice metrics
-        // Sales invoices (independent metric)
         $sales = $this->getSalesInvoiceMetrics($fromDate ?? $today, $toDate ?? $today, $today);
 
         $serviceStats['SALES INVOICES']['total_patients'] =
@@ -145,6 +143,13 @@ class ServiceMetricsModel
 
         $serviceStats['SALES INVOICES']['total_patients_range'] =
             (int)$sales['total_range'];
+        // IPD / Hospitalized patients
+        $ipd = $this->getIpdMetrics($fromDate ?? $today, $toDate ?? $today, $today);
+
+        $serviceStats['IPD']['total_patients'] = (int)$ipd['total_range'];
+        $serviceStats['IPD']['total_patients_today'] = (int)$ipd['total_today'];
+        $serviceStats['IPD']['total_patients_range'] = (int)$ipd['total_range'];
+
 
 
 
@@ -234,6 +239,31 @@ WHERE o.insured = 1
             'total_today' => 0
         ];
     }
+    // count ipd / hospitalized patients metrics
+    public function getIpdMetrics(string $fromDate, string $toDate, string $today): array
+    {
+        $sql = "
+        SELECT
+            COUNT(DISTINCT h.client_id) AS total_range,
+            COUNT(DISTINCT CASE
+                WHEN DATE(h.date) = :today THEN h.client_id
+            END) AS total_today
+        FROM hospitals h
+        INNER JOIN patients p ON h.client_id = p.patient_id
+        WHERE h.date >= :from
+          AND h.date < DATE_ADD(:to, INTERVAL 1 DAY)
+    ";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':from' => $fromDate,
+            ':to' => $toDate,
+            ':today' => $today
+        ]);
+
+        return $stmt->fetch() ?: ['total_range' => 0, 'total_today' => 0];
+    }
+
 
 
 
