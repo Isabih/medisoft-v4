@@ -289,6 +289,35 @@ $apiServiceMetricsUrl = $base_url . '/serviceMetrics.php';
 
     // Load metrics when page loads
     document.addEventListener('DOMContentLoaded', loadMetrics);
+
+		function getDateTimeName() {
+			const d = new Date();
+
+			const pad = n => n.toString().padStart(2, "0");
+
+			return (
+				d.getFullYear() + "-" +
+				pad(d.getMonth() + 1) + "-" +
+				pad(d.getDate()) + "_" +
+				pad(d.getHours()) + "-" +
+				pad(d.getMinutes()) + "-" +
+				pad(d.getSeconds())
+			);
+		}
+
+		document.getElementById("screenshotBtn").addEventListener("click", function () {
+			const element = document.getElementById("captureArea");
+
+			html2canvas(element, {
+				scale: 2,
+				useCORS: true
+			}).then(canvas => {
+				const link = document.createElement("a");
+				link.download = "screenshot_" + getDateTimeName() + ".png";
+				link.href = canvas.toDataURL("image/png");
+				link.click();
+			});
+		});
     </script>
 </body>
 
