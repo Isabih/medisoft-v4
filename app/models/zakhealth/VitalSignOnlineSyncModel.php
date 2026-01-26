@@ -56,4 +56,30 @@ class VitalSignOnlineSyncModel
 
     return $results;
   }
+
+  public function getVitalIdByName(string $name)
+  {
+    $stmt = $this->localDb->prepare("SELECT id FROM vital WHERE name = :name LIMIT 1");
+    $stmt->execute([':name' => $name]);
+    return $stmt->fetchColumn();
+  }
+
+  public function insertVitalSign(array $data)
+  {
+    $sql = "INSERT INTO vital_sign (patient_id, vital_id, value, measurement_time)
+        VALUES (:patient_id, :vital_id, :value, :measurement_time)
+    ";
+
+    $stmt = $this->localDb->prepare($sql);
+    return $stmt->execute($data);
+  }
+
+  public function updateTransferStatus(array $ids, int $status)
+  {
+    $in = implode(',', array_fill(0, count($ids), '?'));
+    $sql = "UPDATE vital_sign_online SET is_transferred = ? WHERE id IN ($in)";
+
+    $stmt = $this->localDb->prepare($sql);
+    return $stmt->execute(array_merge([$status], $ids));
+  }
 }

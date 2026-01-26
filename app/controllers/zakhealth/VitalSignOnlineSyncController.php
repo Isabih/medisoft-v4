@@ -56,4 +56,56 @@ class VitalSignOnlineSyncController
       'data'   => $data
     ];
   }
+
+  public function confirmVitals()
+  {
+    $rows = $this->model->getByClientAndDate(
+      (int)$_POST['patient_id'],
+      $_POST['date']
+    );
+
+    if (empty($rows)) {
+      return ['status' => false, 'message' => 'No data'];
+    }
+
+    $processedIds = [];
+
+    foreach ($rows as $row) {
+      $vitalId = $this->model->getVitalIdByName($row['vital_name']);
+
+      if (!$vitalId) {
+        continue; // skip unknown vital
+      }
+
+      $this->model->insertVitalSign([
+        'patient_id'       => $row['patient_id'],
+        'vital_id'         => $vitalId,
+        'value'            => $row['vital_value'],
+        'measurement_time' => $row['measurement_time']
+      ]);
+
+      $processedIds[] = $row['id'];
+    }
+
+    $this->model->updateTransferStatus($processedIds, 1);
+
+    return ['status' => true, 'inserted' => count($processedIds)];
+  }
+
+  public function cancelVitals()
+  {
+    $rows = $this->model->getByClientAndDate(
+      (int)$_POST['patient_id'],
+      $_POST['date']
+    );
+
+    if (empty($rows)) {
+      return ['status' => false];
+    }
+
+    $ids = array_column($rows, 'id');
+    $this->model->updateTransferStatus($ids, 2);
+
+    return ['status' => true];
+  }
 }
