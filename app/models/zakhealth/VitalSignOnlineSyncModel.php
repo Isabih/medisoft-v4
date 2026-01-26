@@ -37,4 +37,23 @@ class VitalSignOnlineSyncModel
     );
     return $stmt->execute(['id' => $id]);
   }
+
+  public function getByClientAndDate(int $client_id, string $date): array
+  {
+    $sql = "SELECT * FROM vital_sign_online WHERE patient_id = :client_id AND DATE(measurement_time) = :date AND is_transferred = 0 ORDER BY measurement_time ASC ";
+
+    $stmt = $this->localDb->prepare($sql);
+    $stmt->execute([
+      ':client_id' => $client_id,
+      ':date'      => $date
+    ]);
+
+    $results = [];
+
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+      $results[] = $row;
+    }
+
+    return $results;
+  }
 }

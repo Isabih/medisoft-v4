@@ -28,4 +28,32 @@ class VitalSignOnlineSyncController
       'inserted' => $inserted
     ];
   }
+
+  public function fetchByClientAndDate()
+  {
+    if (!isset($_GET['client_id'], $_GET['date'])) {
+      return [
+        'status'  => false,
+        'message' => 'Missing client_id or date'
+      ];
+    }
+
+    $client_id = (int) $_GET['client_id'];
+    $date      = $_GET['date'];
+
+    $data = $this->model->getByClientAndDate($client_id, $date);
+
+    if (empty($data)) {
+      return [
+        'status'  => false,
+        'message' => 'No vital signs found'
+      ];
+    }
+
+    return [
+      'status' => true,
+      'count'  => count($data),
+      'data'   => $data
+    ];
+  }
 }
