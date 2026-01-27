@@ -20,7 +20,7 @@ class Diagnostic
             $diag_sec = $data['diag_id_sec'] ?? 0;
             $ref = $data['ref'] ?? ''; // Default value for ref if not provided
             $user = $_SESSION['name'] ?? ''; // session user name
-            $user = $user; // Default value for user if not provided
+            $user_id = $_SESSION['user_id'] ?? ''; // Default value for user if not provided
             $time = date('Y-m-d H:i:s'); // Get the current time
             $sql = "INSERT INTO diag_client (client_id , diag_id, diag_id_sec, date, time, ref,user, rhie_status) VALUES (:client_id, :diag_id, :diag_id_sec, :date, :time, :ref,:user,:rhie_status)";
             $stmt = $this->db->prepare($sql);
@@ -31,7 +31,7 @@ class Diagnostic
             $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR); //9
             $stmt->bindParam(':time', $time, PDO::PARAM_STR); //9
             $stmt->bindParam(':ref', $ref, PDO::PARAM_STR); //7
-            $stmt->bindParam(':user', $user, PDO::PARAM_STR); //12
+            $stmt->bindParam(':user', $user_id, PDO::PARAM_INT); //12
             $stmt->bindParam(':rhie_status', $data['rhie_status'], PDO::PARAM_STR); //12
 
             // Execute the query
@@ -73,7 +73,7 @@ class Diagnostic
         $this->db->beginTransaction(); // Start a transaction
 
         try {
-            // Insert into hospital
+            $user_id = $_SESSION['user_id'] ?? '';
 
             $sql = "INSERT INTO diag_client (client_id , diag_id, diag_id_sec, date, ref,user, online, rhie_status) VALUES (:client_id, :diag_id, :diag_id_sec, :date, :ref,:user,:online,:rhie_status)";
             $stmt = $this->db->prepare($sql);
@@ -83,7 +83,7 @@ class Diagnostic
             $stmt->bindParam(':diag_id_sec', $data['diag_id_sec'], PDO::PARAM_STR); //5
             $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR); //9
             $stmt->bindParam(':ref', $data['ref'], PDO::PARAM_STR); //7
-            $stmt->bindParam(':user', $data['user'], PDO::PARAM_STR); //12
+            $stmt->bindParam(':user', $user_id, PDO::PARAM_INT); //12
             $stmt->bindParam(':online', $data['online'], PDO::PARAM_STR); //12
             $stmt->bindParam(':rhie_status', $data['rhie_status'], PDO::PARAM_STR); //12
 
