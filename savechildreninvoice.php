@@ -6,7 +6,7 @@
   <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
 
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-  <title>Facture Save the Children</title>
+  <title>Facture ALIGHT/UNHCR</title>
 </head>
 <?php
 ini_set('memory_limit', '500M');
@@ -31,7 +31,7 @@ $period = $_GET['p'];
   <br />
   <table style="font-size:13px; border-collapse: collapse;" widtd="0" border="1" cellspacing="0" cellpadding="0">
     <tr>
-      <th bgcolor="#CCCCCC" colspan="20">SUMMARY OF VOUCHERS FOR Save the Children (Save the Children)</th>
+      <th bgcolor="#CCCCCC" colspan="20">SUMMARY OF VOUCHERS FOR ALIGHT/UNHCR (ALIGHT/UNHCR)</th>
     </tr>
     <tr bgcolor="#E5E5E5">
       <td scope="col">No</td>
@@ -114,7 +114,7 @@ $period = $_GET['p'];
         $facture2 = "SELECT* FROM patients 
         LEFT JOIN insurance_patients ON patients.insurance_id = insurance_patients.id
         LEFT JOIN insurances ON insurance_patients.insu_id = insurances.id
-        WHERE patient_id=$cid AND insurance='Save the Children' ";
+        WHERE patient_id=$cid AND insurance='ALIGHT/UNHCR' ";
         $retvalfac2 = mysqli_query($link, $facture2);
         if (!$retvalfac2) {
           die('Could not get data: ' . mysqli_error($link));

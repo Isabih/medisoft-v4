@@ -24,7 +24,11 @@ try {
     exit;
 }
 
-$payload = json_decode(file_get_contents("php://input"), true);
+$rawBody = file_get_contents("php://input");
+$payload = json_decode($rawBody, true);
+if (!is_array($payload)) {
+    $payload = [];
+}
 
 // Accept either JSON body or form-urlencoded fallback.
 function input_value(array $payload, string $key)

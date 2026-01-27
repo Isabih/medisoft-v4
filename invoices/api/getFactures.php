@@ -103,7 +103,7 @@ try {
                 case 'PRIVE':
                     $prive += $amt;
                     break;
-                case 'Save the Children':
+                case 'ALIGHT/UNHCR':
                     $save_the_children += $amt;
                     break;
                 case 'MIS.UR':

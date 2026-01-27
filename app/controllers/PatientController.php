@@ -71,7 +71,7 @@ class PatientController
       }else if ($post['insurance'] == 'musa') {
         $department_aff = $post['zone'] ?? null;
       }else {
-        $department_aff = $post['departement'] ?? null;
+        $department_aff = $post['departement'];
       }
 
 
@@ -106,7 +106,7 @@ class PatientController
         'serie' => $post['serie'] ?? null,
         'adherent' => $post['adherent'] ?? null,
 
-        'department_aff' => $department_aff,
+        'department_aff' => $department_aff ?? 'Z',
         'disability' => (int)($post['disability'] ?? 0),
         'prisoner'  => (int)($post['prisoner'] ?? 0),
 

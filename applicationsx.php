@@ -32,7 +32,7 @@
             app_card('CASHIER', 'img/Journal.png', 'cashier/pages/dashboard.php');
             app_card('INVOICES', 'img/fac.JPG', 'reports/factures.php');
             // app_card('INVOICES', 'img/fac.JPG', 'invoices/invoices.php');
-            app_card('DATA MANAGER', 'img/income.jpg', 'manager/housing.php');
+            app_card('DATA MANAGER', 'img/income.jpg', 'manager/dashboard.php');
             app_card('PHARMACY', 'img/med.png', 'applications0x.php');
             app_card('LABORATORY', 'img/lab1.png', 'labo/laboratoryx.php');
             app_card('PRICING', 'img/tarif.JPG', 'pricingx.php');
@@ -45,7 +45,7 @@
             app_card('CASHIER', 'img/Journal.png', 'journalx.php');
             app_card('INVOICES', 'img/fac.JPG', 'reports/factures.php');
             // app_card('INVOICES', 'img/fac.JPG', 'invoices/invoices.php');
-            app_card('DATA MANAGER', 'img/income.jpg', 'manager/housing.php');
+            app_card('DATA MANAGER', 'img/income.jpg', 'manager/dashboard.php');
             app_card('PHARMACY', 'img/med.png', 'applications0x.php');
             app_card('LABORATORY', 'img/lab1.png', 'labo/laboratoryx.php');
             app_card('PRICING', 'img/tarif.JPG', 'pricingx.php');
@@ -59,7 +59,7 @@
             app_card('CASHIER', 'img/Journal.png', 'journalx.php');
             app_card('INVOICES', 'img/fac.JPG', 'reports/factures.php');
             // app_card('INVOICES', 'img/fac.JPG', 'invoices/invoices.php');
-            app_card('DATA MANAGER', 'img/income.jpg', 'manager/housing.php');
+            app_card('DATA MANAGER', 'img/income.jpg', 'manager/dashboard.php');
             app_card('PHARMACY', 'img/med.png', 'applications0x.php');
             app_card('LABORATORY', 'img/lab1.png', 'labo/laboratoryx.php');
             app_card('PRICING', 'img/tarif.JPG', 'pricingx.php');

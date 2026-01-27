@@ -1,15 +1,15 @@
 <!DOCTYPE html
-    PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
+	PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
-    <meta http-equiv="refresh" content="">
-    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <link href="dist/css/style.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
-    <title>.::MEDICAMENTS</title>
-    <?php
+	<meta http-equiv="refresh" content="">
+	<link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<link href="dist/css/style.min.css" rel="stylesheet">
+	<link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
+	<title>.::MEDICAMENTS</title>
+	<?php
 	error_reporting(E_ERROR | E_PARSE);
 	session_start();
 	if (!$_SESSION['valid_user']) {
@@ -17,7 +17,7 @@
 		exit;
 	}
 	?>
-    <?php
+	<?php
 	include(__DIR__ . '/link.php');
 	ini_set('memory_limit', '5000M');
 	ini_set('max_execution_time', 0);
@@ -95,7 +95,7 @@
 						$usr = $rw['fullname'];
 						if ($rw['insured'] == 0 && $insu == 'PRISONER')
 							act_item($rw, $usr);
-						elseif ($rw['insured'] == 0 && $insu == 'Save the Children')
+						elseif ($rw['insured'] == 0 && $insu == 'ALIGHT/UNHCR')
 							act_item($rw, $usr);
 						elseif ($rw['insured'] == 0 && $insu == 'MUSA')
 							act_item($rw, $usr);
@@ -131,7 +131,7 @@
 					$usr = $rw['fullname'];
 					if ($rw['insured'] == 0 && $insu == 'PRISONER')
 						med_item($rw, $usr);
-					elseif ($rw['insured'] == 0 && $insu == 'Save the Children')
+					elseif ($rw['insured'] == 0 && $insu == 'ALIGHT/UNHCR')
 						med_item($rw, $usr);
 					elseif ($rw['insured'] == 0 && $insu == 'MUSA')
 						med_item($rw, $usr);
@@ -162,7 +162,7 @@
 					$usr = $rw['fullname'];
 					if ($rw['insured'] == 0 && $insu == 'PRISONER')
 						conso_item($rw, $usr);
-					elseif ($rw['insured'] == 0 && $insu == 'Save the Children')
+					elseif ($rw['insured'] == 0 && $insu == 'ALIGHT/UNHCR')
 						conso_item($rw, $usr);
 					elseif ($rw['insured'] == 0 && $insu == 'MUSA')
 						conso_item($rw, $usr);
@@ -206,7 +206,7 @@
 			$due = $tot;
 		} elseif ($insu == 'MMI') {
 			$due = $tot;
-		} elseif ($insu == 'Save the Children') {
+		} elseif ($insu == 'ALIGHT/UNHCR') {
 			$due = $tot_not_insured;
 		} elseif ($insu == 'PRISONER') {
 			$due = $tot_not_insured;
@@ -242,23 +242,23 @@
 </head>
 
 <body>
-    <table width="0" bgcolor="#CCC" border="0" style="font-size:15px; border-collapse: collapse;" cellspacing="0"
-        cellpadding="0">
-        <form action="analysis1x.php" method="post">
-            <tr>
-                <td>&nbsp;DATE:&nbsp;&nbsp; </td>
-                <td><input class="form-control border border-secondary" type="date" size="10"
-                        value="<?php echo date('Y-m-d') ?>" name="p1"></td>
-                <td><button class="btn btn-success m-1"><span>OK</span></button></td>
-            </tr>
-        </form>
-    </table><br>
-    <div class="col-md-5 form-group d-flex mt-2">
-        <input type="text" class="form-control border border-warning" placeholder="Search " id="searchInput">
-    </div>
-    <div class="">
-        <table width="100%" border="1" style="font-size:15px; border-collapse: collapse;">
-            <?php
+	<table width="0" bgcolor="#CCC" border="0" style="font-size:15px; border-collapse: collapse;" cellspacing="0"
+		cellpadding="0">
+		<form action="analysis1x.php" method="post">
+			<tr>
+				<td>&nbsp;DATE:&nbsp;&nbsp; </td>
+				<td><input class="form-control border border-secondary" type="date" size="10"
+						value="<?php echo date('Y-m-d') ?>" name="p1"></td>
+				<td><button class="btn btn-success m-1"><span>OK</span></button></td>
+			</tr>
+		</form>
+	</table><br>
+	<div class="col-md-5 form-group d-flex mt-2">
+		<input type="text" class="form-control border border-warning" placeholder="Search " id="searchInput">
+	</div>
+	<div class="">
+		<table width="100%" border="1" style="font-size:15px; border-collapse: collapse;">
+			<?php
 			if (isset($_POST['p1'])) {
 				$p1 = $_POST['p1'];
 				echo '<tr bgcolor="#FFFFFF"><td colspan="7"> <font color="#FF0000"><strong><center>NOT PAID ITEMS OF THE ' . $p1 . '</center></strong></font></td></tr>';
@@ -266,21 +266,21 @@
 				echo '<tr bgcolor="#FFFFFF"><td colspan="7"> <font color="#FF0000"><strong><center>TODAY\'S NOT PAID ITEMS</center></strong></font></td></tr>';
 			}
 			?>
-            <tr bgcolor="#CCCCCC">
-                <td><strong>No</strong></td>
-                <td><strong>CODE</strong></td>
-                <td><strong>BENEFICIARY</strong></td>
-                <td><strong>INSURANCE</strong></td>
-                <td><strong>ITEMS</strong></td>
-                <td><strong>TOTAL TO BE PAID<br />(TM+not insured items)</strong></td>
-                <?php
+			<tr bgcolor="#CCCCCC">
+				<td><strong>No</strong></td>
+				<td><strong>CODE</strong></td>
+				<td><strong>BENEFICIARY</strong></td>
+				<td><strong>INSURANCE</strong></td>
+				<td><strong>ITEMS</strong></td>
+				<td><strong>TOTAL TO BE PAID<br />(TM+not insured items)</strong></td>
+				<?php
 				if ($_SESSION['acc'] == 'accountant' || $_SESSION['titu'] == 'titulaire' || $_SESSION['adm'] == 'admin') {
 					echo '<td><strong>Clear</strong></td>';
 				}
 				?>
-            </tr>
-            <tbody id="tableBody">
-                <?php
+			</tr>
+			<tbody id="tableBody">
+				<?php
 
 				if (isset($_POST['p1'])) {
 					$p1 = $_POST['p1'];
@@ -340,12 +340,12 @@
 				}
 				echo '</tr>';
 				?>
-        </table>
-    </div><br />
-    <?php if ($tdue >= 1) ?>
-    <h4>MANQUANT(LOSSes):<font color="#FF0000"><?php echo round($tdue, 1); ?> FRW</font>
-    </h4>
-    <?php
+		</table>
+	</div><br />
+	<?php if ($tdue >= 1) ?>
+	<h4>MANQUANT(LOSSes):<font color="#FF0000"><?php echo round($tdue, 1); ?> FRW</font>
+	</h4>
+	<?php
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	if ($_SESSION['acc'] == 'accountant' || $_SESSION['titu'] == 'titulaire' || $_SESSION['adm'] == 'admin') {
 		$user = $_SESSION['name'];
@@ -353,26 +353,26 @@
 		$p2 = $_POST['p2'];
 	}
 	?>
-    <script type="text/javascript" src="js/jquery.js"></script>
-    <script type="text/javascript" src="js/bootstrap.js"></script>
-    <script type="text/javascript" src="lib/search.js"></script>
-    <script>
-    $(document).ready(function() {
-        $('#brand').change(function() {
-            var brand_id = $(this).val();
-            $.ajax({
-                url: "load_data.php",
-                method: "POST",
-                data: {
-                    brand_id: brand_id
-                },
-                success: function(data) {
-                    $('#show_product').html(data);
-                }
-            });
-        });
-    });
-    </script>
+	<script type="text/javascript" src="js/jquery.js"></script>
+	<script type="text/javascript" src="js/bootstrap.js"></script>
+	<script type="text/javascript" src="lib/search.js"></script>
+	<script>
+		$(document).ready(function() {
+			$('#brand').change(function() {
+				var brand_id = $(this).val();
+				$.ajax({
+					url: "load_data.php",
+					method: "POST",
+					data: {
+						brand_id: brand_id
+					},
+					success: function(data) {
+						$('#show_product').html(data);
+					}
+				});
+			});
+		});
+	</script>
 </body>
 
 </html>

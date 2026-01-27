@@ -1,227 +1,229 @@
 <?php
-	error_reporting(E_ERROR | E_PARSE);
-	session_start();
-	if (!$_SESSION['valid_user']) {
-		header("Location: login.php");
-		exit;
-	}
-	?>
-	<?php
-	include('../../link.php');
-	ini_set('memory_limit', '5000M');
-	ini_set('max_execution_time', 0);
-	$tdue = 0;
-	function gaby($insu, $code, $date, $cat)
-	{
-		include('../../link1.php');
-		$tottm = 0;
-		$tot_insured = 0;
-		$tot_not_insured = 0;
-		$tot = 0;
-		global $due;
-		$due = 0;
-		$histo = "SELECT * FROM orders WHERE client_id=$code AND date='$date' AND status !=1"; // get the date 
-		$retval1 = mysqli_query($con, $histo);
-		if (!$retval1) {
-			die('Could not get data: ' . mysqli_error($con));
-		}
-		while ($row1 = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
-			$verified = $row1['verified'];
-			$item = $row1['item'];
-			$type = $row1['type'];
-			$qtty = $row1['quantity'];
-			$order = $row1['order_id'];
-			$unitp = $row1['unityp'];
-			$tot += $row1['unityp'] * $qtty;
+error_reporting(E_ERROR | E_PARSE);
+session_start();
+if (!$_SESSION['valid_user']) {
+  header("Location: login.php");
+  exit;
+}
+?>
+<?php
+include('../../link.php');
+ini_set('memory_limit', '5000M');
+ini_set('max_execution_time', 0);
+$tdue = 0;
+function gaby($insu, $code, $date, $cat)
+{
+  include('../../link1.php');
+  $tottm = 0;
+  $tot_insured = 0;
+  $tot_not_insured = 0;
+  $tot = 0;
+  global $due;
+  $due = 0;
+  $histo = "SELECT * FROM orders WHERE client_id=$code AND date='$date' AND status !=1"; // get the date 
+  $retval1 = mysqli_query($con, $histo);
+  if (!$retval1) {
+    die('Could not get data: ' . mysqli_error($con));
+  }
+  while ($row1 = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
+    $verified = $row1['verified'];
+    $item = $row1['item'];
+    $type = $row1['type'];
+    $qtty = $row1['quantity'];
+    $order = $row1['order_id'];
+    $unitp = $row1['unityp'];
+    $tot += $row1['unityp'] * $qtty;
 
-			if ($row1['insured'] == 1 && $insu !== 'MUSA' && $insu !== 'PRIVE') {
-				$tot_insured += $row1['unityp'] * $qtty;
-			}
+    if ($row1['insured'] == 1 && $insu !== 'MUSA' && $insu !== 'PRIVE') {
+      $tot_insured += $row1['unityp'] * $qtty;
+    }
 
-			if ($row1['insured'] == 1 && $type == 'ambulance' && $cat == 1) {
-				$tot_insured = 0;
-			} elseif ($row1['insured'] == 1 && $type == 'ambulance' && $cat > 0 && $cat > 1 && $insu == 'MUSA') {
-				$tot_insured += ($row1['unityp'] * $qtty) / 10;
-			} elseif ($row1['insured'] == 1 && $type == 'ambulance') {
-				$tot_insured += $row1['unityp'] * $qtty;
-			} elseif ($row1['insured'] == 0) {
-				$tot_not_insured += $row1['unityp'] * $qtty;
-			} elseif ($type == 'TM') {
-				$tottm += $row1['unityp'] * $qtty;
-			}
-			if ($cat == 1 && $insu == 'MUSA' && $type == 'ambulance') {
-			} elseif ($cat !== 1 && $insu == 'MUSA' && $type == 'ambulance') {
-				$produc = "SELECT acts.act,orders.quantity,orders.unityp,orders.user,fullname FROM users,orders,acts WHERE orders.user=users.id AND orders.item=acts.act_id AND orders.item='$item' AND orders.client_id='$code' AND orders.date='$date' AND orders.status=0";
-				$retv = mysqli_query($con, $produc);
-				if (!$retv) {
-					die('Could not get data:' . mysqli_error($con));
-				}
-				while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
-					$usr = $rw['fullname'];
-					echo '<div class="text-sm text-gray-700 mb-1">-TM Ambulance(' . $rw['quantity'] . 'x' . $rw['unityp'] . ')x10%=' . ($rw['quantity'] * $rw['unityp']) * 0.1 . ' <span class="text-blue-600 font-medium">(' . strtoupper($usr) . ')</span></div>';
-				}
-			} elseif ($insu !== 'MUSA' && $type == 'ambulance') {
-				$produc = "SELECT acts.act,orders.quantity,orders.unityp,orders.user,fullname FROM users,orders,acts WHERE orders.user=users.id AND orders.item=acts.act_id AND orders.item='$item' AND orders.client_id='$code' AND orders.date='$date' AND orders.status=0";
-				$retv = mysqli_query($con, $produc);
-				if (!$retv) {
-					die('Could not get data:' . mysqli_error($con));
-				}
-				while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
-					$usr = $rw['fullname'];
-					echo '<div class="text-sm text-gray-700 mb-1">-' . $rw['act'] . '(' . $rw['quantity'] . 'x' . $rw['unityp'] . ')=' . $rw['quantity'] * $rw['unityp'] . ' <span class="text-blue-600 font-medium">(' . strtoupper($usr) . ')</span></div>';
-				}
-			}
+    if ($row1['insured'] == 1 && $type == 'ambulance' && $cat == 1) {
+      $tot_insured = 0;
+    } elseif ($row1['insured'] == 1 && $type == 'ambulance' && $cat > 0 && $cat > 1 && $insu == 'MUSA') {
+      $tot_insured += ($row1['unityp'] * $qtty) / 10;
+    } elseif ($row1['insured'] == 1 && $type == 'ambulance') {
+      $tot_insured += $row1['unityp'] * $qtty;
+    } elseif ($row1['insured'] == 0) {
+      $tot_not_insured += $row1['unityp'] * $qtty;
+    } elseif ($type == 'TM') {
+      $tottm += $row1['unityp'] * $qtty;
+    }
+    if ($cat == 1 && $insu == 'MUSA' && $type == 'ambulance') {
+    } elseif ($cat !== 1 && $insu == 'MUSA' && $type == 'ambulance') {
+      $produc = "SELECT acts.act,orders.quantity,orders.unityp,orders.user,fullname FROM users,orders,acts WHERE orders.user=users.id AND orders.item=acts.act_id AND orders.item='$item' AND orders.client_id='$code' AND orders.date='$date' AND orders.status=0";
+      $retv = mysqli_query($con, $produc);
+      if (!$retv) {
+        die('Could not get data:' . mysqli_error($con));
+      }
+      while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+        $usr = $rw['fullname'];
+        echo '<div class="text-sm text-gray-700 mb-1">-TM Ambulance(' . $rw['quantity'] . 'x' . $rw['unityp'] . ')x10%=' . ($rw['quantity'] * $rw['unityp']) * 0.1 . ' <span class="text-blue-600 font-medium">(' . strtoupper($usr) . ')</span></div>';
+      }
+    } elseif ($insu !== 'MUSA' && $type == 'ambulance') {
+      $produc = "SELECT acts.act,orders.quantity,orders.unityp,orders.user,fullname FROM users,orders,acts WHERE orders.user=users.id AND orders.item=acts.act_id AND orders.item='$item' AND orders.client_id='$code' AND orders.date='$date' AND orders.status=0";
+      $retv = mysqli_query($con, $produc);
+      if (!$retv) {
+        die('Could not get data:' . mysqli_error($con));
+      }
+      while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+        $usr = $rw['fullname'];
+        echo '<div class="text-sm text-gray-700 mb-1">-' . $rw['act'] . '(' . $rw['quantity'] . 'x' . $rw['unityp'] . ')=' . $rw['quantity'] * $rw['unityp'] . ' <span class="text-blue-600 font-medium">(' . strtoupper($usr) . ')</span></div>';
+      }
+    }
 
-			if ($type == 'soins' || $type == 'consultation' || $type == 'laboratoire' || $type == 'hospitalisation') {
-				$produc = "SELECT acts.act,orders.quantity,orders.unityp,orders.user,fullname,orders.insured FROM users,orders,acts WHERE orders.user=users.id AND orders.item=acts.act_id AND orders.item='$item' AND orders.client_id='$code' AND orders.date='$date' AND orders.status=0";
-				$retv = mysqli_query($con, $produc);
-				if (!$retv) {
-					die('Could not get data:' . mysqli_error($con));
-				}
-				while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
-					if ($item == 10 || $item == 11 || $item == 12 || $item == 108 || $item == 109 || $item == 113 || $item == 114 || $item == 115 || $item == 110 || $item == 111 || $item == 112 || $item == 127 || $item == 125 || $item == 124 || $item == 126 || $item == 133 || $item == 130 || $item == 131 || $item == 132) {
-					} else {
-						$usr = $rw['fullname'];
-						if ($rw['insured'] == 0 && $insu == 'PRISONER')
-							act_item($rw, $usr);
-						elseif ($rw['insured'] == 0 && $insu == 'Save the Children')
-							act_item($rw, $usr);
-						elseif ($rw['insured'] == 0 && $insu == 'MUSA')
-							act_item($rw, $usr);
-						elseif ($insu == 'UR')
-							act_item($rw, $usr);
-						elseif ($insu == 'UBF')
-							act_item($rw, $usr);
-						elseif ($insu == 'GBV')
-							act_item($rw, $usr);
-						elseif ($insu == 'PRIVE')
-							act_item($rw, $usr);
-						elseif ($insu == 'RSSB')
-							act_item($rw, $usr);
-						elseif ($insu == 'MMI')
-							act_item($rw, $usr);
-					}
-				}
-			}
+    if ($type == 'soins' || $type == 'consultation' || $type == 'laboratoire' || $type == 'hospitalisation') {
+      $produc = "SELECT acts.act,orders.quantity,orders.unityp,orders.user,fullname,orders.insured FROM users,orders,acts WHERE orders.user=users.id AND orders.item=acts.act_id AND orders.item='$item' AND orders.client_id='$code' AND orders.date='$date' AND orders.status=0";
+      $retv = mysqli_query($con, $produc);
+      if (!$retv) {
+        die('Could not get data:' . mysqli_error($con));
+      }
+      while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+        if ($item == 10 || $item == 11 || $item == 12 || $item == 108 || $item == 109 || $item == 113 || $item == 114 || $item == 115 || $item == 110 || $item == 111 || $item == 112 || $item == 127 || $item == 125 || $item == 124 || $item == 126 || $item == 133 || $item == 130 || $item == 131 || $item == 132) {
+        } else {
+          $usr = $rw['fullname'];
+          if ($rw['insured'] == 0 && $insu == 'PRISONER')
+            act_item($rw, $usr);
+          elseif ($rw['insured'] == 0 && $insu == 'ALIGHT/UNHCR')
+            act_item($rw, $usr);
+          elseif ($rw['insured'] == 0 && $insu == 'MUSA')
+            act_item($rw, $usr);
+          elseif ($insu == 'UR')
+            act_item($rw, $usr);
+          elseif ($insu == 'UBF')
+            act_item($rw, $usr);
+          elseif ($insu == 'GBV')
+            act_item($rw, $usr);
+          elseif ($insu == 'PRIVE')
+            act_item($rw, $usr);
+          elseif ($insu == 'RSSB')
+            act_item($rw, $usr);
+          elseif ($insu == 'MMI')
+            act_item($rw, $usr);
+        }
+      }
+    }
 
-			if ($type == 'med') {
-				$produc = "SELECT products.description,orders.quantity,orders.unityp,orders.user,fullname,orders.insured FROM users,orders,products WHERE orders.user=users.id AND orders.item=products.prod_id AND orders.item='$item' AND orders.client_id='$code' AND orders.date='$date' AND orders.status=0";
-				$retv = mysqli_query($con, $produc);
-				if (!$retv) {
-					die('Could not get data:' . mysqli_error($con));
-				}
-				while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
-					$usr = $rw['fullname'];
-					if ($rw['insured'] == 0 && $insu == 'PRISONER')
-						med_item($rw, $usr);
-					elseif ($rw['insured'] == 0 && $insu == 'Save the Children')
-						med_item($rw, $usr);
-					elseif ($rw['insured'] == 0 && $insu == 'MUSA')
-						med_item($rw, $usr);
-					elseif ($insu == 'UR')
-						med_item($rw, $usr);
-					elseif ($insu == 'UBF')
-						med_item($rw, $usr);
-					elseif ($insu == 'GBV')
-						med_item($rw, $usr);
-					elseif ($insu == 'PRIVE')
-						med_item($rw, $usr);
-					elseif ($insu == 'RSSB')
-						med_item($rw, $usr);
-					elseif ($insu == 'MMI')
-						med_item($rw, $usr);
-				}
-			}
+    if ($type == 'med') {
+      $produc = "SELECT products.description,orders.quantity,orders.unityp,orders.user,fullname,orders.insured FROM users,orders,products WHERE orders.user=users.id AND orders.item=products.prod_id AND orders.item='$item' AND orders.client_id='$code' AND orders.date='$date' AND orders.status=0";
+      $retv = mysqli_query($con, $produc);
+      if (!$retv) {
+        die('Could not get data:' . mysqli_error($con));
+      }
+      while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+        $usr = $rw['fullname'];
+        if ($rw['insured'] == 0 && $insu == 'PRISONER')
+          med_item($rw, $usr);
+        elseif ($rw['insured'] == 0 && $insu == 'ALIGHT/UNHCR')
+          med_item($rw, $usr);
+        elseif ($rw['insured'] == 0 && $insu == 'MUSA')
+          med_item($rw, $usr);
+        elseif ($insu == 'UR')
+          med_item($rw, $usr);
+        elseif ($insu == 'UBF')
+          med_item($rw, $usr);
+        elseif ($insu == 'GBV')
+          med_item($rw, $usr);
+        elseif ($insu == 'PRIVE')
+          med_item($rw, $usr);
+        elseif ($insu == 'RSSB')
+          med_item($rw, $usr);
+        elseif ($insu == 'MMI')
+          med_item($rw, $usr);
+      }
+    }
 
-			if ($type == 'consommable') {
-				$produc = "SELECT consommables.name_consommable,orders.quantity,orders.unityp,orders.user,fullname,orders.insured FROM users,orders,consommables WHERE orders.user=users.id AND orders.item=consommables.id AND orders.item='$item' AND orders.client_id='$code' AND orders.date='$date' AND orders.status!=1 AND orders.order_id='$order' AND item NOT IN(288)";
-				$retv = mysqli_query($con, $produc);
-				if (!$retv) {
-					die('Could not get data:' . mysqli_error($con));
-				}
-				while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
-					$usr = $rw['fullname'];
-					if ($rw['insured'] == 0 && $insu == 'PRISONER')
-						conso_item($rw, $usr);
-					elseif ($rw['insured'] == 0 && $insu == 'Save the Children')
-						conso_item($rw, $usr);
-					elseif ($rw['insured'] == 0 && $insu == 'MUSA')
-						conso_item($rw, $usr);
-					elseif ($insu == 'UR')
-						conso_item($rw, $usr);
-					elseif ($insu == 'UBF')
-						conso_item($rw, $usr);
-					elseif ($insu == 'GBV')
-						conso_item($rw, $usr);
-					elseif ($insu == 'PRIVE')
-						conso_item($rw, $usr);
-					elseif ($insu == 'RSSB')
-						conso_item($rw, $usr);
-					elseif ($insu == 'MMI')
-						conso_item($rw, $usr);
-				}
-			}
-			if ($type == 'TM') {
-				$produc = "SELECT orders.item,orders.quantity,orders.unityp,orders.user,fullname FROM users,orders WHERE orders.user=users.id AND orders.type='TM' AND orders.item='$item' AND orders.client_id='$code' AND orders.date='$date' AND orders.status=0";
-				$retv = mysqli_query($con, $produc);
-				if (!$retv) {
-					die('Could not get data:' . mysqli_error($con));
-				}
-				while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
-					$usr = $rw['fullname'];
-					echo '<div class="text-sm text-gray-700 mb-1">-' . $rw['item'] . '(' . $rw['quantity'] . 'x' . $rw['unityp'] . ')=' . $rw['quantity'] * $rw['unityp'] . ' <span class="text-blue-600 font-medium">(' . strtoupper($usr) . ')</span></div>';
-				}
-			}
-		}
-		if ($insu == 'MUSA') {
-			$ticket = $tottm;
-			if ($cat == 1)
-				$due = $tot_not_insured;
-			else
-				$due = $tot_not_insured + $tot_insured;
-		} elseif ($insu == 'PRIVE') {
-			$due = $tot;
-		} elseif ($insu == 'RSSB') {
-			$due = $tot;
-		} elseif ($insu == 'MMI') {
-			$due = $tot;
-		} elseif ($insu == 'Save the Children') {
-			$due = $tot_not_insured;
-		} elseif ($insu == 'PRISONER') {
-			$due = $tot_not_insured;
-		} else {
-			$ticket = $tot_insured * ($cat / 100);
-			$due = $ticket + $tot_not_insured;
-		}
-	}
+    if ($type == 'consommable') {
+      $produc = "SELECT consommables.name_consommable,orders.quantity,orders.unityp,orders.user,fullname,orders.insured FROM users,orders,consommables WHERE orders.user=users.id AND orders.item=consommables.id AND orders.item='$item' AND orders.client_id='$code' AND orders.date='$date' AND orders.status!=1 AND orders.order_id='$order' AND item NOT IN(288)";
+      $retv = mysqli_query($con, $produc);
+      if (!$retv) {
+        die('Could not get data:' . mysqli_error($con));
+      }
+      while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+        $usr = $rw['fullname'];
+        if ($rw['insured'] == 0 && $insu == 'PRISONER')
+          conso_item($rw, $usr);
+        elseif ($rw['insured'] == 0 && $insu == 'ALIGHT/UNHCR')
+          conso_item($rw, $usr);
+        elseif ($rw['insured'] == 0 && $insu == 'MUSA')
+          conso_item($rw, $usr);
+        elseif ($insu == 'UR')
+          conso_item($rw, $usr);
+        elseif ($insu == 'UBF')
+          conso_item($rw, $usr);
+        elseif ($insu == 'GBV')
+          conso_item($rw, $usr);
+        elseif ($insu == 'PRIVE')
+          conso_item($rw, $usr);
+        elseif ($insu == 'RSSB')
+          conso_item($rw, $usr);
+        elseif ($insu == 'MMI')
+          conso_item($rw, $usr);
+      }
+    }
+    if ($type == 'TM') {
+      $produc = "SELECT orders.item,orders.quantity,orders.unityp,orders.user,fullname FROM users,orders WHERE orders.user=users.id AND orders.type='TM' AND orders.item='$item' AND orders.client_id='$code' AND orders.date='$date' AND orders.status=0";
+      $retv = mysqli_query($con, $produc);
+      if (!$retv) {
+        die('Could not get data:' . mysqli_error($con));
+      }
+      while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+        $usr = $rw['fullname'];
+        echo '<div class="text-sm text-gray-700 mb-1">-' . $rw['item'] . '(' . $rw['quantity'] . 'x' . $rw['unityp'] . ')=' . $rw['quantity'] * $rw['unityp'] . ' <span class="text-blue-600 font-medium">(' . strtoupper($usr) . ')</span></div>';
+      }
+    }
+  }
+  if ($insu == 'MUSA') {
+    $ticket = $tottm;
+    if ($cat == 1)
+      $due = $tot_not_insured;
+    else
+      $due = $tot_not_insured + $tot_insured;
+  } elseif ($insu == 'PRIVE') {
+    $due = $tot;
+  } elseif ($insu == 'RSSB') {
+    $due = $tot;
+  } elseif ($insu == 'MMI') {
+    $due = $tot;
+  } elseif ($insu == 'ALIGHT/UNHCR') {
+    $due = $tot_not_insured;
+  } elseif ($insu == 'PRISONER') {
+    $due = $tot_not_insured;
+  } else {
+    $ticket = $tot_insured * ($cat / 100);
+    $due = $ticket + $tot_not_insured;
+  }
+}
 
-	function conso_item($rw, $usr)
-	{
-		echo '<div class="text-sm text-gray-700 mb-1">-' . $rw['name_consommable'] . '(' . $rw['quantity'] . 'x' . $rw['unityp'] . ')=' . $rw['quantity'] * $rw['unityp'] . ' <span class="text-blue-600 font-medium">(' . strtoupper($usr) . ')</span></div>';
-	}
+function conso_item($rw, $usr)
+{
+  echo '<div class="text-sm text-gray-700 mb-1">-' . $rw['name_consommable'] . '(' . $rw['quantity'] . 'x' . $rw['unityp'] . ')=' . $rw['quantity'] * $rw['unityp'] . ' <span class="text-blue-600 font-medium">(' . strtoupper($usr) . ')</span></div>';
+}
 
-	function med_item($rw, $usr)
-	{
-		echo '<div class="text-sm text-gray-700 mb-1">-' . $rw['description'] . '(' . $rw['quantity'] . 'x' . $rw['unityp'] . ')=' . $rw['quantity'] * $rw['unityp'] . ' <span class="text-blue-600 font-medium">(' . strtoupper($usr) . ')</span></div>';
-	}
+function med_item($rw, $usr)
+{
+  echo '<div class="text-sm text-gray-700 mb-1">-' . $rw['description'] . '(' . $rw['quantity'] . 'x' . $rw['unityp'] . ')=' . $rw['quantity'] * $rw['unityp'] . ' <span class="text-blue-600 font-medium">(' . strtoupper($usr) . ')</span></div>';
+}
 
-	function act_item($rw, $usr)
-	{
-		echo '<div class="text-sm text-gray-700 mb-1">-' . $rw['act'] . '(' . $rw['quantity'] . 'x' . $rw['unityp'] . ')=' . $rw['quantity'] * $rw['unityp'] . ' <span class="text-blue-600 font-medium">(' . strtoupper($usr) . ')</span></div>';
-	}
-	?>
+function act_item($rw, $usr)
+{
+  echo '<div class="text-sm text-gray-700 mb-1">-' . $rw['act'] . '(' . $rw['quantity'] . 'x' . $rw['unityp'] . ')=' . $rw['quantity'] * $rw['unityp'] . ' <span class="text-blue-600 font-medium">(' . strtoupper($usr) . ')</span></div>';
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <?php include('../fragments/head.php'); ?>
 </head>
+
 <body class="bg-gray-50">
   <div class="flex min-h-screen">
     <?php include('../fragments/sidebar.php'); ?>
-    
+
     <div class="flex-1 flex flex-col">
       <?php include('../fragments/navbar.php'); ?>
-      
+
       <main class="flex-1 p-6">
         <div class="max-w-7xl mx-auto">
           <!-- Page Header -->
@@ -240,21 +242,19 @@
               </div>
               <h3 class="ml-3 text-lg font-semibold text-gray-900">Filter by Date</h3>
             </div>
-            
+
             <form action="analysis1x.php" method="post" class="flex items-center space-x-4">
               <div class="flex items-center space-x-3">
                 <label for="p1" class="text-sm font-medium text-gray-700">Date:</label>
-                <input 
-                  type="date" 
-                  name="p1" 
+                <input
+                  type="date"
+                  name="p1"
                   id="p1"
-                  value="<?php echo date('Y-m-d') ?>" 
-                  class="px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                >
-                <button 
-                  type="submit" 
-                  class="px-6 py-2 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
-                >
+                  value="<?php echo date('Y-m-d') ?>"
+                  class="px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <button
+                  type="submit"
+                  class="px-6 py-2 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors">
                   Apply Filter
                 </button>
               </div>
@@ -267,12 +267,11 @@
               <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
               </svg>
-              <input 
-                type="text" 
+              <input
+                type="text"
                 id="searchInput"
-                placeholder="Search by client code, beneficiary, or insurance..." 
-                class="flex-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              >
+                placeholder="Search by client code, beneficiary, or insurance..."
+                class="flex-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
             </div>
           </div>
 
@@ -334,27 +333,35 @@
                     $date = $rowanaly['date'];
                     $cat = $rowanaly['categorie'];
                     $i++;
-                    
+
                     $row_class = ($i % 2 == 0) ? 'bg-gray-50' : 'bg-white';
                     echo '<tr class="' . $row_class . ' hover:bg-blue-50 transition-colors">';
                     echo '<td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">' . $i . '</td>';
                     echo '<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-mono">' . $rowanaly['client_id'] . '</td>';
                     echo '<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">' . $rowanaly['beneficiary'] . '</td>';
-                    
+
                     // Insurance with color coding
                     $insurance_color = 'bg-gray-100 text-gray-800';
-                    switch($rowanaly['insurance']) {
-                      case 'MUSA': $insurance_color = 'bg-blue-100 text-blue-800'; break;
-                      case 'PRIVE': $insurance_color = 'bg-green-100 text-green-800'; break;
-                      case 'RSSB': $insurance_color = 'bg-purple-100 text-purple-800'; break;
-                      case 'MMI': $insurance_color = 'bg-orange-100 text-orange-800'; break;
+                    switch ($rowanaly['insurance']) {
+                      case 'MUSA':
+                        $insurance_color = 'bg-blue-100 text-blue-800';
+                        break;
+                      case 'PRIVE':
+                        $insurance_color = 'bg-green-100 text-green-800';
+                        break;
+                      case 'RSSB':
+                        $insurance_color = 'bg-purple-100 text-purple-800';
+                        break;
+                      case 'MMI':
+                        $insurance_color = 'bg-orange-100 text-orange-800';
+                        break;
                     }
                     echo '<td class="px-6 py-4 whitespace-nowrap"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ' . $insurance_color . '">' . $rowanaly['insurance'] . '</span></td>';
-                    
-                    echo '<td class="px-6 py-4 text-sm text-gray-900 max-w-xs">'; 
+
+                    echo '<td class="px-6 py-4 text-sm text-gray-900 max-w-xs">';
                     gaby($insu, $code, $date, $cat);
                     echo '</td>';
-                    
+
                     // Amount with proper formatting
                     $amount = round($due, 1);
                     $amount_color = $amount > 0 ? 'text-red-600 font-semibold' : 'text-green-600';
@@ -375,7 +382,7 @@
                         </form>
                       </td>';
                     }
-                    
+
                     $tdue += $due;
                     echo '</tr>';
                   }
@@ -400,18 +407,18 @@
 
             <!-- Summary Footer -->
             <?php if ($tdue >= 1): ?>
-            <div class="px-6 py-4 border-t border-gray-200 bg-red-50">
-              <div class="flex items-center justify-center">
-                <div class="flex items-center space-x-2">
-                  <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                  </svg>
-                  <h4 class="text-xl font-bold text-red-700">
-                    TOTAL LOSSES: <span class="text-2xl"><?php echo number_format($tdue, 1); ?> FRW</span>
-                  </h4>
+              <div class="px-6 py-4 border-t border-gray-200 bg-red-50">
+                <div class="flex items-center justify-center">
+                  <div class="flex items-center space-x-2">
+                    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <h4 class="text-xl font-bold text-red-700">
+                      TOTAL LOSSES: <span class="text-2xl"><?php echo number_format($tdue, 1); ?> FRW</span>
+                    </h4>
+                  </div>
                 </div>
               </div>
-            </div>
             <?php endif; ?>
           </div>
         </div>
@@ -424,8 +431,8 @@
   <script type="text/javascript" src="js/bootstrap.js"></script>
   <script type="text/javascript" src="lib/search.js"></script>
   <script>
-    $(document).ready(function () {
-      $('#brand').change(function () {
+    $(document).ready(function() {
+      $('#brand').change(function() {
         var brand_id = $(this).val();
         $.ajax({
           url: "../../load_data.php",
@@ -433,7 +440,7 @@
           data: {
             brand_id: brand_id
           },
-          success: function (data) {
+          success: function(data) {
             $('#show_product').html(data);
           }
         });
@@ -441,4 +448,5 @@
     });
   </script>
 </body>
+
 </html>
