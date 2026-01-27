@@ -1,5 +1,7 @@
 <?php
-error_reporting(E_ERROR | E_PARSE);
+// error_reporting(E_ALL);
+// ini_set('display_errors', 1);
+
 session_start();
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
@@ -394,8 +396,34 @@ $date = $_GET['date'];
           '</td>';
           if ($color == 'white') {
             echo '<td>';
-            
-            $medd = "SELECT DISTINCT plaintes.plainte FROM evaluations_old, plaintes WHERE evaluations_old.indicator_id=9 AND evaluations_old.value=plaintes.id AND evaluations_old.date='$datex' AND evaluations_old.client_id='$client' AND evaluations_old.date BETWEEN $p1 AND $p2 ORDER BY plaintes.plainte DESC'";
+
+            $medd = "SELECT DISTINCT
+              COALESCE(p1.plainte, p2.plainte, p3.plainte) AS plainte
+            FROM clientts ct
+
+            LEFT JOIN evaluations_old eo
+              ON ct.client_id = eo.client_id
+              AND eo.indicator_id = 9
+              AND eo.date = '$datex'
+
+            LEFT JOIN plaintes p1 
+              ON eo.value = p1.id
+
+            LEFT JOIN cpns_2 cpn
+              ON cpn.client_id = ct.client_id
+              AND cpn.vitael_id = 9
+            LEFT JOIN plaintes p2 
+              ON cpn.value = p2.id
+
+            LEFT JOIN vital_sign vs
+              ON vs.patient_id = ct.client_id
+              AND vs.vital_id = 9
+            LEFT JOIN plaintes p3 
+              ON vs.value = p3.id
+
+            WHERE ct.client_id = '$client'
+            AND ct.date BETWEEN '$p1' AND '$p2'
+            ORDER BY plainte DESC;";
             $retvalp = mysqli_query($link, $medd);
             if (!$retvalp) {
               die('Could not get data5: ' . mysqli_error($link));
@@ -410,19 +438,52 @@ $date = $_GET['date'];
             echo '</td>';
           }
           echo '<td width="75">';
-          
-          $medd = "SELECT DISTINCT plaintes.plainte FROM evaluations_old, plaintes WHERE evaluations_old.indicator_id=9 AND evaluations_old.value=plaintes.id AND evaluations_old.date='$datex' AND evaluations_old.client_id='$client' AND evaluations_old.date BETWEEN '$p1' AND '$p2' ORDER BY plaintes.plainte DESC";
+
+          $medd = "SELECT DISTINCT
+            COALESCE(p1.plainte, p2.plainte, p3.plainte) AS plainte
+          FROM clientts ct
+
+          LEFT JOIN evaluations_old eo
+            ON ct.client_id = eo.client_id
+            AND eo.indicator_id = 9
+            AND eo.date = '$datex'
+
+          LEFT JOIN plaintes p1 
+            ON eo.value = p1.id
+
+          LEFT JOIN cpns_2 cpn
+            ON cpn.client_id = ct.client_id
+            AND cpn.vitael_id = 9
+          LEFT JOIN plaintes p2 
+            ON cpn.value = p2.id
+
+          LEFT JOIN vital_sign vs
+            ON vs.patient_id = ct.client_id
+            AND vs.vital_id = 9
+          LEFT JOIN plaintes p3 
+            ON vs.value = p3.id
+
+          WHERE ct.client_id = '$client'
+          AND ct.date BETWEEN '$p1' AND '$p2'
+          ORDER BY plainte DESC;
+          ";
+
           $retvalp = mysqli_query($link, $medd);
+
           if (!$retvalp) {
-            die('Could not get data5: ' . mysqli_error($link));
+            die('Could not get data: ' . mysqli_error($link));
           }
+
           if (mysqli_num_rows($retvalp) > 0) {
-            while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
-              echo ' - ' . $defrowpr['plainte'] . '<br>';
+            while ($row = mysqli_fetch_assoc($retvalp)) {
+              if (!empty($row['plainte'])) {
+                echo ' - ' . $row['plainte'] . '<br>';
+              }
             }
           } else {
             echo '<span style="background-color:#f80;">NO MUAC</span>';
           }
+
           echo '</td>';
 
           echo '<td width="75">';
@@ -487,33 +548,33 @@ $date = $_GET['date'];
             echo '<div style=" border-bottom:1px solid #000;"><b>&nbsp;- ' . $row['act'] . '</b>';
 
             $pos = "SELECT pos_neg_result, comment, client_id, date FROM lab_results WHERE exam_id='$itm' AND client_id=$clts";
-              $retval1 = mysqli_query($link, $pos);
+            $retval1 = mysqli_query($link, $pos);
 
-              if (!$retval1) {
-                die('Could not get data: ' . mysqli_error($link));
+            if (!$retval1) {
+              die('Could not get data: ' . mysqli_error($link));
+            }
+
+            $found = false; // Add this flag
+
+            while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
+              $azm = $rowp['pos_neg_result'];
+              $azc = $rowp['comment'];
+              $clt = $rowp['client_id'];
+              $found = true;
+
+              if ($azm == 1 && $clt == $clts) {
+                echo '<b>(<font color="red">Positive</font>)</b></div><br>';
+              } elseif ($azm == 3 && $clt == $clts) {
+                echo '<b>(<font color="green">Negative</font>)</b></div><br>';
+              } elseif ($azc != '' && $clt == $clts) {
+                echo '<b>(<font color="blue">' . $azc . '</font>)</b></div><br>';
               }
+            }
 
-              $found = false; // Add this flag
-
-              while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
-                $azm = $rowp['pos_neg_result'];
-                $azc = $rowp['comment'];
-                $clt = $rowp['client_id'];
-                $found = true;
-
-                if ($azm == 1 && $clt == $clts) {
-                  echo '<b>(<font color="red">Positive</font>)</b></div><br>';
-                } elseif ($azm == 3 && $clt == $clts) {
-                  echo '<b>(<font color="green">Negative</font>)</b></div><br>';
-                } elseif ($azc != '' && $clt == $clts) {
-                  echo '<b>(<font color="blue">' . $azc . '</font>)</b></div><br>';
-                }
-              }
-
-              if (!$found) {
-                // No rows were returned
-                echo '<b>(<font color="red">No results</font>)</b>';
-              }
+            if (!$found) {
+              // No rows were returned
+              echo '<b>(<font color="red">No results</font>)</b>';
+            }
 
 
             // echo'<br>';			 				  
