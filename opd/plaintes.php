@@ -6,7 +6,7 @@ $service   = $_GET["service"] ?? null;
 $date      = $_GET["date"] ?? date('Y-m-d');
 $user_id   = $_SESSION["user_id"] ?? null;
 
-$API = "/hie/medisoft/app/api/plaintes/plaintes_api.php";
+$API = "/hie/rhie-medisoft/app/api/plaintes/plaintes_api.php";
 
 /* ---- Load initial saved items with CURL ---- */
 $initial_url = $API . "?mode=initial&client_id={$client_id}&date={$date}";
