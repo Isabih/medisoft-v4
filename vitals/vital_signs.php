@@ -71,7 +71,7 @@ include __DIR__ . '/../link_base_url.php';
           <fieldset id="vitalFields" disabled>
 
             <div class="row mb-3">
-              <div class="col-md-6">
+              <div class="col-md-4">
                 <label class="form-label">Vital Name</label>
                 <select id="vital_name" class="form-control" required>
                   <option value="">-- Select --</option>
@@ -82,9 +82,13 @@ include __DIR__ . '/../link_base_url.php';
                 </select>
               </div>
 
-              <div class="col-md-6">
+              <div class="col-md-4">
                 <label class="form-label">Vital Value</label>
                 <input type="text" id="vital_value" class="form-control" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Explanation</label>
+                <input type="text" id="explanation" class="form-control">
               </div>
             </div>
 
@@ -206,6 +210,7 @@ include __DIR__ . '/../link_base_url.php';
         patient_id: patient_id.value,
         vital_name: vital_name.value,
         vital_value: vital_value.value,
+        explanation: explanation.value,
         measurement_time: measurement_time.value.replace("T", " "),
         beneficiary: beneficiary.value,
         status: status.value
