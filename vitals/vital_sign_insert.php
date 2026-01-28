@@ -49,17 +49,17 @@ foreach ($required as $field) {
 }
 
 /* =========================================================
-   VALID STATUS (TEXT ONLY)
+   STATUS (REQUIRED, NO RESTRICTION)
 ========================================================= */
-$allowedStatus = ['Normal', 'Needs Attention'];
-if (!in_array($data['status'], $allowedStatus, true)) {
+if (!isset($data['status']) || trim($data['status']) === '') {
   http_response_code(400);
   echo json_encode([
     "status" => "error",
-    "message" => "Invalid status value"
+    "message" => "status is required"
   ]);
   exit;
 }
+
 
 /* =========================================================
    DB CONNECTION (ONLINE)
