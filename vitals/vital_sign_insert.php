@@ -22,7 +22,7 @@ if (
 $data = json_decode(file_get_contents("php://input"), true);
 
 /* ---------------- VALIDATION ---------------- */
-$required = ['patient_id', 'vital_name', 'vital_value', 'measurement_time'];
+$required = ['ms_patient_id', 'vital_name', 'vital_value', 'measurement_time'];
 
 foreach ($required as $field) {
   if (!isset($data[$field]) || $data[$field] === '') {
