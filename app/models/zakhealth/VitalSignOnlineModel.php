@@ -9,7 +9,7 @@ class VitalSignOnlineModel
 
   public function __construct()
   {
-    $this->db = (new Database())->connect();
+    $this->db = (new OnlineDatabase())->connect();
   }
 
   public function getByPatientId($patientId)
