@@ -4,20 +4,24 @@
 // ini_set('display_startup_errors', 1);  250210-0022-1579
 error_reporting(0 | 1);
 // require_once 'vendor/autoload.php';
-define("DB_HOST", "104.251.216.154"); // set database host 
-define("DB_USER", "root"); // set database user
+// define("DB_HOST", "104.251.216.154"); // set database host 
+// define("DB_USER", "root"); // set database user
+// define("DB_PASS", "raymond1"); // set database password
+// define("DB_NAME", "rhie_medisoft_db"); // set database name
+define("DB_HOST", "192.168.8.123"); // set database host 
+define("DB_USER", "reception1"); // set database user
 define("DB_PASS", "raymond1"); // set database password
-define("DB_NAME", "rhie_medisoft_db"); // set database name
+define("DB_NAME", "kibungo_435_new"); // set database name
 $link = mysqli_connect(DB_HOST, DB_USER, DB_PASS) or die("Couldn't make connection.");
 $db = mysqli_select_db($link, DB_NAME) or die("Couldn't select database");
 date_default_timezone_set('Africa/Kigali');
 
 class DBController
 {
-  private $host = "104.251.216.154";
-  private $user = "root";
+  private $host = "192.168.8.123";
+  private $user = "reception1";
   private $password = "raymond1";
-  private $database = "rhie_medisoft_db";
+  private $database = "kibungo_435_new";
   private $conn;
 
   function __construct()
@@ -51,9 +55,9 @@ class DBController
 
 class Databasee
 {
-  private $host = "104.251.216.154"; // Change if necessary
-  private $db_name = "rhie_medisoft_db"; // Set your database name
-  private $username = "root"; // Set your DB username
+  private $host = "192.168.8.123"; // Change if necessary
+  private $db_name = "kibungo_435_new"; // Set your database name
+  private $username = "reception1"; // Set your DB username
   private $password = "raymond1"; // Set your DB password
   public $link;
 
@@ -79,7 +83,7 @@ class DBConnection
   public static function connect()
   {
     if (self::$conn === null) {
-      self::$conn = new mysqli("104.251.216.154", "root", "raymond1", "rhie_medisoft_db");
+      self::$conn = new mysqli("192.168.8.123", "reception1", "raymond1", "kibungo_435_new");
 
       if (self::$conn->connect_error) {
         die("Connection failed: " . self::$conn->connect_error);
@@ -91,9 +95,9 @@ class DBConnection
 
 class Database
 {
-  private $host = "104.251.216.154";
-  private $db_name = "rhie_medisoft_db";
-  private $username = "root";
+  private $host = "192.168.8.123";
+  private $db_name = "kibungo_435_new";
+  private $username = "reception1";
   private $password = "raymond1";
   public $conn;
 
@@ -116,9 +120,9 @@ class Database
 
 class OnlineDatabase
 {
-  private $host = "104.251.216.154";
-  private $db_name = "rhie_medisoft_db";
-  private $username = "root";
+  private $host = "192.168.8.123";
+  private $db_name = "kibungo_435_new";
+  private $username = "reception1";
   private $password = "raymond1";
 
   public function connect(): PDO
