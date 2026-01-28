@@ -4,9 +4,18 @@
 // Include auth & header
 include("config/checkAuth.php");
 checkAuthorization([
-    "admin","doctor","manager","titulaire","pharmacist",
-    "laboratin","dentist","midwife","nurse","babyl",
-    "verification","accountant"
+    "admin",
+    "doctor",
+    "manager",
+    "titulaire",
+    "pharmacist",
+    "laboratin",
+    "dentist",
+    "midwife",
+    "nurse",
+    "babyl",
+    "verification",
+    "accountant"
 ]);
 
 header("Content-Type: text/html; charset=utf-8");
@@ -23,7 +32,7 @@ include("includes/header.php");
 
 <main class="mx-auto max-w-5xl p-6">
     <h1 class="text-2xl font-bold mb-4">
-        Save the Children Voucher Report &mdash; <?= htmlspecialchars($period, ENT_QUOTES, 'UTF-8') ?>
+        ALIGHT/UNHCR Voucher Report &mdash; <?= htmlspecialchars($period, ENT_QUOTES, 'UTF-8') ?>
     </h1>
 
     <div class="mb-4">
@@ -31,8 +40,7 @@ include("includes/header.php");
             id="searchInput"
             type="text"
             placeholder="Search…"
-            class="w-full border rounded px-3 py-2 text-sm"
-        />
+            class="w-full border rounded px-3 py-2 text-sm" />
     </div>
 
     <div class="overflow-x-auto">
@@ -40,8 +48,7 @@ include("includes/header.php");
             class="min-w-full text-sm border-collapse"
             border="1"
             cellspacing="0"
-            cellpadding="4"
-        >
+            cellpadding="4">
             <thead class="bg-gray-100">
                 <tr>
                     <th>No</th>
@@ -71,26 +78,26 @@ include("includes/header.php");
 </main>
 
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-    const period = <?= json_encode($period) ?>;
-    const tableBody = document.getElementById('tableBody');
-    const searchInput = document.getElementById('searchInput');
+    document.addEventListener('DOMContentLoaded', () => {
+        const period = <?= json_encode($period) ?>;
+        const tableBody = document.getElementById('tableBody');
+        const searchInput = document.getElementById('searchInput');
 
-    // Fetch data
-    fetch(`api/invoices/savechildren/getReport.php?period=${encodeURIComponent(period)}`)
-        .then(r => r.json())
-        .then(json => {
-            if (json.status !== 'success') {
-                tableBody.innerHTML = `
+        // Fetch data
+        fetch(`api/invoices/savechildren/getReport.php?period=${encodeURIComponent(period)}`)
+            .then(r => r.json())
+            .then(json => {
+                if (json.status !== 'success') {
+                    tableBody.innerHTML = `
                     <tr>
                         <td colspan="17" class="text-center text-red-600">
                             Error: ${json.data}
                         </td>
                     </tr>`;
-                return;
-            }
-            const rows = json.data;
-            tableBody.innerHTML = rows.map(r => `
+                    return;
+                }
+                const rows = json.data;
+                tableBody.innerHTML = rows.map(r => `
                 <tr class="hover:bg-gray-50">
                     <td>${r.no}</td>
                     <td>${r.client_id}</td>
@@ -111,26 +118,26 @@ document.addEventListener('DOMContentLoaded', () => {
                     <td>${r.total_amount}</td>
                 </tr>
             `).join('');
-        })
-        .catch(err => {
-            tableBody.innerHTML = `
+            })
+            .catch(err => {
+                tableBody.innerHTML = `
                 <tr>
                     <td colspan="17" class="text-center text-red-600">
                         Network error: ${err.message}
                     </td>
                 </tr>`;
-        });
+            });
 
-    // Client-side filter
-    searchInput.addEventListener('input', () => {
-        const term = searchInput.value.toLowerCase();
-        document.querySelectorAll('#tableBody tr').forEach(tr => {
-            tr.style.display = Array.from(tr.cells).some(td =>
-                td.textContent.toLowerCase().includes(term)
-            ) ? '' : 'none';
+        // Client-side filter
+        searchInput.addEventListener('input', () => {
+            const term = searchInput.value.toLowerCase();
+            document.querySelectorAll('#tableBody tr').forEach(tr => {
+                tr.style.display = Array.from(tr.cells).some(td =>
+                    td.textContent.toLowerCase().includes(term)
+                ) ? '' : 'none';
+            });
         });
     });
-});
 </script>
 
 <?php include("includes/footer.php"); ?>

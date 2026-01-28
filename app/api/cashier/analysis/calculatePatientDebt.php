@@ -167,7 +167,7 @@ class PatientDebtService
             $due = ($category == 1) ? $totNotInsured : ($totNotInsured + $totInsured);
         } elseif (in_array($insurance, ["PRIVE", "RSSB", "MMI"], true)) {
             $due = $tot;
-        } elseif (in_array($insurance, ["Save the Children", "PRISONER", "UR", "UBF", "GBV", "INDIGENT"], true)) {
+        } elseif (in_array($insurance, ["ALIGHT/UNHCR", "PRISONER", "UR", "UBF", "GBV", "INDIGENT"], true)) {
             $due = $totNotInsured;
         } else {
             $ticket = $totInsured * ($category / 100);

@@ -64,6 +64,12 @@ class OrdersAPI
     if ($result['status'] === 'success') {
       http_response_code(201);
       echo json_encode(["message" => "Order created", "order_id" => $result['order_id']]);
+    } else if ($result['status'] === 'updated') {
+      http_response_code(200);
+      echo json_encode(["message" => "Order Updated", "message" => $result['message']]);
+    } else if ($result['status'] === 'restored') {
+      http_response_code(200);
+      echo json_encode(["message" => "Order Restored", "message" => $result['message']]);
     } else {
       http_response_code(500);
       echo json_encode(["message" => "Error inserting order", "error" => $result['message']]);
@@ -89,6 +95,12 @@ class OrdersAPI
     if ($result) {
       http_response_code(200);
       echo json_encode(["status" => "success", "message" => "Exam updated successfully"]);
+    } else if ($result['status'] === 'updated') {
+      http_response_code(200);
+      echo json_encode(["message" => "Order Updated", "message" => $result['message']]);
+    } else if ($result['status'] === 'restored') {
+      http_response_code(200);
+      echo json_encode(["message" => "Order Restored", "message" => $result['message']]);
     } else {
       http_response_code(500);
       echo json_encode(["status" => "error", "message" => "Failed to update exam"]);

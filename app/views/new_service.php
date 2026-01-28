@@ -90,23 +90,23 @@ $(document).ready(function() {
                         });
 
                         rows += `
-                                <tr>
-                                    <td>${index + 1}</td>
-                                    <td>${client.client_id}</td>
-                                    <td>${client.beneficiary}</td>
-                                    <td>${client.upid}</td>
-                                    <td>${client.service}</td>
-                                    <td>${servedAt}</td>
-                                    <td>${badge}</td>
-                                    <td>
-                                     
-                                        <select class='form-control service-select'>${serviceOptions}</select>
-                                        <input type='hidden' class='visit-date' value='${date}'>
-                                    </td>
-                                    <td>
-                                        <a href='#' class='btn btn-sm btn-warning update-service-btn' data-id='${client.client_id}'>Update</a>
-                                    </td>
-                                </tr>`;
+								<tr>
+										<td>${index + 1}</td>
+										<td>${client.client_id}</td>
+										<td>${client.beneficiary}</td>
+										<td>${client.upid}</td>
+										<td>${client.service}</td>
+										<td>${client.token_time}</td>
+										<td>${badge}</td>
+										<td>
+											
+												<select class='form-control service-select'>${serviceOptions}</select>
+												<input type='hidden' class='visit-date' value='${date}'>
+										</td>
+										<td>
+												<a href='#' class='btn btn-sm btn-warning update-service-btn' data-id='${client.client_id}'>Update</a>
+										</td>
+								</tr>`;
                     });
                 } else {
                     rows =
@@ -163,20 +163,24 @@ $(document).ready(function() {
             },
             success: function(response) {
                 console.log("Server response:",
-                    response); // For debugging the response structure
+                response); // Object with keys: status, visit, token
                 try {
-                    // No need to parse the response again since it's already parsed by jQuery
-                    if (response.status === "success" || response.status === "exists") {
+                    if (["success", "exists", "updated"].includes(response.status)) {
+                        // Use the returned visit or token if needed
+                        console.log("Visit code:", response.visit, "Token:", response
+                        .token);
+
                         window.location.href =
                             `detail/details.php?client_id=${client_id}&service=${service_id}&date=${date}`;
                     } else {
-                        alert("Update failed: " + response.message);
+                        alert("Update failed: " + (response.message || "Unknown error"));
                     }
                 } catch (err) {
                     console.error("Error processing response:", err);
                     alert("Server response could not be processed.");
                 }
             },
+
             error: function() {
                 alert("Failed to update service.");
             }

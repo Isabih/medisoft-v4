@@ -5,7 +5,7 @@ require __DIR__ . '/php/insert_upids.php';
 
 <head>
 	<meta charset="utf-8">
-	<title>.::Save the Children::.</title>
+	<title>.::ALIGHT/UNHCR::.</title>
 	<link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
 	<script src="../bootstrap/js/jquery.min.js"></script>
 	<script src="../bootstrap/js/bootstrap.min.js"></script>
@@ -48,7 +48,7 @@ require __DIR__ . '/php/insert_upids.php';
 			<!-- header section -->
 			<?php
 			require "../php/header.php";
-			createHeaderInsurances('home', 'Save the Children', '');
+			createHeaderInsurances('home', 'ALIGHT/UNHCR', '');
 			require "manage_insurance.php";
 			?>
 			<!-- header section end -->
@@ -62,7 +62,7 @@ require __DIR__ . '/php/insert_upids.php';
 				</div>
 				<div class="col-12">
 					<input type="hidden" name="categorie" value="100">
-					<input type="hidden" name="insurance" value="Save the Children" />
+					<input type="hidden" name="insurance" value="ALIGHT/UNHCR" />
 					<button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
 				</div>
 			</form>

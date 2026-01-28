@@ -76,7 +76,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 			let password = event.target.pswd.value;
 			// let loginBtn = getElementById('login_btn');    
 			var xhttp = new XMLHttpRequest();
-			xhttp.onreadystatechange = function () {
+			xhttp.onreadystatechange = function() {
 				if (xhttp.readyState = 4 && xhttp.status == 200) {
 					console.log(xhttp.responseText);
 				}
@@ -216,7 +216,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 										insuranceForm('EDEN CARE', 'insurances/eden.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
 										echo '</div>';
 										echo '<div class="d-flex">';
-										insuranceForm('Save the Children', 'insurances/children.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
+										insuranceForm('ALIGHT/UNHCR', 'insurances/children.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
 										echo '</div>';
 									}
 									?>
@@ -409,13 +409,13 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 	<?php
 	function insuranceForm($btname, $action, $upid, $documentType, $documentNumber, $name, $sex, $dob, $place)
 	{
-		?>
+	?>
 		<form method="POST" action="<?= $action ?>" id="insuranceForm" class="m-1" target="_parent">
 			<input class="form-control m-1" type="hidden" name="insuranceOption" id="insuranceDropdown"
 				value="<?= $action ?>">
 			<input class="form-control m-1" type="hidden" name="upid_rhie" value="<?= $upid ?>">
 			<?php // if ($documentType == 'TEMPID'): 
-				?>
+			?>
 			<!-- <input class="form-control m-1" type="text" name="name_rhie" value="" placeholder="BENEFICIARY NAME" required>
 				<select class="form-control m-1" name="sex_rhie" id="sex_rhie" required>
 					<option value="">-- Select Sex --</option>
@@ -425,20 +425,20 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 				<input class="form-control m-1" type="date" name="dob_rhie" value="" placeholder="Date of birth" required>
 				<input class="form-control m-1" type="hidden" name="code" value="<?= $_POST['code'] ?>"> -->
 			<?php //else: 
-				?>
+			?>
 			<input class="form-control m-1" type="hidden" name="code" value="<?= $_POST['code'] ?>">
 			<input class="form-control m-1" type="hidden" name="date" value="<?= $_POST['date'] ?>">
 			<input class="form-control m-1" type="hidden" name="name_rhie" value="<?= $name ?>">
 			<input class="form-control m-1" type="hidden" name="sex_rhie" value="<?= $sex ?>">
 			<input class="form-control m-1" type="hidden" name="dob_rhie" value="<?= $dob ?>">
 			<?php //endif 
-				?>
+			?>
 			<input class="form-control m-1" type="hidden" name="id_rhie" value="<?= $documentNumber ?>">
 			<input class="form-control m-1" type="hidden" name="doc_type_rhie" value="<?= $documentType ?>">
 			<input class="form-control m-1" type="hidden" name="place_rhie" value="<?= $place ?>">
 			<button type="submit" class="btn btn-primary"><?= $btname ?></button>
 		</form>
-		<?php
+	<?php
 	}
 	?>
 
@@ -446,7 +446,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 		const insuranceForm = document.getElementById('insuranceForm');
 		const insuranceDropdown = document.getElementById('insuranceDropdown');
 
-		document.getElementById('insuranceForm').addEventListener('submit', function (e) {
+		document.getElementById('insuranceForm').addEventListener('submit', function(e) {
 			e.preventDefault();
 			const selectedLink = document.getElementById('insuranceDropdown').value;
 			if (selectedLink) {
@@ -463,7 +463,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 	<script>
 		const searchInput = document.getElementById('searchInput');
 		const tableBody = document.getElementById('tableBody');
-		searchInput.addEventListener('input', function () {
+		searchInput.addEventListener('input', function() {
 			const searchValue = this.value.toLowerCase();
 
 			// Loop through each row in the table body

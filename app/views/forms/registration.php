@@ -22,12 +22,12 @@ require __DIR__ . '/../register/manage_adress.php';
               <option>prive</option>
               <option>sanlam</option>
               <option>radiant</option>
-              <option>edn</option>
+              <option>eden care</option>
               <option>ubf</option>
-              <option>ur</option>
+              <option>MIS.UR</option>
               <option>prime</option>
               <option>indigent</option>
-              <option>save the children</option>
+              <option>ALIGHT/UNHCR</option>
               <option>prisoner</option>
             </select>
             <div class="invalid-feedback">Insurance is required.</div>
@@ -244,7 +244,7 @@ require __DIR__ . '/../register/manage_adress.php';
           <!-- ================= RSSB ================= -->
           <div class="col-md-4 rssb-only d-none">
             <label class="form-label">Departement</label>
-            <input type="text" id="departement" name="departement" class="form-control border border-secondary controlled" required disabled>
+            <input type="text" id="departement" name="departement" class="form-control border border-secondary controlled" disabled>
           </div>
 
           <!-- ================= MARITAL ================= -->

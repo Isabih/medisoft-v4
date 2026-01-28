@@ -173,10 +173,41 @@
                     $agedate = $row2['age'];
                     $sex = $row2['sex'];
                     $chef = $row2['chef'];
-                    $district = $row2['district'];
-                    $sector = $row2['section'];
-                    $cellule = $row2['cellule'];
-                    // $village=$row2['village'];
+                   // Get actual names from IDs
+$district_id = intval($row2['district']);
+$sector_id   = intval($row2['section']);
+$cell_id     = intval($row2['cellule']);
+$village_id  = intval($row2['village']); // If you have village ID stored
+
+$sql_location = "
+    SELECT 
+        d.district AS district_name,
+        s.sector AS sector_name,
+        c.cell AS cell_name,
+        v.village AS village_name
+    FROM villages v
+    JOIN cells_client c ON v.cell_id = c.cell_id
+    JOIN sectors_client s ON c.sector_id = s.sector_id
+    JOIN districts_client d ON s.district_id = d.district_id
+    WHERE v.village_id = $village_id
+    LIMIT 1
+";
+
+$res_location = mysqli_query($link, $sql_location);
+if ($res_location && mysqli_num_rows($res_location) > 0) {
+    $loc = mysqli_fetch_assoc($res_location);
+    $district = $loc['district_name']; // Bugesera
+    $sector   = $loc['sector_name'];
+    $cellule  = $loc['cell_name'];
+    $village  = $loc['village_name'];
+} else {
+    // Fallback if no match found
+    $district = 'Unknown';
+    $sector   = 'Unknown';
+    $cellule  = 'Unknown';
+    $village  = 'Unknown';
+}
+
                     $insur = $row2['insurance'];
                     $insur_code = $row2['insurance_code'];
                     $bene = $row2['beneficiary'];
@@ -334,15 +365,37 @@
                         $taille = $roc1['value'];
                     }
                     //----------------------Plaintes-------------  
+$plaintes = '';
 
-                    $fact = "SELECT comment FROM evaluations_old WHERE indicator_id=9 AND evaluations_old.date='$date' AND client_id=$code";  // Poids
-                    $retfac1 = mysqli_query($link, $fact);
-                    if (! $retfac1) {
-                        die('Could not get data: ' . mysqli_error($link));
-                    }
-                    while ($roc1 = mysqli_fetch_array($retfac1, MYSQLI_ASSOC)) {
-                        $plaintes = $roc1['comment'];
-                    }
+// Corrected query
+$fact = "
+    SELECT plaintes.plainte 
+    FROM plaintes
+    INNER JOIN vital_sign 
+      ON vital_sign.value = plaintes.id
+    WHERE vital_sign.vital_id = 9
+      AND vital_sign.date = '$date'
+      AND vital_sign.patient_id = $code
+";
+
+$retfac1 = mysqli_query($link, $fact);
+
+if (!$retfac1) {
+    die('Query error: ' . mysqli_error($link));
+}
+
+if (mysqli_num_rows($retfac1) > 0) {
+    while ($row = mysqli_fetch_assoc($retfac1)) {
+        $plaintes .= $row['plainte'] . '<br>';
+    }
+} else {
+    $plaintes = 'No plaintes 
+     ';
+}
+
+// Debug: uncomment this to see what query returns
+// echo '<pre>' . print_r($plaintes, true) . '</pre>';
+
                     //===================================================
                     // Verso
                     //===================================================
