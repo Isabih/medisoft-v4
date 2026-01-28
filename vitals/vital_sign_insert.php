@@ -115,7 +115,7 @@ INSERT INTO vital_sign_online (
     measurement_time,
     fosaid,
     status,
-    is_transferred
+    is_downloaded
 ) VALUES (
     :patient_id,
     :ms_patient_id,
