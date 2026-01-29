@@ -6,52 +6,43 @@ require_once __DIR__ . '/../../../link2.php';
 class VitalSignOnlineController
 {
   private VitalSignOnlineModel $model;
-  private PDO $db;
 
   public function __construct()
   {
     $this->model = new VitalSignOnlineModel();
-    $this->db    = (new OnlineDatabase())->connect();
   }
 
   public function fetchByPatient(array $params): array
   {
-    if (empty($params['patient_id']) && empty($params['ms_patient_id'])) {
+    /* =========================================================
+           VALIDATION (ms_patient_id REQUIRED)
+        ========================================================= */
+    if (empty($params['ms_patient_id'])) {
       http_response_code(400);
       return [
         "status" => "error",
-        "message" => "patient_id or ms_patient_id is required"
+        "message" => "ms_patient_id is required (e.g. 25-2416)"
+      ];
+    }
+
+    $msPatientId = trim($params['ms_patient_id']);
+
+    /* =========================================================
+           VALIDATE FORMAT: fosaid-patient_id
+        ========================================================= */
+    if (!preg_match('/^([0-9]+)-([0-9]+)$/', $msPatientId, $matches)) {
+      http_response_code(400);
+      return [
+        "status" => "error",
+        "message" => "Invalid ms_patient_id format. Expected fosaid-patient_id"
       ];
     }
 
     /* =========================================================
-           RESOLVE FOSAID (FROM DB IF NOT PROVIDED)
+           EXTRACT fosaid & patient_id (NEVER NULL)
         ========================================================= */
-    if (!empty($params['fosaid'])) {
-      $fosaid = trim($params['fosaid']);
-    } else {
-      $stmt = $this->db->query("SELECT fosaid FROM address LIMIT 1");
-      $row  = $stmt->fetch(PDO::FETCH_ASSOC);
-      $fosaid = $row['fosaid'] ?? '0025';
-    }
-
-    /* =========================================================
-           RESOLVE MS_PATIENT_ID (CRITICAL FIX)
-        ========================================================= */
-    if (!empty($params['ms_patient_id'])) {
-      // Explicit MS patient id wins
-      $msPatientId = trim($params['ms_patient_id']);
-    } else {
-      $rawPatientId = trim((string)$params['patient_id']);
-
-      if (strpos($rawPatientId, '-') !== false) {
-        // already MS format
-        $msPatientId = $rawPatientId;
-      } else {
-        // build MS id
-        $msPatientId = $fosaid . '-' . $rawPatientId;
-      }
-    }
+    $fosaid     = $matches[1];
+    $patient_id = $matches[2];
 
     /* =========================================================
            FETCH DATA
@@ -63,6 +54,8 @@ class VitalSignOnlineController
       return [
         "status" => "error",
         "MS_patient_id" => $msPatientId,
+        "patient_id" => $patient_id,
+        "fosaid" => $fosaid,
         "message" => "No vital signs found for this patient"
       ];
     }
@@ -70,6 +63,8 @@ class VitalSignOnlineController
     return [
       "status" => "success",
       "MS_patient_id" => $msPatientId,
+      "patient_id" => $patient_id,
+      "fosaid" => $fosaid,
       "count" => count($data),
       "data" => $data
     ];

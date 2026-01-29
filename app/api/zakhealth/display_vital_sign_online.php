@@ -10,13 +10,11 @@ header("Access-Control-Allow-Methods: GET");
 
 require_once __DIR__ . '/../../controllers/zakhealth/VitalSignOnlineController.php';
 
-$controller = new VitalSignOnlineController();
-
-$response = $controller->fetchByPatient([
-    'patient_id'    => $_GET['patient_id']    ?? null,
-    'ms_patient_id' => $_GET['ms_patient_id'] ?? null,
-    'fosaid'        => $_GET['fosaid']         ?? null
+/**
+ * ms_patient_id is REQUIRED and is the single source of truth
+ */
+$response = (new VitalSignOnlineController())->fetchByPatient([
+    'ms_patient_id' => $_GET['ms_patient_id'] ?? null
 ]);
 
 echo json_encode($response);
-

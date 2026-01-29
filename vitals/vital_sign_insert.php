@@ -29,10 +29,10 @@ if (
 $data = json_decode(file_get_contents("php://input"), true);
 
 /* =========================================================
-   VALIDATION
+   VALIDATION (ms_patient_id IS THE SOURCE OF TRUTH)
 ========================================================= */
 $required = [
-  'patient_id',
+  'ms_patient_id',
   'vital_name',
   'vital_value',
   'measurement_time',
@@ -40,7 +40,7 @@ $required = [
 ];
 
 foreach ($required as $field) {
-  if (!isset($data[$field]) || trim($data[$field]) === '') {
+  if (empty($data[$field]) || trim($data[$field]) === '') {
     http_response_code(400);
     echo json_encode([
       "status" => "error",
@@ -51,36 +51,29 @@ foreach ($required as $field) {
 }
 
 /* =========================================================
+   VALIDATE MS_PATIENT_ID FORMAT (fosaid-patient_id)
+========================================================= */
+$ms_patient_id = trim($data['ms_patient_id']);
+
+if (!preg_match('/^([0-9]+)-([0-9]+)$/', $ms_patient_id, $matches)) {
+  http_response_code(400);
+  echo json_encode([
+    "status" => "error",
+    "message" => "Invalid ms_patient_id format. Expected fosaid-patient_id (e.g. 25-2416)"
+  ]);
+  exit;
+}
+
+/* =========================================================
+   EXTRACT FOSAID & PATIENT_ID
+========================================================= */
+$fosaid     = $matches[1]; // before "-"
+$patient_id = $matches[2]; // after "-"
+
+/* =========================================================
    DB CONNECTION (ONLINE)
 ========================================================= */
 $db = (new OnlineDatabase())->connect();
-
-/* =========================================================
-   RESOLVE FOSAID (FROM DB IF NOT PROVIDED)
-========================================================= */
-if (!empty($data['fosaid'])) {
-  $fosaid = trim($data['fosaid']);
-} else {
-  $stmt = $db->query("SELECT fosaid FROM address LIMIT 1");
-  $row = $stmt->fetch(PDO::FETCH_ASSOC);
-  $fosaid = $row['fosaid'] ?? '0025';
-}
-
-/* =========================================================
-   RESOLVE MS_PATIENT_ID (CRITICAL FIX)
-========================================================= */
-$rawPatientId = trim((string)$data['patient_id']);
-
-if (!empty($data['ms_patient_id'])) {
-  // Explicit MS patient id wins
-  $ms_patient_id = trim($data['ms_patient_id']);
-} elseif (strpos($rawPatientId, '-') !== false) {
-  // patient_id already formatted as MS ID
-  $ms_patient_id = $rawPatientId;
-} else {
-  // build MS ID from fosaid + patient_id
-  $ms_patient_id = $fosaid . '-' . $rawPatientId;
-}
 
 /* =========================================================
    DUPLICATE CHECK
@@ -96,9 +89,9 @@ $checkDuplicate = $db->prepare("
 ");
 
 $checkDuplicate->execute([
-  ':ms_patient_id'       => $ms_patient_id,
-  ':vital_name'          => $data['vital_name'],
-  ':measurement_time'    => $data['measurement_time']
+  ':ms_patient_id'    => $ms_patient_id,
+  ':vital_name'       => $data['vital_name'],
+  ':measurement_time' => $data['measurement_time']
 ]);
 
 if ($checkDuplicate->fetch()) {
@@ -151,7 +144,7 @@ INSERT INTO vital_sign_online (
 try {
   $stmt = $db->prepare($sql);
   $stmt->execute([
-    ':patient_id'       => $rawPatientId,
+    ':patient_id'       => $patient_id,
     ':ms_patient_id'    => $ms_patient_id,
     ':beneficiary'      => $data['beneficiary'] ?? null,
     ':family_name'      => $data['family_name'] ?? null,
@@ -167,7 +160,9 @@ try {
   echo json_encode([
     "status" => "success",
     "message" => "Vital sign recorded successfully",
-    "MS_patient_id" => $ms_patient_id
+    "MS_patient_id" => $ms_patient_id,
+    "patient_id" => $patient_id,
+    "fosaid" => $fosaid
   ]);
 } catch (PDOException $e) {
   http_response_code(500);
