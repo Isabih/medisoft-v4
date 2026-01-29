@@ -57,7 +57,7 @@
    $qry = mysqli_query($link, $sel);
    $my_row = mysqli_fetch_array($qry);
  
-   $his_phone_nbr = $my_row['police'];
+   $his_phone_nbr = $my_row['tel'];
    $his_nam = $my_row['beneficiary'];
   //  $his_na = $my_row['beneficiary'];
   //  if(strpos(strtoupper($his_na),'BEBE ') !== false){$his_nam = substr($his_na,5);}else{$his_nam = $his_na;}
@@ -173,6 +173,7 @@
    'ID' => $his_id,
    'AGE' => $years,
    'CNAME' => $his_name,
+   'TELEPHONE' => $his_phone_nbr,
    'DATE' => $date,
    'NURSE' => $nurse,
    'MED' => $med_m2,

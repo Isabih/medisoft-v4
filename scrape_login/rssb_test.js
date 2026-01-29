@@ -45,245 +45,297 @@ async function run(cid,id,age,name,nurse,date,telephone,diag,consu,conso,lab,med
    }
       
 //   try {
-  if(hosp.length > 0){
-    await page.waitForSelector('label[for="in-patient"]');
-    await page.click('label[for="in-patient"]');      
-    await page.waitForTimeout(2000);
-    if(hosp.length > 0){    
-      await page.waitForSelector('#headlessui-menu-button-8');    
-      await page.click('#headlessui-menu-button-8');    
-      await page.waitForSelector('#headlessui-menu-items-11');
-      await page.waitForSelector('#headlessui-menu-items-11 .rdp-table');          
-      const [years, months, days] = hosp[1][0].split('-').map(Number);
-      console.log(`Parsed date: Day=${days}, Month=${months}, Year=${years}`);
-     
-      let currentMonth;
+    if(hosp.length > 0){
+        await page.waitForSelector('label[for^="ui-radio-"]:nth-of-type(2)');
+        await page.click('label[for^="ui-radio-"]:nth-of-type(2)');      
+        await page.waitForTimeout(2000);
+        if(hosp.length > 0){    
+          // await page.waitForSelector('[id^="headlessui-menu-button-"]');    
+          // await page.click('[id^="headlessui-menu-button-"]'); 
+          const buttons = await page.$$('[id^="headlessui-menu-button-"]');   
+          await buttons[0].click();      
+          await page.waitForSelector('.text-base.shadow-lg');
+          await page.waitForSelector('.text-base.shadow-lg .rdp-table');          
+          const [years, months, days] = hosp[1][0].split('-').map(Number);
+          console.log(`Parsed Hosp Entry date: Day=${days}, Month=${months}, Year=${years}`);
+         
+          let currentMonth;
+            switch (new Date().getMonth()) {
+              case 0:
+                currentMonth = "January";
+                break;
+              case 1:
+                currentMonth = "February";
+                break;
+              case 2:
+                currentMonth = "March";
+                break;
+              case 3:
+                currentMonth = "April";
+                break;
+              case 4:
+                currentMonth = "May";
+                break;
+              case 5:
+                currentMonth = "June";
+                break;
+              case 6:
+                currentMonth = "July";
+                break;
+              case 7:
+                currentMonth = "August";
+                break;
+              case 8:
+                currentMonth = "September";
+                break;
+              case 9:
+                currentMonth = "October";
+                break;
+              case 10:
+                currentMonth = "November";
+                break;
+              case 11:
+                currentMonth = "December";
+                break;
+              default:
+                currentMonth = "Unknown";
+            }
+    
+            console.log(`The current month is ${currentMonth}`);    
+            const currentYearIndex = new Date().getFullYear();    
+            const currentMonthIndex = new Date().getMonth();
+            const targetYearIndex = years;
+            const targetMonthIndex = months - 1;
+            const yearDifference = targetYearIndex - currentYearIndex;
+            const monthDifference = (targetMonthIndex - currentMonthIndex) + (yearDifference * 12);
+            console.log(`Year difference: ${yearDifference}`);
+            console.log(`Month difference: ${monthDifference}`);
+            // await page.waitForSelector('[id^="headlessui-menu-items-"] div.rdp-month.rdp-caption_start.rdp-caption_end');
+            if (monthDifference > 0) {
+              const left_direction = await page.$$('[id^="headlessui-menu-items-"] div.rdp-month.rdp-caption_start.rdp-caption_end button:last-of-type');
+              await page.waitForTimeout(500);
+              // console.log("Mon > 0");
+              for (let i = 0; i < Math.abs(monthDifference); i++) {
+                // await page.click('[id^="headlessui-menu-items-"] div.rdp-month.rdp-caption_start.rdp-caption_end button:nth-of-type(2)');
+                await left_direction[0].click();
+                await page.waitForTimeout(500); // wait for 500ms
+              }      
+            } else if (monthDifference < 0) {
+              const left_direction = await page.$$('[id^="headlessui-menu-items-"] div.rdp-month.rdp-caption_start.rdp-caption_end button:first-of-type');
+              await page.waitForTimeout(500);
+              // console.log("Mon < 0");
+              for (let i = 0; i < Math.abs(monthDifference); i++) {
+                // await page.click('[id^="headlessui-menu-items-"] div.rdp-month.rdp-caption_start.rdp-caption_end button:first-of-type');
+                await left_direction[0].click();
+                await page.waitForTimeout(500); // wait for 500ms
+              }
+            }
+
+          await page.$$eval('.text-base.shadow-lg .rdp-table .rdp-tbody', (elements, days) =>
+            elements.flatMap((e) =>
+              Array.from(e.querySelectorAll('.rdp-cell .rdp-day')).map((dayButtons) => {              
+                if (dayButtons.innerText === days.toString()) {
+                  dayButtons.click();
+                }
+              })
+            ),
+            days
+          );    
+    
+           await page.waitForTimeout(1000);           
+          // await page.waitForSelector('[id^="headlessui-menu-button-"]');    
+          // await page.click('[id^="headlessui-menu-button-"]');    
+          // await page.waitForSelector('[id^="headlessui-menu-items-"]');
+          // await page.waitForSelector('[id^="headlessui-menu-items-"] .rdp-table');            
+          await buttons[1].click();    
+          await page.waitForSelector('.text-base.shadow-lg');
+          await page.waitForSelector('.text-base.shadow-lg .rdp-table');
+          const [yearz, monthz, dayz] = hosp[1][1].split('-').map(Number);
+          console.log(`Parsed Hosp Exit date: Day=${dayz}, Month=${monthz}, Year=${yearz}`);
+    
+          let currentMonthx;
+            switch (new Date().getMonth()) {
+              case 0:
+                currentMonthx = "January";
+                break;
+              case 1:
+                currentMonthx = "February";
+                break;
+              case 2:
+                currentMonthx = "March";
+                break;
+              case 3:
+                currentMonthx = "April";
+                break;
+              case 4:
+                currentMonthx = "May";
+                break;
+              case 5:
+                currentMonthx = "June";
+                break;
+              case 6:
+                currentMonthx = "July";
+                break;
+              case 7:
+                currentMonthx = "August";
+                break;
+              case 8:
+                currentMonthx = "September";
+                break;
+              case 9:
+                currentMonthx = "October";
+                break;
+              case 10:
+                currentMonthx = "November";
+                break;
+              case 11:
+                currentMonthx = "December";
+                break;
+              default:
+                currentMonthx = "Unknown";
+            }
+    
+            console.log(`The current month is ${currentMonthx}`);  
+            const currentYearxIndex = new Date().getFullYear();      
+            const currentMonthxIndex = new Date().getMonth();
+            const targetYearxIndex = yearz;
+            const targetMonthxIndex = monthz - 1;
+            const yearxDifference = targetYearxIndex - currentYearxIndex;
+            const monthxDifference = (targetMonthxIndex - currentMonthxIndex) + (yearxDifference * 12);
+            console.log(`Yearx difference: ${yearxDifference}`);
+            console.log(`Monthx difference: ${monthxDifference}`);
+            // await page.waitForSelector('[id^="headlessui-menu-items-"] div.rdp-month.rdp-caption_start.rdp-caption_end');
+            const calendars = await page.$$('[id^="headlessui-menu-items-"] .rdp-month');
+            await page.waitForTimeout(500);
+            if (monthxDifference > 0) {
+              // console.log('here!!');
+              for (let i = 0; i < Math.abs(monthxDifference); i++) {
+                // await page.click('[id^="headlessui-menu-items-"] div.rdp-month.rdp-caption_start.rdp-caption_end button:last-of-type');
+                const leftBtnSecond = await calendars[1].$('button:last-of-type');
+                await leftBtnSecond.click();
+                await page.waitForTimeout(500); // wait for 1500ms
+              }    
+            } else if (monthxDifference < 0) {
+              // console.log('here also!!');
+              for (let i = 0; i < Math.abs(monthxDifference); i++) {
+                // await page.click('[id^="headlessui-menu-items-"] div.rdp-month.rdp-caption_start.rdp-caption_end button:first-of-type');
+                const leftBtnSecond = await calendars[1].$('button:first-of-type');
+                await leftBtnSecond.click();
+                await page.waitForTimeout(500); // wait for 1500ms
+              }
+            }
+    
+          await page.$$eval('.text-base.shadow-lg .rdp-table .rdp-tbody', (elements, dayz) =>
+            elements.flatMap((e) =>
+              Array.from(e.querySelectorAll('.rdp-cell .rdp-day')).map((dayButtonz) => {              
+                if (dayButtonz.innerText === dayz.toString()) {
+                  dayButtonz.click();
+                }
+              })
+            ),
+            dayz
+          );      
+    
+          // await page.waitForTimeout(1000);
+          // await page.waitForSelector('.flex.items-center.w-full.justify-end .flex button');      
+          // await page.click('.flex.items-center.w-full.justify-end .flex button');  
+        }
+    }else{
+        await page.waitForSelector('label[for^="ui-radio-"]');
+        await page.click('label[for^="ui-radio-"]');
+        await page.waitForTimeout(2000);
+
+        await page.waitForSelector('[id^="headlessui-menu-button-"]');    
+        await page.click('[id^="headlessui-menu-button-"]');    
+        await page.waitForSelector('.text-base.shadow-lg');
+        await page.waitForSelector('.text-base.shadow-lg .rdp-table');          
+        const [year, month, day] = date.split('-').map(Number);
+        // console.log(`Parsed date: Day=${day}, Month=${month}, Year=${year}`);
+
+        let currentMonthx1;
         switch (new Date().getMonth()) {
           case 0:
-            currentMonth = "January";
+            currentMonthx1 = "January";
             break;
           case 1:
-            currentMonth = "February";
+            currentMonthx1 = "February";
             break;
           case 2:
-            currentMonth = "March";
+            currentMonthx1 = "March";
             break;
           case 3:
-            currentMonth = "April";
+            currentMonthx1 = "April";
             break;
           case 4:
-            currentMonth = "May";
+            currentMonthx1 = "May";
             break;
           case 5:
-            currentMonth = "June";
+            currentMonthx1 = "June";
             break;
           case 6:
-            currentMonth = "July";
+            currentMonthx1 = "July";
             break;
           case 7:
-            currentMonth = "August";
+            currentMonthx1 = "August";
             break;
           case 8:
-            currentMonth = "September";
+            currentMonthx1 = "September";
             break;
           case 9:
-            currentMonth = "October";
+            currentMonthx1 = "October";
             break;
           case 10:
-            currentMonth = "November";
+            currentMonthx1 = "November";
             break;
           case 11:
-            currentMonth = "December";
+            currentMonthx1 = "December";
             break;
           default:
-            currentMonth = "Unknown";
+            currentMonthx1 = "Unknown";
         }
 
-        console.log(`The current month is ${currentMonth}`);        
-        const currentMonthIndex = new Date().getMonth();
-        const targetMonthIndex = months - 1;
-        const monthDifference = targetMonthIndex - currentMonthIndex;
-        console.log(`Month difference: ${monthDifference}`);
-        await page.waitForSelector('#headlessui-menu-items-11 div.rdp-month.rdp-caption_start.rdp-caption_end button:first-of-type');
-        for (let i = 0; i < Math.abs(monthDifference); i++) {
-          await page.click('#headlessui-menu-items-11 div.rdp-month.rdp-caption_start.rdp-caption_end button:first-of-type');
-          await page.waitForTimeout(500); // wait for 500ms
-        }      
-     
- 
-      await page.$$eval('#headlessui-menu-items-11 .rdp-table .rdp-tbody', (elements, days) =>
-        elements.flatMap((e) =>
-          Array.from(e.querySelectorAll('.rdp-cell .rdp-day')).map((dayButtons) => {              
-            if (dayButtons.innerText === days.toString()) {
-              dayButtons.click();
-            }
-          })
-        ),
-        days
-      );    
-
-       await page.waitForTimeout(1000);
-       
-      await page.waitForSelector('#headlessui-menu-button-9');    
-      await page.click('#headlessui-menu-button-9');    
-      await page.waitForSelector('#headlessui-menu-items-13');
-      await page.waitForSelector('#headlessui-menu-items-13 .rdp-table');            
-      const [yearz, monthz, dayz] = hosp[1][1].split('-').map(Number);
-      console.log(`Parsed date: Day=${dayz}, Month=${monthz}, Year=${yearz}`);
-
-      let currentMonthx;
-        switch (new Date().getMonth()) {
-          case 0:
-            currentMonthx = "January";
-            break;
-          case 1:
-            currentMonthx = "February";
-            break;
-          case 2:
-            currentMonthx = "March";
-            break;
-          case 3:
-            currentMonthx = "April";
-            break;
-          case 4:
-            currentMonthx = "May";
-            break;
-          case 5:
-            currentMonthx = "June";
-            break;
-          case 6:
-            currentMonthx = "July";
-            break;
-          case 7:
-            currentMonthx = "August";
-            break;
-          case 8:
-            currentMonthx = "September";
-            break;
-          case 9:
-            currentMonthx = "October";
-            break;
-          case 10:
-            currentMonthx = "November";
-            break;
-          case 11:
-            currentMonthx = "December";
-            break;
-          default:
-            currentMonthx = "Unknown";
-        }
-
-        console.log(`The current month is ${currentMonthx}`);        
-        const currentMonthxIndex = new Date().getMonth();
-        const targetMonthxIndex = monthz - 1;
-        const monthxDifference = targetMonthxIndex - currentMonthxIndex;
-        console.log(`Monthx difference: ${monthxDifference}`);
-        await page.waitForSelector('#headlessui-menu-items-13 div.rdp-month.rdp-caption_start.rdp-caption_end button:first-of-type');
-        for (let i = 0; i < Math.abs(monthxDifference); i++) {
-          await page.click('#headlessui-menu-items-13 div.rdp-month.rdp-caption_start.rdp-caption_end button:first-of-type');
-          await page.waitForTimeout(500); // wait for 500ms
-        }    
-
-      await page.$$eval('#headlessui-menu-items-13 .rdp-table .rdp-tbody', (elements, dayz) =>
-        elements.flatMap((e) =>
-          Array.from(e.querySelectorAll('.rdp-cell .rdp-day')).map((dayButtonz) => {              
-            if (dayButtonz.innerText === dayz.toString()) {
-              dayButtonz.click();
-            }
-          })
-        ),
-        dayz
-      );      
-
-      await page.waitForTimeout(1000);
-      await page.waitForSelector('.flex.items-center.w-full.justify-end .flex button');      
-      await page.click('.flex.items-center.w-full.justify-end .flex button');  
-    }
-}else{
-    await page.waitForSelector('label[for="out-patient"]');
-    await page.click('label[for="out-patient"]');
-    await page.waitForTimeout(2000);
-
-    await page.waitForSelector('#headlessui-menu-button-7');    
-    await page.click('#headlessui-menu-button-7');    
-    await page.waitForSelector('.text-base.shadow-lg');
-    await page.waitForSelector('.text-base.shadow-lg .rdp-table');          
-    const [year, month, day] = date.split('-').map(Number);
-    // console.log(`Parsed date: Day=${day}, Month=${month}, Year=${year}`);
-
-    let currentMonthx1;
-    switch (new Date().getMonth()) {
-      case 0:
-        currentMonthx1 = "January";
-        break;
-      case 1:
-        currentMonthx1 = "February";
-        break;
-      case 2:
-        currentMonthx1 = "March";
-        break;
-      case 3:
-        currentMonthx1 = "April";
-        break;
-      case 4:
-        currentMonthx1 = "May";
-        break;
-      case 5:
-        currentMonthx1 = "June";
-        break;
-      case 6:
-        currentMonthx1 = "July";
-        break;
-      case 7:
-        currentMonthx1 = "August";
-        break;
-      case 8:
-        currentMonthx1 = "September";
-        break;
-      case 9:
-        currentMonthx1 = "October";
-        break;
-      case 10:
-        currentMonthx1 = "November";
-        break;
-      case 11:
-        currentMonthx1 = "December";
-        break;
-      default:
-        currentMonthx1 = "Unknown";
-    }
-
-    console.log(`The current month is ${currentMonthx1}`);        
-    const currentMonthx1Index = new Date().getMonth();
-    const targetMonthxIndex1 = month - 1;
-    const monthxDifference1 = targetMonthxIndex1 - currentMonthx1Index;
-    console.log(`Monthx difference: ${monthxDifference1}`);
-    await page.waitForSelector('#headlessui-menu-items-9 div.rdp-month.rdp-caption_start.rdp-caption_end button:first-of-type');
-    for (let i = 0; i < Math.abs(monthxDifference1); i++) {
-      await page.click('#headlessui-menu-items-9 div.rdp-month.rdp-caption_start.rdp-caption_end button:first-of-type');
-      await page.waitForTimeout(500); // wait for 500ms
-    }
-
-    await page.$$eval('.text-base.shadow-lg .rdp-table .rdp-tbody', (elements, day) =>
-      elements.flatMap((e) =>
-        Array.from(e.querySelectorAll('.rdp-cell .rdp-day')).map((dayButton) => {              
-          if (dayButton.innerText === day.toString()) {
-            dayButton.click();
+        console.log(`The current month is ${currentMonthx1}`);        
+        const currentMonthx1Index = new Date().getMonth();
+        const currentYear1Index = new Date().getFullYear();
+        const targetYearIndex1 = year;
+        const targetMonthxIndex1 = month - 1;
+        const yearDifference1 = targetYearIndex1 - currentYear1Index;
+        const monthxDifference1 = (targetMonthxIndex1 - currentMonthx1Index) + (yearDifference1 * 12);
+        console.log(`Year difference: ${yearDifference1}`);
+        console.log(`Monthx difference: ${monthxDifference1}`);
+        await page.waitForSelector('[id^="headlessui-menu-items-"] div.rdp-month.rdp-caption_start.rdp-caption_end button:first-of-type');
+        if (monthxDifference1 > 0) {
+          for (let i = 0; i < monthxDifference1; i++) {
+            await page.click('[id^="headlessui-menu-items-"] div.rdp-month.rdp-caption_start.rdp-caption_end button:first-of-type');
+            await page.waitForTimeout(500); 
           }
-        })
-      ),
-      day
-    );
+        } else if (monthxDifference1 < 0) {
+          for (let i = 0; i < Math.abs(monthxDifference1); i++) {
+            await page.click('[id^="headlessui-menu-items-"] div.rdp-month.rdp-caption_start.rdp-caption_end button:first-of-type');
+            await page.waitForTimeout(500); 
+          }
+        }
 
-    await page.waitForTimeout(1000);
+        await page.$$eval('.text-base.shadow-lg .rdp-table .rdp-tbody', (elements, day) =>
+          elements.flatMap((e) =>
+            Array.from(e.querySelectorAll('.rdp-cell .rdp-day')).map((dayButton) => {              
+              if (dayButton.innerText === day.toString()) {
+                dayButton.click();
+              }
+            })
+          ),
+          day
+        );        
+    }
+      
+      await page.waitForTimeout(1000);
 
-    // await page.waitForSelector('input[placeholder="Nomero ya terephone"]');
-    // await page.type('input[placeholder="Nomero ya terephone"]', ""+telephone+"");  
-    // await page.waitForTimeout(500);
+      await page.waitForSelector('input[placeholder="Nomero ya terephone"]');
+      await page.type('input[placeholder="Nomero ya terephone"]', ""+telephone+"");  
+      await page.waitForTimeout(500);
 
-    await page.waitForSelector('.flex.items-center.w-full.justify-end .flex button');      
-    await page.click('.flex.items-center.w-full.justify-end .flex button');
-}
+      await page.waitForSelector('.flex.items-center.w-full.justify-end .flex button');      
+      await page.click('.flex.items-center.w-full.justify-end .flex button');
 //     console.log('Element loaded successfully!');
 //   } catch (error) {
 //     console.log(`Element label[for="out-patient"] not found. Reloading page...`);
@@ -336,14 +388,45 @@ async function run(cid,id,age,name,nurse,date,telephone,diag,consu,conso,lab,med
         }          
       }
 
-            if(ref.length > 0){
+            if(ref.length > 0 && ref[0]!= "none"){
               await page.waitForSelector('#referral-1');
               await page.click('#referral-1');
               await page.waitForTimeout(1000);    
 
-              await page.waitForSelector('input[placeholder="Injiza izina ry\'ivuriro"]');    
-              await page.type('input[placeholder="Injiza izina ry\'ivuriro"]', ref[0]);    
-              await page.waitForTimeout(1000);   
+              const curr_year = new Date().getFullYear();      
+              const [cyear, cmonth, cday] = date.split('-').map(Number);
+              const target_year = cyear;
+              const year_diff = target_year - curr_year;
+              if(year_diff !== 0){
+                await page.waitForSelector('input[placeholder="Injiza izina ry\'ivuriro"]');    
+                await page.type('input[placeholder="Injiza izina ry\'ivuriro"]', ref[0]);   
+                await page.waitForTimeout(1000);
+              } else {
+                // kibungo level ii teaching hospital hospital
+                await page.waitForSelector('input[placeholder="Shakisha izina ry\'ivuriro"]');                   
+                await page.type('input[placeholder="Shakisha izina ry\'ivuriro"]', "Kibungo");    
+                await page.waitForTimeout(1000);         
+                await page.evaluate(() => {
+                const ulElement = document.querySelector('ul[role="listbox"]');
+                const li = ulElement.querySelector('li:nth-child(1)');
+                if (li) {
+                  li.click();
+                  }
+                });        
+
+                const selectElements = await page.$('select[name="transferType"]'); // replace with your select element selector
+                const optionElements1 = await selectElements.$$('option');
+                for (const option of optionElements1) {
+                  const text = await option.evaluate((node) => node.innerText);
+                  console.log(text);
+                  // if (text.split(' (').includes(nurse[0])) {
+                  if (text.includes("Ukeneye Serivisi Zihanitse zo Gupima Indwara")) {
+                    const value = await option.evaluate((node) => node.value);
+                    await page.select('select[name="transferType"]', value);
+                    break;
+                  }
+                }
+              }
             }
             
             // if (name[0].toUpperCase().indexOf('BEBE ') !== -1) {
@@ -360,250 +443,6 @@ async function run(cid,id,age,name,nurse,date,telephone,diag,consu,conso,lab,med
 
       await page.waitForSelector('.sc-iCoIIZ.fxquJb.ml-3.btn.btn--primary');      
       await page.click('.sc-iCoIIZ.fxquJb.ml-3.btn.btn--primary');  
-    // await page.waitForSelector('select[name="healthPractitionerId"]');    
-    // await page.type('select[name="healthPractitionerId"]', nurse);    
-    // await page.waitForTimeout(1000);    
-    
-    // if(hosp.length > 0){    
-    //   await page.waitForSelector('#headlessui-menu-button-9');    
-    //   await page.click('#headlessui-menu-button-9');    
-    //   await page.waitForSelector('#headlessui-menu-items-14');
-    //   await page.waitForSelector('#headlessui-menu-items-14 .rdp-table');          
-    //   const [years, months, days] = hosp[1][0].split('-').map(Number);
-    //   console.log(`Parsed date: Day=${days}, Month=${months}, Year=${years}`);
-     
-    //   let currentMonth;
-    //     switch (new Date().getMonth()) {
-    //       case 0:
-    //         currentMonth = "January";
-    //         break;
-    //       case 1:
-    //         currentMonth = "February";
-    //         break;
-    //       case 2:
-    //         currentMonth = "March";
-    //         break;
-    //       case 3:
-    //         currentMonth = "April";
-    //         break;
-    //       case 4:
-    //         currentMonth = "May";
-    //         break;
-    //       case 5:
-    //         currentMonth = "June";
-    //         break;
-    //       case 6:
-    //         currentMonth = "July";
-    //         break;
-    //       case 7:
-    //         currentMonth = "August";
-    //         break;
-    //       case 8:
-    //         currentMonth = "September";
-    //         break;
-    //       case 9:
-    //         currentMonth = "October";
-    //         break;
-    //       case 10:
-    //         currentMonth = "November";
-    //         break;
-    //       case 11:
-    //         currentMonth = "December";
-    //         break;
-    //       default:
-    //         currentMonth = "Unknown";
-    //     }
-
-    //     console.log(`The current month is ${currentMonth}`);        
-    //     const currentMonthIndex = new Date().getMonth();
-    //     const targetMonthIndex = months - 1;
-    //     const monthDifference = targetMonthIndex - currentMonthIndex;
-    //     console.log(`Month difference: ${monthDifference}`);
-    //     await page.waitForSelector('#headlessui-menu-items-14 div.rdp-month.rdp-caption_start.rdp-caption_end button:first-of-type');
-    //     for (let i = 0; i < Math.abs(monthDifference); i++) {
-    //       await page.click('#headlessui-menu-items-14 div.rdp-month.rdp-caption_start.rdp-caption_end button:first-of-type');
-    //       await page.waitForTimeout(500); // wait for 500ms
-    //     }      
-     
- 
-    //   await page.$$eval('#headlessui-menu-items-14 .rdp-table .rdp-tbody', (elements, days) =>
-    //     elements.flatMap((e) =>
-    //       Array.from(e.querySelectorAll('.rdp-cell .rdp-day')).map((dayButtons) => {              
-    //         if (dayButtons.innerText === days.toString()) {
-    //           dayButtons.click();
-    //         }
-    //       })
-    //     ),
-    //     days
-    //   );    
-
-    //    await page.waitForTimeout(1000);
-       
-    //   await page.waitForSelector('#headlessui-menu-button-10');    
-    //   await page.click('#headlessui-menu-button-10');    
-    //   await page.waitForSelector('#headlessui-menu-items-13');
-    //   await page.waitForSelector('#headlessui-menu-items-13 .rdp-table');            
-    //   const [yearz, monthz, dayz] = hosp[1][1].split('-').map(Number);
-    //   console.log(`Parsed date: Day=${dayz}, Month=${monthz}, Year=${yearz}`);
-
-    //   let currentMonthx;
-    //     switch (new Date().getMonth()) {
-    //       case 0:
-    //         currentMonthx = "January";
-    //         break;
-    //       case 1:
-    //         currentMonthx = "February";
-    //         break;
-    //       case 2:
-    //         currentMonthx = "March";
-    //         break;
-    //       case 3:
-    //         currentMonthx = "April";
-    //         break;
-    //       case 4:
-    //         currentMonthx = "May";
-    //         break;
-    //       case 5:
-    //         currentMonthx = "June";
-    //         break;
-    //       case 6:
-    //         currentMonthx = "July";
-    //         break;
-    //       case 7:
-    //         currentMonthx = "August";
-    //         break;
-    //       case 8:
-    //         currentMonthx = "September";
-    //         break;
-    //       case 9:
-    //         currentMonthx = "October";
-    //         break;
-    //       case 10:
-    //         currentMonthx = "November";
-    //         break;
-    //       case 11:
-    //         currentMonthx = "December";
-    //         break;
-    //       default:
-    //         currentMonthx = "Unknown";
-    //     }
-
-    //     console.log(`The current month is ${currentMonthx}`);        
-    //     const currentMonthxIndex = new Date().getMonth();
-    //     const targetMonthxIndex = monthz - 1;
-    //     const monthxDifference = targetMonthxIndex - currentMonthxIndex;
-    //     console.log(`Monthx difference: ${monthxDifference}`);
-    //     await page.waitForSelector('#headlessui-menu-items-13 div.rdp-month.rdp-caption_start.rdp-caption_end button:first-of-type');
-    //     for (let i = 0; i < Math.abs(monthxDifference); i++) {
-    //       await page.click('#headlessui-menu-items-13 div.rdp-month.rdp-caption_start.rdp-caption_end button:first-of-type');
-    //       await page.waitForTimeout(500); // wait for 500ms
-    //     }    
-
-    //   await page.$$eval('#headlessui-menu-items-13 .rdp-table .rdp-tbody', (elements, dayz) =>
-    //     elements.flatMap((e) =>
-    //       Array.from(e.querySelectorAll('.rdp-cell .rdp-day')).map((dayButtonz) => {              
-    //         if (dayButtonz.innerText === dayz.toString()) {
-    //           dayButtonz.click();
-    //         }
-    //       })
-    //     ),
-    //     dayz
-    //   );      
-
-    //   await page.waitForTimeout(1000);
-
-    // }else{
-    //     await page.waitForSelector('#headlessui-menu-button-7');    
-    //     await page.click('#headlessui-menu-button-7');    
-    //     await page.waitForSelector('.text-base.shadow-lg');
-    //     await page.waitForSelector('.text-base.shadow-lg .rdp-table');          
-    //     const [year, month, day] = date.split('-').map(Number);
-    //     // console.log(`Parsed date: Day=${day}, Month=${month}, Year=${year}`);
-
-    //     let currentMonthx1;
-    //     switch (new Date().getMonth()) {
-    //       case 0:
-    //         currentMonthx1 = "January";
-    //         break;
-    //       case 1:
-    //         currentMonthx1 = "February";
-    //         break;
-    //       case 2:
-    //         currentMonthx1 = "March";
-    //         break;
-    //       case 3:
-    //         currentMonthx1 = "April";
-    //         break;
-    //       case 4:
-    //         currentMonthx1 = "May";
-    //         break;
-    //       case 5:
-    //         currentMonthx1 = "June";
-    //         break;
-    //       case 6:
-    //         currentMonthx1 = "July";
-    //         break;
-    //       case 7:
-    //         currentMonthx1 = "August";
-    //         break;
-    //       case 8:
-    //         currentMonthx1 = "September";
-    //         break;
-    //       case 9:
-    //         currentMonthx1 = "October";
-    //         break;
-    //       case 10:
-    //         currentMonthx1 = "November";
-    //         break;
-    //       case 11:
-    //         currentMonthx1 = "December";
-    //         break;
-    //       default:
-    //         currentMonthx1 = "Unknown";
-    //     }
-
-    //     console.log(`The current month is ${currentMonthx1}`);        
-    //     const currentMonthx1Index = new Date().getMonth();
-    //     const targetMonthxIndex1 = month - 1;
-    //     const monthxDifference1 = targetMonthxIndex1 - currentMonthx1Index;
-    //     console.log(`Monthx difference: ${monthxDifference1}`);
-    //     await page.waitForSelector('#headlessui-menu-items-10 div.rdp-month.rdp-caption_start.rdp-caption_end button:first-of-type');
-    //     for (let i = 0; i < Math.abs(monthxDifference1); i++) {
-    //       await page.click('#headlessui-menu-items-10 div.rdp-month.rdp-caption_start.rdp-caption_end button:first-of-type');
-    //       await page.waitForTimeout(500); // wait for 500ms
-    //     }
-
-    //     await page.$$eval('.text-base.shadow-lg .rdp-table .rdp-tbody', (elements, day) =>
-    //       elements.flatMap((e) =>
-    //         Array.from(e.querySelectorAll('.rdp-cell .rdp-day')).map((dayButton) => {              
-    //           if (dayButton.innerText === day.toString()) {
-    //             dayButton.click();
-    //           }
-    //         })
-    //       ),
-    //       day
-    //     );
-
-    //     await page.waitForTimeout(1000);
-    // } 
-    
-      // // Listen for the dialog event
-      // page.on('dialog', async dialog => {
-      //   console.log(dialog.message());
-      //   await dialog.dismiss();
-      // });    
-
-    // await page.waitForSelector('.flex.items-center.w-full.justify-end .flex button');      
-    // await page.click('.flex.items-center.w-full.justify-end .flex button');      
-    // await page.waitForTimeout(5000);  
-    
-    
-
-
-
-    // const btn = await page.$('.flex.items-center.w-full.justify-end .flex');  
-    // await btn.$eval('button:nth-child(2)', bn => bn.click());  
-    // await page.waitForTimeout(1000);    
     
     if(med.length > 0){     
         for (let i = 0; i < med.length; i++) {
@@ -757,6 +596,10 @@ async function run(cid,id,age,name,nurse,date,telephone,diag,consu,conso,lab,med
     const div1 = await page.$('.flex.items-center.w-full.justify-end');    
     await div1.$eval('button:nth-child(2)', p => p.click());
     await page.waitForTimeout(1000);         
+
+    await page.waitForSelector('label[label="Ni wohereza uraba wemeje ko umurwayi yahawe izi serivise"]');
+    await page.click('label[label="Ni wohereza uraba wemeje ko umurwayi yahawe izi serivise"]');      
+    await page.waitForTimeout(1000);    
      
     await page.waitForSelector('.sc-iCoIIZ.fxquJb.ml-3.btn.btn--primary');
     await page.click('.sc-iCoIIZ.fxquJb.ml-3.btn.btn--primary');
@@ -784,7 +627,7 @@ async function run(cid,id,age,name,nurse,date,telephone,diag,consu,conso,lab,med
       console.log('Voucher saved !');
     });
         ///       
-        const url = `http://localhost/hie/medisoft/scrape_login/sendingtest.php?client_id=${cid}&id=${id}&age=${age}&name=${encodeURIComponent(name)}&date=${date}&nurse=${encodeURIComponent(JSON.stringify(nurse))}&med=${encodeURIComponent(JSON.stringify(med))}&diag=${encodeURIComponent(JSON.stringify(diag))}&consu=${encodeURIComponent(JSON.stringify(consu))}&lab=${encodeURIComponent(JSON.stringify(lab))}&act=${encodeURIComponent(JSON.stringify(act))}&conso=${encodeURIComponent(JSON.stringify(conso))}&ref=${encodeURIComponent(JSON.stringify(ref))}&hosp=${encodeURIComponent(JSON.stringify(hosp))}&amb=${encodeURIComponent(JSON.stringify(amb))}&voucher=${voucher}`;      
+        const url = `http://localhost/hie/medisoft/scrape_login/sendingtest.php?client_id=${cid}&id=${id}&age=${age}&name=${encodeURIComponent(name)}&telephone=${encodeURIComponent(telephone)}&date=${date}&nurse=${encodeURIComponent(JSON.stringify(nurse))}&med=${encodeURIComponent(JSON.stringify(med))}&diag=${encodeURIComponent(JSON.stringify(diag))}&consu=${encodeURIComponent(JSON.stringify(consu))}&lab=${encodeURIComponent(JSON.stringify(lab))}&act=${encodeURIComponent(JSON.stringify(act))}&conso=${encodeURIComponent(JSON.stringify(conso))}&ref=${encodeURIComponent(JSON.stringify(ref))}&hosp=${encodeURIComponent(JSON.stringify(hosp))}&amb=${encodeURIComponent(JSON.stringify(amb))}&voucher=${voucher}`;      
 
         try {
           const response = await fetch(url);

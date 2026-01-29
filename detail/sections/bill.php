@@ -118,11 +118,16 @@ if (isset($_POST['paid'])) {
 				const user = document.getElementById("userId")?.value?.trim();
 				const tm_type = document.getElementById("tm_type")?.value?.trim();
 				const tm_item = document.getElementById("tm_item")?.value?.trim();
-				const tmAmount = document.getElementById("tm-amount").textContent.trim();
-				const tmValue = parseInt(tmAmount, 10) || 0;
+				if(!insu || insu !== "PRIVE") {
+					const tmAmount = document.getElementById("tm-amount").textContent.trim();
+					const tmValue = parseInt(tmAmount, 10) || 0;
 
-				const tmAmb = document.getElementById("tm-ambulance-amount").textContent.trim();
-				const tmAmbValue = parseInt(tmAmb, 10) || 0;
+					const tmAmb = document.getElementById("tm-ambulance-amount").textContent.trim();
+					const tmAmbValue = parseInt(tmAmb, 10) || 0;
+				} else {
+					var tmValue = 0;
+					var tmAmbValue = 0;
+				}
 
 
 				if (!client_id || !receipt_date || !service || !user || !insu || cat === undefined) {
