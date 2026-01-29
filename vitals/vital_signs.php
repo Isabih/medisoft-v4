@@ -57,8 +57,8 @@ include __DIR__ . '/../link_base_url.php';
           <!-- Patient -->
           <div class="row mb-3">
             <div class="col-md-3">
-              <label class="form-label">Patient ID</label>
-              <input type="number" id="patient_id" class="form-control" required>
+              <label class="form-label">MS Patient ID</label>
+              <input type="text" id="ms_patient_id" class="form-control" placeholder="e.g. 25-2416" required>
             </div>
 
             <div class="col-md-4">
@@ -129,13 +129,13 @@ include __DIR__ . '/../link_base_url.php';
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
   <script>
-    const API_GET = base_url + "../app/api/zakhealth/display_vital_sign_online.php?patient_id=";
+    const API_GET = base_url + "../app/api/zakhealth/display_vital_sign_online.php?ms_patient_id=";
     const API_INSERT = base_url + "../vitals/vital_sign_insert.php";
 
     let typingTimer;
 
     /* ================= PATIENT LOOKUP ================= */
-    document.getElementById("patient_id").addEventListener("input", function() {
+    document.getElementById("ms_patient_id").addEventListener("input", function () {
       clearTimeout(typingTimer);
       const pid = this.value;
 
@@ -207,7 +207,7 @@ include __DIR__ . '/../link_base_url.php';
       e.preventDefault();
 
       const payload = {
-        patient_id: patient_id.value,
+        ms_patient_id: ms_patient_id.value,
         vital_name: vital_name.value,
         vital_value: vital_value.value,
         explanation: explanation.value,
@@ -229,7 +229,7 @@ include __DIR__ . '/../link_base_url.php';
           if (r.status === "success") {
             vitalForm.reset();
             vitalFields.disabled = true;
-            fetchPatient(patient_id.value);
+            fetchPatient(ms_patient_id.value);
           } else {
             alert("Save failed");
           }
@@ -271,17 +271,17 @@ include __DIR__ . '/../link_base_url.php';
           isFirst = false;
 
           box.innerHTML += `
-        <div class="card vital-card ${latest}">
-          <div class="card-body d-flex justify-content-between align-items-center">
-            <div>
-              <h6 class="mb-1">${v.vital_name}</h6>
-              <h4 class="fw-bold">${v.vital_value ?? "N/A"}</h4>
-              <small class="text-muted">${v.measurement_time ?? "N/A"}</small>
+            <div class="card vital-card ${latest}">
+              <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="mb-1">${v.vital_name}</h6>
+                  <h4 class="fw-bold">${v.vital_value ?? "N/A"}</h4>
+                  <small class="text-muted">${v.measurement_time ?? "N/A"}</small>
+                </div>
+                <span class="badge ${badge}">${text}</span>
+              </div>
             </div>
-            <span class="badge ${badge}">${text}</span>
-          </div>
-        </div>
-      `;
+          `;
         });
       });
     }
