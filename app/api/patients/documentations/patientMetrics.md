@@ -1,5 +1,5 @@
 # Patient Metrics API
-**Endpoint:** `GET /RHIE-MEDISOFT/app/api/patients/patientMetrics.php`  
+**Endpoint:** `GET /hie/medisoft/app/api/patients/patientMetrics.php`  
 **Purpose:** Returns overall patient metrics (all‑time, today, and optional date range) plus a paginated list of patient records.
 
 ## Query Parameters

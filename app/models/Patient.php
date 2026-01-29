@@ -124,7 +124,7 @@ class Patient
   }
 
   /* =============================
-    INSERT SERVICE
+     INSERT SERVICE
   ============================== */
   public function insertService(
     int $patient_id,
@@ -132,104 +132,42 @@ class Patient
     string $date,
     int $user_id
   ) {
-    try {
-      $this->db->beginTransaction();
+    // Prevent duplicate service same day
+    $stmt = $this->db->prepare(
+      "SELECT COUNT(*) FROM clientts
+       WHERE client_id = ? AND service_id = ? AND date = ?"
+    );
+    $stmt->execute([$patient_id, $service_id, $date]);
 
-      /* =============================
-        PREVENT DUPLICATE VISIT
-      ============================== */
-      $stmt = $this->db->prepare(
-        "SELECT COUNT(*) FROM clientts
-        WHERE client_id = ? AND service_id = ? AND date = ?"
-      );
-      $stmt->execute([$patient_id, $service_id, $date]);
-
-      if ($stmt->fetchColumn() > 0) {
-        $this->db->rollBack();
-        return ['already_exists' => true];
-      }
-
-      /* =============================
-        GET PATIENT CODE
-      ============================== */
-      $stmt = $this->db->prepare(
-        "SELECT patient_id FROM patients WHERE patient_id = ? LIMIT 1"
-      );
-      $stmt->execute([$patient_id]);
-      $patientId = $stmt->fetchColumn();
-      $patientCode = str_pad($patientId, 6, '0', STR_PAD_LEFT);
-
-      if (!$patientCode) {
-        throw new Exception("Patient code not found");
-      }
-
-      /* =============================
-        GET FOSA
-      ============================== */
-      $stmt = $this->db->query(
-        "SELECT fosaid FROM address WHERE address_id = 1 LIMIT 1"
-      );
-      $fosaid = str_pad((int)$stmt->fetchColumn(), 4, '0', STR_PAD_LEFT);
-
-      /* =============================
-        FORMAT DATE
-      ============================== */
-      $year  = date('y');
-      $month = date('m');
-      $day   = date('d');
-
-      /* =============================
-        BUILD VISIT CODE
-      ============================== */
-      $visit = "v-$year$month$day-$fosaid-$patientCode";
-
-      /* =============================
-        TOKEN (PER SERVICE / DAY)
-      ============================== */
-      $stmt = $this->db->prepare(
-        "SELECT COALESCE(MAX(token),0) + 1
-        FROM clientts
-        WHERE service_id = ? AND date = ?"
-      );
-      $stmt->execute([$service_id, $date]);
-      $token = (int)$stmt->fetchColumn();
-
-      /* =============================
-        INSERT VISIT
-      ============================== */
-      $stmt = $this->db->prepare(
-        "INSERT INTO clientts
-        (client_id, service_id, visits, token, date, time, user_id)
-        VALUES (?, ?, ?, ?, ?, NOW(), ?)"
-      );
-
-      $stmt->execute([
-        $patient_id,
-        $service_id,
-        $visit,
-        $token,
-        $date,
-        $user_id
-      ]);
-
-      $this->db->commit();
-
-      return [
-        'success' => true,
-        'visit'   => $visit,
-        'token'   => $token
-      ];
-
-    } catch (Exception $e) {
-      $this->db->rollBack();
-      return [
-        'success' => false,
-        'error'   => $e->getMessage()
-      ];
+    if ($stmt->fetchColumn() > 0) {
+      return ['already_exists' => true];
     }
+
+    // Token
+    $stmt = $this->db->prepare(
+      "SELECT MAX(token) FROM clientts
+       WHERE service_id = ? AND date = ?"
+    );
+    $stmt->execute([$service_id, $date]);
+    $token = ((int)$stmt->fetchColumn()) + 1;
+
+    // Insert service
+    $stmt = $this->db->prepare(
+      "INSERT INTO clientts
+       (client_id, service_id, token, date, time, user_id)
+       VALUES (?, ?, ?, ?, NOW(), ?)"
+    );
+
+    $stmt->execute([
+      $patient_id,
+      $service_id,
+      $token,
+      $date,
+      $user_id
+    ]);
+
+    return ['success' => true];
   }
-
-
 
   /* =============================
     get insurance id

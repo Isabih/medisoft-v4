@@ -5,11 +5,13 @@
 // - RSSB/RAMA/CBHI unchanged (members modal)
 // - No inline status message in the left panel
 
-error_reporting(1|0);
+error_reporting(1 | 0);
 $title = "Register Patient";
 
 /* ===== session ===== */
-if (session_status() !== PHP_SESSION_ACTIVE) { session_start(); }
+if (session_status() !== PHP_SESSION_ACTIVE) {
+  session_start();
+}
 
 /* ===== includes ===== */
 include __DIR__ . '/app/views/layouts/header.php';
@@ -62,25 +64,25 @@ $ORIGIN = $scheme . '://' . $host;
 $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?? 'http://localhost');
 ?>
 <script>
-(function(){
-  const ORIGIN = <?= json_encode($ORIGIN) ?>;
-  const BASE   = <?= json_encode($PHP_BASE) ?>;
-  const ROOT   = ORIGIN + (BASE.startsWith('/') ? BASE : ('/' + BASE));
+  (function() {
+    const ORIGIN = <?= json_encode($ORIGIN) ?>;
+    const BASE = <?= json_encode($PHP_BASE) ?>;
+    const ROOT = ORIGIN + (BASE.startsWith('/') ? BASE : ('/' + BASE));
 
-  window.API = {
-    rssbLookup  : ROOT + 'app/api/rssb_lookup.php',
-    mmiLookup   : ROOT + 'app/api/mmi_lookup.php',
-    mmiVerify   : ROOT + 'app/api/mmi_verify_otp.php',
-    mmiReception: ROOT + 'app/api/mmi_patient_reception.php',
-    getServices : ROOT + 'app/api/get_services.php',
-    nidaLookup1 : ROOT + 'app/api/nida_lookup.php',
-    nidaLookup2 : ROOT + 'app/api/get_one_client_info.php',
-    nidaLookup3 : ROOT + 'app/api/nida_by_nid.php',
-    ROOT,
-    rhipOrigin  : <?= json_encode($RHIP_ORIGIN) ?>
-  };
-  window.base_url = BASE;
-})();
+    window.API = {
+      rssbLookup: ROOT + 'app/api/rssb_lookup.php',
+      mmiLookup: ROOT + 'app/api/mmi_lookup.php',
+      mmiVerify: ROOT + 'app/api/mmi_verify_otp.php',
+      mmiReception: ROOT + 'app/api/mmi_patient_reception.php',
+      getServices: ROOT + 'app/api/get_services.php',
+      nidaLookup1: ROOT + 'app/api/nida_lookup.php',
+      nidaLookup2: ROOT + 'app/api/get_one_client_info.php',
+      nidaLookup3: ROOT + 'app/api/nida_by_nid.php',
+      ROOT,
+      rhipOrigin: <?= json_encode($RHIP_ORIGIN) ?>
+    };
+    window.base_url = BASE;
+  })();
 </script>
 
 <!-- SweetAlert2 -->
@@ -248,7 +250,7 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
     </div>
   </div>
 </body>
-<script src="app/views/js/register_patient.js"></script>
+<!-- <script src="app/views/js/register_patient.js"></script> -->
 <script src="app/views/js/locations.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>

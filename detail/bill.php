@@ -57,7 +57,7 @@ function tm($insu, $total_in, $cat, $total, $total_not, $client_id, $date, $user
 
 	$period = date("F-Y", strtotime($date));
 
-	if (in_array($insu, ['MUSA', 'PRIVE', 'Save the Children', 'PRISONER'])) {
+	if (in_array($insu, ['MUSA', 'PRIVE', 'ALIGHT/UNHCR', 'PRISONER'])) {
 		$ticket = 0;
 	}
 
@@ -80,7 +80,7 @@ function tm($insu, $total_in, $cat, $total, $total_not, $client_id, $date, $user
 	}
 
 	if ($paid == 1) {
-		if (!in_array($insu, ['PRIVE', 'MUSA', 'Save the Children', 'PRISONER', 'GBV'])) {
+		if (!in_array($insu, ['PRIVE', 'MUSA', 'ALIGHT/UNHCR', 'PRISONER', 'GBV'])) {
 			if ($ticket > 0) {
 				$stmt = $conn->prepare("INSERT INTO orders (client_id, item, type, quantity, unityp, period, date, insured, user) VALUES (:client_id, :item, :type, 1, :unityp, :period, :date, 0, :user)");
 				$stmt->execute([':client_id' => $client_id, ':item' => $item, ':type' => $type, ':unityp' => $ticket, ':period' => $period, ':date' => $date, ':user' => $user]);
@@ -130,7 +130,7 @@ function prive($client_id, $date, $insu, $no, $client_idd, $name, $user, $paid, 
 	$total = $total_not = $total_in = $tamb = 0;
 
 	try {
-		if (in_array($insu, ['MUSA', 'Save the Children', 'PRISONER'])) {
+		if (in_array($insu, ['MUSA', 'ALIGHT/UNHCR', 'PRISONER'])) {
 			$stmt = $pdo->prepare("SELECT * FROM orders WHERE client_id = :client_id AND date = :date AND (insured = 0 OR type = 'ambulance') AND status = 0");
 		} else {
 			$stmt = $pdo->prepare("SELECT * FROM orders WHERE client_id = :client_id AND date = :date AND status = 0");
@@ -149,7 +149,7 @@ function prive($client_id, $date, $insu, $no, $client_idd, $name, $user, $paid, 
 			// Determine query based on type
 			if (in_array($typ, ['soins', 'consultation', 'laboratoire', 'hospitalisation'])) {
 				$actsSQL = "SELECT * FROM orders, acts WHERE orders.client_id = :client_id AND orders.item = :item AND orders.item = acts.act_id AND orders.date = :date AND orders.status = 0 AND orders.order_id = :order_id";
-				if (in_array($insu, ['MUSA', 'Save the Children', 'PRISONER'])) {
+				if (in_array($insu, ['MUSA', 'ALIGHT/UNHCR', 'PRISONER'])) {
 					$actsSQL .= " AND orders.insured = 0";
 				}
 				$stmtActs = $pdo->prepare($actsSQL);
@@ -168,7 +168,7 @@ function prive($client_id, $date, $insu, $no, $client_idd, $name, $user, $paid, 
 
 			if ($typ === 'ambulance') {
 				$ambuSQL = "SELECT * FROM orders, acts WHERE orders.client_id = :client_id AND orders.item = :item AND orders.item = acts.act_id AND orders.date = :date AND orders.status = 0 AND orders.order_id = :order_id";
-				if (in_array($insu, ['MUSA', 'Save the Children', 'PRISONER'])) {
+				if (in_array($insu, ['MUSA', 'ALIGHT/UNHCR', 'PRISONER'])) {
 					$ambuSQL .= " AND orders.type = 'ambulance'";
 				}
 				$stmtAmbu = $pdo->prepare($ambuSQL);
@@ -179,7 +179,7 @@ function prive($client_id, $date, $insu, $no, $client_idd, $name, $user, $paid, 
 					'order_id' => $order_id
 				]);
 				foreach ($stmtAmbu as $rowz) {
-					if ($insu === 'MUSA' || $insu === 'Save the Children' || $insu === 'PRISONER') {
+					if ($insu === 'MUSA' || $insu === 'ALIGHT/UNHCR' || $insu === 'PRISONER') {
 						if ($cat != 1) {
 							echo "TM-Ambulance ({$rowz['quantity']}x{$rowz['unityp']})*10%=" . (($rowz['unityp'] * $rowz['quantity']) * 0.1) . "<br>";
 						}
@@ -195,7 +195,7 @@ function prive($client_id, $date, $insu, $no, $client_idd, $name, $user, $paid, 
 
 			if ($typ === 'consommable') {
 				$consSQL = "SELECT * FROM orders, consommables WHERE orders.client_id = :client_id AND orders.item = :item AND orders.item = consommables.id AND orders.date = :date AND orders.status = 0 AND orders.order_id = :order_id";
-				if (in_array($insu, ['MUSA', 'Save the Children', 'PRISONER'])) {
+				if (in_array($insu, ['MUSA', 'ALIGHT/UNHCR', 'PRISONER'])) {
 					$consSQL .= " AND orders.insured = 0";
 				}
 				$stmtCons = $pdo->prepare($consSQL);
@@ -214,7 +214,7 @@ function prive($client_id, $date, $insu, $no, $client_idd, $name, $user, $paid, 
 
 			if ($typ === 'med') {
 				$medSQL = "SELECT * FROM orders, products WHERE orders.client_id = :client_id AND orders.item = :item AND orders.item = products.prod_id AND orders.date = :date AND orders.status = 0 AND orders.order_id = :order_id";
-				if (in_array($insu, ['MUSA', 'Save the Children', 'PRISONER'])) {
+				if (in_array($insu, ['MUSA', 'ALIGHT/UNHCR', 'PRISONER'])) {
 					$medSQL .= " AND orders.insured = 0";
 				}
 				$stmtMed = $pdo->prepare($medSQL);
@@ -255,7 +255,7 @@ function prive($client_id, $date, $insu, $no, $client_idd, $name, $user, $paid, 
 				$insertSQL = "INSERT INTO receipts (receipt_id, client_id, order_id, receipt_date,active) VALUES (:receipt_id, :client_id, :order_id, :receipt_date, :active)";
 				$stmtInsert = $pdo->prepare($insertSQL);
 
-				if (in_array($insu, ['PRIVE', 'MUSA', 'Save the Children', 'PRISONER'])) {
+				if (in_array($insu, ['PRIVE', 'MUSA', 'ALIGHT/UNHCR', 'PRISONER'])) {
 					if ($typ == 'ambulance' && $cat == 1) {
 						// skip
 					} elseif ($typ == 'ambulance' && $cat == 100) {

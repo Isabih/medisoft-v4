@@ -55,13 +55,13 @@ vital_log.txt
 med_log.txt
 error_log.txt
 run_php_cron_by_client.js
-# # # Large media files
-# # *.mp4
-# # *.tiff
-# # *.avi
-# # *.flv
-# # *.mov
-# # *.wmv
+# # Large media files
+# *.mp4
+# *.tiff
+# *.avi
+# *.flv
+# *.mov
+# *.wmv
 # encounters/hie_credential.php
 traches
 link.php
@@ -86,3 +86,4 @@ app/api/debug_diagnostic.txt
 app/batch/batch_log.txt
 .tkb
 kanpilot.toml
+link2.php

@@ -15,7 +15,7 @@ if (isset($link)) {
         }
     }
 
-    $reasonQuery = mysqli_query($link, "SELECT id, name FROM reference_reasons ORDER BY name ASC");
+    $reasonQuery = mysqli_query($link, "SELECT id, name FROM reference_reasons ORDER BY id ASC");
     if ($reasonQuery) {
         while ($row = mysqli_fetch_assoc($reasonQuery)) {
             $referenceReasons[] = $row;
@@ -40,7 +40,7 @@ if (isset($link)) {
             </div>
             <div class="col-md-5">
                 <label for="reference-reason" class="form-label mb-1 small text-muted">Reference Reason</label>
-                <select id="reference-reason" name="reference_reason_id" class="form-select form-select-sm border-success" required>
+                <select id="reference-reason" name="reference_reason_id" class="form-select form-select-sm border-success" style="width: 200px;" required>
                     <option value="" selected disabled>Select reason</option>
                     <?php foreach ($referenceReasons as $reason): ?>
                         <option value="<?= htmlspecialchars($reason['id']); ?>">

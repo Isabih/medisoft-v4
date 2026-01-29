@@ -554,10 +554,10 @@ function showReferRow($con, $id, $date)
   $d = 55;
 
   echo '<tr><td><b>References </b></td><td>';
-  $res = mysqli_query($con, "SELECT * FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> '' AND ref <> 'none'");
+  $res = mysqli_query($con, "SELECT reference_hospital.name AS hospital_name, reference_reasons.name AS reason_name FROM diag_client,reference_hospital,reference_reasons WHERE diag_client.ref=reference_hospital.id AND diag_client.reference_reason=reference_reasons.id AND diag_client.client_id=$id AND diag_client.date='$date' AND ref <> '' AND ref <> 'none' AND deleted = 0");
   while ($row_med = mysqli_fetch_array($res)) {
     $d++;
-    clonee($d, $row_med['ref']);
+    clonee($d, $row_med['hospital_name'] . ' - ' . $row_med['reason_name']);
   }
   echo '</td></tr>';
 }
@@ -568,12 +568,16 @@ function showNurseRow($con, $id, $date)
   $products = "SELECT * FROM diag_client,diags WHERE diag_client.diag_id=diags.id 
     AND diag_client.client_id=$id AND diag_client.date='$date' LIMIT 1";
   $retval = mysqli_query($con, $products);
-  if (!$retval) {
-    die('Could not get data: ' . mysqli_error($con));
-  }
+  if (!$retval) { die('Could not get data: ' . mysqli_error($con)); }
   while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-    $nurses = $row['user'];
-    echo '<label class="font-weight-bold" for="">' . strtoupper($nurses) . '</label>';
+    $nur = $row['user'];
+      $produ = "SELECT fullname FROM users WHERE id = $nur";
+      $re = mysqli_query($con, $produ);
+      if (!$re) { die('Could not get data: ' . mysqli_error($con));}
+      while ($rw = mysqli_fetch_array($re, MYSQLI_ASSOC)) {
+        $nurses = $rw['fullname'];
+        echo '<label class="font-weight-bold" for="">' . strtoupper($nurses) . '</label>';
+      }
   }
 
   echo '</td></tr>';
@@ -650,26 +654,29 @@ function showButtons($id, $date)
         $nurse = [];
         $products = "SELECT * FROM diag_client,diags WHERE diag_client.diag_id=diags.id AND diag_client.client_id=$id AND diag_client.date='$date'";
         $retval = mysqli_query($link, $products);
-        if (!$retval) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
+        if (!$retval) { die('Could not get data: ' . mysqli_error($link)); }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-          $nurs = str_replace("'", "\\u0027",$row['user']);
+          // $nurs = str_replace("'", "\\u0027",$row['user']);
+          $nu= $row['user'];
           $diag1 = $row['english'];
+            $produ = "SELECT fullname FROM users WHERE id = $nu";
+            $re = mysqli_query($con, $produ);
+            if (!$re) { die('Could not get data: ' . mysqli_error($con));}
+            while ($rw = mysqli_fetch_array($re, MYSQLI_ASSOC)) { 
+              $nurs = $rw['fullname'];
+            }
           array_push($diag, $diag1);
         }
         array_push($nurse, $nurs);
         //545
 
         $ref = [];
-        $products = "SELECT * FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> '' AND ref <> 'none'";
+        $products = "SELECT reference_hospital.name AS hospital, reference_reasons.name AS reason FROM diag_client,reference_hospital,reference_reasons WHERE diag_client.ref=reference_hospital.id AND diag_client.reference_reason=reference_reasons.id AND diag_client.client_id=$id AND diag_client.date='$date' AND ref <> '' AND ref <> 'none' AND deleted = 0";
         $retval = mysqli_query($link, $products);
-        if (!$retval) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
+        if (!$retval) { die('Could not get data: ' . mysqli_error($link)); }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-          $refe = $row['ref'];
-          array_push($ref, $refe);
+          // $refe = $row['ref'];
+          array_push($ref, $row);
         }
 
         $lab = [];
@@ -869,22 +876,29 @@ function showButtons2($id, $date, $column)
           die('Could not get data: ' . mysqli_error($link));
         }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-          $nurs = str_replace("'", "\\u0027",$row['user']);
+          // $nurs = str_replace("'", "\\u0027",$row['user']);
+          $nu= $row['user'];
           $diag1 = $row['english'];
           array_push($diag, $diag1);
+            $produ = "SELECT fullname FROM users WHERE id = $nu";
+            $re = mysqli_query($con, $produ);
+            if (!$re) { die('Could not get data: ' . mysqli_error($con));}
+            while ($rw = mysqli_fetch_array($re, MYSQLI_ASSOC)) { 
+              $nurs = $rw['fullname'];
+            }
         }
         array_push($nurse, $nurs);
         //545
 
         $ref = [];
-        $products = "SELECT * FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> '' AND ref <> 'none'";
+        $products = "SELECT reference_hospital.name AS hospital, reference_reasons.name AS reason FROM diag_client,reference_hospital,reference_reasons WHERE diag_client.ref=reference_hospital.id AND diag_client.reference_reason=reference_reasons.id AND diag_client.client_id=$id AND diag_client.date='$date' AND ref <> '' AND ref <> 'none' AND deleted = 0";
         $retval = mysqli_query($link, $products);
         if (!$retval) {
           die('Could not get data: ' . mysqli_error($link));
         }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-          $refe = $row['ref'];
-          array_push($ref, $refe);
+          // $refe = $row['ref'];
+          array_push($ref, $row);
         }
 
         $lab = [];

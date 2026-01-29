@@ -24,6 +24,16 @@ class VitalSignOnlineController
 
     $data = $this->model->getByPatientId($patientId);
 
+    // ✅ KEY FIX
+    if (empty($data)) {
+      http_response_code(404);
+      return [
+        "status" => "error",
+        "patient_id" => (int)$patientId,
+        "message" => "No vital signs found for this patient"
+      ];
+    }
+
     return [
       "status" => "success",
       "patient_id" => (int)$patientId,

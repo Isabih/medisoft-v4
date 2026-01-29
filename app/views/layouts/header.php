@@ -20,7 +20,7 @@
 	<link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
 	<link rel="stylesheet" href="css/home.css">
 	<script src="app/views/js/list_patient.js"></script>
-	<script src="app/views/js/get_eligible.js"></script>
+	<!-- <script src="app/views/js/get_eligible.js"></script> -->
 	<script type="text/javascript" src="script.js"></script>
 	<script type="text/javascript" src="scrape_login/suggestions.js"></script>
 	<script type="text/javascript" src="app/views/js/getvote.js"></script>
