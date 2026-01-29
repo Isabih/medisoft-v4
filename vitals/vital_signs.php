@@ -61,11 +61,6 @@ include __DIR__ . '/../link_base_url.php';
               <input type="number" id="patient_id" class="form-control" required>
             </div>
 
-            <div class="col-md-5">
-              <label class="form-label">MS Patient ID</label>
-              <input type="text" id="ms_patient_id" class="form-control" readonly>
-            </div>
-
             <div class="col-md-4">
               <label class="form-label">Beneficiary</label>
               <input type="text" id="beneficiary" class="form-control" readonly>
@@ -164,10 +159,6 @@ include __DIR__ . '/../link_base_url.php';
             return;
           }
 
-          msPatientId.value = data.data.length ?
-            data.data[0].ms_patient_id || "" :
-            "";
-
           beneficiary.value = data.data.length ?
             data.data[0].beneficiary || "" :
             "";
@@ -185,7 +176,6 @@ include __DIR__ . '/../link_base_url.php';
 
 
     function resetPatient() {
-      msPatientId.value = "";
       beneficiary.value = "";
       vitalFields.disabled = true;
       document.getElementById("vitalCards").innerHTML = "";
@@ -218,7 +208,6 @@ include __DIR__ . '/../link_base_url.php';
 
       const payload = {
         patient_id: patient_id.value,
-        ms_patient_id: msPatientId.value,
         vital_name: vital_name.value,
         vital_value: vital_value.value,
         explanation: explanation.value,
@@ -289,7 +278,7 @@ include __DIR__ . '/../link_base_url.php';
               <h4 class="fw-bold">${v.vital_value ?? "N/A"}</h4>
               <small class="text-muted">${v.measurement_time ?? "N/A"}</small>
             </div>
-            <span class="badge ${badge}">${v.status}</span>
+            <span class="badge ${badge}">${text}</span>
           </div>
         </div>
       `;

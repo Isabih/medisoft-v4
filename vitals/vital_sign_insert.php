@@ -1,6 +1,7 @@
 <?php
 header('Content-Type: application/json');
 require_once __DIR__ . '/../link2.php';
+
 error_reporting(E_ALL);
 ini_set('display_errors', 0);
 
@@ -31,6 +32,7 @@ $data = json_decode(file_get_contents("php://input"), true);
    VALIDATION
 ========================================================= */
 $required = [
+  'patient_id',
   'vital_name',
   'vital_value',
   'measurement_time',
@@ -49,34 +51,43 @@ foreach ($required as $field) {
 }
 
 /* =========================================================
-   STATUS (REQUIRED, NO RESTRICTION)
-========================================================= */
-if (!isset($data['status']) || trim($data['status']) === '') {
-  http_response_code(400);
-  echo json_encode([
-    "status" => "error",
-    "message" => "status is required"
-  ]);
-  exit;
-}
-
-
-/* =========================================================
    DB CONNECTION (ONLINE)
 ========================================================= */
 $db = (new OnlineDatabase())->connect();
 
 /* =========================================================
-   CONSTANTS & IDS
+   RESOLVE FOSAID (FROM DB IF NOT PROVIDED)
 ========================================================= */
-$fosaid = $data['fosaid'] ?? '0025';
-$ms_patient_id = $data['ms_patient_id'] ?? ($fosaid . $data['patient_id']);
+if (!empty($data['fosaid'])) {
+  $fosaid = trim($data['fosaid']);
+} else {
+  $stmt = $db->query("SELECT fosaid FROM address LIMIT 1");
+  $row = $stmt->fetch(PDO::FETCH_ASSOC);
+  $fosaid = $row['fosaid'] ?? '0025';
+}
 
 /* =========================================================
-   DUPLICATE CHECK (EXPLICIT & SAFE)
-   Rule: patient_id + vital_name + measurement_time
+   RESOLVE MS_PATIENT_ID (CRITICAL FIX)
 ========================================================= */
-$checkDuplicate = $db->prepare("SELECT 1
+$rawPatientId = trim((string)$data['patient_id']);
+
+if (!empty($data['ms_patient_id'])) {
+  // Explicit MS patient id wins
+  $ms_patient_id = trim($data['ms_patient_id']);
+} elseif (strpos($rawPatientId, '-') !== false) {
+  // patient_id already formatted as MS ID
+  $ms_patient_id = $rawPatientId;
+} else {
+  // build MS ID from fosaid + patient_id
+  $ms_patient_id = $fosaid . '-' . $rawPatientId;
+}
+
+/* =========================================================
+   DUPLICATE CHECK
+   Rule: MS_patient_id + vital_name + measurement_time
+========================================================= */
+$checkDuplicate = $db->prepare("
+    SELECT 1
     FROM vital_sign_online
     WHERE MS_patient_id = :ms_patient_id
       AND vital_name = :vital_name
@@ -86,21 +97,27 @@ $checkDuplicate = $db->prepare("SELECT 1
 
 $checkDuplicate->execute([
   ':ms_patient_id'       => $ms_patient_id,
-  ':vital_name'       => $data['vital_name'],
-  ':measurement_time' => $data['measurement_time']
+  ':vital_name'          => $data['vital_name'],
+  ':measurement_time'    => $data['measurement_time']
 ]);
 
 if ($checkDuplicate->fetch()) {
   http_response_code(409);
   echo json_encode([
     "status" => "error",
-    "message" => "Vital already recorded for this time"
+    "error_code" => "DUPLICATE_VITAL",
+    "message" => "Vital already recorded for this patient and time",
+    "details" => [
+      "MS_patient_id" => $ms_patient_id,
+      "vital_name" => $data['vital_name'],
+      "measurement_time" => $data['measurement_time']
+    ]
   ]);
   exit;
 }
 
 /* =========================================================
-   INSERT NEW VITAL (HISTORY)
+   INSERT NEW VITAL
 ========================================================= */
 $sql = "
 INSERT INTO vital_sign_online (
@@ -134,14 +151,14 @@ INSERT INTO vital_sign_online (
 try {
   $stmt = $db->prepare($sql);
   $stmt->execute([
-    ':patient_id'       => $data['patient_id'],
+    ':patient_id'       => $rawPatientId,
     ':ms_patient_id'    => $ms_patient_id,
     ':beneficiary'      => $data['beneficiary'] ?? null,
     ':family_name'      => $data['family_name'] ?? null,
     ':given_name'       => $data['given_name'] ?? null,
     ':vital_name'       => $data['vital_name'],
     ':vital_value'      => $data['vital_value'],
-    ':explanation'      => $data['explanation'],
+    ':explanation'      => $data['explanation'] ?? null,
     ':measurement_time' => $data['measurement_time'],
     ':fosaid'           => $fosaid,
     ':status'           => $data['status']
@@ -149,10 +166,10 @@ try {
 
   echo json_encode([
     "status" => "success",
-    "message" => "Vital sign recorded successfully"
+    "message" => "Vital sign recorded successfully",
+    "MS_patient_id" => $ms_patient_id
   ]);
 } catch (PDOException $e) {
-
   http_response_code(500);
   echo json_encode([
     "status" => "error",
