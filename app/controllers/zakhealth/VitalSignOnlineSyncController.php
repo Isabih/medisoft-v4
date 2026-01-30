@@ -3,109 +3,61 @@ require_once __DIR__ . '/../../models/zakhealth/VitalSignOnlineSyncModel.php';
 
 class VitalSignOnlineSyncController
 {
-  private $model;
+  private VitalSignOnlineSyncModel $model;
+  private PDO $onlineDb;
+  private PDO $localDb;
 
   public function __construct(PDO $onlineDb, PDO $localDb)
   {
-    $this->model = new VitalSignOnlineSyncModel($onlineDb, $localDb);
+    $this->onlineDb = $onlineDb;
+    $this->localDb  = $localDb;
+    $this->model    = new VitalSignOnlineSyncModel($onlineDb, $localDb);
   }
 
-  public function sync()
+  /** 🔹 MAIN SYNC */
+  public function sync(string $fosaid): array
   {
-    $records = $this->model->getPendingOnlineRecords();
-    $inserted = 0;
+    try {
+      $records = $this->model->getPendingOnlineRecords($fosaid);
 
-    foreach ($records as $row) {
-      if ($this->model->insertLocalRecord($row)) {
-        $this->model->markAsDownloaded($row['id']);
-        $inserted++;
-      }
-    }
-
-    return [
-      'status'   => 'success',
-      'fetched'  => count($records),
-      'inserted' => $inserted
-    ];
-  }
-
-  public function fetchByClientAndDate()
-  {
-    if (!isset($_GET['client_id'], $_GET['date'])) {
-      return [
-        'status'  => false,
-        'message' => 'Missing client_id or date'
-      ];
-    }
-
-    $client_id = (int) $_GET['client_id'];
-    $date      = $_GET['date'];
-
-    $data = $this->model->getByClientAndDate($client_id, $date);
-
-    if (empty($data)) {
-      return [
-        'status'  => false,
-        'message' => 'No vital signs found'
-      ];
-    }
-
-    return [
-      'status' => true,
-      'count'  => count($data),
-      'data'   => $data
-    ];
-  }
-
-  public function confirmVitals()
-  {
-    $rows = $this->model->getByClientAndDate(
-      (int)$_POST['patient_id'],
-      $_POST['date']
-    );
-
-    if (empty($rows)) {
-      return ['status' => false, 'message' => 'No data'];
-    }
-
-    $processedIds = [];
-
-    foreach ($rows as $row) {
-      $vitalId = $this->model->getVitalIdByName($row['vital_name']);
-
-      if (!$vitalId) {
-        continue; // skip unknown vital
+      if (empty($records)) {
+        return [
+          'status'   => 'ok',
+          'message'  => 'Nothing to sync',
+          'fetched'  => 0,
+          'inserted' => 0
+        ];
       }
 
-      $this->model->insertVitalSign([
-        'patient_id'       => $row['patient_id'],
-        'vital_id'         => $vitalId,
-        'value'            => $row['vital_value'],
-        'measurement_time' => $row['measurement_time']
-      ]);
+      $this->localDb->beginTransaction();
+      $this->onlineDb->beginTransaction();
 
-      $processedIds[] = $row['id'];
+      $inserted = 0;
+
+      foreach ($records as $row) {
+        if ($this->model->insertLocalRecord($row)) {
+          $this->model->markAsDownloaded((int)$row['id']);
+          $inserted++;
+        }
+      }
+
+      $this->localDb->commit();
+      $this->onlineDb->commit();
+
+      return [
+        'status'   => 'success',
+        'message'  => 'Sync completed',
+        'fetched'  => count($records),
+        'inserted' => $inserted
+      ];
+    } catch (Throwable $e) {
+      if ($this->localDb->inTransaction()) {
+        $this->localDb->rollBack();
+      }
+      if ($this->onlineDb->inTransaction()) {
+        $this->onlineDb->rollBack();
+      }
+      throw $e;
     }
-
-    $this->model->updateTransferStatus($processedIds, 1);
-
-    return ['status' => true, 'inserted' => count($processedIds)];
-  }
-
-  public function cancelVitals()
-  {
-    $rows = $this->model->getByClientAndDate(
-      (int)$_POST['patient_id'],
-      $_POST['date']
-    );
-
-    if (empty($rows)) {
-      return ['status' => false];
-    }
-
-    $ids = array_column($rows, 'id');
-    $this->model->updateTransferStatus($ids, 2);
-
-    return ['status' => true];
   }
 }
