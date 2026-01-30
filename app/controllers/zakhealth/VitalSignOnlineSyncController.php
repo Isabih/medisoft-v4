@@ -60,4 +60,33 @@ class VitalSignOnlineSyncController
       throw $e;
     }
   }
+
+  /** 🔹 READ vitals by patient + date (API use) */
+  public function fetchByClientAndDate(): array
+  {
+    if (!isset($_GET['client_id'], $_GET['date'])) {
+      return [
+        'status'  => false,
+        'message' => 'Missing client_id or date'
+      ];
+    }
+
+    $patientId = (int) $_GET['client_id'];
+    $date      = $_GET['date'];
+
+    $data = $this->model->getByClientAndDate($patientId, $date);
+
+    if (empty($data)) {
+      return [
+        'status'  => false,
+        'message' => 'No vital signs found'
+      ];
+    }
+
+    return [
+      'status' => true,
+      'count'  => count($data),
+      'data'   => $data
+    ];
+  }
 }
