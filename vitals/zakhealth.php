@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
-
+<?php
+include __DIR__ . '/../link_base_url.php';
+?>
 <head>
   <meta charset="UTF-8">
   <title>Vital Signs Review</title>
@@ -101,7 +103,8 @@
     const params = new URLSearchParams(window.location.search);
     const patient_id = params.get('patient_id');
     const date = params.get('date');
-
+		const base_url = "<?= BASE_URL ?>";
+    // alert(base_url);
     document.getElementById('patientId').innerText = patient_id;
     document.getElementById('visitDate').innerText = date;
 
@@ -113,12 +116,12 @@
       if (s.includes('normal')) return 'status-normal';
       if (s.includes('fair') || s.includes('monitor') || s.includes('high')) return 'status-high';
       if (s.includes('low')) return 'status-low';
-      if (s.includes('critical') || s.includes('danger')) return 'status-critical';
+      if (s.includes('critical') || s.includes('danger') || s.includes('needs')) return 'status-critical';
 
       return 'status-unknown';
     }
 
-    fetch(`http://localhost/hie/medisoft/app/api/zakhealth/get_zakhealth_vital_api.php?client_id=${patient_id}&date=${date}`)
+    fetch(base_url + `../app/api/zakhealth/get_zakhealth_vital_api.php?client_id=${patient_id}&date=${date}`)
       .then(res => res.json())
       .then(res => {
 
