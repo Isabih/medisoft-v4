@@ -47,6 +47,7 @@ require __DIR__ . '/../register/manage_adress.php';
             $sectionFosa    = $section['fosaid'] ?? '';
           ?>
           <input type="hidden" id="scheme" value="">
+          <input type="hidden" id="fosa" value="<?= htmlspecialchars($sectionFosa); ?>">
           <input type="hidden" id="section" name="section" value="<?= htmlspecialchars($sectionFosa); ?>">
           <input type="hidden" id="user_id" name="user_id" value="<?= htmlspecialchars($users); ?>">
 
