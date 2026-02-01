@@ -21,7 +21,7 @@ $service_id = $_POST['service_id'] ?? null;
 $date       = $_POST['date'] ?? null;
 $user_id    = $_SESSION['user_id'] ?? null;
 
-if (!$client_id || !$service_id || !$date || !$user_id) {
+if (!$client_id || !$service_id || !$date) {
   echo json_encode(["status" => "error", "message" => "Missing data"]);
   exit;
 }
@@ -113,10 +113,14 @@ try {
   $pdo->commit();
 
   echo json_encode([
-    "status" => $status,
-    "visit"  => $visit,
-    "token"  => $token
+    "status"     => $status,
+    "client_id" => $client_id,
+    "service_id"=> $service_id,
+    "date"      => $date,
+    "visit"     => $visit,
+    "token"     => $token
   ]);
+
 } catch (Exception $e) {
   $pdo->rollBack();
   echo json_encode([
