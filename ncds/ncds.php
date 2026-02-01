@@ -69,6 +69,28 @@ include 'php/fun-opd.php';
 			background-attachment: fixed;
 			font-family: 'Arial', sans-serif;
 		}
+
+		@keyframes blinkWarning {
+			0% {
+				background-color: #dc3545;
+				color: #fff;
+			}
+
+			50% {
+				background-color: #ffc107;
+				color: #000;
+			}
+
+			100% {
+				background-color: #dc3545;
+				color: #fff;
+			}
+		}
+
+		.blink-warning {
+			animation: blinkWarning 1.2s infinite;
+			border-color: transparent;
+		}
 	</style>
 	<script>
 		const base_url = "<?= BASE_URL ?>";
@@ -284,6 +306,25 @@ include 'php/fun-opd.php';
 						</div>
 					</div>
 				</div>
+			</div>
+		</div>
+	</div>
+	<div class="modal fade" id="digitalVitalModal" tabindex="-1">
+		<div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+			<div class="modal-content">
+
+				<div class="modal-header">
+					<h5 class="modal-title">Digital Vital Signs</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+				</div>
+
+				<div class="modal-body p-0" style="height:75vh;">
+					<iframe
+						id="digitalVitalFrame"
+						src=""
+						style="width:100%; height:100%; border:0;"></iframe>
+				</div>
+
 			</div>
 		</div>
 	</div>
