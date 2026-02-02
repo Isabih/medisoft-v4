@@ -22,18 +22,7 @@ class AncUploadModel
      */
     public function getPendingRecords(): array
     {
-        $sql = "SELECT 
-                apd.patient_id,
-                apd.partner_name,
-                p.beneficiary,
-                p.family_name,
-                p.given_name
-            FROM anc_patient_details apd
-            JOIN patients p 
-              ON (apd.patient_id = p.patient_id 
-               OR apd.partner_name = p.patient_id)
-            WHERE apd.uploaded = 0
-        ";
+        $sql = "SELECT p.patient_id,p.beneficiary,p.family_name,p.given_name FROM patients p WHERE p.uploaded = 0";
 
         $stmt = $this->mysql->prepare($sql);
         $stmt->execute();
@@ -46,14 +35,9 @@ class AncUploadModel
      */
     public function insertOnline(array $data): bool
     {
-        $ms_patient_id = '0022' . $data['patient_id'];
+        $ms_patient_id = '25-' . $data['patient_id'];
 
-        $sql = "
-            INSERT INTO vital_sign_online
-                (patient_id, ms_patient_id, beneficiary)
-            VALUES
-                (:patient_id, :ms_patient_id, :beneficiary)
-        ";
+        $sql = "INSERT INTO vital_sign_online (patient_id, ms_patient_id, beneficiary) VALUES (:patient_id, :ms_patient_id, :beneficiary)";
 
         $stmt = $this->online->prepare($sql);
 
@@ -69,10 +53,9 @@ class AncUploadModel
      */
     public function markAsUploaded(int $patient_id): bool
     {
-        $sql = "UPDATE anc_patient_details
+        $sql = "UPDATE patients
             SET uploaded = 1
             WHERE patient_id = :id
-               OR partner_name = :id
         ";
 
         $stmt = $this->mysql->prepare($sql);

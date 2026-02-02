@@ -47,6 +47,7 @@ require __DIR__ . '/../register/manage_adress.php';
             $sectionFosa    = $section['fosaid'] ?? '';
           ?>
           <input type="hidden" id="scheme" value="">
+          <input type="hidden" id="fosa" value="<?= htmlspecialchars($sectionFosa); ?>">
           <input type="hidden" id="section" name="section" value="<?= htmlspecialchars($sectionFosa); ?>">
           <input type="hidden" id="user_id" name="user_id" value="<?= htmlspecialchars($users); ?>">
 
@@ -92,7 +93,7 @@ require __DIR__ . '/../register/manage_adress.php';
           <!-- ================= CBHI NIDA ================= -->
           <div class="col-md-3 musa-only d-none">
             <label for="cbhi_nida" class="form-label">CBHI NIDA</label>
-            <input type="text" id="cbhi_nida" name="cbhi_nida" class="form-control border border-secondary" required disabled  minlength="16" inputmode="numeric" oninput="this.value = this.value.replace(/\D/g, '')" placeholder="16-digit National ID" readonly>
+            <input type="text" id="cbhi_nida" name="cbhi_nida" class="form-control border border-secondary controlled" required disabled  minlength="16" inputmode="numeric" oninput="this.value = this.value.replace(/\D/g, '')" placeholder="16-digit National ID" readonly>
             <div class="invalid-feedback">
               NIDA must contain exactly 16 numeric digits.
             </div>

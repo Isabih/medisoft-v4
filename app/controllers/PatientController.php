@@ -2,8 +2,9 @@
 // app/controllers/PatientController.php
 
 header('Content-Type: application/json');
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
-ini_set('display_errors', 0);
 
 require_once __DIR__ . '/../models/Patient.php';
 
@@ -36,8 +37,8 @@ class PatientController
       $raw = file_get_contents('php://input');
       $json = json_decode($raw, true);
       $post = is_array($json) ? $json : $_POST;
-      $age = $post['dob_year'].'-'.$post['dob_month'].'-'.$post['dob_day'] ?? date('Y-m-d');
-      $percentage = $this->patientModel->getInsuranceId( $post['percentage'], $post['insurance']);
+      $age = $post['dob_year'] . '-' . $post['dob_month'] . '-' . $post['dob_day'] ?? date('Y-m-d');
+      $percentage = $this->patientModel->getInsuranceId($post['percentage'], $post['insurance']);
 
       if (isset($post['sex'])) {
         $sex = null;
@@ -68,12 +69,31 @@ class PatientController
       ============================== */
       if ($post['insurance'] == 'prisoner') {
         $department_aff = $post['station'] ?? null;
-      }else if ($post['insurance'] == 'musa') {
+      } else if ($post['insurance'] == 'musa') {
         $department_aff = $post['zone'] ?? null;
-      }else {
+      } else {
         $department_aff = $post['departement'];
       }
 
+      /* =============================
+         FORMAT NAMES
+      ============================== */
+      function formatName(?string $value): ?string
+      {
+        if (!$value) {
+          return null;
+        }
+
+        return mb_convert_case(
+          mb_strtolower(trim($value), 'UTF-8'),
+          MB_CASE_TITLE,
+          'UTF-8'
+        );
+      }
+
+      /* =============================
+         BUILD DATA
+      ============================== */
 
       $data = [
         'insurance_code' => $post['insuranceNumber'] ?? null,
@@ -83,10 +103,10 @@ class PatientController
         'upid' => $post['upid'] ?? null,
         'cbhi_nida' => $post['cbhi_nida'] ?? null,
 
-        'family_name' => $post['familyName'] ?? null,
-        'given_name'  => $post['givenName'] ?? null,
-        'beneficiary' => $post['beneficiary'] ?? null,
-        'chef'        => $post['chefHouseholdName'] ?? null,
+        'family_name' => formatName($post['familyName'] ?? null),
+        'given_name'  => formatName($post['givenName'] ?? null),
+        'beneficiary' => formatName($post['beneficiary'] ?? null),
+        'chef'        => formatName($post['chefHouseholdName'] ?? null),
 
         'district' => (int)($post['district'] ?? 1),
         'section'  => (int)($post['section'] ?? 1),
@@ -97,21 +117,21 @@ class PatientController
         'sex' => $sex,
         'marital_status' => $marital_status,
 
-        'father_name' => $post['fatherName'] ?? null,
-        'mother_name' => $post['motherName'] ?? null,
-        'spouse_name' => $post['spouse'] ?? null,
+        'father_name' => formatName($post['fatherName'] ?? null),
+        'mother_name' => formatName($post['motherName'] ?? null),
+        'spouse_name' => formatName($post['spouse'] ?? null),
 
         'tel' => $post['phone'] ?? null,
         'num_affiliation' => $post['num_affiliation'] ?? null,
         'serie' => $post['serie'] ?? null,
-        'adherent' => $post['adherent'] ?? null,
+        'adherent' => formatName($post['adherent'] ?? null),
 
         'department_aff' => $department_aff ?? 'Z',
         'disability' => (int)($post['disability'] ?? 0),
         'prisoner'  => (int)($post['prisoner'] ?? 0),
 
         'doctype' => $post['documentType'] ?? null,
-        'age' => $age ,
+        'age' => $age,
 
         'service_id' => (int)($post['service_id'] ?? 1),
         'date' => $post['date'] ?? date('Y-m-d'),
