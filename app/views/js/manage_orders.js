@@ -1558,24 +1558,13 @@ $(document).ready(function () {
           }
         }
 
-        response.forEach(function (refer) {
-          let formattedTotal = parseFloat(refer.tot)
-            .toFixed(2)
-            .replace(".", ",");
-
-          const hospitalName =
-            refer.reference_hospital_name || "";
-          const reasonName =
-            refer.reference_reason_name || "";
-          const label =
-            refer.reference_label ||
-            [hospitalName, reasonName].filter(Boolean).join(" - ") ||
-            refer.ref ||
-            "Unknown reference";
+        response.forEach(function (refer) {          
+          const hospitalName = refer.hospital || "";
+          const reasonName = refer.reason || "";          
 
           ordersReferTable.append(`
           <div class="border-bottom d-flex justify-content-between align-items-center">
-            <span><b class="text-dark">${label}</b></span>
+            <span><b class="text-dark">${hospitalName} - ${reasonName}</b></span>
             <button class="btn btn-sm btn-danger delete-refer"
               data-id="${refer.id}" 
               data-client="${code}" 
