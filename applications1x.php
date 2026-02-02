@@ -1,20 +1,48 @@
-<?php include(__DIR__ . '/head.php'); 
+<?php //include(__DIR__ . '/head.php'); 
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 ?>
-<title>Medical Services - Medisoft HIS</title>
-<?php include(__DIR__ . '/navbar.php'); ?>
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="utf-8">
+    <title>Medical Services - Medisoft HCIS</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <script src="bootstrap/js/jquery.min.js"></script>
+    <script src="bootstrap/js/bootstrap.min.js"></script>
+    <link href="dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
+    <link href="dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
+    <link href="dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="css/sidenav-home.css">
+    <link rel="stylesheet" href="css/sidemenu.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+<?php //include(__DIR__ . '/navbar.php'); ?>
 <?php include(__DIR__ . '/lib/library.php'); ?>
 
 <style>
+    body {
+        margin: 0;
+        padding: 0;
+        background-image: url("img/31.jpg");
+        background-size: cover;
+        background-attachment: fixed;
+        font-family: "Arial", sans-serif;
+    }
     .modern-services-container {
         background: white;
         min-height: 100vh;
         padding: 25px;
         margin-left: 25px;
         margin-right: 25px;
-        border-radius: 20px;
+        border-radius: 2px;
     }
 
     .services-header {
@@ -28,7 +56,7 @@ ini_set('display_errors', 1);
 
     .services-grid {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(5, 1fr);
         gap: 1.5rem;
         margin-bottom: 2rem;
     }
@@ -135,15 +163,17 @@ ini_set('display_errors', 1);
 
     @media (min-width: 769px) and (max-width: 1024px) {
         .services-grid {
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, 1fr);
         }
     }
 </style>
 <div class="modern-services-container">
     <div class="container-fluid">
         <div class="services-header text-center">
-            <h1 class="mb-3" style="color: #2d3748; font-weight: 700;">Medical Services</h1>
-            <p class="text-muted mb-0">Access specialized healthcare services</p>
+        <?php
+			require __DIR__ . "/php/reports-header.php";
+			createHeaderApp('home', 'Medical Services', 'Access into the medical services');
+			?>
         </div>
 
         <div class="services-grid">
