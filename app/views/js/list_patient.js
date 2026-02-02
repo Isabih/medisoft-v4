@@ -30,7 +30,6 @@ $(document).ready(function () {
     }
 
     console.log("Go Button Clicked", { client_id, service_id, date });
-
     $.ajax({
       url: base_url + "app/api/add_service.php",
       type: "POST",
@@ -51,10 +50,11 @@ $(document).ready(function () {
           console.error("Parse error:", err, responseText);
           return;
         }
-
         if (data.status === "success") {
           window.location.href = `detail/details.php?client_id=${client_id}&date=${date}&service=${service_id}`;
-        } else if (data.status === "exists") {
+        } else if (data.status === "updated") {
+        alert("Response: " + data.status + " - " + (data.service_id) + " - " + (data.date) + " - " + (data.client_id));
+
           window.location.href = `detail/details.php?client_id=${data.client_id}&date=${data.date}&service=${data.service_id}`;
         } else {
           alert("Failed: " + (data.message || "Unknown error"));
@@ -286,6 +286,7 @@ document.getElementById("updatePatientForm").onsubmit = async function (e) {
     alert("Error updating patient.");
   }
 };
+
 function confirmPatient(clientId) {
   alert("Confirmed patient with ID: " + clientId);
 }
@@ -414,6 +415,8 @@ function injectUpdatePatientModal() {
       // alert("Error updating patient.");
     }
   };
+
+  // Function to load insurance options into the select element
   async function loadInsuranceOptions(selectedId = "") {
     const response = await fetch(base_url + "app/api/get_insurances.php");
     const insurances = await response.json();

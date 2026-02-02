@@ -84,7 +84,7 @@ function searchPatient($date, $column)
       $id = $row['client_id'];
       $vou_rssb = $row['voucher_rssb'];
       showDateRow($row, $cnt, $cnta, $vou_rssb, $mon, $mona, 1);
-      $res = mysqli_query($con, "SELECT patient_id,insurance_code,beneficiary 
+      $res = mysqli_query($con, "SELECT patient_id,insurance_code,beneficiary,tel 
       FROM patients WHERE patient_id =$id AND insurance_id IN (1,2,3) ");
       while ($row11 = mysqli_fetch_array($res)) {
         showIdentifRow($row11);
@@ -138,7 +138,7 @@ function searchPatientDate($date, $ids, $column)
       $id = $row['client_id'];
       $vou_rssb = $row['voucher_rssb'];
       showDateRow($row, $cnt, $cnta, $vou_rssb, $mon, $mona, 1);
-      $res = mysqli_query($con, "SELECT patient_id,insurance_code,beneficiary FROM patients WHERE patient_id =$id AND insurance_id IN (1,2,3) ");
+      $res = mysqli_query($con, "SELECT patient_id,insurance_code,beneficiary,tel FROM patients WHERE patient_id =$id AND insurance_id IN (1,2,3) ");
       while ($row11 = mysqli_fetch_array($res)) {
         showIdentifRow($row11);
       }
@@ -192,7 +192,7 @@ function searchPatientCode($id, $column)
       }
 
       showDateRow($row, $cnt, $cnta, $vou_rssb, $mon, $mona, 2);
-      $res = mysqli_query($con, "SELECT patient_id,insurance_code,beneficiary FROM patients WHERE patient_id =$idd  AND insurance_id IN (1,2,3) ");
+      $res = mysqli_query($con, "SELECT patient_id,insurance_code,beneficiary,tel FROM patients WHERE patient_id =$idd  AND insurance_id IN (1,2,3) ");
       while ($row11 = mysqli_fetch_array($res)) {
         showIdentifRow($row11);
       }
@@ -246,7 +246,7 @@ function searchPatientCodeAndDate($id, $dat, $column)
       }
 
       showDateRow($row, $cnt, $cnta, $vou_rssb, $mon, $mona, 2);
-      $res = mysqli_query($con, "SELECT patient_id,insurance_code,beneficiary FROM patients WHERE patient_id =$idd  AND insurance_id IN (1,2,3) ");
+      $res = mysqli_query($con, "SELECT patient_id,insurance_code,beneficiary,tel FROM patients WHERE patient_id =$idd  AND insurance_id IN (1,2,3) ");
       while ($row11 = mysqli_fetch_array($res)) {
         showIdentifRow($row11);
       }
@@ -332,7 +332,7 @@ function showIdentifRow($row11)
           &emsp;<?php echo strtoupper($row11['beneficiary']);
                 ?>
         </label>
-        &emsp;&emsp;ID :&emsp;<?php clonee(1, $row11['insurance_code']); ?>
+        &emsp;&emsp;ID :&emsp;<?php clonee(1, $row11['insurance_code']); ?>&emsp;PHONE:<?php clonee(1, $row11['tel']); ?>
       </div>
     </td>
   </tr>
@@ -554,10 +554,10 @@ function showReferRow($con, $id, $date)
   $d = 55;
 
   echo '<tr><td><b>References </b></td><td>';
-  $res = mysqli_query($con, "SELECT * FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> '' AND ref <> 'none'");
+  $res = mysqli_query($con, "SELECT reference_hospital.name AS hospital,reference_reasons.name AS reason FROM diag_client,reference_hospital,reference_reasons WHERE diag_client.client_id=$id AND diag_client.date='$date' AND diag_client.ref=reference_hospital.id AND diag_client.reference_reason=reference_reasons.id AND ref <> '' AND ref <> 'none'");
   while ($row_med = mysqli_fetch_array($res)) {
     $d++;
-    clonee($d, $row_med['ref']);
+    clonee($d, $row_med['hospital'] . ' - ' . $row_med['reason']);
   }
   echo '</td></tr>';
 }
@@ -565,14 +565,12 @@ function showReferRow($con, $id, $date)
 function showNurseRow($con, $id, $date)
 {
   echo '<tr><td><b>Nurse name:</b></td><td>';
-  $products = "SELECT * FROM diag_client,diags WHERE diag_client.diag_id=diags.id 
-    AND diag_client.client_id=$id AND diag_client.date='$date' LIMIT 1";
+  $products = "SELECT fullname FROM diag_client,diags,users WHERE diag_client.diag_id=diags.id 
+    AND diag_client.user=users.id AND diag_client.client_id=$id AND diag_client.date='$date' LIMIT 1";
   $retval = mysqli_query($con, $products);
-  if (!$retval) {
-    die('Could not get data: ' . mysqli_error($con));
-  }
+  if (!$retval) { die('Could not get data: ' . mysqli_error($con)); }
   while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-    $nurses = $row['user'];
+    $nurses = $row['fullname'];
     echo '<label class="font-weight-bold" for="">' . strtoupper($nurses) . '</label>';
   }
 
@@ -648,13 +646,12 @@ function showButtons($id, $date)
         //line 522
         $diag = [];
         $nurse = [];
-        $products = "SELECT * FROM diag_client,diags WHERE diag_client.diag_id=diags.id AND diag_client.client_id=$id AND diag_client.date='$date'";
+        $products = "SELECT fullname FROM diag_client,diags,users WHERE diag_client.diag_id=diags.id 
+    AND diag_client.user=users.id AND diag_client.client_id=$id AND diag_client.date='$date' LIMIT 1";
         $retval = mysqli_query($link, $products);
-        if (!$retval) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
+        if (!$retval) { die('Could not get data: ' . mysqli_error($link)); }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-          $nurs = str_replace("'", "\\u0027",$row['user']);
+          $nurs = str_replace("'", "\\u0027",$row['fullname']);
           $diag1 = $row['english'];
           array_push($diag, $diag1);
         }
@@ -662,14 +659,11 @@ function showButtons($id, $date)
         //545
 
         $ref = [];
-        $products = "SELECT * FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> '' AND ref <> 'none'";
+        $products = "SELECT reference_hospital.name AS hospital,reference_reasons.name AS reason FROM diag_client,reference_hospital,reference_reasons WHERE diag_client.client_id=$id AND diag_client.date='$date' AND diag_client.ref=reference_hospital.id AND diag_client.reference_reason=reference_reasons.id AND ref <> '' AND ref <> 'none'";
         $retval = mysqli_query($link, $products);
-        if (!$retval) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
+        if (!$retval) { die('Could not get data: ' . mysqli_error($link)); }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-          $refe = $row['ref'];
-          array_push($ref, $refe);
+          array_push($ref, $row);
         }
 
         $lab = [];
@@ -763,7 +757,7 @@ function showButtons($id, $date)
       }
 
       ?>
-      <button class="print" onclick="scrape_rssb('<?= htmlspecialchars($id) ?>','<?= htmlspecialchars($his_id) ?>','<?= $years ?>','<?= htmlspecialchars(json_encode($his_name)) ?>','<?= $date ?>','<?= htmlspecialchars(json_encode($nurse)) ?>','<?= htmlspecialchars(json_encode($med_m2)) ?>','<?= htmlspecialchars(addslashes(json_encode($diag))) ?>','<?= htmlspecialchars(json_encode($consu)) ?>','<?= htmlspecialchars(json_encode($lab)) ?>','<?= htmlspecialchars(json_encode($act)) ?>','<?= htmlspecialchars(json_encode($conso_c2)) ?>','<?= htmlspecialchars(json_encode($ref)) ?>','<?= htmlspecialchars(json_encode($hosp)) ?>','<?= htmlspecialchars(json_encode($amb_a2)) ?>');alert('RSSB Data clicked..!');">RSSB DATA</button>
+      <button class="print" onclick="scrape_rssb('<?= htmlspecialchars($id) ?>','<?= htmlspecialchars($his_id) ?>','<?= $years ?>','<?= htmlspecialchars(json_encode($his_name)) ?>','<?= $his_phone_nbr ?>','<?= $date ?>','<?= htmlspecialchars(json_encode($nurse)) ?>','<?= htmlspecialchars(json_encode($med_m2)) ?>','<?= htmlspecialchars(addslashes(json_encode($diag))) ?>','<?= htmlspecialchars(json_encode($consu)) ?>','<?= htmlspecialchars(json_encode($lab)) ?>','<?= htmlspecialchars(json_encode($act)) ?>','<?= htmlspecialchars(json_encode($conso_c2)) ?>','<?= htmlspecialchars(json_encode($ref)) ?>','<?= htmlspecialchars(json_encode($hosp)) ?>','<?= htmlspecialchars(json_encode($amb_a2)) ?>');alert('RSSB Data clicked..!');">RSSB DATA</button>
       <iframe src="../scrape_login/get_voucher.php" frameborder="0" style="background-color: #ccc;width:60px;height: 40px;border-radius:15px;"></iframe>
     </td>
   </tr>
@@ -863,13 +857,11 @@ function showButtons2($id, $date, $column)
         //line 522
         $diag = [];
         $nurse = [];
-        $products = "SELECT * FROM diag_client,diags WHERE diag_client.diag_id=diags.id AND diag_client.client_id=$id AND diag_client.date='$date'";
+        $products = "SELECT * FROM diag_client,diags,users WHERE diag_client.diag_id=diags.id AND diag_client.user=users.id AND diag_client.client_id=$id AND diag_client.date='$date'";
         $retval = mysqli_query($link, $products);
-        if (!$retval) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
+        if (!$retval) { die('Could not get data: ' . mysqli_error($link)); }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-          $nurs = str_replace("'", "\\u0027",$row['user']);
+          $nurs = str_replace("'", "\\u0027",$row['fullname']);
           $diag1 = $row['english'];
           array_push($diag, $diag1);
         }
@@ -877,14 +869,11 @@ function showButtons2($id, $date, $column)
         //545
 
         $ref = [];
-        $products = "SELECT * FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> '' AND ref <> 'none'";
+        $products = "SELECT reference_hospital.name AS hospital,reference_reasons.name AS reason FROM diag_client,reference_hospital,reference_reasons WHERE diag_client.client_id=$id AND diag_client.date='$date' AND diag_client.ref=reference_hospital.id AND diag_client.reference_reason=reference_reasons.id AND ref <> '' AND ref <> 'none'";
         $retval = mysqli_query($link, $products);
-        if (!$retval) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
+        if (!$retval) { die('Could not get data: ' . mysqli_error($link)); }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-          $refe = $row['ref'];
-          array_push($ref, $refe);
+          array_push($ref, $row);
         }
 
         $lab = [];
@@ -987,7 +976,7 @@ function showButtons2($id, $date, $column)
       }
 
       ?>
-      <button class="print" onclick="scrape_rssb('<?= htmlspecialchars($id) ?>','<?= htmlspecialchars($his_id) ?>','<?= $years ?>','<?= htmlspecialchars(json_encode($his_name)) ?>','<?= $date ?>','<?= htmlspecialchars(json_encode($nurse)) ?>','<?= htmlspecialchars(json_encode($med_m1)) ?>','<?= htmlspecialchars(addslashes(json_encode($diag))) ?>','<?= htmlspecialchars(json_encode($consu)) ?>','<?= htmlspecialchars(json_encode($lab)) ?>','<?= htmlspecialchars(json_encode($act)) ?>','<?= htmlspecialchars(json_encode($conso_c1)) ?>','<?= htmlspecialchars(json_encode($ref)) ?>','<?= htmlspecialchars(json_encode($hosp)) ?>','<?= htmlspecialchars(json_encode($amb_a1)) ?>');alert('RSSB Data clicked..!');">RSSB DATA</button>
+      <button class="print" onclick="scrape_rssb('<?= htmlspecialchars($id) ?>','<?= htmlspecialchars($his_id) ?>','<?= $years ?>','<?= htmlspecialchars(json_encode($his_name)) ?>','<?= $his_phone_nbr ?>','<?= $date ?>','<?= htmlspecialchars(json_encode($nurse)) ?>','<?= htmlspecialchars(json_encode($med_m1)) ?>','<?= htmlspecialchars(addslashes(json_encode($diag))) ?>','<?= htmlspecialchars(json_encode($consu)) ?>','<?= htmlspecialchars(json_encode($lab)) ?>','<?= htmlspecialchars(json_encode($act)) ?>','<?= htmlspecialchars(json_encode($conso_c1)) ?>','<?= htmlspecialchars(json_encode($ref)) ?>','<?= htmlspecialchars(json_encode($hosp)) ?>','<?= htmlspecialchars(json_encode($amb_a1)) ?>');alert('RSSB Data clicked..!');">RSSB DATA</button>
       <iframe src="../scrape_login/get_voucher.php" frameborder="0" style="background-color: #ccc;width:60px;height: 40px;border-radius:15px;"></iframe>
 
     </td>
@@ -1042,9 +1031,9 @@ function updateVouch($id, $date, $vou)
   }
 </script>
 <script>
-  function scrape_rssb(cid, id, age, name, date, nurse, med, diag, consu, lab, act, conso, ref, hosp, amb) {
+  function scrape_rssb(cid, id, age, name, telephone, date, nurse, med, diag, consu, lab, act, conso, ref, hosp, amb) {
     // const name = JSON.stringify(nam);
-    console.info(cid, id, age, name, date, nurse, med, diag, consu, lab, act, conso, ref, hosp, amb);
+    console.info(cid, id, age, name, telephone, date, nurse, med, diag, consu, lab, act, conso, ref, hosp, amb);
     // console.info(name);
     var vouch = document.getElementById('voucher').value;
     var xhttp = new XMLHttpRequest();
@@ -1052,7 +1041,7 @@ function updateVouch($id, $date, $vou)
       if (xhttp.readyState = 4 && xhttp.status == 200)
         console.log(xhttp.responseText);
     };
-    xhttp.open("GET", "../scrape_login/sending.php?client_id=" + cid + "&id=" + id + "&age=" + age + "&name=" + name + "&date=" + date + "&nurse=" + nurse + "&med=" + med + "&diag=" + diag + "&consu=" + consu + "&lab=" + lab + "&act=" + act + "&conso=" + conso + "&ref=" + ref + "&hosp=" + hosp + "&amb=" + amb, true);
+    xhttp.open("GET", "../scrape_login/sending.php?client_id=" + cid + "&id=" + id + "&age=" + age + "&name=" + name + "&telephone=" + telephone + "&date=" + date + "&nurse=" + nurse + "&med=" + med + "&diag=" + diag + "&consu=" + consu + "&lab=" + lab + "&act=" + act + "&conso=" + conso + "&ref=" + ref + "&hosp=" + hosp + "&amb=" + amb, true);
     xhttp.send();
   }
 </script>

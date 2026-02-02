@@ -46,7 +46,7 @@ if (isset($_REQUEST['product'])) {
 			$insu = 'UBF';
 			break;
 		case "13":
-			$insu = 'Save the Children';
+			$insu = 'ALIGHT/UNHCR';
 			break;
 		case "14":
 			$insu = 'PRISONER';

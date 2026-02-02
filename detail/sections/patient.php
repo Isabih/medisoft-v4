@@ -57,6 +57,8 @@ if ($code):
     if ($insu == 'MUSA') {
       $categorie = $data['categorie'];
       $cat = $data['categorie'];
+    } elseif ($insu == 'PRISONER') {
+      $dep = $data['department_aff'];
     } else {
       $percentage = $data['percentage'];
       $cat = $data['percentage'];
@@ -107,6 +109,11 @@ if ($code):
       }
       ?>&nbsp;
 </div>
+<?php if ($insu == 'PRISONER') : ?>
+<div class="p-2 bd-highlight d-none d-md-block"><strong>Station:</strong>
+    <?= htmlspecialchars($dep) ?>&nbsp;
+</div>
+<?php endif; ?>
 <?php
   endif;
 else:

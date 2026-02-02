@@ -257,21 +257,12 @@
             <?php if (isset($_POST['p11']) && ($_POST['p22'])) {
                 $p11 = $_POST['p11'];
                 $p22 = $_POST['p22']; ?>
-<<<<<<< HEAD
-            <div class="text-center mt-2">
-                <a href="analysis.php?p1=<?php echo $p11 ?>&p2=<?php echo $p22 ?>" target="_blank"
-                    class="inline-block bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-1 rounded shadow text-sm">
-                    <i class="fas fa-chart-line mr-1"></i> Details
-                </a>
-            </div>
-=======
                 <div class="text-center mt-2">
                     <a href="analysis.php?p1=<?php echo $p11 ?>&p2=<?php echo $p22 ?>" target="_blank"
                         class="inline-block bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-1 rounded shadow text-sm">
                         <i class="fas fa-chart-line mr-1"></i> Details
                     </a>
                 </div>
->>>>>>> 4a77413c47ed591c1b1e674dfa619b9dcf8485bd
             <?php } ?>
         </div>
 

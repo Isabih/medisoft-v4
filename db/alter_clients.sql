@@ -92,7 +92,7 @@ UPDATE clients SET nida = famille WHERE clients.nida = 0 AND insurance = "MUSA";
 
 UPDATE clients SET nida = '0' WHERE clients.nida = '';
 -- 
-UPDATE `clients` SET `insurance` = 'SAVE THE CHILDREN' WHERE insurance ='Save the Children';
+UPDATE `clients` SET `insurance` = 'ALIGHT/UNHCR' WHERE insurance ='ALIGHT/UNHCR';
 
 ALTER TABLE clients
 ADD COLUMN rhie_status INT NOT NULL DEFAULT 2 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
