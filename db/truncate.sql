@@ -59,3 +59,35 @@ DELETE FROM eligible_families;
 ALTER TABLE eligible_families AUTO_INCREMENT = 1;
 
 DELETE FROM users WHERE username != 'admin';
+
+
+DELETE FROM anc_consultation;
+ALTER TABLE anc_consultation AUTO_INCREMENT = 1;
+
+DELETE FROM anc_current_pregnancy;
+ALTER TABLE anc_current_pregnancy AUTO_INCREMENT = 1;
+
+DELETE FROM anc_obstetrical_history;
+ALTER TABLE anc_obstetrical_history AUTO_INCREMENT = 1;
+
+
+DELETE FROM anc_previous_pregnancy;
+ALTER TABLE anc_previous_pregnancy AUTO_INCREMENT = 1;
+
+DELETE FROM anc_followup;
+ALTER TABLE anc_followup AUTO_INCREMENT = 1;
+
+DELETE FROM anc_lab_panel;
+ALTER TABLE anc_lab_panel AUTO_INCREMENT = 1;
+
+DELETE FROM anc_prevention_education;
+ALTER TABLE anc_prevention_education AUTO_INCREMENT = 1;
+
+DELETE FROM anc_ultrasound;
+ALTER TABLE anc_ultrasound AUTO_INCREMENT = 1;
+
+DELETE FROM anc_vaccinations;
+ALTER TABLE anc_vaccinations AUTO_INCREMENT = 1;
+
+DELETE FROM anc_patient_details;
+ALTER TABLE anc_patient_details AUTO_INCREMENT = 1;
