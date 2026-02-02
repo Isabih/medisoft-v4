@@ -43,8 +43,8 @@
       background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(10px);
       border-radius: 20px;
-      padding: 2rem;
-      margin-bottom: 2rem;
+      /* padding: 2rem; */
+      /* margin-bottom: 2rem; */
       /* box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1); */
     }
 
@@ -153,7 +153,7 @@
     <div class="app-header text-center">
       <?php
       require "php/header.php";
-      createHeaderHome('home', 'Applications Dashboard', '');
+      createHeaderApp('home', 'Applications Dashboard', '');
 
       ?>
     </div>
