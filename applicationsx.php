@@ -152,7 +152,7 @@
   <div class="modern-app-container">
     <div class="app-header text-center">
       <?php
-      require "php/header.php";
+        require __DIR__ . "/php/header.php";
       createHeaderApp('home', 'Applications Dashboard', '');
 
       ?>
