@@ -7,7 +7,7 @@ if (empty($_SESSION['valid_user']) || empty($_SESSION['name']) || empty($_SESSIO
 
 $usr = $_SESSION['name'];
 $user_id = $_SESSION['user_id'];
-$base_url = '/hie/medisoft/app/api/vitals/';
+include_once __DIR__ . "/../../link_base_url.php";
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -192,7 +192,7 @@ $base_url = '/hie/medisoft/app/api/vitals/';
     const baseUrl = "<?= $base_url ?>"; // base URL to your API
     const userId = "<?= $_SESSION['user_id'] ?? 0 ?>"; // logged-in user ID
     const serviceId = 10; // service default
-
+    alert(baseUrl); // welcome alert
     // Vital ranges for validation
     const vitalRanges = {
         1: [5, 80], // BMI
@@ -236,7 +236,7 @@ $base_url = '/hie/medisoft/app/api/vitals/';
     // Load today's clients
     function loadTodayClients() {
         $.ajax({
-            url: baseUrl + 'Ncdsclient.php',
+            url: baseUrl + '../Ncdsclient.php',
             type: 'GET',
             data: {
                 action: 'todayClients'
