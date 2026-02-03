@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
-
+<?php
+include __DIR__ . '/../link_base_url.php';
+?>
 <head>
   <meta charset="UTF-8">
   <title>Vital Signs Review</title>
@@ -18,6 +20,7 @@
       border: 1px solid #e5e7eb;
       border-radius: 14px;
       padding: 18px;
+      height: 100%;
     }
 
     .vital-title {
@@ -33,6 +36,40 @@
     .vital-desc {
       font-size: 13px;
       color: #6b7280;
+    }
+
+    /* STATUS BADGES (ONLY SPAN) */
+    .status-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-normal {
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .status-high {
+      background: #fff7ed;
+      color: #c2410c;
+    }
+
+    .status-low {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .status-critical {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .status-unknown {
+      background: #f3f4f6;
+      color: #374151;
     }
   </style>
 </head>
@@ -66,38 +103,84 @@
     const params = new URLSearchParams(window.location.search);
     const patient_id = params.get('patient_id');
     const date = params.get('date');
-
+		const base_url = "<?= BASE_URL ?>";
+    // alert(base_url);
     document.getElementById('patientId').innerText = patient_id;
     document.getElementById('visitDate').innerText = date;
 
-    fetch(`http://localhost/hie/medisoft/app/api/zakhealth/get_zakhealth_vital_api.php?client_id=${patient_id}&date=${date}`)
+    function getStatusClass(status) {
+      if (!status) return 'status-unknown';
+
+      const s = status.toLowerCase();
+
+      if (s.includes('normal')) return 'status-normal';
+      if (s.includes('fair') || s.includes('monitor') || s.includes('high')) return 'status-high';
+      if (s.includes('low')) return 'status-low';
+      if (s.includes('critical') || s.includes('danger') || s.includes('needs')) return 'status-critical';
+
+      return 'status-unknown';
+    }
+
+    fetch(base_url + `../app/api/zakhealth/get_zakhealth_vital_api.php?client_id=${patient_id}&date=${date}`)
       .then(res => res.json())
       .then(res => {
 
         const container = document.getElementById('vitalRow');
 
-        if (!res.status || res.data.length === 0) {
+        if (!res.status || !res.data || res.data.length === 0) {
           container.innerHTML = `
             <div class="col-12">
-                <div class="alert alert-warning">No vital signs found.</div>
+              <div class="alert alert-warning">No vital signs found.</div>
             </div>`;
           return;
         }
 
-        res.data.forEach(v => {
+        // 🔒 FILTER: ONLY is_transferred = 0
+        const pendingVitals = res.data.filter(v => String(v.is_transferred) === '0');
+
+        if (pendingVitals.length === 0) {
+          container.innerHTML = `
+            <div class="col-12">
+              <div class="alert alert-info">
+                All vital signs have already been transferred.
+              </div>
+            </div>`;
+          return;
+        }
+
+        pendingVitals.forEach(v => {
           container.innerHTML += `
-        <div class="col-lg-3 col-md-6 col-sm-12">
-            <div class="vital-card h-100">
-                <div class="d-flex justify-content-between">
-                    <div class="vital-title">${v.vital_name}</div>
+            <div class="col-lg-3 col-md-6 col-sm-12">
+              <div class="vital-card">
+
+                <div class="d-flex justify-content-between align-items-center">
+                  <div class="vital-title">${v.vital_name}</div>
+                  <span class="status-badge ${getStatusClass(v.status)}">
+                    ${v.status}
+                  </span>
                 </div>
-                <div class="vital-value mt-2">${v.vital_value}</div>
+
+                <div class="vital-value mt-2">
+                  ${v.vital_value}
+                </div>
+
                 <div class="vital-desc mt-1">
-                    ${v.measurement_time}
+                  ${v.measurement_time}
                 </div>
-            </div>
-        </div>`;
+
+                <div class="vital-desc mt-2">
+                  ${v.explanation ?? ''}
+                </div>
+
+              </div>
+            </div>`;
         });
+      })
+      .catch(() => {
+        document.getElementById('vitalRow').innerHTML = `
+          <div class="col-12">
+            <div class="alert alert-danger">Failed to load vital signs.</div>
+          </div>`;
       });
 
     function confirmVitals() {

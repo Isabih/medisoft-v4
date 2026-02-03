@@ -1,22 +1,23 @@
-<div class="bg-white border border-secondary" style="-webkit-border-radius: 5px;width:fit-content;height: 725px; margin-bottom:5px;">
-  <div class="col-md-12 form-group d-flex mt-2">
-    <input type="text" class="form-control border border-warning mt-2" placeholder="Search " id="searchInput">
-  </div>
+<div class="bg-white border border-secondary"
+    style="-webkit-border-radius: 5px;width:fit-content;height: 725px; margin-bottom:5px;">
+    <div class="col-md-12 form-group d-flex mt-2">
+        <input type="text" class="form-control border border-warning mt-2" placeholder="Search " id="searchInput">
+    </div>
 
-  <div class="m-1 bg-light p-1" style="width:fit-content;height: 650px; overflow-y: auto;">
-    <table border="1" style="font-size:15px; border-collapse: collapse;">
-      <tr bgcolor="#CCCCCC">
-        <td><strong>No</strong></td>
-        <td width="50"><strong>CODE</strong></td>
-        <td width="150"><strong>BENEFICIARY</strong></td>
-        <td><strong>TIME</strong></td>
-        <td width="50"><strong>SERVICE</strong></td>
-        <td><strong>Action</strong></td>
-      </tr>
+    <div class="m-1 bg-light p-1" style="width:fit-content;height: 650px; overflow-y: auto;">
+        <table border="1" style="font-size:15px; border-collapse: collapse;">
+            <tr bgcolor="#CCCCCC">
+                <td><strong>No</strong></td>
+                <td width="50"><strong>CODE</strong></td>
+                <td width="150"><strong>BENEFICIARY</strong></td>
+                <td><strong>TIME</strong></td>
+                <td width="50"><strong>SERVICE</strong></td>
+                <td><strong>Action</strong></td>
+            </tr>
 
-      <tbody id="tableBody">
-        <?php
-        
+            <tbody id="tableBody">
+                <?php
+
         $paidCandidates = [
           __DIR__ . '/php/manage_pointage.php',
           __DIR__ . '/../php/manage_pointage.php',
@@ -62,14 +63,14 @@
 
         // Modify the SQL query to include LIMIT and the starting record
         $analy = "SELECT DISTINCT p.patient_id, ip.categorie, p.beneficiary, i.insurance, o.date, o.service, o.done 
-        FROM orders o
-        LEFT JOIN patients p ON o.client_id = p.patient_id
-        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-        LEFT JOIN insurances i ON ip.insu_id = i.id
-        WHERE o.client_id=p.patient_id 
-        AND o.date='$date' 
-        AND item NOT IN(288) AND (o.type='laboratoire') AND discharge NOT IN (2) 
-        LIMIT $start_record, $records_per_page";
+                  FROM orders o
+                  LEFT JOIN patients p ON o.client_id = p.patient_id
+                  LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+                  LEFT JOIN insurances i ON ip.insu_id = i.id
+                  WHERE o.client_id=p.patient_id 
+                  AND o.date='$date' 
+                  AND item NOT IN(288) AND (o.type='laboratoire') AND discharge NOT IN (2) 
+                  LIMIT $start_record, $records_per_page";
 
         $retvalanaly = mysqli_query($link, $analy);
         if (!$retvalanaly) {
@@ -118,13 +119,13 @@
 
           $ser = $services[$service] ?? 'Unknown';
 
-       
+
           $notPaid = false;
           if (isPrive($insu)) {
             if (function_exists('paid')) {
               $notPaid = (paid($link, $code, $date) != 0); // same as pharmacy usage
             } else {
-              $notPaid = true; 
+              $notPaid = true;
             }
           }
 
@@ -135,7 +136,7 @@
           echo '<td width="23">' . $code . '</td>';
           echo '<td>' . $bene . '</td>';
 
-        
+
           if ($notPaid) {
             echo '<td align="center">
                     <span style="background:purple;padding:3px 8px;border-radius:4px;color:#fff;font-weight:bold;">
@@ -148,10 +149,10 @@
 
           echo '<td>' . substr($ser, 0, 5) . '</td>';
 
-          
+
           echo '<td>';
           if ($notPaid) {
-           
+
             echo '<span class="btn btn-secondary m-1" style="opacity:0.7;cursor:not-allowed;" onclick="alert(\'PRIVE: you have to pay first (return to reception)\')">
                     <span>OK</span>
                   </span>';
@@ -175,14 +176,14 @@
         }
         echo '</div>';
         ?>
-      </tbody>
-    </table>
+            </tbody>
+        </table>
 
-    <?php
+        <?php
     function tdHeader($title)
     {
       echo '<td><strong>' . $title . '</strong></td>';
     }
     ?>
-  </div><br />
+    </div><br />
 </div>

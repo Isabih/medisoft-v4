@@ -21,11 +21,12 @@ document.addEventListener("DOMContentLoaded", function () {
   const membersSelect = document.getElementById("members");
   const statusBox = document.getElementById("statusBox");
   const resultsDiv = document.getElementById('results');
+  const fosaInput = document.getElementById("fosa");
   let debounceTimer = null;
 
   /* ================= BENEFICIARY AUTO-FILL ================= */
   function updateBeneficiary() {
-    beneficiary.value = (familyName.value + " " + givenName.value).trim();
+    beneficiary.value = (givenName.value + " " + familyName.value).trim();
   }
   familyName.addEventListener("input", updateBeneficiary);
   givenName.addEventListener("input", updateBeneficiary);
@@ -50,6 +51,20 @@ document.addEventListener("DOMContentLoaded", function () {
       if (documentType.value === 'TEMPID') {
         nida.disabled = false;   // TEMPID is typed in NIDA field
         upid.disabled = false;   // allow UPID if exists
+        // Generate a unique TEMPID TP-YYMMDD-fosainput-value
+        const fosaValue = fosaInput ? fosaInput.value : '0000';
+        const YYMMDD = new Date().toISOString().slice(2, 10).replace(/-/g, '');
+        // random part could be added for more uniqueness
+        const randomPart = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+        identifierInput.value = "TP-" + YYMMDD + "-" + fosaValue + "-" + randomPart;
+        alert("Are you sure The Patient has NO National ID or UPID? ");
+        // IMPORTANT: send a valid TEMPID placeholder
+        fetchCitizen(
+          "TEMPID",
+          identifierInput.value || "0",
+          identifierInput.value,
+          insurance.value
+        );
         nida.focus();
       }
     });
@@ -185,7 +200,7 @@ document.addEventListener("DOMContentLoaded", function () {
       ============================== */
     familyName.value = lastName;
     givenName.value = firstName;
-    beneficiary.value = `${lastName} ${firstName}`.trim();
+    beneficiary.value = `${firstName} ${lastName}`.trim();
 
     // Chef of Household
     if (insurance.value === "musa") {
@@ -584,7 +599,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
           familyName.value = family;
           givenName.value = given;
-          beneficiary.value = `${family} ${given}`.trim();
+          beneficiary.value = `${given} ${family}`.trim();
 
 
           /* ---------- GENDER ---------- */
@@ -658,7 +673,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (d.surName || d.postNames) {
           familyName.value = d.surName || "";
           givenName.value = d.postNames || "";
-          beneficiary.value = `${familyName.value} ${givenName.value}`.trim();
+          beneficiary.value = `${givenName.value} ${familyName.value}`.trim();
         }
 
         /* ---------- GENDER ---------- */

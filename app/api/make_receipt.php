@@ -232,7 +232,7 @@ try {
     "status" => "success",
     "orders_insured" => $line_total_insured,
     "orders_not_insured" => $ordersNotInsured,
-    "orders_ambulance" => $ambulanceData,
+    "orders_ambulance" => $ambulanceData ? [$ambulanceData] : [],
     "total_insured" => round($total_insured, 2),
     "total_not_insured" => round($total_not_insured, 2),
     "tm_ambulance" => round($tm_ambulance_amount, 2),

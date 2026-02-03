@@ -46,6 +46,14 @@ async function fetchOrders(code, date, insu, cat) {
                 0
               )} RWF = ${amount.toFixed(0)} RWF
             </td>`;
+        } else if (order.item === "160") {
+            const amount = Number(order[`line_total_${key}`]) || 0;
+            row.innerHTML = `
+              <td colspan="2">
+                ${order.item_name} — ${order.quantity} × ${unit.toFixed(
+                  0
+                )} RWF = ${amount.toFixed(0)} RWF
+              </td>`;
         } else {
             const amount = Number(order[`line_total_${key}`]) || 0;
             row.innerHTML = `
