@@ -7,7 +7,6 @@ if (empty($_SESSION['valid_user']) || empty($_SESSION['name']) || empty($_SESSIO
 
 $usr = $_SESSION['name'];
 $user_id = $_SESSION['user_id'];
-$base_url = '/hie/medisoft/app/api/vitals/';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -189,10 +188,9 @@ $base_url = '/hie/medisoft/app/api/vitals/';
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
-    const baseUrl = "<?= $base_url ?>"; // base URL to your API
     const userId = "<?= $_SESSION['user_id'] ?? 0 ?>"; // logged-in user ID
     const serviceId = 10; // service default
-
+    alert(base_url);
     // Vital ranges for validation
     const vitalRanges = {
         1: [5, 80], // BMI
@@ -236,10 +234,10 @@ $base_url = '/hie/medisoft/app/api/vitals/';
     // Load today's clients
     function loadTodayClients() {
         $.ajax({
-            url: baseUrl + 'Ncdsclient.php',
+            url: base_url + '../app/api/vitals/NcdsClient.php',
             type: 'GET',
             data: {
-                action: 'todayClients'
+                service: 10
             },
             dataType: 'json',
             success: function(data) {

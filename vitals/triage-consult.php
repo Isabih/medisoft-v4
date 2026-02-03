@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
+<?php
+include_once __DIR__ . '/../link_base_url.php';
 
+?>
 <head>
     <meta charset="utf-8">
     <title>Dashboard - Home</title>
@@ -24,16 +27,19 @@
         font-family: 'Arial', sans-serif;
     }
     </style>
+    	<script>
+		const base_url = "<?= BASE_URL ?>";
+	</script>
 </head>
 
 <body>
 
     <div class="container-fluid">
-        <?php include "sections/sidenav.php"; ?>
+        <?php include __DIR__ . "/sections/sidenav.php"; ?>
         <div class="container me-5">
 
             <?php
-            require "../php/reports-header.php";
+            require __DIR__ . "/../php/reports-header.php";
             // createHeaderDash('home', 'Dashboard', 'Underconstraction');
             ?>
         </div>
