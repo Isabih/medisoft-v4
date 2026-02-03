@@ -9,37 +9,37 @@ if (!$_SESSION['valid_user']) {
 <html lang="en" dir="ltr">
 
 <head>
-  <meta charset="utf-8">
-  <title>Dashboard - Home</title>
-  <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
-  <script src="../bootstrap/js/jquery.min.js"></script>
-  <script src="../bootstrap/js/bootstrap.min.js"></script>
-  <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
-  <link href="../dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
-  <link href="../dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
-  <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
-  <link rel="stylesheet" href="../css/sidenav-home.css">
-  <link rel="stylesheet" href="../css/sidemenu.css">
-  <link rel="stylesheet" href="../css/reporting.css">
+    <meta charset="utf-8">
+    <title>Dashboard - Home</title>
+    <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
+    <script src="../bootstrap/js/jquery.min.js"></script>
+    <script src="../bootstrap/js/bootstrap.min.js"></script>
+    <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
+    <link href="../dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
+    <link href="../dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
+    <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../css/sidenav-home.css">
+    <link rel="stylesheet" href="../css/sidemenu.css">
+    <link rel="stylesheet" href="../css/reporting.css">
 
-  <style>
+    <style>
     body {
-      margin: 0;
-      padding: 0;
-      background-image: url('../img/31.jpg');
-      background-size: cover;
-      background-attachment: fixed;
-      font-family: 'Arial', sans-serif;
+        margin: 0;
+        padding: 0;
+        background-image: url('../img/31.jpg');
+        background-size: cover;
+        background-attachment: fixed;
+        font-family: 'Arial', sans-serif;
     }
-  </style>
+    </style>
 </head>
 
 <body>
-  <?php include "sections/sidenav.html"; ?>
-  <div class="container-fluid">
-    <div class="container">
-      <!-- header section -->
-      <?php
+    <?php include "sections/sidenav.html"; ?>
+    <div class="container-fluid">
+        <div class="container">
+            <!-- header section -->
+            <?php
       require "../link.php";
       require "../php/reports-header.php";
       require "php/manage_weekly.php";
@@ -47,65 +47,67 @@ if (!$_SESSION['valid_user']) {
       createHeaderDash('home', 'PCIME records', '');
       $hc = hc($link);
       ?>
-      <!-- header section end -->
+            <!-- header section end -->
 
-      <!-- form content -->
-      <div class="row">
-        <div class="col-md-7 p-3">
-          <fieldset>
-            <legend>Period</legend>
-            <form action="" method="post">
-              <div class="d-flex">
-                <div class="mx-2">
-                  <label for="start_date">Service</label>
-                  <select class="form-control" name="color">
-                    <option value="">Select Service...</option>
-                    <option value="white">PCIME | 2 Moths - 5 Years</option>
-                    <option value="red">PCIME | 7 Days - 2 Months</option>
-                    <option value="yellow">PCIME | 0 - 7 Days</option>
-                    <!-- <option  value="opd">OPD</option>   -->
-                  </select>
+            <!-- form content -->
+            <div class="row">
+                <div class="col-md-7 p-3">
+                    <fieldset>
+                        <legend>Period</legend>
+                        <form action="" method="post">
+                            <div class="d-flex">
+                                <div class="mx-2">
+                                    <label for="start_date">Service</label>
+                                    <select class="form-control" name="color">
+                                        <option value="">Select Service...</option>
+                                        <option value="white">PCIME | 2 Moths - 5 Years</option>
+                                        <option value="red">PCIME | 7 Days - 2 Months</option>
+                                        <option value="yellow">PCIME | 0 - 7 Days</option>
+                                        <!-- <option  value="opd">OPD</option>   -->
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="from">From</label>
+                                    <input class="form-control" type="date" id="from" name="p1"
+                                        value="<?= date('Y-m-d') ?>">
+                                </div>
+                                <div>
+                                    <label for="to">To</label>
+                                    <input class="form-control mx-2" type="date" id="to" name="p2"
+                                        value="<?= date('Y-m-d') ?>">
+                                </div>
+                                <div>
+                                    <label for="btn">&nbsp;</label>
+                                    <button id="btn" class="form-control mx-4 btn btn-info">OK</button>
+                                </div>
+                            </div>
+                        </form>
+                    </fieldset>
                 </div>
-                <div>
-                  <label for="from">From</label>
-                  <input class="form-control" type="date" id="from" name="p1" value="<?= date('Y-m-d') ?>">
+                <div class="col-md-5 p-3">
+                    <fieldset>
+                        <legend>File Download</legend>
+                        <!-- <form action="" method="post"> -->
+                        <div class="d-flex">
+                            <div class="mx-4">
+                                <label for="btn">&nbsp;</label>
+                                <button id="btn" class="form-control mx-4 btn btn-info">Download PDF</button>
+                            </div>
+                            <div class="mx-4">
+                                <label for="btn">&nbsp;</label>
+                                <button id="btn" class="form-control mx-4 btn btn-info">Download Excel</button>
+                            </div>
+                        </div>
+                        <!-- </form> -->
+                    </fieldset>
                 </div>
-                <div>
-                  <label for="to">To</label>
-                  <input class="form-control mx-2" type="date" id="to" name="p2" value="<?= date('Y-m-d') ?>">
-                </div>
-                <div>
-                  <label for="btn">&nbsp;</label>
-                  <button id="btn" class="form-control mx-4 btn btn-info">OK</button>
-                </div>
-              </div>
-            </form>
-          </fieldset>
-        </div>
-        <div class="col-md-5 p-3">
-          <fieldset>
-            <legend>File Download</legend>
-            <!-- <form action="" method="post"> -->
-            <div class="d-flex">
-              <div class="mx-4">
-                <label for="btn">&nbsp;</label>
-                <button id="btn" class="form-control mx-4 btn btn-info">Download PDF</button>
-              </div>
-              <div class="mx-4">
-                <label for="btn">&nbsp;</label>
-                <button id="btn" class="form-control mx-4 btn btn-info">Download Excel</button>
-              </div>
             </div>
-            <!-- </form> -->
-          </fieldset>
-        </div>
-      </div>
-      <div class="row" style="overflow: auto;">
-        <div class="col-md-12">
-          <center>
-            <table width="99%" border="1" cellspacing="0" cellpadding="0">
-              <tr bgcolor="#AAD5FF">
-                <?php
+            <div class="row" style="overflow: auto;">
+                <div class="col-md-12">
+                    <center>
+                        <table width="99%" border="1" cellspacing="0" cellpadding="0">
+                            <tr bgcolor="#AAD5FF">
+                                <?php
                 error_reporting(E_ERROR | E_PARSE);
                 include(__DIR__ . '/link.php');
                 if (isset($_POST['p1']) && ($_POST['p2'])) {
@@ -120,49 +122,91 @@ if (!$_SESSION['valid_user']) {
                   }
                 }
                 ?>
-              </tr>
-              <tr bgcolor="#CCCCCC">
-                <th>No</th>
-                <th>&nbsp;CID</th>
-                <th>&nbsp;BENEFICIARY</th>
-                <th>&nbsp;CELL</th>
-                <th>&nbsp;VILLAGE</th>
-                <th>&nbsp;SEX</th>
-                <th>&nbsp;D.O.B</th>
-                <th>&nbsp;AGE</th>
-                <th>&nbsp;Z/HZ/HD</th>
-                <th>&nbsp;INSURANCE</th>
-                <th>&nbsp;DATE</th>
-                <th>&nbsp;SERVICE</th>
-                <?php if ($color == 'white') { ?>
-                  <th>&nbsp;MUAC</th>
-                <?php } ?>
-                <th>&nbsp;COMPLAINTS</th>
-                <th>&nbsp;DIAGNOSIS</th>
-                <th>&nbsp;MEDICINES</th>
-                <th>&nbsp;EXAMS</th>
-                <th>&nbsp;New/Old Case</th>
-                <th>&nbsp;CONSULTANT</th>
-              </tr>
-              <?php
+                            </tr>
+                            <tr bgcolor="#CCCCCC">
+                                <th>No</th>
+                                <th>&nbsp;CID</th>
+                                <th>&nbsp;BENEFICIARY</th>
+                                <th>&nbsp;CELL</th>
+                                <th>&nbsp;VILLAGE</th>
+                                <th>&nbsp;SEX</th>
+                                <th>&nbsp;D.O.B</th>
+                                <th>&nbsp;AGE</th>
+                                <th>&nbsp;Z/HZ/HD</th>
+                                <th>&nbsp;INSURANCE</th>
+                                <th>&nbsp;DATE</th>
+                                <th>&nbsp;SERVICE</th>
+                                <?php if ($color == 'white') { ?>
+                                <th>&nbsp;MUAC</th>
+                                <?php } ?>
+                                <th>&nbsp;COMPLAINTS</th>
+                                <th>&nbsp;DIAGNOSIS</th>
+                                <th>&nbsp;MEDICINES</th>
+                                <th>&nbsp;EXAMS</th>
+                                <th>&nbsp;New/Old Case</th>
+                                <th>&nbsp;CONSULTANT</th>
+                            </tr>
+                            <?php
               $i = 0;
               $j = 0;
               $tot = 0;
               if (isset($p1) && isset($p2)) {
                 if ($color == 'white') {
-                  $med = "SELECT DISTINCT orders.client_id,sector,cellule,village,insurance,beneficiary,age,sex,department_aff,orders.date,service FROM orders,patients WHERE orders.client_id = patients.patient_id AND orders.service=7 AND orders.date BETWEEN '$p1' AND '$p2' AND (datediff(orders.date,age) > 60 AND datediff(orders.date,age) <= 1825) order by orders.date";
+                  $med = "
+                        SELECT DISTINCT
+                          o.client_id,
+                          p.sector,
+                          p.cellule,
+                          p.village,
+                          i.insurance AS insurance,
+                          p.beneficiary,
+                          p.age,
+                          p.sex,
+                          p.department_aff,
+                          o.date,
+                          o.service
+                        FROM orders o
+                        INNER JOIN patients p ON o.client_id = p.patient_id
+                        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+                        LEFT JOIN insurances i ON ip.insu_id = i.id
+                        WHERE o.service = 7
+                          AND o.date BETWEEN '$p1' AND '$p2'
+                          AND DATEDIFF(o.date, p.age) > 60
+                          AND DATEDIFF(o.date, p.age) <= 1825
+                        ORDER BY o.date  ";
                 }
+
                 if ($color == 'red') {
-                  $med = "SELECT DISTINCT orders.client_id,sector,cellule,village,insurance,beneficiary,age,sex,department_aff,orders.date,service FROM orders,patients WHERE orders.client_id = patients.patient_id AND orders.service=7 AND orders.date BETWEEN '$p1' AND '$p2' AND (datediff(orders.date,age) > 7 AND datediff(orders.date,age) <= 60) order by orders.date";
+                  $med = "SELECT DISTINCT o.client_id,p.sector,p.cellule,p.village, i.insurance AS insurance, p.beneficiary,p.age,p.sex, p.department_aff, o.date,o.service FROM orders o INNER JOIN patients p ON o.client_id = p.patient_id LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+                          LEFT JOIN insurances i ON ip.insu_id = i.id WHERE o.service = 7
+                            AND o.date BETWEEN '$p1' AND '$p2' AND DATEDIFF(o.date, p.age) > 7
+                            AND DATEDIFF(o.date, p.age) <= 60 ORDER BY o.date
+                        ";
                 }
+
                 if ($color == 'yellow') {
-                  $med = "SELECT DISTINCT orders.client_id,sector,cellule,village,insurance,beneficiary,age,sex,department_aff,orders.date,service FROM orders,patients WHERE orders.client_id = patients.patient_id AND orders.service=7 AND orders.date BETWEEN '$p1' AND '$p2' AND (datediff(orders.date,age) <= 7) order by orders.date";
+                  $med = "SELECT DISTINCT o.client_id,p.sector,p.cellule,p.village,i.insurance AS insurance,p.beneficiary,
+                              p.age,p.sex,p.department_aff,o.date,o.service FROM orders o INNER JOIN patients p ON o.client_id = p.patient_id LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+                            LEFT JOIN insurances i ON ip.insu_id = i.id  WHERE o.service = 7 AND o.date BETWEEN '$p1' AND '$p2'  AND DATEDIFF(o.date, p.age) <= 7 ORDER BY o.date";
                 }
+
                 if ($color == 'opd') {
-                  $med = "SELECT DISTINCT orders.client_id,sector,cellule,village,insurance,beneficiary,age,sex,department_aff,orders.date,service FROM orders,patients WHERE orders.client_id = patients.patient_id AND orders.service!=7 AND orders.date BETWEEN '$p1' AND '$p2' AND (datediff(orders.date,age) > 1825) order by orders.date";
+                  $med = "SELECT DISTINCT o.client_id,p.sector,p.cellule, p.village,i.insurance, p.beneficiary,p.age,p.sex,p.department_aff,o.date,o.service
+                  FROM orders o
+                  INNER JOIN patients p 
+                      ON o.client_id = p.patient_id
+                  LEFT JOIN insurance_patients ip 
+                      ON p.insurance_id = ip.id
+                  LEFT JOIN insurances i 
+                      ON ip.insu_id = i.id
+                  WHERE o.service != 7 AND o.date BETWEEN '$p1' AND '$p2'
+                    -- AND DATEDIFF(o.date, p.date_of_birth) > 1825AND p.age > 5
+                    ORDER BY o.date";
                 }
                 if ($color == 'opd_only') {
-                  $med = "SELECT DISTINCT orders.client_id,sector,cellule,village,insurance,beneficiary,age,sex,department_aff,cases,orders.date,service FROM orders,patients WHERE orders.client_id = patients.patient_id AND orders.service=1 AND orders.date BETWEEN '$p1' AND '$p2' AND (datediff(orders.date,age) > 1825) order by orders.date";
+                  $med = "SELECT DISTINCT o.client_id,p.sector,p.cellule,p.village,i.insurance,p.beneficiary,p.age, p.sex,
+                          p.department_aff,o.cases, o.date, o.service FROM orders o INNER JOIN patients p ON o.client_id = p.patient_id LEFT JOIN insurance_patients ip  ON p.insurance_id = ip.id LEFT JOIN insurances i      ON ip.insu_id = i.id WHERE o.service = 1 AND o.date BETWEEN '$p1' AND '$p2'
+                        AND DATEDIFF(o.date, p.age) > 1825 ORDER BY o.date    ";
                 }
 
                 $retvalmed = mysqli_query($link, $med);
@@ -442,19 +486,19 @@ if (!$_SESSION['valid_user']) {
                 }
               }
               ?>
-              <tr bgcolor="#CCCCCC">
-                <?php if ($color == 'white') { ?>
-                  <th colspan="19">&nbsp;</th>
-                <?php } else {
+                            <tr bgcolor="#CCCCCC">
+                                <?php if ($color == 'white') { ?>
+                                <th colspan="19">&nbsp;</th>
+                                <?php } else {
                   echo '<th colspan="19">&nbsp;</th>';
                 } ?>
-              </tr>
-            </table>
-          </center>
+                            </tr>
+                        </table>
+                    </center>
+                </div>
+            </div>
         </div>
-      </div>
     </div>
-  </div>
 </body>
 
 </html>
