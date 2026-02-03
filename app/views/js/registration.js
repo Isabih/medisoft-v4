@@ -26,7 +26,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   /* ================= BENEFICIARY AUTO-FILL ================= */
   function updateBeneficiary() {
-    beneficiary.value = (familyName.value + " " + givenName.value).trim();
+    beneficiary.value = (givenName.value + " " + familyName.value).trim();
   }
   familyName.addEventListener("input", updateBeneficiary);
   givenName.addEventListener("input", updateBeneficiary);
@@ -200,7 +200,7 @@ document.addEventListener("DOMContentLoaded", function () {
       ============================== */
     familyName.value = lastName;
     givenName.value = firstName;
-    beneficiary.value = `${lastName} ${firstName}`.trim();
+    beneficiary.value = `${firstName} ${lastName}`.trim();
 
     // Chef of Household
     if (insurance.value === "musa") {
@@ -599,7 +599,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
           familyName.value = family;
           givenName.value = given;
-          beneficiary.value = `${family} ${given}`.trim();
+          beneficiary.value = `${given} ${family}`.trim();
 
 
           /* ---------- GENDER ---------- */
@@ -673,7 +673,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (d.surName || d.postNames) {
           familyName.value = d.surName || "";
           givenName.value = d.postNames || "";
-          beneficiary.value = `${familyName.value} ${givenName.value}`.trim();
+          beneficiary.value = `${givenName.value} ${familyName.value}`.trim();
         }
 
         /* ---------- GENDER ---------- */

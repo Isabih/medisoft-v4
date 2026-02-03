@@ -15,7 +15,11 @@ $data = json_decode(file_get_contents('php://input'), true);
 
 $documentType   = strtoupper(trim($data['documentType'] ?? 'NID'));
 $documentNumber = $data['documentNumber'] ?? null;
-$fosaid         = '0023';
+$fosaid = $pdo
+->prepare("SELECT fosaid FROM addresses WHERE address_id = 1");
+$fosaid->execute();
+$fosaid = $fosaid->fetch(PDO::FETCH_ASSOC);
+$fosaid = $fosaid ? $fosaid['fosaid'] : '0023';
 
 // ===============================
 // 2. VALIDATION
