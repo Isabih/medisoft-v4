@@ -1,168 +1,170 @@
-<?php //include(__DIR__ . '/head.php'); 
+<?php
+session_start();
+//include(__DIR__ . '/head.php'); 
 ?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 
 <head>
-  <meta charset="utf-8">
-  <title>Applications - Medisoft HIS</title>
-  <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
-  <script src="bootstrap/js/jquery.min.js"></script>
-  <script src="bootstrap/js/bootstrap.min.js"></script>
-  <link href="dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
-  <link href="dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
-  <link href="dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
-  <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
-  <link rel="stylesheet" href="css/home.css">
-  <?php //include(__DIR__ . '/navbar.php'); 
+    <meta charset="utf-8">
+    <title>Applications - Medisoft HIS</title>
+    <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
+    <script src="bootstrap/js/jquery.min.js"></script>
+    <script src="bootstrap/js/bootstrap.min.js"></script>
+    <link href="dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
+    <link href="dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
+    <link href="dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="css/home.css">
+    <?php //include(__DIR__ . '/navbar.php'); 
   ?>
-  <?php include(__DIR__ . '/lib/library.php'); ?>
+    <?php include(__DIR__ . '/lib/library.php'); ?>
 
-  <style>
+    <style>
     body {
-      margin: 0;
-      padding: 0;
-      background-image: url('img/31.jpg');
-      background-size: cover;
-      background-attachment: fixed;
-      font-family: 'Arial', sans-serif;
-      line-height: 1.6;
+        margin: 0;
+        padding: 0;
+        background-image: url('img/31.jpg');
+        background-size: cover;
+        background-attachment: fixed;
+        font-family: 'Arial', sans-serif;
+        line-height: 1.6;
     }
 
     .modern-app-container {
-      background: white;
-      min-height: 100vh;
-      padding: 25px;
-      margin-left: 25px;
-      margin-right: 25px;
-      border-radius: 2px;
+        background: white;
+        min-height: 100vh;
+        padding: 25px;
+        margin-left: 25px;
+        margin-right: 25px;
+        border-radius: 2px;
 
     }
 
     .app-header {
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-      border-radius: 20px;
-      /* padding: 2rem; */
-      /* margin-bottom: 2rem; */
-      /* box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1); */
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        /* padding: 2rem; */
+        /* margin-bottom: 2rem; */
+        /* box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1); */
     }
 
     .app-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 1.5rem;
-      margin-bottom: 2rem;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2rem;
     }
 
     .modern-app-card {
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-      border-radius: 16px;
-      padding: 1.5rem;
-      text-decoration: none;
-      color: inherit;
-      transition: all 0.3s ease;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-      position: relative;
-      overflow: hidden;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 16px;
+        padding: 1.5rem;
+        text-decoration: none;
+        color: inherit;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        position: relative;
+        overflow: hidden;
     }
 
     .modern-app-card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
-      text-decoration: none;
-      color: inherit;
+        transform: translateY(-5px);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+        text-decoration: none;
+        color: inherit;
     }
 
     .modern-app-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 4px;
-      background: linear-gradient(90deg, #667eea, #764ba2);
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
     }
 
     .app-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #667eea, #764ba2);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 1rem;
-      color: white;
-      font-size: 1.5rem;
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+        color: white;
+        font-size: 1.5rem;
     }
 
     .app-title {
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: #2d3748;
-      margin-bottom: 0.5rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
     }
 
     .app-description {
-      font-size: 0.9rem;
-      color: #718096;
-      line-height: 1.4;
+        font-size: 0.9rem;
+        color: #718096;
+        line-height: 1.4;
     }
 
     .sidebar-panel {
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-      border-radius: 16px;
-      padding: 1.5rem;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-      height: fit-content;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        height: fit-content;
     }
 
     .role-badge {
-      background: linear-gradient(135deg, #667eea, #764ba2);
-      color: white;
-      padding: 0.5rem 1rem;
-      border-radius: 20px;
-      font-size: 0.9rem;
-      font-weight: 500;
-      display: inline-block;
-      margin-bottom: 1rem;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        display: inline-block;
+        margin-bottom: 1rem;
     }
 
     @media (max-width: 768px) {
-      .app-grid {
-        grid-template-columns: 1fr;
-      }
+        .app-grid {
+            grid-template-columns: 1fr;
+        }
 
-      .modern-app-container {
-        padding: 25px 15px;
-      }
+        .modern-app-container {
+            padding: 25px 15px;
+        }
     }
 
     @media (min-width: 769px) and (max-width: 1024px) {
-      .app-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
+        .app-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
     }
-  </style>
+    </style>
 
-  <div class="modern-app-container">
-    <div class="app-header text-center">
-      <?php
-        require __DIR__ . "/php/header.php";
+    <div class="modern-app-container">
+        <div class="app-header text-center">
+            <?php
+      require __DIR__ . "/php/header.php";
       createHeaderApp('home', 'Applications Dashboard', '');
 
       ?>
-    </div>
+        </div>
 
-    <div class="row">
-      <div class="col-lg-3">
-        <div class="sidebar-panel">
-          <h5 class="mb-3" style="color: #2d3748;">Quick Info</h5>
-          <?php
+        <div class="row">
+            <div class="col-lg-3">
+                <div class="sidebar-panel">
+                    <h5 class="mb-3" style="color: #2d3748;">Quick Info</h5>
+                    <?php
           if ($_SESSION['post'] == 'nurse' || $_SESSION['post'] == 'pharmacist') {
             echo '<div style="border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">';
             echo '<iframe src="iframe.php" style="width: 100%; height: 400px; border: none;"></iframe>';
@@ -175,16 +177,16 @@
             echo '</div>';
           }
           ?>
-        </div>
-      </div>
+                </div>
+            </div>
 
-      <div class="col-lg-9">
-        <div class="role-badge">
-          <?php echo ucfirst($_SESSION['post']); ?> Dashboard
-        </div>
+            <div class="col-lg-9">
+                <div class="role-badge">
+                    <?php echo ucfirst($_SESSION['post']); ?> Dashboard
+                </div>
 
-        <div class="app-grid">
-          <?php
+                <div class="app-grid">
+                    <?php
           function modern_app_card($title, $icon, $link, $description = '')
           {
             if ($link === '#') return;
@@ -282,13 +284,13 @@
             modern_app_card('CONSULTATION', 'img/consult.png', 'applications1x.php');
           }
           ?>
+                </div>
+            </div>
         </div>
-      </div>
     </div>
-  </div>
 
-  <?php include(__DIR__ . '/foot.php'); ?>
-  <?php
+    <?php include(__DIR__ . '/foot.php'); ?>
+    <?php
   function stock_out_alert()
   {
     if ($_SESSION['post'] == 'nurse' || $_SESSION['post'] == 'pharmacist') {
