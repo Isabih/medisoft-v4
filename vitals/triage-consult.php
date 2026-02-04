@@ -341,9 +341,27 @@ ini_set('display_errors', '1');
 
 
     <script>
-    /**
-     * Map ONLINE vital_name → local vital_id (HTML)
-     */
+    /* ===============================
+       VITAL RANGES
+    ================================ */
+    const vitalRanges = {
+        1: [5, 80], // BMI
+        2: [30, 300], // Height
+        3: [1, 500], // Weight
+        27: [5, 60], // MUAC
+        28: [0, 10], // Pain
+        29: [25, 45], // Temperature
+        20: [50, 100], // Oxygen
+        11: [50, 250], // Systolic
+        12: [30, 150], // Diastolic
+        30: [30, 200], // Heart Rate
+        5: [10, 60], // Respiration Rate
+        31: [20, 200], // PRQ
+        32: [1, 100], // Stress Level
+        33: [300, 2000], // Mean R-R Interval
+        34: [10, 300] // HRV
+    };
+    // digital vitals
     const onlineVitalMap = {
         "Respiration Rate": 5,
         "PRQ": 31,
@@ -351,12 +369,37 @@ ini_set('display_errors', '1');
         "Mean R-R Interval": 33,
         "HRV": 34,
         "Heart Rate": 30,
-        "Blood Pressure": "bp"
+        "Blood Pressure": "bp",
+        "Height": 2
     };
 
-    /**
-     * Load ONLINE vitals + HEIGHT
-     */
+    /* ===============================
+       HUMAN READABLE NAMES
+    ================================ */
+    function getVitalName(vitalId) {
+        const names = {
+            1: "BMI",
+            2: "Height (cm)",
+            3: "Weight (kg)",
+            27: "MUAC (cm)",
+            28: "Pain",
+            29: "Temperature (°C)",
+            20: "Oxygen (%)",
+            11: "Systolic",
+            12: "Diastolic",
+            30: "Heart Rate",
+            5: "Respiration Rate",
+            31: "PRQ",
+            32: "Stress Level",
+            33: "Mean R-R Interval",
+            34: "HRV"
+        };
+        return names[vitalId] || "Unknown";
+    }
+
+    /* ===============================
+       LOAD EXISTING VITALS
+    ================================ */
     function loadExistingVitals(patientId) {
         console.log("Fetching existing vitals for patient:", patientId);
 
@@ -388,6 +431,14 @@ ini_set('display_errors', '1');
                         }
                         return;
                     }
+                    // Height as vital_id 2
+                    if (vitalName === 2) {
+                        const numericHeight = parseFloat(vitalValue);
+                        if (!isNaN(numericHeight)) {
+                            $('#vital-height').val(numericHeight);
+                        }
+                        return;
+                    }
 
                     // Remove units like "23 breaths/min", "91 bpm"
                     const numericValue = parseFloat(vitalValue);
@@ -398,7 +449,8 @@ ini_set('display_errors', '1');
                         "Stress Level": 32,
                         "Mean R-R Interval": 33,
                         "HRV": 34,
-                        "Heart Rate": 30
+                        "Heart Rate": 30,
+                        "2": 2
                     };
 
                     const vitalId = onlineVitalMap[vitalName];
@@ -422,9 +474,9 @@ ini_set('display_errors', '1');
         });
     }
 
-    /**
-     * When OK button is clicked
-     */
+    /* ===============================
+       OK BUTTON (SELECT PATIENT)
+    ================================ */
     $(document).on('click', '.ok-btn', function() {
         const patientId = $(this).data('code');
         const beneficiary = $(this).data('beneficiary');
@@ -447,8 +499,143 @@ ini_set('display_errors', '1');
 
         $('#vitals-tab').tab('show');
     });
-    </script>
 
+    /* ===============================
+       BMI AUTO CALCULATION
+    ================================ */
+    $('#vital-weight, #vital-height').on('input', function() {
+        const height = parseFloat($('#vital-height').val());
+        const weight = parseFloat($('#vital-weight').val());
+
+        if (height && weight) {
+            const bmi = weight / Math.pow(height / 100, 2);
+            $('#vital-bmi').val(bmi.toFixed(1));
+        } else {
+            $('#vital-bmi').val('');
+        }
+    });
+
+    /* ===============================
+       SAVE VITALS
+    ================================ */
+    $('#save-vitals-btn').on('click', function() {
+        const patientId = $('#vital-patient-id').val();
+        const userIdVal = $('#vital-user-id').val();
+        const service = $('#vital-service').val();
+        const date = $('#vital-date').val();
+
+        if (!patientId || !userIdVal || !service || !date) {
+            showAlert('Missing patient or session info.', 'danger');
+            return;
+        }
+
+        const vitals = [];
+        let hasError = false;
+
+        $('.vital-input').each(function() {
+            const vitalId = parseInt($(this).data('vital-id'));
+            const val = $(this).val().trim();
+
+            const optionalVitals = [31, 32, 33, 34];
+
+            // OPTIONAL vitals → skip if empty
+            if (optionalVitals.includes(vitalId) && val === '') {
+                return; // continue loop
+            }
+
+            // REQUIRED vitals → must not be empty
+            if (!optionalVitals.includes(vitalId) && val === '') {
+                showAlert(`${getVitalName(vitalId)} cannot be empty`, 'danger');
+                hasError = true;
+                return false; // break loop
+            }
+
+            const numVal = parseFloat(val);
+            const range = vitalRanges[vitalId];
+
+            // Validate range ONLY if value exists
+            if (range && !isNaN(numVal)) {
+                const [min, max] = range;
+                if (numVal < min || numVal > max) {
+                    showAlert(
+                        `${getVitalName(vitalId)} must be between ${min} and ${max}`,
+                        'danger'
+                    );
+                    hasError = true;
+                    return false;
+                }
+            }
+
+            // Push only valid, non-empty vitals
+            vitals.push({
+                vital_id: vitalId,
+                value: numVal
+            });
+        });
+
+
+        // BMI (MANDATORY)
+        const bmiVal = $('#vital-bmi').val();
+        if (!bmiVal || isNaN(bmiVal)) {
+            showAlert("BMI is missing. Please enter Height & Weight.", 'danger');
+            return;
+        }
+
+        vitals.push({
+            vital_id: 1,
+            value: bmiVal
+        });
+
+        if (hasError) return;
+
+        console.log("Saving vitals:", vitals);
+
+        $.ajax({
+            url: base_url + "../app/api/opd/save_input_vitals.php",
+            type: "POST",
+            contentType: "application/json",
+            data: JSON.stringify({
+                patient_id: patientId,
+                user_id: userIdVal,
+                service: service,
+                date: date,
+                vitals: vitals
+            }),
+            success: function(resp) {
+                if (resp.status === 'success') {
+                    showAlert('Vitals saved successfully!', 'success');
+                } else {
+                    showAlert(resp.message || 'Failed to save vitals', 'danger');
+                }
+            },
+            error: function(xhr) {
+                console.error(xhr.responseText);
+                showAlert('Failed to save vitals', 'danger');
+            }
+        });
+    });
+
+    /* ===============================
+       ALERT HELPER
+    ================================ */
+    function showAlert(message, type) {
+        const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+        const icon = type === 'success' ?
+            'fas fa-check-circle' :
+            'fas fa-exclamation-triangle';
+
+        $('#vital-status').html(`
+        <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+            <i class="${icon} me-2"></i>${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `);
+
+        setTimeout(() => {
+            $('.alert').fadeOut();
+        }, 3000);
+    }
+    </script>
 
 </body>
 
