@@ -14,7 +14,10 @@ class AncUploadController
 
   public function upload(): void
   {
-    $records = $this->model->getPendingRecords();
+    // Fetch pending records
+    $service_id = 2; // ANC service ID
+    // $service_id = $_GET['service_id'] ?? 2; // ANC service ID
+    $records = $this->model->getPendingRecords($service_id);
 
     if (empty($records)) {
       echo "[INFO] No pending ANC records.\n";

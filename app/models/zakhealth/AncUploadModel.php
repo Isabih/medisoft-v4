@@ -20,12 +20,16 @@ class AncUploadModel
     /**
      * Fetch pending ANC records FROM LOCAL MYSQL
      */
-    public function getPendingRecords(): array
+    public function getPendingRecords($service_id): array
     {
-        $sql = "SELECT p.patient_id,p.beneficiary,p.family_name,p.given_name FROM patients p WHERE p.uploaded = 0";
+        $sql = "SELECT DISTINCT p.patient_id 
+        FROM patients p 
+        JOIN clientts c ON p.patient_id = c.client_id
+        WHERE p.uploaded = 0 AND c.service_id = ? AND CURDATE() = c.date
+        ";
 
         $stmt = $this->mysql->prepare($sql);
-        $stmt->execute();
+        $stmt->execute([$service_id]);
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
