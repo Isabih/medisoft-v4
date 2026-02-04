@@ -4,6 +4,12 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 date_default_timezone_set('Africa/Kigali');
 
+$lock = fopen('/tmp/zakhealth_anc.lock', 'c');
+if (!flock($lock, LOCK_EX | LOCK_NB)) {
+    exit;
+}
+
+
 require_once __DIR__ . '/../../controllers/zakhealth/AncUploadController.php';
 
 echo "====================================\n";

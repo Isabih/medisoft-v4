@@ -306,7 +306,7 @@ ini_set('display_errors', 1);
              */
             modern_service_card('OPD ADULTS', 'img/opdd.png', 'opd/opd-adult.php?service=1');
             modern_service_card('OPHTHALMOLOGY', 'img/eyes.jpg', 'opd/opd-adult.php?service=3');
-            modern_service_card('CPN', 'img/cpn.jpg', 'cpn/cpn.php?service=2');
+            modern_service_card('CPN', 'img/cpn.jpg', 'vitals/triage-consult.php?service=2');
             modern_service_card('MATERNITY', 'img/maternity.jpg', 'maternity/maternity.php?service=5');
             modern_service_card('PCIME KIDS', 'img/opdd.png', 'pcmi/pcmi.php?service=7');
             modern_service_card('ARV', 'img/arv.jpg', 'consultation/consultation.php?service=6');
