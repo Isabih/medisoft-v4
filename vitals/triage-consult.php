@@ -5,13 +5,14 @@ include_once __DIR__ . '/../link_base_url.php';
 error_reporting(E_ALL);
 ini_set('display_errors', '1');
 ?>
+
 <head>
     <meta charset="utf-8">
     <title>Triage Consultation - Medisoft HIS</title>
     <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
     <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
     <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
-    
+
     <style>
     body {
         margin: 0;
@@ -20,16 +21,16 @@ ini_set('display_errors', '1');
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         min-height: 100vh;
     }
-    
+
     #mainContent {
         background: white;
         min-height: 100vh;
         border-radius: 0 15px 15px 0;
         padding: 30px;
         display: none;
-        box-shadow: -5px 0 20px rgba(0,0,0,0.1);
+        box-shadow: -5px 0 20px rgba(0, 0, 0, 0.1);
     }
-    
+
     .patient-header {
         background: linear-gradient(135deg, #87CEEB 0%, #4682B4 100%);
         color: #2c3e50;
@@ -38,12 +39,12 @@ ini_set('display_errors', '1');
         margin-bottom: 30px;
         box-shadow: 0 8px 25px rgba(135, 206, 235, 0.3);
     }
-    
+
     .nav-tabs {
         border: none;
         margin-bottom: 25px;
     }
-    
+
     .nav-tabs .nav-link {
         border: none;
         border-radius: 25px;
@@ -54,13 +55,13 @@ ini_set('display_errors', '1');
         font-weight: 500;
         transition: all 0.3s ease;
     }
-    
+
     .nav-tabs .nav-link.active {
         background: linear-gradient(135deg, #87CEEB 0%, #4682B4 100%);
         color: #2c3e50;
         box-shadow: 0 4px 15px rgba(135, 206, 235, 0.4);
     }
-    
+
     .vital-card {
         background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
         border: 1px solid #e9ecef;
@@ -68,15 +69,15 @@ ini_set('display_errors', '1');
         padding: 15px;
         margin-bottom: 15px;
         transition: all 0.3s ease;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
     }
-    
+
     .vital-card:hover {
         transform: translateY(-2px);
-        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
         border-color: #87CEEB;
     }
-    
+
     .vital-card label {
         font-size: 0.85rem;
         font-weight: 600;
@@ -84,7 +85,7 @@ ini_set('display_errors', '1');
         margin-bottom: 8px;
         display: block;
     }
-    
+
     .vital-card input {
         text-align: center;
         border: 2px solid #e9ecef;
@@ -92,12 +93,12 @@ ini_set('display_errors', '1');
         transition: all 0.3s ease;
         font-weight: 500;
     }
-    
+
     .vital-card input:focus {
         border-color: #87CEEB;
         box-shadow: 0 0 0 0.2rem rgba(135, 206, 235, 0.25);
     }
-    
+
     .btn-primary {
         background: linear-gradient(135deg, #87CEEB 0%, #4682B4 100%);
         border: none;
@@ -106,56 +107,56 @@ ini_set('display_errors', '1');
         font-weight: 600;
         transition: all 0.3s ease;
     }
-    
+
     .btn-primary:hover {
         transform: translateY(-2px);
         box-shadow: 0 8px 25px rgba(135, 206, 235, 0.4);
     }
-    
+
     .complaints-section {
         background: #f8f9fa;
         border-radius: 12px;
         padding: 20px;
         margin-top: 20px;
     }
-    
+
     .alert-success {
         background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
         border: none;
         border-radius: 12px;
         color: #155724;
     }
-    
+
     .welcome-message {
         text-align: center;
         padding: 60px 20px;
         color: #6c757d;
     }
-    
+
     .welcome-message i {
         font-size: 4rem;
         color: #87CEEB;
         margin-bottom: 20px;
     }
     </style>
-    
+
     <script>
-        const base_url = "<?= BASE_URL ?>";
+    const base_url = "<?= BASE_URL ?>";
     </script>
     <!-- jQuery FIRST -->
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
-<!-- Bootstrap JS (optional, depends on jQuery if using BS4) -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Bootstrap JS (optional, depends on jQuery if using BS4) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
-<!-- Your page script LAST -->
+    <!-- Your page script LAST -->
 
 </head>
 
 <body>
     <div class="d-flex">
         <?php include __DIR__ . "/sections/sidenav.php"; ?>
-        
+
         <!-- Main Content -->
         <div id="mainContent" class="flex-grow-1">
             <div class="patient-header">
@@ -189,13 +190,15 @@ ini_set('display_errors', '1');
                             <div class="col-6 col-lg-3">
                                 <div class="vital-card">
                                     <label><i class="fas fa-ruler-vertical me-1"></i>Height (cm)</label>
-                                    <input type="number" id="vital-height" data-vital-id="2" class="form-control vital-input" placeholder="170">
+                                    <input type="number" id="vital-height" data-vital-id="2"
+                                        class="form-control vital-input">
                                 </div>
                             </div>
                             <div class="col-6 col-lg-3">
                                 <div class="vital-card">
                                     <label><i class="fas fa-weight me-1"></i>Weight (kg)</label>
-                                    <input type="number" id="vital-weight" data-vital-id="3" class="form-control vital-input" placeholder="70">
+                                    <input type="number" id="vital-weight" data-vital-id="3"
+                                        class="form-control vital-input">
                                 </div>
                             </div>
                             <div class="col-6 col-lg-3">
@@ -207,60 +210,108 @@ ini_set('display_errors', '1');
                             <div class="col-6 col-lg-3">
                                 <div class="vital-card">
                                     <label><i class="fas fa-tape me-1"></i>MUAC (cm)</label>
-                                    <input type="number" id="vital-muac" data-vital-id="27" class="form-control vital-input" placeholder="25">
+                                    <input type="number" id="vital-muac" data-vital-id="27"
+                                        class="form-control vital-input">
                                 </div>
                             </div>
                             <div class="col-6 col-lg-3">
                                 <div class="vital-card">
                                     <label><i class="fas fa-exclamation-triangle me-1"></i>Pain (0-10)</label>
-                                    <input type="number" id="vital-pain" data-vital-id="28" class="form-control vital-input" placeholder="0" min="0" max="10">
+                                    <input type="number" id="vital-pain" data-vital-id="28"
+                                        class="form-control vital-input" min="0" max="10">
                                 </div>
                             </div>
                             <div class="col-6 col-lg-3">
                                 <div class="vital-card">
                                     <label><i class="fas fa-thermometer-half me-1"></i>Temperature (°C)</label>
-                                    <input type="number" id="vital-temp" data-vital-id="29" class="form-control vital-input" placeholder="36.5" step="0.1">
+                                    <input type="number" id="vital-temp" data-vital-id="29"
+                                        class="form-control vital-input" step="0.1">
                                 </div>
                             </div>
                             <div class="col-6 col-lg-3">
                                 <div class="vital-card">
                                     <label><i class="fas fa-lungs me-1"></i>Oxygen (%)</label>
-                                    <input type="number" id="vital-oxygen" data-vital-id="20" class="form-control vital-input" placeholder="98">
+                                    <input type="number" id="vital-oxygen" data-vital-id="20"
+                                        class="form-control vital-input">
                                 </div>
                             </div>
                             <div class="col-6 col-lg-3">
                                 <div class="vital-card">
                                     <label><i class="fas fa-arrow-up me-1"></i>Systolic</label>
-                                    <input type="number" id="vital-systolic" data-vital-id="11" class="form-control vital-input" placeholder="120">
+                                    <input type="number" id="vital-systolic" data-vital-id="11"
+                                        class="form-control vital-input">
                                 </div>
                             </div>
                             <div class="col-6 col-lg-3">
                                 <div class="vital-card">
                                     <label><i class="fas fa-arrow-down me-1"></i>Diastolic</label>
-                                    <input type="number" id="vital-diastolic" data-vital-id="12" class="form-control vital-input" placeholder="80">
+                                    <input type="number" id="vital-diastolic" data-vital-id="12"
+                                        class="form-control vital-input">
                                 </div>
                             </div>
                             <div class="col-6 col-lg-3">
                                 <div class="vital-card">
                                     <label><i class="fas fa-heartbeat me-1"></i>Heart Rate</label>
-                                    <input type="number" id="vital-heart" data-vital-id="30" class="form-control vital-input" placeholder="72">
+                                    <input type="number" id="vital-heart" data-vital-id="30"
+                                        class="form-control vital-input">
                                 </div>
                             </div>
+                            <div class="col-6 col-lg-3">
+                                <div class="vital-card">
+                                    <label><i class="fas fa-lungs me-1"></i>Respiration Rate</label>
+                                    <input type="number" id="vital-respiration" data-vital-id="5"
+                                        class="form-control vital-input">
+                                </div>
+                            </div>
+                            <!-- PRQ -->
+                            <div class="col-6 col-lg-3">
+                                <div class="vital-card">
+                                    <label><i class="fas fa-pulse me-1"></i>PRQ</label>
+                                    <input type="number" id="vital-prq" data-vital-id="31"
+                                        class="form-control vital-input">
+
+                                </div>
+                            </div>
+                            <!-- stress level -->
+                            <div class="col-6 col-lg-3">
+                                <div class="vital-card">
+                                    <label><i class="fas fa-brain me-1"></i>Stress Level</label>
+                                    <input type="number" id="vital-stress-level" data-vital-id="32"
+                                        class="form-control vital-input">
+                                </div>
+                            </div>
+                            <!-- Mean R-R Interval -->
+                            <div class="col-6 col-lg-3">
+                                <div class="vital-card">
+                                    <label><i class="fas fa-clock me-1"></i>Mean R-R Interval (ms)</label>
+                                    <input type="number" id="vital-rr-interval" data-vital-id="33"
+                                        class="form-control vital-input">
+                                </div>
+                            </div>
+                            <!-- HRV  -->
+                            <div class="col-6 col-lg-3">
+                                <div class="vital-card">
+                                    <label><i class="fas fa-wave-square me-1"></i>HRV</label>
+                                    <input type="number" id="vital-hrv" data-vital-id="34"
+                                        class="form-control vital-input">
+                                </div>
+                            </div>
+
+
+                            <div class="mt-4 d-flex gap-3">
+                                <button type="button" id="save-vitals-btn" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>Save Vitals
+                                </button>
+                            </div>
+
+                            <!-- Hidden fields -->
+                            <input type="hidden" id="vital-patient-id" name="patient_id">
+                            <input type="hidden" id="vital-user-id" name="user_id">
+                            <input type="hidden" id="vital-service" name="service">
+                            <input type="hidden" id="vital-date" name="date">
+
+                            <div id="vital-status" class="mt-3"></div>
                         </div>
-
-                        <div class="mt-4 d-flex gap-3">
-                            <button type="button" id="save-vitals-btn" class="btn btn-primary">
-                                <i class="fas fa-save me-2"></i>Save Vitals
-                            </button>
-                        </div>
-
-                        <!-- Hidden fields -->
-                        <input type="hidden" id="vital-patient-id" name="patient_id">
-                        <input type="hidden" id="vital-user-id" name="user_id">
-                        <input type="hidden" id="vital-service" name="service">
-                        <input type="hidden" id="vital-date" name="date">
-
-                        <div id="vital-status" class="mt-3"></div>
                     </form>
                 </div>
 
@@ -277,7 +328,7 @@ ini_set('display_errors', '1');
                 </div>
             </div>
         </div>
-        
+
         <!-- Welcome Message (shown when no patient selected) -->
         <div id="welcomeMessage" class="flex-grow-1">
             <div class="welcome-message">
@@ -290,165 +341,115 @@ ini_set('display_errors', '1');
 
 
     <script>
-    // Vital ranges for validation
-    const vitalRanges = {
-        1: [5, 80], // BMI
-        2: [30, 300], // Height
-        3: [1, 500], // Weight
-        27: [5, 60], // MUAC
-        28: [0, 10], // Pain
-        29: [25, 45], // Temperature
-        20: [50, 100], // Oxygen
-        11: [50, 250], // Systolic
-        12: [30, 150], // Diastolic
-        30: [30, 200] // Heart Rate
+    /**
+     * Map ONLINE vital_name → local vital_id (HTML)
+     */
+    const onlineVitalMap = {
+        "Respiration Rate": 5,
+        "PRQ": 31,
+        "Stress Level": 32,
+        "Mean R-R Interval": 33,
+        "HRV": 34,
+        "Heart Rate": 30,
+        "Blood Pressure": "bp"
     };
 
-    // Human-readable names
-    function getVitalName(vitalId) {
-        const names = {
-            1: "BMI",
-            2: "Height (cm)",
-            3: "Weight (kg)",
-            27: "MUAC (cm)",
-            28: "Pain",
-            29: "Temperature (°C)",
-            20: "Oxygen (%)",
-            11: "Systolic",
-            12: "Diastolic",
-            30: "Heart Rate"
-        };
-        return names[vitalId] || "Unknown";
+    /**
+     * Load ONLINE vitals + HEIGHT
+     */
+    function loadExistingVitals(patientId) {
+        console.log("Fetching existing vitals for patient:", patientId);
+
+        $.ajax({
+            url: base_url + "../app/api/opd/get_patient_vitals.php",
+            type: "GET",
+            data: {
+                patient_id: patientId
+            },
+            dataType: "json",
+            success: function(resp) {
+                console.log("API response:", resp);
+
+                if (resp.status !== 'success' || !resp.data) {
+                    console.warn("No vitals returned");
+                    return;
+                }
+
+                // resp.data is an OBJECT, not array
+                Object.entries(resp.data).forEach(([vitalName, vitalValue]) => {
+                    console.log("Processing:", vitalName, vitalValue);
+
+                    // Blood Pressure: "112/73 mmHg"
+                    if (vitalName === "Blood Pressure") {
+                        const match = vitalValue.match(/(\d+)\s*\/\s*(\d+)/);
+                        if (match) {
+                            $('#vital-systolic').val(match[1]);
+                            $('#vital-diastolic').val(match[2]);
+                        }
+                        return;
+                    }
+
+                    // Remove units like "23 breaths/min", "91 bpm"
+                    const numericValue = parseFloat(vitalValue);
+
+                    const onlineVitalMap = {
+                        "Respiration Rate": 5,
+                        "PRQ": 31,
+                        "Stress Level": 32,
+                        "Mean R-R Interval": 33,
+                        "HRV": 34,
+                        "Heart Rate": 30
+                    };
+
+                    const vitalId = onlineVitalMap[vitalName];
+                    if (!vitalId) {
+                        console.warn("Unmapped vital:", vitalName);
+                        return;
+                    }
+
+                    const input = $(`[data-vital-id="${vitalId}"]`);
+                    if (input.length && !isNaN(numericValue)) {
+                        input.val(numericValue);
+                    }
+                });
+
+                // Recalculate BMI if needed
+                $('#vital-height, #vital-weight').trigger('input');
+            },
+            error: function(xhr) {
+                console.error("Failed to fetch vitals:", xhr.responseText);
+            }
+        });
     }
 
-    // Show patient details
+    /**
+     * When OK button is clicked
+     */
     $(document).on('click', '.ok-btn', function() {
-        const code = $(this).data('code');
+        const patientId = $(this).data('code');
         const beneficiary = $(this).data('beneficiary');
 
         $('#welcomeMessage').hide();
         $('#mainContent').fadeIn();
 
-        // Reset form but preserve height & weight
-        const heightVal = $('#vital-height').val();
-        const weightVal = $('#vital-weight').val();
         $('#vitalSignsForm')[0].reset();
-        $('#vital-height').val(heightVal);
-        $('#vital-weight').val(weightVal);
 
-        // Set hidden inputs
-        $('#vital-patient-id').val(code);
+        $('#vital-patient-id').val(patientId);
         $('#vital-user-id').val(userId);
         $('#vital-service').val(serviceId);
         $('#vital-date').val(new Date().toISOString().split('T')[0]);
 
-        $('#patientNameHeader').html(`<i class="fas fa-user-md me-2"></i>Patient: ${beneficiary}`);
+        $('#patientNameHeader').html(
+            `<i class="fas fa-user-md me-2"></i>Patient: ${beneficiary}`
+        );
+
+        loadExistingVitals(patientId);
+
         $('#vitals-tab').tab('show');
     });
-
-    // Auto-calculate BMI
-    $('#vital-weight, #vital-height').on('input', function() {
-        const height = parseFloat($('#vital-height').val());
-        const weight = parseFloat($('#vital-weight').val());
-        if (height && weight) {
-            const bmi = weight / ((height / 100) ** 2);
-            $('#vital-bmi').val(bmi.toFixed(1));
-        } else {
-            $('#vital-bmi').val('');
-        }
-    });
-
-    // Save vitals
-    $('#save-vitals-btn').on('click', function() {
-        const patientId = $('#vital-patient-id').val();
-        const service = $('#vital-service').val();
-        const userIdVal = $('#vital-user-id').val();
-        const date = $('#vital-date').val();
-
-        if (!patientId || !userIdVal || !service || !date) {
-            showAlert('Missing patient or session info.', 'danger');
-            return;
-        }
-
-        const vitals = [];
-        let hasError = false;
-
-        $('.vital-input').each(function() {
-            const val = $(this).val();
-            const vitalId = $(this).data('vital-id');
-
-            if (val === '') {
-                showAlert(`${getVitalName(vitalId)} cannot be empty`, 'danger');
-                hasError = true;
-                return false;
-            }
-
-            const [min, max] = vitalRanges[vitalId] || [null, null];
-            if (min !== null && (val < min || val > max)) {
-                showAlert(`${getVitalName(vitalId)} must be between ${min} and ${max}`, 'danger');
-                hasError = true;
-                return false;
-            }
-
-            vitals.push({
-                vital_id: vitalId,
-                value: val
-            });
-        });
-
-        const bmiVal = $('#vital-bmi').val();
-        if (bmiVal === '' || isNaN(bmiVal)) {
-            showAlert("BMI is missing. Please enter Height & Weight.", 'danger');
-            return;
-        }
-        vitals.push({
-            vital_id: 1,
-            value: bmiVal
-        });
-
-        if (hasError) return;
-
-        // Send to API
-        $.ajax({
-            url: base_url + "../opd/save_input_vitals.php",
-            type: 'POST',
-            contentType: 'application/json',
-            data: JSON.stringify({
-                patient_id: patientId,
-                service: service,
-                user_id: userIdVal,
-                date: date,
-                vitals: vitals
-            }),
-            success: function(resp) {
-                if (resp.status === 'success') {
-                    showAlert('Vitals saved successfully!', 'success');
-                } else {
-                    showAlert(resp.message || 'Failed to save vitals', 'danger');
-                }
-            },
-            error: function(xhr) {
-                console.error(xhr.responseText);
-                showAlert('Failed to save vitals', 'danger');
-            }
-        });
-    });
-
-    function showAlert(message, type) {
-        const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
-        const icon = type === 'success' ? 'fas fa-check-circle' : 'fas fa-exclamation-triangle';
-        
-        $('#vital-status').html(`
-            <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
-                <i class="${icon} me-2"></i>${message}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        `);
-        
-        setTimeout(() => {
-            $('.alert').fadeOut();
-        }, 3000);
-    }
     </script>
+
+
 </body>
+
 </html>

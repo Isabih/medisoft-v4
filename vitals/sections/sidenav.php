@@ -131,7 +131,7 @@ $user_id = $_SESSION['user_id'];
 
 <script>
 const userId = "<?= $_SESSION['user_id'] ?? 0 ?>";
-const serviceId = 10;
+const serviceId = 2;
 const api = base_url.replace('/vitals/', '/') + 'app/api/vitals/NcdsClient.php';
 let allPatients = []; // Store all patients for search
 
@@ -182,7 +182,7 @@ $(document).on('input', '#patientSearch', function() {
     } else {
         const filtered = allPatients.filter(patient => {
             const codeMatch = patient.code && patient.code.toString().toLowerCase().includes(
-            searchTerm);
+                searchTerm);
             const nameMatch = patient.beneficiary && patient.beneficiary.toLowerCase().includes(
                 searchTerm);
             return codeMatch || nameMatch;

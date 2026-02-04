@@ -26,7 +26,7 @@ class ClientModel
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute([
-            ':service_id' => 10
+            ':service_id' => 2
         ]);
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
