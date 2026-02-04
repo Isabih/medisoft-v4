@@ -18,7 +18,7 @@ $user_id = $_SESSION['user_id'];
     border-right: 1px solid #e9ecef;
     background: linear-gradient(135deg, #87CEEB 0%, #4682B4 100%);
     color: #2c3e50;
-    box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
     flex-shrink: 0;
 }
 
@@ -27,18 +27,18 @@ $user_id = $_SESSION['user_id'];
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 1px;
-    border-bottom: 2px solid rgba(44,62,80,0.2);
+    border-bottom: 2px solid rgba(44, 62, 80, 0.2);
     padding-bottom: 10px;
 }
 
 .sidebar .table {
-    background: rgba(255,255,255,0.1);
+    background: rgba(255, 255, 255, 0.1);
     border-radius: 8px;
     overflow: hidden;
 }
 
 .sidebar .table th {
-    background: rgba(44,62,80,0.1);
+    background: rgba(44, 62, 80, 0.1);
     color: #2c3e50;
     border: none;
     font-size: 0.85rem;
@@ -62,7 +62,7 @@ $user_id = $_SESSION['user_id'];
 
 .sidebar .btn-success:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
 .table-responsive {
@@ -75,17 +75,17 @@ $user_id = $_SESSION['user_id'];
 }
 
 .table-responsive::-webkit-scrollbar-track {
-    background: rgba(255,255,255,0.1);
+    background: rgba(255, 255, 255, 0.1);
 }
 
 .table-responsive::-webkit-scrollbar-thumb {
-    background: rgba(255,255,255,0.3);
+    background: rgba(255, 255, 255, 0.3);
     border-radius: 3px;
 }
 
 .search-box {
-    background: rgba(44,62,80,0.1);
-    border: 1px solid rgba(44,62,80,0.2);
+    background: rgba(44, 62, 80, 0.1);
+    border: 1px solid rgba(44, 62, 80, 0.2);
     border-radius: 25px;
     color: #2c3e50;
     padding: 8px 15px;
@@ -93,12 +93,12 @@ $user_id = $_SESSION['user_id'];
 }
 
 .search-box::placeholder {
-    color: rgba(44,62,80,0.7);
+    color: rgba(44, 62, 80, 0.7);
 }
 
 .search-box:focus {
-    background: rgba(44,62,80,0.15);
-    border-color: rgba(44,62,80,0.4);
+    background: rgba(44, 62, 80, 0.15);
+    border-color: rgba(44, 62, 80, 0.4);
     color: #2c3e50;
     box-shadow: none;
 }
@@ -107,10 +107,10 @@ $user_id = $_SESSION['user_id'];
 <!-- Sidebar -->
 <div class="sidebar p-3">
     <h6 class="mb-3"><i class="fas fa-users me-2"></i>Today's Patients</h6>
-    
+
     <!-- Search Box -->
     <input type="text" id="patientSearch" class="form-control search-box" placeholder="Search patients...">
-    
+
     <div class="table-responsive">
         <table class="table table-sm align-middle">
             <thead>
@@ -131,7 +131,7 @@ $user_id = $_SESSION['user_id'];
 
 <script>
 const userId = "<?= $_SESSION['user_id'] ?? 0 ?>";
-const serviceId = 10;
+const serviceId = 2;
 const api = base_url.replace('/vitals/', '/') + 'app/api/vitals/NcdsClient.php';
 let allPatients = []; // Store all patients for search
 
@@ -147,7 +147,7 @@ function formatTime(timestamp) {
 // Render patients table
 function renderPatients(patients) {
     let rows = '';
-    
+
     if (!patients || patients.length === 0) {
         rows = `<tr><td colspan="5" class="text-center text-muted">No records found</td></tr>`;
     } else {
@@ -167,7 +167,7 @@ function renderPatients(patients) {
             </tr>`;
         });
     }
-    
+
     $('#clientTable').html(rows);
 }
 
@@ -176,13 +176,15 @@ $(document).on('input', '#patientSearch', function() {
     const searchTerm = $(this).val().toLowerCase();
     console.log('Search term:', searchTerm);
     console.log('All patients:', allPatients);
-    
+
     if (searchTerm === '') {
         renderPatients(allPatients);
     } else {
         const filtered = allPatients.filter(patient => {
-            const codeMatch = patient.code && patient.code.toString().toLowerCase().includes(searchTerm);
-            const nameMatch = patient.beneficiary && patient.beneficiary.toLowerCase().includes(searchTerm);
+            const codeMatch = patient.code && patient.code.toString().toLowerCase().includes(
+                searchTerm);
+            const nameMatch = patient.beneficiary && patient.beneficiary.toLowerCase().includes(
+                searchTerm);
             return codeMatch || nameMatch;
         });
         console.log('Filtered patients:', filtered);
@@ -195,7 +197,9 @@ function loadTodayClients() {
     $.ajax({
         url: api,
         type: 'GET',
-        data: { service: 10 },
+        data: {
+            service: 10
+        },
         dataType: 'json',
         success: function(response) {
             if (response.status && response.data) {
