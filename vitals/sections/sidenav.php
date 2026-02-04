@@ -1,5 +1,4 @@
 <?php
-session_start();
 if (empty($_SESSION['valid_user']) || empty($_SESSION['name']) || empty($_SESSION['user_id'])) {
     header("Location: ../login.php");
     exit;
