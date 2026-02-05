@@ -5,14 +5,14 @@ function createHeader($heading)
 ?>
   <section class="row content-header ">
     <div class="header-title col-md-3 m-1 header" style="display:flex;">
-      <p class="h4 pt-0 ">&emsp; <?= substr($heading,0,6) ?></p> 
+      <p class="h4 pt-0 ">&emsp; <?= substr($heading, 0, 6) ?></p>
     </div>
     <!-- <div class="col-md-4"> -->
-      <!-- <a href="../kwivuza.php" target="_blank" class="button" style="position: absolute; width: 160px; border: 1px solid #09F; height: 31px; left: 5px; top: 5;"> 
+    <!-- <a href="../kwivuza.php" target="_blank" class="button" style="position: absolute; width: 160px; border: 1px solid #09F; height: 31px; left: 5px; top: 5;"> 
             RSSB Kwivuza
         </a>  -->
     <!-- </div> -->
-  </section>  
+  </section>
 <?php } ?>
 
 <?php
@@ -30,17 +30,17 @@ function createHeaderDash($icon, $heading, $sub_heading)
         &emsp;&emsp;&emsp;<small class="font-weight-bold h6"><?= $sub_heading ?></small>
       </div>
     </div>
-   <div class="col-md-2 user_options d-flex gap-3">
-  <a href="../homex.php" class="nav-link text-light">
-    <i class="fas fa-home bg-dark p-3 rounded shadow"></i>
-  </a>
-  <a href="../applicationsx.php" class="nav-link text-light">
-    <i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
-  </a>
-  <a href="../logout.php" class="nav-link text-light">
-    <i class="fas fa-power-off bg-dark p-3 rounded shadow"></i>
-  </a>
-</div>
+    <div class="col-md-2 user_options d-flex gap-3">
+      <a href="../homex.php" class="nav-link text-light">
+        <i class="fas fa-home bg-dark p-3 rounded shadow"></i>
+      </a>
+      <a href="../applicationsx.php" class="nav-link text-light">
+        <i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
+      </a>
+      <a href="../logout.php" class="nav-link text-light">
+        <i class="fas fa-power-off bg-dark p-3 rounded shadow"></i>
+      </a>
+    </div>
 
   </section>
   <hr style="border-top: 2px solid #09f;">
@@ -61,17 +61,17 @@ function createHeaderApp($icon, $heading, $sub_heading)
         &emsp;&emsp;&emsp;<small class="font-weight-bold h6"><?= $sub_heading ?></small>
       </div>
     </div>
-   <div class="col-md-2 user_options d-flex gap-3">
-  <a href="homex.php" class="nav-link text-light">
-    <i class="fas fa-home bg-dark p-3 rounded shadow"></i>
-  </a>
-  <a href="applicationsx.php" class="nav-link text-light">
-    <i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
-  </a>
-  <a href="logout.php" class="nav-link text-light">
-    <i class="fas fa-power-off bg-dark p-3 rounded shadow"></i>
-  </a>
-</div>
+    <div class="col-md-2 user_options d-flex gap-3">
+      <a href="homex.php" class="nav-link text-light">
+        <i class="fas fa-home bg-dark p-3 rounded shadow"></i>
+      </a>
+      <a href="applicationsx.php" class="nav-link text-light">
+        <i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
+      </a>
+      <a href="logout.php" class="nav-link text-light">
+        <i class="fas fa-power-off bg-dark p-3 rounded shadow"></i>
+      </a>
+    </div>
 
   </section>
   <hr style="border-top: 2px solid #09f;">
@@ -93,17 +93,17 @@ function createHeaderTriage($icon, $heading, $sub_heading)
         &emsp;&emsp;&emsp;<small class="font-weight-bold h6"><?= $sub_heading ?></small>
       </div>
     </div>
-   <div class="col-md-2 user_options d-flex gap-3">
-  <a href="../homex.php" class="nav-link text-light">
-    <i class="fas fa-home bg-dark p-3 rounded shadow"></i>
-  </a>
-  <a href="../applicationsx.php" class="nav-link text-light">
-    <i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
-  </a>
-  <a href="../logout.php" class="nav-link text-light">
-    <i class="fas fa-power-off bg-dark p-3 rounded shadow"></i>
-  </a>
-</div>
+    <div class="col-md-2 user_options d-flex gap-3">
+      <a href="../homex.php" class="nav-link text-light">
+        <i class="fas fa-home bg-dark p-3 rounded shadow"></i>
+      </a>
+      <a href="../applicationsx.php" class="nav-link text-light">
+        <i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
+      </a>
+      <a href="../logout.php" class="nav-link text-light">
+        <i class="fas fa-power-off bg-dark p-3 rounded shadow"></i>
+      </a>
+    </div>
 
   </section>
   <hr style="border-top: 2px solid #09f;">
@@ -296,4 +296,3 @@ function titleLabel()
 <?php
 }
 ?>
-

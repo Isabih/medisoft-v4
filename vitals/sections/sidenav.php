@@ -21,6 +21,31 @@ $user_id = $_SESSION['user_id'];
     flex-shrink: 0;
 }
 
+@media (max-width: 768px) {
+    .sidebar {
+        width: 100%;
+        min-width: 100%;
+        max-width: 100%;
+        height: 100vh;
+        min-height: 100vh;
+        border-right: none;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .sidebar .table {
+        font-size: 0.8rem;
+    }
+    
+    .sidebar .table th,
+    .sidebar .table td {
+        padding: 0.5rem 0.25rem;
+    }
+    
+    .search-box {
+        font-size: 0.9rem;
+    }
+}
+
 .sidebar h6 {
     color: #2c3e50;
     font-weight: 600;

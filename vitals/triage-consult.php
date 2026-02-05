@@ -9,6 +9,7 @@ session_start();
 
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>Triage Consultation - Medisoft HIS</title>
     <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
     <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
@@ -30,6 +31,42 @@ session_start();
             padding: 30px;
             display: none;
             box-shadow: -5px 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            #mainContent {
+                padding: 15px;
+                border-radius: 0;
+                box-shadow: none;
+            }
+            
+            .d-flex {
+                flex-direction: column;
+            }
+            
+            .patient-header {
+                padding: 15px;
+                margin-bottom: 20px;
+            }
+            
+            .nav-tabs .nav-link {
+                padding: 8px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .btn {
+                padding: 8px 16px;
+                font-size: 0.9rem;
+            }
+            
+            .vital-card {
+                padding: 12px;
+                margin-bottom: 10px;
+            }
+            
+            .info-panel {
+                margin-top: 20px;
+            }
         }
 
         .patient-header {
@@ -171,6 +208,80 @@ session_start();
             color: #87CEEB;
             margin-bottom: 20px;
         }
+
+        .info-panel {
+            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: none;
+            overflow: hidden;
+        }
+
+        .info-panel-header {
+            background: linear-gradient(135deg, #87CEEB 0%, #4682B4 100%);
+            color: #2c3e50;
+            padding: 15px 20px;
+            border: none;
+        }
+
+        .info-section {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-left: 4px solid #87CEEB;
+        }
+
+        .info-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-title {
+            color: #4682B4;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .info-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f3f4;
+            font-size: 0.85rem;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .info-value {
+            color: #6c757d;
+            font-weight: 400;
+        }
+
+        .modern-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-left: 8px;
+        }
     </style>
 
     <script>
@@ -198,7 +309,7 @@ session_start();
             ?>
             <div class="patient-header">
                 <h4 id="patientNameHeader" class="mb-0">
-                    <i class="fas fa-user-md me-2"></i>&nbsp;Patient Details
+                    <i class="mx-2 fas fa-user-md me-2"></i>&nbsp;Patient Details
                 </h4>
             </div>
 
@@ -207,13 +318,13 @@ session_start();
                 <li class="nav-item" role="presentation">
                     <button class="nav-link active" id="vitals-tab" data-bs-toggle="tab" data-bs-target="#vitals"
                         type="button" role="tab" aria-controls="vitals" aria-selected="true">
-                        <i class="fas fa-heartbeat me-2"></i>&nbsp;Vital Signs
+                        <i class="mx-2 fas fa-heartbeat me-2"></i>&nbsp;Vital Signs
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" id="complaints-tab" data-bs-toggle="tab" data-bs-target="#complaints"
                         type="button" role="tab" aria-controls="complaints" aria-selected="false">
-                        <i class="fas fa-clipboard-list me-2"></i>Complaints
+                        <i class="mx-2 fas fa-clipboard-list me-2"></i>Complaints
                     </button>
                 </li>
             </ul>
@@ -222,120 +333,114 @@ session_start();
             <div class="tab-content" id="patientTabContent">
                 <!-- Vital Signs -->
                 <div class="tab-pane fade show active" id="vitals" role="tabpanel" aria-labelledby="vitals-tab">
-                    <form id="vitalSignsForm">
-                        <div class="row g-3">
-                            <div class="col-6 col-lg-3">
+                    <div class="row">
+                        <div class="col-lg-9 col-md-8">
+                            <form id="vitalSignsForm">
+                                <div class="row g-3">
+                            <div class="col-md-4 col-sm-6">
                                 <div class="vital-card">
-                                    <label><i class="fas fa-ruler-vertical me-1"></i>Height (cm)</label>
+                                    <label><i class="mx-2 fas fa-ruler-vertical me-1"></i>Height (cm)</label>
                                     <input type="number" id="vital-height" data-vital-id="2"
                                         class="form-control vital-input">
                                 </div>
                             </div>
-                            <div class="col-6 col-lg-3">
+                            <div class="col-md-4 col-sm-6">
                                 <div class="vital-card">
-                                    <label><i class="fas fa-weight me-1"></i>Weight (kg)</label>
+                                    <label><i class="mx-2 fas fa-weight me-1"></i>Weight (kg)</label>
                                     <input type="number" id="vital-weight" data-vital-id="3"
                                         class="form-control vital-input">
                                 </div>
                             </div>
-                            <div class="col-6 col-lg-3">
+                            <div class="col-md-4 col-sm-6">
                                 <div class="vital-card">
-                                    <label><i class="fas fa-calculator me-1"></i>BMI</label>
+                                    <label><i class="mx-2 fas fa-calculator me-1"></i>BMI</label>
                                     <input type="text" id="vital-bmi" data-vital-id="1" class="form-control" readonly>
                                 </div>
                             </div>
-                            <div class="col-6 col-lg-3">
+                            <div class="col-md-4 col-sm-6">
                                 <div class="vital-card">
-                                    <label><i class="fas fa-tape me-1"></i>MUAC (cm)</label>
+                                    <label><i class="mx-2 fas fa-tape me-1"></i>MUAC (cm)</label>
                                     <input type="number" id="vital-muac" data-vital-id="27"
                                         class="form-control vital-input">
                                 </div>
                             </div>
-                            <div class="col-6 col-lg-3">
+                            <div class="col-md-4 col-sm-6">
                                 <div class="vital-card">
-                                    <label><i class="fas fa-exclamation-triangle me-1"></i>Pain (0-10)</label>
+                                    <label><i class="mx-2 fas fa-exclamation-triangle me-1"></i>Pain (0-10)</label>
                                     <input type="number" id="vital-pain" data-vital-id="28"
                                         class="form-control vital-input" min="0" max="10">
                                 </div>
                             </div>
-                            <div class="col-6 col-lg-3">
+                            <div class="col-md-4 col-sm-6">
                                 <div class="vital-card">
-                                    <label><i class="fas fa-thermometer-half me-1"></i>Temperature (°C)</label>
+                                    <label><i class="mx-2 fas fa-thermometer-half me-1"></i>Temperature (°C)</label>
                                     <input type="number" id="vital-temp" data-vital-id="29"
                                         class="form-control vital-input" step="0.1">
                                 </div>
                             </div>
-                            <div class="col-6 col-lg-3">
+                            <div class="col-md-4 col-sm-6">
                                 <div class="vital-card">
-                                    <label><i class="fas fa-lungs me-1"></i>Oxygen (%)</label>
+                                    <label><i class="mx-2 fas fa-lungs me-1"></i>Oxygen (%)</label>
                                     <input type="number" id="vital-oxygen" data-vital-id="20"
                                         class="form-control vital-input">
                                 </div>
                             </div>
-                            <div class="col-6 col-lg-3">
+                            <div class="col-md-4 col-sm-6">
                                 <div class="vital-card">
-                                    <label><i class="fas fa-arrow-up me-1"></i>Systolic</label>
+                                    <label><i class="mx-2 fas fa-arrow-up me-1"></i>Systolic</label>
                                     <input type="number" id="vital-systolic" data-vital-id="11"
                                         class="form-control vital-input">
                                 </div>
                             </div>
-                            <div class="col-6 col-lg-3">
+                            <div class="col-md-4 col-sm-6">
                                 <div class="vital-card">
-                                    <label><i class="fas fa-arrow-down me-1"></i>Diastolic</label>
+                                    <label><i class="mx-2 fas fa-arrow-down me-1"></i>Diastolic</label>
                                     <input type="number" id="vital-diastolic" data-vital-id="12"
                                         class="form-control vital-input">
                                 </div>
                             </div>
-                            <div class="col-6 col-lg-3">
+                            <div class="col-md-4 col-sm-6">
                                 <div class="vital-card">
-                                    <label><i class="fas fa-heartbeat me-1"></i>Heart Rate</label>
+                                    <label><i class="mx-2 fas fa-heartbeat me-1"></i>Heart Rate</label>
                                     <input type="number" id="vital-heart" data-vital-id="30"
                                         class="form-control vital-input">
                                 </div>
                             </div>
-                            <div class="col-6 col-lg-3">
+                            <div class="col-md-4 col-sm-6">
                                 <div class="vital-card">
-                                    <label><i class="fas fa-lungs me-1"></i>Respiration Rate</label>
+                                    <label><i class="mx-2 fas fa-lungs me-1"></i>Respiration Rate</label>
                                     <input type="number" id="vital-respiration" data-vital-id="5"
                                         class="form-control vital-input">
                                 </div>
                             </div>
-                            <!-- PRQ -->
-                            <div class="col-6 col-lg-3">
+                            <div class="col-md-4 col-sm-6">
                                 <div class="vital-card">
-                                    <label><i class="fas fa-pulse me-1"></i>PRQ</label>
+                                    <label><i class="mx-2 fas fa-pulse me-1"></i>PRQ</label>
                                     <input type="number" id="vital-prq" data-vital-id="31"
                                         class="form-control vital-input">
-
                                 </div>
                             </div>
-                            <!-- stress level -->
-                            <div class="col-6 col-lg-3">
+                            <div class="col-md-4 col-sm-6">
                                 <div class="vital-card">
-                                    <label><i class="fas fa-brain me-1"></i>Stress Level</label>
+                                    <label><i class="mx-2 fas fa-brain me-1"></i>Stress Level</label>
                                     <input type="number" id="vital-stress-level" data-vital-id="32"
                                         class="form-control vital-input">
                                 </div>
                             </div>
-                            <!-- Mean R-R Interval -->
-                            <div class="col-6 col-lg-3">
+                            <div class="col-md-4 col-sm-6">
                                 <div class="vital-card">
-                                    <label><i class="fas fa-clock me-1"></i>Mean R-R Interval (ms)</label>
+                                    <label><i class="mx-2 fas fa-clock me-1"></i>Mean R-R Interval (ms)</label>
                                     <input type="number" id="vital-rr-interval" data-vital-id="33"
                                         class="form-control vital-input">
                                 </div>
                             </div>
-                            <!-- HRV  -->
-                            <div class="col-6 col-lg-3">
+                            <div class="col-md-4 col-sm-6">
                                 <div class="vital-card">
-                                    <label><i class="fas fa-wave-square me-1"></i>HRV</label>
+                                    <label><i class="mx-2 fas fa-wave-square me-1"></i>HRV</label>
                                     <input type="number" id="vital-hrv" data-vital-id="34"
                                         class="form-control vital-input">
                                 </div>
                             </div>
-                            <div class="col-6 col-lg-3"></div>
-
-
 
                             <!-- Hidden fields -->
                             <input type="hidden" id="vital-patient-id" name="patient_id">
@@ -348,26 +453,114 @@ session_start();
                         <div class="row">
                             <div class="mt-4 d-flex gap-3">
                                 <button type="button" id="sync-vitals-btn" class="btn btn-info">
-                                    <i class="fas fa-sync me-2"></i>&nbsp;Sync
+                                    <i class="mx-2 fas fa-sync me-2"></i>&nbsp;Sync
                                 </button>
                                 <button type="button" id="save-vitals-btn" class="btn btn-primary mx-2">
-                                    <i class="fas fa-save me-2"></i>&nbsp;Save Vitals
+                                    <i class="mx-2 fas fa-save me-2"></i>&nbsp;Save Vitals
                                 </button>
                                 <button type="button" id="continue-cpn-btn" class="btn btn-success" style="display: none;">
-                                    <i class="fas fa-arrow-right me-2"></i>&nbsp;Continue to CPN
+                                    <i class="mx-2 fas fa-arrow-right me-2"></i>&nbsp;Continue to CPN
                                 </button>
                             </div>
                         </div>
                     </form>
+                        </div>
+                        
+                        <!-- Quick Info Panel -->
+                        <div class="col-lg-3 col-md-4">
+                            <div class="info-panel h-100">
+                                <div class="info-panel-header">
+                                    <h6 class="mb-0"><i class="mx-2 fas fa-chart-line me-2"></i>Clinical Reference</h6>
+                                </div>
+                                <div class="p-3">
+                                    <div class="info-section">
+                                        <div class="info-title">
+                                            <i class="mx-2 fas fa-heartbeat me-2"></i>Normal Ranges
+                                        </div>
+                                        <ul class="info-list">
+                                            <li class="info-item">
+                                                <span class="info-label">BMI</span>
+                                                <span class="info-value">18.5-24.9</span>
+                                            </li>
+                                            <li class="info-item">
+                                                <span class="info-label">Blood Pressure</span>
+                                                <span class="info-value">120/80 mmHg</span>
+                                            </li>
+                                            <li class="info-item">
+                                                <span class="info-label">Heart Rate</span>
+                                                <span class="info-value">60-100 bpm</span>
+                                            </li>
+                                            <li class="info-item">
+                                                <span class="info-label">Temperature</span>
+                                                <span class="info-value">36.1-37.2°C</span>
+                                            </li>
+                                            <li class="info-item">
+                                                <span class="info-label">Oxygen</span>
+                                                <span class="info-value">95-100%</span>
+                                            </li>
+                                            <li class="info-item">
+                                                <span class="info-label">Respiration</span>
+                                                <span class="info-value">12-20/min</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <div class="info-section">
+                                        <div class="info-title">
+                                            <i class="mx-2 fas fa-weight me-2"></i>BMI Categories
+                                        </div>
+                                        <ul class="info-list">
+                                            <li class="info-item">
+                                                <span class="info-label">Underweight</span>
+                                                <span class="modern-badge bg-info text-white">&lt;18.5</span>
+                                            </li>
+                                            <li class="info-item">
+                                                <span class="info-label">Normal</span>
+                                                <span class="modern-badge bg-success text-white">18.5-24.9</span>
+                                            </li>
+                                            <li class="info-item">
+                                                <span class="info-label">Overweight</span>
+                                                <span class="modern-badge bg-warning text-white">25-29.9</span>
+                                            </li>
+                                            <li class="info-item">
+                                                <span class="info-label">Obese</span>
+                                                <span class="modern-badge bg-danger text-white">≥30</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <div class="info-section">
+                                        <div class="info-title">
+                                            <i class="mx-2 fas fa-exclamation-triangle me-2"></i>Pain Scale
+                                        </div>
+                                        <ul class="info-list">
+                                            <li class="info-item">
+                                                <span class="info-label">Mild</span>
+                                                <span class="modern-badge bg-success text-white">0-3</span>
+                                            </li>
+                                            <li class="info-item">
+                                                <span class="info-label">Moderate</span>
+                                                <span class="modern-badge bg-warning text-white">4-6</span>
+                                            </li>
+                                            <li class="info-item">
+                                                <span class="info-label">Severe</span>
+                                                <span class="modern-badge bg-danger text-white">7-10</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Complaints Tab -->
                 <div class="tab-pane fade" id="complaints" role="tabpanel" aria-labelledby="complaints-tab">
                     <div class="complaints-section">
-                        <h5><i class="fas fa-clipboard-list me-2"></i>Patient Complaints</h5>
+                        <h5><i class="mx-2 fas fa-clipboard-list me-2"></i>Patient Complaints</h5>
                         <ul class="list-group mt-3" id="complaintsList">
                             <li class="list-group-item text-muted">
-                                <i class="fas fa-info-circle me-2"></i>No complaints recorded yet.
+                                <i class="mx-2 fas fa-info-circle me-2"></i>No complaints recorded yet.
                             </li>
                         </ul>
                     </div>
@@ -378,7 +571,7 @@ session_start();
         <!-- Welcome Message (shown when no patient selected) -->
         <div id="welcomeMessage" class="flex-grow-1">
             <div class="welcome-message">
-                <i class="fas fa-stethoscope"></i>
+                <i class="mx-2 fas fa-stethoscope"></i>
                 <h3>Triage Consultation</h3>
                 <p>Select a patient from the sidebar to begin consultation</p>
             </div>
@@ -541,7 +734,7 @@ session_start();
             $('#vital-date').val(new Date().toISOString().split('T')[0]);
 
             $('#patientNameHeader').html(
-                `<i class="fas fa-user-md me-2"></i>Patient: ${beneficiary}`
+                `<i class="mx-2 fas fa-user-md me-2"></i>Patient: ${beneficiary}`
             );
 
             loadExistingVitals(patientId);
@@ -677,7 +870,7 @@ session_start();
             const btn = $(this);
             const originalText = btn.html();
             
-            btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>Syncing...');
+            btn.prop('disabled', true).html('<i class="mx-2 fas fa-spinner fa-spin me-2"></i>Syncing...');
             
             $.ajax({
                 url: base_url + '../app/api/zakhealth/sync_vital_sign_online.php',
