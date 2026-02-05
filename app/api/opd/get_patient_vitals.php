@@ -21,8 +21,7 @@ if (!$patient_id) {
   - Online vitals from vital_sign_online
 */
 
-$sql = "
-    SELECT vital_id, value
+$sql = "SELECT vital_id, value
     FROM (
         SELECT vital_id, value, created_at
         FROM vital_sign

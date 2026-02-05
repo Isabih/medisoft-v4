@@ -880,19 +880,10 @@ session_start();
                     if (resp.status === 'success') {
                         showAlert('Vitals synced successfully!', 'success');
                         
-                        // Fill inputs with synced data
-                        if (resp.data && resp.data.length > 0) {
-                            resp.data.forEach(function(vital) {
-                                const vitalId = vital.vital_id || vital.id;
-                                const value = vital.value || vital.vital_value;
-                                
-                                if (vitalId && value) {
-                                    const input = $(`[data-vital-id="${vitalId}"]`);
-                                    if (input.length) {
-                                        input.val(value).trigger('input');
-                                    }
-                                }
-                            });
+                        // Reload existing vitals after sync
+                        const patientId = $('#vital-patient-id').val();
+                        if (patientId) {
+                            loadExistingVitals(patientId);
                         }
                     } else {
                         showAlert(resp.message || 'Sync failed', 'danger');
