@@ -114,6 +114,22 @@ session_start();
             box-shadow: 0 8px 25px rgba(135, 206, 235, 0.4);
         }
 
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
+            color: white;
+        }
+
         .complaints-section {
             background: #f8f9fa;
             border-radius: 12px;
@@ -318,6 +334,9 @@ session_start();
                                 <button type="button" id="save-vitals-btn" class="btn btn-primary">
                                     <i class="fas fa-save me-2"></i>&nbsp;Save Vitals
                                 </button>
+                                <button type="button" id="continue-cpn-btn" class="btn btn-success mx-2" style="display: none;">
+                                    <i class="fas fa-arrow-right me-2"></i>&nbsp;Continue to CPN
+                                </button>
                             </div>
                         </div>
                     </form>
@@ -475,6 +494,9 @@ session_start();
 
                     // Recalculate BMI if needed
                     $('#vital-height, #vital-weight').trigger('input');
+                    
+                    // Show Continue to CPN button if vitals exist
+                    $('#continue-cpn-btn').show();
                 },
                 error: function(xhr) {
                     console.error("Failed to fetch vitals:", xhr.responseText);
@@ -504,6 +526,9 @@ session_start();
             );
 
             loadExistingVitals(patientId);
+            
+            // Hide Continue to CPN button initially
+            $('#continue-cpn-btn').hide();
 
             $('#vitals-tab').tab('show');
         });
@@ -624,6 +649,17 @@ session_start();
                     showAlert('Failed to save vitals', 'danger');
                 }
             });
+        });
+
+        /* ===============================
+           CONTINUE TO CPN BUTTON
+        ================================ */
+        $('#continue-cpn-btn').on('click', function() {
+            const patientId = $('#vital-patient-id').val();
+            const service = $('#vital-service').val();
+            const date = $('#vital-date').val();
+            
+            window.location.href = base_url + `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
         });
 
         /* ===============================
