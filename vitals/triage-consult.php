@@ -612,6 +612,9 @@ session_start();
                 success: function(resp) {
                     if (resp.status === 'success') {
                         showAlert('Vitals saved successfully!', 'success');
+                        setTimeout(() => {
+                            window.location.href = base_url + `../cpn/cpn.php?service=2&client_id=${patientId}&date=${date}`;
+                        }, 1000);
                     } else {
                         showAlert(resp.message || 'Failed to save vitals', 'danger');
                     }
