@@ -15,7 +15,7 @@ require_once __DIR__ . '/../../controllers/zakhealth/AncUploadController.php';
 echo "====================================\n";
 echo " Starting ANC Upload Batch\n";
 echo " Time: " . date('Y-m-d H:i:s') . "\n";
-echo "====================================\n\n";
+echo "====================================\n";
 
 try {
     $controller = new AncUploadController();
