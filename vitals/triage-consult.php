@@ -48,7 +48,7 @@ session_start();
 
         .nav-tabs .nav-link {
             border: none;
-            border-radius: 25px;
+            border-radius: 5px;
             margin-right: 10px;
             padding: 12px 25px;
             background: #f8f9fa;
@@ -103,7 +103,7 @@ session_start();
         .btn-primary {
             background: linear-gradient(135deg, #87CEEB 0%, #4682B4 100%);
             border: none;
-            border-radius: 25px;
+            border-radius: 5px;
             padding: 12px 30px;
             font-weight: 600;
             transition: all 0.3s ease;
@@ -117,7 +117,7 @@ session_start();
         .btn-success {
             background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
             border: none;
-            border-radius: 25px;
+            border-radius: 5px;
             padding: 12px 30px;
             font-weight: 600;
             transition: all 0.3s ease;
@@ -127,6 +127,22 @@ session_start();
         .btn-success:hover {
             transform: translateY(-2px);
             box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
+            color: white;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            border: none;
+            border-radius: 5px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .btn-info:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(23, 162, 184, 0.4);
             color: white;
         }
 
@@ -331,10 +347,13 @@ session_start();
                         </div>
                         <div class="row">
                             <div class="mt-4 d-flex gap-3">
-                                <button type="button" id="save-vitals-btn" class="btn btn-primary">
+                                <button type="button" id="sync-vitals-btn" class="btn btn-info">
+                                    <i class="fas fa-sync me-2"></i>&nbsp;Sync
+                                </button>
+                                <button type="button" id="save-vitals-btn" class="btn btn-primary mx-2">
                                     <i class="fas fa-save me-2"></i>&nbsp;Save Vitals
                                 </button>
-                                <button type="button" id="continue-cpn-btn" class="btn btn-success mx-2" style="display: none;">
+                                <button type="button" id="continue-cpn-btn" class="btn btn-success" style="display: none;">
                                     <i class="fas fa-arrow-right me-2"></i>&nbsp;Continue to CPN
                                 </button>
                             </div>
@@ -647,6 +666,51 @@ session_start();
                 error: function(xhr) {
                     console.error(xhr.responseText);
                     showAlert('Failed to save vitals', 'danger');
+                }
+            });
+        });
+
+        /* ===============================
+           SYNC VITALS BUTTON
+        ================================ */
+        $('#sync-vitals-btn').on('click', function() {
+            const btn = $(this);
+            const originalText = btn.html();
+            
+            btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>Syncing...');
+            
+            $.ajax({
+                url: base_url + '../app/api/zakhealth/sync_vital_sign_online.php',
+                type: 'POST',
+                dataType: 'json',
+                success: function(resp) {
+                    if (resp.status === 'success') {
+                        showAlert('Vitals synced successfully!', 'success');
+                        
+                        // Fill inputs with synced data
+                        if (resp.data && resp.data.length > 0) {
+                            resp.data.forEach(function(vital) {
+                                const vitalId = vital.vital_id || vital.id;
+                                const value = vital.value || vital.vital_value;
+                                
+                                if (vitalId && value) {
+                                    const input = $(`[data-vital-id="${vitalId}"]`);
+                                    if (input.length) {
+                                        input.val(value).trigger('input');
+                                    }
+                                }
+                            });
+                        }
+                    } else {
+                        showAlert(resp.message || 'Sync failed', 'danger');
+                    }
+                },
+                error: function(xhr) {
+                    console.error('Sync error:', xhr.responseText);
+                    showAlert('Failed to sync vitals', 'danger');
+                },
+                complete: function() {
+                    btn.prop('disabled', false).html(originalText);
                 }
             });
         });
