@@ -1,539 +1,278 @@
-
-<input type="hidden" id="code" value="<?= $code; ?>" />
-<input type="hidden" id="date" value="<?= $date; ?>" />
-<input type="hidden" id="insu" value="<?= $insu; ?>" />
-<input type="hidden" id="percentage" value="<?= $perc; ?>" />
-<input type="hidden" id="categorie" value="<?= $cat; ?>" />
 <?php
-include(__DIR__ . '/../link.php');
 session_start();
-//error_reporting(E_ERROR | E_PARSE);
-$user = $_SESSION['name'];
-$paid = 0;
-if (isset($_POST['paid'])) {
-	$paid = 1;
-}
-//get info about the client 
-$client_id = $_GET['id'];
-$client_idd = $_GET['id'];
-$date = $_GET['date'];
-$catt = $_GET['cat'];
-$clientinfo = "SELECT p.beneficiary, ip.categorie, i.insurance FROM patients p
-LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-LEFT JOIN insurances i ON ip.insu_id = i.id
-WHERE patient_id=$client_id ";
-$retvalmed1 = mysqli_query($link, $clientinfo);
-if (!$retvalmed1) {
-	die('Could not get data: ' . mysqli_error($link));
-}
-while ($row = mysqli_fetch_array($retvalmed1, MYSQLI_ASSOC)) {
-	$name = $row['beneficiary'];
-	$cat = $row['categorie'];
-	$insu = $row['insurance'];
-}
-// end of getting info about the client 
-//get the address of health facility
-$med1 = "SELECT *  FROM address ";
-$retvalmed1 = mysqli_query($link, $med1);
-if (!$retvalmed1) {
-	die('Could not get data: ' . mysqli_error($link));
-}
-while ($rowmed1 = mysqli_fetch_array($retvalmed1, MYSQLI_ASSOC)) {
-	$ds = $rowmed1['district'];
-	$hc = $rowmed1['hc'];
-}
-//end of address
-function tm($insu, $total_in, $cat, $total, $total_not, $client_id, $date, $user, $no, $name, $paid, $tamb)
-{
-	require_once('../link2.php'); // Make sure this includes the Database class
+include __DIR__ . '/../../link_base_url.php';
 
-	$database = new Database();
-	$conn = $database->connect();
+include_once(__DIR__ . '/../../app/api/get_address.php');
+include_once(__DIR__ . '/../../app/api/get_receipt.php');
 
-	global $ticket;
-	global $item;
-	global $type;
-	global $due_insu;
-	global $due_client;
-
-	$period = date("F-Y", strtotime($date));
-
-	if (in_array($insu, ['MUSA', 'PRIVE', 'Save the Children', 'PRISONER'])) {
-		$ticket = 0;
-	}
-
-	if ($insu == 'PRIVE' || $insu == 'GBV') {
-		$cat = 0;
-	}
-
-	$item = 'TM-' . $insu;
-	$type = 'TM';
-
-	$ticket = ($total_in * ($cat / 100)) - $tamb;
-	$due = $total_in - $ticket;
-
-	$due_client = $ticket + $total_not + $tamb;
-
-	if ($insu == 'PRIVE' || $insu == 'GBV') {
-		$due_client = $total;
-	} elseif ($insu == 'INDIGENT') {
-		$due_client = 0;
-	}
-
-	if ($paid == 1) {
-		if (!in_array($insu, ['PRIVE', 'MUSA', 'Save the Children', 'PRISONER', 'GBV'])) {
-			if ($ticket > 0) {
-				$stmt = $conn->prepare("INSERT INTO orders (client_id, item, type, quantity, unityp, period, date, insured, user) VALUES (:client_id, :item, :type, 1, :unityp, :period, :date, 0, :user)");
-				$stmt->execute([':client_id' => $client_id, ':item' => $item, ':type' => $type, ':unityp' => $ticket, ':period' => $period, ':date' => $date, ':user' => $user]);
-			}
-
-			// Get the inserted order_id
-			$stmt = $conn->prepare("SELECT order_id FROM orders WHERE client_id = :client_id AND type = 'TM' AND date = :date ORDER BY order_id DESC LIMIT 1");
-			$stmt->execute([
-				':client_id' => $client_id,
-				':date' => $date
-			]);
-			$order_id = $stmt->fetchColumn();
-
-			if ($ticket > 0 && $order_id) {
-				$stmt = $conn->prepare("INSERT INTO receipts (receipt_id, client_id, order_id, receipt_date,active) VALUES (:receipt_id, :client_id, :order_id, :receipt_date, :active)");
-				$stmt->execute([
-					':receipt_id' => $no,
-					':client_id' => $client_id,
-					':order_id' => $order_id,
-					':receipt_date' => $date,
-					':active' => $order_id
-				]);
-			}
-		}
-	}
-}
-
-
-//generating the receipt number
-$no = 0;
-$number = "SELECT receipt_id  FROM receipts  ORDER BY receipt_id DESC LIMIT 1";
-$retvalmed1 = mysqli_query($link, $number);
-if (!$retvalmed1) {
-	die('Could not get data: ' . mysqli_error($link));
-}
-while ($row = mysqli_fetch_array($retvalmed1, MYSQLI_ASSOC)) {
-	$no = $row['receipt_id'];
-}
-$no = $no + 1;
-function prive($client_id, $date, $insu, $no, $client_idd, $name, $user, $paid, $cat)
-{
-	require_once('../link2.php');
-	$database = new Database();
-	$pdo = $database->connect();
-
-	global $total, $total_not, $total_in, $tamb;
-	$total = $total_not = $total_in = $tamb = 0;
-
-	try {
-		if (in_array($insu, ['MUSA', 'Save the Children', 'PRISONER'])) {
-			$stmt = $pdo->prepare("SELECT * FROM orders WHERE client_id = :client_id AND date = :date AND (insured = 0 OR type = 'ambulance') AND status = 0");
-		} else {
-			$stmt = $pdo->prepare("SELECT * FROM orders WHERE client_id = :client_id AND date = :date AND status = 0");
-		}
-		$stmt->execute(['client_id' => $client_id, 'date' => $date]);
-		$orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-		foreach ($orders as $row) {
-			$item = $row['item'];
-			$qtty = $row['quantity'];
-			$unitp = $row['unityp'];
-			$order_id = $row['order_id'];
-			$typ = $row['type'];
-			$insured = $row['insured'];
-
-			// Determine query based on type
-			if (in_array($typ, ['soins', 'consultation', 'laboratoire', 'hospitalisation'])) {
-				$actsSQL = "SELECT * FROM orders, acts WHERE orders.client_id = :client_id AND orders.item = :item AND orders.item = acts.act_id AND orders.date = :date AND orders.status = 0 AND orders.order_id = :order_id";
-				if (in_array($insu, ['MUSA', 'Save the Children', 'PRISONER'])) {
-					$actsSQL .= " AND orders.insured = 0";
-				}
-				$stmtActs = $pdo->prepare($actsSQL);
-				$stmtActs->execute([
-					'client_id' => $client_id,
-					'item' => $item,
-					'date' => $date,
-					'order_id' => $order_id
-				]);
-				foreach ($stmtActs as $rowz) {
-					if (!in_array($item, [10, 11, 12, 113, 114, 115, 110, 111, 112, 127, 125, 124, 126, 133, 130, 131, 132])) {
-						echo $rowz['act'] . " ({$rowz['quantity']}x{$rowz['unityp']})=" . ($rowz['unityp'] * $rowz['quantity']) . "<br>";
-					}
-				}
-			}
-
-			if ($typ === 'ambulance') {
-				$ambuSQL = "SELECT * FROM orders, acts WHERE orders.client_id = :client_id AND orders.item = :item AND orders.item = acts.act_id AND orders.date = :date AND orders.status = 0 AND orders.order_id = :order_id";
-				if (in_array($insu, ['MUSA', 'Save the Children', 'PRISONER'])) {
-					$ambuSQL .= " AND orders.type = 'ambulance'";
-				}
-				$stmtAmbu = $pdo->prepare($ambuSQL);
-				$stmtAmbu->execute([
-					'client_id' => $client_id,
-					'item' => $item,
-					'date' => $date,
-					'order_id' => $order_id
-				]);
-				foreach ($stmtAmbu as $rowz) {
-					if ($insu === 'MUSA' || $insu === 'Save the Children' || $insu === 'PRISONER') {
-						if ($cat != 1) {
-							echo "TM-Ambulance ({$rowz['quantity']}x{$rowz['unityp']})*10%=" . (($rowz['unityp'] * $rowz['quantity']) * 0.1) . "<br>";
-						}
-					} else {
-						echo $rowz['act'] . " ({$rowz['quantity']}x{$rowz['unityp']})=" . ($rowz['unityp'] * $rowz['quantity']) . "<br>";
-					}
-				}
-			}
-
-			if ($typ === 'TM') {
-				echo "{$item} ({$qtty}x{$unitp})=" . ($unitp * $qtty) . "<br>";
-			}
-
-			if ($typ === 'consommable') {
-				$consSQL = "SELECT * FROM orders, consommables WHERE orders.client_id = :client_id AND orders.item = :item AND orders.item = consommables.id AND orders.date = :date AND orders.status = 0 AND orders.order_id = :order_id";
-				if (in_array($insu, ['MUSA', 'Save the Children', 'PRISONER'])) {
-					$consSQL .= " AND orders.insured = 0";
-				}
-				$stmtCons = $pdo->prepare($consSQL);
-				$stmtCons->execute([
-					'client_id' => $client_id,
-					'item' => $item,
-					'date' => $date,
-					'order_id' => $order_id
-				]);
-				foreach ($stmtCons as $roz) {
-					if ($item != 288) {
-						echo $roz['name_consommable'] . " ({$roz['quantity']}x{$roz['unityp']})=" . ($roz['unityp'] * $roz['quantity']) . "<br>";
-					}
-				}
-			}
-
-			if ($typ === 'med') {
-				$medSQL = "SELECT * FROM orders, products WHERE orders.client_id = :client_id AND orders.item = :item AND orders.item = products.prod_id AND orders.date = :date AND orders.status = 0 AND orders.order_id = :order_id";
-				if (in_array($insu, ['MUSA', 'Save the Children', 'PRISONER'])) {
-					$medSQL .= " AND orders.insured = 0";
-				}
-				$stmtMed = $pdo->prepare($medSQL);
-				$stmtMed->execute([
-					'client_id' => $client_id,
-					'item' => $item,
-					'date' => $date,
-					'order_id' => $order_id
-				]);
-				foreach ($stmtMed as $rozt) {
-					echo $rozt['description'] . " ({$rozt['quantity']}x{$rozt['unityp']})=" . ($rozt['unityp'] * $rozt['quantity']) . "<br>";
-				}
-			}
-
-			// Billing calculations
-			if ($typ == 'ambulance' && $cat > 1 && $cat != 100) {
-				$tot = ($qtty * $unitp) / 10;
-			} elseif ($typ == 'ambulance' && $cat == 1) {
-				$tot = 0;
-			} else {
-				$tot = $qtty * $unitp;
-			}
-
-			$total += $tot;
-
-			if ($typ == 'ambulance' && $cat == 15) {
-				$tamb = ($qtty * $unitp) * 0.15;
-			}
-
-			if ($insured == 1) {
-				$total_in += $qtty * $unitp;
-			} elseif ($insured == 0) {
-				$total_not += $tot;
-			}
-
-			// Receipt insert
-			if ($paid == 1) {
-				$insertSQL = "INSERT INTO receipts (receipt_id, client_id, order_id, receipt_date,active) VALUES (:receipt_id, :client_id, :order_id, :receipt_date, :active)";
-				$stmtInsert = $pdo->prepare($insertSQL);
-
-				if (in_array($insu, ['PRIVE', 'MUSA', 'Save the Children', 'PRISONER'])) {
-					if ($typ == 'ambulance' && $cat == 1) {
-						// skip
-					} elseif ($typ == 'ambulance' && $cat == 100) {
-						$stmtInsert->execute([
-							':receipt_id' => $no,
-							':client_id' => $client_id,
-							':order_id' => $order_id,
-							':receipt_date' => $date,
-							':active' => $order_id
-						]);
-					} elseif ($typ == 'ambulance') {
-						$mamba = ($unitp * $qtty) * 0.1;
-						$stmtInsert->execute([
-							':receipt_id' => $no,
-							':client_id' => $client_id,
-							':order_id' => $order_id,
-							':receipt_date' => $date,
-							':active' => $order_id
-						]);
-					} else {
-						$stmtInsert->execute([
-							':receipt_id' => $no,
-							':client_id' => $client_id,
-							':order_id' => $order_id,
-							':receipt_date' => $date,
-							':active' => $order_id
-						]);
-					}
-				} else {
-					if ($insured == 0) {
-						$stmtInsert->execute([
-							':receipt_id' => $no,
-							':client_id' => $client_id,
-							':order_id' => $order_id,
-							':receipt_date' => $date,
-							':active' => $order_id
-						]);
-					} elseif ($typ == 'ambulance') {
-						$stmtInsert->execute([
-							':receipt_id' => $no,
-							':client_id' => $client_id,
-							':order_id' => $order_id,
-							':receipt_date' => $date,
-							':active' => $order_id
-						]);
-					}
-				}
-			}
-		}
-	} catch (PDOException $e) {
-		die("PDO Error: " . $e->getMessage());
-	}
-}
-
+$client_id = $_GET['code'] ?? null;
+$name = htmlspecialchars($_GET['name'] ?? '');
+$insu = htmlspecialchars($_GET['insu'] ?? '');
+$service = htmlspecialchars($_GET['service'] ?? '17');
+$cat = $_GET['cat'] ?? 0;
+$date = htmlspecialchars($_GET['date'] ?? date('Y-m-d'));
+$user = $_SESSION['user_id'] ?? '';
 ?>
-<!DOCTYPE html
-	PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
-	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-	<title>Untitled Document</title>
-	<style>
-		.printme {
-			background-color: #CCC;
-		}
-
-		.button {
-			border: hidden;
-			display: inline-block;
-			border-radius: 4px;
-			background-color: #096;
-			color: #FFFFFF;
-			text-align: center;
-			font-size: 16px;
-			padding: 10px;
-			width: auto;
-			transition: all 0.5s;
-			cursor: pointer;
-			margin: 2px;
-		}
-
-		.button span {
-			cursor: pointer;
-			display: inline-block;
-			position: relative;
-			transition: 0.5s;
-		}
-
-		.button span:after {
-			content: '>>';
-			position: absolute;
-			opacity: 0;
-			top: 0;
-			right: -20px;
-			transition: 0.5s;
-		}
-
-		.button:hover span {
-			padding-right: 25px;
-		}
-
-		.button1 {
-
-			border: hidden;
-			display: inline-block;
-			border-radius: 4px;
-			color: #FFFFFF;
-			text-align: center;
-			font-size: 16px;
-			padding: 3px;
-			width: auto;
-			transition: all 0.5s;
-			cursor: pointer;
-			margin: 2px;
-			background-image: url(img/print-button.png);
-			background-repeat: no-repeat;
-		}
-
-		.button1 span {
-			cursor: pointer;
-			display: inline-block;
-			position: relative;
-			transition: 0.5s;
-		}
-
-		.button:hover span:after {
-			opacity: 1;
-			right: 0;
-		}
-
-		.test:hover {
-			background-color: #F4F4F4;
-		}
-
-		input,
-		select {
-			border: 1px solid #069;
-			height: 17px;
-			padding-left: 30px;
-			font-size: 16px;
-		}
-	</style>
-
-	<script>
-		function printDiv(printme) {
-			var printContents = document.getElementById(printme).innerHTML;
-			var originalContents = document.body.innerHTML;
-			document.body.innerHTML = printContents;
-			window.print();
-			document.body.innerHTML = originalContents;
-		}
-	</script>
+    <meta charset="utf-8">
+    <title>Print Receipt</title>
+    <link href="../css/bill.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://dashboard.irembopay.com/assets/payment/inline.js"></script>
 </head>
 
-<body>
+<body style="overflow-x:hidden;">
 
-	<?php
-	if ($paid == 0) {
+    <!-- ===== CONTEXT FOR JS ===== -->
+    <input type="hidden" id="code" value="<?= $client_id ?>">
+    <input type="hidden" id="date" value="<?= $date ?>">
+    <input type="hidden" id="insu" value="<?= $insu ?>">
+    <input type="hidden" id="userId" value="<?= $user ?>">
+    <input type="hidden" id="service" value="<?= $service ?>">
+    <input type="hidden" id="tm_type" value="TM">
+    <input type="hidden" id="tm_item" value="TM-<?= $insu ?>">
+    <input type="hidden" id="categorie" value="<?= $cat ?>">
 
-	?>
-		<div class="printme" id="printMe"
-			style="position: fixed; background-color:#FFF;  overflow: auto; height: 220px; box-shadow:0px 0px  10px 0px;  width: 230px; top: 1px; border:solid 3px #000000; left:10px;">
+    <button id="printBtn" class="button" style="display:none; position:absolute; left:267px; top:3px;"
+        onclick="printDiv('printMe')">Print</button>
+    <button type="button" id="payCashBtn" class="button"
+        style="position:absolute; left:410px; top:3px; background:#198754;">
+        PAY CASH
+    </button>
 
-		<?php
-	}
 
-	if ($paid == 1) {
-		?>
-			<div class="printme" id="printMe"
-				style="position: fixed; background-color:#FFF;  overflow-y: auto; height: 720px; box-shadow:0px 0px  10px 0px;  width: 230px; top: 1px; border:solid 3px #00CC00; left:10px;">
+    <button type="button" id="payerBtn" class="button"
+        style="position:absolute; left:267px; top:3px; background-color: #007bff; color: white; border: none; padding: 5px 10px; border-radius: 3px;">
+        <span>PAY WITH IREMBO</span>
+    </button>
 
-			<?php
-		}
-			?>
+    <!-- ===== RECEIPT  ===== -->
+    <div class="printme" id="printMe" style="position: fixed; background-color:#FFF; overflow:auto; height:220px;
+     box-shadow:0 0 10px; width:230px; top:1px; left:10px;
+     border:3px solid <?= $borderColor ?>; font-size:10px; padding:10px;">
 
-			<font size="-2" face="Tahoma, Geneva, sans-serif">
-				<center>
-					<strong>RECEIPT</strong><br />
-					-------------------------------------<br />
-					<!-- _________________________<br /> -->
-					<table class="table table-sm table-borderless mb-1">
-						<tbody id="orders-body" class=" justify-content-between "></tbody>
-					</table>
-					-------------------------------------<br />
+        <div id="receipt" style="text-align:center;">
+            <font size="-2" face="Tahoma">
+                REPUBLIC OF RWANDA<br>
+                MINISTRY OF HEALTH<br>
+                <?= strtoupper($district) ?> DISTRICT<br>
+                <?= strtoupper($hc) ?> HC<br>
+                <hr>
+                RECEIPT #: <?= $no ?><br>
+                CLIENT (#<?= $client_id ?>)<br>
+                INSURANCE (#<?= $insu ?>)<br>
+                <strong><?= $name ?></strong><br>
+                <hr>
 
-					<div class="d-flex justify-content-between ">
-						<span><strong>TOTAL</strong></span>
-						<span id="total-amount"><strong>0 RWF</strong></span>
-					</div>
-					<?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
-						<div class="d-flex justify-content-between">
-							<span><strong>Total (insured):</strong></span>
-							<span id="total-insured"><strong>0 RWF</strong></span>
-						</div>
-						<div class="d-flex justify-content-between">
-							<span><strong>Total (not insured):</strong></span>
-							<span id="total-not-insured"><strong>0 RWF</strong></span>
-						</div>
-						<div class="d-flex justify-content-between">
-							<span><strong>TM:</strong></span>
-							<span id="tm-amount"><strong>0 RWF</strong></span>
-						</div>
-						<div class="d-flex justify-content-between">
-							<span><strong>TM-Ambulance:</strong></span>
-							<span id="tm-ambulance-amount"><strong>0 RWF</strong></span>
-						</div>
-						<div class="d-flex justify-content-between h6">
-							<span><strong>TOTAL DUE:</strong></span>
-							<span id="tot-due-amount"><strong>0 RWF</strong></span>
-						</div>
-					<?php endif; ?>
+                <table>
+                    <tbody id="orders-body"></tbody>
+                </table>
+                <hr>
 
-					<hr style="border:1px solid #000;" />
-					Dateeeee: <?php echo date('d/m/Y') . ' @ ' . date('H:i:s'); ?><br />
-					By: <?php echo $_SESSION['name'] ?? ''; ?><br />
-				</center>
-			</font>
-			</div>
-			<?php
-			if ($paid == 1)
-				mysqli_query($link, "UPDATE orders SET status ='1'  WHERE client_id =$client_id AND date='$date'");
-			?>
+                <div>
+                    <strong>TOTAL:</strong> <span id="total-amount">0 RWF</span><br>
 
-			<?php
-			//3£££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££333
-			$user = $_SESSION['name'];
-			$levels = null;
-			$query = "SELECT * FROM users WHERE username='$user'";
-			$retvalmed = mysqli_query($link, $query);
-			if (!$retvalmed) {
-				die('Could not get data: ' . mysqli_error($link));
-			}
+                    <?php if ($insu !== 'PRIVE'): ?>
+                    <strong>TM-Ambulance:</strong> <span id="tm-ambulance-amount">0 RWF</span><br>
+                    <strong>TM:</strong> <span id="tm-amount">0 RWF</span><br>
+                    <?php endif; ?>
 
-			while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
-				$fullname = $rowmed['fullname'];
-				$post = $rowmed['post'];
-				$username = $rowmed['username'];
-				$levels = $rowmed['levels'];
-				$user = $_SESSION['name'];
-			}
+                    <?php if (!in_array($insu, ['PRIVE', 'MUSA'])): ?>
+                    <strong>Total (insured):</strong> <span id="total-insured">0 RWF</span><br>
+                    <strong>Total (not insured):</strong> <span id="total-not-insured">0 RWF</span><br>
+                    <strong>TOTAL DUE:</strong> <span id="tot-due-amount">0 RWF</span><br>
+                    <?php endif; ?>
+                </div>
 
-			//3££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££
-			if ($paid == 1) {
-			?>
-				<button style="position: absolute; left: 221px; top: 100px;" class="button"
-					onclick="printDiv('printMe')"><span>Print</span></button>
-			<?php
-			}
-			?>
-			<?php
-			//3£££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££333
-			$user = $_SESSION['name'];
-			$query = "SELECT * FROM users WHERE username='$user'";
-			$retvalmed = mysqli_query($link, $query);
-			if (!$retvalmed) {
-				die('Could not get data: ' . mysqli_error($link));
-			}
-			while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
-				$fullname = $rowmed['fullname'];
-				$post = $rowmed['post'];
-				$username = $rowmed['username'];
-				$levels = $rowmed['levels'];
-				$user = $_SESSION['name'];
-			}
+                <hr>
+                Date: <?= date('d/m/Y H:i:s') ?><br>
+                By: <?= htmlspecialchars($_SESSION['name'] ?? '') ?>
+            </font>
+        </div>
+    </div>
 
-			//3££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££
-			if ($paid == 0 && $total > 0) {
-			?>
-				<form action="irembo.php?id=<?= urldecode($client_id); ?>&date=<?= urldecode($date); ?>" method="post">
-					<input type="hidden" name="paid" value="1">
-					<button class="btn btn-warning" style="position: absolute; left: 247px; top: 3px;" class="button"><span>PAYER</span></button>
-				</form>
-			<?php
-			}
-			?>
-			<!-- <a href="fiche_display_client.php?client=<?= $client_id; ?>" style="position: absolute; left: 247px; top: 180px;" class="button" target="_blank"><span>PRINT FICHE DU PATIENT</span></a> -->
+    <!-- ===== ITEMS + TOTALS LOGIC  ===== -->
+    <script src="../../app/views/js/manage_orders_bill.js"></script>
+
+    <script>
+    const base_url = "<?= BASE_URL ?>";
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const payerBtn = document.getElementById("payerBtn"); // IREMBO
+        const payCashBtn = document.getElementById("payCashBtn"); // CASH
+        const printBtn = document.getElementById("printBtn");
+        const receiptBox = document.getElementById("printMe");
+
+        // ---- Context ----
+        const client_id = document.getElementById("code")?.value || "";
+        const receipt_date = document.getElementById("date")?.value || "";
+        const insu = document.getElementById("insu")?.value || "";
+        const cat = document.getElementById("categorie")?.value || "";
+        const service = document.getElementById("service")?.value || "";
+        const user = document.getElementById("userId")?.value || "";
+        const tm_type = document.getElementById("tm_type")?.value || "TM";
+        const tm_item = document.getElementById("tm_item")?.value || "";
+
+        // ---- Load items & totals ----
+        fetchOrders(client_id, receipt_date, insu, cat);
+
+        // ---- Helpers ----
+        function getAmounts() {
+            let tm = 0,
+                amb = 0;
+
+            if (insu !== "PRIVE") {
+                const tmEl = document.getElementById("tm-amount");
+                const ambEl = document.getElementById("tm-ambulance-amount");
+
+                tm = tmEl ? parseInt(tmEl.textContent.replace(/\D/g, ""), 10) || 0 : 0;
+                amb = ambEl ? parseInt(ambEl.textContent.replace(/\D/g, ""), 10) || 0 : 0;
+            }
+
+            const dueEl =
+                document.getElementById("tot-due-amount") ||
+                document.getElementById("total-amount");
+
+            const total_due = dueEl ?
+                parseInt(dueEl.textContent.replace(/\D/g, ""), 10) || 0 :
+                0;
+
+            return {
+                tm,
+                amb,
+                total_due
+            };
+        }
+
+        function buildPayload(payment_type) {
+            const {
+                tm,
+                amb,
+                total_due
+            } = getAmounts();
+
+            return new URLSearchParams({
+                client_id,
+                insu,
+                date: receipt_date,
+                service,
+                user,
+                tm_type,
+                tm_item,
+                unityp: tm,
+                ambulance: amb,
+                cat,
+                total_due,
+                payment_type // CASH or IREMBO
+            }).toString();
+        }
+
+        function finalizeUI() {
+            payerBtn.style.display = "none";
+            if (payCashBtn) payCashBtn.style.display = "none";
+            printBtn.style.display = "inline-block";
+            receiptBox.style.border = "3px solid green";
+        }
+
+        // ===============================
+        // IREMBO PAYMENT
+        // ===============================
+        payerBtn?.addEventListener("click", async () => {
+            try {
+                if (!client_id || !receipt_date || !service || !user) {
+                    alert("Missing required information.");
+                    return;
+                }
+
+                const payload = buildPayload("IREMBO");
+
+                const res = await fetch(base_url + "../../app/api/insert_tm_and_receipt.php", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    body: payload
+                });
+
+                const result = await res.json();
+
+                if (result.status !== "success") {
+                    alert(result.message || "Payment initiation failed");
+                    return;
+                }
+
+                if (result.irembo && result.irembo.invoiceNumber) {
+                    IremboPay.initiate({
+                        publicKey: "pk_live_8bd33fbdba6e4002a7bfc55cc258d85b",
+                        invoiceNumber: result.irembo.invoiceNumber,
+                        locale: IremboPay.locale.EN,
+                        callback: function(err, data) {
+                            if (err) {
+                                console.error("❌ Irembo error:", err);
+                                alert(err.error || "Payment failed");
+                                return;
+                            }
+                            alert("Payment initiated. Complete it on your phone.");
+                        }
+                    });
+                }
+
+                // ⚠️ DO NOT mark paid here
+                finalizeUI();
+
+            } catch (error) {
+                console.error(error);
+                alert("Unexpected error occurred.");
+            }
+        });
+
+        // ===============================
+        // CASH PAYMENT (IMMEDIATE)
+        // ===============================
+        payCashBtn?.addEventListener("click", async () => {
+            try {
+                const payload = buildPayload("CASH");
+
+                const res = await fetch(base_url + "../../app/api/insert_tm_and_receipt.php", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    body: payload
+                });
+
+                const result = await res.json();
+
+                if (result.status !== "success") {
+                    alert(result.message || "Cash payment failed");
+                    return;
+                }
+
+                finalizeUI();
+
+            } catch (error) {
+                console.error(error);
+                alert("Unexpected error occurred.");
+            }
+        });
+    });
+
+    // ---- Print helper ----
+    function printDiv(id) {
+        const content = document.getElementById(id).innerHTML;
+        document.body.innerHTML = content;
+        window.print();
+        location.reload();
+    }
+    </script>
+
+
+
+
 </body>
 
 </html>
