@@ -20,12 +20,16 @@ class AncUploadModel
     /**
      * Fetch pending ANC records FROM LOCAL MYSQL
      */
-    public function getPendingRecords(): array
+    public function getPendingRecords($service_id): array
     {
-        $sql = "SELECT p.patient_id,p.beneficiary,p.family_name,p.given_name FROM patients p WHERE p.uploaded = 0";
+        $sql = "SELECT DISTINCT p.patient_id 
+        FROM patients p 
+        JOIN clientts c ON p.patient_id = c.client_id
+        WHERE p.uploaded = 0 AND c.service_id = ? AND CURDATE() = c.date
+        ";
 
         $stmt = $this->mysql->prepare($sql);
-        $stmt->execute();
+        $stmt->execute([$service_id]);
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -35,9 +39,16 @@ class AncUploadModel
      */
     public function insertOnline(array $data): bool
     {
-        $ms_patient_id = '25-' . $data['patient_id'];
+        // Generate MS Patient ID and select fosaid in table address
+        $fosa = $this->mysql->query("SELECT fosaid FROM address LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+        if (!$fosa || empty($fosa['fosaid'])) {
+            throw new Exception('FOSAID not found in local address table');
+        }
 
-        $sql = "INSERT INTO vital_sign_online (patient_id, ms_patient_id, beneficiary) VALUES (:patient_id, :ms_patient_id, :beneficiary)";
+        $fosaid = $fosa['fosaid'];
+        $ms_patient_id = $fosaid . '-' . $data['patient_id'];
+
+        $sql = "INSERT INTO vital_sign_online (patient_id, ms_patient_id, beneficiary, fosaid) VALUES (:patient_id, :ms_patient_id, :beneficiary, :fosaid)";
 
         $stmt = $this->online->prepare($sql);
 
@@ -45,6 +56,7 @@ class AncUploadModel
             ':patient_id'   => $data['patient_id'],
             ':ms_patient_id'=> $ms_patient_id,
             ':beneficiary'  => $data['beneficiary'],
+            ':fosaid'       => $fosaid
         ]);
     }
 

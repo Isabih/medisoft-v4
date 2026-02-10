@@ -71,7 +71,7 @@ document.addEventListener("DOMContentLoaded", function() {
     let currentPage = 1;
     const itemsPerPage = 10;
 
-    const REQUIRED_FIELDS = ["poids", "taille", "temperature", "tension", "oxygen", "muac", "pain_score",
+    const REQUIRED_FIELDS = ["poids", "taille", "temperature", "tension", "oxygen", "muac", "pain",
         "heart_rate"
     ];
     const FIELD_RANGES = {
@@ -95,7 +95,7 @@ document.addEventListener("DOMContentLoaded", function() {
             min: 50,
             max: 100
         },
-        pain_score: {
+        pain: {
             min: 1,
             max: 10
         },
@@ -111,7 +111,18 @@ document.addEventListener("DOMContentLoaded", function() {
     // =========================
     // LOAD PATIENTS
     // =========================
-    function loadTriagePatients(from, to, search = "") {
+    loadTriagePatients(today, today, "");
+
+    $("#filterTriage").on("click", () => {
+        loadTriagePatients($("#triageFrom").val(), $("#triageTo").val(), $("#triage-search-input").val()
+            .trim());
+    });
+
+    $("#triage-search-input").on("keyup", function() {
+        loadTriagePatients($("#triageFrom").val(), $("#triageTo").val(), $(this).val().trim());
+    });
+
+    function loadTriagePatients(from, to, search) {
         $.get(base_url + "/app/api/triage_status.php", {
             from,
             to,
@@ -202,7 +213,7 @@ document.addEventListener("DOMContentLoaded", function() {
     // =========================
     // BUILD FORM
     // =========================
-    function buildForm(name, date) {
+    window.buildForm = function(name, date) {
         return `<div class="card">
             <div class="card-header bg-primary text-white">Triage for <strong>${name}</strong> (${date})</div>
             <div class="card-body">
@@ -217,27 +228,28 @@ document.addEventListener("DOMContentLoaded", function() {
                     ${inputPain("Pain Score (1-10)","pain_score","number")}
                     ${inputField("Heart Rate (bpm)","heart_rate","number")}
                 </form>
-                ${livePreview()}
+                ${window.livePreview()}
                 <div id="form-status" class="small mt-2 text-muted"></div>
             </div>
         </div>`;
-    }
+    };
 
-    function inputField(label, id, type, readonly = false) {
+    window.input = function(label, id, type, readonly = false) {
         return `<div class="col-md-6">
             <label class="form-label small">${label}</label>
             <input id="${id}" type="${type}" class="form-control form-control-sm" ${readonly?"readonly":""}>
         </div>`;
-    }
+    };
 
-    function inputPain() {
+    window.inputPain = function() {
         return `<div class="col-md-6">
             <label class="form-label small">Pain Score (1-10)</label>
             <input id="pain_score" type="number" class="form-control form-control-sm" min="1" max="10" placeholder="Enter 1 to 10">
         </div>`;
     }
 
-    function livePreview() {
+
+    window.livePreview = function() {
         return `<div class="border p-3 mt-4 bg-light">
             <strong>Live Preview</strong>
             <div class="row mt-2">
@@ -252,33 +264,34 @@ document.addEventListener("DOMContentLoaded", function() {
                 ${preview("Heart Rate","heart_rate")}
             </div>
         </div>`;
-    }
+    };
 
     function preview(label, id) {
         return `<div class="col-md-6">${label}: <strong><span id="p-${id}">-</span></strong></div>`;
     }
 
     // =========================
-    // LIVE PREVIEW + AUTO-SAVE
+    // LIVE PREVIEW + BMI
     // =========================
     function initLivePreview() {
-        let autoSaveTimer = null;
+        let autoCheckTimer = null;
 
-        // Listen to changes on all triage inputs
         $(document).on("input change", "#triage-form input, #triage-form select", function() {
             const id = this.id;
             const val = $(this).val() || "-";
 
             // Update live preview
-            $("#p-" + (id === "pain_score" ? "pain_score" : id)).text(val);
+            $("#p-" + (id === "pain_score" ? "pain" : id)).text(val);
 
-            // Calculate BMI if poids or taille changes
-            const poids = parseFloat($("#poids").val());
-            const taille = parseFloat($("#taille").val());
-            if (poids > 0 && taille > 0) {
-                const bmi = (poids / ((taille / 100) ** 2)).toFixed(2);
-                $("#bmi").val(bmi);
-                $("#p-bmi").text(bmi);
+            // BMI calculation
+            if (id === "poids" || id === "taille") {
+                const w = parseFloat($("#poids").val());
+                const h = parseFloat($("#taille").val());
+                if (w > 0 && h > 0) {
+                    const bmi = (w / ((h / 100) ** 2)).toFixed(2);
+                    $("#bmi").val(bmi);
+                    $("#p-bmi").text(bmi);
+                }
             }
 
             // Remove previous invalid highlights

@@ -4,42 +4,45 @@ if (!$_SESSION['valid_user']) {
   header("Location: login.php");
   exit;
 }
+ini_set('memory_limit', '5000M');
+ini_set('max_execution_time', 0);
+
 ?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 
 <head>
-  <meta charset="utf-8">
-  <title>Dashboard - Home</title>
-  <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
-  <script src="../bootstrap/js/jquery.min.js"></script>
-  <script src="../bootstrap/js/bootstrap.min.js"></script>
-  <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
-  <link href="../dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
-  <link href="../dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
-  <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
-  <link rel="stylesheet" href="../css/sidenav-home.css">
-  <link rel="stylesheet" href="../css/sidemenu.css">
-  <link rel="stylesheet" href="../css/reporting.css">
+    <meta charset="utf-8">
+    <title>Dashboard - Home</title>
+    <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
+    <script src="../bootstrap/js/jquery.min.js"></script>
+    <script src="../bootstrap/js/bootstrap.min.js"></script>
+    <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
+    <link href="../dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
+    <link href="../dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
+    <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../css/sidenav-home.css">
+    <link rel="stylesheet" href="../css/sidemenu.css">
+    <link rel="stylesheet" href="../css/reporting.css">
 
-  <style>
+    <style>
     body {
-      margin: 0;
-      padding: 0;
-      background-image: url('../img/31.jpg');
-      background-size: cover;
-      background-attachment: fixed;
-      font-family: 'Arial', sans-serif;
+        margin: 0;
+        padding: 0;
+        background-image: url('../img/31.jpg');
+        background-size: cover;
+        background-attachment: fixed;
+        font-family: 'Arial', sans-serif;
     }
-  </style>
+    </style>
 </head>
 
 <body>
-  <?php include "sections/sidenav.html"; ?>
-  <div class="container-fluid">
-    <div class="container">
-      <!-- header section -->
-      <?php
+    <?php include "sections/sidenav.html"; ?>
+    <div class="container-fluid">
+        <div class="container">
+            <!-- header section -->
+            <?php
       require "../link.php";
       require "../php/reports-header.php";
       require "php/manage_weekly.php";
@@ -47,18 +50,18 @@ if (!$_SESSION['valid_user']) {
       createHeaderDash('home', 'NCDs records', '');
       $hc = hc($link);
       ?>
-      <!-- header section end -->
+            <!-- header section end -->
 
-      <!-- form content -->
-      <div class="row">
-        <div class="col-md-9 p-3">
-          <fieldset>
-            <legend>Period</legend>
-            <form action="" method="post">
-              <div class="d-flex">
-                <div class="mx-2">
-                  <label for="start_date">Service</label>
-                  <?php
+            <!-- form content -->
+            <div class="row">
+                <div class="col-md-9 p-3">
+                    <fieldset>
+                        <legend>Period</legend>
+                        <form action="" method="post">
+                            <div class="d-flex">
+                                <div class="mx-2">
+                                    <label for="start_date">Service</label>
+                                    <?php
                   $products = "SELECT DISTINCT act,act_id FROM acts,lab_results WHERE acts.act_id=lab_results.exam_id AND acts.type='laboratoire' ORDER BY act ASC  ";
                   echo '<select class="form-control" name="item_id">';
                   echo '<option  value=""></option>';
@@ -71,37 +74,39 @@ if (!$_SESSION['valid_user']) {
                   }
                   echo '</select>';
                   ?>
+                                </div>
+                                <div>
+                                    <label for="from">From</label>
+                                    <input class="form-control" type="date" id="from" name="p1"
+                                        value="<?= date('Y-m-d') ?>">
+                                </div>
+                                <div>
+                                    <label for="to">To</label>
+                                    <input class="form-control mx-2" type="date" id="to" name="p2"
+                                        value="<?= date('Y-m-d') ?>">
+                                </div>
+                                <div>
+                                    <label for="btn">&nbsp;</label>
+                                    <button id="btn" class="form-control mx-4 btn btn-info">OK</button>
+                                </div>
+                            </div>
+                        </form>
+                    </fieldset>
                 </div>
-                <div>
-                  <label for="from">From</label>
-                  <input class="form-control" type="date" id="from" name="p1" value="<?= date('Y-m-d') ?>">
-                </div>
-                <div>
-                  <label for="to">To</label>
-                  <input class="form-control mx-2" type="date" id="to" name="p2" value="<?= date('Y-m-d') ?>">
-                </div>
-                <div>
-                  <label for="btn">&nbsp;</label>
-                  <button id="btn" class="form-control mx-4 btn btn-info">OK</button>
-                </div>
-              </div>
-            </form>
-          </fieldset>
-        </div>
-      </div>
-      <div class="row" style="overflow: auto;">
-        <div class="col-md-12">
-          <center>
-            <h2>
-              <?php
-              if(isset($_POST['item_id'])){
+            </div>
+            <div class="row" style="overflow: auto;">
+                <div class="col-md-12">
+                    <center>
+                        <h2>
+                            <?php
+              if (isset($_POST['item_id'])) {
                 $choice = $_POST['item_id'];
                 $date1 = $_POST['p1'];
                 $date2 = $_POST['p2'];
-              }else{
-                $choice =1;
-                $date1=date('Y-m-d');
-                $date2=date('Y-m-d');
+              } else {
+                $choice = 1;
+                $date1 = date('Y-m-d');
+                $date2 = date('Y-m-d');
               }
 
               $prod = "SELECT act FROM acts WHERE act_id='$choice' AND type='laboratoire'";
@@ -114,36 +119,39 @@ if (!$_SESSION['valid_user']) {
                 echo strtoupper($ex);
               }
               ?>
-              REPORT OF THE <u><i><?php echo date('dS-m-Y', strtotime($date1)) ?></i></u> TO THE <u><i><?php echo date('dS-m-Y', strtotime($date2)) ?></i></u></h2>
-            <table style="font-size:13px; border-collapse: collapse;" width="0" border="1" bordercolor="#999999" cellspacing="0" cellpadding="0">
-              <tr bgcolor="#CCCCCC">
-                <td colspan=""><strong>
-                    <center>N<sup><u>o</u></sup></center>
-                  </strong></td>
-                <td><strong>
-                    <center>Names</center>
-                  </strong></td>
-                <td><strong>
-                    <center>Client ID</center>
-                  </strong></td>
-                <td><strong>D.O.B</strong></td>
-                <td><strong>Age</strong></td>
-                <td><strong>Sex</strong></td>
-                <td><strong>Order Time</strong></td>
-                <td colspan="">
-                  <center><strong>Results</strong></center>
-                </td>
-                <td><strong>Result Time</strong></td>
-                <td><strong>Lab Tech.</strong></td>
-                <td><strong>Clinician (consultant)</strong></td>
-              </tr>
-              <!-- <td><strong><center>Insurance</center></strong></td> -->
-              <!-- <td><strong><center>CAT</center></strong></td> -->
-              <!-- <td><strong><center>Cellule</center></strong></td> -->
-              <!-- <td><strong>District</strong></td> -->
-              <!-- <td ><strong>Sector</strong></td> -->
-              <!-- <td ><strong>Reg N<sup><u>o</u></sup></strong></td> -->
-              <!-- <tr bgcolor="#EFEFEF">
+                            REPORT OF THE <u><i><?php echo date('dS-m-Y', strtotime($date1)) ?></i></u> TO THE
+                            <u><i><?php echo date('dS-m-Y', strtotime($date2)) ?></i></u>
+                        </h2>
+                        <table style="font-size:13px; border-collapse: collapse;" width="0" border="1"
+                            bordercolor="#999999" cellspacing="0" cellpadding="0">
+                            <tr bgcolor="#CCCCCC">
+                                <td colspan=""><strong>
+                                        <center>N<sup><u>o</u></sup></center>
+                                    </strong></td>
+                                <td><strong>
+                                        <center>Names</center>
+                                    </strong></td>
+                                <td><strong>
+                                        <center>Client ID</center>
+                                    </strong></td>
+                                <td><strong>D.O.B</strong></td>
+                                <td><strong>Age</strong></td>
+                                <td><strong>Sex</strong></td>
+                                <td><strong>Order Time</strong></td>
+                                <td colspan="">
+                                    <center><strong>Results</strong></center>
+                                </td>
+                                <td><strong>Result Time</strong></td>
+                                <td><strong>Lab Tech.</strong></td>
+                                <td><strong>Clinician (consultant)</strong></td>
+                            </tr>
+                            <!-- <td><strong><center>Insurance</center></strong></td> -->
+                            <!-- <td><strong><center>CAT</center></strong></td> -->
+                            <!-- <td><strong><center>Cellule</center></strong></td> -->
+                            <!-- <td><strong>District</strong></td> -->
+                            <!-- <td ><strong>Sector</strong></td> -->
+                            <!-- <td ><strong>Reg N<sup><u>o</u></sup></strong></td> -->
+                            <!-- <tr bgcolor="#EFEFEF">
       <td><strong>Ann</strong></td>
       <td><strong>Mens</strong></td>
       <td><strong>Jr</strong></td>
@@ -153,7 +161,7 @@ if (!$_SESSION['valid_user']) {
       <td colspan="2"></td>   
     </tr>       -->
 
-              <?php
+                            <?php
               $ja = 1;
               $fe = 1;
               $ma = 1;
@@ -217,7 +225,14 @@ if (!$_SESSION['valid_user']) {
               while ($ro = mysqli_fetch_array($ret, MYSQLI_ASSOC)) {
                 echo '<tr><td colspan="15" style="text-align:center;"><b><i><font size="+1">' . $dat = $ro['date'] . '</font></i></b></td></tr>';
                 // $i=0;	
-                $products = "SELECT lab_results.exam_id,lab_results.client_id,lab_results.date,lab_results.time,beneficiary,sex,age,lab_tech,test_id,insurance,categorie,cellule,village FROM lab_results,patients WHERE patients.patient_id=lab_results.client_id AND lab_results.exam_id=$choice AND lab_results.date ='$dat' ORDER BY lab_results.date ASC";
+                $products = "SELECT lr.exam_id,
+                  lr.client_id,lr.date,lr.time,p.beneficiary,p.sex,p.age,lr.lab_tech,lr.test_id,i.insurance,
+                  ip.categorie,p.cellule,p.village
+              FROM lab_results lr
+              INNER JOIN patients p ON lr.client_id = p.patient_id
+              LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+              LEFT JOIN insurances i ON ip.insu_id = i.id
+              WHERE lr.exam_id = $choice  AND lr.date = '$dat' ORDER BY lr.date ASC";
                 $retval = mysqli_query($link, $products);
                 if (!$retval) {
                   die('Could not get data: ' . mysqli_error($link));
@@ -255,7 +270,12 @@ if (!$_SESSION['valid_user']) {
                   echo '<td>' . $village . '</td>-->';
                   echo '<td>' . $agedate . '</td>';
                   echo '<td>' . $years . '</td>';
-                  echo '<td>' . $sex . '</td>';
+                  // 1 is Male , 2 is Female
+                  if ($sex == 1) {
+                    echo '<td>Male</td>';
+                  } else {
+                    echo '<td>Female</td>';
+                  }
                   echo '<td width="150px;" style="text-align:right;padding-right:5px;">&nbsp;';
 
                   $prod = "SELECT orders.time FROM orders,lab_results WHERE orders.client_id='$client_id' AND orders.item=lab_results.exam_id AND orders.client_id=lab_results.client_id AND orders.date='$dat' AND lab_results.test_id=$test_id";
@@ -353,12 +373,12 @@ if (!$_SESSION['valid_user']) {
                 }
               }
               ?>
-            </table>
-          </center>
+                        </table>
+                    </center>
+                </div>
+            </div>
         </div>
-      </div>
     </div>
-  </div>
 </body>
 
 </html>
