@@ -25,6 +25,7 @@ if (isset($_REQUEST['age']) && isset($_REQUEST['name'])) {
   $id = $_REQUEST['id'];
   $age = $_REQUEST['age'];
   $name = $_REQUEST['name'];
+  $telephone = $_REQUEST['telephone'];
   $date = $_REQUEST['date'];
   $nurse = $_REQUEST['nurse'];
   $diag = $_REQUEST['diag'];
@@ -43,6 +44,7 @@ if (isset($_REQUEST['age']) && isset($_REQUEST['name'])) {
         ID=" . $id . " 
         AGE=" . $age . " 
         CNAME=" . $name . " 
+        TELEPHONE=" . $telephone . " 
         DATE=" . $date . " 
         NURSE=" . $nurse . " 
         MED=" . $med . " 

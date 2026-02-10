@@ -6,7 +6,7 @@ if (isset($_POST['code'])) {
 } else {
   $date = date('Y-m-d');
 }
-$query = mysqli_query($link, "SELECT DISTINCT client_id,voucher_rssb FROM orders WHERE date = '$date' AND deleted = 0 AND insured = 1 ORDER BY voucher_rssb");
+$query = mysqli_query($link, "SELECT DISTINCT client_id,voucher_rssb FROM orders WHERE date = '$date' AND deleted = 0 ORDER BY voucher_rssb");
 ?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">

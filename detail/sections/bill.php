@@ -10,7 +10,7 @@ $client_id = $_GET['code'] ?? null; // Get client ID from URL parameter
 $name = htmlspecialchars($_GET['name']) ?? ''; // Escape special characters
 $insu = htmlspecialchars($_GET['insu']) ?? ''; // Escape special characters
 $service = htmlspecialchars($_GET['service']) ?? ''; // Escape special characters
-$perc = htmlspecialchars($_GET['percentage']) ?? 0; // Escape special characters
+$perc = $_GET['percentage'] ?? 0; // Escape special characters
 $cat = $_GET['cat'] ?? 0; // Escape special characters
 $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special characters
 $user = $_SESSION['user_id'];
@@ -90,6 +90,7 @@ if (isset($_POST['paid'])) {
 			</font>
 		</div>
 	</div>
+	<script src="../../app/views/js/manage_orders_bill.js"></script>
 	<script>
 		const base_url = "<?= BASE_URL ?>";
 
@@ -97,6 +98,12 @@ if (isset($_POST['paid'])) {
 			const printBtn = document.getElementById("printBtn");
 			const receiptBox = document.getElementById("printMe");
 			const payerBtn = document.getElementById("payerBtn");
+
+			const client_id = document.getElementById("code")?.value?.trim();
+			const receipt_date = document.getElementById("date")?.value?.trim();
+			const insu = document.getElementById("insu")?.value?.trim();
+			const cat = document.getElementById("categorie")?.value?.trim();
+			fetchOrders(client_id, receipt_date, insu, cat);
 
 			if (!payerBtn) {
 				console.error("❌ payerBtn not found in DOM");
@@ -107,19 +114,20 @@ if (isset($_POST['paid'])) {
 				event.preventDefault();
 				console.log("✅ Payer button clicked");
 
-				const client_id = document.getElementById("code")?.value?.trim();
-				const receipt_date = document.getElementById("date")?.value?.trim();
-				const insu = document.getElementById("insu")?.value?.trim();
-				const cat = document.getElementById("categorie")?.value?.trim();
 				const service = document.getElementById("service")?.value?.trim();
 				const user = document.getElementById("userId")?.value?.trim();
 				const tm_type = document.getElementById("tm_type")?.value?.trim();
 				const tm_item = document.getElementById("tm_item")?.value?.trim();
-				const tmAmount = document.getElementById("tm-amount").textContent.trim();
-				const tmValue = parseInt(tmAmount, 10) || 0;
+				if(!insu || insu !== "PRIVE") {
+					const tmAmount = document.getElementById("tm-amount").textContent.trim();
+					const tmValue = parseInt(tmAmount, 10) || 0;
 
-				const tmAmb = document.getElementById("tm-ambulance-amount").textContent.trim();
-				const tmAmbValue = parseInt(tmAmb, 10) || 0;
+					const tmAmb = document.getElementById("tm-ambulance-amount").textContent.trim();
+					const tmAmbValue = parseInt(tmAmb, 10) || 0;
+				} else {
+					var tmValue = 0;
+					var tmAmbValue = 0;
+				}
 
 
 				if (!client_id || !receipt_date || !service || !user || !insu || cat === undefined) {
@@ -189,7 +197,6 @@ if (isset($_POST['paid'])) {
 		}
 	</script>
 
-	<!-- <script src="../app/views/js/manage_orders_details.js"></script> -->
 	<!-- <script src="../../app/views/js/manage_orders.js"></script> -->
 </body>
 
