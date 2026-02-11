@@ -3,7 +3,7 @@ require __DIR__ . '/../register/manage_adress.php';
 ?>
 <div class="card shadow-sm">
   <div class="card-header fw-bold">
-    Patient & Insurance Information
+    Patient & Insurance Information 
   </div>
 
   <div class="card-body" style="background-color: #D6E4FF;">
