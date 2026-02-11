@@ -25,7 +25,7 @@ $sql = "SELECT vital_id, value
     FROM (
         SELECT vital_id, value, created_at
         FROM vital_sign
-        WHERE patient_id = :pid AND vital_id = 2
+        WHERE patient_id = :pid AND vital_id IN (1, 2, 3, 4, 5, 9, 28, 29, 30, 31)
 
         UNION ALL
 

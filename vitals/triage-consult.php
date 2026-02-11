@@ -5,6 +5,7 @@ include_once __DIR__ . '/../link_base_url.php';
 error_reporting(E_ALL);
 ini_set('display_errors', '1');
 session_start();
+
 ?>
 
 <head>
@@ -14,275 +15,7 @@ session_start();
     <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
     <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
     <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
-
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            min-height: 100vh;
-        }
-
-        #mainContent {
-            background: white;
-            min-height: 100vh;
-            border-radius: 0 15px 15px 0;
-            padding: 30px;
-            display: none;
-            box-shadow: -5px 0 20px rgba(0, 0, 0, 0.1);
-        }
-
-        @media (max-width: 768px) {
-            #mainContent {
-                padding: 15px;
-                border-radius: 0;
-                box-shadow: none;
-            }
-            
-            .d-flex {
-                flex-direction: column;
-            }
-            
-            .patient-header {
-                padding: 15px;
-                margin-bottom: 20px;
-            }
-            
-            .nav-tabs .nav-link {
-                padding: 8px 15px;
-                font-size: 0.9rem;
-            }
-            
-            .btn {
-                padding: 8px 16px;
-                font-size: 0.9rem;
-            }
-            
-            .vital-card {
-                padding: 12px;
-                margin-bottom: 10px;
-            }
-            
-            .info-panel {
-                margin-top: 20px;
-            }
-        }
-
-        .patient-header {
-            background: linear-gradient(135deg, #87CEEB 0%, #4682B4 100%);
-            color: #2c3e50;
-            padding: 20px;
-            border-radius: 15px;
-            margin-bottom: 30px;
-            box-shadow: 0 8px 25px rgba(135, 206, 235, 0.3);
-        }
-
-        .nav-tabs {
-            border: none;
-            margin-bottom: 25px;
-        }
-
-        .nav-tabs .nav-link {
-            border: none;
-            border-radius: 5px;
-            margin-right: 10px;
-            padding: 12px 25px;
-            background: #f8f9fa;
-            color: #6c757d;
-            font-weight: 500;
-            transition: all 0.3s ease;
-        }
-
-        .nav-tabs .nav-link.active {
-            background: linear-gradient(135deg, #87CEEB 0%, #4682B4 100%);
-            color: #2c3e50;
-            box-shadow: 0 4px 15px rgba(135, 206, 235, 0.4);
-        }
-
-        .vital-card {
-            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
-            border: 1px solid #e9ecef;
-            border-radius: 12px;
-            padding: 15px;
-            margin-bottom: 15px;
-            transition: all 0.3s ease;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-        }
-
-        .vital-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
-            border-color: #87CEEB;
-        }
-
-        .vital-card label {
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: #495057;
-            margin-bottom: 8px;
-            display: block;
-        }
-
-        .vital-card input {
-            text-align: center;
-            border: 2px solid #e9ecef;
-            border-radius: 8px;
-            transition: all 0.3s ease;
-            font-weight: 500;
-        }
-
-        .vital-card input:focus {
-            border-color: #87CEEB;
-            box-shadow: 0 0 0 0.2rem rgba(135, 206, 235, 0.25);
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, #87CEEB 0%, #4682B4 100%);
-            border: none;
-            border-radius: 5px;
-            padding: 12px 30px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(135, 206, 235, 0.4);
-        }
-
-        .btn-success {
-            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-            border: none;
-            border-radius: 5px;
-            padding: 12px 30px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            color: white;
-        }
-
-        .btn-success:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
-            color: white;
-        }
-
-        .btn-info {
-            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
-            border: none;
-            border-radius: 5px;
-            padding: 12px 30px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            color: white;
-        }
-
-        .btn-info:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(23, 162, 184, 0.4);
-            color: white;
-        }
-
-        .complaints-section {
-            background: #f8f9fa;
-            border-radius: 12px;
-            padding: 20px;
-            margin-top: 20px;
-        }
-
-        .alert-success {
-            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
-            border: none;
-            border-radius: 12px;
-            color: #155724;
-        }
-
-        .welcome-message {
-            text-align: center;
-            padding: 60px 20px;
-            color: #6c757d;
-        }
-
-        .welcome-message i {
-            font-size: 4rem;
-            color: #87CEEB;
-            margin-bottom: 20px;
-        }
-
-        .info-panel {
-            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-            border: none;
-            overflow: hidden;
-        }
-
-        .info-panel-header {
-            background: linear-gradient(135deg, #87CEEB 0%, #4682B4 100%);
-            color: #2c3e50;
-            padding: 15px 20px;
-            border: none;
-        }
-
-        .info-section {
-            background: white;
-            border-radius: 10px;
-            padding: 15px;
-            margin-bottom: 15px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-            border-left: 4px solid #87CEEB;
-        }
-
-        .info-section:last-child {
-            margin-bottom: 0;
-        }
-
-        .info-title {
-            color: #4682B4;
-            font-weight: 600;
-            font-size: 0.9rem;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-        }
-
-        .info-list {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
-        .info-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 8px 0;
-            border-bottom: 1px solid #f1f3f4;
-            font-size: 0.85rem;
-        }
-
-        .info-item:last-child {
-            border-bottom: none;
-        }
-
-        .info-label {
-            font-weight: 500;
-            color: #495057;
-        }
-
-        .info-value {
-            color: #6c757d;
-            font-weight: 400;
-        }
-
-        .modern-badge {
-            padding: 4px 8px;
-            border-radius: 12px;
-            font-size: 0.75rem;
-            font-weight: 500;
-            margin-left: 8px;
-        }
-    </style>
+    <link rel="stylesheet" href="../css/triage.css">
 
     <script>
         const base_url = "<?= BASE_URL ?>";
@@ -302,7 +35,7 @@ session_start();
         <?php include __DIR__ . "/sections/sidenav.php"; ?>
 
         <!-- Main Content -->
-        <div id="mainContent" class="flex-grow-1">
+        <div id="mainContent" class="flex-grow-1" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
             <?php
             require __DIR__ . "/../php/reports-header.php";
             createHeaderTriage('home', 'Patient Triage', '');
@@ -569,7 +302,7 @@ session_start();
         </div>
 
         <!-- Welcome Message (shown when no patient selected) -->
-        <div id="welcomeMessage" class="flex-grow-1">
+        <div id="welcomeMessage" class="flex-grow-1" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
             <div class="welcome-message">
                 <i class="mx-2 fas fa-stethoscope"></i>
                 <h3>Triage Consultation</h3>
@@ -920,11 +653,11 @@ session_start();
                 'fas fa-exclamation-triangle';
 
             $('#vital-status').html(`
-        <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
-            <i class="${icon} me-2"></i>${message}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    `);
+                <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+                    <i class="${icon} me-2"></i>${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `);
 
             setTimeout(() => {
                 $('.alert').fadeOut();
