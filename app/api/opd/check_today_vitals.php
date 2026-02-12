@@ -12,7 +12,7 @@ $patient_id = $input['patient_id'] ?? null;
 $service    = $input['service'] ?? null;
 $date       = $input['date'] ?? date('Y-m-d');
 
-if (!$patient_id || !$service || !$date) {
+if (!$patient_id || !$date) {
     echo json_encode([
         "status" => "error",
         "exists" => false,
