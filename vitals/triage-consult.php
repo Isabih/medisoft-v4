@@ -54,6 +54,7 @@ session_start();
                         <i class="mx-2 fas fa-heartbeat me-2"></i>&nbsp;Vital Signs
                     </button>
                 </li>
+                
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" id="complaints-tab" data-bs-toggle="tab" data-bs-target="#complaints"
                         type="button" role="tab" aria-controls="complaints" aria-selected="false">
@@ -442,7 +443,7 @@ session_start();
 
                 </div>
 
-
+</div>
             </div>
         </div>
 
@@ -999,6 +1000,44 @@ session_start();
                 console.log(response);
             });
     }
+    /* ===============================
+   LOAD MEDICAL HISTORY
+=============================== */
+function loadMedicalHistory(patientId) {
+    fetch(base_url + '../app/api/opd/get_medical_history.php?patient_id=' + patientId)
+        .then(res => res.json())
+        .then(data => {
+            const container = document.getElementById('medicalHistoryContainer');
+            container.innerHTML = ''; // clear old data
+
+            if (data.status !== 'success' || data.count === 0) {
+                container.innerHTML = '<p>No medical history found for this patient.</p>';
+                return;
+            }
+
+            data.data.forEach(record => {
+                container.innerHTML += `
+                    <div class="card mb-2 p-2">
+                        <p><strong>Service:</strong> ${record.service}</p>
+                        <p><strong>Surgical History:</strong> ${record.surgical_history} ${record.surgical_details ? '- ' + record.surgical_details : ''}</p>
+                        <p><strong>Medicines:</strong> ${record.medicines} ${record.medicine_details ? '- ' + record.medicine_details : ''}</p>
+                        <p><strong>Lung Disease:</strong> ${record.lung_disease} ${record.lung_details ? '- ' + record.lung_details : ''}</p>
+                        <p><strong>Allergies:</strong> ${record.allergies} ${record.allergy_details ? '- ' + record.allergy_details : ''}</p>
+                        <p><strong>Kidney Problems:</strong> ${record.kidney_problem} ${record.kidney_details ? '- ' + record.kidney_details : ''}</p>
+                        <p><strong>Diabetes:</strong> ${record.diabetes} ${record.diabetes_details ? '- ' + record.diabetes_details : ''}</p>
+                        <p><strong>Hypertension:</strong> ${record.hypertension} ${record.hypertension_details ? '- ' + record.hypertension_details : ''}</p>
+                        <p><strong>Heart Disease:</strong> ${record.heart_disease} ${record.heart_details ? '- ' + record.heart_details : ''}</p>
+                    </div>
+                `;
+            });
+        })
+        .catch(err => {
+            console.error('Failed to fetch medical history:', err);
+            document.getElementById('medicalHistoryContainer').innerHTML =
+                '<p class="text-danger">Failed to load medical history.</p>';
+        });
+}
+
     </script>
 
 </body>
