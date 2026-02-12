@@ -360,6 +360,7 @@ class Complete
   {
     $this->db->beginTransaction();
 
+
     try {
       $client_id  = isset($_POST['client_id']) ? (int)$_POST['client_id'] : null;
       $voucher_no = isset($_POST['voucher_no']) ? (int)$_POST['voucher_no'] : 0;
@@ -385,16 +386,39 @@ class Complete
       $insured    = 0;
       $quantity   = (int)($_POST['quantity'] ?? 1);
       $status     = 'finished';
+      //  Prevent re-payment of an already PAID receipt
+      // $alreadyPaid = $this->db->prepare("SELECT receipt_id FROM receipts
+      //   WHERE client_id = :cid
+      //     AND receipt_date = :date
+      // ");
+      // $alreadyPaid->execute([
+      //   ':cid' => $client_id ?? 0,
+      //   ':date' => $_POST['date'] ?? date('Y-m-d')
+      // ]);
 
-      if (!$client_id || !$date || !$service || !$user) {
-        throw new Exception("Missing required TM or receipt fields.");
+      // if ($alreadyPaid->fetchColumn()) {
+      //   throw new Exception("This receipt is already paid.");
+      // }
+
+
+      $missing = [];
+      if (!$client_id) $missing[] = 'client_id';
+      if (!$date)      $missing[] = 'date';
+      if (!$service)   $missing[] = 'service';
+      if (!$user)      $missing[] = 'user';
+
+      if (!empty($missing)) {
+        throw new Exception("Missing required fields: " . implode(', ', $missing));
       }
+      $paymentType = $_POST['payment_type'] ?? 'IREMBO';
 
-      // Create invoice first (non-fatal)
+
       $iremboNormalized = null;
       $iremboError = null;
-      if ($amountRwf > 0) {
+
+      if ($paymentType === 'IREMBO' && $amountRwf > 0) {
         $ires = $this->createIremboInvoice($amountRwf, $client_id, $custName, $custPhone, $custEmail);
+
         if (!empty($ires['ok'])) {
           $iremboNormalized = [
             'checkout_url'   => $ires['checkout_url'],
@@ -407,7 +431,7 @@ class Complete
         } else {
           $iremboError = ['status' => 0, 'error' => $ires['error'] ?? 'Unknown error'];
         }
-      } else {
+      } elseif ($paymentType === 'IREMBO') {
         $iremboError = ['status' => 0, 'error' => 'Amount is 0 RWF; not calling Irembo'];
       }
 
@@ -484,6 +508,29 @@ class Complete
           ':receipt_date' => $date
         ]);
       }
+      // ✅ CASH = immediately paid
+      if ($paymentType === 'CASH') {
+
+        // mark receipt as paid
+        if ($this->columnExists('receipts', 'irembo_status')) {
+          $this->db->prepare("
+      UPDATE receipts
+      SET irembo_status = 'PAID'
+      WHERE receipt_id = :rid
+    ")->execute([':rid' => $new_receipt_id]);
+        }
+
+        // mark orders as paid
+        $this->db->prepare("
+          UPDATE orders
+          SET status = 1
+          WHERE client_id = :cid AND date = :date
+        ")->execute([
+          ':cid' => $client_id,
+          ':date' => $date
+        ]);
+      }
+
 
       if ($iremboNormalized || $iremboError) {
         $updates = [];
@@ -522,9 +569,9 @@ class Complete
       }
 
       // Mark orders as processed
-      $update = $this->db->prepare("UPDATE orders SET status = 1
-        WHERE client_id=:client_id AND date=:date AND status='finished'");
-      $update->execute([':client_id' => $client_id, ':date' => $date]);
+      // $update = $this->db->prepare("UPDATE orders SET status = 1
+      //   WHERE client_id=:client_id AND date=:date AND status='finished'");
+      // $update->execute([':client_id' => $client_id, ':date' => $date]);
 
       $this->db->commit();
 
@@ -576,6 +623,16 @@ class Complete
     $amount = $data['amount']          ?? null;
     $curr   = $data['currency']        ?? null;
     $paidAt = $data['paidAt']          ?? null;
+    // ✅ Mark orders as PAID only when Irembo confirms payment
+    if ($status === 'PAID') {
+      $this->db->prepare("
+    UPDATE orders o
+    JOIN receipts r ON r.order_id = o.order_id
+    SET o.status = 1
+    WHERE r.irembo_invoice = :inv
+  ")->execute([':inv' => $inv]);
+    }
+
 
     if (!$inv) json_response(['status' => 'error', 'message' => 'missing invoiceNumber'], 400);
 

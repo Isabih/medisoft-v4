@@ -10,7 +10,7 @@ $client_id = $_GET['code'] ?? null; // Get client ID from URL parameter
 $name = htmlspecialchars($_GET['name']) ?? ''; // Escape special characters
 $insu = htmlspecialchars($_GET['insu']) ?? ''; // Escape special characters
 $service = htmlspecialchars($_GET['service']) ?? ''; // Escape special characters
-$perc = htmlspecialchars($_GET['percentage']) ?? 0; // Escape special characters
+$perc = $_GET['percentage'] ?? 0; // Escape special characters
 $cat = $_GET['cat'] ?? 0; // Escape special characters
 $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special characters
 $user = $_SESSION['user_id'];
@@ -118,11 +118,16 @@ if (isset($_POST['paid'])) {
 				const user = document.getElementById("userId")?.value?.trim();
 				const tm_type = document.getElementById("tm_type")?.value?.trim();
 				const tm_item = document.getElementById("tm_item")?.value?.trim();
-				const tmAmount = document.getElementById("tm-amount").textContent.trim();
-				const tmValue = parseInt(tmAmount, 10) || 0;
+				if(!insu || insu !== "PRIVE") {
+					const tmAmount = document.getElementById("tm-amount").textContent.trim();
+					const tmValue = parseInt(tmAmount, 10) || 0;
 
-				const tmAmb = document.getElementById("tm-ambulance-amount").textContent.trim();
-				const tmAmbValue = parseInt(tmAmb, 10) || 0;
+					const tmAmb = document.getElementById("tm-ambulance-amount").textContent.trim();
+					const tmAmbValue = parseInt(tmAmb, 10) || 0;
+				} else {
+					var tmValue = 0;
+					var tmAmbValue = 0;
+				}
 
 
 				if (!client_id || !receipt_date || !service || !user || !insu || cat === undefined) {

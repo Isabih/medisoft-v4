@@ -23,6 +23,60 @@ if (!$_SESSION['name']) {
   header("Location: login.php");
   exit;
 }
+
+//////////////////////////////////////Inventory////////////////////////////////////////////////////
+$user=$use_id;
+$datei=date('Y-m-d');
+$mf=date('m',strtotime($datei));
+$de=date('d',strtotime($datei));
+$lastde=date('t',strtotime($datei));
+
+//the day to execute the code or to insert
+if($de == 03){
+  
+  $previous_date = date("Y-m-d", strtotime ( '-1 month' , strtotime ( $datei ) )) ;
+  $previous_month = date('m',strtotime($previous_date));
+  $previous_year = date('Y',strtotime($previous_date));
+  $previous_days=cal_days_in_month(CAL_GREGORIAN,$previous_month,$previous_year);
+  $my_desire_date = date(''.$previous_year.'-'.$previous_month.'-'.$previous_days.'');
+
+  //date adjustment test
+  // echo "date of :".$datei."\n its previous_date :".$previous_date."\n my_desired_date:".$my_desire_date; 
+
+  // inserting here
+  $qry="SELECT DISTINCT prod_id FROM stock";
+  $qry_run=mysqli_query($link,$qry);
+  if(!$qry_run){die("Could not Select data: ".mysqli_error($link));}	
+     while($row=mysqli_fetch_assoc($qry_run))
+     {		
+        $prid=$row['prod_id'];
+        $qr="SELECT * FROM stock WHERE prod_id=$prid ORDER BY stock_id DESC LIMIT 1";
+        $qr_run=mysqli_query($link,$qr);
+        if(!$qr_run){die("Could not Select data: ".mysqli_error($link));}				
+        while($rw=mysqli_fetch_assoc($qr_run))
+        {		
+        $bchn=$rw['batchno'];
+        $exdt=$rw['expdate'];
+        $balan=$rw['balance'];
+        
+        $q="SELECT * FROM stock WHERE prod_id=$prid AND date='$my_desire_date' AND from_to='Inventory' ORDER BY stock_id DESC";
+        $qr=mysqli_query($link,$q);
+        if(!$qr){die("Could not Select data: ".mysqli_error($link));}
+        if(mysqli_num_rows($qr)>0)
+        {}else{
+        $iz=mysqli_query($link,"INSERT INTO stock(prod_id,date,from_to,batchno,expdate,balance,user) VALUES ($prid,'$my_desire_date','Inventory','$bchn','$exdt',$balan,$user)"); 
+        if(! $iz ){  die('Could not Insert data1: ' . mysqli_error($link)); }   	
+        }
+
+
+        }
+      }
+ 
+   
+}
+
+/////////////////////////////////////End-Inventory/////////////////////////////////////////////////
+
 ////////////////////////
 $idletime = 900;
 if (isset($_SESSION['timeout'])) {
@@ -250,7 +304,7 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
     </div>
   </div>
 </body>
-<script src="app/views/js/register_patient.js"></script>
+<!-- <script src="app/views/js/register_patient.js"></script> -->
 <script src="app/views/js/locations.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>

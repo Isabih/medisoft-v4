@@ -59,7 +59,7 @@
               <th style="border:1px solid #000;">COMPASSION</th>
               <th style="border:1px solid #000;">INDIGENTS</th>
               <th style="border:1px solid #000;">PRIVE</th>
-              <th style="border:1px solid #000;">Save the Children</th>
+              <th style="border:1px solid #000;">ALIGHT/UNHCR</th>
               <th style="border:1px solid #000;">MIS.UR</th>
               <th style="border:1px solid #000;">PRISONER</th>
               <th style="border:1px solid #000;">UBF</th>
@@ -213,7 +213,7 @@
                       $tprisoner += $prisoner;
                       break;
                     }
-                  case "Save the Children": {
+                  case "ALIGHT/UNHCR": {
                       $children = $rowfac1['quantity'] * $rowfac1['unityp'];
                       $tsavech += $children;
                       break;

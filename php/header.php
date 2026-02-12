@@ -92,6 +92,42 @@ function createHeaderHome($icon, $heading, $sub_heading)
 <?php
 }
 
+
+function createHeaderApp($icon, $heading, $sub_heading)
+{
+?>
+  <section class="row content-header">
+
+    <div class="header-title col-md-12 d-flex bg-white px-2 rounded">
+      <div class="col-md-2 col-sm-4 col-xs-12">
+        <img src="img/logo.png" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="" srcset="">
+      </div>
+
+      <div class="col-md-5 col-sm-6 col-xs-12">
+
+      </div>
+      <div class="col-md-5 col-lg-5 ms-auto d-flex align-items-center justify-content-end gap-3 p-2 rounded">
+        <a href="kwivuza.php" class="nav-link text-light" target="_blank">
+          <span class="py-2 px-3 rounded shadow" style="background-color: darkblue;">Kwivuza</span>
+        </a>
+        <a href="homex.php" class="nav-link text-light">
+          <i class="fas fa-home bg-dark p-3 rounded shadow"></i>
+        </a>
+        <a href="applicationsx.php" class="nav-link text-light">
+          <i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
+        </a>
+        <a href="logout.php" class="nav-link text-light">
+          <i class="fas fa-power-off bg-dark p-3 rounded shadow"></i>
+        </a>
+      </div>
+
+    </div>
+
+  </section>
+  <hr style="border-top: 2px solid #09f;">
+<?php
+}
+
 function createHeaderDetails($icon, $heading, $sub_heading)
 {
 ?>

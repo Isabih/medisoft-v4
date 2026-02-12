@@ -38,35 +38,35 @@
         <ul class='etabs'>
             <?php
             include(__DIR__ . '/sections/manage_tabs.php');
-            tabline('#nurse', 'Nurse Reports');
-            tabline('#clients_opd_service', 'Clients\' Services OPD');
-            tabline('#clients_service', 'Clients\' Services PCIME');
+            tabline('#nurse', 'Nurse Reports', true);
+            tabline('#clients_opd_service', 'Clients\' Services OPD', false);
+            tabline('#clients_service', 'Clients\' Services PCIME', false);
             // tabline('#update_diag', 'Diagnostics\' Update');
-            tabline('#pcme_opd', 'PCME & OPD Display');
+            tabline('#pcme_opd', 'PCME & OPD Display', false);
             // tabline('#diag_plaint', 'Diagnostics & Plaintes');
-            tabline('#hmis', 'HMIS Report');
-            tabline('#hospital', 'Hospitalisation Report');
-            tabline('#diag', 'Diagnostics\' Report');
-            tabline('#lab', 'Lab Reports');
-            tabline('#ncds', 'Ncds Reports');
-            tabline('#secondD', 'Second Diagnostic');
+            tabline('#hmis', 'HMIS Report', false);
+            tabline('#hospital', 'Hospitalisation Report', false);
+            tabline('#diag', 'Diagnostics\' Report', false);
+            tabline('#lab', 'Lab Reports', false);
+            tabline('#ncds', 'Ncds Reports', false);
+            tabline('#secondD', 'Second Diagnostic', false);
             ?>
 
         </ul>
         <div class='panel-container'>
             <?php
-            register_iframe('nurse', 'report_consx.php');
-            register_iframe('clients_opd_service', 'client_servicesx.php');
-            register_iframe('clients_service', 'client_services_pcmi.php');
+            register_iframe('nurse', 'report_consx.php', true);
+            register_iframe('clients_opd_service', 'client_servicesx.php', false);
+            register_iframe('clients_service', 'client_services_pcmi.php', false);
             // register_iframe('update_diag', 'hmis/diag_display.php');
-            register_iframe('pcme_opd', 'global_reports.php');
+            register_iframe('pcme_opd', 'global_reports.php', false);
             // register_iframe('diag_plaint', 'client_services_diag2.php');
-            register_iframe('hmis', 'hmis/hmis_period.php');
-            register_iframe('hospital', 'hospitalisation_report.php');
-            register_iframe('diag', 'hmis/hmis_report.php');
-            register_iframe('lab', 'examin/exrep.php');
-            register_iframe('ncds', 'client_services_pcmi_nc.php');
-            register_iframe('secondD', 'second_diagnostic.php');
+            register_iframe('hmis', 'hmis/hmis_period.php', false);
+            register_iframe('hospital', 'hospitalisation_report.php', false);
+            register_iframe('diag', 'hmis/hmis_report.php', false);
+            register_iframe('lab', 'examin/exrep.php', false);
+            register_iframe('ncds', 'client_services_pcmi_nc.php', false);
+            register_iframe('secondD', 'second_diagnostic.php', false);
             ?>
 
         </div>

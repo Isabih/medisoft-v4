@@ -10,7 +10,12 @@ $database = new Database();
 $pdo = $database->connect();
 
 // Set your facility FOSAID (use the correct value for your facility, e.g. '0023') 
-$fosaid = '0023';
+// select fosaid from adrress where address_id=1 and assign to $fosaid;
+$fosaid = $pdo
+->prepare("SELECT fosaid FROM addresses WHERE address_id = 1");
+$fosaid->execute();
+$fosaid = $fosaid->fetch(PDO::FETCH_ASSOC);
+$fosaid = $fosaid ? $fosaid['fosaid'] : '0023';
 
 try {
     // Get all upid_patients rows

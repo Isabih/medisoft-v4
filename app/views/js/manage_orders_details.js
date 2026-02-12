@@ -36,16 +36,33 @@ async function fetchOrders(code, date, insu, cat) {
       orders.forEach((order) => {
         const row = document.createElement("tr");
 
-        const amount = Number(order[`line_total_${key}`]) || 0;
         const unit = Number(order.unityp) || 0;
-        // All details in one cell
-        row.innerHTML = `
-      <td colspan="2">
-        ${order.item_name} — ${order.quantity} × ${unit.toFixed(
-          0
-        )} RWF = ${amount.toFixed(0)} RWF
-      </td>`;
-
+        if (order.item_name == "TM-MUSA"){
+          const amount = Number(order.unityp) || 0;
+          // All details in one cell
+          row.innerHTML = `
+            <td colspan="2">
+              ${order.item_name} — ${order.quantity} × ${unit.toFixed(
+                0
+              )} RWF = ${amount.toFixed(0)} RWF
+            </td>`;
+        } else if (order.item === "160") {
+            const amount = Number(order[`line_total_${key}`]) || 0;
+            row.innerHTML = `
+              <td colspan="2">
+                ${order.item_name} — ${order.quantity} × ${unit.toFixed(
+                  0
+                )} RWF = ${amount.toFixed(0)} RWF
+              </td>`;
+        } else {
+            const amount = Number(order[`line_total_${key}`]) || 0;
+            row.innerHTML = `
+              <td colspan="2">
+                ${order.item_name} — ${order.quantity} × ${unit.toFixed(
+                  0
+                )} RWF = ${amount.toFixed(0)} RWF
+              </td>`;
+        }
         tableBody.appendChild(row);
       });
     };

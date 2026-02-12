@@ -153,16 +153,16 @@ class OrdersAPI
 
             // echo json_encode(["message" => "Ref is there", "ref" => $orderData['ref'], "fname" => $first_name, "mname" => $middle_name, "lname" => $last_name, "date_of_birth" => $date_of_birth, "gender" => $gender, "district" => $district, "sector" => $sector, "cell" => $cell, "village" => $village]);
         }
-        $diagResult = $this->diagModel->insertdiagnostic($orderData);
-        // $diagResult = 0;
+        // $diagResult = $this->diagModel->insertdiagnostic($orderData);
+        // // $diagResult = 0;
 
-        if ($diagResult['status'] === 'success') {
-            http_response_code(201);
-            echo json_encode(["message" => "Order created", "diag_client_id" => $diagResult['diag_client_id']]);
-        } else {
-            http_response_code(500);
-            echo json_encode(["message" => "Error inserting order", "error" => $diagResult['message']]);
-        }
+        // if ($diagResult['status'] === 'success') {
+        //     http_response_code(201);
+        //     echo json_encode(["message" => "Order created", "diag_client_id" => $diagResult['diag_client_id']]);
+        // } else {
+        //     http_response_code(500);
+        //     echo json_encode(["message" => "Error inserting order", "error" => $diagResult['message']]);
+        // }
     }
 
     private function getOrders()

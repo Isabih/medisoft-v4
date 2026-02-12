@@ -59,7 +59,7 @@ include '../link.php';
               <th>COMPASSION</th>
               <th>INDIGENTS</th>
               <th>PRIVE</th>
-              <th>Save the Children</th>
+              <th>ALIGHT/UNHCR</th>
               <th>MIS.UR</th>
               <th>PRISONER</th>
               <th>UBF</th>
@@ -86,7 +86,7 @@ include '../link.php';
                 "COMPASSION" => 0,
                 "INDIGENT" => 0,
                 "PRIVE" => 0,
-                "Save the Children" => 0,
+                "ALIGHT/UNHCR" => 0,
                 "UR" => 0,
                 "PRISONER" => 0,
                 "UBF" => 0,
@@ -143,7 +143,7 @@ include '../link.php';
               echo '<td> <a href="../compassinvoice.php?p=' . $period . '" target="_blank">' . $totals['COMPASSION'] . '</a></td>';
               echo '<td> <a href="../indigentinvoice.php?p=' . $period . '" target="_blank">' . $totals['INDIGENT'] . '</a></td>';
               echo '<td> <a href="../priveinvoice.php?p=' . $period . '" target="_blank">' . $totals['PRIVE'] . '</a></td>';
-              echo '<td> <a href="../savechildreninvoice.php?p=' . $period . '" target="_blank">' . $totals['Save the Children'] . '</a></td>';
+              echo '<td> <a href="../savechildreninvoice.php?p=' . $period . '" target="_blank">' . $totals['ALIGHT/UNHCR'] . '</a></td>';
               echo '<td> <a href="../misurinvoice.php?p=' . $period . '" target="_blank">' . $totals['UR'] . '</a></td>';
               echo '<td> <a href="../prisonerinvoice.php?p=' . $period . '" target="_blank">' . $totals['PRISONER'] . '</a></td>';
               echo '<td> <a href="../ubfinvoice.php?p=' . $period . '" target="_blank">' . $totals['UBF'] . '</a></td>';

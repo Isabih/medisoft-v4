@@ -22,12 +22,12 @@ require __DIR__ . '/../register/manage_adress.php';
               <option>prive</option>
               <option>sanlam</option>
               <option>radiant</option>
-              <option>edn</option>
+              <option>eden care</option>
               <option>ubf</option>
-              <option>ur</option>
+              <option>MIS.UR</option>
               <option>prime</option>
               <option>indigent</option>
-              <option>save the children</option>
+              <option>ALIGHT/UNHCR</option>
               <option>prisoner</option>
             </select>
             <div class="invalid-feedback">Insurance is required.</div>
@@ -47,6 +47,7 @@ require __DIR__ . '/../register/manage_adress.php';
             $sectionFosa    = $section['fosaid'] ?? '';
           ?>
           <input type="hidden" id="scheme" value="">
+          <input type="hidden" id="fosa" value="<?= htmlspecialchars($sectionFosa); ?>">
           <input type="hidden" id="section" name="section" value="<?= htmlspecialchars($sectionFosa); ?>">
           <input type="hidden" id="user_id" name="user_id" value="<?= htmlspecialchars($users); ?>">
 
@@ -92,7 +93,7 @@ require __DIR__ . '/../register/manage_adress.php';
           <!-- ================= CBHI NIDA ================= -->
           <div class="col-md-3 musa-only d-none">
             <label for="cbhi_nida" class="form-label">CBHI NIDA</label>
-            <input type="text" id="cbhi_nida" name="cbhi_nida" class="form-control border border-secondary" required disabled  minlength="16" inputmode="numeric" oninput="this.value = this.value.replace(/\D/g, '')" placeholder="16-digit National ID" readonly>
+            <input type="text" id="cbhi_nida" name="cbhi_nida" class="form-control border border-secondary controlled" required disabled  minlength="16" inputmode="numeric" oninput="this.value = this.value.replace(/\D/g, '')" placeholder="16-digit National ID" readonly>
             <div class="invalid-feedback">
               NIDA must contain exactly 16 numeric digits.
             </div>
@@ -244,7 +245,7 @@ require __DIR__ . '/../register/manage_adress.php';
           <!-- ================= RSSB ================= -->
           <div class="col-md-4 rssb-only d-none">
             <label class="form-label">Departement</label>
-            <input type="text" id="departement" name="departement" class="form-control border border-secondary controlled" required disabled>
+            <input type="text" id="departement" name="departement" class="form-control border border-secondary controlled" disabled>
           </div>
 
           <!-- ================= MARITAL ================= -->

@@ -17,17 +17,16 @@
         <button class="nav-link border border-info mr-1" id="nav-facture-tab" data-bs-toggle="tab"
             data-bs-target="#nav-facture" type="button" role="tab" aria-controls="nav-facture"
             aria-selected="false"><?= substr('FACTURE', 0, 15); ?></button>
+        <button class="nav-link border border-info mr-1" id="nav-irembo-tab" data-bs-toggle="tab"
+            data-bs-target="#nav-irembo" type="button" role="tab" aria-controls="nav-irembo"
+            aria-selected="false"><?= substr('IREMBO', 0, 15); ?></button>
         <?php if ($insu == "MUSA"): ?>
-            <a href="#" id="signatureLink" class="bg-danger text-white text-center rounded p-1 mr-1 blinking"
-                data-bs-toggle="modal" data-bs-target="#signatureModal" style="text-decoration: none;">
-                <font size="-1">Click To Upload Client's Signature</font><br>
-                <font size="-4"><strong>NB:</strong> NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI</font>
-            </a>
-            <a href="#" id="signatureLink" class="bg-danger text-white text-center rounded p-1 mr-1 blinking"
-                data-bs-toggle="modal" data-bs-target="#signatureModal" style="text-decoration: none;">
-                <font size="-1">Click To Upload Client's Signature</font><br>
-                <font size="-4"><strong>NB:</strong> NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI</font>
-            </a>
+        <a href="#" id="signatureLink" class="bg-danger text-white text-center rounded p-1 mr-1 blinking"
+            data-bs-toggle="modal" data-bs-target="#signatureModal" style="text-decoration: none;">
+            <font size="-1">Click To Upload Client's Signature</font><br>
+            <font size="-4"><strong>NB:</strong> NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI</font>
+        </a>
+
         <?php endif; ?>
         <a href="#" class="bg-primary text-white text-center rounded p-1 mr-1 blinking" style="text-decoration: none;">
             <font size="-4"><strong>NB:</strong> already in debts</font>
@@ -158,48 +157,50 @@
         aria-labelledby="nav-facture-tab"
         src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>&service=<?= $service ?>&cat=<?= $cat ?>"
         style="border: none; width: 44%; height: 220px; top: -2px; overflow-y:scroll;"></iframe>
+    <iframe class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-irembo" role="tabpanel" aria-labelledby="nav-irembo-tab"
+        src="../detail/sections/irembo.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>&service=<?= $service ?>&cat=<?= $cat ?>"
+        style="border: none; width: 44%; height: 220px; top: -2px; overflow-y:scroll;"></iframe>
 </div>
 <!-- Add this JavaScript -->
 <script>
-    document.getElementById("nav-facture-tab").addEventListener("click", function() {
-        const iframe = document.getElementById("nav-facture");
-        iframe.src = iframe.src;
-    });
-    document.getElementById("nav-facture-tab").addEventListener("click", function() {
-        const iframe = document.getElementById("nav-facture");
-        iframe.src = iframe.src;
-    });
+document.getElementById("nav-facture-tab").addEventListener("click", function() {
+    const iframe = document.getElementById("nav-facture");
+    iframe.src = iframe.src;
+});
+document.getElementById("nav-facture-tab").addEventListener("click", function() {
+    const iframe = document.getElementById("nav-facture");
+    iframe.src = iframe.src;
+});
 </script>
 <script src="js/manage_signeture.js"></script>
 
 <script>
-
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", function() {
 
     const debtLink = document.getElementById("debtLink");
     const code = document.getElementById("code")?.value;
     if (!debtLink || !code) return;
 
     fetch("../app/api/cashier/analysis/calculatePatientDebt.php", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/x-www-form-urlencoded"
-        },
-        body: "code=" + encodeURIComponent(code)   // ✅ NO DATE
-    })
-    .then(res => res.json())
-    .then(data => {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: "code=" + encodeURIComponent(code) // ✅ NO DATE
+        })
+        .then(res => res.json())
+        .then(data => {
 
-        if (
-            data.status === "success" &&
-            Number(data.summary.total_debt_due) > 0
-        ) {
-            debtLink.classList.remove("d-none");
-        } else {
-            debtLink.classList.add("d-none");
-        }
+            if (
+                data.status === "success" &&
+                Number(data.summary.total_debt_due) > 0
+            ) {
+                debtLink.classList.remove("d-none");
+            } else {
+                debtLink.classList.add("d-none");
+            }
 
-    })
-    .catch(() => debtLink.classList.add("d-none"));
+        })
+        .catch(() => debtLink.classList.add("d-none"));
 });
 </script>

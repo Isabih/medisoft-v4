@@ -6,6 +6,7 @@ $service   = $_GET["service"] ?? null;
 $date      = $_GET["date"] ?? date('Y-m-d');
 $user_id   = $_SESSION["user_id"] ?? null;
 
+// $API = "/hie/rhie-medisoft/app/api/plaintes/plaintes_api.php";
 $API = "/hie/medisoft/app/api/plaintes/plaintes_api.php";
 
 /* ---- Load initial saved items with CURL ---- */
@@ -23,31 +24,31 @@ if (!is_array($initial)) $initial = [];
 
 <div class="col-md-7 p-3 rounded">
 
-  <!-- SELECT FIELD -->
-  <select id="plaintes-select" multiple placeholder="Add complaint...">
-    <?php foreach ($initial as $item): ?>
-      <option selected value="<?= htmlspecialchars($item['plainte']) ?>">
-        <?= htmlspecialchars($item['plainte']) ?>
-      </option>
-    <?php endforeach; ?>
-  </select>
+    <!-- SELECT FIELD -->
+    <select id="plaintes-select" multiple placeholder="Add complaint...">
+        <?php foreach ($initial as $item): ?>
+        <option selected value="<?= htmlspecialchars($item['plainte']) ?>">
+            <?= htmlspecialchars($item['plainte']) ?>
+        </option>
+        <?php endforeach; ?>
+    </select>
 
-  <!-- LABEL TO DISPLAY PLAINTES -->
-  <div id="plaintes-label" class="d-block mt-3"></div>
+    <!-- LABEL TO DISPLAY PLAINTES -->
+    <div id="plaintes-label" class="d-block mt-3"></div>
 
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
 
 <script>
-  (function() {
+(function() {
 
     const API = "<?= $API ?>";
     const base = {
-      client_id: "<?= $client_id ?>",
-      service: "<?= $service ?>",
-      user_id: "<?= $user_id ?>",
-      date: "<?= $date ?>"
+        client_id: "<?= $client_id ?>",
+        service: "<?= $service ?>",
+        user_id: "<?= $user_id ?>",
+        date: "<?= $date ?>"
     };
 
     const initialData = <?= json_encode($initial) ?>;
@@ -57,30 +58,30 @@ if (!is_array($initial)) $initial = [];
           DISPLAY INITIAL BADGES
     ------------------------------ */
     function loadInitialBadges() {
-      fetch(API + "?mode=initial&client_id=<?= $client_id ?>&date=<?= $date ?>")
-        .then(res => res.json())
-        .then(data => {
-          if (!Array.isArray(data) || data.length === 0) {
-            span.innerHTML = `<span class="badge bg-secondary">No plaintes</span>`;
-            return;
-          }
+        fetch(API + "?mode=initial&client_id=<?= $client_id ?>&date=<?= $date ?>")
+            .then(res => res.json())
+            .then(data => {
+                if (!Array.isArray(data) || data.length === 0) {
+                    span.innerHTML = `<span class="badge bg-secondary">No plaintes</span>`;
+                    return;
+                }
 
-          let html = "";
-          data.forEach(item => {
-            html += `
+                let html = "";
+                data.forEach(item => {
+                    html += `
             <span class="badge bg-white border border-secondary p-2 me-1 mb-1">
               ${item.plainte}
             </span>
             <span class="badge text-danger fw-bold mb-1 remove-item p-2 bg-light rounded shadow-sm border border-secondary" data-value="${item.plainte}" style="cursor:pointer;">×</span>
           `;
-          });
+                });
 
-          span.innerHTML = html;
-        })
-        .catch(err => {
-          console.error("Error loading plaintes:", err);
-          span.innerHTML = `<span class="badge bg-danger">Failed to load</span>`;
-        });
+                span.innerHTML = html;
+            })
+            .catch(err => {
+                console.error("Error loading plaintes:", err);
+                span.innerHTML = `<span class="badge bg-danger">Failed to load</span>`;
+            });
     }
 
     loadInitialBadges();
@@ -89,77 +90,77 @@ if (!is_array($initial)) $initial = [];
                 SEND API
        ------------------------------ */
     async function send(mode, comment) {
-      const body = new URLSearchParams({
-        ...base,
-        comment
-      });
+        const body = new URLSearchParams({
+            ...base,
+            comment
+        });
 
-      const res = await fetch(API + "?mode=" + mode, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded"
-        },
-        body
-      });
+        const res = await fetch(API + "?mode=" + mode, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body
+        });
 
-      const json = await res.json();
-      if (!json || json.status !== "success") {
-        console.error("API ERROR", json);
-      }
+        const json = await res.json();
+        if (!json || json.status !== "success") {
+            console.error("API ERROR", json);
+        }
     }
 
     /* ------------------------------
                 TOM SELECT
        ------------------------------ */
     const ts = new TomSelect('#plaintes-select', {
-      plugins: ['remove_button'],
-      create: true,
-      persist: true,
+        plugins: ['remove_button'],
+        create: true,
+        persist: true,
 
-      valueField: 'plainte',
-      labelField: 'plainte',
-      searchField: ['plainte'],
+        valueField: 'plainte',
+        labelField: 'plainte',
+        searchField: ['plainte'],
 
-      load(query, callback) {
-        fetch(API + "?mode=fetch&q=" + encodeURIComponent(query))
-          .then(r => r.json())
-          .then(data => callback(data))
-          .catch(() => callback());
-      },
+        load(query, callback) {
+            fetch(API + "?mode=fetch&q=" + encodeURIComponent(query))
+                .then(r => r.json())
+                .then(data => callback(data))
+                .catch(() => callback());
+        },
 
-      items: initialData.map(i => i.plainte),
+        items: initialData.map(i => i.plainte),
 
-      onItemAdd(value) {
-        send("insert", value);
-        loadInitialBadges();
-      },
+        onItemAdd(value) {
+            send("insert", value);
+            loadInitialBadges();
+        },
 
-      onItemRemove(value) {
-        send("delete", value);
-        loadInitialBadges();
-      }
+        onItemRemove(value) {
+            send("delete", value);
+            loadInitialBadges();
+        }
     });
 
     /* ------------------------------
           DELETE BUTTON (×) CLICK
        ------------------------------ */
     document.addEventListener("click", function(e) {
-      if (e.target.classList.contains("remove-item")) {
+        if (e.target.classList.contains("remove-item")) {
 
-        const plainte = e.target.dataset.value;
+            const plainte = e.target.dataset.value;
 
-        // delete from server
-        send("delete", plainte);
+            // delete from server
+            send("delete", plainte);
 
-        // remove badges from UI
-        const prevBadge = e.target.previousElementSibling;
-        if (prevBadge) prevBadge.remove();
-        e.target.remove();
+            // remove badges from UI
+            const prevBadge = e.target.previousElementSibling;
+            if (prevBadge) prevBadge.remove();
+            e.target.remove();
 
-        // remove from TomSelect
-        ts.removeItem(plainte, true);
-      }
+            // remove from TomSelect
+            ts.removeItem(plainte, true);
+        }
     });
 
-  })();
+})();
 </script>

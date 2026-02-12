@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 include(__DIR__ . '/link.php');
@@ -10,146 +11,220 @@ error_reporting(E_ERROR | E_PARSE);
 ?>
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <title>Diagnostic/Exam Report</title>
+    <title>Diagnostic Report - Medisoft HIS</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- Styles -->
     <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
+    <link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <link href="bootstrap/css/jquery.dataTables.min.css" rel="stylesheet">
-    <link href="dist/css/style.min.css" rel="stylesheet">
-
+    <link href="dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
+    
     <style>
-        .button {
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .modern-container {
+            padding: 20px;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        
+        .report-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .filter-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .modern-form-control {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .modern-form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .modern-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
             border: none;
-            display: inline-block;
-            border-radius: 4px;
-            background-color: #069;
-            color: #fff;
-            text-align: center;
-            font-size: 16px;
-            padding: 7px;
-            width: auto;
-            transition: all 0.5s;
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
             cursor: pointer;
-            margin: 2px;
         }
-
-        .button span {
-            cursor: pointer;
-            display: inline-block;
-            position: relative;
-            transition: 0.5s;
-        }
-
-        .button span:after {
-            content: 'OK';
-            position: absolute;
-            opacity: 0;
-            top: 0;
-            right: 20px;
-            transition: 0.5s;
-        }
-
-        /* .button:hover span { padding-right: 25px;} */
-        .button:hover span:after {
-            opacity: 1;
-            right: 0;
-
-            right: 0;
-            border: 1px solid #069;
-            height: 22px;
-            border: 1px solid #069;
-            font-size: 16px;
-        }
-
-        .button:hover {
-            background-color: #0056b3;
+        
+        .modern-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
             color: white;
         }
+        
+        .table-container {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+        
+        .modern-table {
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        .modern-table thead th {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-weight: 600;
+            padding: 1rem 0.75rem;
+            border: none;
+            font-size: 0.875rem;
+        }
+        
+        .modern-table tbody td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: top;
+            font-size: 0.875rem;
+        }
+        
+        .modern-table tbody tr:hover {
+            background-color: #f7fafc;
+        }
+        
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status-positive { background: #fed7d7; color: #c53030; }
+        .status-negative { background: #c6f6d5; color: #2f855a; }
+        .status-no-result { background: #fbb6ce; color: #b83280; }
+        .status-no-data { background: #fbd38d; color: #c05621; }
+        
+        .filter-row {
+            display: flex;
+            gap: 1rem;
+            align-items: end;
+            flex-wrap: wrap;
+        }
+        
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .filter-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #4a5568;
+        }
+        
+        @media (max-width: 768px) {
+            .modern-container { padding: 10px; }
+            .filter-row { flex-direction: column; }
+            .filter-group { min-width: 100%; }
+        }
     </style>
-
-    <!-- Scripts -->
 </head>
 
-<body style="overflow:auto;">
-    </head>
+<body>
+    <div class="modern-container">
 
-    <body style="overflow:auto;">
-
-        <h3>Diagnostic par utilisateur</h3>
-
-        <!-- FORM -->
-        <form method="post">
-            <table bgcolor="#CCC" border="0" style="font-size:15px; border-collapse: collapse;">
-                <tr>
-                    <td>
+        <div class="filter-card">
+            <form method="post">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label class="filter-label">Healthcare Provider</label>
                         <?php
                         $products = "SELECT DISTINCT user, fullname FROM orders, users WHERE orders.user=users.id ORDER BY orders.user ASC";
                         $retval = mysqli_query($link, $products);
-                        echo '<select class="form-control" style="width:200px;" name="user">';
+                        echo '<select class="form-control modern-form-control" name="user">';
                         while ($row = mysqli_fetch_assoc($retval)) {
                             echo '<option value="' . $row['user'] . '">' . $row['fullname'] . '</option>';
                         }
                         echo '</select>';
                         ?>
-                    </td>
-                    <td>Period: From</td>
-                    <td>
-                        <input type="date" name="p1" value="<?= date('Y-m-d') ?>">&nbsp;To&nbsp;
-                        <input type="date" name="p2" value="<?= date('Y-m-d') ?>">
-                    </td>
-                    <td>
-                        <button class="button"><span>OK</span></button>
-            </table>
-            </tr>
-            </table>
-        </form>
-
-        <hr />
-
-        <!-- REPORT TABLE -->
-        <table id="reportConsTable" class="display" width="100%" border="1">
-            <thead>
-                <tr bgcolor="#AAD5FF">
-                    <?php
-                    if (isset($_POST['p1'], $_POST['p2'])) {
-                        $user = $_POST['user'];
-                        $p1 = $_POST['p1'];
-                        $p2 = $_POST['p2'];
-                        echo '<th colspan="23"><center>From <i><u>' . $p1 . '</u></i>&nbsp; To &nbsp;<i><u>' . $p2 . '</u></i></center></th>';
-                    }
-                    ?>
-                </tr>
-                <tr bgcolor="#CCC">
-                    <th>No</th>
-                    <th>&nbsp;CLIENT ID</th>
-                    <th>&nbsp;BENEFICIARY</th>
-                    <th>&nbsp;DISTRICT</th>
-                    <th>&nbsp;SECTOR</th>
-                    <th>&nbsp;CELL</th>
-                    <th>&nbsp;VILLAGE</th>
-                    <th>&nbsp;SEX</th>
-                    <th>&nbsp;D.O.B</th>
-                    <th>&nbsp;AGE</th>
-                    <th>&nbsp;Z/HZ/HD</th>
-                    <th>&nbsp;Résultats <br> outcome <br> [A,H,R,C,D]</th>
-                    <th>&nbsp;INSURANCE</th>
-                    <th>&nbsp;DATE</th>
-                    <th>&nbsp;SERVICE</th>
-                    <th>&nbsp;TEMPERATURE</th>
-                    <th>&nbsp;COMPLAINT</th>
-                    <th>&nbsp;DIAGNOSIS</th>
-                    <th>&nbsp;MEDECINE</th>
-                    <th>&nbsp;EXAMS/ RESULTS</th>
-                    <th>&nbsp;ACTS</th>
-                    <th>&nbsp;HISTORY <br> OF <br> FEVER</th>
-                    <th>&nbsp;New/Old Case</th>
-                </tr>
-            </thead>
-            <tbody>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">From Date</label>
+                        <input type="date" name="p1" class="form-control modern-form-control" value="<?= date('Y-m-d') ?>">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">To Date</label>
+                        <input type="date" name="p2" class="form-control modern-form-control" value="<?= date('Y-m-d') ?>">
+                    </div>
+                    <div class="filter-group">
+                        <button type="submit" class="modern-btn">
+                            <i class="fas fa-search me-2"></i>Generate Report
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        
+        <div class="table-container">
+            <?php if (isset($_POST['p1'], $_POST['p2'])): ?>
+                <div class="mb-3 text-center">
+                    <h5 class="text-muted">Report Period: <strong><?= $_POST['p1'] ?></strong> to <strong><?= $_POST['p2'] ?></strong></h5>
+                </div>
+            <?php endif; ?>
+            
+            <div class="table-responsive">
+                <table id="reportConsTable" class="table modern-table" width="100%">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Client ID</th>
+                            <th>Beneficiary</th>
+                            <th>District</th>
+                            <th>Sector</th>
+                            <th>Cell</th>
+                            <th>Village</th>
+                            <th>Sex</th>
+                            <th>D.O.B</th>
+                            <th>Age</th>
+                            <th>Z/HZ/HD</th>
+                            <th>Outcome</th>
+                            <th>Insurance</th>
+                            <th>Date</th>
+                            <th>Service</th>
+                            <th>Temperature</th>
+                            <th>Complaint</th>
+                            <th>Diagnosis</th>
+                            <th>Medicine</th>
+                            <th>Exams/Results</th>
+                            <th>Acts</th>
+                            <th>Fever History</th>
+                            <th>Case Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
                 <?php
                 $i = 0;
                 $j = 0;
@@ -277,39 +352,28 @@ error_reporting(E_ERROR | E_PARSE);
                         else
                             echo '<tr>';
                         echo '<td>' . $i . '</td>';
-                        echo '<td>' . $client . '</td>';
-                        echo '<td>' . $ben . '</td>';
-
+                        echo '<td><span class="badge bg-primary">' . $client . '</span></td>';
+                        echo '<td><strong>' . $ben . '</strong></td>';
 
                         echo '<td>';
-                        echo '<b>';
                         $retval_las = mysqli_query($link, "SELECT sector, district FROM sectors_client, districts_client WHERE sectors_client.district_id = districts_client.district_id AND sectors_client.sector_id = $sector");
-
                         if (!$retval_las) {
                             die('Could not get data: ' . mysqli_error($link));
                         }
-
                         while ($rowlas = mysqli_fetch_array($retval_las, MYSQLI_ASSOC)) {
-                            echo $rowlas['district'];
+                            echo '<span class="text-muted">' . $rowlas['district'] . '</span>';
                         }
-
                         echo '</td>';
-                        // Sector
-                        echo ' <td>';
-
-                        echo '<b>';
+                        
+                        echo '<td>';
                         $retval_las = mysqli_query($link, "SELECT sector, district FROM sectors_client, districts_client WHERE sectors_client.district_id = districts_client.district_id AND sectors_client.sector_id = $sector");
-
                         if (!$retval_las) {
                             die('Could not get data: ' . mysqli_error($link));
                         }
-
                         while ($rowlas = mysqli_fetch_array($retval_las, MYSQLI_ASSOC)) {
-                            echo $rowlas['sector'];
+                            echo '<span class="text-muted">' . $rowlas['sector'] . '</span>';
                         }
-
                         echo '</td>';
-                        // end sector
                         $chkStmt = $dbh->prepare("SELECT * FROM villages WHERE village_id = :vill");
                         $chkStmt->bindParam(":vill", $village_id, PDO::PARAM_INT);
                         if ($chkStmt->execute()) {
@@ -329,85 +393,66 @@ error_reporting(E_ERROR | E_PARSE);
                         ///
                         echo '<td>' . $cel . '</td>';
                         echo '<td>' . $vil . '</td>';
-                        echo '<td>' . $sexe . '</td>';
-                        echo '<td width="75">' . $dob . '</td>';
+                        echo '<td><span class="badge ' . ($sexe == 'M' ? 'bg-info' : 'bg-warning') . '">' . $sexe . '</span></td>';
+                        echo '<td class="text-muted small">' . $dob . '</td>';
+                        
                         if ($years != 0 && $months >= 12) {
-                            echo '<td>' . $years . ' Years</td>';
+                            echo '<td><span class="badge bg-success">' . $years . ' Years</span></td>';
+                        } elseif ($months != 0 && $months < 12) {
+                            echo '<td><span class="badge bg-info">' . $months . ' Months</span></td>';
+                        } elseif ($days != 0 && $days <= 31 && $months == 0) {
+                            echo '<td><span class="badge bg-warning">' . $days . ' Days</span></td>';
                         }
-                        if ($months != 0 && $months < 12) {
-                            echo '<td>' . $months . ' Months</td>';
-                        }
-                        if ($days != 0 && $days <= 31 && $months == 0) {
-                            echo '<td>' . $days . ' Days</td>';
-                        }
-                        echo '<td>' . $department . '</td>';
+                        
+                        echo '<td><span class="badge bg-secondary">' . $department . '</span></td>';
                         echo '<td>';
                         $query = "SELECT indicator_id FROM evaluations_old WHERE indicator_id IN (21, 22, 23, 24, 25) AND evaluations_old.client_id=$client AND  evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.date='$datex'";
                         $result = mysqli_query($link, $query);
-
                         if ($result) {
                             while ($row = mysqli_fetch_assoc($result)) {
                                 switch ($row['indicator_id']) {
                                     case 21:
-                                        echo "A<br>";
+                                        echo '<span class="status-badge status-positive">A</span> ';
                                         break;
                                     case 22:
-                                        echo "H<br>";
+                                        echo '<span class="status-badge status-negative">H</span> ';
                                         break;
                                     case 23:
-                                        echo "R<br>";
+                                        echo '<span class="status-badge status-positive">R</span> ';
                                         break;
                                     case 24:
-                                        echo "C<br>";
+                                        echo '<span class="status-badge status-negative">C</span> ';
                                         break;
                                     case 25:
-                                        echo "D<br>";
+                                        echo '<span class="status-badge status-no-result">D</span> ';
                                         break;
                                     default:
-                                        echo "No OutCome<br>";
+                                        echo '<span class="status-badge status-no-data">No Outcome</span>';
                                         break;
                                 }
                             }
                         }
-                        '</td>';
-                        echo '<td>' . $insur . '</td>';
-                        echo '<td width="75">' . $datex . '</td>';
-                        echo '<td width="75">' . $service1 . '</td>';
-                        echo '<td width="75">';
+                        echo '</td>';
+                        
+                        echo '<td><span class="badge bg-info">' . $insur . '</span></td>';
+                        echo '<td class="text-muted small">' . $datex . '</td>';
+                        echo '<td><span class="badge bg-primary">' . $service1 . '</span></td>';
+                        echo '<td>';
                         $med = "SELECT value FROM evaluations_old WHERE evaluations_old.client_id = $client AND indicator_id=37 AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.date='$datex'";
-
                         $retvalp = mysqli_query($link, $med);
                         if (!$retvalp) {
                             die('Could not get data5: ' . mysqli_error($link));
                         }
                         if (mysqli_num_rows($retvalp) > 0) {
                             while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
-                                echo ' * ' . $defrowpr['value'] . '<br>';
+                                echo '<span class="badge bg-danger">' . $defrowpr['value'] . '°C</span> ';
                             }
                         } else {
-                            echo '<span style="background-color:#f80;">NO TEMPERATURE</span>';
+                            echo '<span class="status-badge status-no-data">NO TEMP</span>';
                         }
-
-                        '</td>';
-                        if ($color == 'white') {
-                            echo '<td>';
-
-                            $medd = "SELECT DISTINCT plaintes.plainte FROM evaluations_old, plaintes WHERE evaluations_old.indicator_id=9 AND evaluations_old.value=plaintes.id AND evaluations_old.date='$datex' AND evaluations_old.client_id='$client' AND evaluations_old.date BETWEEN $p1 AND $p2 ORDER BY plaintes.plainte DESC'";
-                            $retvalp = mysqli_query($link, $medd);
-                            if (!$retvalp) {
-                                die('Could not get data5: ' . mysqli_error($link));
-                            }
-                            if (mysqli_num_rows($retvalp) > 0) {
-                                while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
-                                    echo ' - ' . $defrowpr['plainte'] . '<br>';
-                                }
-                            } else {
-                                echo '<span style="background-color:#f80;">NO PLAINT</span>';
-                            }
-                            echo '</td>';
-                        }
-                        echo '<td width="75">';
-
+                        echo '</td>';
+                        
+                        echo '<td>';
                         $medd = "SELECT DISTINCT plaintes.plainte FROM evaluations_old, plaintes WHERE evaluations_old.indicator_id=9 AND evaluations_old.value=plaintes.id AND evaluations_old.date='$datex' AND evaluations_old.client_id='$client' AND evaluations_old.date BETWEEN '$p1' AND '$p2' ORDER BY plaintes.plainte DESC";
                         $retvalp = mysqli_query($link, $medd);
                         if (!$retvalp) {
@@ -415,10 +460,10 @@ error_reporting(E_ERROR | E_PARSE);
                         }
                         if (mysqli_num_rows($retvalp) > 0) {
                             while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
-                                echo ' - ' . $defrowpr['plainte'] . '<br>';
+                                echo '<small class="text-muted">• ' . $defrowpr['plainte'] . '</small><br>';
                             }
                         } else {
-                            echo '<span style="background-color:#f80;">NO MUAC</span>';
+                            echo '<span class="status-badge status-no-data">NO COMPLAINT</span>';
                         }
                         echo '</td>';
                         echo '<td>';
@@ -554,22 +599,35 @@ error_reporting(E_ERROR | E_PARSE);
                     }
                 }
                 ?>
-            </tbody>
-        </table>
-    </center>
-    <br />
-    <script src="js/jquery.dataTables.min.js"></script>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
     <script src="js/jquery-3.6.0.min.js"></script>
+    <script src="js/jquery.dataTables.min.js"></script>
+    <script src="bootstrap/js/bootstrap.bundle.min.js"></script>
     <script>
-        $(document).ready(function () {
-            $('#reportConsTable').DataTable();
+        $(document).ready(function() {
+            $('#reportConsTable').DataTable({
+                "pageLength": 25,
+                "responsive": true,
+                "scrollX": true,
+                "order": [[ 0, "desc" ]],
+                "language": {
+                    "search": "Search records:",
+                    "lengthMenu": "Show _MENU_ entries",
+                    "info": "Showing _START_ to _END_ of _TOTAL_ entries",
+                    "paginate": {
+                        "first": "First",
+                        "last": "Last",
+                        "next": "Next",
+                        "previous": "Previous"
+                    }
+                }
+            });
         });
     </script>
 </body>
-
-        <script>
-            $(document).ready(function() {
-                $('#reportConsTable').DataTable({
-                    "pageLength": 25
-                });
-            });
+</html>
