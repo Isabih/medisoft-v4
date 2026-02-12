@@ -16,6 +16,9 @@ session_start();
     <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
     <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../css/triage.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
+    <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
+
 
     <script>
     const base_url = "<?= BASE_URL ?>";
@@ -35,7 +38,8 @@ session_start();
         <?php include __DIR__ . "/sections/sidenav.php"; ?>
 
         <!-- Main Content -->
-        <div id="mainContent" class="flex-grow-1" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
+        <div id="mainContent" class="flex-grow-1"
+            style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
             <?php
             require __DIR__ . "/../php/reports-header.php";
             createHeaderTriage('home', 'Patient Triage', '');
@@ -301,6 +305,14 @@ session_start();
                             <i class="fas fa-notes-medical me-2 text-primary"></i>
                             Medical History
                         </h5>
+                        <div class="col-md-6 p-3 rounded bg-white shadow-sm">
+                            <div id="plaintes-container">
+                                <div class="alert alert-info">
+                                    <i class="fas fa-user me-2"></i>
+                                    Select a patient to load complaints.
+                                </div>
+                            </div>
+                        </div>
 
                         <form id="medicalHistoryForm">
 
@@ -447,10 +459,11 @@ session_start();
         </div>
 
         <!-- Welcome Message (shown when no patient selected) -->
-        <div id="welcomeMessage" class="flex-grow-1" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
-                <?php
-                createHeaderTriage('home', 'Patient Triage', '');
-                ?>
+        <div id="welcomeMessage" class="flex-grow-1"
+            style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
+            <?php
+            createHeaderTriage('home', 'Patient Triage', '');
+            ?>
             <div class="welcome-message">
                 <i class="mx-2 fas fa-stethoscope"></i>
                 <h3>Triage Consultation</h3>
@@ -565,14 +578,17 @@ session_start();
                     }
 
                     // Today vitals may have been given as vital_id (3,4,5,9,20,27) → map directly
-                    if(vitalName === 3 || vitalName === 4 || vitalName === 5 || vitalName === 9 || vitalName === 20 || vitalName === 27  || vitalName === 28  || vitalName === 29 || vitalName === 30 || vitalName === 31 || vitalName === 32 || vitalName === 33 || vitalName === 34) {
+                    if (vitalName === 3 || vitalName === 4 || vitalName === 5 || vitalName === 9 ||
+                        vitalName === 20 || vitalName === 27 || vitalName === 28 || vitalName ===
+                        29 || vitalName === 30 || vitalName === 31 || vitalName === 32 ||
+                        vitalName === 33 || vitalName === 34) {
                         const numericVal = parseFloat(vitalValue);
                         alert(numericVal);
                         if (!isNaN(numericVal)) {
                             $(`[data-vital-id="${vitalName}"]`).val(numericVal);
                         }
                         return;
-                        
+
                     }
 
                     // Remove units like "23 breaths/min", "91 bpm"
@@ -623,11 +639,77 @@ session_start();
             }
         });
     }
+    // plaintes
+    function loadPlaintes(patientId, serviceId, date) {
+
+        $('#plaintes-container').html(`
+        <div class="text-center p-3">
+            <i class="fas fa-spinner fa-spin me-2"></i> Loading complaints...
+        </div>
+    `);
+
+        $.ajax({
+            url: base_url + '../opd/plaintes.php',
+            type: 'POST',
+            data: {
+                client_id: patientId,
+                service: serviceId,
+                date: date
+            },
+            success: function(response) {
+
+                $('#plaintes-container').html(response);
+
+                // Wait a bit to ensure DOM is ready
+                setTimeout(function() {
+
+                    if (typeof TomSelect !== "undefined") {
+
+                        new TomSelect('#plaintes-select', {
+                            plugins: ['remove_button'],
+                            create: true,
+                            persist: true
+                        });
+
+                    } else {
+                        console.error("TomSelect failed to load.");
+                    }
+
+                }, 100);
+
+            },
+            error: function() {
+                $('#plaintes-container').html(`
+                <div class="alert alert-danger">
+                    Failed to load complaints.
+                </div>
+            `);
+            }
+        });
+    }
+    $('a[data-bs-toggle="tab"][href="#complaints"]').on('shown.bs.tab', function() {
+
+        const patientId = $('#global-patient-id').val();
+        const serviceId = $('#global-service-id').val();
+        const date = $('#vital-date').val();
+
+        if (!patientId) {
+            $('#plaintes-container').html(`
+            <div class="alert alert-warning">
+                Please select a patient first.
+            </div>
+        `);
+            return;
+        }
+
+        loadPlaintes(patientId, serviceId, date);
+    });
 
     /* ===============================
        OK BUTTON (SELECT PATIENT)
     ================================ */
     $(document).on('click', '.ok-btn', function() {
+
         const patientId = $(this).data('code');
         const beneficiary = $(this).data('beneficiary');
 
@@ -640,25 +722,28 @@ session_start();
         $('#global-user-id').val(userId);
         $('#global-service-id').val(serviceId);
 
-        $('#vital-date').val(new Date().toISOString().split('T')[0]);
+        const today = new Date().toISOString().split('T')[0];
+        $('#vital-date').val(today);
 
         $('#patientNameHeader').html(
             `<i class="mx-2 fas fa-user-md me-2"></i>Patient: ${beneficiary}`
         );
 
         loadExistingVitals(patientId);
-
-        // Hide Continue to CPN button initially
         $('#continue-cpn-btn').hide();
 
+        // Load complaints dynamically
+        loadPlaintes(patientId, serviceId, today);
+
         $('#vitals-tab').tab('show');
+
         console.log(
             $('#global-patient-id').val(),
             $('#global-user-id').val(),
             $('#global-service-id').val()
         );
-
     });
+
 
     /* ===============================
        BMI AUTO CALCULATION
