@@ -908,8 +908,36 @@ session_start();
         const service = $('#global-service-id').val();
         const date = $('#vital-date').val();
 
-        window.location.href = base_url +
-            `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
+        if(service === '1'){
+
+        } else if (service === '2') {
+            window.location.href = base_url + `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
+        } else if (service === '3') {
+            window.location.href = base_url + `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
+        } else if (service === '4') {
+            window.location.href = base_url + `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
+        } else if (service === '5') {
+            window.location.href = base_url + `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
+        } else if (service === '6') {
+            window.location.href = base_url + `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
+        } else if (service === '7') {
+            window.location.href = base_url + `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
+        } else if (service === '8') {
+                window.location.href = base_url + `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
+        } else if (service === '9') {
+        } else if (service === '10') {
+            window.location.href = base_url + `../ncds/ncds.php?service=${service}&client_id=${patientId}&date=${date}`;
+        } else if (service === '11') {
+        } else if (service === '13') {
+             window.location.href = base_url + `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
+        } else if (service === '14') {
+             window.location.href = base_url + `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;     
+        } else if (service === '15') {
+
+        } else {
+            window.location.href = base_url + `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
+        }
+        
     });
 
     /* ===============================
