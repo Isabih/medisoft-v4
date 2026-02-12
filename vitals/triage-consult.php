@@ -603,6 +603,7 @@ session_start();
                         "Heart Rate": 30,
                         "2": 2, // Height
                         "3": 3, // Weight
+                        "5": 5, // Respiration Rate
                         "27": 27, // MUAC
                         "28": 28, // Pain
                         "29": 29, // Temperature
@@ -643,10 +644,10 @@ session_start();
     function loadPlaintes(patientId, serviceId, date) {
 
         $('#plaintes-container').html(`
-        <div class="text-center p-3">
-            <i class="fas fa-spinner fa-spin me-2"></i> Loading complaints...
-        </div>
-    `);
+            <div class="text-center p-3">
+                <i class="fas fa-spinner fa-spin me-2"></i> Loading complaints...
+            </div>
+        `);
 
         $.ajax({
             url: base_url + '../opd/plaintes.php',
