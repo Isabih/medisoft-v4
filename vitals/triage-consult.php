@@ -477,6 +477,31 @@ session_start();
 
     <script>
     /* ===============================
+       CONSULTATIONS
+    ================================ */
+    function getConsultationRoute(serviceId) {
+
+        const routes = {
+            1: "../opd/opd-adult.php",
+            2: "../cpn/cpn.php",
+            3: "../cpn/cpn.php",
+            4: "../cpn/cpn.php",
+            5: "../cpn/cpn.php",
+            6: "../cpn/cpn.php",
+            7: "../cpn/cpn.php",
+            8: "../cpn/cpn.php",
+            9: "../cpn/cpn.php",
+            10: "../ncds/ncds.php",
+            11: "../cpn/cpn.php",
+            13: "../cpn/cpn.php",
+            14: "../cpn/cpn.php",
+            15: "../cpn/cpn.php"
+        };
+
+        return routes[serviceId] || "../cpn/cpn.php";
+    }
+
+    /* ===============================
        VITAL RANGES
     ================================ */
     const vitalRanges = {
@@ -642,7 +667,7 @@ session_start();
         });
     }
     // check if patient already has vitals for today and show continue button
-    function checkTodayVitals(patientId, serviceId, date) {
+    function checkTodayVitals(patientId, date) {
 
         fetch(base_url + "../app/api/opd/check_today_vitals.php", {
                 method: "POST",
@@ -651,7 +676,6 @@ session_start();
                 },
                 body: JSON.stringify({
                     patient_id: patientId,
-                    service: serviceId,
                     date: date
                 })
             })
@@ -680,6 +704,7 @@ session_start();
                 console.error("Check vitals error:", err);
             });
     }
+
 
 
     // plaintes
@@ -780,7 +805,8 @@ session_start();
             .removeClass('btn-success')
             .addClass('btn-secondary');
 
-        checkTodayVitals(patientId, serviceId, today);
+        checkTodayVitals(patientId, today);
+
 
 
         // Load complaints dynamically
@@ -909,54 +935,55 @@ session_start();
                         .addClass('btn-success')
                         .show();
 
-                    setTimeout(() => {
-                        if (service == 1) {
-                            window.location.href = base_url +
-                                `../opd/opd-adult.php?service=${service}&client_id=${patientId}&date=${date}`;
-                        } else if (service == 2) {
-                            window.location.href = base_url +
-                                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-                        } else if (service == 3) {
-                            window.location.href = base_url +
-                                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-                        } else if (service == 4) {
-                            window.location.href = base_url +
-                                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-                        } else if (service == 5) {
-                            window.location.href = base_url +
-                                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-                        } else if (service == 6) {
-                            window.location.href = base_url +
-                                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-                        } else if (service == 7) {
-                            window.location.href = base_url +
-                                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-                        } else if (service == 8) {
-                            window.location.href = base_url +
-                                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-                        } else if (service == 9) {
-                            window.location.href = base_url +
-                                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-                        } else if (service == 10) {
-                            window.location.href = base_url +
-                                `../ncds/ncds.php?service=${service}&client_id=${patientId}&date=${date}`;
-                        } else if (service == 11) {
-                            window.location.href = base_url +
-                                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-                        } else if (service == 13) {
-                            window.location.href = base_url +
-                                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-                        } else if (service == 14) {
-                            window.location.href = base_url +
-                                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-                        } else if (service == 15) {
-                            window.location.href = base_url +
-                                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-                        } else {
-                            window.location.href = base_url +
-                                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-                        }
-                    }, 1000);
+                    // setTimeout(() => {
+                    //     if (service == 1) {
+                    //         window.location.href = base_url +
+                    //             `../opd/opd-adult.php?service=${service}&client_id=${patientId}&date=${date}`;
+                    //     } else if (service == 2) {
+                    //         window.location.href = base_url +
+                    //             `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
+                    //     } else if (service == 3) {
+                    //         window.location.href = base_url +
+                    //             `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
+                    //     } else if (service == 4) {
+                    //         window.location.href = base_url +
+                    //             `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
+                    //     } else if (service == 5) {
+                    //         window.location.href = base_url +
+                    //             `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
+                    //     } else if (service == 6) {
+                    //         window.location.href = base_url +
+                    //             `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
+                    //     } else if (service == 7) {
+                    //         window.location.href = base_url +
+                    //             `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
+                    //     } else if (service == 8) {
+                    //         window.location.href = base_url +
+                    //             `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
+                    //     } else if (service == 9) {
+                    //         window.location.href = base_url +
+                    //             `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
+                    //     } else if (service == 10) {
+                    //         window.location.href = base_url +
+                    //             `../ncds/ncds.php?service=${service}&client_id=${patientId}&date=${date}`;
+                    //     } else if (service == 11) {
+                    //         window.location.href = base_url +
+                    //             `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
+                    //     } else if (service == 13) {
+                    //         window.location.href = base_url +
+                    //             `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
+                    //     } else if (service == 14) {
+                    //         window.location.href = base_url +
+                    //             `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
+                    //     } else if (service == 15) {
+                    //         window.location.href = base_url +
+                    //             `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
+                    //     } else {
+                    //         window.location.href = base_url +
+                    //             `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
+                    //     }
+                    // },
+                    // 1000);
                 } else {
                     showAlert(resp.message || 'Failed to save vitals', 'danger');
                 }
@@ -1008,62 +1035,22 @@ session_start();
        CONTINUE TO CPN BUTTON
     ================================ */
     $('#continue-cpn-btn').on('click', function() {
+
         if ($(this).prop('disabled')) {
             showAlert("Please save today's vitals first.", 'danger');
             return;
         }
+
         const patientId = $('#global-patient-id').val();
-        const service = $('#global-service-id').val();
+        const service = parseInt($('#global-service-id').val());
         const date = $('#vital-date').val();
 
-        if (service === '1') {
-            window.location.href = base_url +
-                `../opd/opd-adult.php?service=${service}&client_id=${patientId}&date=${date}`;
-        } else if (service === '2') {
-            window.location.href = base_url +
-                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-        } else if (service === '3') {
-            window.location.href = base_url +
-                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-        } else if (service === '4') {
-            window.location.href = base_url +
-                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-        } else if (service === '5') {
-            window.location.href = base_url +
-                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-        } else if (service === '6') {
-            window.location.href = base_url +
-                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-        } else if (service === '7') {
-            window.location.href = base_url +
-                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-        } else if (service === '8') {
-            window.location.href = base_url +
-                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-        } else if (service === '9') {
-            window.location.href = base_url +
-                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-        } else if (service === '10') {
-            window.location.href = base_url +
-                `../ncds/ncds.php?service=${service}&client_id=${patientId}&date=${date}`;
-        } else if (service === '11') {
-            window.location.href = base_url +
-                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-        } else if (service === '13') {
-            window.location.href = base_url +
-                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-        } else if (service === '14') {
-            window.location.href = base_url +
-                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-        } else if (service === '15') {
-            window.location.href = base_url +
-                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-        } else {
-            window.location.href = base_url +
-                `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-        }
+        const targetPage = getConsultationRoute(service);
 
+        window.location.href = base_url +
+            `${targetPage}?service=${service}&client_id=${patientId}&date=${date}`;
     });
+
 
     /* ===============================
        ALERT HELPER

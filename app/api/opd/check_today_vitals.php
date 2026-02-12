@@ -27,11 +27,10 @@ try {
         SELECT COUNT(*) as total
         FROM vital_sign
         WHERE patient_id = ?
-        AND service = ?
         AND DATE(created_at) = ?
     ");
 
-    $stmt->execute([$patient_id, $service, $date]);
+    $stmt->execute([$patient_id,  $date]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
     echo json_encode([
