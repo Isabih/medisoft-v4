@@ -630,6 +630,7 @@ session_start();
                         "Heart Rate": 30,
                         "2": 2, // Height
                         "3": 3, // Weight
+                        "5": 5, // Respiration Rate
                         "27": 27, // MUAC
                         "28": 28, // Pain
                         "29": 29, // Temperature
