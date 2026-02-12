@@ -166,18 +166,18 @@ ini_set('display_errors', 1);
             modern_service_card('OPD ADULTS', 'img/opdd.png', 'vitals/triage-consult.php?service=1');
             modern_service_card('OPHTHALMOLOGY', 'img/eyes.jpg', 'vitals/triage-consult.php?service=3');
             modern_service_card('CPN', 'img/cpn.jpg', 'vitals/triage-consult.php?service=2');
-            modern_service_card('MATERNITY', 'img/maternity.jpg', 'maternity/maternity.php?service=5');
-            modern_service_card('PCIME KIDS', 'img/opdd.png', 'pcmi/pcmi.php?service=7');
-            modern_service_card('ARV', 'img/arv.jpg', 'consultation/consultation.php?service=6');
-            modern_service_card('PF', 'img/pf.png', 'consultation/consultation.php?service=4');
-            modern_service_card('SURGERY', 'img/surgery.jpg', 'consultation/consultation.php?service=8');
-            modern_service_card('DENTISTRY', 'img/dent.png', 'opd/opd-adult.php?service=9');
-            modern_service_card('NCDs', 'img/ncds.png', 'ncds/ncds.php?service=10');
-            modern_service_card('MENTAL HEALTH', 'img/mh.jpg', 'opd/opd-adult.php?service=11');
-            modern_service_card('EMERGENCY', 'img/emergency.jpg', 'opd/opd-adult.php?service=13');
-            modern_service_card('ULTRA-SOUND', 'img/ultra.jpg', 'consultation/consultation.php?service=14');
-            modern_service_card('PHYSIOTHERAPY', 'img/physiot.png', 'opd/opd-adult.php?service=15');
-            modern_service_card('INTER-TRANSFER', 'img/it.png', 'opd/opd-adult.php?service=18');
+            modern_service_card('MATERNITY', 'img/maternity.jpg', 'vitals/triage-consult.php?service=5');
+            modern_service_card('PCIME KIDS', 'img/opdd.png', 'vitals/triage-consult.php?service=7');
+            modern_service_card('ARV', 'img/arv.jpg', 'vitals/triage-consult.php?service=6');
+            modern_service_card('PF', 'img/pf.png', 'vitals/triage-consult.php?service=4');
+            modern_service_card('SURGERY', 'img/surgery.jpg', 'vitals/triage-consult.php?service=8');
+            modern_service_card('DENTISTRY', 'img/dent.png', 'vitals/triage-consult.php?service=9');
+            modern_service_card('NCDs', 'img/ncds.png', 'vitals/triage-consult.php?service=10');
+            modern_service_card('MENTAL HEALTH', 'img/mh.jpg', 'vitals/triage-consult.php?service=11');
+            modern_service_card('EMERGENCY', 'img/emergency.jpg', 'vitals/triage-consult.php?service=13');
+            modern_service_card('ULTRA-SOUND', 'img/ultra.jpg', 'vitals/triage-consult.php?service=14');
+            modern_service_card('PHYSIOTHERAPY', 'img/physiot.png', 'vitals/triage-consult.php?service=15');
+            modern_service_card('INTER-TRANSFER', 'img/it.png', 'vitals/triage-consult.php?service=18');
             ?>
         </div>
     </div>

@@ -37,7 +37,7 @@ $user_id = $_SESSION['user_id'];
 const userId = "<?= $_SESSION['user_id'] ?? 0 ?>";
 //service id from url
 const serviceId = "<?= $_GET['service'] ?>";
-const api = base_url.replace('/vitals/', '/') + 'app/api/vitals/NcdsClient.php';
+const api = base_url.replace('/vitals/', '/') + 'app/api/vitals/get_triage_vitals_patient.php';
 let allPatients = []; // Store all patients for search
 
 // Format timestamp
@@ -103,7 +103,7 @@ function loadTodayClients() {
         url: api,
         type: 'GET',
         data: {
-            service: 10
+            service: serviceId
         },
         dataType: 'json',
         success: function(response) {

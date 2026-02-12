@@ -57,7 +57,7 @@ session_start();
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" id="complaints-tab" data-bs-toggle="tab" data-bs-target="#complaints"
                         type="button" role="tab" aria-controls="complaints" aria-selected="false">
-                        <i class="mx-2 fas fa-clipboard-list me-2"></i>Complaints
+                        <i class="mx-2 fas fa-clipboard-list me-2"></i>Medical Interview
                     </button>
                 </li>
             </ul>
@@ -448,6 +448,9 @@ session_start();
 
         <!-- Welcome Message (shown when no patient selected) -->
         <div id="welcomeMessage" class="flex-grow-1" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
+                <?php
+                createHeaderTriage('home', 'Patient Triage', '');
+                ?>
             <div class="welcome-message">
                 <i class="mx-2 fas fa-stethoscope"></i>
                 <h3>Triage Consultation</h3>
@@ -465,14 +468,14 @@ session_start();
         1: [5, 80], // BMI
         2: [30, 300], // Height
         3: [1, 500], // Weight
+        5: [10, 60], // Respiration Rate
+        11: [50, 250], // Systolic
+        12: [30, 150], // Diastolic
+        20: [50, 100], // Oxygen
         27: [5, 60], // MUAC
         28: [0, 10], // Pain
         29: [25, 45], // Temperature
-        20: [50, 100], // Oxygen
-        11: [50, 250], // Systolic
-        12: [30, 150], // Diastolic
         30: [30, 200], // Heart Rate
-        5: [10, 60], // Respiration Rate
         31: [0, 100], // PRQ
         32: [1, 100], // Stress Level
         33: [300, 2000], // Mean R-R Interval
@@ -487,7 +490,11 @@ session_start();
         "HRV": 34,
         "Heart Rate": 30,
         "Blood Pressure": "bp",
-        "Height": 2
+        "Height": 2,
+        "Weight": 3,
+        "Temperature": 29,
+        "Oxygen": 20,
+        "Pain": 28
     };
 
     /* ===============================
@@ -557,6 +564,17 @@ session_start();
                         return;
                     }
 
+                    // Today vitals may have been given as vital_id (3,4,5,9,20,27) → map directly
+                    if(vitalName === 3 || vitalName === 4 || vitalName === 5 || vitalName === 9 || vitalName === 20 || vitalName === 27  || vitalName === 28  || vitalName === 29 || vitalName === 30 || vitalName === 31 || vitalName === 32 || vitalName === 33 || vitalName === 34) {
+                        const numericVal = parseFloat(vitalValue);
+                        alert(numericVal);
+                        if (!isNaN(numericVal)) {
+                            $(`[data-vital-id="${vitalName}"]`).val(numericVal);
+                        }
+                        return;
+                        
+                    }
+
                     // Remove units like "23 breaths/min", "91 bpm"
                     const numericValue = parseFloat(vitalValue);
 
@@ -567,7 +585,19 @@ session_start();
                         "Mean R-R Interval": 33,
                         "HRV": 34,
                         "Heart Rate": 30,
-                        "2": 2
+                        "2": 2, // Height
+                        "3": 3, // Weight
+                        "27": 27, // MUAC
+                        "28": 28, // Pain
+                        "29": 29, // Temperature
+                        "20": 20, // Oxygen
+                        "11": 11, // Systolic
+                        "12": 12, // Diastolic
+                        "30": 30, // Heart Rate
+                        "31": 31, // PRQ
+                        "32": 32, // Stress Level
+                        "33": 33, // Mean R-R Interval
+                        "34": 34 // HRV
                     };
 
                     const vitalId = onlineVitalMap[vitalName];
