@@ -1,5 +1,6 @@
 <?php
-require_once __DIR__ . '/../models/NurseFormModel.php';
+// app/controllers/forms/NurseFormController.php
+require_once __DIR__ . '/../../models/forms/NurseFormModel.php';
 
 class NurseFormController
 {
@@ -31,12 +32,21 @@ class NurseFormController
     // Update printed
     $this->model->markAsPrinted($client_id, $date);
 
+    // Get patient info
     $patientInfo = $this->model->getPatientInfo($client_id);
 
+    // Get address
+    $address = $this->model->getAddress();
+
+    // Get receiver name
+    $receiverName = $this->model->getReceiverName($client_id, $date);
+
     return [
-      "status" => "success",
-      "order" => $orderInfo,
-      "patient" => $patientInfo
+        "status" => "success",
+        "order" => $orderInfo,
+        "patient" => $patientInfo,
+        "address" => $address,
+        "receiverName" => $receiverName
     ];
   }
 }
