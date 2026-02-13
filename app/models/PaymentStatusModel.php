@@ -19,95 +19,99 @@ class PaymentStatusModel
     /**
      * Get payment status by date
      */
+
+                // WHERE EXISTS (
+                // SELECT 1
+                // FROM orders o
+                // WHERE o.client_id = p.patient_id
+                // AND DATE(o.date) = ?
+                // AND o.deleted = 0
     public function getPaymentStatusByDate($date)
     {
         try {
-            $query = "
-SELECT DISTINCT
-    p.patient_id AS client_id,
-    p.beneficiary,
-    u.upid,
+            $query = "SELECT DISTINCT
+            p.patient_id AS client_id,
+            p.beneficiary,
+            u.upid,
 
-    p.insurance_id AS insurance_patient_id,
-    i.id AS insurance_master_id,
+            p.insurance_id AS insurance_patient_id,
+            i.id AS insurance_master_id,
 
-    ip.categorie AS category,
-    ip.percentage,
+            ip.categorie AS category,
+            ip.percentage,
 
-    t.service_id,
-    ser.service,
-    t.time AS token_time,
+            t.service_id,
+            ser.service,
+            t.time AS token_time,
 
-    /* Total services amount */
-    COALESCE(
-        (SELECT SUM(o.quantity * o.unityp)
-         FROM orders o
-         WHERE o.client_id = p.patient_id
-           AND DATE(o.date) = ?
-           AND o.deleted = 0
-        ), 0
-    ) AS total_service_amount,
+            /* Total services amount */
+            COALESCE(
+                (SELECT SUM(o.quantity * o.unityp)
+                FROM orders o
+                WHERE o.client_id = p.patient_id
+                AND DATE(o.date) = ?
+                AND o.deleted = 0
+                ), 0
+            ) AS total_service_amount,
 
-    /* Payment existence for same date */
-    COALESCE(
-        (SELECT COUNT(*)
-         FROM receipts r
-         WHERE r.client_id = p.patient_id
-           AND DATE(r.receipt_date) = ?
-           AND r.deleted = 0
-           AND r.active = 1
-        ), 0
-    ) AS total_paid_amount,
+            /* Payment existence for same date */
+            COALESCE(
+                (SELECT COUNT(*)
+                FROM receipts r
+                WHERE r.client_id = p.patient_id
+                AND DATE(r.receipt_date) = ?
+                AND r.deleted = 0
+                AND r.active = 1
+                ), 0
+            ) AS total_paid_amount,
 
-    /* Insurance covered amount */
-    COALESCE(
-        (SELECT SUM(o.quantity * o.unityp)
-         FROM orders o
-         WHERE o.client_id = p.patient_id
-           AND DATE(o.date) = ?
-           AND o.deleted = 0
-           AND o.insured = 1
-        ), 0
-    ) AS insurance_covered_amount,
+            /* Insurance covered amount */
+            COALESCE(
+                (SELECT SUM(o.quantity * o.unityp)
+                FROM orders o
+                WHERE o.client_id = p.patient_id
+                AND DATE(o.date) = ?
+                AND o.deleted = 0
+                AND o.insured = 1
+                ), 0
+            ) AS insurance_covered_amount,
 
-    /* Previous debt */
-    COALESCE(
-        (SELECT SUM(d.total - d.paid)
-         FROM dettes2 d
-         WHERE d.client_id = p.patient_id
-           AND DATE(d.date) <= ?
-        ), 0
-    ) AS debt_balance
+            /* Previous debt */
+            COALESCE(
+                (SELECT SUM(d.total - d.paid)
+                FROM dettes2 d
+                WHERE d.client_id = p.patient_id
+                AND DATE(d.date) <= ?
+                ), 0
+            ) AS debt_balance
 
-FROM patients p
-LEFT JOIN upid_patients u 
-       ON p.patient_id = u.patient_id
+            FROM patients p
+            LEFT JOIN upid_patients u 
+                ON p.patient_id = u.patient_id
 
-LEFT JOIN insurance_patients ip 
-       ON p.insurance_id = ip.id
+            LEFT JOIN insurance_patients ip 
+                ON p.insurance_id = ip.id
 
-LEFT JOIN insurances i
-       ON ip.insu_id = i.id
+            LEFT JOIN insurances i
+                ON ip.insu_id = i.id
 
-LEFT JOIN clientts t 
-       ON p.patient_id = t.client_id
-      AND DATE(t.date) = ?
+            LEFT JOIN clientts t 
+                ON p.patient_id = t.client_id
+                AND DATE(t.date) = ?
 
-LEFT JOIN services ser 
-       ON ser.id = t.service_id
+            LEFT JOIN services ser 
+                ON ser.id = t.service_id
+           
+            LEFT JOIN orders o
+                ON o.client_id = p.patient_id
+                AND DATE(o.date) = ?
+                AND o.deleted = 0
 
-WHERE EXISTS (
-    SELECT 1
-    FROM orders o
-    WHERE o.client_id = p.patient_id
-      AND DATE(o.date) = ?
-      AND o.deleted = 0
-)
+            WHERE DATE(t.date) = ?
 
+            ORDER BY t.time DESC, p.beneficiary ASC;
 
-ORDER BY t.time DESC, p.beneficiary ASC;
-
-";
+            ";
 
             $stmt = $this->db->prepare($query);
             $stmt->execute([
@@ -116,7 +120,8 @@ ORDER BY t.time DESC, p.beneficiary ASC;
                 $date, // insurance_covered_amount
                 $date, // debt_balance
                 $date, // t.date
-                $date  // EXISTS orders
+                $date,  // EXISTS orders
+                $date
             ]);
 
 
