@@ -1,10 +1,31 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <?php
+
+use OpenApi\Annotations\Get;
+
 include_once __DIR__ . '/../link_base_url.php';
 error_reporting(E_ALL);
 ini_set('display_errors', '1');
 session_start();
+$services = $_GET['service'];
+if ($services == 1) 
+    $consltation = "OPD"; 
+elseif ($services == 2) {
+    $consltation = "CPN";
+} elseif ($services == 3) {
+    $consltation = "OPD";
+}elseif ($services == 4) {
+    $consltation = "OPD";
+} else if ($services == 5) {
+    $consltation = "OPD";
+} else if ($services == 6) {
+    $consltation = "OPD";
+} else if ($services == 7) {
+    $consltation = "PCMIE";
+} else {
+    $consltation = "CPN";
+}
 
 ?>
 
@@ -202,7 +223,7 @@ session_start();
                                         </button>
                                         <button type="button" id="continue-cpn-btn" class="btn btn-success"
                                             style="display: none;">
-                                            <i class="mx-2 fas fa-arrow-right me-2"></i>&nbsp;Continue to CPN
+                                            <i class="mx-2 fas fa-arrow-right me-2"></i>&nbsp;Continue to <?= $consltation ?>
                                         </button>
                                     </div>
                                 </div>
