@@ -217,16 +217,14 @@ class NurseFormModel
     ];
 
     $sql = "SELECT o.*, 
-                   a.act,
-                   p.description AS product_name,
-                   c.name_consommable
-            FROM orders o
-            LEFT JOIN acts a ON o.item = a.act_id AND o.type NOT IN ('med', 'consommable')
-            LEFT JOIN products p ON o.item = p.prod_id AND o.type = 'med'
-            LEFT JOIN consommables c ON o.item = c.id AND o.type = 'consommable'
-            WHERE o.client_id = :client_id
-            AND DATE(o.date) = :date
-            AND o.deleted = 0";
+      a.act,
+      p.description AS product_name,
+      c.name_consommable
+    FROM orders o
+    LEFT JOIN acts a ON o.item = a.act_id AND o.type NOT IN ('med', 'consommable')
+    LEFT JOIN products p ON o.item = p.prod_id AND o.type = 'med'
+    LEFT JOIN consommables c ON o.item = c.id AND o.type = 'consommable'
+    WHERE o.client_id = :client_id AND DATE(o.date) = :date AND o.deleted = 0";
 
     $stmt = $this->db->prepare($sql);
     $stmt->execute([
@@ -242,11 +240,7 @@ class NurseFormModel
       $grossTotal += $total;
 
       $item = [
-        "description" =>
-        $row['act'] ??
-          $row['product_name'] ??
-          $row['name_consommable'] ??
-          "N/A",
+        "description" => $row['act'] ?? $row['product_name'] ?? $row['name_consommable'] ?? "N/A",
         "quantity" => $row['quantity'],
         "unit_cost" => $row['unityp'],
         "total" => $total,
@@ -294,5 +288,95 @@ class NurseFormModel
     ];
 
     return $data;
+  }
+
+  // Get beneficiary signature
+  public function getBeneficiarySignature($client_id, $date)
+  {
+    $sql = "SELECT signature 
+            FROM signatures 
+            WHERE client_id = :client_id 
+            AND DATE(date) = :date
+            LIMIT 1";
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([
+      ':client_id' => $client_id,
+      ':date' => $date
+    ]);
+
+    $result = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($result) {
+      return [
+        "signed" => true,
+        "signature_image" => $result['signature']
+      ];
+    }
+
+    return [
+      "signed" => false,
+      "signature_image" => null
+    ];
+  }
+
+  // Get treated nurses for the client on the given date
+  public function getTreatedNurses($client_id, $date)
+  {
+    // 1️⃣ Get all distinct nurses for this client/date
+    $sql = "SELECT DISTINCT u.fullname, u.signature
+            FROM diag_client dc
+            INNER JOIN users u ON dc.user = u.id
+            WHERE dc.client_id = :client_id
+            AND DATE(dc.date) = :date
+            AND dc.deleted = 0";
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([
+      ':client_id' => $client_id,
+      ':date'      => $date
+    ]);
+
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    if (!$rows) {
+      return [
+        "nurseNames"      => [],
+        "signed"          => false,
+        "signature_image" => null
+      ];
+    }
+
+    // 2️⃣ Extract nurse names
+    $nurseNames = array_unique(array_column($rows, 'fullname'));
+
+    // 3️⃣ Take last nurse signature (like your old logic)
+    $lastNurse = end($rows);
+    $signature = $lastNurse['signature'] ?? null;
+
+    // 4️⃣ Clean signature properly
+    if (!empty($signature)) {
+
+      // Remove "image=" if exists
+      if (strpos($signature, 'image=') === 0) {
+        $signature = substr($signature, 6);
+      }
+
+      // Remove "&user=..." if exists
+      if (strpos($signature, '&user=') !== false) {
+        $signature = strstr($signature, '&user=', true);
+      }
+
+      // Ensure it starts with data:image
+      if (strpos($signature, 'data:image') === false) {
+        $signature = null;
+      }
+    }
+
+    return [
+      "nurseNames"      => $nurseNames,
+      "signed"          => !empty($signature),
+      "signature_image" => $signature
+    ];
   }
 }

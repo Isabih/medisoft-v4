@@ -1,5 +1,5 @@
 <center>
-  <div style="background-color:#FFF; position:inherit; width:95%; height:437px; border:1px solid #000; margin-left:-5px; font-size: <?= $fontSize ?>;">
+  <div style="background-color:#FFF; position:inherit; width:95%; height:<?= $divHeight ?>px; border:1px solid #000; margin-left:-5px; font-size: <?= $fontSize ?>;">
     <!-- =========================== DIAGNOSIS/DIAGNOSTIC ============================= -->
     <div style="background-color:#CCC;text-align:left;"><strong>DIAGNOSIS/DIAGNOSTIC</strong></div>
 
@@ -12,7 +12,7 @@
     <?php if (!empty($secondaryDiagnosesText)): ?>
       <br>
       <b><i>Second</i></b>
-      -<?= htmlspecialchars($secondaryDiagnosesText) ?>
+      <font color="blue">-<?= htmlspecialchars($secondaryDiagnosesText) ?></font>
     <?php else: ?>
       <p>&nbsp;</p>
     <?php endif; ?>
@@ -27,7 +27,8 @@
       "hospitalisation" => "Hospitalisation",
       "consumables" => "Consumables",
       "medicines" => "Medicines",
-      "ambulance" => "Ambulance"
+      "ambulance" => "Ambulance",
+      "other" => "Other"
     ];
     ?>
 
@@ -39,68 +40,100 @@
         <th>Total cost/ Coût total</th>
       </tr>
 
-      <?php foreach ($sections as $key => $label): ?>
-        <?php if (!empty($billingDetails[$key])): ?>
+      <?php renderBillingSection($billingDetails, 'consultation', 'Consultation'); ?>
 
-          <?php
-          $items = $billingDetails[$key];
-          $rowCount = count($items);
-          $sectionTotal = 0;
-          $i = 0;
-          ?>
+      <?php renderBillingSection($billingDetails, 'laboratory', 'Laboratory tests / Examens de laboratoire'); ?>
 
-          <?php foreach ($items as $item):
-            $i++;
-            $sectionTotal += $item['total'];
-          ?>
-            <tr>
+      <?php renderBillingSection($billingDetails, 'hospitalisation', 'Hospitalization / Hospitalisation '); ?>
 
-              <?php if ($i === 1): ?>
-                <td rowspan="<?= $rowCount + 1 ?>"
-                  style="vertical-align: top;">
-                  <strong><?= htmlspecialchars($label) ?></strong>
-                </td>
-              <?php endif; ?>
+      <?php renderBillingSection($billingDetails, 'consumables', 'Medical procedures & consumables/Actes & consommables médicaux'); ?>
 
-              <td><?= $i . "- " . htmlspecialchars($item['description']) ?></td>
-              <td><?= $item['quantity'] ?></td>
-              <td><?= number_format($item['unit_cost'], 2) ?> Frw</td>
-              <td><?= number_format($item['total'], 2) ?> Frw</td>
+      <?php renderBillingSection($billingDetails, 'medicines', 'Medicines/Médicaments (Form/Forme & dosage)'); ?>
 
-            </tr>
-          <?php endforeach; ?>
+      <?php renderBillingSection($billingDetails, 'ambulance', 'Ambulance'); ?>
 
-          <!-- SECTION TOTAL ROW -->
-          <tr>
-            <td colspan="3" style="text-align:right;">
-              <strong>Total <?= htmlspecialchars($label) ?></strong>
-            </td>
-            <td style="border-top:2px solid #000;">
-              <strong><?= number_format($sectionTotal, 2) ?> Frw</strong>
-            </td>
-          </tr>
-
-        <?php endif; ?>
-      <?php endforeach; ?>
-
-
+      <?php renderBillingSection($billingDetails, 'other', 'Other/Autre (to specify/à spécifier)'); ?>
 
       <tr>
-        <td colspan="3"><strong>Total Amount (100%)</strong></td>
-        <td><strong><?= number_format($billingDetails['totals']['gross_total'], 2) ?> Frw</strong></td>
+        <td colspan="2" style="border:2px solid #000;"><strong>Total Amount (100%)</strong></td>
+        <td style="border:2px solid #000;"><strong><?= number_format($billingDetails['totals']['gross_total'], 2) ?> Frw</strong></td>
+        <td colspan="2" rowspan="3" style="vertical-align: middle; text-align: center"><b> date: </b><font size = 1><?= date('Y-m-d', strtotime($date)) ?> </font></td>
       </tr>
 
       <tr>
-        <td colspan="3">Patient Contribution</td>
-        <td><?= number_format($billingDetails['totals']['ticket_moderateur'], 2) ?> Frw</td>
+        <td colspan="2" style="border:2px solid #000;">Patient Contribution</td>
+        <td style="border:2px solid #000;"><?= number_format($billingDetails['totals']['ticket_moderateur'], 2) ?> Frw</td>
       </tr>
 
       <tr>
-        <td colspan="3">RSSB Amount</td>
-        <td><?= number_format($billingDetails['totals']['rssb_amount'], 2) ?> Frw</td>
+        <td colspan="2" style="border:2px solid #000;">RSSB Amount</td>
+        <td style="border:2px solid #000;"><?= number_format($billingDetails['totals']['rssb_amount'], 2) ?> Frw</td>
       </tr>
     </table>
-
+    <?php
+      include 'footer.php';
+    ?>
     <!--------------------------- END OF MEDICAL ORDERS/ORDONNANCES MÉDICALES ---------------------------- -->
   </div>
 </center>
+
+<?php
+function renderBillingSection($billingDetails, $key, $label)
+{
+  $items = $billingDetails[$key] ?? [];
+  $rowCount = count($items);
+
+  // If no items, we still want one row for total
+  $rowspan = ($rowCount > 0) ? $rowCount + 1 : 1;
+
+  $sectionTotal = 0;
+  $i = 0;
+
+  if ($rowCount > 0) {
+
+    foreach ($items as $item) {
+      $i++;
+      $sectionTotal += $item['total'];
+
+      echo "<tr>";
+
+      if ($i === 1) {
+        echo '<td rowspan="' . $rowspan . '" style="vertical-align: top;">
+          <strong>' . htmlspecialchars($label) . '</strong>
+        </td>';
+      }
+
+      echo '<td>' . $i . '- ' . htmlspecialchars($item['description']) . '</td>';
+      echo '<td>' . $item['quantity'] . '</td>';
+      echo '<td>' . number_format($item['unit_cost'], 2) . ' Frw</td>';
+      echo '<td>' . number_format($item['total'], 2) . ' Frw</td>';
+      echo "</tr>";
+    }
+  } else {
+
+    // No items → still show label and empty row
+    echo '<tr>
+      <td rowspan="1" style="vertical-align: top;">
+        <strong>' . htmlspecialchars($label) . '</strong>
+      </td>
+      <td>-</td>
+      <td>0</td>
+      <td>0.00 Frw</td>
+      <td>0.00 Frw</td>
+    </tr>';
+  }
+
+  // Subtotal row (always shown)
+  echo '<tr>';
+      if ($i === 0) {
+        echo '<td rowspan="1" style="vertical-align: top;"> &nbsp;</td>';
+      }
+  echo '<td colspan="3" style="text-align:right;">
+    <strong>- </strong>
+    </td>
+    <td style="border-top:2px solid #000;">
+      <strong>' . number_format($sectionTotal, 2) . ' Frw</strong>
+    </td>
+  </tr>';
+}
+?>

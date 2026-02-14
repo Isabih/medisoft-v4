@@ -9,20 +9,20 @@ $client_id = $_GET['client_id'] ?? null;
 $date = $_GET['date'] ?? date('Y-m-d');
 
 if (!$client_id || !$date) {
-  die("Missing parameters.");
+	die("Missing parameters.");
 }
 
 $apiUrl = "http://localhost/hie/medisoft/app/api/forms/nurse_form_api.php?client_id={$client_id}&date={$date}";
 $response = file_get_contents($apiUrl);
 
 if ($response === false) {
-  die("Failed to connect to API.");
+	die("Failed to connect to API.");
 }
 
 $data = json_decode($response, true);
 
 if (!$data || $data['status'] !== 'success') {
-  die("Invalid API response.");
+	die("Invalid API response.");
 }
 
 $order = $data['order'];
@@ -63,33 +63,42 @@ $hasNewOldCase = $data['hasNewOldCase'] ?? false;
 $insuredCount = $data['insuredOrderCount'] ?? 0;
 
 /* Determine font size */
-if ($insuredCount >= 20 && $insuredCount <= 23) {
-    $fontSize = "8.5px";
+if ($insuredCount >= 15 && $insuredCount <= 23) {
+	$fontSize = "8.5px";
+	$divHeight = 530;
 } elseif ($insuredCount >= 24 && $insuredCount <= 28) {
-    $fontSize = "7.5px";
+	$fontSize = "7.5px";
+	$divHeight = 610;
 } elseif ($insuredCount >= 29) {
-    $fontSize = "7px";
+	$fontSize = "7px";
+	$divHeight = 750;
 } else {
-    $fontSize = "9px"; // default
+	$fontSize = "9px"; // default
+	$divHeight = 650;
 }
 
 // Get diagnoses
 $primaryDiagnoses = $data['primaryDiagnoses'] ?? [];
 $secondaryDiagnoses = $data['secondaryDiagnoses'] ?? [];
 
-$primaryDiagnosesText = !empty($primaryDiagnoses) 
-    ? implode(', ', $primaryDiagnoses) 
-    : '';
+$primaryDiagnosesText = !empty($primaryDiagnoses)
+	? implode(' /, ', $primaryDiagnoses)
+	: '';
 
-$secondaryDiagnosesText = !empty($secondaryDiagnoses) 
-    ? implode(', ', $secondaryDiagnoses) 
-    : '';
+$secondaryDiagnosesText = !empty($secondaryDiagnoses)
+	? implode(' /, ', $secondaryDiagnoses)
+	: '';
 
 
 // Get billing details
 $billingDetails = $data['billingDetails'] ?? [];
 
+// Get beneficiary signature
+$beneficiarySignature = $data['beneficiarySignature'] ?? [];
+$nurseNames = $data['nurseNames'] ?? [];
+$nurseSignatureImage = $data['nurseSignatureImage'] ?? null;
 ?>
+
 <!DOCTYPE html
 	PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -107,17 +116,17 @@ $billingDetails = $data['billingDetails'] ?? [];
 		hs.outlineType = 'rounded-white';
 		hs.wrapperClassName = 'draggable-header';
 	</script>
-  </head>
+</head>
 
 <body style="background-color:#666;">
 	<div class="container" style="background-color:#FFF;">
-    <?php 
-    include 'title_form_copy.php'; 
-    include 'patient_informations.php';
-    include 'medical_care_received.php';
+		<?php
+		include 'title_form_copy.php';
+		include 'patient_informations.php';
+		include 'medical_care_received.php';
 		include 'medical_orders.php';
-    ?>
-  </div>
+		?>
+	</div>
 </body>
 
 </html>

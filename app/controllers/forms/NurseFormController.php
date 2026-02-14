@@ -59,6 +59,19 @@ class NurseFormController
     // Get billing details
     $billingDetails = $this->model->getBillingDetails($client_id, $date);
 
+    // Get beneficiary signature
+    $beneficiarySignature = $this->model->getBeneficiarySignature($client_id, $date);
+
+    // Get treated nurses
+    $treatedNurses = $this->model->getTreatedNurses($client_id, $date);
+
+    $treatedNurseData = [
+      "nurseNames"      => $treatedNurses["nurseNames"],
+      "signed"          => $treatedNurses["signed"],
+      "signature_image" => $treatedNurses["signature_image"]
+    ];
+
+
     return [
       "status" => "success",
       "order" => $orderInfo,
@@ -70,7 +83,9 @@ class NurseFormController
       "insuredOrderCount" => $insuredOrderCount,
       "primaryDiagnoses" => $primaryDiagnoses,
       "secondaryDiagnoses" => $secondaryDiagnoses,
-      "billingDetails" => $billingDetails
+      "billingDetails" => $billingDetails,
+      "beneficiarySignature" => $beneficiarySignature,
+      "treatedNurses" => $treatedNurses
     ];
   }
 }
