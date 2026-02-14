@@ -41,12 +41,41 @@ class NurseFormController
     // Get receiver name
     $receiverName = $this->model->getReceiverName($client_id, $date);
 
+    // Check if order has hospitalisation
+    $hasHospitalisation = $this->model->hasHospitalisation($client_id, $date);
+
+    // Check if order has new or old case
+    $hasNewOldCase = $this->model->hasNewOldCase($client_id, $date);
+
+    // Get insured order count
+    $insuredOrderCount = $this->model->getInsuredOrderCount($client_id, $date);
+
+    // Get diagnoses
+    $primaryDiagnoses = $this->model->getPrimaryDiagnoses($client_id, $date) ?? [];
+
+    // Get secondary diagnoses
+    $secondaryDiagnoses = $this->model->getSecondaryDiagnoses($client_id, $date) ?? [];
+
+    if (!is_array($primaryDiagnoses)) {
+      $primaryDiagnoses = [];
+    }
+
+    if (!is_array($secondaryDiagnoses)) {
+      $secondaryDiagnoses = [];
+    }
+
+
     return [
-        "status" => "success",
-        "order" => $orderInfo,
-        "patient" => $patientInfo,
-        "address" => $address,
-        "receiverName" => $receiverName
+      "status" => "success",
+      "order" => $orderInfo,
+      "patient" => $patientInfo,
+      "address" => $address,
+      "receiverName" => $receiverName,
+      "hasHospitalisation" => $hasHospitalisation,
+      "hasNewOldCase" => $hasNewOldCase,
+      "insuredOrderCount" => $insuredOrderCount,
+      "primaryDiagnoses" => $primaryDiagnoses,
+      "secondaryDiagnoses" => $secondaryDiagnoses
     ];
   }
 }

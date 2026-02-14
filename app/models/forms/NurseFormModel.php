@@ -14,7 +14,7 @@ class NurseFormModel
   // Get order info
   public function getOrderInfo($client_id, $date)
   {
-    $sql = "SELECT date, voucher_rssb, service 
+    $sql = "SELECT date, voucher_rssb, service, client_id 
                 FROM orders 
                 WHERE client_id = :client_id 
                 AND date = :date
@@ -107,5 +107,98 @@ class NurseFormModel
     ]);
 
     return $stmt->fetchColumn(); // returns fullname only
+  }
+
+  // Check if order has hospitalisation
+  public function hasHospitalisation($client_id, $date)
+  {
+    $sql = "SELECT COUNT(*) 
+            FROM orders
+            WHERE client_id = :client_id
+            AND type = 'hospitalisation'
+            AND date = :date
+            AND deleted = 0";
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([
+      ':client_id' => $client_id,
+      ':date' => $date
+    ]);
+
+    return $stmt->fetchColumn() > 0;
+  }
+
+  // Check if order has new or old case
+  public function hasNewOldCase($client_id, $date)
+  {
+    $sql = "SELECT COUNT(*) 
+            FROM orders
+            WHERE client_id = :client_id
+            AND date = :date
+            AND cases = 1";
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([
+      ':client_id' => $client_id,
+      ':date' => $date
+    ]);
+
+    return $stmt->fetchColumn() > 0;
+  }
+
+  // Get count of insured orders for the client on the given date
+  public function getInsuredOrderCount($client_id, $date)
+  {
+    $sql = "SELECT COUNT(*) 
+            FROM orders
+            WHERE client_id = :client_id
+            AND insured = 1
+            AND date = :date";
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([
+      ':client_id' => $client_id,
+      ':date' => $date
+    ]);
+
+    return (int) $stmt->fetchColumn();
+  }
+
+  // Get primary diagnoses for the client on the given date
+  public function getPrimaryDiagnoses($client_id, $date)
+  {
+    $sql = "SELECT d.english
+            FROM diag_client dc
+            INNER JOIN diags d ON dc.diag_id = d.id
+            WHERE dc.client_id = :client_id
+            AND DATE(dc.date) = :date
+            AND dc.deleted = 0";
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([
+      ':client_id' => $client_id,
+      ':date' => $date
+    ]);
+
+    return $stmt->fetchAll(PDO::FETCH_COLUMN);
+  }
+
+
+  // Get secondary diagnoses for the client on the given date
+  public function getSecondaryDiagnoses($client_id, $date)
+  {
+    $sql = "SELECT d.diagnostic
+            FROM diag_client_s dc
+            INNER JOIN diagnostic d ON dc.diag_id = d.id
+            WHERE dc.client_id = :client_id
+            AND DATE(dc.date) = :date";
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([
+      ':client_id' => $client_id,
+      ':date' => $date
+    ]);
+
+    return $stmt->fetchAll(PDO::FETCH_COLUMN);
   }
 }

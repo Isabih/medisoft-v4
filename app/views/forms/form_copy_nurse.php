@@ -5,7 +5,7 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
-$client_id = $_GET['client_id'] ?? 3;
+$client_id = $_GET['client_id'] ?? null;
 $date = $_GET['date'] ?? date('Y-m-d');
 
 if (!$client_id || !$date) {
@@ -54,6 +54,30 @@ $health_center = strtoupper($address['hc'] ?? '');
 // Format receiver
 $receiver = $data['receiverName'] ?? 'N/A';
 
+// Check if order has hospitalisation
+$hospitalisation = $data['hasHospitalisation'] ?? false;
+
+// Check if order has new/old case 
+$hasNewOldCase = $data['hasNewOldCase'] ?? false;
+
+$insuredCount = $data['insuredOrderCount'] ?? 0;
+
+/* Determine font size */
+if ($insuredCount >= 20 && $insuredCount <= 23) {
+    $fontSize = "8.5px";
+} elseif ($insuredCount >= 24 && $insuredCount <= 28) {
+    $fontSize = "7.5px";
+} elseif ($insuredCount >= 29) {
+    $fontSize = "7px";
+} else {
+    $fontSize = "9px"; // default
+}
+
+$primaryDiagnoses = $data['primaryDiagnoses'] ?? [];
+$secondaryDiagnoses = $data['secondaryDiagnoses'] ?? [];
+
+$primaryDiagnoses = implode(', ', $primaryDiagnoses);
+$secondaryDiagnoses = implode(', ', $secondaryDiagnoses);
 
 ?>
 <!DOCTYPE html
@@ -80,6 +104,9 @@ $receiver = $data['receiverName'] ?? 'N/A';
     <?php 
     include 'title_form_copy.php'; 
     include 'patient_informations.php';
+    include 'medical_care_received.php';
+    print_r($primaryDiagnoses);
+    print_r($secondaryDiagnoses);
     ?>
   </div>
 </body>
