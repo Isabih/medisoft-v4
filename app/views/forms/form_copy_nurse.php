@@ -73,11 +73,21 @@ if ($insuredCount >= 20 && $insuredCount <= 23) {
     $fontSize = "9px"; // default
 }
 
+// Get diagnoses
 $primaryDiagnoses = $data['primaryDiagnoses'] ?? [];
 $secondaryDiagnoses = $data['secondaryDiagnoses'] ?? [];
 
-$primaryDiagnoses = implode(', ', $primaryDiagnoses);
-$secondaryDiagnoses = implode(', ', $secondaryDiagnoses);
+$primaryDiagnosesText = !empty($primaryDiagnoses) 
+    ? implode(', ', $primaryDiagnoses) 
+    : '';
+
+$secondaryDiagnosesText = !empty($secondaryDiagnoses) 
+    ? implode(', ', $secondaryDiagnoses) 
+    : '';
+
+
+// Get billing details
+$billingDetails = $data['billingDetails'] ?? [];
 
 ?>
 <!DOCTYPE html
@@ -105,8 +115,7 @@ $secondaryDiagnoses = implode(', ', $secondaryDiagnoses);
     include 'title_form_copy.php'; 
     include 'patient_informations.php';
     include 'medical_care_received.php';
-    print_r($primaryDiagnoses);
-    print_r($secondaryDiagnoses);
+		include 'medical_orders.php';
     ?>
   </div>
 </body>

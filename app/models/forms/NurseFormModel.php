@@ -201,4 +201,98 @@ class NurseFormModel
 
     return $stmt->fetchAll(PDO::FETCH_COLUMN);
   }
+
+  // Get billing details for the client on the given date
+  public function getBillingDetails($client_id, $date)
+  {
+    $data = [
+      "consultation" => [],
+      "laboratory" => [],
+      "hospitalisation" => [],
+      "consumables" => [],
+      "medicines" => [],
+      "ambulance" => [],
+      "other" => [],
+      "totals" => []
+    ];
+
+    $sql = "SELECT o.*, 
+                   a.act,
+                   p.description AS product_name,
+                   c.name_consommable
+            FROM orders o
+            LEFT JOIN acts a ON o.item = a.act_id AND o.type NOT IN ('med', 'consommable')
+            LEFT JOIN products p ON o.item = p.prod_id AND o.type = 'med'
+            LEFT JOIN consommables c ON o.item = c.id AND o.type = 'consommable'
+            WHERE o.client_id = :client_id
+            AND DATE(o.date) = :date
+            AND o.deleted = 0";
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([
+      ':client_id' => $client_id,
+      ':date' => $date
+    ]);
+
+    $grossTotal = 0;
+
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+
+      $total = $row['unityp'] * $row['quantity'];
+      $grossTotal += $total;
+
+      $item = [
+        "description" =>
+        $row['act'] ??
+          $row['product_name'] ??
+          $row['name_consommable'] ??
+          "N/A",
+        "quantity" => $row['quantity'],
+        "unit_cost" => $row['unityp'],
+        "total" => $total,
+        "insured" => $row['insured']
+      ];
+
+      switch ($row['type']) {
+
+        case 'consultation':
+          $data['consultation'][] = $item;
+          break;
+
+        case 'laboratoire':
+          $data['laboratory'][] = $item;
+          break;
+
+        case 'hospitalisation':
+          $data['hospitalisation'][] = $item;
+          break;
+
+        case 'consommable':
+        case 'soins':
+          $data['consumables'][] = $item;
+          break;
+
+        case 'med':
+          $data['medicines'][] = $item;
+          break;
+
+        case 'ambulance':
+          $data['ambulance'][] = $item;
+          break;
+      }
+    }
+
+    /* ================= TOTAL CALCULATION ================= */
+
+    $ticketModerateur = $grossTotal * 0.1; // adjust if needed
+    $rssbAmount = $grossTotal - $ticketModerateur;
+
+    $data['totals'] = [
+      "gross_total" => $grossTotal,
+      "ticket_moderateur" => $ticketModerateur,
+      "rssb_amount" => $rssbAmount
+    ];
+
+    return $data;
+  }
 }

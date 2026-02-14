@@ -51,19 +51,13 @@ class NurseFormController
     $insuredOrderCount = $this->model->getInsuredOrderCount($client_id, $date);
 
     // Get diagnoses
-    $primaryDiagnoses = $this->model->getPrimaryDiagnoses($client_id, $date) ?? [];
+    $primaryDiagnoses = $this->model->getPrimaryDiagnoses($client_id, $date);
 
     // Get secondary diagnoses
-    $secondaryDiagnoses = $this->model->getSecondaryDiagnoses($client_id, $date) ?? [];
+    $secondaryDiagnoses = $this->model->getSecondaryDiagnoses($client_id, $date);
 
-    if (!is_array($primaryDiagnoses)) {
-      $primaryDiagnoses = [];
-    }
-
-    if (!is_array($secondaryDiagnoses)) {
-      $secondaryDiagnoses = [];
-    }
-
+    // Get billing details
+    $billingDetails = $this->model->getBillingDetails($client_id, $date);
 
     return [
       "status" => "success",
@@ -75,7 +69,8 @@ class NurseFormController
       "hasNewOldCase" => $hasNewOldCase,
       "insuredOrderCount" => $insuredOrderCount,
       "primaryDiagnoses" => $primaryDiagnoses,
-      "secondaryDiagnoses" => $secondaryDiagnoses
+      "secondaryDiagnoses" => $secondaryDiagnoses,
+      "billingDetails" => $billingDetails
     ];
   }
 }
