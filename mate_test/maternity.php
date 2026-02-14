@@ -96,7 +96,7 @@ include 'php/fun-opd.php';
                 </div>
                 <?php
                 require_once __DIR__ . '/../app/rhie/history_popup.php';
-             
+
                 ?>
                 <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
                     <div class="row">
@@ -116,7 +116,7 @@ include 'php/fun-opd.php';
                                 (RHIE)</button>
                             <button class="btn btn-outline-dark position-relative m-2" onclick="openPopupNCDs()">
                                 Follow Up</button>
-                            <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
+                            <a href="../app/views/forms/form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
                                 class="btn btn-secondary position-relative m-2">
                                 Fiche MUSA
                             </a>
@@ -169,19 +169,19 @@ include 'php/fun-opd.php';
                                 aria-labelledby="v-GroupName2Div-tab" style="height: auto;">
                                 <section class="questions">
                                     <!-- <div class="row"> -->
-                                        <?php include 'baby_dashboard.php' ?>
-                                    </div>
-                                </section>
+                                    <?php include 'baby_dashboard.php' ?>
                             </div>
-                            <div class="tab-pane fade" id="v-pills-settings" role="tabpanel"
-                                aria-labelledby="v-pills-settings-tab" style="height: 220px;">...</div>
-                            <div class="border border-danger mt-5 shadow rounded">
-                            </div>
+                            </section>
+                        </div>
+                        <div class="tab-pane fade" id="v-pills-settings" role="tabpanel"
+                            aria-labelledby="v-pills-settings-tab" style="height: 220px;">...</div>
+                        <div class="border border-danger mt-5 shadow rounded">
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+    </div>
     </div>
 </body>
 <script src="js/navbar.js"></script>
