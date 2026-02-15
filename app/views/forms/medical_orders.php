@@ -56,18 +56,18 @@
 
       <tr>
         <td colspan="2" style="border:2px solid #000; width:45%"><strong>Total Amount (100%)</strong></td>
-        <td style="border:2px solid #000;"><strong><?= number_format($billingDetails['totals']['gross_total'], 2) ?> Frw</strong></td>
+        <td style="border:2px solid #000;"><strong><?= number_format($tot_frw, 2) ?> Frw</strong></td>
         <td colspan="2" rowspan="3" style="vertical-align: middle; text-align: center"><b> Date: </b><font size = 1><?= date('Y-m-d', strtotime($date)) ?> </font></td>
       </tr>
 
       <tr>
         <td colspan="2" style="border:2px solid #000;">Patient Contribution</td>
-        <td style="border:2px solid #000;"><?= number_format($billingDetails['totals']['ticket_moderateur'], 2) ?> Frw</td>
+        <td style="border:2px solid #000;"><?= number_format($tm_frw, 2) ?> Frw</td>
       </tr>
 
       <tr>
         <td colspan="2" style="border:2px solid #000;">RSSB Amount</td>
-        <td style="border:2px solid #000;"><?= number_format($billingDetails['totals']['rssb_amount'], 2) ?> Frw</td>
+        <td style="border:2px solid #000;"><?= number_format($balance, 2) ?> Frw</td>
       </tr>
     </table>
     <?php
@@ -116,7 +116,12 @@ function renderBillingSection($billingDetails, $key, $label)
             echo ': ...................';
           }
         }elseif ($key === 'ambulance') {
-          echo '<strong>' . htmlspecialchars($label) . '</strong> - ' . $item['description'];
+          echo '<strong>' . htmlspecialchars($label) . '</strong> <br>  ' ;
+          if (!empty($item['ambulance_date'])) {
+            echo ':<b><u>&nbsp;' . $item['ambulance_date'] . '</u></b>';
+          } else {
+            echo 'Date: ...................';
+          }
         }else {
           echo '<strong>' . htmlspecialchars($label) . '</strong>';
           

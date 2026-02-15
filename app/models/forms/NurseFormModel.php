@@ -212,6 +212,7 @@ class NurseFormModel
       "consumables" => [],
       "medicines" => [],
       "ambulance" => [],
+      "tm" => [],
       "other" => [],
       "totals" => []
     ];
@@ -311,6 +312,10 @@ class NurseFormModel
 
         case 'ambulance':
           $data['ambulance'][] = $item;
+          break;
+
+        case 'TM':
+          $data['tm'][] = $item;
           break;
       }
     }

@@ -22,7 +22,7 @@ if ($response === false) {
 $data = json_decode($response, true);
 
 if (!$data || $data['status'] !== 'success') {
-	die("Invalid API response.");
+	echo "<script>alert('You didn't give him any order or diagnostic.');</script>";
 }
 
 $order = $data['order'];
@@ -97,4 +97,16 @@ $billingDetails = $data['billingDetails'] ?? [];
 $beneficiarySignature = $data['beneficiarySignature'] ?? [];
 $nurseNames = $data['nurseNames'] ?? [];
 $nurseSignatureImage = $data['nurseSignatureImage'] ?? null;
-?>
+
+$balance = 0;
+$tot_frw = 0;
+$tm_frw = 0;
+if ($patient['categorie'] != 1) {
+	$tot_frw = $billingDetails['totals']['gross_total'];
+	$tm_frw = $billingDetails['tm'][0]['total'];
+	$balance = $tot_frw - $tm_frw;
+} else {
+	$tot_frw = $billingDetails['totals']['gross_total'];
+	$tm_frw = 0;
+	$balance = $billingDetails['totals']['gross_total'];
+}
