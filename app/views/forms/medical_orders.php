@@ -57,7 +57,7 @@
       <tr>
         <td colspan="2" style="border:2px solid #000; width:45%"><strong>Total Amount (100%)</strong></td>
         <td style="border:2px solid #000;"><strong><?= number_format($billingDetails['totals']['gross_total'], 2) ?> Frw</strong></td>
-        <td colspan="2" rowspan="3" style="vertical-align: middle; text-align: center"><b> date: </b><font size = 1><?= date('Y-m-d', strtotime($date)) ?> </font></td>
+        <td colspan="2" rowspan="3" style="vertical-align: middle; text-align: center"><b> Date: </b><font size = 1><?= date('Y-m-d', strtotime($date)) ?> </font></td>
       </tr>
 
       <tr>
@@ -98,12 +98,36 @@ function renderBillingSection($billingDetails, $key, $label)
       echo "<tr>";
 
       if ($i === 1) {
-        echo '<td rowspan="' . $rowspan . '" style="vertical-align: top; width:25%;">
-          <strong>' . htmlspecialchars($label) . '</strong>
-        </td>';
+        echo '<td rowspan="' . $rowspan . '" style="vertical-align: top; width:25%;">';
+        if ($key === 'hospitalisation') {
+          echo '<strong>' . htmlspecialchars($label) . '</strong> <br>  ' ;
+
+          echo 'From/Du ';
+          if (!empty($item['entry_date'])) {
+            echo ':<b><u>&nbsp;' . $item['entry_date'] . '</u></b>';
+          } else {
+            echo ': ...................';
+          }
+          echo '<br> To/Au &nbsp;&nbsp;&nbsp;&nbsp;';
+
+          if (!empty($item['exit_date'])) {
+            echo ':<b><u>&nbsp;' . $item['exit_date'] . '</u></b>';
+          } else {
+            echo ': ...................';
+          }
+        }elseif ($key === 'ambulance') {
+          echo '<strong>' . htmlspecialchars($label) . '</strong> - ' . $item['description'];
+        }else {
+          echo '<strong>' . htmlspecialchars($label) . '</strong>';
+          
+        }
+        echo '</td>';
       }
 
-      echo '<td>' . $i . '- ' . htmlspecialchars($item['description']) . '</td>';
+      echo '<td>' . $i . '- ' . htmlspecialchars($item['description']) ;
+      if (!empty($item['lab_result'])) echo '&nbsp;<b>(' . $item['lab_result'] .' )</b>';
+      if (!empty($item['posologie'])) echo '&nbsp;<b>(' . $item['posologie'] . ')</b>';
+      echo '</td>';
       echo '<td>' . $item['quantity'] . '</td>';
       echo '<td>' . number_format($item['unit_cost'], 2) . ' Frw</td>';
       echo '<td>' . number_format($item['total'], 2) . ' Frw</td>';

@@ -216,15 +216,50 @@ class NurseFormModel
       "totals" => []
     ];
 
-    $sql = "SELECT o.*, 
-      a.act,
-      p.description AS product_name,
-      c.name_consommable
-    FROM orders o
-    LEFT JOIN acts a ON o.item = a.act_id AND o.type NOT IN ('med', 'consommable')
-    LEFT JOIN products p ON o.item = p.prod_id AND o.type = 'med'
-    LEFT JOIN consommables c ON o.item = c.id AND o.type = 'consommable'
-    WHERE o.client_id = :client_id AND DATE(o.date) = :date AND o.deleted = 0";
+    $sql = "SELECT 
+            o.*, 
+            a.act,
+            p.description AS product_name,
+            c.name_consommable,
+
+            CASE 
+                WHEN lr.pos_neg_result = 1 THEN 'Positive'
+                WHEN lr.pos_neg_result = 3 THEN 'Negative'
+                WHEN lr.pos_neg_result = 4 THEN 'Not Done'
+                WHEN lr.pos_neg_result = 2 THEN lr.comment
+                ELSE lr.pos_neg_result
+            END AS lab_result, posologie,h.entry_date,h.exit_date
+
+        FROM orders o
+
+        LEFT JOIN acts a 
+            ON o.item = a.act_id 
+            AND o.type NOT IN ('med', 'consommable')
+
+        LEFT JOIN products p 
+            ON o.item = p.prod_id 
+            AND o.type = 'med'
+
+        LEFT JOIN consommables c 
+            ON o.item = c.id 
+            AND o.type = 'consommable'
+
+        LEFT JOIN lab_results lr 
+            ON o.item = lr.exam_id 
+            AND o.type = 'laboratoire'
+            AND lr.client_id = o.client_id
+            AND DATE(lr.date) = DATE(o.date)
+        
+        LEFT JOIN posologies po 
+            ON o.order_id = po.order_id 
+
+        LEFT JOIN hospitals h 
+            ON o.order_id = h.order_id
+
+        WHERE o.client_id = :client_id 
+        AND DATE(o.date) = :date 
+        AND o.deleted = 0";
+
 
     $stmt = $this->db->prepare($sql);
     $stmt->execute([
@@ -244,7 +279,11 @@ class NurseFormModel
         "quantity" => $row['quantity'],
         "unit_cost" => $row['unityp'],
         "total" => $total,
-        "insured" => $row['insured']
+        "insured" => $row['insured'],
+        "lab_result" => $row['lab_result'],
+        "posologie" => $row['posologie'],
+        "entry_date" => $row['entry_date'],
+        "exit_date" => $row['exit_date']
       ];
 
       switch ($row['type']) {
