@@ -55,7 +55,7 @@
       <?php renderBillingSection($billingDetails, 'other', 'Other/Autre (to specify/à spécifier)'); ?>
 
       <tr>
-        <td colspan="2" style="border:2px solid #000;"><strong>Total Amount (100%)</strong></td>
+        <td colspan="2" style="border:2px solid #000; width:45%"><strong>Total Amount (100%)</strong></td>
         <td style="border:2px solid #000;"><strong><?= number_format($billingDetails['totals']['gross_total'], 2) ?> Frw</strong></td>
         <td colspan="2" rowspan="3" style="vertical-align: middle; text-align: center"><b> date: </b><font size = 1><?= date('Y-m-d', strtotime($date)) ?> </font></td>
       </tr>
@@ -98,7 +98,7 @@ function renderBillingSection($billingDetails, $key, $label)
       echo "<tr>";
 
       if ($i === 1) {
-        echo '<td rowspan="' . $rowspan . '" style="vertical-align: top;">
+        echo '<td rowspan="' . $rowspan . '" style="vertical-align: top; width:25%;">
           <strong>' . htmlspecialchars($label) . '</strong>
         </td>';
       }

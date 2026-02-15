@@ -14,22 +14,21 @@
         <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
 
           <!-- LEFT SIDE: NAME + SIGNED/NO SIGN -->
-          <div>
+          <div class="d-flex">
             Beneficiary name & signature / Nom et signature du bénéficiaire:
-            <u><b><?= strtoupper(htmlspecialchars($patient['beneficiary'])) ?></b></u>
+            <u><b><?= strtoupper(htmlspecialchars($patient['beneficiary'])) ?></b></u>&nbsp;&nbsp;
 
             <?php if (!empty($beneficiarySignature['signed'])): ?>
               <span style="color:blue;" id="sign">Signed</span>
             <?php else: ?>
               <span style="color:red;" id="nosign">No Signature</span>
             <?php endif; ?>
+            <?php if (!empty($beneficiarySignature['signature_image'])): ?>
+              <img id="signature" style="width:120px; height:45px;" src="<?= htmlspecialchars($beneficiarySignature['signature_image']) ?>" />
+            <?php endif; ?>
           </div>
 
           <div>
-            <?php if (!empty($beneficiarySignature['signature_image'])): ?>
-              <img style="width:120px; height:45px;"
-                src="<?= htmlspecialchars($beneficiarySignature['signature_image']) ?>" />
-            <?php endif; ?>
           </div>
 
         </div>
