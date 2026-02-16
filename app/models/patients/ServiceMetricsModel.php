@@ -163,12 +163,17 @@ class ServiceMetricsModel
     {
         $sql = "
         SELECT
-            COUNT(DISTINCT lr.client_id) AS total_range,
-            COUNT(DISTINCT CASE WHEN lr.date = :today THEN lr.client_id END) AS total_today
-        FROM lab_results lr
-        INNER JOIN patients p ON lr.client_id = p.patient_id
-        WHERE lr.date BETWEEN :from AND :to
-        ";
+    COUNT(DISTINCT o.client_id) AS total_range,
+    COUNT(DISTINCT CASE WHEN o.date = :today THEN o.client_id END) AS total_today
+FROM orders o
+LEFT JOIN patients p ON o.client_id = p.patient_id
+LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+LEFT JOIN insurances i ON ip.insu_id = i.id
+WHERE o.item NOT IN (288)
+  AND o.type = 'laboratoire'
+  AND o.quantity > 0
+  AND o.date BETWEEN :from AND :to
+    ";
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute([
@@ -191,11 +196,9 @@ class ServiceMetricsModel
         LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
         LEFT JOIN insurances i ON ip.insu_id = i.id
         WHERE o.item NOT IN (288)
-          AND o.done NOT IN (2)
           AND o.type = 'med'
           AND o.quantity > 0
-          AND o.date BETWEEN :from AND :to
-    ";
+          AND o.date BETWEEN :from AND :to";
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute([
