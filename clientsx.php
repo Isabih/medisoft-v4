@@ -70,13 +70,17 @@
 
           if (isset($_POST['client'])) {
             $code = $_POST['client'];
-            $defper = "SELECT DISTINCT patient_id, insurance, insurance_code, beneficiary FROM patients WHERE insurance_code='$code' OR patient_id='$code' ";
+           $defper = "SELECT DISTINCT patient_id, insurance_id, insurance_code, beneficiary 
+           FROM patients 
+           WHERE insurance_code='$code' OR patient_id='$code'";
+
             $retvalper = mysqli_query($link, $defper);
             if (! $retvalper) {
               die('Could not get data: ' . mysqli_error($link));
             }
             while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-              $id = $defrowper['client_id'];
+           $id = $defrowper['patient_id'];
+
               echo '<b style="text-transform:uppercase;color:#000;"><center>' . $defrowper['beneficiary'] . ' - ' . $defrowper['insurance_code'] . ' - [' . $defrowper['insurance'] . '] - #' . $id . '&nbsp;&nbsp;&nbsp;';
               echo '<a href="fiche_display_client.php?client=' . $id . '" class="button2" style="text-decoration:none;" target="_blank"><span>PRINT FICHE DU PATIENT</span></a></center></b>';
               echo '<center><a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center>';
