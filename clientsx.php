@@ -1,62 +1,127 @@
 <?php include(__DIR__ . '/head.php'); ?>
 <title>.::RECORDS::.</title>
+
 <style>
-  .button2 {
-    border: hidden;
-    display: inline-block;
-    border-radius: 4px;
+body {
+    background-color: #f4f6f9;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* Card */
+.card-custom {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+}
+
+/* Title */
+.page-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 20px;
+}
+
+/* Buttons */
+.btn-modern {
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 14px;
+    transition: 0.3s;
+margin-right: 10px;
+}
+
+.btn-primary-modern {
     background-color: #069;
-    color: #FFFFFF;
-    text-align: center;
-    font-size: 16px;
-    padding: 7px;
-    width: auto;
-    transition: all 0.5s;
-    cursor: pointer;
-    margin: 2px;
-  }
+    color: white;
+    border: none;
+}
 
-  .button2 span {
-    cursor: pointer;
-    display: inline-block;
-    position: relative;
-    transition: 0.5s;
-  }
+.btn-success-modern {
+    background-color: #069;
+    color: white;
+    border: none;
+    margin-right: 10px;
+}
 
-  .button2 span:after {
-    content: '';
-    position: absolute;
-    opacity: 0;
-    top: 0;
-    right: 20px;
-    transition: 0.5s;
-  }
+.btn-success-modern:hover {
+    background-color: #069;
+}
 
-  /* .button2:hover span {padding-right: 25px;} */
-  .button2:hover span:after {
-    opacity: 1;
-    left: 0;
-  }
+.btn-danger-modern {
+    background-color: #ef4444;
+    color: white;
+    border: none;
+}
+
+.btn-danger-modern:hover {
+    background-color: #dc2626;
+}
+
+/* Table */
+.table-modern {
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.table-modern thead {
+    background-color: #f1f5f9;
+}
+
+.table-modern th {
+    font-weight: 600;
+    color: #374151;
+}
+
+.table-modern tbody tr:hover {
+    background-color: #f9fafb;
+}
+
+/* Patient Header */
+.patient-box {
+    background: #eef2ff;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+/* Alert */
+.alert-custom {
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.alert-danger {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.alert-success {
+    background: #dcfce7;
+    color: #166534;
+}
 </style>
 <?php include(__DIR__ . '/navbar.php'); ?>
-<div class="container">
-  <div class="col-lg-12 mt-5">
-    <div style="background-color:#ECF5FF !important;width:100%;opacity:1;position:relative;box-shadow:0px 0px 0px #888;padding:2px;margin:1px 0;box-shadow:inset 5px 5px 5px rgba(0,0,0,.2);-webkit-box-shadow:inset 0 1px 4px rgba(0,0,0,.2);-webkit-border-radius:10px;border-color:#000;box-shadow:0px 0px 5px #000;height:92vh;overflow:auto;">
-      <div style="position:absolute;border: 0px solid #09F;overflow:hidden;background-color:#FFF;left:-1px;top:7px;width:100%;height:700px;">
-        <div style="width:99.5%;height:90%;box-shadow:0px 0px 5px 0px #000;border:1px solid #09F;position:relative;background-color:#FFF;left:4px;top:60px;overflow:auto;">
-          <div style="position:absolute;border-radius:0px 200px 10px 10px;width:250px;border:1px solid #09F;height:25px;background-color:#BDF;left:-2px;top:-27px;color:#000;"><b>CLIENTS RECORDS</b></div><br>
-          <table bgcolor="#CCC">
-            <form action="clientsx.php" method="post">
-              <tr>
-                <td class="text-dark"><strong>&nbsp;CLIENT'S CODE </strong></td>
-                <td><input class="form-control" type="text" style="padding-left:30px;  font-size:16px;" name="client" size="30" /></td>
-                <td></td>
-                <td><button class="button"><span>Ok </span></button></td>
-              </tr>
-            </form>
-          </table>
-          <hr />
-          <?php
+
+<div class="container mt-5">
+    <div class="card-custom">
+
+        <div class="page-title">Clients Records</div>
+
+        <!-- SEARCH FORM -->
+        <form action="clientsx.php" method="post" class="d-flex gap-2 mb-4">
+            <input type="text" name="client" class="form-control"
+                   placeholder="Enter Patient ID or Insurance Code" required>
+            <button type="submit" class="btn-modern btn-success-modern">
+                OK
+            </button>
+        </form>
+
+        <hr>
+
+<?php
           if (isset($_POST["order"])) {
             $deletet = $_POST['order'];
             $code = $_POST['client2'];
@@ -82,8 +147,13 @@
            $id = $defrowper['patient_id'];
 
               echo '<b style="text-transform:uppercase;color:#000;"><center>' . $defrowper['beneficiary'] . ' - ' . $defrowper['insurance_code'] . ' - [' . $defrowper['insurance'] . '] - #' . $id . '&nbsp;&nbsp;&nbsp;';
-              echo '<a href="fiche_display_client.php?client=' . $id . '" class="button2" style="text-decoration:none;" target="_blank"><span>PRINT FICHE DU PATIENT</span></a></center></b>';
-              echo '<center><a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center>';
+              
+   echo '<a href="fiche_display_client.php?client=' . $id . '" 
+                 class="btn-modern btn-primary-modern" target="_blank">PRINT FICHE DU PATIENT</a></b>';
+  echo '<a href="nu1.php?client_id2=' . $id . '" 
+                 class="btn-modern btn-success-modern">UPDATE</a>';
+                 
+              
 
               echo '<hr>';
               echo '<center><table width="98%" class="table table-striped table-hover table-sm table-bordered text-dark" cellspacing="0" cellpadding="0">
