@@ -71,8 +71,8 @@ document.addEventListener("DOMContentLoaded", function () {
       const randomPart = Math.floor(Math.random() * 10000)
         .toString()
         .padStart(4, "0");
-
-      const tempId = `TP-${YYMMDD}-${fosaValue}-${randomPart}`;
+      // TP-YYMMDD-FOSA-RANDOM
+      const tempId = `${YYMMDD}-${fosaValue}-${randomPart}`;
 
       // identifierInput.value = tempId;
       nida.value = tempId;
