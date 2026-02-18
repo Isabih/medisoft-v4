@@ -49,7 +49,7 @@ class ServiceMetricsModel
         WHEN s.service IN ('ECHOGRAPHY') THEN 'IMAGING'
         WHEN s.service IN ('RECEPTION') THEN 'RECEPTION'
         ELSE NULL
-    END";
+        END";
     }
 
 
@@ -162,6 +162,13 @@ class ServiceMetricsModel
 
         $serviceStats['SALES INVOICES']['total_patients_range'] =
             (int)$sales['total_range'];
+        // IPD / Hospitalized patients
+        $ipd = $this->getIpdMetrics($fromDate ?? $today, $toDate ?? $today, $today);
+
+        $serviceStats['IPD']['total_patients'] = (int)$ipd['total_range'];
+        $serviceStats['IPD']['total_patients_today'] = (int)$ipd['total_today'];
+        $serviceStats['IPD']['total_patients_range'] = (int)$ipd['total_range'];
+
 
 
 
@@ -178,19 +185,18 @@ class ServiceMetricsModel
     // Get lab metrics independently of services
     public function getLabMetrics(string $fromDate, string $toDate, string $today): array
     {
-        $sql = "
-        SELECT
-    COUNT(DISTINCT o.client_id) AS total_range,
-    COUNT(DISTINCT CASE WHEN o.date = :today THEN o.client_id END) AS total_today
-FROM orders o
-LEFT JOIN patients p ON o.client_id = p.patient_id
-LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-LEFT JOIN insurances i ON ip.insu_id = i.id
-WHERE o.item NOT IN (288)
-  AND o.type = 'laboratoire'
-  AND o.quantity > 0
-  AND o.date BETWEEN :from AND :to
-    ";
+        $sql = " SELECT
+        COUNT(DISTINCT o.client_id) AS total_range,
+        COUNT(DISTINCT CASE WHEN o.date = :today THEN o.client_id END) AS total_today
+        FROM orders o
+        LEFT JOIN patients p ON o.client_id = p.patient_id
+        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+        LEFT JOIN insurances i ON ip.insu_id = i.id
+        WHERE o.item NOT IN (288)
+        AND o.type = 'laboratoire'
+        AND o.quantity > 0
+        AND o.date BETWEEN :from AND :to
+        ";
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute([
@@ -204,8 +210,7 @@ WHERE o.item NOT IN (288)
     // pharmacy handled separately
     public function getPharmacyMetrics(string $fromDate, string $toDate, string $today): array
     {
-        $sql = "
-        SELECT
+        $sql = "SELECT
             COUNT(DISTINCT o.client_id) AS total_range,
             COUNT(DISTINCT CASE WHEN o.date = :today THEN o.client_id END) AS total_today
         FROM orders o
@@ -229,25 +234,24 @@ WHERE o.item NOT IN (288)
     // IPD metrics can be added similarly based on specific service IDs or other criteria
     public function getIPDMetrics(string $fromDate, string $toDate, string $today): array
     {
-        $sql = "
-    SELECT 
-        COUNT(DISTINCT h.client_id) AS total_range,
-        COUNT(DISTINCT CASE WHEN DATE(h.date) = :today THEN h.client_id END) AS total_today
-    FROM hospitals h
-    INNER JOIN clientts c 
-        ON c.client_id = h.client_id
-        AND DATE(c.date) = DATE(h.date)
-    INNER JOIN patients p 
-        ON p.patient_id = h.client_id
-    WHERE DATE(h.date) BETWEEN :from AND :to
-      AND EXISTS (
-            SELECT 1
-            FROM orders o
-            WHERE o.client_id = h.client_id
-              AND o.type = 'hospitalisation'
-              AND o.deleted = 0
-      )
-    ";
+        $sql = "    SELECT 
+            COUNT(DISTINCT h.client_id) AS total_range,
+            COUNT(DISTINCT CASE WHEN DATE(h.date) = :today THEN h.client_id END) AS total_today
+        FROM hospitals h
+        INNER JOIN clientts c 
+            ON c.client_id = h.client_id
+            AND DATE(c.date) = DATE(h.date)
+        INNER JOIN patients p 
+            ON p.patient_id = h.client_id
+        WHERE DATE(h.date) BETWEEN :from AND :to
+        AND EXISTS (
+                SELECT 1
+                FROM orders o
+                WHERE o.client_id = h.client_id
+                AND o.type = 'hospitalisation'
+                AND o.deleted = 0
+        )
+        ";
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute([
@@ -265,18 +269,17 @@ WHERE o.item NOT IN (288)
     // sales invoice metrics can be added similarly
     public function getSalesInvoiceMetrics(string $fromDate, string $toDate, string $today): array
     {
-        $sql = "
-        SELECT
-    COUNT(DISTINCT o.client_id) AS total_range,
-    COUNT(DISTINCT CASE WHEN o.date = :today THEN o.client_id END) AS total_today
-FROM orders o
-INNER JOIN patients p ON p.patient_id = o.client_id
-WHERE o.insured = 1
-  AND o.deleted = 0
-  AND o.quantity > 0
-  AND o.date BETWEEN :from AND :to;
+        $sql = "SELECT
+        COUNT(DISTINCT o.client_id) AS total_range,
+        COUNT(DISTINCT CASE WHEN o.date = :today THEN o.client_id END) AS total_today
+        FROM orders o
+        INNER JOIN patients p ON p.patient_id = o.client_id
+        WHERE o.insured = 1
+        AND o.deleted = 0
+        AND o.quantity > 0
+        AND o.date BETWEEN :from AND :to;
 
-    ";
+        ";
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute([
@@ -290,6 +293,30 @@ WHERE o.insured = 1
             'total_today' => 0
         ];
     }
+    // count ipd / hospitalized patients metrics
+    public function getIpdMetrics(string $fromDate, string $toDate, string $today): array
+    {
+        $sql = "SELECT
+            COUNT(DISTINCT h.client_id) AS total_range,
+            COUNT(DISTINCT CASE
+                WHEN DATE(h.date) = :today THEN h.client_id
+            END) AS total_today
+            FROM hospitals h
+            INNER JOIN patients p ON h.client_id = p.patient_id
+            WHERE h.date >= :from
+            AND h.date < DATE_ADD(:to, INTERVAL 1 DAY)
+        ";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':from' => $fromDate,
+            ':to' => $toDate,
+            ':today' => $today
+        ]);
+
+        return $stmt->fetch() ?: ['total_range' => 0, 'total_today' => 0];
+    }
+
 
 
 
