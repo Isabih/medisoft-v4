@@ -9,8 +9,7 @@ final class CashierReportModel
     // 1) Cards
     public function totalCaisse(string $from, string $to): float
     {
-        $sql = "
-            SELECT COALESCE(SUM(o.unityp * o.quantity), 0) AS total
+        $sql = "SELECT COALESCE(SUM(o.unityp * o.quantity), 0) AS total
             FROM orders o
             INNER JOIN receipts r ON o.order_id = r.order_id
             WHERE o.date BETWEEN :p1 AND :p2
@@ -33,8 +32,7 @@ final class CashierReportModel
     public function weeklyIncomeCurrentWeek(): array
     {
         // Returns array indexed 1..7 (Sunday..Saturday), fill missing with 0
-        $sql = "
-            SELECT DAYOFWEEK(date) AS dow, COALESCE(SUM(unityp * quantity), 0) AS total
+        $sql = "SELECT DAYOFWEEK(date) AS dow, COALESCE(SUM(unityp * quantity), 0) AS total
             FROM orders o
             INNER JOIN receipts r ON o.order_id = r.order_id
             WHERE r.active = 1
@@ -53,8 +51,7 @@ final class CashierReportModel
     public function monthlyIncomeCurrentYear(): array
     {
         // Returns array indexed 1..12, fill missing with 0
-        $sql = "
-            SELECT MONTH(date) AS m, COALESCE(SUM(unityp * quantity), 0) AS total
+        $sql = "SELECT MONTH(date) AS m, COALESCE(SUM(unityp * quantity), 0) AS total
             FROM orders o
             INNER JOIN receipts r ON o.order_id = r.order_id
             WHERE r.active = 1
