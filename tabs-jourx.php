@@ -45,6 +45,7 @@
           border-bottom: none;
           -moz-border-radius: 4px 4px 0 0;
           -webkit-border-radius: 4px 4px 0 0;
+          border-radius: 4px 4px 0 0;
       }
 
       .tab a {
@@ -84,6 +85,7 @@
           padding: 10px;
           -moz-border-radius: 0 4px 4px 4px;
           -webkit-border-radius: 0 4px 4px 4px;
+          border-radius: 0 4px 4px 4px;
       }
 
       .panel-container {

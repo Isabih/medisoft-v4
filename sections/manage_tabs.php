@@ -1,6 +1,6 @@
 <?php
-    function tabline($href,$name,$active) {
-       echo'<li class="tab'.($active ? ' active' : '').'"><a href="'.$href.'"><strong>'.substr($name, 0, 12). '...'.'</strong></a></li>';
+    function tabline($href,$name) {
+       echo'<li class="tab"><a href="'.$href.'"><strong>'.substr($name, 0, 12). '...'.'</strong></a></li>';
 
     }
     
@@ -74,9 +74,9 @@
         <?php 
     }
 
-    function register_iframe($div_id, $src,$active){
+    function register_iframe($div_id, $src){
         echo'
-        <div id="'.$div_id.'" class="tab-pane'.($active ? ' active' : '').'"  style="height: 300px;">
+        <div id="'.$div_id.'" style="height: 300px;">
             <iframe style="position:absolute; border: 0px solid #F00; width: 98%; height:700px;" src="'.$src.'"></iframe>
         </div>
         ';
