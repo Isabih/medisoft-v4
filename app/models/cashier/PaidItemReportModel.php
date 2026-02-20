@@ -8,8 +8,7 @@ final class PaidItemReportModel
 
     public function incomeDetails(string $from, string $to): array
     {
-        $sql = "
-        SELECT
+        $sql = "SELECT
             o.type,
             o.item,
             CAST(o.unityp AS DECIMAL(18,2)) AS unityp,
