@@ -276,7 +276,9 @@ function yellow_check_box($date, $code, $checked, $disabled)
 							</div>
 						</div>
 						<div class="row m-2 d-flex justify-content-between align-items-center rounded">
-            <?php if(!empty($client)){include __DIR__ . '/./plaintes.php';}else echo ""; ?>
+							<?php if (!empty($client)) {
+								include __DIR__ . '/./plaintes.php';
+							} else echo ""; ?>
 							<div class="col-md-5 p-2 rounded text-center">
 								<?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
 							</div>
@@ -306,7 +308,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 							</div>
 							<div class="col-md-9 d-flex justify-content-end flex-wrap">
 								<button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History (RHIE)</button>
-								<a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="btn btn-secondary position-relative m-2">
+								<a href="../app/views/forms/form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="btn btn-secondary position-relative m-2">
 									Fiche MUSA
 								</a>
 								<a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">

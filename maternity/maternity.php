@@ -104,7 +104,7 @@ include 'php/fun-opd.php';
 						require_once __DIR__ . '/sections/patient.php';
 						$date_opd = $date;
 						$period = date('F-Y', strtotime($date));
-						echo ', <div class="mt-1">Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )</div>'; 
+						echo ', <div class="mt-1">Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )</div>';
 
 						// Display transfer info if service is 18
 						if ($service == 18 && !empty($code)) {
@@ -119,7 +119,7 @@ include 'php/fun-opd.php';
 								$stmt = $pdo->prepare($transfer_query);
 								$stmt->execute([$code]);
 								$transfer_row = $stmt->fetch(PDO::FETCH_ASSOC);
-								
+
 								if ($transfer_row) {
 									echo '<div class="mt-2 p-2 bg-warning rounded">';
 									echo '<strong>Transfer Information:</strong><br>';
@@ -181,9 +181,9 @@ include 'php/fun-opd.php';
 					</div>
 
 					<div class="row m-2 d-flex justify-content-between align-items-center rounded">
-						<?php ; ?>
+						<?php; ?>
 						<div class="col-md-5 p-2 rounded text-center">
-							<?php 
+							<?php
 							?>
 						</div>
 					</div>
@@ -220,7 +220,7 @@ include 'php/fun-opd.php';
 								<button type="button" class="btn btn-primary" onclick="submitTransferReason()">Submit Transfer</button>
 							</div>
 						</div>
-				</div>
+					</div>
 				</div>
 
 
@@ -242,7 +242,7 @@ include 'php/fun-opd.php';
 							<button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History
 								(RHIE)</button>
 							<!-- <button class="btn btn-outline-dark position-relative m-2" onclick="openPopupNCDs()">Follow Up</button> -->
-							<a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
+							<a href="../app/views/forms/form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
 								class="btn btn-secondary position-relative m-2">Fiche MUSA</a>
 							<!-- <a href="sections/labour_care_guide.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche du Mate</a> -->
 							<a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank"
@@ -254,47 +254,47 @@ include 'php/fun-opd.php';
 							<button class="btn btn-info position-relative m-2">Edit</button>
 							<button class="btn btn-warning position-relative m-2" onclick="openInternalOrientation()">Internal Orientation</button>
 							<button class="btn btn-warning position-relative m-2">Complete</button>
-							
+
 							<script>
-							function openInternalOrientation() {
-								const clientId = '<?= $code ?>';
-								if (!clientId) {
-									alert('Please select a patient first.');
-									return;
+								function openInternalOrientation() {
+									const clientId = '<?= $code ?>';
+									if (!clientId) {
+										alert('Please select a patient first.');
+										return;
+									}
+									$('#internalOrientationModal').modal('show');
 								}
-								$('#internalOrientationModal').modal('show');
-							}
-							
-							function submitTransferReason() {
-								const reason = document.getElementById('transferReason').value.trim();
-								
-								if (!reason) {
-									alert('Please enter a transfer reason.');
-									return;
+
+								function submitTransferReason() {
+									const reason = document.getElementById('transferReason').value.trim();
+
+									if (!reason) {
+										alert('Please enter a transfer reason.');
+										return;
+									}
+
+									const data = {
+										client_id: '<?= $code ?>',
+										from_service_id: '<?= $service ?>',
+										to_service_id: 18,
+										transfer_date: '<?= $date ?>',
+										reason: reason
+									};
+
+									$.post(base_url + 'APIs/opd/internal_transfer.php', data)
+										.done(function(response) {
+											if (response.status === 'success') {
+												alert('Patient transferred successfully!');
+												$('#internalOrientationModal').modal('hide');
+												location.reload();
+											} else {
+												alert('Transfer failed: ' + response.message);
+											}
+										})
+										.fail(function() {
+											alert('Error processing transfer.');
+										});
 								}
-								
-								const data = {
-									client_id: '<?= $code ?>',
-									from_service_id: '<?= $service ?>',
-									to_service_id: 18,
-									transfer_date: '<?= $date ?>',
-									reason: reason
-								};
-								
-								$.post(base_url + 'APIs/opd/internal_transfer.php', data)
-									.done(function(response) {
-										if (response.status === 'success') {
-											alert('Patient transferred successfully!');
-											$('#internalOrientationModal').modal('hide');
-											location.reload();
-										} else {
-											alert('Transfer failed: ' + response.message);
-										}
-									})
-									.fail(function() {
-										alert('Error processing transfer.');
-									});
-							}
 							</script>
 						</div>
 					</div>

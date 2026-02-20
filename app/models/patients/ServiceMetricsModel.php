@@ -32,21 +32,26 @@ class ServiceMetricsModel
     private function serviceCase(): string
     {
         return "CASE
-        WHEN UPPER(s.service) LIKE 'OPD%' THEN 'OPD'
-        WHEN UPPER(s.service) LIKE 'PHARMACY%' THEN 'PHARMACY'
-        WHEN UPPER(s.service) LIKE 'PCIME%' OR UPPER(s.service) LIKE 'IMCI%' THEN 'IMCI'
-        WHEN UPPER(s.service) LIKE 'MATERNITY%' THEN 'MATERNITY'
-        WHEN UPPER(s.service) LIKE 'CPN%' OR UPPER(s.service) LIKE 'ANC%' THEN 'ANC'
-        WHEN UPPER(s.service) LIKE 'PF%' OR UPPER(s.service) LIKE 'FAMILY PLANNING%' THEN 'FAMILY PLANNING'
-        WHEN UPPER(s.service) LIKE 'MENTAL HEALTH%' THEN 'MENTAL HEALTH'
-        WHEN UPPER(s.service) LIKE 'NCD%' THEN 'NCDS MANAGEMENT'
-        WHEN UPPER(s.service) LIKE 'DENTISTRY%' OR UPPER(s.service) LIKE 'DENTAL%' THEN 'DENTISTRY'
-        WHEN UPPER(s.service) LIKE 'TRANSFER%' THEN 'TRANSFER'
-        WHEN UPPER(s.service) LIKE 'OPHTALMOLOGY%' THEN 'OPHTALMOLOGY'
-        WHEN UPPER(s.service) LIKE 'IPD%' OR UPPER(s.service) LIKE 'HOSPITAL%' THEN 'IPD'
+        WHEN s.service IN ('OPD ADULTS') THEN 'OPD'
+        WHEN s.service IN ('CPN') THEN 'ANC'
+        WHEN s.service IN ('PF') THEN 'FAMILY PLANNING'
+        WHEN s.service IN ('PCIME KIDS') THEN 'IMCI'
+        WHEN s.service IN ('MATERNITY') THEN 'MATERNITY'
+        WHEN s.service IN ('MENTAL HEALTH') THEN 'MENTAL HEALTH'
+        WHEN s.service IN ('NCDs') THEN 'NCDS MANAGEMENT'
+        WHEN s.service IN ('DENTISTRY') THEN 'DENTISTRY'
+        WHEN s.service IN ('TRANSFER') THEN 'TRANSFER'
+        WHEN s.service IN ('OPHTALMOLOGY') THEN 'OPHTALMOLOGY'
+        WHEN s.service IN ('ARV') THEN 'ARV'
+        WHEN s.service IN ('EMERGENCY') THEN 'EMERGENCY'
+        WHEN s.service IN ('PHYSIOTHERAPY') THEN 'PHYSIOTHERAPY'
+        WHEN s.service IN ('SURGERY') THEN 'SURGERY'
+        WHEN s.service IN ('ECHOGRAPHY') THEN 'IMAGING'
+        WHEN s.service IN ('RECEPTION') THEN 'RECEPTION'
         ELSE NULL
     END";
     }
+
 
 
     // Get service stats including lab metrics
@@ -90,17 +95,18 @@ class ServiceMetricsModel
             'Laboratory',
             'PHARMACY',
             'IMCI',
-            'Maternity',
+            'MATERNITY',
             'ANC',
-            'Family Planning',
-            'Mental Health',
-            'NCDs Management',
+            'FAMILY PLANNING',
+            'MENTAL HEALTH',
+            'NCDS MANAGEMENT',
             'IPD',
             'DENTISTRY',
             'TRANSFER',
             'OPHTALMOLOGY',
             'SALES INVOICES'
         ];
+
 
         // Initialize service stats with 0
         $serviceStats = [];
@@ -133,7 +139,18 @@ class ServiceMetricsModel
         $serviceStats['PHARMACY']['total_patients'] = (int)$pharmacy['total_range'];
         $serviceStats['PHARMACY']['total_patients_today'] = (int)$pharmacy['total_today'];
         $serviceStats['PHARMACY']['total_patients_range'] = (int)$pharmacy['total_range'];
-        // sales invoice metrics
+        // IPD metrics (independent metric)
+        $ipd = $this->getIPDMetrics($fromDate ?? $today, $toDate ?? $today, $today);
+
+        $serviceStats['IPD']['total_patients'] =
+            (int)$ipd['total_range'];
+
+        $serviceStats['IPD']['total_patients_today'] =
+            (int)$ipd['total_today'];
+
+        $serviceStats['IPD']['total_patients_range'] =
+            (int)$ipd['total_range'];
+
         // Sales invoices (independent metric)
         $sales = $this->getSalesInvoiceMetrics($fromDate ?? $today, $toDate ?? $today, $today);
 
@@ -163,12 +180,17 @@ class ServiceMetricsModel
     {
         $sql = "
         SELECT
-            COUNT(DISTINCT lr.client_id) AS total_range,
-            COUNT(DISTINCT CASE WHEN lr.date = :today THEN lr.client_id END) AS total_today
-        FROM lab_results lr
-        INNER JOIN patients p ON lr.client_id = p.patient_id
-        WHERE lr.date BETWEEN :from AND :to
-        ";
+    COUNT(DISTINCT o.client_id) AS total_range,
+    COUNT(DISTINCT CASE WHEN o.date = :today THEN o.client_id END) AS total_today
+FROM orders o
+LEFT JOIN patients p ON o.client_id = p.patient_id
+LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+LEFT JOIN insurances i ON ip.insu_id = i.id
+WHERE o.item NOT IN (288)
+  AND o.type = 'laboratoire'
+  AND o.quantity > 0
+  AND o.date BETWEEN :from AND :to
+    ";
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute([
@@ -191,11 +213,9 @@ class ServiceMetricsModel
         LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
         LEFT JOIN insurances i ON ip.insu_id = i.id
         WHERE o.item NOT IN (288)
-          AND o.done NOT IN (2)
           AND o.type = 'med'
           AND o.quantity > 0
-          AND o.date BETWEEN :from AND :to
-    ";
+          AND o.date BETWEEN :from AND :to";
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute([
@@ -206,6 +226,42 @@ class ServiceMetricsModel
 
         return $stmt->fetch() ?: ['total_range' => 0, 'total_today' => 0];
     }
+    // IPD metrics can be added similarly based on specific service IDs or other criteria
+    public function getIPDMetrics(string $fromDate, string $toDate, string $today): array
+    {
+        $sql = "
+    SELECT 
+        COUNT(DISTINCT h.client_id) AS total_range,
+        COUNT(DISTINCT CASE WHEN DATE(h.date) = :today THEN h.client_id END) AS total_today
+    FROM hospitals h
+    INNER JOIN clientts c 
+        ON c.client_id = h.client_id
+        AND DATE(c.date) = DATE(h.date)
+    INNER JOIN patients p 
+        ON p.patient_id = h.client_id
+    WHERE DATE(h.date) BETWEEN :from AND :to
+      AND EXISTS (
+            SELECT 1
+            FROM orders o
+            WHERE o.client_id = h.client_id
+              AND o.type = 'hospitalisation'
+              AND o.deleted = 0
+      )
+    ";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':from'  => $fromDate,
+            ':to'    => $toDate,
+            ':today' => $today
+        ]);
+
+        return $stmt->fetch() ?: [
+            'total_range' => 0,
+            'total_today' => 0
+        ];
+    }
+
     // sales invoice metrics can be added similarly
     public function getSalesInvoiceMetrics(string $fromDate, string $toDate, string $today): array
     {

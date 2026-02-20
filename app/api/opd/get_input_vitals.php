@@ -19,7 +19,7 @@ if (!$patient_id) {
 }
 
 // Define only the vitals we want
-$allowedVitals = [1, 2, 3, 27, 28, 29, 20, 11, 12, 30];
+$allowedVitals = [1, 2, 3, 27, 28, 29, 20, 11, 12, 30, 5];
 // bmi, height, weight, systolic, diastolic, oxygen, muac, pain, temp
 
 try {

@@ -139,7 +139,7 @@
 
     <!-- ANC Visits -->
     <div class="stat-card border-gray">
-        <div class="stat-title">ANC Visits</div>
+        <div class="stat-title">CPN Visits</div>
         <div class="stat-value" id="anc_visits">-</div>
         <div class="stat-today text-secondary">
             <span id="anc_visits_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
@@ -187,7 +187,7 @@
 
     <!-- IPD Visits -->
     <div class="stat-card border-blue">
-        <div class="stat-title">IPD Visits</div>
+        <div class="stat-title">Hospitalisation Visits</div>
         <div class="stat-value" id="ipd_visits">-</div>
         <div class="stat-today text-primary">
             <span id="ipd_visits_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
