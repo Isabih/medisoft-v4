@@ -286,7 +286,9 @@ document.addEventListener("DOMContentLoaded", function () {
         resultsDiv.innerHTML = "";
         return;
       }
-
+      if (insurance.value === "musa") {
+        insuranceNumber.value = identifierInput.value;
+      }
       fetch(
         base_url +
           `app/api/patients/patient_search_api.php?insurance=${insuranceSelect}&keyword=${keyword}`,
@@ -727,8 +729,10 @@ document.addEventListener("DOMContentLoaded", function () {
         setSelectByText("marital", d.maritalStatus);
 
         /* ---------- INSURANCE NUMBER ---------- */
-        document.getElementById("insuranceNumber").value =
-          identifierValue || "";
+        if (insurance.value !== "musa") {
+          document.getElementById("insuranceNumber").value =
+            identifierValue || "";
+        }
 
         statusBox.className = "alert alert-success";
         statusBox.textContent = "Citizen data loaded successfully";
