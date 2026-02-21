@@ -82,9 +82,7 @@ if (isset($_POST['client'])) {
                   <th>Temps de saisie</th>
                   <th>User</th>
               </thead>';
-
-        // ===============================
-        // API CALL ADDED (kept everything else)
+        // API  calling to get the history of the client
         // ===============================
         $apiUrl = "api/historic/historic.php?client_id=$id";
         $opts = ["http" => ["method" => "GET", "header" => "Accept: application/json\r\n"]];
@@ -94,10 +92,7 @@ if (isset($_POST['client'])) {
             $apiData = json_decode($apiResponse, true);
             // You can now use $apiData['data'] if you want
         }
-
-        // ===============================
-        // ORIGINAL MYSQL LOGIC (unchanged)
-        // ===============================
+       
         $ordersQuery = "SELECT orders.*, users.username 
                         FROM orders 
                         LEFT JOIN users ON orders.user = users.id 
