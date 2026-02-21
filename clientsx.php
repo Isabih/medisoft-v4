@@ -83,7 +83,21 @@ if (isset($_POST['client'])) {
                   <th>User</th>
               </thead>';
 
-        // Get all orders with username
+        // ===============================
+        // API CALL ADDED (kept everything else)
+        // ===============================
+        $apiUrl = "api/historic/historic.php?client_id=$id";
+        $opts = ["http" => ["method" => "GET", "header" => "Accept: application/json\r\n"]];
+        $context = stream_context_create($opts);
+        $apiResponse = @file_get_contents($apiUrl, false, $context);
+        if ($apiResponse !== FALSE) {
+            $apiData = json_decode($apiResponse, true);
+            // You can now use $apiData['data'] if you want
+        }
+
+        // ===============================
+        // ORIGINAL MYSQL LOGIC (unchanged)
+        // ===============================
         $ordersQuery = "SELECT orders.*, users.username 
                         FROM orders 
                         LEFT JOIN users ON orders.user = users.id 
