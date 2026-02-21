@@ -1,7 +1,6 @@
 <?php
 require_once __DIR__ . '/../../models/address/address_model.php';
 
-
 class AddressController {
 
     private $model;
@@ -12,72 +11,73 @@ class AddressController {
 
     // ================= FETCH =================
     public function getAddressByFosaId($fosaid) {
-
-        if (!is_numeric($fosaid)) {
+        // Validate FOSAID
+        if (!is_numeric($fosaid) || $fosaid <= 0) {
             return json_encode([
                 "status" => "error",
                 "message" => "Invalid FOSAID"
             ]);
         }
 
+        // Fetch from model
         $result = $this->model->fetchByFosaId((int)$fosaid);
 
-        if ($result) {
+        // Check if a record was found
+        if ($result === null) {
             return json_encode([
-                "status" => "success",
-                "data" => $result
+                "status" => "error",
+                "message" => "No record found"
             ]);
         }
 
+        // Return all columns
         return json_encode([
-            "status" => "error",
-            "message" => "No record found"
+            "status" => "success",
+            "data" => $result
         ]);
     }
 
     // ================= UPDATE =================
     public function updateAddress($data) {
-
-        // Required fields
-        if (!isset($data['fosaid'], $data['percentage'], $data['offline_status'])) {
+        // Ensure required fields are present
+        if (!isset($data['fosaid'], $data['percentage'], $data['offline'])) {
             return json_encode([
                 "status" => "error",
                 "message" => "All fields are required"
             ]);
         }
 
-        $fosaid = $data['fosaid'];
-        $percentage = $data['percentage'];
-        $offline_status = $data['offline_status'];
+        // Cast values to integers
+        $fosaid = (int)$data['fosaid'];
+        $percentage = (int)$data['percentage'];
+        $offline = (int)$data['offline'];
 
-        // Validation
-        if (!is_numeric($fosaid)) {
+        // Validate inputs
+        if ($fosaid <= 0) {
             return json_encode([
                 "status" => "error",
                 "message" => "Invalid FOSAID"
             ]);
         }
 
-        if (!is_numeric($percentage) || $percentage < 0 || $percentage > 100) {
+        if ($percentage < 0 || $percentage > 100) {
             return json_encode([
                 "status" => "error",
                 "message" => "Percentage must be between 0 and 100"
             ]);
         }
 
-        if (!in_array($offline_status, [0, 1], true)) {
+        if (!in_array($offline, [0, 1], true)) {
             return json_encode([
                 "status" => "error",
-                "message" => "Offline status must be 0 or 1"
+                "message" => "Offline must be 0 or 1"
             ]);
         }
 
-        $updated = $this->model->updateByFosaId(
-            (int)$fosaid,
-            (int)$percentage,
-            (int)$offline_status
-        );
+        // Update via model
+        $updated = $this->model->updateByFosaId($fosaid, $percentage, $offline);
 
+        // Return response
         if ($updated) {
             return json_encode([
                 "status" => "success",

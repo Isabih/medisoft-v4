@@ -1,21 +1,10 @@
 <?php
 
+// JSON response headers
 header("Content-Type: application/json");
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: GET, POST");
-header("X-Content-Type-Options: nosniff");
-header("X-Frame-Options: DENY");
 
-// Hide errors in production
-ini_set('display_errors', 0);
-error_reporting(E_ALL);
-
-
-$headers = getallheaders();
-
-
+// Include your controller
 require_once __DIR__ . '/../../controllers/address/address_controller.php';
-
 
 $controller = new AddressController();
 $method = $_SERVER['REQUEST_METHOD'];
@@ -23,7 +12,7 @@ $method = $_SERVER['REQUEST_METHOD'];
 try {
 
     if ($method === 'GET') {
-
+        // GET request must include fosaid
         if (isset($_GET['fosaid'])) {
             echo $controller->getAddressByFosaId($_GET['fosaid']);
         } else {
@@ -34,10 +23,10 @@ try {
         }
 
     } elseif ($method === 'POST') {
-
+        // Read JSON body
         $data = json_decode(file_get_contents("php://input"), true);
 
-        if (!$data) {
+        if (!$data || !is_array($data)) {
             echo json_encode([
                 "status" => "error",
                 "message" => "Invalid JSON input"
@@ -55,9 +44,8 @@ try {
     }
 
 } catch (Exception $e) {
-
     echo json_encode([
         "status" => "error",
-        "message" => "Server error"
+        "message" => "Server error: " . $e->getMessage()
     ]);
 }
