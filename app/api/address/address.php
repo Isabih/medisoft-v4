@@ -3,7 +3,6 @@
 header("Content-Type: application/json");
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: GET, POST");
-header("Access-Control-Allow-Headers: Content-Type, API-KEY");
 header("X-Content-Type-Options: nosniff");
 header("X-Frame-Options: DENY");
 
@@ -14,13 +13,6 @@ error_reporting(E_ALL);
 
 $headers = getallheaders();
 
-if (!isset($headers['API-KEY']) || $headers['API-KEY'] !== "your_secret_key") {
-    echo json_encode([
-        "status" => "error",
-        "message" => "Unauthorized access"
-    ]);
-    exit;
-}
 
 require_once __DIR__ . '/../../controllers/address/address_controller.php';
 
