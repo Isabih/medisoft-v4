@@ -505,18 +505,18 @@ elseif ($services == 2) {
         const routes = {
             1: "../opd/opd-adult.php",
             2: "../cpn/cpn.php",
-            3: "../cpn/cpn.php",
-            4: "../cpn/cpn.php",
-            5: "../cpn/cpn.php",
-            6: "../cpn/cpn.php",
-            7: "../cpn/cpn.php",
-            8: "../cpn/cpn.php",
-            9: "../cpn/cpn.php",
+            3: "../opd/opd-adult.php",
+            4: "../consultation/consultation.php",
+            5: "../consultation/consultation.php",
+            6: "../consultation/consultation.php",
+            7: "../pcmi/pcmi.php",
+            8: "../consultation/consultation.php",
+            9: "../opd/opd-adult.php",
             10: "../ncds/ncds.php",
-            11: "../cpn/cpn.php",
-            13: "../cpn/cpn.php",
-            14: "../cpn/cpn.php",
-            15: "../cpn/cpn.php"
+            11: "../opd/opd-adult.php",
+            13: "../opd/opd-adult.php",
+            14: "../consultation/consultation.php",
+            15: "../opd/opd-adult.php"
         };
 
         return routes[serviceId] || "../cpn/cpn.php";
@@ -527,18 +527,18 @@ elseif ($services == 2) {
         const names = {
             1: "OPD Adult Consultation",
             2: "CPN Consultation",
-            3: "CPN Consultation",
-            4: "CPN Consultation",
-            5: "CPN Consultation",
-            6: "CPN Consultation",
-            7: "CPN Consultation",
-            8: "CPN Consultation",
-            9: "CPN Consultation",
+            3: "OPHTALMOLOGY Consultation",
+            4: "PF Consultation",
+            5: "MATERNITY Consultation",
+            6: "ARV Consultation",
+            7: "PCIME KIDS Consultation",
+            8: "SURGERY Consultation",
+            9: "DENTISTRY Consultation",
             10: "NCD Consultation",
-            11: "CPN Consultation",
-            13: "CPN Consultation",
-            14: "CPN Consultation",
-            15: "CPN Consultation"
+            11: "MENTAL HEALTH Consultation",
+            13: "EMERGENCY Consultation",
+            14: "ECHOGRAPHY Consultation",
+            15: "PHYSIOTHERAPY Consultation"
         };
 
         return names[serviceId] || "Consultation";

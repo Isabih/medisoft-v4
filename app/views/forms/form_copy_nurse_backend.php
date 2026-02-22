@@ -24,8 +24,13 @@ $data = json_decode($response, true);
 if (!$data || $data['status'] !== 'success') {
 	echo "<script>alert('You didn't give him any order or diagnostic.');</script>";
 }
-
-$order = $data['order'];
+// if no order found 
+if (!$data['order']) {
+	echo "<script>alert('You didn't give him any order or diagnostic.');</script>";
+}else{
+	$order = $data['order'];
+	
+}
 $patient = $data['patient'];
 
 /* ----------------------------
