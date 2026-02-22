@@ -22,6 +22,12 @@ class ConsultController
     echo json_encode($acts);
   }
 
+  public function searchRapidExams($type, $insu, $query = '')
+  {
+    $acts = $this->consultModel->getRapidExams($type, $insu, $query);
+    echo json_encode($acts);
+  }
+
   public function searchActsNoInsured($insu, $query = '')
   {
     $acts = $this->consultModel->getActsNoInsured($insu, $query);
@@ -45,9 +51,9 @@ class ConsultController
     echo json_encode($drugs);
   }
 
-  public function searchConsummables($query = '')
+  public function searchConsummables($query, $insu)
   {
-    $consum = $this->consultModel->getConsummables($query);
+    $consum = $this->consultModel->getConsummables($query, $insu);
     echo json_encode($consum);
   }
 
@@ -56,6 +62,4 @@ class ConsultController
     $consum = $this->consultModel->getConsummablesNoMed($query);
     echo json_encode($consum);
   }
-
-
 }

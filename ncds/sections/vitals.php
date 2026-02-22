@@ -1,4 +1,3 @@
-
 <?php
 
 //alert 
@@ -8,14 +7,14 @@ $date = $_GET['date'] ?? date('Y-m-d');
 if (!$clientId || !$date) {
 	return;
 }
-
+  
 error_log("client_id: $clientId, date: $date");
 
-$apiUrl = BASE_URL . "app/api/vitals.php?client_id=$clientId&date=$date";
+$apiUrl = BASE_URL . "../app/api/vitals.php?client_id=$clientId&date=$date";
 $month = date('m', strtotime($date));
 $year = date('Y', strtotime($date));
-$pressureApiUrl = BASE_URL . "app/api/pressure.php?client_id=$clientId&year=$year";
-$tttApiUrl = BASE_URL . "app/api/ttt.php?client_id=$clientId&mois=$mois";
+$pressureApiUrl = BASE_URL . "../app/api/pressure.php?client_id=$clientId&year=$year";
+$tttApiUrl = BASE_URL . "../app/api/ttt.php?client_id=$clientId&mois=$mois";
 
 $tttData = [];
 
@@ -153,19 +152,7 @@ if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
 
 		$vitaelId = $row['vitael_id'];
 		$vitaelKey = $row['vitael'];
-		
 
-		// if ($vitaelId == 10) {
-		// 	// Map conditions for vitael_id == 10
-		// 	$conditionMap = [
-		// 		1 => 'Asthma',
-		// 		2 => 'Diabetes',
-		// 		3 => 'Heart Failure',
-		// 		4 => 'Hypertension'
-		// 	];
-		// 	$value = $row['value'] ?? null;
-		// 	$vitals[$vitaelKey] = isset($conditionMap[$value]) ? $conditionMap[$value] : $value;
-		// } 
 		if ($vitaelId == 17) {
 			// Existing severity mapping for vitael_id == 17
 			$severityMap = [
@@ -182,11 +169,12 @@ if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
 		}
 	}
 }
+
 // Process pressure
 // Get monthly pressure directly from API result
 $monthlyPressure = $dataDecoded['monthly_pressure'] ?? array_fill(0, 37, []);
 if (!is_array($monthlyPressure)) {
-    $monthlyPressure = array_fill(0, 37, []);
+	$monthlyPressure = array_fill(0, 37, []);
 }
 
 
@@ -200,11 +188,6 @@ $labResults = [];
 if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results'])) {
 	foreach ($dataDecoded['lab_results'] as $lab) {
 		$examId = (int)$lab['vitael_id'];
-
-		// Skip if not within window
-		// if (isset($lab['within_window']) && !$lab['within_window']) {
-		// 	continue;
-		// }
 
 		// Skip if mois not set
 		if (!isset($lab['mois'])) {
@@ -240,40 +223,35 @@ $flatLabResults = [];
 $monthlyLabResults = array_fill(0, 37, []);  // Ensure all months are initialized
 
 if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results'])) {
-    error_log("Lab results count: " . count($dataDecoded['lab_results']));
+	error_log("Lab results count: " . count($dataDecoded['lab_results']));
 
-    foreach ($dataDecoded['lab_results'] as $index => $monthLabs) {
-        if (!is_array($monthLabs)) continue;
+	foreach ($dataDecoded['lab_results'] as $index => $monthLabs) {
+		if (!is_array($monthLabs)) continue;
 
-        foreach ($monthLabs as $key => $result) {
-            $mois = $index;
+		foreach ($monthLabs as $key => $result) {
+			$mois = $index;
 
-            if ($mois < 0 || $mois > 36) {
-                error_log("⚠️ Invalid mois index $mois");
-                continue;
-            }
+			if ($mois < 0 || $mois > 36) {
+				error_log("⚠️ Invalid mois index $mois");
+				continue;
+			}
 
-            // Because the data already comes in decoded format from the API, keys may be stringified
-            $examKey = (string)$key;
-            $value = $result;
+			// Because the data already comes in decoded format from the API, keys may be stringified
+			$examKey = (string)$key;
+			$value = $result;
 
-            // ✅ Store into monthlyLabResults
-            if (!isset($monthlyLabResults[$mois])) {
-                $monthlyLabResults[$mois] = [];
-            }
-            $monthlyLabResults[$mois][$examKey] = $value;
+			// ✅ Store into monthlyLabResults
+			if (!isset($monthlyLabResults[$mois])) {
+				$monthlyLabResults[$mois] = [];
+			}
+			$monthlyLabResults[$mois][$examKey] = $value;
 
-            // ✅ Also update flatLabResults only once per key (for most recent/month priority)
-            if (!isset($flatLabResults[$examKey])) {
-                $flatLabResults[$examKey] = $value;
-            }
-        }
-    }
+			// ✅ Also update flatLabResults only once per key (for most recent/month priority)
+			if (!isset($flatLabResults[$examKey])) {
+				$flatLabResults[$examKey] = $value;
+			}
+		}
+	}
 } else {
-    error_log("Lab results missing or not array.");
+	error_log("Lab results missing or not array.");
 }
-
-
-
-
-

@@ -1,6 +1,10 @@
 <?php
 session_start();
 // $service = $_GET['service'];
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
 ?>
 <!DOCTYPE html
 	PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
@@ -12,70 +16,13 @@ session_start();
 	<link href="dist/css/style.min.css" rel="stylesheet">
 	<script type="text/javascript" src="highslide/highslide-with-html.js"></script>
 	<link rel="stylesheet" type="text/css" href="highslide/highslide.css" />
+	<link rel="stylesheet" href="css/forms.css">
 	<script type="text/javascript">
 		hs.graphicsDir = 'highslide/graphics    /';
 		hs.outlineType = 'rounded-    white';
 		hs.wrapperClassName = 'draggable-header';
 	</script>
-	<style>
-		@page {
-			size: 25cm 31.7cm;
-			margin: 25mm 35mm 25mm 35mm;
-		}
 
-		body {
-			font-family: verdana, sans-serif;
-			font-size: 10px;
-			color: #000;
-
-		}
-
-		p {
-			font-size: 1.5em;
-		}
-
-		.dropdown {
-			position: absolute;
-			display: inline-block;
-			z-index: 1;
-			top: 350px;
-			left: -150px;
-		}
-
-		.dropdown-content {
-			position: absolute;
-			display: block;
-			background-color: #f1f1f1;
-			font-size: 16px;
-			min-width: 140px;
-			box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
-			z-index: 1;
-			border-radius: 0px 10% 10% 0%;
-			top: 350px;
-			position: fixed;
-		}
-
-		.dropdown-content a {
-			color: black;
-			padding: 12px 16px;
-			text-decoration: none;
-			display: block;
-		}
-
-		.dropdown-content a:hover {
-			background-color: #ddd;
-			border-radius: 30%;
-		}
-
-		.dropdown:hover .dropdown-content {
-			display: block;
-			left: 0px;
-		}
-
-		.dropdown:hover .dropbtn {
-			background-color: #3e8e41;
-		}
-	</style>
 	<?php
 	include(__DIR__ . '/link.php');
 	// session_start();
@@ -165,7 +112,7 @@ session_start();
 				<th></th>
 				<th></th>
 				<th colspan="6" width="549">HEALTH CARE INVOICE/FACTURE POUR SOINS DE SANTE
-					Nº<?php echo '<u><b style="color:#07B029; font-size:34px">&nbsp;' . $rssb_vn . '</b></u><i><font color="blue">&nbsp;&nbsp;CODE:' . $id . '</font></i><br>'; ?>
+					Nº<?php echo '<u><b style="color:#07B029; font-size:22px">&nbsp;' . $rssb_vn . '</b></u><i><font color="blue">&nbsp;&nbsp;CODE:' . $id . '</font></i><br>'; ?>
 				</th>
 			</tr>
 		</table>
@@ -375,10 +322,10 @@ session_start();
 							<th colspan="7" style="width:40%;">
 								&nbsp;&nbsp;&nbsp;Telephone number/Numéro de
 								téléphone:<?php if ($tel !== '') {
-									echo '&nbsp;<u><b>' . $tel . '</b></u>';
-								} else {
-									echo '________________';
-								} ?>
+														echo '&nbsp;<u><b>' . $tel . '</b></u>';
+													} else {
+														echo '________________';
+													} ?>
 							</th>
 						</tr>
 						<tr>
@@ -641,13 +588,13 @@ session_start();
 		while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
 			$cnt = $row['cnt'];
 			if ($cnt >= 20 && $cnt <= 23) {
-				echo '<center><div style="background-color:#FFF;position:inherit;width:95%;height:537px;border:1px solid #000;margin-left:-5px;font-size:8.5px;">';
+				echo '<center><div style="background-color:#FFF;position:inherit;width:95%;height:437px;border:1px solid #000;margin-left:-5px;font-size:8.5px;">';
 			} elseif ($cnt >= 24 && $cnt <= 28) {
-				echo '<center><div style="background-color:#FFF;position:inherit;width:95%;height:537px;border:1px solid #000;margin-left:-5px;font-size:7.5px;">';
+				echo '<center><div style="background-color:#FFF;position:inherit;width:95%;height:437px;border:1px solid #000;margin-left:-5px;font-size:7.5px;">';
 			} elseif ($cnt >= 29) {
-				echo '<center><div style="background-color:#FFF;position:inherit;width:95%;height:537px;border:1px solid #000;margin-left:-5px;font-size:7px;">';
+				echo '<center><div style="background-color:#FFF;position:inherit;width:95%;height:437px;border:1px solid #000;margin-left:-5px;font-size:7px;">';
 			} else {
-				echo '<center><div style="background-color:#FFF;position:inherit;width:95%;height:537px;border:1px solid #000;margin-left:-5px;">';
+				echo '<center><div style="background-color:#FFF;position:inherit;width:95%;height:437px;border:1px solid #000;margin-left:-5px;">';
 			}
 		}
 		?>
@@ -766,7 +713,7 @@ session_start();
 								}
 							}
 							echo '<div style=" border-top:1px solid #000;">' . $cons . 'Frw</div>'
-								?>
+							?>
 						</b></center>
 				</th>
 			</tr>
@@ -894,7 +841,7 @@ session_start();
 									else {
 										$lab_not += $row['unityp'];
 									} //calculation for not insured services 
-							
+
 									$retval1s = mysqli_query($link, "SELECT count(pos_neg_result) AS cn FROM lab_results WHERE exam_id='$ite' AND client_id='$id' AND date='$date'");
 									if (!$retval1s) {
 										die('Could not get data: ' . mysqli_error($link));
@@ -947,7 +894,15 @@ session_start();
 				<th>Hospitalization/Hospitalisation <br> From/Du
 					<?php
 					if (!empty($id)) {
-						$products = "SELECT entry_date FROM hospitals WHERE client_id=$id AND date='$date'  /*AND deleted = 0*/";
+						$products = "SELECT h.entry_date
+							FROM hospitals h
+							INNER JOIN orders o ON h.order_id = o.order_id
+							WHERE h.client_id = $id
+							AND h.date = '$date'
+							AND o.deleted = 0
+							/* AND h.deleted = 0 */ 
+						";
+
 						$retval = mysqli_query($link, $products);
 						if (!$retval) {
 							die('Could not get data: ' . mysqli_error($link));
@@ -964,7 +919,15 @@ session_start();
 					<br> To/Au
 					<?php
 					if (!empty($id)) {
-						$products = "SELECT exit_date FROM hospitals WHERE client_id=$id AND date='$date'  /*AND deleted = 0*/";
+						$products = "  SELECT h.exit_date
+						FROM hospitals h
+						INNER JOIN orders o ON h.order_id = o.order_id
+						WHERE h.client_id = $id
+						AND h.date = '$date'
+						AND o.deleted = 0
+						/* AND h.deleted = 0 */ 
+					";
+
 						$retval = mysqli_query($link, $products);
 						if (!$retval) {
 							die('Could not get data: ' . mysqli_error($link));
@@ -988,7 +951,7 @@ session_start();
 					$total3 = 0;
 					if (!empty($id)):
 						// use join to get the act name from acts table and hospitals table
-						$products = "SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id JOIN hospitals h ON o.client_id=h.client_id WHERE o.client_id=$id AND o.type='hospitalisation' AND o.date='$date' AND o.deleted = 0  ";
+						$products = "SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id JOIN hospitals h ON o.client_id=h.client_id WHERE o.client_id=$id AND o.type='hospitalisation' AND h.order_id = o.order_id AND o.date='$date' AND o.deleted = 0  ";
 						$retval = mysqli_query($link, $products);
 						if (!$retval) {
 							die('Could not get data: ' . mysqli_error($link));
@@ -1013,7 +976,7 @@ session_start();
 							<?php
 							if (!empty($id)) {
 								// use join to get the act name from acts table and hospitals table
-								$products = "SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id JOIN hospitals h ON o.client_id=h.client_id WHERE o.client_id=$id AND o.type='hospitalisation' AND o.date='$date' AND o.deleted = 0 ";
+								$products = "SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id JOIN hospitals h ON o.client_id=h.client_id WHERE o.client_id=$id AND o.type='hospitalisation' AND h.order_id = o.order_id AND o.date='$date' AND o.deleted = 0 ";
 								$retval = mysqli_query($link, $products);
 								if (!$retval) {
 									die('Could not get data: ' . mysqli_error($link));
@@ -1039,7 +1002,7 @@ session_start();
 							if (!empty($id)) {
 
 								// use join to get the act name from acts table and hospitals table
-								$products = "SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id JOIN hospitals h ON o.client_id=h.client_id WHERE o.client_id=$id AND o.type='hospitalisation' AND o.date='$date' AND o.deleted = 0 ";
+								$products = "SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id JOIN hospitals h ON o.client_id=h.client_id WHERE o.client_id=$id AND o.type='hospitalisation' AND h.order_id = o.order_id AND o.date='$date' AND o.deleted = 0 ";
 								$retval = mysqli_query($link, $products);
 								if (!$retval) {
 									die('Could not get data: ' . mysqli_error($link));
@@ -1064,7 +1027,7 @@ session_start();
 							<?php
 							if (!empty($id)) {
 								// use join to get the act name from acts table and hospitals table
-								$products = "SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id JOIN hospitals h ON o.client_id=h.client_id WHERE o.client_id=$id AND o.type='hospitalisation' AND o.date='$date' AND o.deleted = 0 ";
+								$products = "SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id JOIN hospitals h ON o.client_id=h.client_id WHERE o.client_id=$id AND o.type='hospitalisation' AND h.order_id = o.order_id  AND o.date='$date' AND o.deleted = 0 ";
 
 								$retval = mysqli_query($link, $products);
 								if (!$retval) {
@@ -1459,7 +1422,7 @@ session_start();
 				<th>
 					<?php
 					if (!empty($id)) {
-						$products = "SELECT ref FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> '' AND deleted = 0";
+						$products = "SELECT reference_hospital.name AS hospitals,reference_reasons.name AS reason FROM diag_client,reference_hospital,reference_reasons WHERE diag_client.client_id=$id AND diag_client.date='$date' AND diag_client.ref=reference_hospital.id AND diag_client.reference_reason=reference_reasons.id AND ref <> '' AND ref <> 'none' AND diag_client.deleted=0";
 						$retval = mysqli_query($link, $products);
 
 						if (!$retval) {
@@ -1468,9 +1431,9 @@ session_start();
 
 						$found = false;
 						while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-							if (strtolower(trim($row['ref'])) !== 'none') {
+							if (strtolower(trim($row['reason'])) !== 'none') {
 								$found = true;
-								echo '<i>&nbsp;- ' . $row['ref'] . '</i><br>';
+								echo '<i>&nbsp;- ' . $row['hospital'] . ' - ' . $row['reason'] . '</i><br>';
 							}
 						}
 						if (!$found) {
@@ -1568,98 +1531,133 @@ session_start();
 		<col width="132" />
 		<col width="95" />
 		<tr>
-			<th colspan="6" width="381">Beneficiary name & signature/Nom et signature du bénéficiaire:
-				<u><b><?php echo strtoupper($beneficiary); ?></b></u>
-				<?php
-				$sig = "SELECT * FROM signatures WHERE client_id=$id AND date='$date' ";
+			<th colspan="6" width="381" style="padding:6px;">
 
-				$retval = mysqli_query($link, $sig);
-				if (!$retval) {
-					die('Could not get data: ' . mysqli_error($link));
-				}
-				if (mysqli_num_rows($retval) > 0) {
-					echo '&nbsp;&nbsp;<font color="blue" style="display:block;" id="sign">Signed</font>';
-				} else {
-					echo '&nbsp;&nbsp;<font color="red" style="display:block;" id="nosign">No Signature</font>';
-				}
+				<!-- FLEX CONTAINER -->
+				<div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
 
-				while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-					$sign = $row['signature'];
-					echo '<img style="width:100px;height:40px;border:0px solid #f00;display:none;" id="signature" src="' . $sign . '"/>';
-				}
-				?>
-			</th><br>
+					<!-- LEFT SIDE: NAME + SIGNED/NO SIGN -->
+					<div>
+						Beneficiary name & signature / Nom et signature du bénéficiaire:
+						<u><b><?php echo strtoupper($beneficiary); ?></b></u>
+
+						<?php
+						$sig = "SELECT * FROM signatures WHERE client_id = $id AND date = '$date'";
+						$retval = mysqli_query($link, $sig);
+
+						if (!$retval) {
+							die('Could not get data: ' . mysqli_error($link));
+						}
+
+						if (mysqli_num_rows($retval) > 0) {
+							echo '&nbsp;&nbsp;<font color="blue" id="sign">Signed</font>';
+						} else {
+							echo '&nbsp;&nbsp;<font color="red" id="nosign">No Signature</font>';
+						}
+						?>
+					</div>
+
+					<!-- RIGHT SIDE: SIGNATURE IMAGE -->
+					<div>
+						<?php
+						while ($row = mysqli_fetch_assoc($retval)) {
+							$sign = $row['signature'];
+							echo '<img style="width:120px; height:45px; border:0px solid #ccc;" 
+                          src="' . $sign . '" />';
+						}
+						?>
+					</div>
+
+				</div>
+
+			</th>
 		</tr>
+
 		<tr>
 			<?php
-			$query = "SELECT DISTINCT user FROM `diag_client` WHERE client_id = ? AND date = ? AND deleted=0";
+			// 1) Fetch all nurse fullnames from diag_client
+			$query = "SELECT DISTINCT u.fullname 
+          FROM diag_client dc
+          INNER JOIN users u ON dc.user = u.id
+          WHERE dc.client_id = ?
+          AND dc.date = ?
+          AND dc.deleted = 0";
 
 			$stmt = mysqli_prepare($link, $query);
-
 			if ($stmt === false) {
 				die('Prepare failed: ' . mysqli_error($link));
 			}
-
 			mysqli_stmt_bind_param($stmt, 'is', $client_id, $date);
-
 			mysqli_stmt_execute($stmt);
-
 			$result = mysqli_stmt_get_result($stmt);
-
 			if ($result === false) {
 				die('Could not get data: ' . mysqli_error($link));
 			}
-
 			$nurse_names = [];
-			while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
-				$nurse_names[] = $row['user'];
+			while ($row = mysqli_fetch_assoc($result)) {
+				echo$nurse_names[] = $row['fullname'];  // fullname stored here
+
 			}
 
 			mysqli_stmt_close($stmt);
+
+			// Display all nurses
+			$treated_by_text = !empty($nurse_names)
+				? strtoupper(implode(', ', array_unique($nurse_names)))
+				: 'N/A';
+
+			// Choose ONE nurse for signature (last nurse)
+			$chosen_nurse = end($nurse_names);
 			?>
+
 			<th colspan="3" width="449">
 				Treated By:
-				<?php if (!empty($nurse_names)): ?>
-					<u><b> <?php echo strtoupper(implode(', ', array_unique($nurse_names))); ?></b></u>
-				<?php else: ?>
-					<u><b>N/A</b></u>
-				<?php endif; ?>
+				<u><b><?php echo '' .$treated_by_text; 
+							?></b></u>
 			</th>
 
 			<?php
+			// 2) Fetch chosen nurse's signature using FULLNAME (string)
+			if ($chosen_nurse) {
 
-			if ($stmt = $link->prepare("SELECT fullname, signature FROM users WHERE id = ?")) {
-				$stmt->bind_param("i", $nurse_id);
-				$stmt->execute();
-				$stmt->bind_result($nurse, $signature);
-				if ($stmt->fetch()) {
-					$nurse = strtoupper($nurse);
-					$z = explode('=', $signature);
-					$y = $z[1] ?? '';
-					$w = explode('&', $y);
-					$imageSrc = $w[0] ?? '';
+				if ($stmt = $link->prepare("SELECT fullname, signature FROM users WHERE fullname = ?")) {
+
+					$stmt->bind_param("s", $chosen_nurse);  // fullname is STRING
+					$stmt->execute();
+					$stmt->bind_result($nurse, $signature);
+
+					if ($stmt->fetch()) {
+						$nurse = strtoupper($nurse);
+
+						// Extract image URL safely
+						preg_match('/=(.*?)(&|$)/', $signature, $matches);
+						$imageSrc = $matches[1] ?? '';
+					} else {
+						$nurse = 'Unknown';
+						$imageSrc = '';
+					}
+
+					$stmt->close();
 				} else {
-					$nurse = 'Unknown';
-					$imageSrc = '';
+					die('Error preparing statement: ' . $link->error);
 				}
-				$stmt->close();
 			} else {
-				die('Error preparing statement: ' . $link->error);
+				$imageSrc = '';
 			}
-
 			?>
 
 			<th colspan="3" width="449">
-				<!-- Nurse name: <u><b><?php echo htmlspecialchars($nurse); ?></b></u> -->
 				<?php if ($imageSrc): ?>
 					<img style="width:120px; height:49px;border:0px solid #f00;"
 						src="<?php echo htmlspecialchars($imageSrc); ?>" />
-
 				<?php endif; ?>
 			</th>
-			<th colspan="7" width="849">
-				Approval of CBHI Verification agent/Approbation du Vérificateur CBHI<br />CBHI stamp/Cachet
-			</th>
+
+		</tr>
+
+		<th colspan="7" width="849">
+			Approval of CBHI Verification agent/Approbation du Vérificateur CBHI<br />CBHI stamp/Cachet
+		</th>
 		</tr>
 		<tr>
 			<th colspan="3">Health facility stamp/Cachet du CS/PS</th>

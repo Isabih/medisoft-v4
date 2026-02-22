@@ -150,6 +150,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
               $mois
             );
 
+
             if ($stmt2->execute()) {
               echo "ncds insert successful with mois = $mois.<br>";
             } else {

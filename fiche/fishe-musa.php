@@ -95,7 +95,7 @@
         <th>
           <?php
           if (!empty($id)) {
-            echo '&nbsp;RSSB Nº<u><b style="color:salmon;font-size:15px;">&nbsp;' . $vrssb . '</b></u>';
+            echo '&nbsp;RSSB Nº<u><b style="color:salmon;font-size:10px;">&nbsp;' . $vrssb . '</b></u>';
           }
           ?>
         </th>

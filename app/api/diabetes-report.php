@@ -41,7 +41,7 @@ try {
     MAX(CASE WHEN lr.exam_id IN (181,151,183) THEN lr.comment END) AS hba1c_comment,
 
     -- Glycemia and method
-    MAX(CASE WHEN lr.exam_id = 60 THEN lr.comment END) AS glycemia,
+    MAX(CASE WHEN lr.exam_id = 143 THEN lr.comment END) AS glycemia,
     MAX(CASE WHEN lr.exam_id IN (139,143) THEN lr.comment END) AS glucose_test_method
 
 FROM patients p
@@ -64,7 +64,6 @@ GROUP BY p.patient_id, p.beneficiary, n.date_erollement, u.fullname
 ORDER BY n.date_erollement ASC
 
 ";
-
 
     $stmt = $db->prepare($sql);
     $stmt->execute([

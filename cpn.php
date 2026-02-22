@@ -82,7 +82,7 @@ include 'php/fun-opd.php';
                         </label>
                     </div>
                     <div class="row m-2 d-flex justify-content-between align-items-center rounded">
-                        <?php include './plaintes.php' ?>
+                        <?php if(!empty($client)){include __DIR__ . '/./plaintes.php';}else echo ""; ?>
                         <div class="col-md-5 p-2 rounded text-center">
                             <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
                         </div>
@@ -116,7 +116,7 @@ include 'php/fun-opd.php';
                                 (RHIE)</button>
                             <button class="btn btn-outline-dark position-relative m-2" onclick="openPopupNCDs()">NCDs
                                 Follow Up</button>
-                            <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
+                            <a href="../app/views/forms/form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
                                 class="btn btn-secondary position-relative m-2">
                                 Fiche MUSA
                             </a>

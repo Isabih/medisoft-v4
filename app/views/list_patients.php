@@ -1,12 +1,12 @@
 <!-- Live Search -->
-<!-- <div class="row mb-3"> -->
+<div class="row mb-3">
 <div class="col-md-5">
   <input type="text" id="searchInput" class="form-control border border-info mb-2" placeholder="Search by NIDA, UPID, or Name...">
 </div>
 <div class="col-md-3">
   <input type="text" id="searchInputCode" class="form-control border border-info mb-2" placeholder="Search by CODE...">
 </div>
-<!-- </div> -->
+</div>
 
 <!-- Patient Table -->
 <div class="table-responsive">
@@ -36,28 +36,28 @@
       <th>Insurance</th>
       <th>Date</th>
       <th>Service</th>
-      <th>Actions</th>
+      <th>Action</th>
     </tr>
   </thead>
 
-  <tbody id="patientsTableBody">
-    <!-- Your rows here -->
-  </tbody>
-</table>
+    <tbody id="patientsTableBody">
+      <!-- Your rows here -->
+    </tbody>
+  </table>
 
 </div>
 <script>
-function filterTable(colIndex) {
-  const input = document.querySelectorAll("thead input")[colIndex];
-  const filter = input.value.toLowerCase();
-  const rows = document.querySelectorAll("#patientsTableBody tr");
+  function filterTable(colIndex) {
+    const input = document.querySelectorAll("thead input")[colIndex];
+    const filter = input.value.toLowerCase();
+    const rows = document.querySelectorAll("#patientsTableBody tr");
 
-  rows.forEach(row => {
-    const cell = row.cells[colIndex];
-    if (cell) {
-      const text = cell.textContent.toLowerCase();
-      row.style.display = text.includes(filter) ? "" : "none";
-    }
-  });
-}
+    rows.forEach(row => {
+      const cell = row.cells[colIndex];
+      if (cell) {
+        const text = cell.textContent.toLowerCase();
+        row.style.display = text.includes(filter) ? "" : "none";
+      }
+    });
+  }
 </script>

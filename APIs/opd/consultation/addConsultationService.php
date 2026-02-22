@@ -65,7 +65,7 @@ $type = $rowp['type'];
 // Determine the price based on insurance type
 switch ($insu) {
     case 'MUSA':
-    case 'Save the Children':
+    case 'ALIGHT/UNHCR':
         $tarif = $ta;
         break;
     case 'MMI':

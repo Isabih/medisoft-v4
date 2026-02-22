@@ -47,7 +47,7 @@ switch ($insu1) {
   case "MIS.UR":
     $insu = 12;
     break;
-  case "Save the Children":
+  case "ALIGHT/UNHCR":
     $insu = 13;
     break;
   case "UBF":

@@ -1,0 +1,930 @@
+// app/views/js/registration.js
+
+document.addEventListener("DOMContentLoaded", function () {
+  const documentType = document.getElementById("documentType");
+  const insurance = document.getElementById("insurance");
+  const nida = document.getElementById("nida");
+  const cbhi_nida = document.getElementById("cbhi_nida");
+  const upid = document.getElementById("upid");
+  const controlled = document.querySelectorAll(".controlled");
+  const familyName = document.getElementById("familyName");
+  const givenName = document.getElementById("givenName");
+  const beneficiary = document.getElementById("beneficiary");
+  const chefHouseholdName = document.getElementById("chefHouseholdName");
+  const insuranceNumber = document.getElementById("insuranceNumber");
+  const form = document.getElementById("patientForm");
+  const saveBtn = document.getElementById("savePatient");
+  const identifierWrapper = document.getElementById("identifierWrapper");
+  const identifierInput = document.getElementById("identifier");
+  const schemeInput = document.getElementById("scheme");
+  const membersWrapper = document.getElementById("membersWrapper");
+  const membersSelect = document.getElementById("members");
+  const statusBox = document.getElementById("statusBox");
+  const resultsDiv = document.getElementById("results");
+  const fosaInput = document.getElementById("fosa");
+  let debounceTimer = null;
+  /* =============================
+      RESET IDENTITY FIELDS
+  ============================== */
+  function resetIdentityFields() {
+    nida.value = "";
+    upid.value = "";
+    nida.disabled = true;
+    upid.disabled = true;
+  }
+
+  /* ================= BENEFICIARY AUTO-FILL ================= */
+  function updateBeneficiary() {
+    beneficiary.value = (givenName.value + " " + familyName.value).trim();
+  }
+  familyName.addEventListener("input", updateBeneficiary);
+  givenName.addEventListener("input", updateBeneficiary);
+  /* ================= DOCUMENT TYPE CHANGE ================= */
+  documentType.addEventListener("change", () => {
+    resetIdentityFields(); // always reset first
+
+    if (documentType.value === "NID") {
+      // 🔥 Remove TEMPID everywhere
+      nida.value = "";
+      upid.value = "";
+      cbhi_nida.value = "";
+
+      nida.disabled = false;
+      upid.disabled = true;
+
+      nida.focus();
+      return;
+    }
+
+    if (documentType.value === "UPI") {
+      upid.disabled = false;
+      upid.focus();
+      return;
+    }
+
+    if (documentType.value === "TEMPID") {
+      nida.disabled = false;
+      upid.disabled = false;
+
+      const fosaValue = fosaInput ? fosaInput.value : "0000";
+      const YYMMDD = new Date().toISOString().slice(2, 10).replace(/-/g, "");
+      const randomPart = Math.floor(Math.random() * 10000)
+        .toString()
+        .padStart(4, "0");
+      // TP-YYMMDD-FOSA-RANDOM
+      const tempId = `${YYMMDD}-${fosaValue}-${randomPart}`;
+
+      // identifierInput.value = tempId;
+      nida.value = tempId;
+      upid.value = tempId;
+
+      fetchCitizen("TEMPID", tempId, tempId, insurance.value);
+
+      return;
+    }
+  });
+
+  /* ================= INSURANCE LOGIC ======================== */
+  insurance.addEventListener("change", function () {
+    const val = this.value;
+    const enable = val !== "";
+    identifierInput.required = false;
+
+    controlled.forEach((el) => (el.disabled = !enable));
+    saveBtn.disabled = !enable;
+
+    document
+      .querySelectorAll(".insurance-extra")
+      .forEach((e) => e.classList.add("d-none"));
+    document
+      .querySelectorAll(".rssb-only")
+      .forEach((e) => e.classList.add("d-none"));
+    document
+      .querySelectorAll(".musa-only")
+      .forEach((e) => e.classList.add("d-none"));
+
+    document
+      .querySelectorAll(".prisoner-only")
+      .forEach((e) => e.classList.add("d-none"));
+
+    if (["sanlam", "radiant", "rssb", "mmi"].includes(val)) {
+      document
+        .querySelectorAll(".insurance-extra")
+        .forEach((e) => e.classList.remove("d-none"));
+    }
+
+    if (val === "rssb") {
+      document
+        .querySelectorAll(".rssb-only")
+        .forEach((e) => e.classList.remove("d-none"));
+    }
+
+    if (val === "musa") {
+      document
+        .querySelectorAll(".musa-only")
+        .forEach((e) => e.classList.remove("d-none"));
+    }
+
+    if (val === "prisoner") {
+      document
+        .querySelectorAll(".prisoner-only")
+        .forEach((e) => e.classList.remove("d-none"));
+    }
+
+    /* ================= INSURANCE ELIGIBILITY CHECK ================= */
+
+    resetUI();
+
+    if (insurance.value === "musa") {
+      schemeInput.value = "cbhi";
+      identifierWrapper.classList.remove("d-none");
+
+      document.getElementById("identifierLabel").textContent =
+        "Head of Household Identifier";
+      document.getElementById("percentageLabel").textContent = "Category";
+
+      identifierInput.placeholder = "Enter Head of Household Identifier";
+      // identifierInput is required
+      identifierInput.required = true;
+    }
+
+    if (insurance.value === "rssb") {
+      schemeInput.value = "rama";
+      identifierWrapper.classList.remove("d-none");
+
+      document.getElementById("identifierLabel").textContent = "Card ID";
+
+      identifierInput.placeholder = "Enter RSSB Card ID";
+      // identifierInput is required
+      identifierInput.required = true;
+    }
+
+    const percentageLabel = document.getElementById("percentageLabel");
+    const percentageSelect = document.getElementById("percentage");
+
+    /* ================= PERCENTAGE LOGIC ================= */
+
+    if (insurance.value === "musa") {
+      // MUSA uses categories
+      percentageLabel.textContent = "Category";
+      setPercentageOptions([1, 2, 3]);
+    } else if (insurance.value === "rssb" || insurance.value === "mmi") {
+      // RSSB / MMI fixed 15%
+      percentageLabel.textContent = "Percentage";
+      setPercentageOptions([15], 15);
+      insuranceNumber.placeholder = "Num d'affiliation";
+    } else if (
+      insurance.value === "indigent" ||
+      insurance.value === "prisoner"
+    ) {
+      // Fully covered
+      percentageLabel.textContent = "Percentage";
+      setPercentageOptions([100], 100);
+    } else if (insurance.value === "prive") {
+      // Fully covered
+      percentageLabel.textContent = "Percentage";
+      setPercentageOptions([0], 0);
+    } else if (insurance.value !== "") {
+      // Other insurances
+      percentageLabel.textContent = "Percentage";
+      setPercentageOptions([0, 5, 10, 15, 20, 25, 50, 100]);
+      insuranceNumber.placeholder = "Card Number";
+    } else {
+      percentageSelect.disabled = true;
+    }
+  });
+
+  /* ================= MEMBER SELECTION ======================== */
+  membersSelect.addEventListener("change", () => {
+    const selected = membersSelect.options[membersSelect.selectedIndex];
+    if (!selected || !selected.value) return;
+
+    const firstName = selected.dataset.firstName || "";
+    const lastName = selected.dataset.lastName || "";
+    const gender = selected.dataset.gender || "";
+    const dob = selected.dataset.dob || "";
+    const documentNumber = selected.dataset.document || "";
+
+    /* =============================
+        AUTOFILL FROM ELIGIBILITY
+      ============================== */
+    familyName.value = lastName;
+    givenName.value = firstName;
+    beneficiary.value = `${firstName} ${lastName}`.trim();
+
+    // Chef of Household
+    if (insurance.value === "musa") {
+      const chefOption = Array.from(membersSelect.options).find(
+        (opt) => opt.dataset.type === "HEAD",
+      );
+
+      if (chefOption) {
+        chefHouseholdName.value =
+          `${chefOption.dataset.lastName || ""} ${chefOption.dataset.firstName || ""}`.trim();
+      } else {
+        chefHouseholdName.value = "";
+      }
+    }
+
+    if (document.getElementById("sex")) {
+      document.getElementById("sex").value = gender;
+    }
+
+    if (document.getElementById("age")) {
+      document.getElementById("age").value = calculateAge(dob);
+    }
+
+    if (dob && dob.includes("-")) {
+      const [year, month, day] = dob.split("-");
+      document.getElementById("dob_day").value = day || "";
+      document.getElementById("dob_month").value = month || "";
+      document.getElementById("dob_year").value = year || "";
+    }
+
+    /* =============================
+      DOCUMENT TYPE DECISION
+    ============================== */
+
+    if (documentNumber === "") {
+      documentType.value = "TEMPID";
+      documentType.dispatchEvent(new Event("change"));
+
+      nida.value = "";
+      nida.disabled = false;
+      upid.disabled = false;
+
+      // IMPORTANT: send a valid TEMPID placeholder
+      fetchCitizen("TEMPID", tempId, tempId, "musa");
+
+      statusBox.className = "alert alert-warning";
+      statusBox.textContent = "No NID found — TEMPID required";
+      statusBox.classList.remove("d-none");
+
+      return;
+    }
+
+    /* =============================
+        NID PRESENT → AUTOFILL + HIE
+      ============================== */
+    documentType.value = "NID";
+    documentType.dispatchEvent(new Event("change")); // 🔥 trigger reset logic
+
+    cbhi_nida.value = documentNumber;
+
+    fetchCitizen("NID", documentNumber, identifierInput.value, "musa");
+  });
+
+  //
+  identifierInput.addEventListener("input", () => {
+    clearTimeout(debounceTimer);
+
+    debounceTimer = setTimeout(() => {
+      const insuranceSelect = insurance.value;
+      const keyword = identifierInput.value.trim();
+
+      if (!insuranceSelect || keyword.length < 3) {
+        resultsDiv.innerHTML = "";
+        return;
+      }
+      if (insurance.value === "musa") {
+        insuranceNumber.value = identifierInput.value;
+      }
+      fetch(
+        base_url +
+          `app/api/patients/patient_search_api.php?insurance=${insuranceSelect}&keyword=${keyword}`,
+      )
+        .then((res) => res.json())
+        .then((data) => renderResults(data))
+        .catch((err) => {
+          console.error(err);
+          resultsDiv.innerHTML = `
+            <div class="col-12">
+              <div class="alert alert-danger">Failed to fetch patients</div>
+            </div>`;
+        });
+    }, 350); // debounce
+  });
+
+  /* ================= DOCUMENT IDENTIFIER BLUR ================= */
+  nida.addEventListener("input", () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      const insuranceSelect = insurance.value;
+      const keyword = nida.value.trim();
+
+      if (!insuranceSelect || keyword.length < 3) {
+        resultsDiv.innerHTML = "";
+        return;
+      }
+
+      fetch(
+        base_url +
+          `app/api/patients/patient_search_api.php?insurance=${insuranceSelect}&keyword=${keyword}`,
+      )
+        .then((res) => res.json())
+        .then((data) => renderResults(data))
+        .catch((err) => {
+          console.error(err);
+          resultsDiv.innerHTML = `
+            <div class="col-12">
+              <div class="alert alert-danger">Failed to fetch patients</div>
+            </div>`;
+        });
+    }, 350); // debounce
+    // Only for non-musa / non-rssb
+    // if (!isOtherInsurance()) return;
+
+    const value = nida.value.trim();
+
+    /* =============================
+      CASE 1: UNKNOWN → TEMPID
+      🔥 DIRECT CALL (NO VALIDATION)
+    ============================== */
+    if (documentType.value === "TEMPID") {
+      nida.disabled = false;
+      upid.disabled = false;
+
+      statusBox.className = "alert alert-warning";
+      statusBox.textContent = "Registering unknown patient...";
+      statusBox.classList.remove("d-none");
+
+      fetchCitizen(
+        "TEMPID",
+        value || "0", // backend will generate if empty
+        insuranceNumber.value || "",
+        insurance.value,
+      );
+      return;
+    }
+
+    /* =============================
+      CASE 2: NID
+    ============================== */
+    if (documentType.value === "NID") {
+      // If empty, clear everything
+      if (!value) {
+        cbhi_nida.value = "";
+        upid.value = "";
+        return;
+      }
+
+      // 🔥 Always sync typed NID into CBHI field
+      cbhi_nida.value = value;
+
+      // Clear previous UPI (from TEMPID or old data)
+      upid.value = "";
+      upid.disabled = true;
+
+      nida.disabled = false;
+
+      // Only fetch when full NID length is reached
+      if (value.length !== 16) return;
+
+      statusBox.className = "alert alert-info";
+      statusBox.textContent = "Fetching citizen by NID...";
+      statusBox.classList.remove("d-none");
+
+      fetchCitizen("NID", value, insuranceNumber.value || "", insurance.value);
+
+      return;
+    }
+  });
+
+  /* ================= UPID BLUR EVENT ========================== */
+  upid.addEventListener("input", () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      const insuranceSelect = insurance.value;
+      const keyword = upid.value.trim();
+
+      if (!insuranceSelect || keyword.length < 3) {
+        resultsDiv.innerHTML = "";
+        return;
+      }
+
+      fetch(
+        base_url +
+          `app/api/patients/patient_search_api.php?insurance=${insuranceSelect}&keyword=${keyword}`,
+      )
+        .then((res) => res.json())
+        .then((data) => renderResults(data))
+        .catch((err) => {
+          console.error(err);
+          resultsDiv.innerHTML = `
+            <div class="col-12">
+              <div class="alert alert-danger">Failed to fetch patients</div>
+            </div>`;
+        });
+    }, 350); // debounce
+    // if (!isOtherInsurance()) return;
+
+    const upidValue = upid.value.trim();
+
+    if (!upidValue || upidValue.length < 16) return;
+
+    documentType.value = "UPI";
+    upid.disabled = false;
+    nida.disabled = true;
+
+    statusBox.className = "alert alert-info";
+    // statusBox.textContent = 'Fetching citizen data...';
+    statusBox.classList.remove("d-none");
+
+    fetchCitizen(
+      "UPI",
+      upidValue,
+      insuranceNumber.value || "",
+      insurance.value,
+    );
+  });
+
+  identifierInput.addEventListener("blur", () => {
+    if (!identifierInput.value || !schemeInput.value) return;
+    fetchEligibility();
+  });
+
+  function fetchEligibility() {
+    statusBox.className = "alert alert-info";
+    statusBox.textContent = "Checking eligibility...";
+    statusBox.classList.remove("d-none");
+
+    membersWrapper.classList.add("d-none");
+    membersSelect.innerHTML = "";
+
+    const url =
+      base_url +
+      `app/api/rssb_lookup.php?scheme=${schemeInput.value}&identifier=${identifierInput.value}`;
+
+    fetch(url)
+      .then((res) => res.json())
+      .then((json) => {
+        /* =========================
+        HOUSEHOLD / AFFILIATE NOT FOUND
+      ========================== */
+        if (json.status === "error" && json.http === 404) {
+          statusBox.className = "alert alert-warning";
+          statusBox.innerHTML = `
+          <strong>Not found.</strong><br>
+          Please verify the Head of Household Identifier.
+        `;
+          return;
+        }
+
+        /* =========================
+          GENERAL ERROR
+      ========================== */
+        if (json.status !== "success") {
+          statusBox.className = "alert alert-danger";
+          statusBox.textContent = json.message || "Eligibility check failed";
+          return;
+        }
+
+        /* =========================
+          NOT ELIGIBLE
+      ========================== */
+        if (!json.data.is_eligible) {
+          statusBox.className = "alert alert-danger";
+          statusBox.textContent = "Patient is not eligible";
+          return;
+        }
+
+        /* =========================
+          MUSA (CBHI) — MULTIPLE MEMBERS
+      ========================== */
+        if (schemeInput.value === "cbhi") {
+          populateCbhiMembers(json.data.details.members);
+          statusBox.className = "alert alert-success";
+          statusBox.textContent = "CBHI eligibility confirmed";
+        }
+
+        /* =========================
+          RSSB (RAMA) — SINGLE PERSON
+      ========================== */
+        if (schemeInput.value === "rama") {
+          populateRssbMember(json.data.details);
+          statusBox.className = "alert alert-success";
+          statusBox.textContent = "RSSB eligibility confirmed";
+        }
+      })
+      .catch(() => {
+        statusBox.className = "alert alert-danger";
+        statusBox.textContent = "Unable to reach insurance service";
+      });
+  }
+
+  /* =========================
+      CBHI MEMBERS
+    ========================== */
+  function populateCbhiMembers(members) {
+    membersSelect.innerHTML = '<option value="">-- Select Member --</option>';
+
+    members.forEach((m) => {
+      const opt = document.createElement("option");
+      opt.value = m.memberId;
+      opt.textContent = `${m.firstName} ${m.lastName} (${m.type})`;
+
+      /* STORE ELIGIBILITY DATA */
+      opt.dataset.firstName = m.firstName || "";
+      opt.dataset.lastName = m.lastName || "";
+      opt.dataset.gender = m.gender || "";
+      opt.dataset.dob = m.dateOfBirth || "";
+      opt.dataset.document = m.documentNumber || "";
+      opt.dataset.type = m.type || "";
+
+      membersSelect.appendChild(opt);
+    });
+
+    membersWrapper.classList.remove("d-none");
+  }
+
+  /* =========================
+      RSSB SINGLE MEMBER
+    ========================== */
+  function populateRssbMember(d) {
+    membersSelect.innerHTML = '<option value="">-- Select Member --</option>';
+
+    const opt = document.createElement("option");
+    opt.value = d.cardId;
+    opt.textContent = `${d.firstName} ${d.lastName} (RSSB)`;
+    // opt.selected = true;
+
+    /* STORE ELIGIBILITY DATA */
+    opt.dataset.firstName = d.firstName || "";
+    opt.dataset.lastName = d.lastName || "";
+    opt.dataset.gender = d.gender || "";
+    opt.dataset.dob = d.dateOfBirth || "";
+    opt.dataset.document = d.nationalId || "";
+
+    membersSelect.appendChild(opt);
+    membersWrapper.classList.remove("d-none");
+  }
+
+  /* =========================
+      RESET UI
+    ========================== */
+  function resetUI() {
+    identifierWrapper.classList.add("d-none");
+    membersWrapper.classList.add("d-none");
+    statusBox.classList.add("d-none");
+    identifierInput.value = "";
+    schemeInput.value = "";
+    membersSelect.innerHTML = "";
+  }
+
+  /* =============================
+      FETCH CITIZEN DATA FROM HIE
+    ============================== */
+
+  function fetchCitizen(
+    documentTypeValue,
+    documentNumberValue,
+    identifierValue,
+    insu,
+  ) {
+    if (!documentNumberValue) return;
+
+    statusBox.className = "alert alert-info";
+    statusBox.textContent = "Fetching citizen data...";
+    statusBox.classList.remove("d-none");
+
+    fetch(base_url + "app/views/forms/fetch_citizen.php", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        documentType: documentTypeValue,
+        documentNumber: documentNumberValue,
+      }),
+    })
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.status !== "ok") {
+          statusBox.className = "alert alert-warning";
+          statusBox.textContent = json.message || "Citizen not found";
+          return;
+        }
+
+        /* =================================================
+          CASE 1: CLIENT REGISTRY (FHIR Patient)
+          source = CLIENT_REGISTRY
+        ================================================= */
+        if (json.source === "CLIENT_REGISTRY") {
+          const p = json.data; // FHIR Patient resource
+
+          // alert(JSON.stringify(p));
+
+          /* ---------- NAME ---------- */
+          const family = p.name?.[0]?.family || "";
+          const given = p.name?.[0]?.given?.[0] || "";
+
+          familyName.value = family;
+          givenName.value = given;
+          beneficiary.value = `${given} ${family}`.trim();
+
+          /* ---------- GENDER ---------- */
+          if (document.getElementById("sex")) {
+            setSelectByText("sex", p.gender);
+          }
+
+          /* ---------- PHONE ---------- */
+          const phone = p.telecom?.find((t) => t.system === "phone");
+          if (phone && document.getElementById("phone")) {
+            document.getElementById("phone").value = phone.value || "";
+          }
+
+          /* ---------- IDENTIFIERS ---------- */
+          let nidaValue = "";
+          let upiValue = "";
+
+          (p.identifier || []).forEach((id) => {
+            if (id.system === "NID") nidaValue = id.value;
+            if (id.system === "UPI") upiValue = id.value;
+          });
+
+          nida.disabled = false;
+          /* ---------- NID / UPI ---------- */
+          let nid = p.identifier?.[0]?.value?.[0] || "";
+
+          // alert(nid);
+
+          nida.value = nidaValue || "";
+          // upid.value = upiValue || documentNumberValue;
+          if (upiValue) {
+            upid.value = upiValue;
+            upid.disabled = false;
+          } else {
+            upid.value = "";
+            upid.disabled = true;
+          }
+
+          /* ---------- AGE (FHIR often missing DOB) ---------- */
+          if (p.birthDate && document.getElementById("age")) {
+            document.getElementById("age").value = calculateAge(p.birthDate);
+          }
+
+          statusBox.className = "alert alert-success";
+          statusBox.textContent = "Citizen loaded from Client Registry";
+          return;
+        }
+
+        /* =================================================
+          CASE 2: HIE getCitizen (National ID Registry)
+          source = HIE or LOCAL
+        ================================================= */
+        const d = json.data;
+
+        /* ---------- NID / UPI ---------- */
+
+        if (d.documentNumber.length > 16 || documentNumberValue.length > 16) {
+          nida.disabled = false;
+          nida.value = documentNumberValue || d.documentNumber;
+        } else {
+          nida.disabled = false;
+          if (d.documentType === "NID") {
+            nida.value = d.nid || "";
+          } else {
+            nida.value = d.documentNumber || "";
+          }
+        }
+
+        if (d.upi && d.upi.length > 0) {
+          upid.disabled = false;
+          upid.value = d.upi;
+        } else {
+          upid.disabled = true;
+        }
+
+        /* ---------- NAME ---------- */
+        if (d.surName || d.postNames) {
+          familyName.value = d.surName || "";
+          givenName.value = d.postNames || "";
+          beneficiary.value = `${givenName.value} ${familyName.value}`.trim();
+        }
+
+        /* ---------- GENDER ---------- */
+        if (document.getElementById("sex")) {
+          setSelectByText("sex", d.sex);
+        }
+
+        /* ---------- DOB & AGE ---------- */
+        if (d.dateOfBirth && d.dateOfBirth.includes("/")) {
+          const [day, month, year] = d.dateOfBirth.split("/");
+
+          document.getElementById("dob_day").value = day || "";
+          document.getElementById("dob_month").value = month || "";
+          document.getElementById("dob_year").value = year || "";
+
+          if (document.getElementById("age")) {
+            document.getElementById("age").value = calculateAge(
+              `${year}-${month}-${day}`,
+            );
+          }
+        }
+
+        /* ---------- FAMILY ---------- */
+        document.getElementById("fatherName").value = d.fatherName || "";
+        document.getElementById("motherName").value = d.motherName || "";
+        document.getElementById("spouse").value = d.spouse || "";
+        setSelectByText("marital", d.maritalStatus);
+
+        /* ---------- INSURANCE NUMBER ---------- */
+        if (insurance.value !== "musa") {
+          document.getElementById("insuranceNumber").value =
+            identifierValue || "";
+        }
+
+        statusBox.className = "alert alert-success";
+        statusBox.textContent = "Citizen data loaded successfully";
+      })
+      .catch((err) => {
+        console.error(err);
+        statusBox.className = "alert alert-danger";
+        statusBox.textContent = "Failed to fetch citizen data";
+        nida.value = "";
+        nida.focus();
+      });
+  }
+
+  function calculateAge(dob) {
+    if (!dob) return "";
+    const birth = new Date(dob);
+    if (isNaN(birth)) return "";
+
+    const today = new Date();
+    let age = today.getFullYear() - birth.getFullYear();
+    const m = today.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
+      age--;
+    }
+    return age;
+  }
+
+  function isOtherInsurance() {
+    return insurance.value !== "musa" && insurance.value !== "rssb";
+  }
+
+  function setSelectByText(selectId, incomingValue) {
+    if (!incomingValue) return;
+
+    const select = document.getElementById(selectId);
+    if (!select) return;
+
+    // Enable select before setting
+    select.disabled = false;
+
+    const normalized = incomingValue.toString().toLowerCase().trim();
+
+    for (const option of select.options) {
+      if (option.text.toLowerCase() === normalized) {
+        select.value = option.text;
+        select.dispatchEvent(new Event("change"));
+        return;
+      }
+    }
+  }
+
+  /* ======================================================
+    HELPER: SET PERCENTAGE OPTIONS
+  ====================================================== */
+  function setPercentageOptions(options, autoSelect = null) {
+    const select = document.getElementById("percentage");
+    if (!select) return;
+
+    select.innerHTML = '<option value="">-- Select --</option>';
+    select.disabled = false;
+
+    options.forEach((val) => {
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = val;
+      select.appendChild(opt);
+    });
+
+    if (autoSelect !== null) {
+      select.value = autoSelect.toString();
+    }
+  }
+
+  function renderResults(response) {
+    resultsDiv.innerHTML = "";
+
+    if (response.status !== "success" || response.count === 0) {
+      resultsDiv.innerHTML = `
+        <div class="col-12">
+          <div class="alert alert-warning">No patient found</div>
+        </div>`;
+      return;
+    }
+    // date today
+    date = new Date();
+    today = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+    response.data.forEach((patient) => {
+      const card = `
+        <div class="col-md-12 col-lg-12 mb-3">
+          <div class="card patient-card shadow-sm border border-info h-100">
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-3 col-lg-3 text-left p-1 rounded">
+                  <strong>${patient.patient_id} </strong> <br> ${patient.beneficiary}
+                </div>
+                <div class="col-md-1 col-lg-1 text-left p-1 rounded">
+                  <strong>Sex:</strong> ${patient.sex} <br> <strong>Age:</strong> ${patient.age}
+                </div>
+                <div class="col-md-3 col-lg-3 text-left p-1 rounded ">
+                  <strong>NID:</strong> <br> ${patient.nida ?? "-"}
+                </div>
+                <div class="col-md-2 col-lg-2 text-left p-1 rounded ">
+                  <strong>UPID:</strong> <br> ${patient.upid ?? "-"}
+                </div>
+                <div class="col-md-2 col-lg-2 text-left p-1 rounded ">
+                  <strong>Insu:</strong> <br> ${patient.insurance_code ?? "-"}
+                </div>
+                <div class="col-md-1 col-lg-1 text-left p-1 rounded ">
+                <a href="${base_url}detail/details.php?client_id=${patient.patient_id}&date=${today}&service=17" class="btn btn-primary btn-sm w-100">
+                  View
+                </a>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      `;
+
+      resultsDiv.insertAdjacentHTML("beforeend", card);
+    });
+  }
+
+  /* ================= AJAX SUBMIT ============================= */
+  saveBtn.addEventListener("click", function () {
+    form.classList.remove("was-validated");
+
+    if (!form.checkValidity()) {
+      form.classList.add("was-validated");
+      return;
+    }
+
+    const payload = {
+      documentType: documentType.value,
+      nida: nida.value || null,
+      upid: upid.value || null,
+      familyName: familyName.value || null,
+      givenName: givenName.value || null,
+      beneficiary: beneficiary.value || null,
+      cbhi_nida: document.getElementById("cbhi_nida")?.value || null,
+      sex: document.getElementById("sex")?.value || null,
+      marital: document.getElementById("marital")?.value || null,
+      percentage: document.getElementById("percentage")?.value || null,
+      insurance: insurance.value || null,
+      insuranceNumber: insuranceNumber.value || null,
+      phone: document.getElementById("phone")?.value || null,
+      fatherName: document.getElementById("fatherName")?.value || null,
+      motherName: document.getElementById("motherName")?.value || null,
+      spouse: document.getElementById("spouse")?.value || null,
+      dob_day: document.getElementById("dob_day")?.value || null,
+      dob_month: document.getElementById("dob_month")?.value || null,
+      dob_year: document.getElementById("dob_year")?.value || null,
+      departement: document.getElementById("departement")?.value || null,
+      disability: document.getElementById("disability")?.checked ? 1 : 0,
+      prisoner: document.getElementById("prisoner")?.checked ? 1 : 0,
+      chefHouseholdName:
+        document.getElementById("chefHouseholdName")?.value || null,
+      service_id: document.getElementById("service_id")?.value || 1,
+      date: document.getElementById("date")?.value || null,
+      district: document.getElementById("district")?.value || null,
+      sector: document.getElementById("sector")?.value || null,
+      section: document.getElementById("section")?.value || null,
+      cell: document.getElementById("cell")?.value || null,
+      village: document.getElementById("village")?.value || null,
+      station: document.getElementById("station")?.value || null,
+      zone: document.getElementById("zone")?.value || null,
+    };
+
+    fetch(base_url + "app/controllers/PatientController.php", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.status === "success") {
+          // alert("Patient saved successfully");
+          form.reset();
+          beneficiary.value = "";
+          saveBtn.disabled = true;
+          window.location.href =
+            base_url +
+            `detail/details.php?client_id=${data.patient_id}&date=${data.date}&service=${data.service_id}`;
+        } else {
+          alert(data.message || "Failed to save patient");
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+        alert("Server error occurred" + err.message);
+      });
+  });
+});

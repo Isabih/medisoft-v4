@@ -9,10 +9,10 @@ if (!$_SESSION['name']) {
 ////////////////////////
 $idletime = 900;
 if (isset($_SESSION['timeout'])) {
-  $session_life = time() - $_SESSION['timeout'];
-  if ($session_life > $idletime) {
-    header("Location: ../logout.php");
-  }
+	$session_life = time() - $_SESSION['timeout'];
+	if ($session_life > $idletime) {
+		header("Location: ../logout.php");
+	}
 }
 $_SESSION['timeout'] = time();
 /////////////////////
@@ -85,7 +85,7 @@ $service = $service1 ? $service1 : $service2;
 			}
 			?>
 			<div class="row">
-				<div class="col-md-12 rounded" style="background-color:<?= $dette_color?> ;">
+				<div class="col-md-12 rounded" style="background-color:<?= $dette_color ?> ;">
 					<div class="row h6 bg-light m-2 border border-light p-2 rounded">
 						<?php
 						require_once __DIR__ . '/sections/patient.php';
@@ -136,36 +136,68 @@ $service = $service1 ? $service1 : $service2;
 								<?php
 								if ($cat == 1) {
 									echo '<button id="musaBtnTm" type="submit" name="tm-musa" class="btn btn-primary text-dark m-2" style="background: salmon;" disabled>TICKET MODERATEUR ( TM-MUSA )</button>';
-
-
 								} else {
 									echo '<button id="musaBtnTm" type="submit" name="tm-musa" class="btn btn-primary text-dark m-2" style="background: salmon;">TICKET MODERATEUR ( TM-MUSA )</button>';
-									echo'<div id="resultDiv" class="mt-2"></div>';
+									echo '<div id="resultDiv" class="mt-2"></div>';
 									// echo'<button id="deleteTmBtn" type="button" name= "del-tm-musa" class="btn btn-danger m-2">Delete TM</button>';
 								}
 								?>
 
-								<a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>&service=<?= $_GET['service'] ?>"
+								<a href="../app/views/forms/form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>&service=<?= $_GET['service'] ?>"
 									target="_blank" class="btn btn-info m-2">
 									Print Fiche MUSA
 								</a>
-							<?php elseif($insu == "RSSB"): ?>
+							<?php elseif ($insu == "RSSB"): ?>
 								<a href="../fiche/fishe-rssb.php?client_id=<?= $code ?>&date=<?= $date ?>&service=<?= $_GET['service'] ?>"
 									target="_blank" class="btn btn-info m-2">
 									Print Fiche RSSB (RAMA)
 								</a>
-							<?php elseif($insu == "MMI"): ?>
+							<?php elseif ($insu == "MMI"): ?>
 								<a href="../fiche/fishe-mmi.php?client_id=<?= $code ?>&date=<?= $date ?>&service=<?= $_GET['service'] ?>"
 									target="_blank" class="btn btn-info m-2">
 									Print Fiche MMI
-								</a>							
+								</a>
 							<?php endif; ?>
 
 							<!-- complete -->
-							<input type="hidden" name="code" value="<?= $code ?>" id="clientId">
-							<input type="hidden" name="date" value="<?= $date ?>" id="clientDate">
-							<button id="completeBtn" type="submit" name="complete"
-								class="btn btn-warning m-2">Complete</button>
+
+							<form onsubmit="turnGreen(this);">
+								<!-- prevent page reload -->
+								<button type="submit" name="completed" class="btn btn-warning position-relative m-2"
+									id="completeBtn_static">
+									Complete
+								</button>
+							</form>
+
+							<script>
+								document.addEventListener("DOMContentLoaded", function() {
+									const btnId = "completeBtn_static";
+									const button = document.getElementById(btnId);
+
+									// If previously marked completed in localStorage, restore state
+									if (localStorage.getItem(btnId) === "completed") {
+										markButtonCompleted(button);
+									}
+								});
+
+								function turnGreen(form) {
+									const button = form.querySelector('button[name="completed"]');
+									const btnId = button.id;
+
+									markButtonCompleted(button);
+
+									// Save state in localStorage
+									localStorage.setItem(btnId, "completed");
+								}
+
+								function markButtonCompleted(button) {
+									button.classList.remove("btn-warning");
+									button.classList.add("btn-success");
+									button.textContent = "Completed";
+									button.disabled = true; // optional (remove if you want it clickable again)
+								}
+							</script>
+
 							<a href="../homex.php" class="btn btn-primary m-2"> Suivant / Next </a>
 						</div>
 					</div>
@@ -199,7 +231,6 @@ $service = $service1 ? $service1 : $service2;
 			</div>
 		</div>
 	</div>
-	<script src="js/bill.js"></script>
 </body>
 <script src="js/navbar.js"></script>
 <script src="../app/views/js/manage_orders_details.js"></script>

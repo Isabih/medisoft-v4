@@ -30,7 +30,7 @@ if (isset($_POST['laboratory_id'])) {
     mysqli_query($link, "DELETE FROM `lab_results` WHERE `act`='$labo_name' AND client_id=$code AND date='$date'");
     mysqli_query($link, "DELETE FROM `sms` WHERE `phone` LIKE '%$phone%' AND client_id=$code AND `date` LIKE '%$date%'");
   } else {
-    mysqli_query($link, "DELETE FROM `lab_results` WHERE `act` IN ('234',269,270,271,273,274,276,277,278,282,283,284,285,286,287,288,289,290,291,318,691) AND client_id=$code AND date='$date'");
+    mysqli_query($link, "DELETE FROM `lab_results` WHERE `act` IN (500,501,502,503,503,504,505,506,507,508) AND client_id=$code AND date='$date'");
     mysqli_query($link, "DELETE FROM `sms` WHERE `phone` LIKE '%$phone%' AND client_id=$code AND `date` LIKE '%$date%'");
   }
 }
@@ -109,7 +109,7 @@ function nfs_details($i, $code, $date)
 {
   global $link;
 
-  $retvalpricex = mysqli_query($link, "SELECT * FROM acts WHERE act_id IN (269,270,271,273,274,276,277,278,282,283,284,285,286,287,288,289,290,291,318,691)");
+  $retvalpricex = mysqli_query($link, "SELECT * FROM acts WHERE act_id IN (500,501,502,503,504,505,506,507,508,509,510,511,512,513,514,515,516,517,518,519,520,521,522,523,524) ORDER BY act_id ASC ");
   if (!$retvalpricex) {
     die('Could not get data: ' . mysqli_error($link));
   }
@@ -174,7 +174,7 @@ function card_output_labo($title, $code)
       <?php
       $i = 0;
       $date = date('Y-m-d');
-      $products = "SELECT act,unityp,act_id,item_id FROM acts, orders WHERE  acts.act_id=orders.item_id AND act_id NOT IN (269,270,271,273,274,276,277,278,282,283,284,285,286,287,288,289,290,291,318,691) AND type='LABORATOIRE' AND client_id=$code AND orders.date='$date' AND orders.active=1 AND orders.deleted = 0 ORDER BY time ASC ";
+      $products = "SELECT act,unityp,act_id,item_id FROM acts, orders WHERE  acts.act_id=orders.item_id AND act_id NOT IN (500,501) AND type='LABORATOIRE' AND client_id=$code AND orders.date='$date' AND orders.active=1 AND orders.deleted = 0 ORDER BY time ASC ";
       $retval = mysqli_query($link, $products);
 
       if (!$retval) {

@@ -148,7 +148,7 @@ error_reporting(E_ERROR | E_PARSE);
 			while ($ro = mysqli_fetch_array($ret, MYSQLI_ASSOC)) {
 				echo '<tr><td colspan="15" style="text-align:center;"><b><i><font size="+1">' . $dat = $ro['date'] . '</font></i></b></td></tr>';
 				// $i=0;	
-				$products = "SELECT lab_results.exam_id,lab_results.client_id,lab_results.date,lab_results.time,beneficiary,sex,age,lab_tech,test_id,insurance,categorie,cellule,village FROM lab_results,patients WHERE patients.patient_id=lab_results.client_id AND lab_results.exam_id=$choice AND lab_results.date ='$dat' ORDER BY lab_results.date ASC";
+				$products = "SELECT lab_results.exam_id,lab_results.client_id,lab_results.date,lab_results.time,beneficiary,sex,age,lab_tech,test_id,insurance_code,cellule,village FROM lab_results,patients WHERE patients.patient_id=lab_results.client_id AND lab_results.exam_id=$choice AND lab_results.date ='$dat' ORDER BY lab_results.date ASC";
 				$retval = mysqli_query($link, $products);
 				if (!$retval) {
 					die('Could not get data: ' . mysqli_error($link));
@@ -163,8 +163,8 @@ error_reporting(E_ERROR | E_PARSE);
 					$years = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24 / 30 / 12, 0);
 					$months = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24 / 30, 0);
 					$days = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24, 0);
-					$insu = $row['insurance'];
-					$cat = $row['categorie'];
+					$insu = $row['insurance_code'];
+					// $cat = $row['categorie'];
 					$cell = $row['cellule'];
 					$village = $row['village'];
 					$benef = $row['beneficiary'];

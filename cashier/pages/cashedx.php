@@ -1,245 +1,183 @@
-<?php
-error_reporting(E_ERROR | E_PARSE);
-session_start();
-if (!$_SESSION['valid_user']) {
-  header("Location: login.php");
-  exit;
-}
-include('../../link.php'); // make sure DB link is included
-?>
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
 
-<!DOCTYPE html>
-<html lang="en">
 <head>
-  <?php include('../fragments/head.php'); ?>
+    <meta http-equiv="refresh" content="">
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <link href="dist/css/style.min.css" rel="stylesheet">
+    <title>.::MEDICAMENTS</title>
+    <?php
+  error_reporting(E_ERROR | E_PARSE);
+  session_start();
+  if (!$_SESSION['valid_user']) {
+    header("Location: login.php");
+    exit;
+  }
+  ?>
+    <?php
+  include('../../link.php');
+  ?>
+    <style>
+    .coment:hover {
+        box-shadow: 0px 0px 10px 0px #000;
+        background-color: #C5E2E2;
+    }
+
+    .button {
+        border: hidden;
+        display: inline-block;
+        border-radius: 4px;
+        background-color: #069;
+        color: #FFF;
+        text-align: center;
+        font-size: 16px;
+        padding: 7px;
+        width: auto;
+        transition: all 0.5s;
+        cursor: pointer;
+        margin: 2px;
+    }
+
+    .button span {
+        cursor: pointer;
+        display: inline-block;
+        position: relative;
+        transition: 0.5s;
+    }
+
+    .button span:after {
+        content: 'OK';
+        position: absolute;
+        opacity: 0;
+        top: 0;
+        right: -20px;
+        transition: 0.5s;
+    }
+
+    .button:hover span:after {
+        opacity: 1;
+        right: 0;
+    }
+
+    input,
+    select {
+        border: 1px solid #069;
+        height: 22px;
+        padding-left: 30px;
+        font-size: 16px;
+    }
+    </style>
 </head>
-<body class="bg-gray-50">
-  <div class="flex min-h-screen">
-    <?php include('../fragments/sidebar.php'); ?>
-    
-    <div class="flex-1 flex flex-col">
-      <?php include('../fragments/navbar.php'); ?>
-      
-      <main class="flex-1 p-6">
-        <div class="max-w-7xl mx-auto">
-          <!-- Page Header -->
-          <div class="mb-8">
-            <h1 class="text-3xl font-bold text-gray-900">Invoice Management</h1>
-            <p class="mt-2 text-gray-600">Search and manage your invoices and receipts</p>
-          </div>
 
-          <!-- Action Cards -->
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            
-            <!-- Find Invoice Card -->
-            <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-              <div class="flex items-center mb-4">
-                <div class="p-2 bg-blue-100 rounded-lg">
-                  <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                  </svg>
-                </div>
-                <h3 class="ml-3 text-lg font-semibold text-gray-900">Find an Invoice</h3>
-              </div>
-              
-              <form action="d.php" method="post" class="space-y-4">
-                <div>
-                  <label for="receipt" class="block text-sm font-medium text-gray-700 mb-2">Receipt Number</label>
-                  <div class="flex space-x-3">
-                    <input 
-                      type="text" 
-                      name="receipt" 
-                      id="receipt"
-                      class="flex-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                      placeholder="Enter receipt number"
-                      required
-                    >
-                    <button 
-                      type="submit" 
-                      class="px-6 py-2 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
-                    >
-                      Search
-                    </button>
-                  </div>
-                </div>
-              </form>
-            </div>
+<body>
+    <div class="row">
+        <div class="col-md-5">
+            <h3> Find an invoice</h3>
+            <table width="0" bgcolor="#CCCCCC" border="0" style="font-size:15px; border-collapse: collapse;"
+                cellspacing="0" cellpadding="0">
+                <form action="d.php" method="post">
+                    <tr>
+                        <th>RECEIPT#</th>
+                        <td><input type="text" value="" name="receipt"></td>
+                        <td><button class="button"><span>OK</span></button></td>
+                    </tr>
+                </form>
+            </table>
+        </div>
+        <div class="col-md-6">
+            <h3> Receipt printed </h3>
 
-            <!-- Receipt by Date Card -->
-            <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-              <div class="flex items-center mb-4">
-                <div class="p-2 bg-green-100 rounded-lg">
-                  <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                  </svg>
-                </div>
-                <h3 class="ml-3 text-lg font-semibold text-gray-900">Receipts by Date</h3>
-              </div>
-              
-              <form action="" method="post" class="space-y-4">
-                <div>
-                  <label for="finder" class="block text-sm font-medium text-gray-700 mb-2">Select Date</label>
-                  <div class="flex space-x-3">
-                    <input 
-                      type="date" 
-                      name="finder" 
-                      id="finder"
-                      value="<?= date('Y-m-d') ?>" 
-                      class="flex-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
-                    >
-                    <button 
-                      type="submit" 
-                      class="px-6 py-2 bg-green-600 text-white font-medium rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors"
-                    >
-                      Filter
-                    </button>
-                  </div>
-                </div>
-              </form>
-            </div>
-          </div>
+            <table width="0" bgcolor="#CCCCCC" border="0"
+                style="font-size:15px; border-collapse: collapse;padding: 3px;" cellspacing="0" cellpadding="0">
+                <form action="" method="post">
+                    <tr>
+                        <th>Date :</th>
+                        <td><input type="date" value="<?= date('Y-m-d') ?>" name="finder"></td>
+                        <td><button class="button"><span>OK</span></button></td>
+                    </tr>
+                </form>
+            </table>
+            <div class="coment" style="padding: 5px; border-radius: 10px; box-shadow: 20px;">
+                <center>
+                    <table style="font-size:11px; border-collapse: collapse;" width="0" border="1" bordercolor="#999999"
+                        cellspacing="0" cellpadding="0">
+                        <tr bgcolor="#CCCCCC">
+                            <td><strong>No</strong></td>
+                            <td><strong>NAMES</strong></td>
+                            <td><strong>CODE</strong></td>
+                            <td><strong>REC#</strong></td>
+                            <td><strong>ITEMS</strong></td>
+                            <td><strong>TOT</strong></td>
+                            <td><strong>DATE</strong></td>
+                            <td><strong>USER</strong></td>
+                        </tr>
+                        <?php
 
-          <!-- Results Section -->
-          <?php if (isset($_POST['finder']) || isset($_GET['finder'])): ?>
-          <div class="bg-white rounded-lg shadow-sm border border-gray-200">
-            <!-- Results Header -->
-            <div class="px-6 py-4 border-b border-gray-200">
-              <div class="flex items-center justify-between">
-                <div>
-                  <h3 class="text-lg font-semibold text-gray-900">Receipt Results</h3>
-                  <p class="text-sm text-gray-600">
-                    Showing receipts for <?= htmlspecialchars($_POST['finder'] ?? $_GET['finder']) ?>
-                  </p>
-                </div>
-                <div class="flex items-center space-x-2">
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                    <?php
-                    if (isset($today)) {
-                      $count_query = "SELECT COUNT(DISTINCT receipt_id) AS total FROM receipt WHERE date='$today' AND active>0";
-                      $count_result = mysqli_query($link, $count_query);
-                      $count_row = mysqli_fetch_array($count_result, MYSQLI_ASSOC);
-                      echo $count_row['total'] . ' Total Records';
-                    }
-                    ?>
-                  </span>
-                </div>
-              </div>
-            </div>
 
-            <!-- Results Table -->
-            <div class="overflow-x-auto">
-              <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-50">
-                  <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer Name</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Code</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Receipt #</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Items</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
-                  </tr>
-                </thead>
-                <tbody class="bg-white divide-y divide-gray-200">
-                  <?php
-                  $limit = 125;
-                  $page = isset($_GET['page']) ? (int) $_GET['page'] : 1;
-                  $today = $_POST['finder'] ?? $_GET['finder'];
-                  $offset = ($page - 1) * $limit;
-                  
-                  $start_receipt_id_query = "SELECT receipt_id FROM receipt WHERE date='$today' AND active>0 ORDER BY receipt_id DESC LIMIT 1 OFFSET $offset";
-                  $start_receipt_id_result = mysqli_query($link, $start_receipt_id_query);
-                  $start_receipt_id_row = mysqli_fetch_array($start_receipt_id_result, MYSQLI_ASSOC);
-                  $start_receipt_id = $start_receipt_id_row['receipt_id'] ?? 0;
+            // Pagination logic
+            $limit = 125; // Number of rows per page
+            $offset = ($page - 1) * $limit;
+            $page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
 
-                  $products = "SELECT DISTINCT receipt_id FROM receipt WHERE date='$today' AND active>0 AND receipt_id <= $start_receipt_id ORDER BY receipt_id DESC LIMIT $limit";
-                  $retval = mysqli_query($link, $products);
-                  
-                  if (!$retval) {
-                    die('Could not get data: ' . mysqli_error($link));
-                  }
+            if (isset($_POST['finder']) || $_GET['finder']) {
+              $today = $_POST['finder'];
+              // Get the starting receipt_id for the current page
+              $start_receipt_id_query = "SELECT receipt_id FROM receipts WHERE receipt_date='$today' AND active>0 ORDER BY receipt_id DESC LIMIT 1 OFFSET " . (($page - 1) * $limit);
+              $start_receipt_id_result = mysqli_query($link, $start_receipt_id_query);
+              $start_receipt_id_row = mysqli_fetch_array($start_receipt_id_result, MYSQLI_ASSOC);
+              $start_receipt_id = $start_receipt_id_row['receipt_id'] ?? 0;
 
-                  $j = $offset + 1;
-                  while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-                    $row_class = ($j % 2 == 0) ? 'bg-gray-50' : 'bg-white';
-                    echo '<tr class="' . $row_class . ' hover:bg-blue-50 transition-colors">';
-                    echo '<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">' . $j++ . '</td>';
-                    include('copy2.php');
-                    echo '</tr>';
-                  }
-                  ?>
-                </tbody>
-              </table>
-            </div>
+              // Modified query for pagination
+              $products = "SELECT DISTINCT receipt_id FROM receipts WHERE receipt_date='$today' AND active>0 AND receipt_id <= $start_receipt_id ORDER BY receipt_id DESC LIMIT $limit";
+              $retval = mysqli_query($link, $products);
+              if (!$retval) {
+                die('Could not get data: ' . mysqli_error($link));
+              }
+              $j = ($page - 1) * $limit + 1; // Adjust numbering for pagination
+              while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+                $date = $_POST['finder'];
+                if ($j % 2 == 0) {
+                  echo '<tr bgcolor="#D9FFD9">';
+                } else {
+                  echo '<tr>';
+                }
+                echo '<td>' . $j++ . '</td>';
+                include('copy2.php');
+              }
+            }
+            echo '</tr></table></center>';
+            ?>
 
-            <!-- Pagination -->
-            <?php if (isset($today)): ?>
-            <div class="px-6 py-4 border-t border-gray-200">
-              <div class="flex items-center justify-between">
-                <div class="text-sm text-gray-700">
-                  Showing page <?= $page ?> of <?= $total_pages ?>
-                </div>
-                <div class="flex space-x-2">
-                  <?php
-                  $count_query = "SELECT COUNT(DISTINCT receipt_id) AS total FROM receipt WHERE date='$today' AND active>0";
+                        <!-- Pagination links -->
+                        <div class="pagination my-4">
+                            <center>
+                                <?php
+                if (isset($_POST['finder']) || $_GET['finder']) {
+                  $today = $_POST['finder'];
+                  // Get total number of records for pagination
+                  $count_query = "SELECT COUNT(DISTINCT receipt_id) AS total FROM receipts WHERE receipt_date='$today' AND active>0";
                   $count_result = mysqli_query($link, $count_query);
                   $count_row = mysqli_fetch_array($count_result, MYSQLI_ASSOC);
                   $total_records = $count_row['total'];
                   $total_pages = ceil($total_records / $limit);
 
-                  // Previous button
-                  if ($page > 1): ?>
-                    <a href="?page=<?= $page - 1 ?>&finder=<?= urlencode($today) ?>" 
-                       class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors">
-                      Previous
-                    </a>
-                  <?php endif;
-
-                  // Page numbers
-                  $start_page = max(1, $page - 2);
-                  $end_page = min($total_pages, $page + 2);
-                  
-                  for ($i = $start_page; $i <= $end_page; $i++):
-                    if ($i == $page): ?>
-                      <span class="px-3 py-2 text-sm font-medium text-white bg-blue-600 border border-blue-600 rounded-md">
-                        <?= $i ?>
-                      </span>
-                    <?php else: ?>
-                      <a href="?page=<?= $i ?>&finder=<?= urlencode($today) ?>" 
-                         class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors">
-                        <?= $i ?>
-                      </a>
-                    <?php endif;
-                  endfor;
-
-                  // Next button
-                  if ($page < $total_pages): ?>
-                    <a href="?page=<?= $page + 1 ?>&finder=<?= urlencode($today) ?>" 
-                       class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors">
-                      Next
-                    </a>
-                  <?php endif; ?>
-                </div>
-              </div>
+                  // Display pagination links
+                  for ($i = 1; $i <= $total_pages; $i++) {
+                    if ($i == $page) {
+                      echo "<strong>$i</strong> ";
+                    } else {
+                      echo "<a href='?page=$i'&finder=$today' class='btn btn-secondary' style='text-decoration:none'>$i</a> ";
+                    }
+                  }
+                }
+                ?>
+                            </center>
+                        </div>
             </div>
-            <?php endif; ?>
-          </div>
-          <?php else: ?>
-          <!-- Empty State -->
-          <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-12">
-            <div class="text-center">
-              <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-              </svg>
-              <h3 class="mt-4 text-lg font-medium text-gray-900">No receipts selected</h3>
-              <p class="mt-2 text-gray-500">Search for a specific receipt or filter by date to view results.</p>
-            </div>
-          </div>
-          <?php endif; ?>
         </div>
-      </main>
     </div>
-  </div>
 </body>
+
 </html>

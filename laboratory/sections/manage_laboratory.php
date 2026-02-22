@@ -138,7 +138,7 @@ function nfs_details($i, $code, $date)
 {
   global $link;
 
-  $retvalpricex = mysqli_query($link, "SELECT * FROM acts WHERE act_id IN ('286','277','276','274','269','270','315','317','316','283','278','271','318')");
+  $retvalpricex = mysqli_query($link, "SELECT * FROM acts WHERE act_id IN ('184','185','186','187','188','189','315','317','316','283','278','271','318')");
   if (!$retvalpricex) {
     die('Could not get data: ' . mysqli_error($link));
   }
@@ -283,7 +283,10 @@ function normal_input($row, $bg, $id, $date, $service, $nurse, $i, $item)
         </div>
         <!-- <div class="col-md-3 m-1"> -->
         <?php
-          if ($item == '269'||$item == '270'||$item == '271'||$item == '273'||$item == '274'||$item == '276'||$item == '277'||$item == '278'||$item == '282'||$item == '283'||$item == '284'||$item == '285'||$item == '286'||$item == '287'||$item == '288'||$item == '289'||$item == '290'||$item == '291'||$item == '318'||$item == '691') {
+          if ($item == '500'||$item == '501' || $item == '502' || $item == '503' || $item == '504' || $item == '505' 
+          || $item == '506' || $item == '507' || $item == '508' || $item == '509' || $item == '510' || $item == '511' 
+          || $item == '512' || $item == '513' || $item == '514' || $item == '515' || $item == '516' || $item == '517' 
+          || $item == '518' || $item == '519' || $item == '520' || $item == '521' || $item == '522' || $item == '523' || $item == '524') {
             echo'<div class="col-md-2 m-1">';
             // groupe($i);
             ?>
@@ -324,7 +327,7 @@ function normal_input($row, $bg, $id, $date, $service, $nurse, $i, $item)
         <div class="col-md-2 bg-black mx-3 pt-2" id="cmt_result<?= $i; ?>">
           <?php 
           result($link,$id,$date,$item); 
-          echo $lu . ' - ' . $lg ;
+          echo '&nbsp;('.$lu . ' - ' . $lg.')' ;
           ?>
         </div>
         <!-- <div class="col-md-3 bg-black mr-3 pt-2"> -->

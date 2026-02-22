@@ -9,7 +9,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-$required = ['client_id', 'date', 'age'];
+// Required fields
+$required = ['client_id', 'date', 'age', 'service'];
 foreach ($required as $field) {
     if (!isset($_POST[$field]) || $_POST[$field] === '') {
         http_response_code(400);
@@ -18,19 +19,22 @@ foreach ($required as $field) {
     }
 }
 
-// Sanitize
-$client_id = intval($_POST['client_id']);
-$date      = $_POST['date'];
-$age       = intval($_POST['age']);
-
+// Sanitize inputs
+$client_id   = intval($_POST['client_id']);
+$date        = $_POST['date'];
+$service     = isset($_POST['service']) ? intval($_POST['service']) : null; // default service 5
+$age         = intval($_POST['age']);
 $poids       = isset($_POST['poids']) ? floatval($_POST['poids']) : null;
 $taille      = isset($_POST['taille']) ? floatval($_POST['taille']) : null;
 $temperature = isset($_POST['temperature']) ? floatval($_POST['temperature']) : null;
 $oxygen      = isset($_POST['oxygen']) ? intval($_POST['oxygen']) : null;
 $tension     = isset($_POST['tension']) ? trim($_POST['tension']) : null;
+$muac        = isset($_POST['muac']) ? floatval($_POST['muac']) : null;
+$pain        = isset($_POST['pain']) ? intval($_POST['pain']) : null;
+$heart_rate  = isset($_POST['heart_rate']) ? intval($_POST['heart_rate']) : null;
+$user_id     = isset($_POST['user_id']) ? intval($_POST['user_id']) : 1; // default 1 if not set
 
-$table = $age < 5 ? 'evaluations' : 'evaluations_old';
-
+// Validation
 $errors = [];
 
 if ($poids !== null && ($poids < 1 || $poids > 250)) {
@@ -45,17 +49,20 @@ if ($temperature !== null && ($temperature < 34 || $temperature > 42)) {
 if ($oxygen !== null && ($oxygen < 50 || $oxygen > 100)) {
     $errors[] = "Oxygen (%) must be between 50 and 100.";
 }
+// heart rate validation
+if ($heart_rate !== null && ($heart_rate < 30 || $heart_rate > 200)) {
+    $errors[] = "Heart Rate (bpm) must be between 30 and 200.";
+}
 if ($tension !== null && !preg_match('/^\d{2,3}\/\d{2,3}$/', $tension)) {
     $errors[] = "Tension must be in format SYS/DIA (e.g. 120/80).";
 }
+
+// BMI calculation
 $bmi = null;
 if ($poids !== null && $taille !== null && $taille > 0) {
-    // Taille is in cm, convert to meters
     $height_m = $taille / 100;
     $bmi = round($poids / ($height_m * $height_m), 2);
 }
-$muac = isset($_POST['muac']) ? floatval($_POST['muac']) : null;
-$pain = isset($_POST['pain']) ? intval($_POST['pain']) : null;
 
 if (!empty($errors)) {
     http_response_code(422);
@@ -63,55 +70,45 @@ if (!empty($errors)) {
     exit;
 }
 
-// Vitals map
+// Prepare vitals array for insertion
 $vitals = [
-    ['indicator_id' => 7,  'value' => $poids,       'field' => 'value'],
-    ['indicator_id' => 8,  'value' => $taille,      'field' => 'value'],
-    ['indicator_id' => 37, 'value' => $temperature, 'field' => 'value'],
-    ['indicator_id' => 38, 'value' => $oxygen,      'field' => 'value'],
-    ['indicator_id' => 45, 'value' => $tension,     'field' => 'comment'],
-    ['indicator_id' => 46, 'value' => $bmi,         'field' => 'value'],  // ✅ BMI now calculated
-    ['indicator_id' => 47, 'value' => $muac ?? null,'field' => 'value'],
-    ['indicator_id' => 48, 'value' => $pain ?? null,'field' => 'value']
+    ['vital_id' => 3,  'value' => $poids],       // Weight
+    ['vital_id' => 2,  'value' => $taille],      // Height
+    ['vital_id' => 29, 'value' => $temperature], // Temperature
+    ['vital_id' => 20, 'value' => $oxygen],      // Oxygen
+    ['vital_id' => 1,  'value' => $bmi],         // BMI
+    ['vital_id' => 27, 'value' => $muac],        // MUAC
+    ['vital_id' => 28, 'value' => $pain],        // Pain Score
+    ['vital_id' => 30, 'value' => $heart_rate],        // Heart Rate
 ];
 
+// Split blood pressure into systolic and diastolic
+if ($tension !== null && preg_match('/^(\d{2,3})\/(\d{2,3})$/', $tension, $matches)) {
+    $systolic  = intval($matches[1]);
+    $diastolic = intval($matches[2]);
+    $vitals[] = ['vital_id' => 11, 'value' => $systolic];
+    $vitals[] = ['vital_id' => 12, 'value' => $diastolic];
+}
 
 try {
     $db = new Database();
     $conn = $db->connect();
     $conn->beginTransaction();
 
-    $updated = [];
     $inserted = [];
 
     foreach ($vitals as $vital) {
-        $id     = $vital['indicator_id'];
-        $value  = $vital['value'];
-        $field  = $vital['field'];
+        $value = $vital['value'];
+        $vital_id = $vital['vital_id'];
 
         if ($value === null || $value === '') continue;
 
-        // Check existing record
-        $checkSql = "SELECT $field FROM $table WHERE client_id = ? AND indicator_id = ? AND date = ?";
-        $stmt = $conn->prepare($checkSql);
-        $stmt->execute([$client_id, $id, $date]);
-        $existing = $stmt->fetchColumn();
+        $insertSql = "INSERT INTO vital_sign (patient_id, vital_id, value, date, service, user_id)
+                      VALUES (?, ?, ?, ?, ?, ?)";
 
-        if ($existing !== false) {
-            // If value differs, update
-            if ((string)$existing !== (string)$value) {
-                $updateSql = "UPDATE $table SET $field = ? WHERE client_id = ? AND indicator_id = ? AND date = ?";
-                $updateStmt = $conn->prepare($updateSql);
-                $updateStmt->execute([$value, $client_id, $id, $date]);
-                $updated[] = $id;
-            }
-        } else {
-            // Insert new
-            $insertSql = "INSERT INTO $table (client_id, indicator_id, $field, date) VALUES (?, ?, ?, ?)";
-            $insertStmt = $conn->prepare($insertSql);
-            $insertStmt->execute([$client_id, $id, $value, $date]);
-            $inserted[] = $id;
-        }
+        $stmt = $conn->prepare($insertSql);
+        $stmt->execute([$client_id, $vital_id, $value, $date, $service, $user_id]);
+        $inserted[] = $vital_id;
     }
 
     $conn->commit();
@@ -119,10 +116,8 @@ try {
     echo json_encode([
         'success' => true,
         'message' => 'Vitals saved successfully',
-        'inserted' => $inserted,
-        'updated' => $updated
+        'inserted' => $inserted
     ]);
-
 } catch (Exception $e) {
     $conn->rollBack();
     http_response_code(500);

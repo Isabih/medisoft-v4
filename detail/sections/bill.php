@@ -10,7 +10,7 @@ $client_id = $_GET['code'] ?? null; // Get client ID from URL parameter
 $name = htmlspecialchars($_GET['name']) ?? ''; // Escape special characters
 $insu = htmlspecialchars($_GET['insu']) ?? ''; // Escape special characters
 $service = htmlspecialchars($_GET['service']) ?? ''; // Escape special characters
-$perc = htmlspecialchars($_GET['percentage']) ?? 0; // Escape special characters
+$perc = $_GET['percentage'] ?? 0; // Escape special characters
 $cat = $_GET['cat'] ?? 0; // Escape special characters
 $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special characters
 $user = $_SESSION['user_id'];
@@ -33,12 +33,12 @@ if (isset($_POST['paid'])) {
 	<!-- Hidden Inputs for JS -->
 	<input type="hidden" id="code" value="<?php echo $client_id; ?>" />
 	<input type="hidden" id="date" value="<?php echo $date; ?>" />
-	<input type="text" id="insu" value="<?php echo $insu; ?>" hidden />
-	<input type="text" id="userId" value="<?php echo $user; ?>" hidden />
-	<input type="text" id="service" value="17" hidden />
+	<input type="hidden" id="insu" value="<?php echo $insu; ?>" hidden />
+	<input type="hidden" id="userId" value="<?php echo $user; ?>" hidden />
+	<input type="hidden" id="service" value="17" hidden />
 	<input type="hidden" id="tm_type" value="TM" />
 	<input type="hidden" id="tm_item" value="TM-<?php echo $insu; ?>" />
-	<input type="text" id="categorie" value="<?php echo $cat; ?>" tyle="display: none; position: absolute; left: 247px; top: -23px;" />
+	<input type="hidden" id="categorie" value="<?php echo $cat; ?>" tyle="display: none; position: absolute; left: 247px; top: -23px;" />
 
 	<button id="printBtn" class="payer-btn button" style="display: none; position: absolute; left: 267px; top: 3px;" onclick="printDiv('printMe')">Print</button>
 
@@ -73,8 +73,10 @@ if (isset($_POST['paid'])) {
 
 				<div>
 					<div><strong>TOTAL:</strong> <span class="right" id="total-amount">0 RWF</span></div>
-					<div><strong>TM-Ambulance:</strong> <span id="tm-ambulance-amount">0 RWF</span></div>
-					<div><strong>TM:</strong> <span id="tm-amount">0</span></div>
+                    <?php if (!in_array($insu, ['PRIVE'])) : ?>
+                        <div><strong>TM-Ambulance:</strong> <span id="tm-ambulance-amount">0 RWF</span></div>
+					    <div><strong>TM:</strong> <span id="tm-amount">0 RWF</span></div>
+                    <?php endif; ?>
 					<?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
 						<div><strong>Total (insured):</strong> <span id="total-insured">0 RWF</span></div>
 						<div><strong>Total (not insured):</strong> <span id="total-not-insured">0 RWF</span></div>
@@ -88,6 +90,7 @@ if (isset($_POST['paid'])) {
 			</font>
 		</div>
 	</div>
+	<script src="../../app/views/js/manage_orders_bill.js"></script>
 	<script>
 		const base_url = "<?= BASE_URL ?>";
 
@@ -95,6 +98,12 @@ if (isset($_POST['paid'])) {
 			const printBtn = document.getElementById("printBtn");
 			const receiptBox = document.getElementById("printMe");
 			const payerBtn = document.getElementById("payerBtn");
+
+			const client_id = document.getElementById("code")?.value?.trim();
+			const receipt_date = document.getElementById("date")?.value?.trim();
+			const insu = document.getElementById("insu")?.value?.trim();
+			const cat = document.getElementById("categorie")?.value?.trim();
+			fetchOrders(client_id, receipt_date, insu, cat);
 
 			if (!payerBtn) {
 				console.error("❌ payerBtn not found in DOM");
@@ -105,19 +114,20 @@ if (isset($_POST['paid'])) {
 				event.preventDefault();
 				console.log("✅ Payer button clicked");
 
-				const client_id = document.getElementById("code")?.value?.trim();
-				const receipt_date = document.getElementById("date")?.value?.trim();
-				const insu = document.getElementById("insu")?.value?.trim();
-				const cat = document.getElementById("categorie")?.value?.trim();
 				const service = document.getElementById("service")?.value?.trim();
 				const user = document.getElementById("userId")?.value?.trim();
 				const tm_type = document.getElementById("tm_type")?.value?.trim();
 				const tm_item = document.getElementById("tm_item")?.value?.trim();
-				const tmAmount = document.getElementById("tm-amount").textContent.trim();
-				const tmValue = parseInt(tmAmount, 10) || 0;
+				if(!insu || insu !== "PRIVE") {
+					const tmAmount = document.getElementById("tm-amount").textContent.trim();
+					const tmValue = parseInt(tmAmount, 10) || 0;
 
-				const tmAmb = document.getElementById("tm-ambulance-amount").textContent.trim();
-				const tmAmbValue = parseInt(tmAmb, 10) || 0;
+					const tmAmb = document.getElementById("tm-ambulance-amount").textContent.trim();
+					const tmAmbValue = parseInt(tmAmb, 10) || 0;
+				} else {
+					var tmValue = 0;
+					var tmAmbValue = 0;
+				}
 
 
 				if (!client_id || !receipt_date || !service || !user || !insu || cat === undefined) {
@@ -141,7 +151,7 @@ if (isset($_POST['paid'])) {
 				// console.log("🧾 Sending data to API:", formData);
 
 				try {
-					const response = await fetch(`${base_url}app/api/insert_tm_and_receipt.php`, {
+					const response = await fetch(base_url + `../../app/api/insert_tm_and_receipt.php`, {
 						method: "POST",
 						headers: {
 							"Content-Type": "application/x-www-form-urlencoded"
@@ -187,7 +197,7 @@ if (isset($_POST['paid'])) {
 		}
 	</script>
 
-	<script src="../../app/views/js/manage_orders_details.js"></script>
+	<!-- <script src="../../app/views/js/manage_orders.js"></script> -->
 </body>
 
 </html>

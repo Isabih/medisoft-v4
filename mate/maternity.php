@@ -96,11 +96,11 @@ include 'php/fun-opd.php';
                 </div>
                 <?php
                 require_once __DIR__ . '/../app/rhie/history_popup.php';
-             
+
                 ?>
                 <?php
                 require_once __DIR__ . '/sections/followup.php';
-             
+
                 ?>
                 <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
                     <div class="row">
@@ -120,7 +120,7 @@ include 'php/fun-opd.php';
                                 (RHIE)</button>
                             <button class="btn btn-outline-dark position-relative m-2" onclick="openPopupNCDs()">
                                 Follow Up</button>
-                            <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
+                            <a href="../app/views/forms/form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
                                 class="btn btn-secondary position-relative m-2">
                                 Fiche MUSA
                             </a>

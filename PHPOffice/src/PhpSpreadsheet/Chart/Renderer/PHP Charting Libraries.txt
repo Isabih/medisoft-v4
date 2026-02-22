@@ -19,5 +19,5 @@ pChart
 TeeChart
 	https://www.steema.com/
 
-PHPGraphLib
-    http://www.ebrueggeman.com/phpgraphlib
+php/graphLib
+    http://www.ebrueggeman.com/php/graphlib

@@ -41,6 +41,12 @@ if (isset($_REQUEST['product'])) {
 		case "11":
 			$insu = 'EDEN CARE';
 			break;
+		case "12":
+			$insu = 'UBF';
+			break;
+		case "13":
+			$insu = 'GBV';
+			break;
 		default:
 			//echo "No Insurance";
 	}

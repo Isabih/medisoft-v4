@@ -1,139 +1,200 @@
 <?php
+// app/models/Patient.php
+
 require_once __DIR__ . '/../../link2.php';
+error_reporting(E_ALL);
+ini_set('display_errors', 0);
 
 class Patient
 {
-  private $db;
+  private PDO $db;
 
   public function __construct()
   {
-    $database = new Database(true);  // Use PDO for the database connection
+    $database = new Database(true);
     $this->db = $database->connect();
   }
 
-  public function insertPatient($data)
+  /* =============================
+     INSERT PATIENT
+  ============================== */
+  public function insertPatient(array $data)
   {
-    if (!empty($data['upid'])) {
-      $check = $this->db->prepare("SELECT patient_id FROM upid_patients WHERE upid = ?");
-      $check->execute([$data['upid']]);
-      $existing = $check->fetch(PDO::FETCH_ASSOC);
-
-      if ($existing) {
-        return $existing['patient_id'];
-      }
-    }
-
     $this->db->beginTransaction();
 
     try {
-      $sql = "INSERT INTO patients (district, section, sector, cellule, village, nida, famille, insurance_code, insurance_id, department_aff, beneficiary, chef, age, sex, tel, num_affiliation, serie, adherent, disability, prisoner, created_at, updated_at) VALUES (:district, :section, :sector, :cellule, :village, :nida, :famille, :insurance_code, :insurance_id, :department_aff, :beneficiary, :chef, :age, :sex, :tel, :num_affiliation, :serie, :adherent, :disability, :prisoner, NOW(), NOW())";
+      // Check existing UPID
+      if (!empty($data['upid'])) {
+        $chk = $this->db->prepare(
+          "SELECT patient_id FROM upid_patients WHERE upid = ?"
+        );
+        $chk->execute([$data['upid']]);
+        if ($row = $chk->fetch(PDO::FETCH_ASSOC)) {
+          return $row['patient_id'];
+        }
+      }
+
+      $sql = "INSERT INTO patients (
+          district, section, sector, cellule, village,
+          nida, famille, insurance_code, insurance_id, department_aff,
+          family_name, given_name, beneficiary, chef,
+          marital_status, father_name, mother_name, spouse_name,
+          age, sex, tel, num_affiliation, serie, adherent,
+          disability, prisoner, created_at, updated_at
+        ) VALUES (
+          :district, :section, :sector, :cellule, :village,
+          :nida, :cbhi_nida, :insurance_code, :insurance_id, :department_aff,
+          :family_name, :given_name, :beneficiary, :chef,
+          :marital_status, :father_name, :mother_name, :spouse_name,
+          :age, :sex, :tel, :num_affiliation, :serie, :adherent,
+          :disability, :prisoner, NOW(), NOW()
+        )
+      ";
 
       $stmt = $this->db->prepare($sql);
+      $insertData = [
+        'district'        => $data['district'],
+        'section'         => $data['section'],
+        'sector'          => $data['sector'],
+        'cellule'         => $data['cell'],
+        'village'         => $data['village'],
+        'nida'            => $data['nida'],
+        'cbhi_nida'       => $data['cbhi_nida'],
+        'insurance_code'  => $data['insurance_code'],
+        'insurance_id'    => $data['insurance_id'],
+        'department_aff'  => $data['department_aff'],
+        'family_name'     => $data['family_name'],
+        'given_name'      => $data['given_name'],
+        'beneficiary'     => $data['beneficiary'],
+        'chef'            => $data['chef'],
+        'marital_status'  => $data['marital_status'],
+        'father_name'     => $data['father_name'],
+        'mother_name'     => $data['mother_name'],
+        'spouse_name'     => $data['spouse_name'],
+        'age'             => $data['age'],
+        'sex'             => $data['sex'],
+        'tel'             => $data['tel'],
+        'num_affiliation' => $data['num_affiliation'],
+        'serie'           => $data['serie'],
+        'adherent'        => $data['adherent'],
+        'disability'      => $data['disability'],
+        'prisoner'        => $data['prisoner'],
+      ];
 
-      $stmt->bindParam(':district', $data['district'], PDO::PARAM_INT);
-      $stmt->bindParam(':section', $data['section'], PDO::PARAM_INT);
-      $stmt->bindParam(':sector', $data['sector'], PDO::PARAM_INT);
-      $stmt->bindParam(':cellule', $data['cellule'], PDO::PARAM_INT);
-      $stmt->bindParam(':village', $data['village'], PDO::PARAM_INT);
-      $stmt->bindParam(':nida', $data['nida'], PDO::PARAM_STR);
-      $stmt->bindParam(':famille', $data['famille'], PDO::PARAM_STR);
-      $stmt->bindParam(':insurance_code', $data['insurance_code'], PDO::PARAM_STR);
-      $stmt->bindParam(':insurance_id', $data['insurance_id'], PDO::PARAM_INT);
-      $stmt->bindParam(':department_aff', $data['department_aff'], PDO::PARAM_STR);
-      $stmt->bindParam(':beneficiary', $data['beneficiary'], PDO::PARAM_STR);
-      $stmt->bindParam(':chef', $data['chef'], PDO::PARAM_STR);
-      $stmt->bindParam(':age', $data['age'], PDO::PARAM_STR);
-      $stmt->bindParam(':sex', $data['sex'], PDO::PARAM_INT);
-      $stmt->bindParam(':tel', $data['tel'], PDO::PARAM_STR);
-      $stmt->bindParam(':num_affiliation', $data['num_affiliation'], PDO::PARAM_STR);
-      $stmt->bindParam(':serie', $data['serie'], PDO::PARAM_STR);
-      $stmt->bindParam(':adherent', $data['adherent'], PDO::PARAM_STR);
-      $stmt->bindParam(':disability', $data['disability'], PDO::PARAM_INT);
-      $stmt->bindParam(':prisoner', $data['prisoner'], PDO::PARAM_INT);
+      $stmt->execute($insertData);
 
-      $stmt->execute();
       $patient_id = $this->db->lastInsertId();
-      $fosaStmt = $this->db->prepare("SELECT offline FROM address WHERE address_id = 1");
-      $fosaStmt->execute(); // ✅ execute the statement first
-      $fosaRow = $fosaStmt->fetch(PDO::FETCH_ASSOC);
-      $online = $fosaRow['offline'] ?? 0;
 
-      // Insert into upids
+      // Insert UPID mapping
       if (!empty($data['upid'])) {
-        // ✅ Normalize date format for 'age'
-        if (!empty($data['age'])) {
-          // If format looks like DD-MM-YYYY, convert it to YYYY-MM-DD
-          if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $data['age'])) {
-            $dateObj = DateTime::createFromFormat('d-m-Y', $data['age']);
-            if ($dateObj) {
-              $data['age'] = $dateObj->format('Y-m-d');
-            }
-          }
-          // If format is already YYYY-MM-DD, leave as is
-          elseif (preg_match('/^\d{4}-\d{2}-\d{2}$/', $data['age'])) {
-            // OK — correct format
-          } else {
-            // Invalid format → optional: reject or set to NULL
-            $data['age'] = null;
-          }
-        }
+        $stmt = $this->db->prepare(
+          "INSERT INTO upid_patients
+           (upid, document_type, document_number, patient_id, client_id, status)
+           VALUES (?, ?, ?, ?, ?, ?)"
+        );
 
-
-        $sqlUpid = "INSERT INTO upid_patients (upid, document_type, document_number, patient_id, client_id, status) VALUES (:upid, :doctype, :nida, :patient_id, :patient_id, :status)";
-        $stmtUpid = $this->db->prepare($sqlUpid);
-
-        $stmtUpid->bindParam(':upid', $data['upid'], PDO::PARAM_STR);
-        $stmtUpid->bindParam(':doctype', $data['doctype'], PDO::PARAM_STR);
-        $stmtUpid->bindParam(':nida', $data['nida'], PDO::PARAM_STR);
-        $stmtUpid->bindParam(':patient_id', $patient_id, PDO::PARAM_INT);
-        if ($online == 1) {
-          $status = 9; // Online status
-        } else {
-          $status = 1; // Offline status
-        }
-        $stmtUpid->bindParam(':status', $status, PDO::PARAM_INT);
-
-        $stmtUpid->execute();
+        $stmt->execute([
+          $data['upid'],
+          $data['doctype'],
+          $data['nida'],
+          $patient_id,
+          $patient_id,
+          1
+        ]);
       }
 
       $this->db->commit();
       return $patient_id;
     } catch (Exception $e) {
       $this->db->rollBack();
-      die("<div class='alert alert-danger'>Error: " . $e->getMessage() . "</div>");
+
+      throw new Exception(json_encode([
+        'error' => 'Patient insert failed',
+        'message' => $e->getMessage(),
+        'sql' => $sql,
+        'expected_placeholders' => array_keys($insertData),
+        'provided_keys' => array_keys($data)
+      ]));
     }
+
+    // catch (Exception $e) {
+    //   $this->db->rollBack();
+    //   throw new Exception("Patient insert failed: " . $e->getMessage());
+    // }
   }
 
+  /* =============================
+     INSERT SERVICE
+  ============================== */
+  public function insertService(
+    int $patient_id,
+    int $service_id,
+    string $date,
+    int $user_id
+  ) {
+    // Prevent duplicate service same day
+    $stmt = $this->db->prepare(
+      "SELECT COUNT(*) FROM clientts
+       WHERE client_id = ? AND service_id = ? AND date = ?"
+    );
+    $stmt->execute([$patient_id, $service_id, $date]);
 
-  public function insertService($patient_id, $service_id, $date)
-  {
-    try {
-      // 1. Check if client already has the same service today
-      $stmt = $this->db->prepare("SELECT COUNT(*) FROM clientts WHERE client_id = ? AND service_id = ? AND date = ? ");
-      $stmt->execute([$patient_id, $service_id, $date]);
-      $count = $stmt->fetchColumn();
-
-      if ($count > 0) {
-        // Redirect to details page if service already inserted today
-        header("Location: ../../detail/details.php?client_id=$patient_id&date=$date&service=$service_id");
-        exit();
-      }
-
-      // 2. Get the last token for this service today
-      $stmt = $this->db->prepare("SELECT MAX(token) FROM clientts WHERE service_id = ? AND date = ? ");
-      $stmt->execute([$service_id, $date]);
-      $lastToken = $stmt->fetchColumn();
-
-      $token = $lastToken ? $lastToken + 1 : 1;
-
-      // 3. Insert the new service record
-      $stmt = $this->db->prepare(" INSERT INTO clientts (client_id, service_id, token, date, time, user_id) VALUES (?, ?, ?, ?, NOW(), ?) ");
-      $user_id = $data['user_id'] ?? 0; // fallback to 0 if not set
-      $stmt->execute([$patient_id, $service_id, $token, $date, $user_id]);
-
-      return true;
-    } catch (Exception $e) {
-      throw new Exception("Error inserting service: " . $e->getMessage());
+    if ($stmt->fetchColumn() > 0) {
+      return ['already_exists' => true];
     }
+
+    // Token
+    $stmt = $this->db->prepare(
+      "SELECT MAX(token) FROM clientts
+       WHERE service_id = ? AND date = ?"
+    );
+    $stmt->execute([$service_id, $date]);
+    $token = ((int)$stmt->fetchColumn()) + 1;
+
+    // Insert service
+    $stmt = $this->db->prepare(
+      "INSERT INTO clientts
+       (client_id, service_id, token, date, time, user_id)
+       VALUES (?, ?, ?, ?, NOW(), ?)"
+    );
+
+    $stmt->execute([
+      $patient_id,
+      $service_id,
+      $token,
+      $date,
+      $user_id
+    ]);
+
+    return ['success' => true];
+  }
+
+  /* =============================
+    get insurance id
+  ============================== */
+
+  public function getInsuranceId($percentage, $insurance)
+  {
+    $stmt = $this->db->prepare(
+      "SELECT id FROM insurances WHERE insurance = ?"
+    );
+    $stmt->execute([$insurance]);
+    $insurance_id = $stmt->fetchColumn();
+
+    if ($insurance == 'musa') {
+      
+      $stmt = $this->db->prepare(
+        "SELECT id FROM insurance_patients WHERE categorie = ? AND insu_id = ?"
+      );
+    }else{
+      $stmt = $this->db->prepare(
+        "SELECT id FROM insurance_patients WHERE percentage = ? AND insu_id = ?"
+      );
+    }
+    
+    $stmt->execute([$percentage, $insurance_id]);
+    $insurance_patient_id = $stmt->fetchColumn();
+
+    return $insurance_patient_id;
   }
 }

@@ -25,7 +25,7 @@ async function fetchOrders(code, date, insu, cat) {
 
     const response = await fetch(
       base_url +
-        `app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}&cat=${cat}`
+        `../app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}&cat=${cat}`
     );
 
     const result = await response.json();
@@ -36,15 +36,33 @@ async function fetchOrders(code, date, insu, cat) {
       orders.forEach((order) => {
         const row = document.createElement("tr");
 
-        const amount = Number(order[`line_total_${key}`]) || 0;
         const unit = Number(order.unityp) || 0;
-
-        // All details in one cell
-        row.innerHTML = `
-      <td colspan="2">
-        ${order.item_name} — ${order.quantity} × ${unit.toFixed(0)} RWF = ${amount.toFixed(0)} RWF
-      </td>`;
-
+        if (order.item_name == "TM-MUSA"){
+          const amount = Number(order.unityp) || 0;
+          // All details in one cell
+          row.innerHTML = `
+            <td colspan="2">
+              ${order.item_name} — ${order.quantity} × ${unit.toFixed(
+                0
+              )} RWF = ${amount.toFixed(0)} RWF
+            </td>`;
+        } else if (order.item === "160") {
+            const amount = Number(order[`line_total_${key}`]) || 0;
+            row.innerHTML = `
+              <td colspan="2">
+                ${order.item_name} — ${order.quantity} × ${unit.toFixed(
+                  0
+                )} RWF = ${amount.toFixed(0)} RWF
+              </td>`;
+        } else {
+            const amount = Number(order[`line_total_${key}`]) || 0;
+            row.innerHTML = `
+              <td colspan="2">
+                ${order.item_name} — ${order.quantity} × ${unit.toFixed(
+                  0
+                )} RWF = ${amount.toFixed(0)} RWF
+              </td>`;
+        }
         tableBody.appendChild(row);
       });
     };
@@ -80,7 +98,7 @@ async function fetchOrders(code, date, insu, cat) {
       if (receiptBox) receiptBox.style.border = "solid 3px #00CC00";
       if (printBtn) printBtn.style.display = "none";
       if (payerBtn) payerBtn.style.display = "inline-block";
-    } else if (totalAmount > 0 && insu === "PRIVE") {
+    } else if ((totalAmount > 0 && insu === "PRIVE") || insu === "GBV") {
       if (receiptBox) receiptBox.style.border = "solid 3px #00CC00";
       if (printBtn) printBtn.style.display = "none";
       if (payerBtn) payerBtn.style.display = "inline-block";
@@ -137,9 +155,7 @@ $(document).ready(function () {
       return;
     }
     const catPercent = parseFloat(cat) || 0;
-    const apiUrl =
-      base_url +
-      `app/api/make_tot_invoice.php?client_id=${encodeURIComponent(
+    const apiUrl =base_url + `../app/api/make_tot_invoice.php?client_id=${encodeURIComponent(
         clientId
       )}&date=${encodeURIComponent(date)}&insu=${encodeURIComponent(
         insurance
@@ -170,14 +186,14 @@ $(document).ready(function () {
           setText("total_insured", totalInsured.toFixed(2));
         }
 
-        if (insurance === "PRIVE") {
+        if (insurance === "PRIVE" || insurance === "GBV") {
           const insuredSum = totalInsured + totalAmbulance + totalNotInsured;
           setText("insured", insuredSum.toFixed(2));
         } else {
           setText("insured", totalInsured.toFixed(2));
         }
 
-        if (insurance === "PRIVE") {
+        if (insurance === "PRIVE" || insurance === "GBV") {
           const tmSum = totalInsured + totalAmbulance + totalNotInsured;
           setText("tm", tmSum.toFixed(2));
         } else if (insurance === "MUSA" && percentage === 1) {
@@ -189,7 +205,7 @@ $(document).ready(function () {
         const insuredAmbulance = totalInsured + totalAmbulance;
         setText("insured_ambulance", insuredAmbulance.toFixed(2));
 
-        if (insurance === "PRIVE") {
+        if (insurance === "PRIVE" || insurance === "GBV") {
           const assurance = totalInsured + totalAmbulance + totalNotInsured;
           setText("assurance", assurance.toFixed(2));
         } else if (insurance === "MUSA" && percentage === 1) {
@@ -202,7 +218,7 @@ $(document).ready(function () {
         }
 
         // const toBePaid = insurance === "PRIVE" ? totalInsured + totalNotInsured + totalAmbulance : totalNotInsured + tm + totalAmbulance;
-        if (insurance === "PRIVE") {
+        if (insurance === "PRIVE" || insurance === "GBV") {
           toBePaid = totalInsured + totalNotInsured + totalAmbulance;
         } else if (insurance === "MUSA") {
           if (percentage === 1) {
@@ -266,7 +282,7 @@ $(document).ready(function () {
       };
 
       try {
-        const response = await fetch(base_url + "app/api/insert_receipt.php", {
+        const response = await fetch(base_url + "../app/api/insert_receipt.php", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
@@ -312,7 +328,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url + "app/api/order_consults.php",
+      url: base_url + "../app/api/order_consults.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -329,40 +345,40 @@ $(document).ready(function () {
     });
   });
   function loadConsultOrders(code, date, service) {
-  if (!code || !date || !service) {
-    console.error("loadConsultOrders called with invalid params:", {
-      code,
-      date,
-      service,
-    });
-    return;
-  }
+    if (!code || !date || !service) {
+      console.error("loadConsultOrders called with invalid params:", {
+        code,
+        date,
+        service,
+      });
+      return;
+    }
 
-  $.ajax({
-    url: base_url + `app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
-    type: "GET",
-    success: function (response) {
-      const ordersConsultTable = $("#ordersConsultTable #consultation-data");
-      ordersConsultTable.empty();
+    $.ajax({
+      url: base_url + `../app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
+      type: "GET",
+      success: function (response) {
+        const ordersConsultTable = $("#ordersConsultTable #consultation-data");
+        ordersConsultTable.empty();
 
-      if (!Array.isArray(response)) {
-        try {
-          response = JSON.parse(response);
-        } catch (e) {
-          console.error("Invalid JSON received:", response);
-          return;
+        if (!Array.isArray(response)) {
+          try {
+            response = JSON.parse(response);
+          } catch (e) {
+            console.error("Invalid JSON received:", response);
+            return;
+          }
         }
-      }
 
-      let grandTotal = 0; // initialize total
+        let grandTotal = 0; // initialize total
 
-      response.forEach(function (consult) {
-        let total = parseFloat(consult.tot) || 0;
-        grandTotal += total; // add to grand total
+        response.forEach(function (consult) {
+          let total = parseFloat(consult.tot) || 0;
+          grandTotal += total; // add to grand total
 
-        let formattedTotal = total.toFixed(2).replace(".", ",");
+          let formattedTotal = total.toFixed(2).replace(".", ",");
 
-        ordersConsultTable.append(`
+          ordersConsultTable.append(`
           <div class="border-bottom d-flex justify-content-between align-items-center">
             <span>
               <b class="text-dark">${consult.act}</b>
@@ -378,51 +394,58 @@ $(document).ready(function () {
             </button>
           </div>
         `);
-      });
-
-      // update TOTAL display
-      $("#ordersConsultTable strong").text(`TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`);
-
-      // rebind delete buttons
-      $(".delete-consult").click(function () {
-        const consultId = $(this).data("id");
-        const clientId = $(this).data("client");
-        const consultDate = $(this).data("date");
-
-        const deletePayload = {
-          client_id: clientId,
-          order_id: consultId,
-          date: consultDate,
-        };
-
-        $.ajax({
-          url: base_url + "app/api/order_consults.php",
-          type: "PUT",
-          contentType: "application/json",
-          data: JSON.stringify(deletePayload),
-          success: function (res) {
-            try {
-              const json = typeof res === "object" ? res : JSON.parse(res);
-              if (json.status === "success") {
-                loadConsultOrders(clientId, consultDate, service);
-              } else {
-                console.error("Failed to update:", json.message);
-              }
-            } catch (e) {
-              console.error("Invalid JSON from server:", res);
-            }
-          },
-          error: function (xhr, status, error) {
-            console.error("Delete error:", xhr.responseText, status, error);
-          },
         });
-      });
-    },
-    error: function (xhr, status, error) {
-      console.error("Error loading consult orders:", xhr.responseText, status, error);
-    },
-  });
-}
+
+        // update TOTAL display
+        $("#ordersConsultTable strong").text(
+          `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`
+        );
+
+        // rebind delete buttons
+        $(".delete-consult").click(function () {
+          const consultId = $(this).data("id");
+          const clientId = $(this).data("client");
+          const consultDate = $(this).data("date");
+
+          const deletePayload = {
+            client_id: clientId,
+            order_id: consultId,
+            date: consultDate,
+          };
+
+          $.ajax({
+            url: base_url + "../app/api/order_consults.php",
+            type: "PUT",
+            contentType: "application/json",
+            data: JSON.stringify(deletePayload),
+            success: function (res) {
+              try {
+                const json = typeof res === "object" ? res : JSON.parse(res);
+                if (json.status === "success") {
+                  loadConsultOrders(clientId, consultDate, service);
+                } else {
+                  console.error("Failed to update:", json.message);
+                }
+              } catch (e) {
+                console.error("Invalid JSON from server:", res);
+              }
+            },
+            error: function (xhr, status, error) {
+              console.error("Delete error:", xhr.responseText, status, error);
+            },
+          });
+        });
+      },
+      error: function (xhr, status, error) {
+        console.error(
+          "Error loading consult orders:",
+          xhr.responseText,
+          status,
+          error
+        );
+      },
+    });
+  }
 
   $("#orderConsumForm").submit(function (e) {
     e.preventDefault();
@@ -452,7 +475,7 @@ $(document).ready(function () {
     const formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url + "app/api/order_consums.php",
+      url: base_url + "../app/api/order_consums.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -480,48 +503,50 @@ $(document).ready(function () {
   });
 
   function loadExamOrders(code, date, service) {
-  if (!code || !date || !service) {
-    return;
-  }
+    if (!code || !date || !service) {
+      return;
+    }
 
-  $.ajax({
-    url: base_url + `app/api/order_exams.php?client_id=${code}&date=${date}&service=${service}`,
-    type: "GET",
-    success: function (response) {
-      const ordersExamTable = $("#ordersExamTable #exam-data");
-      ordersExamTable.empty();
+    $.ajax({
+      url:
+        base_url +
+        `../app/api/order_exams.php?client_id=${code}&date=${date}&service=${service}`,
+      type: "GET",
+      success: function (response) {
+        const ordersExamTable = $("#ordersExamTable #exam-data");
+        ordersExamTable.empty();
 
-      if (!Array.isArray(response)) {
-        try {
-          response = JSON.parse(response);
-        } catch (e) {
-          console.error("Invalid JSON received:", response);
-          return;
-        }
-      }
-
-      let grandTotal = 0; // start total at 0
-
-      response.forEach(function (exams) {
-        let total = parseFloat(exams.tot) || 0;
-        grandTotal += total;
-
-        let formattedTotal = total.toFixed(2).replace(".", ",");
-
-        // Determine the color class
-        let interpretationClass = '';
-        switch (exams.result_interpretation) {
-          case 'negative':
-            interpretationClass = 'text-success'; // green
-            break;
-          case 'positive':
-            interpretationClass = 'text-danger'; // red
-            break;
-          default:
-            interpretationClass = 'text-primary'; // blue
+        if (!Array.isArray(response)) {
+          try {
+            response = JSON.parse(response);
+          } catch (e) {
+            console.error("Invalid JSON received:", response);
+            return;
+          }
         }
 
-        ordersExamTable.append(`
+        let grandTotal = 0; // start total at 0
+
+        response.forEach(function (exams) {
+          let total = parseFloat(exams.tot) || 0;
+          grandTotal += total;
+
+          let formattedTotal = total.toFixed(2).replace(".", ",");
+
+          // Determine the color class
+          let interpretationClass = "";
+          switch (exams.result_interpretation) {
+            case "negative":
+              interpretationClass = "text-success"; // green
+              break;
+            case "positive":
+              interpretationClass = "text-danger"; // red
+              break;
+            default:
+              interpretationClass = "text-primary"; // blue
+          }
+
+          ordersExamTable.append(`
           <div class="border-bottom d-flex justify-content-between align-items-center">
             <span>
               <b class="text-dark">${exams.act}</b>
@@ -538,53 +563,58 @@ $(document).ready(function () {
             </button>
           </div>
         `);
-      });
-
-      // update TOTAL display
-      $("#ordersExamTable strong").text(
-        `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`
-      );
-
-      // rebind delete buttons
-      $(".delete-exam").click(function () {
-        const examId = $(this).data("id");
-        const clientId = $(this).data("client");
-        const examDate = $(this).data("date");
-
-        const deletePayload = {
-          client_id: clientId,
-          order_id: examId,
-          date: examDate,
-        };
-
-        $.ajax({
-          url: base_url + "app/api/order_exams.php",
-          type: "PUT",
-          contentType: "application/json",
-          data: JSON.stringify(deletePayload),
-          success: function (res) {
-            try {
-              const json = typeof res === "object" ? res : JSON.parse(res);
-              if (json.status === "success") {
-                loadExamOrders(clientId, examDate, service);
-              } else {
-                console.error("Failed to update:", json.message);
-              }
-            } catch (e) {
-              console.error("Invalid JSON from server:", res);
-            }
-          },
-          error: function (xhr, status, error) {
-            console.error("Delete error:", xhr.responseText, status, error);
-          },
         });
-      });
-    },
-    error: function (xhr, status, error) {
-      console.error("Error loading exam orders:", xhr.responseText, status, error);
-    },
-  });
-}
+
+        // update TOTAL display
+        $("#ordersExamTable strong").text(
+          `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`
+        );
+
+        // rebind delete buttons
+        $(".delete-exam").click(function () {
+          const examId = $(this).data("id");
+          const clientId = $(this).data("client");
+          const examDate = $(this).data("date");
+
+          const deletePayload = {
+            client_id: clientId,
+            order_id: examId,
+            date: examDate,
+          };
+
+          $.ajax({
+            url: base_url + "../app/api/order_exams.php",
+            type: "PUT",
+            contentType: "application/json",
+            data: JSON.stringify(deletePayload),
+            success: function (res) {
+              try {
+                const json = typeof res === "object" ? res : JSON.parse(res);
+                if (json.status === "success") {
+                  loadExamOrders(clientId, examDate, service);
+                } else {
+                  console.error("Failed to update:", json.message);
+                }
+              } catch (e) {
+                console.error("Invalid JSON from server:", res);
+              }
+            },
+            error: function (xhr, status, error) {
+              console.error("Delete error:", xhr.responseText, status, error);
+            },
+          });
+        });
+      },
+      error: function (xhr, status, error) {
+        console.error(
+          "Error loading exam orders:",
+          xhr.responseText,
+          status,
+          error
+        );
+      },
+    });
+  }
 
   $("#orderDrugForm").submit(function (e) {
     e.preventDefault();
@@ -598,7 +628,7 @@ $(document).ready(function () {
     const formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url + "app/api/order_drugs.php",
+      url: base_url + "../app/api/order_drugs.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -617,40 +647,44 @@ $(document).ready(function () {
     });
   });
   function loadDrugOrders(code, date, service) {
-  if (!code || !date || !service) {
-    console.warn("Missing parameters:", { code, date, service });
-    return;
-  }
+    if (!code || !date || !service) {
+      console.warn("Missing parameters:", { code, date, service });
+      return;
+    }
 
-  const url = base_url + `app/api/order_drugs.php?client_id=${encodeURIComponent(
-    code
-  )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
+    const url =
+      base_url +
+      `../app/api/order_drugs.php?client_id=${encodeURIComponent(
+        code
+      )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(
+        service
+      )}`;
 
-  $.ajax({
-    url: url,
-    type: "GET",
-    dataType: "json", // Expecting JSON response
-    success: function (response) {
-      const ordersDrugTable = $("#ordersDrugTable #medicines-data");
-      ordersDrugTable.empty();
+    $.ajax({
+      url: url,
+      type: "GET",
+      dataType: "json", // Expecting JSON response
+      success: function (response) {
+        const ordersDrugTable = $("#ordersDrugTable #medicines-data");
+        ordersDrugTable.empty();
 
-      if (!Array.isArray(response) || response.length === 0) {
-        ordersDrugTable.append("<div>No drug orders found.</div>");
-        $("#ordersDrugTable strong").text("TOTAL: 0.00 Frw"); // reset total
-        return;
-      }
+        if (!Array.isArray(response) || response.length === 0) {
+          ordersDrugTable.append("<div>No drug orders found.</div>");
+          $("#ordersDrugTable strong").text("TOTAL: 0.00 Frw"); // reset total
+          return;
+        }
 
-      let grandTotal = 0;
+        let grandTotal = 0;
 
-      response.forEach(function (order) {
-        if (!order.order_id) return;
+        response.forEach(function (order) {
+          if (!order.order_id) return;
 
-        let total = parseFloat(order.tot) || 0;
-        grandTotal += total;
+          let total = parseFloat(order.tot) || 0;
+          grandTotal += total;
 
-        let formattedTotal = total.toFixed(2).replace(".", ",");
+          let formattedTotal = total.toFixed(2).replace(".", ",");
 
-        ordersDrugTable.append(`
+          ordersDrugTable.append(`
           <div class="border-bottom d-flex justify-content-between align-items-center">
             <span>
               <b class="text-dark">${order.description}</b>
@@ -668,51 +702,51 @@ $(document).ready(function () {
             </button>
           </div>
         `);
-      });
-
-      // update TOTAL
-      $("#ordersDrugTable strong").text(
-        `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`
-      );
-
-      // Attach delete handlers
-      $(".delete-drug").click(function () {
-        const drugId = $(this).data("id");
-        const clientId = $(this).data("client");
-        const drugDate = $(this).data("date");
-
-        const deletePayload = {
-          client_id: clientId,
-          order_id: drugId,
-          date: drugDate,
-        };
-
-        $.ajax({
-          url: base_url + "app/api/order_drugs.php",
-          type: "PUT",
-          contentType: "application/json",
-          data: JSON.stringify(deletePayload),
-          success: function (res) {
-            if (res.status === "success") {
-              loadDrugOrders(clientId, drugDate, service);
-            } else {
-              console.log("Failed to delete drug order.");
-            }
-          },
-          error: function (jqXHR, textStatus, errorThrown) {
-            console.error("Delete error:", textStatus, errorThrown);
-            console.log("Error deleting drug order!");
-          },
         });
-      });
-    },
-    error: function (jqXHR, textStatus, errorThrown) {
-      console.error("Load error:", textStatus, errorThrown);
-      console.error("Response text:", jqXHR.responseText);
-      console.log("Error loading drug orders!");
-    },
-  });
-}
+
+        // update TOTAL
+        $("#ordersDrugTable strong").text(
+          `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`
+        );
+
+        // Attach delete handlers
+        $(".delete-drug").click(function () {
+          const drugId = $(this).data("id");
+          const clientId = $(this).data("client");
+          const drugDate = $(this).data("date");
+
+          const deletePayload = {
+            client_id: clientId,
+            order_id: drugId,
+            date: drugDate,
+          };
+
+          $.ajax({
+            url: base_url + "../app/api/order_drugs.php",
+            type: "PUT",
+            contentType: "application/json",
+            data: JSON.stringify(deletePayload),
+            success: function (res) {
+              if (res.status === "success") {
+                loadDrugOrders(clientId, drugDate, service);
+              } else {
+                console.log("Failed to delete drug order.");
+              }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+              console.error("Delete error:", textStatus, errorThrown);
+              console.log("Error deleting drug order!");
+            },
+          });
+        });
+      },
+      error: function (jqXHR, textStatus, errorThrown) {
+        console.error("Load error:", textStatus, errorThrown);
+        console.error("Response text:", jqXHR.responseText);
+        console.log("Error loading drug orders!");
+      },
+    });
+  }
 
   $("#orderConsumForm").submit(function (e) {
     e.preventDefault();
@@ -746,7 +780,7 @@ $(document).ready(function () {
     const formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url + "app/api/order_consums.php",
+      url: base_url + "../app/api/order_consums.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -773,37 +807,39 @@ $(document).ready(function () {
     });
   });
   function loadConsumOrders(code, date, service) {
-  $.ajax({
-    url: base_url + `app/api/order_consums.php?client_id=${code}&date=${date}&service=${service}`,
-    type: "GET",
-    success: function (response) {
-      var ordersConsumTable = $("#ordersConsumTable #consumable-data");
-      ordersConsumTable.empty();
+    $.ajax({
+      url:
+        base_url +
+        `../app/api/order_consums.php?client_id=${code}&date=${date}&service=${service}`,
+      type: "GET",
+      success: function (response) {
+        var ordersConsumTable = $("#ordersConsumTable #consumable-data");
+        ordersConsumTable.empty();
 
-      if (!Array.isArray(response)) {
-        try {
-          response = JSON.parse(response);
-        } catch (e) {
-          console.error("Invalid JSON:", response);
+        if (!Array.isArray(response)) {
+          try {
+            response = JSON.parse(response);
+          } catch (e) {
+            console.error("Invalid JSON:", response);
+            return;
+          }
+        }
+
+        if (response.length === 0) {
+          ordersConsumTable.append("<div>No consumable orders found.</div>");
+          $("#ordersConsumTable strong").text("TOTAL: 0.00 Frw"); // reset total
           return;
         }
-      }
 
-      if (response.length === 0) {
-        ordersConsumTable.append("<div>No consumable orders found.</div>");
-        $("#ordersConsumTable strong").text("TOTAL: 0.00 Frw"); // reset total
-        return;
-      }
+        let grandTotal = 0;
 
-      let grandTotal = 0;
+        response.forEach(function (consum) {
+          let total = parseFloat(consum.tot) || 0;
+          grandTotal += total;
 
-      response.forEach(function (consum) {
-        let total = parseFloat(consum.tot) || 0;
-        grandTotal += total;
+          let formattedTotal = total.toFixed(2).replace(".", ",");
 
-        let formattedTotal = total.toFixed(2).replace(".", ",");
-
-        ordersConsumTable.append(`
+          ordersConsumTable.append(`
           <div class="border-bottom d-flex justify-content-between align-items-center">
             <span>
               <b class="text-dark">${consum.name_consommable}</b>
@@ -819,48 +855,48 @@ $(document).ready(function () {
             </button>
           </div>
         `);
-      });
-
-      // update TOTAL
-      $("#ordersConsumTable strong").text(
-        `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`
-      );
-
-      // delete buttons
-      $(".delete-consum").click(function () {
-        const orderId = $(this).data("id");
-        const clientId = $(this).data("client");
-        const orderDate = $(this).data("date");
-
-        if (!orderId || !clientId || !orderDate) return;
-
-        const deletePayload = {
-          order_id: orderId,
-          client_id: clientId,
-          date: orderDate,
-        };
-
-        $.ajax({
-          url: base_url + "app/api/order_consums.php",
-          type: "PUT",
-          contentType: "application/json",
-          data: JSON.stringify(deletePayload),
-          success: function (res) {
-            if (res.status === "success") {
-              loadConsumOrders(clientId, orderDate, service);
-            }
-          },
-          error: function () {
-            console.log("Error deleting consumable order!");
-          },
         });
-      });
-    },
-    error: function () {
-      console.log("Error loading orders!");
-    },
-  });
-}
+
+        // update TOTAL
+        $("#ordersConsumTable strong").text(
+          `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`
+        );
+
+        // delete buttons
+        $(".delete-consum").click(function () {
+          const orderId = $(this).data("id");
+          const clientId = $(this).data("client");
+          const orderDate = $(this).data("date");
+
+          if (!orderId || !clientId || !orderDate) return;
+
+          const deletePayload = {
+            order_id: orderId,
+            client_id: clientId,
+            date: orderDate,
+          };
+
+          $.ajax({
+            url: base_url + "../app/api/order_consums.php",
+            type: "PUT",
+            contentType: "application/json",
+            data: JSON.stringify(deletePayload),
+            success: function (res) {
+              if (res.status === "success") {
+                loadConsumOrders(clientId, orderDate, service);
+              }
+            },
+            error: function () {
+              console.log("Error deleting consumable order!");
+            },
+          });
+        });
+      },
+      error: function () {
+        console.log("Error loading orders!");
+      },
+    });
+  }
 
   $("#orderActForm").submit(function (e) {
     e.preventDefault();
@@ -872,7 +908,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url + "app/api/order_act_medicals.php",
+      url: base_url + "../app/api/order_act_medicals.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -889,24 +925,27 @@ $(document).ready(function () {
       },
     });
   });
-   function loadActsOrders(code, date, service) {
-  $.ajax({
-    url: base_url + `app/api/order_act_medicals.php?client_id=${code}&date=${date}&service=${service}`,
-    type: "GET",
-    success: function (response) {
-      var ordersActMedicalTable = $("#ordersActMedicalTable #act-medical-data");
-      ordersActMedicalTable.empty();
+  function loadActsOrders(code, date, service) {
+    $.ajax({
+      url:
+        base_url +`../app/api/order_act_medicals.php?client_id=${code}&date=${date}&service=${service}`,
+      type: "GET",
+      success: function (response) {
+        var ordersActMedicalTable = $(
+          "#ordersActMedicalTable #act-medical-data"
+        );
+        ordersActMedicalTable.empty();
 
-      if (response && Array.isArray(response)) {
-        let grandTotal = 0;
+        if (response && Array.isArray(response)) {
+          let grandTotal = 0;
 
-        response.forEach(function (act_med) {
-          let total = parseFloat(act_med.tot) || 0;
-          grandTotal += total;
+          response.forEach(function (act_med) {
+            let total = parseFloat(act_med.tot) || 0;
+            grandTotal += total;
 
-          let formattedTotal = total.toFixed(2).replace(".", ",");
+            let formattedTotal = total.toFixed(2).replace(".", ",");
 
-          ordersActMedicalTable.append(`
+            ordersActMedicalTable.append(`
             <div class="border-bottom d-flex justify-content-between align-items-center">
               <span>
                 <b class="text-dark">${act_med.act}</b>
@@ -922,54 +961,59 @@ $(document).ready(function () {
               </button>
             </div>
           `);
-        });
-
-        // update TOTAL
-        $("#ordersActMedicalTable strong").text(
-          `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`
-        );
-
-        // Handle delete button clicks
-        $(".delete-act").click(function () {
-          const orderId = $(this).data("id");
-          const clientId = $(this).data("client");
-          const orderDate = $(this).data("date");
-
-          if (!orderId || !clientId || !orderDate) return;
-
-          const deletePayload = {
-            order_id: orderId,
-            client_id: clientId,
-            date: orderDate,
-          };
-
-          $.ajax({
-            url: base_url + "app/api/order_act_medicals.php",
-            type: "PUT",
-            contentType: "application/json",
-            data: JSON.stringify(deletePayload),
-            success: function (res) {
-              if (res.status === "success") {
-                loadActsOrders(clientId, orderDate, service);
-              }
-            },
-            error: function (xhr, status, error) {
-              console.error("Error deleting order:", xhr.responseText, status, error);
-              console.log("Error deleting order!");
-            },
           });
-        });
-      } else {
-        $("#ordersActMedicalTable strong").text("TOTAL: 0.00 Frw"); // reset if no data
-        console.log("Invalid data received for orders.");
-      }
-    },
-    error: function (xhr, status, error) {
-      console.error("Error loading orders:", xhr.responseText, status, error);
-      console.log("Error loading orders!");
-    },
-  });
-}
+
+          // update TOTAL
+          $("#ordersActMedicalTable strong").text(
+            `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`
+          );
+
+          // Handle delete button clicks
+          $(".delete-act").click(function () {
+            const orderId = $(this).data("id");
+            const clientId = $(this).data("client");
+            const orderDate = $(this).data("date");
+
+            if (!orderId || !clientId || !orderDate) return;
+
+            const deletePayload = {
+              order_id: orderId,
+              client_id: clientId,
+              date: orderDate,
+            };
+
+            $.ajax({
+              url: base_url + "../app/api/order_act_medicals.php",
+              type: "PUT",
+              contentType: "application/json",
+              data: JSON.stringify(deletePayload),
+              success: function (res) {
+                if (res.status === "success") {
+                  loadActsOrders(clientId, orderDate, service);
+                }
+              },
+              error: function (xhr, status, error) {
+                console.error(
+                  "Error deleting order:",
+                  xhr.responseText,
+                  status,
+                  error
+                );
+                console.log("Error deleting order!");
+              },
+            });
+          });
+        } else {
+          $("#ordersActMedicalTable strong").text("TOTAL: 0.00 Frw"); // reset if no data
+          console.log("Invalid data received for orders.");
+        }
+      },
+      error: function (xhr, status, error) {
+        console.error("Error loading orders:", xhr.responseText, status, error);
+        console.log("Error loading orders!");
+      },
+    });
+  }
 
   $("#orderHospForm").submit(function (e) {
     e.preventDefault();
@@ -981,7 +1025,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url + "app/api/order_hospitalized.php",
+      url: base_url + "../app/api/order_hospitalized.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -998,42 +1042,45 @@ $(document).ready(function () {
     });
   });
   function loadHospOrders(code, date, service) {
-  if (!code || !date || !service) {
-    console.error("Missing parameters:", { code, date, service });
-    return;
-  }
+    if (!code || !date || !service) {
+      console.error("Missing parameters:", { code, date, service });
+      return;
+    }
 
-  $.ajax({
-    url: base_url + `app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`,
-    type: "GET",
-    success: function (response) {
-      const ordersHospTable = $("#ordersHospTable #hosp-data");
-      ordersHospTable.empty();
+    $.ajax({
+      url:
+        base_url +`../app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`,
+      type: "GET",
+      success: function (response) {
+        const ordersHospTable = $("#ordersHospTable #hosp-data");
+        ordersHospTable.empty();
 
-      if (!Array.isArray(response)) {
-        try {
-          response = JSON.parse(response);
-        } catch (e) {
-          ordersHospTable.append("<div class='text-danger'>Failed to load data</div>");
-          return;
+        if (!Array.isArray(response)) {
+          try {
+            response = JSON.parse(response);
+          } catch (e) {
+            ordersHospTable.append(
+              "<div class='text-danger'>Failed to load data</div>"
+            );
+            return;
+          }
         }
-      }
 
-      if (response.length === 0) {
-        ordersHospTable.append("<div>No hospitalized orders found.</div>");
-      }
+        if (response.length === 0) {
+          ordersHospTable.append("<div>No hospitalized orders found.</div>");
+        }
 
-      let grandTotal = 0;
+        let grandTotal = 0;
 
-      response.forEach(function (hosp) {
-        if (!hosp.order_id) return;
+        response.forEach(function (hosp) {
+          if (!hosp.order_id) return;
 
-        let total = parseFloat(hosp.tot) || 0;
-        grandTotal += total;
+          let total = parseFloat(hosp.tot) || 0;
+          grandTotal += total;
 
-        let formattedTotal = total.toFixed(2).replace(".", ",");
+          let formattedTotal = total.toFixed(2).replace(".", ",");
 
-        ordersHospTable.append(`
+          ordersHospTable.append(`
           <div class="border-bottom d-flex justify-content-between align-items-center">
             <span>
               <b class="text-dark">${hosp.act}</b>
@@ -1049,41 +1096,46 @@ $(document).ready(function () {
             </button>
           </div>
         `);
-      });
-
-      // 🔥 Update total
-      $("#ordersHospTable strong").text("TOTAL: " + grandTotal.toLocaleString("fr-FR") + " Frw");
-
-      // Handle delete as before
-      $(".delete-hosp").click(function () {
-        const orderId = $(this).data("id");
-        const clientId = $(this).data("client");
-        const orderDate = $(this).data("date");
-
-        const deletePayload = { order_id: orderId, client_id: clientId, date: orderDate };
-
-        $.ajax({
-          url: base_url + "app/api/order_hospitalized.php",
-          type: "PUT",
-          contentType: "application/json",
-          data: JSON.stringify(deletePayload),
-          success: function (res) {
-            if (res.status === "success") {
-              loadHospOrders(clientId, orderDate, service); // Reload after delete
-            }
-          },
-          error: function () {
-            console.log("Error deleting order!");
-          },
         });
-      });
-    },
-    error: function () {
-      console.log("Error loading orders!");
-    },
-  });
-}
 
+        // 🔥 Update total
+        $("#ordersHospTable strong").text(
+          "TOTAL: " + grandTotal.toLocaleString("fr-FR") + " Frw"
+        );
+
+        // Handle delete as before
+        $(".delete-hosp").click(function () {
+          const orderId = $(this).data("id");
+          const clientId = $(this).data("client");
+          const orderDate = $(this).data("date");
+
+          const deletePayload = {
+            order_id: orderId,
+            client_id: clientId,
+            date: orderDate,
+          };
+
+          $.ajax({
+            url: base_url + "../app/api/order_hospitalized.php",
+            type: "PUT",
+            contentType: "application/json",
+            data: JSON.stringify(deletePayload),
+            success: function (res) {
+              if (res.status === "success") {
+                loadHospOrders(clientId, orderDate, service); // Reload after delete
+              }
+            },
+            error: function () {
+              console.log("Error deleting order!");
+            },
+          });
+        });
+      },
+      error: function () {
+        console.log("Error loading orders!");
+      },
+    });
+  }
 
   // Ambulance order form submission
   $("#orderAmbForm").submit(function (e) {
@@ -1096,7 +1148,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url + "app/api/order_ambulance.php",
+      url: base_url + "../app/api/order_ambulance.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -1114,35 +1166,38 @@ $(document).ready(function () {
     });
   });
   function loadAmbOrders(code, date, service) {
-  $.ajax({
-    url: base_url + `app/api/order_ambulance.php?client_id=${code}&date=${date}&service=${service}`,
-    type: "GET",
-    success: function (response) {
-      const ordersAmbTable = $("#ordersAmbTable #amb-data");
-      ordersAmbTable.empty();
+    $.ajax({
+      url:
+        base_url +`../app/api/order_ambulance.php?client_id=${code}&date=${date}&service=${service}`,
+      type: "GET",
+      success: function (response) {
+        const ordersAmbTable = $("#ordersAmbTable #amb-data");
+        ordersAmbTable.empty();
 
-      if (!Array.isArray(response)) {
-        try {
-          response = JSON.parse(response);
-        } catch (e) {
-          ordersAmbTable.append("<div class='text-danger'>Failed to load ambulance data</div>");
-          return;
+        if (!Array.isArray(response)) {
+          try {
+            response = JSON.parse(response);
+          } catch (e) {
+            ordersAmbTable.append(
+              "<div class='text-danger'>Failed to load ambulance data</div>"
+            );
+            return;
+          }
         }
-      }
 
-      if (response.length === 0) {
-        ordersAmbTable.append("<div>No ambulance orders found.</div>");
-      }
+        if (response.length === 0) {
+          ordersAmbTable.append("<div>No ambulance orders found.</div>");
+        }
 
-      let grandTotal = 0;
+        let grandTotal = 0;
 
-      response.forEach(function (amb) {
-        let total = parseFloat(amb.tot) || 0;
-        grandTotal += total;
+        response.forEach(function (amb) {
+          let total = parseFloat(amb.tot) || 0;
+          grandTotal += total;
 
-        let formattedTotal = total.toFixed(2).replace(".", ",");
+          let formattedTotal = total.toFixed(2).replace(".", ",");
 
-        ordersAmbTable.append(`
+          ordersAmbTable.append(`
           <div class="border-bottom d-flex justify-content-between align-items-center">
             <span>
               <b class="text-dark">${amb.act}</b>
@@ -1158,41 +1213,46 @@ $(document).ready(function () {
             </button>
           </div>
         `);
-      });
-
-      // 🔥 Update TOTAL inside <strong>
-      $("#ordersAmbTable strong").text("TOTAL: " + grandTotal.toLocaleString("fr-FR") + " Frw");
-
-      // Handle delete
-      $(".delete-amb").click(function () {
-        const orderId = $(this).data("id");
-        const clientId = $(this).data("client");
-        const orderDate = $(this).data("date");
-
-        const deletePayload = { order_id: orderId, client_id: clientId, date: orderDate };
-
-        $.ajax({
-          url: base_url + "app/api/order_ambulance.php",
-          type: "PUT",
-          contentType: "application/json",
-          data: JSON.stringify(deletePayload),
-          success: function (res) {
-            if (res.status === "success") {
-              loadAmbOrders(clientId, orderDate, service); // reload after delete
-            }
-          },
-          error: function () {
-            console.error("Error deleting ambulance order!");
-          },
         });
-      });
-    },
-    error: function () {
-      console.error("Error loading ambulance orders!");
-    },
-  });
-}
 
+        // 🔥 Update TOTAL inside <strong>
+        $("#ordersAmbTable strong").text(
+          "TOTAL: " + grandTotal.toLocaleString("fr-FR") + " Frw"
+        );
+
+        // Handle delete
+        $(".delete-amb").click(function () {
+          const orderId = $(this).data("id");
+          const clientId = $(this).data("client");
+          const orderDate = $(this).data("date");
+
+          const deletePayload = {
+            order_id: orderId,
+            client_id: clientId,
+            date: orderDate,
+          };
+
+          $.ajax({
+            url: base_url + "../app/api/order_ambulance.php",
+            type: "PUT",
+            contentType: "application/json",
+            data: JSON.stringify(deletePayload),
+            success: function (res) {
+              if (res.status === "success") {
+                loadAmbOrders(clientId, orderDate, service); // reload after delete
+              }
+            },
+            error: function () {
+              console.error("Error deleting ambulance order!");
+            },
+          });
+        });
+      },
+      error: function () {
+        console.error("Error loading ambulance orders!");
+      },
+    });
+  }
 
   $(document).on("click", ".delete-amb", function () {
     const orderId = $(this).data("id");
@@ -1214,7 +1274,7 @@ $(document).ready(function () {
     };
 
     $.ajax({
-      url: base_url + "app/api/order_ambulance.php",
+      url: base_url + "../app/api/order_ambulance.php",
       type: "PUT",
       contentType: "application/json",
       data: JSON.stringify(deletePayload),
@@ -1348,7 +1408,7 @@ $(document).ready(function () {
 
             try {
               const response = await fetch(
-                base_url + "app/api/insert_receipt.php",
+                base_url + "../app/api/insert_receipt.php",
                 {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
@@ -1407,7 +1467,7 @@ $(document).ready(function () {
             try {
               const tmResponse = await fetch(
                 base_url +
-                  `app/api/make_receipt.php?client_id=${client_id}&date=${receipt_date}&insu=${insu}&cat=${cat}`
+                  `../app/api/make_receipt.php?client_id=${client_id}&date=${receipt_date}&insu=${insu}&cat=${cat}`
               );
               const tmData = await tmResponse.json();
 
@@ -1431,7 +1491,7 @@ $(document).ready(function () {
                   };
 
                   const insertResp = await fetch(
-                    base_url + "app/api/insert_tm_other_insurance.php",
+                    base_url + "../app/api/insert_tm_other_insurance.php",
                     {
                       method: "POST",
                       headers: { "Content-Type": "application/json" },
@@ -1481,97 +1541,97 @@ $(document).ready(function () {
   }
 
   musaBtn.addEventListener("click", async function (e) {
-  e.preventDefault();
-  const resultDiv = document.getElementById("resultDiv");
-  musaBtn.disabled = true;
-  musaBtn.innerText = "Processing...";
-  musaBtn.classList.add("btn-warning");
+    e.preventDefault();
+    const resultDiv = document.getElementById("resultDiv");
+    musaBtn.disabled = true;
+    musaBtn.innerText = "Processing...";
+    musaBtn.classList.add("btn-warning");
 
-  const data = {
-    client_id: document.getElementById("clientId").value,
-    insu: document.getElementById("insu").value,
-    date: document.getElementById("clientDate").value,
-    service: document.getElementById("service").value,
-    user: document.getElementById("userId").value,
-    tm_type: document.getElementById("tm_type").value,
-    tm_item: document.getElementById("tm_item").value,
-    unityp: document.getElementById("unityp").value,
-    cat: document.getElementById("cat").value,
-  };
+    const data = {
+      client_id: document.getElementById("clientId").value,
+      insu: document.getElementById("insu").value,
+      date: document.getElementById("clientDate").value,
+      service: document.getElementById("service").value,
+      user: document.getElementById("userId").value,
+      tm_type: document.getElementById("tm_type").value,
+      tm_item: document.getElementById("tm_item").value,
+      unityp: document.getElementById("unityp").value,
+      cat: document.getElementById("cat").value,
+    };
 
-  try {
-    if (!data.client_id || !data.date || !data.service || !data.user) {
-      throw new Error("Please fill all required fields.");
-    }
-
-    const formData = new URLSearchParams(data).toString();
-
-    const response = await fetch(base_url + "app/api/toggle_tm.php", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: formData,
-    });
-
-    const result = await response.json();
-
-    const alertType = result.status === "success" ? "success" : "danger";
-    resultDiv.innerHTML = `<div class="alert alert-${alertType}">${result.message}</div>`;
-
-    if (result.status === "success") {
-      if (result.action === "inserted") {
-        musaBtn.innerText = "TM Inserted ✅";
-        musaBtn.classList.remove("btn-warning");
-        musaBtn.classList.add("btn-success");
-      } else if (result.action === "deleted") {
-        musaBtn.innerText = "TM Deleted ❌";
-        musaBtn.classList.remove("btn-warning");
-        musaBtn.classList.add("btn-danger");
+    try {
+      if (!data.client_id || !data.date || !data.service || !data.user) {
+        throw new Error("Please fill all required fields.");
       }
 
-      // Refresh any displayed invoice or data
-      fetchAndDisplayInvoiceData(
-        data.client_id,
-        data.date,
-        data.insu,
-        data.cat
-      );
-    } else {
+      const formData = new URLSearchParams(data).toString();
+
+      const response = await fetch(base_url + "../app/api/toggle_tm.php", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: formData,
+      });
+
+      const result = await response.json();
+
+      const alertType = result.status === "success" ? "success" : "danger";
+      resultDiv.innerHTML = `<div class="alert alert-${alertType}">${result.message}</div>`;
+
+      if (result.status === "success") {
+        if (result.action === "inserted") {
+          musaBtn.innerText = "TM Inserted ✅";
+          musaBtn.classList.remove("btn-warning");
+          musaBtn.classList.add("btn-success");
+        } else if (result.action === "deleted") {
+          musaBtn.innerText = "TM Deleted ❌";
+          musaBtn.classList.remove("btn-warning");
+          musaBtn.classList.add("btn-danger");
+        }
+
+        // Refresh any displayed invoice or data
+        fetchAndDisplayInvoiceData(
+          data.client_id,
+          data.date,
+          data.insu,
+          data.cat
+        );
+      } else {
+        musaBtn.innerText = "TICKET MODERATEUR ( TM-MUSA )";
+        musaBtn.classList.remove("btn-warning");
+      }
+
+      musaBtn.disabled = false;
+    } catch (error) {
+      resultDiv.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
+      musaBtn.disabled = false;
       musaBtn.innerText = "TICKET MODERATEUR ( TM-MUSA )";
       musaBtn.classList.remove("btn-warning");
     }
-
-    musaBtn.disabled = false;
-  } catch (error) {
-    resultDiv.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
-    musaBtn.disabled = false;
-    musaBtn.innerText = "TICKET MODERATEUR ( TM-MUSA )";
-    musaBtn.classList.remove("btn-warning");
-  }
-});
-async function updateTmButtonState() {
-  const client_id = document.getElementById("clientId").value;
-  const item = document.getElementById("tm_item").value;
-  const date = document.getElementById("clientDate").value;
-
-  const params = new URLSearchParams({
-    client_id: client_id,
-    tm_item: item,
-    date: date
   });
+  async function updateTmButtonState() {
+    const client_id = document.getElementById("clientId").value;
+    const item = document.getElementById("tm_item").value;
+    const date = document.getElementById("clientDate").value;
 
-  const res = await fetch(base_url + `app/api/check_tm_status.php?${params.toString()}`);
-  const json = await res.json();
+    const params = new URLSearchParams({
+      client_id: client_id,
+      tm_item: item,
+      date: date,
+    });
 
-  if (json.exists && !json.deleted) {
-    musaBtn.innerText = "TM Present - Click to Delete";
-    musaBtn.classList.add("btn-success");
-  } else {
-    musaBtn.innerText = "TM Not Present - Click to Insert";
-    musaBtn.classList.add("btn-primary");
+    const res = await fetch(
+      base_url + `../app/api/check_tm_status.php?${params.toString()}`
+    );
+    const json = await res.json();
+
+    if (json.exists && !json.deleted) {
+      musaBtn.innerText = "TM Present - Click to Delete";
+      musaBtn.classList.add("btn-success");
+    } else {
+      musaBtn.innerText = "TM Not Present - Click to Insert";
+      musaBtn.classList.add("btn-primary");
+    }
   }
-}
-
-
 });

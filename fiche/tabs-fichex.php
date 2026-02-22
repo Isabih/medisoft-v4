@@ -41,7 +41,9 @@
       <ul class='etabs'>
          <?php
          tab_line('#lab', 'MUSA Form Finder');
-         tab_line('#med', 'Souches');
+         tab_line('#med', 'MUSA Souches');
+         tab_line('#med1', 'RAMA Souches');
+         tab_line('#med2', 'MMI Souches');
          tab_line('#conso', 'Printed MUSA Forms');
          tab_line('#rssb', 'RSSB DATA');
          ?>
@@ -50,6 +52,8 @@
          <?php
          tab_iframe("lab", "../musa_formx.php");
          tab_iframe("med", "formsx.php");
+         tab_iframe("med1", "rssb_clients.php");
+         tab_iframe("med2", "mmi_clients.php");
          tab_iframe("conso", "../fiche_printedx.php");
          tab_iframe("rssb", "./rssb_test_night.php");
          ?>

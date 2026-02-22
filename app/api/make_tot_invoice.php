@@ -129,23 +129,23 @@ try {
 
   $ordersInsured = $stmtInsured->fetchAll(PDO::FETCH_ASSOC);
   $total_insured = 0;
- foreach ($ordersInsured as &$order) {
+  foreach ($ordersInsured as &$order) {
     $lineTotal = $order['quantity'] * $order['unityp'];
 
     if ($insu === 'MUSA') {
-        if ($percentage == 1) {
-            $order['line_total_insured'] = round($lineTotal * 0.10, 2);
-        } else {
-            $order['line_total_insured'] = round($lineTotal, 2);
-        }
-    } elseif ($insu === 'PRIVE') {
+      if ($percentage == 1) {
+        $order['line_total_insured'] = round($lineTotal * 0.10, 2);
+      } else {
         $order['line_total_insured'] = round($lineTotal, 2);
+      }
+    } elseif ($insu === 'PRIVE' || $insu === 'GBV') {
+      $order['line_total_insured'] = round($lineTotal, 2);
     } else {
-        $order['line_total_insured'] = round($lineTotal,2);//= round($lineTotal * ($categorie / 100), 2);
+      $order['line_total_insured'] = round($lineTotal, 2); //= round($lineTotal * ($categorie / 100), 2);
     }
 
     $total_insured += $order['line_total_insured'];
-}
+  }
 
 
 
@@ -153,7 +153,7 @@ try {
   $total_not_insured = 0;
   foreach ($ordersNotInsured as &$order) {
     $order['line_total_not_insured'] = $order['quantity'] * $order['unityp'];
-    
+
     $total_not_insured += $order['line_total_not_insured'];
   }
 
@@ -164,7 +164,7 @@ try {
       $tm_ambulance_amount += $line_total_ambulance * 0.00; // 100% discount
     } elseif ($insu === 'MUSA' && $categorie > 1) {
       $tm_ambulance_amount += $line_total_ambulance * 0.10; // 10% discount
-    } elseif ($insu === 'PRIVE') {
+    } elseif ($insu === 'PRIVE' || $insu === 'GBV') {
       $tm_ambulance_amount += $line_total_ambulance; // No charge for private insurance
     } elseif ($insu !== 'MUSA' && $insu !== 'PRIVE') {
       $tm_ambulance_amount += round($line_total_ambulance * ($categorie / 100), 2);
@@ -173,21 +173,23 @@ try {
 
   if ($insu == 'PRIVE') {
     $tm = 0;
-  } elseif ($insu== 'MUSA' && $percentage == 1){
+  } elseif ($insu == 'MUSA' && $percentage == 1) {
     $tm = $total_insured;
-  }
-  elseif ($insu == 'MUSA') {
+  } elseif ($insu == 'MUSA') {
     $tm = $tmRow ? floatval($tmRow['unityp']) : 0;
+  } elseif ($insu == 'MMI' || $insu == 'RSSB') {
+    $tm = round($total_insured * ($categorie / 100), 2);
   } else {
     $tm = round($total_insured * ($categorie / 100), 2);
   }
+
 
   if ($insu == 'PRIVE') {
     $total_to_be_paid = $total_insured + $total_not_insured + $tm_ambulance_amount;
   } elseif ($insu == 'MUSA' && $percentage == 1) {
     $total_to_be_paid = $total_not_insured  + $tm_ambulance_amount + $total_insured;
   } else {
-    $total_to_be_paid = $total_not_insured + $tm + $tm_ambulance_amount ;
+    $total_to_be_paid = $total_not_insured + $tm + $tm_ambulance_amount;
   }
   $total_to_be_paid = number_format($total_to_be_paid, 2);
 

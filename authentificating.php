@@ -1,28 +1,40 @@
 <?php
-error_reporting(E_ERROR | E_PARSE);
+// error_reporting(E_ERROR | E_PARSE);
+
+error_reporting(E_ALL & ~E_WARNING & ~E_NOTICE);
+ini_set('display_errors', 1);
+
 
 session_start();
 
 
-include "link.php";
+include "link2.php";
 $username = $_POST['username'];
 $password = $_POST['password'];
 $hash = md5($password);
 
-
+$database = new Database();
+$conn = $database->connect();
 
 if ($username != NULL && $password != NULL) {
 
-	$query = mysqli_query($link, "SELECT * FROM users WHERE username='$username' AND password='$hash'");
-	while ($result = mysqli_fetch_array($query)) {
+	$stmt = $conn->prepare("SELECT * FROM users WHERE username = ? AND password = ?");
+	$stmt->execute([$username, $hash]);
+	$result = $stmt->fetch(PDO::FETCH_ASSOC);
+	
+	if ($result) {
 		$user_id = $result['id'];
 		$name = $result['fullname'];
 		$post = $result['post'];
 		$user2 = $result['username'];
 		$levels = $result['levels'];
+	} else {
+		$user2 = NULL;
 	}
-	$query = mysqli_query($link, "SELECT percentage FROM address");
-	$result = mysqli_fetch_array($query);
+	
+	$stmt = $conn->prepare("SELECT percentage FROM address");
+	$stmt->execute();
+	$address_result = $stmt->fetch(PDO::FETCH_ASSOC);
 
 	if ($user2 == NULL) {
 		$null = 'yes';
@@ -36,7 +48,9 @@ if ($username != NULL && $password != NULL) {
 		$_SESSION['name'] = $name;
 		$_SESSION['post'] = $post;
 		$_SESSION['levels'] = $levels;
-		$_SESSION['percentage'] = $result['percentage'];
+
+
+		$_SESSION['percentage'] = $address_result['percentage'];
 
 		if ($_SESSION['post'] == 'Verification') {
 			$_SESSION['veri'] = 'Verification';

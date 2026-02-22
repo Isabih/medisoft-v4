@@ -1,6 +1,9 @@
 <?php include(__DIR__ . '/head.php'); ?>
 <title>.::TARIFICATION::.</title>
-<?php include(__DIR__ . '/navbar.php'); ?>
+<?php include(__DIR__ . '/navbar.php'); 
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+?>
 
 <div class="container">
   <div class="col-lg-12 mt-5">

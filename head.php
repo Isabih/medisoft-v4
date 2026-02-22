@@ -45,6 +45,7 @@ if ($select_query_run) {
   <meta name="description" content="">
   <meta name="author" content="">
   <!-- Favicon icon -->
+   
   <link rel="shortcut icon" href="img/icon.jpg" type="image/x-icon" />
   <!-- Custom CSS -->
   <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">

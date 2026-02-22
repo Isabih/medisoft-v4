@@ -110,6 +110,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 					$sex = htmlspecialchars($citizen['sex']);
 					$dob = htmlspecialchars($citizen['dateOfBirth']);
 					$place = htmlspecialchars($citizen['placeOfBirth']);
+
+					$dob = !empty($apiData['dateOfBirth']) ? date("Y-m-d", strtotime($apiData['dateOfBirth'])) : '';
+
+					echo json_encode([
+						'status' => 'ok',
+						'nida' => $apiData['documentNumber'],
+						'name' => $apiData['surName'] . ' ' . $apiData['postNames'],
+						'full_name' => $apiData['surName'] . ' ' . $apiData['postNames'],
+						'district' => $apiData['domicileDistrict'],
+						'sector' => $apiData['domicileSector'],
+						'cell' => $apiData['domicileCell'],
+						'insurance' => '',
+						'chef' => $apiData['fatherName'],
+						'dob' => $dob,
+						'upid' => $apiData['upi']
+					]);
+					exit;
 				} else {
 					$error = "Check your ID and try again.";
 				}

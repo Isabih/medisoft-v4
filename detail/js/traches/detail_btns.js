@@ -13,7 +13,7 @@ document.getElementById("completeBtn").addEventListener("click", () => {
   formData.append("code", code);
   formData.append("date", date);
 
-  fetch("http://localhost/hie/medisoft/app/api/update_complete.php", {
+  fetch(base_url + "app/api/update_complete.php", {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
@@ -59,7 +59,7 @@ document.getElementById("musaBtn").addEventListener("click", (e) => {
   formData.append("tm_item", tm_item);
   formData.append("unityp", unityp);
 
-  fetch("http://localhost/hie/medisoft/app/api/insert_tm.php", {
+  fetch(base_url + "app/api/insert_tm.php", {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
@@ -96,7 +96,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // alert to check if no clientId or date and tm_item is selected
   // alert(clientId + " " + date + " " + item);
   fetch(
-    `http://localhost/hie/medisoft/app/api/check_tm_api.php?client_id=${clientId}&date=${date}&item=${item}`
+    base_url +
+      `../app/api/check_tm_api.php?client_id=${clientId}&date=${date}&item=${item}`
   )
     .then((response) => response.json())
     .then((data) => {

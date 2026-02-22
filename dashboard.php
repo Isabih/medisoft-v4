@@ -99,7 +99,7 @@ $percent = $_SESSION['percentage'] ?? 0;
       $due = $tot;
     } elseif ($insu == 'MMI') {
       $due = $tot;
-    } elseif ($insu == 'Save the Children') {
+    } elseif ($insu == 'ALIGHT/UNHCR') {
       $due = $tot_not_insured;
     } elseif ($insu == 'PRISONER') {
       $due = $tot_not_insured;

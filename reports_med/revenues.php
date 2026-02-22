@@ -1,5 +1,4 @@
-
-<?php 
+<?php
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 30000);
 ?>
@@ -96,7 +95,8 @@ ini_set('max_execution_time', 30000);
             <div class="col-md-12">
               <table class="text-dark" width="100%" height="194" border="1" cellpadding="0" cellspacing="0">
                 <tr>
-                  <th class="text-center" colspan="17"><?php if(isset($_POST['periode'])) $defperiod;else echo'No period Selected'; ?></th>
+                  <th class="text-center" colspan="17"><?php if (isset($_POST['periode'])) $defperiod;
+                                                        else echo 'No period Selected'; ?></th>
                 </tr>
                 <tr>
                   <?php
@@ -119,66 +119,66 @@ ini_set('max_execution_time', 30000);
                   cost_header('85% TOTAL AMOUNT', 50, '#ccc');
                   ?>
                 </tr>
-                <?php 
-                  if (isset($_POST['periode'])) {
-                    $defperiod = $_POST['periode'];
+                <?php
+                if (isset($_POST['periode'])) {
+                  $defperiod = $_POST['periode'];
                 ?>
-                <tr>
-                  <?php
-                  cost_calculation($link, $defperiod, 'RSSB');
-                  ?>
-                </tr>
-                <tr>
-                  <?php
-                  cost_calculation($link, $defperiod, 'MMI');
-                  ?>
-                </tr>
-                <tr>
-                  <?php
-                  cost_calculation($link, $defperiod, 'MUSA');
-                  ?>
-                </tr>
-                <tr>
-                  <?php
-                  cost_calculation($link, $defperiod, 'INDIGENTS');
-                  ?>
-                </tr>
-                <tr>
-                  <?php
-                  cost_calculation($link, $defperiod, 'PRIVE');
-                  ?>
-                </tr>
-                <tr>
-                  <?php
-                  cost_calculation($link, $defperiod, 'Save the Children');
-                  ?>
-                </tr>
-                <tr>
-                  <?php
-                  cost_calculation($link, $defperiod, 'MIS UR');
-                  ?>
-                </tr>
-                <tr>
-                  <?php
-                  cost_calculation($link, $defperiod, 'PRISONERS');
-                  ?>
-                </tr>
-                <tr>
-                  <?php
-                  cost_calculation($link, $defperiod, 'UBF');
-                  ?>
-                </tr>
-                <tr>
-                  <?php
-                  cost_calculation($link, $defperiod, 'EDEN CARE');
-                  ?>
-                </tr>
-                <tr>
-                  <?php
-                  tot_calculation($link, $defperiod, 'TOTAL');
-                  ?>
-                </tr>
-                <?php }?>
+                  <tr>
+                    <?php
+                    cost_calculation($link, $defperiod, 'RSSB');
+                    ?>
+                  </tr>
+                  <tr>
+                    <?php
+                    cost_calculation($link, $defperiod, 'MMI');
+                    ?>
+                  </tr>
+                  <tr>
+                    <?php
+                    cost_calculation($link, $defperiod, 'MUSA');
+                    ?>
+                  </tr>
+                  <tr>
+                    <?php
+                    cost_calculation($link, $defperiod, 'INDIGENTS');
+                    ?>
+                  </tr>
+                  <tr>
+                    <?php
+                    cost_calculation($link, $defperiod, 'PRIVE');
+                    ?>
+                  </tr>
+                  <tr>
+                    <?php
+                    cost_calculation($link, $defperiod, 'ALIGHT/UNHCR');
+                    ?>
+                  </tr>
+                  <tr>
+                    <?php
+                    cost_calculation($link, $defperiod, 'MIS UR');
+                    ?>
+                  </tr>
+                  <tr>
+                    <?php
+                    cost_calculation($link, $defperiod, 'PRISONERS');
+                    ?>
+                  </tr>
+                  <tr>
+                    <?php
+                    cost_calculation($link, $defperiod, 'UBF');
+                    ?>
+                  </tr>
+                  <tr>
+                    <?php
+                    cost_calculation($link, $defperiod, 'EDEN CARE');
+                    ?>
+                  </tr>
+                  <tr>
+                    <?php
+                    tot_calculation($link, $defperiod, 'TOTAL');
+                    ?>
+                  </tr>
+                <?php } ?>
               </table>
             </div>
           </div>
@@ -257,7 +257,7 @@ ini_set('max_execution_time', 30000);
   function tot_calculate($link, $type, $defperiod)
   {
     $totalc = 0;
-    $totalc = calculate($link, $type, $defperiod, 'RSSB') + calculate($link, $type, $defperiod, 'MMI') + calculate($link, $type, $defperiod, 'MUSA') + calculate($link, $type, $defperiod, 'INDIGENTS') + calculate($link, $type, $defperiod, 'PRIVE') + calculate($link, $type, $defperiod, 'Save the Children') + calculate($link, $type, $defperiod, 'MIS UR') + calculate($link, $type, $defperiod, 'PRISONERS') + calculate($link, $type, $defperiod, 'UBF') + calculate($link, $type, $defperiod, 'EDEN CARE');
+    $totalc = calculate($link, $type, $defperiod, 'RSSB') + calculate($link, $type, $defperiod, 'MMI') + calculate($link, $type, $defperiod, 'MUSA') + calculate($link, $type, $defperiod, 'INDIGENTS') + calculate($link, $type, $defperiod, 'PRIVE') + calculate($link, $type, $defperiod, 'ALIGHT/UNHCR') + calculate($link, $type, $defperiod, 'MIS UR') + calculate($link, $type, $defperiod, 'PRISONERS') + calculate($link, $type, $defperiod, 'UBF') + calculate($link, $type, $defperiod, 'EDEN CARE');
     return $totalc;
   }
 
@@ -271,7 +271,7 @@ ini_set('max_execution_time', 30000);
   function gtot_insu_calculate($link, $defperiod)
   {
     $totalc = 0;
-    $totalc = tot_insu_calculate($link, $defperiod, 'RSSB') + tot_insu_calculate($link, $defperiod, 'MMI') + tot_insu_calculate($link, $defperiod, 'MUSA') + tot_insu_calculate($link, $defperiod, 'INDIGENTS') + tot_insu_calculate($link, $defperiod, 'PRIVE') + tot_insu_calculate($link, $defperiod, 'Save the Children') + tot_insu_calculate($link, $defperiod, 'MIS UR') + tot_insu_calculate($link, $defperiod, 'PRISONERS') + tot_insu_calculate($link, $defperiod, 'UBF') + tot_insu_calculate($link, $defperiod, 'EDEN CARE');
+    $totalc = tot_insu_calculate($link, $defperiod, 'RSSB') + tot_insu_calculate($link, $defperiod, 'MMI') + tot_insu_calculate($link, $defperiod, 'MUSA') + tot_insu_calculate($link, $defperiod, 'INDIGENTS') + tot_insu_calculate($link, $defperiod, 'PRIVE') + tot_insu_calculate($link, $defperiod, 'ALIGHT/UNHCR') + tot_insu_calculate($link, $defperiod, 'MIS UR') + tot_insu_calculate($link, $defperiod, 'PRISONERS') + tot_insu_calculate($link, $defperiod, 'UBF') + tot_insu_calculate($link, $defperiod, 'EDEN CARE');
     return $totalc;
   }
   ?>

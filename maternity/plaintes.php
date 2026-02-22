@@ -1,220 +1,165 @@
-
 <?php
-include('../link.php');
+session_start();
 
-// 1. Get request context
-$code    = $_REQUEST['client_id'] ?? null;
-$service = $_REQUEST['service']   ?? null;
-$ind_id  = 9; // Fixed index for plaintes
-$date_sql = $_REQUEST['date'] ?? date('Y-m-d');
+$client_id = $_GET["client_id"] ?? null;
+$service   = $_GET["service"] ?? null;
+$date      = $_GET["date"] ?? date('Y-m-d');
+$user_id   = $_SESSION["user_id"] ?? null;
 
+$API = "/hie/medisoft/app/api/plaintes/plaintes_api.php";
 
-// 1. Fetch autocomplete suggestions from plaintes table only
-if (isset($_GET['mode']) && $_GET['mode'] === 'fetch') {
-  header('Content-Type: application/json');
-  $q_raw = $_GET['q'] ?? '';
-  $like  = '%' . strtolower(mysqli_real_escape_string($link, $q_raw)) . '%';
+/* ---- Load initial saved items with CURL ---- */
+$initial_url = $API . "?mode=initial&client_id={$client_id}&date={$date}";
 
-  $sql = "SELECT DISTINCT plainte FROM plaintes WHERE LOWER(plainte) LIKE ? ORDER BY plainte ASC LIMIT 10";
-  $stmt = mysqli_prepare($link, $sql);
-  mysqli_stmt_bind_param($stmt, "s", $like);
-  mysqli_stmt_execute($stmt);
-  $res = mysqli_stmt_get_result($stmt);
+$ch = curl_init($initial_url);
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+$initial_json = curl_exec($ch);
+curl_close($ch);
 
-  $out = [];
-  while ($row = mysqli_fetch_assoc($res)) {
-    $out[] = ['comment' => $row['plainte']];
-  }
-  echo json_encode($out);
-  exit;
-}
-// 3. Insert or delete plaintes
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
-  header('Content-Type: application/json');
-  $comment = trim($_POST['comment'] ?? '');
-  $mode = $_POST['mode'];
-
-  if ($comment === '') {
-    echo json_encode(['status' => 'error', 'message' => 'Empty comment']);
-    exit;
-  }
-
-  if ($mode === 'insert') {
-    // Check if plainte exists
-    $stmt = mysqli_prepare($link, "SELECT id FROM plaintes WHERE plainte = ?");
-    mysqli_stmt_bind_param($stmt, "s", $comment);
-    mysqli_stmt_execute($stmt);
-    $result = mysqli_stmt_get_result($stmt);
-
-    if ($row = mysqli_fetch_assoc($result)) {
-      $plainte_id = $row['id'];
-    } else {
-      // Insert new plainte
-      $stmt = mysqli_prepare($link, "INSERT INTO plaintes (plainte) VALUES (?)");
-      mysqli_stmt_bind_param($stmt, "s", $comment);
-      mysqli_stmt_execute($stmt);
-      $plainte_id = mysqli_insert_id($link);
-    }
-
-    // Insert into ncds (avoid duplicates)
-    $stmt = mysqli_prepare($link, "INSERT IGNORE INTO cpns_2 (client_id, date, vitael_id, value)
-            VALUES (?, ?, ?, ?)
-        ");
-    mysqli_stmt_bind_param($stmt, "ssii", $code, $date_sql, $ind_id, $plainte_id);
-    $ok = mysqli_stmt_execute($stmt);
-
-    echo json_encode([
-      'status' => $ok ? 'success' : 'error',
-      'message' => $ok ? '' : mysqli_error($link)
-    ]);
-    exit;
-  } elseif ($mode === 'delete') {
-    // Delete from ncds
-    $stmt = mysqli_prepare($link, "SELECT id FROM plaintes WHERE plainte = ?");
-    mysqli_stmt_bind_param($stmt, "s", $comment);
-    mysqli_stmt_execute($stmt);
-    $result = mysqli_stmt_get_result($stmt);
-    $row = mysqli_fetch_assoc($result);
-    $plainte_id = $row['id'] ?? null;
-
-    if ($plainte_id !== null) {
-      $stmt = mysqli_prepare($link, "DELETE FROM cpns_2 WHERE client_id = ? AND date = ? AND vitael_id = ? AND value = ?");
-      mysqli_stmt_bind_param($stmt, "ssii", $code, $date_sql, $ind_id, $plainte_id);
-      $ok = mysqli_stmt_execute($stmt);
-    } else {
-      $ok = false;
-    }
-
-    echo json_encode([
-      'status' => $ok ? 'success' : 'error',
-      'message' => $ok ? '' : 'Plainte not found'
-    ]);
-    exit;
-  }
-}
-
-// 4. Initial load: get today's selected plaintes
-function getInitialPlaintes(mysqli $link,  $code,  $date_sql,  $ind_id): array
-{
-  $initial = [];
-
-  $sql = "SELECT DISTINCT p.plainte FROM cpns_2 nc LEFT JOIN plaintes p ON nc.value = p.id WHERE nc.client_id = ? AND nc.date = ? AND nc.vitael_id = ? ORDER BY p.plainte ASC";
-
-  $stmt = mysqli_prepare($link, $sql);
-  if ($stmt === false) {
-    // Handle preparation error
-    error_log("MySQLi prepare failed: " . mysqli_error($link));
-    return $initial;
-  }
-
-  mysqli_stmt_bind_param($stmt, "ssi", $code, $date_sql, $ind_id);
-  mysqli_stmt_execute($stmt);
-  $res = mysqli_stmt_get_result($stmt);
-
-  while ($row = mysqli_fetch_assoc($res)) {
-    $initial[] = $row['plainte'];
-  }
-
-  mysqli_stmt_close($stmt);
-
-  return $initial;
-}
-
-// Attempt to fetch plaintes for today
-$initial = getInitialPlaintes($link, $code, $date_sql, $ind_id);
-
-// Fallback if no plaintes for today
-if (empty($initial)) {
-  $sql = "SELECT DISTINCT p.plainte FROM cpns_2 nc LEFT JOIN plaintes p ON nc.value = p.id WHERE nc.client_id = ? AND nc.vitael_id = ? AND nc.date = (SELECT MAX(date) FROM cpns_2 WHERE client_id = ? AND vitael_id = ? AND nc.date = ?) ORDER BY p.plainte ASC";
-
-  $stmt = mysqli_prepare($link, $sql);
-  mysqli_stmt_bind_param($stmt, "sisis", $code, $ind_id, $code, $ind_id, $date_sql);
-  mysqli_stmt_execute($stmt);
-  $res = mysqli_stmt_get_result($stmt);
-
-  while ($row = mysqli_fetch_assoc($res)) {
-    $initial[] = $row['plainte'];
-  }
-}
-
+$initial = json_decode($initial_json, true);
+if (!is_array($initial)) $initial = [];
 ?>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
 
-
-
-
-<!-- HTML Section -->
 <div class="col-md-7 p-3 rounded">
-  <select id="plaintes-select" class="border border-dark rounded" placeholder="Tapez ou sélectionnez…">
-    <!-- <select id="plaintes-select" class="form-control w-100" placeholder="Tapez ou sélectionnez…"></select> -->
 
-    <?php if (!empty($initial)): ?>
-      <?php foreach ($initial as $item): ?>
-        <option value="<?= htmlspecialchars($item) ?>"><?= htmlspecialchars($item) ?></option>
-      <?php endforeach; ?>
-    <?php else: ?>
-      <option disabled>Aucune plainte trouvée</option>
-    <?php endif; ?>
+  <!-- SELECT FIELD -->
+  <select id="plaintes-select" multiple placeholder="Add complaint...">
+    <?php foreach ($initial as $item): ?>
+      <option selected value="<?= htmlspecialchars($item['plainte']) ?>">
+        <?= htmlspecialchars($item['plainte']) ?>
+      </option>
+    <?php endforeach; ?>
   </select>
+
+  <!-- LABEL TO DISPLAY PLAINTES -->
+  <div id="plaintes-label" class="d-block mt-3"></div>
+
 </div>
 
-<!-- JS -->
 <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
-<link href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
 
 <script>
   (function() {
-    const baseParams = {
-      client_id: '<?= addslashes($code) ?>',
-      service: '<?= addslashes($service) ?>',
-      date: '<?= addslashes($date_sql)?>'
+
+    const API = "<?= $API ?>";
+    const base = {
+      client_id: "<?= $client_id ?>",
+      service: "<?= $service ?>",
+      user_id: "<?= $user_id ?>",
+      date: "<?= $date ?>"
     };
-    // alert('Base params: ' + JSON.stringify(baseParams));
+
+    const initialData = <?= json_encode($initial) ?>;
+    const span = document.getElementById("plaintes-label");
+
+    /* ------------------------------
+          DISPLAY INITIAL BADGES
+    ------------------------------ */
+    function loadInitialBadges() {
+      fetch(API + "?mode=initial&client_id=<?= $client_id ?>&date=<?= $date ?>")
+        .then(res => res.json())
+        .then(data => {
+          if (!Array.isArray(data) || data.length === 0) {
+            span.innerHTML = `<span class="badge bg-secondary">No plaintes</span>`;
+            return;
+          }
+
+          let html = "";
+          data.forEach(item => {
+            html += `
+            <span class="badge bg-white border border-secondary p-2 me-1 mb-1">
+              ${item.plainte}
+            </span>
+            <span class="badge text-danger fw-bold mb-1 remove-item p-2 bg-light rounded shadow-sm border border-secondary" data-value="${item.plainte}" style="cursor:pointer;">×</span>
+          `;
+          });
+
+          span.innerHTML = html;
+        })
+        .catch(err => {
+          console.error("Error loading plaintes:", err);
+          span.innerHTML = `<span class="badge bg-danger">Failed to load</span>`;
+        });
+    }
+
+    loadInitialBadges();
+
+    /* ------------------------------
+                SEND API
+       ------------------------------ */
     async function send(mode, comment) {
       const body = new URLSearchParams({
-        mode,
-        comment,
-        ...baseParams
+        ...base,
+        comment
       });
-      const res = await fetch('plaintes.php', {
-        method: 'POST',
+
+      const res = await fetch(API + "?mode=" + mode, {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/x-www-form-urlencoded'
+          "Content-Type": "application/x-www-form-urlencoded"
         },
         body
       });
+
       const json = await res.json();
-      if (json.status !== 'success') {
-        console.error('Error:', json.message);
+      if (!json || json.status !== "success") {
+        console.error("API ERROR", json);
       }
     }
 
+    /* ------------------------------
+                TOM SELECT
+       ------------------------------ */
     const ts = new TomSelect('#plaintes-select', {
       plugins: ['remove_button'],
       create: true,
-      maxItems: null,
-      valueField: 'comment',
-      labelField: 'comment',
-      searchField: ['comment'],
-      sortField: [{
-        field: 'comment',
-        direction: 'asc'
-      }],
-      preload: true,
-      load: function(query, callback) {
-        const params = new URLSearchParams(baseParams);
-        params.set('mode', 'fetch');
-        if (query.length) params.set('q', query);
-        fetch('plaintes.php?' + params.toString())
+      persist: true,
+
+      valueField: 'plainte',
+      labelField: 'plainte',
+      searchField: ['plainte'],
+
+      load(query, callback) {
+        fetch(API + "?mode=fetch&q=" + encodeURIComponent(query))
           .then(r => r.json())
           .then(data => callback(data))
           .catch(() => callback());
       },
-      items: <?= json_encode($initial) ?>,
-      onItemAdd: value => send('insert', value),
-      onItemRemove: value => send('delete', value),
-      onFocus: function() {
-        this.load('');
+
+      items: initialData.map(i => i.plainte),
+
+      onItemAdd(value) {
+        send("insert", value);
+        loadInitialBadges();
+      },
+
+      onItemRemove(value) {
+        send("delete", value);
+        loadInitialBadges();
       }
     });
+
+    /* ------------------------------
+          DELETE BUTTON (×) CLICK
+       ------------------------------ */
+    document.addEventListener("click", function(e) {
+      if (e.target.classList.contains("remove-item")) {
+
+        const plainte = e.target.dataset.value;
+
+        // delete from server
+        send("delete", plainte);
+
+        // remove badges from UI
+        const prevBadge = e.target.previousElementSibling;
+        if (prevBadge) prevBadge.remove();
+        e.target.remove();
+
+        // remove from TomSelect
+        ts.removeItem(plainte, true);
+      }
+    });
+
   })();
 </script>

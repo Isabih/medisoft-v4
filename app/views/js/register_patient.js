@@ -1,4 +1,3 @@
-
 $(document).ready(function () {
   $("#addPatientBtn").click(function () {
     $("#patientList").addClass("d-none"); // Hide existing patients
@@ -51,11 +50,24 @@ function toggleInsurance() {
     "benes_chef",
     "insurance_code",
     "famille",
-    "benes_name" // Only MUSA uses benes_name
+    "benes_name", // Only MUSA uses benes_name
   ];
-  let rssb = ["leg_rssb", "rssb_percentages", "affiliation_rssb", "serie_rssb", "rssb_adherent", "departement_rssb"];
+  let rssb = [
+    "leg_rssb",
+    "rssb_percentages",
+    "affiliation_rssb",
+    "serie_rssb",
+    "rssb_adherent",
+    "departement_rssb",
+  ];
   let prive = ["prive", "prive_percentages"];
-  let mmi = ["mmi", "mmi_percentages", "affiliation_mmi", "serie_mmi", "mmi_adherent"];
+  let mmi = [
+    "mmi",
+    "mmi_percentages",
+    "affiliation_mmi",
+    "serie_mmi",
+    "mmi_adherent",
+  ];
   let indigent = ["leg_indigent"];
   let prime = ["prime", "prime_percentages", "scheme_prime", "card_prime"];
   let ubf = ["ubf", "ubf_percentages", "card_ubf"];
@@ -65,6 +77,7 @@ function toggleInsurance() {
   let radiant = ["radiant", "rad_percentages", "serie_rad", "affiliation_rad"];
   let prisoner = ["prisoners"];
   let save = ["save"];
+  let gbv = ["gbv", "gbv_percentages", "card_gbv"];
 
   let allElements = [
     ...musa,
@@ -80,7 +93,8 @@ function toggleInsurance() {
     ...radiant,
     ...prisoner,
     ...save,
-    "bene" // Add the generic input to global hide
+    ...gbv,
+    "bene", // Add the generic input to global hide
   ];
 
   // Hide all fields initially
@@ -107,7 +121,6 @@ function toggleInsurance() {
     document.getElementById("bene").style.display = "none";
     document.getElementById("bene").disabled = true;
     document.getElementById("bene").removeAttribute("required");
-
   } else {
     // Non-MUSA insurances
 
@@ -146,103 +159,104 @@ function toggleInsurance() {
     else if (selectValue === 17) showElements(radiant);
     else if (selectValue === 18) showElements(prisoner);
     else if (selectValue === 19) showElements(save);
+    else if (selectValue === 20) showElements(gbv);
   }
 }
-
 
 // Helper function to enable/disable inputs inside a container
 function setInputsEnabled(containerId, enabled) {
   const container = document.getElementById(containerId);
   if (!container) return;
 
-  const inputs = container.querySelectorAll('input, select, textarea, button');
+  const inputs = container.querySelectorAll("input, select, textarea, button");
   inputs.forEach((input) => {
     input.disabled = !enabled;
   });
 }
 
-
 document.getElementById("telephone").addEventListener("input", function () {
-	const telInput = this.value.trim();
-	const regex = /^07[2-9][0-9]{7}$/;
+  const telInput = this.value.trim();
+  const regex = /^07[2-9][0-9]{7}$/;
 
-	if (telInput === "00" || !regex.test(telInput)) {
-		this.setCustomValidity("Please enter a valid Rwandan phone number like 078xxxxxxx");
-	} else {
-		this.setCustomValidity("");
-	}
+  if (telInput === "00" || !regex.test(telInput)) {
+    this.setCustomValidity(
+      "Please enter a valid Rwandan phone number like 078xxxxxxx"
+    );
+  } else {
+    this.setCustomValidity("");
+  }
 });
 
 function handleDocumentTypeChange() {
-	const type = document.getElementById("documentType").value.toLowerCase();
-	const documentNumberInput = document.getElementById("documentNumber");
-	const documentUPIDInput = document.getElementById("documentUPID");
-	const nidaInput = document.getElementById("nida");
-	const upidInput = document.getElementById("upid");
-	const insuranceSelect = document.getElementById("insurance_id");
+  const type = document.getElementById("documentType").value.toLowerCase();
+  const documentNumberInput = document.getElementById("documentNumber");
+  const documentUPIDInput = document.getElementById("documentUPID");
+  const nidaInput = document.getElementById("nida");
+  const upidInput = document.getElementById("upid");
+  const insuranceSelect = document.getElementById("insurance_id");
 
-	// Reset
-	documentNumberInput.style.display = "none";
-	documentUPIDInput.style.display = "none";
-	documentNumberInput.value = "";
-	documentUPIDInput.value = "";
-	nidaInput.value = "";
-	upidInput.value = "";
-	insuranceSelect.disabled = true;
+  // Reset
+  documentNumberInput.style.display = "none";
+  documentUPIDInput.style.display = "none";
+  documentNumberInput.value = "";
+  documentUPIDInput.value = "";
+  nidaInput.value = "";
+  upidInput.value = "";
+  insuranceSelect.disabled = true;
 
-	if (type === "nid") {
-		documentNumberInput.style.display = "block";
-		documentNumberInput.oninput = () => {
-			nidaInput.value = documentNumberInput.value;
-			upidInput.value = "";
-			checkInsuranceEnable();
-		};
-	} else if (type === "upi") {
-		documentUPIDInput.style.display = "block";
-		documentUPIDInput.oninput = () => {
-			nidaInput.value = documentUPIDInput.value;
-			upidInput.value = "";
-			checkInsuranceEnable();
-		};
-	} else if (type === "tempid") {
-		// Enable insurance immediately
-		insuranceSelect.disabled = false;
+  if (type === "nid") {
+    documentNumberInput.style.display = "block";
+    documentNumberInput.oninput = () => {
+      nidaInput.value = documentNumberInput.value;
+      upidInput.value = "";
+      checkInsuranceEnable();
+    };
+  } else if (type === "upi") {
+    documentUPIDInput.style.display = "block";
+    documentUPIDInput.oninput = () => {
+      nidaInput.value = documentUPIDInput.value;
+      upidInput.value = "";
+      checkInsuranceEnable();
+    };
+  } else if (type === "tempid") {
+    // Enable insurance immediately
+    insuranceSelect.disabled = false;
 
-		nidaInput.value = "Generating...";
-		upidInput.value = "Fetching...";
+    nidaInput.value = "Generating...";
+    upidInput.value = "Fetching...";
 
-		fetch(base_url + "app/api/generate_upid_tempid.php")
-			.then((res) => res.json())
-			.then((data) => {
-				if (data.success) {
-					nidaInput.value = data.tempid;
-					upidInput.value = data.upid;
-				} else {
-					alert(data.message || "Failed to generate UPID.");
-					nidaInput.value = "";
-					upidInput.value = "";
-					insuranceSelect.disabled = true;
-				}
-			})
-			.catch(() => {
-				alert("Something went wrong. Try again.");
-				nidaInput.value = "";
-				upidInput.value = "";
-				insuranceSelect.disabled = true;
-			});
-	}
+    fetch(base_url + "app/api/generate_upid_tempid.php")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success) {
+          nidaInput.value = data.tempid;
+          upidInput.value = data.upid;
+        } else {
+          alert(data.message || "Failed to generate UPID.");
+          nidaInput.value = "";
+          upidInput.value = "";
+          insuranceSelect.disabled = true;
+        }
+      })
+      .catch(() => {
+        alert("Something went wrong. Try again.");
+        nidaInput.value = "";
+        upidInput.value = "";
+        insuranceSelect.disabled = true;
+      });
+  }
 }
 
 function checkInsuranceEnable() {
-	const documentNumber = document.getElementById("documentNumber").value.trim();
-	const documentUPID = document.getElementById("documentUPID").value.trim();
-	const insuranceSelect = document.getElementById("insurance_id");
+  const documentNumber = document.getElementById("documentNumber").value.trim();
+  const documentUPID = document.getElementById("documentUPID").value.trim();
+  const insuranceSelect = document.getElementById("insurance_id");
 
-	if (documentNumber !== "" || documentUPID !== "") {
-		insuranceSelect.disabled = false;
-	} else {
-		insuranceSelect.disabled = true;
-	}
+  if (documentNumber !== "" || documentUPID !== "") {
+    insuranceSelect.disabled = false;
+  } else {
+    insuranceSelect.disabled = true;
+  }
 }
 
 // Fetch suggestions as the user types in the document number field
@@ -256,7 +270,7 @@ function fetchClientByAny(query) {
   // Only fetch suggestions if input length is 3 or more
   if (query.length >= 1) {
     $.ajax({
-      url: base_url +"app/api/get_client_by_any.php",
+      url: base_url + "app/api/get_client_by_any.php",
       method: "GET",
       data: { any: query },
       dataType: "json",
@@ -297,7 +311,9 @@ document.getElementById("documentNumber").addEventListener("blur", function () {
   let docNumber = this.value.trim();
   if (!/^\d{16}$/.test(docNumber)) return;
 
-  fetch(`app/views/layouts/search_nid.php?documentNumber=${docNumber}`)
+  fetch(
+    base_url + `app/views/layouts/search_nid.php?documentNumber=${docNumber}`
+  )
     .then((response) => response.json())
     .then((data) => handleFetchedDataFromNID(data))
     .catch((error) => console.error("NID fetch error:", error));
@@ -307,7 +323,7 @@ document.getElementById("documentUPID").addEventListener("blur", function () {
   let upid = this.value.trim();
   if (!/^\d{6}-\d{4}-\d{4}$/.test(upid)) return;
 
-  fetch(`app/views/layouts/search_upi.php?documentUPID=${upid}`)
+  fetch(base_url + `app/views/layouts/search_upi.php?documentUPID=${upid}`)
     .then((response) => response.json())
     .then((data) => handleFetchedDataUPID(data))
     .catch((error) => console.error("UPI fetch error:", error));
@@ -515,12 +531,8 @@ function handleFetchedDataUPID(data) {
   const nidApp = getIdentifierValue("NID_APPLICATION_NUMBER");
 
   // Extract name
-  const firstName = resource.name?.[0]
-    ? `${resource.name[0].family}`
-    : "N/A";
-  const lastName = resource.name?.[0]
-    ? `${resource.name[0].given[0]}`
-    : "N/A";
+  const firstName = resource.name?.[0] ? `${resource.name[0].family}` : "N/A";
+  const lastName = resource.name?.[0] ? `${resource.name[0].given[0]}` : "N/A";
 
   // Extract contact
   const phone = resource.telecom?.[0]?.value || "N/A";

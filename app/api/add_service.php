@@ -1,62 +1,130 @@
 <?php
-require_once  __DIR__ . '/../../link2.php'; // Make sure the path is correct
+require_once __DIR__ . '/../../link2.php';
 header('Content-Type: application/json');
-ob_start(); // optional, to catch unexpected output
+session_start();
 
-// Initialize database connection
 $database = new Database();
 $pdo = $database->connect();
-session_start(); // Start the session to access session variables
+
 if (!$pdo) {
-	echo json_encode(["status" => "error", "message" => "Database connection error"]);
-	exit;
+  echo json_encode(["status" => "error", "message" => "Database connection error"]);
+  exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-	$client_id = $_POST['client_id'] ?? null;
-	$service_id = $_POST['service_id'] ?? null;
-	$date = $_POST['date'] ?? null;
-	$user_id = $_SESSION['user_id']; // Replace with session user ID if needed
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+  echo json_encode(["status" => "error", "message" => "Invalid request"]);
+  exit;
+}
 
-	if (!$client_id || !$service_id || !$date) {
-		echo json_encode(["status" => "error", "message" => "Missing data"]);
-		exit;
-	}
+$client_id  = $_POST['client_id'] ?? null;
+$service_id = $_POST['service_id'] ?? null;
+$date       = $_POST['date'] ?? null;
+$user_id    = $_SESSION['user_id'] ?? null;
 
-	try {
-		// 1. Check if the client already received the service on this day
-		$stmt = $pdo->prepare("SELECT COUNT(*) FROM clientts WHERE client_id = ? AND service_id = ? AND date = ?");
-		$stmt->execute([$client_id, $service_id, $date]);
-		$count = $stmt->fetchColumn();
+if (!$client_id || !$service_id || !$date) {
+  echo json_encode(["status" => "error", "message" => "Missing data"]);
+  exit;
+}
 
-		if ($count > 0) {
-			echo json_encode([
-				"status" => "exists",
-				"message" => "Service already assigned",
-				"client_id" => $client_id,
-				"service_id" => $service_id,
-				"date" => $date
-			]);
-			exit;
-		}
+try {
+  $pdo->beginTransaction();
 
-		// 2. Get the number of services the client has already selected for this day
-		$stmt = $pdo->prepare("SELECT COUNT(*) FROM clientts WHERE client_id = ? AND date = ?");
-		$stmt->execute([$client_id, $date]);
-		$servicesCount = $stmt->fetchColumn();
+  /* ==============================
+     CHECK IF SERVICE ALREADY EXISTS
+  =============================== */
+  $stmt = $pdo->prepare(
+    "SELECT * FROM clientts
+     WHERE client_id = ? AND date = ?"
+  );
+  $stmt->execute([$client_id, $date]);
+  $existing = $stmt->fetch(PDO::FETCH_ASSOC);
 
-		// The token for the new service is the number of services they already have + 1
-		$token = $servicesCount + 1;
-		// 3. Insert the new service entry with the token
-		$stmt = $pdo->prepare("INSERT INTO clientts (client_id, service_id, date, token, time, user_id) VALUES (?, ?, ?, ?, NOW(), ?)");
-		if ($stmt->execute([$client_id, $service_id, $date, $token, $user_id])) {
-			echo json_encode(["status" => "success", "message" => "Service added", "token" => $token, "client_id" => $client_id, "service_id" => $service_id, "date" => $date]);
-		} else {
-			echo json_encode(["status" => "error", "message" => "Database insert failed"]);
-		}
-	} catch (PDOException $e) {
-		echo json_encode(["status" => "error", "message" => "Database error: " . $e->getMessage()]);
-	}
-} else {
-	echo json_encode(["status" => "error", "message" => "Invalid request"]);
+  /* ==============================
+     PATIENT CODE (PADDED ID)
+  =============================== */
+  $patientCode = str_pad($client_id, 6, '0', STR_PAD_LEFT);
+
+  /* ==============================
+     GET FOSA
+  =============================== */
+  $stmt = $pdo->query(
+    "SELECT fosaid FROM address WHERE address_id = 1 LIMIT 1"
+  );
+  $fosaid = str_pad((int)$stmt->fetchColumn(), 4, '0', STR_PAD_LEFT);
+
+  /* ==============================
+     FORMAT DATE & VISIT CODE
+  =============================== */
+  $year  = date('y', strtotime($date));
+  $month = date('m', strtotime($date));
+  $day   = date('d', strtotime($date));
+
+  $visit = "v-$year$month$day-$fosaid-$patientCode";
+
+  /* ==============================
+     TOKEN (PER SERVICE / DAY)
+  =============================== */
+  $stmt = $pdo->prepare(
+    "SELECT COALESCE(MAX(token),0) + 1
+     FROM clientts WHERE service_id = ? AND date = ?"
+  );
+  $stmt->execute([$service_id, $date]);
+  $token = (int)$stmt->fetchColumn();
+
+  /* ==============================
+     UPDATE EXISTING OR INSERT NEW
+  =============================== */
+  if ($existing) {
+    // Update service_id, visit, token, user_id
+    $stmt = $pdo->prepare(
+      "UPDATE clientts
+           SET service_id = ?, visits = ?, token = ?, time = NOW(), user_id = ?
+           WHERE client_id = ? AND date = ?"
+    );
+    $stmt->execute([
+      $service_id,
+      $visit,
+      $token,
+      $user_id,
+      $client_id,
+      $date
+    ]);
+
+    $status = "updated";
+  } else {
+    // Insert new service
+    $stmt = $pdo->prepare(
+      "INSERT INTO clientts
+           (client_id, service_id, visits, date, token, time, user_id)
+           VALUES (?, ?, ?, ?, ?, NOW(), ?)"
+    );
+    $stmt->execute([
+      $client_id,
+      $service_id,
+      $visit,
+      $date,
+      $token,
+      $user_id
+    ]);
+
+    $status = "success";
+  }
+
+  $pdo->commit();
+
+  echo json_encode([
+    "status"     => $status,
+    "client_id" => $client_id,
+    "service_id"=> $service_id,
+    "date"      => $date,
+    "visit"     => $visit,
+    "token"     => $token
+  ]);
+
+} catch (Exception $e) {
+  $pdo->rollBack();
+  echo json_encode([
+    "status" => "error",
+    "message" => $e->getMessage()
+  ]);
 }

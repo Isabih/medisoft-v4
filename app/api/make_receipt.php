@@ -126,91 +126,118 @@ try {
   $ambulance = fetchAmbulance($pdo, $client_id, $date);
   $tmOrder = fetchTM($pdo, $client_id, $date, $insu);
 
-  $gr_total = 0;
+  // ===============
+  // PREPARE TOTALS
+  // ===============
   $total_insured = 0;
-  $total_insurance = 0;
   $total_not_insured = 0;
-  $total_insured_line = 0;
-  $total_not_insured_line = 0;
+  $total_insurer_part = 0;
+  $tm_amount = 0;
+  $tm_ambulance_amount = 0;
 
-  if ($insu === 'MUSA'  && $percentage == 0) {
-    foreach ($ordersNotInsured as &$order) {
+
+  // ================================
+  // 1. HANDLE INSURED & NOT INSURED
+  // ================================
+  $ordersInsured = fetchOrders($pdo, $client_id, $date, 1, 'finished');
+  $ordersNotInsured = fetchOrders($pdo, $client_id, $date, 0, 'finished');
+
+  foreach ($ordersInsured as &$order) {
+    // Exclude ambulance from TM calculation
+    if ($order['type'] !== 'ambulance') {
+      $order['line_total_insured'] = calculateLineTotal($order['quantity'], $order['unityp']);
+      $total_insured += $order['line_total_insured'];
+    } else {
+      $order['line_total_insured'] = calculateLineTotal($order['quantity'], $order['unityp']); // keep for display
+    }
+  }
+
+  foreach ($ordersNotInsured as &$order) {
+    if ($order['type'] !== 'TM') {
       $order['line_total_not_insured'] = calculateLineTotal($order['quantity'], $order['unityp']);
       $total_not_insured += $order['line_total_not_insured'];
-    } 
-    if ($ambulance) {
-      $ordersInsured = $ambulance;
     }
-  } else {
-    $ordersInsured = fetchOrders($pdo, $client_id, $date, 1, 'finished');
-    foreach ($ordersInsured as &$order) {
-      $order['line_total_insured'] = calculateLineTotal($order['quantity'], $order['unityp']);
-      $total_insured_line += $order['line_total_insured'];
-    }
-    foreach ($ordersNotInsured as &$order) {
-      $order['line_total_not_insured'] = calculateLineTotal($order['quantity'], $order['unityp']);
-      $total_not_insured_line += $order['line_total_not_insured'];
-    }
-    $total_not_insured = $total_not_insured_line;
-    $total_insured = $total_insured_line ;//* ($categorie / 100);
-    $total_insured_not_printed = $total_insured_line_not_printed * ($categorie / 100);
-    $total_insurance = $total_insured_line ;//* ((100 - $categorie) / 100);
   }
 
-  $tm_ambulance_amount = 0;
-  $tm_amount = 0;
-  $tm_amount_not_printed = 0;
-  $ambulanceData = null;
-  $tmData = null;
 
-  if ($ambulance) {
-    $ambulance['line_total_ambulance'] = calculateLineTotal($ambulance['quantity'], $ambulance['unityp']);
-    $ambulanceData = $ambulance;
+  // ================================
+  // 2. HANDLE AMBULANCE
+  // ================================
+  $ambulanceData = fetchAmbulance($pdo, $client_id, $date);
+
+  if ($ambulanceData) {
+    $ambulanceData['line_total_ambulance'] = calculateLineTotal($ambulanceData['quantity'], $ambulanceData['unityp']);
 
     if ($insu === 'MUSA') {
-      $tm_ambulance_amount = ($categorie == 1) ? $ambulance['line_total_ambulance'] * 1 : $ambulance['line_total_ambulance'] * 0.10;
+
+      if ($categorie == 1) {
+        $tm_ambulance_amount = 0;    // 100% coverage
+      } else {
+        $tm_ambulance_amount = $ambulanceData['line_total_ambulance'] * 0.10;
+      }
+    } elseif ($insu === 'MMI' || $insu === 'RSSB') {
+
+      $tm_ambulance_amount = round($ambulanceData['line_total_ambulance'] * ($categorie / 100), 2);
+    } elseif ($insu === 'PRIVE' || $insu === 'GBV') {
+
+      $tm_ambulance_amount = $ambulanceData['line_total_ambulance'];
     } else {
-      $tm_ambulance_amount = $ambulance['line_total_ambulance'] * ($categorie / 100);
+
+      $tm_ambulance_amount = round($ambulanceData['line_total_ambulance'] * ($categorie / 100), 2);
     }
   }
 
-  if ($insu === 'MUSA') {
-    if ($tmOrder) {
-      $tmOrder['line_total_tm'] = calculateLineTotal($tmOrder['quantity'], $tmOrder['unityp']);
-      $tm_amount = $tmOrder['line_total_tm'];
-      $tmData = $tmOrder;
+
+  // ================================
+  // 3. HANDLE TM
+  // ================================
+  $tmOrder = fetchTM($pdo, $client_id, $date, $insu);
+
+  // if ($insu === 'PRIVE' || $insu === 'GBV') {
+  if ($insu === 'PRIVE') {
+
+    $tm_amount = $total_insured + $total_not_insured + $tm_ambulance_amount;
+  } elseif ($insu === 'MUSA') {
+
+    if ($percentage == 1) {
+      $tm_amount = $total_insured;   // Patient pays insured part
+    } else {
+      $tm_amount = $tmOrder ? calculateLineTotal($tmOrder['quantity'], $tmOrder['unityp']) : 0;
     }
+  } elseif ($insu === 'MMI' || $insu === 'RSSB') {
+
+    $tm_amount = round($total_insured * ($categorie / 100), 2);  // DO NOT INCLUDE ambulance
+
   } else {
-    // $tm_amount = $total_insured;
+
     $tm_amount = round($total_insured * ($categorie / 100), 2);
-    $tm_amount_not_printed = $total_insured_not_printed;
   }
 
 
-  if ($insu == 'MUSA' && $categorie == 1) {
-    $gr_total = $total_insurance + $total_not_insured;
-  } elseif ($insu == 'MUSA' && $categorie > 1) {
-    $gr_total = $total_insurance + $total_not_insured + $tm_ambulance_amount;
-  } elseif ($insu == 'PRIVE') {
-    $gr_total = $total_insurance + $total_not_insured + $tm_ambulance_amount;
+  // ================================
+  // 4. CALCULATE GLOBAL TOTAL
+  // ================================
+  if ($insu === 'PRIVE'){
+    $total_global = $total_not_insured + $total_insured + $tm_ambulance_amount;
   } else {
-    $gr_total = $total_insurance + $total_not_insured + $tm_ambulance_amount;
+    $total_global = $total_not_insured + $tm_amount + $tm_ambulance_amount;
   }
-  $gr_total = round($gr_total, 2);
+  $total_global = round($total_global, 2);
 
 
-
+  // ================================
+  // 5. SEND RESPONSE
+  // ================================
   echo json_encode([
     "status" => "success",
-    "orders_insured" => $ordersInsured,
+    "orders_insured" => $line_total_insured,
     "orders_not_insured" => $ordersNotInsured,
-    "orders_ambulance" => $ambulance,
-    "total_insured" => round($total_insurance, 2),
+    "orders_ambulance" => $ambulanceData ? [$ambulanceData] : [],
+    "total_insured" => round($total_insured, 2),
     "total_not_insured" => round($total_not_insured, 2),
-    "orders_tm" => $tmData,
     "tm_ambulance" => round($tm_ambulance_amount, 2),
     "total_tm" => round($tm_amount, 2),
-    "total_global" => round($gr_total, 2),
+    "total_global" => round($total_global, 2),
     "insu" => $insu,
     "categorie" => $categorie,
     "percentage" => $percentage,
