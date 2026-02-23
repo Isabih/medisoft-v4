@@ -92,12 +92,12 @@ if (isset($_POST['client'])) {
             $apiData = json_decode($apiResponse, true);
             // You can now use $apiData['data'] if you want
         }
-       
-        $ordersQuery = "SELECT orders.*, users.username 
-                        FROM orders 
-                        LEFT JOIN users ON orders.user = users.id 
-                        WHERE orders.client_id='$id' 
-                        ORDER BY orders.time DESC";
+        $ordersQuery = "SELECT orders.*, diag_client.user AS username
+                FROM orders
+                LEFT JOIN diag_client ON orders.client_id = diag_client.client_id
+                WHERE orders.client_id='$id'
+                ORDER BY orders.time DESC";
+                        
         $retvalper = mysqli_query($link, $ordersQuery);
         if (! $retvalper) die('Could not get data: ' . mysqli_error($link));
 
