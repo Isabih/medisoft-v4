@@ -41,7 +41,7 @@ $user = $_SESSION['user_id'] ?? '';
         onclick="printDiv('printMe')">Print</button>
     <button type="button" id="payCashBtn" class="button"
         style="position:absolute; left:410px; top:3px; background:#198754;">
-        PAY CASH
+        PAY WITH CASH
     </button>
 
 
@@ -222,7 +222,7 @@ $user = $_SESSION['user_id'] ?? '';
                 }
 
                 // ⚠️ DO NOT mark paid here
-                finalizeUI();
+                // finalizeUI();
 
             } catch (error) {
                 console.error(error);
@@ -252,7 +252,7 @@ $user = $_SESSION['user_id'] ?? '';
                     return;
                 }
 
-                finalizeUI();
+                // finalizeUI();
 
             } catch (error) {
                 console.error(error);

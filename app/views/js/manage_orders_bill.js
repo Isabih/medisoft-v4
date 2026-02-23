@@ -25,7 +25,7 @@ async function fetchOrders(code, date, insu, cat) {
 
     const response = await fetch(
       base_url +
-        `../../app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}&cat=${cat}`
+        `../../app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}&cat=${cat}`,
     );
 
     const result = await response.json();
@@ -39,24 +39,23 @@ async function fetchOrders(code, date, insu, cat) {
         // const amount = Number(order[`line_total_${key}`]) || 0;
         const unit = Number(order.unityp) || 0;
         // All details in one cell
-        if (order.item_name == "TM-MUSA"){
+        if (order.item_name == "TM-MUSA") {
           const amount = Number(order.unityp) || 0;
           row.innerHTML = `
           <td colspan="2">
             ${order.item_name} — ${order.quantity} × ${unit.toFixed(
-              0
+              0,
             )} RWF = ${amount.toFixed(0)} RWF
           </td>`;
-        }else{
-          const amount = Number(order[`line_total_${key}`]) || 0;   
+        } else {
+          const amount = Number(order[`line_total_${key}`]) || 0;
           row.innerHTML = `
           <td colspan="2">
             ${order.item_name} — ${order.quantity} × ${unit.toFixed(
-              0
+              0,
             )} RWF = ${amount.toFixed(0)} RWF
-          </td>`;       
+          </td>`;
         }
-        
 
         tableBody.appendChild(row);
       });
@@ -88,18 +87,37 @@ async function fetchOrders(code, date, insu, cat) {
     const receiptBox = document.getElementById("printMe");
     const printBtn = document.getElementById("printBtn");
     const payerBtn = document.getElementById("payerBtn");
+    const payCashBtn = document.getElementById("payCashBtn");
 
-    if (totalDue > 0 || tmAmbulance > 0) {
+    // 🔥 FIRST: if already paid → always show PRINT only
+    if (result.paid) {
       if (receiptBox) receiptBox.style.border = "solid 3px #00CC00";
-      if (printBtn) printBtn.style.display = "none";
-      if (payerBtn) payerBtn.style.display = "inline-block";
-    } else if ((totalAmount > 0 && insu === "PRIVE") || insu === "GBV") {
+
+      if (payerBtn) payerBtn.style.display = "none"; // Hide Irembo
+      if (payCashBtn) payCashBtn.style.display = "none"; // Hide Cash
+      if (printBtn) printBtn.style.display = "inline-block";
+    }
+
+    // 🔥 If not paid but payment required
+    else if (
+      totalDue > 0 ||
+      tmAmbulance > 0 ||
+      (totalAmount > 0 && insu === "PRIVE") ||
+      insu === "GBV"
+    ) {
       if (receiptBox) receiptBox.style.border = "solid 3px #00CC00";
+
       if (printBtn) printBtn.style.display = "none";
-      if (payerBtn) payerBtn.style.display = "inline-block";
-    } else {
+      if (payerBtn) payerBtn.style.display = "inline-block"; // Show Irembo
+      if (payCashBtn) payCashBtn.style.display = "inline-block"; // Show Cash
+    }
+
+    // 🔥 Nothing to pay
+    else {
       if (receiptBox) receiptBox.style.border = "solid 3px #000000";
+
       if (payerBtn) payerBtn.style.display = "none";
+      if (payCashBtn) payCashBtn.style.display = "none"; // Hide Cash
       if (printBtn) printBtn.style.display = "none";
     }
 
@@ -114,6 +132,8 @@ async function fetchOrders(code, date, insu, cat) {
       if (el) el.textContent = "-";
     });
   }
+  console.log("PAID:", result.paid);
+  console.log("TOTAL DUE:", totalDue);
 }
 
 $(document).ready(function () {
@@ -137,75 +157,54 @@ $(document).ready(function () {
     fetchAndDisplayInvoiceData(code, date, insu, cat);
   });
 
-
-
   document.addEventListener("DOMContentLoaded", () => {
     const payerBtn = document.getElementById("payerBtn");
-    const printBtn = document.getElementById("printBtn");
-    const receiptBox = document.getElementById("printMe");
 
-    if (!payerBtn) {
-      console.error("❌ payerBtn not found in DOM");
-      return;
-    }
+    if (!payerBtn) return;
 
     payerBtn.addEventListener("click", async (event) => {
       event.preventDefault();
-      console.log("✅ Payer button clicked");
 
       const client_id = document.getElementById("code")?.value;
       const receipt_date = document.getElementById("date")?.value;
       const insu = document.getElementById("insu")?.value;
-      const cat = document.getElementById("percentage")?.value;
+      const cat = document.getElementById("categorie")?.value;
 
-      if (!client_id || !receipt_date) {
-        console.warn("Missing client_id or receipt_date");
-        return;
-      }
+      if (!client_id || !receipt_date) return;
 
-      const payload = {
-        client_id: client_id,
-        receipt_date: receipt_date,
-        all: 1,
-      };
+      payerBtn.disabled = true;
+      payerBtn.innerHTML = "Processing...";
 
       try {
-        const response = await fetch(base_url + "../../app/api/insert_receipt.php", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
+        const response = await fetch(
+          base_url + "../../app/api/insert_receipt.php",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              client_id,
+              receipt_date,
+              all: 1,
+            }),
+          },
+        );
 
         const result = await response.json();
-        console.log("📦 Response from insert_receipt.php:", result);
 
         if (result.status === "success") {
-          console.log("✅ Receipt inserted, updating UI...");
-
-          payerBtn.classList.remove("btn-primary");
-          payerBtn.classList.add("btn-success");
-
-          payerBtn.onclick = () => window.print();
-
-          if (receiptBox) {
-            receiptBox.style.border = "3px solid green";
-          }
-
-          if (printBtn) {
-            printBtn.style.display = "none";
-          }
-
-          fetchOrders(client_id, receipt_date, insu, cat);
+          // 🔥 Just refresh state
+          await fetchOrders(client_id, receipt_date, insu, cat);
         } else {
-          console.warn("❌ Insert failed:", result.message);
+          alert(result.message);
         }
-      } catch (error) {
-        console.error("❌ Error sending data to insert_receipt.php:", error);
+      } catch (err) {
+        console.error("Payment failed:", err);
       }
+
+      payerBtn.disabled = false;
+      payerBtn.innerHTML = "PAYER";
     });
   });
-
-
 
   $(document).on("click", ".delete-amb", function () {
     const orderId = $(this).data("id");
@@ -287,197 +286,29 @@ $(document).ready(function () {
 
     if (factureTab) {
       factureTab.addEventListener("click", function () {
-        const showPayerButton =
-          document.getElementById("showPayerButton").value === "1";
         const code = $("#code").val();
         const date = $("#date").val();
         const service = $("#service").val();
         const insu = $("#insu").val();
         const cat = $("#categorie").val();
-        let payerButtonHTML = "";
-
-        if (showPayerButton) {
-          payerButtonHTML =
-            '<button type="button" class="btn btn-primary btn-sm w-100" id="payer-btn"><span>PAYER</span></button>';
-        }
 
         factureContainer.innerHTML = `
-        <div class="d-flex align-items-start">
-          <iframe class="bg-white border border-dark rounded shadow" id="receipt-iframe" src="${src}" style="border: none; max-width: 34%; height: 180px;"></iframe>
-          <div class="d-flex align-items-center justify-content-center" style="width: 9%; padding-left: 10px;">
-            <input type="hidden" name="paid" id="paid" value="1">
-            <input type="hidden" name="client_id" id="client_id" value="${code}">
-            <input type="hidden" name="date" id="date" value="${date}">
-            <input type="hidden" name="insu" id="insu" value="${insu}">
-            <input type="hidden" name="cat" id="cat" value="${cat}">
-            <input type="hidden" name="service" id="service" value="${service}">
-            ${payerButtonHTML}
-          </div>
-        </div>
-      `;
-
-        const payerBtn = factureContainer.querySelector("#payer-btn");
-        if (payerBtn) {
-          payerBtn.addEventListener("click", async function () {
-            const button = this;
-            const client_id = document.querySelector(
-              'input[name="client_id"]'
-            ).value;
-            const receipt_date =
-              document.querySelector('input[name="date"]').value;
-            const service = document.querySelector(
-              'input[name="service"]'
-            ).value;
-            const insu = document.querySelector('input[name="insu"]').value;
-            const iframe = document.getElementById("receipt-iframe");
-            const tm = document.getElementById("tm-amount").textContent;
-            // alert(cat);
-            if (button.classList.contains("btn-success")) {
-              const printAfterLoad = () => {
-                iframe.contentWindow.focus();
-                iframe.contentWindow.print();
-
-                setTimeout(() => {
-                  try {
-                    fetchOrders(client_id, receipt_date, null, cat);
-                  } catch (err) {
-                    console.error("Error fetching orders after print:", err);
-                  }
-                }, 1000);
-              };
-
-              if (iframe.contentWindow.document.readyState === "complete") {
-                printAfterLoad();
-              } else {
-                iframe.onload = printAfterLoad;
-                iframe.src = iframe.src;
-              }
-
-              return;
-            }
-
-            button.disabled = true;
-            button.innerHTML = "<span>Processing...</span>";
-
-            try {
-              const response = await fetch(
-                base_url + "../../app/api/insert_receipt.php",
-                {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    client_id: client_id,
-                    receipt_date: receipt_date,
-                    all: 1,
-                  }),
-                }
-              );
-
-              const data = await response.json();
-
-              if (data.status === "success") {
-                button.classList.remove("btn-primary");
-                button.classList.add("btn-success");
-                button.innerHTML = "<span>PRINT</span>";
-                button.disabled = false;
-                iframe.style.border = "2px solid green";
-
-                const printButtonContainer = document.createElement("div");
-                printButtonContainer.classList.add(
-                  "d-flex",
-                  "justify-content-center",
-                  "mt-3"
-                );
-                const printButtonHTML = `
-                <button type="button" class="btn btn-success btn-sm w-100" id="print-btn">
-                  <span>PRINT</span>
-                </button>
-              `;
-                printButtonContainer.innerHTML = printButtonHTML;
-                document
-                  .querySelector("#nav-facture")
-                  .appendChild(printButtonContainer);
-
-                const printBtn = document.getElementById("print-btn");
-                printBtn.addEventListener("click", function () {
-                  iframe.contentWindow.focus();
-                  iframe.contentWindow.print();
-                });
-              } else {
-                alert("Error: " + data.message);
-                button.innerHTML = "<span>PAYER</span>";
-                button.disabled = false;
-                return;
-              }
-            } catch (err) {
-              console.error("Failed to insert receipt:", err);
-              alert("Failed to insert receipt");
-              button.innerHTML = "<span>PAYER</span>";
-              button.disabled = false;
-              return;
-            }
-
-            try {
-              const tmResponse = await fetch(
-                base_url +
-                  `../../app/api/make_receipt.php?client_id=${client_id}&date=${receipt_date}&insu=${insu}&cat=${cat}`
-              );
-              const tmData = await tmResponse.json();
-
-              if (tmData.status === "success") {
-                const total_tm = parseFloat(tmData.total_tm_not_printed || 0);
-                const tm_ambulance = parseFloat(tmData.tm_ambulance || 0);
-                const insutype = tmData.insutype || "RSSB";
-                const insertedOrderIds = [];
-
-                async function insertTM(unityp, insuType) {
-                  const tmPayload = {
-                    client_id: client_id,
-                    service: service,
-                    date: receipt_date,
-                    user: 1,
-                    quantity: 1,
-                    unityp: unityp,
-                    type: "TM",
-                    tm_item: `TM-${insuType}`,
-                    insu: insuType,
-                  };
-
-                  const insertResp = await fetch(
-                    base_url + "../../app/api/insert_tm_other_insurance.php",
-                    {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify(tmPayload),
-                    }
-                  );
-
-                  const insertData = await insertResp.json();
-
-                  if (insertData.status === "success") {
-                    insertedOrderIds.push(insertData.order_id);
-                  } else if (!insertData.message.includes("Duplicate entry")) {
-                    throw new Error("TM Insert Error: " + insertData.message);
-                  }
-                }
-
-                if (total_tm > 0) {
-                  await insertTM(total_tm, insutype);
-                }
-
-                if (tm_ambulance > 0) {
-                  await insertTM(tm_ambulance, insutype);
-                }
-
-                console.log("Inserted TM order IDs:", insertedOrderIds);
-              } else {
-                console.error("TM data fetch failed:", tmData.message);
-              }
-            } catch (error) {
-              console.error("Error in TM processing:", error);
-            }
-          });
-        }
+    <div class="d-flex align-items-start">
+      <iframe class="bg-white border border-dark rounded shadow"
+              id="receipt-iframe"
+              src="${src}"
+              style="border: none; max-width: 34%; height: 180px;">
+      </iframe>
+      <div class="d-flex align-items-center justify-content-center"
+           style="width: 9%; padding-left: 10px;">
+        <input type="hidden" name="client_id" value="${code}">
+        <input type="hidden" name="date" value="${date}">
+        <input type="hidden" name="insu" value="${insu}">
+        <input type="hidden" name="cat" value="${cat}">
+        <input type="hidden" name="service" value="${service}">
+      </div>
+    </div>
+  `;
       });
     }
   });
@@ -548,7 +379,7 @@ $(document).ready(function () {
           data.client_id,
           data.date,
           data.insu,
-          data.cat
+          data.cat,
         );
       } else {
         musaBtn.innerText = "TICKET MODERATEUR ( TM-MUSA )";
@@ -575,7 +406,7 @@ $(document).ready(function () {
     });
 
     const res = await fetch(
-      base_url + `../../app/api/check_tm_status.php?${params.toString()}`
+      base_url + `../../app/api/check_tm_status.php?${params.toString()}`,
     );
     const json = await res.json();
 
