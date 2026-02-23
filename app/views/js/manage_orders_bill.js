@@ -29,6 +29,13 @@ async function fetchOrders(code, date, insu, cat) {
     );
 
     const result = await response.json();
+    const hasItems =
+      (Array.isArray(result.orders_insured) &&
+        result.orders_insured.length > 0) ||
+      (Array.isArray(result.orders_not_insured) &&
+        result.orders_not_insured.length > 0) ||
+      (Array.isArray(result.orders_ambulance) &&
+        result.orders_ambulance.length > 0);
 
     const renderOrders = (orders, key) => {
       if (!Array.isArray(orders)) return;
@@ -84,42 +91,64 @@ async function fetchOrders(code, date, insu, cat) {
       elements.ambulance.textContent = `${tmAmbulance.toFixed(0)} RWF`;
     if (elements.due) elements.due.textContent = `${totalDue.toFixed(0)} RWF`;
 
+    // ===============================
+    // BUTTON VISIBILITY LOGIC
+    // ===============================
+
     const receiptBox = document.getElementById("printMe");
     const printBtn = document.getElementById("printBtn");
     const payerBtn = document.getElementById("payerBtn");
     const payCashBtn = document.getElementById("payCashBtn");
 
-    // 🔥 FIRST: if already paid → always show PRINT only
-    if (result.paid) {
-      if (receiptBox) receiptBox.style.border = "solid 3px #00CC00";
-
-      if (payerBtn) payerBtn.style.display = "none"; // Hide Irembo
-      if (payCashBtn) payCashBtn.style.display = "none"; // Hide Cash
-      if (printBtn) printBtn.style.display = "inline-block";
-    }
-
-    // 🔥 If not paid but payment required
-    else if (
-      totalDue > 0 ||
-      tmAmbulance > 0 ||
-      (totalAmount > 0 && insu === "PRIVE") ||
-      insu === "GBV"
-    ) {
-      if (receiptBox) receiptBox.style.border = "solid 3px #00CC00";
-
-      if (printBtn) printBtn.style.display = "none";
-      if (payerBtn) payerBtn.style.display = "inline-block"; // Show Irembo
-      if (payCashBtn) payCashBtn.style.display = "inline-block"; // Show Cash
-    }
-
-    // 🔥 Nothing to pay
-    else {
+    // 🔥 Case 1: No items → hide everything
+    if (!hasItems) {
       if (receiptBox) receiptBox.style.border = "solid 3px #000000";
 
       if (payerBtn) payerBtn.style.display = "none";
-      if (payCashBtn) payCashBtn.style.display = "none"; // Hide Cash
+      if (payCashBtn) payCashBtn.style.display = "none";
       if (printBtn) printBtn.style.display = "none";
     }
+
+    // 🔥 Case 2: Has items AND already paid → show PRINT only
+    else if (result.paid) {
+      if (receiptBox) receiptBox.style.border = "solid 3px #00CC00";
+
+      if (payerBtn) payerBtn.style.display = "none";
+      if (payCashBtn) payCashBtn.style.display = "none";
+      if (printBtn) printBtn.style.display = "inline-block";
+    }
+
+    // 🔥 Case 3: Has items and NOT paid → show payment buttons
+    else {
+      if (receiptBox) receiptBox.style.border = "solid 3px #00CC00";
+
+      if (printBtn) printBtn.style.display = "none";
+      if (payerBtn) payerBtn.style.display = "inline-block";
+      if (payCashBtn) payCashBtn.style.display = "inline-block";
+    }
+
+    // 🔥 If not paid but payment required
+    // else if (
+    //   totalDue > 0 ||
+    //   tmAmbulance > 0 ||
+    //   (totalAmount > 0 && insu === "PRIVE") ||
+    //   insu === "GBV"
+    // ) {
+    //   if (receiptBox) receiptBox.style.border = "solid 3px #00CC00";
+
+    //   if (printBtn) printBtn.style.display = "none";
+    //   if (payerBtn) payerBtn.style.display = "inline-block"; // Show Irembo
+    //   if (payCashBtn) payCashBtn.style.display = "inline-block"; // Show Cash
+    // }
+
+    // // 🔥 Nothing to pay
+    // else {
+    //   if (receiptBox) receiptBox.style.border = "solid 3px #000000";
+
+    //   if (payerBtn) payerBtn.style.display = "none";
+    //   if (payCashBtn) payCashBtn.style.display = "none"; // Hide Cash
+    //   if (printBtn) printBtn.style.display = "none";
+    // }
 
     if (msgEl) msgEl.innerHTML = "";
   } catch (error) {

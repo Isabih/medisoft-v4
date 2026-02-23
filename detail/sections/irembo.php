@@ -51,10 +51,8 @@ $user = $_SESSION['user_id'] ?? '';
     </button>
 
     <!-- ===== RECEIPT  ===== -->
-    <div class="printme" id="printMe" style="position: fixed; background-color:#FFF; overflow:auto; height:220px;
-     box-shadow:0 0 10px; width:230px; top:1px; left:10px;
-     border:3px solid <?= $borderColor ?>; font-size:10px; padding:10px;">
-
+    <div class="printme" id="printMe"
+        style="position: fixed; background-color:#FFF; overflow:auto;          min-height:220px; height:auto; width:230px; top:1px;  left:10px; border:3px solid <?= $borderColor ?>;           font-size:10px;       padding:10px;">
         <div id="receipt" style="text-align:center;">
             <font size="-2" face="Tahoma">
                 REPUBLIC OF RWANDA<br>
