@@ -29,7 +29,6 @@ if (!$data['order']) {
 	echo "<script>alert('You didn't give him any order or diagnostic.');</script>";
 }else{
 	$order = $data['order'];
-	
 }
 $patient = $data['patient'];
 

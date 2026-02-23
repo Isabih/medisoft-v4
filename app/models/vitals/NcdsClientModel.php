@@ -34,11 +34,13 @@ class ClientModel
 
     public function getTodayServiceClients($service_id): array
     {
-        $sql = "
-            SELECT 
+        // get age as a number like age = 10
+        $sql = "SELECT 
                 c.client_id AS code,
                 p.beneficiary,
-                c.time
+                c.time,
+                p.age AS birth_date,
+                TIMESTAMPDIFF(YEAR, p.age, CURDATE()) AS age
             FROM clientts c
             INNER JOIN patients p 
                 ON p.patient_id = c.client_id
