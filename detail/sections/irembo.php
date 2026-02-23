@@ -97,7 +97,6 @@ $user = $_SESSION['user_id'] ?? '';
 
     <!-- ===== ITEMS + TOTALS LOGIC  ===== -->
     <script src="../../app/views/js/manage_orders_bill.js"></script>
-
     <script>
     const base_url = "<?= BASE_URL ?>";
 
@@ -105,9 +104,7 @@ $user = $_SESSION['user_id'] ?? '';
         const payerBtn = document.getElementById("payerBtn"); // IREMBO
         const payCashBtn = document.getElementById("payCashBtn"); // CASH
         const printBtn = document.getElementById("printBtn");
-        const receiptBox = document.getElementById("printMe");
 
-        // ---- Context ----
         const client_id = document.getElementById("code")?.value || "";
         const receipt_date = document.getElementById("date")?.value || "";
         const insu = document.getElementById("insu")?.value || "";
@@ -117,13 +114,15 @@ $user = $_SESSION['user_id'] ?? '';
         const tm_type = document.getElementById("tm_type")?.value || "TM";
         const tm_item = document.getElementById("tm_item")?.value || "";
 
-        // ---- Load items & totals ----
+        // 🔥 Load initial state
         fetchOrders(client_id, receipt_date, insu, cat);
 
-        // ---- Helpers ----
+        // ===============================
+        // Helper: Read totals
+        // ===============================
         function getAmounts() {
-            let tm = 0,
-                amb = 0;
+            let tm = 0;
+            let amb = 0;
 
             if (insu !== "PRIVE") {
                 const tmEl = document.getElementById("tm-amount");
@@ -167,36 +166,59 @@ $user = $_SESSION['user_id'] ?? '';
                 ambulance: amb,
                 cat,
                 total_due,
-                payment_type // CASH or IREMBO
+                payment_type
             }).toString();
         }
 
-        function finalizeUI() {
-            payerBtn.style.display = "none";
-            if (payCashBtn) payCashBtn.style.display = "none";
-            printBtn.style.display = "inline-block";
-            receiptBox.style.border = "3px solid green";
-        }
+        // ===============================
+        // CASH PAYMENT
+        // ===============================
+        payCashBtn?.addEventListener("click", async () => {
+            try {
+                const payload = buildPayload("CASH");
+
+                const res = await fetch(
+                    base_url + "../../app/api/insert_tm_and_receipt.php", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/x-www-form-urlencoded"
+                        },
+                        body: payload
+                    }
+                );
+
+                const result = await res.json();
+
+                if (result.status !== "success") {
+                    alert(result.message || "Cash payment failed");
+                    return;
+                }
+
+                // 🔥 Re-check backend state
+                await fetchOrders(client_id, receipt_date, insu, cat);
+
+            } catch (err) {
+                console.error(err);
+                alert("Unexpected error occurred.");
+            }
+        });
 
         // ===============================
         // IREMBO PAYMENT
         // ===============================
         payerBtn?.addEventListener("click", async () => {
             try {
-                if (!client_id || !receipt_date || !service || !user) {
-                    alert("Missing required information.");
-                    return;
-                }
-
                 const payload = buildPayload("IREMBO");
 
-                const res = await fetch(base_url + "../../app/api/insert_tm_and_receipt.php", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/x-www-form-urlencoded"
-                    },
-                    body: payload
-                });
+                const res = await fetch(
+                    base_url + "../../app/api/insert_tm_and_receipt.php", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/x-www-form-urlencoded"
+                        },
+                        body: payload
+                    }
+                );
 
                 const result = await res.json();
 
@@ -210,58 +232,38 @@ $user = $_SESSION['user_id'] ?? '';
                         publicKey: "pk_live_8bd33fbdba6e4002a7bfc55cc258d85b",
                         invoiceNumber: result.irembo.invoiceNumber,
                         locale: IremboPay.locale.EN,
-                        callback: function(err, data) {
+                        callback: async function(err, data) {
                             if (err) {
-                                console.error("❌ Irembo error:", err);
                                 alert(err.error || "Payment failed");
                                 return;
                             }
+
                             alert("Payment initiated. Complete it on your phone.");
+
+                            // 🔥 Re-check backend after initiation
+                            await fetchOrders(client_id, receipt_date, insu, cat);
                         }
                     });
                 }
 
-                // ⚠️ DO NOT mark paid here
-                // finalizeUI();
-
-            } catch (error) {
-                console.error(error);
+            } catch (err) {
+                console.error(err);
                 alert("Unexpected error occurred.");
             }
         });
 
         // ===============================
-        // CASH PAYMENT (IMMEDIATE)
+        // OPTIONAL: AUTO REFRESH (RECOMMENDED)
         // ===============================
-        payCashBtn?.addEventListener("click", async () => {
-            try {
-                const payload = buildPayload("CASH");
+        // setInterval(() => {
+        // fetchOrders(client_id, receipt_date, insu, cat);
+        // }, 5000); // Check every 5 seconds
 
-                const res = await fetch(base_url + "../../app/api/insert_tm_and_receipt.php", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/x-www-form-urlencoded"
-                    },
-                    body: payload
-                });
-
-                const result = await res.json();
-
-                if (result.status !== "success") {
-                    alert(result.message || "Cash payment failed");
-                    return;
-                }
-
-                // finalizeUI();
-
-            } catch (error) {
-                console.error(error);
-                alert("Unexpected error occurred.");
-            }
-        });
     });
 
-    // ---- Print helper ----
+    // ===============================
+    // PRINT
+    // ===============================
     function printDiv(id) {
         const content = document.getElementById(id).innerHTML;
         document.body.innerHTML = content;
@@ -269,7 +271,6 @@ $user = $_SESSION['user_id'] ?? '';
         location.reload();
     }
     </script>
-
 
 
 

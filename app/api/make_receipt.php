@@ -227,13 +227,18 @@ try {
   // ================================
   // 5. CHECK IF ALREADY PAID
   // ================================
-  $checkPaid = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE client_id = :client_id AND date = :date AND status = 1");
-  $checkPaid->execute([
+  $checkUnpaid = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE client_id = :client_id AND date = :date 
+  AND status = 'finished' AND deleted = 0");
+
+  $checkUnpaid->execute([
     ':client_id' => $client_id,
     ':date' => $date
   ]);
 
-  $paid = $checkPaid->fetchColumn() > 0;
+  $unpaidCount = (int)$checkUnpaid->fetchColumn();
+
+  // If no finished orders remain → fully paid
+  $paid = ($unpaidCount === 0);
   // ================================
   // 6. SEND RESPONSE
   // ================================
