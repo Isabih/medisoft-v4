@@ -64,6 +64,7 @@ function renderPatients(patients) {
                 <td>${formatTime(row.time)}</td>
                 <td>
                     <button class="btn btn-success btn-sm ok-btn"
+                        data-age="${row.age}"
                         data-code="${row.code}"
                         data-beneficiary="${row.beneficiary}">
                         <i class="fas fa-check"></i>
