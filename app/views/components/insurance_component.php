@@ -63,7 +63,7 @@ if (!function_exists('renderInsuranceTab')) {
         <div class="col-12 col-lg-9">
           <div class="tab-content">
 
-            <!-- ✅ TASK 1: CHECK ELIGIBILITY -->
+            <!--  TASK 1: CHECK ELIGIBILITY -->
             <div class="tab-pane fade show active" id="ins-check" role="tabpanel" aria-labelledby="ins-check-tab">
               <div class="card border-primary">
                 <div class="card-body">
@@ -75,7 +75,6 @@ if (!function_exists('renderInsuranceTab')) {
                       <select class="form-select" id="elig_insurance_type" name="insuranceType" required>
                         <option value="" selected disabled>Choose insurance type</option>
                         <option value="cbhi">CBHI</option>
-                        <option value="rssb">RSSB</option>
                         <option value="rama">RAMA</option>
                         <option value="mmi">MMI</option>
                       </select>

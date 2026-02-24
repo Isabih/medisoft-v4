@@ -46,6 +46,7 @@ $service = $service1 ? $service1 : $service2;
 	<script src="../docs/js/signature_pad.umd.js"></script>
 	<script src="../app/views/js/manage_consult.js"></script>
 	<title>Medisoft Reception</title>
+
 	<style>
 		body {
 			margin: 0;
@@ -66,6 +67,7 @@ $service = $service1 ? $service1 : $service2;
 			}
 		}
 	</style>
+	
 	<script>
 		const base_url = "<?= BASE_URL ?>";
 	</script>
