@@ -410,7 +410,15 @@ class Complete
       if (!empty($missing)) {
         throw new Exception("Missing required fields: " . implode(', ', $missing));
       }
-      $paymentType = $_POST['payment_type'] ?? 'IREMBO';
+      // $paymentType = $_POST['payment_type'] ?? 'IREMBO';
+      $paymentType = strtoupper(trim($_POST['payment_type'] ?? ''));
+
+      // If nothing selected, treat as CASH
+      if ($paymentType === '') {
+        $paymentType = 'CASH';
+      } elseif (!in_array($paymentType, ['IREMBO', 'CASH'], true)) {
+        throw new Exception("Invalid payment_type. Must be IREMBO or CASH");
+      }
 
 
       $iremboNormalized = null;
@@ -509,23 +517,26 @@ class Complete
         ]);
       }
       // ✅ CASH = immediately paid
-      if ($paymentType === 'CASH') {
+      // If NOT IREMBO → mark as paid immediately
+      if (strtoupper($paymentType) !== 'IREMBO') {
 
-        // mark receipt as paid
+        // Mark receipt as paid (optional but recommended)
         if ($this->columnExists('receipts', 'irembo_status')) {
           $this->db->prepare("
-      UPDATE receipts
-      SET irembo_status = 'PAID'
-      WHERE receipt_id = :rid
-    ")->execute([':rid' => $new_receipt_id]);
+            UPDATE receipts
+            SET irembo_status = 'PAID'
+            WHERE receipt_id = :rid
+        ")->execute([':rid' => $new_receipt_id]);
         }
 
-        // mark orders as paid
+        // Mark all related orders as paid
         $this->db->prepare("
-          UPDATE orders
-          SET status = 1
-          WHERE client_id = :cid AND date = :date
-        ")->execute([
+        UPDATE orders
+        SET status = 1
+        WHERE client_id = :cid
+          AND date = :date
+          AND status = 'finished'
+    ")->execute([
           ':cid' => $client_id,
           ':date' => $date
         ]);
