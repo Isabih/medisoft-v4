@@ -9,7 +9,7 @@ include(__DIR__ . '/../link.php');
 <head>
     <title>Kwivuza</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/medisoft.css">
+    <!-- <link rel="stylesheet" href="../css/medisoft.css"> -->
     <style>
     .nav-tabs .nav-link {
         border-radius: 8px 8px 0 0;
@@ -35,38 +35,103 @@ include(__DIR__ . '/../link.php');
   }
   $name = $_SESSION['name'];
   ?>
-    <script type="text/javascript">
-    $(document).ready(function() {
-        $('#tab-container').easytabs();
-    });
-    </script>
+
 </head>
 
 <body>
+    <?php
+  include(__DIR__ . '/../sections/manage_tabs.php');
+  ?>
+
     <div class="container mt-4">
 
         <?php
-    include(__DIR__ . '/../sections/manage_tabs.php');
-
-    /* ---------- TAB BUTTONS ---------- */
     tabs_start("kwivuzaTabs");
 
-    tab_button("list", "List of Clients", true);
-    tab_button("no_diag", "No Diagnostic With Service");
+    tab_button("list", "List of Clients", "showList.php", true);
+    tab_button("no_diag", "No Diagnostic", "no_diag.php");
 
     tabs_end();
 
-    /* ---------- TAB CONTENT ---------- */
     tabs_content_start();
 
-    tab_pane_iframe("list", "showList.php", true);
-    tab_pane_iframe("no_diag", "no_diag.php");
+    tab_pane("list", true);
+    tab_pane("no_diag");
 
     tabs_content_end();
     ?>
 
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+
+        function loadTabContent(tabButton) {
+            let targetSelector = tabButton.getAttribute("data-bs-target");
+            let url = tabButton.getAttribute("data-url");
+            let target = document.querySelector(targetSelector);
+
+            if (!target.dataset.loaded) {
+                fetch(url)
+                    .then(response => response.text())
+                    .then(html => {
+                        target.innerHTML = html;
+                        target.dataset.loaded = "true";
+
+                        // console.log("TARGET ELEMENT:", target);
+                        // console.log("TARGET INNER HTML:", target.innerHTML);
+                        // console.log("TARGET DISPLAY:", window.getComputedStyle(target).display);
+                        // console.log("TARGET HEIGHT:", target.offsetHeight);
+                    })
+                    .catch(error => {
+                        target.innerHTML = "<div class='text-danger'>Error loading content</div>";
+                    });
+            }
+        }
+
+        // 🔥 Force load first active tab manually
+        let firstActive = document.querySelector(".nav-link.active");
+        if (firstActive) {
+            loadTabContent(firstActive);
+        }
+
+        // Load when switching tabs
+        document.querySelectorAll('[data-bs-toggle="tab"]').forEach(tab => {
+            tab.addEventListener("shown.bs.tab", function(event) {
+                loadTabContent(event.target);
+            });
+        });
+
+    });
+    document.addEventListener("submit", function(e) {
+
+        let form = e.target;
+
+        // Only handle forms inside tab panes
+        if (form.closest(".tab-pane")) {
+
+            e.preventDefault();
+
+            let formData = new FormData(form);
+
+            let activeTab = document.querySelector(".nav-link.active");
+            let targetSelector = activeTab.getAttribute("data-bs-target");
+            let url = activeTab.getAttribute("data-url");
+            let target = document.querySelector(targetSelector);
+
+            fetch(url, {
+                    method: "POST",
+                    body: formData
+                })
+                .then(response => response.text())
+                .then(html => {
+                    target.innerHTML = html;
+                    target.dataset.loaded = "true";
+                });
+        }
+    });
+    </script>
 </body>
 
 </html>

@@ -1,17 +1,11 @@
 <?php
 
-/**
- * Start Tabs Navigation
- */
 function tabs_start($id = "medisoftTabs")
 {
     echo '<ul class="nav nav-tabs" id="' . $id . '" role="tablist">';
 }
 
-/**
- * Single Tab Button
- */
-function tab_button($id, $label, $active = false)
+function tab_button($id, $label, $url, $active = false)
 {
     echo '
     <li class="nav-item" role="presentation">
@@ -19,6 +13,7 @@ function tab_button($id, $label, $active = false)
                 id="' . $id . '-tab"
                 data-bs-toggle="tab"
                 data-bs-target="#' . $id . '"
+                data-url="' . $url . '"
                 type="button"
                 role="tab"
                 aria-controls="' . $id . '"
@@ -28,56 +23,26 @@ function tab_button($id, $label, $active = false)
     </li>';
 }
 
-/**
- * End Tabs Navigation
- */
 function tabs_end()
 {
     echo '</ul>';
 }
 
-/**
- * Start Tab Content Container
- */
-function tabs_content_start($extraClass = "")
+function tabs_content_start()
 {
-    echo '<div class="tab-content p-3 border border-top-0 bg-white shadow-sm ' . $extraClass . '">';
+    echo '<div class="tab-content p-3 border border-top-0 bg-white shadow-sm">';
 }
 
-/**
- * Tab Pane With iframe
- */
-function tab_pane_iframe($id, $src, $active = false, $height = "700px")
+function tab_pane($id, $active = false)
 {
     echo '
-    <div class="tab-pane fade ' . ($active ? 'show active' : '') . '"
+    <div class="tab-pane ' . ($active ? 'active' : '') . '"
          id="' . $id . '"
-         role="tabpanel"
-         aria-labelledby="' . $id . '-tab">
-        <iframe class="w-100"
-                style="height:' . $height . '; border:none;"
-                src="' . $src . '">
-        </iframe>
+         role="tabpanel">
+         <div class="text-center p-4">Loading...</div>
     </div>';
 }
 
-/**
- * Tab Pane With Direct Content (No iframe)
- */
-function tab_pane_content($id, $content, $active = false)
-{
-    echo '
-    <div class="tab-pane fade ' . ($active ? 'show active' : '') . '"
-         id="' . $id . '"
-         role="tabpanel"
-         aria-labelledby="' . $id . '-tab">
-         ' . $content . '
-    </div>';
-}
-
-/**
- * End Tab Content Container
- */
 function tabs_content_end()
 {
     echo '</div>';
