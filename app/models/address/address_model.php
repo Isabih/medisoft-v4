@@ -1,57 +1,50 @@
 <?php
+
+require_once __DIR__ . '/../../../link2.php';
+
 class AddressModel {
 
     private $conn;
 
     public function __construct() {
-        $host = "localhost";
-        $dbname = "remeranew";    // your database name
-        $username = "root";        // XAMPP default
-        $password = "raymond1";    // your database password
-
         try {
-            $this->conn = new PDO(
-                "mysql:host=$host;dbname=$dbname;charset=utf8mb4",
-                $username,
-                $password
-            );
+            $database = new Database();
+            $this->conn = $database->connect();
 
-            // PDO settings
+            if (!$this->conn) {
+                throw new Exception("Database connection failed.");
+            }
+
             $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             $this->conn->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 
-        } catch (PDOException $e) {
+        } catch (Exception $e) {
             echo json_encode([
                 "status" => "error",
-                "message" => "Database connection failed: " . $e->getMessage()
+                "message" => $e->getMessage()
             ]);
             exit;
         }
     }
 
-    // ================= FETCH =================
     public function fetchByFosaId($fosaid) {
         try {
-            // Select all columns
             $stmt = $this->conn->prepare("
                 SELECT *
                 FROM address
                 WHERE fosaid = :fosaid
             ");
+
             $stmt->bindParam(":fosaid", $fosaid, PDO::PARAM_INT);
             $stmt->execute();
 
-            $result = $stmt->fetch(PDO::FETCH_ASSOC);
-
-            // Return null if no record found
-            return $result ?: null;
+            return $stmt->fetch() ?: null;
 
         } catch (PDOException $e) {
             return null;
         }
     }
 
-    // ================= UPDATE =================
     public function updateByFosaId($fosaid, $percentage, $offline) {
         try {
             $stmt = $this->conn->prepare("
@@ -67,7 +60,6 @@ class AddressModel {
 
             $stmt->execute();
 
-            // Return true if at least one row was updated
             return $stmt->rowCount() > 0;
 
         } catch (PDOException $e) {
