@@ -761,18 +761,11 @@ $no = $no ?? '';
                             }
 
                             alert("Payment initiated. Complete it on your phone.");
-<<<<<<< HEAD
                             triggerResizeLater();
-=======
-
-                            // 🔥 Re-check backend after initiation
-                            await fetchOrders(client_id, receipt_date, insu, cat);
->>>>>>> 51de6627f1ea51d8a55702644636cf0a0fd7d28d
                         }
                     });
                 }
 
-<<<<<<< HEAD
                 // ⚠️ DO NOT mark paid here
                 finalizeUI("IREMBO");
 
@@ -781,10 +774,6 @@ $no = $no ?? '';
                 setStatus("UNPAID", "status-unpaid");
                 if (payerBtn) payerBtn.disabled = false;
                 if (payCashBtn) payCashBtn.disabled = false;
-=======
-            } catch (err) {
-                console.error(err);
->>>>>>> 51de6627f1ea51d8a55702644636cf0a0fd7d28d
                 alert("Unexpected error occurred.");
             }
         });
@@ -792,7 +781,6 @@ $no = $no ?? '';
         // ===============================
         // OPTIONAL: AUTO REFRESH (RECOMMENDED)
         // ===============================
-<<<<<<< HEAD
         payCashBtn?.addEventListener("click", async () => {
             try {
                 setStatus("PROCESSING...", "status-processing");
@@ -834,26 +822,9 @@ $no = $no ?? '';
     });
 
     // Print helper
-=======
-        // setInterval(() => {
-        // fetchOrders(client_id, receipt_date, insu, cat);
-        // }, 5000); // Check every 5 seconds
-
-    });
-
-    // ===============================
-    // PRINT
-    // ===============================
->>>>>>> 51de6627f1ea51d8a55702644636cf0a0fd7d28d
     function printDiv(id) {
         window.print();
     }
     </script>
-<<<<<<< HEAD
-=======
-
-
-
->>>>>>> 51de6627f1ea51d8a55702644636cf0a0fd7d28d
 </body>
 </html>
