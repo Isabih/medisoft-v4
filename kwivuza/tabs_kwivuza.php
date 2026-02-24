@@ -43,7 +43,7 @@ include(__DIR__ . '/../link.php');
   include(__DIR__ . '/../sections/manage_tabs.php');
   ?>
 
-    <div class="container mt-4">
+    <div class="container-fluid mt-4">
 
         <?php
     tabs_start("kwivuzaTabs");
