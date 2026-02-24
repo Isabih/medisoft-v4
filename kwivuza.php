@@ -8,10 +8,11 @@
 <div class="logo"><b>MEDISOFT LOGO</b></div>
 <div class="containor" style="display:flex">
 
-  <iframe id="rssb" src="kwivuza/tabs_kwivuza.php" class="iframe_rssb"></iframe>
-  <iframe id="rssb" src="kwivuza/showReception.php" class="iframe_form"></iframe>
+    <iframe id="rssb" src="kwivuza/tabs_kwivuza.php" class="iframe_rssb"></iframe>
+    <iframe id="rssb" src="kwivuza/showReception.php" class="iframe_form"></iframe>
 
 </div>
 
 
-<?php include(__DIR__ . '/foot.php'); ?>
+<?php //include(__DIR__ . '/foot.php'); 
+?>
