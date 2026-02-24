@@ -588,6 +588,7 @@ $no = $no ?? '';
 
     <!-- ===== ITEMS + TOTALS LOGIC ===== -->
     <script src="../../app/views/js/manage_orders_bill.js"></script>
+
     <script>
     const base_url = "<?= BASE_URL ?>";
 
@@ -631,6 +632,7 @@ $no = $no ?? '';
             observer.observe(receiptBox, { childList: true, subtree: true, characterData: true });
         }
 
+        // ---- Context ----
         const client_id = document.getElementById("code")?.value || "";
         const receipt_date = document.getElementById("date")?.value || "";
         const insu = document.getElementById("insu")?.value || "";
@@ -640,13 +642,11 @@ $no = $no ?? '';
         const tm_type = document.getElementById("tm_type")?.value || "TM";
         const tm_item = document.getElementById("tm_item")?.value || "";
 
-        // 🔥 Load initial state
+        // ---- Load items & totals ----
         fetchOrders(client_id, receipt_date, insu, cat);
         triggerResizeLater();
 
-        // ===============================
-        // Helper: Read totals
-        // ===============================
+        // ---- Helpers ----
         function getAmounts() {
             let tm = 0, amb = 0;
 
@@ -684,7 +684,7 @@ $no = $no ?? '';
                 ambulance: amb,
                 cat,
                 total_due,
-                payment_type
+                payment_type // CASH or IREMBO
             }).toString();
         }
 
@@ -726,15 +726,13 @@ $no = $no ?? '';
 
                 const payload = buildPayload("IREMBO");
 
-                const res = await fetch(
-                    base_url + "../../app/api/insert_tm_and_receipt.php", {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/x-www-form-urlencoded"
-                        },
-                        body: payload
-                    }
-                );
+                const res = await fetch(base_url + "../../app/api/insert_tm_and_receipt.php", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    body: payload
+                });
 
                 const result = await res.json();
 
@@ -751,15 +749,15 @@ $no = $no ?? '';
                         publicKey: "pk_live_8bd33fbdba6e4002a7bfc55cc258d85b",
                         invoiceNumber: result.irembo.invoiceNumber,
                         locale: IremboPay.locale.EN,
-                        callback: async function(err, data) {
+                        callback: function(err, data) {
                             if (err) {
+                                console.error("❌ Irembo error:", err);
                                 alert(err.error || "Payment failed");
                                 setStatus("UNPAID", "status-unpaid");
                                 payerBtn.disabled = false;
                                 if (payCashBtn) payCashBtn.disabled = false;
                                 return;
                             }
-
                             alert("Payment initiated. Complete it on your phone.");
                             triggerResizeLater();
                         }
@@ -779,7 +777,7 @@ $no = $no ?? '';
         });
 
         // ===============================
-        // OPTIONAL: AUTO REFRESH (RECOMMENDED)
+        // CASH PAYMENT (IMMEDIATE)
         // ===============================
         payCashBtn?.addEventListener("click", async () => {
             try {
