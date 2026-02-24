@@ -4,7 +4,7 @@
 header("Content-Type: application/json");
 
 // Include your controller
-require_once __DIR__ . '/../../controllers/address/address_controller.php';
+require_once __DIR__ . '/../../controllers/address/AddressController.php';
 
 $controller = new AddressController();
 $method = $_SERVER['REQUEST_METHOD'];

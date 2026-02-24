@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../models/address/address_model.php';
+require_once __DIR__ . '/../../models/address/AddressModel.php';
 
 class AddressController {
 
