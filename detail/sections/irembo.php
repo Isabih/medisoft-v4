@@ -6,389 +6,232 @@ include_once(__DIR__ . '/../../app/api/get_address.php');
 include_once(__DIR__ . '/../../app/api/get_receipt.php');
 
 $client_id = $_GET['code'] ?? null;
-$name = htmlspecialchars($_GET['name'] ?? '');
-$insu = htmlspecialchars($_GET['insu'] ?? '');
-$service = htmlspecialchars($_GET['service'] ?? '17');
-$cat = $_GET['cat'] ?? 0;
-$date = htmlspecialchars($_GET['date'] ?? date('Y-m-d'));
-$user = $_SESSION['user_id'] ?? '';
+$name      = htmlspecialchars($_GET['name'] ?? '');
+$insu      = htmlspecialchars($_GET['insu'] ?? '');
+$service   = htmlspecialchars($_GET['service'] ?? '17');
+$perc      = $_GET['percentage'] ?? 0;
+$cat       = $_GET['cat'] ?? 0;
+$date      = htmlspecialchars($_GET['date'] ?? date('Y-m-d'));
+$user      = $_SESSION['user_id'] ?? '';
+$paid      = isset($_POST['paid']) ? 1 : 0;
 
-// UI fallbacks only (logic unchanged)
+// Fallbacks
+$district    = $district ?? ($ds ?? '');
+$hc          = $hc ?? '';
+$no          = $no ?? '';
 $borderColor = $borderColor ?? '#22c55e';
-$district = $district ?? '';
-$hc = $hc ?? '';
-$no = $no ?? '';
 ?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Print Receipt</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="shortcut icon" href="../../img/favicon.ico" type="image/x-icon" />
+    <link href="../css/bill.css" rel="stylesheet" type="text/css" />
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://dashboard.irembopay.com/assets/payment/inline.js"></script>
 
     <style>
+        :root{
+            /* ✅ Change to 58mm if your POS printer is 58mm */
+            --paper-w: 80mm;
+            --paper-inner: 76mm;
+        }
+
         * { box-sizing: border-box; }
 
-        html, body {
+        body {
             margin: 0;
             padding: 0;
-            width: 100%;
             overflow-x: hidden;
-            font-family: Arial, Helvetica, sans-serif;
-            color: #111;
-            background: #eef2f5;
+            font-family: Tahoma, Arial, sans-serif;
+            background: #f3f4f6;
         }
 
-        body {
-            padding: 4px; /* compact */
-        }
-
-        @page {
-            size: A4 landscape;
-            margin: 8mm;
-        }
-
-        /* Full-width invoice card */
-        #printMe {
-            width: 100%;
-            max-width: 100%;
-            margin: 0;
-            background: #fff;
-            border: 2px solid <?= htmlspecialchars($borderColor) ?>;
-            border-radius: 10px;
-            box-shadow: 0 3px 10px rgba(0,0,0,.07);
-            overflow: hidden;
-            padding: 8px; /* compact */
-        }
-
-        /* =========================
-           HEADER (compact)
-        ========================== */
-        .invoice-header {
+        .controls-bar {
+            position: fixed;
+            top: 4px;
+            left: 8px;
+            z-index: 9999;
             display: flex;
-            justify-content: space-between;
-            align-items: stretch;
-            gap: 8px;
-            flex-wrap: wrap;
-            border-bottom: 1px solid #e5e7eb;
-            padding-bottom: 6px;
-            margin-bottom: 6px;
-        }
-
-        .brand-block {
-            min-width: 220px;
-            flex: 1 1 300px;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            background: #fafafa;
-            padding: 6px;
-        }
-
-        .invoice-header-right {
-            min-width: 280px;
-            flex: 1 1 420px;
-            display: flex;
-            flex-direction: column;
+            align-items: center;
             gap: 6px;
+            flex-wrap: wrap;
         }
 
-        .invoice-title-card {
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
+        .btn {
+            border: none;
+            border-radius: 5px;
+            padding: 6px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            color: #fff;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        .btn:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .btn-print { background: #111827; display: none; }
+        .btn-cash { background: #198754; }
+        .btn-irembo { background: #0d6efd; }
+
+        .status-badge {
+            background: #fff7ed;
+            color: #9a3412;
+            border: 1px solid #fed7aa;
+            border-radius: 999px;
+            padding: 4px 8px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-processing {
+            background: #eff6ff !important;
+            color: #1d4ed8 !important;
+            border-color: #bfdbfe !important;
+        }
+
+        .status-paid {
+            background: #ecfdf5 !important;
+            color: #065f46 !important;
+            border-color: #a7f3d0 !important;
+        }
+
+        /* Screen preview (small card) */
+        #printMe {
+            position: relative;
+            margin-top: 42px;
+            margin-left: 8px;
+            width: 300px;
             background: #fff;
-            padding: 6px;
+            overflow: visible;
+            box-shadow: 0 0 10px rgba(0,0,0,.18);
+            border: solid 2px <?= htmlspecialchars($borderColor) ?>;
+            border-radius: 6px;
+            font-size: 10px;
+            padding: 10px 8px;
+        }
+
+        #receipt {
+            text-align: center;
+        }
+
+        #receipt table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            font-size: 9px;
+        }
+
+        #orders-body td {
+            padding: 2px 0;
+            vertical-align: top;
+            word-break: break-word;
+            white-space: normal;
+            line-height: 1.2;
+        }
+
+        .line-row {
             display: flex;
             justify-content: space-between;
             gap: 8px;
             align-items: flex-start;
-            flex-wrap: wrap;
         }
 
-        .invoice-title-left {
-            min-width: 170px;
-        }
-
-        .invoice-title-right {
-            min-width: 150px;
-            text-align: right;
-        }
-
-        .header-actions {
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            background: #fafafa;
-            padding: 6px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .header-actions-left {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .header-actions-right {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 6px;
-            flex-wrap: wrap;
-            margin-left: auto;
-        }
-
-        .status-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            border-radius: 999px;
-            padding: 3px 8px;     /* compact */
-            font-size: 9px;       /* compact */
-            font-weight: 700;
-            border: 1px solid transparent;
+        .line-row strong {
             white-space: nowrap;
         }
 
-        .status-unpaid {
-            background: #fff7ed;
-            color: #9a3412;
-            border-color: #fed7aa;
+        .money {
+            font-weight: 700;
+            text-align: right;
         }
 
-        .status-processing {
-            background: #eff6ff;
-            color: #1d4ed8;
-            border-color: #bfdbfe;
+        .muted {
+            color: #444;
         }
 
-        .status-paid {
-            background: #ecfdf5;
-            color: #065f46;
-            border-color: #a7f3d0;
-        }
-
-        .btnx {
+        hr {
             border: none;
-            border-radius: 6px;
-            padding: 5px 10px; /* compact */
-            font-size: 10px;   /* compact */
-            font-weight: 700;
-            cursor: pointer;
+            border-top: 1px dashed #777;
+            margin: 6px 0;
+        }
+
+        .mini {
+            font-size: 9px;
             line-height: 1.2;
-            white-space: nowrap;
         }
 
-        .btn-print {
-            display: none;
-            background: #111827;
-            color: #fff;
-        }
-
-        .btn-cash {
-            background: #198754;
-            color: #fff;
-        }
-
-        .btn-irembo {
-            background: #0d6efd;
-            color: #fff;
-        }
-
-        .btnx:disabled {
-            opacity: .65;
-            cursor: not-allowed;
-        }
-
-        .header-meta-line {
-            font-size: 8px;
-            color: #374151;
-            line-height: 1.4;
-        }
-
-        .header-meta-line strong {
-            color: #111827;
-        }
-
-        /* =========================
-           BODY SECTIONS (compact)
-        ========================== */
-        .info-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 6px;
-            margin-bottom: 6px;
-        }
-
-        .info-card {
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            padding: 6px;
-            background: #fafafa;
-            min-width: 0;
-        }
-
-        .section-label {
-            font-size: 7px;
-            font-weight: 700;
-            color: #6b7280;
-            text-transform: uppercase;
-            margin-bottom: 2px;
-            letter-spacing: .25px;
-        }
-
-        .items-box {
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            overflow: hidden;
-            margin-bottom: 6px;
-            width: 100%;
-        }
-
-        .items-table-wrap {
-            width: 100%;
-            overflow-x: auto;
-        }
-
-        table.invoice-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 9px;
-            min-width: 100%;
-        }
-
-        table.invoice-table thead tr {
-            background: #111827;
-            color: #fff;
-        }
-
-        table.invoice-table th {
-            padding: 5px 6px;
-            font-weight: 700;
-        }
-
-        table.invoice-table th:nth-child(1) { text-align: left; }
-        table.invoice-table th:nth-child(2),
-        table.invoice-table th:nth-child(3) { text-align: center; width: 72px; white-space: nowrap; }
-        table.invoice-table th:nth-child(4) { text-align: right; width: 100px; white-space: nowrap; }
-
-        #orders-body td {
-            padding: 4px 6px;
-            border-bottom: 1px solid #e5e7eb;
-            font-size: 9px;
-            color: #111827;
-            vertical-align: top;
-            line-height: 1.25;
-        }
-
-        #orders-body tr:nth-child(even) td {
-            background: #fafafa;
-        }
-
-        #orders-body td:nth-child(2),
-        #orders-body td:nth-child(3) {
-            text-align: center;
-            white-space: nowrap;
-        }
-
-        #orders-body td:nth-child(4) {
-            text-align: right;
-            white-space: nowrap;
-            font-weight: 600;
-        }
-
-        .bottom-grid {
-            display: grid;
-            grid-template-columns: 1.35fr 1fr;
-            gap: 6px;
-            align-items: start;
-        }
-
-        .notes-card,
-        .summary-card {
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            padding: 6px;
-            background: #fafafa;
-        }
-
-        .summary-card {
-            background: #fff;
-        }
-
-        .summary-row {
-            display: flex;
-            justify-content: space-between;
-            gap: 5px;
-            padding: 2px 0;
-            border-bottom: 1px dashed #e5e7eb;
-            font-size: 8px;
-        }
-
-        .summary-total-due {
-            display: flex;
-            justify-content: space-between;
-            gap: 5px;
-            padding: 3px 5px;
-            margin-top: 4px;
-            background: #f3f4f6;
-            border: 1px solid #e5e7eb;
-            border-radius: 5px;
-            font-size: 9px;
-            font-weight: 700;
-            color: #111827;
-        }
-
-        @media (max-width: 900px) {
-            .info-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .invoice-title-right {
-                text-align: left;
-            }
-
-            .bottom-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .header-actions {
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            .header-actions-right {
-                margin-left: 0;
-                justify-content: flex-start;
-            }
-        }
-
+        /* ✅ POS PRINT STYLES */
         @media print {
+            @page {
+                /* Thermal roll paper */
+                size: var(--paper-w) auto;
+                margin: 0;
+            }
+
             html, body {
-                background: #fff !important;
-                padding: 0 !important;
+                width: var(--paper-w) !important;
                 margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
                 overflow: visible !important;
             }
 
-            .header-actions {
+            .controls-bar {
                 display: none !important;
             }
 
             #printMe {
-                width: 100% !important;
-                max-width: 100% !important;
-                box-shadow: none !important;
-                border-width: 1px !important;
+                position: static !important;
+                width: var(--paper-inner) !important;
+                max-width: var(--paper-inner) !important;
+                min-height: auto !important;
+                height: auto !important;
+                margin: 0 auto !important;
+                padding: 2mm 1.5mm !important;
+                border: 0 !important;
                 border-radius: 0 !important;
-                margin: 0 !important;
-                page-break-inside: avoid;
+                box-shadow: none !important;
+                overflow: visible !important;
+                font-size: 10px !important;
+                page-break-inside: avoid !important;
+            }
+
+            #receipt {
+                width: 100% !important;
+                text-align: center !important;
+            }
+
+            #receipt table {
+                width: 100% !important;
+                font-size: 9px !important;
+            }
+
+            #orders-body td {
+                padding: 1px 0 !important;
+                line-height: 1.15 !important;
+            }
+
+            hr {
+                margin: 4px 0 !important;
+                border-top: 1px dashed #000 !important;
+            }
+
+            /* Make text darker on thermal printers */
+            * {
+                color: #000 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
         }
     </style>
@@ -396,283 +239,164 @@ $no = $no ?? '';
 
 <body>
 
-    <!-- ===== CONTEXT FOR JS ===== -->
-    <input type="hidden" id="code" value="<?= htmlspecialchars($client_id) ?>">
-    <input type="hidden" id="date" value="<?= htmlspecialchars($date) ?>">
-    <input type="hidden" id="insu" value="<?= htmlspecialchars($insu) ?>">
-    <input type="hidden" id="userId" value="<?= htmlspecialchars($user) ?>">
-    <input type="hidden" id="service" value="<?= htmlspecialchars($service) ?>">
-    <input type="hidden" id="tm_type" value="TM">
-    <input type="hidden" id="tm_item" value="TM-<?= htmlspecialchars($insu) ?>">
-    <input type="hidden" id="categorie" value="<?= htmlspecialchars($cat) ?>">
+    <!-- Hidden Inputs for JS -->
+    <input type="hidden" id="code" value="<?= htmlspecialchars($client_id ?? '') ?>" />
+    <input type="hidden" id="date" value="<?= htmlspecialchars($date) ?>" />
+    <input type="hidden" id="insu" value="<?= htmlspecialchars($insu) ?>" />
+    <input type="hidden" id="userId" value="<?= htmlspecialchars($user) ?>" />
+    <input type="hidden" id="service" value="<?= htmlspecialchars($service) ?>" />
+    <input type="hidden" id="tm_type" value="TM" />
+    <input type="hidden" id="tm_item" value="TM-<?= htmlspecialchars($insu) ?>" />
+    <input type="hidden" id="categorie" value="<?= htmlspecialchars($cat) ?>" />
 
-    <!-- ===== INVOICE CARD ===== -->
+    <!-- Top controls -->
+    <div class="controls-bar">
+        <span id="paymentStatusBadge" class="status-badge">UNPAID</span>
+
+        <button id="printBtn" class="btn btn-print" type="button" onclick="printDiv('printMe')">PRINT</button>
+
+        <button type="button" id="payCashBtn" class="btn btn-cash">PAY CASH</button>
+
+        <button type="button" id="payerBtn" class="btn btn-irembo">PAY WITH IREMBO</button>
+    </div>
+
+    <!-- Receipt -->
     <div class="printme" id="printMe">
-
-        <!-- Header -->
-        <div class="invoice-header">
-
-            <!-- LEFT: Brand -->
-            <div class="brand-block">
-                <div style="font-size:16px; font-weight:800; color:#111827; line-height:1;">MEDISOFT</div>
-                <div style="margin-top:3px; font-size:8px; color:#4b5563; line-height:1.3;">
-                    REPUBLIC OF RWANDA<br>
-                    MINISTRY OF HEALTH<br>
-                    <?= strtoupper(htmlspecialchars($district)) ?> DISTRICT<br>
-                    <?= strtoupper(htmlspecialchars($hc)) ?> HC
-                </div>
+        <div id="receipt">
+            <div class="mini">
+                <strong>REPUBLIC OF RWANDA</strong><br>
+                <strong>MINISTRY OF HEALTH</strong><br>
+                <?= strtoupper(htmlspecialchars($district)) ?> DISTRICT<br>
+                <?= strtoupper(htmlspecialchars($hc)) ?> HC<br>
+                <hr>
+                <strong>RECEIPT #: <?= htmlspecialchars($no) ?></strong><br>
+                CLIENT (#:<?= htmlspecialchars($client_id ?? '') ?>)<br>
+                INSURANCE (#:<?= htmlspecialchars($insu) ?>)<br>
+                <strong><?= $name ?></strong><br>
+                <hr>
             </div>
 
-            <!-- RIGHT: Invoice info + buttons -->
-            <div class="invoice-header-right">
+            <table>
+                <tbody id="orders-body">
+                    <!-- Filled by JS -->
+                </tbody>
+            </table>
 
-                <div class="invoice-title-card">
-                    <div class="invoice-title-left">
-                        <div style="font-size:14px; font-weight:800; color:#111827; line-height:1;">INVOICE</div>
-                        <div style="margin-top:2px; font-size:8px; color:#6b7280;"># <?= htmlspecialchars($no) ?></div>
-                        <div style="margin-top:3px; display:inline-block; background:#f3f4f6; border:1px solid #e5e7eb; padding:2px 5px; border-radius:5px; font-size:7px; color:#374151;">
-                            Ref: <?= htmlspecialchars($no) ?>
-                        </div>
+            <hr>
+
+            <div class="mini" style="text-align:left;">
+                <div class="line-row">
+                    <strong>TOTAL:</strong>
+                    <span class="money" id="total-amount">0 RWF</span>
+                </div>
+
+                <?php if (!in_array($insu, ['PRIVE'])) : ?>
+                    <div class="line-row">
+                        <strong>TM-Ambulance:</strong>
+                        <span class="money" id="tm-ambulance-amount">0 RWF</span>
                     </div>
-
-                    <div class="invoice-title-right">
-                        <div class="header-meta-line">
-                            <div><span>Date:</span> <strong><?= date('d/m/Y') ?></strong></div>
-                            <div><span>Time:</span> <strong><?= date('H:i:s') ?></strong></div>
-                            <div><span>Insurance:</span> <strong><?= htmlspecialchars($insu) ?></strong></div>
-                            <div><span>Client ID:</span> <strong>#<?= htmlspecialchars($client_id) ?></strong></div>
-                        </div>
+                    <div class="line-row">
+                        <strong>TM:</strong>
+                        <span class="money" id="tm-amount">0 RWF</span>
                     </div>
-                </div>
-
-                <!-- Buttons in header -->
-                <div class="header-actions">
-                    <div class="header-actions-left">
-                        <span id="paymentStatusBadge" class="status-badge status-unpaid">UNPAID</span>
-                    </div>
-
-                    <div class="header-actions-right">
-                        <button id="printBtn" class="btnx btn-print" onclick="printDiv('printMe')">
-                            Print
-                        </button>
-
-                        <button type="button" id="payCashBtn" class="btnx btn-cash">
-                            PAY CASH
-                        </button>
-
-                        <button type="button" id="payerBtn" class="btnx btn-irembo">
-                            PAY WITH IREMBO
-                        </button>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
-        <!-- Info blocks row -->
-        <div class="info-grid">
-            <!-- From -->
-            <div class="info-card">
-                <div class="section-label">From</div>
-                <div style="font-size:9px; font-weight:700; color:#111827;">Medisoft</div>
-                <div style="font-size:8px; color:#374151; line-height:1.25; margin-top:2px;">
-                    Ministry of Health Billing Unit<br>
-                    <?= strtoupper(htmlspecialchars($district)) ?> District<br>
-                    <?= strtoupper(htmlspecialchars($hc)) ?> HC
-                </div>
-            </div>
-
-            <!-- Bill To -->
-            <div class="info-card">
-                <div class="section-label">Bill To</div>
-                <div style="font-size:9px; font-weight:700; color:#111827;"><?= $name ?></div>
-                <div style="font-size:8px; color:#374151; line-height:1.25; margin-top:2px;">
-                    Client ID: #<?= htmlspecialchars($client_id) ?><br>
-                    Insurance: <?= htmlspecialchars($insu) ?><br>
-                    Service Ref: <?= htmlspecialchars($service) ?>
-                </div>
-            </div>
-
-            <!-- Invoice Details -->
-            <div class="info-card">
-                <div class="section-label">Invoice Details</div>
-                <div style="font-size:8px; color:#374151; line-height:1.35;">
-                    <div style="display:flex; justify-content:space-between; gap:5px;">
-                        <span>Invoice #</span>
-                        <strong style="color:#111827;">#<?= htmlspecialchars($no) ?></strong>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; gap:5px;">
-                        <span>Date</span>
-                        <strong style="color:#111827;"><?= date('d/m/Y') ?></strong>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; gap:5px;">
-                        <span>Time</span>
-                        <strong style="color:#111827;"><?= date('H:i:s') ?></strong>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; gap:5px;">
-                        <span>Insurance</span>
-                        <strong style="color:#111827;"><?= htmlspecialchars($insu) ?></strong>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Items table -->
-        <div class="items-box">
-            <div class="items-table-wrap">
-                <table class="invoice-table">
-                    <thead>
-                        <tr>
-                            <th>Item</th>
-                            <th>Qty</th>
-                            <th>Rate</th>
-                            <th>Amount</th>
-                        </tr>
-                    </thead>
-                    <tbody id="orders-body" style="background:#fff;">
-                        <!-- Filled by JS -->
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Bottom row -->
-        <div class="bottom-grid">
-            <!-- Notes -->
-            <div class="notes-card">
-                <div class="section-label">Notes</div>
-                <div style="font-size:8px; color:#374151; line-height:1.25;">
-                    Generated by Medisoft billing system.<br>
-                    Date: <?= date('d/m/Y H:i:s') ?><br>
-                    By: <strong style="color:#111827;"><?= htmlspecialchars($_SESSION['name'] ?? '') ?></strong>
-                </div>
-            </div>
-
-            <!-- Summary -->
-            <div class="summary-card">
-                <div class="section-label" style="margin-bottom:3px;">Summary</div>
-
-                <div class="summary-row">
-                    <span style="color:#374151;">TOTAL</span>
-                    <strong id="total-amount" style="color:#111827;">0 RWF</strong>
-                </div>
-
-                <?php if ($insu !== 'PRIVE'): ?>
-                <div class="summary-row">
-                    <span style="color:#374151;">TM-Ambulance</span>
-                    <strong id="tm-ambulance-amount" style="color:#111827;">0 RWF</strong>
-                </div>
-                <div class="summary-row">
-                    <span style="color:#374151;">TM</span>
-                    <strong id="tm-amount" style="color:#111827;">0 RWF</strong>
-                </div>
                 <?php endif; ?>
 
-                <?php if (!in_array($insu, ['PRIVE', 'MUSA'])): ?>
-                <div class="summary-row">
-                    <span style="color:#374151;">Total (insured)</span>
-                    <strong id="total-insured" style="color:#111827;">0 RWF</strong>
-                </div>
-                <div class="summary-row">
-                    <span style="color:#374151;">Total (not insured)</span>
-                    <strong id="total-not-insured" style="color:#111827;">0 RWF</strong>
-                </div>
-                <div class="summary-total-due">
-                    <span>TOTAL DUE</span>
-                    <strong id="tot-due-amount">0 RWF</strong>
-                </div>
+                <?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
+                    <div class="line-row">
+                        <strong>Total (insured):</strong>
+                        <span class="money" id="total-insured">0 RWF</span>
+                    </div>
+                    <div class="line-row">
+                        <strong>Total (not insured):</strong>
+                        <span class="money" id="total-not-insured">0 RWF</span>
+                    </div>
+                    <div class="line-row">
+                        <strong>TOTAL DUE:</strong>
+                        <span class="money" id="tot-due-amount">0 RWF</span>
+                    </div>
                 <?php endif; ?>
+            </div>
+
+            <hr>
+
+            <div class="mini muted" style="text-align:left;">
+                Date: <?= date('d/m/Y') . ' @ ' . date('H:i:s') ?><br>
+                By: <?= htmlspecialchars($_SESSION['name'] ?? '') ?>
             </div>
         </div>
     </div>
 
-    <!-- ===== ITEMS + TOTALS LOGIC ===== -->
     <script src="../../app/views/js/manage_orders_bill.js"></script>
-
     <script>
-    const base_url = "<?= BASE_URL ?>";
+        const base_url = "<?= BASE_URL ?>";
 
-    // Resize parent iframe (same-origin)
-    function resizeParentIframe() {
-        try {
-            const doc = document.documentElement;
-            const body = document.body;
-            const contentHeight = Math.max(
-                body ? body.scrollHeight : 0,
-                doc ? doc.scrollHeight : 0,
-                body ? body.offsetHeight : 0,
-                doc ? doc.offsetHeight : 0
-            );
-
-            if (window.frameElement && contentHeight > 0) {
-                window.frameElement.style.height = (contentHeight + 12) + "px";
-                window.frameElement.style.width = "100%";
-            }
-        } catch (e) {}
-    }
-
-    function triggerResizeLater() {
-        resizeParentIframe();
-        setTimeout(resizeParentIframe, 150);
-        setTimeout(resizeParentIframe, 400);
-        setTimeout(resizeParentIframe, 900);
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-        const payerBtn = document.getElementById("payerBtn"); // IREMBO
-        const payCashBtn = document.getElementById("payCashBtn"); // CASH
-        const printBtn = document.getElementById("printBtn");
-        const receiptBox = document.getElementById("printMe");
-        const statusBadge = document.getElementById("paymentStatusBadge");
-        const ordersBody = document.getElementById("orders-body");
-
-        // Observe full invoice for dynamic changes
-        if (receiptBox && window.MutationObserver) {
-            const observer = new MutationObserver(() => resizeParentIframe());
-            observer.observe(receiptBox, { childList: true, subtree: true, characterData: true });
+        function parseMoney(value) {
+            // "2,000 RWF" => 2000
+            return parseInt(String(value || "").replace(/[^\d]/g, ""), 10) || 0;
         }
 
-        // ---- Context ----
-        const client_id = document.getElementById("code")?.value || "";
-        const receipt_date = document.getElementById("date")?.value || "";
-        const insu = document.getElementById("insu")?.value || "";
-        const cat = document.getElementById("categorie")?.value || "";
-        const service = document.getElementById("service")?.value || "";
-        const user = document.getElementById("userId")?.value || "";
-        const tm_type = document.getElementById("tm_type")?.value || "TM";
-        const tm_item = document.getElementById("tm_item")?.value || "";
-
-        // ---- Load items & totals ----
-        fetchOrders(client_id, receipt_date, insu, cat);
-        triggerResizeLater();
-
-        // ---- Helpers ----
-        function getAmounts() {
-            let tm = 0, amb = 0;
-
-            if (insu !== "PRIVE") {
-                const tmEl = document.getElementById("tm-amount");
-                const ambEl = document.getElementById("tm-ambulance-amount");
-
-                tm = tmEl ? parseInt(tmEl.textContent.replace(/\D/g, ""), 10) || 0 : 0;
-                amb = ambEl ? parseInt(ambEl.textContent.replace(/\D/g, ""), 10) || 0 : 0;
-            }
-
-            const dueEl =
-                document.getElementById("tot-due-amount") ||
-                document.getElementById("total-amount");
-
-            const total_due = dueEl
-                ? parseInt(dueEl.textContent.replace(/\D/g, ""), 10) || 0
-                : 0;
-
-            return { tm, amb, total_due };
+        function setStatus(text, type = "") {
+            const badge = document.getElementById("paymentStatusBadge");
+            if (!badge) return;
+            badge.textContent = text;
+            badge.classList.remove("status-processing", "status-paid");
+            if (type) badge.classList.add(type);
         }
 
-        function buildPayload(payment_type) {
-            const { tm, amb, total_due } = getAmounts();
+        function getAmounts(insu) {
+            let tmValue = 0;
+            let tmAmbValue = 0;
 
-            return new URLSearchParams({
+            if (insu && insu !== "PRIVE") {
+                tmValue = parseMoney(document.getElementById("tm-amount")?.textContent || "0");
+                tmAmbValue = parseMoney(document.getElementById("tm-ambulance-amount")?.textContent || "0");
+            }
+
+            const dueEl = document.getElementById("tot-due-amount") || document.getElementById("total-amount");
+            const totalDue = parseMoney(dueEl?.textContent || "0");
+
+            return { tmValue, tmAmbValue, totalDue };
+        }
+
+        function finalizeUI(mode) {
+            const printBtn = document.getElementById("printBtn");
+            const payCashBtn = document.getElementById("payCashBtn");
+            const payerBtn = document.getElementById("payerBtn");
+            const receiptBox = document.getElementById("printMe");
+
+            if (payCashBtn) payCashBtn.style.display = "none";
+            if (payerBtn) payerBtn.style.display = "none";
+            if (printBtn) printBtn.style.display = "inline-block";
+            if (receiptBox) receiptBox.style.border = "2px solid green";
+
+            if (mode === "CASH") {
+                setStatus("PAID (CASH)", "status-paid");
+            } else {
+                setStatus("PAYMENT INITIATED", "status-processing");
+            }
+        }
+
+        async function sendPayment(paymentType) {
+            const client_id = document.getElementById("code")?.value?.trim();
+            const receipt_date = document.getElementById("date")?.value?.trim();
+            const insu = document.getElementById("insu")?.value?.trim();
+            const cat = document.getElementById("categorie")?.value?.trim();
+            const service = document.getElementById("service")?.value?.trim();
+            const user = document.getElementById("userId")?.value?.trim();
+            const tm_type = document.getElementById("tm_type")?.value?.trim();
+            const tm_item = document.getElementById("tm_item")?.value?.trim();
+
+            const payCashBtn = document.getElementById("payCashBtn");
+            const payerBtn = document.getElementById("payerBtn");
+
+            const { tmValue, tmAmbValue, totalDue } = getAmounts(insu);
+
+            if (!client_id || !receipt_date || !service || !user || !insu || cat === undefined) {
+                alert("Missing required information.");
+                return null;
+            }
+
+            const formData = new URLSearchParams({
                 client_id,
                 insu,
                 date: receipt_date,
@@ -680,69 +404,72 @@ $no = $no ?? '';
                 user,
                 tm_type,
                 tm_item,
-                unityp: tm,
-                ambulance: amb,
+                unityp: tmValue,
+                ambulance: tmAmbValue,
                 cat,
-                total_due,
-                payment_type // CASH or IREMBO
+                total_due: totalDue,
+                payment_type: paymentType // CASH | IREMBO
             }).toString();
-        }
 
-        function setStatus(text, type) {
-            if (!statusBadge) return;
-            statusBadge.textContent = text;
-            statusBadge.classList.remove("status-unpaid", "status-processing", "status-paid");
-            statusBadge.classList.add(type);
-        }
-
-        function finalizeUI(paymentMode) {
-            if (payerBtn) payerBtn.style.display = "none";
-            if (payCashBtn) payCashBtn.style.display = "none";
-            if (printBtn) printBtn.style.display = "inline-block";
-            if (receiptBox) receiptBox.style.border = "2px solid green";
-
-            if (paymentMode === "CASH") {
-                setStatus("PAID (CASH)", "status-paid");
-            } else {
-                setStatus("PAYMENT INITIATED", "status-processing");
-            }
-
-            triggerResizeLater();
-        }
-
-        // ===============================
-        // IREMBO PAYMENT
-        // ===============================
-        payerBtn?.addEventListener("click", async () => {
             try {
-                if (!client_id || !receipt_date || !service || !user) {
-                    alert("Missing required information.");
-                    return;
-                }
-
                 setStatus("PROCESSING...", "status-processing");
-                payerBtn.disabled = true;
                 if (payCashBtn) payCashBtn.disabled = true;
+                if (payerBtn) payerBtn.disabled = true;
 
-                const payload = buildPayload("IREMBO");
-
-                const res = await fetch(base_url + "../../app/api/insert_tm_and_receipt.php", {
+                const response = await fetch(base_url + "../../app/api/insert_tm_and_receipt.php", {
                     method: "POST",
-                    headers: {
-                        "Content-Type": "application/x-www-form-urlencoded"
-                    },
-                    body: payload
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: formData
                 });
 
-                const result = await res.json();
+                const result = await response.json();
+                console.log("API response:", result);
 
                 if (result.status !== "success") {
-                    setStatus("UNPAID", "status-unpaid");
-                    payerBtn.disabled = false;
+                    setStatus("UNPAID");
                     if (payCashBtn) payCashBtn.disabled = false;
-                    alert(result.message || "Payment initiation failed");
-                    return;
+                    if (payerBtn) payerBtn.disabled = false;
+                    alert("Failed: " + (result.message || "Unknown error"));
+                    return null;
                 }
+
+                return result;
+            } catch (err) {
+                console.error("Payment error:", err);
+                setStatus("UNPAID");
+                if (payCashBtn) payCashBtn.disabled = false;
+                if (payerBtn) payerBtn.disabled = false;
+                alert("Unexpected error occurred while processing.");
+                return null;
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const printBtn = document.getElementById("printBtn");
+            const payCashBtn = document.getElementById("payCashBtn");
+            const payerBtn = document.getElementById("payerBtn");
+
+            const client_id = document.getElementById("code")?.value?.trim();
+            const receipt_date = document.getElementById("date")?.value?.trim();
+            const insu = document.getElementById("insu")?.value?.trim();
+            const cat = document.getElementById("categorie")?.value?.trim();
+
+            // Load line items
+            fetchOrders(client_id, receipt_date, insu, cat);
+
+            // CASH
+            payCashBtn?.addEventListener("click", async (e) => {
+                e.preventDefault();
+                const result = await sendPayment("CASH");
+                if (!result) return;
+                finalizeUI("CASH");
+            });
+
+            // IREMBO
+            payerBtn?.addEventListener("click", async (e) => {
+                e.preventDefault();
+                const result = await sendPayment("IREMBO");
+                if (!result) return;
 
                 if (result.irembo && result.irembo.invoiceNumber) {
                     IremboPay.initiate({
@@ -751,78 +478,33 @@ $no = $no ?? '';
                         locale: IremboPay.locale.EN,
                         callback: function(err, data) {
                             if (err) {
-                                console.error("❌ Irembo error:", err);
-                                alert(err.error || "Payment failed");
-                                setStatus("UNPAID", "status-unpaid");
-                                payerBtn.disabled = false;
+                                console.error("Irembo error:", err);
+                                alert(err.error || "Irembo payment failed");
+                                setStatus("UNPAID");
                                 if (payCashBtn) payCashBtn.disabled = false;
+                                if (payerBtn) payerBtn.disabled = false;
                                 return;
                             }
-                            alert("Payment initiated. Complete it on your phone.");
-                            triggerResizeLater();
+                            alert("Payment initiated successfully. Complete it on your phone.");
                         }
                     });
+                    finalizeUI("IREMBO");
+                } else {
+                    alert(result.message || "Irembo payment initiated.");
+                    finalizeUI("IREMBO");
                 }
+            });
 
-                // ⚠️ DO NOT mark paid here
-                finalizeUI("IREMBO");
-
-            } catch (error) {
-                console.error(error);
-                setStatus("UNPAID", "status-unpaid");
-                if (payerBtn) payerBtn.disabled = false;
-                if (payCashBtn) payCashBtn.disabled = false;
-                alert("Unexpected error occurred.");
-            }
+            // Print
+            printBtn?.addEventListener("click", () => {
+                printDiv("printMe");
+            });
         });
 
-        // ===============================
-        // CASH PAYMENT (IMMEDIATE)
-        // ===============================
-        payCashBtn?.addEventListener("click", async () => {
-            try {
-                setStatus("PROCESSING...", "status-processing");
-                payCashBtn.disabled = true;
-                if (payerBtn) payerBtn.disabled = true;
-
-                const payload = buildPayload("CASH");
-
-                const res = await fetch(base_url + "../../app/api/insert_tm_and_receipt.php", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/x-www-form-urlencoded"
-                    },
-                    body: payload
-                });
-
-                const result = await res.json();
-
-                if (result.status !== "success") {
-                    setStatus("UNPAID", "status-unpaid");
-                    payCashBtn.disabled = false;
-                    if (payerBtn) payerBtn.disabled = false;
-                    alert(result.message || "Cash payment failed");
-                    return;
-                }
-
-                finalizeUI("CASH");
-
-            } catch (error) {
-                console.error(error);
-                setStatus("UNPAID", "status-unpaid");
-                if (payCashBtn) payCashBtn.disabled = false;
-                if (payerBtn) payerBtn.disabled = false;
-                alert("Unexpected error occurred.");
-            }
-        });
-
-        window.addEventListener("load", triggerResizeLater);
-    });
-
-    // Print helper
-    function printDiv(id) {
-        window.print();
-    }
+        function printDiv(divId) {
+            // ✅ Use @media print (POS optimized)
+            window.print();
+        }
     </script>
 </body>
 </html>
