@@ -107,7 +107,7 @@ $tot_frw = 0;
 $tm_frw = 0;
 if ($patient['categorie'] != 1) {
 	$tot_frw = $billingDetails['totals']['gross_total'];
-	$tm_frw = $billingDetails['tm'][0]['total'];
+	$tm_frw = $billingDetails['tm'][0]['total'] ?? 0;
 	$balance = $tot_frw - $tm_frw;
 } else {
 	$tot_frw = $billingDetails['totals']['gross_total'];

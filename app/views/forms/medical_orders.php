@@ -129,13 +129,13 @@ function renderBillingSection($billingDetails, $key, $label)
         echo '</td>';
       }
 
-      echo '<td>' . $i . '- ' . htmlspecialchars($item['description']) ;
+      echo '<td><b>' . $i . '- ' . htmlspecialchars($item['description']) . '</b>';
       if (!empty($item['lab_result'])) echo '&nbsp;<b>(' . $item['lab_result'] .' )</b>';
       if (!empty($item['posologie'])) echo '&nbsp;<b>(' . $item['posologie'] . ')</b>';
       echo '</td>';
-      echo '<td>' . $item['quantity'] . '</td>';
-      echo '<td>' . number_format($item['unit_cost'], 2) . ' Frw</td>';
-      echo '<td>' . number_format($item['total'], 2) . ' Frw</td>';
+      echo '<td><b>' . $item['quantity'] . '</b></td>';
+      echo '<td><b>' . number_format($item['unit_cost'], 2) . ' Frw</b></td>';
+      echo '<td><b>' . number_format($item['total'], 2) . ' Frw</b></td>';
       echo "</tr>";
     }
   } else {
@@ -145,10 +145,10 @@ function renderBillingSection($billingDetails, $key, $label)
       <td rowspan="1" style="vertical-align: top;">
         <strong>' . htmlspecialchars($label) . '</strong>
       </td>
-      <td>-</td>
-      <td>0</td>
-      <td>0.00 Frw</td>
-      <td>0.00 Frw</td>
+      <td><b>-</b></td>
+      <td><b>0</b></td>
+      <td><b>0.00 Frw</b></td>
+      <td><b>0.00 Frw</b></td>
     </tr>';
   }
 

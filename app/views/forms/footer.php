@@ -61,13 +61,14 @@
 
     </tr>
     <tr>
-      <th colspan="7" width="849">
+      <th colspan="4"></th>
+      <th colspan="4" style="text-align:left;">
         Approval of CBHI Verification agent/Approbation du Vérificateur CBHI<br />CBHI stamp/Cachet
       </th>
     </tr>
     <tr>
-      <th colspan="3">Health facility stamp/Cachet du CS/PS</th>
-      <!--<th colspan="6">CBHI stamp/Cachet</th>-->
+      <th colspan="4" style="text-align:left;">Health facility stamp/Cachet du CS/PS</th>
+      <th colspan="4"></th>
     </tr>
     <tr>
       <th></th>
