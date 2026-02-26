@@ -38,7 +38,7 @@ if ($username != NULL && $password != NULL) {
 
 	if ($user2 == NULL) {
 		$null = 'yes';
-		header("Location: login.php"); // Modify to go to the page you would like
+		header("Location: login.php"); 
 		exit;
 	}
 
