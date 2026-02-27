@@ -260,7 +260,7 @@ class NurseFormModel
         WHERE o.client_id = :client_id 
         AND DATE(o.date) = :date 
         AND o.deleted = 0
-        AND o.insured = 1
+        AND (o.insured = 1 OR o.type = 'TM')
         ";
 
 
