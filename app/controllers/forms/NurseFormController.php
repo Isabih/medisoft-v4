@@ -59,6 +59,25 @@ class NurseFormController
     // Get billing details
     $billingDetails = $this->model->getBillingDetails($client_id, $date);
 
+    $patientReferences = $this->model->getPatientReference($client_id, $date);
+
+    if (!empty($patientReferences)) {
+        foreach ($patientReferences as $ref) {
+            $billingDetails['other'][] = [
+                "description" => "Transfer to: " . $ref['hospital_name'] .
+                                 " (Reason: " . $ref['reason_name'] . ")",
+                "quantity" => 1,
+                "unit_cost" => 0,
+                "total" => 0,
+                "insured" => 0,
+                "lab_result" => null,
+                "posologie" => null,
+                "entry_date" => null,
+                "exit_date" => null
+            ];
+        }
+    }
+
     // Get beneficiary signature
     $beneficiarySignature = $this->model->getBeneficiarySignature($client_id, $date);
 
@@ -85,7 +104,8 @@ class NurseFormController
       "secondaryDiagnoses" => $secondaryDiagnoses,
       "billingDetails" => $billingDetails,
       "beneficiarySignature" => $beneficiarySignature,
-      "treatedNurses" => $treatedNurses
+      "treatedNurses" => $treatedNurses,
+      "patientReferences" => $patientReferences
     ];
   }
 }

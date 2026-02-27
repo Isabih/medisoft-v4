@@ -366,6 +366,29 @@ class NurseFormModel
     ];
   }
 
+  public function getPatientReference($client_id, $date)
+  {
+    $sql = "SELECT 
+                h.name AS hospital_name,
+                rr.name AS reason_name
+            FROM diag_client dc
+            LEFT JOIN reference_hospital h 
+                ON dc.ref = h.id
+            LEFT JOIN reference_reasons rr 
+                ON dc.reference_reason = rr.id
+            WHERE dc.client_id = :client_id
+            AND DATE(dc.date) = :date
+            AND dc.deleted = 0";
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([
+        ':client_id' => $client_id,
+        ':date' => $date
+    ]);
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+
   // Get treated nurses for the client on the given date
   public function getTreatedNurses($client_id, $date)
   {
