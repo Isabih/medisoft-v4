@@ -7,7 +7,7 @@ function getConsultationRoute(serviceId) {
     2: "../cpn/cpn.php",
     3: "../opd/opd-adult.php",
     4: "../consultation/consultation.php",
-    5: "../consultation/consultation.php",
+    5: "../maternity/maternity.php",
     6: "../consultation/consultation.php",
     7: "../pcmi/pcmi.php",
     8: "../consultation/consultation.php",
