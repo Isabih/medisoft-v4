@@ -1,33 +1,22 @@
 <?php
-header("Content-Type: application/json");
-header("Access-Control-Allow-Origin: *");
+// C:\xampp\htdocs\hie\medisoft\app\api\clientsx_api.php
+header('Content-Type: application/json');
 
-require_once __DIR__ . '/../../Controllers/ClientController.php';
+// Include controller (correct path)
+include(__DIR__ . '/../../Controllers/ClientController.php');
 
-$controller = new ClientController();
+$clientId = isset($_GET['client_id']) ? (int)$_GET['client_id'] : 0;
 
-// SEARCH
-if (isset($_GET['client'])) {
+if ($clientId > 0) {
+    $patients = ClientController::getPatient($clientId);
 
-    $code = $_GET['client'];
-    $result = $controller->searchClient($code);
+    foreach ($patients as &$patient) {
+        $orders = ClientController::getOrders($patient['patient_id']);
+        $patient['orders'] = $orders;
+    }
 
-    echo json_encode([
-        "status" => "success",
-        "data" => $result
-    ]);
-    exit;
+    echo json_encode($patients);
+} else {
+    echo json_encode(['error' => 'Invalid or missing client_id']);
 }
-
-// DELETE
-if (isset($_POST['delete_order'])) {
-
-    $deleted = $controller->removeOrder($_POST['delete_order']);
-
-    echo json_encode([
-        "status" => $deleted ? "success" : "error"
-    ]);
-    exit;
-}
-
-echo json_encode(["status" => "invalid request"]);
+?>

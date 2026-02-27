@@ -1,4 +1,9 @@
-<?php include(__DIR__ . '/head.php'); ?>
+<?php
+// clientsx.php frontend
+include(__DIR__ . '/head.php');
+include(__DIR__ . '/navbar.php');
+
+?>
 <title>.::RECORDS::.</title>
 <style>
 body { background-color: #f4f6f9; font-family: 'Segoe UI', sans-serif; }
@@ -27,148 +32,72 @@ body { background-color: #f4f6f9; font-family: 'Segoe UI', sans-serif; }
 .alert-success { background: #dcfce7; color: #166534; }
 </style>
 
-<?php include(__DIR__ . '/navbar.php'); ?>
-
 <div class="container mt-5">
 <div class="card-custom">
+    <div class="page-title">Clients Records</div>
 
-<div class="page-title">Clients Records</div>
-
-<form action="clientsx.php" method="post" class="d-flex gap-2 mb-4">
-    <input type="text" name="client" class="form-control"
-           placeholder="Enter Patient ID or Insurance Code" required>
-    <button type="submit" class="btn-modern btn-success-modern">OK</button>
-</form>
-
-<hr>
+    <form method="post" class="d-flex gap-2 mb-4">
+        <input type="number" name="client_id" class="form-control" placeholder="Enter Client ID" required>
+        <button type="submit" class="btn-modern btn-success-modern">OK</button>
+    </form>
 
 <?php
-if (isset($_POST["order"])) {
-    $deletet = $_POST['order'];
-    $code = $_POST['client2'];
-    if ($_SESSION['post'] == 'accountant') {
-        mysqli_query($link, "DELETE FROM orders WHERE order_id=$deletet");
-        echo '<h2 style="background-color:#F00;">Suprimé!</h2>';
+if (isset($_POST['client_id'])) {
+    $clientId = (int)$_POST['client_id'];
+
+    // -----------------------------
+    // Call the API PHP file internally
+    // -----------------------------
+    ob_start(); 
+    $_GET['client_id'] = $clientId; 
+    include(__DIR__ . '/app/api/clientsx_api.php'); // include API file
+    $json = ob_get_clean(); 
+
+    $patients = json_decode($json, true); 
+
+    if (isset($patients['error'])) {
+        echo '<p style="color:red;">' . htmlspecialchars($patients['error']) . '</p>';
+    } elseif (empty($patients)) {
+        echo '<p>No patient found.</p>';
     } else {
-        echo '<h2 style="background-color:#F00;">Pas autorisé!</h2>';
-    }
-}
+        foreach ($patients as $patient) {
+            $id = $patient['patient_id'];
+            echo '<b style="text-transform:uppercase;color:#000;">' . htmlspecialchars($patient['beneficiary']) .
+                 ' - ' . htmlspecialchars($patient['insurance_code']) .
+                 ' - #' . $id . '&nbsp;&nbsp;&nbsp;';
+            echo '<a href="fiche_display_client.php?client=' . $id . '" class="btn-modern btn-primary-modern" target="_blank">PRINT FICHE DU PATIENT</a></b>';
+            echo '<a href="nu1.php?client_id2=' . $id . '" class="btn-modern btn-success-modern">UPDATE</a><hr>';
 
-if (isset($_POST['client'])) {
+            $orders = $patient['orders'] ?? [];
 
-    $code = $_POST['client'];
+            echo '<table class="table table-striped table-hover table-sm table-bordered text-dark">';
+            echo '<thead bgcolor="#000" style="color:#FFF;">
+                    <th>Designation</th>
+                    <th>Qtté</th>
+                    <th>Prix U</th>
+                    <th>Total</th>
+                    <th>Date de consomation</th>
+                    <th>Temps de saisie</th>
+                    <th>User</th>
+                  </thead>';
 
-    $defper = "SELECT DISTINCT patient_id, insurance_id, insurance_code, beneficiary 
-               FROM patients 
-               WHERE insurance_code='$code' OR patient_id='$code'";
-
-    $retvalper = mysqli_query($link, $defper);
-    if (!$retvalper) die(mysqli_error($link));
-
-    while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-
-        $id = $defrowper['patient_id'];
-
-       
- echo '<b style="text-transform:uppercase;color:#000;"><center>' . $defrowper['beneficiary'] . ' - ' . $defrowper['insurance_code'] . ' - #' . $id . '&nbsp;&nbsp;&nbsp;';
-        echo '<a href="fiche_display_client.php?client=' . $id . '" class="btn-modern btn-primary-modern" target="_blank">PRINT FICHE DU PATIENT</a></b>';
-        echo '<a href="nu1.php?client_id2=' . $id . '" class="btn-modern btn-success-modern">UPDATE</a>';
-
-echo '<hr>';
-        echo '<center><table width="98%" class="table table-striped table-hover table-sm table-bordered text-dark" cellspacing="0" cellpadding="0">
-              <thead bgcolor="#000" style="color:#FFF;">
-                  <th>Designation</th>
-                  <th>Qtté</th>						
-                  <th>Prix U</th>
-                  <th>Total</th>
-                  <th>Date de consomation</th>
-                  <th>Temps de saisie</th>
-                  <th>User</th>
-              </thead>';
-
-
-               // API  calling to get the history of the client
-        $apiUrl = "api/clientsx_api.php?client=$id";
-        $opts = ["http" => ["method" => "GET", "header" => "Accept: application/json\r\n"]];
-        $context = stream_context_create($opts);
-        $apiResponse = @file_get_contents($apiUrl, false, $context);
-        if ($apiResponse !== FALSE) {
-            $apiData = json_decode($apiResponse, true);
-            // You can now use $apiData['data'] if you want
-        }
-
-        // ✅ DUPLICATION FIX HERE
-        $ordersQuery = "SELECT 
-                            orders.*,
-                            (
-                                SELECT dc.user 
-                                FROM diag_client dc 
-                                WHERE dc.client_id = orders.client_id 
-                                LIMIT 1
-                            ) AS username
-                        FROM orders
-                        WHERE orders.client_id='$id'
-                        ORDER BY orders.time DESC";
-
-        $retvalOrders = mysqli_query($link, $ordersQuery);
-        if (!$retvalOrders) die(mysqli_error($link));
-
-        while ($defrowper = mysqli_fetch_array($retvalOrders, MYSQLI_ASSOC)) {
-
-            $typ = $defrowper['type'];
-            $it = $defrowper['item'];
-            $oid = $defrowper['order_id'];
-            $username = $defrowper['username'];
-
-            if ($typ == 'consommable') {
-                $defpe = "SELECT consommables.name_consommable AS designation,
-                                 orders.quantity, orders.unityp,
-                                 orders.date, orders.time
-                          FROM orders
-                          JOIN consommables ON orders.item=consommables.id
-                          WHERE orders.order_id='$oid'";
-            } elseif ($typ == 'med') {
-                $defpe = "SELECT products.description AS designation,
-                                 orders.quantity, orders.unityp,
-                                 orders.date, orders.time
-                          FROM orders
-                          JOIN products ON orders.item=products.prod_id
-                          WHERE orders.order_id='$oid'";
-            } elseif (in_array($typ, ['soins','ambulance','consultation','laboratoire','hospitalisation'])) {
-                $defpe = "SELECT acts.act AS designation,
-                                 orders.quantity, orders.unityp,
-                                 orders.date, orders.time
-                          FROM orders
-                          JOIN acts ON orders.item=acts.act_id
-                          WHERE orders.order_id='$oid'";
-            } else {
-                $defpe = "SELECT orders.item AS designation,
-                                 orders.quantity, orders.unityp,
-                                 orders.date, orders.time
-                          FROM orders
-                          WHERE orders.order_id='$oid'";
+            foreach ($orders as $order) {
+                $username = htmlspecialchars($order['username'] ?? '');
+                foreach ($order['details'] as $d) {
+                    $total = $d['quantity'] * $d['unityp'];
+                    echo '<tr>';
+                    echo '<td>' . htmlspecialchars($d['designation']) . '</td>';
+                    echo '<td>' . $d['quantity'] . '</td>';
+                    echo '<td>' . $d['unityp'] . '</td>';
+                    echo '<td>' . $total . '</td>';
+                    echo '<td>' . $d['date'] . '</td>';
+                    echo '<td>' . $d['time'] . '</td>';
+                    echo '<td>' . $username . '</td>';
+                    echo '</tr>';
+                }
             }
-
-            $retvalpe = mysqli_query($link, $defpe);
-            if (!$retvalpe) die(mysqli_error($link));
-
-            while ($defrowpe = mysqli_fetch_array($retvalpe, MYSQLI_ASSOC)) {
-
-                $t = $defrowpe['quantity'] * $defrowpe['unityp'];
-
-                echo '<tr>';
-                echo '<td>' . $defrowpe['designation'] . '</td>';
-                echo '<td>' . $defrowpe['quantity'] . '</td>';
-                echo '<td>' . $defrowpe['unityp'] . '</td>';
-                echo '<td>' . $t . '</td>';
-                echo '<td>' . $defrowpe['date'] . '</td>';
-                echo '<td>' . $defrowpe['time'] . '</td>';
-                echo '<td>' . htmlspecialchars($username) . '</td>';
-                echo '</tr>';
-            }
+            echo '</table>';
         }
-
-        echo '</table>';
     }
 }
 ?>
