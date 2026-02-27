@@ -73,15 +73,23 @@
         <tr>
           <td>
             <?php
-            $products = "SELECT DISTINCT user  FROM receipt  ORDER BY user ASC  ";
-            echo '<select class="form-control" style="width:230px;" name="user">
+            $products = "SELECT DISTINCT u.fullname
+             FROM users u
+             INNER JOIN orders o ON o.user = u.id
+             INNER JOIN receipt r ON r.client_id = o.client_id
+             ORDER BY u.fullname ASC";
+
+
+
+
+            echo '<select class="form-control" style="width:230px;" name="fullname">
               <option  value="souche">... Select a User ...</option>';
             $retval = mysqli_query($link, $products);
             if (! $retval) {
               die('Could not get data: ' . mysqli_error($link));
             }
             while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-              echo '<option  value="' . $row['user'] . '">' . $row['user'] . '</option>';
+              echo '<option  value="' . $row['fullname'] . '">' . $row['fullname'] . '</option>';
             }
             echo '</select>';
             ?>
