@@ -378,7 +378,8 @@ class NurseFormModel
                 ON dc.reference_reason = rr.id
             WHERE dc.client_id = :client_id
             AND DATE(dc.date) = :date
-            AND dc.deleted = 0";
+            AND dc.deleted = 0
+            AND h.id IS NOT NULL";
 
     $stmt = $this->db->prepare($sql);
     $stmt->execute([
