@@ -68,11 +68,27 @@ async function fetchOrders(code, date, insu, cat) {
       });
     };
 
-    renderOrders(result.orders_insured, "insured");
-    renderOrders(result.orders_not_insured, "not_insured");
-    renderOrders(result.orders_ambulance, "ambulance");
+    // ===============================
+    // RENDER BASED ON INSURANCE
+    // ===============================
 
-    const totalAmount = Number(result.total_global) || 0;
+    if (insu === "MUSA") {
+      // 🔥 For MUSA → show ONLY NOT INSURED items
+      renderOrders(result.orders_not_insured, "not_insured");
+    } else {
+      // Other insurances → show everything normally
+      renderOrders(result.orders_insured, "insured");
+      renderOrders(result.orders_not_insured, "not_insured");
+      renderOrders(result.orders_ambulance, "ambulance");
+    }
+
+    let totalAmount;
+
+    if (insu === "MUSA") {
+      totalAmount = Number(result.total_not_insured) || 0;
+    } else {
+      totalAmount = Number(result.total_global) || 0;
+    }
     const tm = Number(result.total_tm) || 0;
     const totalInsured = Number(result.total_insured) || 0;
     const totalNotInsured = Number(result.total_not_insured) || 0;
@@ -100,7 +116,18 @@ async function fetchOrders(code, date, insu, cat) {
     const payerBtn = document.getElementById("payerBtn");
     const payCashBtn = document.getElementById("payCashBtn");
 
-    // 🔥 Case 1: No items → hide everything
+    // 🔥 Determine if payment is required
+    let paymentRequired = false;
+
+    if (insu === "MUSA") {
+      // For MUSA → only not insured + TM matters
+      paymentRequired = totalDue > 0;
+    } else {
+      // Other insurances → use global logic
+      paymentRequired = totalAmount > 0;
+    }
+
+    // 🔥 Case 1: No items visible
     if (!hasItems) {
       if (receiptBox) receiptBox.style.border = "solid 3px #000000";
 
@@ -109,7 +136,7 @@ async function fetchOrders(code, date, insu, cat) {
       if (printBtn) printBtn.style.display = "none";
     }
 
-    // 🔥 Case 2: Has items AND already paid → show PRINT only
+    // 🔥 Case 2: Already paid
     else if (result.paid) {
       if (receiptBox) receiptBox.style.border = "solid 3px #00CC00";
 
@@ -118,8 +145,8 @@ async function fetchOrders(code, date, insu, cat) {
       if (printBtn) printBtn.style.display = "inline-block";
     }
 
-    // 🔥 Case 3: Has items and NOT paid → show payment buttons
-    else {
+    // 🔥 Case 3: Not paid BUT payment required
+    else if (paymentRequired) {
       if (receiptBox) receiptBox.style.border = "solid 3px #00CC00";
 
       if (printBtn) printBtn.style.display = "none";
@@ -127,6 +154,14 @@ async function fetchOrders(code, date, insu, cat) {
       if (payCashBtn) payCashBtn.style.display = "inline-block";
     }
 
+    // 🔥 Case 4: Nothing to pay
+    else {
+      if (receiptBox) receiptBox.style.border = "solid 3px #000000";
+
+      if (payerBtn) payerBtn.style.display = "none";
+      if (payCashBtn) payCashBtn.style.display = "none";
+      if (printBtn) printBtn.style.display = "none";
+    }
     // 🔥 If not paid but payment required
     // else if (
     //   totalDue > 0 ||
