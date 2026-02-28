@@ -40,9 +40,11 @@ $med = 0;
 $tot_not = 0;
 
 // Retrieve receipt and orders data
-$products = "SELECT r.receipt_id, r.client_id, r.order_id, r.receipt_date, r.active, o.item, o.type, o.unityp AS order_unityp, o.quantity AS order_quantity
+$products = "SELECT r.receipt_id, r.client_id, r.order_id, r.receipt_date, 
+r.active, o.item, o.type, o.unityp , o.quantity,o.user, u.fullname
              FROM receipts r
              LEFT JOIN orders o ON r.order_id = o.order_id
+                LEFT JOIN users u ON o.user = u.id
              WHERE r.receipt_id = $receipt AND r.active = 1 AND o.item IS NOT NULL";
 $retval = mysqli_query($link, $products);
 if (! $retval) {
@@ -139,7 +141,7 @@ while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
     $tot = $row['quantity'] * $row['unityp'];
     $med += $tot;
     $date = $row['receipt_date'];
-    $user = $row['user'];
+    $user = $row['fullname'];
 } 
 ?>           
 <strong>TOTAL: <?php 

@@ -116,7 +116,7 @@
             $number += $row['quantity'];
         }
         if ($gtotal > 0)
-            echo '<strong>' . $item . '</strong>(<font color="#FF0000"><strong>' . $number . '</strong></font>):<strong>' . $gtotal . '</strong>  FRW';
+            echo '<strong>' . $item . '</strong>(<font color="#A41717"><strong>' . $number . '</strong></font>):<strong>' . $gtotal . '</strong>  FRW';
         else
             echo '0';
     }// end of filter by item

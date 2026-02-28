@@ -235,7 +235,9 @@
 		cellpadding="0">
 		<form action="deletedx.php" method="post">
 			<tr>
-				<td>DATE:&nbsp;&nbsp;&nbsp; Du</td>
+				<td>DATE:&nbsp;
+					<!-- &nbsp;&nbsp; Du -->
+				</td>
 				<td><input type="date" size="10" value="<?php echo date('Y-m-d') ?>" name="p1"></td>
 				<td><button class="button"><span>OK</span></button></td>
 			</tr>
@@ -270,12 +272,14 @@
 			}
 			// $p2=$_POST['p2'];
 			$i = 0;
-			$analy = "SELECT  DISTINCT p.client_id,ip.categorie, p.beneficiary,i.insurance, rc.date, rc.type, rc.item, rc.user 
-FROM  recyclebin rc
-        LEFT JOIN patients p ON rc.client_id = p.patient_id
-        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-        LEFT JOIN insurances i ON ip.insu_id = i.id
-WHERE p.patient_id=rc.client_id AND rc.date='$p1'  ORDER BY rc.time DESC";
+			$analy = "SELECT DISTINCT p.client_id, ip.categorie, p.beneficiary,
+i.insurance, rc.date, rc.type, rc.item, rc.user, rc.time
+FROM recyclebin rc
+LEFT JOIN patients p ON rc.client_id = p.patient_id
+LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+LEFT JOIN insurances i ON ip.insu_id = i.id
+WHERE p.patient_id=rc.client_id AND rc.date='$p1'
+ORDER BY rc.time DESC";
 			$retvalanaly = mysqli_query($link, $analy);
 			if (! $retvalanaly) {
 				die('Could not get data: ' . mysqli_error($link));
