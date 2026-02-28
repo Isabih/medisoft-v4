@@ -25,6 +25,7 @@ final class PaidItemReportController
             'data' => [
                 'filters' => ['p1' => $p1, 'p2' => $p2],
                 'total_en_caisse' => $grandTotal,
+                'total_items' => array_reduce($rows, fn($carry, $r) => $carry + $r['quantity'], 0),
                 'rows' => array_map(function ($r) {
                     return [
                         'item' => (string)$r['item'],
