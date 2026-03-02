@@ -117,7 +117,7 @@ session_start();
             modern_app_card('POINTAGE', 'img/open.png', 'pharmacy/pointage.php');
             modern_app_card('CONSULTATION', 'img/opdd.png', 'applications1x.php');
           } elseif ($_SESSION['post'] == 'reception' || $_SESSION['post'] == 'caissiere' || $_SESSION['post'] == 'other') {
-            modern_app_card('CASHIER', 'img/Journal.png', 'cashier/pages/dashboard.php');
+            modern_app_card('CASHIER', 'img/Journal.png', 'journalx.php');
             modern_app_card('INVOICES', 'img/fac.JPG', 'reports/factures.php');
             modern_app_card('DATA MANAGER', 'img/income.jpg', 'manager/dashboard.php');
             modern_app_card('PHARMACY', 'img/med.png', 'applications0x.php');
