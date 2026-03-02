@@ -140,40 +140,40 @@
               </a>
               <!-- detailed item -->
               <a class="nav-link-re" href="#" data-target="details">
-                <i class="fas fa-detail nav-icon"></i>
+                <i class="fas fa-fax nav-icon"></i>
                 Items Details Report
               </a>
               <!-- DATA COLLECTION TOOLs -->
               <a class="nav-link-re" href="#" data-target="collection_tools">
-                <i class="fas fa-stethoscope nav-icon"></i>
+                <i class="fas fa-book nav-icon"></i>
                 Data Collection Tools
               </a>
               <a class="nav-link-re" href="#" data-target="finder">
-                <i class="fas fa-users nav-icon"></i>
+                <i class="fas fa-money-check nav-icon"></i>
                 Invoice finder
               </a>
-              <a class="nav-link-re" href="#" data-target="clients_service">
-                <i class="fas fa-child nav-icon"></i>
+              <a class="nav-link-re" href="#" data-target="souches">
+                <i class="fas fa-stream nav-icon"></i>
                 Souches
               </a>
-              <a class="nav-link-re" href="#" data-target="pcme_opd">
+              <a class="nav-link-re" href="#" data-target="analysis">
                 <i class="fas fa-chart-line nav-icon"></i>
                 Analysis
               </a>
-              <a class="nav-link-re" href="#" data-target="hmis">
-                <i class="fas fa-hospital nav-icon"></i>
+              <a class="nav-link-re" href="#" data-target="debts">
+                <i class="fas fa-money-bill nav-icon"></i>
                 Debts
               </a>
-              <a class="nav-link-re" href="#" data-target="hospital">
-                <i class="fas fa-bed nav-icon"></i>
+              <a class="nav-link-re" href="#" data-target="users">
+                <i class="fas fa-users nav-icon"></i>
                 Users
               </a>
-              <a class="nav-link-re" href="#" data-target="diag">
-                <i class="fas fa-stethoscope nav-icon"></i>
+              <a class="nav-link-re" href="#" data-target="deleted">
+                <i class="fas fa-user-slash nav-icon"></i>
                 Deleted
               </a>
-              <a class="nav-link-re" href="#" data-target="lab">
-                <i class="fas fa-microscope nav-icon"></i>
+              <a class="nav-link-re" href="#" data-target="received">
+                <i class="fas fa-user-check nav-icon"></i>
                 Received Clients
               </a>
             </nav>
@@ -199,14 +199,12 @@
         'details': 'analysis.php',
         'collection_tools': 'new-cashier.php',
         'finder': 'cashedx.php',
-        'clients_service': 'client_services_pcmi.php',
-        'pcme_opd': 'global_reports.php',
-        'hmis': 'hmis/hmis_period.php',
-        'hospital': 'hospitalisation_report.php',
-        'diag': 'hmis/hmis_report.php',
-        'lab': 'examin/exrep.php',
-        'ncds': 'client_services_pcmi_nc.php',
-        'secondD': 'second_diagnostic.php'
+        'souches': 'mustpayx.php',
+        'analysis': 'analysis1x.php',
+        'debts': 'debt2x.php',
+        'users': 'usersx.php',
+        'deleted': 'deletedx.php',
+        'received': 'reclientx.php'
       };
 
       navLinks.forEach(link => {
