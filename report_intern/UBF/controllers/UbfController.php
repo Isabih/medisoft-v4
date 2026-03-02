@@ -1,10 +1,10 @@
 <?php
-// Controller responsible for handling UBF insurance reports
-class ReportController {
+//ubd/controllers/UbfController.php
+class UbfController {
     private $reportData;
 
     public function __construct($db) {
-        $this->reportData = new ReportData($db);
+        $this->reportData = new UbfModel($db);
     }
 
     // Get all UBF data with calculations

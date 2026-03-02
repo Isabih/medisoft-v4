@@ -1,5 +1,6 @@
 <?php
-class ReportData {
+// ubd/models/UbfModel.php
+class UbfModel {
     private $conn;
     private $table_patients = "patients";
     private $table_orders = "orders";
