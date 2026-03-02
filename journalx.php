@@ -149,11 +149,11 @@
                 Data Collection Tools
               </a>
               <a class="nav-link-re" href="#" data-target="finder">
-                <i class="fas fa-money-check nav-icon"></i>
+                <i class="fas fa-file nav-icon"></i>
                 Invoice finder
               </a>
               <a class="nav-link-re" href="#" data-target="souches">
-                <i class="fas fa-stream nav-icon"></i>
+                <i class="fas fa-donate nav-icon"></i>
                 Souches
               </a>
               <a class="nav-link-re" href="#" data-target="analysis">
@@ -161,7 +161,7 @@
                 Analysis
               </a>
               <a class="nav-link-re" href="#" data-target="debts">
-                <i class="fas fa-money-bill nav-icon"></i>
+                <i class="fas fa-bookmark nav-icon"></i>
                 Debts
               </a>
               <a class="nav-link-re" href="#" data-target="users">
@@ -169,11 +169,11 @@
                 Users
               </a>
               <a class="nav-link-re" href="#" data-target="deleted">
-                <i class="fas fa-user-slash nav-icon"></i>
+                <i class="fas fa-eraser nav-icon"></i>
                 Deleted
               </a>
               <a class="nav-link-re" href="#" data-target="received">
-                <i class="fas fa-user-check nav-icon"></i>
+                <i class="fas fa-newspaper nav-icon"></i>
                 Received Clients
               </a>
             </nav>
