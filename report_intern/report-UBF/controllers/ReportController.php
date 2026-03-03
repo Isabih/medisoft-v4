@@ -1,18 +1,19 @@
 <?php
-//ubd/controllers/UbfController.php
-class UbfController {
+// Controller responsible for handling UBF insurance reports
+class ReportController {
     private $reportData;
 
     public function __construct($db) {
-        $this->reportData = new UbfModel($db);
+        $this->reportData = new ReportData($db);
     }
 
-    // Get all UBF data with calculations
-    public function getAllUBFData() {
+    // Get all UBF data with calculations - MODIFIED TO ACCEPT PERIOD PARAMETER
+    public function getAllUBFData($period = null) {
         try {
-            $period = isset($_GET['period']) ? $_GET['period'] : null;
+            // Get category filter if provided (optional)
             $category = isset($_GET['category']) ? $_GET['category'] : null;
             
+            // Pass period to the model
             $result = $this->reportData->getUBFData($period, $category);
             
             $data = array();
@@ -31,7 +32,7 @@ class UbfController {
             ];
             
             while($row = $result->fetch(PDO::FETCH_ASSOC)) {
-                // compute totals if not provided by the query
+                // Compute totals if not provided by the query
                 if (!isset($row['total_amount']) && isset($row['quantity'], $row['unityp'])) {
                     $row['total_amount'] = $row['quantity'] * $row['unityp'];
                 }
@@ -78,16 +79,18 @@ class UbfController {
                 array_push($data, $row);
             }
             
+            // Get period info for response
+            $periodInfo = $period ? $period : 'all_periods';
+            
             // Add summary to response
             $response = [
+                'period' => $periodInfo,
+                'total_records' => count($data),
                 'details' => $data,
                 'summary' => [
-                    'total_records' => count($data),
-                    'totals' => [
-                        'grand_total_amount' => round($summary['total_amount_sum'], 2),
-                        'total_fifteen_percent' => round($summary['fifteen_percent_sum'], 2),
-                        'total_eightyfive_percent' => round($summary['eightyfive_percent_sum'], 2)
-                    ],
+                    'grand_total_amount' => round($summary['total_amount_sum'], 2),
+                    'total_fifteen_percent' => round($summary['fifteen_percent_sum'], 2),
+                    'total_eightyfive_percent' => round($summary['eightyfive_percent_sum'], 2),
                     'by_service_type' => [
                         'consultation' => round($summary['consultation_sum'], 2),
                         'laboratoire' => round($summary['laboratoire_sum'], 2),
@@ -108,16 +111,20 @@ class UbfController {
         }
     }
 
-    // Get detailed summary with calculations
-    public function getDetailedSummary() {
+    // Get detailed summary with calculations - MODIFIED TO ACCEPT PERIOD
+    public function getDetailedSummary($period = null) {
         try {
-            $period = isset($_GET['period']) ? $_GET['period'] : null;
+            $period = isset($_GET['period']) ? $_GET['period'] : $period;
             
             $result = $this->reportData->getUBFDetailedSummary($period);
             $data = $result->fetch(PDO::FETCH_ASSOC);
             
             // Add calculated fields if not null
             if($data) {
+                $data['period'] = $period ?: 'all_periods';
+                $data['fifteen_percent_total'] = round($data['total_amount'] * 0.15, 2);
+                $data['eightyfive_percent_total'] = round($data['total_amount'] * 0.85, 2);
+                
                 $data['fifteen_percent_breakdown'] = [
                     'consultation' => round($data['consultation_total'] * 0.15, 2),
                     'laboratoire' => round($data['laboratoire_total'] * 0.15, 2),
@@ -148,10 +155,12 @@ class UbfController {
         }
     }
 
-    // Get detailed category breakdown
-    public function getCategoryBreakdown() {
+    // Get detailed category breakdown - MODIFIED TO ACCEPT PERIOD
+    public function getCategoryBreakdown($period = null) {
         try {
-            $result = $this->reportData->getUBFByCategoryDetailed();
+            $period = isset($_GET['period']) ? $_GET['period'] : $period;
+            
+            $result = $this->reportData->getUBFByCategoryDetailed($period);
             
             $data = array();
             $grandTotal = [
@@ -200,6 +209,7 @@ class UbfController {
             }
             
             $response = [
+                'period' => $period ?: 'all_periods',
                 'categories' => $data,
                 'grand_total' => $grandTotal
             ];
@@ -211,10 +221,10 @@ class UbfController {
         }
     }
 
-    // Get period breakdown
-    public function getPeriodBreakdown() {
+    // Get period breakdown - MODIFIED TO ACCEPT PERIOD
+    public function getPeriodBreakdown($period = null) {
         try {
-            $period = isset($_GET['period']) ? $_GET['period'] : null;
+            $period = isset($_GET['period']) ? $_GET['period'] : $period;
             
             $result = $this->reportData->getUBFByPeriod($period);
             
@@ -237,6 +247,7 @@ class UbfController {
             $overallTotal['total_eightyfive_percent'] = round($overallTotal['total_eightyfive_percent'], 2);
             
             $response = [
+                'requested_period' => $period ?: 'all_periods',
                 'periods' => $data,
                 'overall_totals' => $overallTotal
             ];
@@ -256,7 +267,7 @@ class UbfController {
             'message' => $message,
             'data' => $data,
             'timestamp' => date('Y-m-d H:i:s')
-        ], JSON_PRETTY_PRINT);
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         exit();
     }
 }

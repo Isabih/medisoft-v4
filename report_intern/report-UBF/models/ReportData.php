@@ -1,6 +1,5 @@
 <?php
-// ubd/models/UbfModel.php
-class UbfModel {
+class ReportData {
     private $conn;
     private $table_patients = "patients";
     private $table_orders = "orders";
@@ -108,7 +107,7 @@ class UbfModel {
         return $stmt;
     }
 
-    public function getUBFByCategory() {
+    public function getUBFByCategory($period = null) {
         if (!$this->hasCategoryColumn) {
             throw new Exception("Cannot group by category: patients table does not have a 'category' column");
         }
@@ -124,9 +123,16 @@ class UbfModel {
                   INNER JOIN " . $this->table_insurances . " i ON ip.insu_id = i.id
                   WHERE i.insurance = 'UBF'";
 
+        if ($period) {
+            $query .= " AND o.period = :period";
+        }
+
         $query .= "\n                  GROUP BY p.category";
 
         $stmt = $this->conn->prepare($query);
+        if ($period) {
+            $stmt->bindParam(':period', $period);
+        }
         $stmt->execute();
         return $stmt;
     }
@@ -160,7 +166,7 @@ class UbfModel {
         return $stmt;
     }
 
-    public function getUBFByCategoryDetailed() {
+    public function getUBFByCategoryDetailed($period = null) {
         if (!$this->hasCategoryColumn) {
             throw new Exception("Cannot group by category: patients table does not have a 'category' column");
         }
@@ -184,10 +190,18 @@ class UbfModel {
                   INNER JOIN " . $this->table_orders . " o ON p.patient_id = o.client_id
                   INNER JOIN " . $this->table_insurance_patients . " ip ON p.insurance_id = ip.id
                   INNER JOIN " . $this->table_insurances . " i ON ip.insu_id = i.id
-                  WHERE i.insurance = 'UBF'
-                  GROUP BY p.category";
+                  WHERE i.insurance = 'UBF'";
+
+        if ($period) {
+            $query .= " AND o.period = :period";
+        }
+
+        $query .= "\n                  GROUP BY p.category";
 
         $stmt = $this->conn->prepare($query);
+        if ($period) {
+            $stmt->bindParam(':period', $period);
+        }
         $stmt->execute();
         return $stmt;
     }
@@ -208,7 +222,8 @@ class UbfModel {
             $query .= " AND o.period = :period";
         }
 
-        $query .= "\n                  GROUP BY o.period";
+        $query .= "\n                  GROUP BY o.period
+                    ORDER BY o.period DESC";
 
         $stmt = $this->conn->prepare($query);
         if ($period) {
@@ -218,3 +233,4 @@ class UbfModel {
         return $stmt;
     }
 }
+?>
