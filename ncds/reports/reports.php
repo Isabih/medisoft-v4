@@ -787,4 +787,3 @@ $lowCount = count($lowProducts);
 </body>
 
 </html>
-
