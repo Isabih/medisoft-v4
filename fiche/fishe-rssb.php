@@ -370,10 +370,9 @@ body{
 
 <br>
 
-<div class="title-center">
-    FACTURE POUR SOINS DE SANTE N° <span class="dotted-inline fetched-data"><?= $client['invoice_number'] ?? '' ?></span>
-</div>
-
+   <div class="invoice-number" style="text-align:center;">
+            <h3>FACTURE POUR SOINS DE SANTE N°  <?php echo $client_id; ?> <span class="line"></span></h3>
+        </div>
 <br>
 
 <!-- REGION + CHECKBOX SIDE -->
@@ -386,16 +385,16 @@ body{
 
     <div class="col-5">
         <div class="d-flex justify-content-between">
-            MALADIE NATURELLE <span class="checkbox-box"><?= $client['maladie_naturelle'] ? '&#10004;' : '' ?></span>
+            MALADIE NATURELLE <span class="checkbox-box"><?php echo '&nbsp;<b>&#10004;</b>'; ?></span>
         </div>
         <div class="d-flex justify-content-between">
-            MALADIE PROFESSIONNELLE <span class="checkbox-box"><?= $client['maladie_professionnelle'] ? '&#10004;' : '' ?></span>
+            MALADIE PROFESSIONNELLE <span class="checkbox-box"><?php echo '&nbsp;'; ?></span>
         </div>
         <div class="d-flex justify-content-between">
-            ACCIDENT DE TRAVAIL <span class="checkbox-box"><?= $client['accident_travail'] ? '&#10004;' : '' ?></span>
+            ACCIDENT DE TRAVAIL <span class="checkbox-box"><?php echo '&nbsp;'; ?></span>
         </div>
         <div class="d-flex justify-content-between">
-            ACCIDENT DE CIRCULATION <span class="checkbox-box"><?= $client['accident_circulation'] ? '&#10004;' : '' ?></span>
+            ACCIDENT DE CIRCULATION <span class="checkbox-box"><?php echo '&nbsp;'; ?></span>
         </div>
         <div class="d-flex justify-content-between">
             AUTRES <span class="checkbox-box"><?= $client['autres'] ? '&#10004;' : '' ?></span>
@@ -419,9 +418,9 @@ Lieu d’affectation : <span class="dotted fetched-data"><?= $client['famille'] 
 
 <!-- BENEFICIARY -->
 Nom du Bénéficiaire des soins :  
-Adhérent lui-même <span class="checkbox-box"><?= $client['beneficiary_type'] == 'adherent' ? '&#10004;' : '' ?></span>
+Adhérent lui-même <span class="checkbox-box"><?php echo '&nbsp;'; ?></span>
 Conjoint <span class="checkbox-box"><?= $client['beneficiary_type'] == 'conjoint' ? '&#10004;' : '' ?></span>
-Enfant <span class="checkbox-box"><?= $client['beneficiary_type'] == 'enfant' ? '&#10004;' : '' ?></span>
+Enfant <span class="checkbox-box"><?php echo '&nbsp;'; ?></span>
 
 <br><br>
 
