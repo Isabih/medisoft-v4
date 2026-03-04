@@ -87,7 +87,7 @@ body {
 <div class="container">
 
     <div class="text-center mb-4">
-        <h3 class="page-title">🔎 RSSB Clients – Orders Overview</h3>
+        <h3 class="page-title"> RSSB Clients – Orders Overview</h3>
     </div>
 
     <div class="card-modern mb-4">
