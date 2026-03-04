@@ -122,25 +122,35 @@ while ($row = mysqli_fetch_assoc($med_q)) {
 // Get posologie for the specific order_id
 							// $pos = "SELECT posologie,deleted FROM posologies WHERE order_id = $order_id AND deleted=0 LIMIT 1";							
 
-// -------------------- HOSPITALISATION --------------------
-$hosp_sql = " SELECT o.*, a.act
+              //hospitalisation
+$hosp_sql = " 
+    SELECT o.*, a.act
     FROM orders o
     LEFT JOIN acts a ON CAST(o.item AS UNSIGNED) = a.act_id
-    WHERE $base_where AND o.type = 'hospitalisation' $date_condition
+    WHERE $base_where 
+    AND LOWER(o.type) = 'hospitalisation'
+    $date_condition
 ";
+
 $hosp_q = mysqli_query($link, $hosp_sql);
-while ($row = mysqli_fetch_assoc($hosp_q)) {
-  $cost = ((float)$row['quantity']) * ((float)$row['unityp']);
-  $desc = $row['act'] ?? $row['item'];
-  $services['Hospitalisation'][] = [
-    'desc'        => $desc,
-    'cost'        => $cost,
-    'qty'         => (int)$row['quantity'],
-    'unit_price'  => (float)$row['unityp'],
-  ];
-  $total_cost += $cost;
+
+if (!$hosp_q) {
+    die("SQL ERROR: " . mysqli_error($link));
 }
 
+while ($row = mysqli_fetch_assoc($hosp_q)) {
+    $cost = ((float)$row['quantity']) * ((float)$row['unityp']);
+    $desc = $row['act'] ?? $row['item'];
+
+    $services['Hospitalisation'][] = [
+        'desc'        => $desc,
+        'cost'        => $cost,
+        'qty'         => (int)$row['quantity'],
+        'unit_price'  => (float)$row['unityp'],
+    ];
+
+    $total_cost += $cost;
+}
 // -------------------- AUTRES -> SOINS (acts) --------------------
 $soins_sql = " SELECT o.*, a.act
     FROM orders o
@@ -419,7 +429,7 @@ Lieu d’affectation : <span class="dotted fetched-data"><?= $client['famille'] 
 <!-- BENEFICIARY -->
 Nom du Bénéficiaire des soins :  
 Adhérent lui-même <span class="checkbox-box"><?php echo '&nbsp;'; ?></span>
-Conjoint <span class="checkbox-box"><?= $client['beneficiary_type'] == 'conjoint' ? '&#10004;' : '' ?></span>
+Conjoint <span class="checkbox-box"><?php echo '&nbsp;'; ?></span>
 Enfant <span class="checkbox-box"><?php echo '&nbsp;'; ?></span>
 
 <br><br>
@@ -490,11 +500,18 @@ Date : <span class="dotted-inline fetched-data"><?= $date ?? date('d/m/Y') ?></s
 <div class="row signature-area">
     <div class="col-6">
         Nom, Prénom, Signature et Cachet du Médecin<br>
-        <span class="fetched-data"><?= $medic_info['fullname'] ?? '' ?></span>
+         <strong><?= $medic_info['fullname'] ?? '' ?></strong><br>
+            <?php if (!empty($medic_signature_img)): ?>
+              <img src="<?= $medic_signature_img ?>" alt="Médecin Signature" style="height: 60px;">
+            <?php endif; ?>
     </div>
     <div class="col-6 text-end">
         Nom, Prénom et Signature du Bénéficiaire<br>
-        <span class="fetched-data"><?= $client['beneficiary'] ?? '' ?></span>
+      <span class="value"><?= $client['beneficiary'] ?? '' ?></span><br>
+            <!-- <span class="value"><?= $client['beneficiary'] ?? '' ?></span> -->
+            <?php if (!empty($beneficiary_signature_img)): ?>
+              <img src="<?= $beneficiary_signature_img ?>" alt="Bénéficiaire Signature" style="height: 60px;">
+            <?php endif; ?>
     </div>
 </div>
 
@@ -503,7 +520,11 @@ Date : <span class="dotted-inline fetched-data"><?= $date ?? date('d/m/Y') ?></s
 <div class="row">
     <div class="col-6">
         Approbation du titulaire de la FOSA<br>
-        <span class="fetched-data"><?= $titulaire_info['fullname'] ?? '' ?></span>
+           <span class="label">Titulaire:</span><br>
+            <strong><?= $titulaire_info['fullname'] ?? '' ?></strong><br>
+            <?php if (!empty($titulaire_signature_img)): ?>
+              <img src="<?= $titulaire_signature_img ?>" alt="Titulaire Signature" style="height: 60px;">
+            <?php endif; ?>
     </div>
     <div class="col-6 text-end">
         Approbation du District
