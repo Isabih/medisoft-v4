@@ -1,5 +1,5 @@
 <?php
-class OrderReport {
+class MediplanModel {
     private $conn;
     private $table_orders = "orders";
     private $table_patients = "patients";

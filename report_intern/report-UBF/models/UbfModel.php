@@ -1,5 +1,5 @@
 <?php
-class ReportData {
+class UbfModel {
     private $conn;
     private $table_patients = "patients";
     private $table_orders = "orders";

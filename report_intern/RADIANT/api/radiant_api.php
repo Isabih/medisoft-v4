@@ -3,6 +3,7 @@ header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");
 
 try {
+    require_once __DIR__ . '/../config/Database.php';
     require_once __DIR__ . '/../controllers/RadiantController.php';
 
     $controller = new RadiantController();

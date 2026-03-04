@@ -4,10 +4,10 @@ header("Content-Type: application/json; charset=UTF-8");
 header("Access-Control-Allow-Methods: GET");
 header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
 
-include_once '../config/Database.php';
-include_once '../models/OrderReport.php';
+include_once '../../../link2.php';
+include_once '../models/MediplanModel.php';
 
-class OrderController {
+class MediplanController {
     public function fetchOrdersByPeriod() {
         $database = new Database();
         $db = $database->connect();
@@ -22,7 +22,7 @@ class OrderController {
             return;
         }
         
-        $orderReport = new OrderReport($db);
+        $orderReport = new MediplanModel($db);
         
         // Get parameters
         $period = isset($_GET['period']) ? $_GET['period'] : null;
@@ -80,7 +80,7 @@ class OrderController {
             return;
         }
         
-        $orderReport = new OrderReport($db);
+        $orderReport = new MediplanModel($db);
         
         $period = isset($_GET['period']) ? $_GET['period'] : null;
         $type = isset($_GET['type']) ? $_GET['type'] : null;
@@ -126,7 +126,7 @@ class OrderController {
             return;
         }
         
-        $orderReport = new OrderReport($db);
+        $orderReport = new MediplanModel($db);
         $period = isset($_GET['period']) ? $_GET['period'] : null;
 
         try {
@@ -174,7 +174,7 @@ class OrderController {
             return;
         }
         
-        $orderReport = new OrderReport($db);
+        $orderReport = new MediplanModel($db);
         
         $start_date = isset($_GET['start_date']) ? $_GET['start_date'] : date('Y-m-01');
         $end_date = isset($_GET['end_date']) ? $_GET['end_date'] : date('Y-m-t');
@@ -222,7 +222,7 @@ class OrderController {
             return;
         }
         
-        $orderReport = new OrderReport($db);
+        $orderReport = new MediplanModel($db);
         
         $search_term = isset($_GET['q']) ? $_GET['q'] : '';
         $period = isset($_GET['period']) ? $_GET['period'] : null;
