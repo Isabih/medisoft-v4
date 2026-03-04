@@ -83,18 +83,19 @@ async function fetchOrders(code, date, insu, cat) {
     }
 
     let totalAmount;
-
-    if (insu === "MUSA") {
-      totalAmount = Number(result.total_not_insured) || 0;
-    } else {
-      totalAmount = Number(result.total_global) || 0;
-    }
     const tm = Number(result.total_tm) || 0;
     const totalInsured = Number(result.total_insured) || 0;
     const totalNotInsured = Number(result.total_not_insured) || 0;
     const tmAmbulance = Number(result.tm_ambulance) || 0;
 
-    const totalDue = tm + totalNotInsured;
+    if (insu === "MUSA") {
+      // 🔥 For MUSA → only NOT insured + TM
+      totalAmount = totalNotInsured + tm;
+    } else {
+      totalAmount = Number(result.total_global) || 0;
+    }
+
+    const totalDue = totalNotInsured + tm;
     // alert(totalAmount);
     if (elements.total)
       elements.total.textContent = `${totalAmount.toFixed(0)} RWF`;
