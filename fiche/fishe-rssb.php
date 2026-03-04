@@ -275,429 +275,244 @@ if (!empty($client['insurance_id'])) {
 
 ?>
 
-
 <!DOCTYPE html>
 <html>
-
 <head>
-  <meta charset="UTF-8">
-  <title>RSSB Invoice</title>
-  <link rel="stylesheet" href="rssb.css">
-	<link rel="shortcut icon" href="img//favicon.ico" type="image/x-icon" />
+<meta charset="UTF-8">
+<title>RSSB Health Invoice</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+body{
+    background:#f2f2f2;
+    font-family: Arial, Helvetica, sans-serif;
+}
+.a4{
+    width:210mm;
+    min-height:297mm;
+    margin:auto;
+    background:#fff;
+    padding:20mm;
+    border:1px solid #000;
+}
+.title-center{
+    text-align:center;
+    font-weight:bold;
+}
+.dotted{
+    border-bottom:1px dotted #000;
+    display:inline-block;
+    width:100%;
+    height:18px;
+}
+.dotted-inline{
+    border-bottom:1px dotted #000;
+    display:inline-block;
+    min-width:200px;
+    height:18px;
+}
+.small-dotted{
+    border-bottom:1px dotted #000;
+    display:inline-block;
+    min-width:120px;
+    height:18px;
+}
+.checkbox-box{
+    width:18px;
+    height:18px;
+    border:1px solid #000;
+    display:inline-block;
+}
+.table-rssb{
+    width:100%;
+    border-collapse:collapse;
+}
+.table-rssb th,
+.table-rssb td{
+    border:1px solid #000;
+    padding:8px;
+    vertical-align:top;
+}
+.table-rssb th{
+    text-align:center;
+}
+.lines{
+    border-bottom:1px dotted #000;
+    height:18px;
+    margin-bottom:4px;
+}
+.signature-area{
+    margin-top:40px;
+}
+.fetched-data {
+    color: #1E90FF; /* Light blue color for database data */
+    font-weight: bold;
+}
+</style>
 </head>
 
 <body>
+<div class="a4">
 
-  <div class="invoice-container">
-    <div class="header">
-      <h1>RWANDA SOCIAL SECURITY BOARD (RSSB)</h1>
-      <div class="contact-info">
-        Tel: +250 252 598400 | Fax: +250 252 584445
-      </div>
-      <div class="invoice-number">
-       <h1> FACTURE POUR SOINS DE SANTÉ N°: <?php echo $client_id; ?> </h1>
-      </div>
+<!-- HEADER -->
+<div class="row">
+    <div class="col-6">
+        <strong>RWANDA SOCIAL SECURITY BOARD</strong><br>
+        (RSSB)<br>
+        Tel: +250 252 598400<br>
+        Fax: +250 252 584445
     </div>
 
-    <?php if ($date): ?>
-      <div class="date-filter-info">
-        <strong>Filtered by Order Date:</strong> <?= htmlspecialchars($date) ?>
-      </div>
-    <?php endif; ?>
+    <div class="col-6 text-end">
+        Série: N° <strong><?= $client['serie'] ?? '1016729' ?></strong> &nbsp;&nbsp; TP 04<br><br>
+        Code Médecin: <span class="small-dotted fetched-data"><?= $medic_info['code'] ?? '' ?></span>
+    </div>
+</div>
 
-    <div class="patient-info">
-      <div class="info-group">
-        <div class="compact-row">
-          <span class="label">RÉGION SANITAIRE:</span>
-          <span class="value"><?= $address['province'] ?? '' ?></span>
-        </div>
-        <div class="compact-row">
-          <span class="label">DISTRICT DE SANTÉ:</span>
-          <span class="value"><?= $address['district'] ?? '' ?></span>
-        </div>
-        <div class="compact-row">
-          <span class="label">FORMATION SANITAIRE:</span>
-          <span class="value"><?= $address['hc'] ?? '' ?></span>
-        </div>
-      </div>
+<br>
 
-      <div class="info-group">
-        <div class="compact-row">
-          <span class="label">N° d'Affiliation:</span>
-          <span class="value"><?= $client['insurance_code'] ?? '' ?></span>
-        </div>
-        <div class="compact-row">
-          <span class="label">N° Matricule:</span>
-          <span class="value"><?= $client['serie'] ?? '' ?></span>
-        </div>
-        <div class="compact-row">
-          <span class="label">N° de Carte ID:</span>
-          <span class="value"><?= $client['nida'] ?? '' ?></span>
-        </div>
-      </div>
+<div class="title-center">
+    FACTURE POUR SOINS DE SANTE N° <span class="dotted-inline fetched-data"><?= $client['invoice_number'] ?? '' ?></span>
+</div>
 
-      <div class="info-group">
-        <div class="compact-row">
-          <span class="label">Tél:</span>
-          <span class="value"><?= $client['tel'] ?? '' ?></span>
-        </div>
-        <div class="compact-row">
-          <span class="label">Nom Adhérent:</span>
-          <span class="value"><?= $client['adherent'] ?? '' ?></span>
-        </div>
-        <div class="compact-row">
-          <span class="label">Département:</span>
-          <!-- <span class="value"><?= $client['department_aff'] ?? '' ?></span> -->
-        </div>
-      </div>
+<br>
+
+<!-- REGION + CHECKBOX SIDE -->
+<div class="row">
+    <div class="col-7">
+        REGION SANITAIRE : <span class="dotted fetched-data"><?= $address['province'] ?? '' ?></span>
+        DISTRICT DE SANTE : <span class="dotted fetched-data"><?= $address['district'] ?? '' ?></span>
+        FORMATION SANITAIRE : <span class="dotted fetched-data"><?= $address['hc'] ?? '' ?></span>
     </div>
 
-    <div class="compact-row">
-      <span class="label">Lieu d'Affectation:</span>
-      <span class="value"><?= $client['famille'] ?? '' ?></span>
-      <!-- <span class="value"><?= $district_name ?></span> -->
-    <!-- </div> -->
-     
-     <!-- MALADIE NATURELLE -->
-<th class="align-right"> MALADIE N.:</th>
-    <table class="mt-1 ml-1" style="border-collapse: collapse; border: 1px solid black;"">
-							<tr>
-								<th style="width:15px;"> <?php echo '&nbsp;<b>&#10004;</b>'; ?> </th>
-							</tr>
-						</table>
+    <div class="col-5">
+        <div class="d-flex justify-content-between">
+            MALADIE NATURELLE <span class="checkbox-box"><?= $client['maladie_naturelle'] ? '&#10004;' : '' ?></span>
+        </div>
+        <div class="d-flex justify-content-between">
+            MALADIE PROFESSIONNELLE <span class="checkbox-box"><?= $client['maladie_professionnelle'] ? '&#10004;' : '' ?></span>
+        </div>
+        <div class="d-flex justify-content-between">
+            ACCIDENT DE TRAVAIL <span class="checkbox-box"><?= $client['accident_travail'] ? '&#10004;' : '' ?></span>
+        </div>
+        <div class="d-flex justify-content-between">
+            ACCIDENT DE CIRCULATION <span class="checkbox-box"><?= $client['accident_circulation'] ? '&#10004;' : '' ?></span>
+        </div>
+        <div class="d-flex justify-content-between">
+            AUTRES <span class="checkbox-box"><?= $client['autres'] ? '&#10004;' : '' ?></span>
+        </div>
+    </div>
+</div>
 
-            <!-- MALADIE PROFFESSIONNELLE -->
-            <th class="align-right"> &nbsp;&nbsp;MALADIE P.:</th>
-    <table class="mt-1 ml-1" style="border-collapse: collapse; border: 1px solid black;"">
-							<tr>
-								<th style="width:15px;"> <?php echo '&nbsp;'; ?> </th>
-							</tr>
-						</table>
+<br>
 
-            <!-- ACCIDENT DE TRAVAIL -->
-<th class="align-right"> &nbsp;&nbsp;ACCIDENT DE T.:</th>
-    <table class="mt-1 ml-1" style="border-collapse: collapse; border: 1px solid black;">
-							<tr>
-								<th style="width:15px;"> <?php echo '&nbsp;'; ?> </th>
-							</tr>
-						</table>
+<!-- CLIENT INFO -->
+N° d’Affiliation : <span class="dotted-inline fetched-data"><?= $client['insurance_code'] ?? '' ?></span>
+/ Tél. de l’affilié(e) : <span class="dotted-inline fetched-data"><?= $client['tel'] ?? '' ?></span><br>
 
-            <!-- ACCIDENT DE CIRCULATION -->
-<th class="align-right"> &nbsp;&nbsp;ACCIDENT DE C.:</th>
-    <table class="mt-1 ml-1" style="border-collapse: collapse; border: 1px solid black;"">
-							<tr>
-								<th style="width:15px;"> <?php echo '&nbsp;'; ?> </th>
-							</tr>
-						</table>
+N° Matricule : <span class="dotted fetched-data"><?= $client['serie'] ?? '' ?></span><br>
+Nom et Prénom de l’Adhérent : <span class="dotted fetched-data"><?= $client['adherent'] ?? '' ?></span><br>
+N° DE CARTE d’Identité : <span class="dotted fetched-data"><?= $client['nida'] ?? '' ?></span><br>
+Département Affectataire : <span class="dotted fetched-data"><?= $client['department_aff'] ?? '' ?></span><br>
+Lieu d’affectation : <span class="dotted fetched-data"><?= $client['famille'] ?? '' ?></span><br>
 
-            <!-- AUTRE -->
-<th class="align-right">&nbsp;&nbsp; AUTRE:</th>
-    <table class="mt-1 ml-1" style="border-collapse: collapse; border: 1px solid black;"">
-							<tr>
-								<th style="width:15px;"> <?php echo '&nbsp;'; ?> </th>
-							</tr>
-						</table>
+<br>
+
+<!-- BENEFICIARY -->
+Nom du Bénéficiaire des soins :  
+Adhérent lui-même <span class="checkbox-box"><?= $client['beneficiary_type'] == 'adherent' ? '&#10004;' : '' ?></span>
+Conjoint <span class="checkbox-box"><?= $client['beneficiary_type'] == 'conjoint' ? '&#10004;' : '' ?></span>
+Enfant <span class="checkbox-box"><?= $client['beneficiary_type'] == 'enfant' ? '&#10004;' : '' ?></span>
+
+<br><br>
+
+Nom et Prénom : <span class="dotted fetched-data"><?= $client['beneficiary'] ?? '' ?></span><br>
+Age : <span class="small-dotted fetched-data"><?= $client['age'] ?? '' ?></span> / Sexe: M <span class="small-dotted fetched-data"><?= $client['sex'] == 1 ? '✔' : '' ?></span> F <span class="small-dotted fetched-data"><?= $client['sex'] == 0 ? '✔' : '' ?></span>
+
+<br><br>
+
+<div class="title-center">
+    DETAILS DES SOINS REÇUS
+</div>
+
+<br>
+
+<table class="table-rssb">
+<tr>
+    <th style="width:15%">DATE</th>
+    <th style="width:55%">Libellé (actes)</th>
+    <th style="width:30%">Coût (en chiffre)</th>
+</tr>
+
+<?php 
+$service_categories = ['Consultation','Examen','Médicaments','Hospitalisation','Autres'];
+foreach ($service_categories as $category):
+?>
+<tr>
+<td></td>
+<td>
+<strong><?= $category ?></strong><br>
+<?php 
+if (!empty($services[$category])): 
+    $count = 1;
+    foreach ($services[$category] as $item):
+?>
+<div class="fetched-data">
+<?= $count ?>. <?= htmlspecialchars($item['desc']) ?> (Unit: <?= number_format($item['unit_price'],2) ?> Rwf x <?= $item['qty'] ?>) 
+<span class="fetched-data"><?= number_format($item['cost'],2) ?> RWF</span>
+</div>
+<?php 
+    $count++;
+    endforeach;
+else: 
+    echo '<span class="fetched-data">' . str_repeat('.', 50) . '</span>';
+endif; 
+?>
+</td>
+<td class="fetched-data">
+<?= !empty($services[$category]) ? number_format(array_sum(array_column($services[$category],'cost')),2) : str_repeat('.',15) ?>
+</td>
+</tr>
+<?php endforeach; ?>
+
+<tr>
+<td colspan="2" class="text-end">
+TOTAL 100% : <span class="fetched-data"><?= number_format($total_cost,2) ?></span><br>
+ADHERENT 15% : <span class="fetched-data"><?= number_format($total_cost*0.15,2) ?></span><br>
+RSSB 85% : <span class="fetched-data"><?= number_format($total_cost*0.85,2) ?></span>
+</td>
+<td></td>
+</tr>
+</table>
+
+<br>
+
+Date : <span class="dotted-inline fetched-data"><?= $date ?? date('d/m/Y') ?></span>
+
+<div class="row signature-area">
+    <div class="col-6">
+        Nom, Prénom, Signature et Cachet du Médecin<br>
+        <span class="fetched-data"><?= $medic_info['fullname'] ?? '' ?></span>
+    </div>
+    <div class="col-6 text-end">
+        Nom, Prénom et Signature du Bénéficiaire<br>
+        <span class="fetched-data"><?= $client['beneficiary'] ?? '' ?></span>
+    </div>
+</div>
+
+<br><br>
+
+<div class="row">
+    <div class="col-6">
+        Approbation du titulaire de la FOSA<br>
+        <span class="fetched-data"><?= $titulaire_info['fullname'] ?? '' ?></span>
+    </div>
+    <div class="col-6 text-end">
+        Approbation du District
+    </div>
+</div>
 
 </div>
-    <div class="beneficiary-row">
-      <div class="compact-row">
-        <span class="label">Nom du Bénéficiaire:</span>
-        <span class="value"><?= $client['beneficiary'] ?? '' ?></span>
-
-        <!-- Adhérent lui-même -->
-<th class="align-right">&nbsp;&nbsp; Adhérent lui-même:</th>
-    <table class="mt-1 ml-1" style="border-collapse: collapse; border: 1px solid black;"">
-							<tr>
-								<th style="width:15px;"> <?php echo '&nbsp;'; ?> </th>
-							</tr>
-						</table>
-
-            <!-- Conjoint -->
-<th class="align-right">&nbsp;&nbsp; Conjoint:</th>
-    <table class="mt-1 ml-1" style="border-collapse: collapse; border: 1px solid black;"">
-							<tr>
-								<th style="width:15px;"> <?php echo '&nbsp;'; ?> </th>
-							</tr>
-						</table>
-
-            <!-- Enfant -->
-<th class="align-right">&nbsp;&nbsp; Enfant:</th>
-    <table class="mt-1 ml-1" style="border-collapse: collapse; border: 1px solid black;"">
-							<tr>
-								<th style="width:15px;"> <?php echo '&nbsp;'; ?> </th>
-							</tr>
-						</table>
-
-      </div>
-      <div style="display: flex; gap: 20px; margin-top: 5px;">
-        <div class="compact-row" style="flex: 1;">
-          <span class="label">Age:</span>
-          <span class="value"><?= $client['age'] ?? '' ?></span>
-        </div>
-        <div class="compact-row" style="flex: 1;">
-          <span class="label">Sexe:</span>
-          <span class="value"><?= $sex = $client['sex'] == 1 ? 'MALE' : 'FEMALE' ?></span>
-        </div>
-      </div>
-    </div>
-
-    <table class="services-table">
-      <tr>
-        <th style="width: 20%;">Date</th>
-        <th style="width: 60%;">Libellé (actes)</th>
-        <th style="width: 20%;">Coût (RWF)</th>
-      </tr>
-
-      <!-- Consultation -->
-      <tr>
-        <td><strong>Consultation</strong></td>
-        <td>
-          <?php
-          if (!empty($services['Consultation'])) {
-            $count = 1;
-            foreach ($services['Consultation'] as $item) {
-              echo '<div class="service-item">';
-              echo '<span class="item-count">' . $count . '.</span>';
-              echo htmlspecialchars($item['desc']);
-              echo '(Unit: '. number_format($item['unit_price'],2) .'Rwf x' .$item['qty'].')';
-              echo '<span class="item-price">(' . number_format($item['cost'], 2) . ' RWF)</span>';
-              echo '</div>';
-              $count++;
-            }
-          } else {
-            echo '<span class="empty-dots">' . str_repeat('.', 50) . '</span>';
-          }
-          ?>
-        </td>
-        <td class="cost-cell">
-          <?php
-          if (!empty($services['Consultation'])) {
-            $sum = array_sum(array_column($services['Consultation'], 'cost'));
-            echo number_format($sum, 2);
-          } else {
-            echo '<span class="empty-dots">' . str_repeat('.', 15) . '</span>';
-          }
-          ?>
-        </td>
-      </tr>
-
-      <!-- Examen -->
-      <tr>
-        <td><strong>Examen</strong></td>
-        <td>
-          <?php
-          if (!empty($services['Examen'])) {
-            $count = 1;
-            foreach ($services['Examen'] as $item) {
-              echo '<div class="service-item">';
-              echo '<span class="item-count">' . $count . '.</span>';
-              echo htmlspecialchars($item['desc']);
-              
-              echo '(Unit: '. number_format($item['unit_price'],2) .'Rwf x' .$item['qty'].')';
-              echo '<span class="item-price">(' . number_format($item['cost'], 2) . ' RWF)</span>';
-              echo '</div>';
-              $count++;
-            }
-          } else {
-            echo '<span class="empty-dots">' . str_repeat('.', 50) . '</span>';
-          }
-          ?>
-        </td>
-        <td class="cost-cell">
-          <?php
-          if (!empty($services['Examen'])) {
-            $sum = array_sum(array_column($services['Examen'], 'cost'));
-            echo number_format($sum, 2);
-          } else {
-            echo '<span class="empty-dots">' . str_repeat('.', 15) . '</span>';
-          }
-          ?>
-        </td>
-      </tr>
-
-      <!-- Médicaments -->
-      <tr>
-        <td><strong>Médicaments</strong></td>
-        <td>
-          <?php
-          if (!empty($services['Médicaments'])) {
-            $count = 1;
-            foreach ($services['Médicaments'] as $item) {
-              $pidd = $item['pid'];
-              echo '<div class="service-item">';
-              echo '<span class="item-count">' . $count . '.</span>';
-              echo htmlspecialchars($item['desc']);
-              // Output medicine and its posologie
-							// echo '<b>&nbsp;' . '-' . htmlspecialchars($itm) . '</b>';
-							// echo '(<font color="green">' . htmlspecialchars($posol) . '</font>)</b>';
-							echo '(<font color="green">';
-                $pos = "SELECT posologies.posologie,orders.order_id FROM posologies,orders WHERE orders.order_id = posologies.order_id AND orders.deleted=0 AND orders.client_id=$client_id AND orders.item=$pidd";
-                $retval1 = mysqli_query($link, $pos);
-                $posol = '';
-
-                if ($retval1 && mysqli_num_rows($retval1) > 0) {
-                  $rowp = mysqli_fetch_assoc($retval1);
-                  echo $posol = $rowp['posologie'];
-                }
-              echo '</font>)</b>';
-					
-              echo '&nbsp;(Unit: '. number_format($item['unit_price'],2) .'Rwf x' .$item['qty'].')';
-              echo '<span class="item-price">(' . number_format($item['cost'], 2) . ' RWF)</span>';
-              echo '</div>';
-              $count++;
-            }
-          } else {
-            echo '<span class="empty-dots">' . str_repeat('.', 50) . '</span>';
-          }
-          ?>
-        </td>
-        <td class="cost-cell">
-          <?php
-          if (!empty($services['Médicaments'])) {
-            $sum = array_sum(array_column($services['Médicaments'], 'cost'));
-            echo number_format($sum, 2);
-          } else {
-            echo '<span class="empty-dots">' . str_repeat('.', 15) . '</span>';
-          }
-          ?>
-        </td>
-      </tr>
-
-      <!-- Hospitalisation -->
-      <tr>
-        <td><strong>Hospitalisation<br><small>(Nombre de jours)</small></strong></td>
-        <td>
-          <?php
-          if (!empty($services['Hospitalisation'])) {
-            $count = 1;
-            foreach ($services['Hospitalisation'] as $item) {
-              echo '<div class="service-item">';
-              echo '<span class="item-count">' . $count . '.</span>';
-              echo htmlspecialchars($item['desc']);
-              
-              echo '(Unit: '. number_format($item['unit_price'],2) .'Rwf x' .$item['qty'].')';
-              echo '<span class="item-price">(' . number_format($item['cost'], 2) . ' RWF)</span>';
-              echo '</div>';
-              $count++;
-            }
-          } else {
-            echo '<span class="empty-dots">' . str_repeat('.', 50) . '</span>';
-          }
-          ?>
-        </td>
-        <td class="cost-cell">
-          <?php
-          if (!empty($services['Hospitalisation'])) {
-            $sum = array_sum(array_column($services['Hospitalisation'], 'cost'));
-            echo number_format($sum, 2);
-          } else {
-            echo '<span class="empty-dots">' . str_repeat('.', 15) . '</span>';
-          }
-          ?>
-        </td>
-      </tr>
-
-      <!-- Autres -->
-      <tr>
-        <td><strong>Autres<br><small>(Spécifier)</small></strong></td>
-        <td>
-          <?php
-          if (!empty($services['Autres'])) {
-            $count = 1;
-            foreach ($services['Autres'] as $item) {
-              echo '<div class="service-item">';
-              echo '<span class="item-count">' . $count . '.</span>';
-              echo htmlspecialchars($item['desc']);
-              
-              echo '(Unit: '. number_format($item['unit_price'],2) .'Rwf x' .$item['qty'].')';
-              echo '<span class="item-price">(' . number_format($item['cost'], 2) . ' RWF)</span>';
-              echo '</div>';
-              $count++;
-            }
-          } else {
-            echo '<span class="empty-dots">' . str_repeat('.', 50) . '</span>';
-          }
-          ?>
-        </td>
-        <td class="cost-cell">
-          <?php
-          if (!empty($services['Autres'])) {
-            $sum = array_sum(array_column($services['Autres'], 'cost'));
-            echo number_format($sum, 2);
-          } else {
-            echo '<span class="empty-dots">' . str_repeat('.', 15) . '</span>';
-          }
-          ?>
-        </td>
-      </tr>
-
-      <!-- Total rows -->
-      <tr class="total-row">
-        <td colspan="2"><strong>TOTAL (100%)</strong></td>
-        <td class="cost-cell"><?= number_format($total_cost, 2) ?></td>
-      </tr>
-      <tr class="adherent-row">
-        <td colspan="2"><strong>ADHERENT (15%)</strong></td>
-        <td class="cost-cell"><?= number_format($total_cost * 0.15, 2) ?></td>
-      </tr>
-      <tr class="rssb-row">
-        <td colspan="2"><strong>RSSB (85%)</strong></td>
-        <td class="cost-cell"><?= number_format($total_cost * 0.85, 2) ?></td>
-      </tr>
-    </table>
-
-    <div style="display: flex; gap: 15px; margin-top: 10px; flex-wrap: wrap;">
-      <div class="signature-section">
-        <div style="display: flex; gap: 15px; flex-wrap: wrap;">
-          <div class="compact-row" style="flex: 1; min-width: 200px;">
-            <span class="label">Date:</span>
-            <span class="value"><?= $date ?: date('d/m/Y') ?></span>
-          </div>
-        </div>
-
-        <div style="display: flex; gap: 15px; margin-top: 20px; flex-wrap: wrap;">
-
-        <!-- Beneficiary Signature -->
-          <div class="signature-section" style="flex: 1; min-width: 180px;">
-            <span class="label">Bénéficiaire:</span><br>
-            <span class="value"><?= $client['beneficiary'] ?? '' ?></span><br>
-            <!-- <span class="value"><?= $client['beneficiary'] ?? '' ?></span> -->
-            <?php if (!empty($beneficiary_signature_img)): ?>
-              <img src="<?= $beneficiary_signature_img ?>" alt="Bénéficiaire Signature" style="height: 60px;">
-            <?php endif; ?>
-          </div>
-
-          <!-- Doctor Signature -->
-          <div class="signature-section" style="flex: 1; min-width: 150px;">
-            <span class="label">Médecin:</span><br>
-            <strong><?= $medic_info['fullname'] ?? '' ?></strong><br>
-            <?php if (!empty($medic_signature_img)): ?>
-              <img src="<?= $medic_signature_img ?>" alt="Médecin Signature" style="height: 60px;">
-            <?php endif; ?>
-
-          </div>
-
-          <!-- Titulaire Signature -->
-          <div class="signature-section" style="flex: 1; min-width: 160px;">
-            <span class="label">Titulaire:</span><br>
-            <strong><?= $titulaire_info['fullname'] ?? '' ?></strong><br>
-            <?php if (!empty($titulaire_signature_img)): ?>
-              <img src="<?= $titulaire_signature_img ?>" alt="Titulaire Signature" style="height: 60px;">
-            <?php endif; ?>
-          </div>
-
-          <!-- Approbation du district -->
-          <div class="signature-section" style="flex: 1; min-width: 160px;">
-            <span class="label">Approbation du district:</span><br>
-            
-          </div>
-
-     </div>
-      </div>
-    </div>
-
 </body>
-
 </html>
 <script type="text/javascript">
 window.print();
