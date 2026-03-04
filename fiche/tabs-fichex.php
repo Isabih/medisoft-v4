@@ -128,7 +128,7 @@ $name = $_SESSION['name'];
         <div class="col-md-9 col-lg-10">
 
             <!-- TOP BAR -->
-           
+          
 
             <!-- CONTENT AREA -->
             <div class="content-area">
