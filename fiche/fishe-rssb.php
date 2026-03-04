@@ -121,32 +121,37 @@ while ($row = mysqli_fetch_assoc($med_q)) {
 
 // Get posologie for the specific order_id
 							// $pos = "SELECT posologie,deleted FROM posologies WHERE order_id = $order_id AND deleted=0 LIMIT 1";							
-
-              //hospitalisation
-$hosp_sql = " 
+// -------------------- HOSPITALISATION --------------------
+$hosp_sql = "
     SELECT o.*, a.act
     FROM orders o
-    LEFT JOIN acts a ON CAST(o.item AS UNSIGNED) = a.act_id
-    WHERE $base_where 
-    AND LOWER(o.type) = 'hospitalisation'
-    $date_condition
+    LEFT JOIN acts a 
+        ON CAST(o.item AS UNSIGNED) = a.act_id
+    WHERE o.client_id = '$client_esc'
+      AND o.deleted = 0
+      AND TRIM(LOWER(o.type)) = 'hospitalisation'
+      $date_condition
 ";
 
 $hosp_q = mysqli_query($link, $hosp_sql);
 
 if (!$hosp_q) {
-    die("SQL ERROR: " . mysqli_error($link));
+    die('Hospitalisation Query Error: ' . mysqli_error($link));
 }
 
 while ($row = mysqli_fetch_assoc($hosp_q)) {
-    $cost = ((float)$row['quantity']) * ((float)$row['unityp']);
-    $desc = $row['act'] ?? $row['item'];
+
+    $quantity   = (float)$row['quantity'];
+    $unit_price = (float)$row['unityp'];
+    $cost       = $quantity * $unit_price;
+
+    $desc = !empty($row['act']) ? $row['act'] : $row['item'];
 
     $services['Hospitalisation'][] = [
-        'desc'        => $desc,
-        'cost'        => $cost,
-        'qty'         => (int)$row['quantity'],
-        'unit_price'  => (float)$row['unityp'],
+        'desc'       => $desc,
+        'cost'       => $cost,
+        'qty'        => (int)$quantity,
+        'unit_price' => $unit_price,
     ];
 
     $total_cost += $cost;
