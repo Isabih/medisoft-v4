@@ -105,7 +105,8 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
 <style id="force-modal-center-homex">
   /* Force modal overlay to cover full screen */
   #insuranceEligibilityModal,
-  #mmiOtpModal {
+  #mmiOtpModal,
+  #patientUpdateModal {
     position: fixed !important;
     inset: 0 !important;
     width: 100% !important;
@@ -117,7 +118,8 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
 
   /* When modal is open, use flex to center dialog */
   #insuranceEligibilityModal.modal.show,
-  #mmiOtpModal.modal.show {
+  #mmiOtpModal.modal.show,
+  #patientUpdateModal.modal.show {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -125,7 +127,8 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
 
   /* Remove margins that may push it to the right */
   #insuranceEligibilityModal .modal-dialog,
-  #mmiOtpModal .modal-dialog {
+  #mmiOtpModal .modal-dialog,
+  #patientUpdateModal .modal-dialog {
     margin: 0 !important;
     width: min(95vw, 900px) !important;
     max-width: 900px !important;
@@ -139,7 +142,8 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
 
   /* keep content inside viewport */
   #insuranceEligibilityModal .modal-content,
-  #mmiOtpModal .modal-content {
+  #mmiOtpModal .modal-content,
+  #patientUpdateModal .modal-content {
     max-height: 90vh !important;
   }
 
@@ -368,7 +372,7 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
   <!-- ✅ MOVE MODALS TO BODY (prevents right-side pushing) -->
   <script>
     window.addEventListener("load", function () {
-      ["insuranceEligibilityModal", "mmiOtpModal"].forEach(function (id) {
+      ["insuranceEligibilityModal", "mmiOtpModal", "patientUpdateModal"].forEach(function (id) {
         const el = document.getElementById(id);
         if (!el) return;
 
