@@ -5,10 +5,18 @@ require_once __DIR__ . '/../controllers/UploadVisitEncounterController.php';
 require_once __DIR__ . '/../../link2.php';
 require_once __DIR__ . '/../../link_base_url.php';
 
+// TESTING CREDENTIALS
+// $creds = [
+//   'url' => 'http://197.243.24.138:5001',
+//   'username' => 'medisoft',
+//   'password' => 'medisoft@hie2024'
+// ];
+
+// PRODUCTION CREDENTIALS
 $creds = [
-  'url' => 'http://197.243.24.138:5001',
-  'username' => 'medisoft',
-  'password' => 'medisoft@hie2024'
+  'url' => 'https://devhie.moh.gov.rw:5000',
+  'username' => 'MRS_MEDISOFT',
+  'password' => 'Medisoft@hie2025'
 ];
 
 $db = (new Database())->connect();
