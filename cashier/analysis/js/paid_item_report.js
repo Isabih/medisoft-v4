@@ -58,27 +58,27 @@ function renderSummary(data) {
   $("#globalTotal").text(formatMoney(globalTotal));
 }
 
-function renderTable(details) {
-  let html = "";
+// function renderTable(details) {
+//   let html = "";
 
-  if (details.length === 0) {
-    html = `<tr><td colspan="5" class="text-center">No data found</td></tr>`;
-  } else {
-    details.forEach((item) => {
-      html += `
-                <tr>
-                    <td>${item.type}</td>
-                    <td>${item.item}</td>
-                    <td>${formatMoney(item.unityp)}</td>
-                    <td>${item.quantity}</td>
-                    <td>${formatMoney(item.total)}</td>
-                </tr>
-            `;
-    });
-  }
+//   if (details.length === 0) {
+//     html = `<tr><td colspan="5" class="text-center">No data found</td></tr>`;
+//   } else {
+//     details.forEach((item) => {
+//       html += `
+//                 <tr>
+//                     <td>${item.type}</td>
+//                     <td>${item.item}</td>
+//                     <td>${formatMoney(item.unityp)}</td>
+//                     <td>${item.quantity}</td>
+//                     <td>${formatMoney(item.total)}</td>
+//                 </tr>
+//             `;
+//     });
+//   }
 
-  $("#reportTable").html(html);
-}
+//   $("#reportTable").html(html);
+// }
 
 function formatMoney(amount) {
   return new Intl.NumberFormat().format(amount) + " RWF";
