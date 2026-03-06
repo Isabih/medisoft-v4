@@ -1,5 +1,7 @@
 <?php
 // app/models/plaintes/PlainteModel.php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 
 class PlainteModel
 {
@@ -29,27 +31,27 @@ class PlainteModel
     {
         // if ($service == 10) {
 
-        $sql = "SELECT DISTINCT p.plainte
-                FROM ncds nc
-                LEFT JOIN plaintes p ON nc.value = p.id
-                WHERE nc.client_id = :c
-                  AND nc.date = :d
-                  AND nc.vitael_id = :v
-                ORDER BY p.plainte ASC";
+        // $sql = "SELECT DISTINCT p.plainte
+        //         FROM ncds nc
+        //         LEFT JOIN plaintes p ON nc.value = p.id
+        //         WHERE nc.client_id = :c
+        //           AND nc.date = :d
+        //           AND nc.vitael_id = :v
+        //         ORDER BY p.plainte ASC";
 
-        $stmt = $this->conn->prepare($sql);
-        $stmt->execute([
-            ':c' => $client_id,
-            ':d' => $date,
-            ':v' => $vital_id
-        ]);
+        // $stmt = $this->conn->prepare($sql);
+        // $stmt->execute([
+        //     ':c' => $client_id,
+        //     ':d' => $date,
+        //     ':v' => $vital_id
+        // ]);
 
-        $data = $stmt->fetchAll(PDO::FETCH_COLUMN);
+        // $data = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
-        // fallback to vital_sign if nothing
-        if (!empty($data)) {
-            return $data;
-        }
+        // // fallback to vital_sign if nothing
+        // if (!empty($data)) {
+        //     return $data;
+        // }
         // }
         $sql = "SELECT DISTINCT p.plainte
                 FROM vital_sign vs
