@@ -10,6 +10,7 @@ class FicheDisplay2Controller {
     }
 
     public function getFiche($client_id){
+        // Get basic info
         $address = $this->model->getAddress();
         $patient = $this->model->getPatient($client_id);
 
@@ -24,11 +25,8 @@ class FicheDisplay2Controller {
         $sector   = $this->model->getSector($patient['sector']);
         $cell     = $this->model->getCell($patient['cellule']);
 
-        $dates = $this->model->getOrdersDates($client_id);
-        $orders = [];
-        while($row = mysqli_fetch_assoc($dates)){
-            $orders[] = $row;
-        }
+        // Get enriched orders (diagnostics, exams, treatments)
+        $orders = $this->model->getFullOrders($client_id);
 
         return [
             "status"   => true,
