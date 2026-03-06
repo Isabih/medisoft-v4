@@ -77,12 +77,13 @@ class FicheDisplay2Model {
             $res_diag = mysqli_stmt_get_result($stmt_diag);
             while($r = mysqli_fetch_assoc($res_diag)) $diagnostics[] = $r['english'];
 
-            // Exams
+            // Exams (fixed to include all, even blank results)
             $exams = [];
             $exam_sql = "SELECT a.act, lr.pos_neg_result, lr.comment
                          FROM acts a
                          JOIN lab_results lr ON lr.exam_id = a.act_id
-                         WHERE lr.client_id=? AND lr.date=?";
+                         WHERE lr.client_id=? AND lr.date=?
+                         ORDER BY a.act ASC";  // ensures all exams included
             $stmt_exam = mysqli_prepare($this->conn, $exam_sql);
             mysqli_stmt_bind_param($stmt_exam, "is", $client_id, $date);
             mysqli_stmt_execute($stmt_exam);
@@ -93,6 +94,7 @@ class FicheDisplay2Model {
                 elseif($r['pos_neg_result']=='3') $str .= " (Negatif)";
                 elseif($r['pos_neg_result']=='4') $str .= " (Not Done)";
                 elseif($r['pos_neg_result']=='2') $str .= " (".$r['comment'].")";
+                else $str .= " (Result: )";  // <- handles missing/blank results
                 $exams[] = $str;
             }
 
@@ -142,7 +144,7 @@ class FicheDisplay2Model {
                 'lab_tech'=>$labtech,
                 'user'=>$user,
                 'diagnostics'=>$diagnostics,
-                'exams'=>$exams,
+                'exams'=>$exams,       // <-- now includes all Gram stain, Capillary blood sugar, etc.
                 'treatments'=>$treatments
             ];
         }

@@ -21,12 +21,26 @@ class FicheDisplay2Controller {
             ];
         }
 
+        // Get district, sector, cell names
         $district = $this->model->getDistrict($patient['district']);
         $sector   = $this->model->getSector($patient['sector']);
         $cell     = $this->model->getCell($patient['cellule']);
 
-        // Get enriched orders (diagnostics, exams, treatments)
+        // Get enriched orders: diagnostics, exams, treatments
         $orders = $this->model->getFullOrders($client_id);
+
+        // Ensure all exams are included even if result is missing
+        foreach($orders as &$order){
+            foreach($order['exams'] as &$exam){
+                // If the exam has no result, append placeholder
+                if(strpos($exam, '(Positif)') === false &&
+                   strpos($exam, '(Negatif)') === false &&
+                   strpos($exam, '(Not Done)') === false &&
+                   strpos($exam, '(') === false){
+                    $exam .= " (Result: )"; // Add missing result
+                }
+            }
+        }
 
         return [
             "status"   => true,
