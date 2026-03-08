@@ -49,7 +49,7 @@ class UploadEncounterController
     $this->uploadObservations($client_id, $date, $encount_id);
 
     /* 3️⃣ MEDICATION */
-    $this->uploadMedications($client_id, $date, $encount_id);
+    // $this->uploadMedications($client_id, $date, $encount_id);
 
     echo "✔ VISIT completed\n";
   }
