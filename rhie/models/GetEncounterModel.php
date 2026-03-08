@@ -115,10 +115,13 @@ class EncounterModel
             pl.plainte AS full_description,
             vs.created_at AS order_time,
             u.fullname AS practitioner_name,
-            'Complaint-000' AS code
+            'Complaint-001' AS code
         FROM vital_sign vs
-        INNER JOIN encounter_patients ep ON ep.source_id = vs.vital_sign_id AND ep.client_id = vs.patient_id AND ep.date = vs.date AND ep.type = 'complaint' AND ep.rhie_status = 2
-        INNER JOIN encounter_main em ON em.client_id = vs.patient_id AND em.date = vs.date 
+        INNER JOIN encounter_patients ep ON ep.source_id = vs.vital_sign_id 
+				AND ep.client_id = vs.patient_id 
+				AND ep.date = vs.date 
+				AND ep.type = 'complaint' AND ep.rhie_status = 2
+        INNER JOIN encounter_main em ON em.client_id = vs.patient_id AND em.date = vs.date AND em.type = 'encounter_vital' AND em.rhie_status = 2
 				LEFT JOIN users u ON vs.user_id = u.id
         LEFT JOIN plaintes pl ON pl.id = vs.value
         WHERE em.date = '$date' AND em.client_id = $client_id;
@@ -151,16 +154,16 @@ class EncounterModel
         INNER JOIN encounter_patients ep 
             ON ep.client_id = em.client_id 
             AND ep.date = em.date 
-            AND ep.type = 'vital_eval_old'
+            AND ep.type = 'vital_sign' 
+						AND ep.rhie_status = 2
         INNER JOIN vital_sign vs 
             ON vs.vital_sign_id = ep.source_id 
             AND vs.patient_id = em.client_id 
             AND vs.date = em.date
 						AND vs.vital_id != 9
-        LEFT JOIN vital v 
-            ON vs.vital_id = v.vital_id
+        LEFT JOIN vital v ON vs.vital_id = v.vital_id
 				LEFT JOIN users u ON vs.user_id = u.id
-        WHERE ep.rhie_status = 2 AND em.type IN ('encountervital','encounter_vital', 'encounterNCDsvital') AND em.date = '$date' AND em.client_id = $client_id;
+        WHERE em.type IN ('encounter_vital', 'encounterNCDsvital') AND em.date = '$date' AND em.client_id = $client_id;
 
         ";
 		$stmt = $this->conn->prepare($sql);

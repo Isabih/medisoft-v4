@@ -173,7 +173,7 @@ class UploadEncounterController
     );
     echo "▶ Observations: " . count($obs) . "\n";
     foreach ($obs as $o) {
-      echo "  - Observations display: " . $o['display'] . "\n";
+      echo "  - Observations display: " . $o['display'] ."  Description: ". $o['full_description']. "\n";
       $resp = $this->send('Observation', $this->buildObservation($o, $visitId));
       if ($resp['success']) {
         $this->model->markObservationUploaded($o['med_encount_id']);
