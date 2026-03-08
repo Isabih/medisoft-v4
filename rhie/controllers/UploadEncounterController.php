@@ -58,37 +58,31 @@ class UploadEncounterController
 
   private function buildObservation(array $observation, string $visitId): array
   {
-    // Force UTC time (FHIR requirement)
     $date = new DateTime($observation['order_time']);
     $date->setTimezone(new DateTimeZone('UTC'));
+
     echo "  - Observation date: " . $date->format('Y-m-d\TH:i:sP') . "\n";
-    // Base Observation structure
+
     $payload = [
       "resourceType" => "Observation",
       "id" => $observation['med_encount_id'],
       "status" => "final",
 
       "code" => [
-        "coding" => [
-          [
-            "system"  => "http://loinc.org",
-            "code"    => "33747-0",
-            "display" => $observation['full_description']
-          ]
-        ]
+        "coding" => [[
+          "system"  => "http://loinc.org",
+          "code"    => "33747-0",
+          "display" => $observation['full_description'] ?? ''
+        ]]
       ],
 
-      "category" => [
-        [
-          "coding" => [
-            [
-              "system"  => "http://terminology.hl7.org/CodeSystem/observation-category",
-              "code"    => "survey",
-              "display" => "survey"
-            ]
-          ]
-        ]
-      ],
+      "category" => [[
+        "coding" => [[
+          "system"  => "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code"    => "survey",
+          "display" => "survey"
+        ]]
+      ]],
 
       "subject" => [
         "reference" => "Patient/" . $observation['upid']
@@ -98,32 +92,28 @@ class UploadEncounterController
         "reference" => "Encounter/" . $visitId
       ],
 
-      "performer" => [
-        [
-          "reference" => "Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653",
-          "display"   => $observation['practitioner_name']
-        ]
-      ],
+      "performer" => [[
+        "reference" => "Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653",
+        "display" => $observation['practitioner_name'] ?? 'System'
+      ]],
 
       "effectiveDateTime" => $date->format('Y-m-d\TH:i:sP')
     ];
 
-    /**
-     * Value handling
-     * - Chief Complaint → valueString
-     * - Everything else → valueQuantity
-     */
     if (
-      strtolower($observation['display']) === 'chief complaint' ||
-      strtolower($observation['display']) === 'chief complaints'
+      strtolower($observation['display'] ?? '') === 'chief complaint' ||
+      strtolower($observation['display'] ?? '') === 'chief complaints'
     ) {
-      $payload['valueString'] = $observation['full_description'] ?: $observation['value_string'] ?: 'No complaint details';
 
+      $payload['valueString'] =
+        $observation['value_string'] ??
+        $observation['full_description'] ??
+        'No complaint details';
     } else {
 
       $payload['valueQuantity'] = [
         "value"  => $observation['result'] ?? null,
-        "unit"   => /*$observation['full_description'] ??*/ '',
+        "unit"   => $observation['full_description'] ?? '',
         "system" => "http://unitsofmeasure.org"
       ];
     }
@@ -173,7 +163,7 @@ class UploadEncounterController
     );
     echo "▶ Observations: " . count($obs) . "\n";
     foreach ($obs as $o) {
-      echo "  - Observations display: " . $o['display'] ."  Description: ". $o['full_description']. "\n";
+      echo "  - Observations display: " . $o['display'] . "  Description: " . $o['full_description'] . "\n";
       $resp = $this->send('Observation', $this->buildObservation($o, $visitId));
       if ($resp['success']) {
         $this->model->markObservationUploaded($o['med_encount_id']);
