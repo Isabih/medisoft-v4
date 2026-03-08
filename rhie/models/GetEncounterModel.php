@@ -161,7 +161,7 @@ class EncounterModel
             AND evo.date = em.date
         LEFT JOIN pcm_old po 
             ON evo.indicator_id = po.id
-        WHERE ep.rhie_status = 2 AND em.type = 'encountervital' AND em.date = '$date' AND em.client_id = $client_id;
+        WHERE ep.rhie_status = 2 AND em.type IN ('encountervital', 'encounterNCDsvital') AND em.date = '$date' AND em.client_id = $client_id;
 
         ";
 		$stmt = $this->conn->prepare($sql);

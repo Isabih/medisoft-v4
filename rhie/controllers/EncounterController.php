@@ -338,18 +338,18 @@ class EncounterController
       $date = $first['source_date'];
       $time = date('Y-m-d H:i:s');
 
-      // if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'encountervital')) {
-      //   $this->model->insertMainEncounter([
-      //     $this->generateUuid(),
-      //     'encounter_vital',
-      //     $upid,
-      //     $client_id,
-      //     $date,
-      //     $time,
-      //     2,
-      //     date('Y-m-d H:i:s')
-      //   ]);
-      // }
+      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'encountervital')) {
+        $this->model->insertMainEncounter([
+          $this->generateUuid(),
+          'encounter_vital',
+          $upid,
+          $client_id,
+          $date,
+          $time,
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+      }
 
       foreach ($group as $vital_sign) {
         $this->model->insertEncounter([
