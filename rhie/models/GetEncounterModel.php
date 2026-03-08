@@ -142,26 +142,25 @@ class EncounterModel
             'Vital Sign Encounter' AS main_display,
             'Vital Sign' AS display,
             'Vital Sign' AS div_display,
-            po.indicators AS full_description,
-            CASE 
-                WHEN evo.indicator_id = 45 THEN evo.comment 
-                ELSE evo.value 
-            END AS result,
-            evo.time AS order_time,
-            evo.user_id AS user,
+            v.vital_name AS full_description,
+            vs.value  AS result,
+            vs.created_at AS order_time,
+            u.fullname AS user,
             'Vital-000' AS code
         FROM encounter_main em
         INNER JOIN encounter_patients ep 
             ON ep.client_id = em.client_id 
             AND ep.date = em.date 
             AND ep.type = 'vital_eval_old'
-        INNER JOIN evaluations_old evo 
-            ON evo.id = ep.source_id 
-            AND evo.client_id = em.client_id 
-            AND evo.date = em.date
-        LEFT JOIN pcm_old po 
-            ON evo.indicator_id = po.id
-        WHERE ep.rhie_status = 2 AND em.type IN ('encountervital', 'encounterNCDsvital') AND em.date = '$date' AND em.client_id = $client_id;
+        INNER JOIN vital_sign vs 
+            ON vs.vital_sign_id = ep.source_id 
+            AND vs.patient_id = em.client_id 
+            AND vs.date = em.date
+						AND vs.vital_id != 9
+        LEFT JOIN vital v 
+            ON vs.vital_id = v.vital_id
+				LEFT JOIN users u ON vs.user_id = u.id
+        WHERE ep.rhie_status = 2 AND em.type IN ('encountervital','encounter_vital', 'encounterNCDsvital') AND em.date = '$date' AND em.client_id = $client_id;
 
         ";
 		$stmt = $this->conn->prepare($sql);
