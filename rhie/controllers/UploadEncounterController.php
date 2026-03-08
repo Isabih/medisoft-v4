@@ -117,8 +117,8 @@ class UploadEncounterController
       strtolower($observation['display']) === 'chief complaint' ||
       strtolower($observation['display']) === 'chief complaints'
     ) {
+      $payload['valueString'] = $observation['full_description'] ?: $observation['value_string'] ?: 'No complaint details';
 
-      $payload['valueString'] = $observation['value_string'];
     } else {
 
       $payload['valueQuantity'] = [
