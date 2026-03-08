@@ -65,7 +65,7 @@ class UploadEncounterController
     // Base Observation structure
     $payload = [
       "resourceType" => "Observation",
-      "id" => $observation['observation_encount_id'],
+      "id" => $observation['med_encount_id'],
       "status" => "final",
 
       "code" => [
@@ -73,7 +73,7 @@ class UploadEncounterController
           [
             "system"  => "http://loinc.org",
             "code"    => "33747-0",
-            "display" => $observation['display']
+            "display" => $observation['full_description']
           ]
         ]
       ],
@@ -122,8 +122,8 @@ class UploadEncounterController
     } else {
 
       $payload['valueQuantity'] = [
-        "value"  => $observation['value'],
-        "unit"   => $observation['unit'],
+        "value"  => $observation['result'] ?? null,
+        "unit"   => $observation['unit'] ?? '',
         "system" => "http://unitsofmeasure.org"
       ];
     }
