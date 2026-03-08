@@ -148,7 +148,7 @@ class EncounterModel
             v.vital_name AS full_description,
             vs.value  AS result,
             vs.created_at AS order_time,
-            u.fullname AS user,
+            u.fullname AS practitioner_name,
             'Vital-000' AS code
         FROM encounter_main em
         INNER JOIN encounter_patients ep 

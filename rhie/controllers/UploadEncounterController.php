@@ -123,7 +123,7 @@ class UploadEncounterController
 
       $payload['valueQuantity'] = [
         "value"  => $observation['result'] ?? null,
-        "unit"   => $observation['unit'] ?? '',
+        "unit"   => /*$observation['full_description'] ??*/ '',
         "system" => "http://unitsofmeasure.org"
       ];
     }
