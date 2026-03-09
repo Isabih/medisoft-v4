@@ -202,3 +202,187 @@ function getLocalDate() {
 function printIncomeDetails() {
   window.print();
 }
+/* ===== START OF ANALYSIS ===== */
+
+let patientsCache = [];
+let currentDate = "";
+let totalLoss = 0;
+
+$(document).ready(function () {
+  const today = new Date().toISOString().split("T")[0];
+
+  $("#analysisDate").val(today);
+
+  loadAnalysis(today);
+
+  $("#loadBtn").click(function () {
+    const date = $("#analysisDate").val();
+    loadAnalysis(date);
+  });
+
+  $("#searchInput").on("keyup", function () {
+    filterPatients($(this).val());
+  });
+});
+
+function loadAnalysis(date) {
+  currentDate = date;
+  totalLoss = 0;
+
+  $.ajax({
+    url: ANALYSIS_REPORT_URL,
+    type: "GET",
+    data: { d: date },
+    dataType: "json",
+
+    success: function (res) {
+      if (!res.ok) {
+        alert(res.message);
+        return;
+      }
+
+      patientsCache = res.data.patients || [];
+
+      renderPatients(patientsCache);
+    },
+
+    error: function () {
+      alert("Failed to load analysis data");
+    },
+  });
+}
+
+function renderPatients(patients) {
+  let html = "";
+
+  if (!patients.length) {
+    html = `
+        <tr>
+        <td colspan="7" class="text-center">
+        No patients found
+        </td>
+        </tr>`;
+  } else {
+    let index = 1;
+
+    patients.forEach((p) => {
+      const due = parseFloat(p.total_to_pay || 0);
+
+      totalLoss += due;
+
+      const canClear =
+        USER_ACC === "accountant" ||
+        USER_TITU === "titulaire" ||
+        USER_ADM === "admin";
+
+      html += `
+
+        <tr>
+
+        <td>${index++}</td>
+
+        <td>${p.patient_id}</td>
+
+        <td>${p.beneficiary}</td>
+
+        <td>${p.insurance ?? "-"}</td>
+
+        <td id="items-${p.patient_id}">
+        <span class="text-muted">Loading...</span>
+        </td>
+
+        <td class="text-end fw-bold">
+        ${formatMoney(due)}
+        </td>
+
+<td>
+${
+  canClear
+    ? `
+<form action="details.php" method="post" target="_blank">
+<input type="hidden" name="code" value="${p.patient_id}">
+<input type="hidden" name="date" value="${p.date}">
+<input type="hidden" name="loss" value="1">
+<button class="btn btn-info btn-sm">
+CLEAR
+</button>
+</form>
+`
+    : ""
+}
+</td>
+
+</tr>
+
+`;
+    });
+  }
+
+  $("#analysisTable").html(html);
+
+  $("#lossTotal").text(formatMoney(totalLoss));
+
+  patients.forEach((p) => {
+    loadPatientItems(p.patient_id);
+  });
+}
+
+function loadPatientItems(patientId) {
+  $.ajax({
+    url: ANALYSIS_REPORT_URL,
+    type: "GET",
+    data: {
+      d: currentDate,
+      patient_id: patientId,
+    },
+    dataType: "json",
+
+    success: function (res) {
+      if (!res.ok) return;
+
+      const rows = res.data.orders_resolved || [];
+      const due = parseFloat(res.data.total_to_pay || 0);
+
+      let itemsHtml = "";
+
+      if (rows.length === 0 || due === 0) {
+        itemsHtml = `
+<span class="text-success">
+<b>Insurance covered (no extra payment)</b>
+</span>`;
+      } else {
+        // ✅ NOW count loss correctly
+        totalLoss += due;
+        $("#lossTotal").text(formatMoney(totalLoss));
+
+        rows.forEach((r) => {
+          const label = r.label ?? r.item ?? "Unknown item";
+
+          itemsHtml += `
+<div>
+- ${label}
+(${r.quantity}x${r.unityp})
+=${formatMoney(r.total)}
+(<span class="text-primary">${(r.user_fullname || "").toUpperCase()}</span>)
+</div>`;
+        });
+      }
+
+      $("#items-" + patientId).html(itemsHtml);
+    },
+  });
+}
+
+function filterPatients(keyword) {
+  keyword = keyword.toLowerCase();
+
+  const filtered = patientsCache.filter((p) =>
+    (p.beneficiary || "").toLowerCase().includes(keyword),
+  );
+
+  renderPatients(filtered);
+}
+
+function formatMoney(amount) {
+  return new Intl.NumberFormat().format(amount) + " RWF";
+}

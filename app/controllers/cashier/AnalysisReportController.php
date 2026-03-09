@@ -71,17 +71,18 @@ final class AnalysisReportController
                 'label' => $line['act']
                     ?? $line['description']
                     ?? $line['name_consommable']
-                    ?? ($line['item'] ?? null),
+                    ?? ($line['item'] ?? $item),
                 'user_fullname' => $line['fullname'] ?? null,
                 'resolved_insured' => $line['insured'] ?? null,
             ];
         }
 
         // NEW: totals + lists you requested
+        // calculate total using the same logic used for the patient list
         $totalToPay = $this->model->fetchTotalToPay($patientId, $date);
+
         $itemsToPay = $this->model->fetchItemsToPay($patientId, $date);
         $insuredNotPaidItems = $this->model->fetchInsuredNotPaidItems($patientId, $date);
-
         return [
             'ok' => true,
             'message' => 'Success',
