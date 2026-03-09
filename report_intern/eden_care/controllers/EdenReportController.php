@@ -1,16 +1,16 @@
 <?php
-// controllers/EdenController.php
+// controllers/EdenReportController.php
 require_once __DIR__ . '/../config/Database.php';
-require_once __DIR__ . '/../models/EdenModel.php';
+require_once __DIR__ . '/../models/EdenReportModel.php';
 
-class VoucherController {
+class EdenReportController {
     public function getVoucherSummary() {
         $db = (new OnlineDatabase())->connect();
         if(!$db) return;
 
-        $report = new Report($db);
+        $report = new EdenReportModel($db);
         $period = $_GET['period'] ?? null;
-        $result = $report->EdenModel($period);
+        $result = $report->EdenReportModel($period);
 
         echo json_encode([
             "report_title" => "SUMMARY OF VOUCHERS FOR EDEN CARE",

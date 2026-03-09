@@ -1,5 +1,6 @@
 <?php
-class MediplanModel {
+// models/MediplanReportModel.php
+class MediplanReportModel {
     private $conn;
     private $table_orders = "orders";
     private $table_patients = "patients";

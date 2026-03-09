@@ -1,9 +1,8 @@
-
 <?php
-// Orders Report API Endpoint
-require_once '../controllers/MediplanController.php';
+//
+require_once '../controllers/MediplanReportController.php';
 
-$controller = new MediplanController();
+$controller = new MediplanReportController();
 
 // Handle different request types
 $request_method = $_SERVER['REQUEST_METHOD'] ?? 'GET'; // Default to GET for CLI testing

@@ -3,7 +3,7 @@
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");
 require_once __DIR__ . '/../../../link2.php';
-require_once __DIR__ . '/../models/EdenModel.php';
+require_once __DIR__ . '/../models/EdenReportModel.php';
 
 $db = (new Database())->connect();
 // if(!$db) {
@@ -13,8 +13,8 @@ $db = (new Database())->connect();
 // }
 
 try {
-    $report = new Report($db);
-    $result = $report->EdenModel($_GET['period'] ?? null);
+    $report = new EdenReportModel($db);
+    $result = $report->EdenReportModel($_GET['period'] ?? null);
 
     echo json_encode(array_merge([
         "title" => "SUMMARY OF VOUCHERS FOR EDEN CARE",

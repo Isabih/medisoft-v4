@@ -1,6 +1,6 @@
 <?php
-// models/EdenModel.php
-class Report {
+// models/EdenReportModel.php
+class EdenReportModel {
     private $conn;
     private $table_orders = "orders";
     private $table_patients = "patients";
@@ -9,7 +9,7 @@ class Report {
         $this->conn = $db;
     }
 
-    public function EdenModel($period) {
+    public function EdenReportModel($period) {
         $query = "SELECT 
             p.patient_id, p.beneficiary as beneficiary_names, p.nida as beneficiary_affiliation_number, 
             p.age as beneficiary_age, p.sex as beneficiary_sex, p.chef as phone_number,

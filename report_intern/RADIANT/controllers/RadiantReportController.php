@@ -4,11 +4,11 @@ header("Content-Type: application/json; charset=UTF-8");
 header("Access-Control-Allow-Methods: GET");
 header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
 
-include_once '../../../link2.php';
-include_once '../models/MediplanModel.php';
+include_once __DIR__ . '/../config/Database.php';
+include_once __DIR__ . '/../models/RadiantReportModel.php';
 
-class MediplanController {
-    public function fetchOrdersByPeriod() {
+class RadiantReportController {
+    public function fetchRadiantOrders() {
         $database = new Database();
         $db = $database->connect();
         
@@ -22,51 +22,41 @@ class MediplanController {
             return;
         }
         
-        $orderReport = new MediplanModel($db);
+        $radiantReport = new RadiantReport($db);
         
         // Get parameters
         $period = isset($_GET['period']) ? $_GET['period'] : null;
         $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 100;
 
         try {
-            $stmt = $orderReport->getOrdersByPeriod($period, $limit);
+            $stmt = $radiantReport->getRadiantOrders($period, $limit);
             $orders = array();
             
             while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
                 array_push($orders, $row);
             }
             
-            if(count($orders) > 0) {
-                http_response_code(200);
-                echo json_encode(array(
-                    "status" => "success",
-                    "period" => $period,
-                    "total_orders" => count($orders),
-                    "limit" => $limit,
-                    "timestamp" => date('Y-m-d H:i:s'),
-                    "data" => $orders
-                ));
-            } else {
-                http_response_code(404);
-                echo json_encode(array(
-                    "status" => "no_data",
-                    "message" => "No orders found for period: " . $period,
-                    "period" => $period,
-                    "timestamp" => date('Y-m-d H:i:s')
-                ));
-            }
+            http_response_code(200);
+            echo json_encode(array(
+                "status" => "success",
+                "insurance" => "RADIANT",
+                "period_filter" => $period ?? "all periods",
+                "total_orders" => count($orders),
+                "limit" => $limit,
+                "timestamp" => date('Y-m-d H:i:s'),
+                "data" => $orders
+            ));
         } catch(PDOException $e) {
             http_response_code(500);
             echo json_encode(array(
                 "status" => "error", 
                 "message" => "Database error: " . $e->getMessage(),
-                "period" => $period,
                 "timestamp" => date('Y-m-d H:i:s')
             ));
         }
     }
 
-    public function fetchOrdersByType() {
+    public function fetchRadiantOrdersByType() {
         $database = new Database();
         $db = $database->connect();
         
@@ -80,13 +70,11 @@ class MediplanController {
             return;
         }
         
-        $orderReport = new MediplanModel($db);
-        
+        $radiantReport = new RadiantReport($db);
         $period = isset($_GET['period']) ? $_GET['period'] : null;
-        $type = isset($_GET['type']) ? $_GET['type'] : null;
 
         try {
-            $stmt = $orderReport->getOrdersByType($period, $type);
+            $stmt = $radiantReport->getRadiantOrdersByType($period);
             $type_data = array();
             
             while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -96,8 +84,8 @@ class MediplanController {
             http_response_code(200);
             echo json_encode(array(
                 "status" => "success",
-                "period" => $period,
-                "type_filter" => $type ?? "all",
+                "insurance" => "RADIANT",
+                "period_filter" => $period ?? "all periods",
                 "total_types" => count($type_data),
                 "timestamp" => date('Y-m-d H:i:s'),
                 "data" => $type_data
@@ -112,7 +100,7 @@ class MediplanController {
         }
     }
 
-    public function fetchOrdersSummary() {
+    public function fetchRadiantOrdersSummary() {
         $database = new Database();
         $db = $database->connect();
         
@@ -126,18 +114,18 @@ class MediplanController {
             return;
         }
         
-        $orderReport = new MediplanModel($db);
+        $radiantReport = new RadiantReport($db);
         $period = isset($_GET['period']) ? $_GET['period'] : null;
 
         try {
-            $stmt = $orderReport->getOrdersSummary($period);
-            $summary = $stmt->fetch(PDO::FETCH_ASSOC);
+            $summary = $radiantReport->getRadiantOrdersSummary($period);
             
             if($summary) {
                 http_response_code(200);
                 echo json_encode(array(
                     "status" => "success",
-                    "period" => $period,
+                    "insurance" => "RADIANT",
+                    "period_filter" => $period ?? "all periods",
                     "timestamp" => date('Y-m-d H:i:s'),
                     "summary" => $summary
                 ));
@@ -145,7 +133,7 @@ class MediplanController {
                 http_response_code(404);
                 echo json_encode(array(
                     "status" => "no_data",
-                    "message" => "No summary data found for period: " . $period,
+                    "message" => "No RADIANT orders found",
                     "period" => $period,
                     "timestamp" => date('Y-m-d H:i:s')
                 ));
@@ -160,7 +148,7 @@ class MediplanController {
         }
     }
 
-    public function fetchOrdersByDateRange() {
+    public function fetchRadiantOrdersByDateRange() {
         $database = new Database();
         $db = $database->connect();
         
@@ -174,13 +162,13 @@ class MediplanController {
             return;
         }
         
-        $orderReport = new MediplanModel($db);
+        $radiantReport = new RadiantReport($db);
         
         $start_date = isset($_GET['start_date']) ? $_GET['start_date'] : date('Y-m-01');
         $end_date = isset($_GET['end_date']) ? $_GET['end_date'] : date('Y-m-t');
 
         try {
-            $stmt = $orderReport->getOrdersByDateRange($start_date, $end_date);
+            $stmt = $radiantReport->getRadiantOrdersByDateRange($start_date, $end_date);
             $date_data = array();
             
             while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -190,6 +178,7 @@ class MediplanController {
             http_response_code(200);
             echo json_encode(array(
                 "status" => "success",
+                "insurance" => "RADIANT",
                 "date_range" => array(
                     "start" => $start_date,
                     "end" => $end_date
@@ -208,7 +197,7 @@ class MediplanController {
         }
     }
 
-    public function searchOrders() {
+    public function fetchRadiantPatientOrders() {
         $database = new Database();
         $db = $database->connect();
         
@@ -222,39 +211,38 @@ class MediplanController {
             return;
         }
         
-        $orderReport = new MediplanModel($db);
+        $radiantReport = new RadiantReport($db);
         
-        $search_term = isset($_GET['q']) ? $_GET['q'] : '';
+        $patient_id = isset($_GET['patient_id']) ? (int)$_GET['patient_id'] : 0;
         $period = isset($_GET['period']) ? $_GET['period'] : null;
-        $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 50;
 
-        if (empty($search_term)) {
+        if ($patient_id <= 0) {
             http_response_code(400);
             echo json_encode(array(
                 "status" => "error",
-                "message" => "Search term (q) is required",
+                "message" => "Patient ID is required and must be a positive number",
                 "timestamp" => date('Y-m-d H:i:s')
             ));
             return;
         }
 
         try {
-            $stmt = $orderReport->searchOrders($search_term, $period, $limit);
-            $results = array();
+            $stmt = $radiantReport->getRadiantPatientOrders($patient_id, $period);
+            $orders = array();
             
             while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-                array_push($results, $row);
+                array_push($orders, $row);
             }
             
             http_response_code(200);
             echo json_encode(array(
                 "status" => "success",
-                "search_term" => $search_term,
-                "period_filter" => $period ?? "all",
-                "total_results" => count($results),
-                "limit" => $limit,
+                "insurance" => "RADIANT",
+                "patient_id" => $patient_id,
+                "period_filter" => $period ?? "all periods",
+                "total_orders" => count($orders),
                 "timestamp" => date('Y-m-d H:i:s'),
-                "data" => $results
+                "data" => $orders
             ));
         } catch(PDOException $e) {
             http_response_code(500);
