@@ -182,17 +182,37 @@ class Patient
     $insurance_id = $stmt->fetchColumn();
 
     if ($insurance == 'musa') {
-      
+
+      // MUSA uses category
       $stmt = $this->db->prepare(
-        "SELECT id FROM insurance_patients WHERE categorie = ? AND insu_id = ?"
+        "SELECT id 
+             FROM insurance_patients 
+             WHERE categorie = ? AND insu_id = ?"
       );
-    }else{
+
+      $stmt->execute([$percentage, $insurance_id]);
+    } elseif ($insurance == 'indigent') {
+
+      // INDIGENT always 0%
       $stmt = $this->db->prepare(
-        "SELECT id FROM insurance_patients WHERE percentage = ? AND insu_id = ?"
+        "SELECT id 
+             FROM insurance_patients 
+             WHERE percentage = 0 AND insu_id = ?"
       );
+
+      $stmt->execute([$insurance_id]);
+    } else {
+
+      // Other insurances use percentage
+      $stmt = $this->db->prepare(
+        "SELECT id 
+             FROM insurance_patients 
+             WHERE percentage = ? AND insu_id = ?"
+      );
+
+      $stmt->execute([$percentage, $insurance_id]);
     }
-    
-    $stmt->execute([$percentage, $insurance_id]);
+
     $insurance_patient_id = $stmt->fetchColumn();
 
     return $insurance_patient_id;

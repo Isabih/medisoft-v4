@@ -97,7 +97,7 @@ async function fetchOrders(code, date, insu, cat) {
       totalAmount = Number(result.total_global) || 0;
     }
 
-    const totalDue = totalNotInsured + tm;
+    const totalDue = tm + totalNotInsured + tmAmbulance;
     // alert(totalAmount);
     if (elements.total)
       elements.total.textContent = `${totalAmount.toFixed(0)} RWF`;
