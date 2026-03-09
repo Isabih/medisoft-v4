@@ -121,8 +121,6 @@ class UploadEncounterController
     return $payload;
   }
 
-
-
   private function buildMedicationRequest($m, $visitId)
   {
     return [
@@ -163,11 +161,14 @@ class UploadEncounterController
     );
     echo "▶ Observations: " . count($obs) . "\n";
     foreach ($obs as $o) {
-      echo "  - Observations display: " . $o['display'] . "  Description: " . $o['full_description'] . "\n";
       $resp = $this->send('Observation', $this->buildObservation($o, $visitId));
       if ($resp['success']) {
         $this->model->markObservationUploaded($o['med_encount_id']);
+        echo "  - Observations display: " . $o['display'] . "  Description: " . $o['full_description'] . "\n";
         echo "  ✓ Observation\n";
+      } else {
+        echo "  ❌ Observation upload failed\n";
+        echo "  Response: " . $resp['response'] . "\n";
       }
     }
   }
@@ -201,10 +202,7 @@ class UploadEncounterController
     curl_setopt_array($ch, [
       CURLOPT_RETURNTRANSFER => true,
       CURLOPT_POST => true,
-      CURLOPT_HTTPHEADER => [
-        'Content-Type: application/fhir+json',
-        'Accept: application/fhir+json'
-      ],
+      CURLOPT_HTTPHEADER => ['Content-Type: application/fhir+json','Accept: application/fhir+json'],
       CURLOPT_USERPWD => "{$this->hie_username}:{$this->hie_password}",
       CURLOPT_SSL_VERIFYPEER => false,
       CURLOPT_SSL_VERIFYHOST => false,
@@ -215,6 +213,30 @@ class UploadEncounterController
     curl_close($ch);
 
     return ['success' => in_array($code, [200, 201]), 'response' => $res];
+  }
+
+  private function sendToRHIE($resourceType, $payload)
+  {
+    $url = "{$this->hie_url}/shr/$resourceType";
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+      CURLOPT_RETURNTRANSFER => true,
+      CURLOPT_POST => true,
+      CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json'],
+      CURLOPT_SSL_VERIFYHOST => false,
+      CURLOPT_SSL_VERIFYPEER => false,
+      CURLOPT_USERPWD => "{$this->hie_username}:{$this->hie_password}",
+      CURLOPT_POSTFIELDS => json_encode($payload)
+    ]);
+    $response = curl_exec($ch);
+    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    return [
+      'success' => $code == 201,
+      'response' => $response,
+      'status' => $code
+    ];
   }
 
   private function extractId($response)
