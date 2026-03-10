@@ -65,7 +65,7 @@ class UploadEncounterController
 
     $payload = [
       "resourceType" => "Observation",
-      "id" => $observation['med_encount_id'],
+      "id" => $observation['main_encount_id'],
       "status" => "final",
 
       "code" => [
@@ -89,7 +89,7 @@ class UploadEncounterController
       ],
 
       "encounter" => [
-        "reference" => "Encounter/" . $visitId
+        "reference" => "Encounter/" . $observation['med_encount_id']
       ],
 
       "performer" => [[
@@ -161,7 +161,7 @@ class UploadEncounterController
     );
     echo "▶ Observations: " . count($obs) . "\n";
     foreach ($obs as $o) {
-      $resp = $this->send('Observation', $this->buildObservation($o, $visitId));
+      $resp = $this->send('Observation','vital-signs', $this->buildObservation($o, $visitId));
       if ($resp['success']) {
         $this->model->markObservationUploaded($o['med_encount_id']);
         echo "  - Observations display: " . $o['display'] . "  Description: " . $o['full_description'] . "\n";
@@ -177,13 +177,13 @@ class UploadEncounterController
   {
     foreach ($this->model->getMedicationData($client_id, $date) as $m) {
 
-      $req = $this->send('MedicationRequest', $this->buildMedicationRequest($m, $visitId));
+      $req = $this->send('MedicationRequest','', $this->buildMedicationRequest($m, $visitId));
       if (!$req['success']) continue;
 
       $reqId = $this->extractId($req['response']);
 
       $adm = $this->send(
-        'MedicationAdministration',
+        'MedicationAdministration','',
         $this->buildMedicationAdministration($m, $visitId, $reqId)
       );
 
@@ -196,9 +196,9 @@ class UploadEncounterController
 
   /* ================= HTTP ================= */
 
-  private function send($resource, $payload)
+  private function send($resource, $type, $payload)
   {
-    $ch = curl_init("{$this->hie_url}/shr/$resource");
+    $ch = curl_init("{$this->hie_url}/shr/$resource/" . $type ?? '');
     curl_setopt_array($ch, [
       CURLOPT_RETURNTRANSFER => true,
       CURLOPT_POST => true,
@@ -213,30 +213,6 @@ class UploadEncounterController
     curl_close($ch);
 
     return ['success' => in_array($code, [200, 201]), 'response' => $res];
-  }
-
-  private function sendToRHIE($resourceType, $payload)
-  {
-    $url = "{$this->hie_url}/shr/$resourceType";
-    $ch = curl_init($url);
-    curl_setopt_array($ch, [
-      CURLOPT_RETURNTRANSFER => true,
-      CURLOPT_POST => true,
-      CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json'],
-      CURLOPT_SSL_VERIFYHOST => false,
-      CURLOPT_SSL_VERIFYPEER => false,
-      CURLOPT_USERPWD => "{$this->hie_username}:{$this->hie_password}",
-      CURLOPT_POSTFIELDS => json_encode($payload)
-    ]);
-    $response = curl_exec($ch);
-    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-
-    return [
-      'success' => $code == 201,
-      'response' => $response,
-      'status' => $code
-    ];
   }
 
   private function extractId($response)
