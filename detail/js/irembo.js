@@ -157,7 +157,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (result.irembo && result.irembo.invoiceNumber) {
       IremboPay.initiate({
-        publicKey: "pk_live_8bd33fbdba6e4002a7bfc55cc258d85b",
+        publicKey: "add_your_live_public_key_here", // Replace with your live public key
         invoiceNumber: result.irembo.invoiceNumber,
         locale: IremboPay.locale.EN,
         callback: function (err, data) {

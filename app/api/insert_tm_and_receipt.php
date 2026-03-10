@@ -37,7 +37,7 @@ function json_response(array $data, int $status = 200): void
 /** Verify Irembo webhook signature using LIVE secret. Header: "t=<ms>,s=<hex_hmac>" */
 function verifyIremboHardcoded(string $rawBody, string $header, int $toleranceSec = 300): bool
 {
-  $secret = envv('IREMBO_SECRET', 'sk_live_65dd30fbc6bf4935aa5bd4cd57bac28d');
+  $secret = envv('IREMBO_SECRET', 'add_your_live_secret_key_here');
   if ($secret === '' || $header === '') return false;
 
   $t = $s = null;
@@ -125,8 +125,8 @@ class Complete
     $API_BASE      = envv('IREMBO_API_BASE',      'https://api.irembopay.com/payments');
     $CHECKOUT_BASE = envv('IREMBO_CHECKOUT_BASE', 'https://checkout.irembopay.com');
 
-    $secret   = envv('IREMBO_SECRET', 'sk_live_65dd30fbc6bf4935aa5bd4cd57bac28d');
-    $pai      = envv('IREMBO_PAI',    'KINYINYAHC_RWF');
+    $secret   = envv('IREMBO_SECRET', 'add_your_live_secret_key_here');
+    $pai      = envv('IREMBO_PAI',    'add_your_payment_account_identifier_here');
 
     // 👇 NEW: allow overriding the callback via env; default to the URL you tested
     $callback = envv(
