@@ -367,3 +367,371 @@ function highlightText(text, keyword) {
 function formatMoney(amount) {
   return new Intl.NumberFormat().format(amount) + " RWF";
 }
+/* ===== END OF ANALYSIS ===== */
+/* ===== START OF INVOICE FINDER ===== */
+let currentPage = 1;
+
+/* ===============================
+   LOAD RECEIPTS BY DATE
+================================*/
+function loadReceipts(page = 1) {
+  currentPage = page;
+
+  const date = document.getElementById("receiptDate").value;
+
+  fetch(`${INVOICE_FINDER_URL}?action=list&date=${date}&page=${page}`)
+    .then((res) => res.json())
+    .then((data) => {
+      const tbody = document.getElementById("receiptsBody");
+      tbody.innerHTML = "";
+
+      if (!data.data || data.data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center">No receipts found</td></tr>`;
+        return;
+      }
+
+      data.data.forEach((r, index) => {
+        tbody.innerHTML += `
+        <tr>
+            <td>${(page - 1) * data.limit + index + 1}</td>
+            <td>${r.names ?? ""}</td>
+            <td>${r.patient_id ?? ""}</td>
+            <td>${r.receipt_id ?? ""}</td>
+            <td>${r.insurance ?? ""}</td>
+            <td>${r.items ?? ""}</td>
+            <td>${r.total ?? ""}</td>
+            <td>${r.receipt_date ?? ""}</td>
+            <td>${r.user_id ?? ""}</td>
+        </tr>`;
+      });
+
+      renderPagination(data.total, data.limit, page);
+    })
+    .catch((err) => {
+      console.error("Error loading receipts:", err);
+    });
+}
+
+/* ===============================
+   FIND RECEIPT BY NUMBER
+================================*/
+function findReceipt() {
+  const receipt = document.getElementById("receiptSearch").value.trim();
+  if (!receipt) return;
+
+  fetch(`${INVOICE_FINDER_URL}?action=find&receipt=${receipt}`)
+    .then((res) => res.json())
+    .then((data) => {
+      const tbody = document.getElementById("receiptSearchResult");
+      const headerDiv = document.getElementById("receiptHeader");
+      const actionsDiv = document.getElementById("receiptActions");
+
+      tbody.innerHTML = "";
+      actionsDiv.innerHTML = "";
+
+      if (!data || data.error) {
+        headerDiv.innerHTML = "";
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center">Receipt not found</td></tr>`;
+        return;
+      }
+
+      const header = data.header;
+      const rows = data.items.rows;
+
+      headerDiv.innerHTML = `
+        Name: ${header.beneficiary ?? ""} |
+        Client: ${header.patient_id ?? ""} |
+        Date: ${header.receipt_date ?? ""} |
+        Receipt#: ${header.receipt_id ?? ""}
+      `;
+
+      let i = 1;
+      let total = 0;
+
+      rows.forEach((r) => {
+        if (!r.desc) return;
+
+        const line = r.qty * r.unit;
+
+        tbody.innerHTML += `
+          <tr>
+            <td>${i++}</td>
+            <td>${r.desc}</td>
+            <td>${r.qty}</td>
+            <td>${r.unit}</td>
+            <td>${line}</td>
+          </tr>
+        `;
+
+        total += line;
+      });
+
+      tbody.innerHTML += `
+        <tr class="table-light">
+          <td colspan="4"><strong>Total</strong></td>
+          <td><strong>${total}</strong></td>
+        </tr>
+      `;
+
+      actionsDiv.innerHTML = `
+        <button class="btn btn-primary btn-sm me-2"
+          onclick="printReceipt(${header.receipt_id},'${header.patient_id}','${header.beneficiary}')">
+          Print
+        </button>
+
+        <button class="btn btn-warning btn-sm me-2"
+          onclick="showDebtForm(${header.receipt_id},${header.patient_id},${total})">
+          Register Debt
+        </button>
+
+        <button class="btn btn-danger btn-sm"
+          onclick="showCancelForm(${header.receipt_id},${total})">
+          Cancel
+        </button>
+      `;
+    })
+    .catch((err) => {
+      console.error("Error finding receipt:", err);
+    });
+  const form = document.getElementById("debtForm");
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault(); // stop page reload
+
+    const formData = new FormData(form);
+
+    fetch(`${INVOICE_FINDER_URL}?action=registerDebt`, {
+      method: "POST",
+      body: formData,
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success) {
+          alert(data.message);
+          document.getElementById("receiptForms").innerHTML = "";
+          findReceipt(); // reload receipt view
+        } else {
+          alert(data.message || "Error saving debt");
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+      });
+  });
+}
+function printReceipt(receipt, client_id, cname) {
+  const url = `receipt_copy.php?receipt=${receipt}&client_id=${client_id}&cname=${encodeURIComponent(cname)}`;
+
+  window.open(url, "receiptPrint", "width=800,height=700,scrollbars=yes");
+}
+
+function showDebtForm(receipt, client, total) {
+  fetch(`${INVOICE_FINDER_URL}?action=getClientInfo&client_id=${client}`)
+    .then((r) => r.json())
+    .then((data) => {
+      const container = document.getElementById("receiptForms");
+
+      container.innerHTML = `
+<form id="debtForm">
+
+<table class="table table-borderless">
+
+<tr>
+<td>No.ID</td>
+<td>
+  <input type="text" name="nid" value="${data.nida ?? ""}" class="form-control" readonly>
+  <input type="hidden" name="receipt" value="${receipt}">
+  <input type="hidden" name="client_id" value="${client}">
+</td>
+</tr>
+
+<tr>
+<td>Tel</td>
+<td>
+  <input type="text" name="tel" value="${data.tel ?? ""}" class="form-control" readonly>
+</td>
+</tr>
+
+<tr>
+<td>District</td>
+<td>
+  <input type="text" name="district" value="${data.district ?? ""}" class="form-control" readonly>
+</td>
+</tr>
+
+<tr>
+<td>Secteur</td>
+<td>
+  <input type="text" name="sec" value="${data.sector ?? ""}" class="form-control" readonly>
+</td>
+</tr>
+
+<tr>
+<td>Cellule</td>
+<td>
+  <input type="text" name="cell" value="${data.cell ?? ""}" class="form-control" readonly>
+</td>
+</tr>
+
+<tr>
+<td>Village</td>
+<td>
+  <input type="text" name="village" value="${data.village ?? ""}" class="form-control" readonly>
+</td>
+</tr>
+
+<tr>
+<td>Montant total à payer</td>
+<td>
+  <input type="text" name="amount" id="amount" value="${total}" class="form-control" readonly>
+</td>
+</tr>
+
+<tr>
+<td>Montant disponible</td>
+<td>
+  <input type="number" name="dispo" id="dispo" required class="form-control">
+  <div id="dispo-error" style="color:red;display:none;font-size:13px;">
+    Montant disponible ne peut pas être supérieur au montant total.
+  </div>
+</td>
+</tr>
+
+<tr>
+<td>Date</td>
+<td>
+  <input type="date" name="date" value="${new Date().toISOString().slice(0, 10)}" class="form-control">
+</td>
+</tr>
+
+<tr>
+<td>Date de payement</td>
+<td>
+  <input type="date" name="pdate" value="${new Date().toISOString().slice(0, 10)}" class="form-control">
+</td>
+</tr>
+
+<tr>
+<td></td>
+<td>
+  <button type="submit" class="btn btn-primary">Enregistrer</button>
+</td>
+</tr>
+
+</table>
+
+</form>
+`;
+
+      /* Attach submit handler */
+
+      const form = document.getElementById("debtForm");
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault(); // stop page reload
+
+        const totalAmount = parseFloat(document.getElementById("amount").value);
+        const dispoAmount = parseFloat(document.getElementById("dispo").value);
+
+        if (dispoAmount > totalAmount) {
+          document.getElementById("dispo-error").style.display = "block";
+          return;
+        }
+
+        const formData = new FormData(form);
+
+        fetch(`${INVOICE_FINDER_URL}?action=registerDebt`, {
+          method: "POST",
+          body: formData,
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.success) {
+              alert(data.message || "Debt registered successfully");
+
+              document.getElementById("receiptForms").innerHTML = "";
+
+              findReceipt(); // reload receipt
+            } else {
+              alert(data.message || "Error saving debt");
+            }
+          })
+          .catch((err) => {
+            console.error("Debt save error:", err);
+          });
+      });
+    });
+}
+function showCancelForm(receipt, total) {
+  const container = document.getElementById("receiptForms");
+
+  container.innerHTML = `
+ <form id="cancelForm">
+
+ <strong>REASON TO CANCEL (#${receipt}, Amount: ${total})</strong>
+ <hr>
+
+ <textarea name="why" class="form-control mb-2" required></textarea>
+
+ <button class="btn btn-danger">Cancel Receipt</button>
+
+ </form>
+
+ `;
+  const form = document.getElementById("cancelForm");
+
+  if (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      cancelReceipt();
+    });
+  }
+
+  document.getElementById("cancelForm").onsubmit = function (e) {
+    e.preventDefault();
+
+    const why = this.why.value;
+
+    fetch(`${INVOICE_FINDER_URL}?action=cancel`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ receipt, why }),
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        alert(d.message || "Receipt canceled");
+        findReceipt();
+      });
+  };
+}
+
+/* ===============================
+   PAGINATION
+================================*/
+function renderPagination(total, limit, page) {
+  const container = document.getElementById("pagination");
+  if (!container) return;
+
+  const pages = Math.ceil(total / limit);
+  container.innerHTML = "";
+
+  if (pages <= 1) return;
+
+  for (let i = 1; i <= pages; i++) {
+    container.innerHTML += `
+      <button class="btn btn-sm ${
+        i === page ? "btn-primary" : "btn-outline-primary"
+      } me-1"
+      onclick="loadReceipts(${i})">
+      ${i}
+      </button>
+    `;
+  }
+}
+
+/* ===============================
+   AUTO LOAD TODAY RECEIPTS
+================================*/
+document.addEventListener("DOMContentLoaded", () => {
+  loadReceipts();
+});

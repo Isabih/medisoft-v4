@@ -197,7 +197,7 @@
         'global': 'journal/paid_item_report.php',
         'details': 'analysis.php',
         'collection_tools': 'new-cashier.php',
-        'finder': 'cashedx.php',
+        'finder': 'journal/invoice_finder.php',
         'souches': 'mustpayx.php',
         'analysis': 'journal/analysis_report.php',
         'debts': 'debt2x.php',
