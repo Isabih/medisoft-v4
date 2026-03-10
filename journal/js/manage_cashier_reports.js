@@ -205,29 +205,27 @@ function printIncomeDetails() {
 /* ===== START OF ANALYSIS ===== */
 
 let patientsCache = [];
-let currentDate = "";
 let totalLoss = 0;
+let currentKeyword = "";
 
 $(document).ready(function () {
   const today = new Date().toISOString().split("T")[0];
-
   $("#analysisDate").val(today);
 
   loadAnalysis(today);
 
   $("#loadBtn").click(function () {
-    const date = $("#analysisDate").val();
-    loadAnalysis(date);
+    loadAnalysis($("#analysisDate").val());
   });
 
   $("#searchInput").on("keyup", function () {
-    filterPatients($(this).val());
+    currentKeyword = $(this).val().toLowerCase();
+    filterPatients(currentKeyword);
   });
 });
 
 function loadAnalysis(date) {
-  currentDate = date;
-  totalLoss = 0;
+  $("#analysisDateLabel").text(date);
 
   $.ajax({
     url: ANALYSIS_REPORT_URL,
@@ -245,55 +243,79 @@ function loadAnalysis(date) {
 
       renderPatients(patientsCache);
     },
-
-    error: function () {
-      alert("Failed to load analysis data");
-    },
   });
 }
 
 function renderPatients(patients) {
   let html = "";
+  totalLoss = 0;
 
   if (!patients.length) {
     html = `
-        <tr>
-        <td colspan="7" class="text-center">
-        No patients found
-        </td>
-        </tr>`;
+    <tr>
+    <td colspan="8" class="text-center">
+    No patients found
+    </td>
+    </tr>`;
   } else {
     let index = 1;
 
     patients.forEach((p) => {
       const due = parseFloat(p.total_to_pay || 0);
 
-      totalLoss += due;
+      if (due > 0) totalLoss += due;
 
       const canClear =
         USER_ACC === "accountant" ||
         USER_TITU === "titulaire" ||
         USER_ADM === "admin";
 
+      const beneficiary = highlightText(p.beneficiary, currentKeyword);
+      const patientId = highlightText(String(p.patient_id), currentKeyword);
+
+      let itemsHtml = "";
+      let usersSet = new Set();
+
+      if (p.message) {
+        itemsHtml = `
+  <span class="bg-success">
+  ${p.message}
+  </span>`;
+      } else {
+        p.items.forEach((line) => {
+          // extract user from "(MEDISOFT ADMIN)"
+          const userMatch = line.match(/\(([^)]+)\)$/);
+          const user = userMatch ? userMatch[1] : "";
+
+          if (user) usersSet.add(user);
+
+          // remove user from item text
+          let itemText = line.replace(/\s*\([^)]+\)$/, "");
+
+          itemsHtml += `<div>${itemText}</div>`;
+        });
+      }
+
+      const userHtml = [...usersSet].map((u) => `<div>${u}</div>`).join("");
+
       html += `
+<tr>
 
-        <tr>
+<td>${index++}</td>
 
-        <td>${index++}</td>
+<td>${patientId}</td>
 
-        <td>${p.patient_id}</td>
+<td>${beneficiary}</td>
 
-        <td>${p.beneficiary}</td>
+<td>${p.insurance ?? "-"}</td>
 
-        <td>${p.insurance ?? "-"}</td>
+<td>${itemsHtml}</td>
 
-        <td id="items-${p.patient_id}">
-        <span class="text-muted">Loading...</span>
-        </td>
+<td>${userHtml}</td>
 
-        <td class="text-end fw-bold">
-        ${formatMoney(due)}
-        </td>
+<td class="text-end fw-bold">
+${formatMoney(due)}
+</td>
 
 <td>
 ${
@@ -313,7 +335,6 @@ CLEAR
 </td>
 
 </tr>
-
 `;
     });
   }
@@ -321,66 +342,26 @@ CLEAR
   $("#analysisTable").html(html);
 
   $("#lossTotal").text(formatMoney(totalLoss));
-
-  patients.forEach((p) => {
-    loadPatientItems(p.patient_id);
-  });
-}
-
-function loadPatientItems(patientId) {
-  $.ajax({
-    url: ANALYSIS_REPORT_URL,
-    type: "GET",
-    data: {
-      d: currentDate,
-      patient_id: patientId,
-    },
-    dataType: "json",
-
-    success: function (res) {
-      if (!res.ok) return;
-
-      const rows = res.data.orders_resolved || [];
-      const due = parseFloat(res.data.total_to_pay || 0);
-
-      let itemsHtml = "";
-
-      if (rows.length === 0 || due === 0) {
-        itemsHtml = `
-<span class="text-success">
-<b>Insurance covered (no extra payment)</b>
-</span>`;
-      } else {
-        // ✅ NOW count loss correctly
-        totalLoss += due;
-        $("#lossTotal").text(formatMoney(totalLoss));
-
-        rows.forEach((r) => {
-          const label = r.label ?? r.item ?? "Unknown item";
-
-          itemsHtml += `
-<div>
-- ${label}
-(${r.quantity}x${r.unityp})
-=${formatMoney(r.total)}
-(<span class="text-primary">${(r.user_fullname || "").toUpperCase()}</span>)
-</div>`;
-        });
-      }
-
-      $("#items-" + patientId).html(itemsHtml);
-    },
-  });
+  console.log(USER_ACC, USER_TITU, USER_ADM);
 }
 
 function filterPatients(keyword) {
-  keyword = keyword.toLowerCase();
+  const filtered = patientsCache.filter((p) => {
+    const name = (p.beneficiary || "").toLowerCase();
+    const code = String(p.patient_id || "");
 
-  const filtered = patientsCache.filter((p) =>
-    (p.beneficiary || "").toLowerCase().includes(keyword),
-  );
+    return name.includes(keyword) || code.includes(keyword);
+  });
 
   renderPatients(filtered);
+}
+
+function highlightText(text, keyword) {
+  if (!keyword) return text;
+
+  const regex = new RegExp(`(${keyword})`, "gi");
+
+  return text.replace(regex, `<span class="bg-warning">$1</span>`);
 }
 
 function formatMoney(amount) {

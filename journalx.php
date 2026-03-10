@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 
@@ -79,7 +78,7 @@
 
     .nav-link-re.active {
       /* background: linear-gradient(135deg, #FF6B6B, #4ECDC4); */
-      
+
       background: linear-gradient(180deg, #0d6aa8 0%, #5fccdf 100%);
       color: white;
       box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
@@ -120,72 +119,72 @@
 
   <div class="modern-reports-container">
     <!-- <div class="container-fluid"> -->
-      <div class="reports-header text-center">
+    <div class="reports-header text-center">
       <?php
-        require __DIR__ . "/php/header.php";
+      require __DIR__ . "/php/header.php";
       createHeaderCashier('home', 'Reports Dashboard', 'Comprehensive reporting and analytics');
 
       ?>
-      </div>
+    </div>
 
-      <div class="row">
-        <div class="col-lg-2">
-          <div class="sidebar-nav">
-            <h5 class="mb-3" style="color: #2d3748;">Report Categories</h5>
-            <nav class="nav flex-column">
-              <!-- dashboard -->
-              <a class="nav-link-re active" href="#" data-target="global">
-                <i class="fas fa-chart-pie nav-icon"></i>
-                Dashboard
-              </a>
-              <!-- detailed item -->
-              <a class="nav-link-re" href="#" data-target="details">
-                <i class="fas fa-fax nav-icon"></i>
-                Items Details Report
-              </a>
-              <!-- DATA COLLECTION TOOLs -->
-              <a class="nav-link-re" href="#" data-target="collection_tools">
-                <i class="fas fa-book nav-icon"></i>
-                Data Collection Tools
-              </a>
-              <a class="nav-link-re" href="#" data-target="finder">
-                <i class="fas fa-file nav-icon"></i>
-                Invoice finder
-              </a>
-              <a class="nav-link-re" href="#" data-target="souches">
-                <i class="fas fa-donate nav-icon"></i>
-                Souches
-              </a>
-              <a class="nav-link-re" href="#" data-target="analysis">
-                <i class="fas fa-chart-line nav-icon"></i>
-                Analysis
-              </a>
-              <a class="nav-link-re" href="#" data-target="debts">
-                <i class="fas fa-bookmark nav-icon"></i>
-                Debts
-              </a>
-              <a class="nav-link-re" href="#" data-target="users">
-                <i class="fas fa-users nav-icon"></i>
-                Users
-              </a>
-              <a class="nav-link-re" href="#" data-target="deleted">
-                <i class="fas fa-eraser nav-icon"></i>
-                Deleted
-              </a>
-              <a class="nav-link-re" href="#" data-target="received">
-                <i class="fas fa-newspaper nav-icon"></i>
-                Received Clients
-              </a>
-            </nav>
-          </div>
-        </div>
-
-        <div class="col-lg-10">
-          <div class="content-panel border border-secondary">
-            <iframe id="content-frame" class="content-iframe" src="globalx.php"></iframe>
-          </div>
+    <div class="row">
+      <div class="col-lg-2">
+        <div class="sidebar-nav">
+          <h5 class="mb-3" style="color: #2d3748;">Report Categories</h5>
+          <nav class="nav flex-column">
+            <!-- dashboard -->
+            <a class="nav-link-re active" href="#" data-target="global">
+              <i class="fas fa-chart-pie nav-icon"></i>
+              Dashboard
+            </a>
+            <!-- detailed item -->
+            <a class="nav-link-re" href="#" data-target="details">
+              <i class="fas fa-fax nav-icon"></i>
+              Items Details Report
+            </a>
+            <!-- DATA COLLECTION TOOLs -->
+            <a class="nav-link-re" href="#" data-target="collection_tools">
+              <i class="fas fa-book nav-icon"></i>
+              Data Collection Tools
+            </a>
+            <a class="nav-link-re" href="#" data-target="finder">
+              <i class="fas fa-file nav-icon"></i>
+              Invoice finder
+            </a>
+            <a class="nav-link-re" href="#" data-target="souches">
+              <i class="fas fa-donate nav-icon"></i>
+              Souches
+            </a>
+            <a class="nav-link-re" href="#" data-target="analysis">
+              <i class="fas fa-chart-line nav-icon"></i>
+              Analysis
+            </a>
+            <a class="nav-link-re" href="#" data-target="debts">
+              <i class="fas fa-bookmark nav-icon"></i>
+              Debts
+            </a>
+            <a class="nav-link-re" href="#" data-target="users">
+              <i class="fas fa-users nav-icon"></i>
+              Users
+            </a>
+            <a class="nav-link-re" href="#" data-target="deleted">
+              <i class="fas fa-eraser nav-icon"></i>
+              Deleted
+            </a>
+            <a class="nav-link-re" href="#" data-target="received">
+              <i class="fas fa-newspaper nav-icon"></i>
+              Received Clients
+            </a>
+          </nav>
         </div>
       </div>
+
+      <div class="col-lg-10">
+        <div class="content-panel border border-secondary">
+          <iframe id="content-frame" class="content-iframe" src="journal/paid_item_report.php"></iframe>
+        </div>
+      </div>
+    </div>
     <!-- </div> -->
   </div>
 
@@ -195,12 +194,12 @@
       const contentFrame = document.getElementById('content-frame');
 
       const reportUrls = {
-        'global': 'globalx.php',
+        'global': 'journal/paid_item_report.php',
         'details': 'analysis.php',
         'collection_tools': 'new-cashier.php',
         'finder': 'cashedx.php',
         'souches': 'mustpayx.php',
-        'analysis': 'analysis1x.php',
+        'analysis': 'journal/analysis_report.php',
         'debts': 'debt2x.php',
         'users': 'usersx.php',
         'deleted': 'deletedx.php',
