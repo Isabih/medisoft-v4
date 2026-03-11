@@ -200,7 +200,7 @@
         'finder': 'journal/invoice_finder.php',
         'souches': 'mustpayx.php',
         'analysis': 'journal/analysis_report.php',
-        'debts': 'debt2x.php',
+        'debts': 'journal/debts.php',
         'users': 'usersx.php',
         'deleted': 'deletedx.php',
         'received': 'reclientx.php'

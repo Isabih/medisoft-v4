@@ -86,4 +86,23 @@ class ReceiptController
             ];
         }
     }
+    // method for fetching patients with debts for the "Received Clients" report
+    public function getPatientsWithDebts()
+    {
+        $data = $this->model->getPatientsWithDebts();
+
+        return [
+            "success" => true,
+            "data" => $data
+        ];
+    }
+    // method for paying a debt from the "Received Clients" report
+    public function payDebt($data)
+    {
+        session_start();
+
+        $user = $_SESSION['name'] ?? 'system';
+
+        return $this->model->payDebt($data, $user);
+    }
 }

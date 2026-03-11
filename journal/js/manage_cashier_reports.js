@@ -728,7 +728,153 @@ function renderPagination(total, limit, page) {
     `;
   }
 }
+/* ===============================
+   END OF INVOICE FINDER
+================================*/
+/* ===============================
+   DEBT PATIENTS ANALYSIS
+================================*/
+function loadDebts() {
+  const tbody = document.getElementById("debtsBody");
 
+  if (!tbody) {
+    console.error("debtsBody element not found");
+    return;
+  }
+
+  fetch(`${DEBTS_API_URL}?action=list`)
+    .then((res) => res.json())
+    .then((data) => {
+      console.log("Debts API:", data);
+
+      tbody.innerHTML = "";
+
+      if (!data.success || !data.data || !data.data.length) {
+        tbody.innerHTML = `
+        <tr>
+          <td colspan="15" class="text-center">No debts found</td>
+        </tr>
+        `;
+        return;
+      }
+
+      data.data.forEach((row, index) => {
+        const cname = (row.beneficiary || "").replace(/'/g, "\\'");
+
+        tbody.innerHTML += `
+<tr>
+
+<td>${index + 1}</td>
+<td>${row.client_id}</td>
+<td>${row.beneficiary}</td>
+<td>${row.nid ?? ""}</td>
+<td>${row.tel ?? ""}</td>
+<td>${row.district ?? ""}</td>
+<td>${row.sector ?? ""}</td>
+<td>${row.cell ?? ""}</td>
+<td>${row.village ?? ""}</td>
+
+<td>${Number(row.total).toLocaleString()}</td>
+<td>${Number(row.paid).toLocaleString()}</td>
+
+<td style="background:black;color:white;text-align:right;padding-right:10px;font-weight:bold">
+${Number(row.reste).toLocaleString()}
+</td>
+
+<td>${row.pdate ?? ""}</td>
+
+<td>
+<input
+type="number"
+class="form-control form-control-sm"
+id="pay_${row.dette_id}"
+placeholder="amount"
+max="${row.reste}"
+min="1"
+/>
+</td>
+
+<td>
+<button 
+class="btn btn-success btn-sm"
+onclick="payDebt(${row.dette_id},${row.client_id},${row.receipt_id},'${cname}',${row.reste},${row.paid})">
+Pay
+</button>
+</td>
+
+</tr>
+`;
+      });
+    })
+    .catch((err) => {
+      console.error("Error loading debts:", err);
+    });
+}
+
+function payDebt(dette_id, client_id, receipt_id, cname, reste, paid) {
+  const input = document.getElementById(`pay_${dette_id}`);
+
+  if (!input) {
+    console.error("Payment input not found");
+    return;
+  }
+
+  const pay = parseFloat(input.value || 0);
+
+  if (!pay || pay <= 0) {
+    alert("Enter a valid payment amount");
+    input.focus();
+    return;
+  }
+
+  if (pay > reste) {
+    alert("Payment cannot exceed remaining debt");
+    input.focus();
+    return;
+  }
+
+  if (!confirm(`Confirm payment of ${pay} RWF for ${cname}?`)) {
+    return;
+  }
+
+  fetch(`${DEBTS_API_URL}?action=pay`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      dette_id: dette_id,
+      client_id: client_id,
+      cname: cname,
+      reste: reste,
+      paid: paid,
+      pay: pay,
+    }),
+  })
+    .then((res) => res.json())
+    .then((data) => {
+      if (!data.success) {
+        alert(data.message || "Payment failed");
+        return;
+      }
+
+      alert("Payment registered successfully");
+
+      // reload table
+      loadDebts();
+    })
+    .catch((err) => {
+      console.error("Payment error:", err);
+      alert("Error processing payment");
+    });
+}
+
+// auto load debts when page opens
+document.addEventListener("DOMContentLoaded", function () {
+  if (typeof loadDebts === "function") {
+    loadDebts();
+  }
+});
 /* ===============================
    AUTO LOAD TODAY RECEIPTS
 ================================*/

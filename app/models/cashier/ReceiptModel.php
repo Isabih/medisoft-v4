@@ -588,4 +588,107 @@ class ReceiptModel
             throw $e;
         }
     }
+    // dettes functions
+    public function getPatientsWithDebts()
+    {
+        $stmt = $this->db->prepare("
+        SELECT d.dette_id, d.receipt_id, d.client_id, d.nid, d.tel, d.district, d.sector, d.cell, d.village, d.total, d.paid, d.reste,
+            d.pdate, d.date, p.beneficiary 
+
+        FROM dettes2 d
+        JOIN patients p ON p.patient_id = d.client_id
+
+        WHERE d.reste > 0
+        ORDER BY d.date DESC
+    ");
+
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+    // method to pay debt
+    public function payDebt($data, $user)
+    {
+        $dette_id   = (int)$data['dette_id'];
+        $reste      = (float)$data['reste'];
+        $paid       = (float)$data['paid'];
+        $receipt_id = (int)$data['receipt_id'];
+        $client_id  = (int)$data['client_id'];
+        $pay_amount = (float)$data['pay'];
+
+        $date   = date('Y-m-d');
+        $period = date('Y-m');
+
+        $new_reste = $reste - $pay_amount;
+        $new_paid  = $paid + $pay_amount;
+
+        try {
+
+            $this->db->beginTransaction();
+
+            /* 1️⃣ Update dettes2 */
+
+            $stmt = $this->db->prepare("
+            UPDATE dettes2
+            SET reste = ?, paid = ?
+            WHERE dette_id = ?
+        ");
+
+            $stmt->execute([
+                $new_reste,
+                $new_paid,
+                $dette_id
+            ]);
+
+
+            /* 2️⃣ Insert remboursement order */
+
+            $stmt = $this->db->prepare("
+            INSERT INTO orders
+            (client_id, item, type, unityp, quantity, period, date, insured, user)
+            VALUES (?, 'remboursement-dette', 'Remboursement', ?, 1, ?, ?, 0, ?)
+        ");
+
+            $stmt->execute([
+                $client_id,
+                $pay_amount,
+                $period,
+                $date,
+                $user
+            ]);
+
+            $order_id = $this->db->lastInsertId();
+
+
+            /* 3️⃣ Insert receipt (same receipt_id like old system) */
+
+            $stmt = $this->db->prepare("
+            INSERT INTO receipts
+            (receipt_id, client_id, order_id, receipt_date, active)
+            VALUES (?, ?, ?, ?, 1)
+        ");
+
+            $stmt->execute([
+                $receipt_id,
+                $client_id,
+                $order_id,
+                $date
+            ]);
+
+            $this->db->commit();
+
+            return [
+                "success" => true,
+                "message" => "Remboursement registered successfully"
+            ];
+        } catch (Exception $e) {
+
+            $this->db->rollBack();
+
+            return [
+                "success" => false,
+                "message" => $e->getMessage()
+            ];
+        }
+    }
 }
