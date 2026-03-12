@@ -1,8 +1,5 @@
 <?php
 
-// require_once __DIR__ . '/../../../controllers/cashier/ReceiptModel.php';
-
-
 class ReceiptController
 {
     private $model;
