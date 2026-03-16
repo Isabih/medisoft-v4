@@ -98,6 +98,14 @@
     <ul class='etabs'>
       <?php
       require __DIR__ . '/sections/manage_tabs.php';
+
+      // Define the tabline function if not already defined
+      if (!function_exists('tabline')) {
+        function tabline($id, $label) {
+          echo "<li class='tab'><a href='{$id}'>{$label}</a></li>";
+        }
+      }
+
       tabline('#med', 'MEDICAMENTS');
       // tabline('#sugg', 'MEDI SUGGESTION');
       tabline('#conso', 'CONSUMABLES');
@@ -112,6 +120,12 @@
     </ul>
     <div class='panel-container'>
       <?php
+      // Define the tab_iframe_full_size function if not already defined
+      if (!function_exists('tab_iframe_full_size')) {
+        function tab_iframe_full_size($id, $src) {
+          echo "<div id='{$id}'><iframe src='{$src}' style='width:100%;height:100%;border:none;'></iframe></div>";
+        }
+      }
       tab_iframe_full_size('med', 'tarifxy.php');
       // tab_iframe_full_size('sugg', 'tarifxy-suggest.php');
       tab_iframe_full_size('conso', 'tarif-consox.php');
