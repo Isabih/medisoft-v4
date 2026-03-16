@@ -16,44 +16,74 @@ final class DeletedReportModel
     {
         $sql = "
             SELECT
-                o.order_id,
-                o.client_id    AS code,
-                p.beneficiary   AS beneficiary,
-                i.insurance      AS insurance,
-                o.item            AS item,
-                o.type            AS type,
+    o.order_id,
+    o.client_id AS code,
+    p.beneficiary,
+    i.insurance,
+    o.item,
+    o.type,
+    (o.unityp * o.quantity) AS row_total,
 
-                (o.unityp * o.quantity)    AS row_total,
+    CASE
+        WHEN o.type = 'TM' OR o.insured = 0
+            THEN (o.unityp * o.quantity)
+        ELSE 0
+    END AS total_to_be_paid,
 
-                CASE
-                    WHEN o.type = 'TM' OR o.insured = 0
-                        THEN (o.unityp * o.quantity)
-                    ELSE 0
-                END             AS total_to_be_paid,
+    'Deleted Before Receipt' AS status,
+    u.fullname AS user,
+    NULL AS reason,
+    o.time AS action_date
 
-                r.why      AS reason,
-                u.fullname    AS user
+FROM orders o
 
-            FROM orders o
-            INNER JOIN patients p
-                ON p.patient_id = o.client_id
+INNER JOIN patients p ON p.patient_id = o.client_id
+LEFT JOIN insurance_patients ip ON ip.id = p.insurance_id
+LEFT JOIN insurances i ON i.id = ip.insu_id
+LEFT JOIN users u ON u.id = o.user
 
-            LEFT JOIN insurance_patients ip
-                ON ip.id = p.insurance_id
-            LEFT JOIN insurances i
-                ON i.id = ip.insu_id
+WHERE
+o.deleted = 1
+AND DATE(o.time) = :d
 
-            LEFT JOIN receipts r
-                ON r.order_id = o.order_id
 
-            LEFT JOIN users u
-                ON u.id = o.user
+UNION ALL
 
-            WHERE r.receipt_date = :d
-              AND r.why IS NOT NULL
-              AND r.why <> ''
 
-            ORDER BY o.order_id DESC
+SELECT
+    o.order_id,
+    o.client_id AS code,
+    p.beneficiary,
+    i.insurance,
+    o.item,
+    o.type,
+    (o.unityp * o.quantity) AS row_total,
+
+    CASE
+        WHEN o.type = 'TM' OR o.insured = 0
+            THEN (o.unityp * o.quantity)
+        ELSE 0
+    END AS total_to_be_paid,
+
+    'Canceled Receipt' AS status,
+    u.fullname AS user,
+    r.why AS reason,
+    r.receipt_date AS action_date
+
+FROM receipts r
+
+INNER JOIN orders o ON o.order_id = r.order_id
+INNER JOIN patients p ON p.patient_id = o.client_id
+LEFT JOIN insurance_patients ip ON ip.id = p.insurance_id
+LEFT JOIN insurances i ON i.id = ip.insu_id
+LEFT JOIN users u ON u.id = o.user
+
+WHERE
+r.why IS NOT NULL
+AND r.why <> ''
+AND DATE(r.receipt_date) = :d
+
+ORDER BY action_date DESC
         ";
 
         $st = $this->db->prepare($sql);
