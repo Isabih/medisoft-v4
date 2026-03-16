@@ -26,7 +26,7 @@
 
 <body class="bg-light">
 
-    <div class="container mt-4">
+    <div class="container-fluid modern-reports-container">
 
         <div class="card shadow-sm">
 
@@ -141,7 +141,9 @@ Deleted Items Report (${date})
 <th>Total</th>
 <th>To Pay</th>
 <th>Reason</th>
+<th>status</th>
 <th>User</th>
+<th>Date & Time</th>
 </tr>
 
 </thead>
@@ -163,7 +165,7 @@ Deleted Items Report (${date})
 
 <td>${r.insurance ?? ''}</td>
 
-<td>${r.item}</td>
+<td>${r.item_name}</td>
 
 <td>${r.type}</td>
 
@@ -172,8 +174,14 @@ Deleted Items Report (${date})
 <td>${formatMoney(r.total_to_be_paid)}</td>
 
 <td>${r.reason ?? ''}</td>
+<td>
+  <span class="badge ${r.status === 'Canceled Receipt' ? 'bg-danger' : 'bg-warning'}">
+    ${r.status ?? ''}
+  </span>
+</td>
 
 <td>${r.user ?? ''}</td>
+<td>${r.action_date ?? ''}</td>
 
 </tr>
 `;

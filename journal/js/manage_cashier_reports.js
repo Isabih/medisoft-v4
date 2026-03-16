@@ -102,9 +102,9 @@ function loadReport(from, to) {
       const totalDebt = parseFloat(data.total_debt || 0);
       const musaTotal = parseFloat(data.musa_total || 0);
       const totalItems = parseInt(data.total_items || 0);
-      const globalTotal = totalCaisse + totalDebt;
+      const globalTotal = musaTotal + totalDebt;
 
-      $("#totalCaisse").text(formatMoney(totalCaisse));
+      $("#totalCaisse").text(formatMoney(musaTotal));
       $("#totalDebt").text(formatMoney(totalDebt));
       $("#globalTotal").text(formatMoney(globalTotal));
       $("#totalItems").text(totalItems);
@@ -113,7 +113,7 @@ function loadReport(from, to) {
       $("#printRange").text(`From ${from} To ${to}`);
 
       // ✅ pass totals into the renderer
-      renderIncomeDetails(data.rows || [], musaTotal, totalCaisse);
+      renderIncomeDetails(data.rows || [], musaTotal, musaTotal);
     },
   });
 }
@@ -142,16 +142,16 @@ function renderIncomeDetails(rows, musaTotal, totalEnCaisse) {
     });
 
     // MUSA TOTAL row
-    html += `
-<tr class="table-success">
-  <td colspan="3" class="text-end fw-bold">
-    MUSA TOTAL
-  </td>
-  <td class="text-end fw-bold">
-    ${formatMoney(musaTotal)}
-  </td>
-</tr>
-`;
+    //     html += `
+    // <tr class="table-success">
+    //   <td colspan="3" class="text-end fw-bold">
+    //     MUSA TOTAL
+    //   </td>
+    //   <td class="text-end fw-bold">
+    //     ${formatMoney(musaTotal)}
+    //   </td>
+    // </tr>
+    // `;
 
     // GLOBAL TOTAL row
     html += `

@@ -34,7 +34,7 @@
 
 <body class="bg-light">
 
-    <div class="container mt-4">
+    <div class="container-fluid modern-reports-container">
 
         <div class="card shadow-sm">
 

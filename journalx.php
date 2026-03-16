@@ -13,7 +13,7 @@
     <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="css/home.css">
     <?php //include(__DIR__ . '/navbar.php'); 
-  ?>
+    ?>
     <?php include(__DIR__ . '/lib/library.php'); ?>
 
     <style>
@@ -121,10 +121,10 @@
         <!-- <div class="container-fluid"> -->
         <div class="reports-header text-center">
             <?php
-      require __DIR__ . "/php/header.php";
-      createHeaderCashier('home', 'Reports Dashboard', 'Comprehensive reporting and analytics');
+            require __DIR__ . "/php/header.php";
+            createHeaderCashier('home', 'Reports Dashboard', 'Comprehensive reporting and analytics');
 
-      ?>
+            ?>
         </div>
 
         <div class="row">
@@ -138,15 +138,15 @@
                             Dashboard
                         </a>
                         <!-- detailed item -->
-                        <a class="nav-link-re" href="#" data-target="details">
+                        <!-- <a class="nav-link-re" href="#" data-target="details">
                             <i class="fas fa-fax nav-icon"></i>
                             Items Details Report
-                        </a>
+                        </a> -->
                         <!-- DATA COLLECTION TOOLs -->
-                        <a class="nav-link-re" href="#" data-target="collection_tools">
+                        <!-- <a class="nav-link-re" href="#" data-target="collection_tools">
                             <i class="fas fa-book nav-icon"></i>
                             Data Collection Tools
-                        </a>
+                        </a> -->
                         <a class="nav-link-re" href="#" data-target="finder">
                             <i class="fas fa-file nav-icon"></i>
                             Invoice finder
@@ -163,10 +163,10 @@
                             <i class="fas fa-bookmark nav-icon"></i>
                             Debts
                         </a>
-                        <a class="nav-link-re" href="#" data-target="users">
+                        <!-- <a class="nav-link-re" href="#" data-target="users">
                             <i class="fas fa-users nav-icon"></i>
                             Users
-                        </a>
+                        </a> -->
                         <a class="nav-link-re" href="#" data-target="deleted">
                             <i class="fas fa-eraser nav-icon"></i>
                             Deleted
@@ -195,15 +195,15 @@
 
         const reportUrls = {
             'global': 'journal/paid_item_report.php',
-            'details': 'analysis.php',
-            'collection_tools': 'new-cashier.php',
+            // 'details': 'analysis.php',
+            // 'collection_tools': 'new-cashier.php',
             'finder': 'journal/invoice_finder.php',
             'souches': 'journal/souches_report.php',
             'analysis': 'journal/analysis_report.php',
             'debts': 'journal/debts.php',
-            'users': 'usersx.php',
-            'deleted': 'deletedx.php',
-            'received': 'reclientx.php'
+            // 'users': 'usersx.php',
+            'deleted': 'journal/deleted_report.php',
+            'received': 'journal/receiveduser_report.php'
         };
 
         navLinks.forEach(link => {
