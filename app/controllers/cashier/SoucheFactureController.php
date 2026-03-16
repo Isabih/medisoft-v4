@@ -34,24 +34,56 @@ final class SoucheFactureController
             $lines = [];
 
             foreach ($rows as $r) {
+
                 $qty = (float)($r['quantity'] ?? 0);
                 $up  = (float)($r['unityp'] ?? 0);
                 $total = (float)($r['line_total'] ?? ($qty * $up));
-                $grand += $total;
 
                 $fullname = trim((string)($r['fullname'] ?? ''));
-                if ($by === null && $fullname !== '') $by = $fullname;
+                if ($by === null && $fullname !== '') {
+                    $by = $fullname;
+                }
 
-                // label = consommables.name_consommable
-                $name = $this->model->resolveConsommableName($r['item']);
-                $label = $name ?: (string)$r['item'];
+                $type = $r['type'];
+                $item = $r['item'];
 
-                // formatted exactly like receipt screenshot
-                $formatted = sprintf('%s(%s*%s)=%s', $label, $this->cleanNumber($qty), $this->cleanNumber($up), $this->cleanNumber($total));
+                $label = null;
+
+                if ($type === 'consommable') {
+                    $label = $this->model->resolveConsommableName($item);
+                } elseif ($type === 'med') {
+                    $label = $this->model->resolveProductName($item);
+                } elseif ($type === 'TM') {
+                    $act = $this->model->resolveActName($item);
+                    $label = $act ? "TM-" . $act : $item;
+                } elseif (in_array($type, [
+                    'soins',
+                    'ambulance',
+                    'consultation',
+                    'laboratoire',
+                    'hospitalisation'
+                ])) {
+                    $label = $this->model->resolveActName($item);
+                }
+
+                if (!$label) {
+                    continue; // skip invalid items
+                }
+
+                // only add valid items
+                $grand += $total;
+
+                $formatted = sprintf(
+                    '%s(%s*%s)=%s',
+                    $label,
+                    $this->cleanNumber($qty),
+                    $this->cleanNumber($up),
+                    $this->cleanNumber($total)
+                );
 
                 $lines[] = [
                     'order_id' => (int)($r['order_id'] ?? 0),
-                    'item_id' => (string)$r['item'],
+                    'item_id' => (string)$item,
                     'label' => $label,
                     'quantity' => $qty,
                     'unityp' => $up,

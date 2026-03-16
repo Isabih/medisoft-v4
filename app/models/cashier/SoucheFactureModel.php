@@ -19,7 +19,7 @@ final class SoucheFactureModel
             SELECT receipt_id, client_id, receipt_date, active
             FROM receipts
             WHERE receipt_date = :d
-              AND active = 1
+              AND active NOT IN (0,2)
             ORDER BY receipt_id ASC
         ";
         $st = $this->pdo->prepare($sql);
@@ -34,6 +34,7 @@ final class SoucheFactureModel
             SELECT
                 r.order_id,
                 o.item,
+                o.type,
                 o.quantity,
                 o.unityp,
                 (COALESCE(o.quantity,0) * COALESCE(o.unityp,0)) AS line_total,
@@ -58,5 +59,24 @@ final class SoucheFactureModel
         $st->execute([':id' => (string)$itemId]);
         $row = $st->fetch(PDO::FETCH_ASSOC);
         return $row['name_consommable'] ?? null;
+    }
+    public function resolveProductName(string|int $id): ?string
+    {
+        $sql = "SELECT description FROM products WHERE prod_id = :id LIMIT 1";
+        $st = $this->pdo->prepare($sql);
+        $st->execute([':id' => $id]);
+        $row = $st->fetch(PDO::FETCH_ASSOC);
+
+        return $row['description'] ?? null;
+    }
+
+    public function resolveActName(string|int $id): ?string
+    {
+        $sql = "SELECT act FROM acts WHERE act_id = :id LIMIT 1";
+        $st = $this->pdo->prepare($sql);
+        $st->execute([':id' => $id]);
+        $row = $st->fetch(PDO::FETCH_ASSOC);
+
+        return $row['act'] ?? null;
     }
 }
