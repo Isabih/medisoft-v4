@@ -163,7 +163,7 @@ class EncounterModel
 						AND vs.vital_id != 9
         LEFT JOIN vital v ON vs.vital_id = v.vital_id
 				LEFT JOIN users u ON vs.user_id = u.id
-        WHERE em.type IN ('encounter_vital', 'encounterNCDsvital') AND em.date = '$date' AND em.client_id = $client_id;
+        WHERE em.type IN ('VISIT_ENCOUNTER') AND em.date = '$date' AND em.client_id = $client_id;
 
         ";
 		$stmt = $this->conn->prepare($sql);

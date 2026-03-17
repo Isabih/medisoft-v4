@@ -65,7 +65,7 @@ class UploadEncounterController
 
     $payload = [
       "resourceType" => "Observation",
-      "id" => $observation['med_encount_id'],
+      "id" => $observation['main_encount_id'],
       "status" => "final",
 
       "code" => [
@@ -89,7 +89,7 @@ class UploadEncounterController
       ],
 
       "encounter" => [
-        "reference" => "Encounter/" . $visitId
+        "reference" => "Encounter/" . $observation['med_encount_id']
       ],
 
       "performer" => [[
@@ -120,8 +120,6 @@ class UploadEncounterController
 
     return $payload;
   }
-
-
 
   private function buildMedicationRequest($m, $visitId)
   {
@@ -163,11 +161,14 @@ class UploadEncounterController
     );
     echo "▶ Observations: " . count($obs) . "\n";
     foreach ($obs as $o) {
-      echo "  - Observations display: " . $o['display'] . "  Description: " . $o['full_description'] . "\n";
-      $resp = $this->send('Observation', $this->buildObservation($o, $visitId));
+      $resp = $this->send('Observation','vital-signs', $this->buildObservation($o, $visitId));
       if ($resp['success']) {
         $this->model->markObservationUploaded($o['med_encount_id']);
+        echo "  - Observations display: " . $o['display'] . "  Description: " . $o['full_description'] . "\n";
         echo "  ✓ Observation\n";
+      } else {
+        echo "  ❌ Observation upload failed\n";
+        echo "  Response: " . $resp['response'] . "\n";
       }
     }
   }
@@ -176,13 +177,13 @@ class UploadEncounterController
   {
     foreach ($this->model->getMedicationData($client_id, $date) as $m) {
 
-      $req = $this->send('MedicationRequest', $this->buildMedicationRequest($m, $visitId));
+      $req = $this->send('MedicationRequest','', $this->buildMedicationRequest($m, $visitId));
       if (!$req['success']) continue;
 
       $reqId = $this->extractId($req['response']);
 
       $adm = $this->send(
-        'MedicationAdministration',
+        'MedicationAdministration','',
         $this->buildMedicationAdministration($m, $visitId, $reqId)
       );
 
@@ -195,16 +196,13 @@ class UploadEncounterController
 
   /* ================= HTTP ================= */
 
-  private function send($resource, $payload)
+  private function send($resource, $type, $payload)
   {
-    $ch = curl_init("{$this->hie_url}/shr/$resource");
+    $ch = curl_init("{$this->hie_url}/shr/$resource/" . $type ?? '');
     curl_setopt_array($ch, [
       CURLOPT_RETURNTRANSFER => true,
       CURLOPT_POST => true,
-      CURLOPT_HTTPHEADER => [
-        'Content-Type: application/fhir+json',
-        'Accept: application/fhir+json'
-      ],
+      CURLOPT_HTTPHEADER => ['Content-Type: application/fhir+json','Accept: application/fhir+json'],
       CURLOPT_USERPWD => "{$this->hie_username}:{$this->hie_password}",
       CURLOPT_SSL_VERIFYPEER => false,
       CURLOPT_SSL_VERIFYHOST => false,
