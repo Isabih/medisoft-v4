@@ -91,7 +91,7 @@
 	<div class="modal-content" style="background-color: #fff; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 60%; border-radius: 10px; overflow-y: auto; max-height: 90vh;">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h5 class="modal-title">Patients Not Completed rrrr</h5>
+				<h5 class="modal-title">Patients Not Completed</h5>
 				<button type="button" class="close" onclick="closePatientNotcomplete()">
 					<span aria-hidden="true"
 						style="color: red; float: right; font-size: 28px; font-weight: bold; cursor: pointer;">&times;</span>

@@ -7,38 +7,38 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
     <style>
-    .print-header,
-    .print-signature {
-        display: none;
-    }
-
-    @media print {
-
-        body * {
-            visibility: hidden;
-        }
-
-        #printArea,
-        #printArea * {
-            visibility: visible;
-        }
-
-        #printArea {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 100%;
-        }
-
         .print-header,
         .print-signature {
-            display: block;
+            display: none;
         }
 
-        .no-print {
-            display: none !important;
+        @media print {
+
+            body * {
+                visibility: hidden;
+            }
+
+            #printArea,
+            #printArea * {
+                visibility: visible;
+            }
+
+            #printArea {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+
+            .print-header,
+            .print-signature {
+                display: block;
+            }
+
+            .no-print {
+                display: none !important;
+            }
         }
-    }
     </style>
 
 </head>
@@ -62,7 +62,7 @@
 
     // echo '<script>const API_PAID_ITEM_REPORT_URL = "' . $apiPaidItemReportUrl . '";</script>';
     ?>
-    <div class="container py-4">
+    <div class="container-fluid">
 
         <h4 class="mb-4">Paid Item Report</h4>
 
@@ -238,7 +238,7 @@
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script>
-    const API_PAID_ITEM_REPORT_URL = <?= json_encode($apiPaidItemReportUrl); ?>;
+        const API_PAID_ITEM_REPORT_URL = <?= json_encode($apiPaidItemReportUrl); ?>;
     </script>
     <script src="js/manage_cashier_reports.js"></script>
 
@@ -246,7 +246,7 @@
 
 </html>
 <script>
-function printIncomeDetails() {
-    window.print();
-}
+    function printIncomeDetails() {
+        window.print();
+    }
 </script>

@@ -25,7 +25,7 @@
 
     ?>
 
-    <div class="container py-4">
+    <div class="container-fluid">
 
         <h4 class="mb-4">Cashier Analysis Report</h4>
 
@@ -62,36 +62,46 @@
 
                 <div class="table-responsive">
 
-                    <table class="table table-bordered table-sm align-middle">
+                    <div class="container-fluid">
 
-                        <thead class="table-light">
+                        <h5 class="mb-3">
+                            NOT PAID ITEMS OF THE
+                            <span id="analysisDateLabel" class="text-danger fw-bold"></span>
+                        </h5>
 
-                            <tr>
-                                <th>No</th>
-                                <th>Code</th>
-                                <th>Beneficiary</th>
-                                <th>Insurance</th>
-                                <th>Items</th>
-                                <th class="text-end">
-                                    TOTAL TO BE PAID<br>
-                                    (TM + not insured items)
-                                </th>
-                                <th>Clear</th>
-                            </tr>
+                        <table class="table table-bordered table-sm">
 
-                        </thead>
+                            <thead class="table-light">
+                                <tr>
+                                    <th>No</th>
+                                    <th>Code</th>
+                                    <th>Beneficiary</th>
+                                    <th>Insurance</th>
+                                    <th>Items</th>
+                                    <th>User</th>
+                                    <th class="text-end">
+                                        TOTAL TO BE PAID<br>(TM + not insured items)
+                                    </th>
+                                    <th>Clear</th>
+                                </tr>
+                            </thead>
 
-                        <tbody id="analysisTable">
+                            <tbody id="analysisTable"></tbody>
 
-                            <tr>
-                                <td colspan="7" class="text-center text-muted">
-                                    Select a date to load data
-                                </td>
-                            </tr>
+                        </table>
 
-                        </tbody>
+                        <h5>
+                            MANQUANT (LOSS):
+                            <span id="lossTotal" class="text-danger fw-bold"></span>
+                        </h5>
 
-                    </table>
+                    </div>
+
+                    <script>
+                        const USER_ACC = "<?= $_SESSION['acc'] ?? '' ?>";
+                        const USER_TITU = "<?= $_SESSION['titu'] ?? '' ?>";
+                        const USER_ADM = "<?= $_SESSION['adm'] ?? '' ?>";
+                    </script>
 
                 </div>
 
@@ -99,23 +109,14 @@
 
         </div>
 
-        <h5 class="mt-3">
-            MANQUANT (LOSSes):
-            <span class="text-danger fw-bold" id="lossTotal">0 RWF</span>
-        </h5>
-
     </div>
 
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
     <script>
         const ANALYSIS_REPORT_URL = <?= json_encode($analysisreporturl); ?>;
-
-        const USER_ACC = <?= json_encode($_SESSION['acc'] ?? '') ?>;
-        const USER_TITU = <?= json_encode($_SESSION['titu'] ?? '') ?>;
-        const USER_ADM = <?= json_encode($_SESSION['adm'] ?? '') ?>;
     </script>
 
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="js/manage_cashier_reports.js"></script>
 
 </body>

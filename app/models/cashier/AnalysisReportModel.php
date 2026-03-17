@@ -1,16 +1,10 @@
 <?php
-// app/models/cashier/AnalysisReportModel.php
-// declare(strict_types=1);
 
 final class AnalysisReportModel
 {
     public function __construct(private PDO $db) {}
 
-    /**
-     * Page main query: list DISTINCT patients having not paid orders on a date,
-     * + TOTAL_TO_PAY (TM + not insured items).
-     */
-    public function fetchNotPaidPatientsByDate(string $date): array
+    public function fetchPatients(string $date): array
     {
         $sql = "
         SELECT DISTINCT
@@ -24,319 +18,210 @@ final class AnalysisReportModel
         LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
         LEFT JOIN insurances i ON ip.insu_id = i.id
         WHERE o.date = :d
-          AND o.item NOT IN (288)
-          AND o.status != 1
-          AND o.deleted = 0
+        AND o.item NOT IN (288)
+        AND o.status != 1
+        AND o.deleted = 0
         ORDER BY o.date DESC
+        ";
+
+        $st = $this->db->prepare($sql);
+        $st->execute([':d' => $date]);
+
+        return $st->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    }
+
+    public function fetchOrders(int $patientId, string $date): array
+    {
+        $sql = "
+    SELECT
+        o.*,
+        u.fullname,
+        COALESCE(a.act, p.description, c.name_consommable) AS item_name
+    FROM orders o
+    LEFT JOIN users u ON o.user = u.id
+    LEFT JOIN acts a ON o.item = a.act_id
+    LEFT JOIN products p ON o.item = p.prod_id
+    LEFT JOIN consommables c ON o.item = c.id
+    WHERE o.client_id = :pid
+    AND o.date = :d
+    AND o.status != 1
+    AND o.deleted = 0
+    AND o.item NOT IN (288)
     ";
 
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute([':d' => $date]);
+        $st = $this->db->prepare($sql);
+        $st->execute([
+            ':pid' => $patientId,
+            ':d' => $date
+        ]);
 
-        $patients = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        return $st->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    }
 
-        foreach ($patients as &$p) {
+    /**
+     * FULL OLD LOGIC FROM gaby()
+     */
+    public function calculateDue(int $patientId, string $date): array
+    {
+        $orders = $this->fetchOrders($patientId, $date);
 
-            $pid = $p['patient_id'];
-
-            // fetch all orders for patient
-            $orders = $this->fetchOrders($pid, $date);
-
-            $tot = 0;
-            $tot_insured = 0;
-            $tot_not_insured = 0;
-            $tottm = 0;
-
-            foreach ($orders as $o) {
-
-                $qty = (float)$o['quantity'];
-                $unit = (float)$o['unityp'];
-                $insured = (int)$o['insured'];
-                $type = $o['type'];
-
-                $amount = $qty * $unit;
-
-                $tot += $amount;
-
-                if ($insured == 1) {
-                    $tot_insured += $amount;
-                }
-
-                if ($insured == 0) {
-                    $tot_not_insured += $amount;
-                }
-
-                if ($type === 'TM') {
-                    $tottm += $amount;
-                }
-            }
-
-            $insu = $p['insurance'];
-            $cat = (float)$p['categorie'];
-
-            $due = 0;
-
-            // ===== EXACT OLD LOGIC =====
-
-            if ($insu === 'MUSA') {
-
-                if ($cat == 1) {
-                    $due = $tot_not_insured;
-                } else {
-                    $due = $tot_not_insured;
-                }
-            } elseif (in_array($insu, ['PRIVE', 'RSSB', 'MMI'])) {
-
-                $due = $tot;
-            } elseif (in_array($insu, [
-                'ALIGHT/UNHCR',
-                'PRISONER',
-                'UR',
-                'UBF',
-                'GBV',
-                'INDIGENT'
-            ])) {
-
-                $due = $tot_not_insured;
-            } else {
-
-                $ticket = $tot_insured * ($cat / 100);
-                $due = $ticket + $tot_not_insured;
-            }
-
-            $p['total_to_pay'] = $due;
+        if (!$orders) {
+            return [
+                'due' => 0,
+                'items' => [],
+                'covered' => true
+            ];
         }
 
-        return $patients;
-    }
-
-    /**
-     * Like your $histo query: all orders for one patient on a date (not paid / not deleted).
-     */
-    public function fetchOrders(string $patientId, string $date): array
-    {
+        // insurance info
         $sql = "
-            SELECT
-                verified, item, type, quantity, order_id, unityp, insured
-            FROM orders
-            WHERE client_id = :pid
-              AND date = :d
-              AND status != 1
-              AND item NOT IN (288)
-              AND deleted = 0
-        ";
-        $st = $this->db->prepare($sql);
-        $st->execute([':pid' => $patientId, ':d' => $date]);
-        return $st->fetchAll(PDO::FETCH_ASSOC) ?: [];
-    }
-
-    /**
-     * Items to pay = TM + not insured items (insured = 0), status != 1
-     * Used for patient details.
-     */
-    public function fetchItemsToPay(string $patientId, string $date): array
-    {
-        $sql = "
-            SELECT
-                verified, item, type, quantity, order_id, unityp, insured
-            FROM orders
-            WHERE client_id = :pid
-              AND date = :d
-              AND item NOT IN (288)
-              AND status != 1
-              and insured != 0
-              AND deleted = 0
-              AND (type = 'TM' OR insured = 0)
-            ORDER BY order_id ASC
-        ";
-        $st = $this->db->prepare($sql);
-        $st->execute([':pid' => $patientId, ':d' => $date]);
-        return $st->fetchAll(PDO::FETCH_ASSOC) ?: [];
-    }
-
-    /**
-     * Insured items (insured != 0) that are not paid (status != 1)
-     * This is what you said you want to display: "each item patient has with insured !=0 and status !=1"
-     */
-    public function fetchInsuredNotPaidItems(string $patientId, string $date): array
-    {
-        $sql = "
-            SELECT
-                verified, item, type, quantity, order_id, unityp, insured
-            FROM orders
-            WHERE client_id = :pid
-              AND date = :d
-              AND item NOT IN (288)
-              AND status != 1
-              AND deleted = 0
-              AND insured != 0
-            ORDER BY order_id ASC
-        ";
-        $st = $this->db->prepare($sql);
-        $st->execute([':pid' => $patientId, ':d' => $date]);
-        return $st->fetchAll(PDO::FETCH_ASSOC) ?: [];
-    }
-
-    /**
-     * Total to be paid for one patient = SUM(TM + insured=0)
-     */
-    public function fetchTotalToPay(string $patientId, string $date): float
-    {
-        $sql = "
-        SELECT
-            SUM(unityp * quantity) AS tot,
-            SUM(CASE WHEN insured = 1 THEN unityp * quantity ELSE 0 END) AS tot_insured,
-            SUM(CASE WHEN insured = 0 THEN unityp * quantity ELSE 0 END) AS tot_not_insured,
-            SUM(CASE WHEN type = 'TM' THEN unityp * quantity ELSE 0 END) AS tot_tm
-        FROM orders
-        WHERE client_id = :pid
-        AND date = :d
-        AND status != 1
-        AND item NOT IN (288)
-        AND deleted = 0
+    SELECT i.insurance, ip.categorie
+    FROM patients p
+    LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+    LEFT JOIN insurances i ON ip.insu_id = i.id
+    WHERE p.patient_id = :pid
     ";
 
         $st = $this->db->prepare($sql);
-        $st->execute([':pid' => $patientId, ':d' => $date]);
-        $row = $st->fetch(PDO::FETCH_ASSOC);
-
-        $tot = (float)$row['tot'];
-        $totInsured = (float)$row['tot_insured'];
-        $totNotInsured = (float)$row['tot_not_insured'];
-        $totTm = (float)$row['tot_tm'];
-
-        // get insurance info
-        $sql2 = "
-        SELECT i.insurance, ip.categorie
-        FROM patients p
-        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-        LEFT JOIN insurances i ON ip.insu_id = i.id
-        WHERE p.patient_id = :pid
-    ";
-
-        $st2 = $this->db->prepare($sql2);
-        $st2->execute([':pid' => $patientId]);
-        $info = $st2->fetch(PDO::FETCH_ASSOC);
+        $st->execute([':pid' => $patientId]);
+        $info = $st->fetch(PDO::FETCH_ASSOC);
 
         $insu = $info['insurance'] ?? '';
-        $cat = (float)($info['categorie'] ?? 0);
+        $cat  = (float)($info['categorie'] ?? 0);
+
+        $tot = 0;
+        $tot_insured = 0;
+        $tot_not_insured = 0;
+        $tottm = 0;
+
+        $items = [];
+        $printed = 0;
+
+        foreach ($orders as $o) {
+
+            $type = $o['type'];
+            $qty  = (float)$o['quantity'];
+            $unit = (float)$o['unityp'];
+            $insured = (int)$o['insured'];
+
+            $name = $o['item_name'] ?: $o['item'];
+            $user = strtoupper($o['fullname'] ?? '');
+
+            $amount = $qty * $unit;
+
+            $tot += $amount;
+
+            /**
+             * INSURED TOTALS
+             */
+            if ($insured == 1 && $insu !== 'MUSA' && $insu !== 'PRIVE') {
+                $tot_insured += $amount;
+            }
+
+            /**
+             * AMBULANCE RULES
+             */
+            if ($insured == 1 && $type == 'ambulance' && $cat == 1 && $insu == 'MUSA') {
+
+                $tot_insured += 0;
+            } elseif ($insured == 1 && $type == 'ambulance' && $cat > 1 && $insu == 'MUSA') {
+
+                $tot_insured += $amount / 10;
+            } elseif ($insured == 1 && $type == 'ambulance') {
+
+                $tot_insured += $amount;
+            }
+
+            /**
+             * NOT INSURED
+             */
+            if ($insured == 0) {
+                $tot_not_insured += $amount;
+            }
+
+            /**
+             * TM
+             */
+            if ($type === 'TM') {
+                $tottm += $amount;
+            }
+
+            /**
+             * BUILD DISPLAY LINE
+             */
+            if ($type == 'ambulance' && $insu == 'MUSA' && $cat > 1) {
+
+                $lineTotal = $amount * 0.1;
+
+                $items[] =
+                    "-TM Ambulance(" . $qty . "x" . $unit . ")x10%=" . $lineTotal .
+                    " (" . $user . ")";
+
+                $printed = 1;
+            } else {
+
+                // Skip insured items for MUSA category 1
+                if ($insured == 1 && $insu === 'MUSA' && $cat == 1) {
+                    continue;
+                }
+
+                // Print items only when required
+                $items[] =
+                    "-" . $name . "(" . $qty . "x" . $unit . ")=" . $amount .
+                    " (" . strtoupper($user) . ")";
+
+                $printed = 1;
+            }
+        }
+
+        /**
+         * FINAL DUE CALCULATION (same as old system)
+         */
 
         $due = 0;
 
         if ($insu === 'MUSA') {
 
-            // MUSA only pays for non-insured items
-            $due = $totNotInsured;
-        } elseif (in_array($insu, ['PRIVE', 'RSSB', 'MMI'])) {
+            if ($cat == 1)
+                $due = $tot_not_insured;
+            else
+                $due = $tot_not_insured + $tot_insured;
+        } elseif ($insu === 'PRIVE' || $insu === 'RSSB' || $insu === 'MMI') {
+
             $due = $tot;
-        } elseif (in_array($insu, ['ALIGHT/UNHCR', 'PRISONER', 'UR', 'UBF', 'GBV', 'INDIGENT'])) {
-            $due = $totNotInsured;
+        } elseif (in_array($insu, [
+            'ALIGHT/UNHCR',
+            'PRISONER',
+            'UR',
+            'UBF',
+            'GBV',
+            'INDIGENT'
+        ])) {
+
+            $due = $tot_not_insured;
         } else {
-            $ticket = $totInsured * ($cat / 100);
-            $due = $ticket + $totNotInsured;
+
+            $ticket = $tot_insured * ($cat / 100);
+            $due = $ticket + $tot_not_insured;
         }
 
-        return $due;
-    }
+        /**
+         * INSURANCE COVERED MESSAGE
+         */
 
-    public function fetchActLine(string $patientId, string $date, string $item): ?array
-    {
-        $sql = "
-            SELECT
-                a.act,
-                o.quantity,
-                o.unityp,
-                u.fullname,
-                o.insured
-            FROM orders o
-            INNER JOIN users u ON o.user = u.id
-            INNER JOIN acts a ON o.item = a.act_id
-            WHERE o.item = :item
-              AND o.client_id = :pid
-              AND o.date = :d
-              AND o.status = 0
-              AND o.deleted = 0
-            LIMIT 1
-        ";
-        $st = $this->db->prepare($sql);
-        $st->execute([':item' => $item, ':pid' => $patientId, ':d' => $date]);
-        $row = $st->fetch(PDO::FETCH_ASSOC);
-        return $row ?: null;
-    }
+        if ($printed == 0) {
 
-    public function fetchMedLine(string $patientId, string $date, string $item): ?array
-    {
-        $sql = "
-            SELECT
-                p.description,
-                o.quantity,
-                o.unityp,
-                u.fullname,
-                o.insured
-            FROM orders o
-            LEFT JOIN products p ON o.item = p.prod_id
-            LEFT JOIN users u ON o.user = u.id
-            WHERE o.item = :item
-              AND o.client_id = :pid
-              AND o.date = :d
-              AND o.status = 0
-              AND o.deleted = 0
-            LIMIT 1
-        ";
-        $st = $this->db->prepare($sql);
-        $st->execute([':item' => $item, ':pid' => $patientId, ':d' => $date]);
-        $row = $st->fetch(PDO::FETCH_ASSOC);
-        return $row ?: null;
-    }
+            if ((int)$cat === 1) {
+                $items[] = "This patient is from category 1";
+            } else {
+                $items[] = "Insurance covered (no extra payment)";
+            }
+        }
 
-    public function fetchConsoLine(string $patientId, string $date, string $item, string $orderId): ?array
-    {
-        $sql = "
-            SELECT
-                c.name_consommable,
-                o.quantity,
-                o.unityp,
-                u.fullname,
-                o.insured
-            FROM orders o
-            INNER JOIN users u ON o.user = u.id
-            INNER JOIN consommables c ON o.item = c.id
-            WHERE o.item = :item
-              AND o.client_id = :pid
-              AND o.date = :d
-              AND o.order_id = :oid
-              AND o.status != 1
-              AND o.item NOT IN (288)
-              AND o.deleted = 0
-            LIMIT 1
-        ";
-        $st = $this->db->prepare($sql);
-        $st->execute([':item' => $item, ':pid' => $patientId, ':d' => $date, ':oid' => $orderId]);
-        $row = $st->fetch(PDO::FETCH_ASSOC);
-        return $row ?: null;
-    }
-
-    public function fetchTmLine(string $patientId, string $date, string $item): ?array
-    {
-        $sql = "
-            SELECT
-                o.item,
-                o.quantity,
-                o.unityp,
-                u.fullname
-            FROM orders o
-            INNER JOIN users u ON o.user = u.id
-            WHERE o.type = 'TM'
-              AND o.item = :item
-              AND o.client_id = :pid
-              AND o.date = :d
-              AND o.status = 0
-              AND o.deleted = 0
-            LIMIT 1
-        ";
-        $st = $this->db->prepare($sql);
-        $st->execute([':item' => $item, ':pid' => $patientId, ':d' => $date]);
-        $row = $st->fetch(PDO::FETCH_ASSOC);
-        return $row ?: null;
+        return [
+            'due' => (float)$due,
+            'items' => $items,
+            'covered' => ($due <= 0)
+        ];
     }
 }

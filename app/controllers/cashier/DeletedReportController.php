@@ -6,8 +6,9 @@ final class DeletedReportController
 {
     public function __construct(private DeletedReportModel $model) {}
 
-    public function listByDate(array $query): array
+    public function listByDate(array $query, array $session): array
     {
+        // optional security
         // if (empty($session["valid_user"])) {
         //     return ["ok" => false, "error" => "Unauthorized"];
         // }
