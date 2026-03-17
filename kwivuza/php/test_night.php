@@ -72,11 +72,11 @@
      //line 522
      $diag = [];
      $nurse = [];
-     $products = "SELECT * FROM diag_client,diags WHERE diag_client.diag_id=diags.id AND diag_client.client_id=$id AND diag_client.date='$date' AND deleted = 0";
+     $products = "SELECT * FROM diag_client,diags,users WHERE diag_client.diag_id=diags.id AND diag_client.user=users.id AND diag_client.client_id=$id AND diag_client.date='$date' AND deleted = 0";
      $retval = mysqli_query($link, $products);
      if (!$retval) { die('Could not get data: ' . mysqli_error($link)); }
      while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-       $nurs = str_replace("'", "\\u0027",$row['user']);
+       $nurs = str_replace("'", "\\u0027",$row['fullname']);
        $diag1 = $row['english'];
        array_push($diag, $diag1);
      }
