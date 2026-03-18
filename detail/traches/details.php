@@ -85,7 +85,7 @@ include '../link.php';
 
             </div>
             <div class="col-md-10 d-flex align-items-center justify-content-end gap-3 rounded">
-              <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="btn btn-info m-2">
+              <a href="../app/views/forms/form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="btn btn-info m-2">
                 Fiche MUSA
               </a>
               <button class="btn btn-warning m-2">Complete</button>

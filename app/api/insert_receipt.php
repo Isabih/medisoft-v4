@@ -29,19 +29,57 @@ try {
   $new_receipt_id = $last['last_id'] ? $last['last_id'] + 1 : 1;
 
   if ($all) {
-    // 2. Fetch all orders for that client/date with status 'finished'
-    $orders = $pdo->prepare("SELECT order_id FROM orders WHERE client_id = :client_id AND date = :date AND status = 'finished'");
-    $orders->execute([':client_id' => $client_id, ':date' => $receipt_date]);
-    $orderList = $orders->fetchAll(PDO::FETCH_COLUMN);
 
-    if (empty($orderList)) {
-      echo json_encode(["status" => "error", "message" => "No finished orders found for the given client and date"]);
+    // 🔥 FIRST: check if already paid
+    $alreadyPaid = $pdo->prepare("
+        SELECT COUNT(*) 
+        FROM orders 
+        WHERE client_id = :client_id 
+        AND date = :date 
+        AND status = 1
+    ");
+    $alreadyPaid->execute([
+      ':client_id' => $client_id,
+      ':date' => $receipt_date
+    ]);
+
+    if ($alreadyPaid->fetchColumn() > 0) {
+      echo json_encode([
+        "status" => "error",
+        "message" => "Receipt already generated for this client/date"
+      ]);
       exit;
     }
 
-    // 3. Insert each order into receipts table with the same receipt_id
+    // 🔥 THEN fetch unpaid orders
+    $orders = $pdo->prepare("
+        SELECT order_id 
+        FROM orders 
+        WHERE client_id = :client_id 
+        AND date = :date 
+        AND status = 'finished'
+    ");
+    $orders->execute([
+      ':client_id' => $client_id,
+      ':date' => $receipt_date
+    ]);
+
+    $orderList = $orders->fetchAll(PDO::FETCH_COLUMN);
+
+    if (empty($orderList)) {
+      echo json_encode([
+        "status" => "error",
+        "message" => "No unpaid orders found for this client/date"
+      ]);
+      exit;
+    }
+
     $pdo->beginTransaction();
-    $insert = $pdo->prepare("INSERT INTO receipts (receipt_id, client_id, order_id, receipt_date) VALUES (:receipt_id, :client_id, :order_id, :receipt_date)");
+
+    $insert = $pdo->prepare("
+        INSERT INTO receipts (receipt_id, client_id, order_id, receipt_date) 
+        VALUES (:receipt_id, :client_id, :order_id, :receipt_date)
+    ");
 
     foreach ($orderList as $order_id) {
       $insert->execute([
@@ -52,15 +90,30 @@ try {
       ]);
     }
 
-    // 4. Update those orders to status = 1
-    $update = $pdo->prepare("UPDATE orders SET status = 1 WHERE client_id = :client_id AND date = :date AND status = 'finished'");
-    $update->execute([':client_id' => $client_id, ':date' => $receipt_date]);
+    $update = $pdo->prepare("
+        UPDATE orders SET status = 1 WHERE client_id = :client_id AND date = :date AND status = 'finished'
+    ");
+    $update->execute([
+      ':client_id' => $client_id,
+      ':date' => $receipt_date
+    ]);
+    $affected = $update->rowCount();
+
+    file_put_contents(
+      __DIR__ . '/receipt_debug.log',
+      json_encode([
+        'time' => date('Y-m-d H:i:s'),
+        'input' => file_get_contents('php://input'),
+        'server' => $_SERVER
+      ], JSON_PRETTY_PRINT) . "\n\n",
+      FILE_APPEND
+    );
 
     $pdo->commit();
 
     echo json_encode([
       "status" => "success",
-      "message" => "All orders inserted into receipts and status updated",
+      "message" => "Receipt generated successfully",
       "receipt_id" => $new_receipt_id,
       "total_items" => count($orderList)
     ]);

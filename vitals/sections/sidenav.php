@@ -10,7 +10,7 @@ $user_id = $_SESSION['user_id'];
 
 <!-- Sidebar -->
 <div class="sidebar p-3">
-    <h6 class="mb-3"><i class="fas fa-users me-2"></i>Today's Patients</h6>
+    <h6 class="mb-3"><i class="fas fa-users me-2"></i>Today's Patients (<?= $consltation ?>)</h6>
 
     <!-- Search Box -->
     <input type="text" id="patientSearch" class="form-control search-box" placeholder="Search patients...">
@@ -64,6 +64,7 @@ function renderPatients(patients) {
                 <td>${formatTime(row.time)}</td>
                 <td>
                     <button class="btn btn-success btn-sm ok-btn"
+                        data-age="${row.age}"
                         data-code="${row.code}"
                         data-beneficiary="${row.beneficiary}">
                         <i class="fas fa-check"></i>

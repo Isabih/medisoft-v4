@@ -21,6 +21,11 @@ echo "🔸 Generating Complaint encounters..." . PHP_EOL;
 $complaintResult = $controller->generateComplaintEncounters();
 echo "✅ Complaint: {$plaintResult['message']}" . PHP_EOL;
 
+// --- Vital ENCOUNTERS ---
+echo "🔸 Generating Vital encounters..." . PHP_EOL;
+$vitalResult = $controller->generateVitalSignEncounters();
+echo "✅ Vital Sign: {$vitalResult['message']}" . PHP_EOL;
+
 // --- MEDICINE ENCOUNTERS ---
 echo "🔸 Generating medicine encounters..." . PHP_EOL;
 $medResult = $controller->generateEncounters();
@@ -35,12 +40,6 @@ echo "✅ Lab: {$labResult['message']}" . PHP_EOL;
 echo "🔸 Generating diag encounters..." . PHP_EOL;
 $diagResult = $controller->generateDiagEncounters();
 echo "✅ Diagnostic: {$diagResult['message']}" . PHP_EOL;
-
-
-// --- Vital ENCOUNTERS ---
-echo "🔸 Generating Vital encounters..." . PHP_EOL;
-$vitalResult = $controller->generateVitalSignEncounters();
-echo "✅ Vital Sign: {$vitalResult['message']}" . PHP_EOL;
 
 // --- NCDs Vital ENCOUNTERS ---
 echo "🔸 Generating NCDs Vital encounters..." . PHP_EOL;

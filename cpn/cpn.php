@@ -288,7 +288,7 @@ $discharged = isPatientDischarge($client_id, $date);
 						<div class="col-md-9 d-flex justify-content-end flex-wrap">
 							<button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History
 								(RHIE)</button>
-							<a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
+							<a href="../app/views/forms/form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
 								class="btn btn-secondary position-relative m-2">
 								Fiche MUSA
 							</a>

@@ -1,9 +1,4 @@
 <?php
-// homex.php — FINAL
-// - MMI: success text ONLY in SweetAlert loader, then open modal with an inline OTP box
-// - No separate “Verify OTP (MMI)” tab
-// - RSSB/RAMA/CBHI unchanged (members modal)
-// - No inline status message in the left panel
 
 error_reporting(1 | 0);
 $title = "Register Patient";
@@ -19,70 +14,23 @@ include __DIR__ . '/link.php';
 include __DIR__ . '/encounters/hie_credential.php';
 include_once __DIR__ . '/app/api/get_one_client_info.php';
 
-if (!$_SESSION['name']) {
+if (empty($_SESSION['name'])) {
   header("Location: login.php");
   exit;
 }
 
-//////////////////////////////////////Inventory////////////////////////////////////////////////////
-$user=$use_id;
-$datei=date('Y-m-d');
-$mf=date('m',strtotime($datei));
-$de=date('d',strtotime($datei));
-$lastde=date('t',strtotime($datei));
+$error = $error ?? ''; // avoid undefined notice
 
-//the day to execute the code or to insert
-if($de == 03){
-  
-  $previous_date = date("Y-m-d", strtotime ( '-1 month' , strtotime ( $datei ) )) ;
-  $previous_month = date('m',strtotime($previous_date));
-  $previous_year = date('Y',strtotime($previous_date));
-  $previous_days=cal_days_in_month(CAL_GREGORIAN,$previous_month,$previous_year);
-  $my_desire_date = date(''.$previous_year.'-'.$previous_month.'-'.$previous_days.'');
+// stock inventory 
+// include __DIR__ ."/stock_inventory.php";
 
-  //date adjustment test
-  // echo "date of :".$datei."\n its previous_date :".$previous_date."\n my_desired_date:".$my_desire_date; 
-
-  // inserting here
-  $qry="SELECT DISTINCT prod_id FROM stock";
-  $qry_run=mysqli_query($link,$qry);
-  if(!$qry_run){die("Could not Select data: ".mysqli_error($link));}	
-     while($row=mysqli_fetch_assoc($qry_run))
-     {		
-        $prid=$row['prod_id'];
-        $qr="SELECT * FROM stock WHERE prod_id=$prid ORDER BY stock_id DESC LIMIT 1";
-        $qr_run=mysqli_query($link,$qr);
-        if(!$qr_run){die("Could not Select data: ".mysqli_error($link));}				
-        while($rw=mysqli_fetch_assoc($qr_run))
-        {		
-        $bchn=$rw['batchno'];
-        $exdt=$rw['expdate'];
-        $balan=$rw['balance'];
-        
-        $q="SELECT * FROM stock WHERE prod_id=$prid AND date='$my_desire_date' AND from_to='Inventory' ORDER BY stock_id DESC";
-        $qr=mysqli_query($link,$q);
-        if(!$qr){die("Could not Select data: ".mysqli_error($link));}
-        if(mysqli_num_rows($qr)>0)
-        {}else{
-        $iz=mysqli_query($link,"INSERT INTO stock(prod_id,date,from_to,batchno,expdate,balance,user) VALUES ($prid,'$my_desire_date','Inventory','$bchn','$exdt',$balan,$user)"); 
-        if(! $iz ){  die('Could not Insert data1: ' . mysqli_error($link)); }   	
-        }
-
-
-        }
-      }
- 
-   
-}
-
-/////////////////////////////////////End-Inventory/////////////////////////////////////////////////
-
-////////////////////////
+//////////////////////// session timeout
 $idletime = 900;
 if (isset($_SESSION['timeout'])) {
   $session_life = time() - $_SESSION['timeout'];
   if ($session_life > $idletime) {
     header("Location: logout.php");
+    exit;
   }
 }
 $_SESSION['timeout'] = time();
@@ -90,12 +38,18 @@ $_SESSION['timeout'] = time();
 /* ===== data ===== */
 $insurances = $link->query("SELECT id, insurance FROM insurances");
 $services   = $link->query("SELECT id, service FROM services");
-$stations    = $link->query("SELECT sector_id, sector FROM sectors_client");
+$stations   = $link->query("SELECT sector_id, sector FROM sectors_client");
+
 $sections   = $link->query("SELECT fosaid FROM address");
-$section    = $sections->fetch_assoc() ?: [];
+$section    = $sections ? ($sections->fetch_assoc() ?: []) : [];
+
 $user       = $_SESSION['user_id'] ?? '';
 $offline    = getOffline();
 $online     = (int)($offline['offline'] ?? 0);
+
+/* ✅ include insurance components (functions) */
+include __DIR__ . '/app/views/components/insurance_component.php';
+include __DIR__ . '/app/views/components/insurance_modals_component.php';
 
 /* ===== robust BASE URL ===== */
 $doc = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
@@ -132,9 +86,14 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
       nidaLookup1: ROOT + 'app/api/nida_lookup.php',
       nidaLookup2: ROOT + 'app/api/get_one_client_info.php',
       nidaLookup3: ROOT + 'app/api/nida_by_nid.php',
+
+      // ✅ eligibility endpoint (change filename if yours differs)
+      insuranceEligibility: ROOT + 'app/api/insurance_eligibility.php',
+
       ROOT,
       rhipOrigin: <?= json_encode($RHIP_ORIGIN) ?>
     };
+
     window.base_url = BASE;
   })();
 </script>
@@ -142,38 +101,101 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
+<!-- ✅ FIX MODAL CENTERING (PUT HERE IN HOMEX.PHP) -->
+<style id="force-modal-center-homex">
+  /* Force modal overlay to cover full screen */
+  #insuranceEligibilityModal,
+  #mmiOtpModal,
+  #patientUpdateModal {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 1rem !important;
+    overflow-y: auto !important;
+    z-index: 20000 !important;
+  }
+
+  /* When modal is open, use flex to center dialog */
+  #insuranceEligibilityModal.modal.show,
+  #mmiOtpModal.modal.show,
+  #patientUpdateModal.modal.show {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  /* Remove margins that may push it to the right */
+  #insuranceEligibilityModal .modal-dialog,
+  #mmiOtpModal .modal-dialog,
+  #patientUpdateModal .modal-dialog {
+    margin: 0 !important;
+    width: min(95vw, 900px) !important;
+    max-width: 900px !important;
+  }
+
+  /* OTP modal smaller */
+  #mmiOtpModal .modal-dialog {
+    width: min(95vw, 520px) !important;
+    max-width: 520px !important;
+  }
+
+  /* keep content inside viewport */
+  #insuranceEligibilityModal .modal-content,
+  #mmiOtpModal .modal-content,
+  #patientUpdateModal .modal-content {
+    max-height: 90vh !important;
+  }
+
+  /* scroll inside eligibility modal body */
+  #insuranceEligibilityModal .modal-body {
+    max-height: 70vh !important;
+    overflow: auto !important;
+  }
+
+  /* backdrop always full screen and behind modal */
+  .modal-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 19999 !important;
+  }
+
+  @media (max-width: 576px) {
+    #insuranceEligibilityModal,
+    #mmiOtpModal {
+      padding: 0.75rem !important;
+    }
+  }
+</style>
+
 <body>
-  <!-- <div class="container-scroller mx-1 px-1 bg-danger"> -->
   <div class="container p-2 bg-info">
     <div class="card" style="min-height: 130vh; background-color: #EFEFEF;width:100%;">
       <div class="card-header">
-        <!-- header section -->
         <?php
         require "php/header.php";
         createHeaderHome('home', 'Home', 'Insurance & UPID generate');
         $file = 'scrape_login/assets/' . DIRECTORY_SEPARATOR . 'familyInfo.json';
-        $familyInfo = json_decode(file_get_contents('scrape_login/assets/familyInfo.json'));
+        $familyInfo = json_decode(@file_get_contents('scrape_login/assets/familyInfo.json'));
         ?>
       </div>
+
       <div class="card-body">
         <div class="row border border-primary rounded p-2 mb-2">
           <div class="col-12 col-md-3 col-lg-4 mb-2 p-2 border-bottom border-primary" style="background-color: #D6E4FF;">
             <h4 class="text-left mx-3 text-primary">Register Patient</h4>
           </div>
-          <div class="col-12 col-md-3 col-lg-3 mb-2 border-bottom border-primary" style="background-color: #D6E4FF;">
 
-            <!-- <button id="addPatientBtn" class="btn btn-primary float-md-right float-lg-right h4">+ ADD New -->
-            <!-- Patient</button> -->
+          <div class="col-12 col-md-3 col-lg-3 mb-2 border-bottom border-primary" style="background-color: #D6E4FF;">
+            <!-- reserved -->
           </div>
+
           <div class="col-12 col-md-5 mb-2 p-2 border-bottom border-primary rounded-end" style="background-color: #D6E4FF;">
-            <form class="row" method="POST" action=""
-              onsubmit="senddata(event);alert('You are logged in..!')">
+            <form class="row" method="POST" action="" onsubmit="senddata(event);alert('You are logged in..!')">
               <div class="col-sm-8 d-flex">
                 <label for="" class="mt-2 mx-2">Kwivuza</label>
-                <input type="text" class="form-control" placeholder="Tel" name="username" id="username"
-                  value="">
-                <input type="password" class="form-control ml-2" placeholder="Enter password"
-                  name="pswd" id="pswd" value="">
+                <input type="text" class="form-control" placeholder="Tel" name="username" id="username" value="">
+                <input type="password" class="form-control ml-2" placeholder="Enter password" name="pswd" id="pswd" value="">
               </div>
               <div class="col-sm-1">
                 <button type="submit" id="login_btn" class="btn btn-primary">Login</button>
@@ -185,53 +207,76 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
             <ul class="nav nav-tabs my-2" id="patientTabs" role="tablist">
 
               <li class="nav-item">
-                <a class="nav-link active text-primary border border-primary mx-1 bg-light" id="add-patient-tab" data-bs-toggle="tab"
-                  href="#addPatient" role="tab" aria-controls="addPatient" aria-selected="false">
+                <a class="nav-link active text-primary border border-primary mx-1 bg-light"
+                   id="add-patient-tab" data-bs-toggle="tab"
+                   href="#addPatient" role="tab" aria-controls="addPatient" aria-selected="true">
                   Add New Patient
                 </a>
               </li>
+
               <li class="nav-item">
-                <a class="nav-link text-primary border border-primary mx-1 bg-light" id="existing-tab" data-bs-toggle="tab"
-                  href="#existing" role="tab" aria-controls="existing" aria-selected="true">
+                <a class="nav-link text-primary border border-primary mx-1 bg-light"
+                   id="existing-tab" data-bs-toggle="tab"
+                   href="#existing" role="tab" aria-controls="existing" aria-selected="false">
                   Existing
                 </a>
               </li>
+
               <li class="nav-item">
-                <a class="nav-link text-primary border border-primary mx-1 bg-light" id="new-service-tab" data-bs-toggle="tab"
-                  href="#newService" role="tab" aria-controls="newService" aria-selected="false">
+                <a class="nav-link text-primary border border-primary mx-1 bg-light"
+                   id="new-service-tab" data-bs-toggle="tab"
+                   href="#newService" role="tab" aria-controls="newService" aria-selected="false">
                   Get New Service
                 </a>
               </li>
+
+              <!-- ✅ Insurance Tab Button -->
               <li class="nav-item">
-                <a class="nav-link text-primary border border-primary mx-1 bg-light" id="ncds-tab" data-bs-toggle="tab" href="#ncds" role="tab"
-                  aria-controls="ncds" aria-selected="false">
+                <a class="nav-link text-primary border border-primary mx-1 bg-light"
+                   id="insurance-tab" data-bs-toggle="tab"
+                   href="#insuranceTab" role="tab" aria-controls="insuranceTab" aria-selected="false">
+                  Insurance Tab
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a class="nav-link text-primary border border-primary mx-1 bg-light"
+                   id="ncds-tab" data-bs-toggle="tab"
+                   href="#ncds" role="tab" aria-controls="ncds" aria-selected="false">
                   NCDS Patients
                 </a>
               </li>
-              <!-- ANC PATIENTS -->
+
               <li class="nav-item">
-                <a class="nav-link text-primary border border-primary mx-1 bg-light" id="anc-tab" data-bs-toggle="tab" href="#anc" role="tab"
-                  aria-controls="anc" aria-selected="false">
+                <a class="nav-link text-primary border border-primary mx-1 bg-light"
+                   id="anc-tab" data-bs-toggle="tab"
+                   href="#anc" role="tab" aria-controls="anc" aria-selected="false">
                   ANC Patients
                 </a>
               </li>
-              <!-- Triage Tab -->
+
               <li class="nav-item">
-                <a class="nav-link text-primary border border-primary mx-1 bg-light" id="triage-tab" data-bs-toggle="tab" href="#triage"
-                  role="tab" aria-controls="triage" aria-selected="false">
+                <a class="nav-link text-primary border border-primary mx-1 bg-light"
+                   id="triage-tab" data-bs-toggle="tab"
+                   href="#triage" role="tab" aria-controls="triage" aria-selected="false">
                   Triage
                 </a>
               </li>
+
               <li class="nav-item">
-                <a class="nav-link text-primary border border-primary mx-1 bg-light" id="tp-nida-tab" data-bs-toggle="tab" href="#tpNida"
-                  role="tab" aria-controls="tpNida" aria-selected="false">
+                <a class="nav-link text-primary border border-primary mx-1 bg-light"
+                   id="tp-nida-tab" data-bs-toggle="tab"
+                   href="#tpNida" role="tab" aria-controls="tpNida" aria-selected="false">
                   Update UPID
                 </a>
+              </li>
+
             </ul>
+
             <div class="tab-content w-100 p-2 bg-light border border-secondary m-1 rounded" id="patientTabContent">
 
-              <!-- Add New Patient  onmousemove="compareInputs()" -->
-              <div class="tab-pane fade show active " id="addPatient" role="tabpanel" aria-labelledby="add-patient-tab">
+              <!-- Add New Patient -->
+              <div class="tab-pane fade show active" id="addPatient" role="tabpanel" aria-labelledby="add-patient-tab">
                 <div id="addPatientForm">
                   <?php include __DIR__ . '/app/views/forms/registration.php'; ?>
                 </div>
@@ -254,6 +299,17 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
                 </div>
               </div>
 
+              <!-- ✅ INSURANCE TAB (render from component) -->
+              <div class="tab-pane fade" id="insuranceTab" role="tabpanel" aria-labelledby="insurance-tab">
+                <?php
+                if (function_exists('renderInsuranceTab')) {
+                  renderInsuranceTab($section);
+                } else {
+                  echo '<div class="alert alert-danger">Insurance component not loaded.</div>';
+                }
+                ?>
+              </div>
+
               <!-- NCDS Patients -->
               <div class="tab-pane fade" id="ncds" role="tabpanel" aria-labelledby="ncds-tab">
                 <div class="p-3">
@@ -274,7 +330,7 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
                 </div>
               </div>
 
-              <!-- Triage Tab Content -->
+              <!-- Triage -->
               <div class="tab-pane fade" id="triage" role="tabpanel" aria-labelledby="triage-tab">
                 <div class="p-3">
                   <h5>Triage</h5>
@@ -284,7 +340,7 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
                 </div>
               </div>
 
-              <!-- Update UPID for TP-NIDA Patients -->
+              <!-- Update UPID -->
               <div class="tab-pane fade" id="tpNida" role="tabpanel" aria-labelledby="tp-nida-tab">
                 <div class="p-3">
                   <h5>Update UPID for TP-NIDA Patients</h5>
@@ -293,20 +349,41 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
                   </div>
                 </div>
               </div>
+
             </div>
           </div>
 
           <?php if (!empty($error)): ?>
             <div class="alert alert-danger"><?= $error ?></div>
           <?php endif; ?>
+
         </div>
       </div>
     </div>
   </div>
-</body>
-<!-- <script src="app/views/js/register_patient.js"></script> -->
-<script src="app/views/js/locations.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</body>
 
+  <!-- ✅ render modals + JS OUTSIDE tab content (component) -->
+  <?php
+  if (function_exists('renderInsuranceOverlaysAndScripts')) {
+    renderInsuranceOverlaysAndScripts();
+  }
+  ?>
+
+  <!-- ✅ MOVE MODALS TO BODY (prevents right-side pushing) -->
+  <script>
+    window.addEventListener("load", function () {
+      ["insuranceEligibilityModal", "mmiOtpModal", "patientUpdateModal"].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+
+        if (el.parentElement !== document.body) {
+          document.body.appendChild(el);
+        }
+      });
+    });
+  </script>
+
+  <script src="app/views/js/locations.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
 </html>

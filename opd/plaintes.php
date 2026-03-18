@@ -1,10 +1,33 @@
 <?php
 session_start();
 
-$client_id = $_GET["client_id"] ?? null;
-$service   = $_GET["service"] ?? null;
-$date      = $_GET["date"] ?? date('Y-m-d');
-$user_id   = $_SESSION["user_id"] ?? null;
+// 1️⃣ Try JSON (for AJAX)
+$rawInput = json_decode(file_get_contents("php://input"), true);
+
+// 2️⃣ Resolve values safely
+$client_id = $rawInput['client_id']
+    ?? $_POST['client_id']
+    ?? $_GET['client_id']
+    ?? ($client_id ?? null);
+
+$service = $rawInput['service']
+    ?? $_POST['service']
+    ?? $_GET['service']
+    ?? ($service ?? null);
+
+$date = $rawInput['date']
+    ?? $_POST['date']
+    ?? $_GET['date']
+    ?? ($date ?? date('Y-m-d'));
+
+$user_id = $_SESSION['user_id'] ?? null;
+
+if (empty($client_id) || empty($service)) {
+    echo '<div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            Please select a patient first.
+          </div>';
+}
 
 // $API = "/hie/rhie-medisoft/app/api/plaintes/plaintes_api.php";
 $API = "/hie/medisoft/app/api/plaintes/plaintes_api.php";
@@ -90,6 +113,7 @@ if (!is_array($initial)) $initial = [];
                 SEND API
        ------------------------------ */
     async function send(mode, comment) {
+
         const body = new URLSearchParams({
             ...base,
             comment
@@ -104,10 +128,15 @@ if (!is_array($initial)) $initial = [];
         });
 
         const json = await res.json();
+
         if (!json || json.status !== "success") {
             console.error("API ERROR", json);
+            return false;
         }
+
+        return true;
     }
+
 
     /* ------------------------------
                 TOM SELECT
@@ -130,15 +159,25 @@ if (!is_array($initial)) $initial = [];
 
         items: initialData.map(i => i.plainte),
 
-        onItemAdd(value) {
-            send("insert", value);
-            loadInitialBadges();
+        onItemAdd: async function(value) {
+
+            const success = await send("insert", value);
+
+            if (success) {
+                loadInitialBadges();
+            }
         },
 
-        onItemRemove(value) {
-            send("delete", value);
-            loadInitialBadges();
+
+        onItemRemove: async function(value) {
+
+            const success = await send("delete", value);
+
+            if (success) {
+                loadInitialBadges();
+            }
         }
+
     });
 
     /* ------------------------------

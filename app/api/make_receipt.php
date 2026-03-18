@@ -217,20 +217,34 @@ try {
   // ================================
   // 4. CALCULATE GLOBAL TOTAL
   // ================================
-  if ($insu === 'PRIVE'){
+  if ($insu === 'PRIVE') {
     $total_global = $total_not_insured + $total_insured + $tm_ambulance_amount;
   } else {
     $total_global = $total_not_insured + $tm_amount + $tm_ambulance_amount;
   }
   $total_global = round($total_global, 2);
 
-
   // ================================
-  // 5. SEND RESPONSE
+  // 5. CHECK IF ALREADY PAID
+  // ================================
+  $checkUnpaid = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE client_id = :client_id AND date = :date 
+  AND status = 'finished' AND deleted = 0");
+
+  $checkUnpaid->execute([
+    ':client_id' => $client_id,
+    ':date' => $date
+  ]);
+
+  $unpaidCount = (int)$checkUnpaid->fetchColumn();
+
+  // If no finished orders remain → fully paid
+  $paid = ($unpaidCount === 0);
+  // ================================
+  // 6. SEND RESPONSE
   // ================================
   echo json_encode([
     "status" => "success",
-    "orders_insured" => $line_total_insured,
+    "orders_insured" => $ordersInsured,
     "orders_not_insured" => $ordersNotInsured,
     "orders_ambulance" => $ambulanceData ? [$ambulanceData] : [],
     "total_insured" => round($total_insured, 2),
@@ -241,6 +255,7 @@ try {
     "insu" => $insu,
     "categorie" => $categorie,
     "percentage" => $percentage,
+    "paid" => $paid
   ]);
 } catch (Exception $e) {
   echo json_encode([

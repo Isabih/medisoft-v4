@@ -1,10 +1,31 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <?php
+
+use OpenApi\Annotations\Get;
+
 include_once __DIR__ . '/../link_base_url.php';
 error_reporting(E_ALL);
 ini_set('display_errors', '1');
 session_start();
+$services = $_GET['service'];
+if ($services == 1) 
+    $consltation = "OPD"; 
+elseif ($services == 2) {
+    $consltation = "CPN";
+} elseif ($services == 3) {
+    $consltation = "OPD";
+}elseif ($services == 4) {
+    $consltation = "OPD";
+} else if ($services == 5) {
+    $consltation = "OPD";
+} else if ($services == 6) {
+    $consltation = "OPD";
+} else if ($services == 7) {
+    $consltation = "PCMIE";
+} else {
+    $consltation = "CPN";
+}
 
 ?>
 
@@ -16,6 +37,9 @@ session_start();
     <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
     <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../css/triage.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
+    <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
+
 
     <script>
     const base_url = "<?= BASE_URL ?>";
@@ -35,7 +59,8 @@ session_start();
         <?php include __DIR__ . "/sections/sidenav.php"; ?>
 
         <!-- Main Content -->
-        <div id="mainContent" class="flex-grow-1" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
+        <div id="mainContent" class="flex-grow-1"
+            style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
             <?php
             require __DIR__ . "/../php/reports-header.php";
             createHeaderTriage('home', 'Patient Triage', '');
@@ -67,6 +92,7 @@ session_start();
             <input type="hidden" id="global-patient-id">
             <input type="hidden" id="global-user-id">
             <input type="hidden" id="global-service-id">
+            <input type="hidden" id="global-patient-age">
             <div class="tab-content" id="patientTabContent">
 
                 <!-- Vital Signs -->
@@ -197,10 +223,12 @@ session_start();
                                         <button type="button" id="save-vitals-btn" class="btn btn-primary mx-2">
                                             <i class="mx-2 fas fa-save me-2"></i>&nbsp;Save Vitals
                                         </button>
-                                        <button type="button" id="continue-cpn-btn" class="btn btn-success"
-                                            style="display: none;">
-                                            <i class="mx-2 fas fa-arrow-right me-2"></i>&nbsp;Continue to CPN
+                                        <button type="button" id="continue-consult-btn" class="btn btn-secondary"
+                                            style="display: none;" disabled>
+                                            <i class="mx-2 fas fa-arrow-right me-2"></i>
+                                            Continue to Consultation
                                         </button>
+
                                     </div>
                                 </div>
                             </form>
@@ -302,6 +330,14 @@ session_start();
                             <i class="fas fa-notes-medical me-2 text-primary"></i>
                             Medical History
                         </h5>
+                        <div class="col-md-6 p-3 rounded bg-white shadow-sm">
+                            <div id="plaintes-container">
+                                <div class="alert alert-info">
+                                    <i class="fas fa-user me-2"></i>
+                                    Select a patient to load complaints.
+                                </div>
+                            </div>
+                        </div>
 
                         <form id="medicalHistoryForm">
 
@@ -448,10 +484,11 @@ session_start();
         </div>
 
         <!-- Welcome Message (shown when no patient selected) -->
-        <div id="welcomeMessage" class="flex-grow-1" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
-                <?php
-                createHeaderTriage('home', 'Patient Triage', '');
-                ?>
+        <div id="welcomeMessage" class="flex-grow-1"
+            style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
+            <?php
+            createHeaderTriage('home', 'Patient Triage', '');
+            ?>
             <div class="welcome-message">
                 <i class="mx-2 fas fa-stethoscope"></i>
                 <h3>Triage Consultation</h3>
@@ -459,587 +496,7 @@ session_start();
             </div>
         </div>
     </div>
-
-
-    <script>
-    /* ===============================
-       VITAL RANGES
-    ================================ */
-    const vitalRanges = {
-        1: [5, 80], // BMI
-        2: [30, 300], // Height
-        3: [1, 500], // Weight
-        5: [10, 60], // Respiration Rate
-        11: [50, 250], // Systolic
-        12: [30, 150], // Diastolic
-        20: [50, 100], // Oxygen
-        27: [5, 60], // MUAC
-        28: [0, 10], // Pain
-        29: [25, 45], // Temperature
-        30: [30, 200], // Heart Rate
-        31: [0, 100], // PRQ
-        32: [1, 100], // Stress Level
-        33: [300, 2000], // Mean R-R Interval
-        34: [10, 300] // HRV
-    };
-    // digital vitals
-    const onlineVitalMap = {
-        "Respiration Rate": 5,
-        "PRQ": 31,
-        "Stress Level": 32,
-        "Mean R-R Interval": 33,
-        "HRV": 34,
-        "Heart Rate": 30,
-        "Blood Pressure": "bp",
-        "Height": 2,
-        "Weight": 3,
-        "Temperature": 29,
-        "Oxygen": 20,
-        "Pain": 28
-    };
-
-    /* ===============================
-       HUMAN READABLE NAMES
-    ================================ */
-    function getVitalName(vitalId) {
-        const names = {
-            1: "BMI",
-            2: "Height (cm)",
-            3: "Weight (kg)",
-            27: "MUAC (cm)",
-            28: "Pain",
-            29: "Temperature (°C)",
-            20: "Oxygen (%)",
-            11: "Systolic",
-            12: "Diastolic",
-            30: "Heart Rate",
-            5: "Respiration Rate",
-            31: "PRQ",
-            32: "Stress Level",
-            33: "Mean R-R Interval",
-            34: "HRV"
-        };
-        return names[vitalId] || "Unknown";
-    }
-
-    /* ===============================
-       LOAD EXISTING VITALS
-    ================================ */
-    function loadExistingVitals(patientId) {
-        console.log("Fetching existing vitals for patient:", patientId);
-
-        $.ajax({
-            url: base_url + "../app/api/opd/get_patient_vitals.php",
-            type: "GET",
-            data: {
-                patient_id: patientId
-            },
-            dataType: "json",
-            success: function(resp) {
-                console.log("API response:", resp);
-
-                if (resp.status !== 'success' || !resp.data) {
-                    console.warn("No vitals returned");
-                    return;
-                }
-
-                // resp.data is an OBJECT, not array
-                Object.entries(resp.data).forEach(([vitalName, vitalValue]) => {
-                    console.log("Processing:", vitalName, vitalValue);
-
-                    // Blood Pressure: "112/73 mmHg"
-                    if (vitalName === "Blood Pressure") {
-                        const match = vitalValue.match(/(\d+)\s*\/\s*(\d+)/);
-                        if (match) {
-                            $('#vital-systolic').val(match[1]);
-                            $('#vital-diastolic').val(match[2]);
-                        }
-                        return;
-                    }
-                    // Height as vital_id 2
-                    if (vitalName === 2) {
-                        const numericHeight = parseFloat(vitalValue);
-                        if (!isNaN(numericHeight)) {
-                            $('#vital-height').val(numericHeight);
-                        }
-                        return;
-                    }
-
-                    // Today vitals may have been given as vital_id (3,4,5,9,20,27) → map directly
-                    if(vitalName === 3 || vitalName === 4 || vitalName === 5 || vitalName === 9 || vitalName === 20 || vitalName === 27  || vitalName === 28  || vitalName === 29 || vitalName === 30 || vitalName === 31 || vitalName === 32 || vitalName === 33 || vitalName === 34) {
-                        const numericVal = parseFloat(vitalValue);
-                        alert(numericVal);
-                        if (!isNaN(numericVal)) {
-                            $(`[data-vital-id="${vitalName}"]`).val(numericVal);
-                        }
-                        return;
-                        
-                    }
-
-                    // Remove units like "23 breaths/min", "91 bpm"
-                    const numericValue = parseFloat(vitalValue);
-
-                    const onlineVitalMap = {
-                        "Respiration Rate": 5,
-                        "PRQ": 31,
-                        "Stress Level": 32,
-                        "Mean R-R Interval": 33,
-                        "HRV": 34,
-                        "Heart Rate": 30,
-                        "2": 2, // Height
-                        "3": 3, // Weight
-                        "27": 27, // MUAC
-                        "28": 28, // Pain
-                        "29": 29, // Temperature
-                        "20": 20, // Oxygen
-                        "11": 11, // Systolic
-                        "12": 12, // Diastolic
-                        "30": 30, // Heart Rate
-                        "31": 31, // PRQ
-                        "32": 32, // Stress Level
-                        "33": 33, // Mean R-R Interval
-                        "34": 34 // HRV
-                    };
-
-                    const vitalId = onlineVitalMap[vitalName];
-                    if (!vitalId) {
-                        console.warn("Unmapped vital:", vitalName);
-                        return;
-                    }
-
-                    const input = $(`[data-vital-id="${vitalId}"]`);
-                    if (input.length && !isNaN(numericValue)) {
-                        input.val(numericValue);
-                    }
-                });
-
-                // Recalculate BMI if needed
-                $('#vital-height, #vital-weight').trigger('input');
-
-                // Show Continue to CPN button if vitals exist
-                $('#continue-cpn-btn').show();
-            },
-            error: function(xhr) {
-                console.error("Failed to fetch vitals:", xhr.responseText);
-            }
-        });
-    }
-
-    /* ===============================
-       OK BUTTON (SELECT PATIENT)
-    ================================ */
-    $(document).on('click', '.ok-btn', function() {
-        const patientId = $(this).data('code');
-        const beneficiary = $(this).data('beneficiary');
-
-        $('#welcomeMessage').hide();
-        $('#mainContent').fadeIn();
-
-        $('#vitalSignsForm')[0].reset();
-
-        $('#global-patient-id').val(patientId);
-        $('#global-user-id').val(userId);
-        $('#global-service-id').val(serviceId);
-
-        $('#vital-date').val(new Date().toISOString().split('T')[0]);
-
-        $('#patientNameHeader').html(
-            `<i class="mx-2 fas fa-user-md me-2"></i>Patient: ${beneficiary}`
-        );
-
-        loadExistingVitals(patientId);
-
-        // Hide Continue to CPN button initially
-        $('#continue-cpn-btn').hide();
-
-        $('#vitals-tab').tab('show');
-        console.log(
-            $('#global-patient-id').val(),
-            $('#global-user-id').val(),
-            $('#global-service-id').val()
-        );
-
-    });
-
-    /* ===============================
-       BMI AUTO CALCULATION
-    ================================ */
-    $('#vital-weight, #vital-height').on('input', function() {
-        const height = parseFloat($('#vital-height').val());
-        const weight = parseFloat($('#vital-weight').val());
-
-        if (height && weight) {
-            const bmi = weight / Math.pow(height / 100, 2);
-            $('#vital-bmi').val(bmi.toFixed(1));
-        } else {
-            $('#vital-bmi').val('');
-        }
-    });
-
-    /* ===============================
-       SAVE VITALS
-    ================================ */
-    $('#save-vitals-btn').on('click', function() {
-        const patientId = $('#global-patient-id').val();
-        const userIdVal = $('#global-user-id').val();
-        const service = $('#global-service-id').val();
-        const date = $('#vital-date').val();
-
-        if (!patientId || !userIdVal || !service || !date) {
-            showAlert('Missing patient or session info.', 'danger');
-            return;
-        }
-
-        const vitals = [];
-        let hasError = false;
-
-        $('.vital-input').each(function() {
-            const vitalId = parseInt($(this).data('vital-id'));
-            const val = $(this).val().trim();
-
-            const optionalVitals = [31, 32, 33, 34];
-
-            // OPTIONAL vitals → skip if empty
-            if (optionalVitals.includes(vitalId) && val === '') {
-                return; // continue loop
-            }
-
-            // REQUIRED vitals → must not be empty
-            if (!optionalVitals.includes(vitalId) && val === '') {
-                showAlert(`${getVitalName(vitalId)} cannot be empty`, 'danger');
-                hasError = true;
-                return false; // break loop
-            }
-
-            const numVal = parseFloat(val);
-            const range = vitalRanges[vitalId];
-
-            // Validate range ONLY if value exists
-            if (range && !isNaN(numVal)) {
-                const [min, max] = range;
-                if (numVal < min || numVal > max) {
-                    showAlert(
-                        `${getVitalName(vitalId)} must be between ${min} and ${max}`,
-                        'danger'
-                    );
-                    hasError = true;
-                    return false;
-                }
-            }
-
-            // Push only valid, non-empty vitals
-            vitals.push({
-                vital_id: vitalId,
-                value: numVal
-            });
-        });
-
-
-        // BMI (MANDATORY)
-        const bmiVal = $('#vital-bmi').val();
-        if (!bmiVal || isNaN(bmiVal)) {
-            showAlert("BMI is missing. Please enter Height & Weight.", 'danger');
-            return;
-        }
-
-        vitals.push({
-            vital_id: 1,
-            value: bmiVal
-        });
-
-        if (hasError) return;
-
-        console.log("Saving vitals:", vitals);
-
-        $.ajax({
-            url: base_url + "../app/api/opd/save_input_vitals.php",
-            type: "POST",
-            contentType: "application/json",
-            data: JSON.stringify({
-                patient_id: patientId,
-                user_id: userIdVal,
-                service: service,
-                date: date,
-                vitals: vitals
-            }),
-            success: function(resp) {
-                if (resp.status === 'success') {
-                    showAlert('Vitals saved successfully!', 'success');
-                    setTimeout(() => {
-                        window.location.href = base_url +
-                            `../cpn/cpn.php?service=2&client_id=${patientId}&date=${date}`;
-                    }, 1000);
-                } else {
-                    showAlert(resp.message || 'Failed to save vitals', 'danger');
-                }
-            },
-            error: function(xhr) {
-                console.error(xhr.responseText);
-                showAlert('Failed to save vitals', 'danger');
-            }
-        });
-    });
-
-    /* ===============================
-       SYNC VITALS BUTTON
-    ================================ */
-    $('#sync-vitals-btn').on('click', function() {
-        const btn = $(this);
-        const originalText = btn.html();
-
-        btn.prop('disabled', true).html('<i class="mx-2 fas fa-spinner fa-spin me-2"></i>Syncing...');
-
-        $.ajax({
-            url: base_url + '../app/api/zakhealth/sync_vital_sign_online.php',
-            type: 'POST',
-            dataType: 'json',
-            success: function(resp) {
-                if (resp.status === 'success') {
-                    showAlert('Vitals synced successfully!', 'success');
-
-                    // Reload existing vitals after sync
-                    const patientId = $('#global-patient-id').val();
-                    if (patientId) {
-                        loadExistingVitals(patientId);
-                    }
-                } else {
-                    showAlert(resp.message || 'Sync failed', 'danger');
-                }
-            },
-            error: function(xhr) {
-                console.error('Sync error:', xhr.responseText);
-                showAlert('Failed to sync vitals', 'danger');
-            },
-            complete: function() {
-                btn.prop('disabled', false).html(originalText);
-            }
-        });
-    });
-
-    /* ===============================
-       CONTINUE TO CPN BUTTON
-    ================================ */
-    $('#continue-cpn-btn').on('click', function() {
-        const patientId = $('#global-patient-id').val();
-        const service = $('#global-service-id').val();
-        const date = $('#vital-date').val();
-
-        window.location.href = base_url +
-            `../cpn/cpn.php?service=${service}&client_id=${patientId}&date=${date}`;
-    });
-
-    /* ===============================
-       ALERT HELPER
-    ================================ */
-    function showAlert(message, type = 'success', containerId = 'vital-status') {
-
-        const alertClass = type === 'success' ?
-            'alert-success' :
-            'alert-danger';
-
-        const icon = type === 'success' ?
-            'fas fa-check-circle' :
-            'fas fa-exclamation-triangle';
-
-        const container = $('#' + containerId);
-
-        if (!container.length) return;
-
-        container.html(`
-        <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
-            <i class="${icon} me-2"></i>${message}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>`);
-
-        setTimeout(() => {
-            container.find('.alert').fadeOut();
-        }, 3000);
-    }
-
-    /* ===============================
-       MEDICAL History
-    ================================ */
-    // ===============================
-    // YES / NO DEPENDENCY HANDLER
-    // ===============================
-    document.querySelectorAll('.yes-no').forEach(select => {
-
-        select.addEventListener('change', function() {
-
-            const targetId = this.dataset.target;
-            const targetInput = document.getElementById(targetId);
-
-            if (!targetInput) return;
-
-            if (this.value === 'Yes') {
-
-                // Show input
-                targetInput.classList.remove('d-none');
-                targetInput.required = true;
-
-                // Reset state
-                targetInput.value = '';
-                targetInput.classList.remove('is-valid');
-                targetInput.classList.add('is-invalid');
-
-                // Focus automatically
-                setTimeout(() => targetInput.focus(), 100);
-
-            } else {
-
-                // Hide input
-                targetInput.classList.add('d-none');
-                targetInput.required = false;
-                targetInput.value = '';
-
-                // Remove validation styles
-                targetInput.classList.remove('is-invalid', 'is-valid');
-            }
-
-        });
-
-    });
-
-
-    // ===============================
-    // LIVE INPUT VALIDATION
-    // ===============================
-    document.querySelectorAll('.dependent-field').forEach(input => {
-
-        input.addEventListener('input', function() {
-
-            const value = this.value.trim();
-
-            if (value.length === 0) {
-                this.classList.remove('is-valid');
-                this.classList.add('is-invalid');
-            } else {
-                this.classList.remove('is-invalid');
-                this.classList.add('is-valid');
-            }
-
-        });
-
-    });
-
-
-    // ===============================
-    // EXTRA: FORM SUBMIT SAFETY CHECK
-    // (Prevents saving if required dependent field empty)
-    // ===============================
-    document.getElementById('saveMedicalHistory').addEventListener('click', function() {
-
-        let hasError = false;
-
-        document.querySelectorAll('.dependent-field').forEach(input => {
-
-            if (!input.classList.contains('d-none') && input.required) {
-
-                if (input.value.trim() === '') {
-                    input.classList.add('is-invalid');
-                    hasError = true;
-                }
-
-            }
-
-        });
-
-        if (hasError) {
-            alert("Please complete all required medical history details.");
-            return;
-        }
-
-        // If no validation errors → proceed with AJAX save
-        saveMedicalHistoryAjax();
-
-    });
-
-
-    // ===============================
-    // AJAX SAVE FUNCTION
-    // ===============================
-    function saveMedicalHistoryAjax() {
-
-        const form = document.getElementById('medicalHistoryForm');
-        const formData = new FormData(form);
-
-        formData.append('patient_id', $('#global-patient-id').val());
-        formData.append('user_id', $('#global-user-id').val());
-        formData.append('service', $('#global-service-id').val());
-
-        fetch(base_url + '../app/api/opd/save_medical_history.php', {
-                method: 'POST',
-                body: formData
-            })
-            .then(res => res.json())
-            .then(response => {
-                if (response.status === 'success') {
-
-                    showAlert(
-                        'Medical history saved successfully.',
-                        'success',
-                        'medical-history-status'
-                    );
-
-                    form.reset();
-
-                    document.querySelectorAll('.dependent-field').forEach(input => {
-                        input.classList.add('d-none');
-                        input.required = false;
-                        input.classList.remove('is-valid', 'is-invalid');
-                    });
-
-                } else {
-
-                    showAlert(
-                        response.message || 'Failed to save medical history.',
-                        'danger',
-                        'medical-history-status'
-                    );
-                }
-                console.log(response);
-            });
-    }
-    /* ===============================
-   LOAD MEDICAL HISTORY
-=============================== */
-function loadMedicalHistory(patientId) {
-    fetch(base_url + '../app/api/opd/get_medical_history.php?patient_id=' + patientId)
-        .then(res => res.json())
-        .then(data => {
-            const container = document.getElementById('medicalHistoryContainer');
-            container.innerHTML = ''; // clear old data
-
-            if (data.status !== 'success' || data.count === 0) {
-                container.innerHTML = '<p>No medical history found for this patient.</p>';
-                return;
-            }
-
-            data.data.forEach(record => {
-                container.innerHTML += `
-                    <div class="card mb-2 p-2">
-                        <p><strong>Service:</strong> ${record.service}</p>
-                        <p><strong>Surgical History:</strong> ${record.surgical_history} ${record.surgical_details ? '- ' + record.surgical_details : ''}</p>
-                        <p><strong>Medicines:</strong> ${record.medicines} ${record.medicine_details ? '- ' + record.medicine_details : ''}</p>
-                        <p><strong>Lung Disease:</strong> ${record.lung_disease} ${record.lung_details ? '- ' + record.lung_details : ''}</p>
-                        <p><strong>Allergies:</strong> ${record.allergies} ${record.allergy_details ? '- ' + record.allergy_details : ''}</p>
-                        <p><strong>Kidney Problems:</strong> ${record.kidney_problem} ${record.kidney_details ? '- ' + record.kidney_details : ''}</p>
-                        <p><strong>Diabetes:</strong> ${record.diabetes} ${record.diabetes_details ? '- ' + record.diabetes_details : ''}</p>
-                        <p><strong>Hypertension:</strong> ${record.hypertension} ${record.hypertension_details ? '- ' + record.hypertension_details : ''}</p>
-                        <p><strong>Heart Disease:</strong> ${record.heart_disease} ${record.heart_details ? '- ' + record.heart_details : ''}</p>
-                    </div>
-                `;
-            });
-        })
-        .catch(err => {
-            console.error('Failed to fetch medical history:', err);
-            document.getElementById('medicalHistoryContainer').innerHTML =
-                '<p class="text-danger">Failed to load medical history.</p>';
-        });
-}
-
-    </script>
-
+    <script src="js/triage.js"></script>
 </body>
 
 </html>

@@ -155,7 +155,7 @@ include 'php/fun-opd.php';
             <div class="col-md-9 d-flex justify-content-end flex-wrap">
               <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History (RHIE)</button>
               <!-- <button class="btn btn-outline-dark position-relative m-2" onclick="openPopupNCDs()">Follow Up</button> -->
-              <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche MUSA</a>
+              <a href="../app/views/forms/form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche MUSA</a>
               <!-- <a href="sections/labour_care_guide.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche du Mate</a> -->
               <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche du Patient</a>
               <a href="sections/labour_care_guide.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche du Maternite</a>
@@ -179,12 +179,12 @@ include 'php/fun-opd.php';
               <button class="nav-link mb-1" id="v-mothers-details-tab" data-bs-toggle="pill"
                 data-bs-target="#v-mothers-details" type="button" role="tab" aria-controls="v-mothers-details" aria-selected="false">
                 Mother's Details
-              </button>            
-               <button class="nav-link mb-1" id="v-hospital-tab" data-bs-toggle="pill"
+              </button>
+              <button class="nav-link mb-1" id="v-hospital-tab" data-bs-toggle="pill"
                 data-bs-target="#v-hospital" type="button" role="tab" aria-controls="v-hospital" aria-selected="false">
                 Hospitalization
               </button>
-    
+
 
               <button class="nav-link mb-1" id="v-delivery-tab" data-bs-toggle="pill"
                 data-bs-target="#v-delivery" type="button" role="tab" aria-controls="v-delivery" aria-selected="false">
@@ -196,11 +196,11 @@ include 'php/fun-opd.php';
                 Newborn Details
               </button>
 
-               <button class="nav-link mb-1" id="v-postnatal-tab" data-bs-toggle="pill"
+              <button class="nav-link mb-1" id="v-postnatal-tab" data-bs-toggle="pill"
                 data-bs-target="#v-postnatal" type="button" role="tab" aria-controls="v-postnatal" aria-selected="false">
                 Postnatal Consultation
               </button>
-    
+
 
               <button class="nav-link mb-1" id="v-screening-tab" data-bs-toggle="pill"
                 data-bs-target="#v-screening" type="button" role="tab" aria-controls="v-screening" aria-selected="false">
@@ -212,11 +212,11 @@ include 'php/fun-opd.php';
                 baby
               </button>
 
-               <button class="nav-link mb-1" id="v-post-patrum-tab" data-bs-toggle="pill"
+              <button class="nav-link mb-1" id="v-post-patrum-tab" data-bs-toggle="pill"
                 data-bs-target="#v-post-patrum" type="button" role="tab" aria-controls="v-post-patrum" aria-selected="false">
                 POST-PARTUM
               </button>
-               <button class="nav-link mb-1" id="v-post-natal-tab" data-bs-toggle="pill"
+              <button class="nav-link mb-1" id="v-post-natal-tab" data-bs-toggle="pill"
                 data-bs-target="#v-post-natal" type="button" role="tab" aria-controls="v-post-natal" aria-selected="false">
                 POST-NATAL
               </button>
@@ -230,7 +230,7 @@ include 'php/fun-opd.php';
                 data-bs-target="#v-baby-care" type="button" role="tab" aria-controls="v-baby-care" aria-selected="false">
                 Labour Summary
               </button>
-             
+
               <div id="fpFeedFeedback" class="mini-feedback mt-2"></div>
             </div>
 
@@ -302,7 +302,7 @@ include 'php/fun-opd.php';
               <div class="tab-pane fade" id="v-newborn" role="tabpanel" aria-labelledby="v-newborn-tab" style="height: auto;">
                 <section class="questions"><?php include '../labour-guide/newborn.php' ?></section>
               </div>
-                <div class="tab-pane fade" id="v-postnatal" role="tabpanel" aria-labelledby="v-postnatal-tab" style="height: auto;">
+              <div class="tab-pane fade" id="v-postnatal" role="tabpanel" aria-labelledby="v-postnatal-tab" style="height: auto;">
                 <section class="questions"><?php include '../labour-guide/postnatal.php' ?></section>
               </div>
               <div class="border border-danger mt-5 shadow rounded">

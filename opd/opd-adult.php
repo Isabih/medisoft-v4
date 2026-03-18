@@ -363,7 +363,7 @@ include __DIR__ . '/php/fun-opd.php';
 										<button class="btn btn-primary position-relative m-2"
 											onclick="openPopup()">Patient History
 											(RHIE)</button>
-										<a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>&service=<?= $service ?>"
+										<a href="../app/views/forms/form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>&service=<?= $service ?>"
 											target="_blank" class="btn btn-secondary position-relative m-2">
 											Fiche MUSA
 										</a>
@@ -1489,7 +1489,7 @@ include __DIR__ . '/php/fun-opd.php';
 
 								const btn = document.getElementById('digitalVitalBtn');
 								const iframe = document.getElementById('digitalVitalFrame');
-								
+
 								if (clientId && date) {
 									fetch(base_url + `../app/api/zakhealth/check_pending_vitals.php?client_id=${clientId}&date=${date}`)
 										.then(res => res.json())
@@ -1498,7 +1498,7 @@ include __DIR__ . '/php/fun-opd.php';
 												btn.style.display = 'inline-block';
 												btn.classList.add('blink-warning');
 
-												iframe.src =base_url + `../vitals/zakhealth.php?patient_id=${clientId}&date=${date}`;
+												iframe.src = base_url + `../vitals/zakhealth.php?patient_id=${clientId}&date=${date}`;
 											}
 										});
 								}

@@ -135,11 +135,20 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
                             class="form-control form-control-sm vital-input text-center">
                     </div>
                 </div>
+                <!-- respiration rate -->
+                <div class="col-6 col-md-2">
+                    <div class="card p-2 shadow-sm">
+                        <label class="form-label small mb-1">Respiration Rate</label>
+                        <input type="number" id="vital-resp" data-vital-id="5"
+                            class="form-control form-control-sm vital-input text-center">
+                    </div>
+                </div>
 
             </div>
-            <button type="button" id="save-vitals-btn" class="btn btn-sm btn-primary mt-2">
-                Save Vitals
+            <button type="button" id="edit-vitals-btn" class="btn btn-sm btn-warning mt-2" style="display:none;">
+                <i class="fas fa-edit me-1"></i> Edit Vitals
             </button>
+
             <!-- Action Buttons -->
             <!-- <div class="mt-3 d-flex gap-2"> -->
             <button type="button" id="view-vitals-btn" class="btn btn-sm btn-outline-success" data-bs-toggle="modal"
@@ -149,7 +158,8 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
             <!-- Hidden fields -->
             <input type="hidden" name="patient_id" id="vital-patient-id" value="<?= $code ?>">
             <input type="hidden" name="user_id" value="<?= $_SESSION['user_id'] ?? '' ?>">
-            <input type="hidden" name="service" value="5">
+            <input type="hidden" name="service" value="<?= $service ?>">
+
             <input type="hidden" name="date" value="<?= $date ?>">
 
             <p id="vital-status" class="mt-1"></p>
@@ -326,7 +336,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
                 displayDiagnosticForm($code, $date);
             elseif ($service == 9 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 10 && getClientPlaint($link, $code, 'ncds', 'vitael_id', [18], $date, 'client_id')):
+            elseif ($service == 10 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
                 displayDiagnosticForm($code, $date);
             elseif ($service == 11 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
                 displayDiagnosticForm($code, $date);
@@ -403,7 +413,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
             <input type="hidden" name="period" value="<?php echo $period; ?>">
             <input type="hidden" name="date" value="<?= $date ?>">
             <input type="hidden" name="status" value="finished" readonly>
-            <input type="hidden" name="insured" value="1" readonly>
+            <input type="hidden" name="insured" id="insured-consum" readonly>
             <input type="hidden" name="availableqtty" id="qttyConsum" readonly>
             <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
             <input type="hidden" id="insu" value="<?php echo $insu; ?>" />

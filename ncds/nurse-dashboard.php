@@ -9,7 +9,7 @@ $yesterday = date('Y-m-d', strtotime('-1 day'));
 $tomorrow  = date('Y-m-d', strtotime('+1 day'));
 
 // 1) Unique NCDs clients count
-$res = mysqli_query($link, "SELECT COUNT(DISTINCT client_id) AS cnt FROM ncds");
+$res = mysqli_query($link, "SELECT COUNT(DISTINCT client_id) AS cnt FROM clientts WHERE service_id = 10");
 $row = mysqli_fetch_assoc($res);
 $ncdsCount   = $row['cnt'] ?? 0;
 $currentYear = date('Y');

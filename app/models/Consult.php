@@ -98,7 +98,8 @@ class Consult
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
-  public function getConsummables($search = '')
+  public function getConsummables($search = '', $insu = null)
+
   {
     $sql = "SELECT id,name_consommable,unit_price,qtty,insured,type FROM consommables WHERE name_consommable	 LIKE :search LIMIT 15";
 

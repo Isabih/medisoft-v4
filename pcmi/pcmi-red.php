@@ -10,16 +10,16 @@ error_reporting(1 | 0);
 session_start();
 
 if (!$_SESSION['valid_user']) {
-  header("Location: ../login.php");
-  exit;
+    header("Location: ../login.php");
+    exit;
 }
 ////////////////////////
 $idletime = 900;
 if (isset($_SESSION['timeout'])) {
-  $session_life = time() - $_SESSION['timeout'];
-  if ($session_life > $idletime) {
-    header("Location: ../logout.php");
-  }
+    $session_life = time() - $_SESSION['timeout'];
+    if ($session_life > $idletime) {
+        header("Location: ../logout.php");
+    }
 }
 $_SESSION['timeout'] = time();
 /////////////////////
@@ -41,58 +41,58 @@ $currentFile = basename($_SERVER['PHP_SELF']);
 
 function redirectIfNotSame($target, $currentFile)
 {
-  $targetFile = basename(parse_url($target, PHP_URL_PATH));
-  if ($currentFile !== $targetFile) {
-    header("Location: $target");
-    exit;
-  }
+    $targetFile = basename(parse_url($target, PHP_URL_PATH));
+    if ($currentFile !== $targetFile) {
+        header("Location: $target");
+        exit;
+    }
 }
 echo $groupe = $client['age_group'];
 echo $service;
 
 if ($service == 7) {
-  if ($client['age_group'] === 'White') {
-    redirectIfNotSame("../pcmi/pcmi.php?service=7&client_id=$code&date=$date&groupe=$groupe", $currentFile);
-  } elseif ($client['age_group'] === 'Yellow') {
-    redirectIfNotSame("../pcmi/pcmi-yellow.php?service=7&client_id=$code&date=$date", $currentFile);
-  } elseif ($client['age_group'] === 'Red') {
-    redirectIfNotSame("../pcmi/pcmi-red.php?service=7&client_id=$code&date=$date", $currentFile);
-  }
+    if ($client['age_group'] === 'White') {
+        redirectIfNotSame("../pcmi/pcmi.php?service=7&client_id=$code&date=$date&groupe=$groupe", $currentFile);
+    } elseif ($client['age_group'] === 'Yellow') {
+        redirectIfNotSame("../pcmi/pcmi-yellow.php?service=7&client_id=$code&date=$date", $currentFile);
+    } elseif ($client['age_group'] === 'Red') {
+        redirectIfNotSame("../pcmi/pcmi-red.php?service=7&client_id=$code&date=$date", $currentFile);
+    }
 } else {
 
-  if (!empty($code)) {
-    switch ($service) {
-      case 1:
-      case 3:
-      case 9:
-      case 11:
-      case 13:
-      case 15:
-        redirectIfNotSame("../opd/opd-adult.php?service=$service&client_id=$code&date=$date", $currentFile);
-        break;
-      case 10:
-        redirectIfNotSame("../ncds/ncds.php?service=10&client_id=$code&date=$date", $currentFile);
-        break;
-      default:
-        redirectIfNotSame("../consultation/consultation.php?service=$service&client_id=$code&date=$date", $currentFile);
+    if (!empty($code)) {
+        switch ($service) {
+            case 1:
+            case 3:
+            case 9:
+            case 11:
+            case 13:
+            case 15:
+                redirectIfNotSame("../opd/opd-adult.php?service=$service&client_id=$code&date=$date", $currentFile);
+                break;
+            case 10:
+                redirectIfNotSame("../ncds/ncds.php?service=10&client_id=$code&date=$date", $currentFile);
+                break;
+            default:
+                redirectIfNotSame("../consultation/consultation.php?service=$service&client_id=$code&date=$date", $currentFile);
+        }
+    } else {
+        switch ($service) {
+            case 1:
+            case 3:
+            case 9:
+            case 11:
+            case 13:
+            case 15:
+                redirectIfNotSame("../opd/opd-adult.php?service=$service", $currentFile);
+                break;
+            case 10:
+                redirectIfNotSame("../ncds/ncds.php?service=10", $currentFile);
+                break;
+            default:
+                redirectIfNotSame("../consultation/consultation.php?service=$service", $currentFile);
+        }
     }
-  } else {
-    switch ($service) {
-      case 1:
-      case 3:
-      case 9:
-      case 11:
-      case 13:
-      case 15:
-        redirectIfNotSame("../opd/opd-adult.php?service=$service", $currentFile);
-        break;
-      case 10:
-        redirectIfNotSame("../ncds/ncds.php?service=10", $currentFile);
-        break;
-      default:
-        redirectIfNotSame("../consultation/consultation.php?service=$service", $currentFile);
-    }
-  }
 }
 
 ?>
@@ -101,34 +101,34 @@ if ($service == 7) {
 function red_input_box($date, $code, $pcmid)
 {
 
-  if (isset($code)) {
-    include(__DIR__ . '/../link.php');
-    echo ' <input type="text" style="width:45px;padding:2px;border-radius:5px;border:0px;" size="1" id="pcm' . $pcmid . '" name="' . $pcmid . '" 
+    if (isset($code)) {
+        include(__DIR__ . '/../link.php');
+        echo ' <input type="text" style="width:45px;padding:2px;border-radius:5px;border:0px;" size="1" id="pcm' . $pcmid . '" name="' . $pcmid . '" 
                     onchange="checkthis(this.type,' . date('Ymd', strtotime($date)) . ' ,this.value,this.name,' . $code . ',false)"';
-    $select = "SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=$pcmid";
-    $retval_select = mysqli_query($link, $select);
-    if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-      while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
-        echo 'value="' . $rowselect['value'] . '"';
-      }
+        $select = "SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=$pcmid";
+        $retval_select = mysqli_query($link, $select);
+        if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
+            while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
+                echo 'value="' . $rowselect['value'] . '"';
+            }
+        }
+        echo '/>';
     }
-    echo '/>';
-  }
 }
 
 function red_check_box($date, $code, $checked, $disabled)
 {
-  if (isset($code)) {
-    include(__DIR__ . '/../link.php');
-    echo '<input type="checkbox" id="pcm' . $checked . '" name="pcmi' . $checked . '" value="' . $checked . '" 
+    if (isset($code)) {
+        include(__DIR__ . '/../link.php');
+        echo '<input type="checkbox" id="pcm' . $checked . '" name="pcmi' . $checked . '" value="' . $checked . '" 
                     onclick="checkthis(this.type,' . date('Ymd', strtotime($date)) . ',this.value,this.name,' . $code . ',false)"';
-    $select = "SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=$checked";
-    $retval_select = mysqli_query($link, $select);
-    if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-      echo 'checked';
+        $select = "SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=$checked";
+        $retval_select = mysqli_query($link, $select);
+        if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
+            echo 'checked';
+        }
+        echo '>';
     }
-    echo '>';
-  }
 }
 ?>
 
@@ -146,24 +146,24 @@ function red_check_box($date, $code, $checked, $disabled)
     <script src="../app/views/js/manage_consult.js"></script>
     <title>Medisoft PCMI [<?= $client['age_group'] ?>]</title>
     <style>
-    body {
-        margin: 0;
-        padding: 0;
-        background-image: url('../img/31.jpg');
-        background-size: cover;
-        background-attachment: fixed;
-        font-family: 'Arial', sans-serif;
-    }
+        body {
+            margin: 0;
+            padding: 0;
+            background-image: url('../img/31.jpg');
+            background-size: cover;
+            background-attachment: fixed;
+            font-family: 'Arial', sans-serif;
+        }
 
-    .input_vitals {
-        width: 55px;
-        padding: 2px;
-        border-radius: 5px;
-        border: 1px solid #92f;
-    }
+        .input_vitals {
+            width: 55px;
+            padding: 2px;
+            border-radius: 5px;
+            border: 1px solid #92f;
+        }
     </style>
     <script>
-    const base_url = "<?= BASE_URL ?>";
+        const base_url = "<?= BASE_URL ?>";
     </script>
 </head>
 
@@ -171,16 +171,16 @@ function red_check_box($date, $code, $checked, $disabled)
     <div class="container-fluid">
         <div class="card-body" style="background-color: #EFEFEF;">
             <?php
-      require_once __DIR__ . '/sections/navbar.php';
-      ?>
+            require_once __DIR__ . '/sections/navbar.php';
+            ?>
             <div class="row">
                 <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                     <div class="row h5 bg-light m-2 border border-light p-2 rounded">
                         <!-- <div class="bg-white m-2 d-flex"> -->
                         <?php
-            require_once __DIR__ . '/sections/patient.php';
-            $date_opd = $date;
-            ?>
+                        require_once __DIR__ . '/sections/patient.php';
+                        $date_opd = $date;
+                        ?>
                     </div>
                     <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                         <div class="row my-1 h6 bg-light border border-light p-2 rounded">
@@ -193,47 +193,47 @@ function red_check_box($date, $code, $checked, $disabled)
                                 <input type="radio" name="nac_selection" id="pcm3"
                                     onclick="updateNACSelection(3, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
                                 <script>
-                                // Function to update NAC selection via API.
-                                function updateNACSelection(selectedValue, date, client, service) {
-                                    $.ajax({
-                                        url: base_url + "APIs/opd/updateNACSelection.php",
-                                        type: "GET",
-                                        data: "value=" + selectedValue +
-                                            "&date=" + date +
-                                            "&client=" + client +
-                                            "&service=" + service +
-                                            "&type=radio",
-                                        success: function(response) {
-                                            console.log("NAC selection updated: " + response.message);
-                                        },
-                                        error: function(jXHR, textStatus, errorThrown) {
-                                            alert("Error updating NAC selection: " + errorThrown);
-                                        }
-                                    });
-                                }
-
-                                // On page load, retrieve the existing NAC selection and pre-check the radio button.
-                                $(document).ready(function() {
-                                    $.ajax({
-                                        url: base_url + "APIs/opd/updateNACSelection.php",
-                                        type: "GET",
-                                        data: "action=get" +
-                                            "&date=" + "<?= $date_opd ?>" +
-                                            "&client=" + "<?= $code ?>" +
-                                            "&service=" + "<?= $service ?>",
-                                        success: function(response) {
-                                            if (response.status === 'success' && response
-                                                .selected !== null) {
-                                                $("input[name='nac_selection'][id='pcm" + response
-                                                    .selected + "']").prop("checked", true);
+                                    // Function to update NAC selection via API.
+                                    function updateNACSelection(selectedValue, date, client, service) {
+                                        $.ajax({
+                                            url: base_url + "APIs/opd/updateNACSelection.php",
+                                            type: "GET",
+                                            data: "value=" + selectedValue +
+                                                "&date=" + date +
+                                                "&client=" + client +
+                                                "&service=" + service +
+                                                "&type=radio",
+                                            success: function(response) {
+                                                console.log("NAC selection updated: " + response.message);
+                                            },
+                                            error: function(jXHR, textStatus, errorThrown) {
+                                                alert("Error updating NAC selection: " + errorThrown);
                                             }
-                                        },
-                                        error: function(jXHR, textStatus, errorThrown) {
-                                            console.log("Error retrieving NAC selection: " +
-                                                errorThrown);
-                                        }
+                                        });
+                                    }
+
+                                    // On page load, retrieve the existing NAC selection and pre-check the radio button.
+                                    $(document).ready(function() {
+                                        $.ajax({
+                                            url: base_url + "APIs/opd/updateNACSelection.php",
+                                            type: "GET",
+                                            data: "action=get" +
+                                                "&date=" + "<?= $date_opd ?>" +
+                                                "&client=" + "<?= $code ?>" +
+                                                "&service=" + "<?= $service ?>",
+                                            success: function(response) {
+                                                if (response.status === 'success' && response
+                                                    .selected !== null) {
+                                                    $("input[name='nac_selection'][id='pcm" + response
+                                                        .selected + "']").prop("checked", true);
+                                                }
+                                            },
+                                            error: function(jXHR, textStatus, errorThrown) {
+                                                console.log("Error retrieving NAC selection: " +
+                                                    errorThrown);
+                                            }
+                                        });
                                     });
-                                });
                                 </script>
                             </div>
                             <?php include 'input_vitals.php'; ?>
@@ -242,42 +242,42 @@ function red_check_box($date, $code, $checked, $disabled)
                                 Oui
                                 <input type="checkbox" id="chwCheckbox" onchange="updateChwTransfer(this.checked)" />
                                 <script>
-                                function updateChwTransfer(checked) {
-                                    $.get(base_url + "/APIs/pcm/updateChwTransfer.php", {
-                                        value: checked ? 1 : 0,
-                                        client: clientId,
-                                        service: serviceId,
-                                        date: date
-                                    }, function(response) {
-                                        console.log("CHW transfer updated:", response);
-                                    });
-                                }
+                                    function updateChwTransfer(checked) {
+                                        $.get(base_url + "/APIs/pcm/updateChwTransfer.php", {
+                                            value: checked ? 1 : 0,
+                                            client: clientId,
+                                            service: serviceId,
+                                            date: date
+                                        }, function(response) {
+                                            console.log("CHW transfer updated:", response);
+                                        });
+                                    }
 
-                                function fetchChwTransfer() {
-                                    $.get(base_url + "/APIs/pcm/updateChwTransfer.php", {
-                                        action: 'get',
-                                        client: clientId,
-                                        service: serviceId,
-                                        date: date
-                                    }, function(response) {
-                                        if (response.status === 'success') {
-                                            document.getElementById('chwCheckbox').checked = response
-                                                .chwTransfer;
-                                        }
-                                    });
-                                }
+                                    function fetchChwTransfer() {
+                                        $.get(base_url + "/APIs/pcm/updateChwTransfer.php", {
+                                            action: 'get',
+                                            client: clientId,
+                                            service: serviceId,
+                                            date: date
+                                        }, function(response) {
+                                            if (response.status === 'success') {
+                                                document.getElementById('chwCheckbox').checked = response
+                                                    .chwTransfer;
+                                            }
+                                        });
+                                    }
 
-                                $(document).ready(function() {
-                                    fetchChwTransfer();
-                                });
+                                    $(document).ready(function() {
+                                        fetchChwTransfer();
+                                    });
                                 </script>
                             </div>
                         </div>
                     </div>
                     <div class="row m-2 d-flex justify-content-between align-items-center rounded">
                         <?php if (!empty($client)) {
-              include __DIR__ . '/./plaintes.php';
-            } else echo ""; ?>
+                            include __DIR__ . '/./plaintes.php';
+                        } else echo ""; ?>
                         <div class="col-md-5 p-2 rounded text-center">
                             <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
                         </div>
@@ -287,23 +287,23 @@ function red_check_box($date, $code, $checked, $disabled)
                     aria-hidden="true">
                     <!-- doctor's note -->
                     <?php
-          require_once __DIR__ . '/sections/doctor-notes.php';
-          ?>
+                    require_once __DIR__ . '/sections/doctor-notes.php';
+                    ?>
                 </div>
                 <?php
-        require_once __DIR__ . '/../app/rhie/history_popup.php';
-        ?>
+                require_once __DIR__ . '/../app/rhie/history_popup.php';
+                ?>
                 <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
                     <div class="row">
                         <div class="col-md-2">
                             <?php
-              echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">' . strtoupper($service_name) . '</span>';
-              ?>
+                            echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">' . strtoupper($service_name) . '</span>';
+                            ?>
                         </div>
                         <div class="col-md-9 d-flex justify-content-end flex-wrap">
                             <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History
                                 (RHIE)</button>
-                            <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
+                            <a href="../app/views/forms/form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
                                 class="btn btn-secondary position-relative m-2">
                                 Fiche MUSA
                             </a>
@@ -326,34 +326,34 @@ function red_check_box($date, $code, $checked, $disabled)
                             </form>
 
                             <script>
-                            document.addEventListener("DOMContentLoaded", function() {
-                                const btnId = "completeBtn_<?= $code ?>_<?= $date ?>_<?= $service ?>";
-                                const button = document.getElementById(btnId);
-                                const urlParams = new URLSearchParams(window.location.search);
+                                document.addEventListener("DOMContentLoaded", function() {
+                                    const btnId = "completeBtn_<?= $code ?>_<?= $date ?>_<?= $service ?>";
+                                    const button = document.getElementById(btnId);
+                                    const urlParams = new URLSearchParams(window.location.search);
 
-                                // If already marked as completed in localStorage
-                                if (localStorage.getItem(btnId) === "completed") {
-                                    markButtonCompleted(button);
+                                    // If already marked as completed in localStorage
+                                    if (localStorage.getItem(btnId) === "completed") {
+                                        markButtonCompleted(button);
+                                    }
+
+                                    // If redirected with ?completed=1, mark it now
+                                    if (urlParams.get("completed") === "0") {
+                                        markButtonCompleted(button);
+                                        localStorage.setItem(btnId, "completed");
+                                    }
+                                });
+
+                                function markButtonCompleted(button) {
+                                    if (!button) return;
+                                    button.classList.remove("btn-warning");
+                                    button.classList.add("btn-success");
+                                    button.textContent = "Completed";
+                                    // button.disabled = true; // optional
                                 }
 
-                                // If redirected with ?completed=1, mark it now
-                                if (urlParams.get("completed") === "0") {
-                                    markButtonCompleted(button);
-                                    localStorage.setItem(btnId, "completed");
+                                function turnGreen(form) {
+                                    // Do nothing visually here — only change after successful PHP redirect
                                 }
-                            });
-
-                            function markButtonCompleted(button) {
-                                if (!button) return;
-                                button.classList.remove("btn-warning");
-                                button.classList.add("btn-success");
-                                button.textContent = "Completed";
-                                // button.disabled = true; // optional
-                            }
-
-                            function turnGreen(form) {
-                                // Do nothing visually here — only change after successful PHP redirect
-                            }
                             </script>
                         </div>
 
@@ -405,8 +405,8 @@ function red_check_box($date, $code, $checked, $disabled)
                             <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel"
                                 aria-labelledby="v-pills-home-tab">
                                 <?php
-                require_once __DIR__ . '/../app/views/manage_consult.php';
-                ?>
+                                require_once __DIR__ . '/../app/views/manage_consult.php';
+                                ?>
                             </div>
                             <div class="tab-pane fade" id="GroupName1Div" role="tabpanel"
                                 aria-labelledby="GroupName1Div-tab">
@@ -420,53 +420,53 @@ function red_check_box($date, $code, $checked, $disabled)
                                                 <div class="row mt-3 g-3">
                                                     <div class="col-md-6">
                                                         <?php
-                            $indicatorsCol1 = [
-                              223 => "Incapacité de se nourrir",
-                              224 => "Convulsion",
-                              225 => "Fréquence respiratoire: " . red_input_box($date, $code, 225) . " /Minute",
-                              226 => "Respiration rapide",
-                              228 => "Tirage sous-costal grave",
-                              229 => "Battements des ailes du nez",
-                              230 => "Geignements",
-                              231 => "Fontanelle bombée",
-                              232 => "Écoulement du pus de l'oreille",
-                              233 => "Rougeur ombilicale s'étendant à la peau",
-                              234 => "Pustules cutanées nombreuses ou sévères",
-                              235 => "Léthargique ou inconscient",
-                              236 => "Mouvements inférieurs à la normale"
-                            ];
+                                                        $indicatorsCol1 = [
+                                                            223 => "Incapacité de se nourrir",
+                                                            224 => "Convulsion",
+                                                            225 => "Fréquence respiratoire: " . red_input_box($date, $code, 225) . " /Minute",
+                                                            226 => "Respiration rapide",
+                                                            228 => "Tirage sous-costal grave",
+                                                            229 => "Battements des ailes du nez",
+                                                            230 => "Geignements",
+                                                            231 => "Fontanelle bombée",
+                                                            232 => "Écoulement du pus de l'oreille",
+                                                            233 => "Rougeur ombilicale s'étendant à la peau",
+                                                            234 => "Pustules cutanées nombreuses ou sévères",
+                                                            235 => "Léthargique ou inconscient",
+                                                            236 => "Mouvements inférieurs à la normale"
+                                                        ];
 
-                            foreach ($indicatorsCol1 as $id => $label):
-                            ?>
-                                                        <div class="form-check">
-                                                            <input class="form-check-input" type="checkbox"
-                                                                id="pcm<?= $id ?>" name="pcm<?= $id ?>"
-                                                                value="<?= $id ?>"
-                                                                onchange="toggleBactCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)">
-                                                            <label class="form-check-label"
-                                                                for="pcm<?= $id ?>"><?= $label ?></label>
-                                                        </div>
+                                                        foreach ($indicatorsCol1 as $id => $label):
+                                                        ?>
+                                                            <div class="form-check">
+                                                                <input class="form-check-input" type="checkbox"
+                                                                    id="pcm<?= $id ?>" name="pcm<?= $id ?>"
+                                                                    value="<?= $id ?>"
+                                                                    onchange="toggleBactCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)">
+                                                                <label class="form-check-label"
+                                                                    for="pcm<?= $id ?>"><?= $label ?></label>
+                                                            </div>
                                                         <?php endforeach; ?>
                                                     </div>
 
                                                     <div class="col-md-6">
                                                         <div class="mb-2 fw-bold">Classification :</div>
                                                         <?php
-                            $classifications = [
-                              237 => "Possibilité d'infection bactérienne grave ou maladie grave",
-                              238 => "Infection bactérienne locale",
-                              239 => "Infection bactérienne peu probable"
-                            ];
-                            foreach ($classifications as $id => $label):
-                            ?>
-                                                        <div class="form-check">
-                                                            <input class="form-check-input" type="checkbox"
-                                                                id="pcm<?= $id ?>" name="pcm<?= $id ?>"
-                                                                value="<?= $id ?>"
-                                                                onchange="toggleBactCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)">
-                                                            <label class="form-check-label"
-                                                                for="pcm<?= $id ?>"><?= $label ?></label>
-                                                        </div>
+                                                        $classifications = [
+                                                            237 => "Possibilité d'infection bactérienne grave ou maladie grave",
+                                                            238 => "Infection bactérienne locale",
+                                                            239 => "Infection bactérienne peu probable"
+                                                        ];
+                                                        foreach ($classifications as $id => $label):
+                                                        ?>
+                                                            <div class="form-check">
+                                                                <input class="form-check-input" type="checkbox"
+                                                                    id="pcm<?= $id ?>" name="pcm<?= $id ?>"
+                                                                    value="<?= $id ?>"
+                                                                    onchange="toggleBactCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)">
+                                                                <label class="form-check-label"
+                                                                    for="pcm<?= $id ?>"><?= $label ?></label>
+                                                            </div>
                                                         <?php endforeach; ?>
                                                     </div>
                                                 </div>
@@ -476,35 +476,35 @@ function red_check_box($date, $code, $checked, $disabled)
                                                 </div>
 
                                                 <script>
-                                                function toggleBactCheckbox(indicatorId, date, client, service,
-                                                    isChecked) {
-                                                    $.get(base_url + "APIs/pcm/updateBact.php", {
-                                                        value: indicatorId,
-                                                        date: date,
-                                                        client: client,
-                                                        service: service,
-                                                        checked: isChecked ? "true" : "false",
-                                                        type: "checkbox"
-                                                    }, function(response) {
-                                                        console.log("Checkbox update:", response.message);
-                                                    });
-                                                }
+                                                    function toggleBactCheckbox(indicatorId, date, client, service,
+                                                        isChecked) {
+                                                        $.get(base_url + "APIs/pcm/updateBact.php", {
+                                                            value: indicatorId,
+                                                            date: date,
+                                                            client: client,
+                                                            service: service,
+                                                            checked: isChecked ? "true" : "false",
+                                                            type: "checkbox"
+                                                        }, function(response) {
+                                                            console.log("Checkbox update:", response.message);
+                                                        });
+                                                    }
 
-                                                $(document).ready(function() {
-                                                    $.get(base_url + "APIs/pcm/updateBact.php", {
-                                                        action: "get",
-                                                        date: "<?= $date ?>",
-                                                        client: "<?= $code ?>"
-                                                    }, function(response) {
-                                                        if (response.status === 'success' && response
-                                                            .selected) {
-                                                            response.selected.forEach(id => {
-                                                                $("#pcm" + id).prop("checked",
-                                                                    true);
-                                                            });
-                                                        }
+                                                    $(document).ready(function() {
+                                                        $.get(base_url + "APIs/pcm/updateBact.php", {
+                                                            action: "get",
+                                                            date: "<?= $date ?>",
+                                                            client: "<?= $code ?>"
+                                                        }, function(response) {
+                                                            if (response.status === 'success' && response
+                                                                .selected) {
+                                                                response.selected.forEach(id => {
+                                                                    $("#pcm" + id).prop("checked",
+                                                                        true);
+                                                                });
+                                                            }
+                                                        });
                                                     });
-                                                });
                                                 </script>
                                             </details>
                                         </div>
@@ -544,104 +544,104 @@ function red_check_box($date, $code, $checked, $disabled)
                                                         </div>
 
                                                         <?php
-                            $diarrheeCol1 = [
-                              243 => "Sang dans les selles",
-                              244 => "Léthargique ou inconscient",
-                              245 => "Agité et irritable",
-                              246 => "Les yeux enfoncés",
-                              247 => "Boit avidement, pli cutané s'efface",
-                              248 => "Très lentement",
-                              249 => "Lentement"
-                            ];
-                            foreach ($diarrheeCol1 as $id => $label): ?>
-                                                        <div class="form-check">
-                                                            <input type="checkbox" class="form-check-input"
-                                                                id="pcm<?= $id ?>" name="pcm<?= $id ?>"
-                                                                value="<?= $id ?>"
-                                                                onchange="toggleDiarrheeCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-                                                            <label class="form-check-label"
-                                                                for="pcm<?= $id ?>"><?= $label ?></label>
-                                                        </div>
+                                                        $diarrheeCol1 = [
+                                                            243 => "Sang dans les selles",
+                                                            244 => "Léthargique ou inconscient",
+                                                            245 => "Agité et irritable",
+                                                            246 => "Les yeux enfoncés",
+                                                            247 => "Boit avidement, pli cutané s'efface",
+                                                            248 => "Très lentement",
+                                                            249 => "Lentement"
+                                                        ];
+                                                        foreach ($diarrheeCol1 as $id => $label): ?>
+                                                            <div class="form-check">
+                                                                <input type="checkbox" class="form-check-input"
+                                                                    id="pcm<?= $id ?>" name="pcm<?= $id ?>"
+                                                                    value="<?= $id ?>"
+                                                                    onchange="toggleDiarrheeCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+                                                                <label class="form-check-label"
+                                                                    for="pcm<?= $id ?>"><?= $label ?></label>
+                                                            </div>
                                                         <?php endforeach; ?>
                                                     </div>
 
                                                     <div class="col-md-6">
                                                         <label class="fw-semibold d-block mb-2">Classification</label>
                                                         <?php
-                            $diarrheeCol2 = [
-                              250 => "Déshydratation Sévère",
-                              251 => "Signes Évidents de Déshydratation",
-                              252 => "Pas de Déshydratation",
-                              253 => "Diarrhée Persistante Grave",
-                              254 => "Diarrhée Sanglante"
-                            ];
-                            foreach ($diarrheeCol2 as $id => $label): ?>
-                                                        <div class="form-check">
-                                                            <input type="checkbox" class="form-check-input"
-                                                                id="pcm<?= $id ?>" name="pcm<?= $id ?>"
-                                                                value="<?= $id ?>"
-                                                                onchange="toggleDiarrheeCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-                                                            <label class="form-check-label"
-                                                                for="pcm<?= $id ?>"><?= $label ?></label>
-                                                        </div>
+                                                        $diarrheeCol2 = [
+                                                            250 => "Déshydratation Sévère",
+                                                            251 => "Signes Évidents de Déshydratation",
+                                                            252 => "Pas de Déshydratation",
+                                                            253 => "Diarrhée Persistante Grave",
+                                                            254 => "Diarrhée Sanglante"
+                                                        ];
+                                                        foreach ($diarrheeCol2 as $id => $label): ?>
+                                                            <div class="form-check">
+                                                                <input type="checkbox" class="form-check-input"
+                                                                    id="pcm<?= $id ?>" name="pcm<?= $id ?>"
+                                                                    value="<?= $id ?>"
+                                                                    onchange="toggleDiarrheeCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+                                                                <label class="form-check-label"
+                                                                    for="pcm<?= $id ?>"><?= $label ?></label>
+                                                            </div>
                                                         <?php endforeach; ?>
                                                     </div>
                                                 </div>
 
                                                 <script>
-                                                function updateDiarrheeOuiNo(option, days) {
-                                                    const daysVal = option === 'no' ? days : '';
-                                                    $.get(base_url + "APIs/pcm-red/updateDiarrhee.php", {
-                                                        value: 240,
-                                                        date: "<?= $date ?>",
-                                                        client: "<?= $code ?>",
-                                                        service: "<?= $service ?>",
-                                                        type: "radio_oui_no",
-                                                        days: daysVal
-                                                    }, function(res) {
-                                                        console.log("Diarrhée Oui/No update:", res.message);
-                                                    });
-                                                }
+                                                    function updateDiarrheeOuiNo(option, days) {
+                                                        const daysVal = option === 'no' ? days : '';
+                                                        $.get(base_url + "APIs/pcm-red/updateDiarrhee.php", {
+                                                            value: 240,
+                                                            date: "<?= $date ?>",
+                                                            client: "<?= $code ?>",
+                                                            service: "<?= $service ?>",
+                                                            type: "radio_oui_no",
+                                                            days: daysVal
+                                                        }, function(res) {
+                                                            console.log("Diarrhée Oui/No update:", res.message);
+                                                        });
+                                                    }
 
-                                                function toggleDiarrheeCheckbox(id, date, client, service, isChecked) {
-                                                    $.get(base_url + "APIs/pcm-red/updateDiarrhee.php", {
-                                                        value: id,
-                                                        date: date,
-                                                        client: client,
-                                                        service: service,
-                                                        checked: isChecked ? "true" : "false"
-                                                    }, function(res) {
-                                                        console.log("Checkbox", id, ":", res.message);
-                                                    });
-                                                }
+                                                    function toggleDiarrheeCheckbox(id, date, client, service, isChecked) {
+                                                        $.get(base_url + "APIs/pcm-red/updateDiarrhee.php", {
+                                                            value: id,
+                                                            date: date,
+                                                            client: client,
+                                                            service: service,
+                                                            checked: isChecked ? "true" : "false"
+                                                        }, function(res) {
+                                                            console.log("Checkbox", id, ":", res.message);
+                                                        });
+                                                    }
 
-                                                $(document).ready(function() {
-                                                    $.get(base_url + "APIs/pcm-red/updateDiarrhee.php", {
-                                                        action: "get",
-                                                        date: "<?= $date ?>",
-                                                        client: "<?= $code ?>"
-                                                    }, function(res) {
-                                                        if (res.status === 'success' && res.selected) {
-                                                            res.selected.forEach(rec => {
-                                                                if (rec.pcmid == 240) {
-                                                                    if (rec.value && rec.value
-                                                                        .trim() !== '') {
-                                                                        $("#diarrhee_no").prop(
-                                                                            "checked", true);
-                                                                        $("#diarrhee_days").val(
-                                                                            rec.value);
+                                                    $(document).ready(function() {
+                                                        $.get(base_url + "APIs/pcm-red/updateDiarrhee.php", {
+                                                            action: "get",
+                                                            date: "<?= $date ?>",
+                                                            client: "<?= $code ?>"
+                                                        }, function(res) {
+                                                            if (res.status === 'success' && res.selected) {
+                                                                res.selected.forEach(rec => {
+                                                                    if (rec.pcmid == 240) {
+                                                                        if (rec.value && rec.value
+                                                                            .trim() !== '') {
+                                                                            $("#diarrhee_no").prop(
+                                                                                "checked", true);
+                                                                            $("#diarrhee_days").val(
+                                                                                rec.value);
+                                                                        } else {
+                                                                            $("#diarrhee_oui").prop(
+                                                                                "checked", true);
+                                                                        }
                                                                     } else {
-                                                                        $("#diarrhee_oui").prop(
+                                                                        $("#pcm" + rec.pcmid).prop(
                                                                             "checked", true);
                                                                     }
-                                                                } else {
-                                                                    $("#pcm" + rec.pcmid).prop(
-                                                                        "checked", true);
-                                                                }
-                                                            });
-                                                        }
+                                                                });
+                                                            }
+                                                        });
                                                     });
-                                                });
                                                 </script>
                                             </details>
                                         </div>
@@ -678,143 +678,143 @@ function red_check_box($date, $code, $checked, $disabled)
 
                                                         <?php $leftIndicators = [257 => "Reçoit d'autres aliments ou liquides", 258 => "Poids faible pour l'Âge", 259 => "Lésions buccales (Muguet)"]; ?>
                                                         <?php foreach ($leftIndicators as $id => $label): ?>
-                                                        <div class="form-check">
-                                                            <input type="checkbox" class="form-check-input"
-                                                                id="pcm<?= $id ?>" value="<?= $id ?>"
-                                                                onchange="updateAlim(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
-                                                            <label class="form-check-label"
-                                                                for="pcm<?= $id ?>"><?= $label ?></label>
-                                                        </div>
+                                                            <div class="form-check">
+                                                                <input type="checkbox" class="form-check-input"
+                                                                    id="pcm<?= $id ?>" value="<?= $id ?>"
+                                                                    onchange="updateAlim(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+                                                                <label class="form-check-label"
+                                                                    for="pcm<?= $id ?>"><?= $label ?></label>
+                                                            </div>
                                                         <?php endforeach; ?>
                                                     </div>
 
                                                     <div class="col-md-6">
                                                         <?php $rightIndicators = [
-                              263 => "Menton touche le sein",
-                              264 => "Bouche grandement ouverte",
-                              265 => "Lèvre inférieur éversé",
-                              266 => "L'aréole plus visible au dessus"
-                            ];
-                            foreach ($rightIndicators as $id => $label): ?>
-                                                        <div class="form-check">
-                                                            <input type="checkbox" class="form-check-input"
-                                                                id="pcm<?= $id ?>" value="<?= $id ?>"
-                                                                onchange="updateAlim(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
-                                                            <label class="form-check-label"
-                                                                for="pcm<?= $id ?>"><?= $label ?></label>
-                                                        </div>
+                                                            263 => "Menton touche le sein",
+                                                            264 => "Bouche grandement ouverte",
+                                                            265 => "Lèvre inférieur éversé",
+                                                            266 => "L'aréole plus visible au dessus"
+                                                        ];
+                                                        foreach ($rightIndicators as $id => $label): ?>
+                                                            <div class="form-check">
+                                                                <input type="checkbox" class="form-check-input"
+                                                                    id="pcm<?= $id ?>" value="<?= $id ?>"
+                                                                    onchange="updateAlim(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+                                                                <label class="form-check-label"
+                                                                    for="pcm<?= $id ?>"><?= $label ?></label>
+                                                            </div>
                                                         <?php endforeach; ?>
 
                                                         <label class="fw-semibold mt-3">Prise de sein:</label><br />
                                                         <?php $prise = [267 => "Bonne", 268 => "Mauvaise", 269 => "Pas du tout"];
-                            foreach ($prise as $id => $label): ?>
-                                                        <div class="form-check form-check-inline">
-                                                            <input type="checkbox" class="form-check-input"
-                                                                id="pcm<?= $id ?>" value="<?= $id ?>"
-                                                                onchange="updateAlim(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
-                                                            <label class="form-check-label"
-                                                                for="pcm<?= $id ?>"><?= $label ?></label>
-                                                        </div>
+                                                        foreach ($prise as $id => $label): ?>
+                                                            <div class="form-check form-check-inline">
+                                                                <input type="checkbox" class="form-check-input"
+                                                                    id="pcm<?= $id ?>" value="<?= $id ?>"
+                                                                    onchange="updateAlim(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+                                                                <label class="form-check-label"
+                                                                    for="pcm<?= $id ?>"><?= $label ?></label>
+                                                            </div>
                                                         <?php endforeach; ?>
 
                                                         <label class="fw-semibold mt-3">Succion:</label><br />
                                                         <?php $succion = [270 => "Efficace", 271 => "Non-Efficace", 272 => "Pas du tout"];
-                            foreach ($succion as $id => $label): ?>
-                                                        <div class="form-check form-check-inline">
-                                                            <input type="checkbox" class="form-check-input"
-                                                                id="pcm<?= $id ?>" value="<?= $id ?>"
-                                                                onchange="updateAlim(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
-                                                            <label class="form-check-label"
-                                                                for="pcm<?= $id ?>"><?= $label ?></label>
-                                                        </div>
+                                                        foreach ($succion as $id => $label): ?>
+                                                            <div class="form-check form-check-inline">
+                                                                <input type="checkbox" class="form-check-input"
+                                                                    id="pcm<?= $id ?>" value="<?= $id ?>"
+                                                                    onchange="updateAlim(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+                                                                <label class="form-check-label"
+                                                                    for="pcm<?= $id ?>"><?= $label ?></label>
+                                                            </div>
                                                         <?php endforeach; ?>
                                                     </div>
 
                                                     <div class="col-12 mt-4">
                                                         <?php $finalClass = [260 => "Possibilité d'infection bactérienne grave ou maladie grave", 261 => "Problème d'alimentation et du poids faible pour l'Âge", 262 => "Pas de probléme d'alimentation et pas de poids faible pour l'Âge"];
-                            foreach ($finalClass as $id => $label): ?>
-                                                        <div class="form-check">
-                                                            <input type="checkbox" class="form-check-input"
-                                                                id="pcm<?= $id ?>" value="<?= $id ?>"
-                                                                onchange="updateAlim(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
-                                                            <label class="form-check-label"
-                                                                for="pcm<?= $id ?>"><?= $label ?></label>
-                                                        </div>
+                                                        foreach ($finalClass as $id => $label): ?>
+                                                            <div class="form-check">
+                                                                <input type="checkbox" class="form-check-input"
+                                                                    id="pcm<?= $id ?>" value="<?= $id ?>"
+                                                                    onchange="updateAlim(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+                                                                <label class="form-check-label"
+                                                                    for="pcm<?= $id ?>"><?= $label ?></label>
+                                                            </div>
                                                         <?php endforeach; ?>
                                                     </div>
                                                 </div>
 
                                                 <script>
-                                                // Function to update alimentation section via API.
-                                                function updateAlim(indicatorId, date, client, service, type, data) {
-                                                    var params = {
-                                                        value: indicatorId,
-                                                        date: date,
-                                                        client: client,
-                                                        service: service,
-                                                        type: type
-                                                    };
-                                                    if (type === "text") {
-                                                        params.data = data;
-                                                    } else if (type === "checkbox") {
-                                                        params.checked = data ? "true" : "false";
-                                                    }
-                                                    $.ajax({
-                                                        url: base_url + "APIs/pcm-red/updateAlim.php",
-                                                        type: "GET",
-                                                        data: params,
-                                                        success: function(response) {
-                                                            console.log("Indicator " + indicatorId +
-                                                                " update: " + response.message);
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            alert("Error updating indicator " +
-                                                                indicatorId + ": " + errorThrown);
+                                                    // Function to update alimentation section via API.
+                                                    function updateAlim(indicatorId, date, client, service, type, data) {
+                                                        var params = {
+                                                            value: indicatorId,
+                                                            date: date,
+                                                            client: client,
+                                                            service: service,
+                                                            type: type
+                                                        };
+                                                        if (type === "text") {
+                                                            params.data = data;
+                                                        } else if (type === "checkbox") {
+                                                            params.checked = data ? "true" : "false";
                                                         }
-                                                    });
-                                                }
-
-                                                // On page load, retrieve all saved alimentation records and pre-populate the controls.
-                                                $(document).ready(function() {
-                                                    $.ajax({
-                                                        url: base_url + "APIs/pcm-red/updateAlim.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            action: "get",
-                                                            date: "<?= $date ?>",
-                                                            client: "<?= $code ?>",
-                                                            service: "<?= $service ?>"
-                                                        },
-                                                        success: function(response) {
-                                                            if (response.status === 'success' &&
-                                                                response.records) {
-                                                                response.records.forEach(function(
-                                                                    rec) {
-                                                                    var el = $("#pcm" + rec
-                                                                        .pcmid);
-                                                                    if (el.length) {
-                                                                        if (el.attr(
-                                                                            "type") ===
-                                                                            "text") {
-                                                                            el.val(rec
-                                                                                .value);
-                                                                        } else if (el.attr(
-                                                                                "type") ===
-                                                                            "checkbox") {
-                                                                            el.prop("checked",
-                                                                                true);
-                                                                        }
-                                                                    }
-                                                                });
+                                                        $.ajax({
+                                                            url: base_url + "APIs/pcm-red/updateAlim.php",
+                                                            type: "GET",
+                                                            data: params,
+                                                            success: function(response) {
+                                                                console.log("Indicator " + indicatorId +
+                                                                    " update: " + response.message);
+                                                            },
+                                                            error: function(jXHR, textStatus, errorThrown) {
+                                                                alert("Error updating indicator " +
+                                                                    indicatorId + ": " + errorThrown);
                                                             }
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            console.log(
-                                                                "Error retrieving alimentation records: " +
-                                                                errorThrown);
-                                                        }
+                                                        });
+                                                    }
+
+                                                    // On page load, retrieve all saved alimentation records and pre-populate the controls.
+                                                    $(document).ready(function() {
+                                                        $.ajax({
+                                                            url: base_url + "APIs/pcm-red/updateAlim.php",
+                                                            type: "GET",
+                                                            data: {
+                                                                action: "get",
+                                                                date: "<?= $date ?>",
+                                                                client: "<?= $code ?>",
+                                                                service: "<?= $service ?>"
+                                                            },
+                                                            success: function(response) {
+                                                                if (response.status === 'success' &&
+                                                                    response.records) {
+                                                                    response.records.forEach(function(
+                                                                        rec) {
+                                                                        var el = $("#pcm" + rec
+                                                                            .pcmid);
+                                                                        if (el.length) {
+                                                                            if (el.attr(
+                                                                                    "type") ===
+                                                                                "text") {
+                                                                                el.val(rec
+                                                                                    .value);
+                                                                            } else if (el.attr(
+                                                                                    "type") ===
+                                                                                "checkbox") {
+                                                                                el.prop("checked",
+                                                                                    true);
+                                                                            }
+                                                                        }
+                                                                    });
+                                                                }
+                                                            },
+                                                            error: function(jXHR, textStatus, errorThrown) {
+                                                                console.log(
+                                                                    "Error retrieving alimentation records: " +
+                                                                    errorThrown);
+                                                            }
+                                                        });
                                                     });
-                                                });
                                                 </script>
                                             </details>
                                         </div>
@@ -826,87 +826,87 @@ function red_check_box($date, $code, $checked, $disabled)
                                                     <div class="col-md-6">
                                                         <?php $vihtop = [273 => "PCR de confirmation positive", 274 => "Sérologie VIH de la mere et/ou du pere positive", 275 => "PCR ou Serologie du nourrison positive", 276 => "Sérologie des parents inconnue", 277 => "Serologie VIH de la mere et du père negative pendant la grossesse ou l'allaitement"]; ?>
                                                         <?php foreach ($vihtop as $id => $label): ?>
-                                                        <div class="form-check">
-                                                            <input type="checkbox" class="form-check-input"
-                                                                id="pcm<?= $id ?>" name="pcmi<?= $id ?>"
-                                                                value="<?= $id ?>"
-                                                                onchange="toggleVIHSidaCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-                                                            <label class="form-check-label"
-                                                                for="pcm<?= $id ?>"><?= $label ?></label>
-                                                        </div>
+                                                            <div class="form-check">
+                                                                <input type="checkbox" class="form-check-input"
+                                                                    id="pcm<?= $id ?>" name="pcmi<?= $id ?>"
+                                                                    value="<?= $id ?>"
+                                                                    onchange="toggleVIHSidaCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+                                                                <label class="form-check-label"
+                                                                    for="pcm<?= $id ?>"><?= $label ?></label>
+                                                            </div>
                                                         <?php endforeach; ?>
                                                     </div>
 
                                                     <div class="col-md-6">
                                                         <?php $vihbottom = [278 => "Inféction VIH Confirmée", 279 => "Inféction VIH Possible", 280 => "Inféction VIH Probable", 281 => "Inféction VIH peu Probable"]; ?>
                                                         <?php foreach ($vihbottom as $id => $label): ?>
-                                                        <div class="form-check">
-                                                            <input type="checkbox" class="form-check-input"
-                                                                id="pcm<?= $id ?>" name="pcmi<?= $id ?>"
-                                                                value="<?= $id ?>"
-                                                                onchange="toggleVIHSidaCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-                                                            <label class="form-check-label"
-                                                                for="pcm<?= $id ?>"><?= $label ?></label>
-                                                        </div>
+                                                            <div class="form-check">
+                                                                <input type="checkbox" class="form-check-input"
+                                                                    id="pcm<?= $id ?>" name="pcmi<?= $id ?>"
+                                                                    value="<?= $id ?>"
+                                                                    onchange="toggleVIHSidaCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+                                                                <label class="form-check-label"
+                                                                    for="pcm<?= $id ?>"><?= $label ?></label>
+                                                            </div>
                                                         <?php endforeach; ?>
                                                     </div>
                                                 </div>
 
                                                 <script>
-                                                function toggleVIHSidaCheckbox(indicatorId, date, client, service,
-                                                    isChecked) {
-                                                    $.ajax({
-                                                        url: base_url + "APIs/pcm-red/updateVIHSida.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            value: indicatorId,
-                                                            date: date,
-                                                            client: client,
-                                                            service: service,
-                                                            checked: isChecked ? "true" : "false",
-                                                            type: "checkbox"
-                                                        },
-                                                        success: function(response) {
-                                                            console.log("VIH/SIDA indicator " +
-                                                                indicatorId + " update: " + response
-                                                                .message);
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            alert("Error updating VIH/SIDA indicator " +
-                                                                indicatorId + ": " + errorThrown);
-                                                        }
-                                                    });
-                                                }
-
-                                                $(document).ready(function() {
-                                                    $.ajax({
-                                                        url: base_url +
-                                                            "APIs/pcm-red/updateVIHSida.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            action: "get",
-                                                            date: "<?= $date ?>",
-                                                            client: "<?= $code ?>"
-                                                        },
-                                                        success: function(response) {
-                                                            if (response.status === 'success' &&
-                                                                response.selected) {
-                                                                response.selected.forEach(function(
-                                                                    indicatorId) {
-                                                                    $("input[type='checkbox'][id='pcm" +
-                                                                        indicatorId +
-                                                                        "']").prop(
-                                                                        "checked", true);
-                                                                });
+                                                    function toggleVIHSidaCheckbox(indicatorId, date, client, service,
+                                                        isChecked) {
+                                                        $.ajax({
+                                                            url: base_url + "APIs/pcm-red/updateVIHSida.php",
+                                                            type: "GET",
+                                                            data: {
+                                                                value: indicatorId,
+                                                                date: date,
+                                                                client: client,
+                                                                service: service,
+                                                                checked: isChecked ? "true" : "false",
+                                                                type: "checkbox"
+                                                            },
+                                                            success: function(response) {
+                                                                console.log("VIH/SIDA indicator " +
+                                                                    indicatorId + " update: " + response
+                                                                    .message);
+                                                            },
+                                                            error: function(jXHR, textStatus, errorThrown) {
+                                                                alert("Error updating VIH/SIDA indicator " +
+                                                                    indicatorId + ": " + errorThrown);
                                                             }
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            console.log(
-                                                                "Error retrieving VIH/SIDA selections: " +
-                                                                errorThrown);
-                                                        }
+                                                        });
+                                                    }
+
+                                                    $(document).ready(function() {
+                                                        $.ajax({
+                                                            url: base_url +
+                                                                "APIs/pcm-red/updateVIHSida.php",
+                                                            type: "GET",
+                                                            data: {
+                                                                action: "get",
+                                                                date: "<?= $date ?>",
+                                                                client: "<?= $code ?>"
+                                                            },
+                                                            success: function(response) {
+                                                                if (response.status === 'success' &&
+                                                                    response.selected) {
+                                                                    response.selected.forEach(function(
+                                                                        indicatorId) {
+                                                                        $("input[type='checkbox'][id='pcm" +
+                                                                            indicatorId +
+                                                                            "']").prop(
+                                                                            "checked", true);
+                                                                    });
+                                                                }
+                                                            },
+                                                            error: function(jXHR, textStatus, errorThrown) {
+                                                                console.log(
+                                                                    "Error retrieving VIH/SIDA selections: " +
+                                                                    errorThrown);
+                                                            }
+                                                        });
                                                     });
-                                                });
                                                 </script>
                                             </details>
 
@@ -926,85 +926,85 @@ function red_check_box($date, $code, $checked, $disabled)
                                                 <div class="row mt-3 g-4">
                                                     <div class="col-12">
                                                         <?php
-                            $vaccinationIndicators = [
-                              282 => 'BCG',
-                              283 => 'Polio 0',
-                              284 => 'Polio 1',
-                              285 => 'Pentavalent 1',
-                              286 => 'PCV 1',
-                              287 => 'Rotavirus 1',
-                              288 => 'Vaccination pas à jour'
-                            ];
-                            ?>
+                                                        $vaccinationIndicators = [
+                                                            282 => 'BCG',
+                                                            283 => 'Polio 0',
+                                                            284 => 'Polio 1',
+                                                            285 => 'Pentavalent 1',
+                                                            286 => 'PCV 1',
+                                                            287 => 'Rotavirus 1',
+                                                            288 => 'Vaccination pas à jour'
+                                                        ];
+                                                        ?>
 
                                                         <?php foreach ($vaccinationIndicators as $id => $label): ?>
-                                                        <div class="form-check mb-2">
-                                                            <input type="checkbox" class="form-check-input"
-                                                                id="pcm<?= $id ?>" name="pcmi<?= $id ?>"
-                                                                value="<?= $id ?>"
-                                                                onchange="toggleVaccStatusCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-                                                            <label class="form-check-label"
-                                                                for="pcm<?= $id ?>"><?= $label ?></label>
-                                                        </div>
+                                                            <div class="form-check mb-2">
+                                                                <input type="checkbox" class="form-check-input"
+                                                                    id="pcm<?= $id ?>" name="pcmi<?= $id ?>"
+                                                                    value="<?= $id ?>"
+                                                                    onchange="toggleVaccStatusCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+                                                                <label class="form-check-label"
+                                                                    for="pcm<?= $id ?>"><?= $label ?></label>
+                                                            </div>
                                                         <?php endforeach; ?>
                                                     </div>
                                                 </div>
 
                                                 <script>
-                                                function toggleVaccStatusCheckbox(indicatorId, date, client, service,
-                                                    isChecked) {
-                                                    $.ajax({
-                                                        url: base_url + "APIs/pcm-red/updateVaccStatus.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            value: indicatorId,
-                                                            date: date,
-                                                            client: client,
-                                                            service: service,
-                                                            checked: isChecked ? "true" : "false",
-                                                            type: "checkbox"
-                                                        },
-                                                        success: function(response) {
-                                                            console.log("Vaccination indicator " +
-                                                                indicatorId + " update: " + response
-                                                                .message);
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            alert("Error updating vaccination indicator " +
-                                                                indicatorId + ": " + errorThrown);
-                                                        }
-                                                    });
-                                                }
-
-                                                $(document).ready(function() {
-                                                    $.ajax({
-                                                        url: base_url +
-                                                            "APIs/pcm-red/updateVaccStatus.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            action: "get",
-                                                            date: "<?= $date ?>",
-                                                            client: "<?= $code ?>",
-                                                            service: "<?= $service ?>"
-                                                        },
-                                                        success: function(response) {
-                                                            if (response.status === 'success' &&
-                                                                response.selected) {
-                                                                response.selected.forEach(function(
-                                                                    indicatorId) {
-                                                                    $("#pcm" + indicatorId)
-                                                                        .prop("checked",
-                                                                            true);
-                                                                });
+                                                    function toggleVaccStatusCheckbox(indicatorId, date, client, service,
+                                                        isChecked) {
+                                                        $.ajax({
+                                                            url: base_url + "APIs/pcm-red/updateVaccStatus.php",
+                                                            type: "GET",
+                                                            data: {
+                                                                value: indicatorId,
+                                                                date: date,
+                                                                client: client,
+                                                                service: service,
+                                                                checked: isChecked ? "true" : "false",
+                                                                type: "checkbox"
+                                                            },
+                                                            success: function(response) {
+                                                                console.log("Vaccination indicator " +
+                                                                    indicatorId + " update: " + response
+                                                                    .message);
+                                                            },
+                                                            error: function(jXHR, textStatus, errorThrown) {
+                                                                alert("Error updating vaccination indicator " +
+                                                                    indicatorId + ": " + errorThrown);
                                                             }
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            console.log(
-                                                                "Error retrieving vaccination status records: " +
-                                                                errorThrown);
-                                                        }
+                                                        });
+                                                    }
+
+                                                    $(document).ready(function() {
+                                                        $.ajax({
+                                                            url: base_url +
+                                                                "APIs/pcm-red/updateVaccStatus.php",
+                                                            type: "GET",
+                                                            data: {
+                                                                action: "get",
+                                                                date: "<?= $date ?>",
+                                                                client: "<?= $code ?>",
+                                                                service: "<?= $service ?>"
+                                                            },
+                                                            success: function(response) {
+                                                                if (response.status === 'success' &&
+                                                                    response.selected) {
+                                                                    response.selected.forEach(function(
+                                                                        indicatorId) {
+                                                                        $("#pcm" + indicatorId)
+                                                                            .prop("checked",
+                                                                                true);
+                                                                    });
+                                                                }
+                                                            },
+                                                            error: function(jXHR, textStatus, errorThrown) {
+                                                                console.log(
+                                                                    "Error retrieving vaccination status records: " +
+                                                                    errorThrown);
+                                                            }
+                                                        });
                                                     });
-                                                });
                                                 </script>
                                             </details>
                                         </div>
@@ -1022,58 +1022,58 @@ function red_check_box($date, $code, $checked, $disabled)
                                                 </div>
 
                                                 <script>
-                                                // Function to update "Autres problèmes" text input via API.
-                                                function updateAutresProblemes(indicatorId, date, client, service,
-                                                text) {
-                                                    $.ajax({
-                                                        url: base_url +
-                                                            "APIs/pcm-red/updateAutresProblemes.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            value: indicatorId,
-                                                            date: date,
-                                                            client: client,
-                                                            service: service,
-                                                            type: "text",
-                                                            data: text
-                                                        },
-                                                        success: function(response) {
-                                                            console.log("Autres problèmes update: " +
-                                                                response.message);
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            alert("Error updating Autres problèmes: " +
-                                                                errorThrown);
-                                                        }
-                                                    });
-                                                }
-
-                                                // On page load, retrieve the saved "Autres problèmes" record and populate the input box.
-                                                $(document).ready(function() {
-                                                    $.ajax({
-                                                        url: base_url +
-                                                            "APIs/pcm-red/updateAutresProblemes.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            action: "get",
-                                                            date: "<?= $date ?>",
-                                                            client: "<?= $code ?>",
-                                                            service: "<?= $service ?>"
-                                                        },
-                                                        success: function(response) {
-                                                            if (response.status === 'success' &&
-                                                                response.record !== null) {
-                                                                $("#pcm289").val(response.record
-                                                                    .value);
+                                                    // Function to update "Autres problèmes" text input via API.
+                                                    function updateAutresProblemes(indicatorId, date, client, service,
+                                                        text) {
+                                                        $.ajax({
+                                                            url: base_url +
+                                                                "APIs/pcm-red/updateAutresProblemes.php",
+                                                            type: "GET",
+                                                            data: {
+                                                                value: indicatorId,
+                                                                date: date,
+                                                                client: client,
+                                                                service: service,
+                                                                type: "text",
+                                                                data: text
+                                                            },
+                                                            success: function(response) {
+                                                                console.log("Autres problèmes update: " +
+                                                                    response.message);
+                                                            },
+                                                            error: function(jXHR, textStatus, errorThrown) {
+                                                                alert("Error updating Autres problèmes: " +
+                                                                    errorThrown);
                                                             }
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            console.log(
-                                                                "Error retrieving Autres problèmes record: " +
-                                                                errorThrown);
-                                                        }
+                                                        });
+                                                    }
+
+                                                    // On page load, retrieve the saved "Autres problèmes" record and populate the input box.
+                                                    $(document).ready(function() {
+                                                        $.ajax({
+                                                            url: base_url +
+                                                                "APIs/pcm-red/updateAutresProblemes.php",
+                                                            type: "GET",
+                                                            data: {
+                                                                action: "get",
+                                                                date: "<?= $date ?>",
+                                                                client: "<?= $code ?>",
+                                                                service: "<?= $service ?>"
+                                                            },
+                                                            success: function(response) {
+                                                                if (response.status === 'success' &&
+                                                                    response.record !== null) {
+                                                                    $("#pcm289").val(response.record
+                                                                        .value);
+                                                                }
+                                                            },
+                                                            error: function(jXHR, textStatus, errorThrown) {
+                                                                console.log(
+                                                                    "Error retrieving Autres problèmes record: " +
+                                                                    errorThrown);
+                                                            }
+                                                        });
                                                     });
-                                                });
                                                 </script>
                                             </details>
                                         </div>
@@ -1089,79 +1089,79 @@ function red_check_box($date, $code, $checked, $disabled)
                                                 <summary class="fw-bold text-primary fs-5">Conseiller la mère</summary>
                                                 <div class="row mt-3 g-3">
                                                     <?php
-                          $conseilMereIndicators = [
-                            290 => "Allaitement",
-                            291 => "Chauffer l'enfant",
-                            296 => "Espacement des naissances",
-                            292 => "Conseil sur l'alimentation, position du sein et du traitement à domicile"
-                          ];
-                          ?>
+                                                    $conseilMereIndicators = [
+                                                        290 => "Allaitement",
+                                                        291 => "Chauffer l'enfant",
+                                                        296 => "Espacement des naissances",
+                                                        292 => "Conseil sur l'alimentation, position du sein et du traitement à domicile"
+                                                    ];
+                                                    ?>
                                                     <?php foreach ($conseilMereIndicators as $id => $label): ?>
-                                                    <div class="col-12 form-check">
-                                                        <input class="form-check-input" type="checkbox"
-                                                            id="pcm<?= $id ?>" name="pcmi<?= $id ?>" value="<?= $id ?>"
-                                                            onchange="toggleConseilMereCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-                                                        <label class="form-check-label"
-                                                            for="pcm<?= $id ?>"><?= $label ?></label>
-                                                    </div>
+                                                        <div class="col-12 form-check">
+                                                            <input class="form-check-input" type="checkbox"
+                                                                id="pcm<?= $id ?>" name="pcmi<?= $id ?>" value="<?= $id ?>"
+                                                                onchange="toggleConseilMereCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+                                                            <label class="form-check-label"
+                                                                for="pcm<?= $id ?>"><?= $label ?></label>
+                                                        </div>
                                                     <?php endforeach; ?>
                                                 </div>
 
                                                 <script>
-                                                function toggleConseilMereCheckbox(indicatorId, date, client, service,
-                                                    isChecked) {
-                                                    $.ajax({
-                                                        url: base_url + "APIs/pcm-red/updateConseilMere.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            value: indicatorId,
-                                                            date: date,
-                                                            client: client,
-                                                            service: service,
-                                                            checked: isChecked ? "true" : "false",
-                                                            type: "checkbox"
-                                                        },
-                                                        success: function(response) {
-                                                            console.log("Conseiller la mère indicator " +
-                                                                indicatorId + " update: " + response
-                                                                .message);
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            alert("Error updating indicator " +
-                                                                indicatorId + ": " + errorThrown);
-                                                        }
-                                                    });
-                                                }
-
-                                                $(document).ready(function() {
-                                                    $.ajax({
-                                                        url: base_url +
-                                                            "APIs/pcm-red/updateConseilMere.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            action: "get",
-                                                            date: "<?= $date ?>",
-                                                            client: "<?= $code ?>",
-                                                            service: "<?= $service ?>"
-                                                        },
-                                                        success: function(response) {
-                                                            if (response.status === 'success' &&
-                                                                response.selected) {
-                                                                response.selected.forEach(function(
-                                                                    indicatorId) {
-                                                                    $("#pcm" + indicatorId)
-                                                                        .prop("checked",
-                                                                            true);
-                                                                });
+                                                    function toggleConseilMereCheckbox(indicatorId, date, client, service,
+                                                        isChecked) {
+                                                        $.ajax({
+                                                            url: base_url + "APIs/pcm-red/updateConseilMere.php",
+                                                            type: "GET",
+                                                            data: {
+                                                                value: indicatorId,
+                                                                date: date,
+                                                                client: client,
+                                                                service: service,
+                                                                checked: isChecked ? "true" : "false",
+                                                                type: "checkbox"
+                                                            },
+                                                            success: function(response) {
+                                                                console.log("Conseiller la mère indicator " +
+                                                                    indicatorId + " update: " + response
+                                                                    .message);
+                                                            },
+                                                            error: function(jXHR, textStatus, errorThrown) {
+                                                                alert("Error updating indicator " +
+                                                                    indicatorId + ": " + errorThrown);
                                                             }
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            console.log(
-                                                                "Error retrieving 'Conseiller la mère' records: " +
-                                                                errorThrown);
-                                                        }
+                                                        });
+                                                    }
+
+                                                    $(document).ready(function() {
+                                                        $.ajax({
+                                                            url: base_url +
+                                                                "APIs/pcm-red/updateConseilMere.php",
+                                                            type: "GET",
+                                                            data: {
+                                                                action: "get",
+                                                                date: "<?= $date ?>",
+                                                                client: "<?= $code ?>",
+                                                                service: "<?= $service ?>"
+                                                            },
+                                                            success: function(response) {
+                                                                if (response.status === 'success' &&
+                                                                    response.selected) {
+                                                                    response.selected.forEach(function(
+                                                                        indicatorId) {
+                                                                        $("#pcm" + indicatorId)
+                                                                            .prop("checked",
+                                                                                true);
+                                                                    });
+                                                                }
+                                                            },
+                                                            error: function(jXHR, textStatus, errorThrown) {
+                                                                console.log(
+                                                                    "Error retrieving 'Conseiller la mère' records: " +
+                                                                    errorThrown);
+                                                            }
+                                                        });
                                                     });
-                                                });
                                                 </script>
                                             </details>
                                         </div>
@@ -1172,84 +1172,84 @@ function red_check_box($date, $code, $checked, $disabled)
                                                 <div class="row mt-3">
                                                     <div class="col-12">
                                                         <?php
-                            $revenirIndicators = [
-                              293 => "Ne s'alimente pas bien",
-                              294 => "Devient plus malade",
-                              295 => "Développe de la fièvre",
-                              296 => "Respire rapidement",
-                              297 => "Respire difficilement",
-                              298 => "Sang dans les selles"
-                            ];
-                            ?>
+                                                        $revenirIndicators = [
+                                                            293 => "Ne s'alimente pas bien",
+                                                            294 => "Devient plus malade",
+                                                            295 => "Développe de la fièvre",
+                                                            296 => "Respire rapidement",
+                                                            297 => "Respire difficilement",
+                                                            298 => "Sang dans les selles"
+                                                        ];
+                                                        ?>
 
                                                         <?php foreach ($revenirIndicators as $id => $label): ?>
-                                                        <div class="form-check mb-2">
-                                                            <input type="checkbox" class="form-check-input"
-                                                                id="pcm<?= $id ?>" name="pcmi<?= $id ?>"
-                                                                value="<?= $id ?>"
-                                                                onchange="toggleRevenirCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-                                                            <label class="form-check-label"
-                                                                for="pcm<?= $id ?>"><?= $label ?></label>
-                                                        </div>
+                                                            <div class="form-check mb-2">
+                                                                <input type="checkbox" class="form-check-input"
+                                                                    id="pcm<?= $id ?>" name="pcmi<?= $id ?>"
+                                                                    value="<?= $id ?>"
+                                                                    onchange="toggleRevenirCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+                                                                <label class="form-check-label"
+                                                                    for="pcm<?= $id ?>"><?= $label ?></label>
+                                                            </div>
                                                         <?php endforeach; ?>
                                                     </div>
                                                 </div>
 
                                                 <script>
-                                                function toggleRevenirCheckbox(indicatorId, date, client, service,
-                                                    isChecked) {
-                                                    $.ajax({
-                                                        url: base_url +
-                                                            "APIs/pcm-red/updateRevenirImmediatement.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            value: indicatorId,
-                                                            date: date,
-                                                            client: client,
-                                                            service: service,
-                                                            checked: isChecked ? "true" : "false",
-                                                            type: "checkbox"
-                                                        },
-                                                        success: function(response) {
-                                                            console.log("✅ Indicator " + indicatorId +
-                                                                " updated: " + response.message);
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            alert("❌ Failed to update indicator " +
-                                                                indicatorId + ": " + errorThrown);
-                                                        }
-                                                    });
-                                                }
-
-                                                $(document).ready(function() {
-                                                    $.ajax({
-                                                        url: base_url +
-                                                            "APIs/pcm-red/updateRevenirImmediatement.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            action: "get",
-                                                            date: "<?= $date ?>",
-                                                            client: "<?= $code ?>",
-                                                            service: "<?= $service ?>"
-                                                        },
-                                                        success: function(response) {
-                                                            if (response.status === 'success' &&
-                                                                Array.isArray(response.selected)) {
-                                                                response.selected.forEach(function(
-                                                                    indicatorId) {
-                                                                    $("#pcm" + indicatorId)
-                                                                        .prop("checked",
-                                                                            true);
-                                                                });
+                                                    function toggleRevenirCheckbox(indicatorId, date, client, service,
+                                                        isChecked) {
+                                                        $.ajax({
+                                                            url: base_url +
+                                                                "APIs/pcm-red/updateRevenirImmediatement.php",
+                                                            type: "GET",
+                                                            data: {
+                                                                value: indicatorId,
+                                                                date: date,
+                                                                client: client,
+                                                                service: service,
+                                                                checked: isChecked ? "true" : "false",
+                                                                type: "checkbox"
+                                                            },
+                                                            success: function(response) {
+                                                                console.log("✅ Indicator " + indicatorId +
+                                                                    " updated: " + response.message);
+                                                            },
+                                                            error: function(jXHR, textStatus, errorThrown) {
+                                                                alert("❌ Failed to update indicator " +
+                                                                    indicatorId + ": " + errorThrown);
                                                             }
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            console.log(
-                                                                "❌ Failed to load existing indicators: " +
-                                                                errorThrown);
-                                                        }
+                                                        });
+                                                    }
+
+                                                    $(document).ready(function() {
+                                                        $.ajax({
+                                                            url: base_url +
+                                                                "APIs/pcm-red/updateRevenirImmediatement.php",
+                                                            type: "GET",
+                                                            data: {
+                                                                action: "get",
+                                                                date: "<?= $date ?>",
+                                                                client: "<?= $code ?>",
+                                                                service: "<?= $service ?>"
+                                                            },
+                                                            success: function(response) {
+                                                                if (response.status === 'success' &&
+                                                                    Array.isArray(response.selected)) {
+                                                                    response.selected.forEach(function(
+                                                                        indicatorId) {
+                                                                        $("#pcm" + indicatorId)
+                                                                            .prop("checked",
+                                                                                true);
+                                                                    });
+                                                                }
+                                                            },
+                                                            error: function(jXHR, textStatus, errorThrown) {
+                                                                console.log(
+                                                                    "❌ Failed to load existing indicators: " +
+                                                                    errorThrown);
+                                                            }
+                                                        });
                                                     });
-                                                });
                                                 </script>
                                             </details>
 
@@ -1276,52 +1276,52 @@ function red_check_box($date, $code, $checked, $disabled)
                                                 </div>
 
                                                 <script>
-                                                function updateRefer(date, client, service, value) {
-                                                    $.ajax({
-                                                        url: base_url + "APIs/pcm-red/updateRefer.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            value: 299,
-                                                            date: date,
-                                                            client: client,
-                                                            service: service,
-                                                            type: "text",
-                                                            data: value
-                                                        },
-                                                        success: function(response) {
-                                                            console.log("Réfère à updated:", response
-                                                                .message);
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            alert("Error updating Réfère à: " +
-                                                            errorThrown);
-                                                        }
-                                                    });
-                                                }
-
-                                                $(document).ready(function() {
-                                                    $.ajax({
-                                                        url: base_url + "APIs/pcm-red/updateRefer.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            action: "get",
-                                                            date: "<?= $date ?>",
-                                                            client: "<?= $code ?>",
-                                                            service: "<?= $service ?>"
-                                                        },
-                                                        success: function(response) {
-                                                            if (response.status === 'success' &&
-                                                                response.value !== null) {
-                                                                $("#pcm299").val(response.value);
+                                                    function updateRefer(date, client, service, value) {
+                                                        $.ajax({
+                                                            url: base_url + "APIs/pcm-red/updateRefer.php",
+                                                            type: "GET",
+                                                            data: {
+                                                                value: 299,
+                                                                date: date,
+                                                                client: client,
+                                                                service: service,
+                                                                type: "text",
+                                                                data: value
+                                                            },
+                                                            success: function(response) {
+                                                                console.log("Réfère à updated:", response
+                                                                    .message);
+                                                            },
+                                                            error: function(jXHR, textStatus, errorThrown) {
+                                                                alert("Error updating Réfère à: " +
+                                                                    errorThrown);
                                                             }
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            console.log(
-                                                                "Error retrieving Réfère à:",
-                                                                errorThrown);
-                                                        }
+                                                        });
+                                                    }
+
+                                                    $(document).ready(function() {
+                                                        $.ajax({
+                                                            url: base_url + "APIs/pcm-red/updateRefer.php",
+                                                            type: "GET",
+                                                            data: {
+                                                                action: "get",
+                                                                date: "<?= $date ?>",
+                                                                client: "<?= $code ?>",
+                                                                service: "<?= $service ?>"
+                                                            },
+                                                            success: function(response) {
+                                                                if (response.status === 'success' &&
+                                                                    response.value !== null) {
+                                                                    $("#pcm299").val(response.value);
+                                                                }
+                                                            },
+                                                            error: function(jXHR, textStatus, errorThrown) {
+                                                                console.log(
+                                                                    "Error retrieving Réfère à:",
+                                                                    errorThrown);
+                                                            }
+                                                        });
                                                     });
-                                                });
                                                 </script>
                                             </details>
                                         </div>
@@ -1338,53 +1338,53 @@ function red_check_box($date, $code, $checked, $disabled)
                                                 </div>
 
                                                 <script>
-                                                function updateVisite(indicatorId, date, client, service, data) {
-                                                    $.ajax({
-                                                        url: base_url + "APIs/pcm-red/updateVisite.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            value: indicatorId,
-                                                            date: date,
-                                                            client: client,
-                                                            service: service,
-                                                            type: "text",
-                                                            data: data
-                                                        },
-                                                        success: function(response) {
-                                                            console.log("Visite de suivi update:", response
-                                                                .message);
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            alert("Error updating Visite de suivi: " +
-                                                                errorThrown);
-                                                        }
-                                                    });
-                                                }
-
-                                                $(document).ready(function() {
-                                                    $.ajax({
-                                                        url: base_url + "APIs/pcm-red/updateVisite.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            action: "get",
-                                                            date: "<?= $date ?>",
-                                                            client: "<?= $code ?>",
-                                                            service: "<?= $service ?>"
-                                                        },
-                                                        success: function(response) {
-                                                            if (response.status === 'success' &&
-                                                                response.record) {
-                                                                $("#pcm300").val(response.record
-                                                                    .value);
+                                                    function updateVisite(indicatorId, date, client, service, data) {
+                                                        $.ajax({
+                                                            url: base_url + "APIs/pcm-red/updateVisite.php",
+                                                            type: "GET",
+                                                            data: {
+                                                                value: indicatorId,
+                                                                date: date,
+                                                                client: client,
+                                                                service: service,
+                                                                type: "text",
+                                                                data: data
+                                                            },
+                                                            success: function(response) {
+                                                                console.log("Visite de suivi update:", response
+                                                                    .message);
+                                                            },
+                                                            error: function(jXHR, textStatus, errorThrown) {
+                                                                alert("Error updating Visite de suivi: " +
+                                                                    errorThrown);
                                                             }
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            console.log(
-                                                                "Error retrieving Visite de suivi:",
-                                                                errorThrown);
-                                                        }
+                                                        });
+                                                    }
+
+                                                    $(document).ready(function() {
+                                                        $.ajax({
+                                                            url: base_url + "APIs/pcm-red/updateVisite.php",
+                                                            type: "GET",
+                                                            data: {
+                                                                action: "get",
+                                                                date: "<?= $date ?>",
+                                                                client: "<?= $code ?>",
+                                                                service: "<?= $service ?>"
+                                                            },
+                                                            success: function(response) {
+                                                                if (response.status === 'success' &&
+                                                                    response.record) {
+                                                                    $("#pcm300").val(response.record
+                                                                        .value);
+                                                                }
+                                                            },
+                                                            error: function(jXHR, textStatus, errorThrown) {
+                                                                console.log(
+                                                                    "Error retrieving Visite de suivi:",
+                                                                    errorThrown);
+                                                            }
+                                                        });
                                                     });
-                                                });
                                                 </script>
                                             </details>
                                         </div>
@@ -1402,16 +1402,16 @@ function red_check_box($date, $code, $checked, $disabled)
                                                     <table class="table table-bordered table-sm">
                                                         <tbody>
                                                             <?php
-                              $indicators = [
-                                302 => 'Amélioré',
-                                303 => 'Détérioré',
-                                304 => 'Stationnaire',
-                                305 => 'Non documenté',
-                                306 => 'Décédé'
-                              ];
-                              foreach ($indicators as $id => $label) {
-                                $isChecked = mysqli_num_rows(mysqli_query($link, "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=$id")) > 0 ? 'checked' : '';
-                                echo '
+                                                            $indicators = [
+                                                                302 => 'Amélioré',
+                                                                303 => 'Détérioré',
+                                                                304 => 'Stationnaire',
+                                                                305 => 'Non documenté',
+                                                                306 => 'Décédé'
+                                                            ];
+                                                            foreach ($indicators as $id => $label) {
+                                                                $isChecked = mysqli_num_rows(mysqli_query($link, "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=$id")) > 0 ? 'checked' : '';
+                                                                echo '
                                             <tr>
                                                 <td>
                                                     <input type="checkbox" id="pcm' . $id . '" name="pcmi' . $id . '" value="' . $id . '" ' . $isChecked . '
@@ -1419,64 +1419,64 @@ function red_check_box($date, $code, $checked, $disabled)
                                                     <label for="pcm' . $id . '"> ' . $label . '</label>
                                                 </td>
                                             </tr>';
-                              }
-                              ?>
+                                                            }
+                                                            ?>
                                                         </tbody>
                                                     </table>
                                                 </div>
 
                                                 <script>
-                                                function toggleFaitLeCheckbox(indicatorId, date, client, service,
-                                                    isChecked) {
-                                                    $.ajax({
-                                                        url: base_url + "APIs/pcm-red/updateFaitLe.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            value: indicatorId,
-                                                            date: date,
-                                                            client: client,
-                                                            service: service,
-                                                            checked: isChecked ? "true" : "false",
-                                                            type: "checkbox"
-                                                        },
-                                                        success: function(response) {
-                                                            console.log("Fait le indicator " + indicatorId +
-                                                                " updated:", response.message);
-                                                        },
-                                                        error: function(xhr, status, error) {
-                                                            alert("Error updating indicator " +
-                                                                indicatorId + ": " + error);
-                                                        }
-                                                    });
-                                                }
-
-                                                $(document).ready(function() {
-                                                    $.ajax({
-                                                        url: base_url + "APIs/pcm-red/updateFaitLe.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            action: "get",
-                                                            date: "<?= $date ?>",
-                                                            client: "<?= $code ?>",
-                                                            service: "<?= $service ?>"
-                                                        },
-                                                        success: function(response) {
-                                                            if (response.status === 'success' &&
-                                                                response.selected) {
-                                                                response.selected.forEach(function(
-                                                                    id) {
-                                                                    $('#pcm' + id).prop(
-                                                                        'checked', true);
-                                                                });
+                                                    function toggleFaitLeCheckbox(indicatorId, date, client, service,
+                                                        isChecked) {
+                                                        $.ajax({
+                                                            url: base_url + "APIs/pcm-red/updateFaitLe.php",
+                                                            type: "GET",
+                                                            data: {
+                                                                value: indicatorId,
+                                                                date: date,
+                                                                client: client,
+                                                                service: service,
+                                                                checked: isChecked ? "true" : "false",
+                                                                type: "checkbox"
+                                                            },
+                                                            success: function(response) {
+                                                                console.log("Fait le indicator " + indicatorId +
+                                                                    " updated:", response.message);
+                                                            },
+                                                            error: function(xhr, status, error) {
+                                                                alert("Error updating indicator " +
+                                                                    indicatorId + ": " + error);
                                                             }
-                                                        },
-                                                        error: function(xhr, status, error) {
-                                                            console.log(
-                                                                "Error fetching Fait le selections:",
-                                                                error);
-                                                        }
+                                                        });
+                                                    }
+
+                                                    $(document).ready(function() {
+                                                        $.ajax({
+                                                            url: base_url + "APIs/pcm-red/updateFaitLe.php",
+                                                            type: "GET",
+                                                            data: {
+                                                                action: "get",
+                                                                date: "<?= $date ?>",
+                                                                client: "<?= $code ?>",
+                                                                service: "<?= $service ?>"
+                                                            },
+                                                            success: function(response) {
+                                                                if (response.status === 'success' &&
+                                                                    response.selected) {
+                                                                    response.selected.forEach(function(
+                                                                        id) {
+                                                                        $('#pcm' + id).prop(
+                                                                            'checked', true);
+                                                                    });
+                                                                }
+                                                            },
+                                                            error: function(xhr, status, error) {
+                                                                console.log(
+                                                                    "Error fetching Fait le selections:",
+                                                                    error);
+                                                            }
+                                                        });
                                                     });
-                                                });
                                                 </script>
                                             </details>
                                         </div>
