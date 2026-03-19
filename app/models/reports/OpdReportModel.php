@@ -30,14 +30,14 @@ final class OpdReportModel
     public function getOpdReport(string $dateFrom, string $dateTo): array
     {
         $visitsSql = "
-            SELECT DISTINCT e.client_id, e.date, e.mensuel, e.journalier
-            FROM evaluations_old e
-            INNER JOIN orders o
-                ON o.client_id = e.client_id
-               AND o.date = e.date
-               AND o.service = 1
-            WHERE e.date BETWEEN :date_from AND :date_to
-            ORDER BY e.date ASC, e.client_id ASC
+             SELECT DISTINCT e.client_id, e.date, e.mensuel, e.journalier, o.service,o.date
+    FROM evaluations_old e
+    INNER JOIN orders o
+        ON o.client_id = e.client_id
+       AND o.date = e.date
+       AND o.service = 1
+    WHERE o.date BETWEEN :date_from AND :date_to
+    ORDER BY o.date ASC, e.client_id ASC
         ";
 
         $visits = $this->fetchAll($visitsSql, [
