@@ -132,7 +132,7 @@ final class NcdReportModel
             'monthly_serial_no' => $monthlyNo,
             'daily_serial_no' => $dailyNo,
             'date_of_visit' => $date,
-            'patient_file_number' => $clientId,
+            'patient_id' => $clientId,
 
             'patient_name' => $patient['beneficiary'] ?? null,
             'service_label' => $this->serviceLabel($serviceCode),
@@ -240,11 +240,21 @@ final class NcdReportModel
             }
 
             if ($vitalId === 3) {
-                $poids = $value;
+                $poids = $this->fetchColumn("
+                    SELECT plainte
+                    FROM plaintes
+                    WHERE id = :id
+                    LIMIT 1
+                ", [':id' => (int)$value]);
             }
 
             if ($vitalId === 2) {
-                $height = $value;
+                $height = $this->fetchColumn("
+                    SELECT plainte
+                    FROM plaintes
+                    WHERE id = :id
+                    LIMIT 1
+                ", [':id' => (int)$value]);
             }
 
             if ($vitalId === 18) {
