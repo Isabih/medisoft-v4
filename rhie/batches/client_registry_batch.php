@@ -31,29 +31,29 @@ require_once APP_ROOT . '/rhie/controllers/ClientRegistryController.php';
 // --------------------------------------------------
 // 3. HIE configuration (SINGLE SOURCE OF TRUTH) TESTING
 // --------------------------------------------------
-// $config = [
-//     // Client Registry base URL (NO trailing slash)
-//     'url' => 'http://197.243.24.138:5001',
+$config = [
+    // Client Registry base URL (NO trailing slash)
+    'url' => 'http://197.243.24.138:5001',
 
-//     // Basic auth credentials
-//     'username' => 'medisoft',
-//     'password' => 'medisoft@hie2024',
-//     'local_api_url' => BASE_URL // ← MUST end with /
-// ];
+    // Basic auth credentials
+    'username' => 'medisoft',
+    'password' => 'medisoft@hie2024',
+    'local_api_url' => BASE_URL // ← MUST end with /
+];
 
 
 // --------------------------------------------------
 // 3. HIE configuration (SINGLE SOURCE OF TRUTH) PRODUCTION
 // --------------------------------------------------
-$config = [
-    // Client Registry base URL (NO trailing slash)
-    'url' => 'https://devhie.moh.gov.rw:5000',
+// $config = [
+//     // Client Registry base URL (NO trailing slash)
+//     'url' => 'https://devhie.moh.gov.rw:5000',
 
-    // Basic auth credentials
-    'username' => 'MRS_MEDISOFT',
-    'password' => 'Medisoft@hie2025',
-    'local_api_url' => BASE_URL // ← MUST end with /
-];
+//     // Basic auth credentials
+//     'username' => 'MRS_MEDISOFT',
+//     'password' => 'Medisoft@hie2025',
+//     'local_api_url' => BASE_URL // ← MUST end with /
+// ];
 
 // --------------------------------------------------
 // 4. Database connection
