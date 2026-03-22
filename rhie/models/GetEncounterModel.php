@@ -1,4 +1,6 @@
 <?php
+// rhie/models/GetEncounterModel.php
+
 require_once __DIR__ . '/../../link2.php';
 
 class EncounterModel
@@ -11,19 +13,20 @@ class EncounterModel
 		$this->conn = $db->connect();
 	}
 
-	public function getVisitEncounterData($date, $client_id)
+	public function getVisitEncounterData($client_id, $date)
 	{
 		$sql = "SELECT 
-			em.encount_id AS visit_encount_id,
+			em.encount_id AS resource_encount_id,
 			em.upid,
 			em.client_id,
 			em.date AS visit_date,
 			p.beneficiary AS patient_name,
-			'VISIT_ENCOUNTER' AS visit_display,
+			'VISIT_ENCOUNTER' AS type_display,
 			'Visit' AS display,
 			'Visit Encounter' AS div_display,
 			c.time AS order_time,
 			u.fullname AS practitioner_name,
+			'MS-PRAC-0025-001' AS practitioner_id,
 			ad.hc AS facility_name,
 			ad.fosaid AS location_id
 		FROM encounter_main em
@@ -40,7 +43,7 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getConsultationEncounterData($date, $client_id)
+	public function getConsultationEncounterData($client_id, $date)
 	{
 		$sql = "SELECT 
 			em.encount_id AS reference_encount_id,
@@ -54,16 +57,16 @@ class EncounterModel
 			'Consultation Encounter' AS div_display,
 			c.time AS order_time,
 			u.fullname AS practitioner_name,
+			'MS-PRAC-0025-001' AS practitioner_id,
 			ad.hc AS facility_name,
 			ad.fosaid AS location_id
-		FROM encounter_main em
-		INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND ep.type = 'CONSULTATION_ENCOUNTER'
+		FROM encounter_patients ep 
+		INNER JOIN encounter_main em ON em.client_id = ep.client_id AND em.date = ep.date AND em.type = 'VISIT_ENCOUNTER'
 		INNER JOIN clientts c ON c.client_id = em.client_id AND c.date = em.date
 		INNER JOIN patients p ON p.patient_id = em.client_id
 		LEFT JOIN users u ON c.user_id = u.id
 		LEFT JOIN address ad ON ad.address_id = 1
-		WHERE ep.rhie_status = 2 AND c.deleted = 0
-		AND em.date = '$date' AND em.client_id = $client_id
+		WHERE ep.rhie_status = 2 AND ep.date = '$date' AND ep.client_id = $client_id AND ep.type = 'CONSULTATION_ENCOUNTER'
 		";
 
 		$stmt = $this->conn->prepare($sql);

@@ -35,6 +35,11 @@ class UploadEncounterModel
 
   /* ================= OBSERVATIONS ================= */
 
+  public function getConsultationEncounterData($client_id, $date)
+  {
+    return $this->fetchApi("http://localhost/hie/medisoft/rhie/api/consultation/get_consultation_api.php?date=$date&client_id=$client_id");
+  }
+
   public function getComplaintEncounterData($client_id, $date)
   {
     return $this->fetchApi("http://localhost/hie/medisoft/rhie/api/get_complaint_encounter_api.php?date=$date&client_id=$client_id");
