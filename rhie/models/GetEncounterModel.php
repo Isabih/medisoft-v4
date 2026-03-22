@@ -40,6 +40,37 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
+	public function getConsultationEncounterData($date, $client_id)
+	{
+		$sql = "SELECT 
+			em.encount_id AS reference_encount_id,
+			em.upid,
+			em.client_id,
+			em.date AS consultation_date,
+			ep.encount_id AS resource_encount_id,
+			p.beneficiary AS patient_name,
+			'CONSULTATION_ENCOUNTER' AS type_display,
+			'Consultation' AS display,
+			'Consultation Encounter' AS div_display,
+			c.time AS order_time,
+			u.fullname AS practitioner_name,
+			ad.hc AS facility_name,
+			ad.fosaid AS location_id
+		FROM encounter_main em
+		INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND ep.type = 'CONSULTATION_ENCOUNTER'
+		INNER JOIN clientts c ON c.client_id = em.client_id AND c.date = em.date
+		INNER JOIN patients p ON p.patient_id = em.client_id
+		LEFT JOIN users u ON c.user_id = u.id
+		LEFT JOIN address ad ON ad.address_id = 1
+		WHERE ep.rhie_status = 2 AND c.deleted = 0
+		AND em.date = '$date' AND em.client_id = $client_id
+		";
+
+		$stmt = $this->conn->prepare($sql);
+		$stmt->execute();
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
+
 	public function getEncounterData($date, $client_id)
 	{
 		$sql = "SELECT 
