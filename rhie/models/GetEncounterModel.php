@@ -18,15 +18,19 @@ class EncounterModel
 			em.upid,
 			em.client_id,
 			em.date AS visit_date,
-
+			p.beneficiary AS patient_name,
 			'VISIT_ENCOUNTER' AS visit_display,
 			'Visit' AS display,
 			'Visit Encounter' AS div_display,
 			c.time AS order_time,
-			u.fullname AS user
+			u.fullname AS practitioner_name,
+			ad.hc AS facility_name,
+			ad.fosaid AS location_id
 		FROM encounter_main em
 		INNER JOIN clientts c ON c.client_id = em.client_id AND c.date = em.date
+		INNER JOIN patients p ON p.patient_id = em.client_id
 		LEFT JOIN users u ON c.user_id = u.id
+		LEFT JOIN address ad ON ad.address_id = 1
 		WHERE em.rhie_status = 2 AND c.deleted = 0
 		AND em.type = 'VISIT_ENCOUNTER' AND em.date = '$date' AND em.client_id = $client_id
 		";
