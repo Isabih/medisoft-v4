@@ -217,7 +217,7 @@ fetch(`${API_URL}?action=getReport&user=<?= $user ?>&p1=<?= $p1 ?>&p2=<?= $p2 ?>
 
     $('#reportTable').DataTable({
        
-        scrollY: "400px",
+    
         scrollCollapse: true,
         paging: false,
 
