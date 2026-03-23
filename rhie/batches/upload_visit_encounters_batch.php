@@ -48,7 +48,7 @@ foreach ($rows as $r) {
     "date" => $r['date'],
     "client_id" => $r['client_id'],
     "resource_encount_id" => $r['resource_encount_id'],
-    // "response" => $result
+    "response" => $result
   ], JSON_PRETTY_PRINT);
 }
 
