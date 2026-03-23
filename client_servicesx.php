@@ -15,9 +15,9 @@ if (isset($_SESSION['timeout'])) {
 }
 $_SESSION['timeout'] = time();
 /////////////////////
-$id = $_GET['id'];
-$insu = $_GET['insu'];
-$date = $_GET['date'];
+$id   = $_GET['id'] ?? ($_POST['id'] ?? null);
+$insu = $_GET['insu'] ?? ($_POST['insu'] ?? null);
+$date = $_GET['date'] ?? ($_POST['date'] ?? null);
 ?>
 <!DOCTYPE html
   PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
