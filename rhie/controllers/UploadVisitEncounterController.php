@@ -21,13 +21,12 @@ class UploadVisitEncounterController
 
     $results = [];
 
-    
+
     foreach ($visits as $visit) {
       $payload = $this->buildFHIRPayload($visit);
       $results[] = $this->sendToHIE($payload);
       $this->model->markVisitUploaded($visit['visit_encount_id']);
       if (!$visit['visit_encount_id']) continue;
-      
     }
 
     return $results;
@@ -38,6 +37,15 @@ class UploadVisitEncounterController
     return [
       "resourceType" => "Encounter",
       "id" => $visit['visit_encount_id'],
+      "meta" => [
+        "tag" => [
+          [
+            "system" => "http://fhir.openmrs.org/ext/encounter-tag",
+            "code" => "encounter",
+            "display" => "Encounter"
+          ]
+        ]
+      ],
       "status" => "finished",
       "class" => [
         "system" => "http://terminology.hl7.org/CodeSystem/v3-ActCode",
@@ -48,8 +56,16 @@ class UploadVisitEncounterController
         [
           "coding" => [
             [
-              "display" => $visit['visit_display']
+              "display" => "VISIT_ENCOUNTER"
             ]
+          ]
+        ]
+      ],
+      "serviceType" => [
+        "coding" => [
+          [
+            "system" => "http://terminology.hl7.org/CodeSystem/service-type",
+            "display" => "Outpatients"
           ]
         ]
       ],
@@ -66,17 +82,41 @@ class UploadVisitEncounterController
             ]
           ],
           "value" => $visit['upid']
+        ],
+        "display" => $visit['patient_name'] ?? ''
+      ],
+      "participant" => [
+        [
+          "individual" => [
+            "reference" => "Practitioner/" . $visit['practitioner_id'],
+            "type" => "Practitioner",
+            "identifier" => [
+              "value" => $visit['practitioner_id']
+            ],
+            "display" => $visit['practitioner_name'] ?? ''
+          ]
         ]
       ],
       "period" => [
         "start" => date('c', strtotime($visit['order_time']))
+      ],
+      "location" => [
+        [
+          "location" => [
+            "reference" => "Location/" . $visit['location_id'],
+            "type" => "Location",
+            "identifier" => [
+              "value" => $visit['facility_name']
+            ],
+            "display" => $visit['facility_name']. " HC"
+          ]
+        ]
       ]
     ];
   }
-
   private function sendToHIE($payload)
   {
-    $ch = curl_init($this->hie_url . "/fhir/Encounter");
+    $ch = curl_init($this->hie_url . "/shr/Encounter");
 
     curl_setopt_array($ch, [
       CURLOPT_RETURNTRANSFER => true,

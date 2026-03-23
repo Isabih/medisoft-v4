@@ -14,16 +14,26 @@ echo "🟡 Starting batch encounter generation..." . PHP_EOL;
 // --- VISIT ENCOUNTERS ---
 echo "🔸 Generating visit encounters..." . PHP_EOL;
 $visitResult = $controller->generateEncountersVisit();
-echo "✅ Medicine: {$visitResult['message']}" . PHP_EOL;
+echo "✅ Visit: {$visitResult['message']}" . PHP_EOL;
+
+// --- CONSULTATION ENCOUNTERS ---
+echo "🔸 Generating consultation encounters..." . PHP_EOL;
+$consultationResult = $controller->generateEncountersFromOrders('2026-03-10', 'consultation', 'CONSULTATION_ENCOUNTER');
+echo "✅ Consultation: {$consultationResult['message']}" . PHP_EOL;
 
 // --- Complaint ENCOUNTERS ---
 echo "🔸 Generating Complaint encounters..." . PHP_EOL;
 $complaintResult = $controller->generateComplaintEncounters();
 echo "✅ Complaint: {$plaintResult['message']}" . PHP_EOL;
 
+// --- Vital ENCOUNTERS ---
+echo "🔸 Generating Vital encounters..." . PHP_EOL;
+$vitalResult = $controller->generateVitalSignEncounters();
+echo "✅ Vital Sign: {$vitalResult['message']}" . PHP_EOL;
+
 // --- MEDICINE ENCOUNTERS ---
 echo "🔸 Generating medicine encounters..." . PHP_EOL;
-$medResult = $controller->generateEncounters();
+$medResult = $controller->generateEncountersFromOrders('2026-03-10', 'med', 'MEDICINE_ENCOUNTER');
 echo "✅ Medicine: {$medResult['message']}" . PHP_EOL;
 
 // --- LAB ENCOUNTERS ---
@@ -35,12 +45,6 @@ echo "✅ Lab: {$labResult['message']}" . PHP_EOL;
 echo "🔸 Generating diag encounters..." . PHP_EOL;
 $diagResult = $controller->generateDiagEncounters();
 echo "✅ Diagnostic: {$diagResult['message']}" . PHP_EOL;
-
-
-// --- Vital ENCOUNTERS ---
-echo "🔸 Generating Vital encounters..." . PHP_EOL;
-$vitalResult = $controller->generateVitalSignEncounters();
-echo "✅ Vital Sign: {$vitalResult['message']}" . PHP_EOL;
 
 // --- NCDs Vital ENCOUNTERS ---
 echo "🔸 Generating NCDs Vital encounters..." . PHP_EOL;

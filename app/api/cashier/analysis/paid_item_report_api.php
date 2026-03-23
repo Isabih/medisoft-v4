@@ -17,4 +17,11 @@ $controller = new PaidItemReportController($model);
 
 $input = array_merge($_GET, $_POST);
 
+$action = $input['action'] ?? 'report';
+
+if ($action === 'periods') {
+    echo json_encode($controller->getPeriods());
+    exit;
+}
+
 echo json_encode($controller->handle($input));

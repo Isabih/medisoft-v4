@@ -18,17 +18,52 @@ class EncounterModel
 			em.upid,
 			em.client_id,
 			em.date AS visit_date,
-
+			p.beneficiary AS patient_name,
 			'VISIT_ENCOUNTER' AS visit_display,
 			'Visit' AS display,
 			'Visit Encounter' AS div_display,
 			c.time AS order_time,
-			u.fullname AS user
+			u.fullname AS practitioner_name,
+			ad.hc AS facility_name,
+			ad.fosaid AS location_id
 		FROM encounter_main em
 		INNER JOIN clientts c ON c.client_id = em.client_id AND c.date = em.date
+		INNER JOIN patients p ON p.patient_id = em.client_id
 		LEFT JOIN users u ON c.user_id = u.id
+		LEFT JOIN address ad ON ad.address_id = 1
 		WHERE em.rhie_status = 2 AND c.deleted = 0
 		AND em.type = 'VISIT_ENCOUNTER' AND em.date = '$date' AND em.client_id = $client_id
+		";
+
+		$stmt = $this->conn->prepare($sql);
+		$stmt->execute();
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
+
+	public function getConsultationEncounterData($date, $client_id)
+	{
+		$sql = "SELECT 
+			em.encount_id AS reference_encount_id,
+			em.upid,
+			em.client_id,
+			em.date AS consultation_date,
+			ep.encount_id AS resource_encount_id,
+			p.beneficiary AS patient_name,
+			'CONSULTATION_ENCOUNTER' AS type_display,
+			'Consultation' AS display,
+			'Consultation Encounter' AS div_display,
+			c.time AS order_time,
+			u.fullname AS practitioner_name,
+			ad.hc AS facility_name,
+			ad.fosaid AS location_id
+		FROM encounter_main em
+		INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND ep.type = 'CONSULTATION_ENCOUNTER'
+		INNER JOIN clientts c ON c.client_id = em.client_id AND c.date = em.date
+		INNER JOIN patients p ON p.patient_id = em.client_id
+		LEFT JOIN users u ON c.user_id = u.id
+		LEFT JOIN address ad ON ad.address_id = 1
+		WHERE ep.rhie_status = 2 AND c.deleted = 0
+		AND em.date = '$date' AND em.client_id = $client_id
 		";
 
 		$stmt = $this->conn->prepare($sql);
@@ -115,10 +150,13 @@ class EncounterModel
             pl.plainte AS full_description,
             vs.created_at AS order_time,
             u.fullname AS practitioner_name,
-            'Complaint-000' AS code
+            'Complaint-001' AS code
         FROM vital_sign vs
-        INNER JOIN encounter_patients ep ON ep.source_id = vs.vital_sign_id AND ep.client_id = vs.patient_id AND ep.date = vs.date AND ep.type = 'complaint' AND ep.rhie_status = 2
-        INNER JOIN encounter_main em ON em.client_id = vs.patient_id AND em.date = vs.date 
+        INNER JOIN encounter_patients ep ON ep.source_id = vs.vital_sign_id 
+				AND ep.client_id = vs.patient_id 
+				AND ep.date = vs.date 
+				AND ep.type = 'complaint' AND ep.rhie_status = 2
+        INNER JOIN encounter_main em ON em.client_id = vs.patient_id AND em.date = vs.date AND em.type = 'encounter_vital' AND em.rhie_status = 2
 				LEFT JOIN users u ON vs.user_id = u.id
         LEFT JOIN plaintes pl ON pl.id = vs.value
         WHERE em.date = '$date' AND em.client_id = $client_id;
@@ -142,26 +180,25 @@ class EncounterModel
             'Vital Sign Encounter' AS main_display,
             'Vital Sign' AS display,
             'Vital Sign' AS div_display,
-            po.indicators AS full_description,
-            CASE 
-                WHEN evo.indicator_id = 45 THEN evo.comment 
-                ELSE evo.value 
-            END AS result,
-            evo.time AS order_time,
-            evo.user_id AS user,
+            v.vital_name AS full_description,
+            vs.value  AS result,
+            vs.created_at AS order_time,
+            u.fullname AS practitioner_name,
             'Vital-000' AS code
         FROM encounter_main em
         INNER JOIN encounter_patients ep 
             ON ep.client_id = em.client_id 
             AND ep.date = em.date 
-            AND ep.type = 'vital_eval_old'
-        INNER JOIN evaluations_old evo 
-            ON evo.id = ep.source_id 
-            AND evo.client_id = em.client_id 
-            AND evo.date = em.date
-        LEFT JOIN pcm_old po 
-            ON evo.indicator_id = po.id
-        WHERE ep.rhie_status = 2 AND em.type = 'encountervital' AND em.date = '$date' AND em.client_id = $client_id;
+            AND ep.type = 'vital_sign' 
+						AND ep.rhie_status = 2
+        INNER JOIN vital_sign vs 
+            ON vs.vital_sign_id = ep.source_id 
+            AND vs.patient_id = em.client_id 
+            AND vs.date = em.date
+						AND vs.vital_id != 9
+        LEFT JOIN vital v ON vs.vital_id = v.vital_id
+				LEFT JOIN users u ON vs.user_id = u.id
+        WHERE em.type IN ('VISIT_ENCOUNTER') AND em.date = '$date' AND em.client_id = $client_id;
 
         ";
 		$stmt = $this->conn->prepare($sql);
