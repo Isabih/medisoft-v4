@@ -52,7 +52,7 @@ foreach ($rows as $r) {
     "date" => $r['date'],
     "client_id" => $r['client_id'],
     "resource_encount_id" => $r['resource_encount_id'],
-    "upload_result" => $result
+    // "upload_result" => $result
   ], JSON_PRETTY_PRINT);
 }
 
