@@ -64,7 +64,7 @@ class EncounterModel
 		INNER JOIN encounter_main em ON em.client_id = ep.client_id AND em.date = ep.date AND em.type = 'VISIT_ENCOUNTER'
 		INNER JOIN clientts c ON c.client_id = em.client_id AND c.date = em.date
 		INNER JOIN patients p ON p.patient_id = em.client_id
-		LEFT JOIN users u ON c.user_id = u.id
+		LEFT JOIN users u ON u.id = 12
 		LEFT JOIN address ad ON ad.address_id = 1
 		WHERE ep.rhie_status = 2 AND ep.date = '$date' AND ep.client_id = $client_id AND ep.type = 'CONSULTATION_ENCOUNTER'
 		";
