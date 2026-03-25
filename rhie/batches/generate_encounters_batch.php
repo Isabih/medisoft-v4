@@ -13,7 +13,7 @@ echo "🟡 Starting batch encounter generation..." . PHP_EOL;
 
 // --- VISIT ENCOUNTERS ---
 echo "🔸 Generating visit encounters..." . PHP_EOL;
-$visitResult = $controller->generateEncountersVisit();
+$visitResult = $controller->generateEncountersVisit('2026-03-01');
 echo "✅ Visit: {$visitResult['message']}" . PHP_EOL;
 
 // --- CONSULTATION ENCOUNTERS ---

@@ -30,7 +30,7 @@ class EncounterController
     );
   }
 
-  public function generateEncountersVisit($startDate = '2026-03-01')
+  public function generateEncountersVisit($startDate)
   {
     $sql = "SELECT c.date, c.time, c.client_id, u.upid
             FROM clientts c
