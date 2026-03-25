@@ -142,6 +142,7 @@ class UploadVisitEncounterController
 
     return [
       "encounter_id" => $payload['id'],
+      "upid" => $payload['subject']['identifier']['value'],
       "http_code" => $httpCode,
       "response" => json_decode($response, true)
     ];
