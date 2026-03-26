@@ -7,16 +7,16 @@ error_reporting(1 | 0);
 session_start();
 
 if (!$_SESSION['valid_user']) {
-	header("Location: ../login.php");
-	exit;
+    header("Location: ../login.php");
+    exit;
 }
 ////////////////////////
 $idletime = 900;
 if (isset($_SESSION['timeout'])) {
-	$session_life = time() - $_SESSION['timeout'];
-	if ($session_life > $idletime) {
-		header("Location: ../logout.php");
-	}
+    $session_life = time() - $_SESSION['timeout'];
+    if ($session_life > $idletime) {
+        header("Location: ../logout.php");
+    }
 }
 $_SESSION['timeout'] = time();
 /////////////////////
@@ -29,17 +29,17 @@ include_once(__DIR__ . '/../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 if ($client['age_group'] == 'Adult') {
-	$service = $client['service_id'];
-	header("Location: ../opd/opd-adult.php?service=$service&client_id=$code&date=$date");
-	exit;
+    $service = $client['service_id'];
+    header("Location: ../opd/opd-adult.php?service=$service&client_id=$code&date=$date");
+    exit;
 } elseif ($client['age_group'] == 'Yellow') {
-	$service = $client['service_id'];
-	header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
-	exit;
+    $service = $client['service_id'];
+    header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
+    exit;
 } elseif ($client['age_group'] == 'Red') {
-	$service = $client['service_id'];
-	header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
-	exit;
+    $service = $client['service_id'];
+    header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
+    exit;
 }
 
 
@@ -91,27 +91,27 @@ $use_id = getNurseByDiagnosticID($client_id);
     <div class="container-fluid">
         <div class="card-body" style="background-color: #EFEFEF;">
             <?php
-			require_once __DIR__ . '/sections/navbar.php';
-			?>
+            require_once __DIR__ . '/sections/navbar.php';
+            ?>
             <div class="row">
                 <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                     <div class="row h5 bg-light m-2 border border-light p-2 rounded">
                         <!-- <div class="bg-white m-2 d-flex"> -->
                         <?php
-						require_once __DIR__ . '/sections/patient.php';
-						$date_opd = $date;
+                        require_once __DIR__ . '/sections/patient.php';
+                        $date_opd = $date;
 
-						echo ', <div class="mt-1">Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )</div>';
+                        echo ', <div class="mt-1">Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )</div>';
 
-						?>
+                        ?>
                     </div>
                     <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                         <div class="row my-1 h6 bg-light border border-light p-2 rounded">
                             <?php include 'zone.php';
-							if (!empty($client)) {
-								include __DIR__ . '/./plaintes.php';
-							} else echo "";
-							?>
+                            if (!empty($client)) {
+                                include __DIR__ . '/./plaintes.php';
+                            } else echo "";
+                            ?>
                             <div class="col-md-1 py-2 pl-4">
                                 NC:
                                 <input type="radio" name="nac_selection" id="pcm2"
@@ -164,7 +164,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                 </script>
                             </div>
                             <?php // include 'input_vitals.php'; 
-							?>
+                            ?>
                             <div class="col-md-2 py-2 pl-4">
                                 Transferée par CHW:
                                 Oui
@@ -209,48 +209,53 @@ $use_id = getNurseByDiagnosticID($client_id);
                     aria-hidden="true">
                     <!-- doctor's note -->
                     <?php
-					require_once __DIR__ . '/sections/doctor-notes.php';
-					?>
+                    require_once __DIR__ . '/sections/doctor-notes.php';
+                    ?>
                 </div>
                 <?php
-				require_once __DIR__ . '/../app/rhie/history_popup.php';
-				?>
-				
-				<!-- Internal Orientation Modal -->
-				<div class="modal fade" id="internalOrientationModal" tabindex="-1" aria-labelledby="internalOrientationModalLabel" aria-hidden="true">
-					<div class="modal-dialog">
-						<div class="modal-content">
-							<div class="modal-header">
-								<h5 class="modal-title" id="internalOrientationModalLabel">Internal Orientation - Transfer Patient</h5>
-								<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-							</div>
-							<div class="modal-body">
-								<form id="transferReasonForm">
-									<div class="mb-3">
-										<label for="transferReason" class="form-label">Transfer Reason</label>
-										<textarea class="form-control" id="transferReason" name="reason" rows="4" placeholder="Enter reason for internal orientation..." required></textarea>
-									</div>
-								</form>
-							</div>
-							<div class="modal-footer">
-								<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-								<button type="button" class="btn btn-primary" onclick="submitTransferReason()">Submit Transfer</button>
-							</div>
-						</div>
-					</div>
-				</div>
+                require_once __DIR__ . '/../app/rhie/history_popup.php';
+                ?>
+
+                <!-- Internal Orientation Modal -->
+                <div class="modal fade" id="internalOrientationModal" tabindex="-1"
+                    aria-labelledby="internalOrientationModalLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="internalOrientationModalLabel">Internal Orientation -
+                                    Transfer Patient</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="transferReasonForm">
+                                    <div class="mb-3">
+                                        <label for="transferReason" class="form-label">Transfer Reason</label>
+                                        <textarea class="form-control" id="transferReason" name="reason" rows="4"
+                                            placeholder="Enter reason for internal orientation..." required></textarea>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                <button type="button" class="btn btn-primary" onclick="submitTransferReason()">Submit
+                                    Transfer</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
                     <div class="row">
                         <div class="col-md-2">
                             <?php
-							echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
-							if ($client['service_id'] == $_GET['service']) {
-								echo $service_name;
-							} else {
-								echo '<font size=2 color=white>Should be in </font>' . $service_name;
-							}
-							echo '</span>';
-							?>
+                            echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
+                            if ($client['service_id'] == $_GET['service']) {
+                                echo $service_name;
+                            } else {
+                                echo '<font size=2 color=white>Should be in </font>' . $service_name;
+                            }
+                            echo '</span>';
+                            ?>
                         </div>
                         <div class="col-md-9 d-flex justify-content-end flex-wrap">
                             <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History
@@ -266,7 +271,8 @@ $use_id = getNurseByDiagnosticID($client_id);
                             <button class="btn btn-info position-relative m-2" data-bs-toggle="modal"
                                 data-bs-target="#drsNoteModal">Dr's Note</button>
                             <button class="btn btn-info position-relative m-2">Edit</button>
-                            <button class="btn btn-warning position-relative m-2" onclick="openInternalOrientation()">Internal Orientation</button>
+                            <button class="btn btn-warning position-relative m-2"
+                                onclick="openInternalOrientation()">Internal Orientation</button>
 
                             <form action="../app/views/complete_token.php" method="post" onsubmit="turnGreen(this)">
                                 <input type="hidden" name="client_id" value="<?= $code ?>">
@@ -373,8 +379,8 @@ $use_id = getNurseByDiagnosticID($client_id);
                             <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel"
                                 aria-labelledby="v-pills-home-tab">
                                 <?php
-								require_once __DIR__ . '/../app/views/manage_consult.php';
-								?>
+                                require_once __DIR__ . '/../app/views/manage_consult.php';
+                                ?>
                             </div>
                             <div class="tab-pane fade" id="v-pills-profile" role="tabpanel"
                                 aria-labelledby="v-pills-profile-tab">
@@ -663,15 +669,15 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                                         onchange="updateDiarrhee(<?= $i ?>, this.checked ? 1 : 0)">
                                                                     <label class="form-check-label" for="pcm<?= $i ?>">
                                                                         <?= [
-																				17 => "Diarrhée durant 14 jours",
-																				18 => "Sang dans les selles",
-																				19 => "Léthargique /inconscient",
-																				20 => "Agité / Irritable",
-																				21 => "Yeux enfoncés",
-																				22 => "Boit avidement",
-																				23 => "Incapable de boire ou boit difficilement",
-																				24 => "Pli cutané s'efface lentement"
-																			][$i] ?>
+                                                                                17 => "Diarrhée durant 14 jours",
+                                                                                18 => "Sang dans les selles",
+                                                                                19 => "Léthargique /inconscient",
+                                                                                20 => "Agité / Irritable",
+                                                                                21 => "Yeux enfoncés",
+                                                                                22 => "Boit avidement",
+                                                                                23 => "Incapable de boire ou boit difficilement",
+                                                                                24 => "Pli cutané s'efface lentement"
+                                                                            ][$i] ?>
                                                                     </label>
                                                                 </div>
                                                                 <?php endfor; ?>
@@ -686,13 +692,13 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                                         onchange="updateDiarrhee(<?= $i ?>, this.checked ? 1 : 0)">
                                                                     <label class="form-check-label" for="pcm<?= $i ?>">
                                                                         <?= [
-																				26 => "Déshydratation sévère",
-																				27 => "Signes évidents de déshydratation",
-																				28 => "Pas de déshydratation",
-																				29 => "Diarrhée persistante sévère",
-																				30 => "Diarrhée persistante",
-																				31 => "Diarrhée sanglante"
-																			][$i] ?>
+                                                                                26 => "Déshydratation sévère",
+                                                                                27 => "Signes évidents de déshydratation",
+                                                                                28 => "Pas de déshydratation",
+                                                                                29 => "Diarrhée persistante sévère",
+                                                                                30 => "Diarrhée persistante",
+                                                                                31 => "Diarrhée sanglante"
+                                                                            ][$i] ?>
                                                                     </label>
                                                                 </div>
                                                                 <?php endfor; ?>
@@ -940,13 +946,13 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                             </div>
 
                                                             <?php foreach (
-																[
-																	50 => "Ulcerations dans la bouche",
-																	51 => "ulcérations profondes et/ou étendues?",
-																	52 => "Opacités de la cornée",
-																	53 => "Pus aux yeux"
-																] as $id => $label
-															): ?>
+                                                                [
+                                                                    50 => "Ulcerations dans la bouche",
+                                                                    51 => "ulcérations profondes et/ou étendues?",
+                                                                    52 => "Opacités de la cornée",
+                                                                    53 => "Pus aux yeux"
+                                                                ] as $id => $label
+                                                            ): ?>
                                                             <div class="form-check mt-1">
                                                                 <input type="checkbox" class="form-check-input"
                                                                     id="pcm<?= $id ?>" value="1"
@@ -1008,15 +1014,15 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                     <tr bgcolor="#FEFEFE">
                                                         <td scope="col">
                                                             <?php
-															$paludismeFields = [
-																39 => "Paludisme Grave",
-																40 => "Maladie fébrile très Grave",
-																41 => "Paludisme simple avec Troubles digestifs mineurs",
-																42 => "Paludisme simple",
-																43 => "Paludisme peu probable"
-															];
-															foreach ($paludismeFields as $id => $label):
-															?>
+                                                            $paludismeFields = [
+                                                                39 => "Paludisme Grave",
+                                                                40 => "Maladie fébrile très Grave",
+                                                                41 => "Paludisme simple avec Troubles digestifs mineurs",
+                                                                42 => "Paludisme simple",
+                                                                43 => "Paludisme peu probable"
+                                                            ];
+                                                            foreach ($paludismeFields as $id => $label):
+                                                            ?>
                                                             <div class="form-check">
                                                                 <input class="form-check-input" type="checkbox"
                                                                     id="pal_pcm<?= $id ?>" value="1"
@@ -1066,13 +1072,13 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                         </script>
                                                         <td scope="col">
                                                             <?php
-															$rougeoleClassification = [
-																54 => "Rougeole grave et compliquée",
-																55 => "Rougeole avec complications aux yeux et/ou à la Bouche",
-																56 => "Rougeole"
-															];
-															foreach ($rougeoleClassification as $id => $label):
-															?>
+                                                            $rougeoleClassification = [
+                                                                54 => "Rougeole grave et compliquée",
+                                                                55 => "Rougeole avec complications aux yeux et/ou à la Bouche",
+                                                                56 => "Rougeole"
+                                                            ];
+                                                            foreach ($rougeoleClassification as $id => $label):
+                                                            ?>
                                                             <div class="form-check">
                                                                 <input type="checkbox" class="form-check-input"
                                                                     id="rougeolec_pcm<?= $id ?>" value="1"
@@ -1249,15 +1255,15 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                             <div class="space-y-2 mt-3">
 
                                                                 <?php
-																$tb_fields = [
-																	120 => "Contact avec TPB+",
-																	121 => "Toux depuis 14 jours ou plus",
-																	122 => "Fièvre depuis 14 jours ou plus",
-																	123 => "Perte de poids ou pas de gain pondéral",
-																	125 => "Toux depuis 14 jours ou plus malgré traitement (Amoxicilline pdt 5 jrs)",
-																	126 => "Fièvre depuis 14 jours ou plus malgré traitement Amoxy (5 jrs), GE(-) et absence d'autres causes"
-																];
-																foreach ($tb_fields as $id => $label): ?>
+                                                                $tb_fields = [
+                                                                    120 => "Contact avec TPB+",
+                                                                    121 => "Toux depuis 14 jours ou plus",
+                                                                    122 => "Fièvre depuis 14 jours ou plus",
+                                                                    123 => "Perte de poids ou pas de gain pondéral",
+                                                                    125 => "Toux depuis 14 jours ou plus malgré traitement (Amoxicilline pdt 5 jrs)",
+                                                                    126 => "Fièvre depuis 14 jours ou plus malgré traitement Amoxy (5 jrs), GE(-) et absence d'autres causes"
+                                                                ];
+                                                                foreach ($tb_fields as $id => $label): ?>
                                                                 <div class="form-check">
                                                                     <input type="checkbox" class="form-check-input"
                                                                         id="tb_pcm<?= $id ?>"
@@ -1450,14 +1456,14 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                             <div class="space-y-2 mt-3">
 
                                                                 <?php
-																$tbClassification = [
-																	137 => "TB Pulmonaire Bactériologiquement confirmé",
-																	138 => "TB Pulmonaire Cliniquement Diagnostiqué",
-																	139 => "Exposition à la TB",
-																	140 => "TB Possible",
-																	141 => "TB peu Probable"
-																];
-																foreach ($tbClassification as $id => $label): ?>
+                                                                $tbClassification = [
+                                                                    137 => "TB Pulmonaire Bactériologiquement confirmé",
+                                                                    138 => "TB Pulmonaire Cliniquement Diagnostiqué",
+                                                                    139 => "Exposition à la TB",
+                                                                    140 => "TB Possible",
+                                                                    141 => "TB peu Probable"
+                                                                ];
+                                                                foreach ($tbClassification as $id => $label): ?>
                                                                 <div class="form-check">
                                                                     <input type="checkbox" class="form-check-input"
                                                                         id="tbclass_pcm<?= $id ?>"
@@ -2026,19 +2032,19 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                 <summary class="fw-bold">Autres problèmes</summary>
                                                 <div class="p-3">
                                                     <?php
-													$otherProbs = [
-														180 => "Éruption cutanée non spécifique",
-														395 => "Infection cutanée Gale",
-														181 => "Infections cutanées Mycoses Superficielles",
-														182 => "Infections cutanées autres",
-														183 => "Parassitoses intestinales / Méningite presumée",
-														184 => "Infections des dents et des gencives",
-														185 => "Infections des voies urinaires",
-														186 => "Intoxications alimentaires",
-														187 => "Fractures",
-														188 => "Traumatismes physiques, autres que les Fractures",
-													];
-													foreach ($otherProbs as $id => $label): ?>
+                                                    $otherProbs = [
+                                                        180 => "Éruption cutanée non spécifique",
+                                                        395 => "Infection cutanée Gale",
+                                                        181 => "Infections cutanées Mycoses Superficielles",
+                                                        182 => "Infections cutanées autres",
+                                                        183 => "Parassitoses intestinales / Méningite presumée",
+                                                        184 => "Infections des dents et des gencives",
+                                                        185 => "Infections des voies urinaires",
+                                                        186 => "Intoxications alimentaires",
+                                                        187 => "Fractures",
+                                                        188 => "Traumatismes physiques, autres que les Fractures",
+                                                    ];
+                                                    foreach ($otherProbs as $id => $label): ?>
                                                     <div class="form-check">
                                                         <input type="checkbox" class="form-check-input"
                                                             id="other_pcm<?= $id ?>"
@@ -2121,15 +2127,15 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                     <tr bgcolor="#FFF">
                                                         <td scope="col" rowspan="2">
                                                             <?php
-															$motherAdviceFields = [
-																190 => "Allaitement",
-																191 => "Chauffer l'enfant",
-																192 => "Espacement des naissances",
-																193 => "Alimentation",
-																194 => "Position au sein",
-																397 => "Traitement à domicile"
-															];
-															foreach ($motherAdviceFields as $id => $label): ?>
+                                                            $motherAdviceFields = [
+                                                                190 => "Allaitement",
+                                                                191 => "Chauffer l'enfant",
+                                                                192 => "Espacement des naissances",
+                                                                193 => "Alimentation",
+                                                                194 => "Position au sein",
+                                                                397 => "Traitement à domicile"
+                                                            ];
+                                                            foreach ($motherAdviceFields as $id => $label): ?>
                                                             <div class="form-check">
                                                                 <input type="checkbox" id="mom_pcm<?= $id ?>"
                                                                     class="form-check-input"
@@ -2212,16 +2218,16 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                     <tr>
                                                         <td>
                                                             <?php
-															$qriFields = [
-																195 => "Est incapable de",
-																196 => "Devient plus malade",
-																197 => "Développe de la",
-																198 => "Respiration rapide",
-																199 => "Respiration difficile",
-																200 => "Sang dans les selles",
-																201 => "Boit difficilement"
-															];
-															foreach ($qriFields as $pcmid => $label): ?>
+                                                            $qriFields = [
+                                                                195 => "Est incapable de",
+                                                                196 => "Devient plus malade",
+                                                                197 => "Développe de la",
+                                                                198 => "Respiration rapide",
+                                                                199 => "Respiration difficile",
+                                                                200 => "Sang dans les selles",
+                                                                201 => "Boit difficilement"
+                                                            ];
+                                                            foreach ($qriFields as $pcmid => $label): ?>
                                                             <div class="form-check">
                                                                 <input type="checkbox" class="form-check-input"
                                                                     id="qri_pcm<?= $pcmid ?>"
@@ -2292,14 +2298,14 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                             <label class="fw-bold">- Résultat:</label><br>
 
                                                             <?php
-															$suiviResultats = [
-																204 => "Amélioré",
-																205 => "Détérioré",
-																206 => "Stationnaire",
-																207 => "Non documenté",
-																208 => "Décédé"
-															];
-															foreach ($suiviResultats as $pcmid => $label): ?>
+                                                            $suiviResultats = [
+                                                                204 => "Amélioré",
+                                                                205 => "Détérioré",
+                                                                206 => "Stationnaire",
+                                                                207 => "Non documenté",
+                                                                208 => "Décédé"
+                                                            ];
+                                                            foreach ($suiviResultats as $pcmid => $label): ?>
                                                             <div class="form-check">
                                                                 <input type="checkbox" class="form-check-input"
                                                                     id="suivi_pcm<?= $pcmid ?>"
@@ -2372,38 +2378,38 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                     <tr bgcolor="#FFF">
                                                         <center>
                                                             <?php
-															echo '<span style="font-size:20px; margin:15px;">' . $fullname . '</span>';
-															?>
+                                                            echo '<span style="font-size:20px; margin:15px;">' . $fullname . '</span>';
+                                                            ?>
                                                         </center>
                                                     </tr>
                                                     <tr bgcolor="#FEFEFE">
                                                         <center>
                                                             <?php
-															// $clt = json_decode(file_get_contents('../../database/users.json'));
-															// foreach($clt as $user){
-															//     if($user->fullname==$fullname){
-															//         $sign = $user->signature;
-															//         $z = explode('=', $sign);
-															//         $y = $z[1];
-															//         $w = explode('&', $y);
-															//         $t = $w[0];
-															//         echo '<img style="width:150px; height:49px;border:0px solid #f00; background-color:#fff;" src="' . $t . '"/>';
-															//     }
-															// }
-															$sig = "SELECT * FROM signatures WHERE client_id='$use_id'";
-															$retval = mysqli_query($link, $sig);
-															if (!$retval) {
-																die('Could not get data: ' . mysqli_error($link));
-															}
-															while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-																$sign = $row['signature'];
-																$z = explode('=', $sign);
-																$y = $z[1];
-																$w = explode('&', $y);
-																$t = $w[0];
-																echo '<img style="width:150px; height:49px;border:0px solid #f00; background-color:#fff;" src="' . $t . '"/>';
-															}
-															?>
+                                                            // $clt = json_decode(file_get_contents('../../database/users.json'));
+                                                            // foreach($clt as $user){
+                                                            //     if($user->fullname==$fullname){
+                                                            //         $sign = $user->signature;
+                                                            //         $z = explode('=', $sign);
+                                                            //         $y = $z[1];
+                                                            //         $w = explode('&', $y);
+                                                            //         $t = $w[0];
+                                                            //         echo '<img style="width:150px; height:49px;border:0px solid #f00; background-color:#fff;" src="' . $t . '"/>';
+                                                            //     }
+                                                            // }
+                                                            $sig = "SELECT * FROM signatures WHERE client_id='$use_id'";
+                                                            $retval = mysqli_query($link, $sig);
+                                                            if (!$retval) {
+                                                                die('Could not get data: ' . mysqli_error($link));
+                                                            }
+                                                            while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+                                                                $sign = $row['signature'];
+                                                                $z = explode('=', $sign);
+                                                                $y = $z[1];
+                                                                $w = explode('&', $y);
+                                                                $t = $w[0];
+                                                                echo '<img style="width:150px; height:49px;border:0px solid #f00; background-color:#fff;" src="' . $t . '"/>';
+                                                            }
+                                                            ?>
                                                         </center>
                                                     </tr>
                                                 </table>
@@ -2549,19 +2555,19 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                             </thead>
                                                             <tbody>
                                                                 <?php
-																$indexPCMs = [
-																	70 => '≤ -3 P/T',
-																	71 => '≤ -3 T/A',
-																	72 => '≤ -3 P/A',
-																	73 => '-2 à -3 P/T',
-																	74 => '-2 à -3 T/A',
-																	75 => '-2 à -3 P/A',
-																	76 => '≥ -2 P/T',
-																	77 => '≥ -2 T/A',
-																	78 => '≥ -2 P/A'
-																];
-																$pcmKeys = array_keys($indexPCMs);
-																?>
+                                                                $indexPCMs = [
+                                                                    70 => '≤ -3 P/T',
+                                                                    71 => '≤ -3 T/A',
+                                                                    72 => '≤ -3 P/A',
+                                                                    73 => '-2 à -3 P/T',
+                                                                    74 => '-2 à -3 T/A',
+                                                                    75 => '-2 à -3 P/A',
+                                                                    76 => '≥ -2 P/T',
+                                                                    77 => '≥ -2 T/A',
+                                                                    78 => '≥ -2 P/A'
+                                                                ];
+                                                                $pcmKeys = array_keys($indexPCMs);
+                                                                ?>
                                                                 <?php for ($row = 0; $row < 3; $row++): ?>
                                                                 <tr>
                                                                     <td class="border px-2 py-1">
@@ -2585,16 +2591,16 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                         <label class="block font-medium">Classification</label>
                                                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
                                                             <?php
-															$classificationPCMs = [
-																82 => 'Malnutrition Aigue sévère avec complication',
-																83 => 'Malnutrition Aigue modérée avec complication',
-																84 => 'Malnutrition Aigue sévère sans complication',
-																85 => 'Malnutrition Aigue modérée sans complication',
-																86 => 'Malnutrition chronique sévère',
-																87 => 'Malnutrition chronique modérée',
-																88 => 'Pas de Malnutrition'
-															];
-															foreach ($classificationPCMs as $pcm => $label): ?>
+                                                            $classificationPCMs = [
+                                                                82 => 'Malnutrition Aigue sévère avec complication',
+                                                                83 => 'Malnutrition Aigue modérée avec complication',
+                                                                84 => 'Malnutrition Aigue sévère sans complication',
+                                                                85 => 'Malnutrition Aigue modérée sans complication',
+                                                                86 => 'Malnutrition chronique sévère',
+                                                                87 => 'Malnutrition chronique modérée',
+                                                                88 => 'Pas de Malnutrition'
+                                                            ];
+                                                            foreach ($classificationPCMs as $pcm => $label): ?>
                                                             <label class="flex items-center space-x-2">
                                                                 <input type="checkbox" class="form-checkbox"
                                                                     id="nut_pcm<?= $pcm ?>"
@@ -2815,13 +2821,13 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                     <tr bgcolor="#FEFEFE">
                                                         <td scope="col" colspan="2">
                                                             <?php
-															$hivDiagnosisLabels = [
-																117 => "Infection VIH confirmée",
-																118 => "Infection VIH Possible et/ou exposition au VIH",
-																217 => "Infection VIH probable",
-																119 => "Pas d'infection à VIH"
-															];
-															foreach ($hivDiagnosisLabels as $pcmid => $label): ?>
+                                                            $hivDiagnosisLabels = [
+                                                                117 => "Infection VIH confirmée",
+                                                                118 => "Infection VIH Possible et/ou exposition au VIH",
+                                                                217 => "Infection VIH probable",
+                                                                119 => "Pas d'infection à VIH"
+                                                            ];
+                                                            foreach ($hivDiagnosisLabels as $pcmid => $label): ?>
                                                             <input type="checkbox" id="hiv_diag_pcm<?= $pcmid ?>"
                                                                 value="1"
                                                                 onclick="updateHivDiagnosis(<?= $pcmid ?>, this.checked ? 1 : 0)">
@@ -2904,12 +2910,12 @@ function openInternalOrientation() {
 
 function submitTransferReason() {
     const reason = document.getElementById('transferReason').value.trim();
-    
+
     if (!reason) {
         alert('Please enter a transfer reason.');
         return;
     }
-    
+
     const data = {
         client_id: '<?= $code ?>',
         from_service_id: '<?= $service ?>',
@@ -2917,7 +2923,7 @@ function submitTransferReason() {
         transfer_date: '<?= $date ?>',
         reason: reason
     };
-    
+
     $.post(base_url + 'APIs/opd/internal_transfer.php', data)
         .done(function(response) {
             if (response.status === 'success') {
