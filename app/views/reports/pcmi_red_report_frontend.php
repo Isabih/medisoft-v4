@@ -78,13 +78,7 @@
             font-weight: 700;
         }
 
-        .small-note {
-            font-size: 11px;
-            color: #6b7280;
-        }
-
         .toolbar .form-control,
-        .toolbar .form-select,
         .toolbar .btn {
             border-radius: 12px;
         }
@@ -98,6 +92,13 @@
         .loader-wrap {
             padding: 40px 0;
             text-align: center;
+        }
+
+        pre.error-pre {
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 12px;
+            margin: 0;
         }
 
         @media print {
@@ -149,7 +150,7 @@
                         type="text"
                         id="searchInput"
                         class="form-control"
-                        placeholder="Search by client code, beneficiary, parent..."
+                        placeholder="Search by code, beneficiary, parent, date..."
                     >
                 </div>
                 <div class="col-md-2 d-grid">
@@ -167,7 +168,7 @@
 
     <div class="card card-soft">
         <div class="card-body">
-            <div id="loader" class="loader-wrap">
+            <div id="loader" class="loader-wrap d-none">
                 <div class="spinner-border text-primary" role="status"></div>
                 <div class="mt-3 text-muted">Loading report...</div>
             </div>
@@ -208,7 +209,8 @@
 </div>
 
 <script>
-    const API_URL = "app/api/reports/pcmi_red_api.php";
+    //direct path to the API endpoint (api located in app/api/reports/pcmi_red_api.php)
+    const API_URL = "../../api/reports/pcmi_red_api.php";
 
     let rawRows = [];
 
@@ -218,6 +220,7 @@
     const reportBody = document.getElementById("reportBody");
     const rowCountBadge = document.getElementById("rowCountBadge");
     const filterStateBadge = document.getElementById("filterStateBadge");
+    const searchInput = document.getElementById("searchInput");
 
     function escapeHtml(value) {
         if (value === null || value === undefined) return "";
@@ -471,7 +474,7 @@
     }
 
     function applySearch() {
-        const term = document.getElementById("searchInput").value.trim().toLowerCase();
+        const term = searchInput.value.trim().toLowerCase();
 
         if (!term) {
             renderRows(rawRows);
@@ -493,9 +496,18 @@
         renderRows(filtered);
     }
 
+    function showError(message, details = "") {
+        errorBox.classList.remove("d-none");
+        errorBox.innerHTML = `
+            <div class="fw-bold mb-2">${escapeHtml(message)}</div>
+            ${details ? `<pre class="error-pre">${escapeHtml(details)}</pre>` : ""}
+        `;
+    }
+
     async function loadReport() {
         loader.classList.remove("d-none");
         errorBox.classList.add("d-none");
+        errorBox.innerHTML = "";
         tableWrap.classList.add("d-none");
 
         const dateFrom = document.getElementById("dateFrom").value;
@@ -512,8 +524,27 @@
 
         try {
             const url = params.toString() ? `${API_URL}?${params.toString()}` : API_URL;
-            const response = await fetch(url);
-            const result = await response.json();
+            const response = await fetch(url, {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
+
+            const rawText = await response.text();
+            let result = null;
+
+            try {
+                result = JSON.parse(rawText);
+            } catch (jsonError) {
+                throw new Error(
+                    `API did not return JSON. Check the API path or PHP error output.\n\nResponse starts with:\n${rawText.substring(0, 300)}`
+                );
+            }
+
+            if (!response.ok) {
+                throw new Error(result.message || `HTTP error ${response.status}`);
+            }
 
             if (!result.success) {
                 throw new Error(result.message || "Failed to load data.");
@@ -526,14 +557,13 @@
             tableWrap.classList.remove("d-none");
         } catch (error) {
             loader.classList.add("d-none");
-            errorBox.classList.remove("d-none");
-            errorBox.textContent = error.message || "An unexpected error occurred.";
+            showError("Failed to load report.", error.message || "An unexpected error occurred.");
         }
     }
 
     document.getElementById("filterBtn").addEventListener("click", loadReport);
     document.getElementById("reloadBtn").addEventListener("click", loadReport);
-    document.getElementById("searchInput").addEventListener("input", applySearch);
+    searchInput.addEventListener("input", applySearch);
 
     window.addEventListener("DOMContentLoaded", loadReport);
 </script>
