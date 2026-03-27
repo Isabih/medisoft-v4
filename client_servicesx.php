@@ -72,6 +72,34 @@ if ($service) {
 $total = count($flatData);
 $paginatedData = array_slice($flatData, $start, $limit);
 $totalPages = ceil($total / $limit);
+
+// === TABLE COLUMNS ===
+$columns = [
+    'client_id' => 'CLIENT ID',
+    'beneficiary' => 'BENEFICIARY',
+    'district' => 'DISTRICT',
+    'sector' => 'SECTOR',
+    'cell' => 'CELL',
+    'village' => 'VILLAGE',
+    'sex' => 'SEX',
+    'dob' => 'D.O.B',
+    'age' => 'AGE',
+    'zone' => 'Z/HZ/HD',
+    'outcome' => "Résultats<br>outcome<br>[A,H,R,C,D]",
+    'insurance' => 'INSURANCE',
+    'date' => 'DATE',
+    'service' => 'SERVICE',
+    'temperature' => 'TEMPERATURE',
+    'complaints' => 'COMPLAINTS',
+    'diagnostics' => 'DIAGNOSTICS',
+    'medicines' => 'MEDICINES',
+    'exams' => 'EXAMS',
+    'acts' => 'ACTS',
+    'fever_history' => "HISTORY<br>OF<br>FEVER",
+    'case_type' => 'New/Old Case',
+    'consultant' => 'CONSULTANT',
+    'records' => 'RECORDS'
+];
 ?>
 <!DOCTYPE html>
 <html>
@@ -85,7 +113,7 @@ $totalPages = ceil($total / $limit);
 <body class="p-3">
 
 <!-- === FORM === -->
-<form method="GET">
+<form method="GET" target="_blank">
     <table class="table table-bordered">
         <tr>
             <td>
@@ -126,30 +154,9 @@ $totalPages = ceil($total / $limit);
 <thead class="table-dark sticky-top">
 <tr>
     <th>No</th>
-    <th>Client ID</th>
-    <th>Beneficiary</th>
-    <th>District</th>
-    <th>Sector</th>
-    <th>Cell</th>
-    <th>Village</th>
-    <th>Sex</th>
-    <th>DOB</th>
-    <th>Age</th>
-    <th>Zone</th>
-    <th>Outcome</th>
-    <th>Insurance</th>
-    <th>Date</th>
-    <th>Service</th>
-    <th>Temperature</th>
-    <th>Complaints</th>
-    <th>Diagnostics</th>
-    <th>Medicines</th>
-    <th>Exams</th>
-    <th>Acts</th>
-    <th>Fever History</th>
-    <th>Case Type</th>
-    <th>Consultant</th>
-    <th>Records</th>
+    <?php foreach($columns as $header): ?>
+        <th><?= $header ?></th>
+    <?php endforeach; ?>
 </tr>
 </thead>
 <tbody>
@@ -160,35 +167,14 @@ if(!empty($paginatedData)){
         $clientId = safeValueKey($row,'client_id');
         echo "<tr class='clickable-row' data-href='details.php?client_id={$clientId}'>";
         echo "<td>{$i}</td>";
-        echo "<td>{$clientId}</td>";
-        echo "<td>".safeValueKey($row,'beneficiary')."</td>";
-        echo "<td>".safeValueKey($row,'district')."</td>";
-        echo "<td>".safeValueKey($row,'sector')."</td>";
-        echo "<td>".safeValueKey($row,'cell')."</td>";
-        echo "<td>".safeValueKey($row,'village')."</td>";
-        echo "<td>".safeValueKey($row,'sex')."</td>";
-        echo "<td>".safeValueKey($row,'dob')."</td>";
-        echo "<td>".safeValueKey($row,'age')."</td>";
-        echo "<td>".safeValueKey($row,'zone')."</td>";
-        echo "<td>".safeValueKey($row,'outcome')."</td>";
-        echo "<td>".safeValueKey($row,'insurance')."</td>";
-        echo "<td>".safeValueKey($row,'date')."</td>";
-        echo "<td>".safeValueKey($row,'service')."</td>";
-        echo "<td>".safeValueKey($row,'temperature')."</td>";
-        echo "<td>".safeValueKey($row,'complaints')."</td>";
-        echo "<td>".safeValueKey($row,'diagnostics')."</td>";
-        echo "<td>".safeValueKey($row,'medicines')."</td>";
-        echo "<td>".safeValueKey($row,'exams')."</td>";
-        echo "<td>".safeValueKey($row,'acts')."</td>";
-        echo "<td>".safeValueKey($row,'fever_history')."</td>";
-        echo "<td>".safeValueKey($row,'case_type')."</td>";
-        echo "<td>".safeValueKey($row,'consultant')."</td>";
-        echo "<td>".safeValueKey($row,'records')."</td>";
+        foreach(array_keys($columns) as $col){
+            echo "<td>".safeValueKey($row, $col)."</td>";
+        }
         echo "</tr>";
         $i++;
     }
 } elseif($service){
-    echo "<tr><td colspan='25' class='text-center'>No data found</td></tr>";
+    echo "<tr><td colspan='".(count($columns)+1)."' class='text-center'>No data found</td></tr>";
 }
 ?>
 </tbody>
