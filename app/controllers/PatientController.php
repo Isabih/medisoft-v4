@@ -137,6 +137,14 @@ class PatientController
         'date' => $post['date'] ?? date('Y-m-d'),
         'user_id' => (int)($post['user_id'] ?? 1),
       ];
+      echo json_encode([
+        'debug' => true,
+        'serie' => $data['serie'],
+        'adherent' => $data['adherent'],
+        'raw_post_serie' => $post['serie'] ?? null,
+        'raw_post_adherent' => $post['adherent'] ?? null,
+      ]);
+      exit;
 
       /* =============================
          INSERT PATIENT
