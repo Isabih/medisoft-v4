@@ -648,7 +648,7 @@ function showButtons($id, $date)
         //line 522
         $diag = [];
         $nurse = [];
-        $products = "SELECT fullname FROM diag_client,diags,users WHERE diag_client.diag_id=diags.id 
+        $products = "SELECT fullname,english FROM diag_client,diags,users WHERE diag_client.diag_id=diags.id 
     AND diag_client.user=users.id AND diag_client.client_id=$id AND diag_client.date='$date' LIMIT 1";
         $retval = mysqli_query($link, $products);
         if (!$retval) {
