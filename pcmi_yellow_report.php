@@ -508,7 +508,8 @@
                         $vih349 = '<img width="15px;" height="15px;" style="mix-blend-mode:multiply;" src="img/screenshot53.png" />';
                     }
 
-                    //==========================DA================================    
+                    //==========================DA================================ 
+                       
                     $select  = "SELECT * FROM evaluations_yellow WHERE client_id='$code' AND date='$date' AND pcmid=350";
                     $retval_select = mysqli_query($link, $select);
                     if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
@@ -922,7 +923,7 @@
                             $itm = $row['description'];
                             $ii++;
                             // $med= '<span style=" border-bottom:0px solid #000;"><br><br>'.$ii.'-'.$row['description'];
-                            $pos = "SELECT posologie FROM posologie WHERE item='$itm' AND client_id='$code' AND date='$date'";
+                            $pos = "SELECT posologie FROM posologies WHERE item='$itm' AND client_id='$code' AND date='$date'";
                             $retval1 = mysqli_query($link, $pos);
                             if (! $retval1) {
                                 die('Could not get data: ' . mysqli_error($link));
