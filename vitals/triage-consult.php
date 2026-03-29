@@ -79,6 +79,7 @@ elseif ($services == 2) {
                         <i class="mx-2 fas fa-heartbeat me-2"></i>&nbsp;Vital Signs
                     </button>
                 </li>
+                
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" id="complaints-tab" data-bs-toggle="tab" data-bs-target="#complaints"
                         type="button" role="tab" aria-controls="complaints" aria-selected="false">
@@ -478,7 +479,7 @@ elseif ($services == 2) {
 
                 </div>
 
-
+</div>
             </div>
         </div>
 

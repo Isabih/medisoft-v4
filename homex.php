@@ -21,67 +21,8 @@ if (empty($_SESSION['name'])) {
 
 $error = $error ?? ''; // avoid undefined notice
 
-//////////////////////////////////////Inventory////////////////////////////////////////////////////
-$user  = $use_id; // from your include(s)
-$datei = date('Y-m-d');
-$mf    = date('m', strtotime($datei));
-$de    = (int)date('d', strtotime($datei));
-$lastde = date('t', strtotime($datei));
-
-// the day to execute the code or to insert
-if ($de == 3) {
-
-  $previous_date  = date("Y-m-d", strtotime('-1 month', strtotime($datei)));
-  $previous_month = (int)date('m', strtotime($previous_date));
-  $previous_year  = (int)date('Y', strtotime($previous_date));
-  $previous_days  = (int)cal_days_in_month(CAL_GREGORIAN, $previous_month, $previous_year);
-
-  // ✅ FIXED: build the date string correctly (YYYY-MM-DD)
-  $my_desire_date = sprintf('%04d-%02d-%02d', $previous_year, $previous_month, $previous_days);
-
-  // inserting here
-  $qry = "SELECT DISTINCT prod_id FROM stock";
-  $qry_run = mysqli_query($link, $qry);
-  if (!$qry_run) {
-    die("Could not Select data: " . mysqli_error($link));
-  }
-
-  while ($row = mysqli_fetch_assoc($qry_run)) {
-    $prid = (int)$row['prod_id'];
-
-    $qr = "SELECT * FROM stock WHERE prod_id=$prid ORDER BY stock_id DESC LIMIT 1";
-    $qr_run = mysqli_query($link, $qr);
-    if (!$qr_run) {
-      die("Could not Select data: " . mysqli_error($link));
-    }
-
-    while ($rw = mysqli_fetch_assoc($qr_run)) {
-      $bchn  = $rw['batchno'];
-      $exdt  = $rw['expdate'];
-      $balan = (float)$rw['balance'];
-
-      $q  = "SELECT * FROM stock WHERE prod_id=$prid AND date='$my_desire_date' AND from_to='Inventory' ORDER BY stock_id DESC";
-      $qr2 = mysqli_query($link, $q);
-      if (!$qr2) {
-        die("Could not Select data: " . mysqli_error($link));
-      }
-
-      if (mysqli_num_rows($qr2) > 0) {
-        // already inserted
-      } else {
-        $iz = mysqli_query(
-          $link,
-          "INSERT INTO stock(prod_id,date,from_to,batchno,expdate,balance,user)
-           VALUES ($prid,'$my_desire_date','Inventory','$bchn','$exdt',$balan,$user)"
-        );
-        if (!$iz) {
-          die('Could not Insert data1: ' . mysqli_error($link));
-        }
-      }
-    }
-  }
-}
-/////////////////////////////////////End-Inventory/////////////////////////////////////////////////
+// stock inventory 
+// include __DIR__ ."/stock_inventory.php";
 
 //////////////////////// session timeout
 $idletime = 900;
@@ -164,7 +105,8 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
 <style id="force-modal-center-homex">
   /* Force modal overlay to cover full screen */
   #insuranceEligibilityModal,
-  #mmiOtpModal {
+  #mmiOtpModal,
+  #patientUpdateModal {
     position: fixed !important;
     inset: 0 !important;
     width: 100% !important;
@@ -176,7 +118,8 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
 
   /* When modal is open, use flex to center dialog */
   #insuranceEligibilityModal.modal.show,
-  #mmiOtpModal.modal.show {
+  #mmiOtpModal.modal.show,
+  #patientUpdateModal.modal.show {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -184,7 +127,8 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
 
   /* Remove margins that may push it to the right */
   #insuranceEligibilityModal .modal-dialog,
-  #mmiOtpModal .modal-dialog {
+  #mmiOtpModal .modal-dialog,
+  #patientUpdateModal .modal-dialog {
     margin: 0 !important;
     width: min(95vw, 900px) !important;
     max-width: 900px !important;
@@ -198,7 +142,8 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
 
   /* keep content inside viewport */
   #insuranceEligibilityModal .modal-content,
-  #mmiOtpModal .modal-content {
+  #mmiOtpModal .modal-content,
+  #patientUpdateModal .modal-content {
     max-height: 90vh !important;
   }
 
@@ -427,7 +372,7 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
   <!-- ✅ MOVE MODALS TO BODY (prevents right-side pushing) -->
   <script>
     window.addEventListener("load", function () {
-      ["insuranceEligibilityModal", "mmiOtpModal"].forEach(function (id) {
+      ["insuranceEligibilityModal", "mmiOtpModal", "patientUpdateModal"].forEach(function (id) {
         const el = document.getElementById(id);
         if (!el) return;
 

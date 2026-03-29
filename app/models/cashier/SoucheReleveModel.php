@@ -28,7 +28,7 @@ final class SoucheReleveModel
         WHERE r.receipt_date = :date
         AND r.active NOT IN (0,2)
         AND r.deleted = 0
-        GROUP BY r.receipt_id
+        GROUP BY r.receipt_id, r.client_id, p.beneficiary, i.insurance
         ORDER BY r.receipt_id ASC
         ";
 

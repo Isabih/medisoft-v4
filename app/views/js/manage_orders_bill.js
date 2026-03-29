@@ -83,16 +83,19 @@ async function fetchOrders(code, date, insu, cat) {
     }
 
     let totalAmount;
-
-    if (insu === "MUSA") {
-      totalAmount = Number(result.total_not_insured) || 0;
-    } else {
-      totalAmount = Number(result.total_global) || 0;
-    }
     const tm = Number(result.total_tm) || 0;
     const totalInsured = Number(result.total_insured) || 0;
     const totalNotInsured = Number(result.total_not_insured) || 0;
     const tmAmbulance = Number(result.tm_ambulance) || 0;
+    window.currentTm = tm;
+    window.currentTmAmb = Number(result.tm_ambulance) || 0;
+
+    if (insu === "MUSA") {
+      // 🔥 For MUSA → only NOT insured + TM
+      totalAmount = totalNotInsured + tm;
+    } else {
+      totalAmount = Number(result.total_global) || 0;
+    }
 
     const totalDue = tm + totalNotInsured + tmAmbulance;
     // alert(totalAmount);
@@ -115,6 +118,8 @@ async function fetchOrders(code, date, insu, cat) {
     const printBtn = document.getElementById("printBtn");
     const payerBtn = document.getElementById("payerBtn");
     const payCashBtn = document.getElementById("payCashBtn");
+    // let tmValue = window.currentTm || 0;
+    // let tmAmbValue = window.currentTmAmb || 0;
 
     // 🔥 Determine if payment is required
     let paymentRequired = false;
@@ -184,7 +189,8 @@ async function fetchOrders(code, date, insu, cat) {
     //   if (payCashBtn) payCashBtn.style.display = "none"; // Hide Cash
     //   if (printBtn) printBtn.style.display = "none";
     // }
-
+    console.log("PAID:", result.paid);
+    console.log("TOTAL DUE:", totalDue);
     if (msgEl) msgEl.innerHTML = "";
   } catch (error) {
     console.error("Error fetching orders:", error);
