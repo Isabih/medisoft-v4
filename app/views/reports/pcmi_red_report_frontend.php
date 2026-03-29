@@ -6,6 +6,7 @@
     <title>PCMI Red Report</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
     <style>
         body {
@@ -68,16 +69,6 @@
             color: #6b7280;
         }
 
-        .yes {
-            color: #198754;
-            font-weight: 700;
-        }
-
-        .no {
-            color: #dc3545;
-            font-weight: 700;
-        }
-
         .toolbar .form-control,
         .toolbar .btn {
             border-radius: 12px;
@@ -128,6 +119,8 @@
             </div>
             <div class="d-flex flex-wrap gap-2 no-print">
                 <button class="btn btn-light fw-semibold" onclick="window.print()">Print</button>
+                <button class="btn btn-info fw-semibold text-white" id="downloadPdfBtn">Download PDF</button>
+                <button class="btn btn-success fw-semibold" id="downloadExcelBtn">Download Excel</button>
                 <button class="btn btn-warning fw-semibold" id="reloadBtn">Reload</button>
             </div>
         </div>
@@ -175,7 +168,7 @@
 
             <div id="errorBox" class="alert alert-danger d-none"></div>
 
-            <div class="table-responsive d-none" id="tableWrap">
+            <div class="table-responsive" id="tableWrap">
                 <table class="table table-bordered table-hover align-middle mb-0" id="reportTable">
                     <thead>
                     <tr>
@@ -200,7 +193,13 @@
                         <th>Prestataire</th>
                     </tr>
                     </thead>
-                    <tbody id="reportBody"></tbody>
+                    <tbody id="reportBody">
+                    <tr>
+                        <td colspan="19" class="text-center py-5 text-muted">
+                            Select date filters, then click <strong>Load Report</strong>.
+                        </td>
+                    </tr>
+                    </tbody>
                 </table>
             </div>
         </div>
@@ -209,7 +208,6 @@
 </div>
 
 <script>
-    //direct path to the API endpoint (api located in app/api/reports/pcmi_red_api.php)
     const API_URL = "../../api/reports/pcmi_red_api.php";
 
     let rawRows = [];
@@ -232,12 +230,6 @@
             .replaceAll("'", "&#039;");
     }
 
-    function yesNo(value) {
-        return value
-            ? '<span class="yes">✓ Yes</span>'
-            : '<span class="no">✗ No</span>';
-    }
-
     function sexLabel(value) {
         if (String(value) === "1") return "Male";
         if (String(value) === "2") return "Female";
@@ -246,6 +238,15 @@
 
     function line(label, value) {
         return `<div>${label ? `<strong>${escapeHtml(label)}:</strong> ` : ""}${value ?? ""}</div>`;
+    }
+
+    function markLabel(condition, label) {
+        return condition ? `<div>☑ ${escapeHtml(label)}</div>` : "";
+    }
+
+    function valueLabel(label, value, suffix = "") {
+        if (value === null || value === undefined || value === "") return "";
+        return `<div><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}${suffix}</div>`;
     }
 
     function medList(medicines) {
@@ -263,24 +264,24 @@
 
         return `
             <div class="cell-block">
-                <div>${yesNo(danger.incapacite_de_se_nourrir)} Incapacité de se nourrir</div>
-                <div>${yesNo(danger.convulsion)} Convulsion</div>
-                <div><strong>Fréquence respiratoire:</strong> ${escapeHtml(danger.frequence_respiratoire ?? "")}</div>
-                <div>${yesNo(danger.respiration_rapide)} Respiration rapide</div>
-                <div>${yesNo(danger.tirage_sous_costal_grave)} Tirage sous-costal grave</div>
-                <div>${yesNo(danger.battements_ailes_nez)} Battements ailes du nez</div>
-                <div>${yesNo(danger.geignements)} Geignements</div>
-                <div>${yesNo(danger.fontanelle_bombee)} Fontanelle bombée</div>
-                <div>${yesNo(danger.pus_oreille)} Pus oreille</div>
-                <div>${yesNo(danger.rougeur_ombilicale)} Rougeur ombilicale</div>
-                <div>${yesNo(danger.temperature_anormale)} Température anormale</div>
-                <div>${yesNo(danger.pustules_cutanees)} Pustules cutanées</div>
-                <div>${yesNo(danger.lethargique_ou_inconscient)} Léthargique / inconscient</div>
-                <div>${yesNo(danger.mouvements_inferieurs_normale)} Mouvement inférieur à la normale</div>
+                ${markLabel(danger.incapacite_de_se_nourrir, "Incapacité de se nourrir")}
+                ${markLabel(danger.convulsion, "Convulsion")}
+                ${valueLabel("Fréquence respiratoire", danger.frequence_respiratoire, " / Minute")}
+                ${markLabel(danger.respiration_rapide, "Respiration rapide")}
+                ${markLabel(danger.tirage_sous_costal_grave, "Tirage sous-costal grave")}
+                ${markLabel(danger.battements_ailes_nez, "Battements des ailes du nez")}
+                ${markLabel(danger.geignements, "Geignements")}
+                ${markLabel(danger.fontanelle_bombee, "Fontanelle bombée")}
+                ${markLabel(danger.pus_oreille, "Écoulement du pus de l'oreille")}
+                ${markLabel(danger.rougeur_ombilicale, "Rougeur ombilicale s'étendant à la peau")}
+                ${markLabel(danger.temperature_anormale, "Temp 37,5°C ou 35,5°C")}
+                ${markLabel(danger.pustules_cutanees, "Pustules cutanées nombreuses ou sévères")}
+                ${markLabel(danger.lethargique_ou_inconscient, "Léthargique ou inconscient")}
+                ${markLabel(danger.mouvements_inferieurs_normale, "Mouvement inférieurs à la normale")}
                 <hr class="my-2">
-                <div>${yesNo(danger.classification?.infection_bacterienne_grave_ou_maladie_grave)} Infection bactérienne grave / maladie grave</div>
-                <div>${yesNo(danger.classification?.infection_bacterienne_locale)} Infection bactérienne locale</div>
-                <div>${yesNo(danger.classification?.infection_bacterienne_peu_probable)} Infection bactérienne peu probable</div>
+                ${markLabel(danger.classification?.infection_bacterienne_grave_ou_maladie_grave, "Possibilité d'infection bactérienne grave ou maladie grave")}
+                ${markLabel(danger.classification?.infection_bacterienne_locale, "Infection bactérienne locale")}
+                ${markLabel(danger.classification?.infection_bacterienne_peu_probable, "Infection bactérienne peu probable")}
             </div>
         `;
     }
@@ -290,22 +291,22 @@
 
         return `
             <div class="cell-block">
-                <div>${yesNo(diarrhee.has_diarrhee)} Diarrhée</div>
-                <div><strong>Jours:</strong> ${escapeHtml(diarrhee.jours ?? "")}</div>
-                <div>${yesNo(diarrhee.plus_de_14_jours)} 14 jours ou plus</div>
-                <div>${yesNo(diarrhee.sang_dans_les_selles)} Sang dans les selles</div>
-                <div>${yesNo(diarrhee.lethargique_ou_inconscient)} Léthargique / inconscient</div>
-                <div>${yesNo(diarrhee.agite_irritable)} Agité / irritable</div>
-                <div>${yesNo(diarrhee.yeux_enfonces)} Yeux enfoncés</div>
-                <div>${yesNo(diarrhee.boit_avidement)} Boit avidement</div>
-                <div>${yesNo(diarrhee.pli_cutane_tres_lent)} Pli cutané très lent</div>
-                <div>${yesNo(diarrhee.pli_cutane_lent)} Pli cutané lent</div>
+                ${markLabel(diarrhee.has_diarrhee, "Diarrhée")}
+                ${valueLabel("Jours", diarrhee.jours)}
+                ${markLabel(diarrhee.plus_de_14_jours, "Diarrhée durant 14 jours ou plus")}
+                ${markLabel(diarrhee.sang_dans_les_selles, "Sang dans les selles")}
+                ${markLabel(diarrhee.lethargique_ou_inconscient, "Léthargique ou inconscient")}
+                ${markLabel(diarrhee.agite_irritable, "Agité et irritable")}
+                ${markLabel(diarrhee.yeux_enfonces, "Les yeux enfoncés")}
+                ${markLabel(diarrhee.boit_avidement, "Boit avidement")}
+                ${markLabel(diarrhee.pli_cutane_tres_lent, "Pli cutané s'efface très lentement")}
+                ${markLabel(diarrhee.pli_cutane_lent, "Pli cutané s'efface lentement")}
                 <hr class="my-2">
-                <div>${yesNo(diarrhee.classification?.deshydratation_severe)} Déshydratation sévère</div>
-                <div>${yesNo(diarrhee.classification?.signes_evidents_deshydratation)} Signes évidents de déshydratation</div>
-                <div>${yesNo(diarrhee.classification?.pas_de_deshydratation)} Pas de déshydratation</div>
-                <div>${yesNo(diarrhee.classification?.diarrhee_persistante_grave)} Diarrhée persistante grave</div>
-                <div>${yesNo(diarrhee.classification?.diarrhee_sanglante)} Diarrhée sanglante</div>
+                ${markLabel(diarrhee.classification?.deshydratation_severe, "Déshydratation sévère")}
+                ${markLabel(diarrhee.classification?.signes_evidents_deshydratation, "Signes évidents de déshydratation")}
+                ${markLabel(diarrhee.classification?.pas_de_deshydratation, "Pas de déshydratation")}
+                ${markLabel(diarrhee.classification?.diarrhee_persistante_grave, "Diarrhée persistante grave")}
+                ${markLabel(diarrhee.classification?.diarrhee_sanglante, "Diarrhée sanglante")}
             </div>
         `;
     }
@@ -315,29 +316,28 @@
 
         return `
             <div class="cell-block">
-                <div><strong>Tétées / 24h:</strong> ${escapeHtml(alimentation.tetees_24h ?? "")}</div>
-                <div>${yesNo(alimentation.allaitement_moins_8_fois)} Allaitement moins de 8 fois / jour</div>
-                <div>${yesNo(alimentation.autres_aliments_ou_liquides)} Reçoit d'autres aliments / liquides</div>
-                <div>${yesNo(alimentation.poids_faible_pour_age)} Poids faible pour l'âge</div>
-                <div>${yesNo(alimentation.lesions_buccales_muguet)} Muguet</div>
+                ${valueLabel("Combien de tétées en 24h", alimentation.tetees_24h)}
+                ${markLabel(alimentation.allaitement_moins_8_fois, "Allaitement au sein moins de 8 fois / jour")}
+                ${markLabel(alimentation.autres_aliments_ou_liquides, "Reçoit d'autres aliments ou liquides")}
+                ${markLabel(alimentation.poids_faible_pour_age, "Poids faible pour l'âge")}
+                ${markLabel(alimentation.lesions_buccales_muguet, "Lésions buccales (Muguet)")}
                 <hr class="my-2">
-                <div>${yesNo(alimentation.classification?.infection_bacterienne_grave_ou_maladie_grave)} Infection grave / maladie grave</div>
-                <div>${yesNo(alimentation.classification?.probleme_alimentation_et_poids_faible)} Problème alimentation / poids faible</div>
-                <div>${yesNo(alimentation.classification?.pas_de_probleme_alimentation_pas_poids_faible)} Pas de problème alimentation / pas de poids faible</div>
+                ${markLabel(alimentation.prise_de_sein?.menton_touche_sein, "Menton touche le sein")}
+                ${markLabel(alimentation.prise_de_sein?.bouche_grandement_ouverte, "Bouche grandement ouverte")}
+                ${markLabel(alimentation.prise_de_sein?.levre_inferieure_eversee, "Lèvre inférieure éversée")}
+                ${markLabel(alimentation.prise_de_sein?.areole_plus_visible_au_dessus, "L'aréole plus visible au dessus")}
+                <br>
+                ${markLabel(alimentation.prise_de_sein?.bonne, "Prise de sein: Bonne")}
+                ${markLabel(alimentation.prise_de_sein?.mauvaise, "Prise de sein: Mauvaise")}
+                ${markLabel(alimentation.prise_de_sein?.pas_du_tout, "Prise de sein: Pas du tout")}
+                <br>
+                ${markLabel(alimentation.succion?.efficace, "Succion: Efficace")}
+                ${markLabel(alimentation.succion?.non_efficace, "Succion: Non-Efficace")}
+                ${markLabel(alimentation.succion?.pas_du_tout, "Succion: Pas du tout")}
                 <hr class="my-2">
-                <div class="section-title">Prise de sein</div>
-                <div>${yesNo(alimentation.prise_de_sein?.menton_touche_sein)} Menton touche le sein</div>
-                <div>${yesNo(alimentation.prise_de_sein?.bouche_grandement_ouverte)} Bouche grandement ouverte</div>
-                <div>${yesNo(alimentation.prise_de_sein?.levre_inferieure_eversee)} Lèvre inférieure éversée</div>
-                <div>${yesNo(alimentation.prise_de_sein?.areole_plus_visible_au_dessus)} Aréole visible au-dessus</div>
-                <div>${yesNo(alimentation.prise_de_sein?.bonne)} Bonne</div>
-                <div>${yesNo(alimentation.prise_de_sein?.mauvaise)} Mauvaise</div>
-                <div>${yesNo(alimentation.prise_de_sein?.pas_du_tout)} Pas du tout</div>
-                <hr class="my-2">
-                <div class="section-title">Succion</div>
-                <div>${yesNo(alimentation.succion?.efficace)} Efficace</div>
-                <div>${yesNo(alimentation.succion?.non_efficace)} Non efficace</div>
-                <div>${yesNo(alimentation.succion?.pas_du_tout)} Pas du tout</div>
+                ${markLabel(alimentation.classification?.infection_bacterienne_grave_ou_maladie_grave, "Possibilité d'infection bactérienne grave ou maladie grave")}
+                ${markLabel(alimentation.classification?.probleme_alimentation_et_poids_faible, "Problème d'alimentation et poids faible pour l'âge")}
+                ${markLabel(alimentation.classification?.pas_de_probleme_alimentation_pas_poids_faible, "Pas de problème d'alimentation et pas de poids faible pour l'âge")}
             </div>
         `;
     }
@@ -347,16 +347,16 @@
 
         return `
             <div class="cell-block">
-                <div>${yesNo(vih.pcr_confirmation_positive)} PCR confirmation positive</div>
-                <div>${yesNo(vih.serologie_mere_ou_pere_positive)} Sérologie mère / père positive</div>
-                <div>${yesNo(vih.pcr_ou_serologie_nourrisson_positive)} PCR / sérologie nourrisson positive</div>
-                <div>${yesNo(vih.serologie_parents_inconnue)} Sérologie parents inconnue</div>
-                <div>${yesNo(vih.serologie_parents_negative)} Sérologie parents négative</div>
+                ${markLabel(vih.pcr_confirmation_positive, "PCR de confirmation positive")}
+                ${markLabel(vih.serologie_mere_ou_pere_positive, "Sérologie VIH de la mère et/ou du père positive")}
+                ${markLabel(vih.pcr_ou_serologie_nourrisson_positive, "PCR ou sérologie du nourrisson positive")}
+                ${markLabel(vih.serologie_parents_inconnue, "Sérologie des parents inconnue")}
+                ${markLabel(vih.serologie_parents_negative, "Sérologie VIH des parents négative")}
                 <hr class="my-2">
-                <div>${yesNo(vih.classification?.infection_vih_confirmee)} Infection VIH confirmée</div>
-                <div>${yesNo(vih.classification?.infection_vih_possible)} Infection VIH possible</div>
-                <div>${yesNo(vih.classification?.infection_vih_probable)} Infection VIH probable</div>
-                <div>${yesNo(vih.classification?.infection_vih_peu_probable)} Infection VIH peu probable</div>
+                ${markLabel(vih.classification?.infection_vih_confirmee, "Infection VIH confirmée")}
+                ${markLabel(vih.classification?.infection_vih_possible, "Infection VIH possible")}
+                ${markLabel(vih.classification?.infection_vih_probable, "Infection VIH probable")}
+                ${markLabel(vih.classification?.infection_vih_peu_probable, "Infection VIH peu probable")}
             </div>
         `;
     }
@@ -366,13 +366,13 @@
 
         return `
             <div class="cell-block">
-                <div>${yesNo(vaccination.bcg)} BCG</div>
-                <div>${yesNo(vaccination.polio_0)} Polio 0</div>
-                <div>${yesNo(vaccination.polio_1)} Polio 1</div>
-                <div>${yesNo(vaccination.pentavalent_1)} Pentavalent 1</div>
-                <div>${yesNo(vaccination.pcv_1)} PCV 1</div>
-                <div>${yesNo(vaccination.rotavirus_1)} Rotavirus 1</div>
-                <div>${yesNo(vaccination.vaccination_pas_a_jour)} Vaccination pas à jour</div>
+                ${markLabel(vaccination.bcg, "BCG")}
+                ${markLabel(vaccination.polio_0, "Polio 0")}
+                ${markLabel(vaccination.polio_1, "Polio 1")}
+                ${markLabel(vaccination.pentavalent_1, "Pentavalent 1")}
+                ${markLabel(vaccination.pcv_1, "PCV 1")}
+                ${markLabel(vaccination.rotavirus_1, "Rotavirus 1")}
+                ${markLabel(vaccination.vaccination_pas_a_jour, "Vaccination pas à jour")}
             </div>
         `;
     }
@@ -382,10 +382,10 @@
 
         return `
             <div class="cell-block">
-                <div>${yesNo(advice.allaitement)} Allaitement</div>
-                <div>${yesNo(advice.chauffer_enfant)} Chauffer l'enfant</div>
-                <div>${yesNo(advice.conseil_alimentation_traitement)} Conseil alimentation / traitement</div>
-                <div>${yesNo(advice.espacement_des_naissances)} Espacement des naissances</div>
+                ${markLabel(advice.allaitement, "Allaitement")}
+                ${markLabel(advice.chauffer_enfant, "Chauffer l'enfant")}
+                ${markLabel(advice.espacement_des_naissances, "Espacement des naissances")}
+                ${markLabel(advice.conseil_alimentation_traitement, "Conseil sur l'alimentation, position du sein et traitement à domicile")}
             </div>
         `;
     }
@@ -395,12 +395,12 @@
 
         return `
             <div class="cell-block">
-                <div>${yesNo(returnData.ne_s_alimente_pas_bien)} Ne s'alimente pas bien</div>
-                <div>${yesNo(returnData.devient_plus_malade)} Devient plus malade</div>
-                <div>${yesNo(returnData.developpe_fievre)} Développe la fièvre</div>
-                <div>${yesNo(returnData.respire_rapidement)} Respire rapidement</div>
-                <div>${yesNo(returnData.respire_difficilement)} Respire difficilement</div>
-                <div>${yesNo(returnData.sang_dans_les_selles)} Sang dans les selles</div>
+                ${markLabel(returnData.ne_s_alimente_pas_bien, "Ne s'alimente pas bien")}
+                ${markLabel(returnData.devient_plus_malade, "Devient plus malade")}
+                ${markLabel(returnData.developpe_fievre, "Développe de la fièvre")}
+                ${markLabel(returnData.respire_rapidement, "Respire rapidement")}
+                ${markLabel(returnData.respire_difficilement, "Respire difficilement")}
+                ${markLabel(returnData.sang_dans_les_selles, "Sang dans les selles")}
             </div>
         `;
     }
@@ -410,14 +410,14 @@
 
         return `
             <div class="cell-block">
-                ${line("Visite de suivi", escapeHtml(suivi.visite_de_suivi ?? ""))}
-                ${line("Fait le", escapeHtml(suivi.fait_le ?? ""))}
+                ${valueLabel("Visite de suivi", suivi.visite_de_suivi)}
+                ${valueLabel("Fait le", suivi.fait_le)}
                 <hr class="my-2">
-                <div>${yesNo(suivi.ameliore)} Amélioré</div>
-                <div>${yesNo(suivi.deteliore)} Détérioré</div>
-                <div>${yesNo(suivi.stationaire)} Stationnaire</div>
-                <div>${yesNo(suivi.non_documente)} Non documenté</div>
-                <div>${yesNo(suivi.decede)} Décédé</div>
+                ${markLabel(suivi.ameliore, "Amélioré")}
+                ${markLabel(suivi.deteliore, "Détérioré")}
+                ${markLabel(suivi.stationaire, "Stationnaire")}
+                ${markLabel(suivi.non_documente, "Non documenté")}
+                ${markLabel(suivi.decede, "Décédé")}
             </div>
         `;
     }
@@ -451,8 +451,8 @@
                     ${line("Température", escapeHtml(row.measurements?.temperature ?? ""))}
                 </td>
                 <td class="cell-block">
-                    ${line("NC", yesNo(row.flags?.nc))}
-                    ${line("AC", yesNo(row.flags?.ac))}
+                    ${markLabel(row.flags?.nc, "NC")}
+                    ${markLabel(row.flags?.ac, "AC")}
                 </td>
                 <td>${escapeHtml(row.plaintes ?? "")}</td>
                 <td>${renderDangerSigns(row.evaluation?.danger_signs)}</td>
@@ -504,6 +504,23 @@
         `;
     }
 
+    async function fetchWithTimeout(url, options = {}, timeout = 30000) {
+        const controller = new AbortController();
+        const id = setTimeout(() => controller.abort(), timeout);
+
+        try {
+            const response = await fetch(url, {
+                ...options,
+                signal: controller.signal
+            });
+            clearTimeout(id);
+            return response;
+        } catch (error) {
+            clearTimeout(id);
+            throw error;
+        }
+    }
+
     async function loadReport() {
         loader.classList.remove("d-none");
         errorBox.classList.add("d-none");
@@ -513,23 +530,34 @@
         const dateFrom = document.getElementById("dateFrom").value;
         const dateTo = document.getElementById("dateTo").value;
 
+        if (!dateFrom && !dateTo) {
+            loader.classList.add("d-none");
+            tableWrap.classList.remove("d-none");
+            showError("Please choose at least one date filter before loading the report.");
+            reportBody.innerHTML = `
+                <tr>
+                    <td colspan="19" class="text-center py-5 text-muted">
+                        Select date filters, then click <strong>Load Report</strong>.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
         const params = new URLSearchParams();
         if (dateFrom) params.append("date_from", dateFrom);
         if (dateTo) params.append("date_to", dateTo);
 
-        filterStateBadge.textContent =
-            dateFrom || dateTo
-                ? `Filters: ${dateFrom || "..."} to ${dateTo || "..."}`
-                : "No filters applied";
+        filterStateBadge.textContent = `Filters: ${dateFrom || "..."} to ${dateTo || "..."}`;
 
         try {
-            const url = params.toString() ? `${API_URL}?${params.toString()}` : API_URL;
-            const response = await fetch(url, {
+            const url = `${API_URL}?${params.toString()}`;
+            const response = await fetchWithTimeout(url, {
                 method: "GET",
                 headers: {
                     "Accept": "application/json"
                 }
-            });
+            }, 30000);
 
             const rawText = await response.text();
             let result = null;
@@ -538,7 +566,7 @@
                 result = JSON.parse(rawText);
             } catch (jsonError) {
                 throw new Error(
-                    `API did not return JSON. Check the API path or PHP error output.\n\nResponse starts with:\n${rawText.substring(0, 300)}`
+                    `API did not return JSON. Response starts with:\n${rawText.substring(0, 300)}`
                 );
             }
 
@@ -557,15 +585,133 @@
             tableWrap.classList.remove("d-none");
         } catch (error) {
             loader.classList.add("d-none");
+            tableWrap.classList.remove("d-none");
             showError("Failed to load report.", error.message || "An unexpected error occurred.");
         }
     }
 
+    function downloadPdf() {
+        if (!rawRows.length) {
+            alert("Load report data first.");
+            return;
+        }
+        window.print();
+    }
+
+    function flattenRowForExcel(row) {
+        return {
+            "No": row.row_number ?? "",
+            "Code": row.client_id ?? "",
+            "Visit Date": row.visit_date ?? "",
+            "Beneficiary": row.patient?.beneficiary ?? "",
+            "Parent": row.patient?.chef ?? "",
+            "Birth Date": row.patient?.birth_date ?? "",
+            "Age in Months": row.patient?.age_in_months ?? "",
+            "Sex": sexLabel(row.patient?.sex ?? ""),
+            "Poids": row.measurements?.poids ?? "",
+            "Taille": row.measurements?.taille ?? "",
+            "Temperature": row.measurements?.temperature ?? "",
+            "NC": row.flags?.nc ? "Yes" : "",
+            "AC": row.flags?.ac ? "Yes" : "",
+            "Plaintes": row.plaintes ?? "",
+            "Danger Signs": [
+                row.evaluation?.danger_signs?.incapacite_de_se_nourrir ? "Incapacité de se nourrir" : "",
+                row.evaluation?.danger_signs?.convulsion ? "Convulsion" : "",
+                row.evaluation?.danger_signs?.frequence_respiratoire ? `FR: ${row.evaluation.danger_signs.frequence_respiratoire}` : "",
+                row.evaluation?.danger_signs?.respiration_rapide ? "Respiration rapide" : "",
+                row.evaluation?.danger_signs?.tirage_sous_costal_grave ? "Tirage sous-costal grave" : "",
+                row.evaluation?.danger_signs?.battements_ailes_nez ? "Battements des ailes du nez" : "",
+                row.evaluation?.danger_signs?.geignements ? "Geignements" : "",
+                row.evaluation?.danger_signs?.fontanelle_bombee ? "Fontanelle bombée" : "",
+                row.evaluation?.danger_signs?.pus_oreille ? "Pus oreille" : "",
+                row.evaluation?.danger_signs?.rougeur_ombilicale ? "Rougeur ombilicale" : "",
+                row.evaluation?.danger_signs?.temperature_anormale ? "Température anormale" : "",
+                row.evaluation?.danger_signs?.pustules_cutanees ? "Pustules cutanées" : "",
+                row.evaluation?.danger_signs?.lethargique_ou_inconscient ? "Léthargique ou inconscient" : "",
+                row.evaluation?.danger_signs?.mouvements_inferieurs_normale ? "Mouvements inférieurs à la normale" : ""
+            ].filter(Boolean).join(" | "),
+            "Diarrhee": [
+                row.evaluation?.diarrhee?.has_diarrhee ? "Diarrhée" : "",
+                row.evaluation?.diarrhee?.jours ? `Jours: ${row.evaluation.diarrhee.jours}` : "",
+                row.evaluation?.diarrhee?.plus_de_14_jours ? "14 jours ou plus" : "",
+                row.evaluation?.diarrhee?.sang_dans_les_selles ? "Sang dans les selles" : ""
+            ].filter(Boolean).join(" | "),
+            "Alimentation / Poids": [
+                row.evaluation?.alimentation_poids?.tetees_24h ? `Tétées / 24h: ${row.evaluation.alimentation_poids.tetees_24h}` : "",
+                row.evaluation?.alimentation_poids?.allaitement_moins_8_fois ? "Allaitement moins de 8 fois" : "",
+                row.evaluation?.alimentation_poids?.autres_aliments_ou_liquides ? "Autres aliments ou liquides" : "",
+                row.evaluation?.alimentation_poids?.poids_faible_pour_age ? "Poids faible pour l'âge" : "",
+                row.evaluation?.alimentation_poids?.lesions_buccales_muguet ? "Muguet" : ""
+            ].filter(Boolean).join(" | "),
+            "VIH / SIDA": [
+                row.evaluation?.vih?.pcr_confirmation_positive ? "PCR positive" : "",
+                row.evaluation?.vih?.serologie_mere_ou_pere_positive ? "Sérologie parent positive" : "",
+                row.evaluation?.vih?.pcr_ou_serologie_nourrisson_positive ? "PCR/serologie nourrisson positive" : ""
+            ].filter(Boolean).join(" | "),
+            "Vaccination": [
+                row.evaluation?.etat_vaccinal?.bcg ? "BCG" : "",
+                row.evaluation?.etat_vaccinal?.polio_0 ? "Polio 0" : "",
+                row.evaluation?.etat_vaccinal?.polio_1 ? "Polio 1" : "",
+                row.evaluation?.etat_vaccinal?.pentavalent_1 ? "Pentavalent 1" : "",
+                row.evaluation?.etat_vaccinal?.pcv_1 ? "PCV 1" : "",
+                row.evaluation?.etat_vaccinal?.rotavirus_1 ? "Rotavirus 1" : "",
+                row.evaluation?.etat_vaccinal?.vaccination_pas_a_jour ? "Vaccination pas à jour" : ""
+            ].filter(Boolean).join(" | "),
+            "Autres problemes": row.evaluation?.autres_problemes ?? "",
+            "Traitement": (row.treatment?.medicines ?? []).map(m => {
+                return `${m.medicine_name ?? ""}${m.posologie ? ` (${m.posologie})` : ""}`;
+            }).join(" | "),
+            "Conseiller la mere": [
+                row.evaluation?.conseiller_la_mere?.allaitement ? "Allaitement" : "",
+                row.evaluation?.conseiller_la_mere?.chauffer_enfant ? "Chauffer l'enfant" : "",
+                row.evaluation?.conseiller_la_mere?.espacement_des_naissances ? "Espacement des naissances" : "",
+                row.evaluation?.conseiller_la_mere?.conseil_alimentation_traitement ? "Conseil alimentation/traitement" : ""
+            ].filter(Boolean).join(" | "),
+            "Quand revenir immediatement": [
+                row.evaluation?.quand_revenir_immediatement?.ne_s_alimente_pas_bien ? "Ne s'alimente pas bien" : "",
+                row.evaluation?.quand_revenir_immediatement?.devient_plus_malade ? "Devient plus malade" : "",
+                row.evaluation?.quand_revenir_immediatement?.developpe_fievre ? "Développe fièvre" : "",
+                row.evaluation?.quand_revenir_immediatement?.respire_rapidement ? "Respire rapidement" : "",
+                row.evaluation?.quand_revenir_immediatement?.respire_difficilement ? "Respire difficilement" : "",
+                row.evaluation?.quand_revenir_immediatement?.sang_dans_les_selles ? "Sang dans les selles" : ""
+            ].filter(Boolean).join(" | "),
+            "Refere a": row.evaluation?.refere_a ?? "",
+            "Suivi": [
+                row.evaluation?.suivi?.visite_de_suivi ? `Visite de suivi: ${row.evaluation.suivi.visite_de_suivi}` : "",
+                row.evaluation?.suivi?.fait_le ? `Fait le: ${row.evaluation.suivi.fait_le}` : "",
+                row.evaluation?.suivi?.ameliore ? "Amélioré" : "",
+                row.evaluation?.suivi?.deteliore ? "Détérioré" : "",
+                row.evaluation?.suivi?.stationaire ? "Stationnaire" : "",
+                row.evaluation?.suivi?.non_documente ? "Non documenté" : "",
+                row.evaluation?.suivi?.decede ? "Décédé" : ""
+            ].filter(Boolean).join(" | "),
+            "Prestataire": row.provider?.fullname ?? ""
+        };
+    }
+
+    function downloadExcel() {
+        if (!rawRows.length) {
+            alert("Load report data first.");
+            return;
+        }
+
+        const excelRows = rawRows.map(flattenRowForExcel);
+        const worksheet = XLSX.utils.json_to_sheet(excelRows);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "PCMI Red Report");
+        XLSX.writeFile(workbook, "pcmi_red_report.xlsx");
+    }
+
     document.getElementById("filterBtn").addEventListener("click", loadReport);
     document.getElementById("reloadBtn").addEventListener("click", loadReport);
+    document.getElementById("downloadPdfBtn").addEventListener("click", downloadPdf);
+    document.getElementById("downloadExcelBtn").addEventListener("click", downloadExcel);
     searchInput.addEventListener("input", applySearch);
 
-    window.addEventListener("DOMContentLoaded", loadReport);
+    window.addEventListener("DOMContentLoaded", () => {
+        loader.classList.add("d-none");
+        tableWrap.classList.remove("d-none");
+    });
 </script>
 </body>
 </html>

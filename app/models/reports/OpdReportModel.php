@@ -27,394 +27,28 @@ final class OpdReportModel
         return $st->fetchColumn();
     }
 
-    public function getOpdReport(string $dateFrom, string $dateTo): array
+    private function makeInPlaceholders(array $values, string $prefix): array
     {
-        $visitsSql = "
-             SELECT DISTINCT e.client_id, e.date, e.mensuel, e.journalier, o.service,o.date
-    FROM evaluations_old e
-    INNER JOIN orders o
-        ON o.client_id = e.client_id
-       AND o.date = e.date
-       AND o.service = 1
-    WHERE o.date BETWEEN :date_from AND :date_to
-    ORDER BY o.date ASC, e.client_id ASC
-        ";
-
-        $visits = $this->fetchAll($visitsSql, [
-            ':date_from' => $dateFrom,
-            ':date_to'   => $dateTo,
-        ]);
-
-        $rows = [];
-        $monthlyCounters = [];
-        $dailyCounters = [];
-
-        foreach ($visits as $visit) {
-            $clientId = (int) $visit['client_id'];
-            $date     = $visit['date'];
-
-            $patient = $this->fetchOne(
-                "SELECT * FROM patients WHERE patient_id = :patient_id LIMIT 1",
-                [':patient_id' => $clientId]
-            );
-
-            if (!$patient) {
-                continue;
-            }
-
-            $location = $this->fetchOne(
-                "
-                SELECT 
-                    d.district AS district_name,
-                    s.sector   AS sector_name,
-                    c.cell     AS cell_name,
-                    v.village  AS village_name
-                FROM villages v
-                JOIN cells_client c ON v.cell_id = c.cell_id
-                JOIN sectors_client s ON c.sector_id = s.sector_id
-                JOIN districts_client d ON s.district_id = d.district_id
-                WHERE v.village_id = :village_id
-                LIMIT 1
-                ",
-                [':village_id' => (int) ($patient['village'] ?? 0)]
-            );
-
-            $district = $location['district_name'] ?? 'Unknown';
-            $sector   = $location['sector_name'] ?? 'Unknown';
-            $cellule  = $location['cell_name'] ?? 'Unknown';
-            $village  = $location['village_name'] ?? 'Unknown';
-
-            $monthKey = date('Y-m', strtotime($date));
-            if (!isset($monthlyCounters[$monthKey])) {
-                $monthlyCounters[$monthKey] = 0;
-            }
-            $monthlyCounters[$monthKey]++;
-
-            if (!isset($dailyCounters[$date])) {
-                $dailyCounters[$date] = 0;
-            }
-            $dailyCounters[$date]++;
-
-            $ageInfo = $this->buildAgeGroups($patient['age'] ?? null);
-
-            $rows[] = [
-                'no' => count($rows) + 1,
-                'month_serial' => $monthlyCounters[$monthKey],
-                'day_serial' => $dailyCounters[$date],
-                'date' => $date,
-                'client_id' => $clientId,
-                'mensuel' => $visit['mensuel'],
-                'journalier' => $visit['journalier'],
-                'patient_name' => $patient['beneficiary'] ?? '',
-                'services' => $this->getServices($clientId, $date) ? '1' : '',
-                'family_head' => $patient['chef'] ?? '',
-                'sex' => $patient['sex'] ?? '',
-                'insurance' => $patient['insurance'] ?? '',
-                'insurance_code' => $patient['insurance_code'] ?? '',
-                'department_aff' => $patient['department_aff'] ?? '',
-                'district' => $district,
-                'sector' => $sector,
-                'cellule' => $cellule,
-                'village' => $village,
-                'chw_referred' => $this->hasIndicator($clientId, $date, 1) ? 'Yes' : 'No',
-                'nc_ac' => $this->getNcAc($clientId, $date),
-                'registration_status' => $this->getRegistrationStatus($clientId, $date),
-                'weight' => $this->getIndicatorValue($clientId, $date, 7),
-                'height' => $this->getIndicatorValue($clientId, $date, 8),
-                'temperature' => $this->getIndicatorValue($clientId, $date, 37),
-                'plaintes' => $this->getPlaintes($clientId, $date),
-                'tb' => $this->mapIndicatorGroup($clientId, $date, [26 => 'Y', 27 => 'N']),
-                'vih' => $this->mapIndicatorGroup($clientId, $date, [28 => 'P', 29 => 'N', 30 => 'PF']),
-                'sti' => $this->mapIndicatorGroup($clientId, $date, [13 => 'P', 14 => 'N', 15 => 'PF', 16 => 'PA']),
-                'nutrition' => $this->mapIndicatorGroup($clientId, $date, [17 => 'P', 18 => 'N', 19 => 'PF', 20 => 'PA']),
-                'ncd' => $this->mapIndicatorGroup($clientId, $date, [31 => 'P', 32 => 'N', 33 => 'PF', 34 => 'PA']),
-                'fever_48h' => $this->mapIndicatorGroup($clientId, $date, [35 => 'O', 36 => 'N']),
-                'pregnancy_status' => $this->mapIndicatorGroup($clientId, $date, [10 => '1', 11 => '2', 12 => '3']),
-                'outcome' => $this->mapIndicatorGroup($clientId, $date, [21 => 'A', 22 => 'H', 23 => 'R', 24 => 'C', 25 => 'D']),
-                'age_groups' => $ageInfo,
-                'lab_exams' => $this->getLabExams($clientId, $date),
-                'lab_results' => $this->getLabResults($clientId, $date),
-                'primary_diagnosis' => $this->getPrimaryDiagnosis($clientId, $date),
-                'secondary_diagnosis' => $this->getSecondaryDiagnosis($clientId, $date),
-                'treatments' => $this->getTreatments($clientId, $date),
-            ];
-        }
-
-        return $rows;
-    }
-
-    private function hasIndicator(int $clientId, string $date, int $indicatorId): bool
-    {
-        $sql = "
-            SELECT 1
-            FROM evaluations_old
-            WHERE client_id = :client_id
-              AND date = :date
-              AND indicator_id = :indicator_id
-            LIMIT 1
-        ";
-
-        return (bool) $this->fetchColumn($sql, [
-            ':client_id' => $clientId,
-            ':date' => $date,
-            ':indicator_id' => $indicatorId,
-        ]);
-    }
-
-    private function getIndicatorValue(int $clientId, string $date, int $indicatorId): ?string
-    {
-        $sql = "
-            SELECT value
-            FROM evaluations_old
-            WHERE client_id = :client_id
-              AND date = :date
-              AND indicator_id = :indicator_id
-            LIMIT 1
-        ";
-
-        $value = $this->fetchColumn($sql, [
-            ':client_id' => $clientId,
-            ':date' => $date,
-            ':indicator_id' => $indicatorId,
-        ]);
-
-        return $value !== false ? (string) $value : null;
-    }
-
-    private function getIndicatorIds(int $clientId, string $date, array $indicatorIds): array
-    {
-        if (empty($indicatorIds)) {
-            return [];
-        }
-
-        $params = [
-            ':client_id' => $clientId,
-            ':date' => $date,
-        ];
-
         $placeholders = [];
-        foreach ($indicatorIds as $i => $id) {
-            $key = ":id_$i";
+        $params = [];
+
+        $values = array_values(array_unique(array_filter($values, static fn($v) => $v !== null && $v !== '')));
+
+        foreach ($values as $i => $value) {
+            $key = ':' . $prefix . $i;
             $placeholders[] = $key;
-            $params[$key] = $id;
+            $params[$key] = $value;
         }
 
-        $sql = "
-            SELECT indicator_id
-            FROM evaluations_old
-            WHERE client_id = :client_id
-              AND date = :date
-              AND indicator_id IN (" . implode(',', $placeholders) . ")
-        ";
-
-        $rows = $this->fetchAll($sql, $params);
-
-        return array_map(fn($row) => (int) $row['indicator_id'], $rows);
-    }
-
-    private function mapIndicatorGroup(int $clientId, string $date, array $map): string
-    {
-        $ids = $this->getIndicatorIds($clientId, $date, array_keys($map));
-
-        foreach ($map as $id => $label) {
-            if (in_array($id, $ids, true)) {
-                return $label;
-            }
-        }
-
-        return '';
-    }
-
-    private function getNcAc(int $clientId, string $date): string
-    {
-        return $this->mapIndicatorGroup($clientId, $date, [2 => 'NC', 3 => 'AC']);
-    }
-
-    private function getRegistrationStatus(int $clientId, string $date): string
-    {
-        return $this->mapIndicatorGroup($clientId, $date, [4 => '1', 5 => '2', 6 => '3']);
-    }
-
-    private function getPlaintes(int $clientId, string $date): array
-    {
-        $sql = "
-            SELECT p.plainte
-            FROM plaintes p
-            INNER JOIN vital_sign v ON v.value = p.id
-            WHERE v.vital_id = 9
-              AND v.date = :date
-              AND v.patient_id = :patient_id
-        ";
-
-        $rows = $this->fetchAll($sql, [
-            ':date' => $date,
-            ':patient_id' => $clientId,
-        ]);
-
-        return array_column($rows, 'plainte');
-    }
-
-    private function getServices(int $clientId, string $date): bool
-    {
-        $sql = "
-            SELECT 1
-            FROM orders o
-            WHERE o.service = 1
-              AND o.client_id = :patient_id
-              AND o.date = :date
-            LIMIT 1
-        ";
-
-        return (bool) $this->fetchColumn($sql, [
-            ':date' => $date,
-            ':patient_id' => $clientId,
-        ]);
-    }
-
-    private function getLabExams(int $clientId, string $date): array
-    {
-        $sql = "
-            SELECT a.act, a.act_id
-            FROM orders o
-            INNER JOIN acts a ON o.item = a.act_id
-            WHERE o.client_id = :client_id
-              AND o.type = 'laboratoire'
-              AND o.date = :date
-        ";
-
-        return $this->fetchAll($sql, [
-            ':client_id' => $clientId,
-            ':date' => $date,
-        ]);
-    }
-
-    private function getLabResults(int $clientId, string $date): array
-    {
-        $sql = "
-            SELECT lr.exam_id, lr.pos_neg_result, lr.comment, a.act
-            FROM lab_results lr
-            INNER JOIN acts a ON a.act_id = lr.exam_id
-            WHERE lr.client_id = :client_id
-              AND lr.date = :date
-        ";
-
-        $rows = $this->fetchAll($sql, [
-            ':client_id' => $clientId,
-            ':date' => $date,
-        ]);
-
-        $out = [];
-
-        foreach ($rows as $row) {
-            $result = $row['pos_neg_result'];
-
-            if ($result === '3') {
-                $label = 'Negatif';
-            } elseif ($result === '1') {
-                $label = 'Positif';
-            } elseif ($result === '2') {
-                $label = $row['comment'] ?? '';
-            } else {
-                $label = $result;
-            }
-
-            $out[] = [
-                'exam_id' => $row['exam_id'],
-                'exam' => $row['act'],
-                'result' => $label,
-                'comment' => $row['comment'] ?? '',
-            ];
-        }
-
-        return $out;
-    }
-
-    private function getPrimaryDiagnosis(int $clientId, string $date): array
-    {
-        $sql = "
-            SELECT d.diagnostic
-            FROM diag_client dc
-            INNER JOIN diagnostic d ON dc.diag_id = d.id
-            WHERE dc.client_id = :client_id
-              AND dc.date = :date
-        ";
-
-        $rows = $this->fetchAll($sql, [
-            ':client_id' => $clientId,
-            ':date' => $date,
-        ]);
-
-        return array_column($rows, 'diagnostic');
-    }
-
-    private function getSecondaryDiagnosis(int $clientId, string $date): array
-    {
-        $sql = "
-            SELECT d.diagnostic
-            FROM diag_client dc
-            INNER JOIN diagnostic d ON dc.diag_id_sec = d.id
-            WHERE dc.client_id = :client_id
-              AND dc.date = :date
-        ";
-
-        $rows = $this->fetchAll($sql, [
-            ':client_id' => $clientId,
-            ':date' => $date,
-        ]);
-
-        return array_column($rows, 'diagnostic');
-    }
-
-    private function getTreatments(int $clientId, string $date): array
-    {
-        $sql = "
-            SELECT p.description
-            FROM orders o
-            INNER JOIN products p ON o.item = p.prod_id
-            WHERE o.client_id = :client_id
-              AND o.type = 'med'
-              AND o.date = :date
-        ";
-
-        $meds = $this->fetchAll($sql, [
-            ':client_id' => $clientId,
-            ':date' => $date,
-        ]);
-
-        $out = [];
-
-        foreach ($meds as $med) {
-            $posologie = $this->fetchColumn(
-                "
-                SELECT posologie
-                FROM posologies
-                WHERE item = :item
-                  AND client_id = :client_id
-                  AND date = :date
-                LIMIT 1
-                ",
-                [
-                    ':item' => $med['description'],
-                    ':client_id' => $clientId,
-                    ':date' => $date,
-                ]
-            );
-
-            $out[] = [
-                'item' => $med['description'],
-                'posologie' => $posologie ?: '',
-            ];
-        }
-
-        return $out;
+        return [$placeholders, $params];
     }
 
     private function buildAgeGroups(?string $birthDate): array
     {
         $groups = [
             '0_11_months' => '',
-            '1_4_years' => '',
-            '5_9_years' => '',
+            '1_4_years'   => '',
+            '5_9_years'   => '',
             '10_14_years' => '',
             '15_19_years' => '',
             '20_24_years' => '',
@@ -422,7 +56,7 @@ final class OpdReportModel
             '30_34_years' => '',
             '35_49_years' => '',
             '50_70_years' => '',
-            '70_plus' => '',
+            '70_plus'     => '',
         ];
 
         if (empty($birthDate) || strtotime($birthDate) === false) {
@@ -449,5 +83,404 @@ final class OpdReportModel
         elseif ($years >= 70) $groups['70_plus'] = $years;
 
         return $groups;
+    }
+
+    private function visitKey(int|string $clientId, string $date): string
+    {
+        return $clientId . '|' . $date;
+    }
+
+    private function mapIndicatorFromVisit(array $visitIndicators, array $map): string
+    {
+        foreach ($map as $indicatorId => $label) {
+            if (isset($visitIndicators[$indicatorId])) {
+                return $label;
+            }
+        }
+
+        return '';
+    }
+
+    public function getOpdReport(string $dateFrom, string $dateTo): array
+    {
+        $visitsSql = "
+            SELECT 
+                e.client_id,
+                e.date,
+                MAX(e.mensuel) AS mensuel,
+                MAX(e.journalier) AS journalier
+            FROM evaluations_old e
+            INNER JOIN (
+                SELECT client_id, date
+                FROM orders
+                WHERE service = 1
+                  AND date BETWEEN :date_from AND :date_to
+                GROUP BY client_id, date
+            ) o ON o.client_id = e.client_id AND o.date = e.date
+            GROUP BY e.client_id, e.date
+            ORDER BY e.date ASC, e.client_id ASC
+        ";
+
+        $visits = $this->fetchAll($visitsSql, [
+            ':date_from' => $dateFrom,
+            ':date_to'   => $dateTo,
+        ]);
+
+        if (!$visits) {
+            return [];
+        }
+
+        $clientIds = array_values(array_unique(array_map(
+            static fn($v) => (int) $v['client_id'],
+            $visits
+        )));
+
+        [$clientPlaceholders, $clientParams] = $this->makeInPlaceholders($clientIds, 'cid');
+
+        // Patients
+        $patients = [];
+        if ($clientPlaceholders) {
+            $patientRows = $this->fetchAll(
+                "SELECT *
+                 FROM patients
+                 WHERE patient_id IN (" . implode(',', $clientPlaceholders) . ")",
+                $clientParams
+            );
+
+            foreach ($patientRows as $row) {
+                $patients[(int) $row['patient_id']] = $row;
+            }
+        }
+
+        // Locations
+        $villageIds = [];
+        foreach ($patients as $patient) {
+            if (!empty($patient['village'])) {
+                $villageIds[] = (int) $patient['village'];
+            }
+        }
+
+        $locations = [];
+        if ($villageIds) {
+            [$villagePlaceholders, $villageParams] = $this->makeInPlaceholders($villageIds, 'vid');
+
+            $locationRows = $this->fetchAll(
+                "
+                SELECT 
+                    v.village_id,
+                    d.district AS district_name,
+                    s.sector   AS sector_name,
+                    c.cell     AS cell_name,
+                    v.village  AS village_name
+                FROM villages v
+                JOIN cells_client c ON v.cell_id = c.cell_id
+                JOIN sectors_client s ON c.sector_id = s.sector_id
+                JOIN districts_client d ON s.district_id = d.district_id
+                WHERE v.village_id IN (" . implode(',', $villagePlaceholders) . ")
+                ",
+                $villageParams
+            );
+
+            foreach ($locationRows as $row) {
+                $locations[(int) $row['village_id']] = $row;
+            }
+        }
+
+        // Indicators for all relevant visits in date range
+        $indicatorMap = [];
+        if ($clientPlaceholders) {
+            $indicatorRows = $this->fetchAll(
+                "
+                SELECT client_id, date, indicator_id, value
+                FROM evaluations_old
+                WHERE client_id IN (" . implode(',', $clientPlaceholders) . ")
+                  AND date BETWEEN :date_from AND :date_to
+                ",
+                $clientParams + [
+                    ':date_from' => $dateFrom,
+                    ':date_to'   => $dateTo,
+                ]
+            );
+
+            foreach ($indicatorRows as $row) {
+                $key = $this->visitKey((int) $row['client_id'], $row['date']);
+                $indicatorId = (int) $row['indicator_id'];
+
+                if (!isset($indicatorMap[$key])) {
+                    $indicatorMap[$key] = [];
+                }
+
+                $indicatorMap[$key][$indicatorId] = $row['value'];
+            }
+        }
+
+        // Plaintes
+        $plaintesMap = [];
+        if ($clientPlaceholders) {
+            $plainteRows = $this->fetchAll(
+                "
+                SELECT v.patient_id, v.date, p.plainte
+                FROM vital_sign v
+                INNER JOIN plaintes p ON v.value = p.id
+                WHERE v.vital_id = 9
+                  AND v.patient_id IN (" . implode(',', $clientPlaceholders) . ")
+                  AND v.date BETWEEN :date_from AND :date_to
+                ",
+                $clientParams + [
+                    ':date_from' => $dateFrom,
+                    ':date_to'   => $dateTo,
+                ]
+            );
+
+            foreach ($plainteRows as $row) {
+                $key = $this->visitKey((int) $row['patient_id'], $row['date']);
+                $plaintesMap[$key][] = $row['plainte'];
+            }
+        }
+
+        // Lab exams
+        $labExamsMap = [];
+        if ($clientPlaceholders) {
+            $labExamRows = $this->fetchAll(
+                "
+                SELECT o.client_id, o.date, a.act, a.act_id
+                FROM orders o
+                INNER JOIN acts a ON o.item = a.act_id
+                WHERE o.type = 'laboratoire'
+                  AND o.client_id IN (" . implode(',', $clientPlaceholders) . ")
+                  AND o.date BETWEEN :date_from AND :date_to
+                ORDER BY o.client_id, o.date, a.act
+                ",
+                $clientParams + [
+                    ':date_from' => $dateFrom,
+                    ':date_to'   => $dateTo,
+                ]
+            );
+
+            foreach ($labExamRows as $row) {
+                $key = $this->visitKey((int) $row['client_id'], $row['date']);
+                $labExamsMap[$key][] = [
+                    'act' => $row['act'],
+                    'act_id' => $row['act_id'],
+                ];
+            }
+        }
+
+        // Lab results
+        $labResultsMap = [];
+        if ($clientPlaceholders) {
+            $labResultRows = $this->fetchAll(
+                "
+                SELECT lr.client_id, lr.date, lr.exam_id, lr.pos_neg_result, lr.comment, a.act
+                FROM lab_results lr
+                INNER JOIN acts a ON a.act_id = lr.exam_id
+                WHERE lr.client_id IN (" . implode(',', $clientPlaceholders) . ")
+                  AND lr.date BETWEEN :date_from AND :date_to
+                ORDER BY lr.client_id, lr.date, lr.exam_id
+                ",
+                $clientParams + [
+                    ':date_from' => $dateFrom,
+                    ':date_to'   => $dateTo,
+                ]
+            );
+
+            foreach ($labResultRows as $row) {
+                $result = $row['pos_neg_result'];
+
+                if ($result === '3') {
+                    $label = 'Negatif';
+                } elseif ($result === '1') {
+                    $label = 'Positif';
+                } elseif ($result === '2') {
+                    $label = $row['comment'] ?? '';
+                } else {
+                    $label = $result;
+                }
+
+                $key = $this->visitKey((int) $row['client_id'], $row['date']);
+                $labResultsMap[$key][] = [
+                    'exam_id' => $row['exam_id'],
+                    'exam'    => $row['act'],
+                    'result'  => $label,
+                    'comment' => $row['comment'] ?? '',
+                ];
+            }
+        }
+
+        // Primary diagnosis
+        $primaryDiagnosisMap = [];
+        if ($clientPlaceholders) {
+            $primaryRows = $this->fetchAll(
+                "
+                SELECT dc.client_id, dc.date, d.diagnostic
+                FROM diag_client dc
+                INNER JOIN diagnostic d ON dc.diag_id = d.id
+                WHERE dc.client_id IN (" . implode(',', $clientPlaceholders) . ")
+                  AND dc.date BETWEEN :date_from AND :date_to
+                ORDER BY dc.client_id, dc.date, d.diagnostic
+                ",
+                $clientParams + [
+                    ':date_from' => $dateFrom,
+                    ':date_to'   => $dateTo,
+                ]
+            );
+
+            foreach ($primaryRows as $row) {
+                $key = $this->visitKey((int) $row['client_id'], $row['date']);
+                $primaryDiagnosisMap[$key][] = $row['diagnostic'];
+            }
+        }
+
+        // Secondary diagnosis
+        $secondaryDiagnosisMap = [];
+        if ($clientPlaceholders) {
+            $secondaryRows = $this->fetchAll(
+                "
+                SELECT dc.client_id, dc.date, d.diagnostic
+                FROM diag_client dc
+                INNER JOIN diagnostic d ON dc.diag_id_sec = d.id
+                WHERE dc.client_id IN (" . implode(',', $clientPlaceholders) . ")
+                  AND dc.date BETWEEN :date_from AND :date_to
+                ORDER BY dc.client_id, dc.date, d.diagnostic
+                ",
+                $clientParams + [
+                    ':date_from' => $dateFrom,
+                    ':date_to'   => $dateTo,
+                ]
+            );
+
+            foreach ($secondaryRows as $row) {
+                $key = $this->visitKey((int) $row['client_id'], $row['date']);
+                $secondaryDiagnosisMap[$key][] = $row['diagnostic'];
+            }
+        }
+
+        // Treatments + posologies in batch
+        $treatmentsMap = [];
+        if ($clientPlaceholders) {
+            $treatmentRows = $this->fetchAll(
+                "
+                SELECT o.client_id, o.date, p.description
+                FROM orders o
+                INNER JOIN products p ON o.item = p.prod_id
+                WHERE o.type = 'med'
+                  AND o.client_id IN (" . implode(',', $clientPlaceholders) . ")
+                  AND o.date BETWEEN :date_from AND :date_to
+                ORDER BY o.client_id, o.date, p.description
+                ",
+                $clientParams + [
+                    ':date_from' => $dateFrom,
+                    ':date_to'   => $dateTo,
+                ]
+            );
+
+            $posologyRows = $this->fetchAll(
+                "
+                SELECT client_id, date, item, posologie
+                FROM posologies
+                WHERE client_id IN (" . implode(',', $clientPlaceholders) . ")
+                  AND date BETWEEN :date_from AND :date_to
+                ",
+                $clientParams + [
+                    ':date_from' => $dateFrom,
+                    ':date_to'   => $dateTo,
+                ]
+            );
+
+            $posologyMap = [];
+            foreach ($posologyRows as $row) {
+                $posologyMap[$this->visitKey((int) $row['client_id'], $row['date']) . '|' . $row['item']] = $row['posologie'];
+            }
+
+            foreach ($treatmentRows as $row) {
+                $visitKey = $this->visitKey((int) $row['client_id'], $row['date']);
+                $item = $row['description'];
+
+                $treatmentsMap[$visitKey][] = [
+                    'item' => $item,
+                    'posologie' => $posologyMap[$visitKey . '|' . $item] ?? '',
+                ];
+            }
+        }
+
+        $rows = [];
+        $monthlyCounters = [];
+        $dailyCounters = [];
+
+        foreach ($visits as $visit) {
+            $clientId = (int) $visit['client_id'];
+            $date = $visit['date'];
+
+            $patient = $patients[$clientId] ?? null;
+            if (!$patient) {
+                continue;
+            }
+
+            $location = $locations[(int) ($patient['village'] ?? 0)] ?? null;
+
+            $district = $location['district_name'] ?? 'Unknown';
+            $sector   = $location['sector_name'] ?? 'Unknown';
+            $cellule  = $location['cell_name'] ?? 'Unknown';
+            $village  = $location['village_name'] ?? 'Unknown';
+
+            $monthKey = date('Y-m', strtotime($date));
+            if (!isset($monthlyCounters[$monthKey])) {
+                $monthlyCounters[$monthKey] = 0;
+            }
+            $monthlyCounters[$monthKey]++;
+
+            if (!isset($dailyCounters[$date])) {
+                $dailyCounters[$date] = 0;
+            }
+            $dailyCounters[$date]++;
+
+            $ageInfo = $this->buildAgeGroups($patient['age'] ?? null);
+            $visitKey = $this->visitKey($clientId, $date);
+            $visitIndicators = $indicatorMap[$visitKey] ?? [];
+
+            $rows[] = [
+                'no' => count($rows) + 1,
+                'month_serial' => $monthlyCounters[$monthKey],
+                'day_serial' => $dailyCounters[$date],
+                'date' => $date,
+                'client_id' => $clientId,
+                'mensuel' => $visit['mensuel'],
+                'journalier' => $visit['journalier'],
+                'patient_name' => $patient['beneficiary'] ?? '',
+                'services' => '1',
+                'family_head' => $patient['chef'] ?? '',
+                'sex' => $patient['sex'] ?? '',
+                'insurance' => $patient['insurance'] ?? '',
+                'insurance_code' => $patient['insurance_code'] ?? '',
+                'department_aff' => $patient['department_aff'] ?? '',
+                'district' => $district,
+                'sector' => $sector,
+                'cellule' => $cellule,
+                'village' => $village,
+                'chw_referred' => isset($visitIndicators[1]) ? 'Yes' : 'No',
+                'nc_ac' => $this->mapIndicatorFromVisit($visitIndicators, [2 => 'NC', 3 => 'AC']),
+                'registration_status' => $this->mapIndicatorFromVisit($visitIndicators, [4 => '1', 5 => '2', 6 => '3']),
+                'weight' => isset($visitIndicators[7]) ? (string) $visitIndicators[7] : null,
+                'height' => isset($visitIndicators[8]) ? (string) $visitIndicators[8] : null,
+                'temperature' => isset($visitIndicators[37]) ? (string) $visitIndicators[37] : null,
+                'plaintes' => $plaintesMap[$visitKey] ?? [],
+                'tb' => $this->mapIndicatorFromVisit($visitIndicators, [26 => 'Y', 27 => 'N']),
+                'vih' => $this->mapIndicatorFromVisit($visitIndicators, [28 => 'P', 29 => 'N', 30 => 'PF']),
+                'sti' => $this->mapIndicatorFromVisit($visitIndicators, [13 => 'P', 14 => 'N', 15 => 'PF', 16 => 'PA']),
+                'nutrition' => $this->mapIndicatorFromVisit($visitIndicators, [17 => 'P', 18 => 'N', 19 => 'PF', 20 => 'PA']),
+                'ncd' => $this->mapIndicatorFromVisit($visitIndicators, [31 => 'P', 32 => 'N', 33 => 'PF', 34 => 'PA']),
+                'fever_48h' => $this->mapIndicatorFromVisit($visitIndicators, [35 => 'O', 36 => 'N']),
+                'pregnancy_status' => $this->mapIndicatorFromVisit($visitIndicators, [10 => '1', 11 => '2', 12 => '3']),
+                'outcome' => $this->mapIndicatorFromVisit($visitIndicators, [21 => 'A', 22 => 'H', 23 => 'R', 24 => 'C', 25 => 'D']),
+                'age_groups' => $ageInfo,
+                'lab_exams' => $labExamsMap[$visitKey] ?? [],
+                'lab_results' => $labResultsMap[$visitKey] ?? [],
+                'primary_diagnosis' => $primaryDiagnosisMap[$visitKey] ?? [],
+                'secondary_diagnosis' => $secondaryDiagnosisMap[$visitKey] ?? [],
+                'treatments' => $treatmentsMap[$visitKey] ?? [],
+            ];
+        }
+
+        return $rows;
     }
 }
