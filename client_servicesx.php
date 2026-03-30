@@ -1,212 +1,190 @@
 <?php
 session_start();
 ini_set('memory_limit', '500M');
-
-// === GET VALUES ===
-$service = $_GET['service'] ?? null;
-$p1 = $_GET['p1'] ?? date('Y-m-d');
-$p2 = $_GET['p2'] ?? date('Y-m-d');
-
-$data = [];
-$error = "";
-
-// PAGINATION SETTINGS
-$limit = 20;
-$page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
-$page = max($page, 1);
-$start = ($page - 1) * $limit;
-
-// HELPER FUNCTION TO SAFELY GET ARRAY VALUES
-function safeValueKey($row, $key) {
-    return isset($row[$key]) ? (is_array($row[$key]) ? implode(', ', $row[$key]) : $row[$key]) : '';
-}
-
-// === CALL API ONLY IF SERVICE SELECTED ===
-if ($service) {
-    $url = "http://localhost/hie/medisoft/app/api/reports/client_servicesx_api.php";
-    $query = http_build_query([
-        'service' => $service,
-        'p1' => $p1,
-        'p2' => $p2
-    ]);
-    $fullUrl = $url . "?" . $query;
-
-    $ch = curl_init();
-    curl_setopt($ch, CURLOPT_URL, $fullUrl);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-
-    $response = curl_exec($ch);
-
-    if (curl_errno($ch)) {
-        $error = curl_error($ch);
-    } else {
-        $result = json_decode($response, true);
-        if (!$result) {
-            $error = "Invalid JSON or empty response from API";
-        } elseif (isset($result['status']) && $result['status'] === false) {
-            $error = $result['message'];
-        } elseif (isset($result['data'])) {
-            $data = $result['data'];
-        } else {
-            $data = $result;
-        }
-    }
-    curl_close($ch);
-
-    // --- FLATTEN NESTED DATA TO A SINGLE ARRAY ---
-    $flatData = [];
-    foreach($data as $client) {
-        if(is_array($client) && isset($client[0]) && is_array($client[0])) {
-            foreach($client as $entry) {
-                $flatData[] = $entry;
-            }
-        } else {
-            $flatData[] = $client;
-        }
-    }
-} else {
-    $flatData = [];
-}
-
-// PAGINATE DATA
-$total = count($flatData);
-$paginatedData = array_slice($flatData, $start, $limit);
-$totalPages = ceil($total / $limit);
-
-// === TABLE COLUMNS ===
-$columns = [
-    'client_id' => 'CLIENT ID',
-    'beneficiary' => 'BENEFICIARY',
-    'district' => 'DISTRICT',
-    'sector' => 'SECTOR',
-    'cell' => 'CELL',
-    'village' => 'VILLAGE',
-    'sex' => 'SEX',
-    'dob' => 'D.O.B',
-    'age' => 'AGE',
-    'zone' => 'Z/HZ/HD',
-    'outcome' => "Résultats<br>outcome<br>[A,H,R,C,D]",
-    'insurance' => 'INSURANCE',
-    'date' => 'DATE',
-    'service' => 'SERVICE',
-    'temperature' => 'TEMPERATURE',
-    'complaints' => 'COMPLAINTS',
-    'diagnostics' => 'DIAGNOSTICS',
-    'medicines' => 'MEDICINES',
-    'exams' => 'EXAMS',
-    'acts' => 'ACTS',
-    'fever_history' => "HISTORY<br>OF<br>FEVER",
-    'case_type' => 'New/Old Case',
-    'consultant' => 'CONSULTANT',
-    'records' => 'RECORDS'
-];
+ini_set('max_execution_time', 0);
 ?>
+
 <!DOCTYPE html>
 <html>
 <head>
     <title>Client Services Report</title>
+
+    <!-- Bootstrap -->
     <link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- DataTable -->
+    <link href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" rel="stylesheet">
+
     <style>
-        tr.clickable-row:hover { cursor: pointer; background-color: #f0f0f0; }
+        body { padding: 15px; }
+        table { font-size: 13px; }
+        th { white-space: nowrap; }
     </style>
 </head>
-<body class="p-3">
 
-<!-- === FORM === -->
-<form method="GET" target="_blank">
+<body>
+
+<!-- ================= FORM ================= -->
+<form id="reportForm" method="GET" target="_blank">
     <table class="table table-bordered">
         <tr>
             <td>
                 <select class="form-control" name="service" required>
                     <option value="">Select Service...</option>
-                    <?php
-                    $services = [
-                        1 => 'OPD ADULTS',2=>'CPN',3=>'OPTHALMOLOGY',4=>'PF',5=>'MATERNITY',
-                        6=>'ARV',8=>'SURGERY',9=>'DENTISTRY',10=>'NCDs',11=>'MENTAL HEALTH',
-                        12=>'BABYL',13=>'EMERGENCY',14=>'ECHOGRAPHY',15=>'PHYSIOTHERAPY'
-                    ];
-                    foreach($services as $key=>$val){
-                        $sel = ($service == $key) ? "selected" : "";
-                        echo "<option value='$key' $sel>$val</option>";
-                    }
-                    ?>
+                    <option value="1">OPD ADULTS</option>
+                    <option value="2">CPN</option>
+                    <option value="3">OPTHALMOLOGY</option>
+                    <option value="4">PF</option>
+                    <option value="5">MATERNITY</option>
+                    <option value="6">ARV</option>
+                    <option value="8">SURGERY</option>
+                    <option value="9">DENTISTRY</option>
+                    <option value="10">NCDs</option>
+                    <option value="11">MENTAL HEALTH</option>
+                    <option value="12">BABYL</option>
+                    <option value="13">EMERGENCY</option>
+                    <option value="14">ECHOGRAPHY</option>
+                    <option value="15">PHYSIOTHERAPY</option>
                 </select>
             </td>
 
+          
             <td>From</td>
             <td><input type="date" name="p1" class="form-control" value="<?= $p1 ?>" required></td>
 
             <td>To</td>
             <td><input type="date" name="p2" class="form-control" value="<?= $p2 ?>" required></td>
 
-            <td><button class="btn btn-success">Load Report</button></td>
+            <td>
+                <button type="submit" class="btn btn-success">Load</button>
+                <button type="button" onclick="exportExcel()" class="btn btn-primary">Export Excel</button>
+            </td>
         </tr>
     </table>
 </form>
 
-<?php if ($error): ?>
-    <div class="alert alert-danger"><?= $error ?></div>
-<?php endif; ?>
-
-<!-- === TABLE === -->
-<div style="overflow-x:auto; max-height:500px;">
-<table class="table table-bordered table-striped table-hover">
-<thead class="table-dark sticky-top">
-<tr>
-    <th>No</th>
-    <?php foreach($columns as $header): ?>
-        <th><?= $header ?></th>
-    <?php endforeach; ?>
-</tr>
-</thead>
-<tbody>
-<?php
-if(!empty($paginatedData)){
-    $i = $start + 1;
-    foreach($paginatedData as $row){
-        $clientId = safeValueKey($row,'client_id');
-        echo "<tr class='clickable-row' data-href='details.php?client_id={$clientId}'>";
-        echo "<td>{$i}</td>";
-        foreach(array_keys($columns) as $col){
-            echo "<td>".safeValueKey($row, $col)."</td>";
-        }
-        echo "</tr>";
-        $i++;
-    }
-} elseif($service){
-    echo "<tr><td colspan='".(count($columns)+1)."' class='text-center'>No data found</td></tr>";
-}
-?>
-</tbody>
+<!-- ================= TABLE ================= -->
+<div style="overflow:auto;">
+<table id="reportTable" class="table table-bordered table-striped">
+    <thead class="table-dark">
+         </tr>
+        <tr bgcolor="#0f0e0e">
+          <th>No</th>
+          <th>&nbsp;CLIENT ID</th>
+          <th>&nbsp;BENEFICIARY</th>
+          <th>&nbsp;DISTRICT</th>
+          <th>&nbsp;SECTOR</th>
+          <th>&nbsp;CELL</th>
+          <th>&nbsp;VILLAGE</th>
+          <th>&nbsp;SEX</th>
+          <th>&nbsp;D.O.B</th>
+          <th>&nbsp;AGE</th>
+          <th>&nbsp;Z/HZ/HD</th>
+          <th>&nbsp;Résultats <br> outcome <br> [A,H,R,C,D]</th>
+          <th>&nbsp;INSURANCE</th>
+          <th>&nbsp;DATE</th>
+          <th>&nbsp;SERVICE</th>
+          <th>&nbsp;TEMPERATURE</th>
+          <th>&nbsp;COMPLAINTS</th>
+          <th style="text-align:center;">&nbsp;DIAGNOSTICS</th>
+          <th>&nbsp;MEDICINES</th>
+          <th>&nbsp;EXAMS</th>
+          <th>&nbsp;ACTS</th>
+          <th>&nbsp;HISTORY <br> OF <br> FEVER</th>
+          <th>&nbsp;New/Old Case</th>
+          <th>&nbsp;CONSULTANT</th>
+          <th>&nbsp;RECORDS</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
 </table>
 </div>
 
-<!-- === PAGINATION === -->
-<?php if($totalPages > 1): ?>
-<nav class="mt-3">
-<ul class="pagination">
-<?php for($i=1; $i<=$totalPages; $i++): ?>
-    <li class="page-item <?= ($i==$page)?'active':'' ?>">
-        <a class="page-link"
-           href="?service=<?= $service ?>&p1=<?= $p1 ?>&p2=<?= $p2 ?>&page=<?= $i ?>">
-           <?= $i ?>
-        </a>
-    </li>
-<?php endfor; ?>
-</ul>
-</nav>
-<?php endif; ?>
+<!-- ================= JS ================= -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
 
-<!-- Clickable row JS -->
 <script>
-document.addEventListener("DOMContentLoaded", function(){
-    const rows = document.querySelectorAll(".clickable-row");
-    rows.forEach(row => {
-        row.addEventListener("click", () => {
-            window.location = row.dataset.href;
+let table;
+
+document.getElementById("reportForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    const formData = new FormData(this);
+
+    fetch("http://localhost/hie/medisoft/app/api/reports/client_servicesx_api.php?" + new URLSearchParams(formData))
+    .then(res => res.json())
+    .then(res => {
+
+        let data = res.data || res;
+
+        if(table){
+            table.destroy();
+        }
+
+        let tbody = document.querySelector("#reportTable tbody");
+        tbody.innerHTML = "";
+
+        data.forEach((row, index) => {
+    let tr = `<tr>
+        <td>${index + 1}</td>
+        <td>${row.client_id ?? ''}</td>
+        <td>${row.beneficiary ?? ''}</td>
+        <td>${row.district ?? ''}</td>
+        <td>${row.sector_name ?? ''}</td>
+        <td>${row.cell_name ?? ''}</td>
+        <td>${row.village_name ?? ''}</td>
+        <td>${row.sex ?? ''}</td>
+        <td>${row.dob ?? ''}</td>
+        <td>${row.age ?? ''}</td>
+        <td>${row.department_aff ?? ''}</td>
+        <td>${(row.outcome || []).join('<br>')}</td>
+        <td>${row.insurance ?? ''}</td>
+        <td>${row.date ?? ''}</td>
+        <td>${row.service_name ?? ''}</td>
+        <td>${(row.temperature || []).join('<br>')}</td>
+        <td>${(row.complaints || []).join('<br>')}</td>
+        <td>${(row.diagnostics || []).join('<br>')}</td>
+        <td>${(row.medicines || []).join('<br>')}</td>
+        <td>${(row.exams || []).join('<br>')}</td>
+        <td>${(row.acts || []).join('<br>')}</td>
+        <td>${(row.history_fever || []).join('<br>')}</td>
+        <td>${row.new_old_case ?? ''}</td>
+        <td>${(row.consultants || []).join('<br>')}</td>
+        <td><a href="histor.php?client=${row.client_id}" target="_blank">
+            <span class="badge badge-success" style="height:15px;padding-top:1px;">RECORDS</span>
+        </a></td>
+    </tr>`;
+    tbody.innerHTML += tr;
+});
+
+        // DataTable (NO pagination)
+        table = $('#reportTable').DataTable({
+            paging: false,
+            searching: true,
+            ordering: true,
+            info: true
         });
+
+    })
+    .catch(err => {
+        alert("Error loading data");
+        console.error(err);
     });
 });
+
+
+/* ================= EXPORT EXCEL ================= */
+function exportExcel() {
+    let table = document.getElementById("reportTable");
+    let html = table.outerHTML;
+
+    let url = 'data:application/vnd.ms-excel,' + encodeURIComponent(html);
+    let a = document.createElement('a');
+    a.href = url;
+    a.download = 'client_services_report.xls';
+    a.click();
+}
 </script>
 
 </body>
