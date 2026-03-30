@@ -191,7 +191,7 @@
       const reportUrls = {
         'nurse': 'report_consx.php',
         'clients_opd_service': 'client_servicesx.php',
-        'clients_service': 'client_services_pcmi.php',
+        'clients_service': 'app/views/reports/clientpcmi_report_frontend.php',
         'pcme_opd': 'global_reports.php',
         'hmis': 'hmis/hmis_period.php',
         'hospital': 'hospitalisation_report.php',
