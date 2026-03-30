@@ -1,22 +1,26 @@
 <?php
 require_once __DIR__ . '/../../models/reports/clientservicesxModel.php';
 
-class ClientServicesxController
-{
+class ClientServicesxController {
+
     private $model;
 
-    public function __construct($db)
-    {
+    public function __construct($db) {
         $this->model = new ClientServicesxModel($db);
     }
 
-    public function getReport($service, $p1, $p2, $limit = 1000, $offset = 0)
-    {
-        $data = $this->model->getFullReport($service, $p1, $p2, $limit, $offset);
+    public function getData($service, $p1, $p2) {
 
         return [
             "status" => true,
-            "data" => $data
+            "data" => $this->model->getReport($service, $p1, $p2),
+            "stats" => [
+                "M" => $this->model->countSex($service,$p1,$p2,1),
+                "F" => $this->model->countSex($service,$p1,$p2,2),
+                "Z" => $this->model->countZone($service,$p1,$p2,'Z'),
+                "HZ" => $this->model->countZone($service,$p1,$p2,'HZ'),
+                "HD" => $this->model->countZone($service,$p1,$p2,'HD'),
+            ]
         ];
     }
 }
