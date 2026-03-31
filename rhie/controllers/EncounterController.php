@@ -67,13 +67,12 @@ class EncounterController
         ]);
         $this->model->markVisitAsUploaded($client_id);
       }
-
     }
 
     echo "✔️ Inserted encounter for Patient ID {$orders['client_id']}" . PHP_EOL;
   }
 
-  public function generateEncountersFromOrders($startDate, $type ,$type_display)
+  public function generateEncountersFromOrders($startDate, $type, $type_display)
   {
     $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid
             FROM orders o
@@ -240,14 +239,14 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markDiagAsUploaded($client_id,$date);
+        $this->model->markDiagAsUploaded($client_id, $date);
       }
 
       echo "✔️ Inserted encounter for Diagnostic ID {$diag['source_id']}" . PHP_EOL;
     }
   }
 
-  public function generateComplaintEncounters($startDate = '2026-01-10')
+  public function generateComplaintEncounters($startDate = '2026-03-01')
   {
     $sql = "SELECT upid, patient_id, vital_sign_id AS source_id, date AS source_date
     FROM (
@@ -294,7 +293,7 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markComplaintAsUploaded($client_id,$date);
+        $this->model->markComplaintAsUploaded($client_id, $date);
       }
 
       echo "✔️ Inserted encounter for Complainte ID {$plainte['source_id']}" . PHP_EOL;
@@ -351,7 +350,7 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markVitalSignAsUploaded($client_id,$date);
+        $this->model->markVitalSignAsUploaded($client_id, $date);
       }
 
       echo "✔️ Inserted encounter for Vital Sign ID {$vital_sign['source_id']}" . PHP_EOL;
@@ -408,7 +407,7 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markVitalNCDsAsUploaded($client_id,$date);
+        $this->model->markVitalNCDsAsUploaded($client_id, $date);
       }
 
       echo "✔️ Inserted encounter for Vital Sign NCDs ID {$vital_sign['source_id']}" . PHP_EOL;
@@ -465,7 +464,7 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markPlainteNCDsAsUploaded($client_id,$date);
+        $this->model->markPlainteNCDsAsUploaded($client_id, $date);
       }
 
       echo "✔️ Inserted encounter for Plaintes NCDs ID {$vital_sign['source_id']}" . PHP_EOL;
@@ -522,7 +521,7 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markDiagnosticNCDsAsUploaded($client_id,$date);
+        $this->model->markDiagnosticNCDsAsUploaded($client_id, $date);
       }
 
       echo "✔️ Inserted encounter for Diagnostic NCDs ID {$vital_sign['source_id']}" . PHP_EOL;
