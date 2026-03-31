@@ -54,6 +54,12 @@
     tr:hover {
       border: 1px thin #BDF;
     }
+
+    /* Make table scrollable */
+    .table-container {
+      max-height: 600px;
+      overflow-y: auto;
+    }
   </style>
 </head>
 
@@ -92,12 +98,12 @@
 
   <hr />
 
-  <div class="p-2" style="overflow-y: scroll;">
+  <div class="table-container p-2">
     <table width="99%" border="1" id="serviceTable" class="display" cellspacing="0" cellpadding="0">
       <thead>
         <tr bgcolor="#AAD5FF">
           <th colspan="25">
-            <center>From <i><u id="fromDate"></u></i>&nbsp; Au &nbsp;<i><u id="toDate"></u></i></center>
+            <center>From <i><u id="fromDate"></u></i>&nbsp; To &nbsp;<i><u id="toDate"></u></i></center>
           </th>
         </tr>
         <tr bgcolor="#CCCCCC">
@@ -132,13 +138,13 @@
       <tfoot>
         <tr bgcolor="#CCCCCC">
           <th colspan="7">&nbsp;</th>
-          <th colspan="0">
+          <th>
             M: <span id="maleCount">0</span> <br>
             F: <span id="femaleCount">0</span> <br>
             n-S: <span id="nsexCount">0</span>
           </th>
           <th colspan="2">&nbsp;</th>
-          <th colspan="">
+          <th>
             Z: <span id="zCount">0</span> <br>
             HZ: <span id="hzCount">0</span> <br>
             HD: <span id="hdCount">0</span> <br>
@@ -159,12 +165,13 @@
       $('input[name="p2"]').val(today);
 
       const table = $('#serviceTable').DataTable({
-        "ordering": false,
-        "pageLength": 25
+        ordering: false,
+        pageLength: 25
       });
 
       $('#reportForm').on('submit', function (e) {
         e.preventDefault();
+
         const p1 = $('input[name="p1"]').val();
         const p2 = $('input[name="p2"]').val();
         const service = $('select[name="service"]').val();
@@ -177,63 +184,89 @@
         $('#fromDate').text(p1);
         $('#toDate').text(p2);
 
-        // Fetch data from API
-        $.getJSON(`app/api/reports/client_servicesx_api.php?p1=${p1}&p2=${p2}&service=${service}`, function (response) {
-          table.clear();
+        const API_URL = "./app/api/reports/client_servicesx_api.php";
 
-          let maleCount = 0, femaleCount = 0, nsexCount = 0;
-          let zCount = 0, hzCount = 0, hdCount = 0, ozCount = 0;
+        $.post(API_URL, { p1, p2, service })
+          .done(function (response) {
+            let data;
+            try {
+              data = typeof response === "string" ? JSON.parse(response) : response;
+              if (!data.data) {
+                console.error("API response has no data field:", data);
+                alert("API returned no data.");
+                return;
+              }
+            } catch (err) {
+              console.error("Error parsing API response:", err, response);
+              alert("Failed to parse API response. Check console.");
+              return;
+            }
 
-          response.data.forEach((item, index) => {
-            table.row.add([
-              index + 1,
-              item.client_id,
-              item.beneficiary,
-              item.district,
-              item.sector,
-              item.cell,
-              item.village,
-              item.sex,
-              item.dob,
-              item.dob, // AGE
-              item.zone,
-              item.outcome.join(', '),
-              item.insurance,
-              item.date,
-              item.service,
-              item.temperature.join(', '),
-              item.complaints.join(', '),
-              item.diagnostics.join(', '),
-              JSON.stringify(item.medicines),
-              item.exams.join(', '),
-              JSON.stringify(item.acts),
-              item.fever.join(', '),
-              item.case.join(', '),
-              item.consultant.join(', '),
-              `<a href="${item.records}" target="_blank">View</a>`
-            ]);
+            table.clear();
 
-            // Update counters
-            if (item.sex === 'M') maleCount++; 
-            else if (item.sex === 'F') femaleCount++;
-            else nsexCount++;
+            // Initialize counters
+            let maleCount = 0, femaleCount = 0, nsexCount = 0;
+            let zCount = 0, hzCount = 0, hdCount = 0, ozCount = 0;
 
-            if (item.zone === 'Z') zCount++;
-            else if (item.zone === 'HZ') hzCount++;
-            else if (item.zone === 'HD') hdCount++;
-            else ozCount++;
+            data.data.forEach((item, index) => {
+              const sex = item.sex || 'n-S';
+              const zone = item.zone || 'n-Z';
+              const dob = item.dob || '';
+              const age = dob ? new Date().getFullYear() - new Date(dob).getFullYear() : '';
+
+              table.row.add([
+                index + 1,
+                item.client_id || '',
+                item.beneficiary || '',
+                item.district || '',
+                item.sector || '',
+                item.cell || '',
+                item.village || '',
+                sex,
+                dob,
+                age,
+                zone,
+                Array.isArray(item.outcome) ? item.outcome.join(', ') : item.outcome || '',
+                item.insurance || '',
+                item.date || '',
+                item.service || '',
+                Array.isArray(item.temperature) ? item.temperature.join(', ') : item.temperature || '',
+                Array.isArray(item.complaints) ? item.complaints.join(', ') : item.complaints || '',
+                Array.isArray(item.diagnostics) ? item.diagnostics.join(', ') : item.diagnostics || '',
+                JSON.stringify(item.medicines || []),
+                Array.isArray(item.exams) ? item.exams.join(', ') : item.exams || '',
+                JSON.stringify(item.acts || []),
+                Array.isArray(item.fever) ? item.fever.join(', ') : item.fever || '',
+                Array.isArray(item.case) ? item.case.join(', ') : item.case || '',
+                Array.isArray(item.consultant) ? item.consultant.join(', ') : item.consultant || '',
+                item.records ? `<a href="${item.records}" target="_blank">View</a>` : ''
+              ]);
+
+              // Update counters
+              if (sex === 'M') maleCount++;
+              else if (sex === 'F') femaleCount++;
+              else nsexCount++;
+
+              if (zone === 'Z') zCount++;
+              else if (zone === 'HZ') hzCount++;
+              else if (zone === 'HD') hdCount++;
+              else ozCount++;
+            });
+
+            $('#maleCount').text(maleCount);
+            $('#femaleCount').text(femaleCount);
+            $('#nsexCount').text(nsexCount);
+            $('#zCount').text(zCount);
+            $('#hzCount').text(hzCount);
+            $('#hdCount').text(hdCount);
+            $('#ozCount').text(ozCount);
+
+            table.draw();
+          })
+          .fail(function (jqXHR, textStatus, errorThrown) {
+            console.error("API request failed:", textStatus, errorThrown);
+            alert("Failed to fetch data from API. Check console for details.");
           });
-
-          $('#maleCount').text(maleCount);
-          $('#femaleCount').text(femaleCount);
-          $('#nsexCount').text(nsexCount);
-          $('#zCount').text(zCount);
-          $('#hzCount').text(hzCount);
-          $('#hdCount').text(hdCount);
-          $('#ozCount').text(ozCount);
-
-          table.draw();
-        });
       });
     });
   </script>
