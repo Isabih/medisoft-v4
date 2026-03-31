@@ -1,191 +1,241 @@
-<?php
-session_start();
-ini_set('memory_limit', '500M');
-ini_set('max_execution_time', 0);
-?>
-
 <!DOCTYPE html>
-<html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+
 <head>
-    <title>Client Services Report</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="bootstrap/css/jquery.dataTables.min.css" rel="stylesheet">
+  <link href="dist/css/style.min.css" rel="stylesheet">
+  <link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .button {
+      border: hidden;
+      display: inline-block;
+      border-radius: 4px;
+      background-color: #096;
+      color: #FFF;
+      text-align: center;
+      font-size: 16px;
+      padding: 10px;
+      width: auto;
+      transition: all 0.5s;
+      cursor: pointer;
+      margin: 2px;
+    }
 
-    <!-- Bootstrap -->
-    <link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    .button span {
+      cursor: pointer;
+      display: inline-block;
+      position: relative;
+      transition: 0.5s;
+    }
 
-    <!-- DataTable -->
-    <link href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" rel="stylesheet">
+    .button span:after {
+      content: 'OK';
+      position: absolute;
+      opacity: 0;
+      top: 0;
+      right: -20px;
+      transition: 0.5s;
+    }
 
-    <style>
-        body { padding: 15px; }
-        table { font-size: 13px; }
-        th { white-space: nowrap; }
-    </style>
+    .button:hover span:after {
+      opacity: 1;
+      right: 0;
+    }
+
+    input,
+    select {
+      border: 1px solid #069;
+      height: 22px;
+      padding-left: 5px;
+      font-size: 16px;
+    }
+
+    tr:hover {
+      border: 1px thin #BDF;
+    }
+  </style>
 </head>
 
 <body>
-
-<!-- ================= FORM ================= -->
-<form id="reportForm" method="GET" target="_blank">
-    <table class="table table-bordered">
-        <tr>
-            <td>
-                <select class="form-control" name="service" required>
-                    <option value="">Select Service...</option>
-                    <option value="1">OPD ADULTS</option>
-                    <option value="2">CPN</option>
-                    <option value="3">OPTHALMOLOGY</option>
-                    <option value="4">PF</option>
-                    <option value="5">MATERNITY</option>
-                    <option value="6">ARV</option>
-                    <option value="8">SURGERY</option>
-                    <option value="9">DENTISTRY</option>
-                    <option value="10">NCDs</option>
-                    <option value="11">MENTAL HEALTH</option>
-                    <option value="12">BABYL</option>
-                    <option value="13">EMERGENCY</option>
-                    <option value="14">ECHOGRAPHY</option>
-                    <option value="15">PHYSIOTHERAPY</option>
-                </select>
-            </td>
-
-          
-            <td>From</td>
-            <td><input type="date" name="p1" class="form-control" value="<?= $p1 ?>" required></td>
-
-            <td>To</td>
-            <td><input type="date" name="p2" class="form-control" value="<?= $p2 ?>" required></td>
-
-            <td>
-                <button type="submit" class="btn btn-success">Load</button>
-                <button type="button" onclick="exportExcel()" class="btn btn-primary">Export Excel</button>
-            </td>
-        </tr>
+  <form id="reportForm">
+    <table bgcolor="#CCC">
+      <tr>
+        <td>
+          <select class="form-control" style="width:150px;" name="service" required>
+            <option value="">Select Service...</option>
+            <option value="1">OPD ADULTS</option>
+            <option value="2">CPN</option>
+            <option value="3">OPTHALMOLOGY</option>
+            <option value="4">PF</option>
+            <option value="5">MATERNITY</option>
+            <option value="6">ARV</option>
+            <option value="8">SURGERY</option>
+            <option value="9">DENTISTRY</option>
+            <option value="10">NCDs</option>
+            <option value="11">MENTAL HEALTH</option>
+            <option value="12">BABYL</option>
+            <option value="13">EMERGENCY</option>
+            <option value="14">ECHOGRAPHY</option>
+            <option value="15">PHYSIOTHERAPY</option>
+          </select>
+        </td>
+        <td>&nbsp;Period:&nbsp;&nbsp;From</td>
+        <td>
+          <input type="date" name="p1">&nbsp;&nbsp;To
+          <input type="date" name="p2">
+        </td>
+        <td><button type="submit" class="button"><span>OK</span></button></td>
+      </tr>
     </table>
-</form>
+  </form>
 
-<!-- ================= TABLE ================= -->
-<div style="overflow:auto;">
-<table id="reportTable" class="table table-bordered table-striped">
-    <thead class="table-dark">
-         </tr>
-        <tr bgcolor="#0f0e0e">
-          <th>No</th>
-          <th>&nbsp;CLIENT ID</th>
-          <th>&nbsp;BENEFICIARY</th>
-          <th>&nbsp;DISTRICT</th>
-          <th>&nbsp;SECTOR</th>
-          <th>&nbsp;CELL</th>
-          <th>&nbsp;VILLAGE</th>
-          <th>&nbsp;SEX</th>
-          <th>&nbsp;D.O.B</th>
-          <th>&nbsp;AGE</th>
-          <th>&nbsp;Z/HZ/HD</th>
-          <th>&nbsp;Résultats <br> outcome <br> [A,H,R,C,D]</th>
-          <th>&nbsp;INSURANCE</th>
-          <th>&nbsp;DATE</th>
-          <th>&nbsp;SERVICE</th>
-          <th>&nbsp;TEMPERATURE</th>
-          <th>&nbsp;COMPLAINTS</th>
-          <th style="text-align:center;">&nbsp;DIAGNOSTICS</th>
-          <th>&nbsp;MEDICINES</th>
-          <th>&nbsp;EXAMS</th>
-          <th>&nbsp;ACTS</th>
-          <th>&nbsp;HISTORY <br> OF <br> FEVER</th>
-          <th>&nbsp;New/Old Case</th>
-          <th>&nbsp;CONSULTANT</th>
-          <th>&nbsp;RECORDS</th>
+  <hr />
+
+  <div class="p-2" style="overflow-y: scroll;">
+    <table width="99%" border="1" id="serviceTable" class="display" cellspacing="0" cellpadding="0">
+      <thead>
+        <tr bgcolor="#AAD5FF">
+          <th colspan="25">
+            <center>From <i><u id="fromDate"></u></i>&nbsp; Au &nbsp;<i><u id="toDate"></u></i></center>
+          </th>
         </tr>
-    </thead>
-    <tbody></tbody>
-</table>
-</div>
+        <tr bgcolor="#CCCCCC">
+          <th>No</th>
+          <th>CLIENT ID</th>
+          <th>BENEFICIARY</th>
+          <th>DISTRICT</th>
+          <th>SECTOR</th>
+          <th>CELL</th>
+          <th>VILLAGE</th>
+          <th>SEX</th>
+          <th>D.O.B</th>
+          <th>AGE</th>
+          <th>Z/HZ/HD</th>
+          <th>OUTCOME</th>
+          <th>INSURANCE</th>
+          <th>DATE</th>
+          <th>SERVICE</th>
+          <th>TEMPERATURE</th>
+          <th>COMPLAINTS</th>
+          <th>DIAGNOSTICS</th>
+          <th>MEDICINES</th>
+          <th>EXAMS</th>
+          <th>ACTS</th>
+          <th>FEVER</th>
+          <th>CASE</th>
+          <th>CONSULTANT</th>
+          <th>RECORDS</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+      <tfoot>
+        <tr bgcolor="#CCCCCC">
+          <th colspan="7">&nbsp;</th>
+          <th colspan="0">
+            M: <span id="maleCount">0</span> <br>
+            F: <span id="femaleCount">0</span> <br>
+            n-S: <span id="nsexCount">0</span>
+          </th>
+          <th colspan="2">&nbsp;</th>
+          <th colspan="">
+            Z: <span id="zCount">0</span> <br>
+            HZ: <span id="hzCount">0</span> <br>
+            HD: <span id="hdCount">0</span> <br>
+            n-Z: <span id="ozCount">0</span>
+          </th>
+          <th colspan="16">&nbsp;</th>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
 
-<!-- ================= JS ================= -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script src="js/jquery-3.6.0.min.js"></script>
+  <script src="bootstrap/js/jquery.dataTables.min.js"></script>
+  <script>
+    $(document).ready(function () {
+      const today = new Date().toISOString().split('T')[0];
+      $('input[name="p1"]').val(today);
+      $('input[name="p2"]').val(today);
 
-<script>
-let table;
+      const table = $('#serviceTable').DataTable({
+        "ordering": false,
+        "pageLength": 25
+      });
 
-document.getElementById("reportForm").addEventListener("submit", function(e){
-    e.preventDefault();
+      $('#reportForm').on('submit', function (e) {
+        e.preventDefault();
+        const p1 = $('input[name="p1"]').val();
+        const p2 = $('input[name="p2"]').val();
+        const service = $('select[name="service"]').val();
 
-    const formData = new FormData(this);
-
-    fetch("http://localhost/hie/medisoft/app/api/reports/client_servicesx_api.php?" + new URLSearchParams(formData))
-    .then(res => res.json())
-    .then(res => {
-
-        let data = res.data || res;
-
-        if(table){
-            table.destroy();
+        if (!p1 || !p2 || !service) {
+          alert('Please fill all required fields');
+          return;
         }
 
-        let tbody = document.querySelector("#reportTable tbody");
-        tbody.innerHTML = "";
+        $('#fromDate').text(p1);
+        $('#toDate').text(p2);
 
-        data.forEach((row, index) => {
-    let tr = `<tr>
-        <td>${index + 1}</td>
-        <td>${row.client_id ?? ''}</td>
-        <td>${row.beneficiary ?? ''}</td>
-        <td>${row.district ?? ''}</td>
-        <td>${row.sector_name ?? ''}</td>
-        <td>${row.cell_name ?? ''}</td>
-        <td>${row.village_name ?? ''}</td>
-        <td>${row.sex ?? ''}</td>
-        <td>${row.dob ?? ''}</td>
-        <td>${row.age ?? ''}</td>
-        <td>${row.department_aff ?? ''}</td>
-        <td>${(row.outcome || []).join('<br>')}</td>
-        <td>${row.insurance ?? ''}</td>
-        <td>${row.date ?? ''}</td>
-        <td>${row.service_name ?? ''}</td>
-        <td>${(row.temperature || []).join('<br>')}</td>
-        <td>${(row.complaints || []).join('<br>')}</td>
-        <td>${(row.diagnostics || []).join('<br>')}</td>
-        <td>${(row.medicines || []).join('<br>')}</td>
-        <td>${(row.exams || []).join('<br>')}</td>
-        <td>${(row.acts || []).join('<br>')}</td>
-        <td>${(row.history_fever || []).join('<br>')}</td>
-        <td>${row.new_old_case ?? ''}</td>
-        <td>${(row.consultants || []).join('<br>')}</td>
-        <td><a href="histor.php?client=${row.client_id}" target="_blank">
-            <span class="badge badge-success" style="height:15px;padding-top:1px;">RECORDS</span>
-        </a></td>
-    </tr>`;
-    tbody.innerHTML += tr;
-});
+        // Fetch data from API
+        $.getJSON(`app/api/reports/client_servicesx_api.php?p1=${p1}&p2=${p2}&service=${service}`, function (response) {
+          table.clear();
 
-        // DataTable (NO pagination)
-        table = $('#reportTable').DataTable({
-            paging: false,
-            searching: true,
-            ordering: true,
-            info: true
+          let maleCount = 0, femaleCount = 0, nsexCount = 0;
+          let zCount = 0, hzCount = 0, hdCount = 0, ozCount = 0;
+
+          response.data.forEach((item, index) => {
+            table.row.add([
+              index + 1,
+              item.client_id,
+              item.beneficiary,
+              item.district,
+              item.sector,
+              item.cell,
+              item.village,
+              item.sex,
+              item.dob,
+              item.dob, // AGE
+              item.zone,
+              item.outcome.join(', '),
+              item.insurance,
+              item.date,
+              item.service,
+              item.temperature.join(', '),
+              item.complaints.join(', '),
+              item.diagnostics.join(', '),
+              JSON.stringify(item.medicines),
+              item.exams.join(', '),
+              JSON.stringify(item.acts),
+              item.fever.join(', '),
+              item.case.join(', '),
+              item.consultant.join(', '),
+              `<a href="${item.records}" target="_blank">View</a>`
+            ]);
+
+            // Update counters
+            if (item.sex === 'M') maleCount++; 
+            else if (item.sex === 'F') femaleCount++;
+            else nsexCount++;
+
+            if (item.zone === 'Z') zCount++;
+            else if (item.zone === 'HZ') hzCount++;
+            else if (item.zone === 'HD') hdCount++;
+            else ozCount++;
+          });
+
+          $('#maleCount').text(maleCount);
+          $('#femaleCount').text(femaleCount);
+          $('#nsexCount').text(nsexCount);
+          $('#zCount').text(zCount);
+          $('#hzCount').text(hzCount);
+          $('#hdCount').text(hdCount);
+          $('#ozCount').text(ozCount);
+
+          table.draw();
         });
-
-    })
-    .catch(err => {
-        alert("Error loading data");
-        console.error(err);
+      });
     });
-});
-
-
-/* ================= EXPORT EXCEL ================= */
-function exportExcel() {
-    let table = document.getElementById("reportTable");
-    let html = table.outerHTML;
-
-    let url = 'data:application/vnd.ms-excel,' + encodeURIComponent(html);
-    let a = document.createElement('a');
-    a.href = url;
-    a.download = 'client_services_report.xls';
-    a.click();
-}
-</script>
-
+  </script>
 </body>
 </html>

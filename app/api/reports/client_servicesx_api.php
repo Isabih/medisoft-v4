@@ -1,20 +1,34 @@
 <?php
-header("Content-Type: application/json");
-
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 require_once __DIR__ . '/../../../link2.php';
+
 require_once __DIR__ . '/../../controllers/reports/clientservicesxController.php';
 
-$db = (new Database())->connect();
+header('Content-Type: application/json; charset=utf-8');
 
-$service = $_GET['service'] ?? null;
-$p1 = $_GET['p1'] ?? null;
-$p2 = $_GET['p2'] ?? null;
+// Accept GET request
+$request = $_GET;
 
-if (!$service || !$p1 || !$p2) {
-    echo json_encode(["status"=>false,"message"=>"Missing params"]);
+// Extract only p1, p2, service
+$p1 = $request['p1'] ?? null;
+$p2 = $request['p2'] ?? null;
+$service = $request['service'] ?? null;
+
+if (!$p1 || !$p2 || !$service) {
+    echo json_encode([
+        'error' => 'Missing required parameters: p1, p2, service'
+    ], JSON_PRETTY_PRINT);
     exit;
 }
 
-$controller = new ClientServicesxController($db);
+$controller = new ClientservicesxController();
 
-echo json_encode($controller->getData($service,$p1,$p2));
+// Pass only p1, p2, service
+$response = $controller->handle([
+    'p1' => $p1,
+    'p2' => $p2,
+    'service' => $service
+]);
+
+echo json_encode($response, JSON_PRETTY_PRINT);
