@@ -1,8 +1,7 @@
 <?php
-declare(strict_types=1);
+// app/views/reports/pcmi_report_frontend.php
 
-// Adjust this path if needed based on your folder structure
-$apiUrl = '../../api/reports/pcmi_report_api.php';
+$apiUrl = '../../api/reports/clientpcmi_report_api.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -169,19 +168,32 @@ $apiUrl = '../../api/reports/pcmi_report_api.php';
 
         <div class="toolbar">
             <div class="row g-3 align-items-end">
+                <div class="col-lg-3 col-md-4">
+                    <label class="label-text">Service Range</label>
+                    <select id="color" name="color" class="form-select" style="width:300px;">
+                        <option value="">Select Service...</option>
+                        <option value="white">PCIME | 2 Moths - 5 Years</option>
+                        <option value="red">PCIME | 7 Days - 2 Months</option>
+                        <option value="yellow">PCIME | 0 - 7 Days</option>
+                    </select>
+                </div>
+
                 <div class="col-lg-2 col-md-3">
                     <label class="label-text">Date From</label>
                     <input type="date" id="dateFrom" class="form-control">
                 </div>
+
                 <div class="col-lg-2 col-md-3">
                     <label class="label-text">Date To</label>
                     <input type="date" id="dateTo" class="form-control">
                 </div>
-                <div class="col-lg-3 col-md-6">
+
+                <div class="col-lg-2 col-md-6">
                     <label class="label-text">Search by Client Code</label>
                     <input type="text" id="searchCode" class="form-control" placeholder="Enter client code">
                 </div>
-                <div class="col-lg-5 d-flex gap-2 flex-wrap">
+
+                <div class="col-lg-3 d-flex gap-2 flex-wrap">
                     <button class="btn btn-primary" id="btnLoad">Load Report</button>
                     <button class="btn btn-success" id="btnExcel">Excel</button>
                     <button class="btn btn-danger" id="btnPdf">PDF</button>
@@ -242,7 +254,7 @@ $apiUrl = '../../api/reports/pcmi_report_api.php';
                 </thead>
                 <tbody id="pcmiTableBody">
                 <tr>
-                    <td colspan="24" class="state-box">Choose a date range, then click Load Report.</td>
+                    <td colspan="24" class="state-box">Choose a service range and date range, then click Load Report.</td>
                 </tr>
                 </tbody>
             </table>
@@ -253,6 +265,7 @@ $apiUrl = '../../api/reports/pcmi_report_api.php';
 <script>
 const API_URL = <?= json_encode($apiUrl) ?>;
 
+const colorSelect = document.getElementById('color');
 const dateFromInput = document.getElementById('dateFrom');
 const dateToInput = document.getElementById('dateTo');
 const searchCodeInput = document.getElementById('searchCode');
@@ -747,38 +760,51 @@ function renderRowsInBatches(rows) {
     requestAnimationFrame(paintBatch);
 }
 
-function getExportRows() {
-    return filteredRows.length ? filteredRows : allRows;
-}
-
 function exportToExcel() {
+    const color = colorSelect.value;
     const dateFrom = dateFromInput.value;
     const dateTo = dateToInput.value;
+
+    if (!color) {
+        showStatus('error', 'Please select a service range before exporting.');
+        return;
+    }
 
     if (!dateFrom || !dateTo) {
         showStatus('error', 'Please choose both Date From and Date To before exporting.');
         return;
     }
 
-    window.open(`../../pdf-excel/pcmi_excel.php?date_from=${encodeURIComponent(dateFrom)}&date_to=${encodeURIComponent(dateTo)}`, '_blank');
+    window.open(`../../pdf-excel/pcmi_excel.php?color=${encodeURIComponent(color)}&date_from=${encodeURIComponent(dateFrom)}&date_to=${encodeURIComponent(dateTo)}`, '_blank');
 }
 
 function exportToPdf() {
+    const color = colorSelect.value;
     const dateFrom = dateFromInput.value;
     const dateTo = dateToInput.value;
+
+    if (!color) {
+        showStatus('error', 'Please select a service range before exporting.');
+        return;
+    }
 
     if (!dateFrom || !dateTo) {
         showStatus('error', 'Please choose both Date From and Date To before exporting.');
         return;
     }
 
-    window.open(`../../pdf-excel/pcmi_pdf.php?date_from=${encodeURIComponent(dateFrom)}&date_to=${encodeURIComponent(dateTo)}`, '_blank');
+    window.open(`../../pdf-excel/pcmi_pdf.php?color=${encodeURIComponent(color)}&date_from=${encodeURIComponent(dateFrom)}&date_to=${encodeURIComponent(dateTo)}`, '_blank');
 }
 
-
 async function loadReport() {
+    const color = colorSelect.value;
     const dateFrom = dateFromInput.value;
     const dateTo = dateToInput.value;
+
+    if (!color) {
+        showStatus('error', 'Please select a service range.');
+        return;
+    }
 
     if (!dateFrom || !dateTo) {
         showStatus('error', 'Please choose both Date From and Date To.');
@@ -795,7 +821,7 @@ async function loadReport() {
 
     try {
         const params = new URLSearchParams();
-        params.set('action', 'index');
+        params.set('color', color);
         params.set('date_from', dateFrom);
         params.set('date_to', dateTo);
 
