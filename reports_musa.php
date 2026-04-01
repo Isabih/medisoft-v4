@@ -192,7 +192,7 @@
         'nurse': 'report_consx.php',
         'clients_opd_service': 'client_servicesx.php',
         'clients_service': 'app/views/reports/clientpcmi_report_frontend.php',
-        'pcme_opd': 'global_reports.php',
+        'pcme_opd': 'app/views/reports/global_reports_copy.php',
         'hmis': 'hmis/hmis_period.php',
         'hospital': 'hospitalisation_report.php',
         'diag': 'hmis/hmis_report.php',

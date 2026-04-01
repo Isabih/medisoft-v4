@@ -102,18 +102,17 @@ final class OpdReportModel
 
     public function getOpdReport(string $dateFrom, string $dateTo): array
     {
-        // OLD FILE LOGIC:
-        // Start from evaluations_old directly, not from orders.
+        // Follow old file logic: keep exact visit date value.
         $visitsSql = "
             SELECT
                 e.client_id,
-                DATE(e.date) AS date,
+                e.date,
                 MAX(e.mensuel) AS mensuel,
                 MAX(e.journalier) AS journalier
             FROM evaluations_old e
             WHERE DATE(e.date) BETWEEN :date_from AND :date_to
-            GROUP BY e.client_id, DATE(e.date)
-            ORDER BY DATE(e.date) ASC, e.client_id ASC
+            GROUP BY e.client_id, e.date
+            ORDER BY e.date ASC, e.client_id ASC
         ";
 
         $visits = $this->fetchAll($visitsSql, [
@@ -183,11 +182,11 @@ final class OpdReportModel
             }
         }
 
-        // Indicators
+        // Indicators - keep exact date value
         $indicatorMap = [];
         $indicatorRows = $this->fetchAll(
             "
-            SELECT client_id, DATE(date) AS date, indicator_id, value
+            SELECT client_id, date, indicator_id, value
             FROM evaluations_old
             WHERE client_id IN (" . implode(',', $clientPlaceholders) . ")
               AND DATE(date) BETWEEN :date_from AND :date_to
@@ -209,11 +208,11 @@ final class OpdReportModel
             $indicatorMap[$key][$indicatorId] = $row['value'];
         }
 
-        // Plaintes
+        // Plaintes - exact date
         $plaintesMap = [];
         $plainteRows = $this->fetchAll(
             "
-            SELECT v.patient_id, DATE(v.date) AS date, p.plainte
+            SELECT v.patient_id, v.date, p.plainte
             FROM vital_sign v
             INNER JOIN plaintes p ON v.value = p.id
             WHERE v.vital_id = 9
@@ -231,17 +230,17 @@ final class OpdReportModel
             $plaintesMap[$key][] = $row['plainte'];
         }
 
-        // Lab exams
+        // Lab exams - exact date
         $labExamsMap = [];
         $labExamRows = $this->fetchAll(
             "
-            SELECT o.client_id, DATE(o.date) AS date, a.act, a.act_id
+            SELECT o.client_id, o.date, a.act, a.act_id
             FROM orders o
             INNER JOIN acts a ON o.item = a.act_id
             WHERE o.type = 'laboratoire'
               AND o.client_id IN (" . implode(',', $clientPlaceholders) . ")
               AND DATE(o.date) BETWEEN :date_from AND :date_to
-            ORDER BY o.client_id, DATE(o.date), a.act
+            ORDER BY o.client_id, o.date, a.act
             ",
             $clientParams + [
                 ':date_from' => $dateFrom,
@@ -257,16 +256,16 @@ final class OpdReportModel
             ];
         }
 
-        // Lab results
+        // Lab results - exact date
         $labResultsMap = [];
         $labResultRows = $this->fetchAll(
             "
-            SELECT lr.client_id, DATE(lr.date) AS date, lr.exam_id, lr.pos_neg_result, lr.comment, a.act
+            SELECT lr.client_id, lr.date, lr.exam_id, lr.pos_neg_result, lr.comment, a.act
             FROM lab_results lr
             INNER JOIN acts a ON a.act_id = lr.exam_id
             WHERE lr.client_id IN (" . implode(',', $clientPlaceholders) . ")
               AND DATE(lr.date) BETWEEN :date_from AND :date_to
-            ORDER BY lr.client_id, DATE(lr.date), lr.exam_id
+            ORDER BY lr.client_id, lr.date, lr.exam_id
             ",
             $clientParams + [
                 ':date_from' => $dateFrom,
@@ -296,16 +295,16 @@ final class OpdReportModel
             ];
         }
 
-        // Primary diagnosis
+        // Primary diagnosis - exact date
         $primaryDiagnosisMap = [];
         $primaryRows = $this->fetchAll(
             "
-            SELECT dc.client_id, DATE(dc.date) AS date, d.diagnostic
+            SELECT dc.client_id, dc.date, d.diagnostic
             FROM diag_client dc
             INNER JOIN diagnostic d ON dc.diag_id = d.id
             WHERE dc.client_id IN (" . implode(',', $clientPlaceholders) . ")
               AND DATE(dc.date) BETWEEN :date_from AND :date_to
-            ORDER BY dc.client_id, DATE(dc.date), d.diagnostic
+            ORDER BY dc.client_id, dc.date, d.diagnostic
             ",
             $clientParams + [
                 ':date_from' => $dateFrom,
@@ -318,16 +317,16 @@ final class OpdReportModel
             $primaryDiagnosisMap[$key][] = $row['diagnostic'];
         }
 
-        // Secondary diagnosis
+        // Secondary diagnosis - exact date
         $secondaryDiagnosisMap = [];
         $secondaryRows = $this->fetchAll(
             "
-            SELECT dc.client_id, DATE(dc.date) AS date, d.diagnostic
+            SELECT dc.client_id, dc.date, d.diagnostic
             FROM diag_client dc
             INNER JOIN diagnostic d ON dc.diag_id_sec = d.id
             WHERE dc.client_id IN (" . implode(',', $clientPlaceholders) . ")
               AND DATE(dc.date) BETWEEN :date_from AND :date_to
-            ORDER BY dc.client_id, DATE(dc.date), d.diagnostic
+            ORDER BY dc.client_id, dc.date, d.diagnostic
             ",
             $clientParams + [
                 ':date_from' => $dateFrom,
@@ -340,17 +339,17 @@ final class OpdReportModel
             $secondaryDiagnosisMap[$key][] = $row['diagnostic'];
         }
 
-        // Treatments
+        // Treatments - exact date
         $treatmentsMap = [];
         $treatmentRows = $this->fetchAll(
             "
-            SELECT o.client_id, DATE(o.date) AS date, p.description
+            SELECT o.client_id, o.date, p.description
             FROM orders o
             INNER JOIN products p ON o.item = p.prod_id
             WHERE o.type = 'med'
               AND o.client_id IN (" . implode(',', $clientPlaceholders) . ")
               AND DATE(o.date) BETWEEN :date_from AND :date_to
-            ORDER BY o.client_id, DATE(o.date), p.description
+            ORDER BY o.client_id, o.date, p.description
             ",
             $clientParams + [
                 ':date_from' => $dateFrom,
@@ -360,7 +359,7 @@ final class OpdReportModel
 
         $posologyRows = $this->fetchAll(
             "
-            SELECT client_id, DATE(date) AS date, item, posologie
+            SELECT client_id, date, item, posologie
             FROM posologies
             WHERE client_id IN (" . implode(',', $clientPlaceholders) . ")
               AND DATE(date) BETWEEN :date_from AND :date_to
@@ -412,10 +411,11 @@ final class OpdReportModel
             }
             $monthlyCounters[$monthKey]++;
 
-            if (!isset($dailyCounters[$date])) {
-                $dailyCounters[$date] = 0;
+            $dayKey = date('Y-m-d', strtotime($date));
+            if (!isset($dailyCounters[$dayKey])) {
+                $dailyCounters[$dayKey] = 0;
             }
-            $dailyCounters[$date]++;
+            $dailyCounters[$dayKey]++;
 
             $ageInfo = $this->buildAgeGroups($patient['age'] ?? null);
             $visitKey = $this->visitKey($clientId, $date);
@@ -424,7 +424,7 @@ final class OpdReportModel
             $rows[] = [
                 'no'                  => count($rows) + 1,
                 'month_serial'        => $monthlyCounters[$monthKey],
-                'day_serial'          => $dailyCounters[$date],
+                'day_serial'          => $dailyCounters[$dayKey],
                 'date'                => $date,
                 'client_id'           => $clientId,
                 'mensuel'             => $visit['mensuel'],
@@ -440,12 +440,12 @@ final class OpdReportModel
                 'sector'              => $sector,
                 'cellule'             => $cellule,
                 'village'             => $village,
-                'chw_referred'        => isset($visitIndicators[1]) ? 'Yes' : 'No',
+                'chw_referred'        => array_key_exists(1, $visitIndicators) ? 'Yes' : 'No',
                 'nc_ac'               => $this->mapIndicatorFromVisit($visitIndicators, [2 => 'NC', 3 => 'AC']),
                 'registration_status' => $this->mapIndicatorFromVisit($visitIndicators, [4 => '1', 5 => '2', 6 => '3']),
-                'weight'              => isset($visitIndicators[7]) ? (string) $visitIndicators[7] : '',
-                'height'              => isset($visitIndicators[8]) ? (string) $visitIndicators[8] : '',
-                'temperature'         => isset($visitIndicators[37]) ? (string) $visitIndicators[37] : '',
+                'weight'              => $visitIndicators[7] ?? '',
+                'height'              => $visitIndicators[8] ?? '',
+                'temperature'         => $visitIndicators[37] ?? '',
                 'plaintes'            => $plaintesMap[$visitKey] ?? [],
                 'tb'                  => $this->mapIndicatorFromVisit($visitIndicators, [26 => 'Y', 27 => 'N']),
                 'vih'                 => $this->mapIndicatorFromVisit($visitIndicators, [28 => 'P', 29 => 'N', 30 => 'PF']),

@@ -5,6 +5,9 @@ final class NcdReportModel
 {
     public function __construct(private PDO $db) {}
 
+    /**
+     * Run a query and return all rows.
+     */
     private function fetchAll(string $sql, array $params = []): array
     {
         $st = $this->db->prepare($sql);
@@ -12,6 +15,9 @@ final class NcdReportModel
         return $st->fetchAll(PDO::FETCH_ASSOC) ?: [];
     }
 
+    /**
+     * Run a query and return one row.
+     */
     private function fetchOne(string $sql, array $params = []): ?array
     {
         $st = $this->db->prepare($sql);
@@ -20,6 +26,9 @@ final class NcdReportModel
         return $row ?: null;
     }
 
+    /**
+     * Run a query and return one column value.
+     */
     private function fetchColumn(string $sql, array $params = []): mixed
     {
         $st = $this->db->prepare($sql);
@@ -27,6 +36,9 @@ final class NcdReportModel
         return $st->fetchColumn();
     }
 
+    /**
+     * Map service number to internal code.
+     */
     private function serviceCode(int $service): ?int
     {
         return match ($service) {
@@ -39,12 +51,18 @@ final class NcdReportModel
         };
     }
 
+    /**
+     * Validate date format Y-m-d.
+     */
     private function validateDate(string $date): bool
     {
         $d = DateTime::createFromFormat('Y-m-d', $date);
         return $d && $d->format('Y-m-d') === $date;
     }
 
+    /**
+     * Main report builder.
+     */
     public function getReport(string $dateFrom, string $dateTo, int $service): array
     {
         if (!$this->validateDate($dateFrom) || !$this->validateDate($dateTo)) {
@@ -87,6 +105,9 @@ final class NcdReportModel
         ];
     }
 
+    /**
+     * Fetch visits from orders based on service and date range.
+     */
     private function fetchVisits(string $dateFrom, string $dateTo, int $serviceCode): array
     {
         $sql = "
@@ -105,6 +126,9 @@ final class NcdReportModel
         ]);
     }
 
+    /**
+     * Build one report row for one patient visit.
+     */
     private function buildRow(array $visit, int $monthlyNo, int $dailyNo, int $serviceCode): array
     {
         $clientId = (int)$visit['client_id'];
@@ -121,9 +145,9 @@ final class NcdReportModel
 
         $ageInfo = $this->computeAgeBuckets($patient['age'] ?? null);
 
-        $sectorInfo   = $this->fetchSectorDistrict((int)($patient['section'] ?? 0));
-        $cellInfo     = $this->fetchCell((int)($patient['cellule'] ?? 0));
-        $villageInfo  = $this->fetchVillage((int)($patient['village'] ?? 0));
+        $sectorInfo  = $this->fetchSectorDistrict((int)($patient['section'] ?? 0));
+        $cellInfo    = $this->fetchCell((int)($patient['cellule'] ?? 0));
+        $villageInfo = $this->fetchVillage((int)($patient['village'] ?? 0));
 
         $plainte = $this->fetchPlainteText($clientId, $date, $evals, $ncds);
 
@@ -136,7 +160,11 @@ final class NcdReportModel
 
             'patient_name' => $patient['beneficiary'] ?? null,
             'service_label' => $this->serviceLabel($serviceCode),
-            'ncd_diagnostics' => $serviceCode === 10 ? $ncds['diagnostics'] : [],
+
+            // This is the ncds.comment that you wanted displayed under service label
+            'disease' => $ncds['comment'] ?? null,
+
+            'ncd_diagnostics' => $serviceCode === 10 ? ($ncds['diagnostics'] ?? []) : [],
 
             'family_head' => $patient['chef'] ?? null,
             'district' => $sectorInfo['district'] ?? null,
@@ -152,8 +180,10 @@ final class NcdReportModel
             'age_buckets' => $ageInfo['buckets'],
             'sex' => ((string)($patient['sex'] ?? '') === '1') ? 'M' : 'F',
 
+            // Corrected: weight and height stay as raw values from ncds
             'weight' => $ncds['poids'] ?? $this->getEvalValue($evals, 7),
             'height' => $ncds['height'] ?? $this->getEvalValue($evals, 8),
+
             'complaints' => $plainte,
 
             'tb_screening' => $this->getScreeningValue($evals, [26 => 'Y', 27 => 'N']),
@@ -183,6 +213,9 @@ final class NcdReportModel
         ];
     }
 
+    /**
+     * Fetch patient data.
+     */
     private function fetchPatient(int $clientId): ?array
     {
         return $this->fetchOne("
@@ -194,6 +227,9 @@ final class NcdReportModel
         ", [':client_id' => $clientId]);
     }
 
+    /**
+     * Fetch evaluation rows for the visit date.
+     */
     private function fetchEvaluations(int $clientId, string $date): array
     {
         return $this->fetchAll("
@@ -207,10 +243,18 @@ final class NcdReportModel
         ]);
     }
 
+    /**
+     * Fetch NCD data for one patient on one date.
+     *
+     * Fixes:
+     * - now fetches ncds.comment
+     * - weight and height remain raw values
+     * - plainte is resolved from plaintes table when vitael_id = 18
+     */
     private function fetchNcdData(int $clientId, string $date): array
     {
         $rows = $this->fetchAll("
-            SELECT vitael_id, value
+            SELECT vitael_id, value, comment
             FROM ncds
             WHERE client_id = :client_id
               AND DATE(date) = :date
@@ -223,40 +267,42 @@ final class NcdReportModel
         $poids = null;
         $height = null;
         $plainte = null;
+        $comments = [];
 
         foreach ($rows as $row) {
             $vitalId = (int)$row['vitael_id'];
-            $value = $row['value'];
+            $value   = $row['value'];
 
+            if (!empty($row['comment'])) {
+                $comments[] = trim((string)$row['comment']);
+            }
+
+            // NCD diagnostics
             if ($vitalId === 19) {
-                $diagnostics[] = match ((int)$value) {
+                $label = match ((int)$value) {
                     1 => 'Asthma',
                     2 => 'Diabetes',
                     3 => 'Heart Failure',
                     4 => 'Hypertension',
                     default => null,
                 };
-                $diagnostics = array_values(array_filter($diagnostics));
+
+                if ($label !== null) {
+                    $diagnostics[] = $label;
+                }
             }
 
+            // Weight as raw value
             if ($vitalId === 3) {
-                $poids = $this->fetchColumn("
-                    SELECT plainte
-                    FROM plaintes
-                    WHERE id = :id
-                    LIMIT 1
-                ", [':id' => (int)$value]);
+                $poids = $value;
             }
 
+            // Height as raw value
             if ($vitalId === 2) {
-                $height = $this->fetchColumn("
-                    SELECT plainte
-                    FROM plaintes
-                    WHERE id = :id
-                    LIMIT 1
-                ", [':id' => (int)$value]);
+                $height = $value;
             }
 
+            // Plainte text
             if ($vitalId === 18) {
                 $plainte = $this->fetchColumn("
                     SELECT plainte
@@ -268,13 +314,17 @@ final class NcdReportModel
         }
 
         return [
-            'diagnostics' => array_values(array_unique($diagnostics)),
-            'poids' => $poids,
-            'height' => $height,
-            'plainte' => $plainte,
+            'diagnostics' => array_values(array_unique(array_filter($diagnostics))),
+            'poids'       => $poids,
+            'height'      => $height,
+            'plainte'     => $plainte,
+            'comment'     => implode(', ', array_values(array_unique(array_filter($comments)))),
         ];
     }
 
+    /**
+     * Fetch lab exams.
+     */
     private function fetchLabExams(int $clientId, string $date): array
     {
         $rows = $this->fetchAll("
@@ -294,6 +344,9 @@ final class NcdReportModel
         return array_map(fn($r) => $r['act'], $rows);
     }
 
+    /**
+     * Fetch lab results.
+     */
     private function fetchLabResults(int $clientId, string $date): array
     {
         $rows = $this->fetchAll("
@@ -326,6 +379,9 @@ final class NcdReportModel
         return $results;
     }
 
+    /**
+     * Fetch primary diagnoses.
+     */
     private function fetchPrimaryDiagnoses(int $clientId, string $date): array
     {
         $rows = $this->fetchAll("
@@ -343,6 +399,9 @@ final class NcdReportModel
         return array_map(fn($r) => $r['diagnostic'], $rows);
     }
 
+    /**
+     * Fetch secondary diagnoses.
+     */
     private function fetchSecondaryDiagnoses(int $clientId, string $date): array
     {
         $rows = $this->fetchAll("
@@ -360,6 +419,9 @@ final class NcdReportModel
         return array_map(fn($r) => $r['diagnostic'], $rows);
     }
 
+    /**
+     * Fetch treatments and their posology.
+     */
     private function fetchTreatments(int $clientId, string $date): array
     {
         $meds = $this->fetchAll("
@@ -402,6 +464,9 @@ final class NcdReportModel
         return $result;
     }
 
+    /**
+     * Fetch sector and district.
+     */
     private function fetchSectorDistrict(int $sectorId): ?array
     {
         if ($sectorId <= 0) {
@@ -417,6 +482,9 @@ final class NcdReportModel
         ", [':sector_id' => $sectorId]);
     }
 
+    /**
+     * Fetch cell.
+     */
     private function fetchCell(int $cellId): ?array
     {
         if ($cellId <= 0) {
@@ -431,6 +499,9 @@ final class NcdReportModel
         ", [':cell_id' => $cellId]);
     }
 
+    /**
+     * Fetch village.
+     */
     private function fetchVillage(int $villageId): ?array
     {
         if ($villageId <= 0) {
@@ -445,6 +516,9 @@ final class NcdReportModel
         ", [':village_id' => $villageId]);
     }
 
+    /**
+     * Return plainte text from NCD data first, else fallback to evaluation comment.
+     */
     private function fetchPlainteText(int $clientId, string $date, array $evals, array $ncds): ?string
     {
         if (!empty($ncds['plainte'])) {
@@ -460,6 +534,9 @@ final class NcdReportModel
         return null;
     }
 
+    /**
+     * Compute age buckets.
+     */
     private function computeAgeBuckets(?string $birthDate): array
     {
         $empty = [
@@ -512,6 +589,9 @@ final class NcdReportModel
         }
     }
 
+    /**
+     * Check if indicator exists.
+     */
     private function hasIndicator(array $evals, int $indicatorId): bool
     {
         foreach ($evals as $eval) {
@@ -522,6 +602,9 @@ final class NcdReportModel
         return false;
     }
 
+    /**
+     * Get evaluation value by indicator.
+     */
     private function getEvalValue(array $evals, int $indicatorId): ?string
     {
         foreach ($evals as $eval) {
@@ -532,6 +615,9 @@ final class NcdReportModel
         return null;
     }
 
+    /**
+     * NC / AC indicator.
+     */
     private function getNcAc(array $evals): ?string
     {
         foreach ($evals as $eval) {
@@ -542,6 +628,9 @@ final class NcdReportModel
         return null;
     }
 
+    /**
+     * Registration status.
+     */
     private function getRegistrationStatus(array $evals): ?string
     {
         foreach ($evals as $eval) {
@@ -553,6 +642,9 @@ final class NcdReportModel
         return null;
     }
 
+    /**
+     * Pregnancy status.
+     */
     private function getPregnancyStatus(array $evals): ?string
     {
         foreach ($evals as $eval) {
@@ -564,6 +656,9 @@ final class NcdReportModel
         return null;
     }
 
+    /**
+     * Generic mapped screening reader.
+     */
     private function getScreeningValue(array $evals, array $map): ?string
     {
         foreach ($evals as $eval) {
@@ -575,6 +670,9 @@ final class NcdReportModel
         return null;
     }
 
+    /**
+     * Convert service code to label.
+     */
     private function serviceLabel(int $serviceCode): string
     {
         return match ($serviceCode) {
