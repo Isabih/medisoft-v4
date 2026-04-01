@@ -86,6 +86,7 @@ input, select {
 <!-- Filter Form -->
 <form id="filterForm" class="mb-3" action="client_servicesx.php" method="POST" target="_blank">
     <div class="row g-2 align-items-center">
+      service
         <div class="col-auto">
             <select class="form-control" name="service" required>
                 <option value="">Select Service...</option>
@@ -106,14 +107,19 @@ input, select {
             </select>
         </div>
         <div class="col-auto">
+          From
             <input type="date" name="p1" value="<?= date('Y-m-d') ?>" required>
         </div>
         <div class="col-auto">
+          TO
             <input type="date" name="p2" value="<?= date('Y-m-d') ?>" required>
         </div>
         <div class="col-auto">
             <button type="submit" class="button">OK</button>
         </div>
+<div class="col-auto">
+    <button type="button" class="button" id="exportExcel" style="background-color:#28a745;">Export Excel</button>
+</div>
     </div>
 </form>
 
@@ -223,10 +229,21 @@ function fetchData() {
 
 // Load data on form submit
 document.querySelector('#filterForm').addEventListener('submit', e => {
-    e.preventDefault();
-    fetchData();
+    e.preventDefault();  // keep fetch
+    fetchData();          // fetch table data
+    // open the blank page with form submission
+    const form = e.target;
+    const formData = new FormData(form);
+    const params = new URLSearchParams(formData).toString();
+    window.open(`${form.action}?${params}`, '_blank');
 });
 
+// Export Excel button
+document.getElementById('exportExcel').addEventListener('click', () => {
+    const table = document.getElementById('serviceTable');
+    const wb = XLSX.utils.table_to_book(table, { sheet: "Sheet1" });
+    XLSX.writeFile(wb, "Client_Services_Report.xlsx");
+});
 // Initial load
 fetchData();
 </script>
