@@ -1,32 +1,91 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Client Services</title>
-    <link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        .button {
-            border: hidden;
-            border-radius: 4px;
-            background-color: #096;
-            color: #fff;
-            padding: 10px;
-            font-size: 16px;
-            cursor: pointer;
-        }
-        .button:hover { opacity: 0.8; }
-        input, select { border: 1px solid #069; height: 32px; padding-left: 10px; font-size: 16px; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { border: 1px solid #ddd; padding: 5px; text-align: left; }
-        th { background-color: #AAD5FF; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Client Services</title>
+
+<!-- Bootstrap CSS -->
+<link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- DataTables CSS -->
+<link href="bootstrap/css/jquery.dataTables.min.css" rel="stylesheet">
+
+<style>
+body {
+    padding: 20px;
+    background-color: #f4f6f9;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Modern button */
+.button {
+    border: none;
+    border-radius: 5px;
+    background-color: #096;
+    color: #fff;
+    font-size: 16px;
+    padding: 8px 18px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+.button:hover {
+    background-color: #0b8;
+}
+
+/* Inputs and selects */
+input, select {
+    border: 1px solid #069;
+    height: 35px;
+    padding: 5px 10px;
+    font-size: 16px;
+    border-radius: 4px;
+}
+
+/* Modern table */
+#serviceTable {
+    width: 100% !important;
+    border-collapse: collapse;
+}
+#serviceTable thead th {
+    background: linear-gradient(90deg, #6fb1fc, #aad5ff);
+    color: #000;
+    text-align: center;
+    font-weight: bold;
+}
+#serviceTable tbody tr:nth-child(even) {
+    background-color: #e6f9e6;
+}
+#serviceTable tbody tr:nth-child(odd) {
+    background-color: #ffffff;
+}
+#serviceTable tbody tr:hover {
+    background-color: #ffe599;
+}
+#serviceTable td, #serviceTable th {
+    padding: 8px;
+    vertical-align: middle;
+    font-size: 14px;
+}
+
+/* Record badge */
+.badge-record {
+    background-color: #28a745;
+    color: #fff;
+    font-size: 12px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    text-decoration: none;
+}
+</style>
 </head>
-<body class="p-3">
+<body>
 
 <h3>Client Services Report</h3>
-<form id="filterForm" class="mb-3">
-    <div class="row g-2">
+
+<!-- Filter Form -->
+<form id="filterForm" class="mb-3" action="client_servicesx.php" method="POST" target="_blank">
+    <div class="row g-2 align-items-center">
         <div class="col-auto">
             <select class="form-control" name="service" required>
                 <option value="">Select Service...</option>
@@ -53,12 +112,14 @@
             <input type="date" name="p2" value="<?= date('Y-m-d') ?>" required>
         </div>
         <div class="col-auto">
-            <button type="submit" class="button">Filter</button>
+            <button type="submit" class="button">OK</button>
         </div>
     </div>
 </form>
 
-<table id="serviceTable">
+<!-- Data Table -->
+<div class="table-responsive">
+<table id="serviceTable" class="table table-striped table-bordered display">
     <thead>
         <tr>
             <th>No</th>
@@ -89,12 +150,25 @@
         </tr>
     </thead>
     <tbody>
-        <!-- Data rows will go here -->
+        <!-- Data will be loaded here dynamically via PHP or JS -->
     </tbody>
 </table>
-
+</div>
 <script>
 const API_URL = 'http://localhost/hie/medisoft/app/api/reports/client_servicesx_api.php';
+
+function flattenField(field) {
+    if (!field) return '';
+    return Array.isArray(field) ? field.join(', ') : field;
+}
+
+function calculateAge(dob) {
+    if (!dob) return '';
+    const birthDate = new Date(dob);
+    const diffMs = Date.now() - birthDate.getTime();
+    const ageDate = new Date(diffMs);
+    return Math.abs(ageDate.getUTCFullYear() - 1970);
+}
 
 function fetchData() {
     const service = document.querySelector('select[name="service"]').value;
@@ -102,51 +176,49 @@ function fetchData() {
     const p2 = document.querySelector('input[name="p2"]').value;
 
     fetch(`${API_URL}?service=${service}&p1=${p1}&p2=${p2}`)
-    .then(res => res.json())
-    .then(data => {
-        const tbody = document.querySelector('#serviceTable tbody');
-        tbody.innerHTML = ''; // clear previous rows
+        .then(res => res.json())
+        .then(data => {
+            const tbody = document.querySelector('#serviceTable tbody');
+            tbody.innerHTML = ''; // Clear previous rows
 
-        if (!data.data || data.data.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="25">No data found</td></tr>';
-            return;
-        }
+            if (!data.data || data.data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="25">No data found</td></tr>';
+                return;
+            }
 
-        data.data.forEach((row, index) => {
-            const age = row.dob ? new Date().getFullYear() - new Date(row.dob).getFullYear() : '';
-            const tr = document.createElement('tr');
-
-            tr.innerHTML = `
-                <td>${index + 1}</td>
-                <td>${row.client_id}</td>
-                <td>${row.beneficiary}</td>
-                <td>${row.district}</td>
-                <td>${row.sector}</td>
-                <td>${row.cell}</td>
-                <td>${row.village}</td>
-                <td>${row.sex}</td>
-                <td>${row.dob || ''}</td>
-                <td>${age}</td>
-                <td>${row.zone || ''}</td>
-                <td>${Array.isArray(row.outcome) ? row.outcome.join(', ') : row.outcome}</td>
-                <td>${row.insurance}</td>
-                <td>${row.date}</td>
-                <td>${row.service}</td>
-                <td>${Array.isArray(row.temperature) ? row.temperature.join(', ') : row.temperature}</td>
-                <td>${Array.isArray(row.complaints) ? row.complaints.join(', ') : row.complaints}</td>
-                <td>${Array.isArray(row.diagnostics) ? row.diagnostics.join(', ') : row.diagnostics}</td>
-                <td>${Array.isArray(row.medicines) ? row.medicines.join(', ') : row.medicines}</td>
-                <td>${Array.isArray(row.exams) ? row.exams.join(', ') : row.exams}</td>
-                <td>${Array.isArray(row.acts) ? row.acts.join(', ') : row.acts}</td>
-                <td>${Array.isArray(row.fever) ? row.fever.join(', ') : row.fever}</td>
-                <td>${Array.isArray(row.case) ? row.case.join(', ') : row.case}</td>
-                <td>${Array.isArray(row.consultant) ? row.consultant.join(', ') : row.consultant}</td>
-                <td><a href="${row.records}" target="_blank">View</a></td>
-            `;
-            tbody.appendChild(tr);
-        });
-    })
-    .catch(err => console.error('Error fetching data:', err));
+            data.data.forEach((row, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${row.client_id}</td>
+                    <td>${row.beneficiary}</td>
+                    <td>${row.district}</td>
+                    <td>${row.sector}</td>
+                    <td>${row.cell}</td>
+                    <td>${row.village}</td>
+                    <td>${row.sex}</td>
+                    <td>${row.dob || ''}</td>
+                    <td>${calculateAge(row.dob)}</td>
+                    <td>${row.zone || ''}</td>
+                    <td>${flattenField(row.outcome)}</td>
+                    <td>${row.insurance}</td>
+                    <td>${row.date}</td>
+                    <td>${row.service}</td>
+                    <td>${flattenField(row.temperature)}</td>
+                    <td>${flattenField(row.complaints)}</td>
+                    <td>${flattenField(row.diagnostics)}</td>
+                    <td>${flattenField(row.medicines)}</td>
+                    <td>${flattenField(row.exams)}</td>
+                    <td>${flattenField(row.acts)}</td>
+                    <td>${flattenField(row.fever)}</td>
+                    <td>${flattenField(row.case)}</td>
+                    <td>${flattenField(row.consultant)}</td>
+                    <td><a href="${row.records}" target="_blank">View</a></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        })
+        .catch(err => console.error('Error fetching data:', err));
 }
 
 // Load data on form submit
@@ -157,6 +229,17 @@ document.querySelector('#filterForm').addEventListener('submit', e => {
 
 // Initial load
 fetchData();
+</script>
+<script src="js/jquery-3.6.0.min.js"></script>
+<script src="bootstrap/js/jquery.dataTables.min.js"></script>
+<script>
+$(document).ready(function() {
+    $('#serviceTable').DataTable({
+        scrollX: true,
+        pageLength: 25,
+        lengthMenu: [10, 25, 50, 100],
+    });
+});
 </script>
 
 </body>
