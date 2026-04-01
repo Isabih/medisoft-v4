@@ -113,17 +113,17 @@ class ClientservicesxModel
         }
 
         // 6️⃣ Temperatures
-        $temperatures = [];
-        $sqlTemp = "
-            SELECT client_id, date, value
-            FROM evaluations_old
-            WHERE indicator_id=37 AND CONCAT(client_id,'_',date) IN ($keyStr)
-        ";
-        $resTemp = $this->link->query($sqlTemp);
-        while ($r = $resTemp->fetch_assoc()) {
-            $k = $r['client_id'].'_'.$r['date'];
-            $temperatures[$k][] = $r['value'];
-        }
+$temperatures = [];
+$sqlTemp = "
+    SELECT client_id, date, temperature AS value
+    FROM anc_vitals
+    WHERE CONCAT(client_id,'_',date) IN ($keyStr)
+";
+$resTemp = $this->link->query($sqlTemp);
+while ($r = $resTemp->fetch_assoc()) {
+    $k = $r['client_id'].'_'.$r['date'];
+    $temperatures[$k][] = $r['value'];
+}
 
         // 7️⃣ Outcomes
         $outcomes = [];
