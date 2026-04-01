@@ -1,407 +1,635 @@
-<?php
-declare(strict_types=1);
-?>
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PCMI Report</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PCMI Red Report</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
     <style>
-        * { box-sizing: border-box; font-family: Arial, sans-serif; }
-        body { margin: 0; background: #f4f7fb; color: #1f2937; }
-        .container { width: 96%; max-width: 1600px; margin: 24px auto; }
-        .card {
-            background: #fff; border-radius: 14px; box-shadow: 0 8px 25px rgba(0,0,0,0.08);
-            padding: 20px; margin-bottom: 20px;
-        }
-        h1 { margin: 0 0 12px; font-size: 26px; color: #0b4f6c; }
-        .subtext { color: #6b7280; margin-bottom: 18px; }
-
-        .filters {
-            display: grid;
-            grid-template-columns: 1.2fr 1fr 1fr auto auto auto;
-            gap: 12px;
-            align-items: end;
+        body {
+            background: #f7f0f7;
+            font-size: 13px;
         }
 
-        .field { display: flex; flex-direction: column; gap: 6px; }
-        .field label { font-size: 14px; font-weight: 600; }
-
-        .field select, .field input {
-            height: 42px; border: 1px solid #cbd5e1; border-radius: 10px;
-            padding: 0 12px; font-size: 14px; outline: none;
+        .top-card {
+            border: 1px solid #d7b7d4;
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(0,0,0,.06);
         }
 
-        .field select:focus, .field input:focus {
-            border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2,132,199,0.12);
+        .register-wrap {
+            background: #e6b1df;
+            border: 1px solid #111;
+            overflow-x: auto;
         }
 
-        .btn {
-            height: 42px; border: none; border-radius: 10px; padding: 0 18px;
-            font-size: 14px; font-weight: 700; cursor: pointer; color: #fff;
+        .report-table {
+            min-width: 2600px;
+            border-collapse: collapse;
+            width: 100%;
+            background: #dda7dd;
         }
 
-        .btn-load { background: #0b7a75; }
-        .btn-load:hover { background: #096b67; }
-
-        .btn-excel { background: #15803d; }
-        .btn-excel:hover { background: #166534; }
-
-        .btn-pdf { background: #b91c1c; }
-        .btn-pdf:hover { background: #991b1b; }
-
-        .meta { margin-top: 14px; font-size: 14px; color: #374151; }
-        .status {
-            margin-top: 14px; padding: 12px 14px; border-radius: 10px;
-            display: none; font-size: 14px;
-        }
-        .status.show { display: block; }
-        .status.error { background: #fee2e2; color: #991b1b; }
-        .status.success { background: #dcfce7; color: #166534; }
-
-        .table-wrap {
-            overflow: auto; border: 1px solid #e5e7eb; border-radius: 12px;
+        .report-table th,
+        .report-table td {
+            border: 1px solid #111 !important;
+            padding: 6px 7px;
+            vertical-align: top;
+            color: #111;
         }
 
-        table {
-            width: 100%; min-width: 1850px; border-collapse: collapse; background: #fff;
-        }
-
-        thead th {
-            position: sticky; top: 0; background: #dbeafe; color: #111827;
-            font-size: 13px; padding: 10px 8px; border: 1px solid #cbd5e1;
-            text-align: left; vertical-align: top;
-        }
-
-        .range-row th {
-            background: #aad5ff !important;
-            text-align: center !important;
-            font-size: 14px;
+        .report-table thead th {
+            text-align: center;
             font-weight: 700;
+            background: #d89fd7;
         }
 
-        tbody td {
-            font-size: 13px; padding: 8px; border: 1px solid #e5e7eb; vertical-align: top;
+        .report-table tbody td {
+            background: #dda7dd;
         }
 
-        tbody tr:nth-child(even) { background: #f9fafb; }
-
-        .badge {
-            display: inline-block; padding: 3px 8px; border-radius: 999px;
-            font-size: 12px; font-weight: 700; color: #fff;
+        .section-line {
+            margin-bottom: 2px;
+            line-height: 1.25;
         }
-        .badge-red { background: #dc2626; }
-        .badge-green { background: #16a34a; }
-        .badge-orange { background: #f97316; }
 
-        ul.compact { margin: 0; padding-left: 18px; }
-        ul.compact li { margin: 0 0 4px; }
+        .small-text {
+            font-size: 12px;
+        }
 
-        .empty { text-align: center; padding: 30px; color: #6b7280; }
+        .tool-btn {
+            min-width: 120px;
+        }
 
-        @media (max-width: 1100px) {
-            .filters { grid-template-columns: 1fr; }
-            .btn { width: 100%; }
+        .sticky-head thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        .muted-box {
+            color: #5f4a5b;
+        }
+
+        .checkbox-mark {
+            font-weight: 700;
+            display: inline-block;
+            min-width: 16px;
+        }
+
+        .status-box {
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 12px;
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+
+            body {
+                background: #fff;
+            }
+
+            .register-wrap {
+                overflow: visible !important;
+            }
         }
     </style>
 </head>
 <body>
-<div class="container">
-    <div class="card">
-        <h1>PCMI Report</h1>
-        <form id="filterForm">
-            <div class="filters">
-                <div class="field">
-                    <label for="color">PCMI Service Range</label>
-                    <select id="color" name="color" required>
-                        <option value="">Select service range</option>
-                        <option value="white">PCMI | 2 Months - 5 Years</option>
-                        <option value="red">PCMI | 7 Days - 2 Months</option>
-                        <option value="yellow">PCMI | 0 - 7 Days</option>
-                    </select>
-                </div>
+<div class="container-fluid py-4">
 
-                <div class="field">
-                    <label for="date_from">From</label>
-                    <input type="date" id="date_from" name="date_from" value="2026-02-01" required>
-                </div>
-
-                <div class="field">
-                    <label for="date_to">To</label>
-                    <input type="date" id="date_to" name="date_to" value="2026-03-30" required>
-                </div>
-
-                <div class="field">
-                    <label>&nbsp;</label>
-                    <button type="submit" class="btn btn-load">Load Report</button>
-                </div>
-
-                <div class="field">
-                    <label>&nbsp;</label>
-                    <button type="button" id="excelBtn" class="btn btn-excel">Download Excel</button>
-                </div>
-
-                <div class="field">
-                    <label>&nbsp;</label>
-                    <button type="button" id="pdfBtn" class="btn btn-pdf">Download PDF</button>
-                </div>
+    <div class="top-card p-4 mb-4 no-print">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-3">
+            <div>
+                <h3 class="mb-1">Registre des Consultations Externes</h3>
+                <div class="text-muted">PCMI Red Report Frontend</div>
             </div>
-        </form>
 
-        <div id="meta" class="meta"></div>
-        <div id="status" class="status"></div>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-primary tool-btn" id="loadBtn">Load Report</button>
+                <button type="button" class="btn btn-danger tool-btn" id="pdfBtn">PDF</button>
+                <button type="button" class="btn btn-success tool-btn" id="excelBtn">Excel</button>
+                <button type="button" class="btn btn-outline-secondary tool-btn" onclick="window.print()">Print</button>
+            </div>
+        </div>
+
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Date From</label>
+                <input type="date" id="dateFrom" class="form-control">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Date To</label>
+                <input type="date" id="dateTo" class="form-control">
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Search</label>
+                <input type="text" id="searchInput" class="form-control" placeholder="Search by code, beneficiary, parent, date">
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">Rows</label>
+                <div class="form-control bg-light" id="rowCountBox">0</div>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <div id="statusBox" class="alert alert-info mb-0">Choose a date filter, then click <strong>Load Report</strong>.</div>
+        </div>
     </div>
 
-    <div class="card">
-        <div class="table-wrap">
-            <table id="reportTable">
-                <thead>
-                    <tr class="range-row">
-                        <th colspan="25" id="rangeTitle">Selected range will appear here</th>
-                    </tr>
-                    <tr>
-                        <th>No</th>
-                        <th>CID</th>
-                        <th>Beneficiary</th>
-                        <th>District</th>
-                        <th>Sector</th>
-                        <th>Cell</th>
-                        <th>Village</th>
-                        <th>Sex</th>
-                        <th>D.O.B</th>
-                        <th>Age</th>
-                        <th>Z/HZ/HD</th>
-                        <th>Outcome [A,H,R,C,D]</th>
-                        <th>Insurance</th>
-                        <th>Date</th>
-                        <th>Service</th>
-                        <th>Temperature</th>
-                        <th id="muacHeader" style="display:none;">MUAC</th>
-                        <th>Complaints</th>
-                        <th>Diagnosis</th>
-                        <th>Medicines</th>
-                        <th>Exams</th>
-                        <th>Acts</th>
-                        <th>Température ≥ 37,5°C</th>
-                        <th>New/Old Case</th>
-                        <th>Consultant</th>
-                    </tr>
-                </thead>
-                <tbody id="reportBody">
-                    <tr>
-                        <td colspan="25" class="empty">Choose filters and load the report.</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+    <div class="register-wrap sticky-head">
+        <table class="report-table" id="reportTable">
+            <thead>
+            <tr>
+                <th rowspan="3">N<sup>o</sup><br>d'ordre</th>
+                <th rowspan="3">CODE</th>
+                <th>Nom Enfant</th>
+                <th>Age en mois</th>
+                <th>Poids</th>
+                <th rowspan="3">NC</th>
+                <th rowspan="3">AC</th>
+                <th rowspan="3">Problèmes de l'enfant</th>
+                <th rowspan="2" colspan="5">
+                    EVALUATION (Cochez le signe présent, écrire si nécessaire) et CLASSIFICATION
+                    <br>Si le signe est présent, cochez la case.
+                </th>
+                <th rowspan="3">Etat vaccinal à jour</th>
+                <th rowspan="3">Autres problèmes</th>
+                <th rowspan="2">Traitement</th>
+                <th rowspan="3">Conseiller la mère</th>
+                <th rowspan="3">Quand revenir Immédiatement</th>
+                <th rowspan="3">Réfère à</th>
+                <th rowspan="3" colspan="2">SUIVI</th>
+                <th rowspan="3">NOM, PRENOM ET SIGNATURE DU PRESTATAIRE</th>
+            </tr>
+            <tr>
+                <th>Nom Parent</th>
+                <th></th>
+                <th></th>
+            </tr>
+            <tr>
+                <th>Addresse<br>(Secteur/village)</th>
+                <th>Sexe</th>
+                <th>To</th>
+                <th>Possibilité d'infection Bactérienne ou maladie grave</th>
+                <th>Diarrhée</th>
+                <th colspan="2">Problème d'alimentation et d'insuffisance pondérale</th>
+                <th>VIH/SIDA</th>
+                <th>Medicament reçu</th>
+            </tr>
+            </thead>
+            <tbody id="reportBody">
+            <tr>
+                <td colspan="21" class="text-center py-4 muted-box">
+                    No report loaded yet.
+                </td>
+            </tr>
+            </tbody>
+        </table>
     </div>
 </div>
 
 <script>
-    const form = document.getElementById('filterForm');
-    const statusBox = document.getElementById('status');
-    const metaBox = document.getElementById('meta');
-    const reportBody = document.getElementById('reportBody');
-    const muacHeader = document.getElementById('muacHeader');
-    const rangeTitle = document.getElementById('rangeTitle');
-    const excelBtn = document.getElementById('excelBtn');
-    const pdfBtn = document.getElementById('pdfBtn');
+    const API_URL = "../../api/reports/pcmi_red_api.php";
 
-    function showStatus(message, type = 'error') {
-        statusBox.className = 'status show ' + type;
-        statusBox.textContent = message;
-    }
+    let allRows = [];
+    let visibleRows = [];
 
-    function clearStatus() {
-        statusBox.className = 'status';
-        statusBox.textContent = '';
-    }
+    const reportBody = document.getElementById("reportBody");
+    const rowCountBox = document.getElementById("rowCountBox");
+    const statusBox = document.getElementById("statusBox");
+    const searchInput = document.getElementById("searchInput");
 
     function escapeHtml(value) {
-        const div = document.createElement('div');
-        div.textContent = value ?? '';
-        return div.innerHTML;
+        if (value === null || value === undefined) return "";
+        return String(value)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
     }
 
-    function getColorLabel(value) {
-        if (value === 'white') return 'PCMI | 2 Months - 5 Years';
-        if (value === 'red') return 'PCMI | 7 Days - 2 Months';
-        if (value === 'yellow') return 'PCMI | 0 - 7 Days';
-        return value || '';
+    function sexLabel(value) {
+        if (String(value) === "1") return "Male";
+        if (String(value) === "2") return "Female";
+        return value ?? "";
     }
 
-    function updateRangeTitle() {
-        const color = document.getElementById('color').value;
-        const dateFrom = document.getElementById('date_from').value;
-        const dateTo = document.getElementById('date_to').value;
+    function ageLabel(value) {
+        if (value === null || value === undefined || value === "") return "";
+        return escapeHtml(value);
+    }
 
-        if (!color || !dateFrom || !dateTo) {
-            rangeTitle.textContent = 'Selected range will appear here';
+    function mark(condition, label) {
+        return condition ? `<div class="section-line"><span class="checkbox-mark">☑</span> ${escapeHtml(label)}</div>` : "";
+    }
+
+    function valueLine(label, value, suffix = "") {
+        if (value === null || value === undefined || value === "") return "";
+        return `<div class="section-line"><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}${suffix}</div>`;
+    }
+
+    function listMedicines(medicines) {
+        if (!medicines || !medicines.length) return "";
+        return medicines.map((med, i) => {
+            const name = escapeHtml(med.medicine_name ?? "");
+            const posologie = escapeHtml(med.posologie ?? "");
+            return `<div class="section-line">${i + 1}- ${name}${posologie ? ` <strong style="color:red;">(${posologie})</strong>` : ""}</div>`;
+        }).join("");
+    }
+
+    function renderDangerSigns(danger) {
+        if (!danger) return "";
+        return `
+            ${mark(danger.incapacite_de_se_nourrir, "Incapacité de se nourrir")}
+            ${mark(danger.convulsion, "Convulsion")}
+            ${valueLine("Fréquence respiratoire", danger.frequence_respiratoire, " / Minute")}
+            ${mark(danger.respiration_rapide, "Respiration rapide")}
+            ${mark(danger.tirage_sous_costal_grave, "Tirage sous-costal grave")}
+            ${mark(danger.battements_ailes_nez, "Battements des ailes du nez")}
+            ${mark(danger.geignements, "Geignements")}
+            ${mark(danger.fontanelle_bombee, "Fontanelle bombée")}
+            ${mark(danger.pus_oreille, "Ecoulement du pus de l'oreille")}
+            ${mark(danger.rougeur_ombilicale, "Rougeur ombilicale s'étendant à la peau")}
+            ${mark(danger.temperature_anormale, "Temp 37,5°C ou 35,5°C")}
+            ${mark(danger.pustules_cutanees, "Pustules cutanées nombreuses ou sévères")}
+            ${mark(danger.lethargique_ou_inconscient, "Léthargique ou inconscient")}
+            ${mark(danger.mouvements_inferieurs_normale, "Mouvement inférieurs à la normale")}
+            <hr class="my-1">
+            ${mark(danger.classification?.infection_bacterienne_grave_ou_maladie_grave, "Possibilité d'infection bactérienne grave ou maladie grave")}
+            ${mark(danger.classification?.infection_bacterienne_locale, "Infection bactérienne locale")}
+            ${mark(danger.classification?.infection_bacterienne_peu_probable, "Infection bactérienne peu probable")}
+        `;
+    }
+
+    function renderDiarrhee(diarrhee) {
+        if (!diarrhee) return "";
+        return `
+            ${mark(diarrhee.has_diarrhee, "Diarrhée")}
+            ${valueLine("Jours", diarrhee.jours)}
+            ${mark(diarrhee.plus_de_14_jours, "Diarrhée durant 14 jours ou plus")}
+            ${mark(diarrhee.sang_dans_les_selles, "Sang dans les selles")}
+            ${mark(diarrhee.lethargique_ou_inconscient, "Léthargique ou inconscient")}
+            ${mark(diarrhee.agite_irritable, "Agité et irritable")}
+            ${mark(diarrhee.yeux_enfonces, "Les yeux enfoncés")}
+            ${mark(diarrhee.boit_avidement, "Boit avidement")}
+            ${mark(diarrhee.pli_cutane_tres_lent, "Pli cutané s'efface très lentement")}
+            ${mark(diarrhee.pli_cutane_lent, "Pli cutané s'efface lentement")}
+            <hr class="my-1">
+            ${mark(diarrhee.classification?.deshydratation_severe, "Déshydratation sévère")}
+            ${mark(diarrhee.classification?.signes_evidents_deshydratation, "Signes evident de déshydratation")}
+            ${mark(diarrhee.classification?.pas_de_deshydratation, "Pas de déshydratation")}
+            ${mark(diarrhee.classification?.diarrhee_persistante_grave, "Diarrhée persistante grave")}
+            ${mark(diarrhee.classification?.diarrhee_sanglante, "Diarrhée sanglante")}
+        `;
+    }
+
+    function renderFeeding(alimentation) {
+        if (!alimentation) return "";
+        return `
+            <div class="section-line"><strong>RECHERCHE LES DIFFUCULTES A SE NOURRIR</strong></div>
+            ${valueLine("Combien de tétées en 24h", alimentation.tetees_24h)}
+            ${mark(alimentation.allaitement_moins_8_fois, "Allaitement au sein moins de 8 fois / jours")}
+            ${mark(alimentation.autres_aliments_ou_liquides, "Reçoit d'autres aliments ou liquides")}
+            ${mark(alimentation.poids_faible_pour_age, "Poids faible pour l'âge")}
+            ${mark(alimentation.lesions_buccales_muguet, "Lésions buccales (Muguet)")}
+        `;
+    }
+
+    function renderFeedingPart2(alimentation) {
+        if (!alimentation) return "";
+        return `
+            ${mark(alimentation.prise_de_sein?.menton_touche_sein, "Menton touche le sein")}
+            ${mark(alimentation.prise_de_sein?.bouche_grandement_ouverte, "Bouche grandement ouverte")}
+            ${mark(alimentation.prise_de_sein?.levre_inferieure_eversee, "Lèvre inférieure éversée")}
+            ${mark(alimentation.prise_de_sein?.areole_plus_visible_au_dessus, "L'aréole plus visible au dessus")}
+            <br>
+            ${mark(alimentation.prise_de_sein?.bonne, "Prise de sein: Bonne")}
+            ${mark(alimentation.prise_de_sein?.mauvaise, "Prise de sein: Mauvaise")}
+            ${mark(alimentation.prise_de_sein?.pas_du_tout, "Prise de sein: Pas du tout")}
+            <br>
+            ${mark(alimentation.succion?.efficace, "Succion: Efficace")}
+            ${mark(alimentation.succion?.non_efficace, "Succion: Non-Efficace")}
+            ${mark(alimentation.succion?.pas_du_tout, "Succion: Pas du tout")}
+            <hr class="my-1">
+            ${mark(alimentation.classification?.infection_bacterienne_grave_ou_maladie_grave, "Possibilité d'infection bactérienne grave ou maladie grave")}
+            ${mark(alimentation.classification?.probleme_alimentation_et_poids_faible, "Problème d'alimentation et du poids faible pour l'âge")}
+            ${mark(alimentation.classification?.pas_de_probleme_alimentation_pas_poids_faible, "Pas de problème d'alimentation et pas de poids faible pour l'âge")}
+        `;
+    }
+
+    function renderVih(vih) {
+        if (!vih) return "";
+        return `
+            ${mark(vih.pcr_confirmation_positive, "PCR de confirmation positive")}
+            ${mark(vih.serologie_mere_ou_pere_positive, "Sérologie VIH de la mère et/ou du père positive")}
+            ${mark(vih.pcr_ou_serologie_nourrisson_positive, "PCR ou sérologie du nourrisson positive")}
+            ${mark(vih.serologie_parents_inconnue, "Sérologie des parents inconnue")}
+            ${mark(vih.serologie_parents_negative, "Sérologie VIH des parents négative")}
+            <hr class="my-1">
+            ${mark(vih.classification?.infection_vih_confirmee, "Infection VIH confirmée")}
+            ${mark(vih.classification?.infection_vih_possible, "Infection VIH possible")}
+            ${mark(vih.classification?.infection_vih_probable, "Infection VIH probable")}
+            ${mark(vih.classification?.infection_vih_peu_probable, "Infection VIH peu probable")}
+        `;
+    }
+
+    function renderVaccination(vaccination) {
+        if (!vaccination) return "";
+        return `
+            ${mark(vaccination.bcg, "BCG")}
+            ${mark(vaccination.polio_0, "Polio 0")}
+            ${mark(vaccination.polio_1, "Polio 1")}
+            ${mark(vaccination.pentavalent_1, "Pentavalent 1")}
+            ${mark(vaccination.pcv_1, "PCV 1")}
+            ${mark(vaccination.rotavirus_1, "Rotavirus 1")}
+            <hr class="my-1">
+            ${mark(vaccination.vaccination_pas_a_jour, "Vaccination pas à jour")}
+        `;
+    }
+
+    function renderAdvice(advice) {
+        if (!advice) return "";
+        return `
+            ${mark(advice.allaitement, "Allaitement")}
+            ${mark(advice.chauffer_enfant, "Chauffer l'enfant")}
+            ${mark(advice.espacement_des_naissances, "Espacement des naissances")}
+            ${mark(advice.conseil_alimentation_traitement, "Conseil sur l'alimentation, position du sein et du traitement à domicile")}
+        `;
+    }
+
+    function renderReturn(returnData) {
+        if (!returnData) return "";
+        return `
+            ${mark(returnData.ne_s_alimente_pas_bien, "Ne s'alimente pas bien")}
+            ${mark(returnData.devient_plus_malade, "Devient plus malade")}
+            ${mark(returnData.developpe_fievre, "Développe de la fièvre")}
+            ${mark(returnData.respire_rapidement, "Respire rapidement")}
+            ${mark(returnData.respire_difficilement, "Respire difficilement")}
+            ${mark(returnData.sang_dans_les_selles, "Sang dans les selles")}
+        `;
+    }
+
+    function renderSuiviLeft(suivi) {
+        if (!suivi) return "";
+        return valueLine("Visite de suivi", suivi.visite_de_suivi);
+    }
+
+    function renderSuiviRight(suivi) {
+        if (!suivi) return "";
+        return `
+            ${valueLine("Fait le", suivi.fait_le)}
+            <br>
+            ${mark(suivi.ameliore, "Amélioré")}
+            ${mark(suivi.deteliore, "Détérioré")}
+            ${mark(suivi.stationaire, "Stationaire")}
+            ${mark(suivi.non_documente, "Non documenté")}
+            ${mark(suivi.decede, "Décédé")}
+        `;
+    }
+
+    function buildRows(rows) {
+        if (!rows.length) {
+            reportBody.innerHTML = `<tr><td colspan="21" class="text-center py-4">No data found.</td></tr>`;
+            rowCountBox.textContent = "0";
             return;
         }
 
-        rangeTitle.textContent = `${getColorLabel(color)} | From ${dateFrom} To ${dateTo}`;
+        reportBody.innerHTML = rows.map(row => `
+            <tr>
+                <td rowspan="2" class="text-center">${escapeHtml(row.row_number ?? "")}</td>
+                <td rowspan="2" class="text-center">${escapeHtml(row.client_id ?? "")}</td>
+                <td rowspan="2">
+                    <div class="section-line">${escapeHtml(row.patient?.beneficiary ?? "")}</div>
+                    <br>
+                    <div class="section-line">${escapeHtml(row.patient?.chef ?? "")}</div>
+                </td>
+                <td rowspan="2" class="text-center">
+                    <div class="section-line">${ageLabel(row.patient?.age_in_months ?? "")}</div>
+                    <br>
+                    <div class="section-line">${escapeHtml(sexLabel(row.patient?.sex ?? ""))}</div>
+                </td>
+                <td rowspan="2" class="text-center">
+                    <div class="section-line">${escapeHtml(row.measurements?.poids ?? "")} kg</div>
+                    <hr class="my-2">
+                    <div class="section-line">${escapeHtml(row.measurements?.temperature ?? "")} °C</div>
+                </td>
+                <td rowspan="2" class="text-center">${mark(row.flags?.nc, "NC")}</td>
+                <td rowspan="2" class="text-center">${mark(row.flags?.ac, "AC")}</td>
+                <td rowspan="2">${escapeHtml(row.plaintes ?? "")}</td>
+                <td rowspan="2">${renderDangerSigns(row.evaluation?.danger_signs ?? {})}</td>
+                <td rowspan="2">${renderDiarrhee(row.evaluation?.diarrhee ?? {})}</td>
+                <td>${renderFeeding(row.evaluation?.alimentation_poids ?? {})}</td>
+                <td>${renderFeedingPart2(row.evaluation?.alimentation_poids ?? {})}</td>
+                <td rowspan="2">${renderVih(row.evaluation?.vih ?? {})}</td>
+                <td rowspan="2">${renderVaccination(row.evaluation?.etat_vaccinal ?? {})}</td>
+                <td rowspan="2">${escapeHtml(row.evaluation?.autres_problemes ?? "")}</td>
+                <td rowspan="2">${listMedicines(row.treatment?.medicines ?? [])}</td>
+                <td rowspan="2">${renderAdvice(row.evaluation?.conseiller_la_mere ?? {})}</td>
+                <td rowspan="2">${renderReturn(row.evaluation?.quand_revenir_immediatement ?? {})}</td>
+                <td rowspan="2">${escapeHtml(row.evaluation?.refere_a ?? "")}</td>
+                <td rowspan="2">${renderSuiviLeft(row.evaluation?.suivi ?? {})}</td>
+                <td rowspan="2">${renderSuiviRight(row.evaluation?.suivi ?? {})}</td>
+                <td rowspan="2"><strong>${escapeHtml(row.provider?.fullname ?? "")}</strong></td>
+            </tr>
+            <tr></tr>
+        `).join("");
+
+        rowCountBox.textContent = String(rows.length);
     }
 
-    function listHtml(items) {
-        if (!items || items.length === 0) {
-            return '<span style="color:#f97316;font-weight:700;">N/A</span>';
-        }
-        return `<ul class="compact">${items.map(item => `<li>${escapeHtml(String(item))}</li>`).join('')}</ul>`;
-    }
+    function filterVisibleRows() {
+        const term = searchInput.value.trim().toLowerCase();
 
-    function medicinesHtml(items) {
-        if (!items || items.length === 0) {
-            return '<span style="color:#f97316;font-weight:700;">N/A</span>';
-        }
-        return `<ul class="compact">${
-            items.map(item => `<li>${escapeHtml(item.description)} (Qtty = ${escapeHtml(String(item.quantity))})</li>`).join('')
-        }</ul>`;
-    }
-
-    function actsHtml(items) {
-        if (!items || items.length === 0) {
-            return '<span style="color:#f97316;font-weight:700;">N/A</span>';
-        }
-        return `<ul class="compact">${
-            items.map(item => `<li>${escapeHtml(item.act)} (Qtty = ${escapeHtml(String(item.quantity))})</li>`).join('')
-        }</ul>`;
-    }
-
-    function examsHtml(items) {
-        if (!items || items.length === 0) {
-            return '<span style="color:#f97316;font-weight:700;">N/A</span>';
-        }
-        return `<ul class="compact">${
-            items.map(item => `<li>${escapeHtml(item.exam)}${item.result ? ' - ' + escapeHtml(item.result) : ''}</li>`).join('')
-        }</ul>`;
-    }
-
-    function feverBadge(value) {
-        if (value === 'YES') return '<span class="badge badge-red">YES</span>';
-        if (value === 'NO') return '<span class="badge badge-green">NO</span>';
-        return '<span class="badge badge-orange">NO TEMP</span>';
-    }
-
-    function renderTable(data, color) {
-        muacHeader.style.display = color === 'white' ? '' : 'none';
-        rangeTitle.colSpan = color === 'white' ? 25 : 24;
-
-        if (!data || data.length === 0) {
-            const colspan = color === 'white' ? 25 : 24;
-            reportBody.innerHTML = `<tr><td colspan="${colspan}" class="empty">No data found for the selected filters.</td></tr>`;
+        if (!term) {
+            visibleRows = [...allRows];
+            buildRows(visibleRows);
             return;
         }
 
-        reportBody.innerHTML = data.map(row => {
-            const muacCell = color === 'white'
-                ? `<td>${listHtml(row.muac)}</td>`
-                : '';
+        visibleRows = allRows.filter(row => {
+            const code = String(row.client_id ?? "").toLowerCase();
+            const beneficiary = String(row.patient?.beneficiary ?? "").toLowerCase();
+            const parent = String(row.patient?.chef ?? "").toLowerCase();
+            const visit = String(row.visit_date ?? "").toLowerCase();
 
-            return `
-                <tr>
-                    <td>${escapeHtml(String(row.no))}</td>
-                    <td>${escapeHtml(String(row.client_id))}</td>
-                    <td>${escapeHtml(row.beneficiary)}</td>
-                    <td>${escapeHtml(row.district)}</td>
-                    <td>${escapeHtml(row.sector)}</td>
-                    <td>${escapeHtml(row.cell)}</td>
-                    <td>${escapeHtml(row.village)}</td>
-                    <td>${escapeHtml(row.sex)}</td>
-                    <td>${escapeHtml(row.dob)}</td>
-                    <td>${escapeHtml(row.age_label)}</td>
-                    <td>${escapeHtml(row.department)}</td>
-                    <td>${listHtml(row.outcomes)}</td>
-                    <td>${escapeHtml(row.insurance)}</td>
-                    <td>${escapeHtml(row.date)}</td>
-                    <td>${escapeHtml(row.service)}</td>
-                    <td>${listHtml(row.temperature)}</td>
-                    ${muacCell}
-                    <td>${listHtml(row.complaints)}</td>
-                    <td>${listHtml(row.diagnosis)}</td>
-                    <td>${medicinesHtml(row.medicines)}</td>
-                    <td>${examsHtml(row.exams)}</td>
-                    <td>${actsHtml(row.acts)}</td>
-                    <td>${feverBadge(row.fever_status)}</td>
-                    <td>${listHtml(row.case_type)}</td>
-                    <td>${listHtml(row.consultants)}</td>
-                </tr>
-            `;
-        }).join('');
+            return code.includes(term)
+                || beneficiary.includes(term)
+                || parent.includes(term)
+                || visit.includes(term);
+        });
+
+        buildRows(visibleRows);
     }
 
-    form.addEventListener('submit', async function (e) {
-        e.preventDefault();
-        clearStatus();
-        updateRangeTitle();
-
-        const color = document.getElementById('color').value;
-        const dateFrom = document.getElementById('date_from').value;
-        const dateTo = document.getElementById('date_to').value;
-
-        if (!color || !dateFrom || !dateTo) {
-            showStatus('Please select service range and both dates.');
-            return;
-        }
-
-        reportBody.innerHTML = `<tr><td colspan="25" class="empty">Loading report...</td></tr>`;
+    async function fetchWithTimeout(url, timeout = 30000) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeout);
 
         try {
-            const url = `../../api/reports/clientpcmi_report_api.php
-            ?color=${encodeURIComponent(color)}&date_from=${encodeURIComponent(dateFrom)}&date_to=${encodeURIComponent(dateTo)}`;
-            const response = await fetch(url);
-            const result = await response.json();
+            const response = await fetch(url, {
+                headers: { "Accept": "application/json" },
+                signal: controller.signal
+            });
+            clearTimeout(timer);
+            return response;
+        } catch (error) {
+            clearTimeout(timer);
+            throw error;
+        }
+    }
 
-            if (!result.success) {
-                showStatus(result.message || 'Failed to load report.');
-                reportBody.innerHTML = `<tr><td colspan="25" class="empty">Unable to load data.</td></tr>`;
-                metaBox.textContent = '';
-                return;
+    async function loadReport() {
+        const dateFrom = document.getElementById("dateFrom").value;
+        const dateTo = document.getElementById("dateTo").value;
+
+        if (!dateFrom && !dateTo) {
+            statusBox.className = "alert alert-warning mb-0";
+            statusBox.innerHTML = 'Please choose at least one date filter, then click <strong>Load Report</strong>.';
+            return;
+        }
+
+        statusBox.className = "alert alert-info mb-0";
+        statusBox.textContent = "Loading report...";
+
+        const params = new URLSearchParams();
+        if (dateFrom) params.append("date_from", dateFrom);
+        if (dateTo) params.append("date_to", dateTo);
+
+        try {
+            const response = await fetchWithTimeout(`${API_URL}?${params.toString()}`, 30000);
+            const text = await response.text();
+
+            let result;
+            try {
+                result = JSON.parse(text);
+            } catch (e) {
+                throw new Error("API did not return valid JSON. Response starts with: " + text.substring(0, 200));
             }
 
-            showStatus(result.message, 'success');
-            metaBox.textContent = `Total Records: ${result.total}`;
-            renderTable(result.data, result.filters.color);
+            if (!result.success) {
+                throw new Error(result.message || "Failed to load report.");
+            }
 
+            allRows = Array.isArray(result.data) ? result.data : [];
+            visibleRows = [...allRows];
+            buildRows(visibleRows);
+
+            statusBox.className = "alert alert-success mb-0";
+            statusBox.textContent = `Report loaded successfully. ${visibleRows.length} row(s) found.`;
         } catch (error) {
-            showStatus('Invalid JSON or server error while loading report.');
-            reportBody.innerHTML = `<tr><td colspan="25" class="empty">Server error.</td></tr>`;
-            metaBox.textContent = '';
+            allRows = [];
+            visibleRows = [];
+            buildRows([]);
+
+            statusBox.className = "alert alert-danger mb-0 status-box";
+            statusBox.textContent = error.message || "Failed to load report.";
         }
-    });
+    }
 
-    excelBtn.addEventListener('click', function () {
-        const color = document.getElementById('color').value;
-        const dateFrom = document.getElementById('date_from').value;
-        const dateTo = document.getElementById('date_to').value;
+    function downloadPdf() {
+        if (!visibleRows.length) {
+            alert("Load report first.");
+            return;
+        }
+        window.print();
+    }
 
-        if (!color || !dateFrom || !dateTo) {
-            showStatus('Please select service range and date range first.');
+    function flattenRow(row) {
+        return {
+            "No": row.row_number ?? "",
+            "Code": row.client_id ?? "",
+            "Visit Date": row.visit_date ?? "",
+            "Beneficiary": row.patient?.beneficiary ?? "",
+            "Parent": row.patient?.chef ?? "",
+            "Birth Date": row.patient?.birth_date ?? "",
+            "Age in Months": row.patient?.age_in_months ?? "",
+            "Sex": sexLabel(row.patient?.sex ?? ""),
+            "Poids": row.measurements?.poids ?? "",
+            "Temperature": row.measurements?.temperature ?? "",
+            "NC": row.flags?.nc ? "NC" : "",
+            "AC": row.flags?.ac ? "AC" : "",
+            "Plaintes": row.plaintes ?? "",
+            "Danger Signs": [
+                row.evaluation?.danger_signs?.incapacite_de_se_nourrir ? "Incapacité de se nourrir" : "",
+                row.evaluation?.danger_signs?.convulsion ? "Convulsion" : "",
+                row.evaluation?.danger_signs?.frequence_respiratoire ? `FR: ${row.evaluation.danger_signs.frequence_respiratoire}` : "",
+                row.evaluation?.danger_signs?.respiration_rapide ? "Respiration rapide" : "",
+                row.evaluation?.danger_signs?.tirage_sous_costal_grave ? "Tirage sous-costal grave" : ""
+            ].filter(Boolean).join(" | "),
+            "Diarrhee": [
+                row.evaluation?.diarrhee?.has_diarrhee ? "Diarrhée" : "",
+                row.evaluation?.diarrhee?.jours ? `Jours: ${row.evaluation.diarrhee.jours}` : "",
+                row.evaluation?.diarrhee?.plus_de_14_jours ? "14 jours ou plus" : "",
+                row.evaluation?.diarrhee?.sang_dans_les_selles ? "Sang dans les selles" : ""
+            ].filter(Boolean).join(" | "),
+            "Alimentation": [
+                row.evaluation?.alimentation_poids?.tetees_24h ? `Tétées/24h: ${row.evaluation.alimentation_poids.tetees_24h}` : "",
+                row.evaluation?.alimentation_poids?.allaitement_moins_8_fois ? "Allaitement moins de 8 fois" : "",
+                row.evaluation?.alimentation_poids?.autres_aliments_ou_liquides ? "Autres aliments/liquides" : "",
+                row.evaluation?.alimentation_poids?.poids_faible_pour_age ? "Poids faible pour l'âge" : ""
+            ].filter(Boolean).join(" | "),
+            "VIH/SIDA": [
+                row.evaluation?.vih?.pcr_confirmation_positive ? "PCR positive" : "",
+                row.evaluation?.vih?.serologie_mere_ou_pere_positive ? "Sérologie parent positive" : ""
+            ].filter(Boolean).join(" | "),
+            "Vaccination": [
+                row.evaluation?.etat_vaccinal?.bcg ? "BCG" : "",
+                row.evaluation?.etat_vaccinal?.polio_0 ? "Polio 0" : "",
+                row.evaluation?.etat_vaccinal?.polio_1 ? "Polio 1" : "",
+                row.evaluation?.etat_vaccinal?.pentavalent_1 ? "Pentavalent 1" : "",
+                row.evaluation?.etat_vaccinal?.pcv_1 ? "PCV 1" : "",
+                row.evaluation?.etat_vaccinal?.rotavirus_1 ? "Rotavirus 1" : ""
+            ].filter(Boolean).join(" | "),
+            "Autres problemes": row.evaluation?.autres_problemes ?? "",
+            "Traitement": (row.treatment?.medicines ?? []).map(m => `${m.medicine_name ?? ""}${m.posologie ? ` (${m.posologie})` : ""}`).join(" | "),
+            "Conseiller la mere": [
+                row.evaluation?.conseiller_la_mere?.allaitement ? "Allaitement" : "",
+                row.evaluation?.conseiller_la_mere?.chauffer_enfant ? "Chauffer l'enfant" : "",
+                row.evaluation?.conseiller_la_mere?.espacement_des_naissances ? "Espacement des naissances" : ""
+            ].filter(Boolean).join(" | "),
+            "Quand revenir": [
+                row.evaluation?.quand_revenir_immediatement?.ne_s_alimente_pas_bien ? "Ne s'alimente pas bien" : "",
+                row.evaluation?.quand_revenir_immediatement?.devient_plus_malade ? "Devient plus malade" : "",
+                row.evaluation?.quand_revenir_immediatement?.developpe_fievre ? "Développe fièvre" : ""
+            ].filter(Boolean).join(" | "),
+            "Refere a": row.evaluation?.refere_a ?? "",
+            "Suivi": [
+                row.evaluation?.suivi?.visite_de_suivi ? `Visite de suivi: ${row.evaluation.suivi.visite_de_suivi}` : "",
+                row.evaluation?.suivi?.fait_le ? `Fait le: ${row.evaluation.suivi.fait_le}` : ""
+            ].filter(Boolean).join(" | "),
+            "Prestataire": row.provider?.fullname ?? ""
+        };
+    }
+
+    function downloadExcel() {
+        if (!visibleRows.length) {
+            alert("Load report first.");
             return;
         }
 
-        window.location.href = `../../pdf-excel/clientpcmi_pdf.php?color=${encodeURIComponent(color)}&date_from=${encodeURIComponent(dateFrom)}&date_to=${encodeURIComponent(dateTo)}`;
-    });
+        const excelData = visibleRows.map(flattenRow);
+        const worksheet = XLSX.utils.json_to_sheet(excelData);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "PCMI Red Report");
+        XLSX.writeFile(workbook, "pcmi_red_report.xlsx");
+    }
 
-    pdfBtn.addEventListener('click', function () {
-        const color = document.getElementById('color').value;
-        const dateFrom = document.getElementById('date_from').value;
-        const dateTo = document.getElementById('date_to').value;
-
-        if (!color || !dateFrom || !dateTo) {
-            showStatus('Please select service range and date range first.');
-            return;
-        }
-
-        window.open(`../../pdf-excel/clientpcmi_pdf.php?color=${encodeURIComponent(color)}&date_from=${encodeURIComponent(dateFrom)}&date_to=${encodeURIComponent(dateTo)}`, '_blank');
-    });
-
-    document.getElementById('color').addEventListener('change', updateRangeTitle);
-    document.getElementById('date_from').addEventListener('change', updateRangeTitle);
-    document.getElementById('date_to').addEventListener('change', updateRangeTitle);
-
-    updateRangeTitle();
+    document.getElementById("loadBtn").addEventListener("click", loadReport);
+    document.getElementById("pdfBtn").addEventListener("click", downloadPdf);
+    document.getElementById("excelBtn").addEventListener("click", downloadExcel);
+    searchInput.addEventListener("input", filterVisibleRows);
 </script>
 </body>
 </html>

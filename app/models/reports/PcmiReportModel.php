@@ -102,24 +102,24 @@ final class PcmiReportModel
     {
         $sql = "
             SELECT 
-                orders.id,
+                orders.order_id,
                 orders.item,
                 orders.type,
                 orders.client_id,
                 orders.date,
                 products.description,
-                posologie.posologie
+                posologies.posologie
             FROM orders
             INNER JOIN products 
                 ON orders.item = products.prod_id
-            LEFT JOIN posologie
-                ON posologie.item = products.description
-               AND posologie.client_id = orders.client_id
-               AND posologie.date = orders.date
+            LEFT JOIN posologies
+                ON posologies.item = products.description
+               AND posologies.client_id = orders.client_id
+               AND posologies.date = orders.date
             WHERE orders.client_id = :client_id
               AND orders.type = 'med'
               AND orders.date = :visit_date
-            ORDER BY orders.id ASC
+            ORDER BY orders.order_id ASC
         ";
 
         return $this->fetchAll($sql, [
