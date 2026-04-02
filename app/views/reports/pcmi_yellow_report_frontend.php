@@ -145,10 +145,10 @@
                     <label class="form-label fw-semibold">Date To</label>
                     <input type="date" id="dateTo" class="form-control">
                 </div>
-                <div class="col-md-3">
+                <!-- <div class="col-md-3">
                     <label class="form-label fw-semibold">Client Code</label>
                     <input type="text" id="clientId" class="form-control" placeholder="Optional">
-                </div>
+                </div> -->
                 <div class="col-md-3">
                     <label class="form-label fw-semibold">Search in Loaded Table</label>
                     <input type="text" id="tableSearchInput" class="form-control" placeholder="Search client code">

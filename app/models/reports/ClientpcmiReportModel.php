@@ -1,103 +1,109 @@
 <?php
+
 declare(strict_types=1);
 
 final class ClientpcmiReportModel
 {
     public function __construct(private PDO $db) {}
 
-    public function getReport(string $color, string $dateFrom, string $dateTo): array
-    {
-        $patients = $this->fetchPatients($color, $dateFrom, $dateTo);
+public function getReport(string $color, string $dateFrom, string $dateTo): array
+{
+    $patients = $this->fetchPatients($color, $dateFrom, $dateTo);
 
-        if ($patients === []) {
-            return [];
-        }
-
-        $sectorIds = [];
-        $villageIds = [];
-        $clientIds = [];
-        $dateKeys = [];
-        $serviceIds = [];
-
-        foreach ($patients as $row) {
-            $sectorIds[] = (int)$row['sector'];
-            $villageIds[] = (int)$row['village'];
-            $clientIds[] = (int)$row['client_id'];
-            $serviceIds[] = (int)$row['service'];
-            $dateKeys[] = (string)$row['date'];
-        }
-
-        $sectorIds = array_values(array_unique(array_filter($sectorIds)));
-        $villageIds = array_values(array_unique(array_filter($villageIds)));
-        $clientIds = array_values(array_unique(array_filter($clientIds)));
-        $serviceIds = array_values(array_unique(array_filter($serviceIds)));
-        $dateKeys = array_values(array_unique(array_filter($dateKeys)));
-
-        $locations = $this->preloadLocations($sectorIds, $villageIds);
-        $outcomes = $this->preloadOutcomes($clientIds, $dateFrom, $dateTo);
-        $temperatures = $this->preloadVitalValues($clientIds, $dateFrom, $dateTo, 29);
-        $muac = $color === 'white'
-            ? $this->preloadVitalValues($clientIds, $dateFrom, $dateTo, 27)
-            : [];
-        $complaints = $this->preloadComplaints($clientIds, $dateFrom, $dateTo);
-        $diagnoses = $this->preloadDiagnoses($clientIds, $dateFrom, $dateTo);
-        $medicines = $this->preloadMedicines($clientIds, $dateFrom, $dateTo);
-        $exams = $this->preloadExams($clientIds, $dateFrom, $dateTo);
-        $acts = $this->preloadActs($clientIds, $dateFrom, $dateTo);
-        $caseTypes = $this->preloadCaseTypes($clientIds, $dateFrom, $dateTo, $color);
-        $consultants = $this->preloadConsultants($clientIds, $dateFrom, $dateTo);
-
-        $rows = [];
-        $i = 0;
-
-        foreach ($patients as $patient) {
-            $i++;
-
-            $clientId = (int)$patient['client_id'];
-            $sectorId = (int)$patient['sector'];
-            $villageId = (int)$patient['village'];
-            $visitDate = (string)$patient['date'];
-            $serviceId = (int)$patient['service'];
-            $insurance = (string)($patient['insurance'] ?? '');
-            $departmentAff = (string)($patient['department_aff'] ?? '');
-
-            $baseKey = $this->makeKey($clientId, $visitDate);
-            $serviceKey = $this->makeServiceKey($clientId, $visitDate, $serviceId);
-
-            $location = $this->resolveLocation($locations, $sectorId, $villageId);
-
-            $tempValues = $temperatures[$baseKey] ?? [];
-            $rows[] = [
-                'no' => $i,
-                'client_id' => $clientId,
-                'beneficiary' => (string)($patient['beneficiary'] ?? ''),
-                'district' => $location['district'],
-                'sector' => $location['sector'],
-                'cell' => $location['cell'],
-                'village' => $location['village'],
-                'sex' => (string)($patient['sex'] ?? ''),
-                'dob' => (string)($patient['age'] ?? ''),
-                'age_label' => $this->formatAge((string)($patient['age'] ?? ''), $visitDate),
-                'department' => $insurance !== 'MUSA' ? 'Z' : $departmentAff,
-                'outcomes' => $outcomes[$baseKey] ?? [],
-                'insurance' => $insurance,
-                'date' => $visitDate,
-                'service' => $this->mapServiceName($serviceId),
-                'temperature' => $tempValues,
-                'muac' => $color === 'white' ? ($muac[$baseKey] ?? []) : [],
-                'complaints' => $complaints[$baseKey] ?? [],
-                'diagnosis' => $diagnoses[$serviceKey] ?? [],
-                'medicines' => $medicines[$serviceKey] ?? [],
-                'exams' => $exams[$baseKey] ?? [],
-                'acts' => $acts[$baseKey] ?? [],
-                'fever_status' => $this->getFeverStatusFromValues($tempValues),
-                'case_type' => $caseTypes[$baseKey] ?? [],
-                'consultants' => $consultants[$serviceKey] ?? [],
-            ];
-        }
-
-        return $rows;
+    if ($patients === []) {
+        return [];
     }
+
+    $sectorIds = [];
+    $villageIds = [];
+    $clientIds = [];
+
+    foreach ($patients as $row) {
+        $sectorIds[] = (int) $row['sector'];
+        $villageIds[] = (int) $row['village'];
+        $clientIds[] = (int) $row['client_id'];
+    }
+
+    $sectorIds = array_values(array_unique(array_filter($sectorIds)));
+    $villageIds = array_values(array_unique(array_filter($villageIds)));
+    $clientIds = array_values(array_unique(array_filter($clientIds)));
+
+    $locations = $this->preloadLocations($sectorIds, $villageIds);
+    $outcomes = $this->preloadOutcomes($clientIds, $dateFrom, $dateTo);
+    $temperatures = $this->preloadVitalValues($clientIds, $dateFrom, $dateTo, 29);
+    $muac = $color === 'white'
+        ? $this->preloadVitalValues($clientIds, $dateFrom, $dateTo, 27)
+        : [];
+    $complaints = $this->preloadComplaints($clientIds, $dateFrom, $dateTo);
+    $diagnoses = $this->preloadDiagnoses($clientIds, $dateFrom, $dateTo);
+    $medicines = $this->preloadMedicines($clientIds, $dateFrom, $dateTo);
+    $exams = $this->preloadExams($clientIds, $dateFrom, $dateTo);
+    $acts = $this->preloadActs($clientIds, $dateFrom, $dateTo);
+    $caseTypes = $this->preloadCaseTypes($clientIds, $dateFrom, $dateTo, $color);
+    $consultants = $this->preloadConsultants($clientIds, $dateFrom, $dateTo);
+    $hospital = $this->preloadHospital($clientIds, $dateFrom, $dateTo);
+
+    $rows = [];
+    $i = 0;
+
+    foreach ($patients as $patient) {
+        $i++;
+
+        $clientId = (int) $patient['client_id'];
+        $sectorId = (int) $patient['sector'];
+        $villageId = (int) $patient['village'];
+        $visitDate = (string) $patient['date'];
+        $serviceId = (int) $patient['service'];
+        $insurance = (string) ($patient['insurance'] ?? '');
+        $departmentAff = (string) ($patient['department_aff'] ?? '');
+
+        $baseKey = $this->makeKey($clientId, $visitDate);
+        $serviceKey = $this->makeServiceKey($clientId, $visitDate, $serviceId);
+
+        $location = $this->resolveLocation($locations, $sectorId, $villageId);
+        $tempValues = $temperatures[$baseKey] ?? [];
+        $hospitalRow = $hospital[$serviceKey] ?? [
+            'entry_date' => '',
+            'exit_date' => '',
+        ];
+
+        $rows[] = [
+            'no' => $i,
+            'client_id' => $clientId,
+            'beneficiary' => (string) ($patient['beneficiary'] ?? ''),
+            'district' => $location['district'],
+            'sector' => $location['sector'],
+            'cell' => $location['cell'],
+            'village' => $location['village'],
+            'sex' => match ((string) ($patient['sex'] ?? '')) {
+                '1' => 'M',
+                '2' => 'F',
+                default => '',
+            },
+            'dob' => (string) ($patient['age'] ?? ''),
+            'age_label' => $this->formatAge((string) ($patient['age'] ?? ''), $visitDate),
+            'department' => $insurance !== 'MUSA' ? 'Z' : $departmentAff,
+            'outcomes' => $outcomes[$baseKey] ?? [],
+            'insurance' => $insurance,
+            'date' => $visitDate,
+            'service' => $this->mapServiceName($serviceId),
+            'temperature' => $tempValues,
+            'muac' => $color === 'white' ? ($muac[$baseKey] ?? []) : [],
+            'complaints' => $complaints[$baseKey] ?? [],
+            'diagnosis' => $diagnoses[$serviceKey] ?? [],
+            'medicines' => $medicines[$serviceKey] ?? [],
+            'exams' => $exams[$baseKey] ?? [],
+            'acts' => $acts[$baseKey] ?? [],
+            'entry_date' => $hospitalRow['entry_date'],
+            'exit_date' => $hospitalRow['exit_date'],
+            'fever_status' => $this->getFeverStatusFromValues($tempValues),
+            'case_type' => $caseTypes[$baseKey] ?? [],
+            'consultants' => $consultants[$serviceKey] ?? [],
+        ];
+    }
+
+    return $rows;
+}
 
     private function fetchPatients(string $color, string $dateFrom, string $dateTo): array
     {
@@ -526,40 +532,112 @@ final class ClientpcmiReportModel
         return $result;
     }
 
-    private function preloadConsultants(array $clientIds, string $dateFrom, string $dateTo): array
-    {
-        if ($clientIds === []) {
-            return [];
-        }
-
-        [$in, $params] = $this->makeInClause($clientIds, 'c');
-        $sql = "
-            SELECT DISTINCT dc.client_id, dc.date, o.service, dc.user
-            FROM diag_client dc
-            INNER JOIN orders o ON o.client_id = dc.client_id AND o.date = dc.date
-            WHERE dc.client_id IN ($in)
-              AND dc.date BETWEEN :date_from AND :date_to
-            ORDER BY dc.user ASC
-        ";
-
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute($params + [
-            ':date_from' => $dateFrom,
-            ':date_to' => $dateTo,
-        ]);
-
-        $result = [];
-        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $row) {
-            $key = $this->makeServiceKey((int)$row['client_id'], (string)$row['date'], (int)$row['service']);
-            $result[$key][] = (string)$row['user'];
-        }
-
-        foreach ($result as $k => $vals) {
-            $result[$k] = array_values(array_unique($vals));
-        }
-
-        return $result;
+   private function preloadConsultants(array $clientIds, string $dateFrom, string $dateTo): array
+{
+    if ($clientIds === []) {
+        return [];
     }
+
+    [$in, $params] = $this->makeInClause($clientIds, 'c');
+
+    $sql = "
+        SELECT DISTINCT
+            dc.client_id,
+            dc.date,
+            o.service,
+            u.fullname
+        FROM diag_client dc
+        INNER JOIN orders o
+            ON o.client_id = dc.client_id
+           AND o.date = dc.date
+        LEFT JOIN users u
+            ON u.id = dc.user
+        WHERE dc.client_id IN ($in)
+          AND dc.date BETWEEN :date_from AND :date_to
+        ORDER BY u.fullname ASC
+    ";
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute($params + [
+        ':date_from' => $dateFrom,
+        ':date_to' => $dateTo,
+    ]);
+
+    $result = [];
+
+    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $row) {
+        $key = $this->makeServiceKey(
+            (int) $row['client_id'],
+            (string) $row['date'],
+            (int) $row['service']
+        );
+
+        $fullname = trim((string) ($row['fullname'] ?? ''));
+        if ($fullname !== '') {
+            $result[$key][] = $fullname;
+        }
+    }
+
+    foreach ($result as $k => $vals) {
+        $result[$k] = array_values(array_unique($vals));
+    }
+
+    return $result;
+}
+
+private function preloadHospital(array $clientIds, string $dateFrom, string $dateTo): array
+{
+    if ($clientIds === []) {
+        return [];
+    }
+
+    [$in, $params] = $this->makeInClause($clientIds, 'h');
+
+    $sql = "
+        SELECT
+            dc.client_id,
+            dc.date,
+            o.service,
+            h.entry_date,
+            h.exit_date
+        FROM diag_client dc
+        INNER JOIN orders o
+            ON o.client_id = dc.client_id
+           AND o.date = dc.date
+        LEFT JOIN hospitals h
+            ON h.client_id = dc.client_id
+           AND h.date = dc.date
+           AND h.deleted = 0
+        WHERE dc.client_id IN ($in)
+          AND dc.date BETWEEN :date_from AND :date_to
+        ORDER BY dc.client_id ASC, dc.date ASC, o.service ASC
+    ";
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute($params + [
+        ':date_from' => $dateFrom,
+        ':date_to' => $dateTo,
+    ]);
+
+    $result = [];
+
+    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $row) {
+        $key = $this->makeServiceKey(
+            (int) $row['client_id'],
+            (string) $row['date'],
+            (int) $row['service']
+        );
+
+        if (!isset($result[$key])) {
+            $result[$key] = [
+                'entry_date' => (string) ($row['entry_date'] ?? ''),
+                'exit_date' => (string) ($row['exit_date'] ?? ''),
+            ];
+        }
+    }
+
+    return $result;
+}
 
     private function getFeverStatusFromValues(array $temps): string
     {

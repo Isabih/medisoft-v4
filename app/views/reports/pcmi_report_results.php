@@ -137,7 +137,7 @@ $dateTo = trim($_GET['date_to'] ?? '');
                     <input type="text" id="selectedColorLabel" class="form-control" readonly>
                 </div>
 
-                <div class="col-lg-2 col-md-3">
+                <!-- <div class="col-lg-2 col-md-3">
                     <label class="label-text">Date From</label>
                     <input type="date" id="dateFrom" class="form-control" readonly>
                 </div>
@@ -150,10 +150,10 @@ $dateTo = trim($_GET['date_to'] ?? '');
                 <div class="col-lg-2 col-md-6">
                     <label class="label-text">Search Code / Name</label>
                     <input type="text" id="searchInput" class="form-control" placeholder="Client code or name">
-                </div>
+                </div> -->
 
                 <div class="col-lg-3 d-flex gap-2 flex-wrap">
-                    <a href="pcmi_report_frontend.php" class="btn btn-secondary">Back</a>
+                    <!-- <a href="clientpcmi_report_frontend.php" class="btn btn-secondary">Back</a> -->
                     <button class="btn btn-success" id="btnExcel">Excel</button>
                     <button class="btn btn-danger" id="btnPdf">PDF</button>
                 </div>
@@ -185,13 +185,14 @@ $dateTo = trim($_GET['date_to'] ?? '');
                         <th>Medicines</th>
                         <th>Laboratory Exams</th>
                         <th>Acts / Soins</th>
+                          <th>Hospital <br>Entry-Exit</th>
                         <th>Outcomes</th>
                         <th>Consultants</th>
                     </tr>
                 </thead>
                 <tbody id="reportBody">
                     <tr>
-                        <td colspan="21" class="state-box">Loading data...</td>
+                        <td colspan="22" class="state-box">Loading data...</td>
                     </tr>
                 </tbody>
             </table>
@@ -250,7 +251,7 @@ function showStatus(type, message) {
 }
 
 function setEmptyMessage(message) {
-    reportBody.innerHTML = `<tr><td colspan="21" class="state-box">${esc(message)}</td></tr>`;
+    reportBody.innerHTML = `<tr><td colspan="22" class="state-box">${esc(message)}</td></tr>`;
 }
 
 function arrToHtml(value) {
@@ -305,6 +306,13 @@ function actsHtml(acts) {
     }).join('<br>');
 }
 
+function hospitalsHtml(row) {
+    return [
+        row.entry_date || '',
+        row.exit_date || ''
+    ].filter(Boolean).map(esc).join(' <b><color blue>TO</color></b> ');
+}
+
 function renderTable(rows) {
     if (!rows.length) {
         setEmptyMessage('No data found for the selected filters.');
@@ -332,6 +340,7 @@ function renderTable(rows) {
             <td class="wide-cell">${medicinesHtml(row.medicines ?? [])}</td>
             <td class="wide-cell">${examsHtml(row.exams ?? [])}</td>
             <td class="wide-cell">${actsHtml(row.acts ?? [])}</td>
+            <td class="wide-cell">${hospitalsHtml(row)}</td>
             <td>${arrToHtml(row.outcomes ?? [])}</td>
             <td>${arrToHtml(row.consultants ?? [])}</td>
         </tr>
