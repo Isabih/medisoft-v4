@@ -20,23 +20,37 @@ class ClientservicesxModel
         $data = [];
 
         // 1️⃣ Clients + orders + insurance + location (JOIN everything once)
-        $sqlClients = "
-            SELECT DISTINCT o.client_id, p.beneficiary, p.sex, p.age, o.date, o.service,
-                i.insurance, p.department_aff,
-                sc.sector, dc.district,
-                c.cell, v.village
-            FROM orders o
-            JOIN patients p ON o.client_id = p.patient_id
-            LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-            LEFT JOIN insurances i ON ip.insu_id = i.id
-            LEFT JOIN sectors_client sc ON p.sector = sc.sector_id
-            LEFT JOIN districts_client dc ON sc.district_id = dc.district_id
-            LEFT JOIN villages v ON p.village = v.village_id
-            LEFT JOIN cells_client c ON v.cell_id = c.cell_id
-            WHERE o.service=? AND o.date BETWEEN ? AND ?
-            ORDER BY o.date DESC
-            LIMIT ?, ?
-        ";
+       $sqlClients = "
+    SELECT DISTINCT 
+        o.client_id, 
+        p.beneficiary, 
+        p.sex, 
+        p.age, 
+        o.date, 
+        o.service,
+        s.service AS serviceName,  
+        i.insurance, 
+        p.department_aff,
+        sc.sector, 
+        dc.district,
+        c.cell, 
+        v.village
+    FROM orders o
+    JOIN patients p ON o.client_id = p.patient_id
+
+    LEFT JOIN services s ON o.service = s.id   
+
+    LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+    LEFT JOIN insurances i ON ip.insu_id = i.id
+    LEFT JOIN sectors_client sc ON p.sector = sc.sector_id
+    LEFT JOIN districts_client dc ON sc.district_id = dc.district_id
+    LEFT JOIN villages v ON p.village = v.village_id
+    LEFT JOIN cells_client c ON v.cell_id = c.cell_id
+
+    WHERE o.service=? AND o.date BETWEEN ? AND ?
+    ORDER BY o.date DESC
+    LIMIT ?, ?
+";
         $stmt = $this->link->prepare($sqlClients);
         $stmt->bind_param("sssii", $service, $p1, $p2, $start, $length);
         $stmt->execute();
@@ -141,7 +155,7 @@ $temperatures = []; $sqlTemp = " SELECT client_id, date, value FROM evaluations_
         foreach ($clients as $key => $row) {
             $client = $row['client_id'];
             $datex = $row['date'];
-            $serviceName = $row['service'];
+            $serviceName = $row['serviceName'] ?? $row['service'];
 
             $data[] = [
                 "client_id"=>$client,
