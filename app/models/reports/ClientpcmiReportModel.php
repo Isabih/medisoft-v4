@@ -6,113 +6,106 @@ final class ClientpcmiReportModel
 {
     public function __construct(private PDO $db) {}
 
-public function getReport(string $color, string $dateFrom, string $dateTo): array
-{
-    $patients = $this->fetchPatients($color, $dateFrom, $dateTo);
+    public function getReport(string $color, string $dateFrom, string $dateTo): array
+    {
+        $patients = $this->fetchPatients($color, $dateFrom, $dateTo);
 
-    if ($patients === []) {
-        return [];
+        if ($patients === []) {
+            return [];
+        }
+
+        $sectorIds = [];
+        $villageIds = [];
+        $clientIds = [];
+
+        foreach ($patients as $row) {
+            $sectorIds[] = (int) $row['sector'];
+            $villageIds[] = (int) $row['village'];
+            $clientIds[] = (int) $row['client_id'];
+        }
+
+        $sectorIds = array_values(array_unique(array_filter($sectorIds)));
+        $villageIds = array_values(array_unique(array_filter($villageIds)));
+        $clientIds = array_values(array_unique(array_filter($clientIds)));
+
+        $locations = $this->preloadLocations($sectorIds, $villageIds);
+        $outcomes = $this->preloadOutcomes($clientIds, $dateFrom, $dateTo);
+        $temperatures = $this->preloadVitalValues($clientIds, $dateFrom, $dateTo, 29);
+        $muac = $color === 'white'
+            ? $this->preloadVitalValues($clientIds, $dateFrom, $dateTo, 27)
+            : [];
+        $complaints = $this->preloadComplaints($clientIds, $dateFrom, $dateTo);
+        $diagnoses = $this->preloadDiagnoses($clientIds, $dateFrom, $dateTo);
+        $medicines = $this->preloadMedicines($clientIds, $dateFrom, $dateTo);
+        $exams = $this->preloadExams($clientIds, $dateFrom, $dateTo);
+        $acts = $this->preloadActs($clientIds, $dateFrom, $dateTo);
+        $caseTypes = $this->preloadCaseTypes($clientIds, $dateFrom, $dateTo, $color);
+        $consultants = $this->preloadConsultants($clientIds, $dateFrom, $dateTo);
+
+        $rows = [];
+        $i = 0;
+
+        foreach ($patients as $patient) {
+            $i++;
+
+            $clientId = (int) $patient['client_id'];
+            $sectorId = (int) $patient['sector'];
+            $villageId = (int) $patient['village'];
+            $visitDate = (string) $patient['date'];
+            $serviceId = (int) $patient['service'];
+            $insurance = (string) ($patient['insurance'] ?? '');
+            $departmentAff = (string) ($patient['department_aff'] ?? '');
+
+            $baseKey = $this->makeKey($clientId, $visitDate);
+            $serviceKey = $this->makeServiceKey($clientId, $visitDate, $serviceId);
+
+            $location = $this->resolveLocation($locations, $sectorId, $villageId);
+            $tempValues = $temperatures[$baseKey] ?? [];
+
+            $rows[] = [
+                'no' => $i,
+                'client_id' => $clientId,
+                'beneficiary' => (string) ($patient['beneficiary'] ?? ''),
+                'district' => $location['district'],
+                'sector' => $location['sector'],
+                'cell' => $location['cell'],
+                'village' => $location['village'],
+                'sex' => match ((string) ($patient['sex'] ?? '')) {
+                    '1' => 'M',
+                    '2' => 'F',
+                    default => '',
+                },
+                'dob' => (string) ($patient['age'] ?? ''),
+                'age_label' => $this->formatAge((string) ($patient['age'] ?? ''), $visitDate),
+                'department' => $insurance !== 'MUSA' ? 'Z' : $departmentAff,
+                'outcomes' => $outcomes[$baseKey] ?? [],
+                'insurance' => $insurance,
+                'date' => $visitDate,
+                'service' => $this->mapServiceName($serviceId),
+                'temperature' => $tempValues,
+                'muac' => $color === 'white' ? ($muac[$baseKey] ?? []) : [],
+                'complaints' => $complaints[$baseKey] ?? [],
+                'diagnosis' => $diagnoses[$serviceKey] ?? [],
+                'medicines' => $medicines[$serviceKey] ?? [],
+                'exams' => $exams[$baseKey] ?? [],
+                'acts' => $acts[$baseKey] ?? [],
+                'fever_status' => $this->getFeverStatusFromValues($tempValues),
+                'case_type' => $caseTypes[$baseKey] ?? [],
+                'consultants' => $consultants[$serviceKey] ?? [],
+            ];
+        }
+
+        return $rows;
     }
-
-    $sectorIds = [];
-    $villageIds = [];
-    $clientIds = [];
-
-    foreach ($patients as $row) {
-        $sectorIds[] = (int) $row['sector'];
-        $villageIds[] = (int) $row['village'];
-        $clientIds[] = (int) $row['client_id'];
-    }
-
-    $sectorIds = array_values(array_unique(array_filter($sectorIds)));
-    $villageIds = array_values(array_unique(array_filter($villageIds)));
-    $clientIds = array_values(array_unique(array_filter($clientIds)));
-
-    $locations = $this->preloadLocations($sectorIds, $villageIds);
-    $outcomes = $this->preloadOutcomes($clientIds, $dateFrom, $dateTo);
-    $temperatures = $this->preloadVitalValues($clientIds, $dateFrom, $dateTo, 29);
-    $muac = $color === 'white'
-        ? $this->preloadVitalValues($clientIds, $dateFrom, $dateTo, 27)
-        : [];
-    $complaints = $this->preloadComplaints($clientIds, $dateFrom, $dateTo);
-    $diagnoses = $this->preloadDiagnoses($clientIds, $dateFrom, $dateTo);
-    $medicines = $this->preloadMedicines($clientIds, $dateFrom, $dateTo);
-    $exams = $this->preloadExams($clientIds, $dateFrom, $dateTo);
-    $acts = $this->preloadActs($clientIds, $dateFrom, $dateTo);
-    $caseTypes = $this->preloadCaseTypes($clientIds, $dateFrom, $dateTo, $color);
-    $consultants = $this->preloadConsultants($clientIds, $dateFrom, $dateTo);
-    $hospital = $this->preloadHospital($clientIds, $dateFrom, $dateTo);
-
-    $rows = [];
-    $i = 0;
-
-    foreach ($patients as $patient) {
-        $i++;
-
-        $clientId = (int) $patient['client_id'];
-        $sectorId = (int) $patient['sector'];
-        $villageId = (int) $patient['village'];
-        $visitDate = (string) $patient['date'];
-        $serviceId = (int) $patient['service'];
-        $insurance = (string) ($patient['insurance'] ?? '');
-        $departmentAff = (string) ($patient['department_aff'] ?? '');
-
-        $baseKey = $this->makeKey($clientId, $visitDate);
-        $serviceKey = $this->makeServiceKey($clientId, $visitDate, $serviceId);
-
-        $location = $this->resolveLocation($locations, $sectorId, $villageId);
-        $tempValues = $temperatures[$baseKey] ?? [];
-        $hospitalRow = $hospital[$serviceKey] ?? [
-            'entry_date' => '',
-            'exit_date' => '',
-        ];
-
-        $rows[] = [
-            'no' => $i,
-            'client_id' => $clientId,
-            'beneficiary' => (string) ($patient['beneficiary'] ?? ''),
-            'district' => $location['district'],
-            'sector' => $location['sector'],
-            'cell' => $location['cell'],
-            'village' => $location['village'],
-            'sex' => match ((string) ($patient['sex'] ?? '')) {
-                '1' => 'M',
-                '2' => 'F',
-                default => '',
-            },
-            'dob' => (string) ($patient['age'] ?? ''),
-            'age_label' => $this->formatAge((string) ($patient['age'] ?? ''), $visitDate),
-            'department' => $insurance !== 'MUSA' ? 'Z' : $departmentAff,
-            'outcomes' => $outcomes[$baseKey] ?? [],
-            'insurance' => $insurance,
-            'date' => $visitDate,
-            'service' => $this->mapServiceName($serviceId),
-            'temperature' => $tempValues,
-            'muac' => $color === 'white' ? ($muac[$baseKey] ?? []) : [],
-            'complaints' => $complaints[$baseKey] ?? [],
-            'diagnosis' => $diagnoses[$serviceKey] ?? [],
-            'medicines' => $medicines[$serviceKey] ?? [],
-            'exams' => $exams[$baseKey] ?? [],
-            'acts' => $acts[$baseKey] ?? [],
-            'entry_date' => $hospitalRow['entry_date'],
-            'exit_date' => $hospitalRow['exit_date'],
-            'fever_status' => $this->getFeverStatusFromValues($tempValues),
-            'case_type' => $caseTypes[$baseKey] ?? [],
-            'consultants' => $consultants[$serviceKey] ?? [],
-        ];
-    }
-
-    return $rows;
-}
 
     private function fetchPatients(string $color, string $dateFrom, string $dateTo): array
     {
         $service = 7;
 
         $ageCondition = match ($color) {
-            'white' => "DATEDIFF(o.date, p.age) > 60 AND DATEDIFF(o.date, p.age) <= 1825",
-            'red' => "DATEDIFF(o.date, p.age) > 7 AND DATEDIFF(o.date, p.age) <= 60",
-            'yellow' => "DATEDIFF(o.date, p.age) <= 7",
+            'white' => "DATEDIFF(DATE(o.date), DATE(p.age)) > 60 AND DATEDIFF(DATE(o.date), DATE(p.age)) <= 1825",
+            'red' => "DATEDIFF(DATE(o.date), DATE(p.age)) > 7 AND DATEDIFF(DATE(o.date), DATE(p.age)) <= 60",
+            'yellow' => "DATEDIFF(DATE(o.date), DATE(p.age)) <= 7",
             default => throw new InvalidArgumentException('Invalid service range selected.'),
         };
 
@@ -127,16 +120,16 @@ public function getReport(string $color, string $dateFrom, string $dateTo): arra
                 p.age,
                 p.sex,
                 p.department_aff,
-                o.date,
+                DATE(o.date) AS date,
                 o.service
             FROM orders o
             INNER JOIN patients p ON o.client_id = p.patient_id
             LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
             LEFT JOIN insurances i ON ip.insu_id = i.id
             WHERE o.service = :service
-              AND o.date BETWEEN :date_from AND :date_to
+              AND DATE(o.date) BETWEEN :date_from AND :date_to
               AND {$ageCondition}
-            ORDER BY o.date ASC, o.client_id ASC
+            ORDER BY DATE(o.date) ASC, o.client_id ASC
         ";
 
         $stmt = $this->db->prepare($sql);
@@ -218,11 +211,11 @@ public function getReport(string $color, string $dateFrom, string $dateTo): arra
 
         [$in, $params] = $this->makeInClause($clientIds, 'c');
         $sql = "
-            SELECT client_id, date, pcmid
+            SELECT client_id, DATE(date) AS date, pcmid
             FROM evaluations
             WHERE client_id IN ($in)
               AND pcmid IN (404,405,406,407,408)
-              AND date BETWEEN :date_from AND :date_to
+              AND DATE(date) BETWEEN :date_from AND :date_to
         ";
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params + [
@@ -262,12 +255,12 @@ public function getReport(string $color, string $dateFrom, string $dateTo): arra
 
         [$in, $params] = $this->makeInClause($clientIds, 'p');
         $sql = "
-            SELECT patient_id, date, value
+            SELECT patient_id, DATE(date) AS date, value
             FROM vital_sign
             WHERE patient_id IN ($in)
               AND vital_id = :vital_id
-              AND date BETWEEN :date_from AND :date_to
-            ORDER BY patient_id, date
+              AND DATE(date) BETWEEN :date_from AND :date_to
+            ORDER BY patient_id, DATE(date)
         ";
 
         $stmt = $this->db->prepare($sql);
@@ -294,12 +287,12 @@ public function getReport(string $color, string $dateFrom, string $dateTo): arra
 
         [$in, $params] = $this->makeInClause($clientIds, 'p');
         $sql = "
-            SELECT DISTINCT v.patient_id, v.date, pl.plainte
+            SELECT DISTINCT v.patient_id, DATE(v.date) AS date, pl.plainte
             FROM vital_sign v
             INNER JOIN plaintes pl ON v.value = pl.id
             WHERE v.patient_id IN ($in)
               AND v.vital_id = 9
-              AND v.date BETWEEN :date_from AND :date_to
+              AND DATE(v.date) BETWEEN :date_from AND :date_to
             ORDER BY pl.plainte DESC
         ";
 
@@ -330,12 +323,12 @@ public function getReport(string $color, string $dateFrom, string $dateTo): arra
 
         [$in, $params] = $this->makeInClause($clientIds, 'c');
         $sql = "
-            SELECT DISTINCT dc.client_id, dc.date, o.service, d.french
+            SELECT DISTINCT dc.client_id, DATE(dc.date) AS date, o.service, d.french
             FROM diag_client dc
             INNER JOIN diags d ON d.id = dc.diag_id
-            INNER JOIN orders o ON o.client_id = dc.client_id AND o.date = dc.date
+            INNER JOIN orders o ON o.client_id = dc.client_id AND DATE(o.date) = DATE(dc.date)
             WHERE dc.client_id IN ($in)
-              AND dc.date BETWEEN :date_from AND :date_to
+              AND DATE(dc.date) BETWEEN :date_from AND :date_to
             ORDER BY d.french DESC
         ";
 
@@ -366,13 +359,13 @@ public function getReport(string $color, string $dateFrom, string $dateTo): arra
 
         [$in, $params] = $this->makeInClause($clientIds, 'c');
         $sql = "
-            SELECT o.client_id, o.date, o.service, p.description, o.quantity
+            SELECT o.client_id, DATE(o.date) AS date, o.service, p.description, o.quantity
             FROM orders o
             INNER JOIN products p ON o.item = p.prod_id
             WHERE o.client_id IN ($in)
               AND o.type = 'med'
-              AND o.date BETWEEN :date_from AND :date_to
-            ORDER BY o.client_id, o.date, o.service, o.item
+              AND DATE(o.date) BETWEEN :date_from AND :date_to
+            ORDER BY o.client_id, DATE(o.date), o.service, o.item
         ";
 
         $stmt = $this->db->prepare($sql);
@@ -401,14 +394,17 @@ public function getReport(string $color, string $dateFrom, string $dateTo): arra
 
         [$in, $params] = $this->makeInClause($clientIds, 'c');
         $sql = "
-            SELECT o.client_id, o.date, o.item AS exam_id, a.act, lr.pos_neg_result, lr.comment
+            SELECT o.client_id, DATE(o.date) AS date, o.item AS exam_id, a.act, lr.pos_neg_result, lr.comment
             FROM orders o
             INNER JOIN acts a ON o.item = a.act_id
-            LEFT JOIN lab_results lr ON lr.exam_id = o.item AND lr.client_id = o.client_id
+            LEFT JOIN lab_results lr 
+                ON lr.exam_id = o.item 
+               AND lr.client_id = o.client_id
+               AND DATE(lr.date) = DATE(o.date)
             WHERE o.client_id IN ($in)
               AND o.type = 'laboratoire'
-              AND o.date BETWEEN :date_from AND :date_to
-            ORDER BY o.client_id, o.date, o.item
+              AND DATE(o.date) BETWEEN :date_from AND :date_to
+            ORDER BY o.client_id, DATE(o.date), o.item
         ";
 
         $stmt = $this->db->prepare($sql);
@@ -456,29 +452,95 @@ public function getReport(string $color, string $dateFrom, string $dateTo): arra
         }
 
         [$in, $params] = $this->makeInClause($clientIds, 'c');
-        $sql = "
-            SELECT o.client_id, o.date, a.act, o.quantity
+        $result = [];
+
+        $sqlActs = "
+            SELECT
+                o.client_id,
+                DATE(o.date) AS date,
+                o.service,
+                a.act,
+                o.quantity
             FROM orders o
             INNER JOIN acts a ON o.item = a.act_id
             WHERE o.client_id IN ($in)
               AND o.type = 'soins'
-              AND o.date BETWEEN :date_from AND :date_to
-            ORDER BY o.client_id, o.date, o.item
+              AND DATE(o.date) BETWEEN :date_from AND :date_to
+            ORDER BY o.client_id, DATE(o.date), o.service, o.item
         ";
 
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute($params + [
+        $stmtActs = $this->db->prepare($sqlActs);
+        $stmtActs->execute($params + [
             ':date_from' => $dateFrom,
             ':date_to' => $dateTo,
         ]);
 
-        $result = [];
-        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $row) {
+        foreach ($stmtActs->fetchAll(PDO::FETCH_ASSOC) ?: [] as $row) {
             $key = $this->makeKey((int)$row['client_id'], (string)$row['date']);
             $result[$key][] = [
                 'act' => (string)$row['act'],
                 'quantity' => $row['quantity'],
             ];
+        }
+
+        $sqlHospital = "
+            SELECT
+                dc.client_id,
+                DATE(dc.date) AS date,
+                h.entry_date,
+                h.exit_date,
+                p.description AS hospital_item
+            FROM diag_client dc
+            INNER JOIN orders o
+                ON o.client_id = dc.client_id
+               AND DATE(o.date) = DATE(dc.date)
+               AND o.type = 'hospitalisation'
+            LEFT JOIN hospitals h
+                ON h.client_id = dc.client_id
+               AND DATE(h.date) = DATE(dc.date)
+            LEFT JOIN products p
+                ON p.prod_id = o.item
+            WHERE dc.client_id IN ($in)
+              AND DATE(dc.date) BETWEEN :date_from AND :date_to
+            ORDER BY dc.client_id, DATE(dc.date), o.order_id
+        ";
+
+        $stmtHospital = $this->db->prepare($sqlHospital);
+        $stmtHospital->execute($params + [
+            ':date_from' => $dateFrom,
+            ':date_to' => $dateTo,
+        ]);
+
+        $addedDates = [];
+
+        foreach ($stmtHospital->fetchAll(PDO::FETCH_ASSOC) ?: [] as $row) {
+            $key = $this->makeKey((int)$row['client_id'], (string)$row['date']);
+
+            if (!isset($addedDates[$key])) {
+                if (!empty($row['entry_date'])) {
+                    $result[$key][] = [
+                        'act' => 'Hospital Entry: ' . (string)$row['entry_date'],
+                        'quantity' => '',
+                    ];
+                }
+
+                if (!empty($row['exit_date'])) {
+                    $result[$key][] = [
+                        'act' => 'Hospital Exit: ' . (string)$row['exit_date'],
+                        'quantity' => '',
+                    ];
+                }
+
+                $addedDates[$key] = true;
+            }
+
+            $hospitalItem = trim((string)($row['hospital_item'] ?? ''));
+            if ($hospitalItem !== '') {
+                $result[$key][] = [
+                    'act' => $hospitalItem,
+                    'quantity' => '',
+                ];
+            }
         }
 
         return $result;
@@ -500,10 +562,10 @@ public function getReport(string $color, string $dateFrom, string $dateTo): arra
         };
 
         $sql = "
-            SELECT client_id, date, pcmid AS case_value
+            SELECT client_id, DATE(date) AS date, pcmid AS case_value
             FROM {$table}
             WHERE client_id IN ($in)
-              AND date BETWEEN :date_from AND :date_to
+              AND DATE(date) BETWEEN :date_from AND :date_to
         ";
 
         $stmt = $this->db->prepare($sql);
@@ -532,112 +594,58 @@ public function getReport(string $color, string $dateFrom, string $dateTo): arra
         return $result;
     }
 
-   private function preloadConsultants(array $clientIds, string $dateFrom, string $dateTo): array
-{
-    if ($clientIds === []) {
-        return [];
-    }
-
-    [$in, $params] = $this->makeInClause($clientIds, 'c');
-
-    $sql = "
-        SELECT DISTINCT
-            dc.client_id,
-            dc.date,
-            o.service,
-            u.fullname
-        FROM diag_client dc
-        INNER JOIN orders o
-            ON o.client_id = dc.client_id
-           AND o.date = dc.date
-        LEFT JOIN users u
-            ON u.id = dc.user
-        WHERE dc.client_id IN ($in)
-          AND dc.date BETWEEN :date_from AND :date_to
-        ORDER BY u.fullname ASC
-    ";
-
-    $stmt = $this->db->prepare($sql);
-    $stmt->execute($params + [
-        ':date_from' => $dateFrom,
-        ':date_to' => $dateTo,
-    ]);
-
-    $result = [];
-
-    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $row) {
-        $key = $this->makeServiceKey(
-            (int) $row['client_id'],
-            (string) $row['date'],
-            (int) $row['service']
-        );
-
-        $fullname = trim((string) ($row['fullname'] ?? ''));
-        if ($fullname !== '') {
-            $result[$key][] = $fullname;
+    private function preloadConsultants(array $clientIds, string $dateFrom, string $dateTo): array
+    {
+        if ($clientIds === []) {
+            return [];
         }
-    }
 
-    foreach ($result as $k => $vals) {
-        $result[$k] = array_values(array_unique($vals));
-    }
+        [$in, $params] = $this->makeInClause($clientIds, 'c');
 
-    return $result;
-}
+        $sql = "
+            SELECT DISTINCT
+                dc.client_id,
+                DATE(dc.date) AS date,
+                o.service,
+                u.fullname
+            FROM diag_client dc
+            INNER JOIN orders o
+                ON o.client_id = dc.client_id
+               AND DATE(o.date) = DATE(dc.date)
+            LEFT JOIN users u
+                ON u.id = dc.user
+            WHERE dc.client_id IN ($in)
+              AND DATE(dc.date) BETWEEN :date_from AND :date_to
+            ORDER BY u.fullname ASC
+        ";
 
-private function preloadHospital(array $clientIds, string $dateFrom, string $dateTo): array
-{
-    if ($clientIds === []) {
-        return [];
-    }
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params + [
+            ':date_from' => $dateFrom,
+            ':date_to' => $dateTo,
+        ]);
 
-    [$in, $params] = $this->makeInClause($clientIds, 'h');
+        $result = [];
 
-    $sql = "
-        SELECT
-            dc.client_id,
-            dc.date,
-            o.service,
-            h.entry_date,
-            h.exit_date
-        FROM diag_client dc
-        INNER JOIN orders o
-            ON o.client_id = dc.client_id
-           AND o.date = dc.date
-        LEFT JOIN hospitals h
-            ON h.client_id = dc.client_id
-           AND h.date = dc.date
-           AND h.deleted = 0
-        WHERE dc.client_id IN ($in)
-          AND dc.date BETWEEN :date_from AND :date_to
-        ORDER BY dc.client_id ASC, dc.date ASC, o.service ASC
-    ";
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $row) {
+            $key = $this->makeServiceKey(
+                (int) $row['client_id'],
+                (string) $row['date'],
+                (int) $row['service']
+            );
 
-    $stmt = $this->db->prepare($sql);
-    $stmt->execute($params + [
-        ':date_from' => $dateFrom,
-        ':date_to' => $dateTo,
-    ]);
-
-    $result = [];
-
-    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $row) {
-        $key = $this->makeServiceKey(
-            (int) $row['client_id'],
-            (string) $row['date'],
-            (int) $row['service']
-        );
-
-        if (!isset($result[$key])) {
-            $result[$key] = [
-                'entry_date' => (string) ($row['entry_date'] ?? ''),
-                'exit_date' => (string) ($row['exit_date'] ?? ''),
-            ];
+            $fullname = trim((string) ($row['fullname'] ?? ''));
+            if ($fullname !== '') {
+                $result[$key][] = $fullname;
+            }
         }
-    }
 
-    return $result;
-}
+        foreach ($result as $k => $vals) {
+            $result[$k] = array_values(array_unique($vals));
+        }
+
+        return $result;
+    }
 
     private function getFeverStatusFromValues(array $temps): string
     {

@@ -1,5 +1,7 @@
 <?php
-//app/controllers/reports/ClientpcmiReportController.php
+// app/controllers/reports/ClientpcmiReportController.php
+
+declare(strict_types=1);
 
 final class ClientpcmiReportController
 {
@@ -7,9 +9,9 @@ final class ClientpcmiReportController
 
     public function index(?string $color, ?string $dateFrom, ?string $dateTo): array
     {
-        $color = trim((string)$color);
-        $dateFrom = trim((string)$dateFrom);
-        $dateTo = trim((string)$dateTo);
+        $color = trim((string) $color);
+        $dateFrom = $this->normalizeDate($dateFrom);
+        $dateTo = $this->normalizeDate($dateTo);
 
         if ($color === '' || $dateFrom === '' || $dateTo === '') {
             return [
@@ -59,9 +61,15 @@ final class ClientpcmiReportController
         ];
     }
 
+    private function normalizeDate(?string $date): string
+    {
+        $date = trim((string) $date);
+        return $date === '' ? '' : substr($date, 0, 10);
+    }
+
     private function isValidDate(string $date): bool
     {
         $d = DateTime::createFromFormat('Y-m-d', $date);
-        return $d && $d->format('Y-m-d') === $date;
+        return $d !== false && $d->format('Y-m-d') === $date;
     }
 }
