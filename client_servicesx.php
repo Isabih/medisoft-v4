@@ -165,7 +165,20 @@ const API_URL = 'http://localhost/hie/medisoft/app/api/reports/client_servicesx_
 
 function flattenField(field) {
     if (!field) return '';
-    return Array.isArray(field) ? field.join(', ') : field;
+
+    if (Array.isArray(field)) {
+        return field.map(item => {
+            if (typeof item === 'object') {
+                if (item.description && item.quantity) {
+                    return `${item.description} (${item.quantity})`;
+                }
+                return Object.values(item).join(' ');
+            }
+            return item;
+        }).join(', ');
+    }
+
+    return field;
 }
 
 function calculateAge(dob) {
