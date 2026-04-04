@@ -31,7 +31,7 @@ $controller = new UploadVisitEncounterController($model, $creds);
 $sql = "SELECT DISTINCT client_id, date, encount_id AS resource_encount_id
 FROM encounter_patients
 WHERE type IN ('CONSULTATION_ENCOUNTER')
-AND rhie_status = 2
+AND rhie_status = 2 AND client_id = 1
 ORDER BY date ASC
 ";
 

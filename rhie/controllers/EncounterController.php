@@ -116,7 +116,7 @@ class EncounterController
     echo "✔️ Inserted encounter for Medicine ID {$orders['order_id']}" . PHP_EOL;
   }
 
-  public function generateLabEncounters($startDate = '2026-01-10')
+  public function generateLabEncounters($startDate)
   {
     $sql = "SELECT l.test_id, l.date, l.time, l.client_id, u.upid
             FROM lab_results l
@@ -139,19 +139,6 @@ class EncounterController
       $upid = $first['upid'];
       $date = $first['date'];
       $time = $first['time'];
-
-      // if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'encounterlabo')) {
-      //   $this->model->insertMainEncounter([
-      //     $this->generateUuid(),
-      //     'encounterlabo',
-      //     $upid,
-      //     $client_id,
-      //     $date,
-      //     $time,
-      //     2,
-      //     date('Y-m-d H:i:s')
-      //   ]);
-      // }
 
       foreach ($group as $lab) {
         $this->model->insertEncounter([
@@ -246,7 +233,7 @@ class EncounterController
     }
   }
 
-  public function generateComplaintEncounters($startDate = '2026-03-01')
+  public function generateComplaintEncounters($startDate = '2026-01-01')
   {
     $sql = "SELECT upid, patient_id, vital_sign_id AS source_id, date AS source_date
     FROM (
