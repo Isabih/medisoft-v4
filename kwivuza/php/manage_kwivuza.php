@@ -648,7 +648,7 @@ function showButtons($id, $date)
         //line 522
         $diag = [];
         $nurse = [];
-        $products = "SELECT fullname FROM diag_client,diags,users WHERE diag_client.diag_id=diags.id 
+        $products = "SELECT fullname,english FROM diag_client,diags,users WHERE diag_client.diag_id=diags.id 
     AND diag_client.user=users.id AND diag_client.client_id=$id AND diag_client.date='$date' LIMIT 1";
         $retval = mysqli_query($link, $products);
         if (!$retval) {
@@ -669,6 +669,7 @@ function showButtons($id, $date)
           die('Could not get data: ' . mysqli_error($link));
         }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+          $row = str_replace("'", "\\u0027", $row);
           array_push($ref, $row);
         }
 
@@ -883,6 +884,7 @@ function showButtons2($id, $date, $column)
           die('Could not get data: ' . mysqli_error($link));
         }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+          $row = str_replace("'", "\\u0027", $row);
           array_push($ref, $row);
         }
 

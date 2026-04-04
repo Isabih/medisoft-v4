@@ -1,5 +1,6 @@
 <?php
-require_once __DIR__ . '/../../link_base_url.php';
+// rhie/models/UploadEncounterModel.php
+// require_once __DIR__ . '/../../link_base_url.php';
 
 class UploadEncounterModel
 {
@@ -34,6 +35,11 @@ class UploadEncounterModel
 
   /* ================= OBSERVATIONS ================= */
 
+  public function getConsultationEncounterData($client_id, $date)
+  {
+    return $this->fetchApi("http://localhost/hie/medisoft/rhie/api/consultation/get_consultation_api.php?date=$date&client_id=$client_id");
+  }
+
   public function getComplaintEncounterData($client_id, $date)
   {
     return $this->fetchApi("http://localhost/hie/medisoft/rhie/api/get_complaint_encounter_api.php?date=$date&client_id=$client_id");
@@ -41,25 +47,25 @@ class UploadEncounterModel
 
   public function getVitalEncounterData($client_id, $date)
   {
-    return $this->fetchApi(BASE_URL . "rhie/api/get_vital_encounter_api.php?date=$date&client_id=$client_id");
+    return $this->fetchApi("http://localhost/hie/medisoft/rhie/api/get_vital_encounter_api.php?date=$date&client_id=$client_id");
   }
 
   public function getLaboEncounterData($client_id, $date)
   {
-    return $this->fetchApi(BASE_URL . "rhie/api/get_labo_encounter_api.php?date=$date&client_id=$client_id");
+    return $this->fetchApi("http://localhost/hie/medisoft/rhie/api/get_labo_encounter_api.php?date=$date&client_id=$client_id");
   }
 
 
   public function getDiagEncounterData($client_id, $date)
   {
-    return $this->fetchApi(BASE_URL . "rhie/api/get_diag_encounter_api.php?date=$date&client_id=$client_id");
+    return $this->fetchApi("http://localhost/hie/medisoft/rhie/api/get_diag_encounter_api.php?date=$date&client_id=$client_id");
   }
 
   /* ================= MEDICATION ================= */
 
   public function getMedicationData($client_id, $date)
   {
-    return $this->fetchApi(BASE_URL . "rhie/api/get_encounter_api.php?date=$date&client_id=$client_id");
+    return $this->fetchApi("http://localhost/hie/medisoft/rhie/api/get_encounter_api.php?date=$date&client_id=$client_id");
   }
 
   /* ================= COMMON ================= */

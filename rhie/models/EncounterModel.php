@@ -95,4 +95,5 @@ class EncounterModel
     $stmt->execute([$upid, $client_id, $date, $type]);
     return $stmt->fetchColumn();
   }
+
 }
