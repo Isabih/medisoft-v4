@@ -39,37 +39,46 @@
 </head>
 
 <body>
-    <div class="container-fluid mt-3">
+  <div id="tab-container" class='tab-container'>
+    <ul class='etabs'>
+      <?php
+      require __DIR__ . '/sections/manage_tabs.php';
 
-        <?php
-    require __DIR__ . '/sections/manage_tabs.php';
+      // Define the tabline function if not already defined
+      if (!function_exists('tabline')) {
+        function tabline($id, $label) {
+          echo "<li class='tab'><a href='{$id}'>{$label}</a></li>";
+        }
+      }
 
-    // Tabs buttons
-    tabs_start();
-
-    tab_button('med', 'MEDICAMENTS', 'tarifxy.php', true);
-    tab_button('conso', 'CONSUMABLES', 'tarif-consox.php');
-    tab_button('act', 'ACTS MEDICAL', 'tarif-actsx.php');
-
-    if ($_SESSION['post'] == 'admin' && $_SESSION['post'] != 'pharmacist') {
-      tab_button('reset', 'RESET Products TABLES', 'corrections/reset_tables.php');
-      tab_button('reset_conso', 'RESET Consommable TABLES', 'corrections/reset_tables_conso.php');
-    }
-
-    tabs_end();
-
-    // Tab content containers
-    tabs_content_start();
-
-    tab_pane('med', true);
-    tab_pane('conso');
-    tab_pane('act');
-    tab_pane('reset');
-    tab_pane('reset_conso');
-
-    tabs_content_end();
-    ?>
-
+      tabline('#med', 'MEDICAMENTS');
+      // tabline('#sugg', 'MEDI SUGGESTION');
+      tabline('#conso', 'CONSUMABLES');
+      tabline('#act', 'ACTS MEDICAL ');
+      // tabline('#prod', '(KWIVUZA to HC) PRODUCTS ');
+      if ($_SESSION['post'] == 'admin' && $_SESSION['post'] != 'pharmacist') {
+        tabline('#reset', 'RESET Products TABLES ');
+        tabline('#reset_conso', 'RESET Consommable TABLES ');
+      }
+      // tarifxy-suggest
+      ?>
+    </ul>
+    <div class='panel-container'>
+      <?php
+      // Define the tab_iframe_full_size function if not already defined
+      if (!function_exists('tab_iframe_full_size')) {
+        function tab_iframe_full_size($id, $src) {
+          echo "<div id='{$id}'><iframe src='{$src}' style='width:100%;height:100%;border:none;'></iframe></div>";
+        }
+      }
+      tab_iframe_full_size('med', 'tarifxy.php');
+      // tab_iframe_full_size('sugg', 'tarifxy-suggest.php');
+      tab_iframe_full_size('conso', 'tarif-consox.php');
+      tab_iframe_full_size('act', 'tarif-actsx.php');
+      // tab_iframe_full_size('prod', 'corrections/products.php');
+      tab_iframe_full_size('reset', 'corrections/reset_tables.php');
+      tab_iframe_full_size('reset_conso', 'corrections/reset_tables_conso.php');
+      ?>
     </div>
     <script>
     document.addEventListener("DOMContentLoaded", function() {
