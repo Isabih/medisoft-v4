@@ -50,7 +50,7 @@ try {
 
   $conn->exec($sql);
   // redirect to admin panel with success message
-  header("Location: admin-panel.php?success=1&table=" . urlencode($table));
+  header("Location: ../tables.php?success=1&table=" . urlencode($table));
 } catch (PDOException $e) {
   echo "<h3 style='color:red;'>Error: " . $e->getMessage() . "</h3>";
 }
