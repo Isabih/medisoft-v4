@@ -232,7 +232,7 @@ function fetchData() {
                     <td>${flattenField(row.fever)}</td>
                     <td>${flattenField(row.case)}</td>
                     <td>${flattenField(row.consultant)}</td>
-                    <td><a href="${row.records}" target="_blank">View</a></td>
+                    <td><a href="${row.records}" target="_blank"><span class="badge badge-success" style="height:15px;padding-top:1px;">RECORDS</span></a></td>
                 `;
                 tbody.appendChild(tr);
             });
