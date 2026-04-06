@@ -172,10 +172,10 @@ class ClientRegistryController
         [
           "type"       => "physical",
           "country"    => "Rwanda",
-          "state"      => "Kigali",
+          "state"      => $data['state'],
           "district"   => $data['district'],
           "line"       => $data['line'],
-          "city"       => "Kigali",
+          "city"       => $data['state'],
           "postalCode" => ""
         ]
       ],
