@@ -131,6 +131,59 @@ class UploadEncounterController
     return $payload;
   }
 
+  private function buildVitalObservation(array $observation, string $visitId): array
+  {
+    $date = new DateTime($observation['order_time']);
+    $date->setTimezone(new DateTimeZone('UTC'));
+
+    echo "  - Building Vital Observation date: " . $date->format('Y-m-d\TH:i:sP') . "\n";
+
+    $payload = [
+      "resourceType" => "Observation",
+      "id" => $observation['observation_encount_id'],
+      "status" => "final",
+
+      "code" => [
+        "coding" => [[
+          "system"  => "http://loinc.org",
+          "code"    => 'unknown',
+          "display" => $observation['full_description'] ?? 'No description'
+        ]]
+      ],
+
+      "category" => [[
+        "coding" => [[
+          "system"  => "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code"    => "vital-signs",
+          "display" => "vital-signs"
+        ]]
+      ]],
+
+      "subject" => [
+        "reference" => "Patient/" . $observation['upid']
+      ],
+
+      "encounter" => [
+        "reference" => "Encounter/" . $observation['reference_encount_id']
+      ],
+
+      "performer" => [[
+        "reference" => "Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653",
+        "display" => $observation['practitioner_name'] ?? 'System'
+      ]],
+
+      // Assuming result is numeric for vital signs
+      "valueQuantity" => [
+        "value"  => $observation['result'] ?? null,
+        "unit"   => $observation['full_description'] ?? '',
+        "system" => "http://unitsofmeasure.org"
+      ],
+      "effectiveDateTime" => $date->format('Y-m-d\TH:i:sP')
+    ];
+
+    return $payload;
+  }
+
   private function buildObservation(array $observation, string $visitId): array
   {
     $date = new DateTime($observation['order_time']);
@@ -242,6 +295,9 @@ class UploadEncounterController
       } else if ($o['display'] === 'Diagnostic') {
         echo "  - Observations display: " . $o['display'] . "  Description diag: " . $o['full_description'] . "\n";
         $resp = $this->send('Condition','observ', $this->buildDiagnosticObservation($o, $visitId));
+      } else if ($o['display'] === 'Vital Sign') {
+        echo "  - Observations display: " . $o['display'] . "  Description vital: " . $o['full_description'] . "\n";
+        $resp = $this->send('Observation','observ', $this->buildVitalObservation($o, $visitId));
       } else  {
         // echo "  - Observations display: " . $o['display'] . "  Description else: " . $o['full_description'] . "\n";
         // $resp = $this->send('Observation','vital-signs', $this->buildObservation($o, $visitId));
@@ -283,7 +339,7 @@ class UploadEncounterController
   private function send($resource, $type, $payload)
   {
     if($type === 'observ') {
-      // echo ">>> Payload for $resource ($type):\n" . json_encode($payload, JSON_PRETTY_PRINT) . "\n";
+      echo ">>> Payload for $resource ($type):\n" . json_encode($payload, JSON_PRETTY_PRINT) . "\n";
       $ch = curl_init("{$this->hie_url}/shr/$resource");
     }else {
       // echo ">>> Payload for $resource ($type):\n" . json_encode($payload, JSON_PRETTY_PRINT) . "\n";

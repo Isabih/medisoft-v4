@@ -48,7 +48,6 @@ class UploadEncounterModel
   public function getVitalEncounterData($client_id, $date)
   {
     return $this->fetchApi("http://localhost/hie/medisoft/rhie/api/get_vital_encounter_api.php?date=$date&client_id=$client_id");
-    return $this->fetchApi("http://localhost/hie/medisoft/rhie/api/get_vital_encounter_api.php?date=$date&client_id=$client_id");
   }
 
   public function getLaboEncounterData($client_id, $date)
