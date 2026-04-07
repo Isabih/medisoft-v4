@@ -233,7 +233,7 @@ class EncounterController
     }
   }
 
-  public function generateComplaintEncounters($startDate = '2026-01-01')
+  public function generateComplaintEncounters($startDate)
   {
     $sql = "SELECT upid, patient_id, vital_sign_id AS source_id, date AS source_date
     FROM (

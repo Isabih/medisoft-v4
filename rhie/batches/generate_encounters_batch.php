@@ -23,8 +23,8 @@ echo "✅ Consultation: {$consultationResult['message']}" . PHP_EOL;
 
 // --- Complaint ENCOUNTERS ---
 echo "🔸 Generating Complaint encounters..." . PHP_EOL;
-$complaintResult = $controller->generateComplaintEncounters();
-echo "✅ Complaint: {$plaintResult['message']}" . PHP_EOL;
+$complaintResult = $controller->generateComplaintEncounters('2026-01-01');
+echo "✅ Complaint: {$complaintResult['message']}" . PHP_EOL;
 
 // --- Vital ENCOUNTERS ---
 echo "🔸 Generating Vital encounters..." . PHP_EOL;

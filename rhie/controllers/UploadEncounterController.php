@@ -28,23 +28,6 @@ class UploadEncounterController
       return;
     }
 
-    $visit = $visitRows[0];
-    $fosa = $this->model->getFosaDetails();
-
-    // $visitPayload = $this->buildVisitEncounter($visit, $fosa);
-    // $visitResp = $this->send('Encounter', $visitPayload);
-
-    // if (!$visitResp['success']) {
-    //   echo "❌ VISIT upload failed\n";
-    //   echo $visitResp['response'] . "\n";
-    //   return;
-    // }
-
-    // $visitFhirId = $this->extractId($visitResp['response']);
-    // $this->model->markVisitUploaded($visit['visit_id'], $visitFhirId);
-
-    // echo "✅ VISIT uploaded: $visitFhirId\n";
-
     /* 2️⃣ OBSERVATIONS */
     $this->uploadObservations($client_id, $date, $encount_id);
 
@@ -55,6 +38,54 @@ class UploadEncounterController
   }
 
   /* ================= BUILDERS ================= */
+
+  private function buildComplaintObservation(array $observation, string $visitId): array
+  {
+    $date = new DateTime($observation['order_time']);
+    $date->setTimezone(new DateTimeZone('UTC'));
+
+    echo "  - Building Observation date: " . $date->format('Y-m-d\TH:i:sP') . "\n";
+
+    $payload = [
+      "resourceType" => "Observation",
+      "id" => $observation['observation_encount_id'],
+      "status" => "final",
+
+      "code" => [
+        "coding" => [[
+          "system"  => "http://loinc.org",
+          "code"    => "33747-0",
+          "display" => "Chief Complaints"
+        ]]
+      ],
+
+      "category" => [[
+        "coding" => [[
+          "system"  => "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code"    => "survey",
+          "display" => "survey"
+        ]]
+      ]],
+
+      "subject" => [
+        "reference" => "Patient/" . $observation['upid']
+      ],
+
+      "encounter" => [
+        "reference" => "Encounter/" . $observation['reference_encount_id']
+      ],
+
+      "performer" => [[
+        "reference" => "Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653",
+        "display" => $observation['practitioner_name'] ?? 'System'
+      ]],
+
+      "valueString" => $observation['full_description'] ?? 'No complaint details',
+      "effectiveDateTime" => $date->format('Y-m-d\TH:i:sP')
+    ];
+
+    return $payload;
+  }
 
   private function buildObservation(array $observation, string $visitId): array
   {
@@ -159,12 +190,17 @@ class UploadEncounterController
       $this->model->getLaboEncounterData($client_id, $date),
       $this->model->getDiagEncounterData($client_id, $date)
     );
-    echo "▶ Observations: " . count($obs) . "\n";
+    echo "▶ Observations: " . count($obs) ."Date:" . $date . "CID:" . $client_id . "\n";
     foreach ($obs as $o) {
-      $resp = $this->send('Observation','vital-signs', $this->buildObservation($o, $visitId));
+      if ($o['display'] === 'Chief Complaint') {
+        echo "  - Observations display: " . $o['display'] . "  Description chef: " . $o['full_description'] . "\n";
+        $resp = $this->send('Observation','chief', $this->buildComplaintObservation($o, $visitId));
+      } else  {
+        echo "  - Observations display: " . $o['display'] . "  Description else: " . $o['full_description'] . "\n";
+        $resp = $this->send('Observation','vital-signs', $this->buildObservation($o, $visitId));
+      }
       if ($resp['success']) {
-        $this->model->markObservationUploaded($o['med_encount_id']);
-        echo "  - Observations display: " . $o['display'] . "  Description: " . $o['full_description'] . "\n";
+        $this->model->markObservationUploaded($o['observation_encount_id']);
         echo "  ✓ Observation\n";
       } else {
         echo "  ❌ Observation upload failed\n";
@@ -198,7 +234,13 @@ class UploadEncounterController
 
   private function send($resource, $type, $payload)
   {
-    $ch = curl_init("{$this->hie_url}/shr/$resource/" . $type ?? '');
+    if($type === 'chief') {
+      // echo ">>> Payload for $resource ($type):\n" . json_encode($payload, JSON_PRETTY_PRINT) . "\n";
+      $ch = curl_init("{$this->hie_url}/shr/Observation");
+    }else {
+      // echo ">>> Payload for $resource ($type):\n" . json_encode($payload, JSON_PRETTY_PRINT) . "\n";
+      $ch = curl_init("{$this->hie_url}/shr/$resource/" . $type ?? '');
+    }
     curl_setopt_array($ch, [
       CURLOPT_RETURNTRANSFER => true,
       CURLOPT_POST => true,

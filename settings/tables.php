@@ -31,7 +31,8 @@ $rhie_status_tables = [
   'clientts',
   'encounter_main',
   'orders',
-  'encounter_patients'
+  'encounter_patients',
+  'vital_sign',
 ];
 ?>
 <!DOCTYPE html>

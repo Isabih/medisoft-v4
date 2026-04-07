@@ -12,7 +12,9 @@ $allowed_tables = [
   'clientts',
   'encounter_main',
   'orders',
-  'encounter_patients'
+  'encounter_patients',
+  'vital_sign',
+
 ];
 if (!in_array($table, $allowed_tables)) {
   die("Invalid Table Name.");
@@ -22,7 +24,11 @@ try {
   $db = new Database();
   $conn = $db->connect();
 
-  $sql = "UPDATE $table SET rhie_status = 2 WHERE rhie_status = 1";
+  if ($table === 'orders' || $table === 'vital_sign') {
+    $sql = "UPDATE $table SET rhie_status = 0 WHERE rhie_status IN (1, 2)";
+  } else {
+    $sql = "UPDATE $table SET rhie_status = 2 WHERE rhie_status = 1";
+  }
   $stmt = $conn->prepare($sql);
   $stmt->execute();
 
