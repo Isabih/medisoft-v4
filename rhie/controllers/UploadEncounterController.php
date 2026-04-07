@@ -22,7 +22,6 @@ class UploadEncounterController
     echo "▶ VISIT upload: client=$client_id date=$date encounter=$encount_id\n";
 
     /* 1️⃣ VISIT */
-    $visitRows = $this->model->getVisitEncounterData($client_id, $date);
     if (!$encount_id) {
       echo "❌ No VISIT found\n";
       return;
@@ -82,6 +81,51 @@ class UploadEncounterController
 
       "valueString" => $observation['full_description'] ?? 'No complaint details',
       "effectiveDateTime" => $date->format('Y-m-d\TH:i:sP')
+    ];
+
+    return $payload;
+  }
+
+  private function buildDiagnosticObservation(array $observation, string $visitId): array
+  {
+    $date = new DateTime($observation['order_time']);
+    $date->setTimezone(new DateTimeZone('UTC'));
+
+    echo "  - Building Diagnostic Observation date: " . $date->format('Y-m-d\TH:i:sP') . "\n";
+
+    $payload = [
+      "resourceType" => "Condition",
+      "id" => $observation['observation_encount_id'],
+      "clinicalStatus" => [
+        "coding" => [[
+          "system" => "http://terminology.hl7.org/CodeSystem/condition-clinical",
+          "code" => "active"
+        ]]
+      ],
+      "verificationStatus" => [
+        "coding" => [[
+          "system" => "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+          "code" => "confirmed"
+        ]]
+      ],
+      "code" => [
+        "coding" => [[
+          "system" => "https://icd.who.int",
+          "code" => '1F42',
+          "display" => $observation['full_description'] ?? 'No description'
+        ]]
+      ],
+      "subject" => [
+        "reference" => "Patient/" . $observation['upid']
+      ],
+      "encounter" => [
+        "reference" => "Encounter/" . $observation['reference_encount_id']
+      ],
+      "onsetDateTime" => $date->format('Y-m-d\TH:i:sP'),
+      "asserter" => [
+        "reference" => "Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653",
+        "display" => $observation['practitioner_name'] ?? 'System'
+      ]
     ];
 
     return $payload;
@@ -190,18 +234,22 @@ class UploadEncounterController
       $this->model->getLaboEncounterData($client_id, $date),
       $this->model->getDiagEncounterData($client_id, $date)
     );
-    echo "▶ Observations: " . count($obs) ."Date:" . $date . "CID:" . $client_id . "\n";
+    echo "▶ Observations: " . count($obs) ." Date:" . $date . " CID:" . $client_id . "\n";
     foreach ($obs as $o) {
       if ($o['display'] === 'Chief Complaint') {
         echo "  - Observations display: " . $o['display'] . "  Description chef: " . $o['full_description'] . "\n";
-        $resp = $this->send('Observation','chief', $this->buildComplaintObservation($o, $visitId));
+        $resp = $this->send('Observation','observ', $this->buildComplaintObservation($o, $visitId));
+      } else if ($o['display'] === 'Diagnostic') {
+        echo "  - Observations display: " . $o['display'] . "  Description diag: " . $o['full_description'] . "\n";
+        $resp = $this->send('Condition','observ', $this->buildDiagnosticObservation($o, $visitId));
       } else  {
-        echo "  - Observations display: " . $o['display'] . "  Description else: " . $o['full_description'] . "\n";
-        $resp = $this->send('Observation','vital-signs', $this->buildObservation($o, $visitId));
+        // echo "  - Observations display: " . $o['display'] . "  Description else: " . $o['full_description'] . "\n";
+        // $resp = $this->send('Observation','vital-signs', $this->buildObservation($o, $visitId));
+        $resp = ['success' => false, 'response' => 'Skipped non-chief non-diagnostic observation'];
       }
       if ($resp['success']) {
         $this->model->markObservationUploaded($o['observation_encount_id']);
-        echo "  ✓ Observation\n";
+        echo "  ✓ Observation"." Resource ID: " . $o['observation_encount_id'] . "\n";
       } else {
         echo "  ❌ Observation upload failed\n";
         echo "  Response: " . $resp['response'] . "\n";
@@ -234,9 +282,9 @@ class UploadEncounterController
 
   private function send($resource, $type, $payload)
   {
-    if($type === 'chief') {
+    if($type === 'observ') {
       // echo ">>> Payload for $resource ($type):\n" . json_encode($payload, JSON_PRETTY_PRINT) . "\n";
-      $ch = curl_init("{$this->hie_url}/shr/Observation");
+      $ch = curl_init("{$this->hie_url}/shr/$resource");
     }else {
       // echo ">>> Payload for $resource ($type):\n" . json_encode($payload, JSON_PRETTY_PRINT) . "\n";
       $ch = curl_init("{$this->hie_url}/shr/$resource/" . $type ?? '');

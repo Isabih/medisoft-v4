@@ -64,7 +64,7 @@ class EncounterModel
 		INNER JOIN encounter_main em ON em.client_id = ep.client_id AND em.date = ep.date AND em.type = 'VISIT_ENCOUNTER'
 		INNER JOIN clientts c ON c.client_id = em.client_id AND c.date = em.date
 		INNER JOIN patients p ON p.patient_id = em.client_id
-		LEFT JOIN users u ON u.id = 12
+		LEFT JOIN users u ON u.id = c.user_id
 		LEFT JOIN address ad ON ad.address_id = 1
 		WHERE ep.rhie_status = 2 AND ep.date = '$date' AND ep.client_id = $client_id AND ep.type = 'CONSULTATION_ENCOUNTER'
 		";
@@ -113,25 +113,25 @@ class EncounterModel
 	public function getDiagEncounterData($date, $client_id)
 	{
 		$sql = "SELECT 
-            em.encount_id AS main_encount_id,
+            em.encount_id AS reference_encount_id,
             em.upid,
             em.client_id,
             em.date AS main_date,
-            ep.encount_id AS med_encount_id,
+            ep.encount_id AS observation_encount_id,
             ep.source_id,
             'Consultation Encounter' AS main_display,
             'Diagnostic' AS display,
             'Diagnostic' AS div_display,
             d.english AS full_description,
             dc.time AS order_time,
-            dc.user AS user,
+            u.fullname AS practitioner_name,
             'Diag-000' AS code
-            FROM encounter_main em
-            INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND ep.type = 'diagnostic'
-            INNER JOIN diag_client dc ON dc.id = ep.source_id AND dc.client_id = em.client_id AND dc.date = em.date
-            LEFT JOIN diags d ON dc.diag_id = d.id 
-            WHERE ep.rhie_status = 2 AND dc.deleted = 0
-            AND em.type = 'consultation' AND em.date = '$date' AND em.client_id = $client_id
+        FROM encounter_main em
+        INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND em.type = 'VISIT_ENCOUNTER' 
+				INNER JOIN diag_client dc ON dc.id = ep.source_id 
+				LEFT JOIN diags d ON dc.diag_id = d.id 
+				LEFT JOIN users u ON dc.user = u.id
+        WHERE ep.type = 'diagnostic' AND em.date = '$date' AND em.client_id = $client_id;
         ";
 
 		$stmt = $this->conn->prepare($sql);
@@ -160,7 +160,7 @@ class EncounterModel
         INNER JOIN vital_sign vs ON vs.vital_sign_id = ep.source_id 
 				LEFT JOIN users u ON vs.user_id = u.id
         LEFT JOIN plaintes pl ON pl.id = vs.value
-        WHERE ep.type = 'complaint' AND em.date = '$date' AND em.client_id = $client_id;
+        WHERE ep.type = 'complaint' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id;
 
         ";
 
