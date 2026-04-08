@@ -1,6 +1,8 @@
 <?php
 // app/controllers/hmis/HmisIndicatorController.php
 
+declare(strict_types=1);
+
 final class HmisIndicatorController
 {
     public function __construct(private HmisIndicatorModel $model) {}
@@ -21,17 +23,17 @@ final class HmisIndicatorController
         };
     }
 
-    private function indicators(): array
-    {
-        $rows = $this->model->getIndicators();
+ private function indicators(): array
+{
+    $rows = $this->model->getIndicators();
 
-        return [
-            'status' => 'success',
-            'message' => 'HMIS indicators fetched successfully.',
-            'count' => count($rows),
-            'data' => $rows,
-        ];
-    }
+    return [
+        'status' => 'success',
+        'message' => 'HMIS indicators fetched successfully.',
+        'count' => count($rows),
+        'data' => $rows,
+    ];
+}
 
     private function diagnoses(string $indicator): array
     {
@@ -51,14 +53,14 @@ final class HmisIndicatorController
             ];
         }
 
-        $rows = $this->model->getMappedDiagnoses($indicator);
+        $result = $this->model->getIndicatorWithDiagnoses($indicator);
 
         return [
             'status' => 'success',
             'message' => 'Mapped diagnoses fetched successfully.',
-            'hmis_indicator' => $indicator,
-            'count' => count($rows),
-            'data' => $rows,
+            'hmis_indicator' => $result['indicator'],
+            'count' => count($result['diagnoses']),
+            'data' => $result['diagnoses'],
         ];
     }
 }
