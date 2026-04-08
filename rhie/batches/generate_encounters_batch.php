@@ -31,6 +31,11 @@ echo "🔸 Generating Vital encounters..." . PHP_EOL;
 $vitalResult = $controller->generateVitalSignEncounters();
 echo "✅ Vital Sign: {$vitalResult['message']}" . PHP_EOL;
 
+// --- lab request ENCOUNTERS ---
+echo "🔸 Generating lab request encounters..." . PHP_EOL;
+$labRequestResult = $controller->generateLabRequestEncounters('2026-01-01');
+echo "✅ Lab Request: {$labRequestResult['message']}" . PHP_EOL;
+
 // --- MEDICINE ENCOUNTERS ---
 echo "🔸 Generating medicine encounters..." . PHP_EOL;
 $medResult = $controller->generateEncountersFromOrders('2026-01-01', 'med', 'MEDICINE_ENCOUNTER');

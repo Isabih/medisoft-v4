@@ -169,6 +169,36 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
+	public function getLabRequestEncounterData($date, $client_id)
+	{
+		$sql = "SELECT 
+						em.encount_id AS reference_encount_id,
+						em.upid,
+						em.client_id,
+						em.date AS main_date,
+						ep.encount_id AS observation_encount_id,
+						ep.source_id,
+						'Laboratory procedure' AS main_display,
+						'Lab Request' AS display,
+						'Lab Request' AS div_display,
+						a.act AS full_description,
+						o.time AS order_time,
+						u.fullname AS practitioner_name,
+						'Lab-000' AS code
+				FROM encounter_main em
+				INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND em.type = 'VISIT_ENCOUNTER' 
+				INNER JOIN orders o ON o.order_id = ep.source_id AND o.client_id = em.client_id AND o.date = em.date AND o.deleted = 0
+				LEFT JOIN users u ON o.user = u.id
+				LEFT JOIN acts a ON o.item = a.act_id
+				WHERE ep.type = 'lab_request' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id;
+
+				";
+
+		$stmt = $this->conn->prepare($sql);
+		$stmt->execute();
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
+
 	public function getVitalEncounterData($date, $client_id)
 	{
 		$sql = "SELECT

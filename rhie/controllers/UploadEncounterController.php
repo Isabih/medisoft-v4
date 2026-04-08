@@ -184,6 +184,56 @@ class UploadEncounterController
     return $payload;
   }
 
+  private function buildLabRequestObservation(array $observation, string $visitId): array
+  {
+    $date = new DateTime($observation['order_time']);
+    $date->setTimezone(new DateTimeZone('UTC'));
+
+    echo "  - Building Lab Request Observation date: " . $date->format('Y-m-d\TH:i:sP') . "\n";
+
+    $payload = [
+      "resourceType" => "ServiceRequest",
+      "id" => $observation['observation_encount_id'],
+      "status" => "active",
+      "intent" => "order",
+      "category"=>[
+        "coding"=>[
+          "system"=>"http://snomed.info/sct",
+          "code"=>"108252007",
+          "display"=>$observation['main_display'] ?? "Laboratory procedure"
+        ]
+      ],
+      "code" => [
+        "coding" => [[
+          "system"  => "http://loinc.org",
+          "code"    => 'unknown',
+          "display" => $observation['full_description'] ?? 'No description'
+        ]]
+      ],
+      "subject" => [
+        "reference" => "Patient/" . $observation['upid']
+      ],
+      "encounter" => [
+        "reference" => "Encounter/" . $observation['reference_encount_id']
+      ],
+      "occurrenceDateTime" => $date->format('Y-m-d\TH:i:sP'),
+      "requester" => [
+        "reference" => "Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653",
+        "display" => $observation['practitioner_name'] ?? 'System'
+      ],
+      "performer" => [[
+        "reference" => "Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653",
+        "display" => $observation['practitioner_name'] ?? 'System'
+      ]],
+      "locationReference" => [
+        "reference" => "Location/1",
+        "display" => $observation['practitioner_name'] ?? 'System'
+      ]
+    ];
+
+    return $payload;
+  }
+
   private function buildObservation(array $observation, string $visitId): array
   {
     $date = new DateTime($observation['order_time']);
@@ -285,7 +335,8 @@ class UploadEncounterController
       $this->model->getComplaintEncounterData($client_id, $date),
       $this->model->getVitalEncounterData($client_id, $date),
       $this->model->getLaboEncounterData($client_id, $date),
-      $this->model->getDiagEncounterData($client_id, $date)
+      $this->model->getDiagEncounterData($client_id, $date),
+      $this->model->getLabRequestEncounterData($client_id, $date)
     );
     echo "▶ Observations: " . count($obs) ." Date:" . $date . " CID:" . $client_id . "\n";
     foreach ($obs as $o) {
@@ -298,6 +349,9 @@ class UploadEncounterController
       } else if ($o['display'] === 'Vital Sign') {
         echo "  - Observations display: " . $o['display'] . "  Description vital: " . $o['full_description'] . "\n";
         $resp = $this->send('Observation','observ', $this->buildVitalObservation($o, $visitId));
+      } else if ($o['display'] === 'Lab Request') {
+        echo "  - Observations display: " . $o['display'] . "  Description labo: " . $o['full_description'] . "\n";
+        $resp = $this->send('ServiceRequest','observ', $this->buildLabRequestObservation($o, $visitId));
       } else  {
         // echo "  - Observations display: " . $o['display'] . "  Description else: " . $o['full_description'] . "\n";
         // $resp = $this->send('Observation','vital-signs', $this->buildObservation($o, $visitId));
@@ -339,7 +393,7 @@ class UploadEncounterController
   private function send($resource, $type, $payload)
   {
     if($type === 'observ') {
-      echo ">>> Payload for $resource ($type):\n" . json_encode($payload, JSON_PRETTY_PRINT) . "\n";
+      // echo ">>> Payload for $resource ($type):\n" . json_encode($payload, JSON_PRETTY_PRINT) . "\n";
       $ch = curl_init("{$this->hie_url}/shr/$resource");
     }else {
       // echo ">>> Payload for $resource ($type):\n" . json_encode($payload, JSON_PRETTY_PRINT) . "\n";
