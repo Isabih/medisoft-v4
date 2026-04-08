@@ -372,28 +372,28 @@ $monthYearDisplay = date('F Y', strtotime($toDate)); // Use current month/year
                   </thead>
                   <tbody>
                     <tr class="subhead"><td colspan="4">A. Cases and Deaths</td></tr>
-                    <tr><td>1</td><td>Total number of abortions</td><td class="data-value">—</td><td class="data-value">—</td></tr>
-                    <tr><td>2</td><td>Spontaneous abortions</td><td class="data-value">—</td><td class="data-value">—</td></tr>
-                    <tr><td>3</td><td>Threatened abortion</td><td class="data-value">—</td><td class="data-value">—</td></tr>
-                    <tr><td>4</td><td>Antepartum Haemorrhage (APH)</td><td class="data-value">—</td><td class="data-value">—</td></tr>
-                    <tr><td>5</td><td>Post-partum hemorrhage (PPH)</td><td class="data-value">—</td><td class="data-value">—</td></tr>
-                    <tr><td>6</td><td>Other Postpartum infection</td><td class="data-value">—</td><td class="data-value">—</td></tr>
-                    <tr><td>7</td><td>Prolonged or Obstructed labor</td><td class="data-value">—</td><td class="data-value">—</td></tr>
-                    <tr><td>8</td><td>Eclampsia</td><td class="data-value">—</td><td class="data-value">—</td></tr>
-                    <tr><td>9</td><td>Severe Pre-Eclampsia</td><td class="data-value">—</td><td class="data-value">—</td></tr>
-                    <tr><td>10</td><td>Other direct Obstetrical complications</td><td class="data-value">—</td><td class="data-value">—</td></tr>
-                    <tr><td>11</td><td>Anemia Severe (&lt;7gm/dl)</td><td class="data-value">—</td><td class="data-value">—</td></tr>
-                    <tr><td>12</td><td>HIV/Opportunistic Infections</td><td class="data-value">—</td><td class="data-value">—</td></tr>
-                    <tr><td>13</td><td>Other indirect Obstetrical complications</td><td class="data-value">—</td><td class="data-value">—</td></tr>
+                    <tr><td>1</td><td>Total number of abortions</td><td class="data-value" id="obs_1_cases">—</td><td class="data-value" id="obs_1_deaths">—</td></tr>
+                    <tr><td>2</td><td>Spontaneous abortions</td><td class="data-value" id="obs_2_cases">—</td><td class="data-value" id="obs_2_deaths">—</td></tr>
+                    <tr><td>3</td><td>Threatened abortion</td><td class="data-value" id="obs_3_cases">—</td><td class="data-value" id="obs_3_deaths">—</td></tr>
+                    <tr><td>4</td><td>Antepartum Haemorrhage (APH)</td><td class="data-value" id="obs_4_cases">—</td><td class="data-value" id="obs_4_deaths">—</td></tr>
+                    <tr><td>5</td><td>Post-partum hemorrhage (PPH)</td><td class="data-value" id="obs_5_cases">—</td><td class="data-value" id="obs_5_deaths">—</td></tr>
+                    <tr><td>6</td><td>Other Postpartum infection</td><td class="data-value" id="obs_6_cases">—</td><td class="data-value" id="obs_6_deaths">—</td></tr>
+                    <tr><td>7</td><td>Prolonged or Obstructed labor</td><td class="data-value" id="obs_7_cases">—</td><td class="data-value" id="obs_7_deaths">—</td></tr>
+                    <tr><td>8</td><td>Eclampsia</td><td class="data-value" id="obs_8_cases">—</td><td class="data-value" id="obs_8_deaths">—</td></tr>
+                    <tr><td>9</td><td>Severe Pre-Eclampsia</td><td class="data-value" id="obs_9_cases">—</td><td class="data-value" id="obs_9_deaths">—</td></tr>
+                    <tr><td>10</td><td>Other direct Obstetrical complications</td><td class="data-value" id="obs_10_cases">—</td><td class="data-value" id="obs_10_deaths">—</td></tr>
+                    <tr><td>11</td><td>Anemia Severe (&lt;7gm/dl)</td><td class="data-value" id="obs_11_cases">—</td><td class="data-value" id="obs_11_deaths">—</td></tr>
+                    <tr><td>12</td><td>HIV/Opportunistic Infections</td><td class="data-value" id="obs_12_cases">—</td><td class="data-value" id="obs_12_deaths">—</td></tr>
+                    <tr><td>13</td><td>Other indirect Obstetrical complications</td><td class="data-value" id="obs_13_cases">—</td><td class="data-value" id="obs_13_deaths">—</td></tr>
                     <tr class="subhead"><td colspan="4">B. Emergency Obstetric and Neonatal Care Interventions (Basic)</td></tr>
-                    <tr><td>1</td><td>Intravenous Antibiotics to manage Obstetrical Infections</td><td class="data-value" colspan="2">—</td></tr>
-                    <tr><td>2</td><td>Mother received parenteral uterotonic drugs (oxytocin) to manage PPH</td><td class="data-value" colspan="2">—</td></tr>
-                    <tr><td>3</td><td>Manual removal of placenta</td><td class="data-value" colspan="2">—</td></tr>
-                    <tr><td>4</td><td>Post-Abortion Care (Manual vacuum aspiration or curettage)</td><td class="data-value" colspan="2">—</td></tr>
-                    <tr><td>5</td><td>Delivery by Vacuum extraction</td><td class="data-value" colspan="2">—</td></tr>
-                    <tr><td>6</td><td>Pre and eclampsia cases receiving magnesium sulfate</td><td class="data-value" colspan="2">—</td></tr>
+                    <tr><td>1</td><td>Intravenous Antibiotics to manage Obstetrical Infections</td><td class="data-value" id="obs_b1" colspan="2">—</td></tr>
+                    <tr><td>2</td><td>Mother received parenteral uterotonic drugs (oxytocin) to manage PPH</td><td class="data-value" id="obs_b2" colspan="2">—</td></tr>
+                    <tr><td>3</td><td>Manual removal of placenta</td><td class="data-value" id="obs_b3" colspan="2">—</td></tr>
+                    <tr><td>4</td><td>Post-Abortion Care (Manual vacuum aspiration or curettage)</td><td class="data-value" id="obs_b4" colspan="2">—</td></tr>
+                    <tr><td>5</td><td>Delivery by Vacuum extraction</td><td class="data-value" id="obs_b5" colspan="2">—</td></tr>
+                    <tr><td>6</td><td>Pre and eclampsia cases receiving magnesium sulfate</td><td class="data-value" id="obs_b6" colspan="2">—</td></tr>
                     <tr class="subhead"><td colspan="4">C. Referrals</td></tr>
-                    <tr><td>C</td><td>Women with obstetrical complications during labor or after delivery referred to high level for emergency care</td><td class="data-value" colspan="2">—</td></tr>
+                    <tr><td>C</td><td>Women with obstetrical complications during labor or after delivery referred to high level for emergency care</td><td class="data-value" id="obs_c" colspan="2">—</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -410,34 +410,34 @@ $monthYearDisplay = date('F Y', strtotime($toDate)); // Use current month/year
                     </tr>
                   </thead>
                   <tbody>
-                    <tr><td>1</td><td>Deliveries at health facility</td><td class="data-value">—</td></tr>
-                    <tr><td>2</td><td>Delivery complicated by perineal tear (second-, third-, fourth degree)</td><td class="data-value">—</td></tr>
-                    <tr><td>3</td><td>Cleft palate or Cleft lip</td><td class="data-value">—</td></tr>
-                    <tr><td>4</td><td>Other congenital malformation</td><td class="data-value">—</td></tr>
-                    <tr><td>5</td><td>Deliveries under 14 years</td><td class="data-value">—</td></tr>
-                    <tr><td>6</td><td>Deliveries 14–17 years</td><td class="data-value">—</td></tr>
-                    <tr><td>7</td><td>Deliveries 18–19 years</td><td class="data-value">—</td></tr>
-                    <tr><td>8</td><td>Multiple Pregnancies (twins, triplets, etc.)</td><td class="data-value">—</td></tr>
-                    <tr><td>9</td><td>Women consulted for risk of premature delivery between 24–34 weeks</td><td class="data-value">—</td></tr>
-                    <tr><td>10</td><td>Women consulted for risk of premature delivery before 34 weeks who received Corticosteroid</td><td class="data-value">—</td></tr>
-                    <tr><td>11</td><td>Women consulted with Preterm Premature rupture membranes (PPROM)</td><td class="data-value">—</td></tr>
-                    <tr><td>12</td><td>Women consulted with PPROM who received prophylactic antibiotics</td><td class="data-value">—</td></tr>
-                    <tr><td>13</td><td>Women who received oxytocin immediately after birth for active management of third stage of labor</td><td class="data-value">—</td></tr>
-                    <tr><td>14</td><td>Maternal deaths during labor, delivery and 24 hours after delivery</td><td class="data-value">—</td></tr>
-                    <tr><td>15</td><td>Mothers in labor referred to higher level for delivery</td><td class="data-value">—</td></tr>
-                    <tr><td>16</td><td>Births, live</td><td class="data-value">—</td></tr>
-                    <tr><td>17</td><td>Birth weight &lt;2500gr (alive)</td><td class="data-value">—</td></tr>
-                    <tr><td>18</td><td>Premature newborn (alive, 22–37 weeks)</td><td class="data-value">—</td></tr>
-                    <tr><td>19</td><td>Birth Weight &lt;=2000gr (alive newborns)</td><td class="data-value">—</td></tr>
-                    <tr><td>20</td><td>Still births fresh (&gt;=28 weeks or &gt;=1000 grams)</td><td class="data-value">—</td></tr>
-                    <tr><td>21</td><td>Still births macerated (&gt;=28 weeks or &gt;=1000 grams)</td><td class="data-value">—</td></tr>
-                    <tr><td>22</td><td>Stillbirths fresh (&gt;=2500 grams)</td><td class="data-value">—</td></tr>
-                    <tr><td>23</td><td>Deaths at birth of live born babies (within 30 minutes)</td><td class="data-value">—</td></tr>
-                    <tr><td>24</td><td>Newborns breastfed within 1 hour of delivery</td><td class="data-value">—</td></tr>
-                    <tr><td>25</td><td>Live Newborns who didn’t cry/breathe at birth</td><td class="data-value">—</td></tr>
-                    <tr><td>26</td><td>Newborns alive who didn’t cry/breathe at birth and were resuscitated successfully</td><td class="data-value">—</td></tr>
-                    <tr><td>27</td><td>Women accompanied by their partners during delivery at Health facility</td><td class="data-value">—</td></tr>
-                    <tr><td>28</td><td>Person with disabilities</td><td class="data-value">—</td></tr>
+                    <tr><td>1</td><td>Deliveries at health facility</td><td class="data-value" id="del_1">—</td></tr>
+                    <tr><td>2</td><td>Delivery complicated by perineal tear (second-, third-, fourth degree)</td><td class="data-value" id="del_2">—</td></tr>
+                    <tr><td>3</td><td>Cleft palate or Cleft lip</td><td class="data-value" id="del_3">—</td></tr>
+                    <tr><td>4</td><td>Other congenital malformation</td><td class="data-value" id="del_4">—</td></tr>
+                    <tr><td>5</td><td>Deliveries under 14 years</td><td class="data-value" id="del_5">—</td></tr>
+                    <tr><td>6</td><td>Deliveries 14–17 years</td><td class="data-value" id="del_6">—</td></tr>
+                    <tr><td>7</td><td>Deliveries 18–19 years</td><td class="data-value" id="del_7">—</td></tr>
+                    <tr><td>8</td><td>Multiple Pregnancies (twins, triplets, etc.)</td><td class="data-value" id="del_8">—</td></tr>
+                    <tr><td>9</td><td>Women consulted for risk of premature delivery between 24–34 weeks</td><td class="data-value" id="del_9">—</td></tr>
+                    <tr><td>10</td><td>Women consulted for risk of premature delivery before 34 weeks who received Corticosteroid</td><td class="data-value" id="del_10">—</td></tr>
+                    <tr><td>11</td><td>Women consulted with Preterm Premature rupture membranes (PPROM)</td><td class="data-value" id="del_11">—</td></tr>
+                    <tr><td>12</td><td>Women consulted with PPROM who received prophylactic antibiotics</td><td class="data-value" id="del_12">—</td></tr>
+                    <tr><td>13</td><td>Women who received oxytocin immediately after birth for active management of third stage of labor</td><td class="data-value" id="del_13">—</td></tr>
+                    <tr><td>14</td><td>Maternal deaths during labor, delivery and 24 hours after delivery</td><td class="data-value" id="del_14">—</td></tr>
+                    <tr><td>15</td><td>Mothers in labor referred to higher level for delivery</td><td class="data-value" id="del_15">—</td></tr>
+                    <tr><td>16</td><td>Births, live</td><td class="data-value" id="del_16">—</td></tr>
+                    <tr><td>17</td><td>Birth weight &lt;2500gr (alive)</td><td class="data-value" id="del_17">—</td></tr>
+                    <tr><td>18</td><td>Premature newborn (alive, 22–37 weeks)</td><td class="data-value" id="del_18">—</td></tr>
+                    <tr><td>19</td><td>Birth Weight &lt;=2000gr (alive newborns)</td><td class="data-value" id="del_19">—</td></tr>
+                    <tr><td>20</td><td>Still births fresh (&gt;=28 weeks or &gt;=1000 grams)</td><td class="data-value" id="del_20">—</td></tr>
+                    <tr><td>21</td><td>Still births macerated (&gt;=28 weeks or &gt;=1000 grams)</td><td class="data-value" id="del_21">—</td></tr>
+                    <tr><td>22</td><td>Stillbirths fresh (&gt;=2500 grams)</td><td class="data-value" id="del_22">—</td></tr>
+                    <tr><td>23</td><td>Deaths at birth of live born babies (within 30 minutes)</td><td class="data-value" id="del_23">—</td></tr>
+                    <tr><td>24</td><td>Newborns breastfed within 1 hour of delivery</td><td class="data-value" id="del_24">—</td></tr>
+                    <tr><td>25</td><td>Live Newborns who didn't cry/breathe at birth</td><td class="data-value" id="del_25">—</td></tr>
+                    <tr><td>26</td><td>Newborns alive who didn't cry/breathe at birth and were resuscitated successfully</td><td class="data-value" id="del_26">—</td></tr>
+                    <tr><td>27</td><td>Women accompanied by their partners during delivery at Health facility</td><td class="data-value" id="del_27">—</td></tr>
+                    <tr><td>28</td><td>Person with disabilities</td><td class="data-value" id="del_28">—</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -455,18 +455,18 @@ $monthYearDisplay = date('F Y', strtotime($toDate)); // Use current month/year
                     </tr>
                   </thead>
                   <tbody>
-                    <tr><td>1</td><td>PNC1 visit at 24th Hour of birth</td><td class="data-value">—</td><td class="data-value">—</td></tr>
-                    <tr><td>2</td><td>Mothers screened for anemia during PNC 1 Visit</td><td class="data-value">—</td><td class="data-value">N/A</td></tr>
-                    <tr><td>3</td><td>Mothers received Iron/Folic Acid during PNC1 Visit</td><td class="data-value">—</td><td class="data-value">N/A</td></tr>
-                    <tr><td>4</td><td>PNC 2 visits at 3rd Day after birth</td><td class="data-value">—</td><td class="data-value">—</td></tr>
-                    <tr><td>5</td><td>PNC 3 visits between 7th and 14th Day after birth</td><td class="data-value">—</td><td class="data-value">—</td></tr>
-                    <tr><td>6</td><td>PNC 4 Visit at 6 weeks (42 days) after birth</td><td class="data-value">—</td><td class="data-value">—</td></tr>
-                    <tr><td>7</td><td>Mothers screened by MUAC for malnutrition during PNC4 Visit</td><td class="data-value">—</td><td class="data-value">N/A</td></tr>
-                    <tr><td>8</td><td>Mothers malnourished (MUAC &lt; 21 cm) during PNC4 Visit</td><td class="data-value">—</td><td class="data-value">N/A</td></tr>
-                    <tr><td>9</td><td>Mothers screened for anemia during PNC 4 Visit</td><td class="data-value">—</td><td class="data-value">N/A</td></tr>
-                    <tr><td>10</td><td>Mother with anemia (Hb&lt;9.5 Gr/Dl) detected during PNC Visits (PNC1 and PNC4)</td><td class="data-value">—</td><td class="data-value">N/A</td></tr>
-                    <tr><td>11</td><td>Mothers screened for depression at PNC1 visit</td><td class="data-value">—</td><td class="data-value">N/A</td></tr>
-                    <tr><td>12</td><td>Mothers screened with moderate and severe depression at PNC1 visit</td><td class="data-value">—</td><td class="data-value">N/A</td></tr>
+                    <tr><td>1</td><td>PNC1 visit at 24th Hour of birth</td><td class="data-value" id="pnc_1_mother">—</td><td class="data-value" id="pnc_1_newborn">—</td></tr>
+                    <tr><td>2</td><td>Mothers screened for anemia during PNC 1 Visit</td><td class="data-value" id="pnc_2_mother">—</td><td class="data-value">N/A</td></tr>
+                    <tr><td>3</td><td>Mothers received Iron/Folic Acid during PNC1 Visit</td><td class="data-value" id="pnc_3_mother">—</td><td class="data-value">N/A</td></tr>
+                    <tr><td>4</td><td>PNC 2 visits at 3rd Day after birth</td><td class="data-value" id="pnc_4_mother">—</td><td class="data-value" id="pnc_4_newborn">—</td></tr>
+                    <tr><td>5</td><td>PNC 3 visits between 7th and 14th Day after birth</td><td class="data-value" id="pnc_5_mother">—</td><td class="data-value" id="pnc_5_newborn">—</td></tr>
+                    <tr><td>6</td><td>PNC 4 Visit at 6 weeks (42 days) after birth</td><td class="data-value" id="pnc_6_mother">—</td><td class="data-value" id="pnc_6_newborn">—</td></tr>
+                    <tr><td>7</td><td>Mothers screened by MUAC for malnutrition during PNC4 Visit</td><td class="data-value" id="pnc_7_mother">—</td><td class="data-value">N/A</td></tr>
+                    <tr><td>8</td><td>Mothers malnourished (MUAC &lt; 21 cm) during PNC4 Visit</td><td class="data-value" id="pnc_8_mother">—</td><td class="data-value">N/A</td></tr>
+                    <tr><td>9</td><td>Mothers screened for anemia during PNC 4 Visit</td><td class="data-value" id="pnc_9_mother">—</td><td class="data-value">N/A</td></tr>
+                    <tr><td>10</td><td>Mother with anemia (Hb&lt;9.5 Gr/Dl) detected during PNC Visits (PNC1 and PNC4)</td><td class="data-value" id="pnc_10_mother">—</td><td class="data-value">N/A</td></tr>
+                    <tr><td>11</td><td>Mothers screened for depression at PNC1 visit</td><td class="data-value" id="pnc_11_mother">—</td><td class="data-value">N/A</td></tr>
+                    <tr><td>12</td><td>Mothers screened with moderate and severe depression at PNC1 visit</td><td class="data-value" id="pnc_12_mother">—</td><td class="data-value">N/A</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -499,59 +499,87 @@ $monthYearDisplay = date('F Y', strtotime($toDate)); // Use current month/year
       btn.classList.add('active');
     }
 
-    // Load ANC data from API
+    function setVal(el, val) {
+      if (val === 'N/A') {
+        el.innerHTML = '<span class="muted-placeholder">N/A</span>';
+      } else if (val === 0 || val === '0') {
+        el.innerHTML = '<span style="color:#94a3b8">0</span>';
+      } else {
+        el.innerHTML = '<strong style="color:#0f766e">' + val + '</strong>';
+      }
+    }
+
+    // Load ANC data
     function loadAncData() {
       const from = document.getElementById('from_date').value;
       const to   = document.getElementById('to_date').value;
-
-      // Show loading state
       for (let i = 1; i <= 33; i++) {
         const el = document.getElementById('anc_' + i);
         if (el) el.innerHTML = '<span class="muted-placeholder">...</span>';
       }
-
       fetch('api/anc_report.php?from_date=' + from + '&to_date=' + to)
         .then(res => res.json())
         .then(data => {
           if (data.status !== 'success') throw new Error(data.message || 'API error');
-          const anc = data.anc;
-          for (const key in anc) {
+          for (const key in data.anc) {
             const el = document.getElementById('anc_' + key);
-            if (!el) continue;
-            const val = anc[key];
-            if (val === 'N/A') {
-              el.innerHTML = '<span class="muted-placeholder">N/A</span>';
-            } else if (val === 0) {
-              el.innerHTML = '<span style="color:#94a3b8">0</span>';
-            } else {
-              el.innerHTML = '<strong style="color:#0f766e">' + val + '</strong>';
-            }
+            if (el) setVal(el, data.anc[key]);
           }
         })
-        .catch(err => {
-          console.error('ANC API error:', err);
-          for (let i = 1; i <= 33; i++) {
-            const el = document.getElementById('anc_' + i);
-            if (el) el.innerHTML = '<span style="color:red">Err</span>';
-          }
-        });
+        .catch(err => console.error('ANC API error:', err));
     }
 
-    // Load on page ready
+    // Load Obstetrical, Deliveries, Postnatal data
+    function loadMatData() {
+      const from = document.getElementById('from_date').value;
+      const to   = document.getElementById('to_date').value;
+      fetch('api/mat_report.php?from_date=' + from + '&to_date=' + to)
+        .then(res => res.json())
+        .then(data => {
+          if (data.status !== 'success') throw new Error(data.message);
+          const obs = data.obstetrical;
+          for (let i = 1; i <= 13; i++) {
+            const c = document.getElementById('obs_' + i + '_cases');
+            const d = document.getElementById('obs_' + i + '_deaths');
+            if (c) setVal(c, obs[i].cases);
+            if (d) setVal(d, obs[i].deaths);
+          }
+          ['b1','b2','b3','b4','b5','b6','c'].forEach(k => {
+            const el = document.getElementById('obs_' + k);
+            if (el) setVal(el, obs[k]);
+          });
+          const del = data.deliveries;
+          for (let i = 1; i <= 28; i++) {
+            const el = document.getElementById('del_' + i);
+            if (el) setVal(el, del[i]);
+          }
+          const pnc = data.postnatal;
+          for (let i = 1; i <= 12; i++) {
+            const m = document.getElementById('pnc_' + i + '_mother');
+            const n = document.getElementById('pnc_' + i + '_newborn');
+            if (m) setVal(m, pnc[i].mother);
+            if (n) setVal(n, pnc[i].newborn);
+          }
+        })
+        .catch(err => console.error('MAT API error:', err));
+    }
+
+    // Load all on page ready
     document.addEventListener('DOMContentLoaded', function() {
       loadAncData();
+      loadMatData();
     });
 
-    // Reload after filter form submit
+    // Reload after filter
     document.getElementById('dateRangeForm').addEventListener('submit', function(e) {
       if (!validateDateRange()) { e.preventDefault(); return; }
       e.preventDefault();
-      // Update URL params without reload
       const from = document.getElementById('from_date').value;
       const to   = document.getElementById('to_date').value;
       history.replaceState(null, '', '?from_date=' + from + '&to_date=' + to);
       updateMetaInfo();
       loadAncData();
+      loadMatData();
     });
 
     // Reset dates to default (last 30 days)
