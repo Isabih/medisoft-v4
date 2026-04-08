@@ -321,39 +321,39 @@ $monthYearDisplay = date('F Y', strtotime($toDate)); // Use current month/year
                     </tr>
                   </thead>
                   <tbody>
-                    <tr><td>1</td><td>ANC New Registrations</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>2</td><td>ANC new registrations under 14 years</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>3</td><td>ANC new registrations aged 14-17 years</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>4</td><td>ANC new registrations aged 18-19 years</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>5</td><td>ANC First standard visit (Within 12 Weeks)</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>6</td><td>ANC 4 visit standards</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>7</td><td>ANC 8 contacts</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>8</td><td>ANC risk pregnancy detected</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>9</td><td>Pregnant woman with previous scar referred to Hospital at last ANC (in last trimester)</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>10</td><td>ANC TT 1 given</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>11</td><td>ANC TT 2 to 5 given</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>12</td><td>ANC TT new registrations fully vaccinated</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>13</td><td>ANC new registrations who received full course of Iron and Folic Acid supplements (90 tablets)</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>14</td><td>ANC Insecticide Treated Bed nets distributed</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>15</td><td>ANC new registrations screened for malnutrition (MUAC)</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>16</td><td>ANC new registrations screened who were malnourished (MUAC &lt; 21 cm)</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>17</td><td>ANC new registrations tested for anemia</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>18</td><td>ANC new registrations with anemia (Moderate and Severe Hgb 7gr-9.9gr/dl and &lt;7gm/dl)</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>19</td><td>ANC new registrations syphilis tested</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>20</td><td>ANC new registrations syphilis tested positive</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>21</td><td>ANC new registrations received ultrasound scan</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>22</td><td>Number of pregnant women screened for HBV</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>23</td><td>Number of pregnant women with HBV infection defined by HBsAg-positive serological status</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>24</td><td>Number of HBsAg-positive pregnant women tested for confirmatory viral load</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>25</td><td>Number of HBsAg-positive pregnant women with detectable viral load</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>26</td><td>Number of pregnant women confirmed positive on viral load and eligible for antiviral treatment</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>27</td><td>Number of pregnant women with high HBV viral loads who newly received antiviral treatment</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>28</td><td>Number of infants born to HBV-positive mothers</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>29</td><td>Number of infants born to HBV-positive mothers vaccinated within 24 hours</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>30</td><td>Women accompanied by their partners during antenatal consultation ANC fourth visit</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>31</td><td>Women accompanied by their partners during antenatal consultation ANC first visit</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>32</td><td>ANC new registrations who received MMS Supplement</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
-                    <tr><td>33</td><td>Person with disabilities</td><td class="data-value"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>1</td><td>ANC New Registrations</td><td class="data-value" id="anc_1"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>2</td><td>ANC new registrations under 14 years</td><td class="data-value" id="anc_2"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>3</td><td>ANC new registrations aged 14-17 years</td><td class="data-value" id="anc_3"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>4</td><td>ANC new registrations aged 18-19 years</td><td class="data-value" id="anc_4"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>5</td><td>ANC First standard visit (Within 12 Weeks)</td><td class="data-value" id="anc_5"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>6</td><td>ANC 4 visit standards</td><td class="data-value" id="anc_6"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>7</td><td>ANC 8 contacts</td><td class="data-value" id="anc_7"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>8</td><td>ANC risk pregnancy detected</td><td class="data-value" id="anc_8"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>9</td><td>Pregnant woman with previous scar referred to Hospital at last ANC (in last trimester)</td><td class="data-value" id="anc_9"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>10</td><td>ANC TT 1 given</td><td class="data-value" id="anc_10"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>11</td><td>ANC TT 2 to 5 given</td><td class="data-value" id="anc_11"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>12</td><td>ANC TT new registrations fully vaccinated</td><td class="data-value" id="anc_12"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>13</td><td>ANC new registrations who received full course of Iron and Folic Acid supplements (90 tablets)</td><td class="data-value" id="anc_13"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>14</td><td>ANC Insecticide Treated Bed nets distributed</td><td class="data-value" id="anc_14"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>15</td><td>ANC new registrations screened for malnutrition (MUAC)</td><td class="data-value" id="anc_15"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>16</td><td>ANC new registrations screened who were malnourished (MUAC &lt; 21 cm)</td><td class="data-value" id="anc_16"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>17</td><td>ANC new registrations tested for anemia</td><td class="data-value" id="anc_17"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>18</td><td>ANC new registrations with anemia (Moderate and Severe Hgb 7gr-9.9gr/dl and &lt;7gm/dl)</td><td class="data-value" id="anc_18"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>19</td><td>ANC new registrations syphilis tested</td><td class="data-value" id="anc_19"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>20</td><td>ANC new registrations syphilis tested positive</td><td class="data-value" id="anc_20"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>21</td><td>ANC new registrations received ultrasound scan</td><td class="data-value" id="anc_21"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>22</td><td>Number of pregnant women screened for HBV</td><td class="data-value" id="anc_22"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>23</td><td>Number of pregnant women with HBV infection defined by HBsAg-positive serological status</td><td class="data-value" id="anc_23"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>24</td><td>Number of HBsAg-positive pregnant women tested for confirmatory viral load</td><td class="data-value"><span class="muted-placeholder">N/A</span></td></tr>
+                    <tr><td>25</td><td>Number of HBsAg-positive pregnant women with detectable viral load</td><td class="data-value"><span class="muted-placeholder">N/A</span></td></tr>
+                    <tr><td>26</td><td>Number of pregnant women confirmed positive on viral load and eligible for antiviral treatment</td><td class="data-value"><span class="muted-placeholder">N/A</span></td></tr>
+                    <tr><td>27</td><td>Number of pregnant women with high HBV viral loads who newly received antiviral treatment</td><td class="data-value"><span class="muted-placeholder">N/A</span></td></tr>
+                    <tr><td>28</td><td>Number of infants born to HBV-positive mothers</td><td class="data-value" id="anc_28"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>29</td><td>Number of infants born to HBV-positive mothers vaccinated within 24 hours</td><td class="data-value"><span class="muted-placeholder">Pending</span></td></tr>
+                    <tr><td>30</td><td>Women accompanied by their partners during antenatal consultation ANC fourth visit</td><td class="data-value" id="anc_30"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>31</td><td>Women accompanied by their partners during antenatal consultation ANC first visit</td><td class="data-value" id="anc_31"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>32</td><td>ANC new registrations who received MMS Supplement</td><td class="data-value" id="anc_32"><span class="muted-placeholder">—</span></td></tr>
+                    <tr><td>33</td><td>Person with disabilities</td><td class="data-value" id="anc_33"><span class="muted-placeholder">—</span></td></tr>
                   </tbody>
                 </table>
               </div>
@@ -499,6 +499,61 @@ $monthYearDisplay = date('F Y', strtotime($toDate)); // Use current month/year
       btn.classList.add('active');
     }
 
+    // Load ANC data from API
+    function loadAncData() {
+      const from = document.getElementById('from_date').value;
+      const to   = document.getElementById('to_date').value;
+
+      // Show loading state
+      for (let i = 1; i <= 33; i++) {
+        const el = document.getElementById('anc_' + i);
+        if (el) el.innerHTML = '<span class="muted-placeholder">...</span>';
+      }
+
+      fetch('api/anc_report.php?from_date=' + from + '&to_date=' + to)
+        .then(res => res.json())
+        .then(data => {
+          if (data.status !== 'success') throw new Error(data.message || 'API error');
+          const anc = data.anc;
+          for (const key in anc) {
+            const el = document.getElementById('anc_' + key);
+            if (!el) continue;
+            const val = anc[key];
+            if (val === 'N/A') {
+              el.innerHTML = '<span class="muted-placeholder">N/A</span>';
+            } else if (val === 0) {
+              el.innerHTML = '<span style="color:#94a3b8">0</span>';
+            } else {
+              el.innerHTML = '<strong style="color:#0f766e">' + val + '</strong>';
+            }
+          }
+        })
+        .catch(err => {
+          console.error('ANC API error:', err);
+          for (let i = 1; i <= 33; i++) {
+            const el = document.getElementById('anc_' + i);
+            if (el) el.innerHTML = '<span style="color:red">Err</span>';
+          }
+        });
+    }
+
+    // Load on page ready
+    document.addEventListener('DOMContentLoaded', function() {
+      loadAncData();
+    });
+
+    // Reload after filter form submit
+    document.getElementById('dateRangeForm').addEventListener('submit', function(e) {
+      if (!validateDateRange()) { e.preventDefault(); return; }
+      e.preventDefault();
+      // Update URL params without reload
+      const from = document.getElementById('from_date').value;
+      const to   = document.getElementById('to_date').value;
+      history.replaceState(null, '', '?from_date=' + from + '&to_date=' + to);
+      updateMetaInfo();
+      loadAncData();
+    });
+
     // Reset dates to default (last 30 days)
     document.getElementById('resetDatesBtn').addEventListener('click', function() {
       const today = new Date();
@@ -537,13 +592,6 @@ $monthYearDisplay = date('F Y', strtotime($toDate)); // Use current month/year
       
       return true;
     }
-    
-    // Add form validation
-    document.getElementById('dateRangeForm').addEventListener('submit', function(e) {
-      if (!validateDateRange()) {
-        e.preventDefault();
-      }
-    });
     
     // Update meta information when date range changes
     function updateMetaInfo() {
