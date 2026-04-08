@@ -234,6 +234,59 @@ class UploadEncounterController
     return $payload;
   }
 
+  private function buildLabObservation(array $observation, string $visitId): array
+  {
+    $date = new DateTime($observation['order_time']);
+    $date->setTimezone(new DateTimeZone('UTC'));
+
+    echo "  - Building Lab Observation date: " . $date->format('Y-m-d\TH:i:sP') . "\n";
+
+    $payload = [
+      "resourceType" => "Observation",
+      "id" => $observation['observation_encount_id'],
+      "status" => "final",
+
+      "code" => [
+        "coding" => [[
+          "system"  => "http://loinc.org",
+          "code"    => '33747-0',
+          "display" => $observation['full_description'] ?? 'No description'
+        ]]
+      ],
+
+      "category" => [[
+        "coding" => [[
+          "system"  => "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code"    => "laboratory",
+          "display" => $observation['display'] ?? 'Laboratory'
+        ]]
+      ]],
+
+      "subject" => [
+        "reference" => "Patient/" . $observation['upid']
+      ],
+
+      "encounter" => [
+        "reference" => "Encounter/" . $observation['reference_encount_id']
+      ],
+
+      "performer" => [[
+        "reference" => "Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653",
+        "display" => $observation['practitioner_name'] ?? 'System'
+      ]],
+
+      // Assuming result is numeric for lab results
+      "valueQuantity" => [
+        "value"  =>  null,
+        "unit"   => $observation['result'] ?? '', // Unit can be added if available in the data
+        "system" => "http://unitsofmeasure.org"
+      ],
+      "effectiveDateTime" => $date->format('Y-m-d\TH:i:sP')
+    ];
+
+    return $payload;
+  }
+
   private function buildObservation(array $observation, string $visitId): array
   {
     $date = new DateTime($observation['order_time']);
@@ -352,6 +405,9 @@ class UploadEncounterController
       } else if ($o['display'] === 'Lab Request') {
         echo "  - Observations display: " . $o['display'] . "  Description labo: " . $o['full_description'] . "\n";
         $resp = $this->send('ServiceRequest','observ', $this->buildLabRequestObservation($o, $visitId));
+      } else if ($o['display'] === 'Laboratory') {
+        echo "  - Observations display: " . $o['display'] . "  Description labo: " . $o['full_description'] . "\n";
+        $resp = $this->send('Observation','observ', $this->buildLabObservation($o, $visitId));
       } else  {
         // echo "  - Observations display: " . $o['display'] . "  Description else: " . $o['full_description'] . "\n";
         // $resp = $this->send('Observation','vital-signs', $this->buildObservation($o, $visitId));

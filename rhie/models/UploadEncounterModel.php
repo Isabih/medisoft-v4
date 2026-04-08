@@ -58,7 +58,6 @@ class UploadEncounterModel
   public function getLaboEncounterData($client_id, $date)
   {
     return $this->fetchApi("http://localhost/hie/medisoft/rhie/api/get_labo_encounter_api.php?date=$date&client_id=$client_id");
-    return $this->fetchApi("http://localhost/hie/medisoft/rhie/api/get_labo_encounter_api.php?date=$date&client_id=$client_id");
   }
 
 

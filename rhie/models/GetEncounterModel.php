@@ -199,6 +199,38 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
+	public function getLaboEncounterData($date, $client_id)
+	{
+		$sql = "SELECT
+            em.encount_id AS reference_encount_id,
+            em.upid,
+            em.client_id,
+            em.date AS main_date,
+            ep.encount_id AS observation_encount_id,
+            ep.source_id,
+            'Laboratory' AS main_display,
+            'Laboratory' AS display,
+            'Laboratory' AS div_display,
+            a.act AS full_description,
+            CASE WHEN lr.pos_neg_result = '1' THEN 'Positif' 
+            WHEN lr.pos_neg_result = '3' THEN 'Negatif'  
+            ELSE lr.comment END AS result, 
+            lr.time AS order_time,
+						u.fullname AS practitioner_name,
+            'Lab-000' AS code
+				FROM encounter_main em
+				INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND em.type = 'VISIT_ENCOUNTER' 
+				INNER JOIN lab_results lr ON lr.test_id = ep.source_id AND lr.client_id = em.client_id AND lr.date = em.date AND lr.deleted = 0
+				LEFT JOIN acts a ON lr.exam_id = a.act_id
+				LEFT JOIN users u ON lr.lab_tech = u.id
+				WHERE ep.type = 'lab' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id
+
+        ";
+		$stmt = $this->conn->prepare($sql);
+		$stmt->execute();
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
+
 	public function getVitalEncounterData($date, $client_id)
 	{
 		$sql = "SELECT
@@ -236,38 +268,6 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getLaboEncounterData($date, $client_id)
-	{
-		$sql = "SELECT
-            em.encount_id AS reference_encount_id,
-            em.upid,
-            em.client_id,
-            em.date AS main_date,
-            ep.encount_id AS observation_encount_id,
-            ep.source_id,
-            'Lab Result Encounter' AS main_display,
-            'Lab Result' AS display,
-            'Lab Result' AS div_display,
-            a.act AS full_description,
-            CASE WHEN lr.pos_neg_result = '1' THEN 'Positif' 
-            WHEN lr.pos_neg_result = '3' THEN 'Negatif'  
-            ELSE lr.comment END AS result, 
-            lr.time AS order_time,
-			u.fullname AS practitioner_name,
-            'Lab-000' AS code
-			FROM encounter_patients ep 
-			INNER JOIN encounter_main em ON em.client_id = ep.client_id AND em.date = ep.date AND em.type = 'VISIT_ENCOUNTER'
-            INNER JOIN lab_results lr ON lr.test_id = ep.source_id AND lr.client_id = em.client_id AND lr.date = em.date
-			LEFT JOIN users u ON lr.lab_tech = u.id
-            LEFT JOIN acts a ON lr.exam_id = a.act_id
-            WHERE ep.rhie_status = 2 AND lr.deleted = 0
-            AND ep.type = 'lab' AND em.date = '$date' AND em.client_id = $client_id
-
-        ";
-		$stmt = $this->conn->prepare($sql);
-		$stmt->execute();
-		return $stmt->fetchAll(PDO::FETCH_ASSOC);
-	}
 
 	public function getNCDsVitalEncounterData($date, $client_id)
 	{
