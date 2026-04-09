@@ -5,7 +5,7 @@ declare(strict_types=1);
 session_start();
 header('Content-Type: application/json; charset=utf-8');
 
-require_once __DIR__ . '/../../../../link2.php'; // must provide $pdo = new PDO(...)
+require_once __DIR__ . '/../../../../link2.php';
 require_once __DIR__ . '/../../../models/cashier/CashierdebtsReportModel.php';
 require_once __DIR__ . '/../../../controllers/cashier/CashierdebtsReportController.php';
 

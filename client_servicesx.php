@@ -1,213 +1,691 @@
 <?php
-session_start();
-ini_set('memory_limit', '500M');
+// app/models/reports/NcdReportModel.php
 
-// === GET VALUES ===
-$service = $_GET['service'] ?? null;
-$p1 = $_GET['p1'] ?? date('Y-m-d');
-$p2 = $_GET['p2'] ?? date('Y-m-d');
+final class NcdReportModel
+{
+    public function __construct(private PDO $db) {}
 
-$data = [];
-$error = "";
-
-// PAGINATION SETTINGS
-$limit = 20;
-$page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
-$page = max($page, 1);
-$start = ($page - 1) * $limit;
-
-// HELPER FUNCTION TO SAFELY GET ARRAY VALUES
-function safeValueKey($row, $key) {
-    return isset($row[$key]) ? (is_array($row[$key]) ? implode(', ', $row[$key]) : $row[$key]) : '';
-}
-
-// === CALL API ONLY IF SERVICE SELECTED ===
-if ($service) {
-    $url = "http://localhost/hie/medisoft/app/api/reports/client_servicesx_api.php";
-    $query = http_build_query([
-        'service' => $service,
-        'p1' => $p1,
-        'p2' => $p2
-    ]);
-    $fullUrl = $url . "?" . $query;
-
-    $ch = curl_init();
-    curl_setopt($ch, CURLOPT_URL, $fullUrl);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-
-    $response = curl_exec($ch);
-
-    if (curl_errno($ch)) {
-        $error = curl_error($ch);
-    } else {
-        $result = json_decode($response, true);
-        if (!$result) {
-            $error = "Invalid JSON or empty response from API";
-        } elseif (isset($result['status']) && $result['status'] === false) {
-            $error = $result['message'];
-        } elseif (isset($result['data'])) {
-            $data = $result['data'];
-        } else {
-            $data = $result;
-        }
+    private function fetchAll(string $sql, array $params = []): array
+    {
+        $st = $this->db->prepare($sql);
+        $st->execute($params);
+        return $st->fetchAll(PDO::FETCH_ASSOC) ?: [];
     }
-    curl_close($ch);
 
-    // --- FLATTEN NESTED DATA TO A SINGLE ARRAY ---
-    $flatData = [];
-    foreach($data as $client) {
-        if(is_array($client) && isset($client[0]) && is_array($client[0])) {
-            foreach($client as $entry) {
-                $flatData[] = $entry;
+    private function fetchOne(string $sql, array $params = []): ?array
+    {
+        $st = $this->db->prepare($sql);
+        $st->execute($params);
+        $row = $st->fetch(PDO::FETCH_ASSOC);
+        return $row ?: null;
+    }
+
+    private function fetchColumn(string $sql, array $params = []): mixed
+    {
+        $st = $this->db->prepare($sql);
+        $st->execute($params);
+        return $st->fetchColumn();
+    }
+
+    private function serviceCode(int $service): ?int
+    {
+        return match ($service) {
+            1 => 1,   // PCME
+            2 => 2,   // PCME-RED
+            3 => 3,   // PCME-YELLOW
+            4 => 4,   // OPD
+            10 => 10, // NCDS
+            default => null,
+        };
+    }
+
+    private function validateDate(string $date): bool
+    {
+        $d = DateTime::createFromFormat('Y-m-d', $date);
+        return $d && $d->format('Y-m-d') === $date;
+    }
+
+    public function getReport(string $dateFrom, string $dateTo, int $service): array
+    {
+        if (!$this->validateDate($dateFrom) || !$this->validateDate($dateTo)) {
+            throw new InvalidArgumentException('Invalid date format. Use Y-m-d.');
+        }
+
+        $serviceCode = $this->serviceCode($service);
+        if ($serviceCode === null) {
+            throw new InvalidArgumentException('Invalid service value.');
+        }
+
+        $visits = $this->fetchVisits($dateFrom, $dateTo, $serviceCode);
+
+        $rows = [];
+        $monthlyNo = 0;
+        $lastDate = null;
+        $dailyNo = 0;
+
+        foreach ($visits as $visit) {
+            $monthlyNo++;
+
+            if ($lastDate !== $visit['date']) {
+                $dailyNo = 1;
+                $lastDate = $visit['date'];
+            } else {
+                $dailyNo++;
             }
-        } else {
-            $flatData[] = $client;
+
+            $rows[] = $this->buildRow($visit, $monthlyNo, $dailyNo, $serviceCode);
+        }
+
+        return [
+            'filters' => [
+                'date_from' => $dateFrom,
+                'date_to'   => $dateTo,
+                'service'   => $serviceCode,
+            ],
+            'total' => count($rows),
+            'rows'  => $rows,
+        ];
+    }
+
+    private function fetchVisits(string $dateFrom, string $dateTo, int $serviceCode): array
+    {
+        $sql = "
+            SELECT DISTINCT o.client_id, DATE(o.date) AS date, o.service
+            FROM orders o
+            WHERE DATE(o.date) BETWEEN :date_from AND :date_to
+              AND o.service = :service
+              AND COALESCE(o.deleted, 0) = 0
+            ORDER BY DATE(o.date) ASC, o.client_id ASC
+        ";
+
+        return $this->fetchAll($sql, [
+            ':date_from' => $dateFrom,
+            ':date_to'   => $dateTo,
+            ':service'   => $serviceCode,
+        ]);
+    }
+
+    private function buildRow(array $visit, int $monthlyNo, int $dailyNo, int $serviceCode): array
+    {
+        $clientId = (int)$visit['client_id'];
+        $date     = $visit['date'];
+
+        $patient = $this->fetchPatient($clientId);
+        $evals   = $this->fetchEvaluations($clientId, $date);
+        $ncds    = $this->fetchNcdData($clientId, $date);
+        $labs    = $this->fetchLabExams($clientId, $date);
+        $labRes  = $this->fetchLabResults($clientId, $date);
+        $diag1   = $this->fetchPrimaryDiagnoses($clientId, $date);
+        $diag2   = $this->fetchSecondaryDiagnoses($clientId, $date);
+        $treat   = $this->fetchTreatments($clientId, $date);
+
+        $ageInfo = $this->computeAgeBuckets($patient['age'] ?? null);
+
+        $sectorInfo  = $this->fetchSectorDistrict((int)($patient['section'] ?? 0));
+        $cellInfo    = $this->fetchCell((int)($patient['cellule'] ?? 0));
+        $villageInfo = $this->fetchVillage((int)($patient['village'] ?? 0));
+
+        $plainte = $this->fetchPlainteText($clientId, $date, $evals, $ncds);
+
+        return [
+            'row_no' => $monthlyNo,
+            'monthly_serial_no' => $monthlyNo,
+            'daily_serial_no' => $dailyNo,
+            'date_of_visit' => $date,
+            'patient_id' => $clientId,
+
+            'patient_name' => $patient['beneficiary'] ?? null,
+            'service_label' => $this->serviceLabel($serviceCode),
+            'ncd_diagnostics' => $serviceCode === 10 ? $ncds['diagnostics'] : [],
+
+            'family_head' => $patient['chef'] ?? null,
+            'district' => $sectorInfo['district'] ?? null,
+            'sector' => $sectorInfo['sector'] ?? null,
+            'cell' => $cellInfo['cell'] ?? null,
+            'village' => $villageInfo['village'] ?? null,
+
+            'referred_by_chw' => $this->hasIndicator($evals, 1) ? 'Yes' : 'No',
+            'catchment_area' => $patient['department_aff'] ?? null,
+            'new_or_old_case' => $this->getNcAc($evals),
+            'registration_status' => $this->getRegistrationStatus($evals),
+
+            'age_buckets' => $ageInfo['buckets'],
+            'sex' => ((string)($patient['sex'] ?? '') === '1') ? 'M' : 'F',
+
+            'weight' => $ncds['poids'] ?? $this->getEvalValue($evals, 7),
+            'height' => $ncds['height'] ?? $this->getEvalValue($evals, 8),
+            'complaints' => $plainte,
+
+            'tb_screening' => $this->getScreeningValue($evals, [26 => 'Y', 27 => 'N']),
+            'hiv_screening' => $this->getScreeningValue($evals, [28 => 'P', 29 => 'N', 30 => 'PF']),
+            'sti_screening' => $this->getScreeningValue($evals, [13 => 'P', 14 => 'N', 15 => 'PF', 16 => 'PA']),
+            'nutrition_screening' => $this->getScreeningValue($evals, [17 => 'P', 18 => 'N', 19 => 'PF', 20 => 'PA']),
+            'ncd_screening' => $this->getScreeningValue($evals, [31 => 'P', 32 => 'N', 33 => 'PF', 34 => 'PA']),
+            'history_of_fever_48h' => $this->getScreeningValue($evals, [35 => 'O', 36 => 'N']),
+            'temperature' => $this->getEvalValue($evals, 37),
+
+            'lab_exams' => $labs,
+            'lab_results' => $labRes,
+
+            'parasitological_result' => $this->getPregnancyStatus($evals),
+            'pregnancy_status' => $this->getPregnancyStatus($evals),
+
+            'main_diagnosis' => $diag1,
+            'main_icd10' => null,
+            'secondary_diagnosis' => $diag2,
+            'secondary_icd10' => null,
+
+            'treatment' => $treat,
+            'outcome' => $this->getScreeningValue($evals, [21 => 'A', 22 => 'H', 23 => 'R', 24 => 'C', 25 => 'D']),
+
+            'insurance_type' => $patient['insurance_id'] ?? null,
+            'insurance_code' => $patient['insurance_code'] ?? null,
+        ];
+    }
+
+    private function fetchPatient(int $clientId): ?array
+    {
+        return $this->fetchOne("
+            SELECT patient_id, age, sex, chef, district, section, cellule, village,
+                   insurance_id, insurance_code, beneficiary, department_aff
+            FROM patients
+            WHERE patient_id = :client_id
+            LIMIT 1
+        ", [':client_id' => $clientId]);
+    }
+
+    private function fetchEvaluations(int $clientId, string $date): array
+    {
+        return $this->fetchAll("
+            SELECT indicator_id, value, comment
+            FROM evaluations_old
+            WHERE client_id = :client_id
+              AND DATE(date) = :date
+        ", [
+            ':client_id' => $clientId,
+            ':date' => $date,
+        ]);
+    }
+
+    private function fetchNcdData(int $clientId, string $date): array
+    {
+        $rows = $this->fetchAll("
+            SELECT vitael_id, value
+            FROM ncds
+            WHERE client_id = :client_id
+              AND DATE(date) = :date
+        ", [
+            ':client_id' => $clientId,
+            ':date' => $date,
+        ]);
+
+        $diagnostics = [];
+
+        foreach ($rows as $row) {
+            $vitalId = (int)$row['vitael_id'];
+            $value   = $row['value'];
+
+            if ($vitalId === 19) {
+                $diagnostics[] = match ((int)$value) {
+                    1 => 'Asthma',
+                    2 => 'Diabetes',
+                    3 => 'Heart Failure',
+                    4 => 'Hypertension',
+                    default => null,
+                };
+            }
+        }
+
+        $poids = $this->fetchColumn("
+            SELECT vs.value
+            FROM vital_signs vs
+            WHERE vs.client_id = :client_id
+              AND DATE(vs.date) = :date
+              AND vs.vital_id = 3
+            LIMIT 1
+        ", [
+            ':client_id' => $clientId,
+            ':date' => $date,
+        ]);
+
+        $height = $this->fetchColumn("
+            SELECT vs.value
+            FROM vital_signs vs
+            WHERE vs.client_id = :client_id
+              AND DATE(vs.date) = :date
+              AND vs.vital_id = 2
+            LIMIT 1
+        ", [
+            ':client_id' => $clientId,
+            ':date' => $date,
+        ]);
+
+        $plainteRaw = $this->fetchColumn("
+            SELECT vs.value
+            FROM vital_signs vs
+            WHERE vs.client_id = :client_id
+              AND DATE(vs.date) = :date
+              AND vs.vital_id = 9
+            LIMIT 1
+        ", [
+            ':client_id' => $clientId,
+            ':date' => $date,
+        ]);
+
+        $plainteNames = $this->getPlaintesFromEncodedValue($plainteRaw);
+
+        return [
+            'diagnostics' => array_values(array_filter(array_unique($diagnostics))),
+            'poids' => $poids,
+            'height' => $height,
+            'plainte' => !empty($plainteNames) ? implode(', ', $plainteNames) : null,
+            'plainte_raw' => $plainteRaw,
+            'plainte_ids' => $this->decodePlainteIds((string)$plainteRaw),
+        ];
+    }
+
+    private function decodePlainteIds(string $encoded): array
+    {
+        $encoded = preg_replace('/\s+/', '', trim($encoded));
+
+        if ($encoded === '') {
+            return [];
+        }
+
+        $idRows = $this->fetchAll("
+            SELECT id
+            FROM plaintes
+            ORDER BY LENGTH(CAST(id AS CHAR)) DESC, id ASC
+        ");
+
+        $validIds = array_map(
+            fn($row) => (string)$row['id'],
+            $idRows
+        );
+
+        $result = [];
+        $i = 0;
+        $len = strlen($encoded);
+
+        while ($i < $len) {
+            $matched = false;
+
+            foreach ($validIds as $id) {
+                $idLen = strlen($id);
+
+                if ($idLen <= 0) {
+                    continue;
+                }
+
+                if (substr($encoded, $i, $idLen) === $id) {
+                    $result[] = (int)$id;
+                    $i += $idLen;
+                    $matched = true;
+                    break;
+                }
+            }
+
+            if (!$matched) {
+                $i++;
+            }
+        }
+
+        return $result;
+    }
+
+    private function getPlaintesFromEncodedValue(?string $encoded): array
+    {
+        if ($encoded === null || trim($encoded) === '') {
+            return [];
+        }
+
+        $ids = $this->decodePlainteIds($encoded);
+
+        if (empty($ids)) {
+            return [];
+        }
+
+        $uniqueIds = array_values(array_unique($ids));
+
+        $placeholders = [];
+        $params = [];
+
+        foreach ($uniqueIds as $index => $id) {
+            $key = ':id' . $index;
+            $placeholders[] = $key;
+            $params[$key] = $id;
+        }
+
+        $rows = $this->fetchAll("
+            SELECT id, plainte
+            FROM plaintes
+            WHERE id IN (" . implode(',', $placeholders) . ")
+        ", $params);
+
+        $plainteMap = [];
+        foreach ($rows as $row) {
+            $plainteMap[(int)$row['id']] = $row['plainte'];
+        }
+
+        $orderedPlaintes = [];
+        foreach ($ids as $id) {
+            if (isset($plainteMap[$id])) {
+                $orderedPlaintes[] = $plainteMap[$id];
+            }
+        }
+
+        return $orderedPlaintes;
+    }
+
+    private function fetchLabExams(int $clientId, string $date): array
+    {
+        $rows = $this->fetchAll("
+            SELECT a.act
+            FROM orders o
+            INNER JOIN acts a ON o.item = a.act_id
+            WHERE o.client_id = :client_id
+              AND o.type = 'laboratoire'
+              AND DATE(o.date) = :date
+              AND COALESCE(o.deleted, 0) = 0
+            ORDER BY a.act ASC
+        ", [
+            ':client_id' => $clientId,
+            ':date' => $date,
+        ]);
+
+        return array_map(fn($r) => $r['act'], $rows);
+    }
+
+    private function fetchLabResults(int $clientId, string $date): array
+    {
+        $rows = $this->fetchAll("
+            SELECT a.act, lr.pos_neg_result, lr.comment
+            FROM lab_results lr
+            INNER JOIN acts a ON a.act_id = lr.exam_id
+            WHERE lr.client_id = :client_id
+              AND DATE(lr.date) = :date
+            ORDER BY a.act ASC
+        ", [
+            ':client_id' => $clientId,
+            ':date' => $date,
+        ]);
+
+        $results = [];
+        foreach ($rows as $row) {
+            $value = match ((string)$row['pos_neg_result']) {
+                '1' => 'Positif',
+                '2' => $row['comment'],
+                '3' => 'Negatif',
+                default => $row['pos_neg_result'],
+            };
+
+            $results[] = [
+                'exam' => $row['act'],
+                'result' => $value,
+            ];
+        }
+
+        return $results;
+    }
+
+    private function fetchPrimaryDiagnoses(int $clientId, string $date): array
+    {
+        $rows = $this->fetchAll("
+            SELECT d.diagnostic
+            FROM diag_client dc
+            INNER JOIN diagnostic d ON dc.diag_id = d.id
+            WHERE dc.client_id = :client_id
+              AND DATE(dc.date) = :date
+            ORDER BY d.diagnostic ASC
+        ", [
+            ':client_id' => $clientId,
+            ':date' => $date,
+        ]);
+
+        return array_map(fn($r) => $r['diagnostic'], $rows);
+    }
+
+    private function fetchSecondaryDiagnoses(int $clientId, string $date): array
+    {
+        $rows = $this->fetchAll("
+            SELECT d.diagnostic
+            FROM diag_client dc
+            INNER JOIN diagnostic d ON dc.diag_id_sec = d.id
+            WHERE dc.client_id = :client_id
+              AND DATE(dc.date) = :date
+            ORDER BY d.diagnostic ASC
+        ", [
+            ':client_id' => $clientId,
+            ':date' => $date,
+        ]);
+
+        return array_map(fn($r) => $r['diagnostic'], $rows);
+    }
+
+    private function fetchTreatments(int $clientId, string $date): array
+    {
+        $meds = $this->fetchAll("
+            SELECT p.description
+            FROM orders o
+            INNER JOIN products p ON o.item = p.prod_id
+            WHERE o.client_id = :client_id
+              AND o.type = 'med'
+              AND DATE(o.date) = :date
+              AND COALESCE(o.deleted, 0) = 0
+            ORDER BY p.description ASC
+        ", [
+            ':client_id' => $clientId,
+            ':date' => $date,
+        ]);
+
+        $result = [];
+        foreach ($meds as $med) {
+            $name = $med['description'];
+
+            $posology = $this->fetchColumn("
+                SELECT posologie
+                FROM posologies
+                WHERE item = :item
+                  AND client_id = :client_id
+                  AND DATE(date) = :date
+                LIMIT 1
+            ", [
+                ':item' => $name,
+                ':client_id' => $clientId,
+                ':date' => $date,
+            ]);
+
+            $result[] = [
+                'item' => $name,
+                'posology' => $posology,
+            ];
+        }
+
+        return $result;
+    }
+
+    private function fetchSectorDistrict(int $sectorId): ?array
+    {
+        if ($sectorId <= 0) {
+            return null;
+        }
+
+        return $this->fetchOne("
+            SELECT s.sector, d.district
+            FROM sectors_client s
+            INNER JOIN districts_client d ON s.district_id = d.district_id
+            WHERE s.sector_id = :sector_id
+            LIMIT 1
+        ", [':sector_id' => $sectorId]);
+    }
+
+    private function fetchCell(int $cellId): ?array
+    {
+        if ($cellId <= 0) {
+            return null;
+        }
+
+        return $this->fetchOne("
+            SELECT cell
+            FROM cells_client
+            WHERE cell_id = :cell_id
+            LIMIT 1
+        ", [':cell_id' => $cellId]);
+    }
+
+    private function fetchVillage(int $villageId): ?array
+    {
+        if ($villageId <= 0) {
+            return null;
+        }
+
+        return $this->fetchOne("
+            SELECT village
+            FROM villages
+            WHERE village_id = :village_id
+            LIMIT 1
+        ", [':village_id' => $villageId]);
+    }
+
+    private function fetchPlainteText(int $clientId, string $date, array $evals, array $ncds): ?string
+    {
+        if (!empty($ncds['plainte'])) {
+            return $ncds['plainte'];
+        }
+
+        foreach ($evals as $eval) {
+            if ((int)$eval['indicator_id'] === 9 && !empty($eval['comment'])) {
+                return $eval['comment'];
+            }
+        }
+
+        return null;
+    }
+
+    private function computeAgeBuckets(?string $birthDate): array
+    {
+        $empty = [
+            '0_11_months' => '',
+            '1_4_years' => '',
+            '5_9_years' => '',
+            '10_14_years' => '',
+            '15_19_years' => '',
+            '20_24_years' => '',
+            '25_29_years' => '',
+            '30_34_years' => '',
+            '35_49_years' => '',
+            '50_70_years' => '',
+            '70_plus_years' => '',
+        ];
+
+        if (!$birthDate) {
+            return ['years' => null, 'months' => null, 'buckets' => $empty];
+        }
+
+        try {
+            $dob = new DateTime($birthDate);
+            $today = new DateTime();
+            $diff = $today->diff($dob);
+
+            $years = (int)$diff->y;
+            $months = ($years * 12) + (int)$diff->m;
+
+            $buckets = $empty;
+
+            if ($months >= 0 && $months <= 11) $buckets['0_11_months'] = $months;
+            elseif ($years >= 1 && $years <= 4) $buckets['1_4_years'] = $years;
+            elseif ($years >= 5 && $years <= 9) $buckets['5_9_years'] = $years;
+            elseif ($years >= 10 && $years <= 14) $buckets['10_14_years'] = $years;
+            elseif ($years >= 15 && $years <= 19) $buckets['15_19_years'] = $years;
+            elseif ($years >= 20 && $years <= 24) $buckets['20_24_years'] = $years;
+            elseif ($years >= 25 && $years <= 29) $buckets['25_29_years'] = $years;
+            elseif ($years >= 30 && $years <= 34) $buckets['30_34_years'] = $years;
+            elseif ($years >= 35 && $years <= 49) $buckets['35_49_years'] = $years;
+            elseif ($years >= 50 && $years <= 70) $buckets['50_70_years'] = $years;
+            elseif ($years > 70) $buckets['70_plus_years'] = $years;
+
+            return [
+                'years' => $years,
+                'months' => $months,
+                'buckets' => $buckets,
+            ];
+        } catch (Throwable) {
+            return ['years' => null, 'months' => null, 'buckets' => $empty];
         }
     }
-} else {
-    $flatData = [];
-}
 
-// PAGINATE DATA
-$total = count($flatData);
-$paginatedData = array_slice($flatData, $start, $limit);
-$totalPages = ceil($total / $limit);
-
-// === TABLE COLUMNS ===
-$columns = [
-    'client_id' => 'CLIENT ID',
-    'beneficiary' => 'BENEFICIARY',
-    'district' => 'DISTRICT',
-    'sector' => 'SECTOR',
-    'cell' => 'CELL',
-    'village' => 'VILLAGE',
-    'sex' => 'SEX',
-    'dob' => 'D.O.B',
-    'age' => 'AGE',
-    'zone' => 'Z/HZ/HD',
-    'outcome' => "Résultats<br>outcome<br>[A,H,R,C,D]",
-    'insurance' => 'INSURANCE',
-    'date' => 'DATE',
-    'service' => 'SERVICE',
-    'temperature' => 'TEMPERATURE',
-    'complaints' => 'COMPLAINTS',
-    'diagnostics' => 'DIAGNOSTICS',
-    'medicines' => 'MEDICINES',
-    'exams' => 'EXAMS',
-    'acts' => 'ACTS',
-    'fever_history' => "HISTORY<br>OF<br>FEVER",
-    'case_type' => 'New/Old Case',
-    'consultant' => 'CONSULTANT',
-    'records' => 'RECORDS'
-];
-?>
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Client Services Report</title>
-    <link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        tr.clickable-row:hover { cursor: pointer; background-color: #f0f0f0; }
-    </style>
-</head>
-<body class="p-3">
-
-<!-- === FORM === -->
-<form method="GET" target="_blank">
-    <table class="table table-bordered">
-        <tr>
-            <td>
-                <select class="form-control" name="service" required>
-                    <option value="">Select Service...</option>
-                    <?php
-                    $services = [
-                        1 => 'OPD ADULTS',2=>'CPN',3=>'OPTHALMOLOGY',4=>'PF',5=>'MATERNITY',
-                        6=>'ARV',8=>'SURGERY',9=>'DENTISTRY',10=>'NCDs',11=>'MENTAL HEALTH',
-                        12=>'BABYL',13=>'EMERGENCY',14=>'ECHOGRAPHY',15=>'PHYSIOTHERAPY'
-                    ];
-                    foreach($services as $key=>$val){
-                        $sel = ($service == $key) ? "selected" : "";
-                        echo "<option value='$key' $sel>$val</option>";
-                    }
-                    ?>
-                </select>
-            </td>
-
-            <td>From</td>
-            <td><input type="date" name="p1" class="form-control" value="<?= $p1 ?>" required></td>
-
-            <td>To</td>
-            <td><input type="date" name="p2" class="form-control" value="<?= $p2 ?>" required></td>
-
-            <td><button class="btn btn-success">Load Report</button></td>
-        </tr>
-    </table>
-</form>
-
-<?php if ($error): ?>
-    <div class="alert alert-danger"><?= $error ?></div>
-<?php endif; ?>
-
-<!-- === TABLE === -->
-<div style="overflow-x:auto; max-height:500px;">
-<table class="table table-bordered table-striped table-hover">
-<thead class="table-dark sticky-top">
-<tr>
-    <th>No</th>
-    <?php foreach($columns as $header): ?>
-        <th><?= $header ?></th>
-    <?php endforeach; ?>
-</tr>
-</thead>
-<tbody>
-<?php
-if(!empty($paginatedData)){
-    $i = $start + 1;
-    foreach($paginatedData as $row){
-        $clientId = safeValueKey($row,'client_id');
-        echo "<tr class='clickable-row' data-href='details.php?client_id={$clientId}'>";
-        echo "<td>{$i}</td>";
-        foreach(array_keys($columns) as $col){
-            echo "<td>".safeValueKey($row, $col)."</td>";
+    private function hasIndicator(array $evals, int $indicatorId): bool
+    {
+        foreach ($evals as $eval) {
+            if ((int)$eval['indicator_id'] === $indicatorId) {
+                return true;
+            }
         }
-        echo "</tr>";
-        $i++;
+        return false;
     }
-} elseif($service){
-    echo "<tr><td colspan='".(count($columns)+1)."' class='text-center'>No data found</td></tr>";
+
+    private function getEvalValue(array $evals, int $indicatorId): ?string
+    {
+        foreach ($evals as $eval) {
+            if ((int)$eval['indicator_id'] === $indicatorId) {
+                return $eval['value'] ?? null;
+            }
+        }
+        return null;
+    }
+
+    private function getNcAc(array $evals): ?string
+    {
+        foreach ($evals as $eval) {
+            $id = (int)$eval['indicator_id'];
+            if ($id === 2) return 'NC';
+            if ($id === 3) return 'AC';
+        }
+        return null;
+    }
+
+    private function getRegistrationStatus(array $evals): ?string
+    {
+        foreach ($evals as $eval) {
+            $id = (int)$eval['indicator_id'];
+            if ($id === 4) return '1';
+            if ($id === 5) return '2';
+            if ($id === 6) return '3';
+        }
+        return null;
+    }
+
+    private function getPregnancyStatus(array $evals): ?string
+    {
+        foreach ($evals as $eval) {
+            $id = (int)$eval['indicator_id'];
+            if ($id === 10) return '1';
+            if ($id === 11) return '2';
+            if ($id === 12) return '3';
+        }
+        return null;
+    }
+
+    private function getScreeningValue(array $evals, array $map): ?string
+    {
+        foreach ($evals as $eval) {
+            $id = (int)$eval['indicator_id'];
+            if (isset($map[$id])) {
+                return $map[$id];
+            }
+        }
+        return null;
+    }
+
+    private function serviceLabel(int $serviceCode): string
+    {
+        return match ($serviceCode) {
+            1 => 'PCME',
+            2 => 'PCME-RED',
+            3 => 'PCME-YELLOW',
+            4 => 'OPD',
+            10 => 'NCDs',
+            default => 'Unknown',
+        };
+    }
 }
-?>
-</tbody>
-</table>
-</div>
-
-<!-- === PAGINATION === -->
-<?php if($totalPages > 1): ?>
-<nav class="mt-3">
-<ul class="pagination">
-<?php for($i=1; $i<=$totalPages; $i++): ?>
-    <li class="page-item <?= ($i==$page)?'active':'' ?>">
-        <a class="page-link"
-           href="?service=<?= $service ?>&p1=<?= $p1 ?>&p2=<?= $p2 ?>&page=<?= $i ?>">
-           <?= $i ?>
-        </a>
-    </li>
-<?php endfor; ?>
-</ul>
-</nav>
-<?php endif; ?>
-
-<!-- Clickable row JS -->
-<script>
-document.addEventListener("DOMContentLoaded", function(){
-    const rows = document.querySelectorAll(".clickable-row");
-    rows.forEach(row => {
-        row.addEventListener("click", () => {
-            window.location = row.dataset.href;
-        });
-    });
-});
-</script>
-
-</body>
-</html>
