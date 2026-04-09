@@ -142,6 +142,7 @@ class EncounterModel
 	public function getComplaintEncounterData($date, $client_id)
 	{
 		$sql = "SELECT 
+			em.encount_id AS reference_encount_id,
             em.upid,
             em.client_id,
             em.date AS main_date,
@@ -192,8 +193,7 @@ class EncounterModel
         INNER JOIN encounter_patients ep 
             ON ep.client_id = em.client_id 
             AND ep.date = em.date 
-            AND ep.type = 'vital_sign' 
-						AND ep.rhie_status = 2
+            AND ep.type = 'vital_sign' AND ep.rhie_status = 2
         INNER JOIN vital_sign vs 
             ON vs.vital_sign_id = ep.source_id 
             AND vs.patient_id = em.client_id 
@@ -212,11 +212,11 @@ class EncounterModel
 	public function getLaboEncounterData($date, $client_id)
 	{
 		$sql = "SELECT
-            em.encount_id AS main_encount_id,
+            em.encount_id AS reference_encount_id,
             em.upid,
             em.client_id,
             em.date AS main_date,
-            ep.encount_id AS med_encount_id,
+            ep.encount_id AS observation_encount_id,
             ep.source_id,
             'Lab Result Encounter' AS main_display,
             'Lab Result' AS display,
@@ -226,14 +226,15 @@ class EncounterModel
             WHEN lr.pos_neg_result = '3' THEN 'Negatif'  
             ELSE lr.comment END AS result, 
             lr.time AS order_time,
-            lr.lab_tech AS user,
+			u.fullname AS practitioner_name,
             'Lab-000' AS code
-            FROM encounter_main em
-            INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND ep.type = 'lab'
+			FROM encounter_patients ep 
+			INNER JOIN encounter_main em ON em.client_id = ep.client_id AND em.date = ep.date AND em.type = 'VISIT_ENCOUNTER'
             INNER JOIN lab_results lr ON lr.test_id = ep.source_id AND lr.client_id = em.client_id AND lr.date = em.date
+			LEFT JOIN users u ON lr.lab_tech = u.id
             LEFT JOIN acts a ON lr.exam_id = a.act_id
             WHERE ep.rhie_status = 2 AND lr.deleted = 0
-            AND em.type = 'encounterlabo' AND em.date = '$date' AND em.client_id = $client_id
+            AND ep.type = 'lab' AND em.date = '$date' AND em.client_id = $client_id
 
         ";
 		$stmt = $this->conn->prepare($sql);
@@ -281,6 +282,42 @@ class EncounterModel
 					ON nc.vitael_id = vs.id 
 			WHERE ep.rhie_status = 2 
 				AND em.type = 'encounterNCDsvital' AND em.date = '$date' AND em.client_id = $client_id";
+
+		$stmt = $this->conn->prepare($sql);
+		$stmt->execute();
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
+
+	public function getMedicationEncounterData($date, $client_id)
+	{
+		$sql = "SELECT 
+					em.encount_id AS reference_encount_id, 
+					em.upid, 
+					em.client_id, 
+					em.date AS main_date, 
+					ep.encount_id AS med_encount_id, 
+					ep.source_id, 
+					'Medication Encounter' AS main_display, 
+					'Medication' AS display, 
+					'Medication' AS div_display, 
+					o.item,
+					o.time AS order_time,
+					o.user,
+					CONCAT(
+							pr.full_desc, ' || ',
+							COALESCE(p.posologie, ''), ' || ',
+							IF(p.duration IS NOT NULL, CONCAT(p.duration, ' days'), ''), ' || ',
+							o.quantity
+					) AS full_description,
+					pr.code
+			FROM encounter_patients ep 
+			INNER JOIN encounter_main em ON em.client_id = ep.client_id AND em.date = ep.date AND em.type = 'VISIT_ENCOUNTER'
+			INNER JOIN orders o ON o.order_id = ep.source_id AND o.client_id = em.client_id AND o.date = em.date AND o.type = 'med'
+			LEFT JOIN posologies p ON p.order_id = ep.source_id 
+			LEFT JOIN products pr ON pr.prod_id = o.item
+			WHERE em.rhie_status = 2 AND o.deleted = 0
+			AND ep.type = 'MEDICINE_ENCOUNTER' AND em.date = '$date' AND em.client_id = $client_id
+		";
 
 		$stmt = $this->conn->prepare($sql);
 		$stmt->execute();
