@@ -219,13 +219,13 @@ document.addEventListener("DOMContentLoaded", function () {
       );
 
       if (chefOption) {
-        chefHouseholdName.value = `${chefOption.dataset.lastName || ""} ${chefOption.dataset.firstName || ""}`.trim();
+        chefHouseholdName.value =
+          `${chefOption.dataset.lastName || ""} ${chefOption.dataset.firstName || ""}`.trim();
         insuranceNumber.value = chefOption.dataset.insuranceNumber || "";
       } else {
         chefHouseholdName.value = "";
         insuranceNumber.value = "";
       }
-
     }
 
     if (insurance.value === "rssb") {
@@ -296,7 +296,8 @@ document.addEventListener("DOMContentLoaded", function () {
       //   insuranceNumber.value = identifierInput.value;
       // }
       fetch(
-        base_url + `app/api/patients/patient_search_api.php?insurance=${insuranceSelect}&keyword=${keyword}`,
+        base_url +
+          `app/api/patients/patient_search_api.php?insurance=${insuranceSelect}&keyword=${keyword}`,
       )
         .then((res) => res.json())
         .then((data) => renderResults(data))
@@ -908,6 +909,8 @@ document.addEventListener("DOMContentLoaded", function () {
       village: document.getElementById("village")?.value || null,
       station: document.getElementById("station")?.value || null,
       zone: document.getElementById("zone")?.value || null,
+      serie: document.getElementById("serie")?.value || null,
+      adherent: document.getElementById("adherent")?.value || null,
     };
 
     fetch(base_url + "app/controllers/PatientController.php", {
