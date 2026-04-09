@@ -2435,7 +2435,7 @@
                             $itm = $row['description'];
                             $ii++;
                             // $med= '<span style=" border-bottom:0px solid #000;"><br><br>'.$ii.'-'.$row['description'];
-                            $pos = "SELECT posologie FROM posologie WHERE item='$itm' AND client_id='$code' AND date='$date'";
+                            $pos = "SELECT posologie FROM posologies WHERE item='$itm' AND client_id='$code' AND date='$date'";
                             $retval1 = mysqli_query($link, $pos);
                             if (! $retval1) {
                                 die('Could not get data: ' . mysqli_error($link));
