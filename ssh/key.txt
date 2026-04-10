@@ -1,9 +1,0 @@
-##----------- Rubungo ---------------
-
-ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDTiJn7ydthR9KrvPgImv+K7VnMRL4iHWgX65/unnXbzfgK+BYZFfNK4CUR8A5Dm2mnWtr42a0j/k2VfZUEo04BW+WDMu0wlTPdzBP1SP5LoAc6HRXmNudaE+O7KZTTHM7PYUZdmHVaCE2kIeu1QD4McCpWNl8V+K+hSexe+lP6OBdLymsZ05CqkEq0Jk6VqH132Ts8i3ytAH4SNmRf8pJPNj/aIclSOipCX/VciJG8jAUViDcVSKSwY95NlL5BFJaMcXj8lV/FGAQWOTOE1lthxlkp8Q51HofoBZCtbo4O/nkXbchtAsqOFJD9BLb+XgeOC6drjLK26u/24FgNWp92WTDkVIoVpo3jmIbAsYFriNJ7ygTdCEXufJdocjbDC/V0jAnR1DXR6PZREfFyQsAdzybqZuzzydASGmiIbn2OLY9dMZV8Q+aQxnsIfyUQSjkVc8xwbIPA0PR7zFN4QHcR6cs9XO4t55n6OENnV2TBG0AO3wCIKsmy7TB0XzZC1VfnAiGfyK+5bJqJeqTgPzZCEXminPNQQ+ysiITYNbcYJYSarqA8xgmzx5d68VDkwgI5ZKrVKCmbWTefLywUiEckrA+W+ZmEZTHFsNQY9o1XGg3DDmO0x2c9ze0z+h63aAcwQ6MNSAmWpJ+TpmoFsAQxrsErd0T7Oh5UrZ+pgjTZxw== medisoftmercy@gmail.com
-
-
-
-
-
-############################################################################# 
