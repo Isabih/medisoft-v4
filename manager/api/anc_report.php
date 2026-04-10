@@ -9,17 +9,16 @@ $to   = isset($_GET['to_date'])   ? $_GET['to_date']   : date('Y-m-d');
 
 try {
 
-    // 1. ANC New Registrations — standard first visits
+    // 1. ANC New Registrations — all first visits
     $s = $pdo->prepare("
         SELECT COUNT(DISTINCT patient_id) FROM anc_followup
-        WHERE visit_type = 'Routine ANC Checkup (Standard)'
-          AND visit_label = 'First Visit'
+        WHERE visit_label = 'First Visit'
           AND followup_date BETWEEN :f AND :t
     ");
     $s->execute([':f'=>$from,':t'=>$to]);
     $r[1] = (int)$s->fetchColumn();
 
-    // 2,3,4. Age groups at first standard visit (age calculated at service date)
+    // 2,3,4. Age groups at first visit (age calculated at service date)
     $s = $pdo->prepare("
         SELECT
           SUM(CASE WHEN TIMESTAMPDIFF(YEAR, STR_TO_DATE(p.age,'%Y-%m-%d'), f.followup_date) < 14 THEN 1 ELSE 0 END)          AS u14,
@@ -27,8 +26,7 @@ try {
           SUM(CASE WHEN TIMESTAMPDIFF(YEAR, STR_TO_DATE(p.age,'%Y-%m-%d'), f.followup_date) BETWEEN 18 AND 19 THEN 1 ELSE 0 END) AS a1819
         FROM anc_followup f
         JOIN patients p ON f.patient_id = p.patient_id
-        WHERE f.visit_type = 'Routine ANC Checkup (Standard)'
-          AND f.visit_label = 'First Visit'
+        WHERE f.visit_label = 'First Visit'
           AND f.followup_date BETWEEN :f AND :t
           AND p.age REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
     ");
@@ -38,43 +36,40 @@ try {
     $r[3] = (int)($ages['a1417'] ?? 0);
     $r[4] = (int)($ages['a1819'] ?? 0);
 
-    // 5. First standard visit within 12 weeks of pregnancy
+    // 5. First visit within 12 weeks
     $s = $pdo->prepare("
         SELECT COUNT(DISTINCT f.patient_id) FROM anc_followup f
         JOIN anc_ultrasound u ON u.consultation_id = f.consultation_id
-        WHERE f.visit_type = 'Routine ANC Checkup (Standard)'
-          AND f.visit_label = 'First Visit'
+        WHERE f.visit_label = 'First Visit'
           AND CAST(SUBSTRING_INDEX(u.pregnancy_weeks,'.',1) AS UNSIGNED) <= 12
           AND f.followup_date BETWEEN :f AND :t
     ");
     $s->execute([':f'=>$from,':t'=>$to]);
     $r[5] = (int)$s->fetchColumn();
 
-    // 6. Patients with >= 4 standard visits
+    // 6. Patients with >= 4 visits
     $s = $pdo->prepare("
         SELECT COUNT(*) FROM (
             SELECT patient_id FROM anc_followup
-            WHERE visit_type = 'Routine ANC Checkup (Standard)'
-              AND followup_date BETWEEN :f AND :t
+            WHERE followup_date BETWEEN :f AND :t
             GROUP BY patient_id HAVING COUNT(*) >= 4
         ) x
     ");
     $s->execute([':f'=>$from,':t'=>$to]);
     $r[6] = (int)$s->fetchColumn();
 
-    // 7. Patients with >= 8 standard visits
+    // 7. Patients with >= 8 visits
     $s = $pdo->prepare("
         SELECT COUNT(*) FROM (
             SELECT patient_id FROM anc_followup
-            WHERE visit_type = 'Routine ANC Checkup (Standard)'
-              AND followup_date BETWEEN :f AND :t
+            WHERE followup_date BETWEEN :f AND :t
             GROUP BY patient_id HAVING COUNT(*) >= 8
         ) x
     ");
     $s->execute([':f'=>$from,':t'=>$to]);
     $r[7] = (int)$s->fetchColumn();
 
-    // 8. Risk pregnancy detected (is_risky = Yes)
+    // 8. Risk pregnancy detected
     $s = $pdo->prepare("
         SELECT COUNT(DISTINCT patient_id) FROM anc_followup
         WHERE is_risky = 'Yes' AND followup_date BETWEEN :f AND :t
