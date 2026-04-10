@@ -1,0 +1,11 @@
+<?php
+include __DIR__ . '/../../link.php';
+$data = array();
+if (isset($_GET["query"])) {
+  $query = "SELECT comment FROM evaluations_old WHERE indicator_id=9 and comment LIKE '" . $_GET["query"] . "%' ORDER BY comment ASC LIMIT 10";
+  $statement = mysqli_query($link, $query);
+  while ($row = mysqli_fetch_array($statement)) {
+    $data[] = $row["comment"];
+  }
+}
+echo json_encode($data);
