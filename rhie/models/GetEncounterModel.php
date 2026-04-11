@@ -74,35 +74,36 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getEncounterData($date, $client_id)
+	public function getMedicationEncounterData($date, $client_id)
 	{
 		$sql = "SELECT 
-                em.encount_id AS main_encount_id,
-                em.upid,
-                em.client_id,
-                em.date AS main_date,
-                ep.encount_id AS med_encount_id,
-                ep.source_id,
-                'Prescription Encounter' AS main_display,
-                'Medication' AS display,
-                'Medications Orders' AS div_display,
-                o.item,
-                o.time AS order_time,
-                o.user,
-                CONCAT(
-                    pr.full_desc, ' || ',
-                    COALESCE(p.posologie, ''), ' || ',
-                    IF(p.duration IS NOT NULL, CONCAT(p.duration, ' days'), ''), ' || ',
-                    o.quantity
-                ) AS full_description,
-                pr.code
-            FROM encounter_main em
-            INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND ep.type = 'medicine'
-            INNER JOIN orders o ON o.order_id = ep.source_id AND o.client_id = em.client_id AND o.date = em.date AND o.type = 'med'
-            LEFT JOIN posologies p ON p.order_id = ep.source_id 
-            LEFT JOIN products pr ON pr.prod_id = o.item
-            WHERE em.rhie_status = 2 AND o.deleted = 0
-            AND em.type = 'encountermedicine' AND em.date = '$date' AND em.client_id = $client_id
+            em.encount_id AS reference_encount_id,
+						em.upid,
+						em.client_id,
+						em.date AS main_date,
+						ep.encount_id AS med_encount_id,
+						ep.source_id,
+						'Prescription Encounter' AS main_display,
+						'Medication' AS display,
+						'Medications Orders' AS div_display,
+						o.item,
+						o.time AS order_time,
+						o.user,
+						CONCAT(
+								pr.full_desc, ' || ',
+								COALESCE(p.posologie, ''), ' || ',
+								IF(p.duration IS NOT NULL, CONCAT(p.duration, ' days'), ''), ' || ',
+								o.quantity
+						) AS full_description,
+						pr.code AS code,
+						u.fullname AS practitioner_name
+        FROM encounter_main em
+        INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND em.type = 'VISIT_ENCOUNTER' 
+				INNER JOIN orders o ON o.order_id = ep.source_id AND o.client_id = em.client_id AND o.date = em.date AND o.type = 'med'
+				LEFT JOIN users u ON o.user = u.id
+				LEFT JOIN posologies p ON p.order_id = ep.source_id 
+				LEFT JOIN products pr ON pr.prod_id = o.item
+				WHERE ep.type = 'medicine' AND em.date = '$date' AND em.client_id = $client_id
         ";
 
 		$stmt = $this->conn->prepare($sql);
@@ -268,7 +269,6 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-
 	public function getNCDsVitalEncounterData($date, $client_id)
 	{
 		$sql = "SELECT 
@@ -309,42 +309,6 @@ class EncounterModel
 					ON nc.vitael_id = vs.id 
 			WHERE ep.rhie_status = 2 
 				AND em.type = 'encounterNCDsvital' AND em.date = '$date' AND em.client_id = $client_id";
-
-		$stmt = $this->conn->prepare($sql);
-		$stmt->execute();
-		return $stmt->fetchAll(PDO::FETCH_ASSOC);
-	}
-
-	public function getMedicationEncounterData($date, $client_id)
-	{
-		$sql = "SELECT 
-					em.encount_id AS reference_encount_id, 
-					em.upid, 
-					em.client_id, 
-					em.date AS main_date, 
-					ep.encount_id AS med_encount_id, 
-					ep.source_id, 
-					'Medication Encounter' AS main_display, 
-					'Medication' AS display, 
-					'Medication' AS div_display, 
-					o.item,
-					o.time AS order_time,
-					o.user,
-					CONCAT(
-							pr.full_desc, ' || ',
-							COALESCE(p.posologie, ''), ' || ',
-							IF(p.duration IS NOT NULL, CONCAT(p.duration, ' days'), ''), ' || ',
-							o.quantity
-					) AS full_description,
-					pr.code
-			FROM encounter_patients ep 
-			INNER JOIN encounter_main em ON em.client_id = ep.client_id AND em.date = ep.date AND em.type = 'VISIT_ENCOUNTER'
-			INNER JOIN orders o ON o.order_id = ep.source_id AND o.client_id = em.client_id AND o.date = em.date AND o.type = 'med'
-			LEFT JOIN posologies p ON p.order_id = ep.source_id 
-			LEFT JOIN products pr ON pr.prod_id = o.item
-			WHERE em.rhie_status = 2 AND o.deleted = 0
-			AND ep.type = 'MEDICINE_ENCOUNTER' AND em.date = '$date' AND em.client_id = $client_id
-		";
 
 		$stmt = $this->conn->prepare($sql);
 		$stmt->execute();

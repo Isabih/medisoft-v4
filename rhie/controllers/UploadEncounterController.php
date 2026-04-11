@@ -389,7 +389,8 @@ class UploadEncounterController
       $this->model->getVitalEncounterData($client_id, $date),
       $this->model->getLaboEncounterData($client_id, $date),
       $this->model->getDiagEncounterData($client_id, $date),
-      $this->model->getLabRequestEncounterData($client_id, $date)
+      $this->model->getLabRequestEncounterData($client_id, $date),
+      $this->model->getMedicationData($client_id, $date)
     );
     echo "▶ Observations: " . count($obs) ." Date:" . $date . " CID:" . $client_id . "\n";
     foreach ($obs as $o) {

@@ -28,9 +28,9 @@ class EncounterController
     return $data;
   }
 
-  public function fetchEncounterDetails($date, $client_id)
+  public function fetchMedicationEncounterDetails($date, $client_id)
   {
-    $data = $this->model->getEncounterData($date, $client_id);
+    $data = $this->model->getMedicationEncounterData($date, $client_id);
     return $data;
   }
 

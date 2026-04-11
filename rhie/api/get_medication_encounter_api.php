@@ -1,5 +1,5 @@
 <?php
-// rhie/api/get_complaint_encounter_api.php
+// rhie/api/get_medication_encounter_api.php
 
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
