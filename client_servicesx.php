@@ -166,16 +166,25 @@ const API_URL = 'http://localhost/hie/medisoft/app/api/reports/client_servicesx_
 function flattenField(field) {
     if (!field) return '';
 
+    // If it's an array
     if (Array.isArray(field)) {
         return field.map(item => {
             if (typeof item === 'object') {
                 if (item.description && item.quantity) {
-                    return `${item.description} (${item.quantity})`;
+                    return `- ${item.description} (${item.quantity})`;
                 }
-                return Object.values(item).join(' ');
+                return `- ${Object.values(item).join(' ')}`;
             }
-            return item;
-        }).join(', ');
+            return `- ${item}`;
+        }).join('<br>'); // 👈 new line in HTML
+    }
+
+    // If it's a string like "a, b, c"
+    if (typeof field === 'string') {
+        return field
+            .split(',')
+            .map(item => `- ${item.trim()}`)
+            .join('<br>'); // 👈 new line
     }
 
     return field;
