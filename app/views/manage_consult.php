@@ -269,6 +269,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
                     <input type="hidden" name="insured" id="insured_exam">
                     <input type="hidden" name="quantity" value="1">
                     <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
+                    <div id="exam-message" class="mt-2"></div>
                 </form>
             </div>
 

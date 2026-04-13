@@ -1,0 +1,1030 @@
+{
+	"info": {
+		"_postman_id": "22a52e1a-0cfd-4953-ac51-dd3ff2571b61",
+		"name": "MedisoftV2",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "34145674",
+		"_collection_link": "https://speeding-moon-2712.postman.co/workspace/My-Workspace~391e6c74-4d6c-47b1-835a-cbc744cf9b24/collection/34145674-22a52e1a-0cfd-4953-ac51-dd3ff2571b61?action=share&source=collection_link&creator=34145674"
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "login",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"username\": \"admin\",\r\n    \"password\": \"kabuyedm\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base}}/auth/login.php",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"auth",
+								"login.php"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "logout",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base}}/auth/logout.php",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"auth",
+								"logout.php"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Users",
+			"item": [
+				{
+					"name": "getUsers",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base}}/users/getUsers.php",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"users",
+								"getUsers.php"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "addUser",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\":\"Jane Doe\",\r\n    \"post\":\"doctor\",\r\n    \"username\":\"jane\",\r\n    \"password\":\"secret123\",\r\n    \"confirm\":\"secret123\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base}}/users/addUser.php",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"users",
+								"addUser.php"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "getUserById",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base}}/users/getUserById.php?id=1",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"users",
+								"getUserById.php"
+							],
+							"query": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "updateUserById",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"id\": 1,\r\n    \"name\": \"Medisoft Admin\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base}}/users/updateUserById.php",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"users",
+								"updateUserById.php"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Cashier",
+			"item": [
+				{
+					"name": "Reports",
+					"item": [
+						{
+							"name": "getSummary",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"from\": \"2025-01-01\",\r\n    \"to\": \"2025-05-01\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base}}/cashier/report/getSummary.php",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"cashier",
+										"report",
+										"getSummary.php"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "incomeReport",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"from\": \"2025-01-01\",\r\n    \"to\": \"2025-05-01\",\r\n    \"full\": true\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base}}/cashier/report/incomeReport.php",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"cashier",
+										"report",
+										"incomeReport.php"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "monthlyReport",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"period\": \"april-2025\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base}}/cashier/report/monthlyReport.php",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"cashier",
+										"report",
+										"monthlyReport.php"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Invoice",
+					"item": [
+						{
+							"name": "getInvoiceDetails",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"receipt\": 10\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base}}/cashier/invoice/getInvoiceDetails.php",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"cashier",
+										"invoice",
+										"getInvoiceDetails.php"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "cancelReceipt",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"receipt\": 1,\r\n    \"reason\": \"Test new reason\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base}}/cashier/invoice/cancelReceipt.php",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"cashier",
+										"invoice",
+										"cancelReceipt.php"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "registerDette",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"receipt\": 10,\r\n    \"client_id\": 2147,\r\n    \"nid\": \"123456789\",\r\n    \"tel\": \"0788123456\",\r\n    \"district\": \"Gasabo\",\r\n    \"sector\": \"Kimironko\",\r\n    \"cell\": \"Bumbogo\",\r\n    \"village\": \"Cyamabuye\",\r\n    \"amount\": 30000,\r\n    \"dispo\": 10000,\r\n    \"date\": \"2025-04-22\",\r\n    \"pdate\": \"2025-04-30\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base}}/cashier/invoice/registerDette.php",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"cashier",
+										"invoice",
+										"registerDette.php"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "getReceiptPrinted",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"date\": \"2025-04-22\",\r\n    \"page\": 1\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base}}/cashier/invoice/getReceiptPrinted.php",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"cashier",
+										"invoice",
+										"getReceiptPrinted.php"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Souche",
+					"item": [
+						{
+							"name": "dailyReport",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"type\": \"souche\",\r\n    \"date\": \"2025-04-22\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base}}/cashier/souche/dailyReport.php",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"cashier",
+										"souche",
+										"dailyReport.php"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Analysis",
+					"item": [
+						{
+							"name": "notPaidItems",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"date\": \"2025-04-22\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base}}/cashier/analysis/notPaidItems.php",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"cashier",
+										"analysis",
+										"notPaidItems.php"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Debts",
+					"item": [
+						{
+							"name": "getDebts",
+							"protocolProfileBehavior": {
+								"disableBodyPruning": true
+							},
+							"request": {
+								"method": "GET",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base}}/cashier/debts/getDebts.php",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"cashier",
+										"debts",
+										"getDebts.php"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Users",
+					"item": [
+						{
+							"name": "getUsers",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"userId\": 1,\r\n    \"from\": \"2025-01-01\",\r\n    \"to\": \"2025-05-04\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base}}/cashier/users/userCaisse.php",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"cashier",
+										"users",
+										"userCaisse.php"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Invoices",
+			"item": [
+				{
+					"name": "Musa",
+					"item": [
+						{
+							"name": "getReport",
+							"protocolProfileBehavior": {
+								"disableBodyPruning": true
+							},
+							"request": {
+								"method": "GET",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"period\": \"2025-April\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base}}/invoices/musa/getReport.php?period=May-2025",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"invoices",
+										"musa",
+										"getReport.php"
+									],
+									"query": [
+										{
+											"key": "period",
+											"value": "May-2025"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "getReportDetails",
+							"protocolProfileBehavior": {
+								"disableBodyPruning": true
+							},
+							"request": {
+								"method": "GET",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"period\": \"2025-April\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base}}/invoices/musa/getReportDetails.php?period=May-2025",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"invoices",
+										"musa",
+										"getReportDetails.php"
+									],
+									"query": [
+										{
+											"key": "period",
+											"value": "May-2025"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "RSSB/RAMA",
+					"item": [
+						{
+							"name": "getReport",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base}}/invoices/rssb/getReport.php?period=April-2025",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"invoices",
+										"rssb",
+										"getReport.php"
+									],
+									"query": [
+										{
+											"key": "period",
+											"value": "April-2025"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "MMI",
+					"item": [
+						{
+							"name": "getReport",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base}}/invoices/mmi/getReport.php?period=April-2025",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"invoices",
+										"mmi",
+										"getReport.php"
+									],
+									"query": [
+										{
+											"key": "period",
+											"value": "April-2025"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Mediplan",
+					"item": [
+						{
+							"name": "getReport",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base}}/invoices/mediplan/getReport.php?period=April-2025",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"invoices",
+										"mediplan",
+										"getReport.php"
+									],
+									"query": [
+										{
+											"key": "period",
+											"value": "April-2025"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Sanlam",
+					"item": [
+						{
+							"name": "getReport",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base}}/invoices/sanlam/getReport.php?period=April-2025",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"invoices",
+										"sanlam",
+										"getReport.php"
+									],
+									"query": [
+										{
+											"key": "period",
+											"value": "April-2025"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Prime",
+					"item": [
+						{
+							"name": "getReport",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base}}/invoices/prime/getReport.php?period=May-2025",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"invoices",
+										"prime",
+										"getReport.php"
+									],
+									"query": [
+										{
+											"key": "period",
+											"value": "May-2025"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Radiant",
+					"item": [
+						{
+							"name": "getReport",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base}}/invoices/radiant/getReport.php?period=May-2025",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"invoices",
+										"radiant",
+										"getReport.php"
+									],
+									"query": [
+										{
+											"key": "period",
+											"value": "May-2025"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Compassion",
+					"item": [
+						{
+							"name": "getReport",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base}}/invoices/compassion/getReport.php?period=May-2025",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"invoices",
+										"compassion",
+										"getReport.php"
+									],
+									"query": [
+										{
+											"key": "period",
+											"value": "May-2025"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Indigents",
+					"item": [
+						{
+							"name": "getReport",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base}}/invoices/indigents/getReport.php?period=May-2025",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"invoices",
+										"indigents",
+										"getReport.php"
+									],
+									"query": [
+										{
+											"key": "period",
+											"value": "May-2025"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Prive",
+					"item": [
+						{
+							"name": "getReport",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base}}/invoices/prive/getReport.php?period=May-2025",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"invoices",
+										"prive",
+										"getReport.php"
+									],
+									"query": [
+										{
+											"key": "period",
+											"value": "May-2025"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "SaveChildren",
+					"item": [
+						{
+							"name": "getReport",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base}}/invoices/savechildren/getReport.php?period=May-2025",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"invoices",
+										"savechildren",
+										"getReport.php"
+									],
+									"query": [
+										{
+											"key": "period",
+											"value": "May-2025"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "MisUR",
+					"item": [
+						{
+							"name": "getReport",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base}}/invoices/misur/getReport.php?period=May-2025",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"invoices",
+										"misur",
+										"getReport.php"
+									],
+									"query": [
+										{
+											"key": "period",
+											"value": "May-2025"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Prisoner",
+					"item": [
+						{
+							"name": "getReport",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base}}/invoices/prisoner/getReport.php?period=May-2025",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"invoices",
+										"prisoner",
+										"getReport.php"
+									],
+									"query": [
+										{
+											"key": "period",
+											"value": "May-2025"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "UBF",
+					"item": [
+						{
+							"name": "getReport",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base}}/invoices/ubf/getReport.php?period=May-2025",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"invoices",
+										"ubf",
+										"getReport.php"
+									],
+									"query": [
+										{
+											"key": "period",
+											"value": "May-2025"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "EdenCare",
+					"item": [
+						{
+							"name": "getReport",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base}}/invoices/edencare/getReport.php?period=May-2025",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"invoices",
+										"edencare",
+										"getReport.php"
+									],
+									"query": [
+										{
+											"key": "period",
+											"value": "May-2025"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "getFactures",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base}}/invoices/getFactures.php",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"invoices",
+								"getFactures.php"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
