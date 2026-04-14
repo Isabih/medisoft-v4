@@ -140,18 +140,21 @@ class ClientservicesxModel
                 "quantity"=>$r['quantity']
             ];
         }
+// 6️⃣ Temperature
+$temperatures = [];
 
-        // 6️⃣ Temperature (NO Temperature in light orange)
-        $temperatures = [];
-        $resTemp = $this->link->query("
-            SELECT client_id, date, value 
-            FROM evaluations_old 
-            WHERE indicator_id=37 AND date BETWEEN '$p1' AND '$p2'
-        ");
-        while ($r = $resTemp->fetch_assoc()) {
-            $k = $r['client_id'].'_'.$r['date'];
-            $temperatures[$k][] = $r['value'];
-        }
+$resTemp = $this->link->query("
+    SELECT vs.patient_id, DATE(vs.date) AS date, vs.value AS temperature
+    FROM vital_sign vs
+    JOIN vital v ON vs.vital_id = v.vital_id
+    WHERE v.vital_name = 'Temperature'
+    AND DATE(vs.date) BETWEEN '$p1' AND '$p2'
+");
+
+while ($r = $resTemp->fetch_assoc()) {
+    $k = $r['patient_id'] . '_' . $r['date'];
+    $temperatures[$k][] = $r['temperature'];
+}
 
         // 7️⃣ Outcomes
         $outcomes = [];
