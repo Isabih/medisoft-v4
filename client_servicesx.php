@@ -138,30 +138,30 @@ input, select {
     <thead>
         <tr>
             <th>No</th>
-            <th>CLIENT ID</th>
-            <th>BENEFICIARY</th>
-            <th>DISTRICT</th>
-            <th>SECTOR</th>
-            <th>CELL</th>
-            <th>VILLAGE</th>
-            <th>SEX</th>
-            <th>D.O.B</th>
-            <th>AGE</th>
-            <th>Z/HZ/HD</th>
-            <th>OUTCOME</th>
-            <th>INSURANCE</th>
-            <th>DATE</th>
-            <th>SERVICE</th>
-            <th>TEMPERATURE</th>
-            <th>COMPLAINTS</th>
-            <th>DIAGNOSTICS</th>
-            <th>MEDICINES</th>
-            <th>EXAMS</th>
-            <th>ACTS</th>
-            <th>HISTORY OF FEVER</th>
-            <th>New/Old Case</th>
-            <th>CONSULTANT</th>
-            <th>RECORDS</th>
+          <th>&nbsp;CLIENT ID</th>
+          <th>&nbsp;BENEFICIARY</th>
+          <th>&nbsp;DISTRICT</th>
+          <th>&nbsp;SECTOR</th>
+          <th>&nbsp;CELL</th>
+          <th>&nbsp;VILLAGE</th>
+          <th>&nbsp;SEX</th>
+          <th>&nbsp;D.O.B</th>
+          <th>&nbsp;AGE</th>
+          <th>&nbsp;Z/HZ/HD</th>
+          <th>&nbsp;Résultats <br> outcome <br> [A,H,R,C,D]</th>
+          <th>&nbsp;INSURANCE</th>
+          <th>&nbsp;DATE</th>
+          <th>&nbsp;SERVICE</th>
+          <th>&nbsp;TEMPERATURE</th>
+          <th>&nbsp;COMPLAINTS</th>
+          <th style="text-align:center;">&nbsp;DIAGNOSTICS</th>
+          <th>&nbsp;MEDICINES</th>
+          <th>&nbsp;EXAMS</th>
+          <th>&nbsp;ACTS</th>
+          <th>&nbsp;HISTORY <br> OF <br> FEVER</th>
+          <th>&nbsp;New/Old Case</th>
+          <th>&nbsp;CONSULTANT</th>
+          <th>&nbsp;RECORDS</th>
         </tr>
     </thead>
     <tbody></tbody>
