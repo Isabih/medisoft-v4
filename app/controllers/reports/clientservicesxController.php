@@ -1,22 +1,19 @@
 <?php
 require_once __DIR__ . '/../../models/reports/clientservicesxModel.php';
 
-class ClientServicesxController
+class ClientservicesxController
 {
-    private $model;
-
-    public function __construct($db)
+    public function handle($request)
     {
-        $this->model = new ClientServicesxModel($db);
-    }
+        $service = $request['service'] ?? null;
+        $p1 = $request['p1'] ?? null;
+        $p2 = $request['p2'] ?? null;
 
-    public function getReport($service, $p1, $p2, $limit = 1000, $offset = 0)
-    {
-        $data = $this->model->getFullReport($service, $p1, $p2, $limit, $offset);
+        if (!$service || !$p1 || !$p2) {
+            return ["error" => "Missing parameters"];
+        }
 
-        return [
-            "status" => true,
-            "data" => $data
-        ];
+        $model = new ClientservicesxModel();
+        return $model->getFullReport($service, $p1, $p2, $request);
     }
 }
