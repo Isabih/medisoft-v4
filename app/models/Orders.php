@@ -47,7 +47,7 @@ class Orders
       // ==========================================================================
       // 2. Prevent duplicate non-med / non-cons items (NFS, labs, acts, etc.)
       // ==========================================================================
-      if ($data['type'] !== "med" && $data['type'] !== "consommable" && $data['type'] !== "laboratoire") {
+      if ($data['type'] !== "med" && $data['type'] !== "consommable" && $data['type']) {
 
         $find = $this->db->prepare("
                 SELECT order_id, deleted 
@@ -74,15 +74,12 @@ class Orders
           // -------------------------------------------
           if ($existing["deleted"] == 1) {
 
-            // Restore order
             $this->db->prepare("UPDATE orders SET deleted = 0 WHERE order_id = :id")
               ->execute([":id" => $existing["order_id"]]);
 
-            // Restore receipt
             $this->db->prepare("UPDATE receipts SET deleted = 0 WHERE order_id = :id")
               ->execute([":id" => $existing["order_id"]]);
 
-            //Restore hospitals
             $this->db->prepare("UPDATE hospitals SET deleted = 0 WHERE order_id = :id")
               ->execute([":id" => $existing["order_id"]]);
 
@@ -96,19 +93,30 @@ class Orders
           }
 
           // -------------------------------------------
-          // CASE B → Exists and NOT deleted → UPDATE ONLY
+          // CASE B → Exists and NOT deleted
           // -------------------------------------------
+
+          // 🚨 NEW: block laboratoire duplicates
+          if ($data['type'] === "laboratoire") {
+            $this->db->rollBack();
+            return [
+              "status" => "exists",
+              "message" => "This exam is already added for this patient"
+            ];
+          }
+
+          // OLD behavior for others (update)
           $update = $this->db->prepare("
-                    UPDATE orders
-                    SET quantity = :q,
-                        unityp   = :unityp,
-                        status   = :status,
-                        insured  = :insured,
-                        period   = :period,
-                        time     = :time,
-                        user     = :user
-                    WHERE order_id = :id
-                ");
+    UPDATE orders
+    SET quantity = :q,
+        unityp   = :unityp,
+        status   = :status,
+        insured  = :insured,
+        period   = :period,
+        time     = :time,
+        user     = :user
+    WHERE order_id = :id
+  ");
 
           $update->execute([
             ":q"       => $data["quantity"],
@@ -428,7 +436,7 @@ class Orders
     }
   }
 
-    // AND r.exam_id NOT IN(168)
+  // AND r.exam_id NOT IN(168)
 
 
   public function getExamOrders($client_id, $date = null, $service = null)

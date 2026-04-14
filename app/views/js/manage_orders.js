@@ -144,7 +144,7 @@ $(document).ready(function () {
         fetchOrders(code, date, insu);
       },
       error: function () {
-        console.log("Error submitting order!");
+        console.log("Error submitting consult order!");
       },
     });
   });
@@ -508,7 +508,7 @@ $(document).ready(function () {
       },
       error: function () {
         feedback.html(
-          `<div class="alert alert-danger">❌ Error submitting order!</div>`,
+          `<div class="alert alert-danger">❌ Error submitting consumable order!</div>`,
         );
       },
     });
@@ -623,15 +623,51 @@ $(document).ready(function () {
       contentType: "application/json",
       data: formData,
       success: function (response) {
-        // console.log(response.message);
+        const msgBox = $("#exam-message");
+
+        // Reset message styles
+        msgBox.removeClass().addClass("mt-2");
+
+        console.log(response);
+
+        // ❌ Duplicate / exists
+        if (response.status === "exists") {
+          msgBox.addClass("alert alert-danger").text(response.message);
+          return;
+        }
+
+        // ❌ General error
+        if (response.status === "error") {
+          msgBox
+            .addClass("alert alert-danger")
+            .text(response.message || "Something went wrong");
+          return;
+        }
+
+        // ✅ Success
+        msgBox
+          .addClass("alert alert-success")
+          .text(response.message || "Exam added successfully");
+
         $("#orderExamForm")[0].reset();
-        // alert(response.message);
+
         loadExamOrders(code, date, service);
         loadRapidTestOrders(code, date, service);
         fetchOrders(code, date, insu);
       },
-      error: function () {
-        console.log("Error submitting order!");
+
+      error: function (xhr, status, error) {
+        const msgBox = $("#exam-message");
+
+        console.error("❌ AJAX ERROR:");
+        console.error("Status:", status);
+        console.error("Error:", error);
+        console.error("Response:", xhr.responseText);
+
+        msgBox
+          .removeClass()
+          .addClass("alert alert-danger mt-2")
+          .text("Server error: " + xhr.responseText);
       },
     });
   });
@@ -675,7 +711,7 @@ $(document).ready(function () {
         `../app/api/order_exams.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
-        const ordersExamTable = $("#ordersExamTable #exam-data");
+        const ordersExamTable = $("#exam-data");
         ordersExamTable.empty();
 
         if (!Array.isArray(response)) {
@@ -711,7 +747,7 @@ $(document).ready(function () {
           if (exams.item === "347") {
             extraInput = `
             <div class="mt-2">
-              <select class="form-select form-select-sm" aria-label="Rapid result select"
+              <select class="form-select form-select-sm rapid-result-select" aria-label="Rapid result select"
                       style="max-width: 200px;"
                       data-order="${exams.order_id}" 
                       data-client="${code}" 
@@ -848,7 +884,7 @@ $(document).ready(function () {
         `../app/api/lab_results/get_rapid_tests.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
-        const ordersRapidTable = $("#ordersExamTable #exam-data");
+        const ordersRapidTable = $("#rapid-data");
         ordersRapidTable.empty();
 
         if (!Array.isArray(response)) {
@@ -960,7 +996,7 @@ $(document).ready(function () {
         fetchOrders(code, date, insu);
       },
       error: function () {
-        console.log("Error submitting order!");
+        console.log("Error submitting act order!");
       },
     });
   });
@@ -1076,7 +1112,7 @@ $(document).ready(function () {
         fetchOrders(code, date, insu);
       },
       error: function () {
-        console.log("Error submitting order!");
+        console.log("Error submitting  hospitalized order!");
       },
     });
   });
@@ -1197,7 +1233,7 @@ $(document).ready(function () {
         fetchOrders(code, date, insu);
       },
       error: function () {
-        console.log("Error submitting order!");
+        console.log("Error submitting ambulance order!");
       },
     });
   });
@@ -1299,7 +1335,7 @@ $(document).ready(function () {
         loadDiagOrders(code, date, service);
       },
       error: function () {
-        console.log("Error submitting order!");
+        console.log("Error submitting diagnostic order!");
       },
     });
   });
@@ -1412,7 +1448,7 @@ $(document).ready(function () {
         loadSecDiagOrders(code, date, service);
       },
       error: function () {
-        console.log("Error submitting order!");
+        console.log("Error submitting secondary diagnostic order!");
       },
     });
   });
@@ -1525,7 +1561,7 @@ $(document).ready(function () {
         loadReferOrders(code, date, service);
       },
       error: function () {
-        console.log("Error submitting order!");
+        console.log("Error submitting reference order!");
       },
     });
   });

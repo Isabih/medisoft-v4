@@ -6,6 +6,7 @@ if (!$_SESSION['name']) {
 	header("Location: ../login.php");
 	exit;
 }
+$user_idd = $_SESSION['user_id'];
 ////////////////////////
 $idletime = 900;
 if (isset($_SESSION['timeout'])) {
@@ -125,7 +126,7 @@ $service = $service1 ? $service1 : $service2;
 								<input type="text" name="date" value="<?= $date ?>" id="clientDate" hidden>
 								<input type="text" name="service" value="<?= $_GET['service'] ?>" id="service" hidden>
 								<input type="text" name="cat" value="<?= $cat ?>" id="cat" hidden>
-								<input type="text" name="user" value="<?= $use_id ?>" id="userId" hidden>
+								<input type="text" name="user" value="<?= $user_idd ?>" id="userId" hidden>
 								<input type="text" name="type" value="TM" id="tm_type" hidden>
 								<input type="text" name="unityp" value="200" id="unityp" hidden>
 								<input type="text" name="period" value="<?= $period ?>" id="period" hidden>

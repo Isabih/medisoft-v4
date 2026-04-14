@@ -40,46 +40,31 @@ class ClientRegistryModel
    */
   public function getClientDataByUpid(string $upid): ?array
   {
-    $sql = "SELECT
-                u.upid                                   AS UPID,
-                u.document_number                       AS nida,
+    $sql = "SELECT u.upid AS UPID,u.document_number AS nida,
 
-                c.beneficiary                           AS full_names,
-                c.family_name                           AS last_name,
-                c.given_name                            AS first_name,
-                c.sex                                   AS gender,
-                c.marital_status                        AS marital_status,
-                c.tel                                   AS phone,
+                c.beneficiary AS full_names,
+                c.family_name AS last_name,
+                c.given_name  AS first_name,
+                c.sex AS gender,
+                c.marital_status AS marital_status,
+                c.tel AS phone,
 
                 -- IMPORTANT: real birth date (FHIR needs YYYY-MM-DD)
-                c.age                                   AS birthdate,
+                c.age AS birthdate,
 
-                p.province                              AS state,
-                p.province_id                           AS state_id,
+                p.province AS state,
+                p.province_id AS state_id,
 
-                d.district                              AS district,
-                s.sector                                AS sector,
-                ce.cell                                 AS cell,
-
-                CONCAT(d.district, ', ', s.sector, ', ', ce.cell) AS line
+                d.district AS district,
+                s.sector AS sector,
+                ce.cell  AS cell,CONCAT(d.district, ', ', s.sector, ', ', ce.cell) AS line
 
             FROM upid_patients u
-            INNER JOIN patients c
-                ON u.patient_id = c.patient_id
-
-            INNER JOIN districts_client d
-                ON c.district = d.district_id
-
-            INNER JOIN provinces p
-                ON d.province_id = p.province_id
-
-            INNER JOIN sectors_client s
-                ON s.sector_id = c.sector
-               AND s.district_id = d.district_id
-
-            INNER JOIN cells_client ce
-                ON ce.cell_id = c.cellule
-               AND ce.sector_id = s.sector_id
+            INNER JOIN patients c ON u.patient_id = c.patient_id
+            INNER JOIN districts_client d ON c.district = d.district_id
+            INNER JOIN provinces p ON d.province_id = p.province_id
+            INNER JOIN sectors_client s ON s.sector_id = c.sector AND s.district_id = d.district_id
+            INNER JOIN cells_client ce ON ce.cell_id = c.cellule AND ce.sector_id = s.sector_id
 
             WHERE u.upid = :upid
             LIMIT 1
