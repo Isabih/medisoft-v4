@@ -65,36 +65,60 @@ class ClientservicesxModel
             return ["draw"=>$request['draw'],"recordsTotal"=>0,"recordsFiltered"=>0,"data"=>[]];
         }
 
-        // 2️⃣ Diagnostics
+        /* =========================
+           2️⃣ Diagnostics (DEDUP)
+        ==========================*/
         $diagnostics = [];
+        $diagSeen = [];
+
         $resDiag = $this->link->query("
             SELECT dc.client_id, dc.date, d.english 
             FROM diag_client dc
             JOIN diags d ON dc.diag_id = d.id
             WHERE dc.date BETWEEN '$p1' AND '$p2'
         ");
+
         while ($r = $resDiag->fetch_assoc()) {
-            $k = $r['client_id'].'_'.$r['date'];
-            $diagnostics[$k][] = $r['english'];
+            $k = $r['client_id'].'_'.$r['date'].'_'.$r['english'];
+
+            if (!isset($diagSeen[$k])) {
+                $diagSeen[$k] = true;
+                $base = $r['client_id'].'_'.$r['date'];
+                $diagnostics[$base][] = $r['english'];
+            }
         }
 
-        // 3️⃣ Medicines (quantity in RED)
+        /* =========================
+           3️⃣ Medicines (DEDUP)
+        ==========================*/
         $medicines = [];
+        $medSeen = [];
+
         $resMed = $this->link->query("
             SELECT o.client_id, o.date, o.service, p.description, o.quantity
             FROM orders o
             JOIN products p ON o.item = p.prod_id
             WHERE o.type='med' AND o.date BETWEEN '$p1' AND '$p2'
         ");
+
         while ($r = $resMed->fetch_assoc()) {
-            $k = $r['client_id'].'_'.$r['date'].'_'.$r['service'];
-            $medicines[$k][] = 
-                $r['description'] . 
-                " <span style='color:red;'>(".$r['quantity'].")</span>";
+            $k = $r['client_id'].'_'.$r['date'].'_'.$r['service'].'_'.$r['description'];
+
+            if (!isset($medSeen[$k])) {
+                $medSeen[$k] = true;
+
+                $base = $r['client_id'].'_'.$r['date'].'_'.$r['service'];
+                $medicines[$base][] = 
+                    $r['description']." <span style='color:red;'>(".$r['quantity'].")</span>";
+            }
         }
 
-        // 4️⃣ Labs WITH RESULTS (COLORED)
+        /* =========================
+           4️⃣ Labs (DEDUP)
+        ==========================*/
         $labs = [];
+        $labSeen = [];
+
         $resLabs = $this->link->query("
             SELECT 
                 o.client_id, 
@@ -110,54 +134,83 @@ class ClientservicesxModel
         ");
 
         while ($r = $resLabs->fetch_assoc()) {
-            $k = $r['client_id'].'_'.$r['date'];
+            $k = $r['client_id'].'_'.$r['date'].'_'.$r['act'];
 
-            if ($r['pos_neg_result'] == 1) {
-                $result = "<span style='color:green;'>Positive</span>";
-            } elseif ($r['pos_neg_result'] == 3) {
-                $result = "<span style='color:red;'>Negative</span>";
-            } elseif (!empty($r['comment'])) {
-                $result = $r['comment'];
-            } else {
-                $result = "<b style='color:black;'>No results</b>";
+            if (!isset($labSeen[$k])) {
+                $labSeen[$k] = true;
+
+                if ($r['pos_neg_result'] == 1) {
+                    $result = "<span style='color:green;'>Positive</span>";
+                } elseif ($r['pos_neg_result'] == 3) {
+                    $result = "<span style='color:red;'>Negative</span>";
+                } elseif (!empty($r['comment'])) {
+                    $result = $r['comment'];
+                } else {
+                    $result = "<b style='color:black;'>No results</b>";
+                }
+
+                $base = $r['client_id'].'_'.$r['date'];
+                $labs[$base][] = $r['act'].' ('.$result.')';
             }
-
-            $labs[$k][] = $r['act'].' ('.$result.')';
         }
 
-        // 5️⃣ Acts
+        /* =========================
+           5️⃣ Acts (DEDUP)
+        ==========================*/
         $acts = [];
+        $actSeen = [];
+
         $resActs = $this->link->query("
             SELECT o.client_id, o.date, a.act, o.quantity
             FROM orders o
             JOIN acts a ON o.item = a.act_id
             WHERE o.type='soins' AND o.date BETWEEN '$p1' AND '$p2'
         ");
+
         while ($r = $resActs->fetch_assoc()) {
-            $k = $r['client_id'].'_'.$r['date'];
-            $acts[$k][] = [
-                "act"=>$r['act'], 
-                "quantity"=>$r['quantity']
-            ];
+            $k = $r['client_id'].'_'.$r['date'].'_'.$r['act'];
+
+            if (!isset($actSeen[$k])) {
+                $actSeen[$k] = true;
+
+                $base = $r['client_id'].'_'.$r['date'];
+                $acts[$base][] = [
+                    "act"=>$r['act'],
+                    "quantity"=>$r['quantity']
+                ];
+            }
         }
-// 6️⃣ Temperature
-$temperatures = [];
 
-$resTemp = $this->link->query("
-    SELECT vs.patient_id, DATE(vs.date) AS date, vs.value AS temperature
-    FROM vital_sign vs
-    JOIN vital v ON vs.vital_id = v.vital_id
-    WHERE v.vital_name = 'Temperature'
-    AND DATE(vs.date) BETWEEN '$p1' AND '$p2'
-");
+        /* =========================
+           6️⃣ Temperature (DEDUP)
+        ==========================*/
+        $temperatures = [];
 
-while ($r = $resTemp->fetch_assoc()) {
-    $k = $r['patient_id'] . '_' . $r['date'];
-    $temperatures[$k][] = $r['temperature'];
-}
+        $resTemp = $this->link->query("
+            SELECT vs.patient_id, DATE(vs.date) AS date, vs.value AS temperature
+            FROM vital_sign vs
+            JOIN vital v ON vs.vital_id = v.vital_id
+            WHERE v.vital_name = 'Temperature'
+            AND DATE(vs.date) BETWEEN '$p1' AND '$p2'
+        ");
 
-        // 7️⃣ Outcomes
+        while ($r = $resTemp->fetch_assoc()) {
+            $k = $r['patient_id'].'_'.$r['date'];
+
+            if (!isset($temperatures[$k])) {
+                $temperatures[$k] = [];
+            }
+
+            if (!in_array($r['temperature'], $temperatures[$k])) {
+                $temperatures[$k][] = $r['temperature'];
+            }
+        }
+
+        /* =========================
+           7️⃣ Outcomes (DEDUP)
+        ==========================*/
         $outcomes = [];
+        $outSeen = [];
         $map = [21=>'A',22=>'H',23=>'R',24=>'C',25=>'D'];
 
         $resOutcome = $this->link->query("
@@ -166,73 +219,108 @@ while ($r = $resTemp->fetch_assoc()) {
             WHERE indicator_id IN (21,22,23,24,25)
             AND date BETWEEN '$p1' AND '$p2'
         ");
+
         while ($r = $resOutcome->fetch_assoc()) {
-            $k = $r['client_id'].'_'.$r['date'];
-            $outcomes[$k][] = $map[$r['indicator_id']] ?? '';
+            $k = $r['client_id'].'_'.$r['date'].'_'.$r['indicator_id'];
+
+            if (!isset($outSeen[$k])) {
+                $outSeen[$k] = true;
+
+                $base = $r['client_id'].'_'.$r['date'];
+                $outcomes[$base][] = $map[$r['indicator_id']] ?? '';
+            }
         }
 
-        // 8️⃣ Fever
+        /* =========================
+           8️⃣ Fever (DEDUP)
+        ==========================*/
         $fevers = [];
+        $feverSeen = [];
+
         $resFever = $this->link->query("
             SELECT client_id, date, indicator_id
             FROM evaluations_old
             WHERE indicator_id IN (35,36)
             AND date BETWEEN '$p1' AND '$p2'
         ");
+
         while ($r = $resFever->fetch_assoc()) {
-            $k = $r['client_id'].'_'.$r['date'];
-            if ($r['indicator_id'] == 35) $fevers[$k][] = 'YES';
-            if ($r['indicator_id'] == 36) $fevers[$k][] = 'NO';
+            $k = $r['client_id'].'_'.$r['date'].'_'.$r['indicator_id'];
+
+            if (!isset($feverSeen[$k])) {
+                $feverSeen[$k] = true;
+
+                $base = $r['client_id'].'_'.$r['date'];
+                if ($r['indicator_id'] == 35) $fevers[$base][] = 'YES';
+                if ($r['indicator_id'] == 36) $fevers[$base][] = 'NO';
+            }
         }
 
-        // 9️⃣ Case
+        /* =========================
+           9️⃣ Case (DEDUP)
+        ==========================*/
         $cases = [];
+        $caseSeen = [];
+
         $resCase = $this->link->query("
             SELECT client_id, date, indicator_id
             FROM evaluations_old
             WHERE indicator_id IN (2,3)
             AND date BETWEEN '$p1' AND '$p2'
         ");
+
         while ($r = $resCase->fetch_assoc()) {
-            $k = $r['client_id'].'_'.$r['date'];
-            if ($r['indicator_id'] == 2) $cases[$k][] = 'NC';
-            if ($r['indicator_id'] == 3) $cases[$k][] = 'AC';
+            $k = $r['client_id'].'_'.$r['date'].'_'.$r['indicator_id'];
+
+            if (!isset($caseSeen[$k])) {
+                $caseSeen[$k] = true;
+
+                $base = $r['client_id'].'_'.$r['date'];
+                if ($r['indicator_id'] == 2) $cases[$base][] = 'NC';
+                if ($r['indicator_id'] == 3) $cases[$base][] = 'AC';
+            }
         }
 
-        // 🔟 Consultant
- $consultants = [];
+        /* =========================
+           🔟 Consultant (already safe)
+        ==========================*/
+        $consultants = [];
 
-$resConsultant = $this->link->query("
-    SELECT dc.client_id, DATE(dc.date) as date, u.fullname
-    FROM diag_client dc
-    LEFT JOIN users u ON dc.user = u.id
-    WHERE dc.date BETWEEN '$p1' AND '$p2'
-");
+        $resConsultant = $this->link->query("
+            SELECT dc.client_id, DATE(dc.date) as date, u.fullname
+            FROM diag_client dc
+            LEFT JOIN users u ON dc.user = u.id
+            WHERE dc.date BETWEEN '$p1' AND '$p2'
+        ");
 
-while ($r = $resConsultant->fetch_assoc()) {
-    $k = $r['client_id'].'_'.$r['date'];
-    $name = $r['fullname'] ?? 'Unknown';
+        while ($r = $resConsultant->fetch_assoc()) {
+            $k = $r['client_id'].'_'.$r['date'];
+            $name = $r['fullname'] ?? 'Unknown';
 
-    // Initialize if not exists
-    if (!isset($consultants[$k])) {
-        $consultants[$k] = [];
-    }
+            if (!isset($consultants[$k])) {
+                $consultants[$k] = [];
+            }
 
-    // Add only if not already in array
-    if (!in_array($name, $consultants[$k])) {
-        $consultants[$k][] = $name;
-    }
-}
+            if (!in_array($name, $consultants[$k])) {
+                $consultants[$k][] = $name;
+            }
+        }
 
-        // Complaints
+        /* =========================
+           Complaints
+        ==========================*/
         $complaints = [];
         $resComp = $this->link->query("SELECT plainte FROM plaintes LIMIT 2");
+
         while ($r = $resComp->fetch_assoc()) {
             $complaints[] = $r['plainte'];
         }
 
-        // ✅ Build data
+        /* =========================
+           BUILD DATA
+        ==========================*/
         foreach ($clients as $key => $row) {
+
             $client = $row['client_id'];
             $datex = $row['date'];
 
@@ -265,12 +353,15 @@ while ($r = $resConsultant->fetch_assoc()) {
             ];
         }
 
-        // Count
+        /* =========================
+           COUNT
+        ==========================*/
         $stmt2 = $this->link->prepare("
             SELECT COUNT(*) as total 
             FROM orders 
             WHERE service=? AND date BETWEEN ? AND ?
         ");
+
         $stmt2->bind_param("sss",$service,$p1,$p2);
         $stmt2->execute();
         $countRes = $stmt2->get_result()->fetch_assoc();
