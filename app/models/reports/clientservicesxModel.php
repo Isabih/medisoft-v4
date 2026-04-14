@@ -197,16 +197,29 @@ class ClientservicesxModel
         }
 
         // 🔟 Consultant
-        $consultants = [];
-        $resConsultant = $this->link->query("
-            SELECT client_id, date, user
-            FROM diag_client
-            WHERE date BETWEEN '$p1' AND '$p2'
-        ");
-        while ($r = $resConsultant->fetch_assoc()) {
-            $k = $r['client_id'].'_'.$r['date'];
-            $consultants[$k][] = $r['user'];
-        }
+ $consultants = [];
+
+$resConsultant = $this->link->query("
+    SELECT dc.client_id, DATE(dc.date) as date, u.fullname
+    FROM diag_client dc
+    LEFT JOIN users u ON dc.user = u.id
+    WHERE dc.date BETWEEN '$p1' AND '$p2'
+");
+
+while ($r = $resConsultant->fetch_assoc()) {
+    $k = $r['client_id'].'_'.$r['date'];
+    $name = $r['fullname'] ?? 'Unknown';
+
+    // Initialize if not exists
+    if (!isset($consultants[$k])) {
+        $consultants[$k] = [];
+    }
+
+    // Add only if not already in array
+    if (!in_array($name, $consultants[$k])) {
+        $consultants[$k][] = $name;
+    }
+}
 
         // Complaints
         $complaints = [];
