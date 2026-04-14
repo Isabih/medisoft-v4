@@ -1,5 +1,5 @@
 <?php
-// app/views/hmis_indicator_frontend.php
+//hmis/hmis_indicator(diags).php
 ?>
 <!DOCTYPE html>
 <html lang="en">

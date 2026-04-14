@@ -1,164 +1,50 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
+
 <head>
-<meta charset="UTF-8">
-<title>Report Dashboard</title>
+    <meta charset="utf-8">
+    <title>Dashboard - Home</title>
+    <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
+    <script src="../bootstrap/js/jquery.min.js"></script>
+    <script src="../bootstrap/js/bootstrap.min.js"></script>
+    <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
+    <link href="../dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
+    <link href="../dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
+    <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../css/sidenav-home.css">
+    <link rel="stylesheet" href="../css/sidemenu.css">
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
-
-<style>
-body {
-    margin: 0;
-    min-height: 100vh;
-    background: linear-gradient(135deg, #1c4a6e, #4ecdc4);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-family: Arial, sans-serif;
-}
-
-/* Rows */
-.dashboard-row {
-    display: flex;
-    justify-content: center;
-    gap: 60px;
-    margin-bottom: 40px;
-}
-
-/* Circle */
-.circle {
-    width: 160px;
-    height: 160px;
-    border-radius: 50%;
-    background: linear-gradient(145deg, #ffffff, #dcdcdc);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    box-shadow: 
-        inset 5px 5px 10px rgba(0,0,0,0.2),
-        inset -5px -5px 10px rgba(255,255,255,0.7),
-        0 10px 20px rgba(0,0,0,0.3);
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-.circle:hover {
-    transform: scale(1.08);
-}
-
-/* Inner */
-.inner {
-    width: 90px;
-    height: 90px;
-    border-radius: 20px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 35px;
-    color: white;
-}
-
-/* Colors */
-.blue { background: linear-gradient(135deg, #36d1dc, #5b86e5); }
-.orange { background: linear-gradient(135deg, #f7971e, #ffd200); }
-
-
-/* Labels */
-.option {
-    text-align: center;
-    color: #bfe9f5;
-    letter-spacing: 2px;
-    font-size: 14px;
-}
-</style>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-image: url('../img/31.jpg');
+            background-size: cover;
+            background-attachment: fixed;
+            font-family: 'Arial', sans-serif;
+        }
+    </style>
 </head>
 
 <body>
-
-<div>
-
-    <!-- ROW 1 (5 buttons) -->
-    <div class="dashboard-row">
-
-        <div class="option">
-            <div class="mb-2"><strong> WEEKLY HMIS REPORT </strong></div>
-            <div class="circle" onclick="openReport('hmis.php')">
-                <div class="inner blue">
-                    <i class="fa-solid fa-stethoscope"></i>
-                </div>
+    <?php include "sections/sidenav.html"; ?>
+    <div class="container-fluid">
+        <div class="container">
+            <!-- header section -->
+            <?php
+            include "../link2.php";
+            require "../php/reports-header.php";
+            // require "sections/manage_weekly.php";
+            createHeaderDash('home', 'HMIS indicators', 'Diagnosis');
+            ?>
+            <div class="row p-2" id="captureArea" style="background: rgba(156, 227, 236, 0.95); border-radius: 15px;">
+            <?php include(__DIR__ . '/../hmis/hmis_indicator(diags).php'); ?>
             </div>
         </div>
-
-        <div class="option">
-            <div class="mb-2"><strong> HMIS INDICATOR </strong></div>
-            <div class="circle" onclick="openReport('hmis_indicator(diags).php')">
-                <div class="inner orange">
-                    <i class="fa-solid fa-child"></i>
-                </div>
-            </div>
-        </div>
-
     </div>
 
-
-    <!-- ROW 2 (4 centered buttons) -->
-    <!-- <div class="dashboard-row">
-
-        <div class="option">
-            <div class="mb-2">PCMI RED</div>
-            <div class="circle" onclick="openReport('pcmi_red_report_frontend.php')">
-                <div class="inner pink">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                </div>
-            </div>
-        </div>
-
-        <div class="option">
-            <div class="mb-2">PCMI YELLOW</div>
-            <div class="circle" onclick="openReport('pcmi_yellow_report_frontend.php')">
-                <div class="inner orange">
-                    <i class="fa-solid fa-notes-medical"></i>
-                </div>
-            </div>
-        </div>
-
-        <div class="option">
-            <div class="mb-2">ARV</div>
-            <div class="circle" onclick="openReport('pcmi_green_report_frontend.php')">
-                <div class="inner green">
-                    <i class="fa-solid fa-pills"></i>
-                </div>
-            </div>
-        </div>
-
-        <div class="option">
-            <div class="mb-2">SURGERY</div>
-            <div class="circle" onclick="openReport('pcmi_green_report_frontend.php')">
-                <div class="inner blue">
-                    <i class="fa-solid fa-scissors"></i>
-                </div>  
-            </div>
-        </div>
-
-        <div class="option">
-            <div class="mb-2">EMERGENCY</div>
-            <div class="circle" onclick="openReport('pcmi_green_report_frontend.php')">
-                <div class="inner orange">
-                    <i class="fa-solid fa-truck-medical"></i>
-                </div>  
-            </div>
-
-
     </div>
-
-</div> -->
-
-<script>
-function openReport(url) {
-    window.open(url, '_blank');
-}
-</script>
-
+    </div>
 </body>
+
 </html>
