@@ -197,4 +197,92 @@ final class HmisIndicatorModel
             'diagnoses' => $this->getMappedDiagnoses($indicator)
         ];
     }
+
+ /**
+     * Summary by selected HMIS indicator:
+     * - filters diag_client.date between selected dates
+     * - joins patients by client_id
+     * - counts by age group and sex
+     *
+     * Assumption:
+     * - diag_client.diag_id links to diags.id
+     * - diag_client.client_id links to patients.patient_id
+     * - patients.age stores age in years
+     * - patients.sex: 1 = M, 2 = F
+     */
+public function getIndicatorAgeSexSummary(string $indicator, string $dateFrom, string $dateTo): array
+{
+    $diagIds = $this->getMappedDiagnosisIds($indicator);
+
+    if ($diagIds === []) {
+        return [];
+    }
+
+    $dateFrom = trim($dateFrom);
+    $dateTo   = trim($dateTo);
+
+    if ($dateFrom === '' || $dateTo === '') {
+        return [];
+    }
+
+    $placeholders = implode(',', array_fill(0, count($diagIds), '?'));
+
+    $sql = "
+        SELECT
+            d.id AS diag_id,
+            d.code,
+            TRIM(d.english) AS english_diagnosis_name,
+
+            SUM(
+                CASE
+                    WHEN dc.client_id IS NOT NULL AND COALESCE(p.age, 0) < 5 AND p.sex = 1
+                    THEN 1 ELSE 0
+                END
+            ) AS under5_m,
+
+            SUM(
+                CASE
+                    WHEN dc.client_id IS NOT NULL AND COALESCE(p.age, 0) < 5 AND p.sex = 2
+                    THEN 1 ELSE 0
+                END
+            ) AS under5_f,
+
+            SUM(
+                CASE
+                    WHEN dc.client_id IS NOT NULL AND COALESCE(p.age, 0) >= 5 AND p.sex = 1
+                    THEN 1 ELSE 0
+                END
+            ) AS aboveeq5_m,
+
+            SUM(
+                CASE
+                    WHEN dc.client_id IS NOT NULL AND COALESCE(p.age, 0) >= 5 AND p.sex = 2
+                    THEN 1 ELSE 0
+                END
+            ) AS aboveeq5_f,
+
+            COUNT(dc.client_id) AS total
+
+        FROM diags d
+
+        LEFT JOIN diag_client dc
+            ON dc.diag_id = d.id
+           AND DATE(dc.date) BETWEEN ? AND ?
+
+        LEFT JOIN patients p
+            ON p.patient_id = dc.client_id
+
+        WHERE d.id IN ($placeholders)
+
+        GROUP BY d.id, d.code, d.english
+        ORDER BY d.id ASC
+    ";
+
+    $params = array_merge([$dateFrom, $dateTo], $diagIds);
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute($params);
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+}
 }
