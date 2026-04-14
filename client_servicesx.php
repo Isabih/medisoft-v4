@@ -48,10 +48,16 @@ input, select {
     border-collapse: collapse;
 }
 #serviceTable thead th {
-    background: linear-gradient(90deg, #6fb1fc, #aad5ff);
-    color: #000;
+     background: #e9f2fb;       /* soft neutral blue */
+    color: #1f2d3d;
+    font-weight: 700;
     text-align: center;
-    font-weight: bold;
+
+    border-top: 2px solid #4a6fa5;
+    border-bottom: 2px solid #4a6fa5;
+    border-left: 1px solid #b8c7d9;
+    border-right: 1px solid #b8c7d9;
+}
 }
 #serviceTable tbody tr:nth-child(even) {
     background-color: #e6f9e6;
