@@ -328,7 +328,7 @@ class EncounterModel
 					'Medication' AS div_display, 
 					o.item,
 					o.time AS order_time,
-					o.user,
+					u.fullname AS practitioner_name,
 					CONCAT(
 							pr.full_desc, ' || ',
 							COALESCE(p.posologie, ''), ' || ',
@@ -338,11 +338,11 @@ class EncounterModel
 					pr.code
 			FROM encounter_patients ep 
 			INNER JOIN encounter_main em ON em.client_id = ep.client_id AND em.date = ep.date AND em.type = 'VISIT_ENCOUNTER'
-			INNER JOIN orders o ON o.order_id = ep.source_id AND o.client_id = em.client_id AND o.date = em.date AND o.type = 'med'
+			INNER JOIN orders o ON o.order_id = ep.source_id AND o.client_id = em.client_id AND o.date = em.date AND o.type = 'med' AND o.deleted = 0
 			LEFT JOIN posologies p ON p.order_id = ep.source_id 
 			LEFT JOIN products pr ON pr.prod_id = o.item
-			WHERE em.rhie_status = 2 AND o.deleted = 0
-			AND ep.type = 'MEDICINE_ENCOUNTER' AND em.date = '$date' AND em.client_id = $client_id
+			LEFT JOIN users u ON u.id = o.user
+			WHERE ep.type = 'MEDICINE_ENCOUNTER' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id
 		";
 
 		$stmt = $this->conn->prepare($sql);
