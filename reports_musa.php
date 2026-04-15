@@ -146,6 +146,10 @@
                 <i class="fas fa-chart-line nav-icon"></i>
                 PCME & OPD Display
               </a>
+              <a class="nav-link" href="#" data-target="book">
+              <i class="fas fa-solid fa-folder nav-icon"></i>
+                Other Book Reports
+              </a>
               <a class="nav-link" href="#" data-target="hmis">
                 <i class="fas fa-hospital nav-icon"></i>
                 HMIS Report
@@ -159,7 +163,8 @@
                 Diagnostics' Report
               </a>
               <a class="nav-link" href="#" data-target="lab">
-                <i class="fas fa-microscope nav-icon"></i>
+                <i class="fas fa-solid fa-flask"></i>
+                <i class="fas fa-solid fa-vial nav-icon"></i>
                 Lab Reports
               </a>
               <a class="nav-link" href="#" data-target="ncds">
@@ -193,6 +198,7 @@
         'clients_opd_service': 'client_servicesx.php',
         'clients_service': 'app/views/reports/clientpcmi_report_frontend.php',
         'pcme_opd': 'app/views/reports/global_reports_copy.php',
+        'book': 'app/views/reports/other_book_report.php',
         'hmis': 'hmis/hmis_period.php',
         'hospital': 'hospitalisation_report.php',
         'diag': 'hmis/hmis_report.php',

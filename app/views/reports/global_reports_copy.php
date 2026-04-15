@@ -79,7 +79,7 @@ body {
 
 <div>
 
-    <!-- ROW 1 (5 buttons) -->
+    <!-- ROW 1 (4 buttons) -->
     <div class="dashboard-row">
 
         <div class="option">
@@ -95,13 +95,13 @@ body {
             <div class="mb-2">PCMI</div>
             <div class="circle" onclick="openReport('pcmi_report_frontend.php')">
                 <div class="inner orange">
-                    <i class="fa-solid fa-child"></i>
+                    <i class="fa-solid fa-children"></i>
                 </div>
             </div>
         </div>
 
         <div class="option">
-            <div class="mb-2">NCDS</div>
+            <div class="mb-2">NCDs</div>
             <div class="circle" onclick="openReport('ncds_report_frontend.php')">
                 <div class="inner blue">
                     <i class="fa-solid fa-heart-pulse"></i>
@@ -109,24 +109,14 @@ body {
             </div>
         </div>
 
-         <div class="option">
-            <div class="mb-2">CPN</div>
-            <div class="circle" onclick="openReport('ncds_report_frontend.php')">
+  <div class="option">
+            <div class="mb-2">PCMI RED</div>
+            <div class="circle" onclick="openReport('pcmi_red_report_frontend.php')">
                 <div class="inner pink">
-                     <i class="fa-solid fa-person-pregnant"></i>
+                   <i class="fa-solid fa-child"></i>
                 </div>
             </div>
         </div>
-
-        <div class="option">
-            <div class="mb-2">MATERNITY</div>
-            <div class="circle" onclick="openReport('ncds_report_frontend.php')">
-                <div class="inner green">
-                     <i class="fa-solid fa-baby"></i>
-                </div>
-            </div>
-        </div>
-
 
     </div>
 
@@ -135,19 +125,11 @@ body {
     <div class="dashboard-row">
 
         <div class="option">
-            <div class="mb-2">PCMI RED</div>
-            <div class="circle" onclick="openReport('pcmi_red_report_frontend.php')">
-                <div class="inner pink">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                </div>
-            </div>
-        </div>
-
-        <div class="option">
             <div class="mb-2">PCMI YELLOW</div>
             <div class="circle" onclick="openReport('pcmi_yellow_report_frontend.php')">
                 <div class="inner orange">
-                    <i class="fa-solid fa-notes-medical"></i>
+                    <i class="fa-solid fa-child-reaching"></i>
+                    <!-- <i class="fa-solid fa-notes-medical"></i> -->
                 </div>
             </div>
         </div>
@@ -161,6 +143,8 @@ body {
             </div>
         </div>
 
+         
+
         <div class="option">
             <div class="mb-2">SURGERY</div>
             <div class="circle" onclick="openReport('pcmi_green_report_frontend.php')">
@@ -171,14 +155,13 @@ body {
         </div>
 
         <div class="option">
-            <div class="mb-2">EMERGENCY</div>
+            <div class="mb-2">INTER-TRANSFER</div>
             <div class="circle" onclick="openReport('pcmi_green_report_frontend.php')">
                 <div class="inner orange">
-                    <i class="fa-solid fa-truck-medical"></i>
+                    <i class="fa-duotone fa-solid fa-hospital"></i>
+                    <!-- <i class="fa-solid fa-truck-medical"></i> -->
                 </div>  
             </div>
-
-
     </div>
 
 </div>
