@@ -146,15 +146,11 @@
                 <i class="fas fa-chart-line nav-icon"></i>
                 PCME & OPD Display
               </a>
-<<<<<<< HEAD
-              <a class="nav-link" href="#" data-target="book">
+              <a class="nav-link-side" href="#" data-target="book">
               <i class="fas fa-solid fa-folder nav-icon"></i>
                 Other Book Reports
               </a>
-              <a class="nav-link" href="#" data-target="hmis">
-=======
               <a class="nav-link-side" href="#" data-target="hmis">
->>>>>>> main
                 <i class="fas fa-hospital nav-icon"></i>
                 HMIS Report
               </a>
@@ -166,14 +162,9 @@
                 <i class="fas fa-stethoscope nav-icon"></i>
                 Diagnostics' Report
               </a>
-<<<<<<< HEAD
-              <a class="nav-link" href="#" data-target="lab">
+              <a class="nav-link-side" href="#" data-target="lab">
                 <i class="fas fa-solid fa-flask"></i>
                 <i class="fas fa-solid fa-vial nav-icon"></i>
-=======
-              <a class="nav-link-side" href="#" data-target="lab">
-                <i class="fas fa-microscope nav-icon"></i>
->>>>>>> main
                 Lab Reports
               </a>
               <a class="nav-link-side" href="#" data-target="ncds">
