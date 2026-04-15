@@ -17,6 +17,7 @@
             </td>
             <td id="ordersExamTable">
                 <div id="exam-data"></div>
+                <div id="rapid-data"></div>
                 <strong>TOTAL:...</strong>
             </td>
             <td class="bg-light" id="ordersDrugTable">

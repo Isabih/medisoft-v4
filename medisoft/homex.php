@@ -22,7 +22,7 @@ if (empty($_SESSION['name'])) {
 $error = $error ?? ''; // avoid undefined notice
 
 // stock inventory 
-// include __DIR__ ."/stock_inventory.php";
+include __DIR__ ."/stock_inventory.php";
 
 //////////////////////// session timeout
 $idletime = 900;

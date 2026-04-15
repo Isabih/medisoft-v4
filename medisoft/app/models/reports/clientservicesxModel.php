@@ -1,154 +1,285 @@
-<?php
-class ClientServicesxModel
-{
-    private $conn;
+<?php 
+require_once __DIR__ . '/../../../link2.php';
 
-    public function __construct($db)
+class ClientservicesxModel
+{
+    private $link;
+
+    public function __construct()
     {
-        $this->conn = $db;
+        global $link;
+        $this->link = $link;
+        set_time_limit(300);
     }
 
-    /**
-     * Get full client services report
-     * 
-     * @param int $service Service ID
-     * @param string $p1 Start date (YYYY-MM-DD)
-     * @param string $p2 End date (YYYY-MM-DD)
-     * @param int $limit Number of rows to fetch (default 1000)
-     * @param int $offset Offset for pagination (default 0)
-     * @return array
-     */
-    public function getFullReport($service, $p1, $p2, $limit = 1000, $offset = 0)
+    public function getFullReport($service, $p1, $p2, $request)
     {
-        // Ensure limit and offset are integers
-        $limit = (int)$limit;
-        $offset = (int)$offset;
+        $start = (int)($request['start'] ?? 0);
+        $length = (int)($request['length'] ?? 25);
 
-        // MAIN QUERY: fetch client basic info
-        $sql = "
-        SELECT 
-            o.client_id,
-            p.beneficiary,
-            p.sex,
-            p.age,
-            p.sector,
-            p.cellule,
-            p.village,
-            p.department_aff,
-            o.date,
-            o.service,
-            i.insurance,
-            d.district,
-            sct.sector AS sector_name,
-            c.cell AS cell_name,
-            v.village AS village_name
-        FROM orders o
-        JOIN patients p ON o.client_id = p.patient_id
-        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-        LEFT JOIN insurances i ON ip.insu_id = i.id
-        LEFT JOIN sectors_client sct ON p.sector = sct.sector_id
-        LEFT JOIN districts_client d ON sct.district_id = d.district_id
-        LEFT JOIN villages v ON p.village = v.village_id
-        LEFT JOIN cells_client c ON v.cell_id = c.cell_id
-        WHERE o.service = ?
-          AND o.date BETWEEN ? AND ?
-        ORDER BY o.date ASC
-        LIMIT $limit OFFSET $offset
+        $data = [];
+
+        // 1️⃣ Clients
+        $sqlClients = "
+            SELECT DISTINCT 
+                o.client_id, 
+                p.beneficiary, 
+                p.sex, 
+                p.age, 
+                o.date, 
+                o.service,
+                s.service AS serviceName,  
+                i.insurance, 
+                p.department_aff,
+                sc.sector, 
+                dc.district,
+                c.cell, 
+                v.village
+            FROM orders o
+            JOIN patients p ON o.client_id = p.patient_id
+            LEFT JOIN services s ON o.service = s.id   
+            LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+            LEFT JOIN insurances i ON ip.insu_id = i.id
+            LEFT JOIN sectors_client sc ON p.sector = sc.sector_id
+            LEFT JOIN districts_client dc ON sc.district_id = dc.district_id
+            LEFT JOIN villages v ON p.village = v.village_id
+            LEFT JOIN cells_client c ON v.cell_id = c.cell_id
+            WHERE o.service=? AND o.date BETWEEN ? AND ?
+            ORDER BY o.date DESC
+            LIMIT ?, ?
         ";
 
-        $stmt = $this->conn->prepare($sql);
-        $stmt->execute([$service, $p1, $p2]);
-        $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $stmt = $this->link->prepare($sqlClients);
+        $stmt->bind_param("sssii", $service, $p1, $p2, $start, $length);
+        $stmt->execute();
+        $res = $stmt->get_result();
 
-        if (empty($clients)) return [];
+        $clients = [];
 
-        // Collect client IDs
-        $clientIds = array_column($clients, 'client_id');
-        $ids = implode(',', array_map('intval', $clientIds)); // safe for SQL IN
+        while ($row = $res->fetch_assoc()) {
+            $key = $row['client_id'].'_'.$row['date'];
+            $clients[$key] = $row;
+        }
 
-        // Fetch related data in batches
-        $diagnostics = $this->fetchGrouped("
-            SELECT dc.client_id, di.english
+        if (empty($clients)) {
+            return ["draw"=>$request['draw'],"recordsTotal"=>0,"recordsFiltered"=>0,"data"=>[]];
+        }
+
+        // 2️⃣ Diagnostics
+        $diagnostics = [];
+        $resDiag = $this->link->query("
+            SELECT dc.client_id, dc.date, d.english 
             FROM diag_client dc
-            JOIN diags di ON dc.diag_id = di.id
-            WHERE dc.client_id IN ($ids)
-              AND dc.date BETWEEN '$p1' AND '$p2'
-        ", 'client_id');
+            JOIN diags d ON dc.diag_id = d.id
+            WHERE dc.date BETWEEN '$p1' AND '$p2'
+        ");
+        while ($r = $resDiag->fetch_assoc()) {
+            $k = $r['client_id'].'_'.$r['date'];
+            $diagnostics[$k][] = $r['english'];
+        }
 
-        $medicines = $this->fetchGrouped("
-            SELECT o.client_id, CONCAT(p.description,' (',o.quantity,')') AS med
+        // 3️⃣ Medicines (quantity in RED)
+        $medicines = [];
+        $resMed = $this->link->query("
+            SELECT o.client_id, o.date, o.service, p.description, o.quantity
             FROM orders o
             JOIN products p ON o.item = p.prod_id
-            WHERE o.type='med'
-              AND o.client_id IN ($ids)
-              AND o.date BETWEEN '$p1' AND '$p2'
-        ", 'client_id');
+            WHERE o.type='med' AND o.date BETWEEN '$p1' AND '$p2'
+        ");
+        while ($r = $resMed->fetch_assoc()) {
+            $k = $r['client_id'].'_'.$r['date'].'_'.$r['service'];
+            $medicines[$k][] = 
+                $r['description'] . 
+                " <span style='color:red;'>(".$r['quantity'].")</span>";
+        }
 
-        $exams = $this->fetchGrouped("
-            SELECT o.client_id, a.act
+        // 4️⃣ Labs WITH RESULTS (COLORED)
+        $labs = [];
+        $resLabs = $this->link->query("
+            SELECT 
+                o.client_id, 
+                o.date, 
+                a.act,
+                lr.pos_neg_result,
+                lr.comment
             FROM orders o
             JOIN acts a ON o.item = a.act_id
-            WHERE o.type='laboratoire'
-              AND o.client_id IN ($ids)
-              AND o.date BETWEEN '$p1' AND '$p2'
-        ", 'client_id');
+            LEFT JOIN lab_results lr 
+                ON lr.exam_id = o.item AND lr.client_id = o.client_id
+            WHERE o.type='laboratoire' AND o.date BETWEEN '$p1' AND '$p2'
+        ");
 
-        $evaluations = $this->fetchGrouped("
-            SELECT client_id, indicator_id
-            FROM evaluations_old
-            WHERE client_id IN ($ids)
-              AND date BETWEEN '$p1' AND '$p2'
-        ", 'client_id');
+        while ($r = $resLabs->fetch_assoc()) {
+            $k = $r['client_id'].'_'.$r['date'];
 
-        // Map all related data to clients
-        $services = [
-            1=>'OPD ADULTS',2=>'CPN',3=>'OPTHALMOLOGY',4=>'PF',
-            5=>'Maternity',6=>'ARV',7=>'OPD KIDS',8=>'SURGERY',
-            9=>'DENTISTRY',10=>'NCDs',11=>'MENTAL HEALTH',
-            12=>'BABYL',13=>'EMERGENCY',14=>'ECHOGRAPHY',15=>'PHYSIOTHERAPY'
-        ];
-
-        foreach ($clients as &$row) {
-            $cid = $row['client_id'];
-            
-            $row['sex'] = $row['sex'] == 1 ? 'M' : 'F';
-            $row['service_name'] = $services[$row['service']] ?? '';
-
-            $row['diagnostics'] = $diagnostics[$cid] ?? [];
-            $row['medicines'] = $medicines[$cid] ?? [];
-            $row['exams'] = $exams[$cid] ?? [];
-
-            // Map outcomes (A,H,R,C,D)
-            $row['outcome'] = [];
-            if (isset($evaluations[$cid])) {
-                foreach ($evaluations[$cid] as $ev) {
-                    switch ($ev['indicator_id']) {
-                        case 21: $row['outcome'][]='A'; break;
-                        case 22: $row['outcome'][]='H'; break;
-                        case 23: $row['outcome'][]='R'; break;
-                        case 24: $row['outcome'][]='C'; break;
-                        case 25: $row['outcome'][]='D'; break;
-                    }
-                }
+            if ($r['pos_neg_result'] == 1) {
+                $result = "<span style='color:green;'>Positive</span>";
+            } elseif ($r['pos_neg_result'] == 3) {
+                $result = "<span style='color:red;'>Negative</span>";
+            } elseif (!empty($r['comment'])) {
+                $result = $r['comment'];
+            } else {
+                $result = "<b style='color:black;'>No results</b>";
             }
+
+            $labs[$k][] = $r['act'].' ('.$result.')';
         }
 
-        return $clients;
+        // 5️⃣ Acts
+        $acts = [];
+        $resActs = $this->link->query("
+            SELECT o.client_id, o.date, a.act, o.quantity
+            FROM orders o
+            JOIN acts a ON o.item = a.act_id
+            WHERE o.type='soins' AND o.date BETWEEN '$p1' AND '$p2'
+        ");
+        while ($r = $resActs->fetch_assoc()) {
+            $k = $r['client_id'].'_'.$r['date'];
+            $acts[$k][] = [
+                "act"=>$r['act'], 
+                "quantity"=>$r['quantity']
+            ];
+        }
+// 6️⃣ Temperature
+$temperatures = [];
+
+$resTemp = $this->link->query("
+    SELECT vs.patient_id, DATE(vs.date) AS date, vs.value AS temperature
+    FROM vital_sign vs
+    JOIN vital v ON vs.vital_id = v.vital_id
+    WHERE v.vital_name = 'Temperature'
+    AND DATE(vs.date) BETWEEN '$p1' AND '$p2'
+");
+
+while ($r = $resTemp->fetch_assoc()) {
+    $k = $r['patient_id'] . '_' . $r['date'];
+    $temperatures[$k][] = $r['temperature'];
+}
+
+        // 7️⃣ Outcomes
+        $outcomes = [];
+        $map = [21=>'A',22=>'H',23=>'R',24=>'C',25=>'D'];
+
+        $resOutcome = $this->link->query("
+            SELECT client_id, date, indicator_id
+            FROM evaluations_old
+            WHERE indicator_id IN (21,22,23,24,25)
+            AND date BETWEEN '$p1' AND '$p2'
+        ");
+        while ($r = $resOutcome->fetch_assoc()) {
+            $k = $r['client_id'].'_'.$r['date'];
+            $outcomes[$k][] = $map[$r['indicator_id']] ?? '';
+        }
+
+        // 8️⃣ Fever
+        $fevers = [];
+        $resFever = $this->link->query("
+            SELECT client_id, date, indicator_id
+            FROM evaluations_old
+            WHERE indicator_id IN (35,36)
+            AND date BETWEEN '$p1' AND '$p2'
+        ");
+        while ($r = $resFever->fetch_assoc()) {
+            $k = $r['client_id'].'_'.$r['date'];
+            if ($r['indicator_id'] == 35) $fevers[$k][] = 'YES';
+            if ($r['indicator_id'] == 36) $fevers[$k][] = 'NO';
+        }
+
+        // 9️⃣ Case
+        $cases = [];
+        $resCase = $this->link->query("
+            SELECT client_id, date, indicator_id
+            FROM evaluations_old
+            WHERE indicator_id IN (2,3)
+            AND date BETWEEN '$p1' AND '$p2'
+        ");
+        while ($r = $resCase->fetch_assoc()) {
+            $k = $r['client_id'].'_'.$r['date'];
+            if ($r['indicator_id'] == 2) $cases[$k][] = 'NC';
+            if ($r['indicator_id'] == 3) $cases[$k][] = 'AC';
+        }
+
+        // 🔟 Consultant
+ $consultants = [];
+
+$resConsultant = $this->link->query("
+    SELECT dc.client_id, DATE(dc.date) as date, u.fullname
+    FROM diag_client dc
+    LEFT JOIN users u ON dc.user = u.id
+    WHERE dc.date BETWEEN '$p1' AND '$p2'
+");
+
+while ($r = $resConsultant->fetch_assoc()) {
+    $k = $r['client_id'].'_'.$r['date'];
+    $name = $r['fullname'] ?? 'Unknown';
+
+    // Initialize if not exists
+    if (!isset($consultants[$k])) {
+        $consultants[$k] = [];
     }
 
-    /**
-     * Helper function to fetch and group data by client_id
-     */
-    private function fetchGrouped($sql, $groupBy)
-    {
-        $stmt = $this->conn->query($sql);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        $grouped = [];
-        foreach ($rows as $r) {
-            $key = $r[$groupBy];
-            unset($r[$groupBy]);
-            $grouped[$key][] = count($r) === 1 ? array_values($r)[0] : $r;
+    // Add only if not already in array
+    if (!in_array($name, $consultants[$k])) {
+        $consultants[$k][] = $name;
+    }
+}
+
+        // Complaints
+        $complaints = [];
+        $resComp = $this->link->query("SELECT plainte FROM plaintes LIMIT 2");
+        while ($r = $resComp->fetch_assoc()) {
+            $complaints[] = $r['plainte'];
         }
-        return $grouped;
+
+        // ✅ Build data
+        foreach ($clients as $key => $row) {
+            $client = $row['client_id'];
+            $datex = $row['date'];
+
+            $data[] = [
+                "client_id"=>$client,
+                "beneficiary"=>$row['beneficiary'],
+                "district"=>$row['district'],
+                "sector"=>$row['sector'],
+                "cell"=>$row['cell'],
+                "village"=>$row['village'],
+                "sex"=>$row['sex']==1?'M':'F',
+                "dob"=>$row['age'],
+                "zone"=>$row['department_aff'] ?? 'Z',
+                "outcome"=>$outcomes[$key] ?? [],
+                "insurance"=>$row['insurance'],
+                "date"=>$datex,
+                "service"=>$row['serviceName'] ?? $row['service'],
+                "temperature"=>!empty($temperatures[$key]) 
+                    ? implode(', ', $temperatures[$key]) 
+                    : "<span style='color:black;'>NO Temperature</span>",
+                "complaints"=>$complaints,
+                "diagnostics"=>$diagnostics[$key] ?? [],
+                "medicines"=>$medicines[$client.'_'.$datex.'_'.$row['service']] ?? [],
+                "exams"=>$labs[$key] ?? [],
+                "acts"=>$acts[$key] ?? [],
+                "fever"=>$fevers[$key] ?? [],
+                "case"=>$cases[$key] ?? [],
+                "consultant"=>$consultants[$key] ?? [],
+                "records"=>"histor.php?client=".$client
+            ];
+        }
+
+        // Count
+        $stmt2 = $this->link->prepare("
+            SELECT COUNT(*) as total 
+            FROM orders 
+            WHERE service=? AND date BETWEEN ? AND ?
+        ");
+        $stmt2->bind_param("sss",$service,$p1,$p2);
+        $stmt2->execute();
+        $countRes = $stmt2->get_result()->fetch_assoc();
+
+        return [
+            "draw" => intval($request['draw'] ?? 1),
+            "recordsTotal" => $countRes['total'],
+            "recordsFiltered" => $countRes['total'],
+            "data"=>$data
+        ];
     }
 }

@@ -120,7 +120,7 @@ class EncounterController
   {
     $sql = "SELECT l.test_id, l.date, l.time, l.client_id, u.upid
             FROM lab_results l
-            JOIN upid_patients u ON l.client_id = u.client_id
+            JOIN upid_patients u ON l.client_id = u.patient_id
             WHERE l.rhie_status = 0 AND l.date BETWEEN ? AND CURRENT_DATE()
             ORDER BY l.date, l.client_id, l.time";
     $stmt = $this->db->prepare($sql);
@@ -157,6 +157,51 @@ class EncounterController
       }
 
       echo "✔️ Inserted encounter for lab result ID {$lab['test_id']}" . PHP_EOL;
+    }
+  }
+
+  public function generateLabRequestEncounters($startDate)
+  {
+    $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid,a.act
+            FROM orders o
+            INNER JOIN acts a ON o.item = a.act_id
+            JOIN upid_patients u ON o.client_id = u.patient_id
+            WHERE o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE() AND o.deleted = 0 AND o.type = 'laboratoire'
+            ORDER BY o.date, o.client_id, o.time";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$startDate]);
+    $lab_requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $grouped = [];
+    foreach ($lab_requests as $lab_request) {
+      $key = $lab_request['client_id'] . '_' . $lab_request['date'];
+      $grouped[$key][] = $lab_request;
+    }
+
+    foreach ($grouped as $group) {
+      $first = $group[0];
+      $client_id = $first['client_id'];
+      $upid = $first['upid'];
+      $date = $first['date'];
+      $time = $first['time'];
+
+      foreach ($group as $lab_request) {
+        $this->model->insertEncounter([
+          $this->generateUuid(),
+          'lab_request',
+          $upid,
+          $client_id,
+          $lab_request['order_id'],
+          'orders',
+          $lab_request['date'],
+          $lab_request['time'],
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+        $this->model->markOrderAsUploaded($lab_request['order_id']);
+      }
+
+      echo "✔️ Inserted encounter for lab request ID {$lab_request['order_id']}" . PHP_EOL;
     }
   }
 
@@ -233,7 +278,7 @@ class EncounterController
     }
   }
 
-  public function generateComplaintEncounters($startDate = '2026-01-01')
+  public function generateComplaintEncounters($startDate)
   {
     $sql = "SELECT upid, patient_id, vital_sign_id AS source_id, date AS source_date
     FROM (

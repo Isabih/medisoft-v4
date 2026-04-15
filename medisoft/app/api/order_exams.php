@@ -1,4 +1,7 @@
 <?php
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
 require_once __DIR__ . '/../models/Orders.php';
 
 header("Content-Type: application/json");
@@ -70,9 +73,19 @@ class OrdersAPI
     } else if ($result['status'] === 'restored') {
       http_response_code(200);
       echo json_encode(["message" => "Order Restored", "message" => $result['message']]);
+    } else if ($result['status'] === 'exists') {
+      http_response_code(200);
+      echo json_encode([
+        "status" => "exists",
+        "message" => $result['message']
+      ]);
     } else {
       http_response_code(500);
-      echo json_encode(["message" => "Error inserting order", "error" => $result['message']]);
+      echo json_encode([
+        "status" => "error",
+        "message" => "Error inserting order",
+        "error" => $result['message']
+      ]);
     }
   }
 
@@ -141,7 +154,7 @@ class OrdersAPI
     echo json_encode($orders);
   }
   // private function updateExam($exam)
- 
+
 }
 
 $api = new OrdersAPI();

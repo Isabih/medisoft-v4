@@ -46,9 +46,9 @@ require __DIR__ . '/../register/manage_adress.php';
 
                     <!-- Hidden scheme -->
                     <?php
-          $users          = $users          ?? '';
-          $sectionFosa    = $section['fosaid'] ?? '';
-          ?>
+                    $users          = $users          ?? '';
+                    $sectionFosa    = $section['fosaid'] ?? '';
+                    ?>
                     <input type="hidden" id="scheme" value="">
                     <input type="hidden" id="fosa" value="<?= htmlspecialchars($sectionFosa); ?>">
                     <input type="hidden" id="section" name="section" value="<?= htmlspecialchars($sectionFosa); ?>">
@@ -260,17 +260,16 @@ require __DIR__ . '/../register/manage_adress.php';
                     <div class="col-md-4 insurance-extra d-none">
                         <label class="form-label">Serie</label>
                         <input type="text" id="serie" name="serie"
-                            class="form-control border border-secondary controlled" required disabled>
+                            class="form-control border border-secondary controlled" disabled>
                         <div class="invalid-feedback">Serie is required.</div>
-
                     </div>
 
                     <!-- ================= SCHEME ================= -->
                     <div class="col-md-4 insurance-extra d-none">
                         <label class="form-label">Scheme / Adherent Name</label>
                         <input type="text" id="adherent" name="adherent"
-                            class="form-control border border-secondary controlled" required disabled>
-                        <div class="invalid-feedback">Scheme / Adherent name is required.</div>
+                            class="form-control border border-secondary controlled" disabled>
+                        <div class="invalid-feedback">Adherent name is required.</div>
                     </div>
 
                     <!-- ================= RSSB ================= -->
