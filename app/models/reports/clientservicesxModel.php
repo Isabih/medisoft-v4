@@ -1,4 +1,4 @@
-<?php
+<?php 
 require_once __DIR__ . '/../../../link2.php';
 
 class ClientservicesxModel
@@ -78,7 +78,7 @@ class ClientservicesxModel
             $diagnostics[$k][] = $r['english'];
         }
 
-        // 3️⃣ Medicines
+        // 3️⃣ Medicines (quantity in RED)
         $medicines = [];
         $resMed = $this->link->query("
             SELECT o.client_id, o.date, o.service, p.description, o.quantity
@@ -88,23 +88,41 @@ class ClientservicesxModel
         ");
         while ($r = $resMed->fetch_assoc()) {
             $k = $r['client_id'].'_'.$r['date'].'_'.$r['service'];
-            $medicines[$k][] = [
-                "description"=>$r['description'], 
-                "quantity"=>$r['quantity']
-            ];
+            $medicines[$k][] = 
+                $r['description'] . 
+                " <span style='color:red;'>(".$r['quantity'].")</span>";
         }
 
-        // 4️⃣ Labs
+        // 4️⃣ Labs WITH RESULTS (COLORED)
         $labs = [];
         $resLabs = $this->link->query("
-            SELECT o.client_id, o.date, a.act
+            SELECT 
+                o.client_id, 
+                o.date, 
+                a.act,
+                lr.pos_neg_result,
+                lr.comment
             FROM orders o
             JOIN acts a ON o.item = a.act_id
+            LEFT JOIN lab_results lr 
+                ON lr.exam_id = o.item AND lr.client_id = o.client_id
             WHERE o.type='laboratoire' AND o.date BETWEEN '$p1' AND '$p2'
         ");
+
         while ($r = $resLabs->fetch_assoc()) {
             $k = $r['client_id'].'_'.$r['date'];
-            $labs[$k][] = $r['act'];
+
+            if ($r['pos_neg_result'] == 1) {
+                $result = "<span style='color:green;'>Positive</span>";
+            } elseif ($r['pos_neg_result'] == 3) {
+                $result = "<span style='color:red;'>Negative</span>";
+            } elseif (!empty($r['comment'])) {
+                $result = $r['comment'];
+            } else {
+                $result = "<b style='color:black;'>No results</b>";
+            }
+
+            $labs[$k][] = $r['act'].' ('.$result.')';
         }
 
         // 5️⃣ Acts
@@ -122,18 +140,21 @@ class ClientservicesxModel
                 "quantity"=>$r['quantity']
             ];
         }
+// 6️⃣ Temperature
+$temperatures = [];
 
-        // 6️⃣ Temperature
-        $temperatures = [];
-        $resTemp = $this->link->query("
-            SELECT client_id, date, value 
-            FROM evaluations_old 
-            WHERE indicator_id=37 AND date BETWEEN '$p1' AND '$p2'
-        ");
-        while ($r = $resTemp->fetch_assoc()) {
-            $k = $r['client_id'].'_'.$r['date'];
-            $temperatures[$k][] = $r['value'];
-        }
+$resTemp = $this->link->query("
+    SELECT vs.patient_id, DATE(vs.date) AS date, vs.value AS temperature
+    FROM vital_sign vs
+    JOIN vital v ON vs.vital_id = v.vital_id
+    WHERE v.vital_name = 'Temperature'
+    AND DATE(vs.date) BETWEEN '$p1' AND '$p2'
+");
+
+while ($r = $resTemp->fetch_assoc()) {
+    $k = $r['patient_id'] . '_' . $r['date'];
+    $temperatures[$k][] = $r['temperature'];
+}
 
         // 7️⃣ Outcomes
         $outcomes = [];
@@ -179,18 +200,31 @@ class ClientservicesxModel
         }
 
         // 🔟 Consultant
-        $consultants = [];
-        $resConsultant = $this->link->query("
-            SELECT client_id, date, user
-            FROM diag_client
-            WHERE date BETWEEN '$p1' AND '$p2'
-        ");
-        while ($r = $resConsultant->fetch_assoc()) {
-            $k = $r['client_id'].'_'.$r['date'];
-            $consultants[$k][] = $r['user'];
-        }
+ $consultants = [];
 
-        // Complaints (kept as-is)
+$resConsultant = $this->link->query("
+    SELECT dc.client_id, DATE(dc.date) as date, u.fullname
+    FROM diag_client dc
+    LEFT JOIN users u ON dc.user = u.id
+    WHERE dc.date BETWEEN '$p1' AND '$p2'
+");
+
+while ($r = $resConsultant->fetch_assoc()) {
+    $k = $r['client_id'].'_'.$r['date'];
+    $name = $r['fullname'] ?? 'Unknown';
+
+    // Initialize if not exists
+    if (!isset($consultants[$k])) {
+        $consultants[$k] = [];
+    }
+
+    // Add only if not already in array
+    if (!in_array($name, $consultants[$k])) {
+        $consultants[$k][] = $name;
+    }
+}
+
+        // Complaints
         $complaints = [];
         $resComp = $this->link->query("SELECT plainte FROM plaintes LIMIT 2");
         while ($r = $resComp->fetch_assoc()) {
@@ -216,7 +250,9 @@ class ClientservicesxModel
                 "insurance"=>$row['insurance'],
                 "date"=>$datex,
                 "service"=>$row['serviceName'] ?? $row['service'],
-                "temperature"=>$temperatures[$key] ?? [],
+                "temperature"=>!empty($temperatures[$key]) 
+                    ? implode(', ', $temperatures[$key]) 
+                    : "<span style='color:black;'>NO Temperature</span>",
                 "complaints"=>$complaints,
                 "diagnostics"=>$diagnostics[$key] ?? [],
                 "medicines"=>$medicines[$client.'_'.$datex.'_'.$row['service']] ?? [],

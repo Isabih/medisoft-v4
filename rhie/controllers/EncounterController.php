@@ -30,7 +30,7 @@ class EncounterController
     );
   }
 
-  public function generateEncountersVisit($startDate = '2026-03-01')
+  public function generateEncountersVisit($startDate)
   {
     $sql = "SELECT c.date, c.time, c.client_id, u.upid
             FROM clientts c
@@ -67,13 +67,12 @@ class EncounterController
         ]);
         $this->model->markVisitAsUploaded($client_id);
       }
-
     }
 
     echo "✔️ Inserted encounter for Patient ID {$orders['client_id']}" . PHP_EOL;
   }
 
-  public function generateEncountersFromOrders($startDate, $type ,$type_display)
+  public function generateEncountersFromOrders($startDate, $type, $type_display)
   {
     $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid
             FROM orders o
@@ -117,11 +116,11 @@ class EncounterController
     echo "✔️ Inserted encounter for Medicine ID {$orders['order_id']}" . PHP_EOL;
   }
 
-  public function generateLabEncounters($startDate = '2026-01-10')
+  public function generateLabEncounters($startDate)
   {
     $sql = "SELECT l.test_id, l.date, l.time, l.client_id, u.upid
             FROM lab_results l
-            JOIN upid_patients u ON l.client_id = u.client_id
+            JOIN upid_patients u ON l.client_id = u.patient_id
             WHERE l.rhie_status = 0 AND l.date BETWEEN ? AND CURRENT_DATE()
             ORDER BY l.date, l.client_id, l.time";
     $stmt = $this->db->prepare($sql);
@@ -141,19 +140,6 @@ class EncounterController
       $date = $first['date'];
       $time = $first['time'];
 
-      // if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'encounterlabo')) {
-      //   $this->model->insertMainEncounter([
-      //     $this->generateUuid(),
-      //     'encounterlabo',
-      //     $upid,
-      //     $client_id,
-      //     $date,
-      //     $time,
-      //     2,
-      //     date('Y-m-d H:i:s')
-      //   ]);
-      // }
-
       foreach ($group as $lab) {
         $this->model->insertEncounter([
           $this->generateUuid(),
@@ -171,6 +157,51 @@ class EncounterController
       }
 
       echo "✔️ Inserted encounter for lab result ID {$lab['test_id']}" . PHP_EOL;
+    }
+  }
+
+  public function generateLabRequestEncounters($startDate)
+  {
+    $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid,a.act
+            FROM orders o
+            INNER JOIN acts a ON o.item = a.act_id
+            JOIN upid_patients u ON o.client_id = u.patient_id
+            WHERE o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE() AND o.deleted = 0 AND o.type = 'laboratoire'
+            ORDER BY o.date, o.client_id, o.time";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$startDate]);
+    $lab_requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $grouped = [];
+    foreach ($lab_requests as $lab_request) {
+      $key = $lab_request['client_id'] . '_' . $lab_request['date'];
+      $grouped[$key][] = $lab_request;
+    }
+
+    foreach ($grouped as $group) {
+      $first = $group[0];
+      $client_id = $first['client_id'];
+      $upid = $first['upid'];
+      $date = $first['date'];
+      $time = $first['time'];
+
+      foreach ($group as $lab_request) {
+        $this->model->insertEncounter([
+          $this->generateUuid(),
+          'lab_request',
+          $upid,
+          $client_id,
+          $lab_request['order_id'],
+          'orders',
+          $lab_request['date'],
+          $lab_request['time'],
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+        $this->model->markOrderAsUploaded($lab_request['order_id']);
+      }
+
+      echo "✔️ Inserted encounter for lab request ID {$lab_request['order_id']}" . PHP_EOL;
     }
   }
 
@@ -240,14 +271,14 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markDiagAsUploaded($client_id,$date);
+        $this->model->markDiagAsUploaded($client_id, $date);
       }
 
       echo "✔️ Inserted encounter for Diagnostic ID {$diag['source_id']}" . PHP_EOL;
     }
   }
 
-  public function generateComplaintEncounters($startDate = '2026-01-10')
+  public function generateComplaintEncounters($startDate)
   {
     $sql = "SELECT upid, patient_id, vital_sign_id AS source_id, date AS source_date
     FROM (
@@ -294,7 +325,7 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markComplaintAsUploaded($client_id,$date);
+        $this->model->markComplaintAsUploaded($client_id, $date);
       }
 
       echo "✔️ Inserted encounter for Complainte ID {$plainte['source_id']}" . PHP_EOL;
@@ -351,7 +382,7 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markVitalSignAsUploaded($client_id,$date);
+        $this->model->markVitalSignAsUploaded($client_id, $date);
       }
 
       echo "✔️ Inserted encounter for Vital Sign ID {$vital_sign['source_id']}" . PHP_EOL;
@@ -408,7 +439,7 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markVitalNCDsAsUploaded($client_id,$date);
+        $this->model->markVitalNCDsAsUploaded($client_id, $date);
       }
 
       echo "✔️ Inserted encounter for Vital Sign NCDs ID {$vital_sign['source_id']}" . PHP_EOL;
@@ -465,7 +496,7 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markPlainteNCDsAsUploaded($client_id,$date);
+        $this->model->markPlainteNCDsAsUploaded($client_id, $date);
       }
 
       echo "✔️ Inserted encounter for Plaintes NCDs ID {$vital_sign['source_id']}" . PHP_EOL;
@@ -522,7 +553,7 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markDiagnosticNCDsAsUploaded($client_id,$date);
+        $this->model->markDiagnosticNCDsAsUploaded($client_id, $date);
       }
 
       echo "✔️ Inserted encounter for Diagnostic NCDs ID {$vital_sign['source_id']}" . PHP_EOL;

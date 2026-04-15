@@ -79,13 +79,15 @@ input, select {
 }
 </style>
 </head>
+
 <body>
 
 <h3>Client Services Report</h3>
 
 <!-- Filter Form -->
-<form id="filterForm" class="mb-3" action="client_servicesx.php" method="POST" target="_blank">
+<form id="filterForm" class="mb-3" action="client_servicesx.php" method="GET" target="_blank">
     <div class="row g-2 align-items-center">
+
       service
         <div class="col-auto">
             <select class="form-control" name="service" required>
@@ -106,20 +108,27 @@ input, select {
                 <option value="15">PHYSIOTHERAPY</option>
             </select>
         </div>
+
         <div class="col-auto">
           From
             <input type="date" name="p1" value="<?= date('Y-m-d') ?>" required>
         </div>
+
         <div class="col-auto">
           TO
             <input type="date" name="p2" value="<?= date('Y-m-d') ?>" required>
         </div>
+
         <div class="col-auto">
             <button type="submit" class="button">OK</button>
         </div>
-<div class="col-auto">
-    <button type="button" class="button" id="exportExcel" style="background-color:#28a745;">Export Excel</button>
-</div>
+
+        <div class="col-auto">
+            <button type="button" class="button" id="exportExcel" style="background-color:#28a745;">
+                Export Excel
+            </button>
+        </div>
+
     </div>
 </form>
 
@@ -129,39 +138,47 @@ input, select {
     <thead>
         <tr>
             <th>No</th>
-            <th>CLIENT ID</th>
-            <th>BENEFICIARY</th>
-            <th>DISTRICT</th>
-            <th>SECTOR</th>
-            <th>CELL</th>
-            <th>VILLAGE</th>
-            <th>SEX</th>
-            <th>D.O.B</th>
-            <th>AGE</th>
-            <th>Z/HZ/HD</th>
-            <th>OUTCOME</th>
-            <th>INSURANCE</th>
-            <th>DATE</th>
-            <th>SERVICE</th>
-            <th>TEMPERATURE</th>
-            <th>COMPLAINTS</th>
-            <th>DIAGNOSTICS</th>
-            <th>MEDICINES</th>
-            <th>EXAMS</th>
-            <th>ACTS</th>
-            <th>HISTORY OF FEVER</th>
-            <th>New/Old Case</th>
-            <th>CONSULTANT</th>
-            <th>RECORDS</th>
+          <th>&nbsp;CLIENT ID</th>
+          <th>&nbsp;BENEFICIARY</th>
+          <th>&nbsp;DISTRICT</th>
+          <th>&nbsp;SECTOR</th>
+          <th>&nbsp;CELL</th>
+          <th>&nbsp;VILLAGE</th>
+          <th>&nbsp;SEX</th>
+          <th>&nbsp;D.O.B</th>
+          <th>&nbsp;AGE</th>
+          <th>&nbsp;Z/HZ/HD</th>
+          <th>&nbsp;Résultats <br> outcome <br> [A,H,R,C,D]</th>
+          <th>&nbsp;INSURANCE</th>
+          <th>&nbsp;DATE</th>
+          <th>&nbsp;SERVICE</th>
+          <th>&nbsp;TEMPERATURE</th>
+          <th>&nbsp;COMPLAINTS</th>
+          <th style="text-align:center;">&nbsp;DIAGNOSTICS</th>
+          <th>&nbsp;MEDICINES</th>
+          <th>&nbsp;EXAMS</th>
+          <th>&nbsp;ACTS</th>
+          <th>&nbsp;HISTORY <br> OF <br> FEVER</th>
+          <th>&nbsp;New/Old Case</th>
+          <th>&nbsp;CONSULTANT</th>
+          <th>&nbsp;RECORDS</th>
         </tr>
     </thead>
-    <tbody>
-        <!-- Data will be loaded here dynamically via PHP or JS -->
-    </tbody>
+    <tbody></tbody>
 </table>
 </div>
+
 <script>
 const API_URL = 'http://localhost/hie/medisoft/app/api/reports/client_servicesx_api.php';
+
+function getFilters() {
+    const urlParams = new URLSearchParams(window.location.search);
+    return {
+        service: urlParams.get('service') || '',
+        p1: urlParams.get('p1') || '',
+        p2: urlParams.get('p2') || ''
+    };
+}
 
 function flattenField(field) {
     if (!field) return '';
@@ -170,12 +187,18 @@ function flattenField(field) {
         return field.map(item => {
             if (typeof item === 'object') {
                 if (item.description && item.quantity) {
-                    return `${item.description} (${item.quantity})`;
+                    return `- ${item.description} (${item.quantity})`;
                 }
-                return Object.values(item).join(' ');
+                return `- ${Object.values(item).join(' ')}`;
             }
-            return item;
-        }).join(', ');
+            return `- ${item}`;
+        }).join('<br>');
+    }
+
+    if (typeof field === 'string') {
+        return field.split(',')
+            .map(item => `- ${item.trim()}`)
+            .join('<br>');
     }
 
     return field;
@@ -190,15 +213,13 @@ function calculateAge(dob) {
 }
 
 function fetchData() {
-    const service = document.querySelector('select[name="service"]').value;
-    const p1 = document.querySelector('input[name="p1"]').value;
-    const p2 = document.querySelector('input[name="p2"]').value;
+    const f = getFilters();
 
-    fetch(`${API_URL}?service=${service}&p1=${p1}&p2=${p2}`)
+    fetch(`${API_URL}?service=${f.service}&p1=${f.p1}&p2=${f.p2}`)
         .then(res => res.json())
         .then(data => {
             const tbody = document.querySelector('#serviceTable tbody');
-            tbody.innerHTML = ''; // Clear previous rows
+            tbody.innerHTML = '';
 
             if (!data.data || data.data.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="25">No data found</td></tr>';
@@ -207,6 +228,7 @@ function fetchData() {
 
             data.data.forEach((row, index) => {
                 const tr = document.createElement('tr');
+
                 tr.innerHTML = `
                     <td>${index + 1}</td>
                     <td>${row.client_id}</td>
@@ -232,36 +254,44 @@ function fetchData() {
                     <td>${flattenField(row.fever)}</td>
                     <td>${flattenField(row.case)}</td>
                     <td>${flattenField(row.consultant)}</td>
-                    <td><a href="${row.records}" target="_blank"><span class="badge badge-success" style="height:15px;padding-top:1px;">RECORDS</span></a></td>
+                    <td><a href="${row.records}" target="_blank">
+                        <span class="badge badge-success">RECORDS</span>
+                    </a></td>
                 `;
                 tbody.appendChild(tr);
             });
         })
-        .catch(err => console.error('Error fetching data:', err));
+        .catch(err => console.error(err));
 }
 
-// Load data on form submit
-document.querySelector('#filterForm').addEventListener('submit', e => {
-    e.preventDefault();  // keep fetch
-    fetchData();          // fetch table data
-    // open the blank page with form submission
-    const form = e.target;
-    const formData = new FormData(form);
+/* IMPORTANT FIX:
+   - Only OPEN new page
+   - Do NOT load data here
+*/
+document.querySelector('#filterForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
     const params = new URLSearchParams(formData).toString();
-    window.open(`${form.action}?${params}`, '_blank');
+
+    // open NEW page (report page)
+    window.open(`client_servicesx.php?${params}`, '_blank');
 });
 
-// Export Excel button
-document.getElementById('exportExcel').addEventListener('click', () => {
-    const table = document.getElementById('serviceTable');
-    const wb = XLSX.utils.table_to_book(table, { sheet: "Sheet1" });
-    XLSX.writeFile(wb, "Client_Services_Report.xlsx");
+/* Auto-load ONLY when page opens with params */
+window.addEventListener('load', () => {
+    const f = getFilters();
+    if (f.service && f.p1 && f.p2) {
+        fetchData();
+    }
 });
-// Initial load
+
 fetchData();
 </script>
+
 <script src="js/jquery-3.6.0.min.js"></script>
 <script src="bootstrap/js/jquery.dataTables.min.js"></script>
+
 <script>
 $(document).ready(function() {
     $('#serviceTable').DataTable({

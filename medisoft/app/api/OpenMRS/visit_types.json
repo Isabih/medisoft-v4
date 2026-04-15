@@ -1,0 +1,44 @@
+{
+    "results": [
+        {
+            "uuid": "3515b588-b1df-4110-991b-0d603686d8e6",
+            "display": "Primary Care Outpatient",
+            "name": "Primary Care Outpatient",
+            "description": "Represents a single day primary care visit to a health center.",
+            "retired": false,
+            "links": [
+                {
+                    "rel": "self",
+                    "uri": "http://197.243.95.96:8080/openmrs/ws/rest/v1/visittype/3515b588-b1df-4110-991b-0d603686d8e6",
+                    "resourceAlias": "visittype"
+                },
+                {
+                    "rel": "full",
+                    "uri": "http://197.243.95.96:8080/openmrs/ws/rest/v1/visittype/3515b588-b1df-4110-991b-0d603686d8e6?v=full",
+                    "resourceAlias": "visittype"
+                }
+            ],
+            "resourceVersion": "1.9"
+        },
+        {
+            "uuid": "db01f5e0-9ff8-4449-aa72-94bcec3c6846",
+            "display": "Clinic or Hospital Visit",
+            "name": "Clinic or Hospital Visit",
+            "description": "Patient visits the clinic/hospital (as opposed to a home visit, or telephone contact)",
+            "retired": false,
+            "links": [
+                {
+                    "rel": "self",
+                    "uri": "http://197.243.95.96:8080/openmrs/ws/rest/v1/visittype/db01f5e0-9ff8-4449-aa72-94bcec3c6846",
+                    "resourceAlias": "visittype"
+                },
+                {
+                    "rel": "full",
+                    "uri": "http://197.243.95.96:8080/openmrs/ws/rest/v1/visittype/db01f5e0-9ff8-4449-aa72-94bcec3c6846?v=full",
+                    "resourceAlias": "visittype"
+                }
+            ],
+            "resourceVersion": "1.9"
+        }
+    ]
+}

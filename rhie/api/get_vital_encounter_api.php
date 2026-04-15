@@ -1,4 +1,6 @@
 <?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 require_once  __DIR__ . '/../controllers/GetEncounterController.php';
 
 header('Content-Type: application/json');
@@ -21,5 +23,7 @@ $response = $controller->fetchVitalEncounterDetails($date, $client_id);
 
 echo json_encode([
 	"status" => "success",
+	"date" => $date,
+	"client_id" => $client_id,
 	"data" => $response
 ]);

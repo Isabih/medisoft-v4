@@ -1,4 +1,5 @@
 <?php
+// rhie/controllers/UploadVisitEncounterController.php
 
 class UploadVisitEncounterController
 {
@@ -15,9 +16,15 @@ class UploadVisitEncounterController
     $this->hie_password = $creds['password'];
   }
 
-  public function upload($clientId, $date)
+  public function upload($clientId, $date, $type)
   {
-    $visits = $this->model->getVisitEncounterData($clientId, $date);
+    if ($type === 'VISIT_ENCOUNTER') {
+      $visits = $this->model->getVisitEncounterData($clientId, $date);
+    } elseif ($type === 'CONSULTATION_ENCOUNTER') {
+      $visits = $this->model->getConsultationEncounterData($clientId, $date);
+    } else {
+      throw new Exception("Unsupported encounter type: " . $type);
+    }
 
     $results = [];
 
@@ -25,8 +32,8 @@ class UploadVisitEncounterController
     foreach ($visits as $visit) {
       $payload = $this->buildFHIRPayload($visit);
       $results[] = $this->sendToHIE($payload);
-      $this->model->markVisitUploaded($visit['visit_encount_id']);
-      if (!$visit['visit_encount_id']) continue;
+      $this->model->markVisitUploaded($visit['resource_encount_id']);
+      if (!$visit['resource_encount_id']) continue;
     }
 
     return $results;
@@ -36,7 +43,7 @@ class UploadVisitEncounterController
   {
     return [
       "resourceType" => "Encounter",
-      "id" => $visit['visit_encount_id'],
+      "id" => $visit['resource_encount_id'],
       "meta" => [
         "tag" => [
           [
@@ -56,7 +63,7 @@ class UploadVisitEncounterController
         [
           "coding" => [
             [
-              "display" => "VISIT_ENCOUNTER"
+              "display" => $visit['type_display']
             ]
           ]
         ]
@@ -135,6 +142,7 @@ class UploadVisitEncounterController
 
     return [
       "encounter_id" => $payload['id'],
+      "upid" => $payload['subject']['identifier']['value'],
       "http_code" => $httpCode,
       "response" => json_decode($response, true)
     ];

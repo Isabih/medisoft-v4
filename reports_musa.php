@@ -59,7 +59,7 @@
       margin-bottom: 0.5rem;
     }
 
-    .nav-link {
+    .nav-link-side {
       display: flex;
       align-items: center;
       padding: 0.75rem 1rem;
@@ -70,13 +70,13 @@
       border: 1px solid transparent;
     }
 
-    .nav-link:hover {
+    .nav-link-side:hover {
       background: rgba(255, 107, 107, 0.1);
       color: #FF6B6B;
       text-decoration: none;
     }
 
-    .nav-link.active {
+    .nav-link-side.active {
       background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
       color: white;
       box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
@@ -130,48 +130,57 @@
           <div class="sidebar-nav">
             <h5 class="mb-3" style="color: #2d3748;">Report Categories</h5>
             <nav class="nav flex-column">
-              <a class="nav-link active" href="#" data-target="nurse">
+              <a class="nav-link-side active" href="#" data-target="nurse">
                 <i class="fas fa-user-nurse nav-icon"></i>
                 Nurse Reports
               </a>
-              <a class="nav-link" href="#" data-target="clients_opd_service">
+              <a class="nav-link-side" href="#" data-target="clients_opd_service">
                 <i class="fas fa-users nav-icon"></i>
                 Clients' Services OPD
               </a>
-              <a class="nav-link" href="#" data-target="clients_service">
+              <a class="nav-link-side" href="#" data-target="clients_service">
                 <i class="fas fa-child nav-icon"></i>
                 Clients' Services PCIME
               </a>
-              <a class="nav-link" href="#" data-target="pcme_opd">
+              <a class="nav-link-side" href="#" data-target="pcme_opd">
                 <i class="fas fa-chart-line nav-icon"></i>
                 PCME & OPD Display
               </a>
+<<<<<<< HEAD
               <a class="nav-link" href="#" data-target="book">
               <i class="fas fa-solid fa-folder nav-icon"></i>
                 Other Book Reports
               </a>
               <a class="nav-link" href="#" data-target="hmis">
+=======
+              <a class="nav-link-side" href="#" data-target="hmis">
+>>>>>>> main
                 <i class="fas fa-hospital nav-icon"></i>
                 HMIS Report
               </a>
-              <a class="nav-link" href="#" data-target="hospital">
+              <a class="nav-link-side" href="#" data-target="hospital">
                 <i class="fas fa-bed nav-icon"></i>
                 Hospitalisation Report
               </a>
-              <a class="nav-link" href="#" data-target="diag">
+              <a class="nav-link-side" href="#" data-target="diag">
                 <i class="fas fa-stethoscope nav-icon"></i>
                 Diagnostics' Report
               </a>
+<<<<<<< HEAD
               <a class="nav-link" href="#" data-target="lab">
                 <i class="fas fa-solid fa-flask"></i>
                 <i class="fas fa-solid fa-vial nav-icon"></i>
+=======
+              <a class="nav-link-side" href="#" data-target="lab">
+                <i class="fas fa-microscope nav-icon"></i>
+>>>>>>> main
                 Lab Reports
               </a>
-              <a class="nav-link" href="#" data-target="ncds">
+              <a class="nav-link-side" href="#" data-target="ncds">
                 <i class="fas fa-heartbeat nav-icon"></i>
                 NCDs Reports
               </a>
-              <a class="nav-link" href="#" data-target="secondD">
+              <a class="nav-link-side" href="#" data-target="secondD">
                 <i class="fas fa-diagnoses nav-icon"></i>
                 Second Diagnostic
               </a>
@@ -190,7 +199,7 @@
 
   <script>
     document.addEventListener('DOMContentLoaded', function() {
-      const navLinks = document.querySelectorAll('.nav-link');
+      const navLinks = document.querySelectorAll('.nav-link-side');
       const contentFrame = document.getElementById('content-frame');
 
       const reportUrls = {

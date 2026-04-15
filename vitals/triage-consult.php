@@ -9,13 +9,13 @@ error_reporting(E_ALL);
 ini_set('display_errors', '1');
 session_start();
 $services = $_GET['service'];
-if ($services == 1) 
-    $consltation = "OPD"; 
+if ($services == 1)
+    $consltation = "OPD";
 elseif ($services == 2) {
     $consltation = "CPN";
 } elseif ($services == 3) {
     $consltation = "OPD";
-}elseif ($services == 4) {
+} elseif ($services == 4) {
     $consltation = "OPD";
 } else if ($services == 5) {
     $consltation = "OPD";
@@ -63,7 +63,7 @@ elseif ($services == 2) {
             style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
             <?php
             require __DIR__ . "/../php/reports-header.php";
-            createHeaderTriage('home', 'Patient Triage', '');
+            createHeaderDash('home', 'Patient Triage', '');
             ?>
             <div class="patient-header">
                 <h4 id="patientNameHeader" class="mb-0">
@@ -79,6 +79,7 @@ elseif ($services == 2) {
                         <i class="mx-2 fas fa-heartbeat me-2"></i>&nbsp;Vital Signs
                     </button>
                 </li>
+                
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" id="complaints-tab" data-bs-toggle="tab" data-bs-target="#complaints"
                         type="button" role="tab" aria-controls="complaints" aria-selected="false">
@@ -478,7 +479,7 @@ elseif ($services == 2) {
 
                 </div>
 
-
+</div>
             </div>
         </div>
 
@@ -486,7 +487,7 @@ elseif ($services == 2) {
         <div id="welcomeMessage" class="flex-grow-1"
             style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
             <?php
-            createHeaderTriage('home', 'Patient Triage', '');
+            createHeaderDash('home', 'Patient Triage', '');
             ?>
             <div class="welcome-message">
                 <i class="mx-2 fas fa-stethoscope"></i>

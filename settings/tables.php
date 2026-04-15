@@ -1,5 +1,3 @@
-
-
 <?php
 session_start();
 // if (!isset($_SESSION['user_id']) || $_SESSION['user_id'] == 1) {
@@ -27,6 +25,14 @@ $tables = [
   'upid_patients',
   'appointement',
   'users'
+];
+
+$rhie_status_tables = [
+  'clientts',
+  'encounter_main',
+  'orders',
+  'encounter_patients',
+  'vital_sign',
 ];
 ?>
 <!DOCTYPE html>
@@ -60,7 +66,7 @@ $tables = [
 <body>
   <?php include "sections/sidenav.html"; ?>
   <div class="container-fluid">
-    <div class="container">
+    <div class="bg-light rounded p-4 ml-4">
       <!-- header section -->
       <?php
       require "sections/reports-header.php";
@@ -69,34 +75,56 @@ $tables = [
       <!-- header section end -->
 
       <!-- form content -->
-      <div class="row">
+      <div class="row shadow rounded px-4">
 
-  <div class="container mt-5">
-    <div class="card border-primary shadow rounded">
-      <div class="card-header bg-primary text-white">
-        <h3>
-          Admin Table Reset Panel
-          <?php if($_GET['success']):;?>
-          <span class="bg-light text-success rounded p-1">Successfully reset <strong><?= $_GET['table'] ?></strong>.</span>
-          <?php endif; ?>
-        </h3>
-      </div>
-      <div class="card-body">
-        <div class="row">
-          <?php foreach ($tables as $table): ?>
-            <div class="col-md-3 mb-3">
-              <form method="post" action="resets/execute.php">
-                <input type="hidden" name="table" value="<?= htmlspecialchars($table) ?>">
-                <button type="submit" class="btn btn-danger w-100" onclick="return confirm('Delete all from <?= $table ?>?')">
-                  Reset <?= $table ?>
-                </button>
-              </form>
+        <div class="card border-primary shadow rounded">
+          <div class="card-header bg-primary text-white">
+            <h3>
+              Admin Table Reset Panel
+              <?php if ($_GET['success']):; ?>
+                <span class="bg-light text-success rounded p-1">Successfully reset <strong><?= $_GET['table'] ?></strong>.</span>
+              <?php endif; ?>
+            </h3>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <?php foreach ($tables as $table): ?>
+                <div class="col-md-3 mb-3">
+                  <form method="post" action="resets/execute.php">
+                    <input type="hidden" name="table" value="<?= htmlspecialchars($table) ?>">
+                    <button type="submit" class="btn btn-danger w-100" onclick="return confirm('Delete all from <?= $table ?>?')">
+                      Reset <?= $table ?>
+                    </button>
+                  </form>
+                </div>
+              <?php endforeach; ?>
             </div>
-          <?php endforeach; ?>
+          </div>
         </div>
-      </div>
-    </div>
-  </div>
+        <div class="card border-primary shadow rounded my-4">
+          <div class="card-header bg-primary text-white">
+            <h3>
+              Here is only to reset HIE Status
+              <?php if ($_GET['update']):; ?>
+                <span class="bg-light text-success rounded p-1">Successfully reset <strong><?= $_GET['rhie_status'] ?></strong>.</span>
+              <?php endif; ?>
+            </h3>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <?php foreach ($rhie_status_tables as $table): ?>
+                <div class="col-md-3 mb-3">
+                  <form method="post" action="resets/rhie_status.php">
+                    <input type="hidden" name="rhie_status" value="<?= htmlspecialchars($table) ?>">
+                    <button type="submit" class="btn btn-warning w-100" onclick="return confirm('Update rhie_status to 2 for all records in <?= $table ?>?')">
+                      Update <?= $table ?>
+                    </button>
+                  </form>
+                </div>
+              <?php endforeach; ?>
+            </div>
+          </div>
+        </div>
       </div>
 
     </div>

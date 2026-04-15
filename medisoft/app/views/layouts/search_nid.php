@@ -1,0 +1,50 @@
+<?php
+error_reporting(0);
+include __DIR__ . '/../../../link.php';
+
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['documentNumber'])) {
+  $documentNumber = $_GET['documentNumber'];
+
+  if (!preg_match("/^\d{16}$/", $documentNumber)) {
+    echo json_encode(["error" => "Invalid NID format"]);
+    exit;
+  }
+  // select fosiad from address 
+  $result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");
+  $fid = $result->fetch_assoc()['fosaid'];
+
+  $fosaid = formatNumber($fid);
+  $documentType = "NID";
+
+  $username = "MRS_MEDISOFT";
+  $password = "Medisoft@hie2025";
+  $hie_url = "https://devhie.moh.gov.rw:5000";
+
+  $url = $hie_url . '/api/v1/citizens/getCitizen';
+  $data = [
+    "documentType" => $documentType,
+    "documentNumber" => $documentNumber,
+    "fosaid" => $fosaid
+  ];
+  $data_string = json_encode($data);
+
+  $ch = curl_init($url);
+  curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+  curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+  curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
+  curl_setopt($ch, CURLOPT_POSTFIELDS, $data_string);
+  curl_setopt($ch, CURLOPT_HTTPHEADER, [
+    'Content-Type: application/json',
+    'Content-Length: ' . strlen($data_string)
+  ]);
+
+  $response = curl_exec($ch);
+  curl_close($ch);
+
+  echo $response;
+}
+
+function formatNumber($num)
+{
+  return str_pad((int)$num, 4, '0', STR_PAD_LEFT);
+}

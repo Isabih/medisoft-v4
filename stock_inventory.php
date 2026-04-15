@@ -8,7 +8,7 @@ $de    = (int)date('d', strtotime($datei));
 $lastde = date('t', strtotime($datei));
 
 // the day to execute the code or to insert
-if ($de == 3) {
+if ($de == 03) {
 
   $previous_date  = date("Y-m-d", strtotime('-1 month', strtotime($datei)));
   $previous_month = (int)date('m', strtotime($previous_date));
@@ -38,6 +38,7 @@ if ($de == 3) {
       $bchn  = $rw['batchno'];
       $exdt  = $rw['expdate'];
       $balan = (float)$rw['balance'];
+      $usr = $rw['user'];
 
       $q  = "SELECT * FROM stock WHERE prod_id=$prid AND date='$my_desire_date' AND from_to='Inventory' ORDER BY stock_id DESC";
       $qr2 = mysqli_query($link, $q);
@@ -48,11 +49,9 @@ if ($de == 3) {
       if (mysqli_num_rows($qr2) > 0) {
         // already inserted
       } else {
-        $iz = mysqli_query(
-          $link,
-          "INSERT INTO stock(prod_id,date,from_to,batchno,expdate,balance,user)
-           VALUES ($prid,'$my_desire_date','Inventory','$bchn','$exdt',$balan,$user)"
-        );
+        // echo $prid."---".$my_desire_date."---".'Inventory'."---".$bchn."---".$exdt."---".$balan."***".$usr."<br>";
+        $qry = "INSERT INTO stock(prod_id,date,from_to,batchno,expdate,balance,user) VALUES ($prid,'$my_desire_date','Inventory','$bchn','$exdt',$balan,$usr)";
+        $iz = mysqli_query($link, $qry);
         if (!$iz) {
           die('Could not Insert data1: ' . mysqli_error($link));
         }

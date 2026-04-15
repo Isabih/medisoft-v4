@@ -162,7 +162,7 @@ $period = $_GET['p'];
           echo '<td>' . ($rowfac2['sex'] == 1 ? 'M' : 'F') . '</td>';
           echo '<td>' . $rowfac2['beneficiary'] . '</td>';
           echo '<td>' . $rowfac2['adherent'] . '</td>';
-          echo '<td>' . $rowfac2['famille'] . '</td>';
+          echo '<td>' . $rowfac2['department_aff'] . '</td>';
 
           /* --- Totals init --- */
           $tcons = $tlab = $timg = $thosp = $tacts = 0;
@@ -180,8 +180,7 @@ $period = $_GET['p'];
               AND o.date = '$dat'
               AND o.insured = 1
               AND o.deleted = 0
-              AND i.insurance = 'RSSB'
-        ";
+              AND i.insurance = 'RSSB' ";
 
           $retvalfac = mysqli_query($link, $facture);
           if (!$retvalfac) {
