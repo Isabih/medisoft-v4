@@ -1,0 +1,136 @@
+<style>
+  .modern-sidenav {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    width: 260px;
+    background: linear-gradient(180deg, #0d6aa8 0%, #5fccdf 100%);
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+    overflow-y: auto;
+    z-index: 1000;
+    transition: all 0.3s ease;
+  }
+
+  .modern-sidenav::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .modern-sidenav::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 3px;
+  }
+
+  .sidenav-header {
+    padding: 1.5rem;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.1);
+  }
+
+  .sidenav-header img {
+    max-width: 170px;
+    height: auto;
+    filter: brightness(1.1);
+  }
+
+  .sidenav-menu {
+    padding: 1rem 0;
+  }
+
+  .menu-item {
+    margin: 0.25rem 0.75rem;
+  }
+
+  .menu-link {
+    display: flex;
+    align-items: center;
+    padding: 0.875rem 1rem;
+    color: rgba(255, 255, 255, 0.9);
+    text-decoration: none;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    font-size: 0.95rem;
+    background: transparent;
+    border: none;
+    width: 100%;
+  }
+
+  .menu-link:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+    transform: translateX(5px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .menu-link.active {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    color: white;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+  }
+
+  .menu-link i {
+    margin-right: 0.75rem;
+    font-size: 1.1rem;
+    width: 20px;
+    text-align: center;
+  }
+</style>
+
+<div class="modern-sidenav">
+  <div class="sidenav-header">
+    <img src="../img/logo.png" alt="Medisoft Logo" />
+  </div>
+  
+  <div class="sidenav-menu">
+    <div class="menu-item">
+      <a href="#" class="menu-link">
+        <i class="fa fa-dashboard"></i>
+        <span>Dashboard</span>
+      </a>
+    </div>
+    
+    <div class="menu-item">
+      <a href="factures.php" class="menu-link active">
+        <i class="fa fa-file-invoice"></i>
+        <span>Invoices</span>
+      </a>
+    </div>
+    
+    <div class="menu-item">
+      <a href="revenues.php" class="menu-link">
+        <i class="fa fa-chart-line"></i>
+        <span>Revenues</span>
+      </a>
+    </div>
+    
+    <div class="menu-item">
+      <a href="#" class="menu-link">
+        <i class="fa fa-money-bill-wave"></i>
+        <span>Income Details</span>
+      </a>
+    </div>
+    
+    <div class="menu-item">
+      <a href="#" class="menu-link">
+        <i class="fa fa-receipt"></i>
+        <span>Releve</span>
+      </a>
+    </div>
+    
+    <div class="menu-item">
+      <a href="#" class="menu-link">
+        <i class="fa fa-database"></i>
+        <span>Data Collection</span>
+      </a>
+    </div>
+    
+    <div class="menu-item">
+      <a href="#" class="menu-link">
+        <i class="fa fa-credit-card"></i>
+        <span>Debts</span>
+      </a>
+    </div>
+  </div>
+</div>
