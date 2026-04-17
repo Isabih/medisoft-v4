@@ -1,0 +1,152 @@
+<script type="text/javascript">
+  var pid = "none";
+  function showhide(id) {
+    var elements = document.getElementById(id).childNodes;
+    var menu = elements[3];
+    var arrow = elements[1].childNodes[4].childNodes[1];
+    if (menu.style.display == "block") {
+      menu.style.display = "none";
+      arrow.style.transform = "rotate(0deg)";
+      elements[1].style.color = "#111111";
+    } else {
+      menu.style.display = "block";
+      arrow.style.transform = "rotate(270deg)";
+      elements[1].style.color = "#09f";
+    }
+    if (pid == id) pid = "none";
+    if (pid != "none") {
+      elements = document.getElementById(pid).childNodes;
+      menu = document.getElementById(pid).childNodes[3];
+      arrow = elements[1].childNodes[4].childNodes[1];
+      if (menu.style.display == "block") {
+        menu.style.display = "none";
+        arrow.style.transform = "rotate(0deg)";
+        elements[1].style.color = "#111111";
+      }
+    }
+    pid = id;
+  }
+
+  function showOptions() {
+    var flag = document.getElementById("options");
+    if (flag.style.display == "block") {
+      flag.style.display = "none";
+      document.getElementById("mark").style.display = "none";
+    } else {
+      flag.style.display = "block";
+      document.getElementById("mark").style.display = "block";
+    }
+  }
+</script>
+<div class="sidenav">
+  <div class="card">
+    <div class="card-body">
+      <div class="logo">
+        <img src="../../img/logo.png" class="profile" width="170" height="70" />
+        <h1 class="logo-caption">
+          <!-- <span class="tweak">M</span>edi<span class="tweak">S</span>oft -->
+        </h1>
+      </div>
+      <!-- logo class -->
+      <!-- dashboard start -->
+      <div class="main-menu-item">
+        <a href="../laboratory.php"
+          class=" btn btn-secondary btn-sm px-4 w-100 text-light">
+          <i class="fa fa-dashboard"></i><span>Results</span>
+        </a>
+      </div>
+      <!-- dashboard end -->
+       
+      <!-- CONSUMMATION strat -->
+      <div id="third" class="main-menu-item" onclick="showhide(this.id);">
+        <a href="../reporting/manage_consommables.php"
+          class=" btn btn-info btn-sm px-4 w-100">
+          <!-- <i class="fa fa-shopping-bag"></i> -->
+          <span>CONSUMMATION</span>
+        </a>
+      </div>
+      <!-- CONSUMMATION end -->
+
+      <!-- REQUISITION START-->
+      <div id="third" class="main-menu-item" onclick="showhide(this.id);">
+        <a href="../reporting/manage_req.php"
+          class=" btn btn-info btn-sm px-4 w-100">
+          <!-- <i class="fa fa-shopping-bag"></i> -->
+          <span>REQUISITION</span>
+        </a>
+      </div>
+      <!-- REQUISITION end -->
+      <!-- REQUISITION CONSOMMATION START-->
+      <div id="third" class="main-menu-item" onclick="showhide(this.id);">
+        <a href="../reporting/manage_req_cons.php"
+          class=" btn btn-info btn-sm px-4 w-100">
+          <!-- <i class="fa fa-shopping-bag"></i> -->
+          <span>REQUISITION-CONS</span>
+        </a>
+      </div>
+      <!-- REQUISITION CONSOMMATION end -->
+      <!-- PENDING CONSUMATION -->
+      <!-- <div id="second" class="main-menu-item" onclick="showhide(this.id);"> -->
+        <!-- <a href="../reporting/manage_processed.php" -->
+        <!-- <a href="../reporting/manage_lab_exam.php" class=" btn btn-info btn-sm px-4 w-100"> -->
+          <!-- <i class="fa fa-handshake"></i> -->
+          <!-- <span> PENDING CONSUMATION</span> -->
+        <!-- </a> -->
+      <!-- </div> -->
+      <!-- PENDING CONSUMATION -->
+
+      <!-- INVENTORY strat -->
+      <div id="first" class="main-menu-item" onclick="showhide(this.id);">
+        <!-- <a href="../reporting/manage_lab_test.php" -->
+        <a href="../reporting/manage_inventory.php"
+          class=" btn btn-info btn-sm px-4 w-100">
+          <!-- <i class="fa fa-pills"></i> -->
+          <span>INVENTORY</span>
+        </a>
+      </div>
+      <!-- INVENTORY end -->
+       <!-- INVENTORY strat -->
+       <div id="first" class="main-menu-item" onclick="showhide(this.id);">
+        <!-- <a href="../reporting/manage_lab_test.php" -->
+        <a href="../reporting/manage_inventory_cons.php"
+          class=" btn btn-info btn-sm px-4 w-100">
+          <!-- <i class="fa fa-pills"></i> -->
+          <span>INVENTORY-CONS</span>
+        </a>
+      </div>
+      <!-- INVENTORY end -->
+      <!-- DAILY starts here -->
+      <div id="first" class="main-menu-item" onclick="showhide(this.id);">
+        <!-- <a href="../reporting/manage_lab_test.php" -->
+        <a href="../reporting/manage_daily.php"
+          class=" btn btn-info btn-sm px-4 w-100">
+          <!-- <i class="fa fa-pills"></i> -->
+          <span>DAILY</span>
+        </a>
+      </div>
+      <!-- DAILY ends here -->
+
+      <!-- LOSSES strat -->
+      <div id="first" class="main-menu-item" onclick="showhide(this.id);">
+        <a href="../reporting/manage_test_report.php"
+          class=" btn btn-info btn-sm px-4 w-100">
+          <span>LOSSES</span>
+        </a>
+      </div>
+      <!-- LOSSES end -->
+
+      <!-- PARAMETERS strat -->
+      <div id="first" class="main-menu-item" onclick="showhide(this.id);">
+        <a href="../reporting/settings.php"
+          class=" btn btn-info btn-sm px-4 w-100">
+          <span>PARAMETERS</span>
+        </a>
+      </div>
+      <!-- PARAMETERS end -->
+
+    </div>
+    <!-- card-body class -->
+  </div>
+  <!-- card  -->
+</div>
+
