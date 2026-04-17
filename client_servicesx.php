@@ -5,139 +5,211 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Client Services</title>
 
-<!-- Bootstrap CSS -->
 <link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
-
-<!-- DataTables CSS -->
 <link href="bootstrap/css/jquery.dataTables.min.css" rel="stylesheet">
 
 <style>
 body {
-    padding: 20px;
+    padding: 15px;
     background-color: #f4f6f9;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
-/* Modern button */
+/* FULL WIDTH CONTAINER */
+.container-fluid.page-wrap {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* CARD WIDER */
+.report-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    width: 100%;
+    max-width: 100%;
+    margin: 10px auto;
+    overflow: hidden;
+}
+
+/* HEADER */
+.report-header {
+    padding: 14px;
+    border-bottom: 1px solid #dbe3ea;
+    background: #f8fafc;
+}
+
+.report-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* FORM AREA */
+.toolbar {
+    padding: 18px;
+}
+
+.label-text {
+    font-size: .85rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #333;
+}
+
+/* BUTTON */
 .button {
     border: none;
     border-radius: 5px;
     background-color: #096;
     color: #fff;
-    font-size: 16px;
-    padding: 8px 18px;
+    font-size: 15px;
+    padding: 8px 14px;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: 0.3s;
 }
 .button:hover {
     background-color: #0b8;
 }
 
-/* Inputs and selects */
+/* INPUTS */
 input, select {
-    border: 1px solid #069;
-    height: 35px;
+    border: 1px solid #7aa7c7;
+    height: 38px;
     padding: 5px 10px;
-    font-size: 16px;
-    border-radius: 4px;
+    font-size: 14px;
+    border-radius: 5px;
+    width: 100%;
 }
 
-/* Modern table */
+/* TABLE */
 #serviceTable {
     width: 100% !important;
     border-collapse: collapse;
-}
-#serviceTable thead th {
-    background: linear-gradient(90deg, #6fb1fc, #aad5ff);
-    color: #000;
-    text-align: center;
-    font-weight: bold;
-}
-#serviceTable tbody tr:nth-child(even) {
-    background-color: #e6f9e6;
-}
-#serviceTable tbody tr:nth-child(odd) {
-    background-color: #ffffff;
-}
-#serviceTable tbody tr:hover {
-    background-color: #ffe599;
-}
-#serviceTable td, #serviceTable th {
-    padding: 8px;
-    vertical-align: middle;
-    font-size: 14px;
+    font-size: 13px;
 }
 
-/* Record badge */
-.badge-record {
-    background-color: #28a745;
-    color: #fff;
-    font-size: 12px;
-    padding: 4px 6px;
-    border-radius: 4px;
-    text-decoration: none;
+/* HEADER - NEUTRAL BLUE (NO STRONG COLOR) */
+#serviceTable thead th {
+    background: #e9f2fb;       /* soft neutral blue */
+    color: #1f2d3d;
+    font-weight: 700;
+    text-align: center;
+
+    border-top: 2px solid #4a6fa5;
+    border-bottom: 2px solid #4a6fa5;
+    border-left: 1px solid #b8c7d9;
+    border-right: 1px solid #b8c7d9;
+}
+
+/* BODY BORDERS (STRONG THIN LINES) */
+#serviceTable td {
+    border: 1px solid #c7d3df;
+    padding: 6px;
+    vertical-align: middle;
+}
+
+/* ROW STRIPES */
+#serviceTable tbody tr:nth-child(even) {
+    background: #f7fbff;
+}
+
+#serviceTable tbody tr:hover {
+    background: #fff7cc;
+}
+
+/* RESPONSIVE */
+.table-responsive {
+    padding: 10px;
+}
+.button {
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 </style>
 </head>
 
 <body>
 
-<h3>Client Services Report</h3>
+<div class="container-fluid page-wrap">
 
-<!-- Filter Form -->
-<form id="filterForm" class="mb-3" action="client_servicesx.php" method="GET" target="_blank">
-    <div class="row g-2 align-items-center">
+<div class="report-card">
 
-      service
-        <div class="col-auto">
-            <select class="form-control" name="service" required>
-                <option value="">Select Service...</option>
-                <option value="1">OPD ADULTS</option>
-                <option value="2">CPN</option>
-                <option value="3">OPTHALMOLOGY</option>
-                <option value="4">PF</option>
-                <option value="5">MATERNITY</option>
-                <option value="6">ARV</option>
-                <option value="8">SURGERY</option>
-                <option value="9">DENTISTRY</option>
-                <option value="10">NCDs</option>
-                <option value="11">MENTAL HEALTH</option>
-                <option value="12">BABYL</option>
-                <option value="13">EMERGENCY</option>
-                <option value="14">ECHOGRAPHY</option>
-                <option value="15">PHYSIOTHERAPY</option>
-            </select>
-        </div>
-
-        <div class="col-auto">
-          From
-            <input type="date" name="p1" value="<?= date('Y-m-d') ?>" required>
-        </div>
-
-        <div class="col-auto">
-          TO
-            <input type="date" name="p2" value="<?= date('Y-m-d') ?>" required>
-        </div>
-
-        <div class="col-auto">
-            <button type="submit" class="button">OK</button>
-        </div>
-
-        <div class="col-auto">
-            <button type="button" class="button" id="exportExcel" style="background-color:#28a745;">
-                Export Excel
-            </button>
-        </div>
-
+    <div class="report-header">
+        <h3 class="report-title">Client Services Report</h3>
     </div>
-</form>
 
-<!-- Data Table -->
-<div class="table-responsive">
-<table id="serviceTable" class="table table-striped table-bordered display">
-    <thead>
-        <tr>
-            <th>No</th>
+    <!-- FILTER FORM -->
+    <form id="filterForm" action="client_servicesx.php" method="GET" target="_blank">
+        <div class="toolbar">
+           <div class="row g-3 align-items-end">
+
+    <!-- Service -->
+    <div class="col-lg-3 col-md-6">
+        <label class="label-text">Services</label>
+        <select name="service" required>
+             <option value="">Select Service...</option>
+            <option value="1">OPD ADULTS</option>
+            <!-- <option  value="7">OPD KIDS</option> -->
+            <option value="2">CPN</option>
+            <option value="3">OPTHALMOLOGY</option>
+            <option value="4">PF</option>
+            <option value="5">MATERNITY</option>
+            <option value="6">ARV</option>
+            <option value="8">SURGERY</option>
+            <option value="9">DENTISTRY</option>
+            <option value="10">NCDs</option>
+            <option value="11">MENTAL HEALTH</option>
+            <option value="12">BABYL</option>
+            <option value="13">EMERGENCY</option>
+            <option value="14">ECHOGRAPHY</option>
+            <option value="15">PHYSIOTHERAPY</option>
+        </select>
+    </div>
+
+    <!-- Date From -->
+    <div class="col-lg-2 col-md-6">
+        <label class="label-text">Date From</label>
+        <input type="date" name="p1" value="<?= date('Y-m-d') ?>" required>
+    </div>
+
+    <!-- Date To -->
+    <div class="col-lg-2 col-md-6">
+        <label class="label-text">Date To</label>
+        <input type="date" name="p2" value="<?= date('Y-m-d') ?>" required>
+    </div>
+
+<!-- Buttons (OK + Excel) -->
+<div class="col-lg-5 col-md-12 d-flex align-items-end" style="gap:20px;">
+
+    <button type="submit"
+            class="button flex-fill">
+        OK
+    </button>
+
+    <button type="button"
+            class="button flex-fill"
+            id="exportExcel"
+            style="background-color:#28a745; white-space:nowrap;">
+        Export Excel
+    </button>
+
+</div>
+</div>
+
+            </div>
+        </div>
+    </form>
+
+    <!-- TABLE -->
+    <div class="table-responsive">
+        <table id="serviceTable" class="table table-bordered">
+            <thead>
+                <tr>
+                     <th>No</th>
           <th>&nbsp;CLIENT ID</th>
           <th>&nbsp;BENEFICIARY</th>
           <th>&nbsp;DISTRICT</th>
@@ -162,11 +234,16 @@ input, select {
           <th>&nbsp;New/Old Case</th>
           <th>&nbsp;CONSULTANT</th>
           <th>&nbsp;RECORDS</th>
-        </tr>
-    </thead>
-    <tbody></tbody>
-</table>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
 </div>
+</div>
+
+
 
 <script>
 const API_URL = 'http://localhost/hie/medisoft/app/api/reports/client_servicesx_api.php';
