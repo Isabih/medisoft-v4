@@ -221,9 +221,15 @@ document.addEventListener("DOMContentLoaded", function () {
       if (chefOption) {
         chefHouseholdName.value =
           `${chefOption.dataset.lastName || ""} ${chefOption.dataset.firstName || ""}`.trim();
+        insuranceNumber.value = chefOption.dataset.insuranceNumber || "";
       } else {
         chefHouseholdName.value = "";
+        insuranceNumber.value = "";
       }
+    }
+
+    if (insurance.value === "rssb") {
+      insuranceNumber.value = selected.dataset.insuranceNumber || "";
     }
 
     if (document.getElementById("sex")) {
@@ -286,7 +292,9 @@ document.addEventListener("DOMContentLoaded", function () {
         resultsDiv.innerHTML = "";
         return;
       }
-
+      // if (insurance.value === "musa") {
+      //   insuranceNumber.value = identifierInput.value;
+      // }
       fetch(
         base_url +
           `app/api/patients/patient_search_api.php?insurance=${insuranceSelect}&keyword=${keyword}`,
@@ -458,7 +466,7 @@ document.addEventListener("DOMContentLoaded", function () {
       .then((json) => {
         /* =========================
         HOUSEHOLD / AFFILIATE NOT FOUND
-      ========================== */
+        ========================== */
         if (json.status === "error" && json.http === 404) {
           statusBox.className = "alert alert-warning";
           statusBox.innerHTML = `
@@ -470,7 +478,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         /* =========================
           GENERAL ERROR
-      ========================== */
+        ========================== */
         if (json.status !== "success") {
           statusBox.className = "alert alert-danger";
           statusBox.textContent = json.message || "Eligibility check failed";
@@ -479,7 +487,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         /* =========================
           NOT ELIGIBLE
-      ========================== */
+        ========================== */
         if (!json.data.is_eligible) {
           statusBox.className = "alert alert-danger";
           statusBox.textContent = "Patient is not eligible";
@@ -488,7 +496,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         /* =========================
           MUSA (CBHI) — MULTIPLE MEMBERS
-      ========================== */
+        ========================== */
         if (schemeInput.value === "cbhi") {
           populateCbhiMembers(json.data.details.members);
           statusBox.className = "alert alert-success";
@@ -497,7 +505,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         /* =========================
           RSSB (RAMA) — SINGLE PERSON
-      ========================== */
+        ========================== */
         if (schemeInput.value === "rama") {
           populateRssbMember(json.data.details);
           statusBox.className = "alert alert-success";
@@ -511,8 +519,8 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   /* =========================
-      CBHI MEMBERS
-    ========================== */
+    CBHI MEMBERS
+  ========================== */
   function populateCbhiMembers(members) {
     membersSelect.innerHTML = '<option value="">-- Select Member --</option>';
 
@@ -528,6 +536,9 @@ document.addEventListener("DOMContentLoaded", function () {
       opt.dataset.dob = m.dateOfBirth || "";
       opt.dataset.document = m.documentNumber || "";
       opt.dataset.type = m.type || "";
+      if (m.type === "HEAD") {
+        opt.dataset.insuranceNumber = m.documentNumber || "";
+      }
 
       membersSelect.appendChild(opt);
     });
@@ -552,6 +563,7 @@ document.addEventListener("DOMContentLoaded", function () {
     opt.dataset.gender = d.gender || "";
     opt.dataset.dob = d.dateOfBirth || "";
     opt.dataset.document = d.nationalId || "";
+    opt.dataset.insuranceNumber = d.mainAffiliateId || "";
 
     membersSelect.appendChild(opt);
     membersWrapper.classList.remove("d-none");
@@ -727,8 +739,10 @@ document.addEventListener("DOMContentLoaded", function () {
         setSelectByText("marital", d.maritalStatus);
 
         /* ---------- INSURANCE NUMBER ---------- */
-        document.getElementById("insuranceNumber").value =
-          identifierValue || "";
+        // if (insurance.value !== "musa") {
+        //   document.getElementById("insuranceNumber").value =
+        //     identifierValue || "";
+        // }
 
         statusBox.className = "alert alert-success";
         statusBox.textContent = "Citizen data loaded successfully";
@@ -895,6 +909,8 @@ document.addEventListener("DOMContentLoaded", function () {
       village: document.getElementById("village")?.value || null,
       station: document.getElementById("station")?.value || null,
       zone: document.getElementById("zone")?.value || null,
+      serie: document.getElementById("serie")?.value || null,
+      adherent: document.getElementById("adherent")?.value || null,
     };
 
     fetch(base_url + "app/controllers/PatientController.php", {

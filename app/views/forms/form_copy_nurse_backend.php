@@ -24,8 +24,12 @@ $data = json_decode($response, true);
 if (!$data || $data['status'] !== 'success') {
 	echo "<script>alert('You didn't give him any order or diagnostic.');</script>";
 }
-
-$order = $data['order'];
+// if no order found 
+if (!$data['order']) {
+	echo "<script>alert('You didn't give him any order or diagnostic.');</script>";
+}else{
+	$order = $data['order'];
+}
 $patient = $data['patient'];
 
 /* ----------------------------
@@ -98,15 +102,28 @@ $beneficiarySignature = $data['beneficiarySignature'] ?? [];
 $nurseNames = $data['nurseNames'] ?? [];
 $nurseSignatureImage = $data['nurseSignatureImage'] ?? null;
 
-$balance = 0;
+// Calculate the exact total of the displayed sections (excluding TM)
 $tot_frw = 0;
+$sectionsToSum = ['consultation', 'laboratory', 'hospitalisation', 'consumables', 'medicines', 'ambulance', 'other'];
+foreach ($sectionsToSum as $sec) {
+	if (!empty($billingDetails[$sec])) {
+		foreach ($billingDetails[$sec] as $item) {
+			$tot_frw += $item['total'];
+		}
+	}
+}
+
 $tm_frw = 0;
+if (!empty($billingDetails['tm'])) {
+    foreach ($billingDetails['tm'] as $tmItem) {
+        $tm_frw += $tmItem['total'];
+    }
+}
+
+$balance = 0;
 if ($patient['categorie'] != 1) {
-	$tot_frw = $billingDetails['totals']['gross_total'];
-	$tm_frw = $billingDetails['tm'][0]['total'];
 	$balance = $tot_frw - $tm_frw;
 } else {
-	$tot_frw = $billingDetails['totals']['gross_total'];
 	$tm_frw = 0;
-	$balance = $billingDetails['totals']['gross_total'];
+	$balance = $tot_frw;
 }

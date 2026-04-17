@@ -321,24 +321,32 @@ include __DIR__ . '/php/fun-opd.php';
 							?>
 
 							<!-- Internal Orientation Modal -->
-							<div class="modal fade" id="internalOrientationModal" tabindex="-1" aria-labelledby="internalOrientationModalLabel" aria-hidden="true">
+							<div class="modal fade" id="internalOrientationModal" tabindex="-1"
+								aria-labelledby="internalOrientationModalLabel" aria-hidden="true">
 								<div class="modal-dialog">
 									<div class="modal-content">
 										<div class="modal-header">
-											<h5 class="modal-title" id="internalOrientationModalLabel">Internal Orientation - Transfer Patient</h5>
-											<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+											<h5 class="modal-title" id="internalOrientationModalLabel">Internal
+												Orientation - Transfer Patient</h5>
+											<button type="button" class="btn-close" data-bs-dismiss="modal"
+												aria-label="Close"></button>
 										</div>
 										<div class="modal-body">
 											<form id="transferReasonForm">
 												<div class="mb-3">
-													<label for="transferReason" class="form-label">Transfer Reason</label>
-													<textarea class="form-control" id="transferReason" name="reason" rows="4" placeholder="Enter reason for internal orientation..." required></textarea>
+													<label for="transferReason" class="form-label">Transfer
+														Reason</label>
+													<textarea class="form-control" id="transferReason" name="reason"
+														rows="4" placeholder="Enter reason for internal orientation..."
+														required></textarea>
 												</div>
 											</form>
 										</div>
 										<div class="modal-footer">
-											<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-											<button type="button" class="btn btn-primary" onclick="submitTransferReason()">Submit Transfer</button>
+											<button type="button" class="btn btn-secondary"
+												data-bs-dismiss="modal">Cancel</button>
+											<button type="button" class="btn btn-primary"
+												onclick="submitTransferReason()">Submit Transfer</button>
 										</div>
 									</div>
 								</div>
@@ -357,8 +365,10 @@ include __DIR__ . '/php/fun-opd.php';
 										?>
 									</div>
 									<div class="col-md-9 d-flex justify-content-end flex-wrap">
-										<button id="digitalVitalBtn" class="btn btn-outline-secondary position-relative m-2" data-bs-toggle="modal"
-											data-bs-target="#digitalVitalModal" style="display:none;"> Digital Vital Sign </button>
+										<button id="digitalVitalBtn"
+											class="btn btn-outline-secondary position-relative m-2"
+											data-bs-toggle="modal" data-bs-target="#digitalVitalModal"
+											style="display:none;"> Digital Vital Sign </button>
 
 										<button class="btn btn-primary position-relative m-2"
 											onclick="openPopup()">Patient History
@@ -374,7 +384,8 @@ include __DIR__ . '/php/fun-opd.php';
 										<button class="btn btn-info position-relative m-2" data-bs-toggle="modal"
 											data-bs-target="#drsNoteModal">Dr's Note</button>
 										<button class="btn btn-info position-relative m-2">Edit</button>
-										<button class="btn btn-warning position-relative m-2" onclick="openInternalOrientation()">Internal Orientation</button>
+										<button class="btn btn-warning position-relative m-2"
+											onclick="openInternalOrientation()">Internal Orientation</button>
 
 										<form action="../app/views/complete_token.php" method="post"
 											onsubmit="turnGreen(this)">
@@ -1473,9 +1484,7 @@ include __DIR__ . '/php/fun-opd.php';
 										</div>
 
 										<div class="modal-body p-0" style="height:75vh;">
-											<iframe
-												id="digitalVitalFrame"
-												src=""
+											<iframe id="digitalVitalFrame" src=""
 												style="width:100%; height:100%; border:0;"></iframe>
 										</div>
 
@@ -1491,14 +1500,17 @@ include __DIR__ . '/php/fun-opd.php';
 								const iframe = document.getElementById('digitalVitalFrame');
 
 								if (clientId && date) {
-									fetch(base_url + `../app/api/zakhealth/check_pending_vitals.php?client_id=${clientId}&date=${date}`)
+									fetch(base_url +
+											`../app/api/zakhealth/check_pending_vitals.php?client_id=${clientId}&date=${date}`
+										)
 										.then(res => res.json())
 										.then(res => {
 											if (res.has_pending) {
 												btn.style.display = 'inline-block';
 												btn.classList.add('blink-warning');
 
-												iframe.src = base_url + `../vitals/zakhealth.php?patient_id=${clientId}&date=${date}`;
+												iframe.src = base_url +
+													`../vitals/zakhealth.php?patient_id=${clientId}&date=${date}`;
 											}
 										});
 								}

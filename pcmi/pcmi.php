@@ -110,7 +110,8 @@ $use_id = getNurseByDiagnosticID($client_id);
                             <?php include 'zone.php';
                             if (!empty($client)) {
                                 include __DIR__ . '/./plaintes.php';
-                            } else echo "";
+                            } else
+                                echo "";
                             ?>
                             <div class="col-md-1 py-2 pl-4">
                                 NC:
@@ -130,17 +131,17 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                 "&client=" + client +
                                                 "&service=" + service +
                                                 "&type=radio",
-                                            success: function(response) {
+                                            success: function (response) {
                                                 console.log("NAC selection updated: " + response.message);
                                             },
-                                            error: function(jXHR, textStatus, errorThrown) {
+                                            error: function (jXHR, textStatus, errorThrown) {
                                                 alert("Error updating NAC selection: " + errorThrown);
                                             }
                                         });
                                     }
 
                                     // On page load, retrieve the existing NAC selection and pre-check the radio button.
-                                    $(document).ready(function() {
+                                    $(document).ready(function () {
                                         $.ajax({
                                             url: base_url + "APIs/opd/updateNACSelection.php",
                                             type: "GET",
@@ -148,14 +149,14 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                 "&date=" + "<?= $date_opd ?>" +
                                                 "&client=" + "<?= $code ?>" +
                                                 "&service=" + "<?= $service ?>",
-                                            success: function(response) {
+                                            success: function (response) {
                                                 if (response.status === 'success' && response
                                                     .selected !== null) {
                                                     $("input[name='nac_selection'][id='pcm" + response
                                                         .selected + "']").prop("checked", true);
                                                 }
                                             },
-                                            error: function(jXHR, textStatus, errorThrown) {
+                                            error: function (jXHR, textStatus, errorThrown) {
                                                 console.log("Error retrieving NAC selection: " +
                                                     errorThrown);
                                             }
@@ -176,7 +177,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                             client: clientId,
                                             service: serviceId,
                                             date: date
-                                        }, function(response) {
+                                        }, function (response) {
                                             console.log("CHW transfer updated:", response);
                                         });
                                     }
@@ -187,7 +188,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                             client: clientId,
                                             service: serviceId,
                                             date: date
-                                        }, function(response) {
+                                        }, function (response) {
                                             if (response.status === 'success') {
                                                 document.getElementById('chwCheckbox').checked = response
                                                     .chwTransfer;
@@ -195,7 +196,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                         });
                                     }
 
-                                    $(document).ready(function() {
+                                    $(document).ready(function () {
                                         fetchChwTransfer();
                                     });
                                 </script>
@@ -217,24 +218,29 @@ $use_id = getNurseByDiagnosticID($client_id);
                 ?>
 
                 <!-- Internal Orientation Modal -->
-                <div class="modal fade" id="internalOrientationModal" tabindex="-1" aria-labelledby="internalOrientationModalLabel" aria-hidden="true">
+                <div class="modal fade" id="internalOrientationModal" tabindex="-1"
+                    aria-labelledby="internalOrientationModalLabel" aria-hidden="true">
                     <div class="modal-dialog">
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h5 class="modal-title" id="internalOrientationModalLabel">Internal Orientation - Transfer Patient</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                <h5 class="modal-title" id="internalOrientationModalLabel">Internal Orientation -
+                                    Transfer Patient</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
                             </div>
                             <div class="modal-body">
                                 <form id="transferReasonForm">
                                     <div class="mb-3">
                                         <label for="transferReason" class="form-label">Transfer Reason</label>
-                                        <textarea class="form-control" id="transferReason" name="reason" rows="4" placeholder="Enter reason for internal orientation..." required></textarea>
+                                        <textarea class="form-control" id="transferReason" name="reason" rows="4"
+                                            placeholder="Enter reason for internal orientation..." required></textarea>
                                     </div>
                                 </form>
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                <button type="button" class="btn btn-primary" onclick="submitTransferReason()">Submit Transfer</button>
+                                <button type="button" class="btn btn-primary" onclick="submitTransferReason()">Submit
+                                    Transfer</button>
                             </div>
                         </div>
                     </div>
@@ -255,7 +261,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                         <div class="col-md-9 d-flex justify-content-end flex-wrap">
                             <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History
                                 (RHIE)</button>
-                            <a href="../app/views/forms/form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
+                            <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
                                 class="btn btn-secondary position-relative m-2">
                                 Fiche MUSA
                             </a>
@@ -266,7 +272,8 @@ $use_id = getNurseByDiagnosticID($client_id);
                             <button class="btn btn-info position-relative m-2" data-bs-toggle="modal"
                                 data-bs-target="#drsNoteModal">Dr's Note</button>
                             <button class="btn btn-info position-relative m-2">Edit</button>
-                            <button class="btn btn-warning position-relative m-2" onclick="openInternalOrientation()">Internal Orientation</button>
+                            <button class="btn btn-warning position-relative m-2"
+                                onclick="openInternalOrientation()">Internal Orientation</button>
 
                             <form action="../app/views/complete_token.php" method="post" onsubmit="turnGreen(this)">
                                 <input type="hidden" name="client_id" value="<?= $code ?>">
@@ -280,7 +287,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                             </form>
 
                             <script>
-                                document.addEventListener("DOMContentLoaded", function() {
+                                document.addEventListener("DOMContentLoaded", function () {
                                     const btnId = "completeBtn_<?= $code ?>_<?= $date ?>_<?= $service ?>";
                                     const button = document.getElementById(btnId);
                                     const urlParams = new URLSearchParams(window.location.search);
@@ -357,13 +364,71 @@ $use_id = getNurseByDiagnosticID($client_id);
                                 Resultat Ex Parasitologique (TDR ou GE)
                             </button>
                             <div class="nav-link mb-1">
-                                <label for="GroupName">Résultats outcome[<br>A
-                                    <?= check_box($link, 404, '', $code, $date, $service); ?>, H
-                                    <?= check_box($link, 405, '', $code, $date, $service); ?>, R
-                                    <?= check_box($link, 406, '', $code, $date, $service); ?>, C
-                                    <?= check_box($link, 407, '', $code, $date, $service); ?>, D
-                                    <?= check_box($link, 408, '', $code, $date, $service); ?>]
+                                <label>
+                                    Résultats outcome[<br>
+
+                                    A <input type="checkbox" id="outcome_404"
+                                        onchange="updateOutcome(404, this.checked ? 1 : 0)">
+
+                                    H <input type="checkbox" id="outcome_405"
+                                        onchange="updateOutcome(405, this.checked ? 1 : 0)">
+
+                                    R <input type="checkbox" id="outcome_406"
+                                        onchange="updateOutcome(406, this.checked ? 1 : 0)">
+
+                                    C <input type="checkbox" id="outcome_407"
+                                        onchange="updateOutcome(407, this.checked ? 1 : 0)">
+
+                                    D <input type="checkbox" id="outcome_408"
+                                        onchange="updateOutcome(408, this.checked ? 1 : 0)"> ]
                                 </label>
+                                <script>
+                                    function updateOutcome(pcmid, value) {
+                                        $.get(base_url + "../APIs/pcm/updateOutcome.php", {
+                                            pcmid: pcmid,
+                                            value: value,
+                                            comment: '',
+                                            client: clientId,
+                                            service: serviceId,
+                                            date: date
+                                        }, function (res) {
+                                            console.log("Outcome update:", res);
+                                        }).fail(function (xhr) {
+                                            console.error("ERROR:", xhr.responseText);
+                                        });
+                                    }
+                                    function fetchOutcome() {
+                                        $.get(base_url + "../APIs/pcm/updateOutcome.php", {
+                                            action: 'get',
+                                            client: clientId,
+                                            service: serviceId,
+                                            date: date
+                                        },
+                                            function (res) {
+
+                                                // console.log("FETCH:", res); 
+
+                                                if (res.status === "success") {
+                                                    const data = res.data;
+
+                                                    for (let pcmid in data) {
+                                                        const value = data[pcmid]; 
+
+                                                        const checkbox = document.getElementById("outcome_" + pcmid);
+
+                                                        if (checkbox) {
+                                                            checkbox.checked = (value == 1);
+                                                        }
+                                                    }
+                                                }
+                                            });
+                                    }
+
+                                    $(document).ready(function () {
+                                        fetchOutcome();
+                                    });
+
+                                </script>
                             </div>
                             <a href="../new.php?client_id=<?= $code ?>" target="_blank" class="btn btn-success mb-1">
                                 Historique
@@ -444,38 +509,38 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                 function updateSignesGeneraux(el) {
                                                     const pcmid = parseInt(el.value);
                                                     const isChecked = el.checked ?? el.type === 'radio';
-                                                    $.get(base_url + `APIs/pcm/updateSignesGeneraux.php`, {
+                                                    $.get(base_url + `../APIs/pcm/updateSignesGeneraux.php`, {
                                                         pcmid: pcmid,
                                                         value: isChecked ? 1 : 0,
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(response) {
+                                                    }, function (response) {
                                                         console.log("Signes updated:", response);
                                                     });
                                                 }
 
                                                 function uncheckSignesGeneraux(pcmid) {
-                                                    $.get(base_url + `APIs/pcm/updateSignesGeneraux.php`, {
+                                                    $.get(base_url + `../APIs/pcm/updateSignesGeneraux.php`, {
                                                         pcmid: pcmid,
                                                         value: 0,
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(response) {
+                                                    }, function (response) {
                                                         console.log("Signes unchecked:", response);
                                                     });
                                                 }
 
                                                 function fetchSignesGeneraux() {
-                                                    $.get(base_url + `APIs/pcm/updateSignesGeneraux.php`, {
+                                                    $.get(base_url + `../APIs/pcm/updateSignesGeneraux.php`, {
                                                         action: 'get',
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(response) {
+                                                    }, function (response) {
                                                         if (response.status === 'success' && Array.isArray(response
-                                                                .checked)) {
+                                                            .checked)) {
                                                             response.checked.forEach(pcmid => {
                                                                 const checkbox = document.getElementById(
                                                                     'signes_pcm' + pcmid);
@@ -488,7 +553,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                     });
                                                 }
 
-                                                $(document).ready(function() {
+                                                $(document).ready(function () {
                                                     fetchSignesGeneraux();
                                                 });
                                             </script>
@@ -579,24 +644,24 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                                             <script>
                                                 function updateRespiratoire(pcmid, val) {
-                                                    $.get(base_url + "APIs/pcm/updateTouxDifficulteRespiratoire.php", {
+                                                    $.get(base_url + "../APIs/pcm/updateTouxDifficulteRespiratoire.php", {
                                                         pcmid: pcmid,
                                                         value: val,
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(res) {
+                                                    }, function (res) {
                                                         console.log("Respiratoire updated:", res);
                                                     });
                                                 }
 
                                                 function fetchRespiratoire() {
-                                                    $.get(base_url + "APIs/pcm/updateTouxDifficulteRespiratoire.php", {
+                                                    $.get(base_url + "../APIs/pcm/updateTouxDifficulteRespiratoire.php", {
                                                         action: "get",
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(res) {
+                                                    }, function (res) {
                                                         if (res.status === "success") {
                                                             const data = res.data;
                                                             for (let pcmid in data) {
@@ -625,7 +690,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                 }
 
 
-                                                $(document).ready(function() {
+                                                $(document).ready(function () {
                                                     fetchRespiratoire();
                                                 });
                                             </script>
@@ -704,24 +769,24 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                                             <script>
                                                 function updateDiarrhee(pcmid, val) {
-                                                    $.get(base_url + "APIs/pcm/updateDiarrhee.php", {
+                                                    $.get(base_url + "../APIs/pcm/updateDiarrhee.php", {
                                                         pcmid: pcmid,
                                                         value: val,
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(res) {
+                                                    }, function (res) {
                                                         console.log("Diarrhée updated:", res);
                                                     });
                                                 }
 
                                                 function fetchDiarrhee() {
-                                                    $.get(base_url + "APIs/pcm/updateDiarrhee.php", {
+                                                    $.get(base_url + "../APIs/pcm/updateDiarrhee.php", {
                                                         action: "get",
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(res) {
+                                                    }, function (res) {
                                                         if (res.status === "success") {
                                                             const data = res.data;
                                                             for (let pcmid in data) {
@@ -745,7 +810,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                     });
                                                 }
 
-                                                $(document).ready(function() {
+                                                $(document).ready(function () {
                                                     fetchDiarrhee();
                                                 });
                                             </script>
@@ -785,24 +850,24 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                                                     <script>
                                                         function updateFievre(pcmid, val) {
-                                                            $.get(base_url + "APIs/pcm/updateFievre.php", {
+                                                            $.get(base_url + "../APIs/pcm/updateFievre.php", {
                                                                 pcmid: pcmid,
                                                                 value: val,
                                                                 client: clientId,
                                                                 service: serviceId,
                                                                 date: date
-                                                            }, function(res) {
+                                                            }, function (res) {
                                                                 console.log("Fièvre updated:", res);
                                                             });
                                                         }
 
                                                         function fetchFievre() {
-                                                            $.get(base_url + "APIs/pcm/updateFievre.php", {
+                                                            $.get(base_url + "../APIs/pcm/updateFievre.php", {
                                                                 action: "get",
                                                                 client: clientId,
                                                                 service: serviceId,
                                                                 date: date
-                                                            }, function(res) {
+                                                            }, function (res) {
                                                                 if (res.status === "success") {
                                                                     const data = res.data;
                                                                     if (data[32]) {
@@ -820,7 +885,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                             });
                                                         }
 
-                                                        $(document).ready(function() {
+                                                        $(document).ready(function () {
                                                             fetchFievre();
                                                         });
                                                     </script>
@@ -857,24 +922,24 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                                                         <script>
                                                             function updateFievre(pcmid, val) {
-                                                                $.get(base_url + "APIs/pcm/updateFievre1.php", {
+                                                                $.get(base_url + "../APIs/pcm/updateFievre1.php", {
                                                                     pcmid: pcmid,
                                                                     value: val,
                                                                     client: clientId,
                                                                     service: serviceId,
                                                                     date: date
-                                                                }, function(res) {
+                                                                }, function (res) {
                                                                     console.log("Fievre updated:", res);
                                                                 });
                                                             }
 
                                                             function fetchFievre() {
-                                                                $.get(base_url + "APIs/pcm/updateFievre1.php", {
+                                                                $.get(base_url + "../APIs/pcm/updateFievre1.php", {
                                                                     action: "get",
                                                                     client: clientId,
                                                                     service: serviceId,
                                                                     date: date
-                                                                }, function(res) {
+                                                                }, function (res) {
                                                                     if (res.status === "success") {
                                                                         const data = res.data;
                                                                         for (let pcmid in data) {
@@ -898,7 +963,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                                 });
                                                             }
 
-                                                            $(document).ready(function() {
+                                                            $(document).ready(function () {
                                                                 fetchFievre();
                                                             });
                                                         </script>
@@ -959,24 +1024,24 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                                                         <script>
                                                             function updateRougeole(pcmid, val) {
-                                                                $.get(base_url + "APIs/pcm/updateRougeole.php", {
+                                                                $.get(base_url + "../APIs/pcm/updateRougeole.php", {
                                                                     pcmid: pcmid,
                                                                     value: val,
                                                                     client: clientId,
                                                                     service: serviceId,
                                                                     date: date
-                                                                }, function(res) {
+                                                                }, function (res) {
                                                                     console.log("Rougeole updated:", res);
                                                                 });
                                                             }
 
                                                             function fetchRougeole() {
-                                                                $.get(base_url + "APIs/pcm/updateRougeole.php", {
+                                                                $.get(base_url + "../APIs/pcm/updateRougeole.php", {
                                                                     action: "get",
                                                                     client: clientId,
                                                                     service: serviceId,
                                                                     date: date
-                                                                }, function(res) {
+                                                                }, function (res) {
                                                                     if (res.status === "success") {
                                                                         const data = res.data;
                                                                         for (let pcmid in data) {
@@ -1000,7 +1065,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                                 });
                                                             }
 
-                                                            $(document).ready(function() {
+                                                            $(document).ready(function () {
                                                                 fetchRougeole();
                                                             });
                                                         </script>
@@ -1016,7 +1081,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                                 43 => "Paludisme peu probable"
                                                             ];
                                                             foreach ($paludismeFields as $id => $label):
-                                                            ?>
+                                                                ?>
                                                                 <div class="form-check">
                                                                     <input class="form-check-input" type="checkbox"
                                                                         id="pal_pcm<?= $id ?>" value="1"
@@ -1029,24 +1094,24 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                                                         <script>
                                                             function updatePaludisme(pcmid, val) {
-                                                                $.get(base_url + "APIs/pcm/updatePaludisme.php", {
+                                                                $.get(base_url + "../APIs/pcm/updatePaludisme.php", {
                                                                     pcmid: pcmid,
                                                                     value: val,
                                                                     client: clientId,
                                                                     service: serviceId,
                                                                     date: date
-                                                                }, function(res) {
+                                                                }, function (res) {
                                                                     console.log("Paludisme updated:", res);
                                                                 });
                                                             }
 
                                                             function fetchPaludisme() {
-                                                                $.get(base_url + "APIs/pcm/updatePaludisme.php", {
+                                                                $.get(base_url + "../APIs/pcm/updatePaludisme.php", {
                                                                     action: "get",
                                                                     client: clientId,
                                                                     service: serviceId,
                                                                     date: date
-                                                                }, function(res) {
+                                                                }, function (res) {
                                                                     if (res.status === "success") {
                                                                         const data = res.data;
                                                                         for (let pcmid in data) {
@@ -1060,7 +1125,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                                 });
                                                             }
 
-                                                            $(document).ready(function() {
+                                                            $(document).ready(function () {
                                                                 fetchPaludisme();
                                                             });
                                                         </script>
@@ -1072,7 +1137,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                                 56 => "Rougeole"
                                                             ];
                                                             foreach ($rougeoleClassification as $id => $label):
-                                                            ?>
+                                                                ?>
                                                                 <div class="form-check">
                                                                     <input type="checkbox" class="form-check-input"
                                                                         id="rougeolec_pcm<?= $id ?>" value="1"
@@ -1085,14 +1150,14 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                         <script>
                                                             function updateRougeoleClassification(pcmid, val) {
                                                                 $.get(base_url +
-                                                                    "APIs/pcm/updateRougeoleClassification.php", {
-                                                                        pcmid: pcmid,
-                                                                        value: val,
-                                                                        client: clientId,
-                                                                        service: serviceId,
-                                                                        date: date
-                                                                    },
-                                                                    function(res) {
+                                                                    "../APIs/pcm/updateRougeoleClassification.php", {
+                                                                    pcmid: pcmid,
+                                                                    value: val,
+                                                                    client: clientId,
+                                                                    service: serviceId,
+                                                                    date: date
+                                                                },
+                                                                    function (res) {
                                                                         console.log("Rougeole classification updated:",
                                                                             res);
                                                                     });
@@ -1100,13 +1165,13 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                                                             function fetchRougeoleClassification() {
                                                                 $.get(base_url +
-                                                                    "APIs/pcm/updateRougeoleClassification.php", {
-                                                                        action: "get",
-                                                                        client: clientId,
-                                                                        service: serviceId,
-                                                                        date: date
-                                                                    },
-                                                                    function(res) {
+                                                                    "../APIs/pcm/updateRougeoleClassification.php", {
+                                                                    action: "get",
+                                                                    client: clientId,
+                                                                    service: serviceId,
+                                                                    date: date
+                                                                },
+                                                                    function (res) {
                                                                         if (res.status === "success") {
                                                                             const data = res.data;
                                                                             for (let pcmid in data) {
@@ -1120,7 +1185,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                                     });
                                                             }
 
-                                                            $(document).ready(function() {
+                                                            $(document).ready(function () {
                                                                 fetchRougeoleClassification();
                                                             });
                                                         </script>
@@ -1185,24 +1250,24 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                                             <script>
                                                 function updateEarProblems(pcmid, val) {
-                                                    $.get(base_url + "APIs/pcm/updateEarProblems.php", {
+                                                    $.get(base_url + "../APIs/pcm/updateEarProblems.php", {
                                                         pcmid: pcmid,
                                                         value: val,
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(res) {
+                                                    }, function (res) {
                                                         console.log("Ear problem updated:", res);
                                                     });
                                                 }
 
                                                 function fetchEarProblems() {
-                                                    $.get(base_url + "APIs/pcm/updateEarProblems.php", {
+                                                    $.get(base_url + "../APIs/pcm/updateEarProblems.php", {
                                                         action: "get",
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(res) {
+                                                    }, function (res) {
                                                         if (res.status === "success") {
                                                             const data = res.data;
                                                             for (let pcmid in data) {
@@ -1227,7 +1292,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                     });
                                                 }
 
-                                                $(document).ready(function() {
+                                                $(document).ready(function () {
                                                     fetchEarProblems();
                                                 });
                                             </script>
@@ -1298,27 +1363,27 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                             <script>
                                                                 function updateTb(pcmid, value) {
                                                                     $.get(base_url +
-                                                                        "APIs/pcm/updateTbRiskAssessment.php", {
-                                                                            pcmid: pcmid,
-                                                                            value: value,
-                                                                            client: clientId,
-                                                                            service: serviceId,
-                                                                            date: date
-                                                                        },
-                                                                        function(res) {
+                                                                        "../APIs/pcm/updateTbRiskAssessment.php", {
+                                                                        pcmid: pcmid,
+                                                                        value: value,
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    },
+                                                                        function (res) {
                                                                             console.log("TB update:", res);
                                                                         });
                                                                 }
 
                                                                 function fetchTbData() {
                                                                     $.get(base_url +
-                                                                        "APIs/pcm/updateTbRiskAssessment.php", {
-                                                                            action: "get",
-                                                                            client: clientId,
-                                                                            service: serviceId,
-                                                                            date: date
-                                                                        },
-                                                                        function(res) {
+                                                                        "../APIs/pcm/updateTbRiskAssessment.php", {
+                                                                        action: "get",
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    },
+                                                                        function (res) {
                                                                             if (res.status === "success") {
                                                                                 const data = res.data;
                                                                                 for (let pcmid in data) {
@@ -1358,7 +1423,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                                         });
                                                                 }
 
-                                                                $(document).ready(function() {
+                                                                $(document).ready(function () {
                                                                     fetchTbData();
                                                                 });
                                                             </script>
@@ -1403,27 +1468,27 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                             <script>
                                                                 function updateHx(pcmid, value) {
                                                                     $.get(base_url +
-                                                                        "APIs/pcm/updateRadiologyHivChecks.php", {
-                                                                            pcmid: pcmid,
-                                                                            value: value,
-                                                                            client: clientId,
-                                                                            service: serviceId,
-                                                                            date: date
-                                                                        },
-                                                                        function(res) {
+                                                                        "../APIs/pcm/updateRadiologyHivChecks.php", {
+                                                                        pcmid: pcmid,
+                                                                        value: value,
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    },
+                                                                        function (res) {
                                                                             console.log("Radiology/HIV update:", res);
                                                                         });
                                                                 }
 
                                                                 function fetchHx() {
                                                                     $.get(base_url +
-                                                                        "APIs/pcm/updateRadiologyHivChecks.php", {
-                                                                            action: "get",
-                                                                            client: clientId,
-                                                                            service: serviceId,
-                                                                            date: date
-                                                                        },
-                                                                        function(res) {
+                                                                        "../APIs/pcm/updateRadiologyHivChecks.php", {
+                                                                        action: "get",
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    },
+                                                                        function (res) {
                                                                             if (res.status === "success") {
                                                                                 const data = res.data;
                                                                                 for (let pcmid in data) {
@@ -1438,7 +1503,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                                         });
                                                                 }
 
-                                                                $(document).ready(function() {
+                                                                $(document).ready(function () {
                                                                     fetchHx();
                                                                 });
                                                             </script>
@@ -1472,14 +1537,14 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                             <script>
                                                                 function updateTbClassification(pcmid, value) {
                                                                     $.get(base_url +
-                                                                        "APIs/pcm/updateTbClassification.php", {
-                                                                            pcmid: pcmid,
-                                                                            value: value,
-                                                                            client: clientId,
-                                                                            service: serviceId,
-                                                                            date: date
-                                                                        },
-                                                                        function(res) {
+                                                                        "../APIs/pcm/updateTbClassification.php", {
+                                                                        pcmid: pcmid,
+                                                                        value: value,
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    },
+                                                                        function (res) {
                                                                             console.log("TB Classification update:",
                                                                                 res);
                                                                         });
@@ -1487,13 +1552,13 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                                                                 function fetchTbClassification() {
                                                                     $.get(base_url +
-                                                                        "APIs/pcm/updateTbClassification.php", {
-                                                                            action: "get",
-                                                                            client: clientId,
-                                                                            service: serviceId,
-                                                                            date: date
-                                                                        },
-                                                                        function(res) {
+                                                                        "../APIs/pcm/updateTbClassification.php", {
+                                                                        action: "get",
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    },
+                                                                        function (res) {
                                                                             if (res.status === "success") {
                                                                                 const data = res.data;
                                                                                 for (let pcmid in data) {
@@ -1507,7 +1572,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                                         });
                                                                 }
 
-                                                                $(document).ready(function() {
+                                                                $(document).ready(function () {
                                                                     fetchTbClassification();
                                                                 });
                                                             </script>
@@ -1596,24 +1661,24 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                         </td>
                                                         <script>
                                                             function updateVaccine(pcmid, value) {
-                                                                $.get(base_url + "APIs/pcm/updateVaccinationRecord.php", {
+                                                                $.get(base_url + "../APIs/pcm/updateVaccinationRecord.php", {
                                                                     pcmid: pcmid,
                                                                     value: value,
                                                                     client: <?= $code ?>,
                                                                     service: <?= $service ?>,
                                                                     date: "<?= $date ?>"
-                                                                }, function(res) {
+                                                                }, function (res) {
                                                                     console.log("Vaccine updated:", res);
                                                                 });
                                                             }
 
                                                             function fetchVaccines() {
-                                                                $.get(base_url + "APIs/pcm/updateVaccinationRecord.php", {
+                                                                $.get(base_url + "../APIs/pcm/updateVaccinationRecord.php", {
                                                                     action: "get",
                                                                     client: <?= $code ?>,
                                                                     service: <?= $service ?>,
                                                                     date: "<?= $date ?>"
-                                                                }, function(res) {
+                                                                }, function (res) {
                                                                     if (res.status === "success") {
                                                                         for (let pcmid in res.data) {
                                                                             const el = document.getElementById(
@@ -1625,7 +1690,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                                 });
                                                             }
 
-                                                            $(document).ready(function() {
+                                                            $(document).ready(function () {
                                                                 fetchVaccines();
                                                             });
                                                         </script>
@@ -1644,25 +1709,25 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                                                         <script>
                                                             function updateVaccinAdmin(pcmid, value, isComment = false) {
-                                                                $.get(base_url + "APIs/pcm/updateVaccinToAdminister.php", {
+                                                                $.get(base_url + "../APIs/pcm/updateVaccinToAdminister.php", {
                                                                     pcmid: pcmid,
                                                                     value: value,
                                                                     comment: isComment,
                                                                     client: <?= $code ?>,
                                                                     service: <?= $service ?>,
                                                                     date: "<?= $date ?>"
-                                                                }, function(res) {
+                                                                }, function (res) {
                                                                     console.log("Vaccin update:", res);
                                                                 });
                                                             }
 
                                                             function fetchVaccinAdmin() {
-                                                                $.get(base_url + "APIs/pcm/updateVaccinToAdminister.php", {
+                                                                $.get(base_url + "../APIs/pcm/updateVaccinToAdminister.php", {
                                                                     action: "get",
                                                                     client: <?= $code ?>,
                                                                     service: <?= $service ?>,
                                                                     date: "<?= $date ?>"
-                                                                }, function(res) {
+                                                                }, function (res) {
                                                                     if (res.status === "success") {
                                                                         if (res.data['157']) document
                                                                             .getElementById("vac_pcm157").checked =
@@ -1674,7 +1739,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                                 });
                                                             }
 
-                                                            $(document).ready(function() {
+                                                            $(document).ready(function () {
                                                                 fetchVaccinAdmin();
                                                             });
                                                         </script>
@@ -1730,14 +1795,14 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                             <script>
                                                                 function updateVit(pcmid, value) {
                                                                     $.get(base_url +
-                                                                        "APIs/pcm/updateDewormingVitamin.php", {
-                                                                            pcmid: pcmid,
-                                                                            value: value,
-                                                                            client: clientId,
-                                                                            service: serviceId,
-                                                                            date: date
-                                                                        },
-                                                                        function(res) {
+                                                                        "../APIs/pcm/updateDewormingVitamin.php", {
+                                                                        pcmid: pcmid,
+                                                                        value: value,
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    },
+                                                                        function (res) {
                                                                             console.log("Vitamin/Deworming update:",
                                                                                 res);
                                                                         });
@@ -1745,13 +1810,13 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                                                                 function fetchVitData() {
                                                                     $.get(base_url +
-                                                                        "APIs/pcm/updateDewormingVitamin.php", {
-                                                                            action: "get",
-                                                                            client: clientId,
-                                                                            service: serviceId,
-                                                                            date: date
-                                                                        },
-                                                                        function(res) {
+                                                                        "../APIs/pcm/updateDewormingVitamin.php", {
+                                                                        action: "get",
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    },
+                                                                        function (res) {
                                                                             if (res.status === "success") {
                                                                                 const data = res.data;
                                                                                 for (let pcmid in data) {
@@ -1767,7 +1832,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                                         });
                                                                 }
 
-                                                                $(document).ready(function() {
+                                                                $(document).ready(function () {
                                                                     fetchVitData();
                                                                 });
                                                             </script>
@@ -1799,15 +1864,15 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                             <script>
                                                                 function updateScheduled(pcmid, value, comment = '') {
                                                                     $.get(base_url +
-                                                                        "APIs/pcm/updateScheduledSupplements.php", {
-                                                                            pcmid: pcmid,
-                                                                            value: value,
-                                                                            comment: comment,
-                                                                            client: clientId,
-                                                                            service: serviceId,
-                                                                            date: date
-                                                                        },
-                                                                        function(res) {
+                                                                        "../APIs/pcm/updateScheduledSupplements.php", {
+                                                                        pcmid: pcmid,
+                                                                        value: value,
+                                                                        comment: comment,
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    },
+                                                                        function (res) {
                                                                             console.log("Scheduled Supplement Update:",
                                                                                 res);
                                                                         });
@@ -1815,13 +1880,13 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                                                                 function fetchScheduledSupplements() {
                                                                     $.get(base_url +
-                                                                        "APIs/pcm/updateScheduledSupplements.php", {
-                                                                            action: "get",
-                                                                            client: clientId,
-                                                                            service: serviceId,
-                                                                            date: date
-                                                                        },
-                                                                        function(res) {
+                                                                        "../APIs/pcm/updateScheduledSupplements.php", {
+                                                                        action: "get",
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    },
+                                                                        function (res) {
                                                                             if (res.status === "success") {
                                                                                 const data = res.data;
                                                                                 for (let pcmid in data) {
@@ -1850,7 +1915,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                                         });
                                                                 }
 
-                                                                $(document).ready(function() {
+                                                                $(document).ready(function () {
                                                                     fetchScheduledSupplements();
                                                                 });
                                                             </script>
@@ -1961,36 +2026,36 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                                             <script>
                                                 function updateAlimentation(pcmid, value) {
-                                                    $.get(base_url + "APIs/pcm/updateNutritionEvaluation.php", {
+                                                    $.get(base_url + "../APIs/pcm/updateNutritionEvaluation.php", {
                                                         pcmid,
                                                         value,
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(res) {
+                                                    }, function (res) {
                                                         console.log("Updated:", res);
                                                     });
                                                 }
 
                                                 function updateAlimentationComment(pcmid, comment) {
-                                                    $.get(base_url + "APIs/pcm/updateNutritionEvaluation.php", {
+                                                    $.get(base_url + "../APIs/pcm/updateNutritionEvaluation.php", {
                                                         pcmid,
                                                         comment,
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(res) {
+                                                    }, function (res) {
                                                         console.log("Comment Updated:", res);
                                                     });
                                                 }
 
                                                 function fetchAlimentation() {
-                                                    $.get(base_url + "APIs/pcm/updateNutritionEvaluation.php", {
+                                                    $.get(base_url + "../APIs/pcm/updateNutritionEvaluation.php", {
                                                         action: "get",
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(res) {
+                                                    }, function (res) {
                                                         if (res.status === 'success') {
                                                             const data = res.data;
                                                             for (let pcmid in data) {
@@ -2008,7 +2073,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                                 } else if (input && input.type === "checkbox") {
                                                                     input.checked = value == 1;
                                                                 } else if (input && (input.type === "text" || input
-                                                                        .type === "number")) {
+                                                                    .type === "number")) {
                                                                     input.value = value;
                                                                 } else if (input && input.tagName === "SELECT") {
                                                                     input.value = value;
@@ -2062,25 +2127,25 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                                             <script>
                                                 function updateOtherProblems(pcmid, value, comment = '') {
-                                                    $.get(base_url + "APIs/pcm/updateOtherProblems.php", {
+                                                    $.get(base_url + "../APIs/pcm/updateOtherProblems.php", {
                                                         pcmid: pcmid,
                                                         value: value,
                                                         comment: comment,
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(res) {
+                                                    }, function (res) {
                                                         console.log("Other problems update:", res);
                                                     });
                                                 }
 
                                                 function fetchOtherProblems() {
-                                                    $.get(base_url + "APIs/pcm/updateOtherProblems.php", {
+                                                    $.get(base_url + "../APIs/pcm/updateOtherProblems.php", {
                                                         action: "get",
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(res) {
+                                                    }, function (res) {
                                                         if (res.status === "success") {
                                                             const data = res.data;
                                                             for (let pcmid in data) {
@@ -2101,7 +2166,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                     });
                                                 }
 
-                                                $(document).ready(function() {
+                                                $(document).ready(function () {
                                                     fetchOtherProblems();
                                                 });
                                             </script>
@@ -2151,37 +2216,37 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                                             <script>
                                                 function updateMotherAdvice(pcmid, value) {
-                                                    $.get(base_url + "APIs/pcm/updateMotherAdvice.php", {
+                                                    $.get(base_url + "../APIs/pcm/updateMotherAdvice.php", {
                                                         pcmid: pcmid,
                                                         value: value,
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(res) {
+                                                    }, function (res) {
                                                         console.log("Mother advice update:", res);
                                                     });
                                                 }
 
                                                 function updateMotherAdviceDate(pcmid, value) {
-                                                    $.get(base_url + "APIs/pcm/updateMotherAdvice.php", {
+                                                    $.get(base_url + "../APIs/pcm/updateMotherAdvice.php", {
                                                         pcmid: pcmid,
                                                         comment: value,
                                                         value: 1,
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(res) {
+                                                    }, function (res) {
                                                         console.log("Return date saved:", res);
                                                     });
                                                 }
 
                                                 function fetchMotherAdvice() {
-                                                    $.get(base_url + "APIs/pcm/updateMotherAdvice.php", {
+                                                    $.get(base_url + "../APIs/pcm/updateMotherAdvice.php", {
                                                         action: "get",
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(res) {
+                                                    }, function (res) {
                                                         if (res.status === "success") {
                                                             const data = res.data;
                                                             for (let pcmid in data) {
@@ -2199,7 +2264,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                     });
                                                 }
 
-                                                $(document).ready(function() {
+                                                $(document).ready(function () {
                                                     fetchMotherAdvice();
                                                 });
                                             </script>
@@ -2237,24 +2302,24 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                                             <script>
                                                 function updateQri(pcmid, value) {
-                                                    $.get(base_url + "APIs/pcm/updateImmediateReturn.php", {
+                                                    $.get(base_url + "../APIs/pcm/updateImmediateReturn.php", {
                                                         pcmid: pcmid,
                                                         value: value,
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(res) {
+                                                    }, function (res) {
                                                         console.log("QRI updated:", res);
                                                     });
                                                 }
 
                                                 function fetchQriData() {
-                                                    $.get(base_url + "APIs/pcm/updateImmediateReturn.php", {
+                                                    $.get(base_url + "../APIs/pcm/updateImmediateReturn.php", {
                                                         action: "get",
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(res) {
+                                                    }, function (res) {
                                                         if (res.status === "success") {
                                                             for (let pcmid in res.data) {
                                                                 const el = document.getElementById("qri_pcm" +
@@ -2265,7 +2330,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                     });
                                                 }
 
-                                                $(document).ready(function() {
+                                                $(document).ready(function () {
                                                     fetchQriData();
                                                 });
                                             </script>
@@ -2322,25 +2387,25 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                                             <script>
                                                 function updateSuivi(pcmid, value = '', comment = '') {
-                                                    $.get(base_url + "APIs/pcm/updateSuivi.php", {
+                                                    $.get(base_url + "../APIs/pcm/updateSuivi.php", {
                                                         pcmid: pcmid,
                                                         value: value,
                                                         comment: comment,
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(res) {
+                                                    }, function (res) {
                                                         console.log("Suivi update:", res);
                                                     });
                                                 }
 
                                                 function fetchSuivi() {
-                                                    $.get(base_url + "APIs/pcm/updateSuivi.php", {
+                                                    $.get(base_url + "../APIs/pcm/updateSuivi.php", {
                                                         action: 'get',
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(res) {
+                                                    }, function (res) {
                                                         if (res.status === "success") {
                                                             const data = res.data;
                                                             for (let pcmid in data) {
@@ -2359,7 +2424,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                     });
                                                 }
 
-                                                $(document).ready(function() {
+                                                $(document).ready(function () {
                                                     fetchSuivi();
                                                 });
                                             </script>
@@ -2454,24 +2519,24 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                                             <script>
                                                 function updateAnemia(pcmid, val) {
-                                                    $.get(base_url + "APIs/pcm/updateAnemia.php", {
+                                                    $.get(base_url + "../APIs/pcm/updateAnemia.php", {
                                                         pcmid: pcmid,
                                                         value: val,
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(res) {
+                                                    }, function (res) {
                                                         console.log("Anémie updated:", res);
                                                     });
                                                 }
 
                                                 function fetchAnemia() {
-                                                    $.get(base_url + "APIs/pcm/updateAnemia.php", {
+                                                    $.get(base_url + "../APIs/pcm/updateAnemia.php", {
                                                         action: "get",
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(res) {
+                                                    }, function (res) {
                                                         if (res.status === "success") {
                                                             const data = res.data;
                                                             for (let pcmid in data) {
@@ -2485,7 +2550,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                     });
                                                 }
 
-                                                $(document).ready(function() {
+                                                $(document).ready(function () {
                                                     fetchAnemia();
                                                 });
                                             </script>
@@ -2609,24 +2674,24 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                                             <script>
                                                 function updateNutrition(pcmid, value) {
-                                                    $.get(base_url + "APIs/pcm/updateNutritionStatus.php", {
+                                                    $.get(base_url + "../APIs/pcm/updateNutritionStatus.php", {
                                                         pcmid: pcmid,
                                                         value: value,
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(res) {
+                                                    }, function (res) {
                                                         console.log("Nutrition update:", res);
                                                     });
                                                 }
 
                                                 function fetchNutrition() {
-                                                    $.get(base_url + "APIs/pcm/updateNutritionStatus.php", {
+                                                    $.get(base_url + "../APIs/pcm/updateNutritionStatus.php", {
                                                         action: "get",
                                                         client: clientId,
                                                         service: serviceId,
                                                         date: date
-                                                    }, function(res) {
+                                                    }, function (res) {
                                                         if (res.status === "success") {
                                                             const data = res.data;
                                                             for (let pcmid in data) {
@@ -2651,7 +2716,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                     });
                                                 }
 
-                                                $(document).ready(function() {
+                                                $(document).ready(function () {
                                                     fetchNutrition();
                                                 });
                                             </script>
@@ -2707,24 +2772,24 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                                                         <script>
                                                             function updateHivStatus(pcmid, value) {
-                                                                $.get(base_url + "APIs/pcm/updateHivStatus.php", {
+                                                                $.get(base_url + "../APIs/pcm/updateHivStatus.php", {
                                                                     pcmid: pcmid,
                                                                     value: value,
                                                                     client: clientId,
                                                                     service: serviceId,
                                                                     date: date
-                                                                }, function(res) {
+                                                                }, function (res) {
                                                                     console.log("HIV status updated:", res);
                                                                 });
                                                             }
 
                                                             function fetchHivStatus() {
-                                                                $.get(base_url + "APIs/pcm/updateHivStatus.php", {
+                                                                $.get(base_url + "../APIs/pcm/updateHivStatus.php", {
                                                                     action: "get",
                                                                     client: clientId,
                                                                     service: serviceId,
                                                                     date: date
-                                                                }, function(res) {
+                                                                }, function (res) {
                                                                     if (res.status === "success") {
                                                                         const data = res.data;
                                                                         for (let pcmid in data) {
@@ -2748,7 +2813,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                                 });
                                                             }
 
-                                                            $(document).ready(function() {
+                                                            $(document).ready(function () {
                                                                 fetchHivStatus();
                                                             });
                                                         </script>
@@ -2775,24 +2840,24 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                                                         <script>
                                                             function updateParentSerology(pcmid, value) {
-                                                                $.get(base_url + "APIs/pcm/updateParentSerology.php", {
+                                                                $.get(base_url + "../APIs/pcm/updateParentSerology.php", {
                                                                     pcmid: pcmid,
                                                                     value: value,
                                                                     client: clientId,
                                                                     service: serviceId,
                                                                     date: date
-                                                                }, function(res) {
+                                                                }, function (res) {
                                                                     console.log("HIV status updated:", res);
                                                                 });
                                                             }
 
                                                             function fetchParentSerology() {
-                                                                $.get(base_url + "APIs/pcm/updateParentSerology.php", {
+                                                                $.get(base_url + "../APIs/pcm/updateParentSerology.php", {
                                                                     action: 'get',
                                                                     client: clientId,
                                                                     service: serviceId,
                                                                     date: date
-                                                                }, function(res) {
+                                                                }, function (res) {
                                                                     if (res.status === "success") {
                                                                         const data = res.data;
                                                                         for (let pcmid in data) {
@@ -2807,7 +2872,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                                 });
                                                             }
 
-                                                            $(document).ready(function() {
+                                                            $(document).ready(function () {
                                                                 fetchHivStatus();
                                                             });
                                                         </script>
@@ -2832,24 +2897,24 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                                                         <script>
                                                             function updateHivDiagnosis(pcmid, value) {
-                                                                $.get(base_url + "APIs/pcm/updateHivClassification.php", {
+                                                                $.get(base_url + "../APIs/pcm/updateHivClassification.php", {
                                                                     pcmid: pcmid,
                                                                     value: value,
                                                                     client: clientId,
                                                                     service: serviceId,
                                                                     date: date
-                                                                }, function(res) {
+                                                                }, function (res) {
                                                                     console.log("HIV classification updated:", res);
                                                                 });
                                                             }
 
                                                             function fetchHivDiagnosis() {
-                                                                $.get(base_url + "APIs/pcm/updateHivClassification.php", {
+                                                                $.get(base_url + "../APIs/pcm/updateHivClassification.php", {
                                                                     action: "get",
                                                                     client: clientId,
                                                                     service: serviceId,
                                                                     date: date
-                                                                }, function(res) {
+                                                                }, function (res) {
                                                                     if (res.status === "success") {
                                                                         const data = res.data;
                                                                         for (let pcmid in data) {
@@ -2862,7 +2927,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                                 });
                                                             }
 
-                                                            $(document).ready(function() {
+                                                            $(document).ready(function () {
                                                                 fetchHivDiagnosis();
                                                             });
                                                         </script>
@@ -2919,7 +2984,7 @@ $use_id = getNurseByDiagnosticID($client_id);
         };
 
         $.post(base_url + 'APIs/opd/internal_transfer.php', data)
-            .done(function(response) {
+            .done(function (response) {
                 if (response.status === 'success') {
                     alert('Patient transferred successfully!');
                     $('#internalOrientationModal').modal('hide');
@@ -2928,7 +2993,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                     alert('Transfer failed: ' + response.message);
                 }
             })
-            .fail(function() {
+            .fail(function () {
                 alert('Error processing transfer.');
             });
     }

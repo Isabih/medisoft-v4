@@ -136,7 +136,7 @@
 		$receipt = $_POST['receipt'];
 		$i = 1;
 		$gt = 0;
-		?>
+	?>
 	<?php endif ?>
 	<?php if (isset($_POST['receipt'])): ?>
 		<div class="col-lg-6">
@@ -219,7 +219,7 @@
 									continue; // Others: only uninsured + TM
 							}
 							// Prive: show all (no filter)
-					
+
 							// Skip excluded items
 							if (in_array($typ, ['soins', 'ambulance', 'consultation', 'laboratoire', 'hospitalisation']) && in_array($itmz, $excluded)) {
 								continue;
@@ -262,7 +262,7 @@
 						<td colspan='4'><strong>Grand Total</strong></td>
 						<td><strong>" . number_format($gt, 2) . "</strong></td>
 					</tr>";
-					?>
+						?>
 
 
 					</tbody>
@@ -326,7 +326,7 @@
 		if (isset($_POST['cancel'])) {
 			$creceipt = $_POST['creceipt'];
 			$gt = $_POST['gt'];
-			?>
+		?>
 			<form action="d.php" method="post" class="mb-3">
 				<strong>REASON TO CANCEL (#<?= htmlspecialchars($creceipt) ?>, Amount: <?= htmlspecialchars($gt) ?>
 					FRW)</strong>
@@ -335,7 +335,7 @@
 				<textarea name="why" rows="5" class="form-control mb-2" required></textarea>
 				<button type="submit" class="btn btn-danger">Cancel Receipt</button>
 			</form>
-			<?php
+		<?php
 		}
 
 		if (isset($_POST['why'])) {
@@ -404,7 +404,7 @@
 			$cell_name = getLocationName($link, 'cells_client', 'cell', $prev['cellule'] ?? '');
 			$village_name = getLocationName($link, 'villages', 'village', $prev['village'] ?? '');
 
-			?>
+		?>
 			<form action="d.php" method="post" id="paymentForm" class="mb-3">
 				<table class="table table-borderless">
 					<tr>
@@ -477,7 +477,7 @@
 					</tr>
 				</table>
 			</form>
-			<?php
+		<?php
 		} elseif (isset($_POST['dispo'])) {
 			$client_id = intval($_POST['client_id']);
 			$receipt = intval($_POST['receipt']);
@@ -545,16 +545,6 @@
 
 </html>
 <script>
-	// document.getElementById('paymentForm').addEventListener('submit', function(e) {
-	//     const total = parseFloat(document.getElementById('amount').value);
-	//     const dispo = parseFloat(document.getElementById('dispo').value);
-
-	//     if (dispo > total) {
-	//         e.preventDefault(); // prevent form submission
-	//         alert('Montant disponible ne peut pas être supérieur au Montant total à payer.');
-	//         document.getElementById('dispo').focus();
-	//     }
-	// });
 	const totalInput = document.getElementById('amount');
 	const dispoInput = document.getElementById('dispo');
 	const errorDiv = document.getElementById('dispo-error');
@@ -577,12 +567,11 @@
 	dispoInput.addEventListener('blur', validateDispo);
 
 	// Also prevent form submission if invalid
-	document.getElementById('paymentForm').addEventListener('submit', function (e) {
+	document.getElementById('paymentForm').addEventListener('submit', function(e) {
 		validateDispo();
 		if (!this.checkValidity()) {
 			e.preventDefault();
 			dispoInput.focus();
 		}
 	});
-
 </script>

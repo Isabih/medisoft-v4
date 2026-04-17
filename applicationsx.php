@@ -17,7 +17,8 @@ session_start();
     <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="css/home.css">
     <link rel="stylesheet" href="css/application.css">
-    <?php //include(__DIR__ . '/navbar.php');   ?>
+    <?php //include(__DIR__ . '/navbar.php');   
+  ?>
     <?php include(__DIR__ . '/lib/library.php'); ?>
 
 
@@ -117,8 +118,8 @@ session_start();
             modern_app_card('POINTAGE', 'img/open.png', 'pharmacy/pointage.php');
             modern_app_card('CONSULTATION', 'img/opdd.png', 'applications1x.php');
           } elseif ($_SESSION['post'] == 'reception' || $_SESSION['post'] == 'caissiere' || $_SESSION['post'] == 'other') {
-            modern_app_card('CASHIER', 'img/Journal.png', 'cashier/pages/dashboard.php');
-            modern_app_card('INVOICES', 'img/fac.JPG', 'reports/factures.php');
+            modern_app_card('CASHIER', 'img/Journal.png', 'journalx.php');
+            modern_app_card('INVOICES', 'img/fac.JPG', 'reports/dashboard.php');
             modern_app_card('DATA MANAGER', 'img/income.jpg', 'manager/dashboard.php');
             modern_app_card('PHARMACY', 'img/med.png', 'applications0x.php');
             modern_app_card('LABORATORY', 'img/lab1.png', 'labo/laboratoryx.php');
@@ -130,7 +131,7 @@ session_start();
             modern_app_card('CONSUMABLES', 'img/cons-image.png', 'consum-recx.php');
           } else if ($_SESSION['post'] == 'admin') {
             modern_app_card('CASHIER', 'img/Journal.png', 'journalx.php');
-            modern_app_card('INVOICES', 'img/fac.JPG', 'reports/factures.php');
+            modern_app_card('INVOICES', 'img/fac.JPG', 'reports/dashboard.php');
             modern_app_card('DATA MANAGER', 'img/income.jpg', 'manager/dashboard.php');
             modern_app_card('PHARMACY', 'img/med.png', 'applications0x.php');
             modern_app_card('LABORATORY', 'img/lab1.png', 'labo/laboratoryx.php');
@@ -143,7 +144,7 @@ session_start();
             modern_app_card('CONSULTATION', 'img/consult.png', 'applications1x.php');
           } else {
             modern_app_card('CASHIER', 'img/Journal.png', 'journalx.php');
-            modern_app_card('INVOICES', 'img/fac.JPG', 'reports/factures.php');
+            modern_app_card('INVOICES', 'img/fac.JPG', 'reports/dashboard.php');
             modern_app_card('DATA MANAGER', 'img/income.jpg', 'manager/dashboard.php');
             modern_app_card('PHARMACY', 'img/med.png', 'applications0x.php');
             modern_app_card('LABORATORY', 'img/lab1.png', 'labo/laboratoryx.php');

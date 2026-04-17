@@ -269,6 +269,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
                     <input type="hidden" name="insured" id="insured_exam">
                     <input type="hidden" name="quantity" value="1">
                     <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
+                    <div id="exam-message" class="mt-2"></div>
                 </form>
             </div>
 
@@ -336,7 +337,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
                 displayDiagnosticForm($code, $date);
             elseif ($service == 9 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 10 && getClientPlaint($link, $code, 'ncds', 'vitael_id', [18], $date, 'client_id')):
+            elseif ($service == 10 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
                 displayDiagnosticForm($code, $date);
             elseif ($service == 11 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
                 displayDiagnosticForm($code, $date);
@@ -413,7 +414,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
             <input type="hidden" name="period" value="<?php echo $period; ?>">
             <input type="hidden" name="date" value="<?= $date ?>">
             <input type="hidden" name="status" value="finished" readonly>
-            <input type="hidden" name="insured" value="1" readonly>
+            <input type="hidden" name="insured" id="insured-consum" readonly>
             <input type="hidden" name="availableqtty" id="qttyConsum" readonly>
             <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
             <input type="hidden" id="insu" value="<?php echo $insu; ?>" />
@@ -649,20 +650,20 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
 function displayDiagnosticForm($code, $date)
 {
 ?>
-<div class="d-flex">
-    <input class="col-5 form-control border border-success" type="text" id="searchDiag"
-        placeholder="Search diagnostic..." autocomplete="off" onkeyup="fetchDiag(this.value)">
-    <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
-</div>
-<div id="searchResultsDiag" class="suggestions-box"></div>
-<input type="hidden" name="client_id" value="<?= $code ?>">
-<input type="hidden" name="diag_id" id="diagid" readonly>
-<input type="hidden" name="diag_id_sec" value="0" readonly>
-<input type="hidden" name="date" value="<?= $date ?>">
-<input type="hidden" name="ref" value="none" readonly>
-<input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
-<input type="hidden" name="online" value="0" readonly>
-<input type="hidden" name="rhie_status" value="0" readonly>
+    <div class="d-flex">
+        <input class="col-5 form-control border border-success" type="text" id="searchDiag"
+            placeholder="Search diagnostic..." autocomplete="off" onkeyup="fetchDiag(this.value)">
+        <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
+    </div>
+    <div id="searchResultsDiag" class="suggestions-box"></div>
+    <input type="hidden" name="client_id" value="<?= $code ?>">
+    <input type="hidden" name="diag_id" id="diagid" readonly>
+    <input type="hidden" name="diag_id_sec" value="0" readonly>
+    <input type="hidden" name="date" value="<?= $date ?>">
+    <input type="hidden" name="ref" value="none" readonly>
+    <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
+    <input type="hidden" name="online" value="0" readonly>
+    <input type="hidden" name="rhie_status" value="0" readonly>
 <?php
 }
 ?>

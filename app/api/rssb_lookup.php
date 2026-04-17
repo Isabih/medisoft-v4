@@ -2,12 +2,6 @@
 declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
 
-/**
- * RHIP/RSSB eligibility proxy (pure PHP, no Composer).
- * Place at: /app/api/rssb_lookup.php
- * - Always uses RHIP_ORIGIN from .env (default lock on) to avoid 401 from mismatched Origin.
- * - Set RHIP_LOCK_ORIGIN=0 in .env if you want to allow client-sent origin instead.
- */
 
 function loadEnvFile(string $envPath): void {
   if (!is_file($envPath) || !is_readable($envPath)) return;

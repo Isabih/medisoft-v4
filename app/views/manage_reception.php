@@ -3,38 +3,45 @@
 <input type="hidden" id="service" value="<?php echo $service; ?>" />
 <input type="hidden" id="insu" value="<?php echo $insu; ?>" />
 <input type="hidden" id="categorie" value="<?php echo $cat; ?>" />
+
 <nav>
-    <div class="nav nav-tabs mx-4" id="nav-tab" role="tablist">
+    <div class="nav nav-tabs mx-2" id="nav-tab" role="tablist">
         <button class="nav-link border border-info mr-1 active" id="nav-consum-tab" data-bs-toggle="tab"
             data-bs-target="#nav-consum" type="button" role="tab" aria-controls="nav-consum"
-            aria-selected="false"><?= substr('CONSUMMABLES', 0, 12); ?></button>
+            aria-selected="true"><?= substr('CONSUMMABLES', 0, 12); ?></button>
+
         <button class="nav-link border border-info mr-1" id="nav-act-med-tab" data-bs-toggle="tab"
             data-bs-target="#nav-act-med" type="button" role="tab" aria-controls="nav-act-med"
             aria-selected="false"><?= substr('ACTS MEDICAL', 0, 19); ?></button>
+
         <button class="nav-link border border-info mr-1" id="nav-ambulance-tab" data-bs-toggle="tab"
             data-bs-target="#nav-ambulance" type="button" role="tab" aria-controls="nav-ambulance"
-            aria-selected="true"><?= substr('AMBULANCE', 0, 12); ?></button>
+            aria-selected="false"><?= substr('AMBULANCE', 0, 12); ?></button>
+
         <button class="nav-link border border-info mr-1" id="nav-facture-tab" data-bs-toggle="tab"
             data-bs-target="#nav-facture" type="button" role="tab" aria-controls="nav-facture"
             aria-selected="false"><?= substr('FACTURE', 0, 15); ?></button>
+
         <button class="nav-link border border-info mr-1" id="nav-irembo-tab" data-bs-toggle="tab"
             data-bs-target="#nav-irembo" type="button" role="tab" aria-controls="nav-irembo"
             aria-selected="false"><?= substr('IREMBO', 0, 15); ?></button>
+
         <?php if ($insu == "MUSA"): ?>
         <a href="#" id="signatureLink" class="bg-danger text-white text-center rounded p-1 mr-1 blinking"
             data-bs-toggle="modal" data-bs-target="#signatureModal" style="text-decoration: none;">
             <font size="-1">Click To Upload Client's Signature</font><br>
             <font size="-4"><strong>NB:</strong> NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI</font>
         </a>
-
         <?php endif; ?>
-        <a href="#" class="bg-primary text-white text-center rounded p-1 mr-1 blinking" style="text-decoration: none;">
+
+        <!-- ✅ Added id="debtLink" because your JS uses it -->
+        <a href="#" id="debtLink" class="bg-primary text-white text-center rounded p-1 mr-1 blinking"
+            style="text-decoration: none;">
             <font size="-4"><strong>NB:</strong> already in debts</font>
         </a>
     </div>
-
-
 </nav>
+
 <!-- signature -->
 <div class="modal fade" id="signatureModal" tabindex="-1" aria-labelledby="signatureModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="dialog" aria-modal="true">
@@ -61,9 +68,20 @@
     </div>
 </div>
 
+<!-- ✅ Added a small CSS helper so iframe fills the tab frame width -->
+<style>
+    .full-width-tab-frame {
+        width: 100% !important;
+        max-width: 100% !important;
+        border: none !important;
+        box-sizing: border-box;
+        overflow-y: auto;
+    }
+</style>
 
-<div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent"
-    style="height: 250px; background:#daf0f0;">
+<!-- ✅ Increased outer frame height: 500px -> 580px -->
+<div class="tab-content mx-2 rounded border border-secondary shadow-sm" id="nav-tabContent"
+    style="height: 580px; background:#daf0f0;">
 
     <div class="tab-pane fade show active mx-2 m-3" id="nav-consum" role="tabpanel" aria-labelledby="nav-consum-tab">
         <form id="orderConsumForm">
@@ -92,9 +110,8 @@
 
             <div id="qtyconsum-feedback" class="col-5"></div>
         </form>
-
-
     </div>
+
     <div class="tab-pane fade mx-2 m-3" id="nav-act-med" role="tabpanel" aria-labelledby="nav-act-med-tab">
         <form id="orderActForm">
             <div class="d-flex">
@@ -119,6 +136,7 @@
             <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
         </form>
     </div>
+
     <div class="tab-pane fade mx-2 m-3" id="nav-ambulance" role="tabpanel" aria-labelledby="nav-ambulance-tab">
         <form id="orderAmbForm">
             <div class="d-flex">
@@ -149,29 +167,32 @@
         </form>
     </div>
 
-    <iframe class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-facture" role="tabpanel"
+    <!-- ✅ UPDATED: invoice iframe now taller -->
+    <iframe class="tab-pane fade my-2 rounded full-width-tab-frame" id="nav-facture" role="tabpanel"
         aria-labelledby="nav-facture-tab"
         src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>&service=<?= $service ?>&cat=<?= $cat ?>"
-        style="border: none; width: 44%; height: 220px; top: -2px; overflow-y:scroll;"></iframe>
-    <iframe class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-facture" role="tabpanel"
-        aria-labelledby="nav-facture-tab"
-        src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>&service=<?= $service ?>&cat=<?= $cat ?>"
-        style="border: none; width: 44%; height: 220px; top: -2px; overflow-y:scroll;"></iframe>
-    <iframe class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-irembo" role="tabpanel" aria-labelledby="nav-irembo-tab"
+        style="height: 520px; top: -2px;"></iframe>
+
+    <!-- ✅ UPDATED: irembo iframe now taller -->
+    <iframe class="tab-pane fade my-2 rounded full-width-tab-frame" id="nav-irembo" role="tabpanel"
+        aria-labelledby="nav-irembo-tab"
         src="../detail/sections/irembo.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>&service=<?= $service ?>&cat=<?= $cat ?>"
-        style="border: none; width: 44%; height: 220px; top: -2px; overflow-y:scroll;"></iframe>
+        style="height: 520px; top: -2px;"></iframe>
 </div>
+
 <!-- Add this JavaScript -->
 <script>
 document.getElementById("nav-facture-tab").addEventListener("click", function() {
     const iframe = document.getElementById("nav-facture");
     iframe.src = iframe.src;
 });
-document.getElementById("nav-facture-tab").addEventListener("click", function() {
-    const iframe = document.getElementById("nav-facture");
+
+document.getElementById("nav-irembo-tab").addEventListener("click", function() {
+    const iframe = document.getElementById("nav-irembo");
     iframe.src = iframe.src;
 });
 </script>
+
 <script src="js/manage_signeture.js"></script>
 
 <script>
@@ -190,7 +211,6 @@ document.addEventListener("DOMContentLoaded", function() {
         })
         .then(res => res.json())
         .then(data => {
-
             if (
                 data.status === "success" &&
                 Number(data.summary.total_debt_due) > 0
@@ -199,7 +219,6 @@ document.addEventListener("DOMContentLoaded", function() {
             } else {
                 debtLink.classList.add("d-none");
             }
-
         })
         .catch(() => debtLink.classList.add("d-none"));
 });

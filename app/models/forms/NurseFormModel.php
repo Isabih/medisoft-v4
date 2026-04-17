@@ -259,7 +259,9 @@ class NurseFormModel
 
         WHERE o.client_id = :client_id 
         AND DATE(o.date) = :date 
-        AND o.deleted = 0";
+        AND o.deleted = 0
+        AND (o.insured = 1 OR o.type = 'TM')
+        ";
 
 
     $stmt = $this->db->prepare($sql);
@@ -362,6 +364,30 @@ class NurseFormModel
       "signed" => false,
       "signature_image" => null
     ];
+  }
+
+  public function getPatientReference($client_id, $date)
+  {
+    $sql = "SELECT 
+                h.name AS hospital_name,
+                rr.name AS reason_name
+            FROM diag_client dc
+            LEFT JOIN reference_hospital h 
+                ON dc.ref = h.id
+            LEFT JOIN reference_reasons rr 
+                ON dc.reference_reason = rr.id
+            WHERE dc.client_id = :client_id
+            AND DATE(dc.date) = :date
+            AND dc.deleted = 0
+            AND h.id IS NOT NULL";
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([
+        ':client_id' => $client_id,
+        ':date' => $date
+    ]);
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
   // Get treated nurses for the client on the given date

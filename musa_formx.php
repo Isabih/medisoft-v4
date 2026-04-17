@@ -1,112 +1,179 @@
-<!DOCTYPE html
-  PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
-<html xmlns="http://www.w3.org/1999/xhtml">
+<?php
+error_reporting(E_ERROR | E_PARSE);
+include(__DIR__ . '/link.php');
+session_start();
+if (!$_SESSION['valid_user']) {
+  header("Location: login.php");
+  exit;
+}
+?>
 
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta http-equiv="refresh" content="">
-  <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
-  <script type="text/javascript" src="highslide/highslide-with-html.js"></script>
-  <link rel="stylesheet" type="text/css" href="highslide/highslide.css" />
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-  <link href="dist/css/style.min.css" rel="stylesheet">
-  <link href="css/medisoft.css" rel="stylesheet" type="text/css" media="screen" />
-  <title>.::MEDICAMENTS</title>
+<meta charset="UTF-8">
+<title>MEDICAMENTS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <?php
-  error_reporting(E_ERROR | E_PARSE);
-  include(__DIR__ . '/link.php');
-  session_start();
-  if (!$_SESSION['valid_user']) {
-    header("Location: login.php");
-    exit;
-  }
-  ?>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 
+<style>
+body {
+    background: #f4f6f9;
+    font-size: 15px;
+}
+
+.card {
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+.table {
+    font-size: 14px;
+}
+
+.table thead {
+    background: #f8f9fa;
+}
+
+.badge-printed {
+    background-color: #0d6efd;
+}
+
+.badge-notprinted {
+    background-color: #dc3545;
+}
+
+.btn-darkblue {
+    background-color: #0b3d91;
+    color: white;
+}
+
+.btn-darkblue:hover {
+    background-color: #082c6c;
+    color: white;
+}
+</style>
 </head>
 
 <body>
-  <div class="row">
-    <div class="col-lg-6">
-      <h3> Find a Form</h3>
-      <table bgcolor="#CCC">
-        <form action="musa_form1.php" method="post">
-          <tr>
-            <th>CLIENT ID:</th>
-            <td><input type="text" value="" name="client"></td>
-            <td><button class="button"><span>OK</span></button></td>
-          </tr>
+
+<div class="container py-4">
+
+    <!-- SEARCH -->
+    <div class="card p-3 mb-4">
+        <h5 class="mb-3">Find a Form</h5>
+        <form method="post" class="row g-2">
+            <div class="col-md-6">
+                <input type="text" name="client" class="form-control" placeholder="Enter Client ID">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-darkblue w-100">
+                    Search
+                </button>
+            </div>
         </form>
-      </table>
     </div>
-    <div class="col-lg-6">
-      <div class="coment" style=" padding: 5px; border-radius: 10px; box-shadow: 20px;">
-        <?php
-        echo '<center><table style="font-size:11px; border-collapse: collapse;" widtd ="0" border="1" bordercolor="#999" cellspacing="0" cellpadding="0">
-          <tr bgcolor="#CCCCCC">
-            <td><strong>No</strong></td>
-            <td><strong>CODE</strong></td>
-            <td><strong>VOUCHER#</strong></td>    
-            <td><strong>NAME</strong></td>
-            <td><strong>Status</strong></td>
-            <td ><strong>PRINT</strong></td>	
-          </tr>';
-        $today = date('Y-m-d');
-        //$today='2020-05-26';
-        $j = 1;
-        $products = "SELECT DISTINCT voucher_no FROM orders WHERE date='$today' AND voucher_no != 0 ORDER BY voucher_no DESC";
-        $retval = mysqli_query($link, $products);
-        if (!$retval) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
-        while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-          if ($j % 2 == 0) {
-            echo '<tr bgcolor="#D9FFD9">';
-          } else {
-            echo '<tr>';
-          }
-          echo '<td>' . $j++ . '</td>';
-          //include(__DIR__ . '/copy2.php');                  
-          ///////////////////////////////////////////////////////////////////////////////////////////////					 
-          $vn = $row['voucher_no'];
-          $products3 = "SELECT orders.date,orders.client_id,patients.beneficiary,printed FROM orders,patients WHERE patients.patient_id=orders.client_id AND orders.voucher_no=$vn ";
-          $retval3 = mysqli_query($link, $products3);
-          if (!$retval3) {
-            die('Could not get data: ' . mysqli_error($link));
-          }
-          while ($row3 = mysqli_fetch_array($retval3, MYSQLI_ASSOC)) {
-            $date = $row3['date'];
-            $client_id = $row3['patient_id'];
-            $cname = $row3['beneficiary'];
-            $printed = $row3['printed'];
-          }
-        ?>
-          <font size="-2" face="Tahoma, Geneva, sans-serif">
-            <td>
-              <center> <?php echo $client_id; ?></center>
-            </td>
-            <td>
-              <center> <?php echo $vn; ?></center>
-            </td>
-            <td> <?php echo strtoupper($cname); ?></td>
-            <td>
-              <center><?php if ($printed == 0) {
-                        echo '<font color="#FF0000"><b>Not Printed</b></font>';
-                      } else {
-                        echo '<font color="#00C"><b>Printed</b></font>';
-                      } ?></center>
-            </td>
-            <!--<td> <?php echo $date; ?></td>   -->
-            <td><?php echo '<a href="form_copy.php?date=' . $date . ' &client_id=' . $client_id . '&vn=' . $vn . '" onclick="return hs.htmlExpand(this,{objectType:' . 'iframe' . '})" target="_blank"><img src="img/print-button.png" width="24" height="24" /></a>'; ?>
-            </td>
 
-          <?php
-          ///////////////////////////////////////////////////////////////////////////////////////////////                  
-        }
-        echo '</tr></table></center>';
-          ?>
-      </div>
+    <!-- TABLE -->
+    <div class="card p-3">
+        <h6 class="mb-3">Results</h6>
+
+        <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Client ID</th>
+                    <th>Voucher #</th>
+                    <th>Name</th>
+                    <th>Status</th>
+                    <th>Print</th>
+                </tr>
+            </thead>
+            <tbody>
+
+<?php
+$j = 1;
+
+if (isset($_POST['client']) && !empty($_POST['client'])) {
+
+    $client = mysqli_real_escape_string($link, $_POST['client']);
+
+    $query = "SELECT 
+                orders.voucher_no,
+                orders.client_id,
+                patients.beneficiary,
+                MAX(orders.date) AS date,
+                MAX(orders.printed) AS printed
+              FROM orders
+              JOIN patients ON patients.patient_id = orders.client_id
+              WHERE orders.client_id = '$client'
+              GROUP BY orders.voucher_no
+              ORDER BY orders.voucher_no DESC";
+
+} else {
+
+    $today = date('Y-m-d');
+
+    $query = "SELECT 
+                orders.voucher_no,
+                orders.client_id,
+                patients.beneficiary,
+                MAX(orders.date) AS date,
+                MAX(orders.printed) AS printed
+              FROM orders
+              JOIN patients ON patients.patient_id = orders.client_id
+              WHERE orders.date = '$today'
+              AND orders.voucher_no != 0
+              GROUP BY orders.voucher_no
+              ORDER BY orders.voucher_no DESC";
+}
+
+$result = mysqli_query($link, $query);
+
+if (mysqli_num_rows($result) > 0) {
+
+    while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
+?>
+
+<tr>
+    <td><?= $j++; ?></td>
+    <td><?= $row['client_id']; ?></td>
+    <td><?= $row['voucher_no']; ?></td>
+    <td><?= strtoupper($row['beneficiary']); ?></td>
+    <td>
+        <?php if ($row['printed'] == 0) { ?>
+            <span class="badge badge-notprinted">Not Printed</span>
+        <?php } else { ?>
+            <span class="badge badge-printed">Printed</span>
+        <?php } ?>
+    </td>
+    <td>
+        <a href="form_copy.php?date=<?= $row['date'] ?>&client_id=<?= $row['client_id'] ?>&vn=<?= $row['voucher_no'] ?>" 
+           target="_blank" 
+           class="btn btn-sm btn-outline-primary">
+           Print
+        </a>
+    </td>
+</tr>
+
+<?php 
+    }
+
+} else {
+    echo '<tr><td colspan="6" class="text-center text-muted">No records found</td></tr>';
+}
+?>
+
+            </tbody>
+        </table>
+        </div>
+
     </div>
-  </div>
+
+</div>
+
 </body>
-
 </html>

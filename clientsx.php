@@ -1,206 +1,108 @@
-<?php include(__DIR__ . '/head.php'); ?>
+<?php
+// clientsx.php frontend
+include(__DIR__ . '/head.php');
+include(__DIR__ . '/navbar.php');
+
+?>
 <title>.::RECORDS::.</title>
 <style>
-  .button2 {
-    border: hidden;
-    display: inline-block;
-    border-radius: 4px;
-    background-color: #069;
-    color: #FFFFFF;
-    text-align: center;
-    font-size: 16px;
-    padding: 7px;
-    width: auto;
-    transition: all 0.5s;
-    cursor: pointer;
-    margin: 2px;
-  }
+body { background-color: #f4f6f9; font-family: 'Segoe UI', sans-serif; }
 
-  .button2 span {
-    cursor: pointer;
-    display: inline-block;
-    position: relative;
-    transition: 0.5s;
-  }
-
-  .button2 span:after {
-    content: '';
-    position: absolute;
-    opacity: 0;
-    top: 0;
-    right: 20px;
-    transition: 0.5s;
-  }
-
-  /* .button2:hover span {padding-right: 25px;} */
-  .button2:hover span:after {
-    opacity: 1;
-    left: 0;
-  }
+/* Card */
+.card-custom { background: #ffffff; border-radius: 16px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+/* Title */
+.page-title { font-size: 24px; font-weight: 600; color: #1f2937; margin-bottom: 20px; }
+/* Buttons */
+.btn-modern { border-radius: 8px; padding: 8px 16px; font-size: 14px; transition: 0.3s; margin-right: 10px; }
+.btn-primary-modern { background-color: #069; color: white; border: none; }
+.btn-success-modern { background-color: #069; color: white; border: none; margin-right: 10px; }
+.btn-success-modern:hover { background-color: #069; }
+.btn-danger-modern { background-color: #ef4444; color: white; border: none; }
+.btn-danger-modern:hover { background-color: #dc2626; }
+/* Table */
+.table-modern { border-radius: 12px; overflow: hidden; }
+.table-modern thead { background-color: #f1f5f9; }
+.table-modern th { font-weight: 600; color: #374151; }
+.table-modern tbody tr:hover { background-color: #f9fafb; }
+/* Patient Header */
+.patient-box { background: #eef2ff; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+/* Alert */
+.alert-custom { padding: 12px; border-radius: 8px; margin-bottom: 15px; }
+.alert-danger { background: #fee2e2; color: #991b1b; }
+.alert-success { background: #dcfce7; color: #166534; }
 </style>
-<?php include(__DIR__ . '/navbar.php'); ?>
-<div class="container">
-  <div class="col-lg-12 mt-5">
-    <div style="background-color:#ECF5FF !important;width:100%;opacity:1;position:relative;box-shadow:0px 0px 0px #888;padding:2px;margin:1px 0;box-shadow:inset 5px 5px 5px rgba(0,0,0,.2);-webkit-box-shadow:inset 0 1px 4px rgba(0,0,0,.2);-webkit-border-radius:10px;border-color:#000;box-shadow:0px 0px 5px #000;height:92vh;overflow:auto;">
-      <div style="position:absolute;border: 0px solid #09F;overflow:hidden;background-color:#FFF;left:-1px;top:7px;width:100%;height:700px;">
-        <div style="width:99.5%;height:90%;box-shadow:0px 0px 5px 0px #000;border:1px solid #09F;position:relative;background-color:#FFF;left:4px;top:60px;overflow:auto;">
-          <div style="position:absolute;border-radius:0px 200px 10px 10px;width:250px;border:1px solid #09F;height:25px;background-color:#BDF;left:-2px;top:-27px;color:#000;"><b>CLIENTS RECORDS</b></div><br>
-          <table bgcolor="#CCC">
-            <form action="clientsx.php" method="post">
-              <tr>
-                <td class="text-dark"><strong>&nbsp;CLIENT'S CODE </strong></td>
-                <td><input class="form-control" type="text" style="padding-left:30px;  font-size:16px;" name="client" size="30" /></td>
-                <td></td>
-                <td><button class="button"><span>Ok </span></button></td>
-              </tr>
-            </form>
-          </table>
-          <hr />
-          <?php
-          if (isset($_POST["order"])) {
-            $deletet = $_POST['order'];
-            $code = $_POST['client2'];
-            if ($_SESSION['post'] == 'accountant') {
-              mysqli_query($link, "DELETE FROM orders WHERE order_id=$deletet");
-              echo  '<h2 style="background-color:#F00;" > Suprimé!<h2/>';
-            } else {
-              echo  '<h2 style="background-color:#F00;" > Pas autorisé à faire cette operation!<h2/>';
+
+<div class="container mt-5">
+<div class="card-custom">
+    <div class="page-title">Clients Records</div>
+
+    <form method="post" class="d-flex gap-2 mb-4">
+        <input type="number" name="client_id" class="form-control" placeholder="Enter Client ID" required>
+        <button type="submit" class="btn-modern btn-success-modern">OK</button>
+    </form>
+
+<?php
+if (isset($_POST['client_id'])) {
+    $clientId = (int)$_POST['client_id'];
+
+    // -----------------------------
+    // Call the API PHP file internally
+    // -----------------------------
+    ob_start(); 
+    $_GET['client_id'] = $clientId; 
+    include(__DIR__ . '/app/api/clientsx_api.php'); // include API file
+    $json = ob_get_clean(); 
+
+    $patients = json_decode($json, true); 
+
+    if (isset($patients['error'])) {
+        echo '<p style="color:red;">' . htmlspecialchars($patients['error']) . '</p>';
+    } elseif (empty($patients)) {
+        echo '<p>No patient found.</p>';
+    } else {
+        foreach ($patients as $patient) {
+            $id = $patient['patient_id'];
+            echo '<b style="text-transform:uppercase;color:#000;">' . htmlspecialchars($patient['beneficiary']) .
+                 ' - ' . htmlspecialchars($patient['insurance_code']) .
+                 ' - #' . $id . '&nbsp;&nbsp;&nbsp;';
+            echo '<a href="fiche_display_client.php?client=' . $id . '" class="btn-modern btn-primary-modern" target="_blank">PRINT FICHE DU PATIENT</a></b>';
+            echo '<a href="nu1.php?client_id2=' . $id . '" class="btn-modern btn-success-modern">UPDATE</a><hr>';
+
+            $orders = $patient['orders'] ?? [];
+
+            echo '<table class="table table-striped table-hover table-sm table-bordered text-dark">';
+            echo '<thead bgcolor="#000" style="color:#FFF;">
+                    <th>Designation</th>
+                    <th>Qtté</th>
+                    <th>Prix U</th>
+                    <th>Total</th>
+                    <th>Date de consomation</th>
+                    <th>Temps de saisie</th>
+                    <th>User</th>
+                  </thead>';
+
+            foreach ($orders as $order) {
+                $username = htmlspecialchars($order['username'] ?? '');
+                foreach ($order['details'] as $d) {
+                    $total = $d['quantity'] * $d['unityp'];
+                    echo '<tr>';
+                    echo '<td>' . htmlspecialchars($d['designation']) . '</td>';
+                    echo '<td>' . $d['quantity'] . '</td>';
+                    echo '<td>' . $d['unityp'] . '</td>';
+                    echo '<td>' . $total . '</td>';
+                    echo '<td>' . $d['date'] . '</td>';
+                    echo '<td>' . $d['time'] . '</td>';
+                    echo '<td>' . $username . '</td>';
+                    echo '</tr>';
+                }
             }
-          }
+            echo '</table>';
+        }
+    }
+}
+?>
 
-          if (isset($_POST['client'])) {
-            $code = $_POST['client'];
-           $defper = "SELECT DISTINCT patient_id, insurance_id, insurance_code, beneficiary 
-           FROM patients 
-           WHERE insurance_code='$code' OR patient_id='$code'";
-
-            $retvalper = mysqli_query($link, $defper);
-            if (! $retvalper) {
-              die('Could not get data: ' . mysqli_error($link));
-            }
-            while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-           $id = $defrowper['patient_id'];
-
-              echo '<b style="text-transform:uppercase;color:#000;"><center>' . $defrowper['beneficiary'] . ' - ' . $defrowper['insurance_code'] . ' - [' . $defrowper['insurance'] . '] - #' . $id . '&nbsp;&nbsp;&nbsp;';
-              echo '<a href="fiche_display_client.php?client=' . $id . '" class="button2" style="text-decoration:none;" target="_blank"><span>PRINT FICHE DU PATIENT</span></a></center></b>';
-              echo '<center><a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center>';
-
-              echo '<hr>';
-              echo '<center><table width="98%" class="table table-striped table-hover table-sm table-bordered text-dark" cellspacing="0" cellpadding="0">
-                                            <thead bgcolor="#000" style="color:#FFF;">
-                                            <th>Designation</th>
-                                            <th>Qtté</th>						
-                                            <th>Prix U</th>
-                                            <th colspan="0">Total</th>
-                                            <th colspan="">Date de consomation</th>
-                                            <th colspan="2">Temps de saisie</th>
-                                            </thead>';
-              $defper = "SELECT * FROM orders WHERE client_id=$id ORDER BY time DESC ";
-              $retvalper = mysqli_query($link, $defper);
-              if (! $retvalper) {
-                die('Could not get data: ' . mysqli_error($link));
-              }
-              while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-                $typ = $defrowper['type'];
-                $it = $defrowper['item'];
-                $oid = $defrowper['order_id'];
-                echo '<form action="clients.php" method="post">';
-                if ($typ == 'consommable') {
-                  $defpe = "SELECT name_consommable,orders.quantity,orders.unityp,order_id,orders.date,orders.time FROM orders,consommables WHERE orders.client_id=$id AND orders.item=consommables.id AND orders.item='$it' AND orders.order_id='$oid' ORDER BY orders.time DESC ";
-                  $retvalpe = mysqli_query($link, $defpe);
-                  if (! $retvalpe) {
-                    die('Could not get data: ' . mysqli_error($link));
-                  }
-                  while ($defrowpe = mysqli_fetch_array($retvalpe, MYSQLI_ASSOC)) {
-                    echo '<tr>';
-                    echo '<td>' . $defrowpe['name_consommable'] . '</td>';
-                    echo '<td class="cent">' . $defrowpe['quantity'] . '</td>';
-                    echo '<td class="cent">' . $defrowpe['unityp'] . '</td>';
-                    $t = $defrowpe['quantity'] * $defrowpe['unityp'];
-                    echo '<td class="cent">' . $t . '</td>';
-                    echo '<input type="hidden" name="order" value="' . $defrowpe['order_id'] . '">';
-                    echo '<input type="hidden" name="client2" value="' . $id . '">';
-                    echo '<td class="cent">' . $defrowpe['date'] . '</td>';
-                    echo '<td class="cent">' . $defrowpe['time'] . '</td>';
-                    echo '</form>';
-                    echo '</tr>';
-                  }
-                }
-
-                if ($typ == 'med') {
-                  $defpe = "SELECT description,orders.quantity,orders.unityp,order_id,orders.date,orders.time FROM orders,products WHERE orders.client_id=$id AND orders.item=products.prod_id AND orders.item='$it' AND orders.order_id='$oid' ORDER BY orders.time DESC ";
-                  $retvalpe = mysqli_query($link, $defpe);
-                  if (! $retvalpe) {
-                    die('Could not get data: ' . mysqli_error($link));
-                  }
-                  while ($defrowpe = mysqli_fetch_array($retvalpe, MYSQLI_ASSOC)) {
-                    echo '<tr>';
-                    echo '<td>' . $defrowpe['description'] . '</td>';
-                    echo '<td class="cent">' . $defrowpe['quantity'] . '</td>';
-                    echo '<td class="cent">' . $defrowpe['unityp'] . '</td>';
-                    $t = $defrowpe['quantity'] * $defrowpe['unityp'];
-                    echo '<td class="cent">' . $t . '</td>';
-                    echo '<input type="hidden" name="order" value="' . $defrowpe['order_id'] . '">';
-                    echo '<input type="hidden" name="client2" value="' . $id . '">';
-                    echo '<td class="cent">' . $defrowpe['date'] . '</td>';
-                    echo '<td class="cent">' . $defrowpe['time'] . '</td>';
-                    echo '</form>';
-                    echo '</tr>';
-                  }
-                }
-
-                if ($typ == 'soins' || $typ == 'ambulance' || $typ == 'consultation' || $typ == 'laboratoire' || $typ == 'hospitalisation') {
-                  $defpe = "SELECT act,orders.quantity,orders.unityp,order_id,orders.date,orders.time FROM orders,acts WHERE orders.client_id=$id AND orders.item=acts.act_id AND orders.item='$it' AND orders.order_id='$oid' ORDER BY orders.time DESC ";
-                  $retvalpe = mysqli_query($link, $defpe);
-                  if (! $retvalpe) {
-                    die('Could not get data: ' . mysqli_error($link));
-                  }
-                  while ($defrowpe = mysqli_fetch_array($retvalpe, MYSQLI_ASSOC)) {
-                    echo '<tr>';
-                    echo '<td>' . $defrowpe['act'] . '</td>';
-                    echo '<td class="cent">' . $defrowpe['quantity'] . '</td>';
-                    echo '<td class="cent">' . $defrowpe['unityp'] . '</td>';
-                    $t = $defrowpe['quantity'] * $defrowpe['unityp'];
-                    echo '<td class="cent">' . $t . '</td>';
-                    echo '<input type="hidden" name="order" value="' . $defrowpe['order_id'] . '">';
-                    echo '<input type="hidden" name="client2" value="' . $id . '">';
-                    echo '<td class="cent">' . $defrowpe['date'] . '</td>';
-                    echo '<td class="cent">' . $defrowpe['time'] . '</td>';
-                    echo '</form>';
-                    echo '</tr>';
-                  }
-                }
-
-                if ($typ == 'TM') {
-                  $defpe = "SELECT * FROM orders WHERE client_id=$id AND item='$it' AND order_id='$oid' ORDER BY time DESC ";
-                  $retvalpe = mysqli_query($link, $defpe);
-                  if (! $retvalpe) {
-                    die('Could not get data: ' . mysqli_error($link));
-                  }
-                  while ($defrowpe = mysqli_fetch_array($retvalpe, MYSQLI_ASSOC)) {
-                    echo '<tr>';
-                    echo '<td>' . $defrowpe['item'] . '</td>';
-                    echo '<td class="cent">' . $defrowpe['quantity'] . '</td>';
-                    echo '<td class="cent">' . $defrowpe['unityp'] . '</td>';
-                    $t = $defrowpe['quantity'] * $defrowpe['unityp'];
-                    echo '<td class="cent">' . $t . '</td>';
-                    echo '<input type="hidden" name="order" value="' . $defrowpe['order_id'] . '">';
-                    echo '<input type="hidden" name="client2" value="' . $id . '">';
-                    echo '<td class="cent">' . $defrowpe['date'] . '</td>';
-                    echo '<td class="cent">' . $defrowpe['time'] . '</td>';
-                    echo '</form>';
-                    echo '</tr>';
-                  }
-                }
-              }
-              echo '</table></center>';
-            }
-          }
-          ?>
-          <br />
-        </div>
-      </div>
-    </div>
-  </div>
 </div>
+</div>
+
 <?php include(__DIR__ . '/foot.php'); ?>

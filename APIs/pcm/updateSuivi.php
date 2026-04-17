@@ -1,4 +1,8 @@
 <?php
+// ini_set('display_errors', 1);
+// ini_set('display_startup_errors', 1);
+// error_reporting(E_ALL);
+
 
 /**
  * updateSuivi.php
@@ -36,6 +40,13 @@ if (isset($_GET['action']) && $_GET['action'] === 'get') {
 
 $pcmid = isset($_GET['pcmid']) ? intval($_GET['pcmid']) : null;
 $value = $_GET['value'] ?? null;
+// $value = $_GET['value'] ?? null;
+
+if ($value === '' || $value === 'null') {
+    $value_sql = "NULL";
+} else {
+    $value_sql = floatval($value);
+}
 $comment = $_GET['comment'] ?? '';
 
 if (!$pcmid || ($value === null && $comment === '')) {
@@ -46,18 +57,51 @@ if (!$pcmid || ($value === null && $comment === '')) {
 $check = mysqli_query($link, "SELECT id FROM evaluations WHERE client_id = $client AND date = '$date' AND user_id = $user_id AND pcmid = $pcmid");
 
 if (mysqli_num_rows($check) > 0) {
+
     if (($value === '0' || $value === '' || $value === 'null') && $comment === '') {
-        mysqli_query($link, "DELETE FROM evaluations WHERE client_id = $client AND date = '$date' AND user_id = $user_id AND pcmid = $pcmid");
+
+        $delete = "DELETE FROM evaluations 
+                   WHERE client_id = $client 
+                   AND date = '$date' 
+                   AND user_id = $user_id 
+                   AND pcmid = $pcmid";
+
+        if (!mysqli_query($link, $delete)) {
+            die("DELETE ERROR: " . mysqli_error($link));
+        }
+
         echo json_encode(['status' => 'success', 'message' => 'Deleted']);
+
     } else {
-        mysqli_query($link, "UPDATE evaluations SET value = '$value', comment = '$comment' WHERE client_id = $client AND date = '$date' AND user_id = $user_id AND pcmid = $pcmid");
+
+        $update = "UPDATE evaluations 
+                   SET value = $value_sql, comment = '$comment' 
+                   WHERE client_id = $client 
+                   AND date = '$date' 
+                   AND user_id = $user_id 
+                   AND pcmid = $pcmid";
+
+        if (!mysqli_query($link, $update)) {
+            die("UPDATE ERROR: " . mysqli_error($link));
+        }
+
         echo json_encode(['status' => 'success', 'message' => 'Updated']);
     }
+
 } else {
+
     if ($value !== '' || $comment !== '') {
-        $insert = "INSERT INTO evaluations (client_id, page, pcmid, value, comment, date, user_id) VALUES ($client, 1, $pcmid, '$value', '$comment', '$date', $user_id)";
-        mysqli_query($link, $insert);
+
+        $insert = "INSERT INTO evaluations 
+                   (client_id, page, pcmid, value, comment, date, user_id) 
+                   VALUES ($client, 1, $pcmid, $value_sql, '$comment', '$date', $user_id)";
+
+        if (!mysqli_query($link, $insert)) {
+            die("INSERT ERROR: " . mysqli_error($link));
+        }
+
         echo json_encode(['status' => 'success', 'message' => 'Inserted']);
+
     } else {
         echo json_encode(['status' => 'success', 'message' => 'No insert needed']);
     }

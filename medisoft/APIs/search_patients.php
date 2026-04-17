@@ -1,0 +1,29 @@
+<?php
+header("Access-Control-Allow-Origin: *");
+header("Content-Type: application/json; charset=UTF-8");
+
+// Debugging: Show errors
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+include_once(__DIR__ . '/../Controllers/initialize.php');
+
+$database = new Databasee();
+$db = $database->getConnection();
+$client = new Client($db);
+
+$search = isset($_GET['search']) ? trim($_GET['search']) : '';
+
+if (!empty($search)) {
+    $data = $client->search($search);
+    if (!empty($data)) {
+        echo json_encode(["status" => "success", "data" => $data]);
+    } else {
+        echo json_encode(["status" => "error", "message" => "No records found"]);
+    }
+} else {
+    echo json_encode(["status" => "error", "message" => "No search term provided"]);
+}
+
+exit;
+?>

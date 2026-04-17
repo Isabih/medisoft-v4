@@ -22,116 +22,335 @@ class UploadEncounterController
     echo "▶ VISIT upload: client=$client_id date=$date encounter=$encount_id\n";
 
     /* 1️⃣ VISIT */
-    $visitRows = $this->model->getVisitEncounterData($client_id, $date);
     if (!$encount_id) {
       echo "❌ No VISIT found\n";
       return;
     }
 
-    $visit = $visitRows[0];
-    $fosa = $this->model->getFosaDetails();
-
-    // $visitPayload = $this->buildVisitEncounter($visit, $fosa);
-    // $visitResp = $this->send('Encounter', $visitPayload);
-
-    // if (!$visitResp['success']) {
-    //   echo "❌ VISIT upload failed\n";
-    //   echo $visitResp['response'] . "\n";
-    //   return;
-    // }
-
-    // $visitFhirId = $this->extractId($visitResp['response']);
-    // $this->model->markVisitUploaded($visit['visit_id'], $visitFhirId);
-
-    // echo "✅ VISIT uploaded: $visitFhirId\n";
-
     /* 2️⃣ OBSERVATIONS */
     $this->uploadObservations($client_id, $date, $encount_id);
 
     /* 3️⃣ MEDICATION */
-    $this->uploadMedications($client_id, $date, $encount_id);
+    // $this->uploadMedications($client_id, $date, $encount_id);
 
     echo "✔ VISIT completed\n";
   }
 
   /* ================= BUILDERS ================= */
 
-  private function buildObservation(array $observation, string $visitId): array
+  private function buildComplaintObservation(array $observation, string $visitId): array
   {
-    // Force UTC time (FHIR requirement)
     $date = new DateTime($observation['order_time']);
     $date->setTimezone(new DateTimeZone('UTC'));
-    echo "  - Observation date: " . $date->format('Y-m-d\TH:i:sP') . "\n";
-    // Base Observation structure
+
+    echo "  - Building Observation date: " . $date->format('Y-m-d\TH:i:sP') . "\n";
+
     $payload = [
       "resourceType" => "Observation",
       "id" => $observation['observation_encount_id'],
       "status" => "final",
 
       "code" => [
-        "coding" => [
-          [
-            "system"  => "http://loinc.org",
-            "code"    => "33747-0",
-            "display" => $observation['display']
-          ]
-        ]
+        "coding" => [[
+          "system"  => "http://loinc.org",
+          "code"    => "33747-0",
+          "display" => "Chief Complaints"
+        ]]
       ],
 
-      "category" => [
-        [
-          "coding" => [
-            [
-              "system"  => "http://terminology.hl7.org/CodeSystem/observation-category",
-              "code"    => "survey",
-              "display" => "survey"
-            ]
-          ]
-        ]
-      ],
+      "category" => [[
+        "coding" => [[
+          "system"  => "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code"    => "survey",
+          "display" => "survey"
+        ]]
+      ]],
 
       "subject" => [
         "reference" => "Patient/" . $observation['upid']
       ],
 
       "encounter" => [
-        "reference" => "Encounter/" . $visitId
+        "reference" => "Encounter/" . $observation['reference_encount_id']
       ],
 
-      "performer" => [
-        [
-          "reference" => "Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653",
-          "display"   => $observation['practitioner_name']
+      "performer" => [[
+        "reference" => "Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653",
+        "display" => $observation['practitioner_name'] ?? 'System'
+      ]],
+
+      "valueString" => $observation['full_description'] ?? 'No complaint details',
+      "effectiveDateTime" => $date->format('Y-m-d\TH:i:sP')
+    ];
+
+    return $payload;
+  }
+
+  private function buildDiagnosticObservation(array $observation, string $visitId): array
+  {
+    $date = new DateTime($observation['order_time']);
+    $date->setTimezone(new DateTimeZone('UTC'));
+
+    echo "  - Building Diagnostic Observation date: " . $date->format('Y-m-d\TH:i:sP') . "\n";
+
+    $payload = [
+      "resourceType" => "Condition",
+      "id" => $observation['observation_encount_id'],
+      "clinicalStatus" => [
+        "coding" => [[
+          "system" => "http://terminology.hl7.org/CodeSystem/condition-clinical",
+          "code" => "active"
+        ]]
+      ],
+      "verificationStatus" => [
+        "coding" => [[
+          "system" => "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+          "code" => "confirmed"
+        ]]
+      ],
+      "code" => [
+        "coding" => [[
+          "system" => "https://icd.who.int",
+          "code" => '1F42',
+          "display" => $observation['full_description'] ?? 'No description'
+        ]]
+      ],
+      "subject" => [
+        "reference" => "Patient/" . $observation['upid']
+      ],
+      "encounter" => [
+        "reference" => "Encounter/" . $observation['reference_encount_id']
+      ],
+      "onsetDateTime" => $date->format('Y-m-d\TH:i:sP'),
+      "asserter" => [
+        "reference" => "Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653",
+        "display" => $observation['practitioner_name'] ?? 'System'
+      ]
+    ];
+
+    return $payload;
+  }
+
+  private function buildVitalObservation(array $observation, string $visitId): array
+  {
+    $date = new DateTime($observation['order_time']);
+    $date->setTimezone(new DateTimeZone('UTC'));
+
+    echo "  - Building Vital Observation date: " . $date->format('Y-m-d\TH:i:sP') . "\n";
+
+    $payload = [
+      "resourceType" => "Observation",
+      "id" => $observation['observation_encount_id'],
+      "status" => "final",
+
+      "code" => [
+        "coding" => [[
+          "system"  => "http://loinc.org",
+          "code"    => 'unknown',
+          "display" => $observation['full_description'] ?? 'No description'
+        ]]
+      ],
+
+      "category" => [[
+        "coding" => [[
+          "system"  => "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code"    => "vital-signs",
+          "display" => "vital-signs"
+        ]]
+      ]],
+
+      "subject" => [
+        "reference" => "Patient/" . $observation['upid']
+      ],
+
+      "encounter" => [
+        "reference" => "Encounter/" . $observation['reference_encount_id']
+      ],
+
+      "performer" => [[
+        "reference" => "Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653",
+        "display" => $observation['practitioner_name'] ?? 'System'
+      ]],
+
+      // Assuming result is numeric for vital signs
+      "valueQuantity" => [
+        "value"  => $observation['result'] ?? null,
+        "unit"   => $observation['full_description'] ?? '',
+        "system" => "http://unitsofmeasure.org"
+      ],
+      "effectiveDateTime" => $date->format('Y-m-d\TH:i:sP')
+    ];
+
+    return $payload;
+  }
+
+  private function buildLabRequestObservation(array $observation, string $visitId): array
+  {
+    $date = new DateTime($observation['order_time']);
+    $date->setTimezone(new DateTimeZone('UTC'));
+
+    echo "  - Building Lab Request Observation date: " . $date->format('Y-m-d\TH:i:sP') . "\n";
+
+    $payload = [
+      "resourceType" => "ServiceRequest",
+      "id" => $observation['observation_encount_id'],
+      "status" => "active",
+      "intent" => "order",
+      "category"=>[
+        "coding"=>[
+          "system"=>"http://snomed.info/sct",
+          "code"=>"108252007",
+          "display"=>$observation['main_display'] ?? "Laboratory procedure"
         ]
       ],
+      "code" => [
+        "coding" => [[
+          "system"  => "http://loinc.org",
+          "code"    => 'unknown',
+          "display" => $observation['full_description'] ?? 'No description'
+        ]]
+      ],
+      "subject" => [
+        "reference" => "Patient/" . $observation['upid']
+      ],
+      "encounter" => [
+        "reference" => "Encounter/" . $observation['reference_encount_id']
+      ],
+      "occurrenceDateTime" => $date->format('Y-m-d\TH:i:sP'),
+      "requester" => [
+        "reference" => "Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653",
+        "display" => $observation['practitioner_name'] ?? 'System'
+      ],
+      "performer" => [[
+        "reference" => "Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653",
+        "display" => $observation['practitioner_name'] ?? 'System'
+      ]],
+      "locationReference" => [
+        "reference" => "Location/1",
+        "display" => $observation['practitioner_name'] ?? 'System'
+      ]
+    ];
+
+    return $payload;
+  }
+
+  private function buildLabObservation(array $observation, string $visitId): array
+  {
+    $date = new DateTime($observation['order_time']);
+    $date->setTimezone(new DateTimeZone('UTC'));
+
+    echo "  - Building Lab Observation date: " . $date->format('Y-m-d\TH:i:sP') . "\n";
+
+    $payload = [
+      "resourceType" => "Observation",
+      "id" => $observation['observation_encount_id'],
+      "status" => "final",
+
+      "code" => [
+        "coding" => [[
+          "system"  => "http://loinc.org",
+          "code"    => '33747-0',
+          "display" => $observation['full_description'] ?? 'No description'
+        ]]
+      ],
+
+      "category" => [[
+        "coding" => [[
+          "system"  => "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code"    => "laboratory",
+          "display" => $observation['display'] ?? 'Laboratory'
+        ]]
+      ]],
+
+      "subject" => [
+        "reference" => "Patient/" . $observation['upid']
+      ],
+
+      "encounter" => [
+        "reference" => "Encounter/" . $observation['reference_encount_id']
+      ],
+
+      "performer" => [[
+        "reference" => "Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653",
+        "display" => $observation['practitioner_name'] ?? 'System'
+      ]],
+
+      // Assuming result is numeric for lab results
+      "valueQuantity" => [
+        "value"  =>  null,
+        "unit"   => $observation['result'] ?? '', // Unit can be added if available in the data
+        "system" => "http://unitsofmeasure.org"
+      ],
+      "effectiveDateTime" => $date->format('Y-m-d\TH:i:sP')
+    ];
+
+    return $payload;
+  }
+
+  private function buildObservation(array $observation, string $visitId): array
+  {
+    $date = new DateTime($observation['order_time']);
+    $date->setTimezone(new DateTimeZone('UTC'));
+
+    echo "  - Observation date: " . $date->format('Y-m-d\TH:i:sP') . "\n";
+
+    $payload = [
+      "resourceType" => "Observation",
+      "id" => $observation['main_encount_id'],
+      "status" => "final",
+
+      "code" => [
+        "coding" => [[
+          "system"  => "http://loinc.org",
+          "code"    => "33747-0",
+          "display" => $observation['full_description'] ?? ''
+        ]]
+      ],
+
+      "category" => [[
+        "coding" => [[
+          "system"  => "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code"    => "survey",
+          "display" => "survey"
+        ]]
+      ]],
+
+      "subject" => [
+        "reference" => "Patient/" . $observation['upid']
+      ],
+
+      "encounter" => [
+        "reference" => "Encounter/" . $observation['med_encount_id']
+      ],
+
+      "performer" => [[
+        "reference" => "Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653",
+        "display" => $observation['practitioner_name'] ?? 'System'
+      ]],
 
       "effectiveDateTime" => $date->format('Y-m-d\TH:i:sP')
     ];
 
-    /**
-     * Value handling
-     * - Chief Complaint → valueString
-     * - Everything else → valueQuantity
-     */
     if (
-      strtolower($observation['display']) === 'chief complaint' ||
-      strtolower($observation['display']) === 'chief complaints'
+      strtolower($observation['display'] ?? '') === 'chief complaint' ||
+      strtolower($observation['display'] ?? '') === 'chief complaints'
     ) {
 
-      $payload['valueString'] = $observation['value_string'];
+      $payload['valueString'] =
+        $observation['value_string'] ??
+        $observation['full_description'] ??
+        'No complaint details';
     } else {
 
       $payload['valueQuantity'] = [
-        "value"  => $observation['value'],
-        "unit"   => $observation['unit'],
+        "value"  => $observation['result'] ?? null,
+        "unit"   => $observation['full_description'] ?? '',
         "system" => "http://unitsofmeasure.org"
       ];
     }
 
     return $payload;
   }
-
-
 
   private function buildMedicationRequest($m, $visitId)
   {
@@ -169,15 +388,38 @@ class UploadEncounterController
       $this->model->getComplaintEncounterData($client_id, $date),
       $this->model->getVitalEncounterData($client_id, $date),
       $this->model->getLaboEncounterData($client_id, $date),
-      $this->model->getDiagEncounterData($client_id, $date)
+      $this->model->getDiagEncounterData($client_id, $date),
+      $this->model->getLabRequestEncounterData($client_id, $date),
+      $this->model->getMedicationData($client_id, $date)
     );
-    echo "▶ Observations: " . count($obs) . "\n";
+    echo "▶ Observations: " . count($obs) ." Date:" . $date . " CID:" . $client_id . "\n";
     foreach ($obs as $o) {
-      echo "  - Observations display: " . $o['display'] . "\n";
-      $resp = $this->send('Observation', $this->buildObservation($o, $visitId));
+      if ($o['display'] === 'Chief Complaint') {
+        echo "  - Observations display: " . $o['display'] . "  Description chef: " . $o['full_description'] . "\n";
+        $resp = $this->send('Observation','observ', $this->buildComplaintObservation($o, $visitId));
+      } else if ($o['display'] === 'Diagnostic') {
+        echo "  - Observations display: " . $o['display'] . "  Description diag: " . $o['full_description'] . "\n";
+        $resp = $this->send('Condition','observ', $this->buildDiagnosticObservation($o, $visitId));
+      } else if ($o['display'] === 'Vital Sign') {
+        echo "  - Observations display: " . $o['display'] . "  Description vital: " . $o['full_description'] . "\n";
+        $resp = $this->send('Observation','observ', $this->buildVitalObservation($o, $visitId));
+      } else if ($o['display'] === 'Lab Request') {
+        echo "  - Observations display: " . $o['display'] . "  Description labo: " . $o['full_description'] . "\n";
+        $resp = $this->send('ServiceRequest','observ', $this->buildLabRequestObservation($o, $visitId));
+      } else if ($o['display'] === 'Laboratory') {
+        echo "  - Observations display: " . $o['display'] . "  Description labo: " . $o['full_description'] . "\n";
+        $resp = $this->send('Observation','observ', $this->buildLabObservation($o, $visitId));
+      } else  {
+        // echo "  - Observations display: " . $o['display'] . "  Description else: " . $o['full_description'] . "\n";
+        // $resp = $this->send('Observation','vital-signs', $this->buildObservation($o, $visitId));
+        $resp = ['success' => false, 'response' => 'Skipped non-chief non-diagnostic observation'];
+      }
       if ($resp['success']) {
-        $this->model->markObservationUploaded($o['med_encount_id']);
-        echo "  ✓ Observation\n";
+        $this->model->markObservationUploaded($o['observation_encount_id']);
+        echo "  ✓ Observation"." Resource ID: " . $o['observation_encount_id'] . "\n";
+      } else {
+        echo "  ❌ Observation upload failed\n";
+        echo "  Response: " . $resp['response'] . "\n";
       }
     }
   }
@@ -186,13 +428,13 @@ class UploadEncounterController
   {
     foreach ($this->model->getMedicationData($client_id, $date) as $m) {
 
-      $req = $this->send('MedicationRequest', $this->buildMedicationRequest($m, $visitId));
+      $req = $this->send('MedicationRequest','', $this->buildMedicationRequest($m, $visitId));
       if (!$req['success']) continue;
 
       $reqId = $this->extractId($req['response']);
 
       $adm = $this->send(
-        'MedicationAdministration',
+        'MedicationAdministration','',
         $this->buildMedicationAdministration($m, $visitId, $reqId)
       );
 
@@ -205,16 +447,19 @@ class UploadEncounterController
 
   /* ================= HTTP ================= */
 
-  private function send($resource, $payload)
+  private function send($resource, $type, $payload)
   {
-    $ch = curl_init("{$this->hie_url}/shr/$resource");
+    if($type === 'observ') {
+      // echo ">>> Payload for $resource ($type):\n" . json_encode($payload, JSON_PRETTY_PRINT) . "\n";
+      $ch = curl_init("{$this->hie_url}/shr/$resource");
+    }else {
+      // echo ">>> Payload for $resource ($type):\n" . json_encode($payload, JSON_PRETTY_PRINT) . "\n";
+      $ch = curl_init("{$this->hie_url}/shr/$resource/" . $type ?? '');
+    }
     curl_setopt_array($ch, [
       CURLOPT_RETURNTRANSFER => true,
       CURLOPT_POST => true,
-      CURLOPT_HTTPHEADER => [
-        'Content-Type: application/fhir+json',
-        'Accept: application/fhir+json'
-      ],
+      CURLOPT_HTTPHEADER => ['Content-Type: application/fhir+json','Accept: application/fhir+json'],
       CURLOPT_USERPWD => "{$this->hie_username}:{$this->hie_password}",
       CURLOPT_SSL_VERIFYPEER => false,
       CURLOPT_SSL_VERIFYHOST => false,
