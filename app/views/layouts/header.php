@@ -24,7 +24,7 @@
 	<script type="text/javascript" src="script.js"></script>
 	<script type="text/javascript" src="scrape_login/suggestions.js"></script>
 	<script type="text/javascript" src="app/views/js/getvote.js"></script>
-	<style> 
+	<style>
 		body {
 			margin: 0;
 			padding: 0;

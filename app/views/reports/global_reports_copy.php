@@ -79,89 +79,59 @@ body {
 
 <div>
 
-    <!-- ROW 1 (4 buttons) -->
+    <!-- ROW 1 (3 buttons) -->
     <div class="dashboard-row">
+
+        <div class="option">
+            <div class="mb-2">PCMI</div>
+            <div class="circle" onclick="openReport('pcmi_report_frontend.php')">
+                <div class="inner orange">
+                    <i class="fa-solid fa-magnifying-glass-chart"></i>
+                </div>
+            </div>
+        </div>
 
         <div class="option">
             <div class="mb-2">OPD</div>
             <div class="circle" onclick="openReport('opd_report_frontend.php')">
                 <div class="inner green">
-                    <i class="fa-solid fa-stethoscope"></i>
-                </div>
-            </div>
-        </div>
-
-                <div class="option">
-            <div class="mb-2">PCMI</div>
-            <div class="circle" onclick="openReport('pcmi_report_frontend.php')">
-                <div class="inner orange">
-                    <i class="fa-solid fa-children"></i>
+                    <i class="fa-solid fa-briefcase-medical"></i>
                 </div>
             </div>
         </div>
 
         <div class="option">
-            <div class="mb-2">NCDs</div>
+            <div class="mb-2">NCDS</div>
             <div class="circle" onclick="openReport('ncds_report_frontend.php')">
                 <div class="inner blue">
-                    <i class="fa-solid fa-heart-pulse"></i>
-                </div>
-            </div>
-        </div>
-
-  <div class="option">
-            <div class="mb-2">PCMI RED</div>
-            <div class="circle" onclick="openReport('pcmi_red_report_frontend.php')">
-                <div class="inner pink">
-                   <i class="fa-solid fa-child"></i>
+                    <i class="fa-solid fa-chart-line"></i>
                 </div>
             </div>
         </div>
 
     </div>
 
-
-    <!-- ROW 2 (4 centered buttons) -->
+    <!-- ROW 2 (2 centered buttons) -->
     <div class="dashboard-row">
+
+        <div class="option">
+            <div class="mb-2">PCMI RED</div>
+            <div class="circle" onclick="openReport('pcmi_red_report_frontend.php')">
+                <div class="inner pink">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+            </div>
+        </div>
 
         <div class="option">
             <div class="mb-2">PCMI YELLOW</div>
             <div class="circle" onclick="openReport('pcmi_yellow_report_frontend.php')">
                 <div class="inner orange">
-                    <i class="fa-solid fa-child-reaching"></i>
-                    <!-- <i class="fa-solid fa-notes-medical"></i> -->
+                    <i class="fa-solid fa-file-lines"></i>
                 </div>
             </div>
         </div>
 
-        <div class="option">
-            <div class="mb-2">ARV</div>
-            <div class="circle" onclick="openReport('pcmi_green_report_frontend.php')">
-                <div class="inner green">
-                    <i class="fa-solid fa-pills"></i>
-                </div>
-            </div>
-        </div>
-
-         
-
-        <div class="option">
-            <div class="mb-2">SURGERY</div>
-            <div class="circle" onclick="openReport('pcmi_green_report_frontend.php')">
-                <div class="inner blue">
-                    <i class="fa-solid fa-scissors"></i>
-                </div>  
-            </div>
-        </div>
-
-        <div class="option">
-            <div class="mb-2">INTER-TRANSFER</div>
-            <div class="circle" onclick="openReport('pcmi_green_report_frontend.php')">
-                <div class="inner orange">
-                    <i class="fa-duotone fa-solid fa-hospital"></i>
-                    <!-- <i class="fa-solid fa-truck-medical"></i> -->
-                </div>  
-            </div>
     </div>
 
 </div>
