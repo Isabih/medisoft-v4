@@ -97,7 +97,7 @@ $(document).ready(function () {
     let date = $(this).closest("tr").find(".visit-date").val(); // Get selected date
     let serviceId = getQueryParam("service"); // Get the service ID from the URL
 
-    window.location.href = `maternity.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
+    window.location.href = `../vitals/triage-consult.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
   });
 });
 
@@ -183,7 +183,7 @@ $(document).ready(function () {
     let date = $(this).closest("tr").find(".visit-date").val();
     let serviceId = getQueryParam("service"); // Get latest service ID
     if (serviceId) {
-      window.location.href = `maternity.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
+      window.location.href = `../vitals/triage-consult.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
     } else {
       alert("Service ID missing! Cannot proceed.");
     }
@@ -269,7 +269,7 @@ $(document).ready(function () {
     let date = $(this).closest("tr").find(".visit-date").val();
     let serviceId = getQueryParam("service"); // Get latest service ID
     if (serviceId) {
-      window.location.href = `maternity.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
+      window.location.href = `../vitals/triage-consult.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
     } else {
       alert("Service ID missing! Cannot proceed.");
     }
