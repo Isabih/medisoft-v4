@@ -87,6 +87,27 @@ class ReportconsxModel
         }
 
         // =========================
+        // 2️⃣ CASES
+        // =========================
+
+        $cases = [];
+        $resCase = $this->conn->query("
+            SELECT client_id, date, indicator_id
+            FROM evaluations_old
+            WHERE indicator_id IN (2,3)
+            AND date BETWEEN '$p1' AND '$p2'
+        ");
+
+        while ($r = $resCase->fetch_assoc()) {
+            $k = $r['client_id'].'_'.$r['date'].'_'.$r['indicator_id'];
+            
+                $base = $r['client_id'].'_'.$r['date'];
+                if ($r['indicator_id'] == 2) $cases[$base][] = 'NC';
+                if ($r['indicator_id'] == 3) $cases[$base][] = 'AC';
+        }
+
+
+        // =========================
         // 2️⃣ DIAGNOSTICS (FIXED MISSING MAP)
         // =========================
         $diagnostics = [];
@@ -107,35 +128,55 @@ class ReportconsxModel
         // =========================
         // 4️⃣ MEDICINES (QUERY KEPT)
         // =========================
-        $medSql = "SELECT o.client_id, o.date, p.description, o.quantity 
-                   FROM orders o
-                   JOIN products p ON o.item=p.prod_id
-                   WHERE o.type='med'
-                   AND (o.client_id, o.date) IN ($clientDateStr)";
+        // $medSql = "SELECT o.client_id, o.date, p.description, o.quantity 
+        //            FROM orders o
+        //            JOIN products p ON o.item=p.prod_id
+        //            WHERE o.type='med'
+        //            AND (o.client_id, o.date) IN ($clientDateStr)";
 
-        $medRes = mysqli_query($this->conn, $medSql);
-        $medMap = [];
+        // $medRes = mysqli_query($this->conn, $medSql);
+        // $medMap = [];
 
-        while ($r = mysqli_fetch_assoc($medRes)) {
-            $key = $r['client_id'].'_'.$r['date'];
-            $medMap[$key][] = $r['description']." (Qtty=".$r['quantity'].")";
-        }
+        // while ($r = mysqli_fetch_assoc($medRes)) {
+        //     $key = $r['client_id'].'_'.$r['date'];
+        //     $medMap[$key][] = $r['description']." (Qtty=".$r['quantity'].")";
+        // }
 
         // =========================
         // 5️⃣ LABS
         // =========================
-        $labSql = "SELECT o.client_id, o.date, a.act 
-                   FROM orders o
-                   JOIN acts a ON o.item=a.act_id
-                   WHERE o.type='laboratoire'
-                   AND (o.client_id, o.date) IN ($clientDateStr)";
-
-        $labRes = mysqli_query($this->conn, $labSql);
         $labMap = [];
+        $labSeen = [];
 
-        while ($r = mysqli_fetch_assoc($labRes)) {
-            $key = $r['client_id'].'_'.$r['date'];
-            $labMap[$key][] = $r['act'];
+        $resLabs = $this->conn->query("
+            SELECT 
+                o.client_id, 
+                o.date, 
+                a.act,
+                lr.pos_neg_result,
+                lr.comment
+            FROM orders o
+            JOIN acts a ON o.item = a.act_id
+            LEFT JOIN lab_results lr 
+                ON lr.exam_id = o.item AND lr.client_id = o.client_id
+            WHERE o.type='laboratoire' AND o.date BETWEEN '$p1' AND '$p2'
+        ");
+
+        while ($r = $resLabs->fetch_assoc()) {
+            $k = $r['client_id'].'_'.$r['date'].'_'.$r['act'];
+
+                if ($r['pos_neg_result'] == 1) {
+                    $result = "<span style='color:green;'>Positive</span>";
+                } elseif ($r['pos_neg_result'] == 3) {
+                    $result = "<span style='color:red;'>Negative</span>";
+                } elseif (!empty($r['comment'])) {
+                    $result = $r['comment'];
+                } else {
+                    $result = "<b style='color:black;'>No results</b>";
+                }
+
+                $base = $r['client_id'].'_'.$r['date'];
+                $labMap[$base][] = $r['act'].' ('.$result.')';
         }
 
         // =========================
@@ -253,11 +294,15 @@ class ReportconsxModel
         // 9️⃣ COMPLAINTS
         // =========================
         $complaints = [];
-
-        $resComp = $this->conn->query("SELECT plainte FROM plaintes LIMIT 2");
+        $resComp = $this->conn->query("SELECT patient_id, plainte, date
+            FROM vital_sign vs
+            JOIN plaintes p ON vs.value = p.id
+            WHERE vital_id=9
+              AND date BETWEEN '$p1' AND '$p2'");
 
         while ($r = $resComp->fetch_assoc()) {
-            $complaints[] = $r['plainte'];
+                $b = $r['patient_id'].'_'.$r['date'];
+                $complaints[$b][] = $r['plainte'];
         }
 
         // =========================
@@ -272,11 +317,11 @@ class ReportconsxModel
 
         foreach ($clients as $key => $row) {
 
-            $evals = $evalsMap[$key] ?? [];
+            $evals = $evalsMap[$row['client_id'].'_'.$row['date']] ?? "<span style='color:black;'>NO Evaluations</span>";
             $diag = $diagMap[$key] ?? [];
-            $meds = $medMap[$key] ?? [];
-            $labsRow = $labMap[$key] ?? [];
-            $acts = $actsMap[$key] ?? [];
+            // $meds = $medMap[$key] ?? [];
+            $labsRow = $labMap[$row['client_id'].'_'.$row['date']] ?? "<span style='color:black;'>NO Labs</span>";
+            $acts = $actsMap[$row['client_id'].'_'.$row['date'] ] ?? "<span style='color:black;'>NO Acts</span>";
             $loc = $locMap[$row['village']] ?? [];
 
             $temp = $temperatures[$row['client_id'].'_'.$row['date']] ?? null;
@@ -316,13 +361,13 @@ class ReportconsxModel
                 "date"=>$row['date'],
                 "service"=>$service,
                 "temperature"=>$temp,
-                "complaints"=>$evals[9] ?? [],
+                "complaints"=>$complaints[$key] ?? "<span style='color:black;'>NO Complaint</span>",
                 "diagnosis"=>$diag,
-                "medicines"=>$meds,
+                "medicines"=>$medicines[$row['client_id'].'_'.$row['date'].'_'.$row['service']] ?? "<span style='color:black;'>NO Medicines</span>",
                 "labs"=>$labsRow,
                 "acts"=>$acts,
                 "fever_history"=>$feverRow,
-                "case_type"=>$evals
+                "case_type"=>$cases[$row['client_id'].'_'.$row['date']] ?? ''
             ];
         }
 

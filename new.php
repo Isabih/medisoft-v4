@@ -290,8 +290,9 @@ if (!$code) die("Client ID missing");
                     {
                         data: 'plaint'
                     },
+                    
                     {
-                        data: 'labs'
+                        data: 'labs',
                     },
                     {
                         data: 'medicines'

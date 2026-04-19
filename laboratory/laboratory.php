@@ -131,7 +131,7 @@ include __DIR__ . '/../link_base_url.php';
                                     action="?code=<?= $code ?>&service=<?= $service ?>&pending=<?= $pending ?>&insu=<?= $insu ?>&date=<?= $date ?>"
                                     method="post" class="d-flex">
                                     <?php
-									sending_sms($link, $code, $date)
+									// sending_sms($link, $code, $date)
 									?>
                                 </form>
 

@@ -152,6 +152,29 @@ table {
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
 
 <script>
+function flattenField(field) {
+    if (!field) return '';
+
+    if (Array.isArray(field)) {
+        return field.map(item => {
+            if (typeof item === 'object') {
+                if (item.description && item.quantity) {
+                    return `- ${item.description} (${item.quantity})`;
+                }
+                return `- ${Object.values(item).join(' ')}`;
+            }
+            return `- ${item}`;
+        }).join('<br>');
+    }
+
+    if (typeof field === 'string') {
+        return field.split(',')
+            .map(item => `- ${item.trim()}`)
+            .join('<br>');
+    }
+
+    return field;
+}
 const API_URL = "app/api/reports/report_consx_api.php";
 
 // Load users
@@ -205,12 +228,12 @@ fetch(`${API_URL}?action=getReport&user=<?= $user ?>&p1=<?= $p1 ?>&p2=<?= $p2 ?>
             <td>${row.date}</td>
             <td>${row.service}</td>
             <td>${row.temperature || ''}</td>
-            <td>${row.complaints || ''}</td>
-            <td>${row.diagnosis || ''}</td>
-            <td>${row.medicine || ''}</td>
-            <td>${row.exams || ''}</td>
-            <td>${row.acts || ''}</td>
-            <td>${row.fever || ''}</td>
+            <td>${flattenField(row.complaints) || ''}</td>
+            <td>${flattenField(row.diagnosis) || ''}</td>
+            <td>${flattenField(row.medicines) || ''}</td>
+            <td>${flattenField(row.labs) || ''}</td>
+            <td>${flattenField(row.acts) || ''}</td>
+            <td>${row.fever_history || ''}</td>
             <td>${row.case_type || ''}</td>
         </tr>`;
     });

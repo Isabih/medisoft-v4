@@ -46,11 +46,10 @@ class ClientservicesxModel
             LEFT JOIN cells_client c ON v.cell_id = c.cell_id
             WHERE o.service=? AND o.date BETWEEN ? AND ?
             ORDER BY o.date DESC
-            LIMIT ?, ?
         ";
 
         $stmt = $this->link->prepare($sqlClients);
-        $stmt->bind_param("sssii", $service, $p1, $p2, $start, $length);
+        $stmt->bind_param("sss", $service, $p1, $p2);
         $stmt->execute();
         $res = $stmt->get_result();
 
@@ -310,10 +309,21 @@ class ClientservicesxModel
            Complaints
         ==========================*/
         $complaints = [];
-        $resComp = $this->link->query("SELECT plainte FROM plaintes LIMIT 2");
+        $compSeen = [];
+        $resComp = $this->link->query("SELECT patient_id, plainte, date
+            FROM vital_sign vs
+            JOIN plaintes p ON vs.value = p.id
+            WHERE vital_id=9
+              AND date BETWEEN '$p1' AND '$p2'");
 
         while ($r = $resComp->fetch_assoc()) {
-            $complaints[] = $r['plainte'];
+            $t = $r['patient_id'].'_'.$r['date'].'_'.$r['plainte'];
+            if (!isset($compSeen[$t])) {
+                $compSeen[$t] = true;
+
+                $b = $r['patient_id'].'_'.$r['date'];
+                $complaints[$b][] = $r['plainte'];
+            }
         }
 
         /* =========================
@@ -341,7 +351,7 @@ class ClientservicesxModel
                 "temperature"=>!empty($temperatures[$key]) 
                     ? implode(', ', $temperatures[$key]) 
                     : "<span style='color:black;'>NO Temperature</span>",
-                "complaints"=>$complaints,
+                "complaints"=>$complaints[$key] ?? "<span style='color:black;'>NO Complaint</span>",
                 "diagnostics"=>$diagnostics[$key] ?? [],
                 "medicines"=>$medicines[$client.'_'.$datex.'_'.$row['service']] ?? [],
                 "exams"=>$labs[$key] ?? [],
