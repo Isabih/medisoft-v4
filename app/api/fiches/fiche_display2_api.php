@@ -2,7 +2,7 @@
 header("Content-Type: application/json");
 
 
-require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../../link2.php';
 require_once __DIR__ . '/../../controllers/fiches/FicheDisplay2Controller.php';
 
 $client_id = $_GET['client_id'] ?? null;
