@@ -45,7 +45,7 @@ class ClientservicesxModel
             LEFT JOIN villages v ON p.village = v.village_id
             LEFT JOIN cells_client c ON v.cell_id = c.cell_id
             WHERE o.service=? AND o.date BETWEEN ? AND ?
-            ORDER BY o.date DESC
+            ORDER BY o.date ASC
         ";
 
         $stmt = $this->link->prepare($sqlClients);
