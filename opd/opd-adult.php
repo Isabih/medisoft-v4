@@ -103,7 +103,6 @@ include __DIR__ . '/php/fun-opd.php';
 	<link rel="stylesheet" href="css/accordion.css">
 	<script src="../app/views/js/manage_consult.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-	<script src="js/opd.js"></script>
 	<title>Medisoft OPD</title>
 	<style>
 		body {
@@ -510,147 +509,69 @@ include __DIR__ . '/php/fun-opd.php';
 											data-bs-target="#v-GroupName5Div" type="button" role="tab"
 											aria-controls="v-GroupName5Div" aria-selected="false">Depistage
 											NCDs/Screening
-											NCDs</button>
-										<div class="nav-link mb-1">
-											History of fever within 48 hours <br>
+											NCDs
+										</button>
+
+										<div class="nav-link mb-1" id="fever_history_container">
+											<label><strong>History of fever within 48 hours *</strong></label><br>
+
 											O = Oui
-											<input type="radio" name="fever_history" id="pcm35"
-												onclick="updateFeverHistorySelection(35, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+											<input type="radio" name="fever_history" id="pcm35" value="35"
+												onclick="updateFeverHistorySelection(35, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+
+											<br>
+
 											N = Non
-											<input type="radio" name="fever_history" id="pcm36"
+											<input type="radio" name="fever_history" id="pcm36" value="36"
 												onclick="updateFeverHistorySelection(36, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 
-											<script>
-												// Function to update fever history selection via API.
-												function updateFeverHistorySelection(selectedValue, date, client, service) {
-													$.ajax({
-														url: base_url +
-															"../APIs/opd/updateFeverHistorySelection.php",
-														type: "GET",
-														data: {
-															value: selectedValue,
-															date: date,
-															client: client,
-															service: service,
-															type: "radio"
-														},
-														success: function(response) {
-															console.log("Fever history updated: " + response
-																.message);
-														},
-														error: function(jXHR, textStatus, errorThrown) {
-															alert("Error updating fever history: " +
-																errorThrown);
-														}
-													});
-												}
-
-												// On page load, retrieve the existing fever history selection and pre-check the corresponding radio button.
-												$(document).ready(function() {
-													$.ajax({
-														url: base_url +
-															"../APIs/opd/updateFeverHistorySelection.php",
-														type: "GET",
-														data: {
-															action: "get",
-															date: "<?= $date_opd ?>",
-															client: "<?= $code ?>",
-															service: "<?= $service ?>"
-														},
-														success: function(response) {
-															if (response.status === 'success' &&
-																response
-																.selected !== null) {
-																$("input[name='fever_history'][id='pcm" +
-																	response
-																	.selected + "']").prop(
-																	"checked", true);
-															}
-														},
-														error: function(jXHR, textStatus, errorThrown) {
-															console.log(
-																"Error retrieving fever history selection: " +
-																errorThrown);
-														}
-													});
-												});
-											</script>
-
+											<!-- Error message -->
+											<div id="fever_error" style="color:red; display:none; font-size:13px;">
+												Please select an option (Oui or Non)
+											</div>
 										</div>
+										<script>
+											const opdData = {
+												date: "<?= $date_opd ?>",
+												client: "<?= $code ?>",
+												service: "<?= $service ?>"
+											};
+										</script>
 										<button class="nav-link mb-1" id="v-GroupName6Div-tab" data-bs-toggle="pill"
 											data-bs-target="#v-GroupName6Div" type="button" role="tab"
 											aria-controls="v-GroupName6Div" aria-selected="false">
 											Statut d'enregistrement,Etat Gravidique <br>
 											Resultat Ex Parasitologique (TDR ou GE)
 										</button>
-										<div class="nav-link mb-1">
-											<label>Résultats outcome [<br>
+
+										<div class="nav-link mb-1" id="outcome_container">
+											<label><strong>Résultats outcome *</strong> [<br>
+
 												A <input type="radio" name="outcome_selection" id="pcm21"
 													onclick="updateOutcomeSelection(21, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+
 												H <input type="radio" name="outcome_selection" id="pcm22"
 													onclick="updateOutcomeSelection(22, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+
 												R <input type="radio" name="outcome_selection" id="pcm23"
 													onclick="updateOutcomeSelection(23, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+
 												C <input type="radio" name="outcome_selection" id="pcm24"
 													onclick="updateOutcomeSelection(24, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+
 												D <input type="radio" name="outcome_selection" id="pcm25"
 													onclick="updateOutcomeSelection(25, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+
 												]
 											</label>
 
-											<script>
-												// Function to update outcome selection via API.
-												function updateOutcomeSelection(selectedValue, date, client, service) {
-													$.ajax({
-														url: base_url + "../APIs/opd/updateOutcomeSelection.php",
-														type: "GET",
-														data: "value=" + selectedValue +
-															"&date=" + date +
-															"&client=" + client +
-															"&service=" + service +
-															"&type=radio",
-														success: function(response) {
-															console.log("Outcome selection updated: " + response
-																.message);
-														},
-														error: function(jXHR, textStatus, errorThrown) {
-															alert("Error updating outcome selection: " +
-																errorThrown);
-														}
-													});
-												}
-
-												// On page load, retrieve the existing outcome selection and pre-check the corresponding radio button.
-												$(document).ready(function() {
-													$.ajax({
-														url: base_url +
-															"../APIs/opd/updateOutcomeSelection.php",
-														type: "GET",
-														data: "action=get" +
-															"&date=" + "<?= $date_opd ?>" +
-															"&client=" + "<?= $code ?>" +
-															"&service=" + "<?= $service ?>",
-														success: function(response) {
-															if (response.status === 'success' &&
-																response
-																.selected !== null) {
-																$("input[name='outcome_selection'][id='pcm" +
-																	response.selected + "']").prop(
-																	"checked",
-																	true);
-															}
-														},
-														error: function(jXHR, textStatus, errorThrown) {
-															console.log(
-																"Error retrieving outcome selection: " +
-																errorThrown);
-														}
-													});
-												});
-											</script>
+											<!-- Error -->
+											<div id="outcome_error" style="color:red; display:none; font-size:13px;">
+												Please select an outcome option
+											</div>
 										</div>
-										<a href="../new.php?client_id=<?= $code ?>" target="_blank"
-											class="btn btn-success mb-1">Historique </a>
+
+										<a href="../new.php?client_id=<?= $code ?>" target="_blank" class="btn btn-success mb-1">Historique </a>
 									</div>
 									<div class="tab-content ml-5 bg-white p-3 rounded" id="v-pills-tabContent"
 										style="width: 80%;">
@@ -1517,6 +1438,7 @@ include __DIR__ . '/php/fun-opd.php';
 							</script>
 
 							<script defer src="js/navbar.js"></script>
+							<script src="js/opd.js"></script>
 							<script src="js/consultation.js"></script>
 							<script src="../app/views/js/manage_orders.js"></script>
 							<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js">
