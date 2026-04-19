@@ -97,7 +97,7 @@ class ClientservicesxModel
             SELECT o.client_id, o.date, o.service, p.description, o.quantity
             FROM orders o
             JOIN products p ON o.item = p.prod_id
-            WHERE o.type='med' AND o.date BETWEEN '$p1' AND '$p2'
+            WHERE o.type='med' AND o.date BETWEEN '$p1' AND '$p2' AND o.deleted = 0
         ");
 
         while ($r = $resMed->fetch_assoc()) {
@@ -129,7 +129,7 @@ class ClientservicesxModel
             JOIN acts a ON o.item = a.act_id
             LEFT JOIN lab_results lr 
                 ON lr.exam_id = o.item AND lr.client_id = o.client_id
-            WHERE o.type='laboratoire' AND o.date BETWEEN '$p1' AND '$p2'
+            WHERE o.type='laboratoire' AND o.date BETWEEN '$p1' AND '$p2' AND o.deleted = 0
         ");
 
         while ($r = $resLabs->fetch_assoc()) {
@@ -163,7 +163,7 @@ class ClientservicesxModel
             SELECT o.client_id, o.date, a.act, o.quantity
             FROM orders o
             JOIN acts a ON o.item = a.act_id
-            WHERE o.type='soins' AND o.date BETWEEN '$p1' AND '$p2'
+            WHERE o.type='soins' AND o.date BETWEEN '$p1' AND '$p2' AND o.deleted = 0
         ");
 
         while ($r = $resActs->fetch_assoc()) {
