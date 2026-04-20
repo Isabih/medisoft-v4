@@ -246,7 +246,8 @@ input, select {
 
 
 <script>
-const API_URL = 'http://localhost/hie/medisoft/app/api/reports/client_servicesx_api.php';
+// const API_URL = 'http://localhost/hie/medisoft/app/api/reports/client_servicesx_api.php';
+const API_URL = './app/api/reports/client_servicesx_api.php';
 
 function getFilters() {
     const urlParams = new URLSearchParams(window.location.search);
