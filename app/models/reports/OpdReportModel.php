@@ -237,7 +237,7 @@ final class OpdReportModel
             SELECT o.client_id, o.date, a.act, a.act_id
             FROM orders o
             INNER JOIN acts a ON o.item = a.act_id
-            WHERE o.type = 'laboratoire'
+            WHERE o.type = 'laboratoire' AND o.deleted = 0
               AND o.client_id IN (" . implode(',', $clientPlaceholders) . ")
               AND DATE(o.date) BETWEEN :date_from AND :date_to
             ORDER BY o.client_id, o.date, a.act
@@ -295,16 +295,70 @@ final class OpdReportModel
             ];
         }
 
+        $temperatures = [];
+        $resTemp = $this->fetchAll("
+            SELECT vs.patient_id, DATE(vs.date) AS date, vs.value AS temperature
+            FROM vital_sign vs
+            JOIN vital v ON vs.vital_id = v.vital_id
+            WHERE v.vital_name = 'Temperature'
+            AND DATE(vs.date) BETWEEN :date_from AND :date_to
+            AND vs.patient_id IN (" . implode(',', $clientPlaceholders) . ")
+        ", $clientParams + [
+            ':date_from' => $dateFrom,
+            ':date_to'   => $dateTo,
+        ]);
+
+        foreach ($resTemp as $row) {
+            $key = $this->visitKey((int) $row['patient_id'], $row['date']);
+            $temperatures[$key][] = $row['temperature'];
+        }
+
+        $heights = [];
+        $resHeight = $this->fetchAll("
+            SELECT vs.patient_id, DATE(vs.date) AS date, vs.value AS height
+            FROM vital_sign vs
+            JOIN vital v ON vs.vital_id = v.vital_id
+            WHERE v.vital_name = 'Height'
+            AND DATE(vs.date) BETWEEN :date_from AND :date_to
+            AND vs.patient_id IN (" . implode(',', $clientPlaceholders) . ")
+        ", $clientParams + [
+            ':date_from' => $dateFrom,
+            ':date_to'   => $dateTo,
+        ]);
+
+        foreach ($resHeight as $row) {
+            $key = $this->visitKey((int) $row['patient_id'], $row['date']);
+            $heights[$key][] = $row['height'];
+        }
+
+        $weights = [];
+        $resWeight = $this->fetchAll("
+            SELECT vs.patient_id, DATE(vs.date) AS date, vs.value AS weight
+            FROM vital_sign vs
+            JOIN vital v ON vs.vital_id = v.vital_id
+            WHERE v.vital_name = 'Poids'
+            AND DATE(vs.date) BETWEEN :date_from AND :date_to
+            AND vs.patient_id IN (" . implode(',', $clientPlaceholders) . ")
+        ", $clientParams + [
+            ':date_from' => $dateFrom,
+            ':date_to'   => $dateTo,
+        ]);
+
+        foreach ($resWeight as $row) {
+            $key = $this->visitKey((int) $row['patient_id'], $row['date']);
+            $weights[$key][] = $row['weight'];
+        }
+
         // Primary diagnosis - exact date
         $primaryDiagnosisMap = [];
         $primaryRows = $this->fetchAll(
             "
-            SELECT dc.client_id, dc.date, d.diagnostic
+            SELECT dc.client_id, dc.date, d.english
             FROM diag_client dc
-            INNER JOIN diagnostic d ON dc.diag_id = d.id
+            INNER JOIN diags d ON dc.diag_id = d.id
             WHERE dc.client_id IN (" . implode(',', $clientPlaceholders) . ")
               AND DATE(dc.date) BETWEEN :date_from AND :date_to
-            ORDER BY dc.client_id, dc.date, d.diagnostic
+            ORDER BY dc.client_id, dc.date, d.english
             ",
             $clientParams + [
                 ':date_from' => $dateFrom,
@@ -314,7 +368,7 @@ final class OpdReportModel
 
         foreach ($primaryRows as $row) {
             $key = $this->visitKey((int) $row['client_id'], $row['date']);
-            $primaryDiagnosisMap[$key][] = $row['diagnostic'];
+            $primaryDiagnosisMap[$key][] = $row['english'];
         }
 
         // Secondary diagnosis - exact date
@@ -432,7 +486,7 @@ final class OpdReportModel
                 'patient_name'        => $patient['beneficiary'] ?? '',
                 'services'            => 'OPD',
                 'family_head'         => $patient['chef'] ?? '',
-                'sex'                 => $patient['sex'] ?? '',
+                'sex'                 => $patient['sex'] == 1 ? 'Male' : 'Female',
                 'insurance'           => $patient['insurance'] ?? '',
                 'insurance_code'      => $patient['insurance_code'] ?? '',
                 'department_aff'      => $patient['department_aff'] ?? '',
@@ -443,9 +497,9 @@ final class OpdReportModel
                 'chw_referred'        => array_key_exists(1, $visitIndicators) ? 'Yes' : 'No',
                 'nc_ac'               => $this->mapIndicatorFromVisit($visitIndicators, [2 => 'NC', 3 => 'AC']),
                 'registration_status' => $this->mapIndicatorFromVisit($visitIndicators, [4 => '1', 5 => '2', 6 => '3']),
-                'weight'              => $visitIndicators[7] ?? '',
-                'height'              => $visitIndicators[8] ?? '',
-                'temperature'         => $visitIndicators[37] ?? '',
+                'weight'              => $weights[$visitKey] ?? [],
+                'height'              => $heights[$visitKey] ?? [],
+                'temperature'         => $temperatures[$visitKey] ?? [],
                 'plaintes'            => $plaintesMap[$visitKey] ?? [],
                 'tb'                  => $this->mapIndicatorFromVisit($visitIndicators, [26 => 'Y', 27 => 'N']),
                 'vih'                 => $this->mapIndicatorFromVisit($visitIndicators, [28 => 'P', 29 => 'N', 30 => 'PF']),
