@@ -26,12 +26,12 @@
       <table>
         <tr>
           <td>Facility ID:</td>
-          <td><input type="text" name="facilityId" id="facilityId" required class="small" /></td>
+          <td><input type="text" name="facilityId" id="facilityId" required class="small form-control" /></td>
         </tr>
         <tr>
           <td>Program:</td>
           <td>
-            <select id="program" name="program">
+            <select id="program" name="program" class="form-control">
               <option value="CA">CA</option>
               <option value="CB">CB</option>
               <option value="CP">CP</option>
@@ -56,13 +56,13 @@
               <input type="text" name="itemName[]" class="itemName small form-control" placeholder="Type item name..." autocomplete="off" required />
               <ul class="autocomplete-list" style="position:absolute; top:100%; left:0; width:100%; max-height:200px; overflow-y:auto; background:white; border:1px solid #069; list-style:none; padding:0; margin:0; display:none; z-index:1000;"></ul>
             </td>
-            <td><input type="text" name="npcCode[]" class="npc small" disabled /></td>
-            <td><button type="button" class="button removeBtn">Remove</button></td>
+            <td><input type="text" name="npcCode[]" class="npc small form-control" disabled /></td>
+            <td><button type="button" class="btn btn-danger removeBtn">Remove</button></td>
           </tr>
         </table>
         <hr>
         <p>
-          <button type="button" id="addCode" class="button">Add Item</button>
+          <button type="button" id="addCode" class="btn btn-primary">Add Item</button>
           <button type="submit" id="lookupBtn" class="button"><span>Get Prices</span></button>
         </p>
       </div>

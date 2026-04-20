@@ -164,7 +164,7 @@
             <td><input type="date" class="expiryDate form-control" /></td>
             <td><input type="text" class="productCode small form-control" /></td>
             <td><input type="text" class="notes form-control" placeholder="Damage noted at receiving dock." /></td>
-            <td><button type="button" class="button removeBtn">Remove</button></td>
+            <td><button type="button" class="btn btn-danger removeBtn">Remove</button></td>
           </tr>
         </table>
       </fieldset>
@@ -174,7 +174,7 @@
       <textarea name="overallNotes" id="overallNotes" class="form-control" rows="3" cols="80" placeholder="Partial rejection due to carton damage."></textarea>
       <hr>
       <p>
-        <button type="button" id="addLine" class="button">Add Line Item</button>
+        <button type="button" id="addLine" class="btn btn-primary">Add Line Item</button>
         <button type="submit" id="sendBtn" class="button"><span>Submit Delivery Confirmation</span></button>
       </p>
     </form>
@@ -229,7 +229,7 @@
           '<td><input type="date" class="expiryDate" /></td>' +
           '<td><input type="text" class="productCode small" /></td>' +
           '<td><input type="text" class="notes" placeholder="Damage noted at receiving dock." /></td>' +
-          '<td><button type="button" class="button removeBtn">Remove</button></td>';
+          '<td><button type="button" class="btn btn-danger removeBtn">Remove</button></td>';
         linesTable.appendChild(tr);
       });
 
