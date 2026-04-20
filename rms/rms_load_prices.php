@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <title>Load Prices</title>
+  <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
   <style>
     body { font-family: Arial, Helvetica, sans-serif; }
     .button{ border:hidden; display:inline-block; border-radius:4px; background-color:#069; color:#FFF; padding:7px; cursor:pointer; }

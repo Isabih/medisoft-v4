@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
   <title>API Authentication</title>
   <style>
     body { font-family: Arial, Helvetica, sans-serif; background:#f5f5f5; }
@@ -19,24 +20,23 @@
   </style>
 </head>
 <body>
-  <div class="login-container">
-    <h2>RMS API Authentication</h2>
+  <div class="login-container shadow">
+    <h2 class="mb-4">RMS API Authentication</h2>
     <form id="loginForm">
       <table>
         <tr>
           <td><label>Username:</label></td>
-        </tr>
-        <tr>
-          <td><input type="text" id="username" name="username" required placeholder="MOH.USER" /></td>
+          <td><input class="form-control" type="text" id="username" name="username" required placeholder="MOH.USER" /></td>
         </tr>
         <tr>
           <td><label>Password:</label></td>
+          <td><input class="form-control" type="password" id="password" name="password" required placeholder="Password" /></td>
         </tr>
         <tr>
-          <td><input type="password" id="password" name="password" required placeholder="Password" /></td>
+          <td></td>
+          <td><button type="submit" id="loginBtn" class="btn btn-primary m-4">Login</button></td>
         </tr>
       </table>
-      <button type="submit" id="loginBtn" class="button">Login</button>
     </form>
     <div id="status"></div>
     <div class="info">

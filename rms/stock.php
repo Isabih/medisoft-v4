@@ -126,7 +126,7 @@
       </div>
 
       <div class="row">
-        <div class="col-lg-3">
+        <div class="col-lg-2">
           <div class="sidebar-nav">
             <h5 class="mb-3" style="color: #2d3748;">Report Categories</h5>
             <nav class="nav flex-column">
@@ -155,7 +155,7 @@
           </div>
         </div>
 
-        <div class="col-lg-9">
+        <div class="col-lg-10">
           <div class="content-panel">
             <iframe id="content-frame" class="content-iframe" src="rms_api_login.php"></iframe>
           </div>

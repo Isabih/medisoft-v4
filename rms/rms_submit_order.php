@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
   <title>Submit Order</title>
   <style>
     tr:hover { border: 1px solid #F00; }
@@ -44,16 +45,16 @@
         </tr>
         <tr>
           <td>Order Number:</td>
-          <td><input type="text" name="orderNumber" id="orderNumber" required class="small" value="<?= $newOrderNo; ?>" disabled/></td>
+          <td><input type="text" name="orderNumber" id="orderNumber" required class="small form-control" value="<?= $newOrderNo; ?>" disabled/></td>
         </tr>
         <tr>
           <td>Facility ID:</td>
-          <td><input type="text" name="facilityId" id="facilityId" required class="small" value="<?= $fosaId; ?>" disabled/></td>
+          <td><input type="text" name="facilityId" id="facilityId" required class="small form-control" value="<?= $fosaId; ?>" disabled/></td>
         </tr>
         <tr>
           <td>Program:</td>
           <td>
-            <select id="program" name="program" required class="small" style="width:170px !important;height:30px;">
+            <select id="program" name="program" required class="small form-control" style="width:170px !important;height:30px;">
               <option value="">--Select--</option>
               <option value="CA">CA</option>
               <option value="CB">CB</option>
@@ -78,14 +79,14 @@
           </tr>
           <tr class="detailRow">
             <td style="position:relative;">
-              <input type="text" name="itemName[]" class="itemName small" style="width:300px;height:30px;" placeholder="Search item..." autocomplete="off" required />
+              <input type="text" name="itemName[]" class="itemName small form-control" style="width:300px;height:30px;" placeholder="Search item..." autocomplete="off" required />
               <input type="hidden" name="npcCode[]" class="npc" />
               <ul class="autocomplete-list" style="position:absolute; top:100%; left:0; width:300px; max-height:200px; overflow-y:auto; background:white; border:1px solid #069; list-style:none; padding:0; margin:0; display:none; z-index:1000;"></ul>
             </td>
-            <td><input type="text" name="itemCode[]" class="item num" style="width:100px;" readonly required disabled/></td>
-            <td><input type="number" name="quantity[]" class="qty num" min="1" value="1" style="width:30px;" required /></td>
-            <td><input type="text" name="price[]" class="price num" style="width:50px;" readonly required disabled/></td>
-            <td><button type="button" class="button removeBtn">Remove</button></td>
+            <td><input type="text" name="itemCode[]" class="item num form-control" style="width:100px;" readonly required disabled/></td>
+            <td><input type="number" name="quantity[]" class="qty num form-control" min="1" value="1" style="width:30px;" required /></td>
+            <td><input type="text" name="price[]" class="price num form-control" style="width:50px;" readonly required disabled/></td>
+            <td><button type="button" class="button removeBtn ">Remove</button></td>
           </tr>
         </table>
         <hr>
