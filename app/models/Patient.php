@@ -80,8 +80,6 @@ class Patient
         'disability'      => $data['disability'],
         'prisoner'        => $data['prisoner'],
       ];
-      error_log(print_r([$data['serie'], $data['adherent']], true));
-      // die();
 
       $stmt->execute($insertData);
 
