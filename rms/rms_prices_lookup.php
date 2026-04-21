@@ -57,7 +57,7 @@
               <ul class="autocomplete-list" style="position:absolute; top:100%; left:0; width:100%; max-height:200px; overflow-y:auto; background:white; border:1px solid #069; list-style:none; padding:0; margin:0; display:none; z-index:1000;"></ul>
             </td>
             <td><input type="text" name="npcCode[]" class="npc small form-control" disabled /></td>
-            <td><button type="button" class="btn btn-danger removeBtn">Remove</button></td>
+            <td><button type="button" class="btn btn-danger removeBtn">X</button></td>
           </tr>
         </table>
         <hr>
@@ -102,7 +102,7 @@
                           <ul class="autocomplete-list" style="position:absolute; top:100%; left:0; width:100%; max-height:200px; overflow-y:auto; background:white; border:1px solid #069; list-style:none; padding:0; margin:0; display:none; z-index:1000;"></ul>
                         </td>`+
                        '<td><input type="text" name="npcCode[]" class="npc small form-control" disabled /></td>'+ 
-                       '<td><button type="button" class="button removeBtn">Remove</button></td>';
+                       '<td><button type="button" class="btn btn-danger removeBtn">X</button></td>';
         codesTable.appendChild(tr);
         setupAutocomplete(tr.querySelector('.itemName'));
       });

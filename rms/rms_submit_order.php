@@ -41,7 +41,7 @@
       <table>
         <tr>
           <td>Date:</td>
-          <td><input type="date" name="date" id="date" value="<?php echo date('Y-m-d') ?>" /></td>
+          <td><input type="date" class="form-control" name="date" id="date" value="<?php echo date('Y-m-d') ?>" /></td>
         </tr>
         <tr>
           <td>Order Number:</td>
@@ -54,7 +54,7 @@
         <tr>
           <td>Program:</td>
           <td>
-            <select id="program" name="program" required class="small form-control" style="width:170px !important;height:30px;">
+            <select id="program" name="program" required class="small form-control p-2" style="width:170px !important;height:30px;">
               <option value="">--Select--</option>
               <option value="CA">CA</option>
               <option value="CB">CB</option>
@@ -80,21 +80,21 @@
           <tr class="detailRow">
             <td style="position:relative;">
               <input type="text" name="itemName[]" class="itemName small form-control" style="width:300px;height:30px;" placeholder="Search item..." autocomplete="off" required />
-              <input type="hidden" name="npcCode[]" class="npc" />
+              <input type="hidden" name="npcCode[]" class="npc form-control" />
               <ul class="autocomplete-list" style="position:absolute; top:100%; left:0; width:300px; max-height:200px; overflow-y:auto; background:white; border:1px solid #069; list-style:none; padding:0; margin:0; display:none; z-index:1000;"></ul>
             </td>
             <td><input type="text" name="itemCode[]" class="item num form-control" style="width:100px;" readonly required disabled/></td>
             <td><input type="number" name="quantity[]" class="qty num form-control" min="1" value="1" style="width:30px;" required /></td>
             <td><input type="text" name="price[]" class="price num form-control" style="width:50px;" readonly required disabled/></td>
-            <td><button type="button" class="button removeBtn ">Remove</button></td>
+            <td><button type="button" class="btn btn-danger removeBtn">X</button></td>
           </tr>
         </table>
         <hr>
         <div id="totalAmount" style="margin-top:10px; font-weight:bold;">Total Amount: 0.00 Rwf</div>
         <p>
-          <button type="button" id="addItem" class="button">Add Item</button>
-          <button type="button" id="saveDraftBtn" class="button">Save Draft</button>
-          <button type="submit" id="sendBtn" class="button"><span>Send Order</span></button>
+          <button type="button" id="addItem" class="btn btn-primary">Add Item</button>
+          <button type="button" id="saveDraftBtn" class="btn btn-secondary">Save Draft</button>
+          <button type="submit" id="sendBtn" class="btn btn-success"><span>Send Order</span></button>
         </p>
       </div>
     </form>
@@ -142,7 +142,7 @@
                         '<td><input type="text" name="itemCode[]" class="item num" style="width:100px;" readonly required disabled/></td>'+
                         '<td><input type="number" name="quantity[]" class="qty num" min="1" value="1" style="width:30px;" required /></td>'+
                        '<td><input type="text" name="price[]" class="price num" style="width:50px;" readonly required disabled/></td>'+
-                       '<td><button type="button" class="button removeBtn">Remove</button></td>';
+                       '<td><button type="button" class="btn btn-danger removeBtn">X</button></td>';
         detailsTable.appendChild(tr);
         setupAutocomplete(tr.querySelector('.itemName'));
         calculateTotal();
@@ -412,7 +412,7 @@
                               `<td><input type="text" name="itemCode[]" class="item num" style="width:100px;" value="${item.npcCode}" readonly required disabled/></td>`+
                               `<td><input type="number" name="quantity[]" class="qty num" min="1" value="${item.quantity}" style="width:30px;" required /></td>`+
                              `<td><input type="text" name="price[]" class="price num" style="width:50px;" value="${item.price}" readonly required disabled/></td>`+
-                             '<td><button type="button" class="button removeBtn">Remove</button></td>';
+                             '<td><button type="button" class="btn btn-danger removeBtn">X</button></td>';
               detailsTable.appendChild(tr);
               setupAutocomplete(tr.querySelector('.itemName'));
             });

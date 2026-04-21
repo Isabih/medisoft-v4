@@ -164,7 +164,7 @@
             <td><input type="date" class="expiryDate form-control" /></td>
             <td><input type="text" class="productCode small form-control" /></td>
             <td><input type="text" class="notes form-control" placeholder="Damage noted at receiving dock." /></td>
-            <td><button type="button" class="btn btn-danger removeBtn">Remove</button></td>
+            <td><button type="button" class="btn btn-danger removeBtn">X</button></td>
           </tr>
         </table>
       </fieldset>
@@ -216,20 +216,20 @@
         const nextItemNo = rows.length + 10; // Start from 10, increment by 10 or something
         const tr = document.createElement('tr');
         tr.className = 'lineRow';
-        tr.innerHTML = '<td><input type="number" class="itemNo num" value="' + nextItemNo + '" min="1" required /></td>' +
-          '<td><input type="text" class="npc small" required /></td>' +
-          '<td><input type="text" class="batch small" placeholder="BATCH-APR-001" /></td>' +
-          '<td><input type="number" class="delivered num" min="0" value="0" required /></td>' +
-          '<td><input type="number" class="accepted num" min="0" value="0" required /></td>' +
-          '<td><input type="number" class="rejected num" min="0" value="0" required /></td>' +
-          '<td><input type="text" class="uom small" value="EA" required /></td>' +
-          '<td><input type="text" class="reasonCode small" placeholder="DAMAGED" /></td>' +
-          '<td><input type="text" class="reasonDetail" placeholder="10 units had damaged outer packaging." /></td>' +
-          '<td><input type="url" class="evidenceUrls" placeholder="https://..." /></td>' +
-          '<td><input type="date" class="expiryDate" /></td>' +
-          '<td><input type="text" class="productCode small" /></td>' +
-          '<td><input type="text" class="notes" placeholder="Damage noted at receiving dock." /></td>' +
-          '<td><button type="button" class="btn btn-danger removeBtn">Remove</button></td>';
+        tr.innerHTML = '<td><input type="number" class="itemNo num form-control" value="' + nextItemNo + '" min="1" required /></td>' +
+          '<td><input type="text" class="npc small form-control" required /></td>' +
+          '<td><input type="text" class="batch small form-control" placeholder="BATCH-APR-001" /></td>' +
+          '<td><input type="number" class="delivered num form-control" min="0" value="0" required /></td>' +
+          '<td><input type="number" class="accepted num form-control" min="0" value="0" required /></td>' +
+          '<td><input type="number" class="rejected num form-control" min="0" value="0" required /></td>' +
+          '<td><input type="text" class="uom small form-control" value="EA" required /></td>' +
+          '<td><input type="text" class="reasonCode small form-control" placeholder="DAMAGED" /></td>' +
+          '<td><input type="text" class="reasonDetail form-control" placeholder="10 units had damaged outer packaging." /></td>' +
+          '<td><input type="url" class="evidenceUrls form-control" placeholder="https://..." /></td>' +
+          '<td><input type="date" class="expiryDate form-control" /></td>' +
+          '<td><input type="text" class="productCode small form-control" /></td>' +
+          '<td><input type="text" class="notes form-control" placeholder="Damage noted at receiving dock." /></td>' +
+          '<td><button type="button" class="btn btn-danger removeBtn">X</button></td>';
         linesTable.appendChild(tr);
       });
 
