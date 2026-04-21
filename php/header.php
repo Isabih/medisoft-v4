@@ -25,7 +25,7 @@ function createHeaderDash($icon, $heading, $sub_heading)
     <div class="header-title col-md-9 d-flex">
       <div class="col-md-2">
         <div style="position:absolute;height:78px;border-radius:0px 0px 30px 30px;opacity:0.95;background-repeat:no-repeat;width:200px;background-color:#FFF;box-shadow:0px 0px 5px 0px #000;">
-          <img src="img/logo.png" class="img-fluid img-thumbnail" alt="" srcset="">
+        <img src="img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
         </div>
       </div>
       <div class="col-md-1"></div>
@@ -54,7 +54,7 @@ function createHeaderHome($icon, $heading, $sub_heading)
 
     <div class="header-title col-md-12 d-flex bg-white p-2 rounded">
       <div class="col-md-2 col-sm-4 col-xs-12">
-        <img src="img/logo.png" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="" srcset="">
+        <img src="img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
       </div>
       <div class="col-md-4 col-sm-6 col-xs-12">
         <p class="h6 pt-4">
@@ -100,7 +100,7 @@ function createHeaderApp($icon, $heading, $sub_heading)
 
     <div class="header-title col-md-12 d-flex bg-white px-2 rounded">
       <div class="col-md-2 col-sm-4 col-xs-12">
-        <img src="img/logo.png" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="" srcset="">
+        <img src="img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
       </div>
 
       <div class="col-md-5 col-sm-6 col-xs-12">
@@ -136,7 +136,7 @@ function createHeaderRMS($icon, $heading, $sub_heading)
 
     <div class="header-title col-md-12 d-flex bg-white px-2 rounded">
       <div class="col-md-2 col-sm-4 col-xs-12">
-        <img src="../img/logo.png" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="" srcset="">
+        <img src="../img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
       </div>
 
       <div class="col-md-5 col-sm-6 col-xs-12">
@@ -171,7 +171,7 @@ function createHeaderDetails($icon, $heading, $sub_heading)
 
     <div class="header-title col-md-12 d-flex bg-light">
       <div class="col-md-2 col-sm-4 col-xs-12">
-        <img src="../img/logo.png" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="" srcset="">
+        <img src="../img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
       </div>
       <div class="col-md-4 col-sm-6 col-xs-12">
         <p class="h6 pt-4">
@@ -217,9 +217,8 @@ function createHeaderInsurances($icon, $heading, $sub_heading)
 
     <div class="header-title col-md-9 d-flex">
       <div class="col-md-2">
-        <div
-          style="position:absolute;height:78px;border-radius:0px 0px 30px 30px;opacity:0.95;background-repeat:no-repeat;width:200px;background-color:#FFF;box-shadow:0px 0px 5px 0px #000;">
-          <img src="../img/logo.png" class="img-fluid img-thumbnail" alt="" srcset="">
+        <div style="position:absolute;height:78px;border-radius:0px 0px 30px 30px;opacity:0.95;background-repeat:no-repeat;width:200px;background-color:#FFF;box-shadow:0px 0px 5px 0px #000;">
+        <img src="../img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
         </div>
       </div>
       <div class="col-md-1"></div>
@@ -253,7 +252,7 @@ function createHeaderPointage($icon, $heading, $sub_heading)
       <div class="col-2">
         <div
           style="position:absolute;height:78px;border-radius:0px 0px 30px 30px;opacity:0.95;background-repeat:no-repeat;width:200px;background-color:#FFF;box-shadow:0px 0px 5px 0px #000;">
-          <img src="../img/logo.png" class="img-fluid img-thumbnail" alt="" srcset="">
+          <img src="../img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
         </div>
       </div>
       <div class="col-md-4">

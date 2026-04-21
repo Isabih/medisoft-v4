@@ -118,7 +118,7 @@
 
 			<!-- Login Form Section -->
 			<div class="col-md-7 p-5 login-box">
-				<img src="img/medisoft.JPG" alt="Medisoft Logo">
+				<img src="img/medisoft.jpeg" width="412" height="149" class="img-fluid mb-4" alt="Medisoft Logo">
 				<h4 class="text-center">Login to Your Account</h4>
 				<hr>
 

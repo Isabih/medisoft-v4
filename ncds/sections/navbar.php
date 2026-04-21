@@ -1,7 +1,7 @@
 <section class="row">
 	<div class="header-title col-md-12 d-flex bg-light">
 		<div class="col-md-2 col-sm-4 col-xs-12 position-relative">
-			<img src="../img/logo.png" class="img-fluid img-responsive border border-light shadow-sm rounded" alt="" srcset="">
+        <img src="../img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
 		</div>
 		<div class="col-md-2 col-sm-6 col-xs-12">
 			<p class="h6 pt-4">
