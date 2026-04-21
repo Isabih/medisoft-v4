@@ -187,42 +187,9 @@ $lowCount = count($lowProducts);
   <link rel="shortcut icon" href="../../img/favicon.ico" type="image/x-icon" />
   <link rel="stylesheet" href="../../css/sidenav-home.css">
   <link rel="stylesheet" href="../../css/sidemenu.css">
+  <link rel="stylesheet" href="../css/reports.css">
 
   <style>
-    .card-hover {
-      transition: transform .3s, box-shadow .3s;
-      cursor: pointer;
-    }
-
-    .card-hover:hover {
-      transform: translateY(-6px);
-      box-shadow: 0 .75rem 1.5rem rgba(0, 0, 0, .15);
-    }
-
-    .gradient-1 {
-      background: linear-gradient(135deg, #4e73df, #224abe);
-      color: #fff;
-    }
-
-    .gradient-2 {
-      background: linear-gradient(135deg, #1cc88a, #17a673);
-      color: #fff;
-    }
-
-    .gradient-3 {
-      background: linear-gradient(135deg, #36b9cc, #2c9faf);
-      color: #fff;
-    }
-
-    .gradient-4 {
-      background: linear-gradient(135deg, #e74c3c, #c0392b);
-      color: #fff;
-    }
-
-    .icon-xl {
-      font-size: 2.25rem;
-    }
-
     body {
       margin: 0;
       padding: 0;
@@ -276,36 +243,6 @@ $lowCount = count($lowProducts);
         </div>
       </div>
 
-      <!-- NCDS Reports Date Filter (From / To) -->
-      <div class="row mb-3">
-        <div class="col">
-          <div class="card shadow-sm">
-            <div class="card-body">
-              <form method="get" class="row g-2 align-items-end">
-                <div class="col-auto">
-                  <label class="form-label mb-1">From Date</label>
-                  <input type="date" name="from" class="form-control" value="<?= htmlspecialchars($from ?? '') ?>">
-                </div>
-                <div class="col-auto">
-                  <label class="form-label mb-1">To Date</label>
-                  <input type="date" name="to" class="form-control" value="<?= htmlspecialchars($to ?? '') ?>">
-                </div>
-                <div class="col-auto">
-                  <button type="submit" class="btn btn-primary">Apply</button>
-                  <a href="<?= htmlspecialchars(basename($_SERVER['PHP_SELF'])) ?>" class="btn btn-outline-secondary">Reset</a>
-                </div>
-                <div class="col ms-auto text-end text-muted small">
-                  <?php if ($from && $to): ?>
-                    Period: <strong><?= htmlspecialchars($from) ?></strong> - <strong><?= htmlspecialchars($to) ?></strong>
-                  <?php else: ?>
-                    Period: <strong>All data</strong>
-                  <?php endif; ?>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-      </div>
 
       <!-- Summary Cards -->
       <div class="row g-4 mb-4">
@@ -385,19 +322,7 @@ $lowCount = count($lowProducts);
                 else: ?>
                   <li class="list-group-item text-muted">No appointments tomorrow</li>
                 <?php endif; ?>
-              <?php if ($from && $to && ($tomorrow < $from || $tomorrow > $to)): ?>
-                <li class="list-group-item text-muted">Tomorrow is outside selected period</li>
-              <?php else: ?>
-                <?php if ($tomorrowList): foreach ($tomorrowList as $t): ?>
-                    <li class="list-group-item">
-                      <?= htmlspecialchars($t['date']) ?> –
-                      <strong><?= htmlspecialchars($t['name']) ?></strong>
-                    </li>
-                  <?php endforeach;
-                else: ?>
-                  <li class="list-group-item text-muted">No appointments tomorrow</li>
-                <?php endif; ?>
-              <?php endif; ?>
+             
               <?php endif; ?>
             </ul>
           </div>
