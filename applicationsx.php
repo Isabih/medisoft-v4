@@ -6,37 +6,37 @@ session_start();
 <html lang="en" dir="ltr">
 
 <head>
-    <meta charset="utf-8">
-    <title>Applications - Medisoft HIS</title>
-    <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
-    <script src="bootstrap/js/jquery.min.js"></script>
-    <script src="bootstrap/js/bootstrap.min.js"></script>
-    <link href="dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
-    <link href="dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
-    <link href="dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
-    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
-    <link rel="stylesheet" href="css/home.css">
-    <link rel="stylesheet" href="css/application.css">
-    <?php //include(__DIR__ . '/navbar.php');   
+  <meta charset="utf-8">
+  <title>Applications - Medisoft HIS</title>
+  <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
+  <script src="bootstrap/js/jquery.min.js"></script>
+  <script src="bootstrap/js/bootstrap.min.js"></script>
+  <link href="dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
+  <link href="dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
+  <link href="dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
+  <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/application.css">
+  <?php //include(__DIR__ . '/navbar.php');   
   ?>
-    <?php include(__DIR__ . '/lib/library.php'); ?>
+  <?php include(__DIR__ . '/lib/library.php'); ?>
 
 
 
-    <div class="modern-app-container">
-        <div class="app-header text-center">
-            <?php
+  <div class="modern-app-container">
+    <div class="app-header text-center">
+      <?php
       require __DIR__ . "/php/header.php";
       createHeaderApp('home', 'Applications Dashboard', '');
 
       ?>
-        </div>
+    </div>
 
-        <div class="row">
-            <div class="col-lg-3">
-                <div class="sidebar-panel">
-                    <h5 class="mb-3" style="color: #2d3748;">Quick Info</h5>
-                    <?php
+    <div class="row">
+      <div class="col-lg-3">
+        <div class="sidebar-panel">
+          <h5 class="mb-3" style="color: #2d3748;">Quick Info</h5>
+          <?php
           if ($_SESSION['post'] == 'nurse' || $_SESSION['post'] == 'pharmacist') {
             echo '<div style="border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">';
             echo '<iframe src="iframe.php" style="width: 100%; height: 400px; border: none;"></iframe>';
@@ -49,16 +49,16 @@ session_start();
             echo '</div>';
           }
           ?>
-                </div>
-            </div>
+        </div>
+      </div>
 
-            <div class="col-lg-9">
-                <div class="role-badge">
-                    <?php echo ucfirst($_SESSION['post']); ?> Dashboard
-                </div>
+      <div class="col-lg-9">
+        <div class="role-badge">
+          <?php echo ucfirst($_SESSION['post']); ?> Dashboard
+        </div>
 
-                <div class="app-grid">
-                    <?php
+        <div class="app-grid">
+          <?php
           function modern_app_card($title, $icon, $link, $description = '')
           {
             if ($link === '#') return;
@@ -156,13 +156,13 @@ session_start();
             modern_app_card('CONSULTATION', 'img/consult.png', 'applications1x.php');
           }
           ?>
-                </div>
-            </div>
         </div>
+      </div>
     </div>
+  </div>
 
-    <?php include(__DIR__ . '/foot.php'); ?>
-    <?php
+  <?php include(__DIR__ . '/foot.php'); ?>
+  <?php
   function stock_out_alert()
   {
     if ($_SESSION['post'] == 'nurse' || $_SESSION['post'] == 'pharmacist') {
