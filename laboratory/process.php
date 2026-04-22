@@ -17,10 +17,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
   $dataResult = str_replace($plus, '', $dalt);
   $id = $_POST["dataId"];
   $act = $_POST["dataAct"];
-  $user1 = $_POST["dataUser"];
+  $user1 = urlencode($_POST["dataUser"]);
   $service = $_POST["dataService"];
   $user = $_SESSION["user_id"];
-
+  
   if ($dataResult == 2) {
     $checkQuery = "SELECT * FROM lab_results WHERE exam_id = '$act' AND client_id=$id AND date='$date'";
     $result = $link->query($checkQuery);

@@ -209,9 +209,16 @@ include __DIR__ . '/../link_base_url.php';
                 refreshSmsresult(inputId, inputDate, inputAct, i, 'msg_result');
             }
         };
-        var requestData = "dataResult=" + inputResult + "&dataComment=" + inputComment + "&dataId=" + inputId +
-            "&dataDate=" + inputDate + "&dataAct=" + inputAct + "&dataUser=" + inputUser + "&dataService=" +
-            inputService;
+        
+        var requestData = new URLSearchParams({
+            dataResult: inputResult,
+            dataComment: inputComment,
+            dataId: inputId,
+            dataDate: inputDate,
+            dataAct: inputAct,
+            dataUser: inputUser,
+            dataService: inputService
+        }).toString();
 
         // Send data to the server
         xhr.send(requestData);
