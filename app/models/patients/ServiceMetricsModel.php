@@ -294,28 +294,28 @@ class ServiceMetricsModel
         ];
     }
     // count ipd / hospitalized patients metrics
-    public function getIpdMetrics(string $fromDate, string $toDate, string $today): array
-    {
-        $sql = "SELECT
-            COUNT(DISTINCT h.client_id) AS total_range,
-            COUNT(DISTINCT CASE
-                WHEN DATE(h.date) = :today THEN h.client_id
-            END) AS total_today
-            FROM hospitals h
-            INNER JOIN patients p ON h.client_id = p.patient_id
-            WHERE h.date >= :from
-            AND h.date < DATE_ADD(:to, INTERVAL 1 DAY)
-        ";
+    // public function getIpdMetrics(string $fromDate, string $toDate, string $today): array
+    // {
+    //     $sql = "SELECT
+    //         COUNT(DISTINCT h.client_id) AS total_range,
+    //         COUNT(DISTINCT CASE
+    //             WHEN DATE(h.date) = :today THEN h.client_id
+    //         END) AS total_today
+    //         FROM hospitals h
+    //         INNER JOIN patients p ON h.client_id = p.patient_id
+    //         WHERE h.date >= :from
+    //         AND h.date < DATE_ADD(:to, INTERVAL 1 DAY)
+    //     ";
 
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute([
-            ':from' => $fromDate,
-            ':to' => $toDate,
-            ':today' => $today
-        ]);
+    //     $stmt = $this->db->prepare($sql);
+    //     $stmt->execute([
+    //         ':from' => $fromDate,
+    //         ':to' => $toDate,
+    //         ':today' => $today
+    //     ]);
 
-        return $stmt->fetch() ?: ['total_range' => 0, 'total_today' => 0];
-    }
+    //     return $stmt->fetch() ?: ['total_range' => 0, 'total_today' => 0];
+    // }
 
 
 
