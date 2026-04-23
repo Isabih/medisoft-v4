@@ -646,14 +646,21 @@ $(document).ready(function () {
 
         // ✅ Success
         msgBox
+          .removeClass()
           .addClass("alert alert-success")
-          .text(response.message || "Exam added successfully");
+          .text(response.message || "Exam added successfully").stop(true, true)
+          .show()
+          .delay(2000)
+          .fadeOut();
+
 
         $("#orderExamForm")[0].reset();
 
+        setTimeout(() => {
         loadExamOrders(code, date, service);
         loadRapidTestOrders(code, date, service);
         fetchOrders(code, date, insu);
+        }, 500);
       },
 
       error: function (xhr, status, error) {
