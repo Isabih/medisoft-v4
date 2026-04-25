@@ -1,29 +1,127 @@
-<?php include(__DIR__ . '/head.php'); ?>
-<title>.::TARIFICATION::.</title>
-<?php include(__DIR__ . '/navbar.php');
-error_reporting(E_ALL);
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+	<meta charset="utf-8">
+	<title>Reports Dashboard - Medisoft HIS</title>
+	<link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
+	<script src="bootstrap/js/jquery.min.js"></script>
+	<script src="bootstrap/js/bootstrap.min.js"></script>
+	<link href="dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
+	<link href="dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
+	<link href="dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
+	<link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
+	<link rel="stylesheet" href="css/home.css">
+	<link rel="stylesheet" href="tarif/css/tarif.css">
+	<?php //include(__DIR__ . '/navbar.php'); 
+	?>
+	<?php 
 ini_set('display_errors', 1);
-?>
+ini_set('display_startup_errors', 1);
+error_reporting(1 | 0);
+	include(__DIR__ . '/lib/library.php'); 
+	
+	?>
 
-<div class="container">
-    <div class="col-lg-12 mt-5">
-        <div
-            style="background-color:#ECF5FF !important;width:100%;opacity:1;position:relative;padding:2px;margin:1px 0;-webkit-box-shadow:inset 0 1px 4px rgba(0,0,0,.2);-webkit-border-radius:10px;box-shadow:0px 0px 5px #000;height:88vh;overflow:auto;">
-            <div
-                style="position:absolute;overflow:auto;background-color:#FFF;left:-1px;top:7px;width:100%;height:87vh;">
-                <div
-                    style="position:absolute;z-index:1;border-radius:0px 200px 10px 10px;width:220px;border:1px solid #09F;height:25px;background-color:#BDF;left:4px;top:10px;color:#000;padding-left:2px;padding-top:3px;">
-                    <b>GLOBAL TARIFICATION</b>
-                </div>
-                <div
-                    style="width:99.2%;height:82vh;border-top:1px solid #09F;overflow:auto;position:absolute;background-color:#FFF;left:4px;top:35px;">
-                    <iframe
-                        style="position: absolute; overflow: auto; background-color: #FFF; left: -1px;top:0px;width:100%; height:81vh;border:0px solid #09F;"
-                        src="tabs-tarifx.php"></iframe>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+	<style>
 
-<?php include(__DIR__ . '/foot.php'); ?>
+	</style>
+
+	<div class="modern-reports-container">
+		<!-- <div class="container-fluid"> -->
+		<div class="reports-header text-center">
+			<?php
+			require __DIR__ . "/php/header.php";
+			createHeaderCashier('home', 'TARIFICATION', 'GLOBAL TARIFICATION');
+
+			?>
+		</div>
+
+		<div class="row">
+			<div class="col-lg-2">
+				<div class="sidebar-nav">
+					<h5 class="mb-3" style="color: #2d3748;">Report Categories</h5>
+					<nav class="nav flex-column">
+						<!-- dashboard -->
+						<a class="nav-link-re active" href="#" data-target="global">
+							<i class="fas fa-chart-pie nav-icon"></i>
+							Dashboard
+						</a>
+						<!-- detailed item -->
+
+						<a class="nav-link-re" href="#" data-target="finder">
+							<i class="fas fa-file nav-icon"></i>
+							Invoice finder
+						</a>
+						<a class="nav-link-re" href="#" data-target="souches">
+							<i class="fas fa-donate nav-icon"></i>
+							Souches
+						</a>
+						<a class="nav-link-re" href="#" data-target="analysis">
+							<i class="fas fa-chart-line nav-icon"></i>
+							Analysis
+						</a>
+						<a class="nav-link-re" href="#" data-target="debts">
+							<i class="fas fa-bookmark nav-icon"></i>
+							Debts
+						</a>
+						<a class="nav-link-re" href="#" data-target="deleted">
+							<i class="fas fa-eraser nav-icon"></i>
+							Deleted
+						</a>
+						<a class="nav-link-re" href="#" data-target="received">
+							<i class="fas fa-newspaper nav-icon"></i>
+							Received Clients
+						</a>
+					</nav>
+				</div>
+			</div>
+
+			<div class="col-lg-10">
+				<div class="content-panel border border-secondary">
+					<iframe id="content-frame" class="content-iframe" src="journal/paid_item_report.php"></iframe>
+				</div>
+			</div>
+		</div>
+		<!-- </div> -->
+	</div>
+
+	<script>
+		document.addEventListener('DOMContentLoaded', function() {
+			const navLinks = document.querySelectorAll('.nav-link-re');
+			const contentFrame = document.getElementById('content-frame');
+
+			const reportUrls = {
+				'global': 'journal/paid_item_report.php',
+				// 'details': 'analysis.php',
+				// 'collection_tools': 'new-cashier.php',
+				'finder': 'journal/invoice_finder.php',
+				'souches': 'journal/souches_report.php',
+				'analysis': 'journal/analysis_report.php',
+				'debts': 'journal/debts.php',
+				// 'users': 'usersx.php',
+				'deleted': 'journal/deleted_report.php',
+				'received': 'journal/receiveduser_report.php'
+			};
+
+			navLinks.forEach(link => {
+				link.addEventListener('click', function(e) {
+					e.preventDefault();
+
+					// Remove active class from all links
+					navLinks.forEach(l => l.classList.remove('active'));
+
+					// Add active class to clicked link
+					this.classList.add('active');
+
+					// Update iframe source
+					const target = this.getAttribute('data-target');
+					if (reportUrls[target]) {
+						contentFrame.src = reportUrls[target];
+					}
+				});
+			});
+		});
+	</script>
+
+	<?php include(__DIR__ . '/foot.php'); ?>

@@ -1,64 +1,64 @@
 <?php
 session_start();
 if (!$_SESSION['valid_user']) {
-  exit("Unauthorized");
+    exit("Unauthorized");
 }
 
 include(__DIR__ . '/link.php');
 
 // detect ajax
 $isAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH'])
-  && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
+    && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
 
 // ================= OLD LOGIC =================
 
 // UPDATE
 if (isset($_POST['tarif'])) {
-  $id = $_POST['pid'];
-  $date = date('Y-m-d');
-  $PA = $_POST['tarif'];
-  $PV = $PA + (20 * $PA) / 100;
+    $id = $_POST['pid'];
+    $date = date('Y-m-d');
+    $PA = $_POST['tarif'];
+    $PV = $PA + (20 * $PA) / 100;
 
-  mysqli_query($link, "UPDATE products 
+    mysqli_query($link, "UPDATE products 
     SET unit_price =$PV, date='$date', verified=0 
     WHERE prod_id =$id");
 
-  if ($isAjax) {
-    echo "ok";
-    exit;
-  }
+    if ($isAjax) {
+        echo "ok";
+        exit;
+    }
 }
 
 // DELETE
 if (isset($_POST['mid'])) {
-  $mid = $_POST['mid'];
+    $mid = $_POST['mid'];
 
-  mysqli_query($link, "DELETE FROM products WHERE prod_id='$mid'");
+    mysqli_query($link, "DELETE FROM products WHERE prod_id='$mid'");
 
-  if ($isAjax) {
-    echo "ok";
-    exit;
-  }
+    if ($isAjax) {
+        echo "ok";
+        exit;
+    }
 }
 
 // ADD
 if (isset($_POST['description']) && ($_POST['unit_price'])) {
-  $item = $_POST['description'];
-  $code = $_POST['code'];
-  $assure = $_POST['insured'];
-  $type = $_POST['type'];
-  $date = date('Y-m-d');
-  $PA = $_POST['unit_price'];
-  $PV = $PA + (20 * $PA) / 100;
+    $item = $_POST['description'];
+    $code = $_POST['code'];
+    $assure = $_POST['insured'];
+    $type = $_POST['type'];
+    $date = date('Y-m-d');
+    $PA = $_POST['unit_price'];
+    $PV = $PA + (20 * $PA) / 100;
 
-  mysqli_query($link, "INSERT INTO products 
+    mysqli_query($link, "INSERT INTO products 
     (description, type, full_desc, code, unit_price, date, insured) 
     VALUES ('$item', '$type', '$item', $code, $PV, '$date', '$assure')");
 
-  if ($isAjax) {
-    echo "ok";
-    exit;
-  }
+    if ($isAjax) {
+        echo "ok";
+        exit;
+    }
 }
 
 ?>
@@ -119,61 +119,61 @@ if (isset($_POST['description']) && ($_POST['unit_price'])) {
 
                 <tbody id="medTableBody">
                     <?php
-          $i = 0;
-          $res = mysqli_query($link, "SELECT * FROM products ORDER BY description ASC");
+                    $i = 0;
+                    $res = mysqli_query($link, "SELECT * FROM products ORDER BY description ASC");
 
-          while ($row = mysqli_fetch_assoc($res)) {
-            $i++;
-            $d = date('Y-m-d');
+                    while ($row = mysqli_fetch_assoc($res)) {
+                        $i++;
+                        $d = date('Y-m-d');
 
-            $pv = $row['unit_price'];
-            $pa = round($pv / 1.2, 0);
-            $percent = round($pa * 0.2, 0);
+                        $pv = $row['unit_price'];
+                        $pa = round($pv / 1.2, 0);
+                        $percent = round($pa * 0.2, 0);
 
-            // row color logic (OLD)
-            $bg = "";
-            if ($d == $row['date']) $bg = "table-success";
-            elseif ($i % 2 == 0) $bg = "table-light";
-          ?>
+                        // row color logic (OLD)
+                        $bg = "";
+                        if ($d == $row['date']) $bg = "table-success";
+                        elseif ($i % 2 == 0) $bg = "table-light";
+                    ?>
 
-                    <tr class="<?= $bg ?>">
+                        <tr class="<?= $bg ?>">
 
-                        <td><?= $i ?></td>
-                        <td><?= $row['description'] ?></td>
+                            <td><?= $i ?></td>
+                            <td><?= $row['description'] ?></td>
 
-                        <td>
-                            <?= $row['insured'] == '1' ? 'Yes' : 'No' ?>
-                        </td>
+                            <td>
+                                <?= $row['insured'] == '1' ? 'Yes' : 'No' ?>
+                            </td>
 
-                        <td><?= $pa ?></td>
-                        <td><?= $percent ?></td>
-                        <td><strong><?= $pv ?></strong></td>
+                            <td><?= $pa ?></td>
+                            <td><?= $percent ?></td>
+                            <td><strong><?= $pv ?></strong></td>
 
-                        <!-- UPDATE -->
-                        <td>
-                            <form class="updateForm d-flex gap-2">
-                                <input type="number" name="tarif" class="form-control form-control-sm" required>
-                                <input type="hidden" name="pid" value="<?= $row['prod_id'] ?>">
-                                <button class="btn btn-sm btn-primary">✔</button>
-                            </form>
-                        </td>
+                            <!-- UPDATE -->
+                            <td>
+                                <form class="updateForm d-flex gap-2">
+                                    <input type="number" name="tarif" class="form-control form-control-sm" required>
+                                    <input type="hidden" name="pid" value="<?= $row['prod_id'] ?>">
+                                    <button class="btn btn-sm btn-primary">✔</button>
+                                </form>
+                            </td>
 
-                        <!-- EDIT (KEEP OLD MODAL LINK) -->
-                        <td>
-                            <a href="tarifx.php?pid=<?= $row['prod_id'] ?>" class="btn btn-sm btn-warning">✏</a>
-                        </td>
+                            <!-- EDIT (KEEP OLD MODAL LINK) -->
+                            <td>
+                                <a href="tarifx.php?pid=<?= $row['prod_id'] ?>" class="btn btn-sm btn-warning">✏</a>
+                            </td>
 
 
 
-                        <!-- DELETE -->
-                        <td>
-                            <form class="deleteForm">
-                                <input type="hidden" name="mid" value="<?= $row['prod_id'] ?>">
-                                <button class="btn btn-sm btn-danger">🗑</button>
-                            </form>
-                        </td>
+                            <!-- DELETE -->
+                            <td>
+                                <form class="deleteForm">
+                                    <input type="hidden" name="mid" value="<?= $row['prod_id'] ?>">
+                                    <button class="btn btn-sm btn-danger">🗑</button>
+                                </form>
+                            </td>
 
-                    </tr>
+                        </tr>
 
                     <?php } ?>
                 </tbody>
