@@ -3,8 +3,10 @@
 <title>.::USER PROFILE::.</title>
 
 <?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 $user = $_GET['user'];
-$msg = $_GET['msg'];
+$msg = $_GET['msg']??'';
 
 $select_query = "SELECT * FROM users WHERE fullname='$user'";
 $select_query_run = mysqli_query($link, $select_query);
