@@ -5,53 +5,7 @@
   <meta charset="UTF-8">
   <title>External Transfer Form</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-
-  <style>
-    body {
-      background: #eee;
-    }
-
-    .paper {
-      width: 210mm;
-      margin: 20px auto;
-      background: white;
-      padding: 20px;
-      border: 2px solid #000;
-      font-size: 13px;
-    }
-
-    .line {
-      border-bottom: 1px dotted #000;
-      display: inline-block;
-      min-width: 150px;
-    }
-
-    .full-line {
-      border-bottom: 1px dotted #000;
-      width: 100%;
-      height: 18px;
-      margin-top: 4px;
-    }
-
-    .header {
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .header-right {
-      width: 38%;
-      border: 2px solid #000;
-      padding: 6px;
-      font-size: 12px;
-    }
-
-    .title {
-      text-align: center;
-      font-weight: bold;
-      text-decoration: underline;
-      margin-top: 10px;
-    }
-  </style>
+  <link rel="stylesheet" href="css/referral.css">
 </head>
 
 <body>
@@ -68,7 +22,9 @@
 
         <div class="col-md-4">
           <label>Resource ID</label>
-          <input type="text" id="resource_id" class="form-control">
+          <select id="resource_id" class="form-control">
+            <option value="">-- Select Resource ID --</option>
+          </select>
         </div>
 
         <div class="col-md-4 d-flex align-items-end">
@@ -98,12 +54,12 @@
       </div>
 
       <div class="header-right">
-        Province: <span id="province" class="line"></span><br>
-        District: <span id="district" class="line"></span><br>
-        Name of Hospital: <span class="line"></span><br>
-        Name of Referring Facility: <span class="line"></span><br>
-        Referring Unit: <span class="line"></span><br>
-        Receiving Clinician/Phone: <span class="line"></span>
+        Province: <span id="province" class="line h5"></span><br>
+        District: <span id="district" class="line h5"></span><br>
+        Name of Hospital: <span id="hospital" class="line h5"></span><br>
+        Name of Referring Facility: <span id="referring_facility" class="line h5"></span><br>
+        Referring Unit: <span id="referring_unit" class="line h5"></span><br>
+        Receiving Clinician/Phone: <span id="clinician" class="line h5"></span>
       </div>
     </div>
 
@@ -111,24 +67,57 @@
 
     <!-- CLIENT -->
     <div class="section">
-      Client Name: <span id="client_name" class="line"></span>
-      Serial number in register/EMR ID: <span id="upid_display" class="line"></span>
+      Client Name: <span id="client_name" class="line h5"></span>
+      Serial number in register/EMR ID: <span id="upid_display" class="line h5"></span>
     </div>
 
     <div class="section">
-      Age(DOB): <span id="dob" class="line"></span>
-      Sex: <span id="gender" class="line"></span>
-      Name of caregiver: <span id="caregiver" class="line"></span>
-      Telephone: <span id="phone" class="line"></span>
+      Age(DOB): <span id="dob" class="line h5"></span>
+      Sex: <span id="gender" class="line h5"></span>
+      Name of caregiver: <span id="caregiver" class="line h5"></span>
+      Telephone: <span id="phone" class="line h5"></span>
+    </div>
+
+    <div class="section mb-4">
+      District: <span id="district_cl" class="line h5"></span>
+      Sector: <span id="sector" class="line h5"></span>
+      Cell: <span id="cell" class="line h5"></span>
+      Village: <span id="village" class="line h5"></span>
     </div>
 
     <div class="section">
-      District: <span id="district_cl" class="line"></span>
-      Sector: <span id="sector" class="line"></span>
-      Cell: <span id="cell" class="line"></span>
-      Village: <span id="village" class="line"></span>
+      Date and time of Admission: <span class="line"></span>
+      Date and Time of decision to transfer: <span class="line"></span>
     </div>
 
+    <div class="section">
+      Receiving Facility: <span class="line"></span>
+      Receiving Service: <span class="line"></span>
+      Calling Time: <span class="line"></span>
+    </div>
+
+    <div class="section">
+      Staff contacted at receiving facility: <span class="line"></span>
+      Phone: <span class="line"></span>
+    </div>
+
+    <div class="section">
+      Type of transfer:
+      Emergency ⃝
+      Not-Emergency ⃝
+      Follow up ⃝
+    </div>
+
+    <div class="section">
+      If emergency:
+      Time ambulance called: <span class="line"></span>
+      Time of departure: <span class="line"></span>
+    </div>
+
+    <div class="section">
+      Reason for Transfer:
+      <div class="full-line"></div>
+    </div>
   </div>
 
   <script src="js/referral.js"></script>
