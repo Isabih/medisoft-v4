@@ -81,4 +81,10 @@ class EncounterController
     $data = $this->model->getNCDsDiagEncounterData($date, $client_id);
     return $data;
   }
+
+  public function fetchReferralEncounterDetails($date, $client_id)
+  {
+    $data = $this->model->getReferralEncounterData($date, $client_id);
+    return $data;
+  }
 }
