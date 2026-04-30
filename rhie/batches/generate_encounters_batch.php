@@ -66,4 +66,9 @@ echo "🔸 Generating NCDs Diagnostic encounters..." . PHP_EOL;
 $NCDsDiagnosticResult = $controller->generateDiagnosticNCDsEncounters();
 echo "✅ NCDs Diagnostic: {$NCDsDiagnosticResult['message']}" . PHP_EOL;
 
+// --- REFERRAL ENCOUNTERS ---
+echo "🔸 Generating referral encounters..." . PHP_EOL;
+$referralResult = $controller->generateReferralEncounters('2026-01-01');
+echo "✅ Referral: {$referralResult['message']}" . PHP_EOL;
+
 echo "🎉 All batch encounter generations complete." . PHP_EOL;

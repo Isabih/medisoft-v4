@@ -434,4 +434,33 @@ class EncounterModel
 		$stmt->execute();
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
+
+	public function getReferEncounterData($date, $client_id)
+	{
+		$sql = "SELECT 
+						em.encount_id AS reference_encount_id,
+						em.upid,
+						em.client_id,
+						em.date AS main_date,
+						ep.encount_id AS observation_encount_id,
+						ep.source_id,
+						'Consultation Encounter' AS main_display,
+						'Referral' AS display,
+						'Referral' AS div_display,
+						r.refer_to AS full_description,
+						r.time AS order_time,
+						u.fullname AS practitioner_name,
+						'Refer-000' AS code
+				FROM encounter_main em
+				INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND em.type = 'VISIT_ENCOUNTER' 
+				INNER JOIN refer r ON r.id = ep.source_id AND r.client_id = em.client_id AND r.date = em.date AND r.deleted = 0
+				LEFT JOIN users u ON r.user_id = u.id
+				WHERE ep.type = 'referral' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id;
+
+				";
+
+		$stmt = $this->conn->prepare($sql);
+		$stmt->execute();
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
 }

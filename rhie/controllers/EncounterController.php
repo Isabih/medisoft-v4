@@ -222,7 +222,7 @@ class EncounterController
     FROM diag_client dc 
     JOIN upid_patients u ON dc.client_id = u.patient_id 
     INNER JOIN diags d ON dc.diag_id = d.id 
-    WHERE dc.rhie_status = 0 AND dc.date BETWEEN ? AND CURRENT_DATE()
+    WHERE dc.rhie_status = 0 AND reference_reason IS NULL AND dc.date BETWEEN ? AND CURRENT_DATE()
     ) 
     SELECT upid, client_id, source_id,source_date, diagnosis 
     FROM ranked_diags 
@@ -557,6 +557,54 @@ class EncounterController
       }
 
       echo "✔️ Inserted encounter for Diagnostic NCDs ID {$vital_sign['source_id']}" . PHP_EOL;
+    }
+  }
+
+  public function generateReferralEncounters($startDate)
+  {
+    $sql = "SELECT 
+      u.upid, 
+      dc.client_id, 
+      dc.id AS source_id, 
+      dc.time AS source_date 
+    FROM diag_client dc 
+    JOIN upid_patients u ON dc.client_id = u.patient_id
+    WHERE dc.rhie_status = 0 AND dc.reference_reason IS NOT NULL AND dc.date BETWEEN ? AND CURRENT_DATE() AND dc.deleted = 0
+    ORDER BY dc.date, dc.client_id, dc.time";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$startDate]);
+    $referrals = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $grouped = [];
+    foreach ($referrals as $referral) {
+      $key = $referral['client_id'] . '_' . $referral['date'];
+      $grouped[$key][] = $referral;
+    }
+
+    foreach ($grouped as $group) {
+      $first = $group[0];
+      $client_id = $first['client_id'];
+      $upid = $first['upid'];
+      $date = $first['source_date'];
+      $time = date('Y-m-d H:i:s');
+
+      foreach ($group as $referral) {
+        $this->model->insertEncounter([
+          $this->generateUuid(),
+          'referral',
+          $upid,
+          $client_id,
+          $referral['source_id'],
+          'diag_client',
+          $referral['source_date'],
+          date('Y-m-d H:i:s'),
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+        // Mark referral as uploaded if needed
+      }
+
+      echo "✔️ Inserted encounter for Referral ID {$referral['source_id']}" . PHP_EOL;
     }
   }
 }
