@@ -73,6 +73,12 @@ class UploadEncounterModel
     return $this->fetchApi("http://localhost/hie/medisoft/rhie/api/get_medication_encounter_api.php?date=$date&client_id=$client_id");
   }
 
+  // +================= REFERRAL ENCOUNTER =================
+  public function getReferralEncounterData($client_id, $date)
+  {
+    return $this->fetchApi("http://localhost/hie/medisoft/rhie/api/get_referral_encounter_api.php?date=$date&client_id=$client_id");
+  }
+
   /* ================= COMMON ================= */
 
   private function fetchApi($url)
