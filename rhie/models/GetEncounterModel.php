@@ -451,15 +451,18 @@ class EncounterModel
 						rr.name AS full_description,
 						r.time AS order_time,
 						u.fullname AS practitioner_name,
-						'Refer-000' AS code
+						'Refer-000' AS code,
+						ad.hc AS facility_name,
+						ad.hospital AS hospital_name,
+						ad.fosaid AS location_id
 				FROM encounter_main em
 				INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND em.type = 'VISIT_ENCOUNTER' 
 				INNER JOIN diag_client r ON r.id = ep.source_id AND r.client_id = em.client_id AND r.date = em.date AND r.deleted = 0
 				INNER JOIN patients p ON p.patient_id = em.client_id
 				INNER JOIN reference_reasons rr ON r.reference_reason = rr.id
 				LEFT JOIN users u ON r.user = u.id
+				LEFT JOIN address ad ON ad.fosaid = 437
 				WHERE ep.type = 'referral' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id;
-
 				";
 
 		$stmt = $this->conn->prepare($sql);

@@ -448,14 +448,14 @@ class UploadEncounterController
           "identifier" => [
             "value" => "0001"
           ],
-          "display" => "Kicukiro Health Center"
+          "display" => $referral['facility_name'].' Health Center'
         ],
         "destination" => [
           "reference" => "Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f",
           "identifier" => [
             "value" => "0002"
           ],
-          "display" => "Kibagabaga Hospital"
+          "display" => $referral['hospital_name'].' Hospital'
         ]
       ],
       "location" => [
@@ -464,9 +464,9 @@ class UploadEncounterController
             "reference" => "Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f",
             "type" => "Location",
             "identifier" => [
-              "value" => "Kibagabaga Level Two Teaching Hospital"
+              "value" => $referral['hospital_name'].' Level Two Teaching Hospital'
             ],
-            "display" => "Kibagabaga Level Two Teaching Hospital"
+            "display" => $referral['hospital_name'].' Level Two Teaching Hospital'
           ]
         ]
       ],
