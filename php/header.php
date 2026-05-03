@@ -155,6 +155,51 @@ function createHeaderCashier($icon, $heading, $sub_heading)
 }
 
 
+function createHeaderTriage($icon, $heading, $sub_heading)
+{
+?>
+  <section class="row content-header">
+
+    <div class="header-title col-md-12 d-flex bg-white px-2 rounded">
+      <div class="col-md-2 col-sm-4 col-xs-12">
+        <img src="../img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
+      </div>
+
+      <div class="col-md-4 col-sm-6 col-xs-12">
+        <div class="mt-4">
+
+          <a href="userprofile.php?user=<?php echo $_SESSION['name']; ?>"  class="h4 pt-4 mt-4" style="text-decoration:none;color:#000;">
+            &emsp;<?php
+                  if (isset($_SESSION['name'])) {
+                    echo substr($_SESSION['name'], 0, 28);
+                  } else {
+                    echo "login again please.";
+                  }
+                  ?>
+          </a>
+        </div>
+      </div>
+      <div class="col-md-5 col-lg-5 ms-auto d-flex align-items-center justify-content-end gap-3 p-2 rounded">
+        <a href="kwivuza.php" class="nav-link text-light" target="_blank">
+          <span class="py-2 px-3 rounded shadow" style="background-color: darkblue;">Kwivuza</span>
+        </a>
+        <a href="homex.php" class="nav-link text-light">
+          <i class="fas fa-home bg-dark p-3 rounded shadow"></i>
+        </a>
+        <a href="applicationsx.php" class="nav-link text-light">
+          <i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
+        </a>
+        <a href="logout.php" class="nav-link text-light">
+          <i class="fas fa-power-off bg-dark p-3 rounded shadow"></i>
+        </a>
+      </div>
+
+    </div>
+
+  </section>
+  <hr style="border-top: 2px solid #09f;">
+<?php
+}
 
 function createHeaderApp($icon, $heading, $sub_heading)
 {
