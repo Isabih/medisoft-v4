@@ -28,7 +28,15 @@
 	?>
 
 	<style>
-
+		body {
+			margin: 0;
+			padding: 0;
+			background-image: url("../img/31.jpg");
+			background-size: cover;
+			background-attachment: fixed;
+			font-family: "Arial", sans-serif;
+			line-height: 1.6;
+		}
 	</style>
 
 	<div class="modern-reports-container">
@@ -55,27 +63,11 @@
 
 						<a class="nav-link-re mt-2" href="#" data-target="finder">
 							<i class="fas fa-file nav-icon"></i>
-							Invoice finder
+							Not completed
 						</a>
 						<a class="nav-link-re mt-2" href="#" data-target="souches">
 							<i class="fas fa-donate nav-icon"></i>
-							Souches
-						</a>
-						<a class="nav-link-re mt-2" href="#" data-target="analysis">
-							<i class="fas fa-chart-line nav-icon"></i>
-							Analysis
-						</a>
-						<a class="nav-link-re mt-2" href="#" data-target="debts">
-							<i class="fas fa-bookmark nav-icon"></i>
-							Debts
-						</a>
-						<a class="nav-link-re mt-2" href="#" data-target="deleted">
-							<i class="fas fa-eraser nav-icon"></i>
-							Deleted
-						</a>
-						<a class="nav-link-re mt-2" href="#" data-target="received">
-							<i class="fas fa-newspaper nav-icon"></i>
-							Received Clients
+							From Labo (Results)
 						</a>
 					</nav>
 				</div>
@@ -84,6 +76,7 @@
 			<div class="col-lg-10">
 				<div class="content-panel border border-secondary">
 					<iframe id="content-frame" class="content-iframe" src="today_list_vital.php?service=<?= $services ?>"></iframe>
+					<div id="empty-frame"></div>
 				</div>
 			</div>
 		</div>

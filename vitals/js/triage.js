@@ -659,9 +659,7 @@ document.querySelectorAll(".dependent-field").forEach((input) => {
 // EXTRA: FORM SUBMIT SAFETY CHECK
 // (Prevents saving if required dependent field empty)
 // ===============================
-document
-  .getElementById("saveMedicalHistory")
-  .addEventListener("click", function () {
+document.getElementById("saveMedicalHistory").addEventListener("click", function () {
     let hasError = false;
 
     document.querySelectorAll(".dependent-field").forEach((input) => {

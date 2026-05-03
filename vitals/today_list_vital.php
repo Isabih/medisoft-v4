@@ -59,8 +59,7 @@ elseif ($services == 2) {
         <?php include __DIR__ . "/sections/sidenav.php"; ?>
 
     <!-- Main Content -->
-    <div id="mainContent" class="flex-grow-1"
-      style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
+    <div id="mainContent" class="flex-grow-1" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
 
       <!-- Tabs -->
       <ul class="nav nav-tabs" id="patientTab" role="tablist">
@@ -89,9 +88,9 @@ elseif ($services == 2) {
         <!-- Vital Signs -->
         <div class="tab-pane fade show active" id="vitals" role="tabpanel" aria-labelledby="vitals-tab">
           <div class="row">
-            <div class="col-lg-9 col-md-8">
+            <div class="col-lg-9 col-md-10 col-sm-12 p-4">
               <form id="vitalSignsForm">
-                <div class="row g-3">
+                <div class="row g-4">
                   <div class="col-md-4 col-sm-6">
                     <div class="vital-card">
                       <label><i class="mx-2 fas fa-ruler-vertical me-1"></i>Height (cm)</label>
@@ -108,7 +107,7 @@ elseif ($services == 2) {
                   </div>
                   <div class="col-md-4 col-sm-6">
                     <div class="vital-card">
-                      <label><i class="mx-2 fas fa-calculator me-1"></i>BMI</label>
+                      <label><i class="mx-2 fas fa-calculator me-1"></i>BMI (18.5-24.9)</label>
                       <input type="text" id="vital-bmi" data-vital-id="1" class="form-control"
                         readonly>
                     </div>
@@ -131,14 +130,14 @@ elseif ($services == 2) {
                   <div class="col-md-4 col-sm-6">
                     <div class="vital-card">
                       <label><i class="mx-2 fas fa-thermometer-half me-1"></i>Temperature
-                        (°C)</label>
+                        (°C) <br> &nbsp;&nbsp;&nbsp; (36.1-37.2°C)</label>
                       <input type="number" id="vital-temp" data-vital-id="29"
                         class="form-control vital-input" step="0.1">
                     </div>
                   </div>
                   <div class="col-md-4 col-sm-6">
                     <div class="vital-card">
-                      <label><i class="mx-2 fas fa-lungs me-1"></i>Oxygen (%)</label>
+                      <label><i class="mx-2 fas fa-lungs me-1"></i>Oxygen (%) (88-100%)</label>
                       <input type="number" id="vital-oxygen" data-vital-id="20"
                         class="form-control vital-input">
                     </div>
@@ -159,14 +158,14 @@ elseif ($services == 2) {
                   </div>
                   <div class="col-md-4 col-sm-6">
                     <div class="vital-card">
-                      <label><i class="mx-2 fas fa-heartbeat me-1"></i>Heart Rate</label>
+                      <label><i class="mx-2 fas fa-heartbeat me-1"></i>Heart Rate (60-100 bpm)</label>
                       <input type="number" id="vital-heart" data-vital-id="30"
                         class="form-control vital-input">
                     </div>
                   </div>
                   <div class="col-md-4 col-sm-6">
                     <div class="vital-card">
-                      <label><i class="mx-2 fas fa-lungs me-1"></i>Respiration Rate</label>
+                      <label><i class="mx-2 fas fa-lungs me-1"></i>Respiration Rate <br> &nbsp;&nbsp;&nbsp; (12-20 breaths/min)</label>
                       <input type="number" id="vital-respiration" data-vital-id="5"
                         class="form-control vital-input">
                     </div>
@@ -225,91 +224,6 @@ elseif ($services == 2) {
               </form>
             </div>
 
-            <!-- Quick Info Panel -->
-            <div class="col-lg-3 col-md-4">
-              <div class="info-panel h-100">
-                <div class="info-panel-header">
-                  <h6 class="mb-0"><i class="mx-2 fas fa-chart-line me-2"></i>Clinical Reference</h6>
-                </div>
-                <div class="p-3">
-                  <div class="info-section">
-                    <div class="info-title">
-                      <i class="mx-2 fas fa-heartbeat me-2"></i>Normal Ranges
-                    </div>
-                    <ul class="info-list">
-                      <li class="info-item">
-                        <span class="info-label">BMI</span>
-                        <span class="info-value">18.5-24.9</span>
-                      </li>
-                      <li class="info-item">
-                        <span class="info-label">Blood Pressure</span>
-                        <span class="info-value">120/80 mmHg</span>
-                      </li>
-                      <li class="info-item">
-                        <span class="info-label">Heart Rate</span>
-                        <span class="info-value">60-100 bpm</span>
-                      </li>
-                      <li class="info-item">
-                        <span class="info-label">Temperature</span>
-                        <span class="info-value">36.1-37.2°C</span>
-                      </li>
-                      <li class="info-item">
-                        <span class="info-label">Oxygen</span>
-                        <span class="info-value">95-100%</span>
-                      </li>
-                      <li class="info-item">
-                        <span class="info-label">Respiration</span>
-                        <span class="info-value">12-20/min</span>
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div class="info-section">
-                    <div class="info-title">
-                      <i class="mx-2 fas fa-weight me-2"></i>BMI Categories
-                    </div>
-                    <ul class="info-list">
-                      <li class="info-item">
-                        <span class="info-label">Underweight</span>
-                        <span class="modern-badge bg-info text-white">&lt;18.5</span>
-                      </li>
-                      <li class="info-item">
-                        <span class="info-label">Normal</span>
-                        <span class="modern-badge bg-success text-white">18.5-24.9</span>
-                      </li>
-                      <li class="info-item">
-                        <span class="info-label">Overweight</span>
-                        <span class="modern-badge bg-warning text-white">25-29.9</span>
-                      </li>
-                      <li class="info-item">
-                        <span class="info-label">Obese</span>
-                        <span class="modern-badge bg-danger text-white">≥30</span>
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div class="info-section">
-                    <div class="info-title">
-                      <i class="mx-2 fas fa-exclamation-triangle me-2"></i>Pain Scale
-                    </div>
-                    <ul class="info-list">
-                      <li class="info-item">
-                        <span class="info-label">Mild</span>
-                        <span class="modern-badge bg-success text-white">0-3</span>
-                      </li>
-                      <li class="info-item">
-                        <span class="info-label">Moderate</span>
-                        <span class="modern-badge bg-warning text-white">4-6</span>
-                      </li>
-                      <li class="info-item">
-                        <span class="info-label">Severe</span>
-                        <span class="modern-badge bg-danger text-white">7-10</span>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -474,12 +388,6 @@ elseif ($services == 2) {
     </div>
   </div>
 
-  <!-- Welcome Message (shown when no patient selected) -->
-  <div id="welcomeMessage" class="container text-center mt-5">
-    <h3 class="mb-4"><i class="fas fa-hospital me-2 text-primary"></i>Welcome to Medisoft HIS</h3>
-    <p class="lead">Please select a patient to begin triage consultation.</p>
-    
-  </div>
   <script src="js/triage.js"></script>
 </body>
 
