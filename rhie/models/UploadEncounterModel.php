@@ -67,12 +67,17 @@ class UploadEncounterModel
   }
 
   /* ================= MEDICATION ================= */
-
-  public function getMedicationData($client_id, $date)
-  {
-    return $this->fetchApi("http://localhost/hie/medisoft/rhie/api/get_medication_encounter_api.php?date=$date&client_id=$client_id");
-  }
-
+  
+    public function getMedicationData($client_id, $date)
+    {
+      return $this->fetchApi("http://localhost/hie/medisoft/rhie/api/get_medication_encounter_api.php?date=$date&client_id=$client_id");
+    }
+  
+    public function getMedicationAdmitData($client_id, $date)
+    {
+      return $this->fetchApi("http://localhost/hie/medisoft/rhie/api/get_medication_admin_encounter_api.php?date=$date&client_id=$client_id");
+    }
+  
   // +================= REFERRAL ENCOUNTER =================
   public function getReferralEncounterData($client_id, $date)
   {

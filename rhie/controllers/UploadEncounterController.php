@@ -352,19 +352,156 @@ class UploadEncounterController
     return $payload;
   }
 
-  private function buildMedicationRequest($m, $visitId)
+  private function buildMedicationRequestObservation(array $observation, string $visitId): array
   {
-    return [
+
+    $date = new DateTime($observation['order_time']);
+    $date->setTimezone(new DateTimeZone('UTC'));
+    echo "  - Building Medication Request Observation date: " . $date->format('Y-m-d\TH:i:sP') . "\n";
+    $payload = [
       "resourceType" => "MedicationRequest",
+      "id" => $observation['med_encount_id'],
       "status" => "active",
       "intent" => "order",
-      "medicationCodeableConcept" => ["text" => $m['item']],
-      "subject" => ["reference" => "Patient/" . $m['upid']],
-      "encounter" => ["reference" => "Encounter/" . $visitId],
-      "dosageInstruction" => [[
-        "text" => $m['posologies'] . " for " . $m['duration'] . " days"
-      ]]
+      "medicationCodeableConcept" => [
+        "coding" => [[
+          "system" => "http://snomed.info/sct",
+          "code" => $observation['code'] ?? 'unknown',
+          "display" => $observation['full_description'] ?? 'No description'
+        ]]
+      ],
+      "subject" => [
+        "reference" => "Patient/" . $observation['upid']
+      ],
+      "encounter" => [
+        "reference" => "Encounter/" . $observation['reference_encount_id']
+      ],
+      "authoredOn" => $date->format('Y-m-d\TH:i:sP'),
+      "requester" => [
+        "reference" => "Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653",
+        "display" => $observation['practitioner_name'] ?? 'System'
+      ],
+
+      "extension" => [
+        [
+          "url" => "http://hl7.org/fhir/StructureDefinition/location",
+          "valueReference" => [
+            "reference" => "Location/1",
+            "display" => $observation['practitioner_name'] ?? 'null'
+          ]
+        ]
+      ],
+      [
+        "url" => "http://hl7.org/fhir/StructureDefinition/contactpoint",
+        "valueContactPoint" => [
+          "system" => "phone",
+          "value" => $observation['practitioner_phone'] ?? 'null',
+          "use" => "work"
+        ]
+      ],
+    
+
+      "groupIdentifier" => [
+        "system" => "http://moh.gov.rw/prescription-code",
+        "value" => "PR-2025-11-20-001"
+      ],
+      "insurance" => [
+        [
+          "reference" => "Coverage/cov-mituelle-230321",
+          "display" => "Mituelle de Santé - Community Based Health Insurance"
+        ]
+      ],
+      "dosageInstruction" => [
+        [
+
+//         "dosageInstruction": [
+//   {
+//     "text": "Take 1 tablet by mouth twice daily",
+//     "timing": 
+//{ "repeat": { "frequency": 2, "period": 1, "periodUnit": "d" } },
+//     "route": { "coding": [{ "system": "http://snomed.info/sct", "code": "26643006", "display": "Oral route" }], "text": "oral" },
+//     "doseQuantity": { "value": 1, "unit": "tablet", "system": "http://unitsofmeasure.org", "code": "{tbl}" }
+//   }
+// ]
+
+
+          "text" => "Take as directed",
+          "timing" => [
+            "repeat" => [
+              "frequency" => $observation['duration'] ?? 1,
+              "period" => 1,
+              "periodUnit" => "d"
+            ]
+          ],
+          "route" => [
+            "coding" => [
+              [
+                "system" => "http://snomed.info/sct",
+                "code" => "26643006",
+                "display" => "Oral route",
+                "text" => "oral"
+              ]
+            ]
+          ],
+
+          "doseQuantity" => [
+            "type" => [
+              "coding" => [
+                [
+                  "system" => "http://terminology.hl7.org/CodeSystem/dose-rate-type",
+                  "code" => "ordered",
+                  "display" => "Ordered"
+                ]
+              ]
+            ],
+              "value" => $observation['quantity'] ?? null,
+              "unit" => 'mg',
+              "system" => "http://unitsofmeasure.org",
+              "code" => "Mg"
+            ],
+          "method" => [
+            "coding" => [
+              [
+                "system" => "http://snomed.info/sct",
+                "code" => "738995006",
+                "display" => "Swallow",   
+                "text" => "Swallow"
+              ]
+            ]
+          ],
+          "doseAndRate" => [
+
+            "type" => [
+              "coding" => [
+                [
+                  "system" => "http://terminology.hl7.org/CodeSystem/dose-rate-type",
+                  "code" => "ordered",
+                  "display" => "Ordered"
+                ]
+              ]
+            ],
+          // "doseQuantity" => [
+            //   "value" => $observation['quantity'] ?? null,
+            //   "unit" => 'mg',
+            //   "system" => "http://unitsofmeasure.org",
+            //   "code" => "Mg"
+            // ]
+          ]
+        ]
+
+      ],
+      "extension" => [
+        [
+          "url" => "http://hl7.org/fhir/StructureDefinition/location",
+          "valueReference" => [
+            "reference" => "Location/1",
+            "display" => $observation['practitioner_name'] ?? 'System'
+          ]
+        ]
+      ]
     ];
+
+    return $payload;
   }
 
   private function buildMedicationAdministration($m, $visitId, $reqId)
@@ -387,7 +524,7 @@ class UploadEncounterController
     echo "  - Referral Encounter date: " . $date->format('Y-m-d\TH:i:sP') . "\n";
     return [
       "resourceType" => "Encounter",
-      "id" => $referral['encounter_id'],
+      "id" => $referral['referral_encounter_id'],
       "status" => "finished",
       "class" => [
         "system" => "http://terminology.hl7.org/CodeSystem/v3-ActCode",
@@ -398,8 +535,10 @@ class UploadEncounterController
         [
           "coding" => [
             [
+              "code" => "REFERRAL_ENCOUNTER",
               "display" => "REFERRAL_ENCOUNTER"
-            ]
+            ],
+            "text" => "Referral Encounter"
           ]
         ]
       ],
@@ -407,6 +546,7 @@ class UploadEncounterController
         "coding" => [
           [
             "system" => "http://terminology.hl7.org/CodeSystem/service-type",
+            "code" => "outpatient",
             "display" => "Outpatients"
           ]
         ]
@@ -428,7 +568,20 @@ class UploadEncounterController
         "display" => $referral['patient_name']
       ],
       "participant" => [
+
         [
+          "type" => [
+            [
+              "coding" => [
+                [
+                  "system" => "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
+                  "code" => "REF",
+                  "display" => "Primary Referrer"
+                ]
+              ]
+            ]
+          ],
+
           "individual" => [
             "reference" => "Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653",
             "type" => "Practitioner",
@@ -440,22 +593,77 @@ class UploadEncounterController
         ]
       ],
       "period" => [
-        "start" => $date->format('Y-m-d\TH:i:sP')
+        "start" => $date->format('Y-m-d\TH:i:sP'),
+        "end" => $date->format('Y-m-d\TH:i:sP')
       ],
+      "length" => [
+        "value" => 1,
+        "unit" => "hours",
+        "system" => "http://unitsofmeasure.org",
+        "code" => "h"
+      ],
+    "reasoncode" => [
+        [
+          "coding" => [
+            [
+              "system" => "http://snomed.info/sct",
+              "code" => 'unknown',
+              "display" => $referral['full_description'] ?? 'No description'
+            ]
+          ],
+          "text" => $referral['full_description'] ?? 'No description'
+        ]
+      ],
+      "diagnosis" => [
+        [
+          "condition" => [
+            "reference" => "Condition/" . $referral['diagnostic_id']
+          ],
+          "role" => [
+            "coding" => [
+              [
+                "system" => "http://terminology.hl7.org/CodeSystem/diagnosis-role",
+                "code" => "AD",
+                "display" => "Admission diagnosis"
+              ]
+            ]
+          ],
+          "rank" => 1
+        ]
+      ],
+
       "hospitalization" => [
         "origin" => [
           "reference" => "Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f",
           "identifier" => [
             "value" => "0001"
           ],
-          "display" => $referral['facility_name'].' Health Center'
+          "display" => $referral['facility_name'] . ' Health Center'
+        ],
+        "admitSource" => [
+          "coding" => [
+            [
+              "system" => "http://terminology.hl7.org/CodeSystem/admit-source",
+              "code" => "other-healthcare-facility",
+              "display" => "Other Healthcare Facility"
+            ]
+          ]
         ],
         "destination" => [
           "reference" => "Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f",
           "identifier" => [
             "value" => "0002"
           ],
-          "display" => $referral['hospital_name'].' Hospital'
+          "display" => $referral['hospital_name'] . ' Hospital'
+        ]
+      ],
+      "dischargeDisposition" => [
+        "coding" => [
+          [
+            "system" => "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+            "code" => "home",
+            "display" => "Home"
+          ]
         ]
       ],
       "location" => [
@@ -464,9 +672,9 @@ class UploadEncounterController
             "reference" => "Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f",
             "type" => "Location",
             "identifier" => [
-              "value" => $referral['hospital_name'].' Level Two Teaching Hospital'
+              "value" => $referral['hospital_name'] . ' Level Two Teaching Hospital'
             ],
-            "display" => $referral['hospital_name'].' Level Two Teaching Hospital'
+            "display" => $referral['hospital_name'] . ' Level Two Teaching Hospital'
           ]
         ]
       ],
@@ -487,6 +695,7 @@ class UploadEncounterController
       $this->model->getDiagEncounterData($client_id, $date),
       $this->model->getLabRequestEncounterData($client_id, $date),
       $this->model->getMedicationData($client_id, $date),
+      $this->model->getMedicationAdmitData($client_id, $date),
       $this->model->getReferralEncounterData($client_id, $date)
     );
     echo "▶ Observations: " . count($obs) . " Date:" . $date . " CID:" . $client_id . "\n";
@@ -506,7 +715,13 @@ class UploadEncounterController
       } else if ($o['display'] === 'Laboratory') {
         echo "  - Observations display: " . $o['display'] . "  Description labo: " . $o['full_description'] . "\n";
         $resp = $this->send('Observation', 'observ', $this->buildLabObservation($o, $visitId));
-      }else if ($o['display'] === 'Referral') {
+      } else if ($o['display'] === 'Medication_Request') {
+        echo "  - Observations display: " . $o['display'] . "  Description med: " . $o['full_description'] . "\n";
+        $resp = $this->send('MedicationRequest', 'observ', $this->buildMedicationRequestObservation($o, $visitId));
+      } else if ($o['display'] === 'Medication_Admit') {
+        // echo "  - Observations display: " . $o['display'] . "  Description med: " . $o['full_description'] . "\n";
+        // $resp = $this->send('MedicationRequest', 'observ', $this->buildMedicationRequestObservation($o, $visitId));
+      } else if ($o['display'] === 'Referral') {
         echo "  - Observations display: " . $o['display'] . "  Description referral: " . $o['full_description'] . "\n";
         $resp = $this->send('Encounter', 'observ', $this->buildReferralEncounter($o, $visitId));
       } else {
@@ -524,34 +739,13 @@ class UploadEncounterController
     }
   }
 
-  private function uploadMedications($client_id, $date, $visitId)
-  {
-    foreach ($this->model->getMedicationData($client_id, $date) as $m) {
-
-      $req = $this->send('MedicationRequest', '', $this->buildMedicationRequest($m, $visitId));
-      if (!$req['success']) continue;
-
-      $reqId = $this->extractId($req['response']);
-
-      $adm = $this->send(
-        'MedicationAdministration',
-        '',
-        $this->buildMedicationAdministration($m, $visitId, $reqId)
-      );
-
-      if ($adm['success']) {
-        $this->model->markMedicationUploaded($m['order_id']);
-        echo "  ✓ Medication {$m['item']}\n";
-      }
-    }
-  }
 
   /* ================= HTTP ================= */
 
   private function send($resource, $type, $payload)
   {
     if ($type === 'observ') {
-      // echo ">>> Payload for $resource ($type):\n" . json_encode($payload, JSON_PRETTY_PRINT) . "\n";
+      echo ">>> Payload for $resource ($type):\n" . json_encode($payload, JSON_PRETTY_PRINT) . "\n";
       $ch = curl_init("{$this->hie_url}/shr/$resource");
     } else {
       // echo ">>> Payload for $resource ($type):\n" . json_encode($payload, JSON_PRETTY_PRINT) . "\n";

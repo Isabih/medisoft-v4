@@ -64,6 +64,12 @@ class EncounterController
     return $data;
   }
 
+    public function fetchMedicationAdminEncounterDetails($date, $client_id)
+  {
+    $data = $this->model->getMedicationAdminEncounterData($date, $client_id);
+    return $data;
+  }
+
   public function fetchNCDsVitalEncounterData($date, $client_id)
   {
     $data = $this->model->getNCDsVitalEncounterData($date, $client_id);

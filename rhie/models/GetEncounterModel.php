@@ -324,8 +324,11 @@ class EncounterModel
 					ep.encount_id AS med_encount_id, 
 					ep.source_id, 
 					'Medication Encounter' AS main_display, 
-					'Medication' AS display, 
+					'Medication_Request' AS display, 
 					'Medication' AS div_display, 
+					p.duration,
+					p.posologie,
+					o.quantity,
 					o.item,
 					o.time AS order_time,
 					u.fullname AS practitioner_name,
@@ -342,7 +345,7 @@ class EncounterModel
 			LEFT JOIN posologies p ON p.order_id = ep.source_id 
 			LEFT JOIN products pr ON pr.prod_id = o.item
 			LEFT JOIN users u ON u.id = o.user
-			WHERE ep.type = 'MEDICINE_ENCOUNTER' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id
+			WHERE ep.type = 'MEDICINE_ENCOUNTER' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id AND pr.full_desc NOT LIKE '%inject%';
 		";
 
 		$stmt = $this->conn->prepare($sql);
@@ -350,6 +353,45 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
+	public function getMedicationAdminEncounterData($date, $client_id)
+	{
+		$sql = "SELECT 
+					em.encount_id AS reference_encount_id, 
+					em.upid, 
+					em.client_id, 
+					em.date AS main_date, 
+					ep.encount_id AS med_encount_id, 
+					ep.source_id, 
+					'Medication Encounter' AS main_display, 
+					'Medication_Admit' AS display, 
+					'Medication' AS div_display, 
+					p.duration,
+					p.posologie,
+					o.quantity,
+					o.item,
+					o.time AS order_time,
+					u.fullname AS practitioner_name,
+					CONCAT(
+							pr.full_desc, ' || ',
+							COALESCE(p.posologie, ''), ' || ',
+							IF(p.duration IS NOT NULL, CONCAT(p.duration, ' days'), ''), ' || ',
+							o.quantity
+					) AS full_description,
+					pr.code
+			FROM encounter_patients ep 
+			INNER JOIN encounter_main em ON em.client_id = ep.client_id AND em.date = ep.date AND em.type = 'VISIT_ENCOUNTER'
+			INNER JOIN orders o ON o.order_id = ep.source_id AND o.client_id = em.client_id AND o.date = em.date AND o.type = 'med' AND o.deleted = 0
+			LEFT JOIN posologies p ON p.order_id = ep.source_id 
+			LEFT JOIN products pr ON pr.prod_id = o.item
+			LEFT JOIN users u ON u.id = o.user
+			WHERE ep.type = 'MEDICINE_ENCOUNTER' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id AND pr.full_desc LIKE '%inject%';
+		";
+
+		$stmt = $this->conn->prepare($sql);
+		$stmt->execute();
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
+	
 	public function getNCDsPlaintEncounterData($date, $client_id)
 	{
 		$sql = "SELECT 
