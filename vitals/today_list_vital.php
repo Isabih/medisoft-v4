@@ -7,7 +7,12 @@ use OpenApi\Annotations\Get;
 include_once __DIR__ . '/../link_base_url.php';
 error_reporting(E_ALL);
 ini_set('display_errors', '1');
-session_start();
+
+/* ===== session ===== */
+if (session_status() !== PHP_SESSION_ACTIVE) {
+  session_start();
+}
+
 $services = $_GET['service'];
 if ($services == 1)
   $consltation = "OPD";
@@ -56,7 +61,10 @@ elseif ($services == 2) {
 
 <body>
   <div class="d-flex">
-        <?php include __DIR__ . "/sections/sidenav.php"; ?>
+        <?php 
+        $title = "Today's Patients";
+        include __DIR__ . "/sections/sidenav.php"; 
+        ?>
 
     <!-- Main Content -->
     <div id="mainContent" class="flex-grow-1" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">

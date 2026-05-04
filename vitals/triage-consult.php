@@ -61,13 +61,13 @@
 						</a>
 						<!-- detailed item -->
 
-						<a class="nav-link-re mt-2" href="#" data-target="finder">
+						<a class="nav-link-re mt-2" href="#" data-target="have_vital">
 							<i class="fas fa-file nav-icon"></i>
-							Not completed
+							Taday's with Vitals
 						</a>
-						<a class="nav-link-re mt-2" href="#" data-target="souches">
+						<a class="nav-link-re mt-2" href="#" data-target="review_vital">
 							<i class="fas fa-donate nav-icon"></i>
-							From Labo (Results)
+							Review Vitals
 						</a>
 					</nav>
 				</div>
@@ -75,8 +75,12 @@
 
 			<div class="col-lg-10">
 				<div class="content-panel border border-secondary">
-					<iframe id="content-frame" class="content-iframe" src="today_list_vital.php?service=<?= $services ?>"></iframe>
-					<div id="empty-frame"></div>
+					<!-- <iframe id="content-frame" class="content-iframe" src="today_list_vital.php?service=<?= $services ?>"></iframe> -->
+					<div id="content-frame">
+						<?php
+						include('today_list_vital.php');
+						?>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -90,35 +94,40 @@
 
 			const reportUrls = {
 				'today_list_vital': 'today_list_vital.php',
-				// 'details': 'analysis.php',
-				// 'collection_tools': 'new-cashier.php',
-				'finder': 'journal/invoice_finder.php',
-				'souches': 'journal/souches_report.php',
-				'analysis': 'journal/analysis_report.php',
-				'debts': 'journal/debts.php',
-				// 'users': 'usersx.php',
-				'deleted': 'journal/deleted_report.php',
-				'received': 'journal/receiveduser_report.php'
+				'have_vital': 'today_has_vital.php',
+				'review_vital': 'today_review_vital.php'
 			};
+
+			function loadContent(url) {
+				fetch(url + '?service=<?= $services ?>')
+					.then(response => response.text())
+					.then(data => {
+						contentFrame.innerHTML = data;
+					})
+					.catch(err => {
+						contentFrame.innerHTML = "<div class='text-danger'>Error loading content</div>";
+						console.error(err);
+					});
+			}
+
+			// Load default page
+			loadContent(reportUrls['today_list_vital']);
 
 			navLinks.forEach(link => {
 				link.addEventListener('click', function(e) {
 					e.preventDefault();
 
-					// Remove active class from all links
 					navLinks.forEach(l => l.classList.remove('active'));
-
-					// Add active class to clicked link
 					this.classList.add('active');
 
-					// Update iframe source
 					const target = this.getAttribute('data-target');
+
 					if (reportUrls[target]) {
-						contentFrame.src = reportUrls[target] + '?service=<?= $services ?>';
+						loadContent(reportUrls[target]);
 					}
 				});
 			});
 		});
 	</script>
 
-	<?php include(__DIR__ . '/foot.php'); ?>
+	<?php include(__DIR__ . '/../foot.php'); ?>
