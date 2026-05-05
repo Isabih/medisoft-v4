@@ -61,10 +61,10 @@ elseif ($services == 2) {
 
 <body>
   <div class="d-flex">
-        <?php 
-        $title = "Today's Patients";
-        include __DIR__ . "/sections/sidenav.php"; 
-        ?>
+    <?php
+    $title = "Today's Patients";
+    include __DIR__ . "/sections/sidenav.php";
+    ?>
 
     <!-- Main Content -->
     <div id="mainContent" class="flex-grow-1" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">

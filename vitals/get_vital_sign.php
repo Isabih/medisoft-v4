@@ -10,9 +10,9 @@ require_once __DIR__ . '/../link2.php';
 $clientId = $_GET['client_id'] ?? null;
 
 if (!$clientId) {
-    http_response_code(400);
-    echo json_encode(["status" => "error", "message" => "client_id is required"]);
-    exit;
+	http_response_code(400);
+	echo json_encode(["status" => "error", "message" => "client_id is required"]);
+	exit;
 }
 
 $db = (new OnlineDatabase())->connect();
@@ -28,43 +28,43 @@ $stmt->execute([':id' => $clientId]);
 $patient = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$patient) {
-    echo json_encode([
-        "status" => "success",
-        "patient" => [
-            "patient_id" => $clientId,
-            "ms_patient_id" => "0025" . $clientId
-        ],
-        "required_fields" => [
-            "patient_id",
-            "vital_name",
-            "vital_value",
-            "measurement_time"
-        ],
-        "optional_fields" => [
-            "beneficiary",
-            "family_name",
-            "given_name",
-            "fosaid",
-            "status"
-        ]
-    ]);
-    exit;
+	echo json_encode([
+		"status" => "success",
+		"patient" => [
+			"patient_id" => $clientId,
+			"ms_patient_id" => "0025" . $clientId
+		],
+		"required_fields" => [
+			"patient_id",
+			"vital_name",
+			"vital_value",
+			"measurement_time"
+		],
+		"optional_fields" => [
+			"beneficiary",
+			"family_name",
+			"given_name",
+			"fosaid",
+			"status"
+		]
+	]);
+	exit;
 }
 
 echo json_encode([
-    "status" => "success",
-    "patient" => $patient,
-    "required_fields" => [
-        "patient_id",
-        "vital_name",
-        "vital_value",
-        "measurement_time"
-    ],
-    "optional_fields" => [
-        "beneficiary",
-        "family_name",
-        "given_name",
-        "fosaid",
-        "status"
-    ]
+	"status" => "success",
+	"patient" => $patient,
+	"required_fields" => [
+		"patient_id",
+		"vital_name",
+		"vital_value",
+		"measurement_time"
+	],
+	"optional_fields" => [
+		"beneficiary",
+		"family_name",
+		"given_name",
+		"fosaid",
+		"status"
+	]
 ]);
