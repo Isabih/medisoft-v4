@@ -399,7 +399,7 @@ class UploadEncounterController
           "use" => "work"
         ]
       ],
-    
+
 
       "groupIdentifier" => [
         "system" => "http://moh.gov.rw/prescription-code",
@@ -442,17 +442,17 @@ class UploadEncounterController
                 ]
               ]
             ],
-              "value" => $observation['quantity'] ?? null,
-              "unit" => 'mg',
-              "system" => "http://unitsofmeasure.org",
-              "code" => "Mg"
-            ],
+            "value" => $observation['quantity'] ?? null,
+            "unit" => 'mg',
+            "system" => "http://unitsofmeasure.org",
+            "code" => "Mg"
+          ],
           "method" => [
             "coding" => [
               [
                 "system" => "http://snomed.info/sct",
                 "code" => "738995006",
-                "display" => "Swallow",   
+                "display" => "Swallow",
                 "text" => "Swallow"
               ]
             ]
@@ -468,7 +468,7 @@ class UploadEncounterController
                 ]
               ]
             ],
-          // "doseQuantity" => [
+            // "doseQuantity" => [
             //   "value" => $observation['quantity'] ?? null,
             //   "unit" => 'mg',
             //   "system" => "http://unitsofmeasure.org",
@@ -511,163 +511,252 @@ class UploadEncounterController
     $date->setTimezone(new DateTimeZone('UTC'));
     echo "  - Referral Encounter date: " . $date->format('Y-m-d\TH:i:sP') . "\n";
     $payload = [
-      "resourceType" => "Encounter",
-      "id" => $referral['referral_encounter_id'],
-      "status" => "finished",
-      "class" => [
-        "system" => "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-        "code" => "AMB",
-        "display" => "Ambulatory"
-      ],
-      "type" => [
-        [
-          "coding" => [
+      "fullUrl" => $referral['observation_encount_id'],
+      "resource" => [
+        "resourceType" => "Encounter",
+        "id" => $referral['observation_encount_id'],
+        "meta" => [
+          "tag" => [
             [
-              "code" => "REFERRAL_ENCOUNTER",
-              "display" => "REFERRAL_ENCOUNTER"
-            ],
-            "text" => "Referral Encounter"
-          ]
-        ]
-      ],
-      "serviceType" => [
-        "coding" => [
-          [
-            "system" => "http://terminology.hl7.org/CodeSystem/service-type",
-            "code" => "outpatient",
-            "display" => "Outpatients"
-          ]
-        ]
-      ],
-      "subject" => [
-        "reference" => "Patient/" . $referral['upid'],
-        "type" => "Patient",
-        "identifier" => [
-          "type" => [
-            "coding" => [
-              [
-                "code" => "UPID",
-                "display" => "UPID"
-              ]
+              "system" => "http://fhir.openmrs.org/ext/encounter-tag",
+              "code" => "encounter",
+              "display" => "Encounter"
             ]
-          ],
-          "value" => $referral['upid']
+          ]
         ],
-        "display" => $referral['patient_name']
-      ],
-      "participant" => [
-
-        [
-          "type" => [
-            [
+        "extension" => [
+          [
+            "url" => "http://example.org/fhir/StructureDefinition/transfer-type",
+            "valueCodeableConcept" => [
               "coding" => [
                 [
-                  "system" => "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
-                  "code" => "REF",
-                  "display" => "Primary Referrer"
+                  "system" => "http://example.org/fhir/CodeSystem/transfer-type",
+                  "code" => "emergency",
+                  "display" => "Emergency"
                 ]
               ]
             ]
           ],
-
-          "individual" => [
-            "reference" => "Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653",
-            "type" => "Practitioner",
-            "identifier" => [
-              "value" => "HLC-PRAC-2025-00005"
-            ],
-            "display" => $referral['practitioner_name']
-          ]
-        ]
-      ],
-      "period" => [
-        "start" => $date->format('Y-m-d\TH:i:sP'),
-        "end" => $date->format('Y-m-d\TH:i:sP')
-      ],
-      "length" => [
-        "value" => 1,
-        "unit" => "hours",
-        "system" => "http://unitsofmeasure.org",
-        "code" => "h"
-      ],
-    "reasoncode" => [
-        [
-          "coding" => [
-            [
-              "system" => "http://snomed.info/sct",
-              "code" => 'unknown',
-              "display" => $referral['full_description'] ?? 'No description'
-            ]
+          [
+            "url" => "http://example.org/fhir/StructureDefinition/ambulance-call-time",
+            "valueDateTime" => "2025-11-19T13:40:00+02:00"
           ],
-          "text" => $referral['full_description'] ?? 'No description'
-        ]
-      ],
-      "diagnosis" => [
-        [
-          "condition" => [
-            "reference" => "Condition/" . $referral['diagnostic_id']
+          [
+            "url" => "http://example.org/fhir/StructureDefinition/departure-time",
+            "valueDateTime" => "2025-11-19T14:00:00+02:00"
           ],
-          "role" => [
-            "coding" => [
-              [
-                "system" => "http://terminology.hl7.org/CodeSystem/diagnosis-role",
-                "code" => "AD",
-                "display" => "Admission diagnosis"
+          [
+            "url" => "http://example.org/fhir/StructureDefinition/receiving-clinician-contact",
+            "valueString" => "Dr. John Doe - +250788123456"
+          ],
+          [
+            "url" => "http://example.org/fhir/StructureDefinition/insurance-type",
+            "valueCodeableConcept" => [
+              "coding" => [
+                [
+                  "system" => "http://example.org/fhir/CodeSystem/insurance-type",
+                  "code" => "cbhi",
+                  "display" => "CBHI (mutuelle)"
+                ]
               ]
             ]
           ],
-          "rank" => 1
-        ]
-      ],
-
-      "hospitalization" => [
-        "origin" => [
-          "reference" => "Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f",
-          "identifier" => [
-            "value" => "0001"
+          [
+            "url" => "http://example.org/fhir/StructureDefinition/caregiver-info",
+            "extension" => [
+              [
+                "url" => "name",
+                "valueString" => "Name of caregiver"
+              ],
+              [
+                "url" => "phone",
+                "valueString" => "Telephone"
+              ]
+            ]
           ],
-          "display" => $referral['facility_name'] . ' Health Center'
-        ],
-        "admitSource" => [
-          "coding" => [
-            [
-              "system" => "http://terminology.hl7.org/CodeSystem/admit-source",
-              "code" => "other-healthcare-facility",
-              "display" => "Other Healthcare Facility"
+          [
+            "url" => "http://example.org/fhir/StructureDefinition/vital-signs",
+            "valueString" => "T: 36.5, SpO2: 98%, RR: 16, Pulse: 72, BP: 120/80"
+          ],
+          [
+            "url" => "http://example.org/fhir/StructureDefinition/lab-results",
+            "valueString" => "Laboratory results here"
+          ],
+          [
+            "url" => "http://example.org/fhir/StructureDefinition/procedures-treatments",
+            "valueString" => "Procedures and treatments performed"
+          ],
+          [
+            "url" => "http://example.org/fhir/StructureDefinition/transport-type",
+            "valueCodeableConcept" => [
+              "coding" => [
+                [
+                  "system" => "http://example.org/fhir/CodeSystem/transport-type",
+                  "code" => "ambulance",
+                  "display" => "Ambulance"
+                ]
+              ]
             ]
           ]
         ],
-        "destination" => [
-          "reference" => "Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f",
-          "identifier" => [
-            "value" => "0002"
-          ],
-          "display" => $referral['hospital_name'] . ' Hospital'
-        ]
-      ],
-      "dischargeDisposition" => [
-        "coding" => [
+        "status" => "finished",
+        "class" => [
+          "system" => "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code" => "AMB",
+          "display" => "Ambulatory"
+        ],
+        "type" => [
           [
-            "system" => "http://terminology.hl7.org/CodeSystem/discharge-disposition",
-            "code" => "home",
-            "display" => "Home"
+            "coding" => [
+              [
+                "code" => "REFERRAL_ENCOUNTER",
+                "display" => "REFERRAL_ENCOUNTER"
+              ],
+              "text" => "Referral Encounter"
+            ]
           ]
-        ]
-      ],
-      "location" => [
-        [
-          "location" => [
-            "reference" => "Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f",
-            "type" => "Location",
-            "identifier" => [
-              "value" => $referral['hospital_name'] . ' Level Two Teaching Hospital'
+        ],
+        "serviceType" => [
+          "coding" => [
+            [
+              "system" => "http://terminology.hl7.org/CodeSystem/service-type",
+              "code" => "outpatient",
+              "display" => "Outpatients"
+            ]
+          ]
+        ],
+        "subject" => [
+          "reference" => "Patient/" . $referral['upid'],
+          "type" => "Patient",
+          "identifier" => [
+            "type" => [
+              "coding" => [
+                [
+                  "code" => "UPID",
+                  "display" => "UPID"
+                ]
+              ]
             ],
-            "display" => $referral['hospital_name'] . ' Level Two Teaching Hospital'
+            "value" => $referral['upid']
+          ],
+          "display" => $referral['patient_name']
+        ],
+        "participant" => [
+
+          [
+            "type" => [
+              [
+                "coding" => [
+                  [
+                    "system" => "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
+                    "code" => "REF",
+                    "display" => "Primary Referrer"
+                  ]
+                ]
+              ]
+            ],
+
+            "individual" => [
+              "reference" => "Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653",
+              "type" => "Practitioner",
+              "identifier" => [
+                "value" => "HLC-PRAC-2025-00005"
+              ],
+              "display" => $referral['practitioner_name']
+            ]
           ]
+        ],
+        "period" => [
+          "start" => $date->format('Y-m-d\TH:i:sP'),
+          "end" => $date->format('Y-m-d\TH:i:sP')
+        ],
+        "length" => [
+          "value" => 1,
+          "unit" => "hours",
+          "system" => "http://unitsofmeasure.org",
+          "code" => "h"
+        ],
+        "reasoncode" => [
+          [
+            "coding" => [
+              [
+                "system" => "http://snomed.info/sct",
+                "code" => 'unknown',
+                "display" => $referral['full_description'] ?? 'No description'
+              ]
+            ],
+            "text" => $referral['full_description'] ?? 'No description'
+          ]
+        ],
+        "diagnosis" => [
+          [
+            "condition" => [
+              "reference" => "Condition/example-diagnosis",
+              "display" => "Primary Diagnosis"
+            ],
+            "use" => [
+              "coding" => [
+                [
+                  "system" => "http://terminology.hl7.org/CodeSystem/diagnosis-role",
+                  "code" => "AD",
+                  "display" => "Admission diagnosis"
+                ]
+              ]
+            ]
+          ]
+        ],
+
+        "hospitalization" => [
+          "origin" => [
+            "reference" => "Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f",
+            "identifier" => [
+              "value" => "0001"
+            ],
+            "display" => $referral['facility_name'] . ' Health Center'
+          ],
+          "admitSource" => [
+            "coding" => [
+              [
+                "system" => "http://terminology.hl7.org/CodeSystem/admit-source",
+                "code" => "other-healthcare-facility",
+                "display" => "Other Healthcare Facility"
+              ]
+            ]
+          ],
+          "destination" => [
+            "reference" => "Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f",
+            "identifier" => [
+              "value" => "0002"
+            ],
+            "display" => $referral['hospital_name'] . ' Hospital'
+          ]
+        ],
+        "dischargeDisposition" => [
+          "coding" => [
+            [
+              "system" => "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+              "code" => "home",
+              "display" => "Home"
+            ]
+          ]
+        ],
+        "location" => [
+          [
+            "location" => [
+              "reference" => "Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f",
+              "display" => "Kibagabaga Level Two Teaching Hospital"
+            ],
+            "status" => "completed",
+            "period" => [
+              "start" => "2025-11-19T13:35:35+02:00",
+              "end" => "2025-11-20T09:00:00+02:00"
+            ]
+          ]
+        ],
+        "partOf" => [
+          "reference" => "Encounter/" . $referral['reference_encount_id'],
+
         ]
-      ],
-      "partOf" => [
-        "reference" => "Encounter/" . $visitId
       ]
     ];
 
