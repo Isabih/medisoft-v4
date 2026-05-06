@@ -413,18 +413,6 @@ class UploadEncounterController
       ],
       "dosageInstruction" => [
         [
-
-//         "dosageInstruction": [
-//   {
-//     "text": "Take 1 tablet by mouth twice daily",
-//     "timing": 
-//{ "repeat": { "frequency": 2, "period": 1, "periodUnit": "d" } },
-//     "route": { "coding": [{ "system": "http://snomed.info/sct", "code": "26643006", "display": "Oral route" }], "text": "oral" },
-//     "doseQuantity": { "value": 1, "unit": "tablet", "system": "http://unitsofmeasure.org", "code": "{tbl}" }
-//   }
-// ]
-
-
           "text" => "Take as directed",
           "timing" => [
             "repeat" => [
@@ -517,12 +505,12 @@ class UploadEncounterController
     ];
   }
 
-  private function buildReferralEncounter(array $referral, string $visitId)
+  private function buildReferralEncounter(array $referral, string $visitId): array
   {
     $date = new DateTime($referral['order_time']);
     $date->setTimezone(new DateTimeZone('UTC'));
     echo "  - Referral Encounter date: " . $date->format('Y-m-d\TH:i:sP') . "\n";
-    return [
+    $payload = [
       "resourceType" => "Encounter",
       "id" => $referral['referral_encounter_id'],
       "status" => "finished",
@@ -682,6 +670,10 @@ class UploadEncounterController
         "reference" => "Encounter/" . $visitId
       ]
     ];
+
+    echo json_encode($payload, JSON_PRETTY_PRINT) . "\n";
+
+    return $payload;
   }
 
   /* ================= UPLOADERS ================= */
