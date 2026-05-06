@@ -511,8 +511,8 @@ class UploadEncounterController
     $date->setTimezone(new DateTimeZone('UTC'));
     echo "  - Referral Encounter date: " . $date->format('Y-m-d\TH:i:sP') . "\n";
     $payload = [
-      "fullUrl" => $referral['observation_encount_id'],
-      "resource" => [
+      // "fullUrl" => $referral['observation_encount_id'],
+      // "resource" => [
         "resourceType" => "Encounter",
         "id" => $referral['observation_encount_id'],
         "meta" => [
@@ -710,7 +710,7 @@ class UploadEncounterController
           "origin" => [
             "reference" => "Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f",
             "identifier" => [
-              "value" => "0001"
+              "value" => $referral['location_id']
             ],
             "display" => $referral['facility_name'] . ' Health Center'
           ],
@@ -757,10 +757,10 @@ class UploadEncounterController
           "reference" => "Encounter/" . $referral['reference_encount_id'],
 
         ]
-      ]
+      // ]
     ];
 
-    echo json_encode($payload, JSON_PRETTY_PRINT) . "\n";
+    // echo json_encode($payload, JSON_PRETTY_PRINT) . "\n";
 
     return $payload;
   }
@@ -826,7 +826,8 @@ class UploadEncounterController
   private function send($resource, $type, $payload)
   {
     if ($type === 'observ') {
-      echo ">>> Payload for $resource ($type):\n" . json_encode($payload, JSON_PRETTY_PRINT) . "\n";
+      // echo ">>> Payload for $resource ($type):\n" . json_encode($payload, JSON_PRETTY_PRINT) . "\n";
+      echo 'mm----'.$this->hie_url.'/shr/'.$resource."\n";
       $ch = curl_init("{$this->hie_url}/shr/$resource");
     } else {
       // echo ">>> Payload for $resource ($type):\n" . json_encode($payload, JSON_PRETTY_PRINT) . "\n";
