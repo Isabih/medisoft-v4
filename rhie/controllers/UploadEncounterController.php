@@ -602,17 +602,17 @@ class UploadEncounterController
         "status" => "finished",
         "class" => [
           "system" => "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-          "code" => "AMB",
-          "display" => "Ambulatory"
+          "code" => "EMER",
+          "display" => "Emergency"
         ],
         "type" => [
           [
             "coding" => [
               [
-                "code" => "REFERRAL_ENCOUNTER",
-                "display" => "REFERRAL_ENCOUNTER"
+                "code" => "TRANSFER_ENCOUNTER",
+                "display" => "TRANSFER_ENCOUNTER"
               ],
-              "text" => "Referral Encounter"
+              "text" => "External Transfer"
             ]
           ]
         ],
@@ -620,8 +620,8 @@ class UploadEncounterController
           "coding" => [
             [
               "system" => "http://terminology.hl7.org/CodeSystem/service-type",
-              "code" => "outpatient",
-              "display" => "Outpatients"
+              "code" => "253",
+              "display" => "General medical practice"
             ]
           ]
         ],
@@ -650,14 +650,14 @@ class UploadEncounterController
                   [
                     "system" => "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
                     "code" => "REF",
-                    "display" => "Primary Referrer"
+                    "display" => "Referrer"
                   ]
                 ]
               ]
             ],
 
             "individual" => [
-              "reference" => "Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653",
+              "reference" => "Practitioner/HLC-PRAC-2025-00005",
               "type" => "Practitioner",
               "identifier" => [
                 "value" => "HLC-PRAC-2025-00005"
@@ -667,11 +667,12 @@ class UploadEncounterController
           ]
         ],
         "period" => [
+          // end can be set to start + 5 hour for simplicity, or left out if not known
           "start" => $date->format('Y-m-d\TH:i:sP'),
-          "end" => $date->format('Y-m-d\TH:i:sP')
+          "end" => $date->add(new DateInterval('PT5H'))->format('Y-m-d\TH:i:sP')
         ],
         "length" => [
-          "value" => 1,
+          "value" => 5,
           "unit" => "hours",
           "system" => "http://unitsofmeasure.org",
           "code" => "h"
@@ -681,11 +682,11 @@ class UploadEncounterController
             "coding" => [
               [
                 "system" => "http://snomed.info/sct",
-                "code" => 'unknown',
-                "display" => $referral['full_description'] ?? 'No description'
+                "code" => '261665006',
+                "display" => 'No description'
               ]
             ],
-            "text" => $referral['full_description'] ?? 'No description'
+            "text" => 'Reason for Transfer: [To be filled from form]'
           ]
         ],
         "diagnosis" => [
@@ -718,8 +719,8 @@ class UploadEncounterController
             "coding" => [
               [
                 "system" => "http://terminology.hl7.org/CodeSystem/admit-source",
-                "code" => "other-healthcare-facility",
-                "display" => "Other Healthcare Facility"
+                "code" => "hosp-trans",
+                "display" => "Hospital Transfer"
               ]
             ]
           ],
@@ -735,8 +736,8 @@ class UploadEncounterController
           "coding" => [
             [
               "system" => "http://terminology.hl7.org/CodeSystem/discharge-disposition",
-              "code" => "home",
-              "display" => "Home"
+              "code" => "hosp",
+              "display" => "Hospital"
             ]
           ]
         ],
@@ -744,12 +745,12 @@ class UploadEncounterController
           [
             "location" => [
               "reference" => "Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f",
-              "display" => "Kibagabaga Level Two Teaching Hospital"
+              "display" => $referral['hospital_name'] . ' Level Two Teaching Hospital'
             ],
             "status" => "completed",
             "period" => [
               "start" => "2025-11-19T13:35:35+02:00",
-              "end" => "2025-11-20T09:00:00+02:00"
+              "end" => $date->add(new DateInterval('PT5H'))->format('Y-m-d\TH:i:sP')
             ]
           ]
         ],
@@ -760,7 +761,7 @@ class UploadEncounterController
       // ]
     ];
 
-    // echo json_encode($payload, JSON_PRETTY_PRINT) . "\n";
+    echo json_encode($payload, JSON_PRETTY_PRINT) . "\n";
 
     return $payload;
   }
