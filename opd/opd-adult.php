@@ -178,10 +178,10 @@ include __DIR__ . '/php/fun-opd.php';
 										$pdo = $db->connect();
 										if ($pdo) {
 											$transfer_query = "SELECT it.transfer_reason, s.service as from_service 
-                                                              FROM internal_transfers it 
-                                                              LEFT JOIN services s ON it.from_service_id = s.id 
-                                                              WHERE it.client_id = ? AND it.to_service_id = 18 
-                                                              ORDER BY it.created_at DESC LIMIT 1";
+												FROM internal_transfers it 
+												LEFT JOIN services s ON it.from_service_id = s.id 
+												WHERE it.client_id = ? AND it.to_service_id = 18 
+												ORDER BY it.created_at DESC LIMIT 1";
 											$stmt = $pdo->prepare($transfer_query);
 											$stmt->execute([$code]);
 											$transfer_row = $stmt->fetch(PDO::FETCH_ASSOC);
