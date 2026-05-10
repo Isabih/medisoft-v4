@@ -1,224 +1,199 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- MODAL -->
+<div class="modal fade" id="referModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
 
-<title>Referral Form</title>
+            <div class="modal-header">
+                <h5 class="modal-title">Referral Form</h5>
 
-<style>
-
-body{
-    font-family: Arial, sans-serif;
-    background:#f4f6f9;
-    margin:0;
-    padding:20px;
-}
-
-.container{
-    max-width:900px;
-    margin:auto;
-    background:#fff;
-    padding:25px;
-    border-radius:10px;
-    box-shadow:0 2px 10px rgba(0,0,0,0.1);
-}
-
-h2{
-    text-align:center;
-    margin-bottom:25px;
-    color:#333;
-}
-
-.form-group{
-    margin-bottom:18px;
-}
-
-label{
-    display:block;
-    margin-bottom:6px;
-    font-weight:bold;
-    color:#444;
-}
-
-input,
-select,
-textarea{
-    width:100%;
-    padding:10px;
-    border:1px solid #ccc;
-    border-radius:5px;
-    font-size:14px;
-    box-sizing:border-box;
-}
-
-textarea{
-    resize:vertical;
-    height:90px;
-}
-
-.row{
-    display:flex;
-    gap:20px;
-}
-
-.col{
-    flex:1;
-}
-
-button{
-    width:100%;
-    padding:12px;
-    border:none;
-    background:#007bff;
-    color:white;
-    font-size:16px;
-    border-radius:5px;
-    cursor:pointer;
-    transition:0.3s;
-}
-
-button:hover{
-    background:#0056b3;
-}
-
-@media(max-width:768px){
-    .row{
-        flex-direction:column;
-    }
-}
-
-</style>
-</head>
-<body>
-
-<div class="container">
-
-    <h2>EXTERNAL TRANSFER FORM</h2>
-
-    <form action="" method="POST">
-
-        <div class="row">
-
-            <div class="col form-group">
-                <label>Referral Type</label>
-                <select name="referral_type" required>
-                    <option value="">Select</option>
-                    <option value="1">Emergency</option>
-                    <option value="2">Non-Emergency</option>
-                    <option value="3">Follow-Up</option>
-                </select>
+                <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal">
+                </button>
             </div>
 
-            <div class="col form-group">
-                <label>Referral Date</label>
-                <input type="datetime-local" name="referral_date" required>
-            </div>
+            <div class="modal-body">
 
-        </div>
+                <div class="container-consultation mx-2 m-3">
 
-        <div class="form-group">
-            <label>Referral Reason</label>
-            <textarea name="referral_reason" required></textarea>
-        </div>
+                    <form action="" method="POST">
 
-        <div class="row">
+                        <div class="row-consultation">
 
-            <div class="col form-group">
-                <label>Referral Status</label>
-                <select name="referral_status" required>
-                    <option value="1">Pending</option>
-                    <option value="2">Completed</option>
-                    <option value="3">Cancelled</option>
-                </select>
-            </div>
+                            <div class="col-consultation form-group-consultation">
+                                <label>Referral Type</label>
 
-            <div class="col form-group">
-                <label>Insurance Type</label>
-                <select name="insurance_type" required>
-                    <option value="">Select</option>
-                    <option value="1">Private</option>
-                    <option value="2">Public</option>
-                    <option value="3">Uninsured</option>
-                </select>
-            </div>
+                                <select name="referral_type"
+                                    class="select-consultation"
+                                    required>
 
-        </div>
+                                    <option value="">Select</option>
+                                    <option value="1">Emergency</option>
+                                    <option value="2">Non-Emergency</option>
+                                    <option value="3">Follow-Up</option>
 
-        <div class="row">
+                                </select>
+                            </div>
 
-            <div class="col form-group">
-                <label>Ambulance Call Time</label>
-                <input type="datetime-local" name="ambulance_call_time">
-            </div>
+                            <div class="col-consultation form-group-consultation">
+                                <label>Referral Date</label>
 
-            <div class="col form-group">
-                <label>Departure Time</label>
-                <input type="datetime-local" name="departure_time">
-            </div>
+                                <input type="datetime-local"
+                                    name="referral_date"
+                                    class="input-consultation"
+                                    required>
+                            </div>
 
-        </div>
+                        </div>
 
-        <div class="row">
+                        <div class="form-group-consultation">
+                            <label>Referral Reason</label>
 
-            <div class="col form-group">
-                <label>Receiving Clinician Name</label>
-                <input type="text" name="receiving_clinician_name">
-            </div>
+                            <textarea name="referral_reason"
+                                class="textarea-consultation"
+                                required></textarea>
+                        </div>
 
-            <div class="col form-group">
-                <label>Receiving Clinician Contact</label>
-                <input type="text" name="receiving_clinician_contact">
-            </div>
+                        <div class="row-consultation">
 
-        </div>
+                            <div class="col-consultation form-group-consultation">
+                                <label>Referral Status</label>
 
-        <div class="row">
+                                <select name="referral_status"
+                                    class="select-consultation"
+                                    required>
 
-            <div class="col form-group">
-                <label>Receiving Clinician Title</label>
-                <select name="receiving_clinician_title">
-                    <option value="">Select</option>
-                    <option value="1">Doctor</option>
-                    <option value="2">Nurse</option>
-                    <option value="3">Paramedic</option>
-                    <option value="4">Other</option>
-                </select>
-            </div>
+                                    <option value="1">Pending</option>
+                                    <option value="2">Completed</option>
+                                    <option value="3">Cancelled</option>
 
-            <div class="col form-group">
-                <label>Service Type</label>
-                <select name="service_type" required>
-                    <option value="">Select</option>
-                    <option value="1">Inpatient</option>
-                    <option value="2">Outpatient</option>
-                    <option value="3">Emergency</option>
-                </select>
-            </div>
+                                </select>
+                            </div>
 
-        </div>
+                            <div class="col-consultation form-group-consultation">
+                                <label>Insurance Type</label>
 
-        <div class="row">
+                                <select name="insurance_type"
+                                    class="select-consultation"
+                                    required>
 
-            <div class="col form-group">
-                <label>Caregiver ID</label>
-                <input type="number" name="caregiver_id">
-            </div>
+                                    <option value="">Select</option>
+                                    <option value="1">Private</option>
+                                    <option value="2">Public</option>
+                                    <option value="3">Uninsured</option>
 
-            <div class="col form-group">
-                <label>Caregiver Contact</label>
-                <input type="text" name="caregiver_contact">
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <div class="row-consultation">
+
+                            <div class="col-consultation form-group-consultation">
+                                <label>Ambulance Call Time</label>
+
+                                <input type="datetime-local"
+                                    name="ambulance_call_time"
+                                    class="input-consultation">
+                            </div>
+
+                            <div class="col-consultation form-group-consultation">
+                                <label>Departure Time</label>
+
+                                <input type="datetime-local"
+                                    name="departure_time"
+                                    class="input-consultation">
+                            </div>
+
+                        </div>
+
+                        <div class="row-consultation">
+
+                            <div class="col-consultation form-group-consultation">
+                                <label>Receiving Clinician Name</label>
+
+                                <input type="text"
+                                    name="receiving_clinician_name"
+                                    class="input-consultation">
+                            </div>
+
+                            <div class="col-consultation form-group-consultation">
+                                <label>Receiving Clinician Contact</label>
+
+                                <input type="text"
+                                    name="receiving_clinician_contact"
+                                    class="input-consultation">
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+
+                            <div class="col-consultation form-group-consultation">
+                                <label>Receiving Clinician Title</label>
+
+                                <select name="receiving_clinician_title"
+                                    class="select-consultation">
+
+                                    <option value="">Select</option>
+                                    <option value="1">Doctor</option>
+                                    <option value="2">Nurse</option>
+                                    <option value="3">Paramedic</option>
+                                    <option value="4">Other</option>
+
+                                </select>
+                            </div>
+
+                            <div class="col-consultation form-group-consultation">
+                                <label>Service Type</label>
+
+                                <select name="service_type"
+                                    class="select-consultation"
+                                    required>
+
+                                    <option value="">Select</option>
+                                    <option value="1">Inpatient</option>
+                                    <option value="2">Outpatient</option>
+                                    <option value="3">Emergency</option>
+
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <div class="row-consultation">
+
+                            <div class="col-consultation form-group-consultation">
+                                <label>Caregiver ID</label>
+
+                                <input type="number"
+                                    name="caregiver_id"
+                                    class="input-consultation">
+                            </div>
+
+                            <div class="col-consultation form-group-consultation">
+                                <label>Caregiver Contact</label>
+
+                                <input type="text"
+                                    name="caregiver_contact"
+                                    class="input-consultation">
+                            </div>
+
+                        </div>
+
+                        <button type="submit"
+                            class="button-consultation">
+
+                            Save Referral
+
+                        </button>
+
+                    </form>
+
+                </div>
+
             </div>
 
         </div>
-
-        <button type="submit">
-            Save Referral
-        </button>
-
-    </form>
-
+    </div>
 </div>
-
-</body>
-</html>

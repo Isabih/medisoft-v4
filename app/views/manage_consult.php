@@ -28,9 +28,12 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
         <button class="nav-link border border-info mr-1" id="nav-hospital-tab" data-bs-toggle="tab"
             data-bs-target="#nav-hospital" type="button" role="tab" aria-controls="nav-hospital"
             aria-selected="false"><?= substr('HOSPITALISATION', 0, 10); ?></button>
-        <button class="nav-link border border-info mr-1" id="nav-refer-tab" data-bs-toggle="tab"
-            data-bs-target="#nav-refer" type="button" role="tab" aria-controls="nav-refer"
-            aria-selected="false"><?= substr('REFERENCE', 0, 8); ?></button>
+<button type="button"
+    class="nav-link border border-info mr-1"
+    data-bs-toggle="modal"
+    data-bs-target="#referModal">
+    <?= substr('REFERENCE', 0, 8); ?>
+</button>
         <button class="nav-link border border-info mr-1" id="nav-sec-diag-tab" data-bs-toggle="tab"
             data-bs-target="#nav-sec-diag" type="button" role="tab" aria-controls="nav-sec-diag"
             aria-selected="false"><?= substr('2nd DIAG  FOUNDATION', 0, 10) . "...."; ?></button>
@@ -39,7 +42,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
 
 </nav>
 <div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent"
-    style="height: 220px; background:#daf0f0;">
+    style="height: 320px; background:#daf0f0;">
     <div class="tab-pane show active fade mx-1 my-2" id="nav-vital-sign" role="tabpanel"
         aria-labelledby="nav-vital-sign-tab">
         <form id="vitalSignsForm">
@@ -485,7 +488,10 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
         </form>
     </div>
     <!-- Refer -->
-    <?php include "components/reference.php" ?>
+    <?php 
+    // include "components/reference.php"
+    include "../transfert/referral.php"; 
+    ?>
 
     <div class="tab-pane fade mx-2 m-3" id="nav-sec-diag" role="tabpanel" aria-labelledby="nav-sec-diag-tab">
         <form id="orderSecondDiagForm">
