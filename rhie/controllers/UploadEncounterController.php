@@ -609,10 +609,8 @@ class UploadEncounterController
           [
             "coding" => [
               [
-                "code" => "TRANSFER_ENCOUNTER",
-                "display" => "TRANSFER_ENCOUNTER"
-              ],
-              "text" => "External Transfer"
+                "code" => "TRANSFER_ENCOUNTER"
+              ]
             ]
           ]
         ],
@@ -683,7 +681,7 @@ class UploadEncounterController
               [
                 "system" => "http://snomed.info/sct",
                 "code" => '261665006',
-                "display" => 'No description'
+                "display" => 'Unknown (qualifier)'
               ]
             ],
             "text" => 'Reason for Transfer: [To be filled from form]'
