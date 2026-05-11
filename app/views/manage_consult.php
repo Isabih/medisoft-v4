@@ -31,7 +31,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
 <button type="button"
     class="nav-link border border-info mr-1"
     data-bs-toggle="modal"
-    data-bs-target="#referModal">
+    data-bs-target="#referralModal">
     <?= substr('REFERENCE', 0, 8); ?>
 </button>
         <button class="nav-link border border-info mr-1" id="nav-sec-diag-tab" data-bs-toggle="tab"

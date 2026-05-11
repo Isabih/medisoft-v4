@@ -104,6 +104,7 @@ include __DIR__ . '/php/fun-opd.php';
 	<link rel="stylesheet" href="../css/consultation.css">
 	<script src="../app/views/js/manage_consult.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+	<script src="../transfert/js/referral.js"></script>
 	<title>Medisoft OPD</title>
 	<style>
 		body {
