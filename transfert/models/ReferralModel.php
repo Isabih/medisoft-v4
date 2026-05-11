@@ -16,6 +16,7 @@ class ReferralModel
   {
     $sql = "INSERT INTO referral (
 
+            client_id,
             referral_type,
             referral_date,
             referral_reason,
@@ -32,6 +33,7 @@ class ReferralModel
 
         ) VALUES (
 
+            :client_id,
             :referral_type,
             :referral_date,
             :referral_reason,
@@ -52,6 +54,7 @@ class ReferralModel
 
     return $stmt->execute([
 
+      ':client_id'                   => $data['client_id'],
       ':referral_type'               => $data['referral_type'],
       ':referral_date'               => $data['referral_date'],
       ':referral_reason'             => $data['referral_reason'],

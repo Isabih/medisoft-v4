@@ -1,269 +1,271 @@
 <!-- Referral Modal -->
 
-<div class="modal fade" id="referralModal" tabindex="-1">
+<div class="modal fade rounded" id="referralModal" tabindex="-1">
 
-    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+	<div class="modal-dialog modal-xl modal-dialog-scrollable">
 
-        <div class="modal-content">
+		<div class="modal-content">
 
-            <div class="modal-header bg-primary text-white">
+			<div class="modal-header bg-secondary rounded text-white">
 
-                <h5 class="modal-title">
-                    Referral Form
-                </h5>
+				<h5 class="modal-title">
+					Code: <?= $client_id=$_GET['client_id']??'' ?> - Patient: <?= htmlspecialchars($name) ?>
+				</h5>
 
-                <button type="button"
-                        class="btn-close btn-close-white"
-                        data-bs-dismiss="modal">
-                </button>
+				<button type="button"
+					class="btn-close btn-close-white"
+					data-bs-dismiss="modal">
+				</button>
 
-            </div>
+			</div>
 
-            <div class="modal-body">
+			<div class="modal-body">
 
-                <!-- ALERT -->
-                <div id="referralAlert"
-                     class="alert d-none">
-                </div>
+				<!-- ALERT -->
+				<div id="referralAlert"
+					class="alert d-none">
+				</div>
 
-                <form id="referralForm">
+				<form id="referralForm">
 
-                    <div class="row">
+					<div class="row">
 
-                        <div class="col-md-6 mb-3">
+						<div class="col-md-6 mb-3">
 
-                            <label class="form-label">
-                                Referral Type
-                            </label>
+							<label class="form-label">
+								Referral Type
+							</label>
 
-                            <select name="referral_type"
-                                    class="form-select">
+							<select name="referral_type"
+								class="select-consultation">
 
-                                <option value="">Select</option>
-                                <option value="1">Emergency</option>
-                                <option value="2">Non-Emergency</option>
-                                <option value="3">Follow-Up</option>
+								<option value="">Select</option>
+								<option value="1">Emergency</option>
+								<option value="2">Non-Emergency</option>
+								<option value="3">Follow-Up</option>
 
-                            </select>
+							</select>
+							<input type="hidden"
+								name="client_id"
+								value="3504">
+						</div>
 
-                        </div>
+						<div class="col-md-6 mb-3">
 
-                        <div class="col-md-6 mb-3">
+							<label class="form-label">
+								Referral Date
+							</label>
 
-                            <label class="form-label">
-                                Referral Date
-                            </label>
+							<input type="datetime-local"
+								name="referral_date"
+								class="form-control">
 
-                            <input type="datetime-local"
-                                   name="referral_date"
-                                   class="form-control">
+						</div>
 
-                        </div>
+					</div>
 
-                    </div>
+					<div class="mb-3">
 
-                    <div class="mb-3">
+						<label class="form-label">
+							Referral Reason
+						</label>
 
-                        <label class="form-label">
-                            Referral Reason
-                        </label>
+						<textarea name="referral_reason"
+							class="form-control"></textarea>
 
-                        <textarea name="referral_reason"
-                                  class="form-control"></textarea>
+					</div>
 
-                    </div>
+					<div class="row">
 
-                    <div class="row">
+						<div class="col-md-6 mb-3">
 
-                        <div class="col-md-6 mb-3">
+							<label class="form-label">
+								Referral Status
+							</label>
 
-                            <label class="form-label">
-                                Referral Status
-                            </label>
+							<select name="referral_status"
+								class="select-consultation">
 
-                            <select name="referral_status"
-                                    class="form-select">
+								<option value="">Select</option>
+								<option value="1">Pending</option>
+								<option value="2">Completed</option>
+								<option value="3">Cancelled</option>
 
-                                <option value="">Select</option>
-                                <option value="1">Pending</option>
-                                <option value="2">Completed</option>
-                                <option value="3">Cancelled</option>
+							</select>
 
-                            </select>
+						</div>
 
-                        </div>
+						<div class="col-md-6 mb-3">
 
-                        <div class="col-md-6 mb-3">
+							<label class="form-label">
+								Insurance Type
+							</label>
 
-                            <label class="form-label">
-                                Insurance Type
-                            </label>
+							<select name="insurance_type"
+								class="select-consultation">
 
-                            <select name="insurance_type"
-                                    class="form-select">
+								<option value="">Select</option>
+								<option value="1">Private</option>
+								<option value="2">Public</option>
+								<option value="3">Uninsured</option>
 
-                                <option value="">Select</option>
-                                <option value="1">Private</option>
-                                <option value="2">Public</option>
-                                <option value="3">Uninsured</option>
+							</select>
 
-                            </select>
+						</div>
 
-                        </div>
+					</div>
 
-                    </div>
+					<div class="row">
 
-                    <div class="row">
+						<div class="col-md-6 mb-3">
 
-                        <div class="col-md-6 mb-3">
+							<label class="form-label">
+								Ambulance Call Time
+							</label>
 
-                            <label class="form-label">
-                                Ambulance Call Time
-                            </label>
+							<input type="datetime-local"
+								name="ambulance_call_time"
+								class="form-control">
 
-                            <input type="datetime-local"
-                                   name="ambulance_call_time"
-                                   class="form-control">
+						</div>
 
-                        </div>
+						<div class="col-md-6 mb-3">
 
-                        <div class="col-md-6 mb-3">
+							<label class="form-label">
+								Departure Time
+							</label>
 
-                            <label class="form-label">
-                                Departure Time
-                            </label>
+							<input type="datetime-local"
+								name="departure_time"
+								class="form-control">
 
-                            <input type="datetime-local"
-                                   name="departure_time"
-                                   class="form-control">
+						</div>
 
-                        </div>
+					</div>
 
-                    </div>
+					<div class="row">
 
-                    <div class="row">
+						<div class="col-md-6 mb-3">
 
-                        <div class="col-md-6 mb-3">
+							<label class="form-label">
+								Receiving Clinician Name
+							</label>
 
-                            <label class="form-label">
-                                Receiving Clinician Name
-                            </label>
+							<input type="text"
+								name="receiving_clinician_name"
+								class="form-control">
 
-                            <input type="text"
-                                   name="receiving_clinician_name"
-                                   class="form-control">
+						</div>
 
-                        </div>
+						<div class="col-md-6 mb-3">
 
-                        <div class="col-md-6 mb-3">
+							<label class="form-label">
+								Clinician Contact
+							</label>
 
-                            <label class="form-label">
-                                Clinician Contact
-                            </label>
+							<input type="text"
+								name="receiving_clinician_contact"
+								class="form-control">
 
-                            <input type="text"
-                                   name="receiving_clinician_contact"
-                                   class="form-control">
+						</div>
 
-                        </div>
+					</div>
 
-                    </div>
+					<div class="row">
 
-                    <div class="row">
+						<div class="col-md-6 mb-3">
 
-                        <div class="col-md-6 mb-3">
+							<label class="form-label">
+								Clinician Title
+							</label>
 
-                            <label class="form-label">
-                                Clinician Title
-                            </label>
+							<select name="receiving_clinician_title"
+								class="select-consultation">
 
-                            <select name="receiving_clinician_title"
-                                    class="form-select">
+								<option value="">Select</option>
+								<option value="1">Doctor</option>
+								<option value="2">Nurse</option>
+								<option value="3">Paramedic</option>
+								<option value="4">Other</option>
 
-                                <option value="">Select</option>
-                                <option value="1">Doctor</option>
-                                <option value="2">Nurse</option>
-                                <option value="3">Paramedic</option>
-                                <option value="4">Other</option>
+							</select>
 
-                            </select>
+						</div>
 
-                        </div>
+						<div class="col-md-6 mb-3">
 
-                        <div class="col-md-6 mb-3">
+							<label class="form-label">
+								Service Type
+							</label>
 
-                            <label class="form-label">
-                                Service Type
-                            </label>
+							<select name="service_type"
+								class="select-consultation">
 
-                            <select name="service_type"
-                                    class="form-select">
+								<option value="">Select</option>
+								<option value="1">Inpatient</option>
+								<option value="2">Outpatient</option>
+								<option value="3">Emergency</option>
 
-                                <option value="">Select</option>
-                                <option value="1">Inpatient</option>
-                                <option value="2">Outpatient</option>
-                                <option value="3">Emergency</option>
+							</select>
 
-                            </select>
+						</div>
 
-                        </div>
+					</div>
 
-                    </div>
+					<div class="row">
 
-                    <div class="row">
+						<div class="col-md-6 mb-3">
 
-                        <div class="col-md-6 mb-3">
+							<label class="form-label">
+								Caregiver ID
+							</label>
 
-                            <label class="form-label">
-                                Caregiver ID
-                            </label>
+							<input type="number"
+								name="caregiver_id"
+								class="form-control">
 
-                            <input type="number"
-                                   name="caregiver_id"
-                                   class="form-control">
+						</div>
 
-                        </div>
+						<div class="col-md-6 mb-3">
 
-                        <div class="col-md-6 mb-3">
+							<label class="form-label">
+								Caregiver Contact
+							</label>
 
-                            <label class="form-label">
-                                Caregiver Contact
-                            </label>
+							<input type="text"
+								name="caregiver_contact"
+								class="form-control">
 
-                            <input type="text"
-                                   name="caregiver_contact"
-                                   class="form-control">
+						</div>
 
-                        </div>
+					</div>
 
-                    </div>
+				</form>
 
-                </form>
+			</div>
 
-            </div>
+			<div class="modal-footer">
 
-            <div class="modal-footer">
+				<button type="button"
+					class="btn btn-secondary"
+					data-bs-dismiss="modal">
 
-                <button type="button"
-                        class="btn btn-secondary"
-                        data-bs-dismiss="modal">
+					Close
 
-                    Close
+				</button>
 
-                </button>
+				<button type="button"
+					class="btn btn-primary"
+					id="saveReferralBtn">
 
-                <button type="button"
-                        class="btn btn-primary"
-                        id="saveReferralBtn">
+					Save Referral
 
-                    Save Referral
+				</button>
 
-                </button>
+			</div>
 
-            </div>
+		</div>
 
-        </div>
-
-    </div>
+	</div>
 
 </div>

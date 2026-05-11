@@ -78,7 +78,16 @@
   background: #0056b3;
 }
 
+.is-invalid {
+  border: 2px solid #dc3545 !important;
+}
 
+.invalid-feedback {
+  display: block;
+  color: #dc3545;
+  font-size: 14px;
+  margin-top: 5px;
+}
 
 @media (max-width: 768px) {
   .row-consultation {

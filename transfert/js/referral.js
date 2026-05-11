@@ -1,64 +1,238 @@
 document.addEventListener("DOMContentLoaded", function () {
+  const saveBtn = document.getElementById("saveReferralBtn");
 
-    const saveBtn = document.getElementById("saveReferralBtn");
+  saveBtn.addEventListener("click", function () {
+    let form = document.getElementById("referralForm");
 
-    saveBtn.addEventListener("click", function () {
+    let formData = new FormData(form);
 
-        let form = document.getElementById("referralForm");
+    /*
+        |--------------------------------------------------------------------------
+        | REMOVE OLD ERRORS
+        |--------------------------------------------------------------------------
+        */
 
-        let formData = new FormData(form);
-
-        fetch("../transfert/api/insert_referral.php", {
-
-            method: "POST",
-            body: formData
-
-        })
-
-        .then(response => response.json())
-
-        .then(data => {
-
-            let alertBox = document.getElementById("referralAlert");
-
-            alertBox.classList.remove("d-none");
-
-            if (data.status === "success") {
-
-                alertBox.className = "alert alert-success";
-                alertBox.innerHTML = data.message;
-
-                form.reset();
-
-            } else {
-
-                alertBox.className = "alert alert-danger";
-
-                if (data.errors) {
-
-                    alertBox.innerHTML = data.errors.join("<br>");
-
-                } else {
-
-                    alertBox.innerHTML = data.message;
-                }
-            }
-
-        })
-
-        .catch(error => {
-
-            let alertBox = document.getElementById("referralAlert");
-
-            alertBox.className = "alert alert-danger";
-            alertBox.classList.remove("d-none");
-
-            alertBox.innerHTML = "Something went wrong";
-
-            console.log(error);
-
-        });
-
+    document.querySelectorAll(".is-invalid").forEach((el) => {
+      el.classList.remove("is-invalid");
     });
 
+    document.querySelectorAll(".invalid-feedback").forEach((el) => {
+      el.remove();
+    });
+
+    /*
+        |--------------------------------------------------------------------------
+        | DEBUG FORM DATA
+        |--------------------------------------------------------------------------
+        */
+
+    console.log("========= FORM DATA =========");
+
+    for (let pair of formData.entries()) {
+      console.log(pair[0] + ": " + pair[1]);
+    }
+
+    /*
+        |--------------------------------------------------------------------------
+        | FETCH API
+        |--------------------------------------------------------------------------
+        */
+
+    fetch("../transfert/api/insert_referral.php", {
+      method: "POST",
+      body: formData,
+    })
+      .then(async (response) => {
+        console.log("STATUS:", response.status);
+
+        const rawText = await response.text();
+
+        console.log("========= RAW RESPONSE =========");
+        console.log(rawText);
+
+        /*
+            |--------------------------------------------------------------------------
+            | TRY PARSE JSON
+            |--------------------------------------------------------------------------
+            */
+
+        try {
+          return JSON.parse(rawText);
+        } catch (e) {
+          throw new Error(
+            "Invalid JSON returned from API.\n\n" + "RAW RESPONSE:\n" + rawText,
+          );
+        }
+      })
+
+      .then((data) => {
+        console.log("========= JSON DATA =========");
+        console.log(data);
+
+        let alertBox = document.getElementById("referralAlert");
+
+        alertBox.classList.remove("d-none");
+
+        /*
+            |--------------------------------------------------------------------------
+            | SUCCESS
+            |--------------------------------------------------------------------------
+            */
+
+        if (data.status === "success") {
+          alertBox.className = "alert alert-success";
+
+          alertBox.innerHTML = data.message;
+
+          form.reset();
+        } else {
+
+        /*
+            |--------------------------------------------------------------------------
+            | VALIDATION ERRORS
+            |--------------------------------------------------------------------------
+            */
+          alertBox.className = "alert alert-danger";
+
+          if (data.errors) {
+            alertBox.innerHTML = "Please correct highlighted fields";
+
+            data.errors.forEach((error) => {
+              /*
+                        |--------------------------------------------------------------------------
+                        | CLIENT ID
+                        |--------------------------------------------------------------------------
+                        */
+
+              if (error.includes("Client ID")) {
+                let field = document.querySelector('[name="client_id"]');
+
+                showFieldError(field, error);
+              }
+
+              /*
+                        |--------------------------------------------------------------------------
+                        | REFERRAL TYPE
+                        |--------------------------------------------------------------------------
+                        */
+
+              if (error.includes("Referral type")) {
+                let field = document.querySelector('[name="referral_type"]');
+
+                showFieldError(field, error);
+              }
+
+              /*
+                        |--------------------------------------------------------------------------
+                        | REFERRAL DATE
+                        |--------------------------------------------------------------------------
+                        */
+
+              if (error.includes("Referral date")) {
+                let field = document.querySelector('[name="referral_date"]');
+
+                showFieldError(field, error);
+              }
+
+              /*
+                        |--------------------------------------------------------------------------
+                        | REFERRAL REASON
+                        |--------------------------------------------------------------------------
+                        */
+
+              if (error.includes("Referral reason")) {
+                let field = document.querySelector('[name="referral_reason"]');
+
+                showFieldError(field, error);
+              }
+
+              /*
+                        |--------------------------------------------------------------------------
+                        | REFERRAL STATUS
+                        |--------------------------------------------------------------------------
+                        */
+
+              if (error.includes("Referral status")) {
+                let field = document.querySelector('[name="referral_status"]');
+
+                showFieldError(field, error);
+              }
+
+              /*
+                        |--------------------------------------------------------------------------
+                        | INSURANCE TYPE
+                        |--------------------------------------------------------------------------
+                        */
+
+              if (error.includes("Insurance type")) {
+                let field = document.querySelector('[name="insurance_type"]');
+
+                showFieldError(field, error);
+              }
+
+              /*
+                        |--------------------------------------------------------------------------
+                        | SERVICE TYPE
+                        |--------------------------------------------------------------------------
+                        */
+
+              if (error.includes("Service type")) {
+                let field = document.querySelector('[name="service_type"]');
+
+                showFieldError(field, error);
+              }
+            });
+          } else {
+            alertBox.innerHTML = data.message || "Unknown error occurred";
+          }
+        }
+      })
+
+      .catch((error) => {
+        console.error("========= FETCH ERROR =========");
+        console.error(error);
+
+        let alertBox = document.getElementById("referralAlert");
+
+        alertBox.className = "alert alert-danger";
+
+        alertBox.classList.remove("d-none");
+
+        alertBox.innerHTML = `
+
+                <strong>Server Error</strong><br><br>
+
+                <pre style="
+                    white-space: pre-wrap;
+                    font-size: 13px;
+                    margin:0;
+                ">${error.message}</pre>
+
+            `;
+      });
+  });
 });
+
+/*
+|--------------------------------------------------------------------------
+| SHOW FIELD ERROR
+|--------------------------------------------------------------------------
+*/
+
+function showFieldError(field, message) {
+  if (!field) {
+    console.warn("Field not found for error:", message);
+
+    return;
+  }
+
+  field.classList.add("is-invalid");
+
+  let errorDiv = document.createElement("div");
+
+  errorDiv.className = "invalid-feedback";
+
+  errorDiv.innerText = message;
+
+  field.parentNode.appendChild(errorDiv);
+}

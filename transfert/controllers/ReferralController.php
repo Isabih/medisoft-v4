@@ -14,27 +14,52 @@ class ReferralController
   public function saveReferral()
   {
 
-$input = json_decode(file_get_contents("php://input"), true);
+    /*
+        |--------------------------------------------------------------------------
+        | GET FORM DATA
+        |--------------------------------------------------------------------------
+        */
 
-$data = [
+    $data = [
 
-    'referral_type'               => trim($input['referral_type'] ?? ''),
-    'referral_date'               => trim($input['referral_date'] ?? ''),
-    'referral_reason'             => trim($input['referral_reason'] ?? ''),
-    'referral_status'             => trim($input['referral_status'] ?? ''),
-    'ambulance_call_time'         => trim($input['ambulance_call_time'] ?? '') ?: null,
-    'departure_time'              => trim($input['departure_time'] ?? '') ?: null,
-    'receiving_clinician_contact' => trim($input['receiving_clinician_contact'] ?? ''),
-    'receiving_clinician_name'    => trim($input['receiving_clinician_name'] ?? ''),
-    'receiving_clinician_title'   => trim($input['receiving_clinician_title'] ?? '') ?: null,
-    'insurance_type'              => trim($input['insurance_type'] ?? ''),
-    'caregiver_id'                => trim($input['caregiver_id'] ?? '') ?: null,
-    'caregiver_contact'           => trim($input['caregiver_contact'] ?? ''),
-    'service_type'                => trim($input['service_type'] ?? '')
+      'client_id'                   => trim($_POST['client_id'] ?? ''),
+      'referral_type'               => trim($_POST['referral_type'] ?? ''),
+      'referral_date'               => trim($_POST['referral_date'] ?? ''),
+      'referral_reason'             => trim($_POST['referral_reason'] ?? ''),
+      'referral_status'             => trim($_POST['referral_status'] ?? ''),
+      'ambulance_call_time'         => trim($_POST['ambulance_call_time'] ?? '') ?: null,
+      'departure_time'              => trim($_POST['departure_time'] ?? '') ?: null,
+      'receiving_clinician_contact' => trim($_POST['receiving_clinician_contact'] ?? ''),
+      'receiving_clinician_name'    => trim($_POST['receiving_clinician_name'] ?? ''),
+      'receiving_clinician_title'   => trim($_POST['receiving_clinician_title'] ?? '') ?: null,
+      'insurance_type'              => trim($_POST['insurance_type'] ?? ''),
+      'caregiver_id'                => trim($_POST['caregiver_id'] ?? '') ?: null,
+      'caregiver_contact'           => trim($_POST['caregiver_contact'] ?? ''),
+      'service_type'                => trim($_POST['service_type'] ?? '')
 
-];
-    
+    ];
+
+
+    /*
+        |--------------------------------------------------------------------------
+        | DEBUG
+        |--------------------------------------------------------------------------
+        */
+
+    error_log(print_r($data, true));
+
+
+    /*
+        |--------------------------------------------------------------------------
+        | VALIDATION
+        |--------------------------------------------------------------------------
+        */
+
     $errors = [];
+
+    if ($data['client_id'] == '') {
+      $errors[] = "Client ID is required";
+    }
 
     if ($data['referral_type'] == '') {
       $errors[] = "Referral type is required";
@@ -60,6 +85,13 @@ $data = [
       $errors[] = "Service type is required";
     }
 
+
+    /*
+        |--------------------------------------------------------------------------
+        | RETURN ERRORS
+        |--------------------------------------------------------------------------
+        */
+
     if (!empty($errors)) {
 
       echo json_encode([
@@ -67,8 +99,37 @@ $data = [
         "errors" => $errors
       ]);
 
-      return;
+      exit;
     }
+
+
+    /*
+        |--------------------------------------------------------------------------
+        | FORMAT DATETIME
+        |--------------------------------------------------------------------------
+        */
+
+    $data['referral_date'] =
+      date('Y-m-d H:i:s', strtotime($data['referral_date']));
+
+    if ($data['ambulance_call_time']) {
+
+      $data['ambulance_call_time'] =
+        date('Y-m-d H:i:s', strtotime($data['ambulance_call_time']));
+    }
+
+    if ($data['departure_time']) {
+
+      $data['departure_time'] =
+        date('Y-m-d H:i:s', strtotime($data['departure_time']));
+    }
+
+
+    /*
+        |--------------------------------------------------------------------------
+        | INSERT
+        |--------------------------------------------------------------------------
+        */
 
     $insert = $this->model->insertReferral($data);
 
@@ -85,5 +146,7 @@ $data = [
         "message" => "Failed to save referral"
       ]);
     }
+
+    exit;
   }
 }
