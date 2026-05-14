@@ -50,7 +50,7 @@ class EncounterModel
 			em.upid,
 			em.client_id,
 			em.date AS consultation_date,
-			ep.encount_id AS resource_encount_id,
+			ep.encount_id AS observation_encount_id,
 			p.beneficiary AS patient_name,
 			'CONSULTATION_ENCOUNTER' AS type_display,
 			'Consultation' AS display,
@@ -77,11 +77,11 @@ class EncounterModel
 	public function getEncounterData($date, $client_id)
 	{
 		$sql = "SELECT 
-                em.encount_id AS main_encount_id,
+                em.encount_id AS reference_encount_id,
                 em.upid,
                 em.client_id,
                 em.date AS main_date,
-                ep.encount_id AS med_encount_id,
+                ep.encount_id AS observation_encount_id,
                 ep.source_id,
                 'Prescription Encounter' AS main_display,
                 'Medication' AS display,
@@ -271,11 +271,11 @@ class EncounterModel
 	public function getNCDsVitalEncounterData($date, $client_id)
 	{
 		$sql = "SELECT 
-					em.encount_id AS main_encount_id, 
+					em.encount_id AS reference_encount_id, 
 					em.upid, 
 					em.client_id, 
 					DATE(em.date) AS main_date, 
-					ep.encount_id AS med_encount_id, 
+					ep.encount_id AS observation_encount_id, 
 					ep.source_id, 
 					'NCDs Vital Sign Encounter' AS main_display, 
 					'NCDs Vital Sign' AS display, 
@@ -321,7 +321,7 @@ class EncounterModel
 					em.upid, 
 					em.client_id, 
 					em.date AS main_date, 
-					ep.encount_id AS med_encount_id, 
+					ep.encount_id AS observation_encount_id, 
 					ep.source_id, 
 					'Medication Encounter' AS main_display, 
 					'Medication_Request' AS display, 
@@ -360,7 +360,7 @@ class EncounterModel
 					em.upid, 
 					em.client_id, 
 					em.date AS main_date, 
-					ep.encount_id AS med_encount_id, 
+					ep.encount_id AS observation_encount_id, 
 					ep.source_id, 
 					'Medication Encounter' AS main_display, 
 					'Medication_Admit' AS display, 
@@ -395,11 +395,11 @@ class EncounterModel
 	public function getNCDsPlaintEncounterData($date, $client_id)
 	{
 		$sql = "SELECT 
-					em.encount_id AS main_encount_id, 
+					em.encount_id AS reference_encount_id, 
 					em.upid, 
 					em.client_id, 
 					DATE(em.date) AS main_date, 
-					ep.encount_id AS med_encount_id, 
+					ep.encount_id AS observation_encount_id, 
 					ep.source_id, 
 					'NCDs Consultation Encounter' AS main_display, 
 					'NCDs Chief Complaint' AS display, 
@@ -431,11 +431,11 @@ class EncounterModel
 	public function getNCDsDiagEncounterData($date, $client_id)
 	{
 		$sql = "SELECT 
-				em.encount_id AS main_encount_id, 
+				em.encount_id AS reference_encount_id, 
 				em.upid, 
 				em.client_id, 
 				DATE(em.date) AS main_date, 
-				ep.encount_id AS med_encount_id, 
+				ep.encount_id AS observation_encount_id, 
 				ep.source_id, 
 				'NCDs Consultation Encounter' AS main_display, 
 				'NCDs Diagnostic' AS display, 
@@ -490,19 +490,18 @@ class EncounterModel
 						'TRANSFER_ENCOUNTER' AS main_display,
 						'Referral' AS display,
 						'Referral' AS div_display,
-						rr.name AS full_description,
-						r.time AS order_time,
+						r.referral_reason AS full_description,
+						r.referral_date AS order_time,
 						u.fullname AS practitioner_name,
 						'Refer-000' AS code,
 						ad.hc AS facility_name,
 						ad.hospital AS hospital_name,
 						ad.fosaid AS location_id
 				FROM encounter_main em
-				INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND em.type = 'VISIT_ENCOUNTER' 
-				INNER JOIN diag_client r ON r.id = ep.source_id AND r.client_id = em.client_id AND r.date = em.date AND r.deleted = 0
+				INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND DATE(ep.date) = DATE(em.date) AND em.type = 'VISIT_ENCOUNTER' 
+				INNER JOIN referral r ON r.id = ep.source_id AND r.client_id = em.client_id AND DATE(r.referral_date) = em.date AND r.deleted = 0
 				INNER JOIN patients p ON p.patient_id = em.client_id
-				INNER JOIN reference_reasons rr ON r.reference_reason = rr.id
-				LEFT JOIN users u ON r.user = u.id
+				LEFT JOIN users u ON r.caregiver_id = u.id
 				LEFT JOIN address ad ON ad.fosaid = 437
 				WHERE ep.type = 'referral' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id;
 				";

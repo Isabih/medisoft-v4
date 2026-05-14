@@ -40,6 +40,8 @@ if (!$rows) {
   exit;
 }
 
+// STAFF_WIFI#MOH
+
 foreach ($rows as $r) {
   $controller->uploadEncounter($r['client_id'], $r['date'], $r['encount_id']);
   echo "-----------------------------\n";

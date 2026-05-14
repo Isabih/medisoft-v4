@@ -360,7 +360,7 @@ class UploadEncounterController
     echo "  - Building Medication Request Observation date: " . $date->format('Y-m-d\TH:i:sP') . "\n";
     $payload = [
       "resourceType" => "MedicationRequest",
-      "id" => $observation['med_encount_id'],
+      "id" => $observation['observation_encount_id'],
       "status" => "active",
       "intent" => "order",
       "medicationCodeableConcept" => [

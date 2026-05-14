@@ -566,18 +566,18 @@ class EncounterController
       u.upid, 
       dc.client_id, 
       dc.id AS source_id, 
-      dc.time AS source_date 
-    FROM diag_client dc 
+      dc.referral_date AS source_date 
+    FROM referral dc 
     JOIN upid_patients u ON dc.client_id = u.patient_id
-    WHERE dc.rhie_status = 0 AND dc.reference_reason IS NOT NULL AND dc.date BETWEEN ? AND CURRENT_DATE() AND dc.deleted = 0
-    ORDER BY dc.date, dc.client_id, dc.time";
+    WHERE dc.rhie_status = 0 AND dc.referral_reason IS NOT NULL AND DATE(dc.referral_date) BETWEEN ? AND CURRENT_DATE() AND dc.deleted = 0
+    ORDER BY dc.referral_date, dc.client_id, dc.referral_date";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
     $referrals = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     $grouped = [];
     foreach ($referrals as $referral) {
-      $key = $referral['client_id'] . '_' . $referral['date'];
+      $key = $referral['client_id'] . '_' . $referral['source_date'];
       $grouped[$key][] = $referral;
     }
 

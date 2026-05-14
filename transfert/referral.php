@@ -47,7 +47,7 @@
 							</select>
 							<input type="hidden"
 								name="client_id"
-								value="3504">
+								value="<?= $client_id ?>">
 						</div>
 
 						<div class="col-md-6 mb-3">
@@ -220,9 +220,9 @@
 								Caregiver ID
 							</label>
 
-							<input type="number"
+							<input type="hidden"
 								name="caregiver_id"
-								class="form-control">
+								class="form-control" value="<?= $_SESSION['user_id'] ?>">
 
 						</div>
 
@@ -232,9 +232,9 @@
 								Caregiver Contact
 							</label>
 
-							<input type="text"
+							<input type="hidden"
 								name="caregiver_contact"
-								class="form-control">
+								class="form-control" value="0788111111">
 
 						</div>
 
