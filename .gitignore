@@ -68,7 +68,9 @@ link.php
 link1.php
 link2.php
 
-
+save_database.php
+database_selector.php
+database_config.php
 # rhie
 # insurances2
 # scrape_login/
