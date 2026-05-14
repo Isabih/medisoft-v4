@@ -43,7 +43,10 @@ $allowed_tables = [
   'anc_vitals',
   'anc_obstetrical_history',
   'anc_vaccinations',
-  'anc_patient_details'
+  'anc_patient_details',
+  'encounter_main',
+  'encounter_patients',
+  'vital_sign'
 ];
 
 if (!in_array($table, $allowed_tables)) {

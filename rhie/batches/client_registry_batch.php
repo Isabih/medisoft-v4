@@ -82,7 +82,7 @@ $controller = new ClientRegistryController($model, $config);
 $sql = "SELECT DISTINCT client_id
     FROM upid_patients
     WHERE status IN (0,1,3)
-    ORDER BY client_id AND client_id = 306
+    ORDER BY client_id 
 ";
 
 $stmt = $db->prepare($sql);
