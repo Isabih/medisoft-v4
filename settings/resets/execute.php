@@ -31,7 +31,19 @@ $allowed_tables = [
   'recyclebin',
   'upid_patients',
   'appointement',
-  'users'
+  'users',
+  'anc_consultation',
+  'anc_current_pregnancy',
+  'anc_followup',
+  'anc_general_info',
+  'anc_lab_panel',
+  'anc_prevention_education',
+  'anc_previous_pregnancy',
+  'anc_ultrasound',
+  'anc_vitals',
+  'anc_obstetrical_history',
+  'anc_vaccinations',
+  'anc_patient_details'
 ];
 
 if (!in_array($table, $allowed_tables)) {
