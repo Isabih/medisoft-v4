@@ -404,6 +404,7 @@ final class ClientpcmiReportModel
             WHERE o.client_id IN ($in)
               AND o.type = 'laboratoire'
               AND DATE(o.date) BETWEEN :date_from AND :date_to
+              AND o.date = lr.date
             ORDER BY o.client_id, DATE(o.date), o.item
         ";
 

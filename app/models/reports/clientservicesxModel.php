@@ -129,7 +129,7 @@ class ClientservicesxModel
             JOIN acts a ON o.item = a.act_id
             LEFT JOIN lab_results lr 
                 ON lr.exam_id = o.item AND lr.client_id = o.client_id
-            WHERE o.type='laboratoire' AND o.date BETWEEN '$p1' AND '$p2' AND o.deleted = 0
+            WHERE o.type='laboratoire' AND o.date BETWEEN '$p1' AND '$p2' AND o.date = lr.date AND o.deleted = 0
         ");
 
         while ($r = $resLabs->fetch_assoc()) {
@@ -142,7 +142,8 @@ class ClientservicesxModel
                     $result = "<span style='color:green;'>Positive</span>";
                 } elseif ($r['pos_neg_result'] == 3) {
                     $result = "<span style='color:red;'>Negative</span>";
-                } elseif (!empty($r['comment'])) {
+                // } elseif (!empty($r['comment'])) {
+                } elseif ($r['pos_neg_result'] == 2) {
                     $result = $r['comment'];
                 } else {
                     $result = "<b style='color:black;'>No results</b>";
