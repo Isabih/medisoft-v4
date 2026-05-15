@@ -93,7 +93,7 @@
      }
  
      $lab = [];
-     $products = "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='laboratoire' AND orders.date='$date' AND cache=0 AND orders.insured=1 AND deleted = 0";
+     $products = "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='laboratoire' AND orders.date='$date' AND cache=0 AND orders.insured=1 AND deleted = 0 AND rssb!=1";
      $retval = mysqli_query($link, $products);
      if (!$retval) { die('Could not get data: ' . mysqli_error($link)); }
      while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
@@ -106,7 +106,7 @@
      // print_r($lab);
  
      $act = [];
-     $products = "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='soins' AND orders.date='$date' AND cache=0 AND orders.insured=1 AND deleted = 0";
+     $products = "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='soins' AND orders.date='$date' AND cache=0 AND orders.insured=1 AND deleted = 0 AND rssb!=1";
      $retval = mysqli_query($link, $products);
      if (!$retval) { die('Could not get data: ' . mysqli_error($link)); }
      while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
@@ -135,7 +135,7 @@
  
      //924
      $conso_c2 = [];
-     $products_c2 = "SELECT consommables.name_consommable,orders.quantity FROM orders,consommables WHERE orders.client_id=$id AND orders.item=consommables.id AND orders.date='$date' AND orders.type='consommable' AND cache=0 AND orders.insured=1 AND deleted = 0";
+     $products_c2 = "SELECT consommables.name_consommable,orders.quantity FROM orders,consommables WHERE orders.client_id=$id AND orders.item=consommables.id AND orders.date='$date' AND orders.type='consommable' AND cache=0 AND orders.insured=1 AND deleted = 0 AND rssb!=1";
      $retval_c2 = mysqli_query($link, $products_c2);
      if (!$retval_c2) { die('Could not get data: ' . mysqli_error($link)); }
      while ($row_c2 = mysqli_fetch_array($retval_c2, MYSQLI_ASSOC)) {
@@ -159,7 +159,7 @@
      }
  
      $med_m2 = [];
-     $products_m2 = "SELECT products.description,orders.quantity FROM orders,products WHERE orders.item=products.prod_id AND client_id=$id AND orders.type='med' AND orders.date='$date' AND cache=0 AND orders.insured=1 AND deleted = 0";
+     $products_m2 = "SELECT products.description,orders.quantity FROM orders,products WHERE orders.item=products.prod_id AND client_id=$id AND orders.type='med' AND orders.date='$date' AND cache=0 AND orders.insured=1 AND deleted = 0 AND rssb!=1";
      $retval_m2 = mysqli_query($link, $products_m2);
      if (!$retval_m2) { die('Could not get data: ' . mysqli_error($link)); }
      while ($row_m2 = mysqli_fetch_array($retval_m2, MYSQLI_ASSOC)) {

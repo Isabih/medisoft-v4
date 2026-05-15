@@ -44,11 +44,11 @@ if (isset($_POST['reset_rssb_code'])) {
   $ident = $_POST['code'];
   $tod_date = $_POST['dat'];
 
-  $query = "UPDATE orders SET voucher_rssb = 0 WHERE client_id = '$ident' AND date ='$tod_date'";
-  $result = mysqli_query($con, $query);
-  // echo ($result) ? "cache updated" : "failed to update cache";
-  // header('location:../show.php');/
-}
+    $query = "UPDATE orders SET voucher_rssb = 0 WHERE client_id = '$ident' AND date ='$tod_date'";
+    $result = mysqli_query($con, $query);
+    // echo ($result) ? "cache updated" : "failed to update cache";
+    // header('location:../show.php');/
+  }
 
 function searchPatient($date, $column)
 {
@@ -568,9 +568,7 @@ function showNurseRow($con, $id, $date)
   $products = "SELECT fullname FROM diag_client,diags,users WHERE diag_client.diag_id=diags.id 
     AND diag_client.user=users.id AND diag_client.client_id=$id AND diag_client.date='$date' LIMIT 1";
   $retval = mysqli_query($con, $products);
-  if (!$retval) {
-    die('Could not get data: ' . mysqli_error($con));
-  }
+  if (!$retval) { die('Could not get data: ' . mysqli_error($con)); }
   while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
     $nurses = $row['fullname'];
     echo '<label class="font-weight-bold" for="">' . strtoupper($nurses) . '</label>';
@@ -616,7 +614,7 @@ function showButtons($id, $date)
         }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
           $vn = $row['voucher'];
-          echo '&nbsp;<a href="../app/views/forms/form_copy_nurse.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHEss</a>';
+          echo '&nbsp;<a href="../form_copy_nurse.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHEss</a>';
 
           // echo '&nbsp;<a href="../fiche/fishe-musa_pdf.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHE</a>';
         }
@@ -651,11 +649,9 @@ function showButtons($id, $date)
         $products = "SELECT fullname,english FROM diag_client,diags,users WHERE diag_client.diag_id=diags.id 
     AND diag_client.user=users.id AND diag_client.client_id=$id AND diag_client.date='$date' LIMIT 1";
         $retval = mysqli_query($link, $products);
-        if (!$retval) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
+        if (!$retval) { die('Could not get data: ' . mysqli_error($link)); }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-          $nurs = str_replace("'", "\\u0027", $row['fullname']);
+          $nurs = str_replace("'", "\\u0027",$row['fullname']);
           $diag1 = $row['english'];
           array_push($diag, $diag1);
         }
@@ -665,16 +661,13 @@ function showButtons($id, $date)
         $ref = [];
         $products = "SELECT reference_hospital.name AS hospital,reference_reasons.name AS reason FROM diag_client,reference_hospital,reference_reasons WHERE diag_client.client_id=$id AND diag_client.date='$date' AND diag_client.ref=reference_hospital.id AND diag_client.reference_reason=reference_reasons.id AND ref <> '' AND ref <> 'none'";
         $retval = mysqli_query($link, $products);
-        if (!$retval) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
+        if (!$retval) { die('Could not get data: ' . mysqli_error($link)); }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-          $row = str_replace("'", "\\u0027", $row);
           array_push($ref, $row);
         }
 
         $lab = [];
-        $products = "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='laboratoire' AND orders.date='$date' AND orders.insured=1 AND orders.deleted=0";
+        $products = "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='laboratoire' AND orders.date='$date' AND orders.insured=1 AND orders.deleted=0 AND rssb!=1";
         $retval = mysqli_query($link, $products);
         if (!$retval) {
           die('Could not get data: ' . mysqli_error($link));
@@ -689,7 +682,7 @@ function showButtons($id, $date)
         // print_r($lab);
 
         $act = [];
-        $products = "SELECT act,quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='soins' AND orders.date='$date' AND orders.insured=1 AND orders.deleted=0";
+        $products = "SELECT act,quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='soins' AND orders.date='$date' AND orders.insured=1 AND orders.deleted=0 AND rssb!=1";
         $retval = mysqli_query($link, $products);
         if (!$retval) {
           die('Could not get data: ' . mysqli_error($link));
@@ -725,7 +718,7 @@ function showButtons($id, $date)
 
         //924
         $conso_c2 = [];
-        $products_c2 = "SELECT consommables.name_consommable,orders.quantity FROM orders,consommables WHERE orders.client_id=$id AND orders.item=consommables.id AND orders.date='$date' AND orders.type='consommable' AND orders.insured=1  AND orders.deleted=0";
+        $products_c2 = "SELECT consommables.name_consommable,orders.quantity FROM orders,consommables WHERE orders.client_id=$id AND orders.item=consommables.id AND orders.date='$date' AND orders.type='consommable' AND orders.insured=1  AND orders.deleted=0 AND rssb!=1";
         $retval_c2 = mysqli_query($link, $products_c2);
         if (!$retval_c2) {
           die('Could not get data: ' . mysqli_error($link));
@@ -753,7 +746,7 @@ function showButtons($id, $date)
         }
 
         $med_m2 = [];
-        $products_m2 = "SELECT products.description,orders.quantity FROM orders,products WHERE orders.item=products.prod_id AND client_id=$id AND orders.type='med' AND orders.date='$date' AND orders.insured=1   AND orders.deleted=0";
+        $products_m2 = "SELECT products.description,orders.quantity FROM orders,products WHERE orders.item=products.prod_id AND client_id=$id AND orders.type='med' AND orders.date='$date' AND orders.insured=1 AND orders.deleted=0 AND rssb!=1";
         $retval_m2 = mysqli_query($link, $products_m2);
         if (!$retval_m2) {
           die('Could not get data: ' . mysqli_error($link));
@@ -834,7 +827,7 @@ function showButtons2($id, $date, $column)
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
           $vn = $row['voucher'];
           $service1 = $row['service'];
-          echo '&nbsp;<a href="../app/views/forms/form_copy_nurse.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '&service=' . $service1 . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHEdd</a>';
+          echo '&nbsp;<a href="../form_copy_nurse.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '&service=' . $service1 . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHEdd</a>';
         }
         ?>
       </button>
@@ -866,11 +859,9 @@ function showButtons2($id, $date, $column)
         $nurse = [];
         $products = "SELECT * FROM diag_client,diags,users WHERE diag_client.diag_id=diags.id AND diag_client.user=users.id AND diag_client.client_id=$id AND diag_client.date='$date'";
         $retval = mysqli_query($link, $products);
-        if (!$retval) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
+        if (!$retval) { die('Could not get data: ' . mysqli_error($link)); }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-          $nurs = str_replace("'", "\\u0027", $row['fullname']);
+          $nurs = str_replace("'", "\\u0027",$row['fullname']);
           $diag1 = $row['english'];
           array_push($diag, $diag1);
         }
@@ -880,16 +871,13 @@ function showButtons2($id, $date, $column)
         $ref = [];
         $products = "SELECT reference_hospital.name AS hospital,reference_reasons.name AS reason FROM diag_client,reference_hospital,reference_reasons WHERE diag_client.client_id=$id AND diag_client.date='$date' AND diag_client.ref=reference_hospital.id AND diag_client.reference_reason=reference_reasons.id AND ref <> '' AND ref <> 'none'";
         $retval = mysqli_query($link, $products);
-        if (!$retval) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
+        if (!$retval) { die('Could not get data: ' . mysqli_error($link)); }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-          $row = str_replace("'", "\\u0027", $row);
           array_push($ref, $row);
         }
 
         $lab = [];
-        $products = "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='laboratoire' AND orders.date='$date' AND orders.insured=1 AND orders.deleted=0";
+        $products = "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='laboratoire' AND orders.date='$date' AND orders.insured=1 AND orders.deleted=0 AND rssb!=1";
         $retval = mysqli_query($link, $products);
         if (!$retval) {
           die('Could not get data: ' . mysqli_error($link));
@@ -904,7 +892,7 @@ function showButtons2($id, $date, $column)
         // print_r($lab);
 
         $act = [];
-        $products = "SELECT act,quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='soins' AND orders.date='$date' AND orders.insured=1  AND orders.deleted=0";
+        $products = "SELECT act,quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='soins' AND orders.date='$date' AND orders.insured=1  AND orders.deleted=0 AND rssb!=1";
         $retval = mysqli_query($link, $products);
         if (!$retval) {
           die('Could not get data: ' . mysqli_error($link));
@@ -940,7 +928,7 @@ function showButtons2($id, $date, $column)
 
         //924
         $conso_c1 = [];
-        $products_c1 = "SELECT consommables.name_consommable,orders.quantity FROM orders,consommables WHERE orders.client_id=$id AND orders.item=consommables.id AND orders.date='$date' AND orders.type='consommable' AND orders.insured=1  AND orders.deleted=0";
+        $products_c1 = "SELECT consommables.name_consommable,orders.quantity FROM orders,consommables WHERE orders.client_id=$id AND orders.item=consommables.id AND orders.date='$date' AND orders.type='consommable' AND orders.insured=1  AND orders.deleted=0 AND rssb!=1";
         $retval_c1 = mysqli_query($link, $products_c1);
         if (!$retval_c1) {
           die('Could not get data: ' . mysqli_error($link));
@@ -977,7 +965,7 @@ function showButtons2($id, $date, $column)
         }
 
         $med_m1 = [];
-        $products_m1 = "SELECT products.description,orders.quantity FROM orders,products WHERE orders.item=products.prod_id AND client_id=$id AND orders.type='med' AND orders.date='$date' AND orders.insured=1    AND orders.deleted=0";
+        $products_m1 = "SELECT products.description,orders.quantity FROM orders,products WHERE orders.item=products.prod_id AND client_id=$id AND orders.type='med' AND orders.date='$date' AND orders.insured=1 AND orders.deleted=0 AND rssb!=1";
         $retval_m1 = mysqli_query($link, $products_m1);
         if (!$retval_m1) {
           die('Could not get data: ' . mysqli_error($link));
