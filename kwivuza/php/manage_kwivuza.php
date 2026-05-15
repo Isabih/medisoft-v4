@@ -56,29 +56,29 @@ function searchPatient($date, $column)
   if ($con) {
     $seq_no = 0;
     if ($column == "PATIENT_DATE") {
-      $resultc = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE date = '$date' AND deleted = 0");
+      $resultc = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders,patients WHERE orders.date = '$date' AND orders.deleted = 0 AND orders.client_id = patients.patient_id AND patients.insurance_id IN (1,2,3)");
       while ($row1 = mysqli_fetch_array($resultc)) {
         $cnt = $row1['num'];
       }
 
-      $resultcd = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE date = '$date' AND voucher_rssb !=0  AND deleted = 0");
+      $resultcd = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders,patients WHERE orders.date = '$date' AND orders.voucher_rssb !=0  AND orders.deleted = 0 AND orders.client_id = patients.patient_id AND patients.insurance_id IN (1,2,3)");
       while ($row1a = mysqli_fetch_array($resultcd)) {
         $cnta = $row1a['num'];
       }
 
       $per = date('F-Y', strtotime($date));
-      $resmon = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE period = '$per'  AND deleted = 0");
+      $resmon = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders,patients WHERE orders.period = '$per'  AND orders.deleted = 0 AND orders.client_id = patients.patient_id AND patients.insurance_id IN (1,2,3)");
       while ($rowq = mysqli_fetch_array($resmon)) {
         $mon = $rowq['num'];
       }
 
-      $resmona = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE period = '$per' AND voucher_rssb !=0  AND deleted = 0");
+      $resmona = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders,patients WHERE orders.period = '$per' AND orders.voucher_rssb !=0 AND orders.deleted = 0 AND orders.client_id = patients.patient_id AND patients.insurance_id IN (1,2,3)");
       while ($rowqa = mysqli_fetch_array($resmona)) {
         $mona = $rowqa['num'];
       }
     }
 
-    $result = mysqli_query($con, "SELECT DISTINCT client_id,date,voucher_rssb FROM orders WHERE date = '$date' AND deleted = 0 LIMIT 1");
+    $result = mysqli_query($con, "SELECT DISTINCT client_id,date,voucher_rssb FROM orders,patients WHERE orders.date = '$date' AND orders.deleted = 0 AND orders.client_id = patients.patient_id AND patients.insurance_id IN (1,2,3) LIMIT 1");
     while ($row = mysqli_fetch_array($result)) {
       $seq_no++;
       $id = $row['client_id'];
@@ -110,29 +110,29 @@ function searchPatientDate($date, $ids, $column)
   if ($con) {
     $seq_no = 0;
     if ($column == "PATIENT_DATE") {
-      $resultc = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE date = '$date' AND deleted = 0");
+      $resultc = mysqli_query($con, "SELECT count(DISTINCT orders.client_id ) as num FROM orders,patients WHERE orders.date = '$date' AND orders.deleted = 0 AND orders.client_id = patients.patient_id AND patients.insurance_id IN (1,2,3)");
       while ($row1 = mysqli_fetch_array($resultc)) {
         $cnt = $row1['num'];
       }
 
-      $resultcd = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE date = '$date' AND voucher_rssb !=0  AND deleted = 0");
+      $resultcd = mysqli_query($con, "SELECT count(DISTINCT orders.client_id ) as num FROM orders,patients WHERE orders.date = '$date' AND orders.voucher_rssb !=0  AND orders.deleted = 0 AND orders.client_id = patients.patient_id AND patients.insurance_id IN (1,2,3)");
       while ($row1a = mysqli_fetch_array($resultcd)) {
         $cnta = $row1a['num'];
       }
 
       $per = date('F-Y', strtotime($date));
-      $resmon = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE period = '$per'   AND deleted = 0");
+      $resmon = mysqli_query($con, "SELECT count(DISTINCT orders.client_id ) as num FROM orders,patients WHERE orders.period = '$per'  AND orders.deleted = 0 AND orders.client_id = patients.patient_id AND patients.insurance_id IN (1,2,3)");
       while ($rowq = mysqli_fetch_array($resmon)) {
         $mon = $rowq['num'];
       }
 
-      $resmona = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE period = '$per' AND voucher_rssb !=0   AND deleted = 0");
+      $resmona = mysqli_query($con, "SELECT count(DISTINCT orders.client_id ) as num FROM orders,patients WHERE orders.period = '$per' AND orders.voucher_rssb !=0   AND orders.deleted = 0 AND orders.client_id = patients.patient_id AND patients.insurance_id IN (1,2,3)");
       while ($rowqa = mysqli_fetch_array($resmona)) {
         $mona = $rowqa['num'];
       }
     }
 
-    $result = mysqli_query($con, "SELECT DISTINCT client_id,date,voucher_rssb FROM orders WHERE date = '$date' AND client_id='$ids' AND deleted = 0 LIMIT 1");
+    $result = mysqli_query($con, "SELECT DISTINCT orders.client_id,orders.date,orders.voucher_rssb FROM orders,patients WHERE orders.date = '$date' AND orders.client_id = patients.patient_id AND patients.insurance_id IN (1,2,3) AND orders.client_id='$ids' AND orders.deleted = 0 LIMIT 1");
     while ($row = mysqli_fetch_array($result)) {
       $seq_no++;
       $id = $row['client_id'];
