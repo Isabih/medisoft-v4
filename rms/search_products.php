@@ -10,9 +10,10 @@ if (!$program || !$search) {
     exit;
 }
 
-$searchTerm = '%' . $search . '%';
+$searchTerm = '%' . $search .'%';
 $query = "SELECT npc_code, material_description FROM rms_products 
           WHERE program = ? AND material_description LIKE ? 
+          ORDER BY material_description ASC
           LIMIT 10";
 $stmt = $dbh->prepare($query);
 $stmt->execute([$program, $searchTerm]);

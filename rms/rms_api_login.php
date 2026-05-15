@@ -30,7 +30,7 @@
         </tr>
         <tr>
           <td><label>Password:</label></td>
-          <td><input class="form-control" type="password" id="password" name="password" required placeholder="Password" /></td>
+          <td><input class="form-control" type="password" id="password" name="password" value="VeRrzeUOzXM8" required placeholder="Password" /></td>
         </tr>
         <tr>
           <td></td>
@@ -51,15 +51,32 @@
       const loginBtn = document.getElementById('loginBtn');
       const statusEl = document.getElementById('status');
 
-      // Check if JWT already exists in localStorage
-      const existingToken = localStorage.getItem('jwt_token');
-      if (existingToken) {
+      const TOKEN_VALIDITY_MS = 9 * 60 * 60 * 1000;
+
+      function isTokenValid() {
+        const token = localStorage.getItem('jwt_token');
+        const expiryTime = localStorage.getItem('jwt_token_expiry');
+        
+        if (!token || !expiryTime) return false;
+        
+        const now = new Date().getTime();
+        return now < parseInt(expiryTime);
+      }
+      
+      function clearExpiredToken() {
+        localStorage.removeItem('jwt_token');
+        localStorage.removeItem('jwt_token_expiry');
+      }
+      
+      if (isTokenValid()) {
         statusEl.innerHTML = '<div class="status success">Already authenticated! Redirecting...</div>';
         setTimeout(() => {
           window.location.href = 'rms_api_dashboard.php';
         }, 1000);
         loginBtn.disabled = true;
         loginBtn.textContent = 'Already Logged In';
+      } else {        
+        clearExpiredToken();
       }
 
       loginForm.addEventListener('submit', function(ev){
@@ -85,9 +102,10 @@
           body: JSON.stringify(payload)
         }).then(async (resp) => {
           const body = await resp.text().catch(()=>null);
-          if (resp.status === 200 && body) {
-            // JWT token is returned as plain text
-            localStorage.setItem('jwt_token', body);
+          if (resp.status === 200 && body) {            
+            localStorage.setItem('jwt_token', body);            
+            const expiryTime = new Date().getTime() + TOKEN_VALIDITY_MS;
+            localStorage.setItem('jwt_token_expiry', expiryTime.toString());
             statusEl.innerHTML = '<div class="status success">Authentication successful! Redirecting...</div>';
             setTimeout(() => {
               window.location.href = 'rms_api_dashboard.php';

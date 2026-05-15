@@ -6,14 +6,18 @@
   <meta charset="utf-8">
   <title>Reports Dashboard - Medisoft HIS</title>
   <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
-  <script src="../bootstrap/js/jquery.min.js"></script>
+  <script src="../jquery.js"></script>
   <script src="../bootstrap/js/bootstrap.min.js"></script>
   <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
   <link href="../dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
   <link href="../dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
   <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
   <link rel="stylesheet" href="../css/home.css">
-  <?php //include(__DIR__ . '/navbar.php'); 
+  <?php 
+  session_start();
+  //include(__DIR__ . '/navbar.php'); 
+  error_reporting(0|1);
+  // include('daily_product_fetch_save.php');
   ?>
   <?php include(__DIR__ . '/../lib/library.php'); ?>
 
@@ -99,7 +103,7 @@
 
     .content-iframe {
       width: 100%;
-      height: 600px;
+      height: 1600px;
       border: none;
       border-radius: 12px;
     }
@@ -130,9 +134,17 @@
           <div class="sidebar-nav">
             <h5 class="mb-3" style="color: #2d3748;">Report Categories</h5>
             <nav class="nav flex-column">
-              <a class="nav-link-side active" href="#" data-target="purchase_order">
+              <a class="nav-link-side active" href="#" data-target="orders">
+                <i class="fas fa-list nav-icon"></i>
+                ORDERS
+              </a>
+              <a class="nav-link-side" href="#" data-target="purchase_order">
                 <i class="fas fa-shopping-cart nav-icon"></i>
                 PURCHASE ORDER
+              </a>
+              <!-- <a class="nav-link-side" href="#" data-target="deliveries">
+                <i class="fas fa-box nav-icon"></i>
+                DELIVERIES
               </a>
               <a class="nav-link-side" href="#" data-target="price_lookup">
                  <i class="fas fa-tags nav-icon"></i>
@@ -146,6 +158,10 @@
                  <i class="fas fa-chart-line nav-icon"></i>
                 PRODUCT MASTER
               </a>
+              <a class="nav-link-side" href="#" data-target="product_master_review">
+                 <i class="fas fa-chart-line nav-icon"></i>
+                PRODUCT MASTER REVIEW
+              </a> -->
               <a class="nav-link-side" href="#" data-target="delivery_confirmation">
                  <i class="fas fa-truck nav-icon"></i>
                 DELIVERY CONFIRMATION
@@ -171,9 +187,12 @@
 
       const reportUrls = {
         'purchase_order': 'rms_submit_order.php',
+        'orders': 'rms_orders.php',
+        'deliveries': 'rms_deliveries.php',
         'price_lookup': 'rms_prices_lookup.php',
         'load_prices': 'rms_load_prices.php',
         'product_master': 'rms_product_master.php',
+        'product_master_review': 'product_master_review.php',
         'delivery_confirmation': 'rms_delivery_confirmation.php'
       };
 
@@ -181,13 +200,10 @@
         link.addEventListener('click', function(e) {
           e.preventDefault();
 
-          // Remove active class from all links
           navLinks.forEach(l => l.classList.remove('active'));
 
-          // Add active class to clicked link
           this.classList.add('active');
 
-          // Update iframe source
           const target = this.getAttribute('data-target');
           if (reportUrls[target]) {
             contentFrame.src = reportUrls[target];

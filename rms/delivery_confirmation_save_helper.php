@@ -53,7 +53,7 @@ function saveDeliveryConfirmationLocal($link, array $input) {
     $contactPhone = trim($signoff['contactPhone'] ?? '');
     $signedAt = trim($signoff['signedAt'] ?? '');
 
-    if ($receivedByName === '' || $receivedByRole === '' || $nationalIdOrStaffId === '' || $contactPhone === '' || $signedAt === '') {
+    if ($receivedByName === '' || $receivedByRole === '' || $contactPhone === '' || $signedAt === '') {
         return ['success' => false, 'error' => 'Required signoff fields are invalid or missing'];
     }
 

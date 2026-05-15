@@ -37,7 +37,6 @@ if ($response === false) {
     exit;
 }
 
-// Get the HTTP status from the response headers
 $statusCode = 200;
 if (!empty($http_response_header)) {
     foreach ($http_response_header as $header) {

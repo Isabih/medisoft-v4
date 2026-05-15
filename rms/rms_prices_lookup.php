@@ -53,11 +53,11 @@
           </tr>
           <tr class="codeRow">
             <td style="position:relative;">
-              <input type="text" name="itemName[]" class="itemName small form-control" placeholder="Type item name..." autocomplete="off" required />
-              <ul class="autocomplete-list" style="position:absolute; top:100%; left:0; width:100%; max-height:200px; overflow-y:auto; background:white; border:1px solid #069; list-style:none; padding:0; margin:0; display:none; z-index:1000;"></ul>
+              <input type="text" name="itemName[]" class="itemName small form-control" placeholder="Type item name..." autocomplete="off" style="width: 600px !important" required />
+              <ul class="autocomplete-list" style="position:absolute; top:100%; left:0; width:600px !important; max-height:200px; overflow-y:auto; background:white; border:1px solid #069; list-style:none; padding:0; margin:0; display:none; z-index:1000;"></ul>
             </td>
-            <td><input type="text" name="npcCode[]" class="npc small form-control" disabled /></td>
-            <td><button type="button" class="btn btn-danger removeBtn">X</button></td>
+            <td><input type="text" name="npcCode[]" class="npc form-control" disabled /></td>
+            <td><button type="button" class="btn btn-danger removeBtn">Remove</button></td>
           </tr>
         </table>
         <hr>
@@ -98,11 +98,11 @@
         const tr = document.createElement('tr');
         tr.className = 'codeRow';
         tr.innerHTML = `<td style="position:relative;">
-                          <input type="text" name="itemName[]" class="itemName small form-control" placeholder="Type item name..." autocomplete="off" required />
-                          <ul class="autocomplete-list" style="position:absolute; top:100%; left:0; width:100%; max-height:200px; overflow-y:auto; background:white; border:1px solid #069; list-style:none; padding:0; margin:0; display:none; z-index:1000;"></ul>
+                          <input type="text" name="itemName[]" class="itemName small form-control" placeholder="Type item name..." autocomplete="off"  style="width: 600px !important" required />
+                          <ul class="autocomplete-list" style="position:absolute; top:100%; left:0; width:600px !important; max-height:200px; overflow-y:auto; background:white; border:1px solid #069; list-style:none; padding:0; margin:0; display:none; z-index:1000;"></ul>
                         </td>`+
-                       '<td><input type="text" name="npcCode[]" class="npc small form-control" disabled /></td>'+ 
-                       '<td><button type="button" class="btn btn-danger removeBtn">X</button></td>';
+                       '<td><input type="text" name="npcCode[]" class="npc form-control" disabled /></td>'+ 
+                       '<td><button type="button" class="btn btn-danger removeBtn">Remove</button></td>';
         codesTable.appendChild(tr);
         setupAutocomplete(tr.querySelector('.itemName'));
       });

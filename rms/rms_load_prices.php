@@ -30,10 +30,24 @@
 
     function checkAuth() {
       const token = localStorage.getItem('jwt_token');
+      const expiryTime = localStorage.getItem('jwt_token_expiry');
+      
       if (!token) {
         window.location.href = 'rms_api_login.php';
         return null;
       }
+            
+      if (expiryTime) {
+        const now = new Date().getTime();
+        if (now > parseInt(expiryTime)) {          
+          localStorage.removeItem('jwt_token');
+          localStorage.removeItem('jwt_token_expiry');
+          alert('Your session has expired. Please log in again.');
+          window.location.href = 'rms_api_login.php';
+          return null;
+        }
+      }
+      
       return token;
     }
 

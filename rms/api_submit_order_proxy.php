@@ -38,16 +38,21 @@ if (!$token) {
 
 $input = json_decode(file_get_contents('php://input'), true);
 
-if (!isset($input['orderNumber']) || !isset($input['facilityId']) || !isset($input['program']) || !isset($input['orderDetails'])) {
+if (!isset($input['orderNumber']) || !isset($input['facilityId']) || !isset($input['orderDetails'])) {
     http_response_code(400);
     echo json_encode(['error' => 'orderNumber, facilityId, program, and orderDetails are required']);
     exit;
 }
 
-// Ensure user field is included (get from session or input)
+if (isset($input['status']) && $input['status'] === 'pending approval') {
+    http_response_code(305);
+    echo json_encode(['error' => 'Pendindg approval order - not sent to API']);
+    exit;
+}
+
 if (!isset($input['user'])) {
     session_start();
-    $input['user'] = isset($_SESSION['username']) ? $_SESSION['username'] : 'system_user';
+    $input['user'] = isset($_SESSION['name']) ? $_SESSION['name'] : 'system_user';
 }
 
 $baseUrl = 'http://197.243.23.190:8089';
@@ -66,8 +71,7 @@ $options = [
         'timeout' => 180000
     ]
 ];
-// echo "Sending request to API server..." . json_encode($input);
-echo $token;
+
 $context = stream_context_create($options);
 $response = @file_get_contents($url, false, $context);
 
@@ -89,6 +93,11 @@ if (!empty($http_response_header)) {
     }
 }
 
+error_log("API Request to " . $url);
+error_log("Token: " . substr($token, 0, 20) . "...");
+error_log("Payload: " . json_encode($input));
+error_log("Response Status: " . $statusCode);
+error_log("Response Body: " . $response);
+
 http_response_code($statusCode);
 echo $response;
-?>

@@ -36,35 +36,7 @@
         <p>You can now access the integrated systems using the above tabs.</p>
         <!-- <a href="rms_submit_order.php" class="button">Go to Form</a> -->
       </div>
-      <!-- <div class="card">
-        <h3>Submit Order</h3>
-        <p>Submit a new order to the system. The order is saved and uploaded to SFTP.</p>
-        <a href="rms_submit_order.php" class="button">Go to Form</a>
-      </div>
-
-      <div class="card">
-        <h3>Prices Lookup</h3>
-        <p>Retrieve prices for a list of products for a specific facility and program.</p>
-        <a href="rms_prices_lookup.php" class="button">Go to Form</a>
-      </div>
-
-      <div class="card">
-        <h3>Load Prices</h3>
-        <p>Retrieve all current prices from the database.</p>
-        <a href="rms_load_prices.php" class="button">Go to Form</a>
-      </div>
-
-      <div class="card">
-        <h3>Product Master</h3>
-        <p>Retrieve all products from the master list, grouped by program.</p>
-        <a href="rms_product_master.php" class="button">Go to Form</a>
-      </div>
-
-      <div class="card">
-        <h3>Delivery Confirmation</h3>
-        <p>Confirm the delivery of an order with acceptance and rejection details.</p>
-        <a href="rms_delivery_confirmation.php" class="button">Go to Form</a>
-      </div> -->
+      
     </div>
   </div>
 
@@ -73,17 +45,38 @@
       const logoutBtn = document.getElementById('logoutBtn');
       const authStatus = document.getElementById('authStatus');
 
-      const token = localStorage.getItem('jwt_token');
-      if (!token) {
-        window.location.href = 'rms_api_login.php';
-        return;
+      function checkAuth() {
+        const token = localStorage.getItem('jwt_token');
+        const expiryTime = localStorage.getItem('jwt_token_expiry');
+        
+        if (!token) {
+          window.location.href = 'rms_api_login.php';
+          return null;
+        }
+               
+        if (expiryTime) {
+          const now = new Date().getTime();
+          if (now > parseInt(expiryTime)) {            
+            localStorage.removeItem('jwt_token');
+            localStorage.removeItem('jwt_token_expiry');
+            alert('Your session has expired. Please log in again.');
+            window.location.href = 'rms_api_login.php';
+            return null;
+          }
+        }
+        
+        return token;
       }
+
+      const token = checkAuth();
+      if (!token) return;
 
       // authStatus.innerHTML = '<div class="success">Authenticated. JWT token is stored in localStorage.</div>';
       authStatus.innerHTML = '<div class="success">Authenticated. JWT token is stored.</div>';
 
       logoutBtn.addEventListener('click', () => {
         localStorage.removeItem('jwt_token');
+        localStorage.removeItem('jwt_token_expiry');
         window.location.href = 'rms_api_login.php';
       });
     })();

@@ -4,9 +4,68 @@ include(__DIR__ . '/../link.php');
 session_start();
 $user_id = $_SESSION['user_id'];
 
-if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    // Load draft orders for the user
-    $query = "SELECT po.id, po.order_number, po.facility_id, po.program, po.order_date, po.status, po.total_amount,
+if ($_SERVER['REQUEST_METHOD'] === 'GET') {    
+    $orderId = isset($_GET['orderId']) ? intval($_GET['orderId']) : null;
+    
+    if ($orderId) {        
+        $query = "SELECT po.id, po.order_number, po.facility_id, po.program, po.order_date, po.status, po.total_amount, po.delivery_date,
+                         poi.npc_code, poi.item_name, poi.quantity, poi.price
+                  FROM purchase_orders po
+                  LEFT JOIN purchase_order_items poi ON po.id = poi.order_id
+                  WHERE po.id = ?
+                  ORDER BY po.id DESC, poi.id ASC";
+        
+        $stmt = mysqli_prepare($link, $query);
+        if (!$stmt) {
+            http_response_code(500);
+            echo json_encode(['error' => 'Failed to prepare query: ' . mysqli_error($link)]);
+            exit;
+        }
+        
+        mysqli_stmt_bind_param($stmt, 'i', $orderId);
+        if (!mysqli_stmt_execute($stmt)) {
+            http_response_code(500);
+            echo json_encode(['error' => 'Failed to execute query: ' . mysqli_stmt_error($stmt)]);
+            exit;
+        }
+        
+        $result = mysqli_stmt_get_result($stmt);
+        $order = null;
+        while ($row = mysqli_fetch_assoc($result)) {
+            if (!$order) {
+                $order = [
+                    'id' => $row['id'],
+                    'orderNumber' => $row['order_number'],
+                    'facilityId' => $row['facility_id'],
+                    'program' => $row['program'],
+                    'date' => $row['order_date'],
+                    'status' => $row['status'],
+                    'totalAmount' => $row['total_amount'],
+                    'deliveryDate' => $row['delivery_date'],
+                    'orderDetails' => []
+                ];
+            }
+            if ($row['npc_code']) {
+                $order['orderDetails'][] = [
+                    'npcCode' => $row['npc_code'],
+                    'itemName' => $row['item_name'],
+                    'quantity' => $row['quantity'],
+                    'price' => $row['price']
+                ];
+            }
+        }
+        mysqli_stmt_close($stmt);
+        
+        if ($order) {
+            echo json_encode(['order' => $order]);
+        } else {
+            http_response_code(404);
+            echo json_encode(['error' => 'Order not found']);
+        }
+        exit;
+    }
+        
+    $query = "SELECT po.id, po.order_number, po.facility_id, po.program, po.order_date, po.status, po.total_amount, po.delivery_date,
                      poi.npc_code, poi.item_name, poi.quantity, poi.price
               FROM purchase_orders po
               LEFT JOIN purchase_order_items poi ON po.id = poi.order_id
@@ -30,21 +89,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $result = mysqli_stmt_get_result($stmt);
     $drafts = [];
     while ($row = mysqli_fetch_assoc($result)) {
-        $orderId = $row['id'];
-        if (!isset($drafts[$orderId])) {
-            $drafts[$orderId] = [
-                'id' => $orderId,
+        $draftId = $row['id'];
+        if (!isset($drafts[$draftId])) {
+            $drafts[$draftId] = [
+                'id' => $draftId,
                 'orderNumber' => $row['order_number'],
                 'facilityId' => $row['facility_id'],
                 'program' => $row['program'],
                 'date' => $row['order_date'],
                 'status' => $row['status'],
                 'totalAmount' => $row['total_amount'],
+                'deliveryDate' => $row['delivery_date'],
                 'orderDetails' => []
             ];
         }
         if ($row['npc_code']) {
-            $drafts[$orderId]['orderDetails'][] = [
+            $drafts[$draftId]['orderDetails'][] = [
                 'npcCode' => $row['npc_code'],
                 'itemName' => $row['item_name'],
                 'quantity' => $row['quantity'],
@@ -62,40 +122,6 @@ $input = json_decode(file_get_contents('php://input'), true);
 if (!$input) {
     http_response_code(400);
     echo json_encode(['error' => 'Invalid JSON payload']);
-    exit;
-}
-
-if (isset($input['action']) && $input['action'] === 'delete') {
-    $orderNumber = isset($input['orderNumber']) ? trim($input['orderNumber']) : '';
-    if (!$orderNumber) {
-        http_response_code(400);
-        echo json_encode(['error' => 'orderNumber required for delete']);
-        exit;
-    }
-
-    $deleteItems = "DELETE FROM purchase_order_items WHERE order_id IN (SELECT id FROM purchase_orders WHERE order_number = ? AND created_by = ? AND status = 'draft')";
-    $stmt = mysqli_prepare($link, $deleteItems);
-    if (!$stmt) {
-        http_response_code(500);
-        echo json_encode(['error' => 'Failed to prepare delete items: ' . mysqli_error($link)]);
-        exit;
-    }
-    mysqli_stmt_bind_param($stmt, 'ss', $orderNumber, $user_id);
-    mysqli_stmt_execute($stmt);
-    mysqli_stmt_close($stmt);
-
-    $deleteOrder = "DELETE FROM purchase_orders WHERE order_number = ? AND created_by = ? AND status = 'draft'";
-    $stmt = mysqli_prepare($link, $deleteOrder);
-    if (!$stmt) {
-        http_response_code(500);
-        echo json_encode(['error' => 'Failed to prepare delete order: ' . mysqli_error($link)]);
-        exit;
-    }
-    mysqli_stmt_bind_param($stmt, 'ss', $orderNumber, $user_id);
-    mysqli_stmt_execute($stmt);
-    mysqli_stmt_close($stmt);
-
-    echo json_encode(['success' => true, 'message' => 'Draft deleted']);
     exit;
 }
 
@@ -132,6 +158,7 @@ $orderNumber = isset($input['orderNumber']) ? trim($input['orderNumber']) : '';
 $facilityId = isset($input['facilityId']) ? trim($input['facilityId']) : '';
 $program = isset($input['program']) ? trim($input['program']) : '';
 $orderDate = isset($input['date']) ? trim($input['date']) : date('Y-m-d');
+$deliveryDate = isset($input['deliveryDate']) ? trim($input['deliveryDate']) : $orderDate;
 $status = isset($input['status']) ? trim($input['status']) : 'pending';
 $user = isset($input['user']) ? trim($input['user']) : (isset($input['createdBy']) ? trim($input['createdBy']) : 'unknown');
 $orderDetails = isset($input['orderDetails']) && is_array($input['orderDetails']) ? $input['orderDetails'] : [];
@@ -143,7 +170,6 @@ if ($orderNumber === '' || $facilityId === '' || $program === '' || empty($order
     exit;
 }
 
-// Create tables if they do not exist.
 $createOrdersTable = "CREATE TABLE IF NOT EXISTS purchase_orders (
     id INT AUTO_INCREMENT PRIMARY KEY,
     order_number VARCHAR(100) NOT NULL,
@@ -185,17 +211,15 @@ if (!mysqli_query($link, $createItemsTable)) {
 mysqli_begin_transaction($link);
 
 try {
-        // Check if order already exists for this user
-        $checkQuery = "SELECT id FROM purchase_orders WHERE order_number = ? AND created_by = ?";
+        $checkQuery = "SELECT id FROM purchase_orders WHERE order_number = ?";
         $checkStmt = mysqli_prepare($link, $checkQuery);
-        mysqli_stmt_bind_param($checkStmt, 'ss', $orderNumber, $user_id);
+        mysqli_stmt_bind_param($checkStmt, 's', $orderNumber);
         mysqli_stmt_execute($checkStmt);
         $checkResult = mysqli_stmt_get_result($checkStmt);
         $existingOrder = mysqli_fetch_assoc($checkResult);
         mysqli_stmt_close($checkStmt);
 
-        if ($existingOrder) {
-            // Update existing order and status
+        if ($existingOrder) {            
             $orderId = $existingOrder['id'];
             $updateOrderSql = "UPDATE purchase_orders SET facility_id = ?, program = ?, order_date = ?, status = ?, total_amount = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?";
             $stmt = mysqli_prepare($link, $updateOrderSql);
@@ -204,18 +228,16 @@ try {
                 throw new Exception('Failed to update order: ' . mysqli_stmt_error($stmt));
             }
             mysqli_stmt_close($stmt);
-
-            // Delete existing items
+            
             $deleteItemsSql = "DELETE FROM purchase_order_items WHERE order_id = ?";
             $stmt = mysqli_prepare($link, $deleteItemsSql);
             mysqli_stmt_bind_param($stmt, 'i', $orderId);
             mysqli_stmt_execute($stmt);
             mysqli_stmt_close($stmt);
-        } else {
-            // Insert new order
-            $insertOrderSql = "INSERT INTO purchase_orders (order_number, facility_id, program, order_date, status, created_by, total_amount) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        } else {            
+            $insertOrderSql = "INSERT INTO purchase_orders (order_number, facility_id, program, order_date, status, created_by, total_amount, delivery_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
             $stmt = mysqli_prepare($link, $insertOrderSql);
-            mysqli_stmt_bind_param($stmt, 'ssssssd', $orderNumber, $facilityId, $program, $orderDate, $status, $user_id, $totalAmount);
+            mysqli_stmt_bind_param($stmt, 'ssssssds', $orderNumber, $facilityId, $program, $orderDate, $status, $user_id, $totalAmount, $deliveryDate);
             if (!mysqli_stmt_execute($stmt)) {
                 throw new Exception('Failed to insert order: ' . mysqli_stmt_error($stmt));
             }
@@ -229,8 +251,8 @@ try {
     }
 
     foreach ($orderDetails as $item) {
-        $total = $item['quantity'] * $item['price'];
-        mysqli_stmt_bind_param($itemStmt, 'issidd', $orderId, $item['npcCode'], $item['itemName'], $item['quantity'], $item['price'], $total);
+        $total = $item['requestQuantity'] * $item['unitPrice'];
+        mysqli_stmt_bind_param($itemStmt, 'issidd', $orderId, $item['itemName'], $item['itemDescription'], $item['requestQuantity'], $item['unitPrice'], $total);
         if (!mysqli_stmt_execute($itemStmt)) {
             throw new Exception('Failed to insert order item: ' . mysqli_stmt_error($itemStmt));
         }
