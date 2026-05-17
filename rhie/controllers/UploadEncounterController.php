@@ -539,11 +539,12 @@ class UploadEncounterController
           ],
           [
             "url" => "http://example.org/fhir/StructureDefinition/ambulance-call-time",
-            "valueDateTime" => "2025-11-19T13:40:00+02:00"
+            // $referral['ambulance_call_time'] should be in ISO 8601 format, e.g. "2025-11-19T13:00:00+02:00"
+            "valueDateTime" => $referral['ambulance_call_time'] ?? "2025-11-19T13:00:00+02:00"
           ],
           [
             "url" => "http://example.org/fhir/StructureDefinition/departure-time",
-            "valueDateTime" => "2025-11-19T14:00:00+02:00"
+            "valueDateTime" => $referral['departure_time'] ?? "2025-11-19T13:35:35+02:00"
           ],
           [
             "url" => "http://example.org/fhir/StructureDefinition/receiving-clinician-contact",
@@ -576,7 +577,7 @@ class UploadEncounterController
           ],
           [
             "url" => "http://example.org/fhir/StructureDefinition/vital-signs",
-            "valueString" => "T: 36.5, SpO2: 98%, RR: 16, Pulse: 72, BP: 120/80"
+            "valueString" => $referral['formatted_vitals'] ?? 'No vital signs recorded'
           ],
           [
             "url" => "http://example.org/fhir/StructureDefinition/lab-results",
@@ -803,7 +804,7 @@ class UploadEncounterController
         // $resp = $this->send('MedicationRequest', 'observ', $this->buildMedicationRequestObservation($o, $visitId));
       } else if ($o['display'] === 'Referral') {
         echo "  - Observations display: " . $o['display'] . "  Description referral: " . $o['full_description'] . "\n";
-        $resp = $this->send('Encounter', 'observ', $this->buildReferralEncounter($o, $visitId));
+        // $resp = $this->send('Encounter', 'observ', $this->buildReferralEncounter($o, $visitId));
       } else {
         // echo "  - Observations display: " . $o['display'] . "  Description else: " . $o['full_description'] . "\n";
         // $resp = $this->send('Observation','vital-signs', $this->buildObservation($o, $visitId));

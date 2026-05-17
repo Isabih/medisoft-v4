@@ -391,7 +391,7 @@ class EncounterModel
 		$stmt->execute();
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
-	
+
 	public function getNCDsPlaintEncounterData($date, $client_id)
 	{
 		$sql = "SELECT 
@@ -491,7 +491,16 @@ class EncounterModel
 						'Referral' AS display,
 						'Referral' AS div_display,
 						r.referral_reason AS full_description,
+						r.referral_type AS referral_type,
 						r.referral_date AS order_time,
+						r.ambulance_call_time AS ambulance_time,
+						r.departure_time AS departure_time,
+						r.receiving_clinician_name AS receiving_clinician,
+						r.receiving_clinician_contact AS receiving_clinician_contact,
+						r.receiving_clinician_title AS receiving_clinician_title,
+						GROUP_CONCAT(vs.vital_id ORDER BY vs.vital_id SEPARATOR ',') AS vital_ids,
+						GROUP_CONCAT(vs.value ORDER BY vs.vital_id SEPARATOR ',') AS vital_values,
+						p.insurance_id AS insurance,
 						u.fullname AS practitioner_name,
 						'Refer-000' AS code,
 						ad.hc AS facility_name,
@@ -501,13 +510,78 @@ class EncounterModel
 				INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND DATE(ep.date) = DATE(em.date) AND em.type = 'VISIT_ENCOUNTER' 
 				INNER JOIN referral r ON r.id = ep.source_id AND r.client_id = em.client_id AND DATE(r.referral_date) = em.date AND r.deleted = 0
 				INNER JOIN patients p ON p.patient_id = em.client_id
+				LEFT JOIN vital_sign vs ON vs.patient_id = em.client_id AND DATE(vs.date) = DATE(em.date) AND vs.vital_id IN (2,3,5,11,12,20,27,29,30)
 				LEFT JOIN users u ON r.caregiver_id = u.id
-				LEFT JOIN address ad ON ad.fosaid = 437
-				WHERE ep.type = 'referral' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id;
+				LEFT JOIN address ad ON ad.address_id = 1
+				WHERE ep.type = 'referral' AND ep.rhie_status = 2 AND em.date = :date AND em.client_id = :client_id;
 				";
 
 		$stmt = $this->conn->prepare($sql);
+
+		$stmt->bindParam(':date', $date);
+		$stmt->bindParam(':client_id', $client_id);
+
 		$stmt->execute();
-		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+		$results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+		foreach ($results as &$row) {
+
+			$vitalIds = !empty($row['vital_ids'])
+				? explode(',', $row['vital_ids'])
+				: [];
+
+			$vitalValues = !empty($row['vital_values'])
+				? explode(',', $row['vital_values'])
+				: [];
+
+			$vitalMap = [
+				2  => ['label' => 'height', 'unit' => 'cm'],
+				3  => ['label' => 'weight', 'unit' => 'kg'],
+				5  => ['label' => 'RR', 'unit' => ''],
+				11 => ['label' => 'BP', 'unit' => ''],
+				12 => ['label' => 'BP', 'unit' => ''],
+				20 => ['label' => 'SpO2', 'unit' => '%'],
+				27 => ['label' => 'MUAC', 'unit' => 'cm'],
+				29 => ['label' => 'T', 'unit' => ''],
+				30 => ['label' => 'Pulse', 'unit' => '']
+			];
+
+			$formattedVitals = [];
+
+			for ($i = 0; $i < count($vitalIds); $i++) {
+
+				$id = (int)$vitalIds[$i];
+				$value = $vitalValues[$i] ?? '';
+
+				// Blood Pressure
+				if ($id == 11 && isset($vitalValues[$i + 1])) {
+
+					$systolic = $value;
+					$diastolic = $vitalValues[$i + 1];
+
+					$formattedVitals[] = "BP: {$systolic}/{$diastolic}";
+
+					continue;
+				}
+
+				// Skip diastolic because already combined
+				if ($id == 12) {
+					continue;
+				}
+
+				if (isset($vitalMap[$id])) {
+
+					$label = $vitalMap[$id]['label'];
+					$unit  = $vitalMap[$id]['unit'];
+
+					$formattedVitals[] = "{$label}: {$value}{$unit}";
+				}
+			}
+
+			$row['formatted_vitals'] = implode(', ', $formattedVitals);
+		}
+
+		return $results;
 	}
 }
