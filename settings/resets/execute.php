@@ -31,7 +31,22 @@ $allowed_tables = [
   'recyclebin',
   'upid_patients',
   'appointement',
-  'users'
+  'users',
+  'anc_consultation',
+  'anc_current_pregnancy',
+  'anc_followup',
+  'anc_general_info',
+  'anc_lab_panel',
+  'anc_prevention_education',
+  'anc_previous_pregnancy',
+  'anc_ultrasound',
+  'anc_vitals',
+  'anc_obstetrical_history',
+  'anc_vaccinations',
+  'anc_patient_details',
+  'encounter_main',
+  'encounter_patients',
+  'vital_sign'
 ];
 
 if (!in_array($table, $allowed_tables)) {
@@ -50,7 +65,7 @@ try {
 
   $conn->exec($sql);
   // redirect to admin panel with success message
-  header("Location: admin-panel.php?success=1&table=" . urlencode($table));
+  header("Location: ../tables.php?success=1&table=" . urlencode($table));
 } catch (PDOException $e) {
   echo "<h3 style='color:red;'>Error: " . $e->getMessage() . "</h3>";
 }

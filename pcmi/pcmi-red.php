@@ -1,134 +1,90 @@
 <!DOCTYPE html>
 <html lang="en">
 <?php
-// error reporting script
-
 // ini_set('display_errors', 1);
 // ini_set('display_startup_errors', 1);
 error_reporting(1 | 0);
-
 session_start();
 
 if (!$_SESSION['valid_user']) {
-  header("Location: ../login.php");
-  exit;
+    header("Location: ../login.php");
+    exit;
 }
 ////////////////////////
 $idletime = 900;
 if (isset($_SESSION['timeout'])) {
-  $session_life = time() - $_SESSION['timeout'];
-  if ($session_life > $idletime) {
-    header("Location: ../logout.php");
-  }
+    $session_life = time() - $_SESSION['timeout'];
+    if ($session_life > $idletime) {
+        header("Location: ../logout.php");
+    }
 }
 $_SESSION['timeout'] = time();
 /////////////////////
 $service = $_GET['service'];
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
-$code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 1;
+$code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 include __DIR__ . '/../link.php';
 include __DIR__ . '/../link_base_url.php';
 include_once(__DIR__ . '/../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
+if ($client['age_group'] == 'Adult') {
+    $service = $client['service_id'];
+    header("Location: ../opd/opd-adult.php?service=$service&client_id=$code&date=$date");
+    exit;
+} elseif ($client['age_group'] == 'Yellow') {
+    $service = $client['service_id'];
+    header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
+    exit;
+} elseif ($client['age_group'] === 'White') {
+    redirectIfNotSame("../pcmi/pcmi.php?service=7&client_id=$code&date=$date&groupe=$groupe", $currentFile);
+}
+// elseif ($client['age_group'] == 'Red') {
+//     $service = $client['service_id'];
+//     header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
+//     exit;
+// }
+
 
 $service_name = htmlspecialchars($client['service']);
 $service = $client['service_id'];
 include __DIR__ . '/php/fun-pcmi.php';
-
-// Guard: prevent infinite self-redirects
-$currentFile = basename($_SERVER['PHP_SELF']);
-
-function redirectIfNotSame($target, $currentFile)
-{
-  $targetFile = basename(parse_url($target, PHP_URL_PATH));
-  if ($currentFile !== $targetFile) {
-    header("Location: $target");
-    exit;
-  }
-}
-echo $groupe = $client['age_group'];
-echo $service;
-
-if ($service == 7) {
-  if ($client['age_group'] === 'White') {
-    redirectIfNotSame("../pcmi/pcmi.php?service=7&client_id=$code&date=$date&groupe=$groupe", $currentFile);
-  } elseif ($client['age_group'] === 'Yellow') {
-    redirectIfNotSame("../pcmi/pcmi-yellow.php?service=7&client_id=$code&date=$date", $currentFile);
-  } elseif ($client['age_group'] === 'Red') {
-    redirectIfNotSame("../pcmi/pcmi-red.php?service=7&client_id=$code&date=$date", $currentFile);
-  }
-} else {
-
-  if (!empty($code)) {
-    switch ($service) {
-      case 1:
-      case 3:
-      case 9:
-      case 11:
-      case 13:
-      case 15:
-        redirectIfNotSame("../opd/opd-adult.php?service=$service&client_id=$code&date=$date", $currentFile);
-        break;
-      case 10:
-        redirectIfNotSame("../ncds/ncds.php?service=10&client_id=$code&date=$date", $currentFile);
-        break;
-      default:
-        redirectIfNotSame("../consultation/consultation.php?service=$service&client_id=$code&date=$date", $currentFile);
-    }
-  } else {
-    switch ($service) {
-      case 1:
-      case 3:
-      case 9:
-      case 11:
-      case 13:
-      case 15:
-        redirectIfNotSame("../opd/opd-adult.php?service=$service", $currentFile);
-        break;
-      case 10:
-        redirectIfNotSame("../ncds/ncds.php?service=10", $currentFile);
-        break;
-      default:
-        redirectIfNotSame("../consultation/consultation.php?service=$service", $currentFile);
-    }
-  }
-}
-
+$fullname = getNurseByDiagnostic($client_id);
+$use_id = getNurseByDiagnosticID($client_id);
 ?>
 
 <?php
 function red_input_box($date, $code, $pcmid)
 {
 
-  if (isset($code)) {
-    include(__DIR__ . '/../link.php');
-    echo ' <input type="text" style="width:45px;padding:2px;border-radius:5px;border:0px;" size="1" id="pcm' . $pcmid . '" name="' . $pcmid . '" 
+    if (isset($code)) {
+        include(__DIR__ . '/../link.php');
+        echo ' <input type="text" style="width:45px;padding:2px;border-radius:5px;border:0px;" size="1" id="pcm' . $pcmid . '" name="' . $pcmid . '" 
                     onchange="checkthis(this.type,' . date('Ymd', strtotime($date)) . ' ,this.value,this.name,' . $code . ',false)"';
-    $select = "SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=$pcmid";
-    $retval_select = mysqli_query($link, $select);
-    if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-      while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
-        echo 'value="' . $rowselect['value'] . '"';
-      }
+        $select = "SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=$pcmid";
+        $retval_select = mysqli_query($link, $select);
+        if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
+            while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
+                echo 'value="' . $rowselect['value'] . '"';
+            }
+        }
+        echo '/>';
     }
-    echo '/>';
-  }
 }
 
 function red_check_box($date, $code, $checked, $disabled)
 {
-  if (isset($code)) {
-    include(__DIR__ . '/../link.php');
-    echo '<input type="checkbox" id="pcm' . $checked . '" name="pcmi' . $checked . '" value="' . $checked . '" 
+    if (isset($code)) {
+        include(__DIR__ . '/../link.php');
+        echo '<input type="checkbox" id="pcm' . $checked . '" name="pcmi' . $checked . '" value="' . $checked . '" 
                     onclick="checkthis(this.type,' . date('Ymd', strtotime($date)) . ',this.value,this.name,' . $code . ',false)"';
-    $select = "SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=$checked";
-    $retval_select = mysqli_query($link, $select);
-    if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-      echo 'checked';
+        $select = "SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=$checked";
+        $retval_select = mysqli_query($link, $select);
+        if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
+            echo 'checked';
+        }
+        echo '>';
     }
-    echo '>';
-  }
 }
 ?>
 
@@ -171,16 +127,16 @@ function red_check_box($date, $code, $checked, $disabled)
     <div class="container-fluid">
         <div class="card-body" style="background-color: #EFEFEF;">
             <?php
-      require_once __DIR__ . '/sections/navbar.php';
-      ?>
+            require_once __DIR__ . '/sections/navbar.php';
+            ?>
             <div class="row">
                 <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                     <div class="row h5 bg-light m-2 border border-light p-2 rounded">
                         <!-- <div class="bg-white m-2 d-flex"> -->
                         <?php
-            require_once __DIR__ . '/sections/patient.php';
-            $date_opd = $date;
-            ?>
+                        require_once __DIR__ . '/sections/patient.php';
+                        $date_opd = $date;
+                        ?>
                     </div>
                     <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                         <div class="row my-1 h6 bg-light border border-light p-2 rounded">
@@ -276,8 +232,8 @@ function red_check_box($date, $code, $checked, $disabled)
                     </div>
                     <div class="row m-2 d-flex justify-content-between align-items-center rounded">
                         <?php if (!empty($client)) {
-              include __DIR__ . '/./plaintes.php';
-            } else echo ""; ?>
+                            include __DIR__ . '/./plaintes.php';
+                        } else echo ""; ?>
                         <div class="col-md-5 p-2 rounded text-center">
                             <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
                         </div>
@@ -287,24 +243,24 @@ function red_check_box($date, $code, $checked, $disabled)
                     aria-hidden="true">
                     <!-- doctor's note -->
                     <?php
-          require_once __DIR__ . '/sections/doctor-notes.php';
-          ?>
+                    require_once __DIR__ . '/sections/doctor-notes.php';
+                    ?>
                 </div>
                 <?php
-        require_once __DIR__ . '/../app/rhie/history_popup.php';
-        ?>
+                require_once __DIR__ . '/../app/rhie/history_popup.php';
+                ?>
                 <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
                     <div class="row">
                         <div class="col-md-2">
                             <?php
-              echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">' . strtoupper($service_name) . '</span>';
-              ?>
+                            echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">' . strtoupper($service_name) . '</span>';
+                            ?>
                         </div>
                         <div class="col-md-9 d-flex justify-content-end flex-wrap">
                             <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History
                                 (RHIE)</button>
-                            <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
-                                class="btn btn-secondary position-relative m-2">
+                            <a href="../app/views/forms/form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>"
+                                target="_blank" class="btn btn-secondary position-relative m-2">
                                 Fiche MUSA
                             </a>
                             <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank"
@@ -405,8 +361,8 @@ function red_check_box($date, $code, $checked, $disabled)
                             <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel"
                                 aria-labelledby="v-pills-home-tab">
                                 <?php
-                require_once __DIR__ . '/../app/views/manage_consult.php';
-                ?>
+                                require_once __DIR__ . '/../app/views/manage_consult.php';
+                                ?>
                             </div>
                             <div class="tab-pane fade" id="GroupName1Div" role="tabpanel"
                                 aria-labelledby="GroupName1Div-tab">
@@ -420,24 +376,24 @@ function red_check_box($date, $code, $checked, $disabled)
                                                 <div class="row mt-3 g-3">
                                                     <div class="col-md-6">
                                                         <?php
-                            $indicatorsCol1 = [
-                              223 => "Incapacité de se nourrir",
-                              224 => "Convulsion",
-                              225 => "Fréquence respiratoire: " . red_input_box($date, $code, 225) . " /Minute",
-                              226 => "Respiration rapide",
-                              228 => "Tirage sous-costal grave",
-                              229 => "Battements des ailes du nez",
-                              230 => "Geignements",
-                              231 => "Fontanelle bombée",
-                              232 => "Écoulement du pus de l'oreille",
-                              233 => "Rougeur ombilicale s'étendant à la peau",
-                              234 => "Pustules cutanées nombreuses ou sévères",
-                              235 => "Léthargique ou inconscient",
-                              236 => "Mouvements inférieurs à la normale"
-                            ];
+                                                        $indicatorsCol1 = [
+                                                            223 => "Incapacité de se nourrir",
+                                                            224 => "Convulsion",
+                                                            225 => "Fréquence respiratoire: " . red_input_box($date, $code, 225) . " /Minute",
+                                                            226 => "Respiration rapide",
+                                                            228 => "Tirage sous-costal grave",
+                                                            229 => "Battements des ailes du nez",
+                                                            230 => "Geignements",
+                                                            231 => "Fontanelle bombée",
+                                                            232 => "Écoulement du pus de l'oreille",
+                                                            233 => "Rougeur ombilicale s'étendant à la peau",
+                                                            234 => "Pustules cutanées nombreuses ou sévères",
+                                                            235 => "Léthargique ou inconscient",
+                                                            236 => "Mouvements inférieurs à la normale"
+                                                        ];
 
-                            foreach ($indicatorsCol1 as $id => $label):
-                            ?>
+                                                        foreach ($indicatorsCol1 as $id => $label):
+                                                        ?>
                                                         <div class="form-check">
                                                             <input class="form-check-input" type="checkbox"
                                                                 id="pcm<?= $id ?>" name="pcm<?= $id ?>"
@@ -452,13 +408,13 @@ function red_check_box($date, $code, $checked, $disabled)
                                                     <div class="col-md-6">
                                                         <div class="mb-2 fw-bold">Classification :</div>
                                                         <?php
-                            $classifications = [
-                              237 => "Possibilité d'infection bactérienne grave ou maladie grave",
-                              238 => "Infection bactérienne locale",
-                              239 => "Infection bactérienne peu probable"
-                            ];
-                            foreach ($classifications as $id => $label):
-                            ?>
+                                                        $classifications = [
+                                                            237 => "Possibilité d'infection bactérienne grave ou maladie grave",
+                                                            238 => "Infection bactérienne locale",
+                                                            239 => "Infection bactérienne peu probable"
+                                                        ];
+                                                        foreach ($classifications as $id => $label):
+                                                        ?>
                                                         <div class="form-check">
                                                             <input class="form-check-input" type="checkbox"
                                                                 id="pcm<?= $id ?>" name="pcm<?= $id ?>"
@@ -544,16 +500,16 @@ function red_check_box($date, $code, $checked, $disabled)
                                                         </div>
 
                                                         <?php
-                            $diarrheeCol1 = [
-                              243 => "Sang dans les selles",
-                              244 => "Léthargique ou inconscient",
-                              245 => "Agité et irritable",
-                              246 => "Les yeux enfoncés",
-                              247 => "Boit avidement, pli cutané s'efface",
-                              248 => "Très lentement",
-                              249 => "Lentement"
-                            ];
-                            foreach ($diarrheeCol1 as $id => $label): ?>
+                                                        $diarrheeCol1 = [
+                                                            243 => "Sang dans les selles",
+                                                            244 => "Léthargique ou inconscient",
+                                                            245 => "Agité et irritable",
+                                                            246 => "Les yeux enfoncés",
+                                                            247 => "Boit avidement, pli cutané s'efface",
+                                                            248 => "Très lentement",
+                                                            249 => "Lentement"
+                                                        ];
+                                                        foreach ($diarrheeCol1 as $id => $label): ?>
                                                         <div class="form-check">
                                                             <input type="checkbox" class="form-check-input"
                                                                 id="pcm<?= $id ?>" name="pcm<?= $id ?>"
@@ -568,14 +524,14 @@ function red_check_box($date, $code, $checked, $disabled)
                                                     <div class="col-md-6">
                                                         <label class="fw-semibold d-block mb-2">Classification</label>
                                                         <?php
-                            $diarrheeCol2 = [
-                              250 => "Déshydratation Sévère",
-                              251 => "Signes Évidents de Déshydratation",
-                              252 => "Pas de Déshydratation",
-                              253 => "Diarrhée Persistante Grave",
-                              254 => "Diarrhée Sanglante"
-                            ];
-                            foreach ($diarrheeCol2 as $id => $label): ?>
+                                                        $diarrheeCol2 = [
+                                                            250 => "Déshydratation Sévère",
+                                                            251 => "Signes Évidents de Déshydratation",
+                                                            252 => "Pas de Déshydratation",
+                                                            253 => "Diarrhée Persistante Grave",
+                                                            254 => "Diarrhée Sanglante"
+                                                        ];
+                                                        foreach ($diarrheeCol2 as $id => $label): ?>
                                                         <div class="form-check">
                                                             <input type="checkbox" class="form-check-input"
                                                                 id="pcm<?= $id ?>" name="pcm<?= $id ?>"
@@ -690,12 +646,12 @@ function red_check_box($date, $code, $checked, $disabled)
 
                                                     <div class="col-md-6">
                                                         <?php $rightIndicators = [
-                              263 => "Menton touche le sein",
-                              264 => "Bouche grandement ouverte",
-                              265 => "Lèvre inférieur éversé",
-                              266 => "L'aréole plus visible au dessus"
-                            ];
-                            foreach ($rightIndicators as $id => $label): ?>
+                                                            263 => "Menton touche le sein",
+                                                            264 => "Bouche grandement ouverte",
+                                                            265 => "Lèvre inférieur éversé",
+                                                            266 => "L'aréole plus visible au dessus"
+                                                        ];
+                                                        foreach ($rightIndicators as $id => $label): ?>
                                                         <div class="form-check">
                                                             <input type="checkbox" class="form-check-input"
                                                                 id="pcm<?= $id ?>" value="<?= $id ?>"
@@ -707,7 +663,7 @@ function red_check_box($date, $code, $checked, $disabled)
 
                                                         <label class="fw-semibold mt-3">Prise de sein:</label><br />
                                                         <?php $prise = [267 => "Bonne", 268 => "Mauvaise", 269 => "Pas du tout"];
-                            foreach ($prise as $id => $label): ?>
+                                                        foreach ($prise as $id => $label): ?>
                                                         <div class="form-check form-check-inline">
                                                             <input type="checkbox" class="form-check-input"
                                                                 id="pcm<?= $id ?>" value="<?= $id ?>"
@@ -719,7 +675,7 @@ function red_check_box($date, $code, $checked, $disabled)
 
                                                         <label class="fw-semibold mt-3">Succion:</label><br />
                                                         <?php $succion = [270 => "Efficace", 271 => "Non-Efficace", 272 => "Pas du tout"];
-                            foreach ($succion as $id => $label): ?>
+                                                        foreach ($succion as $id => $label): ?>
                                                         <div class="form-check form-check-inline">
                                                             <input type="checkbox" class="form-check-input"
                                                                 id="pcm<?= $id ?>" value="<?= $id ?>"
@@ -732,7 +688,7 @@ function red_check_box($date, $code, $checked, $disabled)
 
                                                     <div class="col-12 mt-4">
                                                         <?php $finalClass = [260 => "Possibilité d'infection bactérienne grave ou maladie grave", 261 => "Problème d'alimentation et du poids faible pour l'Âge", 262 => "Pas de probléme d'alimentation et pas de poids faible pour l'Âge"];
-                            foreach ($finalClass as $id => $label): ?>
+                                                        foreach ($finalClass as $id => $label): ?>
                                                         <div class="form-check">
                                                             <input type="checkbox" class="form-check-input"
                                                                 id="pcm<?= $id ?>" value="<?= $id ?>"
@@ -794,7 +750,7 @@ function red_check_box($date, $code, $checked, $disabled)
                                                                         .pcmid);
                                                                     if (el.length) {
                                                                         if (el.attr(
-                                                                            "type") ===
+                                                                                "type") ===
                                                                             "text") {
                                                                             el.val(rec
                                                                                 .value);
@@ -926,16 +882,16 @@ function red_check_box($date, $code, $checked, $disabled)
                                                 <div class="row mt-3 g-4">
                                                     <div class="col-12">
                                                         <?php
-                            $vaccinationIndicators = [
-                              282 => 'BCG',
-                              283 => 'Polio 0',
-                              284 => 'Polio 1',
-                              285 => 'Pentavalent 1',
-                              286 => 'PCV 1',
-                              287 => 'Rotavirus 1',
-                              288 => 'Vaccination pas à jour'
-                            ];
-                            ?>
+                                                        $vaccinationIndicators = [
+                                                            282 => 'BCG',
+                                                            283 => 'Polio 0',
+                                                            284 => 'Polio 1',
+                                                            285 => 'Pentavalent 1',
+                                                            286 => 'PCV 1',
+                                                            287 => 'Rotavirus 1',
+                                                            288 => 'Vaccination pas à jour'
+                                                        ];
+                                                        ?>
 
                                                         <?php foreach ($vaccinationIndicators as $id => $label): ?>
                                                         <div class="form-check mb-2">
@@ -1024,7 +980,7 @@ function red_check_box($date, $code, $checked, $disabled)
                                                 <script>
                                                 // Function to update "Autres problèmes" text input via API.
                                                 function updateAutresProblemes(indicatorId, date, client, service,
-                                                text) {
+                                                    text) {
                                                     $.ajax({
                                                         url: base_url +
                                                             "APIs/pcm-red/updateAutresProblemes.php",
@@ -1089,13 +1045,13 @@ function red_check_box($date, $code, $checked, $disabled)
                                                 <summary class="fw-bold text-primary fs-5">Conseiller la mère</summary>
                                                 <div class="row mt-3 g-3">
                                                     <?php
-                          $conseilMereIndicators = [
-                            290 => "Allaitement",
-                            291 => "Chauffer l'enfant",
-                            296 => "Espacement des naissances",
-                            292 => "Conseil sur l'alimentation, position du sein et du traitement à domicile"
-                          ];
-                          ?>
+                                                    $conseilMereIndicators = [
+                                                        290 => "Allaitement",
+                                                        291 => "Chauffer l'enfant",
+                                                        296 => "Espacement des naissances",
+                                                        292 => "Conseil sur l'alimentation, position du sein et du traitement à domicile"
+                                                    ];
+                                                    ?>
                                                     <?php foreach ($conseilMereIndicators as $id => $label): ?>
                                                     <div class="col-12 form-check">
                                                         <input class="form-check-input" type="checkbox"
@@ -1172,15 +1128,15 @@ function red_check_box($date, $code, $checked, $disabled)
                                                 <div class="row mt-3">
                                                     <div class="col-12">
                                                         <?php
-                            $revenirIndicators = [
-                              293 => "Ne s'alimente pas bien",
-                              294 => "Devient plus malade",
-                              295 => "Développe de la fièvre",
-                              296 => "Respire rapidement",
-                              297 => "Respire difficilement",
-                              298 => "Sang dans les selles"
-                            ];
-                            ?>
+                                                        $revenirIndicators = [
+                                                            293 => "Ne s'alimente pas bien",
+                                                            294 => "Devient plus malade",
+                                                            295 => "Développe de la fièvre",
+                                                            296 => "Respire rapidement",
+                                                            297 => "Respire difficilement",
+                                                            298 => "Sang dans les selles"
+                                                        ];
+                                                        ?>
 
                                                         <?php foreach ($revenirIndicators as $id => $label): ?>
                                                         <div class="form-check mb-2">
@@ -1294,7 +1250,7 @@ function red_check_box($date, $code, $checked, $disabled)
                                                         },
                                                         error: function(jXHR, textStatus, errorThrown) {
                                                             alert("Error updating Réfère à: " +
-                                                            errorThrown);
+                                                                errorThrown);
                                                         }
                                                     });
                                                 }
@@ -1402,16 +1358,16 @@ function red_check_box($date, $code, $checked, $disabled)
                                                     <table class="table table-bordered table-sm">
                                                         <tbody>
                                                             <?php
-                              $indicators = [
-                                302 => 'Amélioré',
-                                303 => 'Détérioré',
-                                304 => 'Stationnaire',
-                                305 => 'Non documenté',
-                                306 => 'Décédé'
-                              ];
-                              foreach ($indicators as $id => $label) {
-                                $isChecked = mysqli_num_rows(mysqli_query($link, "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=$id")) > 0 ? 'checked' : '';
-                                echo '
+                                                            $indicators = [
+                                                                302 => 'Amélioré',
+                                                                303 => 'Détérioré',
+                                                                304 => 'Stationnaire',
+                                                                305 => 'Non documenté',
+                                                                306 => 'Décédé'
+                                                            ];
+                                                            foreach ($indicators as $id => $label) {
+                                                                $isChecked = mysqli_num_rows(mysqli_query($link, "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=$id")) > 0 ? 'checked' : '';
+                                                                echo '
                                             <tr>
                                                 <td>
                                                     <input type="checkbox" id="pcm' . $id . '" name="pcmi' . $id . '" value="' . $id . '" ' . $isChecked . '
@@ -1419,8 +1375,8 @@ function red_check_box($date, $code, $checked, $disabled)
                                                     <label for="pcm' . $id . '"> ' . $label . '</label>
                                                 </td>
                                             </tr>';
-                              }
-                              ?>
+                                                            }
+                                                            ?>
                                                         </tbody>
                                                     </table>
                                                 </div>

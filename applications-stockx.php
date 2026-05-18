@@ -1,7 +1,7 @@
 <?php include(__DIR__ . '/head.php'); ?>
 <title>.::PHARMACY::.</title>
 <?php include(__DIR__ . '/navbar.php'); ?>
-
+<!-- / applications stockx.php -->
 <div class="home-inner">
   <div class="container">
     <div class="row">
@@ -20,12 +20,24 @@
           <!--End Spacing-->
 
           <div class="col-lg-3 col-sm-3">
-            <div class="card bg-default text-center pb-lg-4 pt-lg-4 pb-sm-4 pt-sm-4">
-              <div class="card-body">
-                <div style="width: 60px; height: 53px;"></div>
-                <h6 class="text-dark">&nbsp;</h6>
+            <a href="">
+              <div class="card bg-default text-center pb-lg-4 pt-lg-4 pb-sm-4 pt-sm-4 card-hover">
+                <div class="card-body">
+                  <div style="width: 60px; height: 53px;"></div>
+                  <h6 class="text-dark">&nbsp;</h6>
+                </div>
               </div>
-            </div></a>
+            </a>
+          </div>
+                    <div class="col-lg-3 col-sm-3">
+            <a href="rms/daily_product_fetch_save.php">
+              <div class="card bg-default text-center pb-lg-4 pt-lg-4 pb-sm-4 pt-sm-4 card-hover">
+                <div class="card-body">
+                  <i class="fas fa-shopping-cart h1"></i>
+                  <h6 class="text-dark">RMS</h6>
+                </div>
+              </div>
+            </a>
           </div>
           <div class="col-lg-3 col-sm-3">
             <a href="stockx.php">
@@ -49,14 +61,14 @@
               </div>
             </a>
           </div>
-          <div class="col-lg-3 col-sm-3">
+          <!-- <div class="col-lg-3 col-sm-3">
             <div class="card bg-default text-center pb-lg-4 pt-lg-4 pb-sm-4 pt-sm-4">
               <div class="card-body">
                 <div style="width: 60px; height: 53px;"></div>
                 <h6 class="text-dark">&nbsp;</h6>
               </div>
             </div>
-          </div>
+          </div> -->
 
           <!--Spacing-->
           <div class="col-lg-12 col-sm-12 d-none d-lg-block d-md-block">

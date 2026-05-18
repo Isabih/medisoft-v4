@@ -1,0 +1,152 @@
+<?php
+
+require_once '../models/ReferralModel.php';
+
+class ReferralController
+{
+  private $model;
+
+  public function __construct()
+  {
+    $this->model = new ReferralModel();
+  }
+
+  public function saveReferral()
+  {
+
+    /*
+        |--------------------------------------------------------------------------
+        | GET FORM DATA
+        |--------------------------------------------------------------------------
+        */
+
+    $data = [
+
+      'client_id'                   => trim($_POST['client_id'] ?? ''),
+      'referral_type'               => trim($_POST['referral_type'] ?? ''),
+      'referral_date'               => trim($_POST['referral_date'] ?? ''),
+      'referral_reason'             => trim($_POST['referral_reason'] ?? ''),
+      'referral_status'             => trim($_POST['referral_status'] ?? ''),
+      'ambulance_call_time'         => trim($_POST['ambulance_call_time'] ?? '') ?: null,
+      'departure_time'              => trim($_POST['departure_time'] ?? '') ?: null,
+      'receiving_clinician_contact' => trim($_POST['receiving_clinician_contact'] ?? ''),
+      'receiving_clinician_name'    => trim($_POST['receiving_clinician_name'] ?? ''),
+      'receiving_clinician_title'   => trim($_POST['receiving_clinician_title'] ?? '') ?: null,
+      'insurance_type'              => trim($_POST['insurance_type'] ?? ''),
+      'caregiver_id'                => trim($_POST['caregiver_id'] ?? '') ?: null,
+      'caregiver_contact'           => trim($_POST['caregiver_contact'] ?? ''),
+      'service_type'                => trim($_POST['service_type'] ?? '')
+
+    ];
+
+
+    /*
+        |--------------------------------------------------------------------------
+        | DEBUG
+        |--------------------------------------------------------------------------
+        */
+
+    error_log(print_r($data, true));
+
+
+    /*
+        |--------------------------------------------------------------------------
+        | VALIDATION
+        |--------------------------------------------------------------------------
+        */
+
+    $errors = [];
+
+    if ($data['client_id'] == '') {
+      $errors[] = "Client ID is required";
+    }
+
+    if ($data['referral_type'] == '') {
+      $errors[] = "Referral type is required";
+    }
+
+    if ($data['referral_date'] == '') {
+      $errors[] = "Referral date is required";
+    }
+
+    if ($data['referral_reason'] == '') {
+      $errors[] = "Referral reason is required";
+    }
+
+    if ($data['referral_status'] == '') {
+      $errors[] = "Referral status is required";
+    }
+
+    if ($data['insurance_type'] == '') {
+      $errors[] = "Insurance type is required";
+    }
+
+    if ($data['service_type'] == '') {
+      $errors[] = "Service type is required";
+    }
+
+
+    /*
+        |--------------------------------------------------------------------------
+        | RETURN ERRORS
+        |--------------------------------------------------------------------------
+        */
+
+    if (!empty($errors)) {
+
+      echo json_encode([
+        "status" => "error",
+        "errors" => $errors
+      ]);
+
+      exit;
+    }
+
+
+    /*
+        |--------------------------------------------------------------------------
+        | FORMAT DATETIME
+        |--------------------------------------------------------------------------
+        */
+
+    $data['referral_date'] =
+      date('Y-m-d H:i:s', strtotime($data['referral_date']));
+
+    if ($data['ambulance_call_time']) {
+
+      $data['ambulance_call_time'] =
+        date('Y-m-d H:i:s', strtotime($data['ambulance_call_time']));
+    }
+
+    if ($data['departure_time']) {
+
+      $data['departure_time'] =
+        date('Y-m-d H:i:s', strtotime($data['departure_time']));
+    }
+
+
+    /*
+        |--------------------------------------------------------------------------
+        | INSERT
+        |--------------------------------------------------------------------------
+        */
+
+    $insert = $this->model->insertReferral($data);
+
+    if ($insert) {
+
+      echo json_encode([
+        "status" => "success",
+        "message" => "Referral saved successfully"
+      ]);
+    } else {
+
+      echo json_encode([
+        "status" => "error",
+        "message" => "Failed to save referral"
+      ]);
+    }
+
+    exit;
+  }
+}

@@ -1,0 +1,381 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "health-service-codes",
+  "url": "http://example.org/fhir/CodeSystem/health-service-codes",
+  "version": "1.0.0",
+  "name": "HealthServiceCodes",
+  "title": "Health Service Codes",
+  "status": "active",
+  "experimental": false,
+  "date": "2026-05-08",
+  "publisher": "Medisoft",
+  "description": "Health and community service classification codes",
+  "content": "complete",
+  "concept": [
+    {
+      "code": "1",
+      "display": "Adoption/Permanent Care Info/Support",
+      "definition": "Adoption & permanent care information/support"
+    },
+    {
+      "code": "2",
+      "display": "Aged Care Assessment",
+      "definition": "Aged care assessment"
+    },
+    {
+      "code": "3",
+      "display": "Aged Care Information/Referral",
+      "definition": "Aged Care information/referral"
+    },
+    {
+      "code": "4",
+      "display": "Aged Residential Care",
+      "definition": "Aged Residential Care"
+    },
+    {
+      "code": "5",
+      "display": "Case Management for Older Persons",
+      "definition": "Case management for older persons"
+    },
+    {
+      "code": "6",
+      "display": "Delivered Meals (Meals On Wheels)",
+      "definition": "Delivered meals (meals on wheels)"
+    },
+    {
+      "code": "7",
+      "display": "Friendly Visiting",
+      "definition": "Friendly visiting"
+    },
+    {
+      "code": "8",
+      "display": "Home Care/Housekeeping Assistance",
+      "definition": "Home care/housekeeping assistance"
+    },
+    {
+      "code": "9",
+      "display": "Home Maintenance and Repair",
+      "definition": "Home maintenance and repair"
+    },
+    {
+      "code": "10",
+      "display": "Personal Alarms/Alerts",
+      "definition": "Personal alarms/alerts"
+    },
+    {
+      "code": "11",
+      "display": "Personal Care for Older Persons",
+      "definition": "Personal care for older persons"
+    },
+    {
+      "code": "12",
+      "display": "Planned Activity Groups",
+      "definition": "Planned activity groups"
+    },
+    {
+      "code": "13",
+      "display": "Acupuncture",
+      "definition": "Acupuncture"
+    },
+    {
+      "code": "14",
+      "display": "Alexander Technique Therapy",
+      "definition": "Alexander technique therapy"
+    },
+    {
+      "code": "15",
+      "display": "Aromatherapy",
+      "definition": "Aromatherapy"
+    },
+    {
+      "code": "16",
+      "display": "Biorhythm Services",
+      "definition": "Biorhythm services"
+    },
+    {
+      "code": "17",
+      "display": "Bowen Therapy",
+      "definition": "Bowen therapy"
+    },
+    {
+      "code": "18",
+      "display": "Chinese Herbal Medicine",
+      "definition": "Chinese herbal medicine"
+    },
+    {
+      "code": "19",
+      "display": "Feldenkrais",
+      "definition": "Feldenkrais"
+    },
+    {
+      "code": "20",
+      "display": "Homoeopathy",
+      "definition": "Homoeopathy"
+    },
+    {
+      "code": "21",
+      "display": "Hydrotherapy",
+      "definition": "Hydrotherapy"
+    },
+    {
+      "code": "22",
+      "display": "Hypnotherapy",
+      "definition": "Hypnotherapy"
+    },
+    {
+      "code": "23",
+      "display": "Kinesiology",
+      "definition": "Kinesiology"
+    },
+    {
+      "code": "24",
+      "display": "Magnetic Therapy",
+      "definition": "Magnetic therapy"
+    },
+    {
+      "code": "25",
+      "display": "Massage Therapy",
+      "definition": "Massage therapy"
+    },
+    {
+      "code": "26",
+      "display": "Meditation",
+      "definition": "Meditation"
+    },
+    {
+      "code": "27",
+      "display": "Myotherapy",
+      "definition": "Myotherapy"
+    },
+    {
+      "code": "28",
+      "display": "Naturopathy",
+      "definition": "Naturopathy"
+    },
+    {
+      "code": "29",
+      "display": "Reflexology",
+      "definition": "Reflexology"
+    },
+    {
+      "code": "30",
+      "display": "Reiki",
+      "definition": "Reiki"
+    },
+    {
+      "code": "31",
+      "display": "Relaxation Therapy",
+      "definition": "Relaxation therapy"
+    },
+    {
+      "code": "32",
+      "display": "Shiatsu",
+      "definition": "Shiatsu"
+    },
+    {
+      "code": "33",
+      "display": "Western Herbal Medicine",
+      "definition": "Western herbal medicine"
+    },
+    {
+      "code": "117",
+      "display": "Emergency Medical",
+      "definition": "Emergency medical"
+    },
+    {
+      "code": "124",
+      "display": "General Practice",
+      "definition": "General Practice/GP (doctor)"
+    },
+    {
+      "code": "135",
+      "display": "Mental Health Assess/Triage/Crisis Response",
+      "definition": "Mental health assessment/triage/crisis response"
+    },
+    {
+      "code": "141",
+      "display": "Psychiatry (Requires Referral)",
+      "definition": "Psychiatry (requires referral)"
+    },
+    {
+      "code": "142",
+      "display": "Psychology",
+      "definition": "Psychology"
+    },
+    {
+      "code": "157",
+      "display": "Anatomical Pathology",
+      "definition": "Anatomical Pathology (including Cytopathology & Forensic Pathology)"
+    },
+    {
+      "code": "158",
+      "display": "Pathology - Clinical Chemistry",
+      "definition": "Pathology - Clinical Chemistry"
+    },
+    {
+      "code": "159",
+      "display": "Pathology - General",
+      "definition": "Pathology - General"
+    },
+    {
+      "code": "163",
+      "display": "Pathology - Microbiology",
+      "definition": "Pathology - Microbiology"
+    },
+    {
+      "code": "165",
+      "display": "Cardiology",
+      "definition": "Cardiology"
+    },
+    {
+      "code": "168",
+      "display": "Dermatology",
+      "definition": "Dermatology"
+    },
+    {
+      "code": "169",
+      "display": "Endocrinology",
+      "definition": "Endocrinology"
+    },
+    {
+      "code": "170",
+      "display": "Gastroenterology & Hepatology",
+      "definition": "Gastroenterology & Hepatology"
+    },
+    {
+      "code": "173",
+      "display": "Infectious Diseases",
+      "definition": "Infectious diseases"
+    },
+    {
+      "code": "174",
+      "display": "Intensive Care Medicine",
+      "definition": "Intensive care medicine"
+    },
+    {
+      "code": "176",
+      "display": "Nephrology",
+      "definition": "Nephrology"
+    },
+    {
+      "code": "177",
+      "display": "Neurology",
+      "definition": "Neurology"
+    },
+    {
+      "code": "186",
+      "display": "Obstetrics & Gynaecology",
+      "definition": "Obstetrics & Gynaecology"
+    },
+    {
+      "code": "200",
+      "display": "Paediatric Medicine",
+      "definition": "Paediatric Medicine"
+    },
+    {
+      "code": "209",
+      "display": "Diag. Radiology /Xray /CT /Fluoroscopy",
+      "definition": "Diagnostic Radiology/Xray/CT/Fluoroscopy"
+    },
+    {
+      "code": "210",
+      "display": "Diagnostic Ultrasound",
+      "definition": "Diagnostic Ultrasound"
+    },
+    {
+      "code": "211",
+      "display": "Magnetic Resonance Imaging (MRI)",
+      "definition": "Magnetic Resonance Imaging (MRI)"
+    },
+    {
+      "code": "215",
+      "display": "Cardiothoracic Surgery",
+      "definition": "Cardiothoracic surgery"
+    },
+    {
+      "code": "216",
+      "display": "Neurosurgery",
+      "definition": "Neurosurgery"
+    },
+    {
+      "code": "217",
+      "display": "Ophthalmology",
+      "definition": "Ophthalmology"
+    },
+    {
+      "code": "218",
+      "display": "Orthopaedic Surgery",
+      "definition": "Orthopaedic surgery"
+    },
+    {
+      "code": "221",
+      "display": "Surgery - General",
+      "definition": "Surgery - General"
+    },
+    {
+      "code": "225",
+      "display": "Air ambulance",
+      "definition": "Air ambulance"
+    },
+    {
+      "code": "226",
+      "display": "Ambulance",
+      "definition": "Ambulance"
+    },
+    {
+      "code": "230",
+      "display": "Patient Transport",
+      "definition": "Patient transport"
+    },
+    {
+      "code": "231",
+      "display": "A&E",
+      "definition": "A&E"
+    },
+    {
+      "code": "318",
+      "display": "Diabetes",
+      "definition": "Diabetes"
+    },
+    {
+      "code": "382",
+      "display": "Medical Services",
+      "definition": "Medical Services"
+    },
+    {
+      "code": "383",
+      "display": "Medical Specialists",
+      "definition": "Medical Specialists"
+    },
+    {
+      "code": "501",
+      "display": "Cancer Services",
+      "definition": "Cancer Services"
+    },
+    {
+      "code": "532",
+      "display": "Diabetes Education service",
+      "definition": "Diabetes Education service"
+    },
+    {
+      "code": "554",
+      "display": "Chronic Disease Management",
+      "definition": "Chronic Disease Management"
+    },
+    {
+      "code": "576",
+      "display": "Rehabilitation",
+      "definition": "Rehabilitation"
+    },
+    {
+      "code": "580",
+      "display": "Social Work",
+      "definition": "Social Work"
+    },
+    {
+      "code": "581",
+      "display": "Haematology",
+      "definition": "Haematology"
+    }
+  ]
+}

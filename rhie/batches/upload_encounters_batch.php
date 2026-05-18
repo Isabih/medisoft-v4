@@ -1,15 +1,23 @@
 <?php
 
-require_once __DIR__ . '/../models/UploadEncounterModel.php';
-require_once __DIR__ . '/../controllers/UploadEncounterController.php';
 require_once __DIR__ . '/../../link2.php';
 require_once __DIR__ . '/../../link_base_url.php';
+require_once __DIR__ . '/../models/UploadEncounterModel.php';
+require_once __DIR__ . '/../controllers/UploadEncounterController.php';
 
+// TESTING CREDENTIALS
 $creds = [
   'url' => 'http://197.243.24.138:5001',
   'username' => 'medisoft',
   'password' => 'medisoft@hie2024'
 ];
+
+// PRODUCTION CREDENTIALS
+// $creds = [
+//   'url' => 'https://devhie.moh.gov.rw:5000',
+//   'username' => 'MRS_MEDISOFT',
+//   'password' => 'Medisoft@hie2025'
+// ];
 
 $db = (new Database())->connect();
 $model = new UploadEncounterModel($db);
@@ -31,6 +39,8 @@ if (!$rows) {
   echo "✅ Nothing to upload\n";
   exit;
 }
+
+// STAFF_WIFI#MOH
 
 foreach ($rows as $r) {
   $controller->uploadEncounter($r['client_id'], $r['date'], $r['encount_id']);

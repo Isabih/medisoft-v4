@@ -203,8 +203,8 @@ while ($pos = mysqli_fetch_assoc($poso_q)) {
 // -------------------- MEDIC / SIGNATURES --------------------
 $medic_info = mysqli_fetch_assoc(mysqli_query($link, " SELECT u.fullname, u.signature
     FROM diag_client d
-    JOIN users u ON u.fullname = d.user
-    WHERE d.client_id = '" . mysqli_real_escape_string($link, $client_id) . "'
+    JOIN users u ON u.id = d.user
+    WHERE d.client_id = $client_id AND d.date = '$date'
     LIMIT 1
 "));
 

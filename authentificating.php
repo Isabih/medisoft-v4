@@ -38,7 +38,7 @@ if ($username != NULL && $password != NULL) {
 
 	if ($user2 == NULL) {
 		$null = 'yes';
-		header("Location: login.php"); // Modify to go to the page you would like
+		header("Location: login.php"); 
 		exit;
 	}
 
@@ -54,6 +54,8 @@ if ($username != NULL && $password != NULL) {
 
 		if ($_SESSION['post'] == 'Verification') {
 			$_SESSION['veri'] = 'Verification';
+			header("Location: applications-fichex.php"); // Modify to go to the page you would like
+			exit;
 		}
 
 		if ($_SESSION['post'] == 'admin') {

@@ -96,14 +96,15 @@ include __DIR__ . '/php/fun-opd.php';
 	<link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
 	<link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
 	<link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
-	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 	<link rel="stylesheet" href="css/style.css">
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
 	<link rel="stylesheet" href="css/accordion.css">
+	<link rel="stylesheet" href="../css/consultation.css">
 	<script src="../app/views/js/manage_consult.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-	<script src="js/opd.js"></script>
+	<script src="../transfert/js/referral.js"></script>
 	<title>Medisoft OPD</title>
 	<style>
 		body {
@@ -179,10 +180,10 @@ include __DIR__ . '/php/fun-opd.php';
 										$pdo = $db->connect();
 										if ($pdo) {
 											$transfer_query = "SELECT it.transfer_reason, s.service as from_service 
-                                                              FROM internal_transfers it 
-                                                              LEFT JOIN services s ON it.from_service_id = s.id 
-                                                              WHERE it.client_id = ? AND it.to_service_id = 18 
-                                                              ORDER BY it.created_at DESC LIMIT 1";
+												FROM internal_transfers it 
+												LEFT JOIN services s ON it.from_service_id = s.id 
+												WHERE it.client_id = ? AND it.to_service_id = 18 
+												ORDER BY it.created_at DESC LIMIT 1";
 											$stmt = $pdo->prepare($transfer_query);
 											$stmt->execute([$code]);
 											$transfer_row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -321,24 +322,32 @@ include __DIR__ . '/php/fun-opd.php';
 							?>
 
 							<!-- Internal Orientation Modal -->
-							<div class="modal fade" id="internalOrientationModal" tabindex="-1" aria-labelledby="internalOrientationModalLabel" aria-hidden="true">
+							<div class="modal fade" id="internalOrientationModal" tabindex="-1"
+								aria-labelledby="internalOrientationModalLabel" aria-hidden="true">
 								<div class="modal-dialog">
 									<div class="modal-content">
 										<div class="modal-header">
-											<h5 class="modal-title" id="internalOrientationModalLabel">Internal Orientation - Transfer Patient</h5>
-											<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+											<h5 class="modal-title" id="internalOrientationModalLabel">Internal
+												Orientation - Transfer Patient</h5>
+											<button type="button" class="btn-close" data-bs-dismiss="modal"
+												aria-label="Close"></button>
 										</div>
 										<div class="modal-body">
 											<form id="transferReasonForm">
 												<div class="mb-3">
-													<label for="transferReason" class="form-label">Transfer Reason</label>
-													<textarea class="form-control" id="transferReason" name="reason" rows="4" placeholder="Enter reason for internal orientation..." required></textarea>
+													<label for="transferReason" class="form-label">Transfer
+														Reason</label>
+													<textarea class="form-control" id="transferReason" name="reason"
+														rows="4" placeholder="Enter reason for internal orientation..."
+														required></textarea>
 												</div>
 											</form>
 										</div>
 										<div class="modal-footer">
-											<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-											<button type="button" class="btn btn-primary" onclick="submitTransferReason()">Submit Transfer</button>
+											<button type="button" class="btn btn-secondary"
+												data-bs-dismiss="modal">Cancel</button>
+											<button type="button" class="btn btn-primary"
+												onclick="submitTransferReason()">Submit Transfer</button>
 										</div>
 									</div>
 								</div>
@@ -357,13 +366,15 @@ include __DIR__ . '/php/fun-opd.php';
 										?>
 									</div>
 									<div class="col-md-9 d-flex justify-content-end flex-wrap">
-										<button id="digitalVitalBtn" class="btn btn-outline-secondary position-relative m-2" data-bs-toggle="modal"
-											data-bs-target="#digitalVitalModal" style="display:none;"> Digital Vital Sign </button>
+										<button id="digitalVitalBtn"
+											class="btn btn-outline-secondary position-relative m-2"
+											data-bs-toggle="modal" data-bs-target="#digitalVitalModal"
+											style="display:none;"> Digital Vital Sign </button>
 
 										<button class="btn btn-primary position-relative m-2"
 											onclick="openPopup()">Patient History
 											(RHIE)</button>
-										<a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>&service=<?= $service ?>"
+										<a href="../app/views/forms/form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>&service=<?= $service ?>"
 											target="_blank" class="btn btn-secondary position-relative m-2">
 											Fiche MUSA
 										</a>
@@ -374,7 +385,8 @@ include __DIR__ . '/php/fun-opd.php';
 										<button class="btn btn-info position-relative m-2" data-bs-toggle="modal"
 											data-bs-target="#drsNoteModal">Dr's Note</button>
 										<button class="btn btn-info position-relative m-2">Edit</button>
-										<button class="btn btn-warning position-relative m-2" onclick="openInternalOrientation()">Internal Orientation</button>
+										<button class="btn btn-warning position-relative m-2"
+											onclick="openInternalOrientation()">Internal Orientation</button>
 
 										<form action="../app/views/complete_token.php" method="post"
 											onsubmit="turnGreen(this)">
@@ -499,147 +511,69 @@ include __DIR__ . '/php/fun-opd.php';
 											data-bs-target="#v-GroupName5Div" type="button" role="tab"
 											aria-controls="v-GroupName5Div" aria-selected="false">Depistage
 											NCDs/Screening
-											NCDs</button>
-										<div class="nav-link mb-1">
-											History of fever within 48 hours <br>
+											NCDs
+										</button>
+
+										<div class="nav-link mb-1" id="fever_history_container">
+											<label><strong>History of fever within 48 hours *</strong></label><br>
+
 											O = Oui
-											<input type="radio" name="fever_history" id="pcm35"
-												onclick="updateFeverHistorySelection(35, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+											<input type="radio" name="fever_history" id="pcm35" value="35"
+												onclick="updateFeverHistorySelection(35, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+
+											<br>
+
 											N = Non
-											<input type="radio" name="fever_history" id="pcm36"
+											<input type="radio" name="fever_history" id="pcm36" value="36"
 												onclick="updateFeverHistorySelection(36, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 
-											<script>
-												// Function to update fever history selection via API.
-												function updateFeverHistorySelection(selectedValue, date, client, service) {
-													$.ajax({
-														url: base_url +
-															"../APIs/opd/updateFeverHistorySelection.php",
-														type: "GET",
-														data: {
-															value: selectedValue,
-															date: date,
-															client: client,
-															service: service,
-															type: "radio"
-														},
-														success: function(response) {
-															console.log("Fever history updated: " + response
-																.message);
-														},
-														error: function(jXHR, textStatus, errorThrown) {
-															alert("Error updating fever history: " +
-																errorThrown);
-														}
-													});
-												}
-
-												// On page load, retrieve the existing fever history selection and pre-check the corresponding radio button.
-												$(document).ready(function() {
-													$.ajax({
-														url: base_url +
-															"../APIs/opd/updateFeverHistorySelection.php",
-														type: "GET",
-														data: {
-															action: "get",
-															date: "<?= $date_opd ?>",
-															client: "<?= $code ?>",
-															service: "<?= $service ?>"
-														},
-														success: function(response) {
-															if (response.status === 'success' &&
-																response
-																.selected !== null) {
-																$("input[name='fever_history'][id='pcm" +
-																	response
-																	.selected + "']").prop(
-																	"checked", true);
-															}
-														},
-														error: function(jXHR, textStatus, errorThrown) {
-															console.log(
-																"Error retrieving fever history selection: " +
-																errorThrown);
-														}
-													});
-												});
-											</script>
-
+											<!-- Error message -->
+											<div id="fever_error" style="color:red; display:none; font-size:13px;">
+												Please select an option (Oui or Non)
+											</div>
 										</div>
+										<script>
+											const opdData = {
+												date: "<?= $date_opd ?>",
+												client: "<?= $code ?>",
+												service: "<?= $service ?>"
+											};
+										</script>
 										<button class="nav-link mb-1" id="v-GroupName6Div-tab" data-bs-toggle="pill"
 											data-bs-target="#v-GroupName6Div" type="button" role="tab"
 											aria-controls="v-GroupName6Div" aria-selected="false">
 											Statut d'enregistrement,Etat Gravidique <br>
 											Resultat Ex Parasitologique (TDR ou GE)
 										</button>
-										<div class="nav-link mb-1">
-											<label>Résultats outcome [<br>
+
+										<div class="nav-link mb-1" id="outcome_container">
+											<label><strong>Résultats outcome *</strong> [<br>
+
 												A <input type="radio" name="outcome_selection" id="pcm21"
 													onclick="updateOutcomeSelection(21, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+
 												H <input type="radio" name="outcome_selection" id="pcm22"
 													onclick="updateOutcomeSelection(22, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+
 												R <input type="radio" name="outcome_selection" id="pcm23"
 													onclick="updateOutcomeSelection(23, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+
 												C <input type="radio" name="outcome_selection" id="pcm24"
 													onclick="updateOutcomeSelection(24, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+
 												D <input type="radio" name="outcome_selection" id="pcm25"
 													onclick="updateOutcomeSelection(25, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+
 												]
 											</label>
 
-											<script>
-												// Function to update outcome selection via API.
-												function updateOutcomeSelection(selectedValue, date, client, service) {
-													$.ajax({
-														url: base_url + "../APIs/opd/updateOutcomeSelection.php",
-														type: "GET",
-														data: "value=" + selectedValue +
-															"&date=" + date +
-															"&client=" + client +
-															"&service=" + service +
-															"&type=radio",
-														success: function(response) {
-															console.log("Outcome selection updated: " + response
-																.message);
-														},
-														error: function(jXHR, textStatus, errorThrown) {
-															alert("Error updating outcome selection: " +
-																errorThrown);
-														}
-													});
-												}
-
-												// On page load, retrieve the existing outcome selection and pre-check the corresponding radio button.
-												$(document).ready(function() {
-													$.ajax({
-														url: base_url +
-															"../APIs/opd/updateOutcomeSelection.php",
-														type: "GET",
-														data: "action=get" +
-															"&date=" + "<?= $date_opd ?>" +
-															"&client=" + "<?= $code ?>" +
-															"&service=" + "<?= $service ?>",
-														success: function(response) {
-															if (response.status === 'success' &&
-																response
-																.selected !== null) {
-																$("input[name='outcome_selection'][id='pcm" +
-																	response.selected + "']").prop(
-																	"checked",
-																	true);
-															}
-														},
-														error: function(jXHR, textStatus, errorThrown) {
-															console.log(
-																"Error retrieving outcome selection: " +
-																errorThrown);
-														}
-													});
-												});
-											</script>
+											<!-- Error -->
+											<div id="outcome_error" style="color:red; display:none; font-size:13px;">
+												Please select an outcome option
+											</div>
 										</div>
-										<a href="../new.php?client_id=<?= $code ?>" target="_blank"
-											class="btn btn-success mb-1">Historique </a>
+
+										<a href="../new.php?client_id=<?= $code ?>" target="_blank" class="btn btn-success mb-1">Historique </a>
 									</div>
 									<div class="tab-content ml-5 bg-white p-3 rounded" id="v-pills-tabContent"
 										style="width: 80%;">
@@ -1473,9 +1407,7 @@ include __DIR__ . '/php/fun-opd.php';
 										</div>
 
 										<div class="modal-body p-0" style="height:75vh;">
-											<iframe
-												id="digitalVitalFrame"
-												src=""
+											<iframe id="digitalVitalFrame" src=""
 												style="width:100%; height:100%; border:0;"></iframe>
 										</div>
 
@@ -1489,22 +1421,26 @@ include __DIR__ . '/php/fun-opd.php';
 
 								const btn = document.getElementById('digitalVitalBtn');
 								const iframe = document.getElementById('digitalVitalFrame');
-								
+
 								if (clientId && date) {
-									fetch(base_url + `../app/api/zakhealth/check_pending_vitals.php?client_id=${clientId}&date=${date}`)
+									fetch(base_url +
+											`../app/api/zakhealth/check_pending_vitals.php?client_id=${clientId}&date=${date}`
+										)
 										.then(res => res.json())
 										.then(res => {
 											if (res.has_pending) {
 												btn.style.display = 'inline-block';
 												btn.classList.add('blink-warning');
 
-												iframe.src =base_url + `../vitals/zakhealth.php?patient_id=${clientId}&date=${date}`;
+												iframe.src = base_url +
+													`../vitals/zakhealth.php?patient_id=${clientId}&date=${date}`;
 											}
 										});
 								}
 							</script>
 
 							<script defer src="js/navbar.js"></script>
+							<script src="js/opd.js"></script>
 							<script src="js/consultation.js"></script>
 							<script src="../app/views/js/manage_orders.js"></script>
 							<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js">

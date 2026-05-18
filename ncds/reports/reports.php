@@ -1,359 +1,175 @@
+
 <?php
 // nurse-dashboard.php
 // session_start();
-include __DIR__ . '/../../link.php'; // mysqli connection
 
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+require_once __DIR__ . '/../../link2.php'; // your Database class
+$dbObj = new Database();
+$db = $dbObj->connect();
+if (!$db) {
+    die("Database connection failed");
+}
 // Dates
 $today     = date('Y-m-d');
 $yesterday = date('Y-m-d', strtotime('-1 day'));
 $tomorrow  = date('Y-m-d', strtotime('+1 day'));
 
-
-// Date period filter 
-
+// ==========================================
+// SAFE DATE
+// ==========================================
 function safe_date($value)
 {
-  if (!is_string($value)) return null;
-  if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) return null;
-  $dt = DateTime::createFromFormat('Y-m-d', $value);
-  return $dt ? $dt->format('Y-m-d') : null;
+    if (!is_string($value)) return null;
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) return null;
+
+    $dt = DateTime::createFromFormat('Y-m-d', $value);
+    return $dt ? $dt->format('Y-m-d') : null;
 }
 
+// ==========================================
+// INPUTS
+// ==========================================
 $from = safe_date($_GET['from'] ?? '');
 $to   = safe_date($_GET['to'] ?? '');
 
-// Validate from_date 
 if ($from && $to && $from > $to) {
-  $tmp = $from;
-  $from = $to;
-  $to = $tmp;
+    [$from, $to] = [$to, $from];
 }
-// Use date_erollement 
+
+$today     = date('Y-m-d');
+$yesterday = date('Y-m-d', strtotime('-1 day'));
+$tomorrow  = date('Y-m-d', strtotime('+1 day'));
+
+// ==========================================
+// 1. NCDS COUNT
+// ==========================================
 if ($from && $to) {
-  $stmt = mysqli_prepare(
-    $link,
-    "SELECT COUNT(DISTINCT client_id) AS cnt
-       FROM ncds
-      WHERE (date_erollement BETWEEN ? AND ?)
-         OR (date_erollement IS NULL AND DATE(date) BETWEEN ? AND ?)"
-  );
-  mysqli_stmt_bind_param($stmt, 'ssss', $from, $to, $from, $to);
-  mysqli_stmt_execute($stmt);
-  mysqli_stmt_bind_result($stmt, $ncdsCount);
-  mysqli_stmt_fetch($stmt);
-  mysqli_stmt_close($stmt);
+    $stmt = $db->prepare("
+        SELECT COUNT(DISTINCT client_id) AS cnt
+        FROM ncds
+        WHERE (date_erollement BETWEEN :from AND :to)
+           OR (date_erollement IS NULL AND DATE(date) BETWEEN :from AND :to)
+    ");
+    $stmt->execute(['from' => $from, 'to' => $to]);
 } else {
-  $res = mysqli_query($link, "SELECT COUNT(DISTINCT client_id) AS cnt FROM ncds");
-  $row = mysqli_fetch_assoc($res);
-  $ncdsCount = $row['cnt'] ?? 0;
+    $stmt = $db->query("SELECT COUNT(DISTINCT client_id) AS cnt FROM ncds");
 }
 
+$ncdsCount = $stmt->fetch(PDO::FETCH_ASSOC)['cnt'] ?? 0;
 
-// Date period filter 
 
-function safe_date($value)
-{
-  if (!is_string($value)) return null;
-  if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) return null;
-  $dt = DateTime::createFromFormat('Y-m-d', $value);
-  return $dt ? $dt->format('Y-m-d') : null;
-}
-
-$from = safe_date($_GET['from'] ?? '');
-$to   = safe_date($_GET['to'] ?? '');
-
-// Validate from_date 
-if ($from && $to && $from > $to) {
-  $tmp = $from;
-  $from = $to;
-  $to = $tmp;
-}
-// Use date_erollement 
+// ==========================================
+// 2. APPOINTMENTS TODAY
+// ==========================================
 if ($from && $to) {
-  $stmt = mysqli_prepare(
-    $link,
-    "SELECT COUNT(DISTINCT client_id) AS cnt
-       FROM ncds
-      WHERE (date_erollement BETWEEN ? AND ?)
-         OR (date_erollement IS NULL AND DATE(date) BETWEEN ? AND ?)"
-  );
-  mysqli_stmt_bind_param($stmt, 'ssss', $from, $to, $from, $to);
-  mysqli_stmt_execute($stmt);
-  mysqli_stmt_bind_result($stmt, $ncdsCount);
-  mysqli_stmt_fetch($stmt);
-  mysqli_stmt_close($stmt);
+    $stmt = $db->prepare("
+        SELECT COUNT(*) 
+        FROM appointement
+        WHERE app_date BETWEEN :from AND :to
+          AND status = 1 AND deleted = 0
+    ");
+    $stmt->execute(['from' => $from, 'to' => $to]);
 } else {
-  $res = mysqli_query($link, "SELECT COUNT(DISTINCT client_id) AS cnt FROM ncds");
-  $row = mysqli_fetch_assoc($res);
-  $ncdsCount = $row['cnt'] ?? 0;
+    $stmt = $db->prepare("
+        SELECT COUNT(*)
+        FROM appointement
+        WHERE app_date = :today
+          AND status = 1 AND deleted = 0
+    ");
+    $stmt->execute(['today' => $today]);
 }
 
-$currentYear = date('Y');
+$appointmentsToday = $stmt->fetchColumn();
 
-//  Appointments Today 
-if ($from && $to) {
-  $stmt = mysqli_prepare(
-    $link,
-    "SELECT COUNT(*)
-         FROM appointement
-        WHERE app_date BETWEEN ?
-          AND ?
-          AND status = 1 AND deleted = 0"
-  );
-  mysqli_stmt_bind_param($stmt, 'ss', $from, $to);
-} else {
-  $stmt = mysqli_prepare(
-    $link,
-    "SELECT COUNT(*)
-         FROM appointement
-        WHERE app_date = ?
-          AND status = 1 AND deleted = 0"
-  );
-  mysqli_stmt_bind_param($stmt, 's', $today);
-}
-//  Appointments Today 
-if ($from && $to) {
-  $stmt = mysqli_prepare(
-    $link,
-    "SELECT COUNT(*)
-         FROM appointement
-        WHERE app_date BETWEEN ?
-          AND ?
-          AND status = 1 AND deleted = 0"
-  );
-  mysqli_stmt_bind_param($stmt, 'ss', $from, $to);
-} else {
-  $stmt = mysqli_prepare(
-    $link,
-    "SELECT COUNT(*)
-         FROM appointement
-        WHERE app_date = ?
-          AND status = 1 AND deleted = 0"
-  );
-  mysqli_stmt_bind_param($stmt, 's', $today);
-}
-mysqli_stmt_execute($stmt);
-mysqli_stmt_bind_result($stmt, $appointmentsToday);
-mysqli_stmt_fetch($stmt);
-mysqli_stmt_close($stmt);
 
-//  Missed Yesterday 
+// ==========================================
+// 3. MISSED YESTERDAY
+// ==========================================
 if ($from && $to) {
-  $stmt = mysqli_prepare(
-    $link,
-    "SELECT COUNT(*)
-         FROM appointement
-        WHERE app_date BETWEEN ?
-          AND ?
-          AND status = 2
-          AND deleted = 0"
-  );
-  mysqli_stmt_bind_param($stmt, 'ss', $from, $to);
+    $stmt = $db->prepare("
+        SELECT COUNT(*)
+        FROM appointement
+        WHERE app_date BETWEEN :from AND :to
+          AND status = 2 AND deleted = 0
+    ");
+    $stmt->execute(['from' => $from, 'to' => $to]);
 } else {
-  $stmt = mysqli_prepare(
-    $link,
-    "SELECT COUNT(*)
-         FROM appointement
-        WHERE app_date = ?
-          AND status = 2
-          AND deleted = 0"
-  );
-  mysqli_stmt_bind_param($stmt, 's', $yesterday);
+    $stmt = $db->prepare("
+        SELECT COUNT(*)
+        FROM appointement
+        WHERE app_date = :yesterday
+          AND status = 2 AND deleted = 0
+    ");
+    $stmt->execute(['yesterday' => $yesterday]);
 }
-//  Missed Yesterday 
-if ($from && $to) {
-  $stmt = mysqli_prepare(
-    $link,
-    "SELECT COUNT(*)
-         FROM appointement
-        WHERE app_date BETWEEN ?
-          AND ?
-          AND status = 2
-          AND deleted = 0"
-  );
-  mysqli_stmt_bind_param($stmt, 'ss', $from, $to);
-} else {
-  $stmt = mysqli_prepare(
-    $link,
-    "SELECT COUNT(*)
-         FROM appointement
-        WHERE app_date = ?
-          AND status = 2
-          AND deleted = 0"
-  );
-  mysqli_stmt_bind_param($stmt, 's', $yesterday);
-}
-mysqli_stmt_execute($stmt);
-mysqli_stmt_bind_result($stmt, $missedYesterday);
-mysqli_stmt_fetch($stmt);
-mysqli_stmt_close($stmt);
 
-// Tomorrow's Appointments List (by app_date)
-// If date period is provided and tomorrow is outside, return empty list.
+$missedYesterday = $stmt->fetchColumn();
+
+
+// ==========================================
+// 4. TOMORROW LIST
+// ==========================================
 $tomorrowList = [];
-$tomorrowAllowed = true;
-if ($from && $to) {
-  if ($tomorrow < $from || $tomorrow > $to) $tomorrowAllowed = false;
-}
+
+$tomorrowAllowed = !($from && $to && ($tomorrow < $from || $tomorrow > $to));
 
 if ($tomorrowAllowed) {
-  $stmt = mysqli_prepare(
-    $link,
-    "SELECT a.client_id, a.diagnosis, a.app_date, p.beneficiary
-         FROM appointement a
-         JOIN patients p ON a.client_id = p.patient_id
-        WHERE a.app_date = ?
+    $stmt = $db->prepare("
+        SELECT a.client_id, a.diagnosis, a.app_date, p.beneficiary
+        FROM appointement a
+        JOIN patients p ON a.client_id = p.patient_id
+        WHERE a.app_date = :tomorrow
           AND a.status = 1
           AND a.deleted = 0
-        ORDER BY a.app_date ASC"
-  );
-  mysqli_stmt_bind_param($stmt, 's', $tomorrow);
-  mysqli_stmt_execute($stmt);
-  mysqli_stmt_bind_result($stmt, $tmClient, $tmComorb, $tmAppDate, $tmName);
-  while (mysqli_stmt_fetch($stmt)) {
-    $tomorrowList[] = [
-      'client'    => $tmClient,
-      'diagnosis' => $tmComorb,
-      'date'      => $tmAppDate,
-      'name'      => $tmName
-    ];
-  }
-  mysqli_stmt_close($stmt);
+        ORDER BY a.app_date ASC
+    ");
+
+    $stmt->execute(['tomorrow' => $tomorrow]);
+    $tomorrowList = $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
-// Tomorrow's Appointments List (by app_date)
-// If date period is provided and tomorrow is outside, return empty list.
-$tomorrowList = [];
-$tomorrowAllowed = true;
+
+
+// ==========================================
+// 5. ALL APPOINTMENTS
+// ==========================================
 if ($from && $to) {
-  if ($tomorrow < $from || $tomorrow > $to) $tomorrowAllowed = false;
-}
-
-if ($tomorrowAllowed) {
-  $stmt = mysqli_prepare(
-    $link,
-    "SELECT a.client_id, a.diagnosis, a.app_date, p.beneficiary
-         FROM appointement a
-         JOIN patients p ON a.client_id = p.patient_id
-        WHERE a.app_date = ?
-          AND a.status = 1
-          AND a.deleted = 0
-        ORDER BY a.app_date ASC"
-  );
-  mysqli_stmt_bind_param($stmt, 's', $tomorrow);
-  mysqli_stmt_execute($stmt);
-  mysqli_stmt_bind_result($stmt, $tmClient, $tmComorb, $tmAppDate, $tmName);
-  while (mysqli_stmt_fetch($stmt)) {
-    $tomorrowList[] = [
-      'client'    => $tmClient,
-      'diagnosis' => $tmComorb,
-      'date'      => $tmAppDate,
-      'name'      => $tmName
-    ];
-  }
-  mysqli_stmt_close($stmt);
-}
-
-// All upcoming appointments 
-$allAppointments = [];
-
-if ($from && $to) {
-  $stmt = mysqli_prepare(
-    $link,
-    "SELECT a.client_id, a.diagnosis, a.app_date, p.beneficiary
-         FROM appointement a
-         JOIN patients p ON a.client_id = p.patient_id
+    $stmt = $db->prepare("
+        SELECT a.client_id, a.diagnosis, a.app_date, p.beneficiary
+        FROM appointement a
+        JOIN patients p ON a.client_id = p.patient_id
         WHERE a.status = 1
           AND a.deleted = 0
-          AND a.app_date BETWEEN ? AND ?
-        ORDER BY a.app_date ASC"
-  );
-  mysqli_stmt_bind_param($stmt, 'ss', $from, $to);
-  mysqli_stmt_execute($stmt);
-  mysqli_stmt_bind_result($stmt, $cid, $diag, $adate, $benef);
-
-  while (mysqli_stmt_fetch($stmt)) {
-    $allAppointments[] = [
-      'client_id' => $cid,
-      'diagnosis' => $diag,
-      'app_date' => $adate,
-      'beneficiary' => $benef
-    ];
-  }
-  mysqli_stmt_close($stmt);
+          AND a.app_date BETWEEN :from AND :to
+        ORDER BY a.app_date ASC
+    ");
+    $stmt->execute(['from' => $from, 'to' => $to]);
 } else {
-  $res = mysqli_query(
-    $link,
-    "SELECT a.client_id, a.diagnosis, a.app_date, p.beneficiary
-         FROM appointement a
-         JOIN patients p ON a.client_id = p.patient_id
+    $stmt = $db->query("
+        SELECT a.client_id, a.diagnosis, a.app_date, p.beneficiary
+        FROM appointement a
+        JOIN patients p ON a.client_id = p.patient_id
         WHERE a.status = 1
           AND a.deleted = 0
-        ORDER BY a.app_date ASC"
-  );
-  while ($row = mysqli_fetch_assoc($res)) {
-    $allAppointments[] = $row;
-  }
-// All upcoming appointments 
-$allAppointments = [];
-
-if ($from && $to) {
-  $stmt = mysqli_prepare(
-    $link,
-    "SELECT a.client_id, a.diagnosis, a.app_date, p.beneficiary
-         FROM appointement a
-         JOIN patients p ON a.client_id = p.patient_id
-        WHERE a.status = 1
-          AND a.deleted = 0
-          AND a.app_date BETWEEN ? AND ?
-        ORDER BY a.app_date ASC"
-  );
-  mysqli_stmt_bind_param($stmt, 'ss', $from, $to);
-  mysqli_stmt_execute($stmt);
-  mysqli_stmt_bind_result($stmt, $cid, $diag, $adate, $benef);
-
-  while (mysqli_stmt_fetch($stmt)) {
-    $allAppointments[] = [
-      'client_id' => $cid,
-      'diagnosis' => $diag,
-      'app_date' => $adate,
-      'beneficiary' => $benef
-    ];
-  }
-  mysqli_stmt_close($stmt);
-} else {
-  $res = mysqli_query(
-    $link,
-    "SELECT a.client_id, a.diagnosis, a.app_date, p.beneficiary
-         FROM appointement a
-         JOIN patients p ON a.client_id = p.patient_id
-        WHERE a.status = 1
-          AND a.deleted = 0
-        ORDER BY a.app_date ASC"
-  );
-  while ($row = mysqli_fetch_assoc($res)) {
-    $allAppointments[] = $row;
-  }
+        ORDER BY a.app_date ASC
+    ");
 }
 
-// 6) Products low in stock
-// 6) Products low in stock
-$res = mysqli_query(
-  $link,
-  "SELECT description, qtty
-       FROM products
-      WHERE qtty < 300
-        AND ncds != '0'
-  "SELECT description, qtty
-       FROM products
-      WHERE qtty < 300
-        AND ncds != '0'
-      ORDER BY qtty ASC"
-);
+$allAppointments = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-$lowProducts = [];
-while ($p = mysqli_fetch_assoc($res)) {
-  $lowProducts[] = $p;
-}
+
+// ==========================================
+// 6. LOW STOCK PRODUCTS
+// ==========================================
+$stmt = $db->query("
+    SELECT description, qtty
+    FROM products
+    WHERE qtty < 300 AND ncds != '0'
+");
+
+$lowProducts = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $lowCount = count($lowProducts);
 ?>
 <!DOCTYPE html>
@@ -371,42 +187,9 @@ $lowCount = count($lowProducts);
   <link rel="shortcut icon" href="../../img/favicon.ico" type="image/x-icon" />
   <link rel="stylesheet" href="../../css/sidenav-home.css">
   <link rel="stylesheet" href="../../css/sidemenu.css">
+  <link rel="stylesheet" href="../css/reports.css">
 
   <style>
-    .card-hover {
-      transition: transform .3s, box-shadow .3s;
-      cursor: pointer;
-    }
-
-    .card-hover:hover {
-      transform: translateY(-6px);
-      box-shadow: 0 .75rem 1.5rem rgba(0, 0, 0, .15);
-    }
-
-    .gradient-1 {
-      background: linear-gradient(135deg, #4e73df, #224abe);
-      color: #fff;
-    }
-
-    .gradient-2 {
-      background: linear-gradient(135deg, #1cc88a, #17a673);
-      color: #fff;
-    }
-
-    .gradient-3 {
-      background: linear-gradient(135deg, #36b9cc, #2c9faf);
-      color: #fff;
-    }
-
-    .gradient-4 {
-      background: linear-gradient(135deg, #e74c3c, #c0392b);
-      color: #fff;
-    }
-
-    .icon-xl {
-      font-size: 2.25rem;
-    }
-
     body {
       margin: 0;
       padding: 0;
@@ -460,36 +243,6 @@ $lowCount = count($lowProducts);
         </div>
       </div>
 
-      <!-- NCDS Reports Date Filter (From / To) -->
-      <div class="row mb-3">
-        <div class="col">
-          <div class="card shadow-sm">
-            <div class="card-body">
-              <form method="get" class="row g-2 align-items-end">
-                <div class="col-auto">
-                  <label class="form-label mb-1">From Date</label>
-                  <input type="date" name="from" class="form-control" value="<?= htmlspecialchars($from ?? '') ?>">
-                </div>
-                <div class="col-auto">
-                  <label class="form-label mb-1">To Date</label>
-                  <input type="date" name="to" class="form-control" value="<?= htmlspecialchars($to ?? '') ?>">
-                </div>
-                <div class="col-auto">
-                  <button type="submit" class="btn btn-primary">Apply</button>
-                  <a href="<?= htmlspecialchars(basename($_SERVER['PHP_SELF'])) ?>" class="btn btn-outline-secondary">Reset</a>
-                </div>
-                <div class="col ms-auto text-end text-muted small">
-                  <?php if ($from && $to): ?>
-                    Period: <strong><?= htmlspecialchars($from) ?></strong> - <strong><?= htmlspecialchars($to) ?></strong>
-                  <?php else: ?>
-                    Period: <strong>All data</strong>
-                  <?php endif; ?>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-      </div>
 
       <!-- Summary Cards -->
       <div class="row g-4 mb-4">
@@ -558,7 +311,7 @@ $lowCount = count($lowProducts);
             </div>
             <ul class="list-group list-group-flush">
               <?php if ($from && $to && ($tomorrow < $from || $tomorrow > $to)): ?>
-                <li class="list-group-item text-muted">Tomorrow is outside selected period</li>
+                    <li class="list-group-item text-muted">Tomorrow is outside selected period</li>
               <?php else: ?>
                 <?php if ($tomorrowList): foreach ($tomorrowList as $t): ?>
                     <li class="list-group-item">
@@ -569,18 +322,7 @@ $lowCount = count($lowProducts);
                 else: ?>
                   <li class="list-group-item text-muted">No appointments tomorrow</li>
                 <?php endif; ?>
-              <?php if ($from && $to && ($tomorrow < $from || $tomorrow > $to)): ?>
-                <li class="list-group-item text-muted">Tomorrow is outside selected period</li>
-              <?php else: ?>
-                <?php if ($tomorrowList): foreach ($tomorrowList as $t): ?>
-                    <li class="list-group-item">
-                      <?= htmlspecialchars($t['date']) ?> –
-                      <strong><?= htmlspecialchars($t['name']) ?></strong>
-                    </li>
-                  <?php endforeach;
-                else: ?>
-                  <li class="list-group-item text-muted">No appointments tomorrow</li>
-                <?php endif; ?>
+             
               <?php endif; ?>
             </ul>
           </div>

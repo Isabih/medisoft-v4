@@ -104,7 +104,21 @@ class HistoricModel
 
     public function getLabs($patientId, $date)
     {
-        return [];
+        $resLabs = $this->db->prepare("
+            SELECT 
+                o.client_id, 
+                o.date, 
+                a.act,
+                lr.pos_neg_result,
+                lr.comment
+            FROM orders o
+            JOIN acts a ON o.item = a.act_id
+            LEFT JOIN lab_results lr 
+                ON lr.exam_id = o.item AND lr.client_id = o.client_id
+            WHERE o.type='laboratoire' AND o.date = ? AND o.client_id = ?
+        ");
+        $resLabs->execute([$date, $patientId]);
+        return array_column($resLabs->fetchAll(PDO::FETCH_ASSOC), 'act');
     }
     public function getMeds($patientId, $date)
     {

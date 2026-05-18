@@ -1,7 +1,7 @@
 <?php //include(__DIR__ . '/head.php'); 
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
-
+session_start();
 ?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
@@ -26,147 +26,7 @@ ini_set('display_errors', 1);
     <link rel="stylesheet" href="css/dashboard.css">
 <?php //include(__DIR__ . '/navbar.php'); ?>
 <?php include(__DIR__ . '/lib/library.php'); ?>
-
-<style>
-    body {
-        margin: 0;
-        padding: 0;
-        background-image: url("img/31.jpg");
-        background-size: cover;
-        background-attachment: fixed;
-        font-family: "Arial", sans-serif;
-    }
-    .modern-services-container {
-        background: white;
-        min-height: 100vh;
-        padding: 25px;
-        margin-left: 25px;
-        margin-right: 25px;
-        border-radius: 2px;
-    }
-
-    .services-header {
-        background: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(10px);
-        border-radius: 20px;
-        padding: 2rem;
-        margin-bottom: 2rem;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-    }
-
-    .services-grid {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 1.5rem;
-        margin-bottom: 2rem;
-    }
-
-    .modern-service-card {
-        background: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(10px);
-        border-radius: 16px;
-        padding: 1.5rem;
-        text-decoration: none;
-        color: inherit;
-        transition: all 0.3s ease;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-        position: relative;
-        overflow: hidden;
-    }
-
-    .modern-service-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
-        text-decoration: none;
-        color: inherit;
-    }
-
-    .modern-service-card::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 4px;
-        background: linear-gradient(90deg, #4CAF50, #2196F3);
-    }
-
-    .service-icon {
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
-        background: linear-gradient(135deg, #4CAF50, #2196F3);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 1rem;
-        color: white;
-        font-size: 1.5rem;
-        position: relative;
-    }
-
-    .notification-badge {
-        position: absolute;
-        top: -8px;
-        right: -8px;
-        background: #ff4757;
-        color: white;
-        border-radius: 50%;
-        width: 24px;
-        height: 24px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.75rem;
-        font-weight: bold;
-        box-shadow: 0 2px 8px rgba(255, 71, 87, 0.3);
-        animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-        0% {
-            transform: scale(1);
-        }
-
-        50% {
-            transform: scale(1.1);
-        }
-
-        100% {
-            transform: scale(1);
-        }
-    }
-
-    .service-title {
-        font-size: 1.1rem;
-        font-weight: 600;
-        color: #2d3748;
-        margin-bottom: 0.5rem;
-    }
-
-    .service-description {
-        font-size: 0.9rem;
-        color: #718096;
-        line-height: 1.4;
-    }
-
-    @media (max-width: 768px) {
-        .services-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .modern-services-container {
-            padding: 25px 15px;
-        }
-    }
-
-    @media (min-width: 769px) and (max-width: 1024px) {
-        .services-grid {
-            grid-template-columns: repeat(4, 1fr);
-        }
-    }
-</style>
+<link rel="stylesheet" href="css/application.css">
 <div class="modern-services-container">
     <div class="container-fluid">
         <div class="services-header text-center">
@@ -185,8 +45,8 @@ ini_set('display_errors', 1);
              */
             require_once __DIR__ . '/link2.php';
 
-            $db  = new Database();          // Medisoft standard
-            $pdo = $db->connect();    // PDO instance
+            $db  = new Database(); // Medisoft standard
+            $pdo = $db->connect(); // PDO instance
 
             if (!$pdo) {
                 die('Database connection failed');
@@ -212,8 +72,7 @@ ini_set('display_errors', 1);
 
                 global $pdo;
 
-                $sql = "
-                    SELECT COUNT(*) 
+                $sql = "SELECT COUNT(*) 
                     FROM clientts
                     WHERE service_id = :service_id
                     AND `date` = CURDATE()
@@ -304,21 +163,21 @@ ini_set('display_errors', 1);
              * SERVICE CARDS
              * ==========================
              */
-            modern_service_card('OPD ADULTS', 'img/opdd.png', 'opd/opd-adult.php?service=1');
-            modern_service_card('OPHTHALMOLOGY', 'img/eyes.jpg', 'opd/opd-adult.php?service=3');
+            modern_service_card('OPD ADULTS', 'img/opdd.png', 'vitals/triage-consult.php?service=1');
+            modern_service_card('OPHTHALMOLOGY', 'img/eyes.jpg', 'vitals/triage-consult.php?service=3');
             modern_service_card('CPN', 'img/cpn.jpg', 'vitals/triage-consult.php?service=2');
-            modern_service_card('MATERNITY', 'img/maternity.jpg', 'maternity/maternity.php?service=5');
-            modern_service_card('PCIME KIDS', 'img/opdd.png', 'pcmi/pcmi.php?service=7');
-            modern_service_card('ARV', 'img/arv.jpg', 'consultation/consultation.php?service=6');
-            modern_service_card('PF', 'img/pf.png', 'consultation/consultation.php?service=4');
-            modern_service_card('SURGERY', 'img/surgery.jpg', 'consultation/consultation.php?service=8');
-            modern_service_card('DENTISTRY', 'img/dent.png', 'opd/opd-adult.php?service=9');
-            modern_service_card('NCDs', 'img/ncds.png', 'ncds/ncds.php?service=10');
-            modern_service_card('MENTAL HEALTH', 'img/mh.jpg', 'opd/opd-adult.php?service=11');
-            modern_service_card('EMERGENCY', 'img/emergency.jpg', 'opd/opd-adult.php?service=13');
-            modern_service_card('ULTRA-SOUND', 'img/ultra.jpg', 'consultation/consultation.php?service=14');
-            modern_service_card('PHYSIOTHERAPY', 'img/physiot.png', 'opd/opd-adult.php?service=15');
-            modern_service_card('INTER-TRANSFER', 'img/it.png', 'opd/opd-adult.php?service=18');
+            modern_service_card('MATERNITY', 'img/maternity.jpg', 'vitals/triage-consult.php?service=5');
+            modern_service_card('PCIME KIDS', 'img/opdd.png', 'vitals/triage-consult.php?service=7');
+            modern_service_card('ARV', 'img/arv.jpg', 'vitals/triage-consult.php?service=6');
+            modern_service_card('PF', 'img/pf.png', 'vitals/triage-consult.php?service=4');
+            modern_service_card('SURGERY', 'img/surgery.jpg', 'vitals/triage-consult.php?service=8');
+            modern_service_card('DENTISTRY', 'img/dent.png', 'vitals/triage-consult.php?service=9');
+            modern_service_card('NCDs', 'img/ncds.png', 'vitals/triage-consult.php?service=10');
+            modern_service_card('MENTAL HEALTH', 'img/mh.jpg', 'vitals/triage-consult.php?service=11');
+            modern_service_card('EMERGENCY', 'img/emergency.jpg', 'vitals/triage-consult.php?service=13');
+            modern_service_card('ULTRA-SOUND', 'img/ultra.jpg', 'vitals/triage-consult.php?service=14');
+            modern_service_card('PHYSIOTHERAPY', 'img/physiot.png', 'vitals/triage-consult.php?service=15');
+            modern_service_card('INTER-TRANSFER', 'img/it.png', 'vitals/triage-consult.php?service=18');
             ?>
         </div>
     </div>

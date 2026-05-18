@@ -349,13 +349,13 @@ function diag_nurse($link,$code)
     <div class="col-md-6 col-lg-4  bg-light m-2 border border-info rounded bg-name">
       <?php
       global $link;$today=date('Y-m-d');
-      $client_identity = mysqli_query($link, "SELECT DISTINCT *  FROM diag_client,diags WHERE client_id='$code' AND date='$today' AND diag_client.diag_id=diags.id");
+      $client_identity = mysqli_query($link, "SELECT DISTINCT *  FROM diag_client,diags,users WHERE client_id='$code' AND date='$today' AND diag_client.diag_id=diags.id AND diag_client.user=users.id");
       if(mysqli_num_rows($client_identity)!=0){
         // $nurse=mysqli_fetch_array($client_identity, MYSQLI_ASSOC);
         while ($rowlast = mysqli_fetch_array($client_identity, MYSQLI_ASSOC)) {
-          $nurse=$rowlast['user'];
+          $nurse=$rowlast['fullname'];
           ?>
-          <!-- <div class="p-2 bd-highlight d-none d-md-block">Diagnostic :&nbsp;(<font color=salmon size=+2><?= $rowlast['french']; ?></font>)</div> -->
+          <!-- <div class="p-2 bd-highlight d-none d-md-block">Diagnostic :&nbsp;(<font color=salmon size=+2><?php //$rowlast['french']; ?></font>)</div> -->
           <?php }?>
           <div class="p-2 bd-highlight">&nbsp;<b>Treated by</b>&nbsp;:&nbsp;<b><?= substr(strtoupper($nurse),0,25); ?></b></div>
 

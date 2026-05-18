@@ -9,9 +9,10 @@ class ReleveCaisseModel
     $this->db = $db;
   }
 
+  // Get itemized report for the given date range
   public function getItemReleve($start, $end)
   {
-$sql = "SELECT 
+    $sql = "SELECT 
     pt.patient_id,
     pt.beneficiary,
     pt.family_name,

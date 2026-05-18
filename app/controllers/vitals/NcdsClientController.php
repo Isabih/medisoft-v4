@@ -34,4 +34,24 @@ class ClientController
             ]);
         }
     }
+
+    public function fetchTodayClientsByService($service_id): void
+    {
+        try {
+            $data = $this->model->getTodayServiceClients($service_id);
+
+            echo json_encode([
+                'status' => true,
+                'count'  => count($data),
+                'data'   => $data
+            ]);
+        } catch (Throwable $e) {
+            http_response_code(500);
+            echo json_encode([
+                'status'  => false,
+                'message' => 'Server error',
+                'error'   => $e->getMessage()
+            ]);
+        }
+    }
 }

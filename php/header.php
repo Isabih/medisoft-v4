@@ -25,10 +25,23 @@ function createHeaderDash($icon, $heading, $sub_heading)
     <div class="header-title col-md-9 d-flex">
       <div class="col-md-2">
         <div style="position:absolute;height:78px;border-radius:0px 0px 30px 30px;opacity:0.95;background-repeat:no-repeat;width:200px;background-color:#FFF;box-shadow:0px 0px 5px 0px #000;">
-          <img src="img/logo.png" class="img-fluid img-thumbnail" alt="" srcset="">
+          <img src="img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
         </div>
       </div>
-      <div class="col-md-1"></div>
+      <div class="col-md-4 col-sm-6 col-xs-12">
+        <div class="mt-4">
+
+          <a href="userprofile.php?user=<?php echo $_SESSION['name']; ?>" class="h4 pt-4 mt-4" style="text-decoration:none;color:#000;">
+            &emsp;<?php
+                  if (isset($_SESSION['name'])) {
+                    echo substr($_SESSION['name'], 0, 28);
+                  } else {
+                    echo "login again please.";
+                  }
+                  ?>
+          </a>
+        </div>
+      </div>
       <div class="col-md-4">
         <p class="h4 pt-4">
           &emsp;<?= $heading ?>
@@ -54,18 +67,21 @@ function createHeaderHome($icon, $heading, $sub_heading)
 
     <div class="header-title col-md-12 d-flex bg-white p-2 rounded">
       <div class="col-md-2 col-sm-4 col-xs-12">
-        <img src="img/logo.png" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="" srcset="">
+        <img src="img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
       </div>
       <div class="col-md-4 col-sm-6 col-xs-12">
-        <p class="h6 pt-4">
-          &emsp;<?php
-                if (isset($_SESSION['name'])) {
-                  echo substr($_SESSION['name'], 0, 28);
-                } else {
-                  echo "login again please.";
-                }
-                ?>
-        </p>
+        <div class="mt-4">
+
+          <a href="userprofile.php?user=<?php echo $_SESSION['name']; ?>" class="h4 pt-4 mt-4" style="text-decoration:none;color:#000;">
+            &emsp;<?php
+                  if (isset($_SESSION['name'])) {
+                    echo substr($_SESSION['name'], 0, 28);
+                  } else {
+                    echo "login again please.";
+                  }
+                  ?>
+          </a>
+        </div>
       </div>
       <div class="col-md-1 col-sm-6 col-xs-12">
 
@@ -92,19 +108,29 @@ function createHeaderHome($icon, $heading, $sub_heading)
 <?php
 }
 
-
-function createHeaderApp($icon, $heading, $sub_heading)
+function createHeaderCashier($icon, $heading, $sub_heading)
 {
 ?>
   <section class="row content-header">
 
     <div class="header-title col-md-12 d-flex bg-white px-2 rounded">
       <div class="col-md-2 col-sm-4 col-xs-12">
-        <img src="img/logo.png" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="" srcset="">
+        <img src="img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
       </div>
 
-      <div class="col-md-5 col-sm-6 col-xs-12">
+      <div class="col-md-4 col-sm-6 col-xs-12">
+        <div class="mt-4">
 
+          <a href="userprofile.php?user=<?php echo $_SESSION['name']; ?>"  class="h4 pt-4 mt-4" style="text-decoration:none;color:#000;">
+            &emsp;<?php
+                  if (isset($_SESSION['name'])) {
+                    echo substr($_SESSION['name'], 0, 28);
+                  } else {
+                    echo "login again please.";
+                  }
+                  ?>
+          </a>
+        </div>
       </div>
       <div class="col-md-5 col-lg-5 ms-auto d-flex align-items-center justify-content-end gap-3 p-2 rounded">
         <a href="kwivuza.php" class="nav-link text-light" target="_blank">
@@ -128,6 +154,146 @@ function createHeaderApp($icon, $heading, $sub_heading)
 <?php
 }
 
+
+function createHeaderTriage($icon, $heading, $sub_heading)
+{
+?>
+  <section class="row content-header">
+
+    <div class="header-title col-md-12 d-flex bg-white px-2 rounded">
+      <div class="col-md-2 col-sm-4 col-xs-12">
+        <img src="../img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
+      </div>
+
+      <div class="col-md-4 col-sm-6 col-xs-12">
+        <div class="mt-4">
+
+          <a href="userprofile.php?user=<?php echo $_SESSION['name']; ?>"  class="h4 pt-4 mt-4" style="text-decoration:none;color:#000;">
+            &emsp;<?php
+                  if (isset($_SESSION['name'])) {
+                    echo substr($_SESSION['name'], 0, 28);
+                  } else {
+                    echo "login again please.";
+                  }
+                  ?>
+          </a>
+        </div>
+      </div>
+      <div class="col-md-5 col-lg-5 ms-auto d-flex align-items-center justify-content-end gap-3 p-2 rounded">
+        <!-- <a href="kwivuza.php" class="nav-link text-light" target="_blank">
+          <span class="py-2 px-3 rounded shadow" style="background-color: darkblue;">Kwivuza</span>
+        </a> -->
+        <a href="../homex.php" class="nav-link text-light">
+          <i class="fas fa-home bg-dark p-3 rounded shadow"></i>
+        </a>
+        <a href="../applicationsx.php" class="nav-link text-light">
+          <i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
+        </a>
+        <a href="../logout.php" class="nav-link text-light">
+          <i class="fas fa-power-off bg-dark p-3 rounded shadow"></i>
+        </a>
+      </div>
+
+    </div>
+
+  </section>
+  <hr style="border-top: 2px solid #09f;">
+<?php
+}
+
+function createHeaderApp($icon, $heading, $sub_heading)
+{
+?>
+  <section class="row content-header">
+
+    <div class="header-title col-md-12 d-flex bg-white px-2 rounded">
+      <div class="col-md-2 col-sm-4 col-xs-12">
+        <img src="img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
+      </div>
+
+      <div class="col-md-4 col-sm-6 col-xs-12">
+        <div class="mt-4">
+
+          <a href="userprofile.php?user=<?php echo $_SESSION['name']; ?>"  class="h4 pt-4 mt-4" style="text-decoration:none;color:#000;">
+            &emsp;<?php
+                  if (isset($_SESSION['name'])) {
+                    echo substr($_SESSION['name'], 0, 28);
+                  } else {
+                    echo "login again please.";
+                  }
+                  ?>
+          </a>
+        </div>
+      </div>
+      <div class="col-md-5 col-lg-5 ms-auto d-flex align-items-center justify-content-end gap-3 p-2 rounded">
+        <a href="kwivuza.php" class="nav-link text-light" target="_blank">
+          <span class="py-2 px-3 rounded shadow" style="background-color: darkblue;">Kwivuza</span>
+        </a>
+        <a href="homex.php" class="nav-link text-light">
+          <i class="fas fa-home bg-dark p-3 rounded shadow"></i>
+        </a>
+        <a href="applicationsx.php" class="nav-link text-light">
+          <i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
+        </a>
+        <a href="logout.php" class="nav-link text-light">
+          <i class="fas fa-power-off bg-dark p-3 rounded shadow"></i>
+        </a>
+      </div>
+
+    </div>
+
+  </section>
+  <hr style="border-top: 2px solid #09f;">
+<?php
+}
+
+
+function createHeaderRMS($icon, $heading, $sub_heading)
+{
+?>
+  <section class="row content-header">
+
+    <div class="header-title col-md-12 d-flex bg-white px-2 rounded">
+      <div class="col-md-2 col-sm-4 col-xs-12">
+        <img src="../img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
+      </div>
+
+      <div class="col-md-4 col-sm-6 col-xs-12">
+        <div class="mt-4">
+
+          <a href="userprofile.php?user=<?php echo $_SESSION['name']; ?>"  class="h4 pt-4 mt-4" style="text-decoration:none;color:#000;">
+            &emsp;<?php
+                  if (isset($_SESSION['name'])) {
+                    echo substr($_SESSION['name'], 0, 28);
+                  } else {
+                    echo "login again please.";
+                  }
+                  ?>
+          </a>
+        </div>
+      </div>
+      <div class="col-md-5 col-lg-5 ms-auto d-flex align-items-center justify-content-end gap-3 p-2 rounded">
+        <a href="../rms/stock.php" class="nav-link text-light " target="_parent">
+          <span class="p-3 rounded shadow" style="background-color: salmon;">Login Into RMS</span>
+        </a>
+        <a href="../homex.php" class="nav-link text-light">
+          <i class="fas fa-home bg-dark p-3 rounded shadow"></i>
+        </a>
+        <a href="../applicationsx.php" class="nav-link text-light">
+          <i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
+        </a>
+        <a href="../logout.php" class="nav-link text-light">
+          <i class="fas fa-power-off bg-dark p-3 rounded shadow"></i>
+        </a>
+      </div>
+
+    </div>
+
+  </section>
+  <hr style="border-top: 2px solid #09f;">
+<?php
+}
+
 function createHeaderDetails($icon, $heading, $sub_heading)
 {
 ?>
@@ -135,19 +301,21 @@ function createHeaderDetails($icon, $heading, $sub_heading)
 
     <div class="header-title col-md-12 d-flex bg-light">
       <div class="col-md-2 col-sm-4 col-xs-12">
-        <img src="../img/logo.png" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="" srcset="">
+        <img src="../img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
       </div>
       <div class="col-md-4 col-sm-6 col-xs-12">
-        <p class="h6 pt-4">
-          &emsp;<?php
-                if (isset($_SESSION['name'])) {
-                  echo substr($_SESSION['name'], 0, 28);
-                } else {
-                  echo "login again please.";
-                }
-                ?>
-        </p>
-        <!-- &emsp;&emsp;&emsp;<small class="font-weight-bold h6"><?= $sub_heading ?></small> -->
+        <div class="mt-4">
+
+          <a href="userprofile.php?user=<?php echo $_SESSION['name']; ?>"  class="h4 pt-4 mt-4" style="text-decoration:none;color:#000;">
+            &emsp;<?php
+                  if (isset($_SESSION['name'])) {
+                    echo substr($_SESSION['name'], 0, 28);
+                  } else {
+                    echo "login again please.";
+                  }
+                  ?>
+          </a>
+        </div>
       </div>
       <div class="col-md-1 col-sm-6 col-xs-12">
       </div>
@@ -181,12 +349,24 @@ function createHeaderInsurances($icon, $heading, $sub_heading)
 
     <div class="header-title col-md-9 d-flex">
       <div class="col-md-2">
-        <div
-          style="position:absolute;height:78px;border-radius:0px 0px 30px 30px;opacity:0.95;background-repeat:no-repeat;width:200px;background-color:#FFF;box-shadow:0px 0px 5px 0px #000;">
-          <img src="../img/logo.png" class="img-fluid img-thumbnail" alt="" srcset="">
+        <div style="position:absolute;height:78px;border-radius:0px 0px 30px 30px;opacity:0.95;background-repeat:no-repeat;width:200px;background-color:#FFF;box-shadow:0px 0px 5px 0px #000;">
+          <img src="../img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
         </div>
       </div>
-      <div class="col-md-1"></div>
+      <div class="col-md-4 col-sm-6 col-xs-12">
+        <div class="mt-4">
+
+          <a href="userprofile.php?user=<?php echo $_SESSION['name']; ?>"  class="h4 pt-4 mt-4" style="text-decoration:none;color:#000;">
+            &emsp;<?php
+                  if (isset($_SESSION['name'])) {
+                    echo substr($_SESSION['name'], 0, 28);
+                  } else {
+                    echo "login again please.";
+                  }
+                  ?>
+          </a>
+        </div>
+      </div>
       <div class="col-md-4">
         <p class="h4 pt-4">
           &emsp;<?= $heading ?>
@@ -217,7 +397,21 @@ function createHeaderPointage($icon, $heading, $sub_heading)
       <div class="col-2">
         <div
           style="position:absolute;height:78px;border-radius:0px 0px 30px 30px;opacity:0.95;background-repeat:no-repeat;width:200px;background-color:#FFF;box-shadow:0px 0px 5px 0px #000;">
-          <img src="../img/logo.png" class="img-fluid img-thumbnail" alt="" srcset="">
+          <img src="../img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-6 col-xs-12">
+        <div class="mt-4">
+
+          <a href="userprofile.php?user=<?php echo $_SESSION['name']; ?>" class="h4 pt-4 mt-4" style="text-decoration:none;color:#000;">
+            &emsp;<?php
+                  if (isset($_SESSION['name'])) {
+                    echo substr($_SESSION['name'], 0, 28);
+                  } else {
+                    echo "login again please.";
+                  }
+                  ?>
+          </a>
         </div>
       </div>
       <div class="col-md-4">
@@ -355,10 +549,12 @@ function createHeaderlaboratory($icon, $heading, $sub_heading)
         </div>
       </div>
       <div class="col-md-4">
-        <p class="h4 pt-2">
-          &emsp;<?= $heading ?>
-        </p>
-        &emsp;&emsp;&emsp;<small class="font-weight-bold h6"><?= $sub_heading ?></small>
+        <div class="mt-4">
+          <a href="../userprofile.php?user=<?php echo $_SESSION['name']; ?>" class="h4 pt-2" style="text-decoration:none;color:#000;">
+            &emsp;<?= $heading ?>
+          </a>
+          <!-- &emsp;&emsp;&emsp;<small class="font-weight-bold h6"><?= $sub_heading ?></small> -->
+        </div>
       </div>
       <div class="col-md-6 float-left text-right mt-3 d-flex">
         <!-- <button type="button" class="btn btn-secondary p-3 shadow" style="opacity: 0.8;" data-toggle="modal" data-target="#pointModal">

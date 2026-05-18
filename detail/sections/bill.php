@@ -38,16 +38,19 @@ if (isset($_POST['paid'])) {
 	<input type="hidden" id="service" value="17" hidden />
 	<input type="hidden" id="tm_type" value="TM" />
 	<input type="hidden" id="tm_item" value="TM-<?php echo $insu; ?>" />
-	<input type="hidden" id="categorie" value="<?php echo $cat; ?>" tyle="display: none; position: absolute; left: 247px; top: -23px;" />
+	<input type="hidden" id="categorie" value="<?php echo $cat; ?>"
+		tyle="display: none; position: absolute; left: 247px; top: -23px;" />
 
-	<button id="printBtn" class="payer-btn button" style="display: none; position: absolute; left: 267px; top: 3px;" onclick="printDiv('printMe')">Print</button>
+	<button id="printBtn" class="payer-btn button" style="display: none; position: absolute; left: 267px; top: 3px;"
+		onclick="printDiv('printMe')">Print</button>
 
 	<button type="button" id="payerBtn" class="print-btn button" style="position: absolute; left: 267px; top: 3px;">
 		<span>PAYER</span>
 	</button>
 
 
-	<div class="printme" id="printMe" style="position: fixed; background-color:#FFF; overflow: auto; height: 220px; box-shadow:0px 0px 10px 0px; width: 230px; top: 1px; border:solid 3px <?php echo $borderColor; ?>; left:10px; font-size: 10px; padding: 10px;">
+	<div class="printme" id="printMe"
+		style="position: fixed; background-color:#FFF; overflow: auto; height: 220px; box-shadow:0px 0px 10px 0px; width: 230px; top: 1px; border:solid 3px <?php echo $borderColor; ?>; left:10px; font-size: 10px; padding: 10px;">
 		<div id="receipt" style="margin: auto; text-align: center;">
 			<font size="-2" face="Tahoma, Geneva, sans-serif">
 				<div class="center">
@@ -73,10 +76,10 @@ if (isset($_POST['paid'])) {
 
 				<div>
 					<div><strong>TOTAL:</strong> <span class="right" id="total-amount">0 RWF</span></div>
-                    <?php if (!in_array($insu, ['PRIVE'])) : ?>
-                        <div><strong>TM-Ambulance:</strong> <span id="tm-ambulance-amount">0 RWF</span></div>
-					    <div><strong>TM:</strong> <span id="tm-amount">0 RWF</span></div>
-                    <?php endif; ?>
+					<?php if (!in_array($insu, ['PRIVE'])) : ?>
+						<div><strong>TM-Ambulance:</strong> <span id="tm-ambulance-amount">0 RWF</span></div>
+						<div><strong>TM:</strong> <span id="tm-amount">0 RWF</span></div>
+					<?php endif; ?>
 					<?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
 						<div><strong>Total (insured):</strong> <span id="total-insured">0 RWF</span></div>
 						<div><strong>Total (not insured):</strong> <span id="total-not-insured">0 RWF</span></div>
@@ -118,15 +121,20 @@ if (isset($_POST['paid'])) {
 				const user = document.getElementById("userId")?.value?.trim();
 				const tm_type = document.getElementById("tm_type")?.value?.trim();
 				const tm_item = document.getElementById("tm_item")?.value?.trim();
-				if(!insu || insu !== "PRIVE") {
-					const tmAmount = document.getElementById("tm-amount").textContent.trim();
-					const tmValue = parseInt(tmAmount, 10) || 0;
+				let tmValue = 0;
+				let tmAmbValue = 0;
 
-					const tmAmb = document.getElementById("tm-ambulance-amount").textContent.trim();
-					const tmAmbValue = parseInt(tmAmb, 10) || 0;
-				} else {
-					var tmValue = 0;
-					var tmAmbValue = 0;
+				if (insu && insu !== "PRIVE") {
+					const tmEl = document.getElementById("tm-amount");
+					const tmAmbEl = document.getElementById("tm-ambulance-amount");
+
+					if (tmEl) {
+						tmValue = parseInt(tmEl.textContent.replace(/\D/g, ""), 10) || 0;
+					}
+
+					if (tmAmbEl) {
+						tmAmbValue = parseInt(tmAmbEl.textContent.replace(/\D/g, ""), 10) || 0;
+					}
 				}
 
 

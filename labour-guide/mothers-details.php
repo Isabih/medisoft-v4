@@ -12,21 +12,10 @@ $labor->execute([':pid' => $patient_id]);
 $labor = $labor->fetch(PDO::FETCH_ASSOC);
 
 // data from patient table
-$patient = $db->prepare("
-    SELECT p.age, p.beneficiary, 
-          dc.province_id AS province,
-            d.district AS district,
-           s.sector AS sector,
-           c.cell AS cell, 
-           v.village AS village 
-    FROM patients p
-    JOIN districts_client dc ON dc.district_id = p.district
-    JOIN districts_client d ON p.district = d.district_id
-    JOIN sectors_client s ON p.sector = s.sector_id
-    JOIN cells_client c ON p.cellule = c.cell_id
-    JOIN villages v ON p.village = v.village_id
-    WHERE p.patient_id = :pid
-");
+$patient = $db->prepare("SELECT p.age, p.beneficiary, dc.province_id AS province,
+            d.district AS district, s.sector AS sector, c.cell AS cell, v.village AS village 
+    FROM patients p JOIN districts_client dc ON dc.district_id = p.district  JOIN districts_client d ON p.district = d.district_id JOIN sectors_client s ON p.sector = s.sector_id JOIN cells_client c ON p.cellule = c.cell_id
+    JOIN villages v ON p.village = v.village_id WHERE p.patient_id = :pid");
 $patient->execute([':pid' => $patient_id]);
 $patient = $patient->fetch(PDO::FETCH_ASSOC);
 // data from address tables
@@ -392,12 +381,8 @@ $case = $zone_case;
                 </div> -->
                 <div class="col-md-6">
                     <label class="form-label">Giostinnal Age In weeks</label>
-                    <input type="text"
-                        class="form-control autosave"
-                        id="gestational_age_weeks"
-                        data-field="gestational_age_weeks"
-                        placeholder="age"
-                        readonly
+                    <input type="text" class="form-control autosave" id="gestational_age_weeks"
+                        data-field="gestational_age_weeks" placeholder="age" readonly
                         value="<?= htmlspecialchars($labor['gestational_age_weeks'] ?? '') ?>">
                 </div>
 
@@ -513,87 +498,87 @@ $case = $zone_case;
         </div>
     </div>
     <script>
-        document.getElementById('dob').addEventListener('change', function() {
-            const dob = new Date(this.value);
-            const today = new Date();
-            let age = today.getFullYear() - dob.getFullYear();
-            const m = today.getMonth() - dob.getMonth();
+    document.getElementById('dob').addEventListener('change', function() {
+        const dob = new Date(this.value);
+        const today = new Date();
+        let age = today.getFullYear() - dob.getFullYear();
+        const m = today.getMonth() - dob.getMonth();
 
-            if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
-                age--;
-            }
-
-            document.getElementById('age').value = age;
-        });
-
-        window.addEventListener('DOMContentLoaded', () => {
-            const dobInput = document.getElementById('dob');
-            if (dobInput.value) {
-                dobInput.dispatchEvent(new Event('change'));
-            }
-        });
-    </script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const dischargeSelect = document.getElementById('vaginal_discharge');
-            const specifyGroup = document.getElementById('specify_discharge_group');
-
-            function toggleSpecify() {
-                if (dischargeSelect.value === 'Yes') {
-                    specifyGroup.style.display = 'block';
-                } else {
-                    specifyGroup.style.display = 'none';
-                }
-            }
-
-            // Run once on page load (to handle pre-filled data)
-            toggleSpecify();
-
-            // Run whenever the user changes the dropdown
-            dischargeSelect.addEventListener('change', toggleSpecify);
-        });
-    </script>
-    <script>
-        function refreshVitals() {
-            const patientId = "<?= $patient_id ?>"; // PHP variable for current patient
-
-            const btn = document.querySelector("#vitalSignsCard .btn");
-            btn.disabled = true;
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Refreshing...';
-
-            fetch('../labour-guide/get_vital_signs.php?pid=' + patientId)
-                .then(res => res.json())
-                .then(data => {
-                    if (!data.success) {
-                        alert("Server error: " + (data.error || "Unknown"));
-                        return;
-                    }
-
-                    // Update form fields
-                    const map = {
-                        weight: data.weight,
-                        bpSystolic: data.systolic,
-                        bpDiastolic: data.diastolic,
-                        height: data.height,
-                        heartRate: data.heart_rate
-                    };
-
-                    for (const id in map) {
-                        document.getElementById(id).value = map[id] !== "" ? map[id] : "-";
-                    }
-                })
-                .catch(err => {
-                    console.error("Error fetching vitals:", err);
-                    alert("Could not refresh vital signs.");
-                })
-                .finally(() => {
-                    btn.disabled = false;
-                    btn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Refresh';
-                });
+        if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+            age--;
         }
 
-        // -------------------- Initial load --------------------
-        refreshVitals();
+        document.getElementById('age').value = age;
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const dobInput = document.getElementById('dob');
+        if (dobInput.value) {
+            dobInput.dispatchEvent(new Event('change'));
+        }
+    });
+    </script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const dischargeSelect = document.getElementById('vaginal_discharge');
+        const specifyGroup = document.getElementById('specify_discharge_group');
+
+        function toggleSpecify() {
+            if (dischargeSelect.value === 'Yes') {
+                specifyGroup.style.display = 'block';
+            } else {
+                specifyGroup.style.display = 'none';
+            }
+        }
+
+        // Run once on page load (to handle pre-filled data)
+        toggleSpecify();
+
+        // Run whenever the user changes the dropdown
+        dischargeSelect.addEventListener('change', toggleSpecify);
+    });
+    </script>
+    <script>
+    function refreshVitals() {
+        const patientId = "<?= $patient_id ?>"; // PHP variable for current patient
+
+        const btn = document.querySelector("#vitalSignsCard .btn");
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Refreshing...';
+
+        fetch('../labour-guide/get_vital_signs.php?pid=' + patientId)
+            .then(res => res.json())
+            .then(data => {
+                if (!data.success) {
+                    alert("Server error: " + (data.error || "Unknown"));
+                    return;
+                }
+
+                // Update form fields
+                const map = {
+                    weight: data.weight,
+                    bpSystolic: data.systolic,
+                    bpDiastolic: data.diastolic,
+                    height: data.height,
+                    heartRate: data.heart_rate
+                };
+
+                for (const id in map) {
+                    document.getElementById(id).value = map[id] !== "" ? map[id] : "-";
+                }
+            })
+            .catch(err => {
+                console.error("Error fetching vitals:", err);
+                alert("Could not refresh vital signs.");
+            })
+            .finally(() => {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Refresh';
+            });
+    }
+
+    // -------------------- Initial load --------------------
+    refreshVitals();
     </script>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">

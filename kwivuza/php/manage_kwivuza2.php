@@ -137,10 +137,10 @@ function showDateRow($row, $cnt, $cnta, $cache, $mon, $mona)
       } else {
         echo "Pick an other";
       } ?>&emsp;<?php if ($cache == 1) {
-                    echo '<font color="green">Recorded</font>';
-                  } else {
-                    echo '<font color="red">Not Recorded</font>';
-                  } ?>
+                  echo '<font color="green">Recorded</font>';
+                } else {
+                  echo '<font color="red">Not Recorded</font>';
+                } ?>
     </td>
     <td>
       &emsp;&emsp;Patients Per Date: &emsp;
@@ -689,7 +689,7 @@ function showButtons2($id, $date, $column)
         }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
           $vn = $row['voucher'];
-          echo '&nbsp;<a href="../form_copy_nurse.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHE</a>';
+          echo '&nbsp;<a href="../app/views/forms/form_copy_nurse.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHE</a>';
         }
         ?>
       </button>

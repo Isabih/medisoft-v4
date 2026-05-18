@@ -13,8 +13,8 @@ header('Access-Control-Allow-Credentials: true');
 
 // Handle preflight OPTIONS request
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
-    exit;
+  http_response_code(200);
+  exit;
 }
 
 header('Content-Type: application/json');
@@ -26,11 +26,11 @@ $pdo = $db->connect();
 $resources = [
   // resource => [table, pk, columns]
 
-  
+
   "anc_patient_details" => [
     "anc_patient_details",
     "anc_patient_details_id",
-    ["patient_id", "upid", "religion", "marital_status", "blood_group", "phone_number", "accompanied_by_partner", "partner_name", "visit_date", "invoiced", "gravida", "abortions", "lmp_date", "edd_date", "age_of_last_born", "term_deliveries", "alive_children", "premature_deliveries", "parity_with_alive_births", "months_since_last_born", "number_of_abortions", "pregnancy_weeks"]
+    ["patient_id", "upid", "religion", "marital_status", "blood_group", "phone_number", "accompanied_by_partner", "partner_name", "partner_hiv_status", "partner_hiv_type", "partner_on_art", "partner_art_start_date", "visit_date", "invoiced", "gravida", "abortions", "lmp_date", "edd_date", "age_of_last_born", "term_deliveries", "alive_children", "premature_deliveries", "parity_with_alive_births", "months_since_last_born", "number_of_abortions", "pregnancy_weeks"]
   ],
   "anc_consultation" => [
     "anc_consultation",
@@ -40,7 +40,7 @@ $resources = [
   "anc_general_info" => [
     "anc_general_info",
     "anc_general_info_id",
-    ["patient_id", "consultation_id", "surgical_cervical_trauma", "kidney_history", "taking_medicines", "specify_medicines", "diabetes_history", "diabetes_medication", "diabetes_medication_specify", "lung_disease_history", "medical_allergies", "allergy_spec", "hypertension_history", "hypertension_medication", "hypertension_medication_specify", "alcohol_use", "mental_illness", "tobacco_use", "hiv_test", "heart_disease_history", "heart_disease_type", "heart_disease_med_specify", "torch_screening", "sti_screening", "is_risky"]
+    ["patient_id", "consultation_id", "surgical_cervical_trauma", "kidney_history", "taking_medicines", "specify_medicines", "diabetes_history", "diabetes_medication", "diabetes_medication_specify", "lung_disease_history", "medical_allergies", "allergy_spec", "hypertension_history", "hypertension_medication", "hypertension_medication_specify", "alcohol_use", "mental_illness", "tobacco_use", "hiv_test", "heart_disease_history", "heart_disease_type", "heart_disease_med_specify", "torch_screening", "sti_screening", "is_risky", "hiv_status_type", "on_art", "art_start_date"]
   ],
   "anc_previous_pregnancy" => [
     "anc_previous_pregnancy",
@@ -233,7 +233,7 @@ if ($action === 'list') {
     if (!isset($filtered['patient_id'])) err("patient_id required");
     // Validate required fields for each resource
     $validationErrors = [];
-    
+
     if ($resource === 'anc_patient_details') {
       $required = ['visit_date' => 'Visit Date', 'gravida' => 'Gravida', 'lmp_date' => 'LMP Date', 'edd_date' => 'EDD Date'];
       foreach ($required as $field => $label) {
@@ -248,7 +248,7 @@ if ($action === 'list') {
       if (isset($filtered['accompanied_by_partner'])) $filtered['accompanied_by_partner'] = (int)$filtered['accompanied_by_partner'];
       if (isset($filtered['invoiced'])) $filtered['invoiced'] = (int)$filtered['invoiced'];
     }
-    
+
     if ($resource === 'anc_consultation') {
       $required = ['catchment_area' => 'Catchment Area', 'visit_date' => 'Visit Date'];
       foreach ($required as $field => $label) {
@@ -257,7 +257,7 @@ if ($action === 'list') {
         }
       }
     }
-    
+
     if ($resource === 'anc_general_info') {
       $required = [
         'surgical_cervical_trauma' => 'Surgical history or cervical trauma',
@@ -270,13 +270,14 @@ if ($action === 'list') {
         'alcohol_use' => 'Alcohol use',
         'mental_illness' => 'Mental illness',
         'heart_disease_history' => 'History of heart disease'
+
       ];
       foreach ($required as $field => $label) {
         if (!isset($filtered[$field]) || $filtered[$field] === null || $filtered[$field] === '' || $filtered[$field] === '... Select ...') {
           $validationErrors[] = $label;
         }
       }
-      
+
       // Special handling for fields that can be empty/optional
       $optionalFields = ['tobacco_use', 'hiv_test', 'torch_screening', 'sti_screening', 'specify_medicines', 'diabetes_medication', 'diabetes_medication_specify', 'hypertension_medication', 'hypertension_medication_specify', 'heart_disease_type', 'heart_disease_med_specify', 'allergy_spec', 'is_risky'];
       foreach ($optionalFields as $field) {
@@ -285,7 +286,7 @@ if ($action === 'list') {
         }
       }
     }
-    
+
     if (!empty($validationErrors)) {
       err("Please fill in the following required fields: " . implode(', ', $validationErrors));
     }

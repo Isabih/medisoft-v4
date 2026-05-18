@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<?php
+
+use OpenApi\Annotations\Get;
+
+include_once __DIR__ . '/../link_base_url.php';
+error_reporting(E_ALL);
+ini_set('display_errors', '1');
+
+/* ===== session ===== */
+if (session_status() !== PHP_SESSION_ACTIVE) {
+  session_start();
+}
+
+$services = $_GET['service'];
+if ($services == 1)
+  $consltation = "OPD";
+elseif ($services == 2) {
+  $consltation = "CPN";
+} elseif ($services == 3) {
+  $consltation = "OPD";
+} elseif ($services == 4) {
+  $consltation = "OPD";
+} else if ($services == 5) {
+  $consltation = "OPD";
+} else if ($services == 6) {
+  $consltation = "OPD";
+} else if ($services == 7) {
+  $consltation = "PCMIE";
+} else {
+  $consltation = "CPN";
+}
+
+?>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Triage Consultation - Medisoft HIS</title>
+  <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
+  <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
+  <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
+  <link rel="stylesheet" href="../css/triage.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
+  <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
+
+
+  <script>
+    const base_url = "<?= BASE_URL ?>";
+  </script>
+  <!-- jQuery FIRST -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+  <!-- Bootstrap JS (optional, depends on jQuery if using BS4) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Your page script LAST -->
+
+</head>
+
+<body>
+  <div class="d-flex">
+    <?php
+    $title = "Today's Patients";
+    include __DIR__ . "/sections/sidenav.php";
+    ?>
+
+    <!-- Main Content -->
+    <div id="mainContent" class="flex-grow-1" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
+
+      <!-- Tabs -->
+      <ul class="nav nav-tabs" id="patientTab" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="vitals-tab" data-bs-toggle="tab" data-bs-target="#vitals"
+            type="button" role="tab" aria-controls="vitals" aria-selected="true">
+            <i class="mx-2 fas fa-heartbeat me-2"></i>&nbsp;Vital Signs
+          </button>
+        </li>
+
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="complaints-tab" data-bs-toggle="tab" data-bs-target="#complaints"
+            type="button" role="tab" aria-controls="complaints" aria-selected="false">
+            <i class="mx-2 fas fa-clipboard-list me-2"></i>Medical Interview
+          </button>
+        </li>
+      </ul>
+
+      <!-- Tab content -->
+      <input type="hidden" id="global-patient-id">
+      <input type="hidden" id="global-user-id">
+      <input type="hidden" id="global-service-id">
+      <input type="hidden" id="global-patient-age">
+      <div class="tab-content" id="patientTabContent">
+
+        <!-- Vital Signs -->
+        <div class="tab-pane fade show active" id="vitals" role="tabpanel" aria-labelledby="vitals-tab">
+          <div class="row">
+            <div class="col-lg-9 col-md-10 col-sm-12 p-4">
+              <form id="vitalSignsForm">
+                <div class="row g-4">
+                  <div class="col-md-4 col-sm-6">
+                    <div class="vital-card">
+                      <label><i class="mx-2 fas fa-ruler-vertical me-1"></i>Height (cm)</label>
+                      <input type="number" id="vital-height" data-vital-id="2"
+                        class="form-control vital-input">
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-sm-6">
+                    <div class="vital-card">
+                      <label><i class="mx-2 fas fa-weight me-1"></i>Weight (kg)</label>
+                      <input type="number" id="vital-weight" data-vital-id="3"
+                        class="form-control vital-input">
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-sm-6">
+                    <div class="vital-card">
+                      <label><i class="mx-2 fas fa-calculator me-1"></i>BMI (18.5-24.9)</label>
+                      <input type="text" id="vital-bmi" data-vital-id="1" class="form-control"
+                        readonly>
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-sm-6">
+                    <div class="vital-card">
+                      <label><i class="mx-2 fas fa-tape me-1"></i>MUAC (cm)</label>
+                      <input type="number" id="vital-muac" data-vital-id="27"
+                        class="form-control vital-input">
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-sm-6">
+                    <div class="vital-card">
+                      <label><i class="mx-2 fas fa-exclamation-triangle me-1"></i>Pain
+                        (0-10)</label>
+                      <input type="number" id="vital-pain" data-vital-id="28"
+                        class="form-control vital-input" min="0" max="10">
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-sm-6">
+                    <div class="vital-card">
+                      <label><i class="mx-2 fas fa-thermometer-half me-1"></i>Temperature
+                        (°C) <br> &nbsp;&nbsp;&nbsp; (36.1-37.2°C)</label>
+                      <input type="number" id="vital-temp" data-vital-id="29"
+                        class="form-control vital-input" step="0.1">
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-sm-6">
+                    <div class="vital-card">
+                      <label><i class="mx-2 fas fa-lungs me-1"></i>Oxygen (%) (88-100%)</label>
+                      <input type="number" id="vital-oxygen" data-vital-id="20"
+                        class="form-control vital-input">
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-sm-6">
+                    <div class="vital-card">
+                      <label><i class="mx-2 fas fa-arrow-up me-1"></i>Systolic</label>
+                      <input type="number" id="vital-systolic" data-vital-id="11"
+                        class="form-control vital-input">
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-sm-6">
+                    <div class="vital-card">
+                      <label><i class="mx-2 fas fa-arrow-down me-1"></i>Diastolic</label>
+                      <input type="number" id="vital-diastolic" data-vital-id="12"
+                        class="form-control vital-input">
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-sm-6">
+                    <div class="vital-card">
+                      <label><i class="mx-2 fas fa-heartbeat me-1"></i>Heart Rate (60-100 bpm)</label>
+                      <input type="number" id="vital-heart" data-vital-id="30"
+                        class="form-control vital-input">
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-sm-6">
+                    <div class="vital-card">
+                      <label><i class="mx-2 fas fa-lungs me-1"></i>Respiration Rate <br> &nbsp;&nbsp;&nbsp; (12-20 breaths/min)</label>
+                      <input type="number" id="vital-respiration" data-vital-id="5"
+                        class="form-control vital-input">
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-sm-6">
+                    <div class="vital-card">
+                      <label><i class="mx-2 fas fa-pulse me-1"></i>PRQ</label>
+                      <input type="number" id="vital-prq" data-vital-id="31"
+                        class="form-control vital-input">
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-sm-6">
+                    <div class="vital-card">
+                      <label><i class="mx-2 fas fa-brain me-1"></i>Stress Level</label>
+                      <input type="number" id="vital-stress-level" data-vital-id="32"
+                        class="form-control vital-input">
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-sm-6">
+                    <div class="vital-card">
+                      <label><i class="mx-2 fas fa-clock me-1"></i>Mean R-R Interval (ms)</label>
+                      <input type="number" id="vital-rr-interval" data-vital-id="33"
+                        class="form-control vital-input">
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-sm-6">
+                    <div class="vital-card">
+                      <label><i class="mx-2 fas fa-wave-square me-1"></i>HRV</label>
+                      <input type="number" id="vital-hrv" data-vital-id="34"
+                        class="form-control vital-input">
+                    </div>
+                  </div>
+
+                  <!-- Hidden fields -->
+
+                  <input type="hidden" id="vital-date" name="date">
+
+                  <div id="vital-status" class="mt-3"></div>
+                </div>
+                <div class="row">
+                  <div class="mt-4 d-flex gap-3">
+                    <button type="button" id="sync-vitals-btn" class="btn btn-info">
+                      <i class="mx-2 fas fa-sync me-2"></i>&nbsp;Sync
+                    </button>
+                    <button type="button" id="save-vitals-btn" class="btn btn-primary mx-2">
+                      <i class="mx-2 fas fa-save me-2"></i>&nbsp;Save Vitals
+                    </button>
+                    <button type="button" id="continue-consult-btn" class="btn btn-secondary"
+                      style="display: none;" disabled>
+                      <i class="mx-2 fas fa-arrow-right me-2"></i>
+                      Continue to Consultation
+                    </button>
+
+                  </div>
+                </div>
+              </form>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Complaints Tab -->
+        <div class="tab-pane fade" id="complaints" role="tabpanel" aria-labelledby="complaints-tab">
+
+          <div class="container-fluid mt-4">
+            <h5 class="mb-4">
+              <i class="fas fa-notes-medical me-2 text-primary"></i>
+              Medical History
+            </h5>
+            <div class="col-md-6 p-3 rounded bg-white shadow-sm">
+              <div id="plaintes-container">
+                <div class="alert alert-info">
+                  <i class="fas fa-user me-2"></i>
+                  Select a patient to load complaints.
+                </div>
+              </div>
+            </div>
+
+            <form id="medicalHistoryForm">
+
+              <div class="row">
+
+                <!-- LEFT COLUMN -->
+                <div class="col-md-6">
+
+                  <!-- Surgical History -->
+                  <div class="form-group mb-3">
+                    <label>Surgical history / cervical trauma / cerclage *</label>
+                    <select class="form-control yes-no" name="surgical_history"
+                      data-target="surgical_details">
+                      <option value="">-- Select --</option>
+                      <option value="No">No</option>
+                      <option value="Yes">Yes</option>
+                    </select>
+                    <input type="text" class="form-control mt-2 dependent-field d-none"
+                      id="surgical_details" name="surgical_details" placeholder="Specify details">
+                  </div>
+
+                  <!-- Medicines -->
+                  <div class="form-group mb-3">
+                    <label>Is He/ she currently taking medicines? *</label>
+                    <select class="form-control yes-no" name="medicines"
+                      data-target="medicine_details">
+                      <option value="">-- Select --</option>
+                      <option value="No">No</option>
+                      <option value="Yes">Yes</option>
+                    </select>
+                    <input type="text" class="form-control mt-2 dependent-field d-none"
+                      id="medicine_details" name="medicine_details"
+                      placeholder="Specify medicines">
+                  </div>
+
+                  <!-- Lung Disease -->
+                  <div class="form-group mb-3">
+                    <label>Lung disease history *</label>
+                    <select class="form-control yes-no" name="lung_disease"
+                      data-target="lung_details">
+                      <option value="">-- Select --</option>
+                      <option value="No">No</option>
+                      <option value="Yes">Yes</option>
+                    </select>
+                    <input type="text" class="form-control mt-2 dependent-field d-none"
+                      id="lung_details" name="lung_details" placeholder="Specify lung condition">
+                  </div>
+
+                  <!-- Allergies -->
+                  <div class="form-group mb-3">
+                    <label>Any medical allergies *</label>
+                    <select class="form-control yes-no" name="allergies"
+                      data-target="allergy_details">
+                      <option value="">-- Select --</option>
+                      <option value="No">No</option>
+                      <option value="Yes">Yes</option>
+                    </select>
+                    <input type="text" class="form-control mt-2 dependent-field d-none"
+                      id="allergy_details" name="allergy_details" placeholder="Specify allergies">
+                  </div>
+
+                </div>
+
+
+                <!-- RIGHT COLUMN -->
+                <div class="col-md-6">
+
+                  <!-- Kidney -->
+                  <div class="form-group mb-3">
+                    <label>History of kidney problems *</label>
+                    <select class="form-control yes-no" name="kidney_problem"
+                      data-target="kidney_details">
+                      <option value="">-- Select --</option>
+                      <option value="No">No</option>
+                      <option value="Yes">Yes</option>
+                    </select>
+                    <input type="text" class="form-control mt-2 dependent-field d-none"
+                      id="kidney_details" name="kidney_details"
+                      placeholder="Specify kidney problem">
+                  </div>
+
+                  <!-- Diabetes -->
+                  <div class="form-group mb-3">
+                    <label>History of Diabetes *</label>
+                    <select class="form-control yes-no" name="diabetes"
+                      data-target="diabetes_details">
+                      <option value="">-- Select --</option>
+                      <option value="No">No</option>
+                      <option value="Yes">Yes</option>
+                    </select>
+                    <input type="text" class="form-control mt-2 dependent-field d-none"
+                      id="diabetes_details" name="diabetes_details"
+                      placeholder="Specify diabetes type">
+                  </div>
+
+                  <!-- Hypertension -->
+                  <div class="form-group mb-3">
+                    <label>History/current hypertension? *</label>
+                    <select class="form-control yes-no" name="hypertension"
+                      data-target="hypertension_details">
+                      <option value="">-- Select --</option>
+                      <option value="No">No</option>
+                      <option value="Yes">Yes</option>
+                    </select>
+                    <input type="text" class="form-control mt-2 dependent-field d-none"
+                      id="hypertension_details" name="hypertension_details"
+                      placeholder="Specify details">
+                  </div>
+
+                  <!-- Heart disease -->
+                  <div class="form-group mb-3">
+                    <label>History of heart disease *</label>
+                    <select class="form-control yes-no" name="heart_disease"
+                      data-target="heart_details">
+                      <option value="">-- Select --</option>
+                      <option value="No">No</option>
+                      <option value="Yes">Yes</option>
+                    </select>
+                    <input type="text" class="form-control mt-2 dependent-field d-none"
+                      id="heart_details" name="heart_details"
+                      placeholder="Specify heart condition">
+                  </div>
+
+                </div>
+                <div id="medical-history-status" class="mt-3"></div>
+
+
+              </div>
+
+              <!-- SAVE BUTTON -->
+              <div class="text-end mt-4">
+                <button type="button" id="saveMedicalHistory" class="btn btn-primary px-4">
+                  <i class="fas fa-save me-1"></i> Save Medical History
+                </button>
+              </div>
+
+            </form>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="js/triage.js"></script>
+</body>
+
+</html>

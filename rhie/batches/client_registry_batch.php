@@ -28,9 +28,8 @@ require_once APP_ROOT . '/link_base_url.php';
 
 require_once APP_ROOT . '/rhie/models/ClientRegistryModel.php';
 require_once APP_ROOT . '/rhie/controllers/ClientRegistryController.php';
-
 // --------------------------------------------------
-// 3. HIE configuration (SINGLE SOURCE OF TRUTH)
+// 3. HIE configuration (SINGLE SOURCE OF TRUTH) TESTING
 // --------------------------------------------------
 $config = [
     // Client Registry base URL (NO trailing slash)
@@ -41,6 +40,20 @@ $config = [
     'password' => 'medisoft@hie2024',
     'local_api_url' => BASE_URL // ← MUST end with /
 ];
+
+
+// --------------------------------------------------
+// 3. HIE configuration (SINGLE SOURCE OF TRUTH) PRODUCTION
+// --------------------------------------------------
+// $config = [
+//     // Client Registry base URL (NO trailing slash)
+//     'url' => 'https://devhie.moh.gov.rw:5000',
+
+//     // Basic auth credentials
+//     'username' => 'MRS_MEDISOFT',
+//     'password' => 'Medisoft@hie2025',
+//     'local_api_url' => BASE_URL // ← MUST end with /
+// ];
 
 // --------------------------------------------------
 // 4. Database connection
@@ -66,11 +79,10 @@ $controller = new ClientRegistryController($model, $config);
 //      1 = retry
 //      3 = failed
 // --------------------------------------------------
-$sql = "
-    SELECT DISTINCT client_id
+$sql = "SELECT DISTINCT client_id
     FROM upid_patients
     WHERE status IN (0,1,3)
-    ORDER BY client_id
+    ORDER BY client_id 
 ";
 
 $stmt = $db->prepare($sql);

@@ -13,9 +13,9 @@ include_once(__DIR__ . '/../controllers/ConsultController.php');
 $method = $_SERVER['REQUEST_METHOD'];
 $controller = new ConsultController();
 
-if ($method === 'GET' && isset($_GET['query'])) {
+if ($method === 'GET' && isset($_GET['insu'])) {
   $query = $_GET['query'] ?? '';
-  $controller->searchConsummables($query);
+  $controller->searchConsummables($query, $_GET['insu']);
   exit;
 }
 

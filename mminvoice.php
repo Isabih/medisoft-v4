@@ -1,208 +1,190 @@
-<!DOCTYPE html
-  PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
-
-<head>
-  <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-  <title>Facture MMI</title>
-</head>
 <?php
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 30000);
 session_start();
+
 if (!$_SESSION['valid_user']) {
-  header("Location: login.php");
-  exit;
+    header("Location: login.php");
+    exit;
 }
+
 include(__DIR__ . '/link.php');
-$period = $_GET['p'];
+
+$period = $_GET['p'] ?? '';
 ?>
 
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Facture MMI</title>
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
+</head>
+
 <body>
-  <br />
-  <table style="font-size:13px; border-collapse: collapse;" widtd="0" border="1" cellspacing="0" cellpadding="0">
-    <tr>
-      <th bgcolor="#CCCCCC" colspan="20">RELEVE DE FACTURES A L'ASSURANCE MALADIE DES MILITAIRES (MMI)</th>
-    </tr>
-    <tr bgcolor="#E5E5E5">
-      <td scope="col">No</td>
-      <td scope="col">CODE</td>
-      <td scope="col">DATE</td>
-      <td scope="col">No DE FEUILLE DE PRISE EN CHARGE</td>
-      <td scope="col">No D'AFFILIATION</td>
-      <td scope="col">NOM ET PRENOM ADHERENT </td>
-      <td scope="col">NOM ET PRENOM BENEFICIAIRE </td>
-      <td scope="col">COST FOR CONSULTATION</td>
-      <td scope="col">COST FOR LABORATORY TESTS</td>
-      <td scope="col">COST FOR MEDICAL IMAGING</td>
-      <td scope="col">COST FOR HOSPITALISATION</td>
-      <td scope="col">COST FOR PROCEDURES AND MATERIALS</td>
-      <td scope="col">COST FOR AMBULANCE</td>
-      <td scope="col">COST FOR OTHER CONSUMABLES</td>
-      <td scope="col">COST FOR MEDECINES</td>
-      <td scope="col">TOTAL AMOUNT</td>
-      <td scope="col">15%</td>
-      <td scope="col">85%</td>
-    </tr>
-    <?php
-    $i = 0;
-    $gtcons = 0;
-    $gtlab = 0;
-    $gtimg = 0;
-    $gthosp = 0;
-    $gtacts = 0;
-    $gtambu = 0;
-    $gtconso = 0;
-    $gtmed = 0;
-    $ggt = 0;
-    $gass1 = 0;
-    $gass = 0;
-    $med = "SELECT DISTINCT date FROM orders ORDER BY date ASC"; // get the date 
-    $retvalmed = mysqli_query($link, $med);
-    if (! $retvalmed) {
-      die('Could not get data: ' . mysqli_error($link));
-    }
-    while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
-      $dat = $rowmed['date'];
-      $facture1 = "SELECT DISTINCT client_id, date FROM orders WHERE period='$period' AND date='$dat' AND insured=1 and deleted=0";
-      $retvalfac1 = mysqli_query($link, $facture1);
-      if (! $retvalfac1) {
-        die('Could not get data: ' . mysqli_error($link));
-      }
-      while ($rowfac1 = mysqli_fetch_array($retvalfac1, MYSQLI_ASSOC)) {
-        $cid = $rowfac1['client_id'];
-        $odate = $rowfac1['date'];
-        $facture2 = "SELECT* FROM patients 
-        INNER JOIN insurance_patients ON patients.insurance_id = insurance_patients.id
-				INNER JOIN insurances ON insurance_patients.insu_id = insurances.id
-        WHERE patient_id=$cid AND insurance='MMI' ";
-        $retvalfac2 = mysqli_query($link, $facture2);
-        if (! $retvalfac2) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
-        while ($rowfac2 = mysqli_fetch_array($retvalfac2, MYSQLI_ASSOC)) {
-          $i++;
-          $code = $rowfac2['patient_id'];
-          $categorie = $rowfac2['categorie'];
-          echo '<td>' . $i . '</td>';
-          echo '<td>' . $cid . '</td>';
-          echo '<td>' . $odate . '</td>';
-          echo '<td>' . $rowfac2['serie'] . '&nbsp</td>';
-          echo '<td>' . $rowfac2['insurance_code'] . '&nbsp</td>';
-          echo '<td>' . $rowfac2['adherent'] . '&nbsp</td>';
-          echo '<td>' . $rowfac2['beneficiary'] . '</td>';
-          $cons = 0;
-          $lab = 0;
-          $img = 0;
-          $hosp = 0;
-          $acts = 0;
-          $ambu = 0;
-          $conso = 0;
-          $med = 0;
-          $tcons = 0;
-          $tlab = 0;
-          $timg = 0;
-          $thosp = 0;
-          $tacts = 0;
-          $tambu = 0;
-          $tconso = 0;
-          $tmed = 0;
-          $gt = 0;
-          $ass = 0;
-          $assurance = 0;
-          $facture = "SELECT DISTINCT * FROM orders WHERE client_id=$code AND period='$period' AND date='$dat' AND insured=1 AND deleted=0";
-          $retvalfac = mysqli_query($link, $facture);
-          if (! $retvalfac) {
-            die('Could not get data: ' . mysqli_error($link));
-          }
-          while ($rowfac = mysqli_fetch_array($retvalfac, MYSQLI_ASSOC)) {
-            if ($rowfac['type'] == 'consultation') {
-              $cons = $rowfac['quantity'] * $rowfac['unityp'];
-              $tcons += $cons;
-            } elseif ($rowfac['type'] == 'laboratoire') {
-              $lab = $rowfac['quantity'] * $rowfac['unityp'];
-              $tlab += $lab;
-            } elseif ($rowfac['type'] == 'img') {
-              $img = $rowfac['quantity'] * $rowfac['unityp'];
-              $timg += $img;
-            } elseif ($rowfac['type'] == 'hospitalisation') {
-              $hosp = $rowfac['quantity'] * $rowfac['unityp'];
-              $thosp += $hosp;
-            } elseif ($rowfac['type'] == 'soins') {
-              $acts = $rowfac['quantity'] * $rowfac['unityp'];
-              $tacts += $acts;
-            } elseif ($rowfac['type'] == 'ambulance') {
-              $ambu = $rowfac['quantity'] * $rowfac['unityp'];
-              $tambu += $ambu;
-            } elseif ($rowfac['type'] == 'consommable') {
-              $conso = $rowfac['quantity'] * $rowfac['unityp'];
-              $tconso += $conso;
-            } elseif ($rowfac['type'] == 'med') {
-              $med = $rowfac['quantity'] * $rowfac['unityp'];
-              $tmed += $med;
+
+    <br>
+
+    <table style="font-size:13px; border-collapse: collapse;" border="1" cellspacing="0" cellpadding="4">
+
+        <tr>
+            <th colspan="18" bgcolor="#CCCCCC">
+                RELEVE DE FACTURES A L'ASSURANCE MALADIE DES MILITAIRES (MMI)
+            </th>
+        </tr>
+
+        <tr bgcolor="#E5E5E5">
+            <th>No</th>
+            <th>CODE</th>
+            <th>DATE</th>
+            <th>FICHE</th>
+            <th>AFFILIATION</th>
+            <th>ADHERENT</th>
+            <th>BENEFICIARY</th>
+            <th>CONSULTATION</th>
+            <th>LAB</th>
+            <th>IMAGING</th>
+            <th>HOSPITAL</th>
+            <th>ACTS</th>
+            <th>AMBULANCE</th>
+            <th>CONSUMABLES</th>
+            <th>MEDICINES</th>
+            <th>TOTAL</th>
+            <th>15%</th>
+            <th>85%</th>
+        </tr>
+
+        <?php
+
+        $query = "
+SELECT 
+    o.client_id,
+    o.date,
+
+    p.patient_id,
+    ip.categorie,
+    p.serie,
+    p.insurance_code,
+    p.adherent,
+    p.beneficiary,
+
+    SUM(CASE WHEN o.type='consultation' THEN o.quantity*o.unityp ELSE 0 END) AS consultation,
+    SUM(CASE WHEN o.type='laboratoire' THEN o.quantity*o.unityp ELSE 0 END) AS lab,
+    SUM(CASE WHEN o.type='img' THEN o.quantity*o.unityp ELSE 0 END) AS img,
+    SUM(CASE WHEN o.type='hospitalisation' THEN o.quantity*o.unityp ELSE 0 END) AS hosp,
+    SUM(CASE WHEN o.type='soins' THEN o.quantity*o.unityp ELSE 0 END) AS acts,
+    SUM(CASE WHEN o.type='ambulance' THEN o.quantity*o.unityp ELSE 0 END) AS ambu,
+    SUM(CASE WHEN o.type='consommable' THEN o.quantity*o.unityp ELSE 0 END) AS conso,
+    SUM(CASE WHEN o.type='med' THEN o.quantity*o.unityp ELSE 0 END) AS med
+
+FROM orders o
+JOIN patients p ON o.client_id = p.patient_id
+JOIN insurance_patients ip ON p.insurance_id = ip.id
+JOIN insurances i ON ip.insu_id = i.id
+
+WHERE 
+    o.period = ?
+    AND o.insured = 1
+    AND o.deleted = 0
+    AND i.insurance = 'MMI'
+
+GROUP BY o.client_id, o.date
+ORDER BY o.date ASC
+";
+
+        $stmt = $link->prepare($query);
+        $stmt->bind_param("s", $period);
+        $stmt->execute();
+        $result = $stmt->get_result();
+
+        /* TOTALS */
+        $i = 0;
+        $gtcons = $gtlab = $gtimg = $gthosp = 0;
+        $gtacts = $gtambu = $gtconso = $gtmed = 0;
+        $ggt = $gass = $gass1 = 0;
+
+        while ($row = $result->fetch_assoc()) {
+
+            $i++;
+
+            $tcons = $row['consultation'];
+            $tlab  = $row['lab'];
+            $timg  = $row['img'];
+            $thosp = $row['hosp'];
+            $tacts = $row['acts'];
+            $tambu = $row['ambu'];
+            $tconso = $row['conso'];
+            $tmed  = $row['med'];
+
+            $gt = $tcons + $tlab + $timg + $thosp + $tacts + $tambu + $tconso + $tmed;
+
+            $ass1 = $gt * 15 / 100;
+            $ass = $gt * 85 / 100;
+
+            if ($row['categorie'] > 0) {
+                $assurance = 100 - $row['categorie'];
+                $ass = $gt * $assurance / 100;
             }
-          }
-          $gt = $tcons + $tlab + $timg + $thosp + $tacts + $tambu + $tconso + $tmed;
-          $ass = $gt * 85 / 100;
-          $ass1 = $gt * 15 / 100; //TM
-          if ($categorie > 0) {
-            $assurance = 100 - $categorie;
-            $ass = $gt * $assurance / 100;
-          }
-          $gtcons += $tcons;
-          $gtlab += $tlab;
-          $gtimg += $timg;
-          $gthosp += $thosp;
-          $gtacts += $tacts;
-          $gtambu += $tambu;
-          $gtconso += $tconso;
-          $gtmed += $tmed;
-          $ggt += $gt;
-          $gass += $ass;
-          $gass1 += $ass1; //TM
-          echo '<td>' . $tcons . '</td>';
-          echo '<td>' . $tlab . '</td>';
-          echo '<td>' . $timg . '</td>';
-          echo '<td>' . $thosp . '</td>';
-          echo '<td>' . $tacts . '</td>';
-          echo '<td>' . $tambu . '</td>';
-          echo '<td>' . $tconso . '</td>';
-          echo '<td>' . $tmed . '</td>';
-          echo '<td>' . $gt . '</td>';
-          //echo'<td>='.$tcons.'+'.$tlab.'+'.$timg.'+'.$thosp.'+'.$tacts.'+'.$tconso.'+'.$tmed.'</td>';
-          echo '<td>' . $ass1 . '</td>'; //TM
-          echo '<td>' . $ass . '</td></tr>';
+
+            /* accumulate totals */
+            $gtcons += $tcons;
+            $gtlab  += $tlab;
+            $gtimg  += $timg;
+            $gthosp += $thosp;
+            $gtacts += $tacts;
+            $gtambu += $tambu;
+            $gtconso += $tconso;
+            $gtmed  += $tmed;
+            $ggt    += $gt;
+            $gass   += $ass;
+            $gass1  += $ass1;
+
+            echo "<tr>
+    <td>$i</td>
+    <td>{$row['client_id']}</td>
+    <td>{$row['date']}</td>
+    <td>{$row['serie']}</td>
+    <td>{$row['insurance_code']}</td>
+    <td>{$row['adherent']}</td>
+    <td>{$row['beneficiary']}</td>
+
+    <td>" . number_format($tcons, 2) . "</td>
+    <td>" . number_format($tlab, 2) . "</td>
+    <td>" . number_format($timg, 2) . "</td>
+    <td>" . number_format($thosp, 2) . "</td>
+    <td>" . number_format($tacts, 2) . "</td>
+    <td>" . number_format($tambu, 2) . "</td>
+    <td>" . number_format($tconso, 2) . "</td>
+    <td>" . number_format($tmed, 2) . "</td>
+
+    <td><strong>" . number_format($gt, 2) . "</strong></td>
+    <td>" . number_format($ass1, 2) . "</td>
+    <td>" . number_format($ass, 2) . "</td>
+</tr>";
         }
-      }
-    }
-    ?>
-    <tr>
-      <td bgcolor="#CCCCCC"><strong>TOTAL</strong></td>
-      <td bgcolor="#CCCCCC">&nbsp;</td>
-      <td bgcolor="#CCCCCC">&nbsp;</td>
-      <td bgcolor="#CCCCCC">&nbsp;</td>
-      <td bgcolor="#CCCCCC">&nbsp;</td>
-      <td bgcolor="#CCCCCC">&nbsp;</td>
-      <td bgcolor="#CCCCCC">&nbsp;</td>
-      <strong>
-        <td><?php echo $gtcons ?></td>
-        <td><?php echo $gtlab ?></td>
-        <td><?php echo $gtimg ?></td>
-        <td><?php echo $gthosp ?></td>
-        <td><?php echo $gtacts ?></td>
-        <td><?php echo $gtambu ?></td>
-        <td><?php echo $gtconso ?></td>
-        <td><?php echo $gtmed ?></td>
-        <td><?php echo $ggt ?></td>
-        <td><?php echo $gass1 ?></td>
-        <!--TM-->
-        <td> <?php echo $gass ?></td>
-      </strong>
-    </tr>
-    <?php $grand = $gtcons + $gtlab + $gtimg + $gthosp + $gtacts + $gtconso;
-    $grandmed = $gtmed;  ?>
-  </table>
+        ?>
+
+        <tr bgcolor="#CCCCCC">
+            <td><strong>TOTAL</strong></td>
+            <td colspan="6"></td>
+
+            <td><?= number_format($gtcons, 2) ?></td>
+            <td><?= number_format($gtlab, 2) ?></td>
+            <td><?= number_format($gtimg, 2) ?></td>
+            <td><?= number_format($gthosp, 2) ?></td>
+            <td><?= number_format($gtacts, 2) ?></td>
+            <td><?= number_format($gtambu, 2) ?></td>
+            <td><?= number_format($gtconso, 2) ?></td>
+            <td><?= number_format($gtmed, 2) ?></td>
+
+            <td><strong><?= number_format($ggt, 2) ?></strong></td>
+            <td><?= number_format($gass1, 2) ?></td>
+            <td><?= number_format($gass, 2) ?></td>
+        </tr>
+
+    </table>
+
 </body>
 
 </html>

@@ -1,7 +1,9 @@
 async function fetchConsults(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "consultation";
-  const url = base_url +`../app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url =
+    base_url +
+    `../app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -15,7 +17,9 @@ async function fetchConsults(query, insu) {
 async function fetchExam(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "laboratoire";
-  const url = base_url +`../app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url =
+    base_url +
+    `../app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -30,7 +34,9 @@ async function fetchExam(query, insu) {
 async function fetchRapidExam(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "laboratoire";
-  const url = base_url +`../app/api/lab_results/get_rapid_exam.php?type=${type}&insu=${insu}&query=${query}`;
+  const url =
+    base_url +
+    `../app/api/lab_results/get_rapid_exam.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -43,7 +49,7 @@ async function fetchRapidExam(query, insu) {
 }
 
 async function fetchDiag(query) {
-  const url = base_url +`../app/api/get_diagnostic.php?query=${query}`;
+  const url = base_url + `../app/api/get_diagnostic.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -55,7 +61,7 @@ async function fetchDiag(query) {
   }
 }
 async function fetchSecondDiag(query) {
-  const url = base_url +`../app/api/get_diagnostic_sec.php?query=${query}`;
+  const url = base_url + `../app/api/get_diagnostic_sec.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -66,10 +72,11 @@ async function fetchSecondDiag(query) {
     console.error("Error fetching data:", error);
   }
 }
-async function fetchConsum(query) {
+async function fetchConsum(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "consommable";
-  const url = base_url +`../app/api/get_consumable.php?query=${query}`;
+  const url =
+    base_url + `../app/api/get_consumable.php?insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -83,7 +90,7 @@ async function fetchConsum(query) {
 async function fetchConsumDetails(query) {
   // const insu = 2; // Change this dynamically if needed
   const type = "consommable";
-  const url = base_url +`../app/api/get_consumable_no_med.php?query=${query}`;
+  const url = base_url + `../app/api/get_consumable_no_med.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -95,7 +102,8 @@ async function fetchConsumDetails(query) {
   }
 }
 async function fetchActsDetails(query, insu) {
-  const url = base_url +`../app/api/get_act_not_insured.php?insu=${insu}&query=${query}`;
+  const url =
+    base_url + `../app/api/get_act_not_insured.php?insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -110,7 +118,9 @@ async function fetchActs(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "soins";
   // alert("Fetching acts for type: " + type + ", insurance: " + insu + ", query: " + query);
-  const url = base_url +`../app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url =
+    base_url +
+    `../app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -124,7 +134,9 @@ async function fetchActs(query, insu) {
 async function fetchHosp(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "hospitalisation";
-  const url = base_url +`../app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url =
+    base_url +
+    `../app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -138,7 +150,9 @@ async function fetchHosp(query, insu) {
 async function fetchAmb(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "ambulance";
-  const url = base_url +`../app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url =
+    base_url +
+    `../app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -319,7 +333,7 @@ async function fetchDrugs(query) {
     return;
   }
 
-  const url = base_url +`../app/api/get_drug.php?query=${query}`;
+  const url = base_url + `../app/api/get_drug.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -393,12 +407,12 @@ function checkQuantityConsum() {
 
   if (enteredQty > availableQty) {
     feedback.html(
-      `<div class="alert alert-warning">⚠ Only ${availableQty} available.</div>`
+      `<div class="alert alert-warning">⚠ Only ${availableQty} available.</div>`,
     );
     $("#okConsult").prop("disabled", true);
   } else if (availableQty > 0 && enteredQty > 0) {
     feedback.html(
-      `<div class="alert alert-success">✅ Sufficient stock: <strong>${availableQty}</strong> available.</div>`
+      `<div class="alert alert-success">✅ Sufficient stock: <strong>${availableQty}</strong> available.</div>`,
     );
     $("#okConsult").prop("disabled", false);
   } else {
@@ -414,12 +428,12 @@ function checkQuantityConsumDetail() {
 
   if (enteredQty > availableQtyDetail) {
     feedback.html(
-      `<div class="alert alert-warning">⚠ Only ${availableQtyDetail} available.</div>`
+      `<div class="alert alert-warning">⚠ Only ${availableQtyDetail} available.</div>`,
     );
     $("#okConsult").prop("disabled", true);
   } else if (availableQtyDetail > 0 && enteredQty > 0) {
     feedback.html(
-      `<div class="alert alert-success">✅ Sufficient stock: <strong>${availableQtyDetail}</strong> available.</div>`
+      `<div class="alert alert-success">✅ Sufficient stock: <strong>${availableQtyDetail}</strong> available.</div>`,
     );
     $("#okConsult").prop("disabled", false);
   } else {
@@ -435,12 +449,12 @@ function checkQuantityConsum() {
 
   if (enteredQty > availableQtyDetail) {
     feedback.html(
-      `<div class="alert alert-warning">⚠ Only ${availableQtyDetail} available.</div>`
+      `<div class="alert alert-warning">⚠ Only ${availableQtyDetail} available.</div>`,
     );
     $("#okConsult").prop("disabled", true);
   } else if (availableQtyDetail > 0 && enteredQty > 0) {
     feedback.html(
-      `<div class="alert alert-success">✅ Sufficient stock: <strong>${availableQtyDetail}</strong> available.</div>`
+      `<div class="alert alert-success">✅ Sufficient stock: <strong>${availableQtyDetail}</strong> available.</div>`,
     );
     $("#okConsult").prop("disabled", false);
   } else {
@@ -494,6 +508,7 @@ function insertValueConsum(consum) {
   document.getElementById("priceConsum").value = consum.unit_price;
   document.getElementById("consum_id").value = consum.id;
   document.getElementById("qttyConsum").value = consum.qtty;
+  document.getElementById("insured-consum").value = consum.insured;
   document.getElementById("searchResultsConsum").innerHTML = "";
   document
     .getElementById("searchResultsConsum")
@@ -539,4 +554,3 @@ function insertValueAmb(amb) {
   document.getElementById("searchResultsAmb").style.display = "none";
 }
 // tabs switch
- 

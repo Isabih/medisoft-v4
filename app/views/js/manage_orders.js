@@ -32,7 +32,7 @@ $(document).ready(function () {
     try {
       const response = await fetch(
         base_url +
-          `../app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}`
+          `../app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}`,
       );
 
       const result = await response.json(); // parse once!
@@ -58,7 +58,7 @@ $(document).ready(function () {
           detailRow.innerHTML = `
             <td>${order.quantity} x ${Number(order.unityp).toFixed(0)}</td>
             <td class="text-end">${Number(order.line_total_insured).toFixed(
-              0
+              0,
             )} RWF</td>
           `;
           tableBody.appendChild(detailRow);
@@ -76,7 +76,7 @@ $(document).ready(function () {
           detailRow.innerHTML = `
             <td>${order.quantity} x ${Number(order.unityp).toFixed(0)}</td>
             <td class="text-end">${Number(order.line_total_not_insured).toFixed(
-              0
+              0,
             )} RWF</td>
           `;
           tableBody.appendChild(detailRow);
@@ -94,7 +94,7 @@ $(document).ready(function () {
           detailRow.innerHTML = `
             <td>${order.quantity} x ${Number(order.unityp).toFixed(0)}</td>
             <td class="text-end">${Number(order.line_total_ambulance).toFixed(
-              0
+              0,
             )} RWF</td>
           `;
           tableBody.appendChild(detailRow);
@@ -144,7 +144,7 @@ $(document).ready(function () {
         fetchOrders(code, date, insu);
       },
       error: function () {
-        console.log("Error submitting order!");
+        console.log("Error submitting consult order!");
       },
     });
   });
@@ -204,7 +204,7 @@ $(document).ready(function () {
 
         // update TOTAL display
         $("#ordersConsultTable strong").text(
-          `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`
+          `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`,
         );
 
         // rebind delete buttons
@@ -247,7 +247,7 @@ $(document).ready(function () {
           "Error loading consult orders:",
           xhr.responseText,
           status,
-          error
+          error,
         );
       },
     });
@@ -324,7 +324,7 @@ $(document).ready(function () {
                 "Drug order failed:",
                 xhr.status,
                 textStatus,
-                errorThrown
+                errorThrown,
               );
               console.error("Server Response:", xhr.responseText);
               $("#drugOrderMessage")
@@ -350,7 +350,7 @@ $(document).ready(function () {
         console.error(
           "Error checking diagnostic:",
           xhr.status,
-          xhr.responseText
+          xhr.responseText,
         );
         $("#drugOrderMessage")
           .text("Error checking diagnostic.")
@@ -370,9 +370,9 @@ $(document).ready(function () {
     const url =
       base_url +
       `../app/api/order_drugs.php?client_id=${encodeURIComponent(
-        code
+        code,
       )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(
-        service
+        service,
       )}`;
 
     $.ajax({
@@ -421,7 +421,7 @@ $(document).ready(function () {
 
         // update TOTAL
         $("#ordersDrugTable strong").text(
-          `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`
+          `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`,
         );
 
         // Attach delete handlers
@@ -477,13 +477,13 @@ $(document).ready(function () {
       return false;
     } else if (enteredQty > availableQty) {
       feedback.html(
-        `<div class="alert alert-warning">⚠ Only <strong>${availableQty}</strong> left.</div>`
+        `<div class="alert alert-warning">⚠ Only <strong>${availableQty}</strong> left.</div>`,
       );
       submitBtn.prop("disabled", true);
       return false;
     } else {
       feedback.html(
-        `<div class="alert alert-success">✅ Stock Sufficient</div>`
+        `<div class="alert alert-success">✅ Stock Sufficient</div>`,
       );
       submitBtn.prop("disabled", false);
     }
@@ -502,13 +502,13 @@ $(document).ready(function () {
         loadConsumOrders(
           $("#code").val(),
           $("#date").val(),
-          $("#service").val()
+          $("#service").val(),
         );
         fetchOrders($("#code").val(), $("#date").val(), $("#insu").val());
       },
       error: function () {
         feedback.html(
-          `<div class="alert alert-danger">❌ Error submitting order!</div>`
+          `<div class="alert alert-danger">❌ Error submitting consumable order!</div>`,
         );
       },
     });
@@ -567,7 +567,7 @@ $(document).ready(function () {
 
         // update TOTAL
         $("#ordersConsumTable strong").text(
-          `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`
+          `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`,
         );
 
         // delete buttons
@@ -623,15 +623,58 @@ $(document).ready(function () {
       contentType: "application/json",
       data: formData,
       success: function (response) {
-        // console.log(response.message);
+        const msgBox = $("#exam-message");
+
+        // Reset message styles
+        msgBox.removeClass().addClass("mt-2");
+
+        console.log(response);
+
+        // ❌ Duplicate / exists
+        if (response.status === "exists") {
+          msgBox.addClass("alert alert-danger").text(response.message);
+          return;
+        }
+
+        // ❌ General error
+        if (response.status === "error") {
+          msgBox
+            .addClass("alert alert-danger")
+            .text(response.message || "Something went wrong");
+          return;
+        }
+
+        // ✅ Success
+        msgBox
+          .removeClass()
+          .addClass("alert alert-success")
+          .text(response.message || "Exam added successfully").stop(true, true)
+          .show()
+          .delay(2000)
+          .fadeOut();
+
+
         $("#orderExamForm")[0].reset();
-        // alert(response.message);
+
+        setTimeout(() => {
         loadExamOrders(code, date, service);
         loadRapidTestOrders(code, date, service);
         fetchOrders(code, date, insu);
+        }, 500);
       },
-      error: function () {
-        console.log("Error submitting order!");
+
+      error: function (xhr, status, error) {
+        const msgBox = $("#exam-message");
+
+        console.error("❌ AJAX ERROR:");
+        console.error("Status:", status);
+        console.error("Error:", error);
+        console.error("Response:", xhr.responseText);
+
+        msgBox
+          .removeClass()
+          .addClass("alert alert-danger mt-2")
+          .text("Server error: " + xhr.responseText);
       },
     });
   });
@@ -675,7 +718,7 @@ $(document).ready(function () {
         `../app/api/order_exams.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
-        const ordersExamTable = $("#ordersExamTable #exam-data");
+        const ordersExamTable = $("#exam-data");
         ordersExamTable.empty();
 
         if (!Array.isArray(response)) {
@@ -711,7 +754,7 @@ $(document).ready(function () {
           if (exams.item === "347") {
             extraInput = `
             <div class="mt-2">
-              <select class="form-select form-select-sm" aria-label="Rapid result select"
+              <select class="form-select form-select-sm rapid-result-select" aria-label="Rapid result select"
                       style="max-width: 200px;"
                       data-order="${exams.order_id}" 
                       data-client="${code}" 
@@ -746,7 +789,7 @@ $(document).ready(function () {
         });
 
         $("#ordersExamTable strong").text(
-          `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`
+          `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`,
         );
 
         // Delete exam logic
@@ -823,7 +866,7 @@ $(document).ready(function () {
                 "Error saving rapid result:",
                 xhr.responseText,
                 status,
-                error
+                error,
               );
             },
           });
@@ -834,7 +877,7 @@ $(document).ready(function () {
           "Error loading exam orders:",
           xhr.responseText,
           status,
-          error
+          error,
         );
       },
     });
@@ -848,7 +891,7 @@ $(document).ready(function () {
         `../app/api/lab_results/get_rapid_tests.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
-        const ordersRapidTable = $("#ordersExamTable #exam-data");
+        const ordersRapidTable = $("#rapid-data");
         ordersRapidTable.empty();
 
         if (!Array.isArray(response)) {
@@ -900,7 +943,7 @@ $(document).ready(function () {
         });
 
         $("#ordersExamTable strong").text(
-          `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`
+          `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`,
         );
 
         $(".delete-rapid-test").click(function () {
@@ -960,7 +1003,7 @@ $(document).ready(function () {
         fetchOrders(code, date, insu);
       },
       error: function () {
-        console.log("Error submitting order!");
+        console.log("Error submitting act order!");
       },
     });
   });
@@ -973,7 +1016,7 @@ $(document).ready(function () {
       type: "GET",
       success: function (response) {
         var ordersActMedicalTable = $(
-          "#ordersActMedicalTable #act-medical-data"
+          "#ordersActMedicalTable #act-medical-data",
         );
         ordersActMedicalTable.empty();
 
@@ -1006,7 +1049,7 @@ $(document).ready(function () {
 
           // update TOTAL
           $("#ordersActMedicalTable strong").text(
-            `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`
+            `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`,
           );
 
           // Handle delete button clicks
@@ -1038,7 +1081,7 @@ $(document).ready(function () {
                   "Error deleting order:",
                   xhr.responseText,
                   status,
-                  error
+                  error,
                 );
                 console.log("Error deleting order!");
               },
@@ -1076,7 +1119,7 @@ $(document).ready(function () {
         fetchOrders(code, date, insu);
       },
       error: function () {
-        console.log("Error submitting order!");
+        console.log("Error submitting  hospitalized order!");
       },
     });
   });
@@ -1101,7 +1144,7 @@ $(document).ready(function () {
             response = JSON.parse(response);
           } catch (e) {
             ordersHospTable.append(
-              "<div class='text-danger'>Failed to load data</div>"
+              "<div class='text-danger'>Failed to load data</div>",
             );
             return;
           }
@@ -1141,7 +1184,7 @@ $(document).ready(function () {
 
         // 🔥 Update total
         $("#ordersHospTable strong").text(
-          "TOTAL: " + grandTotal.toLocaleString("fr-FR") + " Frw"
+          "TOTAL: " + grandTotal.toLocaleString("fr-FR") + " Frw",
         );
 
         // Handle delete as before
@@ -1197,7 +1240,7 @@ $(document).ready(function () {
         fetchOrders(code, date, insu);
       },
       error: function () {
-        console.log("Error submitting order!");
+        console.log("Error submitting ambulance order!");
       },
     });
   });
@@ -1299,7 +1342,7 @@ $(document).ready(function () {
         loadDiagOrders(code, date, service);
       },
       error: function () {
-        console.log("Error submitting order!");
+        console.log("Error submitting diagnostic order!");
       },
     });
   });
@@ -1317,9 +1360,9 @@ $(document).ready(function () {
     const encodedUrl =
       base_url +
       `../app/api/order_diagnostic.php?client_id=${encodeURIComponent(
-        code
+        code,
       )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(
-        service
+        service,
       )}`;
 
     $.ajax({
@@ -1412,7 +1455,7 @@ $(document).ready(function () {
         loadSecDiagOrders(code, date, service);
       },
       error: function () {
-        console.log("Error submitting order!");
+        console.log("Error submitting secondary diagnostic order!");
       },
     });
   });
@@ -1424,7 +1467,7 @@ $(document).ready(function () {
     const encodedUrl =
       base_url +
       `../app/api/order_seconddiagnostic.php?client_id=${encodeURIComponent(
-        code
+        code,
       )}&date=${encodeURIComponent(date)}`;
 
     $.ajax({
@@ -1445,7 +1488,7 @@ $(document).ready(function () {
 
         if (!Array.isArray(response) || response.length === 0) {
           ordersSecDiagTable.append(
-            `<div class="text-muted">No data available</div>`
+            `<div class="text-muted">No data available</div>`,
           );
           return;
         }
@@ -1500,7 +1543,7 @@ $(document).ready(function () {
       },
       error: function (xhr, status, error) {
         console.log(
-          "Error loading secondary diagnostic orders: " + xhr.responseText
+          "Error loading secondary diagnostic orders: " + xhr.responseText,
         );
       },
     });
@@ -1525,7 +1568,7 @@ $(document).ready(function () {
         loadReferOrders(code, date, service);
       },
       error: function () {
-        console.log("Error submitting order!");
+        console.log("Error submitting reference order!");
       },
     });
   });
@@ -1536,9 +1579,9 @@ $(document).ready(function () {
     const encodedUrl =
       base_url +
       `../app/api/order_reference.php?client_id=${encodeURIComponent(
-        code
+        code,
       )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(
-        service
+        service,
       )}`;
 
     $.ajax({
@@ -1558,9 +1601,9 @@ $(document).ready(function () {
           }
         }
 
-        response.forEach(function (refer) {          
+        response.forEach(function (refer) {
           const hospitalName = refer.hospital || "";
-          const reasonName = refer.reason || "";          
+          const reasonName = refer.reason || "";
 
           ordersReferTable.append(`
           <div class="border-bottom d-flex justify-content-between align-items-center">
@@ -1616,6 +1659,7 @@ $(document).ready(function () {
     11: [50, 250], // Systolic
     12: [30, 150], // Diastolic
     30: [30, 200], // Heart Rate
+    5: [0, 100], // SpO2
   };
 
   // Map IDs to human-readable names
@@ -1631,6 +1675,7 @@ $(document).ready(function () {
       11: "Systolic (mmHg)",
       12: "Diastolic (mmHg)",
       30: "Heart Rate",
+      5: "SpO2 (%)",
     };
     return names[vitalId] || "Unknown";
   }
@@ -1650,7 +1695,7 @@ $(document).ready(function () {
       },
       success: function (res) {
         $("#vital-status").text(
-          res.message || `Saved ${getVitalName(vitalId)}: ${value}`
+          res.message || `Saved ${getVitalName(vitalId)}: ${value}`,
         );
       },
     });
@@ -1692,7 +1737,7 @@ $(document).ready(function () {
     $(".vital-input").removeClass("is-invalid");
     $("#vital-status").text("");
 
-    const REQUIRED_VITALS = [2, 3, 27, 28, 29, 20, 11, 12, 30];
+    const REQUIRED_VITALS = [2, 3, 27, 28, 29, 20, 11, 12, 30, 5];
     let vitalsData = [];
     let hasError = false;
 
@@ -1824,11 +1869,16 @@ $(document).ready(function () {
 
       const service = $("input[name='service']").val();
 
+      console.log("Loading vitals with:");
+      console.log("Patient:", patientId);
+      console.log("Date:", date);
+      console.log("Service:", service);
+
       $("#all-vitals-body").empty();
       $("#vitals-loading").removeClass("d-none");
 
       $.ajax({
-        url: base_url + "../app/api/opd/get_input_vitals.php", // Use the working endpoint
+        url: base_url + "../app/api/opd/get_input_vitals.php",
         type: "GET",
         data: {
           patient_id: patientId,
@@ -1842,51 +1892,55 @@ $(document).ready(function () {
           $("#vitals-loading").addClass("d-none");
 
           if (!res || res.status !== "success" || !res.data.length) {
-            $("#all-vitals-body").append(
-              "<tr><td colspan='10'>No vitals recorded</td></tr>"
-            );
+            $("#edit-vitals-btn").hide();
+            $(".vital-input")
+              .val("")
+              .removeClass("is-valid is-invalid")
+              .prop("readonly", false);
             return;
           }
 
-          const tbody = $("#all-vitals-body").empty();
-          const table = tbody.closest("table");
-          const thead = table.find("thead").empty();
+          // 👇 SHOW button if vitals exist
+          $("#edit-vitals-btn").show();
 
-          const grouped = {};
-          const times = [];
+          const latest = {};
 
-          res.data.forEach((v) => {
-            if (!grouped[v.vital_id]) grouped[v.vital_id] = {};
-            const t = v.created_at.substring(11, 16); // HH:mm
-            grouped[v.vital_id][t] = v.value;
-            if (!times.includes(t)) times.push(t);
+          for (let i = 0; i < res.data.length; i++) {
+            const v = res.data[i];
+            if (!latest[v.vital_id]) {
+              latest[v.vital_id] = v.value;
+            }
+          }
+
+          Object.keys(latest).forEach((vitalId) => {
+            const input = $(`[data-vital-id="${vitalId}"]`);
+            if (!input.length) return;
+
+            const rawValue = latest[vitalId];
+            const value = isNaN(rawValue) ? rawValue : parseFloat(rawValue);
+
+            input
+              .val(value)
+              .prop("readonly", true)
+              .removeClass("is-valid is-invalid");
+
+            if (vitalRanges[vitalId]) {
+              const [min, max] = vitalRanges[vitalId];
+              if (value < min || value > max) {
+                input.addClass("is-invalid");
+              } else {
+                input.addClass("is-valid");
+              }
+            }
           });
 
-          times.sort();
+          $("#vital-height, #vital-weight").trigger("input");
 
-          let header = "<tr><th>Vital</th>";
-          times.forEach((t) => (header += `<th>${t}</th>`));
-          header += "</tr>";
-          thead.append(header);
-
-          Object.keys(grouped).forEach((vitalId) => {
-            let row = `<tr><td><strong>${getVitalName(vitalId)}</strong></td>`;
-            times.forEach(
-              (t) => (row += `<td>${grouped[vitalId][t] ?? "-"}</td>`)
-            );
-            row += "</tr>";
-            tbody.append(row);
-          });
-        },
-        error: function (xhr, status, error) {
-          $("#vitals-loading").addClass("d-none");
-          console.error("AJAX error:", status, error, xhr.responseText);
-          $("#all-vitals-body").append(
-            "<tr><td colspan='10'>Error loading vitals</td></tr>"
-          );
+          renderVitalsTable(res.data);
         },
       });
     }
+
     // render vitals modal
     function renderVitalsTable(data) {
       const tbody = $("#all-vitals-body").empty();
@@ -1955,6 +2009,25 @@ $(document).ready(function () {
       $("#vitalsModalLabel").text(`All Vitals for ${date}`);
       new bootstrap.Modal(document.getElementById("vitalsModal")).show();
     });
+    $(document).on("click", "#edit-vitals-btn", function () {
+      const patientId = $("#vital-patient-id").val();
+      const service = $("input[name='service']").val();
+      const date = $("input[name='date']").val();
+
+      console.log("Redirecting with:");
+      console.log("Patient:", patientId);
+      console.log("Service:", service);
+      console.log("Date:", date);
+
+      if (!patientId || !service || !date) {
+        console.log("Missing redirect parameters");
+        return;
+      }
+
+      window.location.href =
+        base_url + `../vitals/triage-consult.php?service=${service}`;
+      // `../vitals/triage-consult.php?service=${service}&client_id=${patientId}&date=${date}`;
+    });
   });
 
   // Your existing loadVitals function stays the same
@@ -2001,14 +2074,15 @@ $(document).ready(function () {
     $("#vitalsModal").on("hidden.bs.modal", function () {
       // Remove any leftover backdrops
       $(".modal-backdrop").remove();
-
-      // Clear table and loading spinner
-      $("#all-vitals-body").empty();
-      $("#vitals-loading").addClass("d-none");
-
-      // Optionally reset input fields
-      $(".vital-input").val("").removeClass("is-invalid");
     });
+
+    //   // Clear table and loading spinner
+    //   $("#all-vitals-body").empty();
+    //   $("#vitals-loading").addClass("d-none");
+
+    //   // Optionally reset input fields
+    //   $(".vital-input").val("").removeClass("is-invalid");
+    // });
   }
 
   // ✅ Payer button click handler
@@ -2050,7 +2124,7 @@ $(document).ready(function () {
         } catch (fetchErr) {
           console.error(
             "Error fetching updated orders after receipt:",
-            fetchErr
+            fetchErr,
           );
         }
 
