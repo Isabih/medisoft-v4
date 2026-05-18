@@ -19,7 +19,7 @@ class ReferralModel
             client_id,
             referral_type,
             referral_date,
-            referral_reason,
+            referral_reason_id,
             referral_status,
             ambulance_call_time,
             departure_time,
@@ -36,7 +36,7 @@ class ReferralModel
             :client_id,
             :referral_type,
             :referral_date,
-            :referral_reason,
+            :referral_reason_id,
             :referral_status,
             :ambulance_call_time,
             :departure_time,
@@ -57,7 +57,7 @@ class ReferralModel
       ':client_id'                   => $data['client_id'],
       ':referral_type'               => $data['referral_type'],
       ':referral_date'               => $data['referral_date'],
-      ':referral_reason'             => $data['referral_reason'],
+      ':referral_reason_id'          => $data['referral_reason_id'],
       ':referral_status'             => $data['referral_status'],
       ':ambulance_call_time'         => $data['ambulance_call_time'],
       ':departure_time'              => $data['departure_time'],
@@ -80,5 +80,14 @@ class ReferralModel
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC); 
 
+  }
+
+  // get lis of users with post
+  public function getUsers(){
+    $sql = "SELECT id,fullname,post,contact,role FROM users WHERE post NOT IN  ('laboratin','caissiere', 'accountant', 'manager') ";
+    $stmt = $this->conn->prepare($sql);
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    
   }
 }

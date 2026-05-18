@@ -25,7 +25,7 @@ class ReferralController
       'client_id'                   => trim($_POST['client_id'] ?? ''),
       'referral_type'               => trim($_POST['referral_type'] ?? ''),
       'referral_date'               => trim($_POST['referral_date'] ?? ''),
-      'referral_reason'             => trim($_POST['referral_reason'] ?? ''),
+      'referral_reason_id'          => trim($_POST['referral_reason_id'] ?? ''),
       'referral_status'             => trim($_POST['referral_status'] ?? ''),
       'ambulance_call_time'         => trim($_POST['ambulance_call_time'] ?? '') ?: null,
       'departure_time'              => trim($_POST['departure_time'] ?? '') ?: null,
@@ -69,7 +69,7 @@ class ReferralController
       $errors[] = "Referral date is required";
     }
 
-    if ($data['referral_reason'] == '') {
+    if ($data['referral_reason_id'] == '') {
       $errors[] = "Referral reason is required";
     }
 
@@ -154,6 +154,14 @@ class ReferralController
   public function getReferenceReasons()
   {
     $result = $this->model->getReferenceReasons();
+    echo json_encode($result);
+  }
+
+  // get lis of users with post
+
+  public function getUsers()
+  {
+    $result = $this->model->getUsers();
     echo json_encode($result);
   }
 

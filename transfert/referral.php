@@ -67,9 +67,9 @@
 						</label>
 
 						<select
-							name="referral_reason"
-							id="referral_reason"
-							class="form-select" required>
+							name="referral_reason_id"
+							id="referral_reason_id"
+							class="select-consultation" required>
 							<option value="">
 								Select referral reason
 							</option>
@@ -221,8 +221,15 @@
 								Caregiver ID
 							</label>
 
-							<input type="hidden" name="caregiver_id" class="form-control" value="<?= $_SESSION['user_id'] ?>">
-
+							<select
+								name="caregiver_id"
+								id="caregiver_id"
+								class="select-consultation"
+								required>
+								<option value="">
+									Select caregiver
+								</option>
+							</select>
 						</div>
 
 						<div class="col-md-6 mb-3">
@@ -231,7 +238,13 @@
 								Caregiver Contact
 							</label>
 
-							<input type="hidden" name="caregiver_contact" class="form-control" value="0788111111">
+							<input
+								type="text"
+								name="caregiver_contact"
+								id="caregiver_contact"
+								class="form-control"
+								placeholder="Enter caregiver contact"
+								required>
 
 						</div>
 
