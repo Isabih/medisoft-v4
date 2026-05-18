@@ -540,11 +540,11 @@ class UploadEncounterController
           [
             "url" => "http://example.org/fhir/StructureDefinition/ambulance-call-time",
             // $referral['ambulance_call_time'] should be in ISO 8601 format, e.g. "2025-11-19T13:00:00+02:00"
-            "valueDateTime" => $referral['ambulance_call_time'] ?? "2025-11-19T13:00:00+02:00"
+            "valueDateTime" => date('c', strtotime($referral['ambulance_time'])) ?? "2025-11-19T13:00:00+02:00"
           ],
           [
             "url" => "http://example.org/fhir/StructureDefinition/departure-time",
-            "valueDateTime" => $referral['departure_time'] ?? "2025-11-19T13:35:35+02:00"
+            "valueDateTime" => date('c', strtotime($referral['departure_time'])) ?? "2025-11-19T13:35:35+02:00"
           ],
           [
             "url" => "http://example.org/fhir/StructureDefinition/receiving-clinician-contact",
@@ -581,11 +581,11 @@ class UploadEncounterController
           ],
           [
             "url" => "http://example.org/fhir/StructureDefinition/lab-results",
-            "valueString" => "Laboratory results here"
+            "valueString" => $referral['lab_results'] ?? 'No laboratory results recorded'
           ],
           [
             "url" => "http://example.org/fhir/StructureDefinition/procedures-treatments",
-            "valueString" => "Procedures and treatments performed"
+            "valueString" => $referral['treatments'] ?? 'No procedures recorded'
           ],
           [
             "url" => "http://example.org/fhir/StructureDefinition/transport-type",
@@ -705,7 +705,6 @@ class UploadEncounterController
             ]
           ]
         ],
-
         "hospitalization" => [
           "origin" => [
             "reference" => "Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f",
@@ -804,7 +803,7 @@ class UploadEncounterController
         // $resp = $this->send('MedicationRequest', 'observ', $this->buildMedicationRequestObservation($o, $visitId));
       } else if ($o['display'] === 'Referral') {
         echo "  - Observations display: " . $o['display'] . "  Description referral: " . $o['full_description'] . "\n";
-        // $resp = $this->send('Encounter', 'observ', $this->buildReferralEncounter($o, $visitId));
+        $resp = $this->send('Encounter', 'observ', $this->buildReferralEncounter($o, $visitId));
       } else {
         // echo "  - Observations display: " . $o['display'] . "  Description else: " . $o['full_description'] . "\n";
         // $resp = $this->send('Observation','vital-signs', $this->buildObservation($o, $visitId));
