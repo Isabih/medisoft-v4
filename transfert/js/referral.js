@@ -86,8 +86,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
           form.reset();
         } else {
-
-        /*
+          /*
             |--------------------------------------------------------------------------
             | VALIDATION ERRORS
             |--------------------------------------------------------------------------
@@ -236,3 +235,35 @@ function showFieldError(field, message) {
 
   field.parentNode.appendChild(errorDiv);
 }
+
+/*
+|--------------------------------------------------------------------------
+| LOAD REFERRAL REASONS
+|--------------------------------------------------------------------------
+*/
+
+document.addEventListener("DOMContentLoaded", function () {
+  const referralReasonSelect = document.getElementById("referral_reason");
+
+  fetch("http://localhost/hie/medisoft/transfert/api/get_reference_reason.php")
+    .then((response) => response.json())
+
+    .then((data) => {
+      referralReasonSelect.innerHTML =
+        '<option value="">Select referral reason</option>';
+
+      data.forEach((reason) => {
+        const option = document.createElement("option");
+
+        option.value = reason.id;
+
+        option.textContent = reason.name;
+
+        referralReasonSelect.appendChild(option);
+      });
+    })
+
+    .catch((error) => {
+      console.error("Failed to load referral reasons:", error);
+    });
+});

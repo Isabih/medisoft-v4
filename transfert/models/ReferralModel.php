@@ -71,4 +71,14 @@ class ReferralModel
 
     ]);
   }
+
+  // select reference reason list from Table: reference_reasons
+  
+  public function getReferenceReasons(){
+    $sql = "SELECT * FROM reference_reasons WHERE 1";
+    $stmt = $this->conn->prepare($sql);
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC); 
+
+  }
 }

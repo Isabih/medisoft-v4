@@ -9,13 +9,10 @@
 			<div class="modal-header bg-secondary rounded text-white">
 
 				<h5 class="modal-title">
-					Code: <?= $client_id=$_GET['client_id']??'' ?> - Patient: <?= htmlspecialchars($name) ?>
+					Code: <?= $client_id = $_GET['client_id'] ?? '' ?> - Patient: <?= htmlspecialchars($name ?? '') ?>
 				</h5>
 
-				<button type="button"
-					class="btn-close btn-close-white"
-					data-bs-dismiss="modal">
-				</button>
+				<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"> </button>
 
 			</div>
 
@@ -36,8 +33,7 @@
 								Referral Type
 							</label>
 
-							<select name="referral_type"
-								class="select-consultation">
+							<select name="referral_type" class="select-consultation">
 
 								<option value="">Select</option>
 								<option value="1">Emergency</option>
@@ -70,9 +66,14 @@
 							Referral Reason
 						</label>
 
-						<textarea name="referral_reason"
-							class="form-control"></textarea>
-
+						<select
+							name="referral_reason"
+							id="referral_reason"
+							class="form-select" required>
+							<option value="">
+								Select referral reason
+							</option>
+						</select>
 					</div>
 
 					<div class="row">
@@ -220,9 +221,7 @@
 								Caregiver ID
 							</label>
 
-							<input type="hidden"
-								name="caregiver_id"
-								class="form-control" value="<?= $_SESSION['user_id'] ?>">
+							<input type="hidden" name="caregiver_id" class="form-control" value="<?= $_SESSION['user_id'] ?>">
 
 						</div>
 
@@ -232,9 +231,7 @@
 								Caregiver Contact
 							</label>
 
-							<input type="hidden"
-								name="caregiver_contact"
-								class="form-control" value="0788111111">
+							<input type="hidden" name="caregiver_contact" class="form-control" value="0788111111">
 
 						</div>
 

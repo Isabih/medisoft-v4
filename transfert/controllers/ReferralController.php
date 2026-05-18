@@ -149,4 +149,12 @@ class ReferralController
 
     exit;
   }
+
+  // get reference reason list from Table: reference_reasons
+  public function getReferenceReasons()
+  {
+    $result = $this->model->getReferenceReasons();
+    echo json_encode($result);
+  }
+
 }
