@@ -1,16 +1,32 @@
 <?php
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
+require_once __DIR__ . '/../../config/hie.php'; // Adjust as needed
+
 class UPIDController
 {
   private $model;
-  private $hie_url = "https://devhie.moh.gov.rw:5000";
-  private $username = "MRS_MEDISOFT";
-  private $password = "Medisoft@hie2025";
+
+  private $hie_url;
+
+  private $username;
+
+  private $password;
 
   public function __construct($model)
   {
+    global
+      $hie_url,
+      $hie_username,
+      $hie_password;
+
     $this->model = $model;
+
+    $this->hie_url = $hie_url;
+
+    $this->username = $hie_username;
+
+    $this->password = $hie_password;
   }
 
   public function generateUPID($documentType, $documentNumber, $patientId)

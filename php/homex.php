@@ -5,8 +5,8 @@ if (!$_SESSION['name']) {
   exit;
 }
 
-include __DIR__ . '/link.php';
-include __DIR__ . '/encounters/hie_credential.php';
+include __DIR__ . '/../link.php';
+require_once __DIR__ . '/../config/hie.php'; // Adjust as needed
 
 if (isset($_GET['action'])) {
   $action = $_GET['action'];
@@ -53,29 +53,12 @@ if (isset($_GET['action'])) {
 
   // 🔹 Fetch from API if not found in DB
   if ($action === 'fetch_from_api') {
-    include __DIR__ . '/link.php';
+    include __DIR__ . '/../link.php';
     $result = $link->query("SELECT MAX(client_id) AS last_id FROM patients");
     $row = $result->fetch_assoc();
     $lastId = $row['last_id'] ?? 0;
     $nextId = $lastId + 1;
     $temp = "TP" . $datePart . formatNumberTemp($nextId);
-    // $url_for_testing = "http://197.243.24.138:5001";
-    $official_url = "https://devhie.moh.gov.rw:5000";
-
-    // $password_for_testing = "medisoft@hie2024";
-    $official_password = "Medisoft@hie2025";
-
-    // $username_for_testing = "medisoft";
-    $official_username = "MRS_MEDISOFT";
-
-    // $hie_url = $url_for_testing;
-    $hie_url = $official_url;
-
-    // $hie_password = $password_for_testing;
-    $hie_password = $official_password;
-
-    // $hie_username = $username_for_testing;
-    $hie_username = $official_username;
 
     $username = $hie_username;
     $password = $hie_password;

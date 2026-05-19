@@ -1,6 +1,7 @@
 <?php
 error_reporting(0);
 include __DIR__ . '/../link.php';
+require_once __DIR__ . '/../../../config/hie.php'; // Adjust as needed
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['documentNumber'])) {
   $documentNumber = $_GET['documentNumber'];
@@ -20,9 +21,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['documentNumber'])) {
   $fid = $result->fetch_assoc()['fosaid'];
 
   $fosaid = formatNumber($fid);
-  $username = "MRS_MEDISOFT";
-  $password = "Medisoft@hie2025";
-  $hie_url = "https://devhie.moh.gov.rw:5000";
 
   if ($documentType === "UPI") {
     $url = $hie_url . '/clientregistry/Patient?identifier=' . urlencode($documentNumber);
@@ -39,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['documentNumber'])) {
   $ch = curl_init($url);
   curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
   curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-  curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
+  curl_setopt($ch, CURLOPT_USERPWD, "$hie_username:$hie_password");
 
   if ($documentType !== "UPI") {
     curl_setopt($ch, CURLOPT_POSTFIELDS, $data_string);

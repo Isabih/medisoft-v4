@@ -1,16 +1,14 @@
 <?php
 require_once('../../../tcpdf/tcpdf.php');
+require_once __DIR__ . '/../../../config/hie.php'; // Adjust as needed
 
-// API Credentials
-$username = 'MRS_MEDISOFT';
-$password = 'Medisoft@hie2025';
-$api_url = 'https://devhie.moh.gov.rw:5000/shr/Encounter?searchSet=ANY&value=250221-0513-7058&page=1&size=1000000';
+$api_url = $hie_url.'/shr/Encounter?searchSet=ANY&value=250221-0513-7058&page=1&size=1000000';
 
 // Fetch API Data with Basic Auth
 // Fetch API Data with Basic Auth
 $context = stream_context_create([
   "http" => [
-      "header" => "Authorization: Basic " . base64_encode("$username:$password")
+      "header" => "Authorization: Basic " . base64_encode("$hie_username:$hie_password")
   ]
 ]);
 
