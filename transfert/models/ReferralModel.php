@@ -66,8 +66,7 @@ class ReferralModel
 
                 )";
 
-      $stmt =
-        $this->conn->prepare($sql);
+      $stmt = $this->conn->prepare($sql);
 
       $stmt->execute([
 
@@ -149,13 +148,11 @@ class ReferralModel
 
                     )";
 
-      $diagStmt =
-        $this->conn->prepare($diagSql);
+      $diagStmt = $this->conn->prepare($diagSql);
 
       $diagStmt->execute([
 
-        ':client_id' =>
-        $data['client_id'],
+        ':client_id' => $data['client_id'],
 
         /*
             |--------------------------------------------------------------------------
@@ -163,14 +160,11 @@ class ReferralModel
             |--------------------------------------------------------------------------
             */
 
-        ':diag_id' =>
-        $data['diag_id'] ?? 0,
+        ':diag_id' => $data['diag_id'] ?? 0,
 
-        ':diag_id_sec' =>
-        0,
+        ':diag_id_sec' => 0,
 
-        ':date' =>
-        $data['referral_date'],
+        ':date' => $data['referral_date'],
 
         /*
             |--------------------------------------------------------------------------
@@ -190,17 +184,13 @@ class ReferralModel
         ':reference_reason' =>
         $data['referral_reason_id'],
 
-        ':user' =>
-        $data['user'] ?? 1,
+        ':user' => $data['user'] ?? 1,
 
-        ':rhie_status' =>
-        0,
+        ':rhie_status' => 0,
 
-        ':time' =>
-        date('Y-m-d H:i:s'),
+        ':time' => date('Y-m-d H:i:s'),
 
-        ':deleted' =>
-        0
+        ':deleted' => 0
 
       ]);
 
