@@ -569,7 +569,7 @@ class EncounterController
       dc.referral_date AS source_date 
     FROM referral dc 
     JOIN upid_patients u ON dc.client_id = u.patient_id
-    WHERE dc.rhie_status = 0 AND dc.referral_reason IS NOT NULL AND DATE(dc.referral_date) BETWEEN ? AND CURRENT_DATE() AND dc.deleted = 0
+    WHERE dc.rhie_status = 0 AND dc.referral_reason_id IS NOT NULL AND DATE(dc.referral_date) BETWEEN ? AND CURRENT_DATE() AND dc.deleted = 0
     ORDER BY dc.referral_date, dc.client_id, dc.referral_date";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
