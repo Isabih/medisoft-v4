@@ -663,7 +663,8 @@ function showButtons($id, $date)
         $retval = mysqli_query($link, $products);
         if (!$retval) { die('Could not get data: ' . mysqli_error($link)); }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-          array_push($ref, $row);
+          $roww = str_replace("'", "\\u0027",$row);
+          array_push($ref, $roww);
         }
 
         $lab = [];
@@ -873,7 +874,8 @@ function showButtons2($id, $date, $column)
         $retval = mysqli_query($link, $products);
         if (!$retval) { die('Could not get data: ' . mysqli_error($link)); }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-          array_push($ref, $row);
+          $roww = str_replace("'", "\\u0027",$row);
+          array_push($ref, $roww);
         }
 
         $lab = [];
