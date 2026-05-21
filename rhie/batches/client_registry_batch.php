@@ -28,32 +28,23 @@ require_once APP_ROOT . '/link_base_url.php';
 
 require_once APP_ROOT . '/rhie/models/ClientRegistryModel.php';
 require_once APP_ROOT . '/rhie/controllers/ClientRegistryController.php';
+
+require_once __DIR__ . '/../../config/hie.php'; // Adjust as needed
+
+
 // --------------------------------------------------
-// 3. HIE configuration (SINGLE SOURCE OF TRUTH) TESTING
+// 3. HIE configuration 
 // --------------------------------------------------
 $config = [
     // Client Registry base URL (NO trailing slash)
-    'url' => 'http://197.243.24.138:5001',
+    'url' => $hie_url,
 
     // Basic auth credentials
-    'username' => 'medisoft',
-    'password' => 'medisoft@hie2024',
+    'username' => $hie_username,
+    'password' => $hie_password,
     'local_api_url' => BASE_URL // ← MUST end with /
 ];
 
-
-// --------------------------------------------------
-// 3. HIE configuration (SINGLE SOURCE OF TRUTH) PRODUCTION
-// --------------------------------------------------
-// $config = [
-//     // Client Registry base URL (NO trailing slash)
-//     'url' => 'https://devhie.moh.gov.rw:5000',
-
-//     // Basic auth credentials
-//     'username' => 'MRS_MEDISOFT',
-//     'password' => 'Medisoft@hie2025',
-//     'local_api_url' => BASE_URL // ← MUST end with /
-// ];
 
 // --------------------------------------------------
 // 4. Database connection

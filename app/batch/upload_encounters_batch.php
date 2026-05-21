@@ -3,12 +3,13 @@
 require_once __DIR__ . '/../models/UploadEncounterModel.php';
 require_once __DIR__ . '/../controllers/UploadEncounterController.php';
 require_once __DIR__ . '/../../link2.php'; // DB connection
+require_once __DIR__ . '/../../config/hie.php'; // Adjust as needed
 
 // Setup RHIE credentials
 $creds = [
-  'url' => 'https://devhie.moh.gov.rw:5000',
-  'username' => 'MRS_MEDISOFT',
-  'password' => 'Medisoft@hie2025'
+  'url' => $hie_url,
+  'username' => $hie_username,
+  'password' => $$hie_password,
 ];
 
 // Initialize DB and MVC

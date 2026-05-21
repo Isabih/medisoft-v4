@@ -1,6 +1,8 @@
 <?php
 error_reporting(0);
 include __DIR__ . '/../../link.php';
+require_once __DIR__ . '/../../config/hie.php'; // Adjust as needed
+
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $data = json_decode(file_get_contents("php://input"), true);
@@ -13,10 +15,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $documentNumberNida = $data['documentNumberNida'];
   $documentType = "NID";
 
-  $username = "MRS_MEDISOFT";
-  $password = "Medisoft@hie2025";
-  $hie_url = "https://devhie.moh.gov.rw:5000";
-
   $url = $hie_url . '/api/v1/citizens/getCitizen';
   $payload = json_encode([
     "documentType" => $documentType,
@@ -26,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $ch = curl_init($url);
   curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
   curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-  curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
+  curl_setopt($ch, CURLOPT_USERPWD, "$hie_username:$hie_password");
   curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
   curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
 

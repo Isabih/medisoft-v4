@@ -495,7 +495,7 @@ class EncounterModel
     'Referral' AS display,
     'Referral' AS div_display,
 
-    r.referral_reason AS full_description,
+    r.referral_reason_id AS full_description,
     r.referral_type,
 
     r.referral_date AS referral_time,

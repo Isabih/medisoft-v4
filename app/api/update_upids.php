@@ -2,14 +2,11 @@
 // update_upids.php
 header('Content-Type: application/json');
 require_once __DIR__ . '/../../link2.php'; 
+require_once __DIR__ . '/../../config/hie.php'; // Adjust as needed
+
 
 $database = new Database();
 $pdo = $database->connect();
-
-// HIE API credentials
-$hie_url = "https://devhie.moh.gov.rw:5000";
-$username = "MRS_MEDISOFT";
-$password = "Medisoft@hie2025";
 
 // Get all offline UPIDs (status = 9)
 $stmt = $pdo->prepare("SELECT upid_id, document_number FROM upid_patients WHERE status = 9");
@@ -35,7 +32,7 @@ foreach ($rows as $row) {
     $ch = curl_init($url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-    curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
+    curl_setopt($ch, CURLOPT_USERPWD, "$hie_username:$hie_password");
     curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
     curl_setopt($ch, CURLOPT_HTTPHEADER, [
         'Content-Type: application/json',

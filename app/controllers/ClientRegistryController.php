@@ -103,12 +103,12 @@ class ClientRegistryController
 
   private function sendToHIE($data)
   {
-    $ch = curl_init("https://devhie.moh.gov.rw:5000/clientregistry/Patient");
+    $ch = curl_init($this->hie_url."/clientregistry/Patient");
     curl_setopt_array($ch, [
       CURLOPT_RETURNTRANSFER => true,
       CURLOPT_POST => true,
       CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json'],
-      CURLOPT_USERPWD => "MRS_MEDISOFT:Medisoft@hie2025",
+      CURLOPT_USERPWD => $this->hie_username.":".$this->hie_password,
       CURLOPT_POSTFIELDS => json_encode($data)
     ]);
 

@@ -1,6 +1,7 @@
 <?php
 error_reporting(0);
 include __DIR__ . '/../../../link.php';
+require_once __DIR__ . '/../../../config/hie.php'; // Adjust as needed
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['documentUPID'])) {
   $documentUPID = $_GET['documentUPID'];
@@ -10,16 +11,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['documentUPID'])) {
     exit;
   }
 
-  $username = "MRS_MEDISOFT";
-  $password = "Medisoft@hie2025";
-  $hie_url = "https://devhie.moh.gov.rw:5000";
-
   $url = $hie_url . '/clientregistry/Patient?identifier=' . urlencode($documentUPID);
 
   $ch = curl_init($url);
   curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
   curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-  curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
+  curl_setopt($ch, CURLOPT_USERPWD, "$hie_username:$hie_password");
 
   $response = curl_exec($ch);
   curl_close($ch);

@@ -3,6 +3,8 @@
 
 header('Content-Type: application/json');
 require_once __DIR__ . '/../../link2.php'; // Adjust this path to your actual database config
+require_once __DIR__ . '/../../config/hie.php'; // Adjust as needed
+
 
 $database = new Database();
 $pdo = $database->connect();
@@ -16,11 +18,6 @@ if (!$nationalId) {
     exit;
 }
 
-// First, try to find the user in HIE
-$hie_url = "https://devhie.moh.gov.rw:5000";
-$username = "MRS_MEDISOFT";
-$password = "Medisoft@hie2025";
-
 $data = json_encode([
     "documentType" => "NID", // <-- Correct for your system!
     "documentNumber" => $nationalId
@@ -30,7 +27,7 @@ $url = $hie_url . '/api/v1/citizens/getCitizen';
 $ch = curl_init($url);
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
+curl_setopt($ch, CURLOPT_USERPWD, "$hie_username:$hie_password");
 curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
 curl_setopt($ch, CURLOPT_HTTPHEADER, [
     'Content-Type: application/json',

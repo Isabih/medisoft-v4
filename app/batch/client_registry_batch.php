@@ -8,12 +8,13 @@ require_once APP_ROOT . '/link_base_url.php';
 require_once APP_ROOT . '/app/config/hie_config.php';
 require_once APP_ROOT . '/app/models/ClientRegistryModel.php';
 require_once APP_ROOT . '/app/controllers/ClientRegistryController.php';
+require_once __DIR__ . '/../../config/hie.php'; // Adjust as needed
 
 // 🔹 Config (local + online safe)
 $config = [
-  'url' => 'https://devhie.moh.gov.rw:5000',
-  'username' => 'MRS_MEDISOFT',
-  'password' => 'Medisoft@hie2025',
+  'url' => $hie_url,
+  'username' => $hie_username,
+  'password' => $hie_password,
   'local_api_url' => BASE_URL . '/app/api/view_upid_data.php'
 ];
 

@@ -4,20 +4,15 @@ require_once __DIR__ . '/../../link2.php';
 require_once __DIR__ . '/../../link_base_url.php';
 require_once __DIR__ . '/../models/UploadEncounterModel.php';
 require_once __DIR__ . '/../controllers/UploadEncounterController.php';
+require_once __DIR__ . '/../../config/hie.php'; // Adjust as needed
 
-// TESTING CREDENTIALS
 $creds = [
-  'url' => 'http://197.243.24.138:5001',
-  'username' => 'medisoft',
-  'password' => 'medisoft@hie2024'
+  'url' => $hie_url,
+  'username' => $hie_username,
+  'password' => $hie_password
 ];
 
-// PRODUCTION CREDENTIALS
-// $creds = [
-//   'url' => 'https://devhie.moh.gov.rw:5000',
-//   'username' => 'MRS_MEDISOFT',
-//   'password' => 'Medisoft@hie2025'
-// ];
+
 
 $db = (new Database())->connect();
 $model = new UploadEncounterModel($db);

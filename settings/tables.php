@@ -4,6 +4,8 @@ session_start();
 //   die("<h3 style='color:red; text-align:center;'>Access Denied 000</h3>");
 // }
 
+// numbering tables for reset
+
 $tables = [
   'clientts',
   'diag_client',

@@ -4,6 +4,7 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 require_once __DIR__ . '/../../../link2.php';
+require_once __DIR__ . '/../../../config/hie.php'; // Adjust as needed
 
 $db  = new Database();
 $pdo = $db->connect();
@@ -53,15 +54,13 @@ if ($documentType !== 'TEMPID' && $documentNumber === '') {
 // ===============================
 if ($documentType === 'UPI') {
 
-  $url = 'http://197.243.24.138:5001/clientregistry/Patient?identifier=' . urlencode($documentNumber);
-  // $url = 'https://devhie.moh.gov.rw:5000/clientregistry/Patient?identifier=' . urlencode($documentNumber);
+  $url = $hie_url.'/clientregistry/Patient?identifier=' . urlencode($documentNumber);
 
   $ch = curl_init($url);
   curl_setopt_array($ch, [
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_HTTPHEADER => [
-      'Authorization: Basic ' . base64_encode('medisoft:medisoft@hie2024'),
-      // 'Authorization: Basic ' . base64_encode('MRS_MEDISOFT:Medisoft@hie2025'),
+      'Authorization: Basic ' . base64_encode($hie_username.':'.$hie_password),
       'Accept: application/json'
     ],
     CURLOPT_CONNECTTIMEOUT => 3,
@@ -103,15 +102,13 @@ $payload = json_encode([
   'fosaid'         => $fosaid
 ]);
 
-$ch = curl_init('http://197.243.24.138:5001/api/v1/citizens/getCitizen');
-// $ch = curl_init('https://devhie.moh.gov.rw:5001/api/v1/citizens/getCitizen');
+$ch = curl_init($hie_url.'/api/v1/citizens/getCitizen');
 curl_setopt_array($ch, [
   CURLOPT_RETURNTRANSFER => true,
   CURLOPT_POST           => true,
   CURLOPT_POSTFIELDS     => $payload,
   CURLOPT_HTTPHEADER     => [
-    'Authorization: Basic ' . base64_encode('medisoft:medisoft@hie2024'),
-    // 'Authorization: Basic ' . base64_encode('MRS_MEDISOFT:Medisoft@hie2025'),
+    'Authorization: Basic ' . base64_encode($hie_username.':'.$hie_password),
     'Content-Type: application/json'
   ],
   CURLOPT_CONNECTTIMEOUT => 3,

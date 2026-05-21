@@ -1,5 +1,99 @@
 document.addEventListener("DOMContentLoaded", function () {
+  /*
+    |--------------------------------------------------------------------------
+    | ELEMENTS
+    |--------------------------------------------------------------------------
+    */
+
   const saveBtn = document.getElementById("saveReferralBtn");
+
+  const referralReasonSelect = document.getElementById("referral_reason_id");
+
+  const caregiverSelect = document.getElementById("caregiver_id");
+
+  const caregiverContact = document.getElementById("caregiver_contact");
+
+  /*
+    |--------------------------------------------------------------------------
+    | LOAD REFERRAL REASONS
+    |--------------------------------------------------------------------------
+    */
+
+  fetch("../transfert/api/get_reference_reason.php")
+    .then((response) => response.json())
+
+    .then((data) => {
+      referralReasonSelect.innerHTML =
+        '<option value="">Select referral reason</option>';
+
+      data.forEach((reason) => {
+        const option = document.createElement("option");
+
+        option.value = reason.id;
+
+        option.textContent = reason.name;
+
+        referralReasonSelect.appendChild(option);
+      });
+    })
+
+    .catch((error) => {
+      console.error("Failed to load referral reasons:", error);
+    });
+
+  /*
+    |--------------------------------------------------------------------------
+    | LOAD CAREGIVERS
+    |--------------------------------------------------------------------------
+    */
+
+  fetch("../transfert/api/get_clinitian_post.php")
+    .then((response) => response.json())
+
+    .then((data) => {
+      caregiverSelect.innerHTML = '<option value="">Select caregiver</option>';
+
+      data.forEach((caregiver) => {
+        const option = document.createElement("option");
+
+        option.value = caregiver.id;
+
+        option.textContent = caregiver.fullname;
+
+        /*
+                |--------------------------------------------------------------------------
+                | SAVE CONTACT INSIDE OPTION
+                |--------------------------------------------------------------------------
+                */
+
+        option.dataset.contact = caregiver.contact ?? "";
+
+        caregiverSelect.appendChild(option);
+      });
+    })
+
+    .catch((error) => {
+      console.error("Failed to load caregivers:", error);
+    });
+
+  /*
+    |--------------------------------------------------------------------------
+    | AUTO FILL CAREGIVER CONTACT
+    |--------------------------------------------------------------------------
+    */
+
+  caregiverSelect.addEventListener("change", function () {
+    const selectedOption =
+      caregiverSelect.options[caregiverSelect.selectedIndex];
+
+    caregiverContact.value = selectedOption.dataset.contact || "";
+  });
+
+  /*
+    |--------------------------------------------------------------------------
+    | SAVE REFERRAL
+    |--------------------------------------------------------------------------
+    */
 
   saveBtn.addEventListener("click", function () {
     let form = document.getElementById("referralForm");
@@ -40,6 +134,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     fetch("../transfert/api/insert_referral.php", {
       method: "POST",
+
       body: formData,
     })
       .then(async (response) => {
@@ -48,6 +143,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const rawText = await response.text();
 
         console.log("========= RAW RESPONSE =========");
+
         console.log(rawText);
 
         /*
@@ -67,6 +163,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       .then((data) => {
         console.log("========= JSON DATA =========");
+
         console.log(data);
 
         let alertBox = document.getElementById("referralAlert");
@@ -86,12 +183,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
           form.reset();
         } else {
+          /*
+                |--------------------------------------------------------------------------
+                | VALIDATION ERRORS
+                |--------------------------------------------------------------------------
+                */
 
-        /*
-            |--------------------------------------------------------------------------
-            | VALIDATION ERRORS
-            |--------------------------------------------------------------------------
-            */
           alertBox.className = "alert alert-danger";
 
           if (data.errors) {
@@ -141,7 +238,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         */
 
               if (error.includes("Referral reason")) {
-                let field = document.querySelector('[name="referral_reason"]');
+                let field = document.querySelector('[name="referral_reason_id"]');
 
                 showFieldError(field, error);
               }
@@ -190,6 +287,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       .catch((error) => {
         console.error("========= FETCH ERROR =========");
+
         console.error(error);
 
         let alertBox = document.getElementById("referralAlert");

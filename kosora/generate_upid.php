@@ -1,6 +1,7 @@
 <?php
 error_reporting(0);
 require_once __DIR__ . '/../link2.php'; // DB class file
+require_once __DIR__ . '/../config/hie.php'; // Adjust as needed
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['nida'])) {
   $documentNumber = $_GET['nida'];
@@ -25,9 +26,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['nida'])) {
   $fosaid = formatNumber($fid);
   $documentType = "NID";
 
-  $username = "MRS_MEDISOFT";
-  $password = "Medisoft@hie2025";
-  $hie_url = "https://devhie.moh.gov.rw:5000";
 
   $url = $hie_url . '/api/v1/citizens/getCitizen';
   $data = [
@@ -40,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['nida'])) {
   $ch = curl_init($url);
   curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
   curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-  curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
+  curl_setopt($ch, CURLOPT_USERPWD, "$hie_username:$hie_password");
   curl_setopt($ch, CURLOPT_POSTFIELDS, $data_string);
   curl_setopt($ch, CURLOPT_HTTPHEADER, [
     'Content-Type: application/json',
