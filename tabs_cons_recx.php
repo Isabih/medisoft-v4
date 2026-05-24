@@ -1,9 +1,11 @@
 <html>
 <head>
   <title>EasyTabs</title>
-  <script src="vendor/jquery-1.7.1.min.js" type="text/javascript"></script> 
-  <script src="vendor/jquery.hashchange.min.js" type="text/javascript"></script>
+  <!-- <script src="vendor/jquery-1.7.1.min.js" type="text/javascript"></script> 
+  <script src="vendor/jquery.hashchange.min.js" type="text/javascript"></script> -->
+  <script src="js/jquery.dataTables.min.js" type="text/javascript"></script>
   <script src="lib/jquery.easytabs.min.js" type="text/javascript"></script>
+  <script src="js/jquery-3.6.0.min.js" type="text/javascript"></script>
   <style>	 
 	 <?php 
 session_start();

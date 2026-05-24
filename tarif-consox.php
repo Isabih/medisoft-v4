@@ -1,3 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
+    <script src="bootstrap/js/jquery.min.js"></script>
+    <script src="bootstrap/js/bootstrap.min.js"></script>
+    <script src="js/manage_products.js"></script>
+</head>    
 <?php
 session_start();
 if (!$_SESSION['valid_user']) {
@@ -66,14 +76,14 @@ if (isset($_POST['item']) && ($_POST['unityp'])) {
             </div>
 
             <div class="col-md-2">
-                <select name="medical" class="form-select">
+                <select name="medical" class="form-control">
                     <option value="med">Medical</option>
                     <option value="non-med">Non Medical</option>
                 </select>
             </div>
 
             <div class="col-md-2">
-                <select name="insured" class="form-select">
+                <select name="insured" class="form-control">
                     <option value="1">Yes</option>
                     <option value="0">No</option>
                 </select>
