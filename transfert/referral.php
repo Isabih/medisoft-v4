@@ -60,20 +60,38 @@
 
 					</div>
 
-					<div class="mb-3">
-
-						<label class="form-label">
-							Referral Reason
-						</label>
-
-						<select
-							name="referral_reason_id"
-							id="referral_reason_id"
-							class="select-consultation" required>
-							<option value="">
-								Select referral reason
-							</option>
-						</select>
+					<div class="row">
+						<div class="col-md-4 mb-3">
+	
+							<label class="form-label">
+								Receiving Facility
+							</label>
+	
+							<select
+								name="receiving_facility_id"
+								id="receiving_facility_id"
+								class="select-consultation" required>
+								<option value="">
+									Select receiving facility
+								</option>
+							</select>
+	
+						</div>
+						<div class="col-md-8 mb-3">
+	
+							<label class="form-label">
+								Referral Reason
+							</label>
+	
+							<select
+								name="referral_reason_id"
+								id="referral_reason_id"
+								class="select-consultation" required>
+								<option value="">
+									Select referral reason
+								</option>
+							</select>
+						</div>
 					</div>
 
 					<div class="row">

@@ -1,23 +1,26 @@
 document.addEventListener("DOMContentLoaded", function () {
   /*
-    |--------------------------------------------------------------------------
-    | ELEMENTS
-    |--------------------------------------------------------------------------
-    */
+  |--------------------------------------------------------------------------
+  | ELEMENTS
+  |--------------------------------------------------------------------------
+  */
 
   const saveBtn = document.getElementById("saveReferralBtn");
 
   const referralReasonSelect = document.getElementById("referral_reason_id");
+
+  // receiving_facility_id select element is missing in the form, so we won't load facilities for now
+  const receivingFacilitySelect = document.getElementById("receiving_facility_id");
 
   const caregiverSelect = document.getElementById("caregiver_id");
 
   const caregiverContact = document.getElementById("caregiver_contact");
 
   /*
-    |--------------------------------------------------------------------------
-    | LOAD REFERRAL REASONS
-    |--------------------------------------------------------------------------
-    */
+  |--------------------------------------------------------------------------
+  | LOAD REFERRAL REASONS
+  |--------------------------------------------------------------------------
+  */
 
   fetch("../transfert/api/get_reference_reason.php")
     .then((response) => response.json())
@@ -41,11 +44,35 @@ document.addEventListener("DOMContentLoaded", function () {
       console.error("Failed to load referral reasons:", error);
     });
 
+  
+
   /*
-    |--------------------------------------------------------------------------
-    | LOAD CAREGIVERS
-    |--------------------------------------------------------------------------
-    */
+  |--------------------------------------------------------------------------
+  | LOAD FACILITIES
+  |--------------------------------------------------------------------------
+  */
+
+  fetch("../transfert/api/get_facilities.php")
+    .then((response) => response.json())
+    .then((data) => {
+      receivingFacilitySelect.innerHTML = '<option value="">Select receiving facility</option>';
+
+      data.forEach((facility) => {
+        const option = document.createElement("option");
+        option.value = facility.id;
+        option.textContent = facility.name;
+        receivingFacilitySelect.appendChild(option);
+      });
+    })
+    .catch((error) => {
+      console.error("Failed to load facilities:", error);
+    });
+
+  /*
+  |--------------------------------------------------------------------------
+  | LOAD CAREGIVERS
+  |--------------------------------------------------------------------------
+  */
 
   fetch("../transfert/api/get_clinitian_post.php")
     .then((response) => response.json())
@@ -61,10 +88,10 @@ document.addEventListener("DOMContentLoaded", function () {
         option.textContent = caregiver.fullname;
 
         /*
-                |--------------------------------------------------------------------------
-                | SAVE CONTACT INSIDE OPTION
-                |--------------------------------------------------------------------------
-                */
+        |--------------------------------------------------------------------------
+        | SAVE CONTACT INSIDE OPTION
+        |--------------------------------------------------------------------------
+        */
 
         option.dataset.contact = caregiver.contact ?? "";
 
@@ -77,10 +104,10 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
   /*
-    |--------------------------------------------------------------------------
-    | AUTO FILL CAREGIVER CONTACT
-    |--------------------------------------------------------------------------
-    */
+  |--------------------------------------------------------------------------
+  | AUTO FILL CAREGIVER CONTACT
+  |--------------------------------------------------------------------------
+  */
 
   caregiverSelect.addEventListener("change", function () {
     const selectedOption =
@@ -90,10 +117,10 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   /*
-    |--------------------------------------------------------------------------
-    | SAVE REFERRAL
-    |--------------------------------------------------------------------------
-    */
+  |--------------------------------------------------------------------------
+  | SAVE REFERRAL
+  |--------------------------------------------------------------------------
+  */
 
   saveBtn.addEventListener("click", function () {
     let form = document.getElementById("referralForm");
@@ -101,10 +128,10 @@ document.addEventListener("DOMContentLoaded", function () {
     let formData = new FormData(form);
 
     /*
-        |--------------------------------------------------------------------------
-        | REMOVE OLD ERRORS
-        |--------------------------------------------------------------------------
-        */
+    |--------------------------------------------------------------------------
+    | REMOVE OLD ERRORS
+    |--------------------------------------------------------------------------
+    */
 
     document.querySelectorAll(".is-invalid").forEach((el) => {
       el.classList.remove("is-invalid");
@@ -115,10 +142,10 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     /*
-        |--------------------------------------------------------------------------
-        | DEBUG FORM DATA
-        |--------------------------------------------------------------------------
-        */
+    |--------------------------------------------------------------------------
+    | DEBUG FORM DATA
+    |--------------------------------------------------------------------------
+    */
 
     console.log("========= FORM DATA =========");
 
@@ -127,10 +154,10 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /*
-        |--------------------------------------------------------------------------
-        | FETCH API
-        |--------------------------------------------------------------------------
-        */
+    |--------------------------------------------------------------------------
+    | FETCH API
+    |--------------------------------------------------------------------------
+    */
 
     fetch("../transfert/api/insert_referral.php", {
       method: "POST",
@@ -147,10 +174,10 @@ document.addEventListener("DOMContentLoaded", function () {
         console.log(rawText);
 
         /*
-            |--------------------------------------------------------------------------
-            | TRY PARSE JSON
-            |--------------------------------------------------------------------------
-            */
+        |--------------------------------------------------------------------------
+        | TRY PARSE JSON
+        |--------------------------------------------------------------------------
+        */
 
         try {
           return JSON.parse(rawText);
@@ -171,10 +198,10 @@ document.addEventListener("DOMContentLoaded", function () {
         alertBox.classList.remove("d-none");
 
         /*
-            |--------------------------------------------------------------------------
-            | SUCCESS
-            |--------------------------------------------------------------------------
-            */
+        |--------------------------------------------------------------------------
+        | SUCCESS
+        |--------------------------------------------------------------------------
+        */
 
         if (data.status === "success") {
           alertBox.className = "alert alert-success";
@@ -184,10 +211,10 @@ document.addEventListener("DOMContentLoaded", function () {
           form.reset();
         } else {
           /*
-                |--------------------------------------------------------------------------
-                | VALIDATION ERRORS
-                |--------------------------------------------------------------------------
-                */
+          |--------------------------------------------------------------------------
+          | VALIDATION ERRORS
+          |--------------------------------------------------------------------------
+          */
 
           alertBox.className = "alert alert-danger";
 
@@ -196,10 +223,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
             data.errors.forEach((error) => {
               /*
-                        |--------------------------------------------------------------------------
-                        | CLIENT ID
-                        |--------------------------------------------------------------------------
-                        */
+              |--------------------------------------------------------------------------
+              | CLIENT ID
+              |--------------------------------------------------------------------------
+              */
 
               if (error.includes("Client ID")) {
                 let field = document.querySelector('[name="client_id"]');
@@ -208,10 +235,10 @@ document.addEventListener("DOMContentLoaded", function () {
               }
 
               /*
-                        |--------------------------------------------------------------------------
-                        | REFERRAL TYPE
-                        |--------------------------------------------------------------------------
-                        */
+              |--------------------------------------------------------------------------
+              | REFERRAL TYPE
+              |--------------------------------------------------------------------------
+              */
 
               if (error.includes("Referral type")) {
                 let field = document.querySelector('[name="referral_type"]');
@@ -220,34 +247,47 @@ document.addEventListener("DOMContentLoaded", function () {
               }
 
               /*
-                        |--------------------------------------------------------------------------
-                        | REFERRAL DATE
-                        |--------------------------------------------------------------------------
-                        */
+              |--------------------------------------------------------------------------
+              | REFERRAL DATE
+              |--------------------------------------------------------------------------
+              */
 
               if (error.includes("Referral date")) {
                 let field = document.querySelector('[name="referral_date"]');
-
                 showFieldError(field, error);
               }
 
               /*
-                        |--------------------------------------------------------------------------
-                        | REFERRAL REASON
-                        |--------------------------------------------------------------------------
-                        */
+              |--------------------------------------------------------------------------
+              | REFERRAL REASON
+              |--------------------------------------------------------------------------
+              */
 
               if (error.includes("Referral reason")) {
-                let field = document.querySelector('[name="referral_reason_id"]');
+                let field = document.querySelector(
+                  '[name="referral_reason_id"]',
+                );
+
+                showFieldError(field, error);
+              }
+
+             /*
+              |--------------------------------------------------------------------------
+              | RECEIVING FACILITY
+              |--------------------------------------------------------------------------
+              */
+
+              if (error.includes("Receiving facility")) {
+                let field = document.querySelector('[name="receiving_facility_id"]');
 
                 showFieldError(field, error);
               }
 
               /*
-                        |--------------------------------------------------------------------------
-                        | REFERRAL STATUS
-                        |--------------------------------------------------------------------------
-                        */
+              |--------------------------------------------------------------------------
+              | REFERRAL STATUS
+              |--------------------------------------------------------------------------
+              */
 
               if (error.includes("Referral status")) {
                 let field = document.querySelector('[name="referral_status"]');
@@ -256,10 +296,10 @@ document.addEventListener("DOMContentLoaded", function () {
               }
 
               /*
-                        |--------------------------------------------------------------------------
-                        | INSURANCE TYPE
-                        |--------------------------------------------------------------------------
-                        */
+              |--------------------------------------------------------------------------
+              | INSURANCE TYPE
+              |--------------------------------------------------------------------------
+              */
 
               if (error.includes("Insurance type")) {
                 let field = document.querySelector('[name="insurance_type"]');
@@ -268,10 +308,10 @@ document.addEventListener("DOMContentLoaded", function () {
               }
 
               /*
-                        |--------------------------------------------------------------------------
-                        | SERVICE TYPE
-                        |--------------------------------------------------------------------------
-                        */
+              |--------------------------------------------------------------------------
+              | SERVICE TYPE
+              |--------------------------------------------------------------------------
+              */
 
               if (error.includes("Service type")) {
                 let field = document.querySelector('[name="service_type"]');
@@ -297,16 +337,8 @@ document.addEventListener("DOMContentLoaded", function () {
         alertBox.classList.remove("d-none");
 
         alertBox.innerHTML = `
-
-                <strong>Server Error</strong><br><br>
-
-                <pre style="
-                    white-space: pre-wrap;
-                    font-size: 13px;
-                    margin:0;
-                ">${error.message}</pre>
-
-            `;
+          <strong>Server Error</strong><br><br>
+          <pre style=" white-space: pre-wrap; font-size: 13px; margin:0; ">${error.message}</pre>`;
       });
   });
 });

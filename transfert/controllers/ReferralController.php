@@ -26,6 +26,7 @@ class ReferralController
       'referral_type'               => trim($_POST['referral_type'] ?? ''),
       'referral_date'               => trim($_POST['referral_date'] ?? ''),
       'referral_reason_id'          => trim($_POST['referral_reason_id'] ?? ''),
+      'receiving_facility_id'       => trim($_POST['receiving_facility_id'] ?? ''),
       'referral_status'             => trim($_POST['referral_status'] ?? ''),
       'ambulance_call_time'         => trim($_POST['ambulance_call_time'] ?? '') ?: null,
       'departure_time'              => trim($_POST['departure_time'] ?? '') ?: null,
@@ -83,6 +84,10 @@ class ReferralController
 
     if ($data['service_type'] == '') {
       $errors[] = "Service type is required";
+    }
+
+    if ($data['receiving_facility_id'] == '') {
+      $errors[] = "Receiving facility is required";
     }
 
 
@@ -154,6 +159,13 @@ class ReferralController
   public function getReferenceReasons()
   {
     $result = $this->model->getReferenceReasons();
+    echo json_encode($result);
+  }
+
+  // get list of facilities from Table: reference_hospital
+  public function getFacilities()
+  {
+    $result = $this->model->getFacilities();
     echo json_encode($result);
   }
 
