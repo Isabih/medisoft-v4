@@ -19,13 +19,7 @@ class ClientRegistryModel
    */
   public function getUpidsByClient(int $clientID): array
   {
-    $sql = "
-            SELECT DISTINCT u.upid
-            FROM upid_patients u
-            WHERE u.client_id = :clientID
-              AND u.status IN (0,1,3)
-            ORDER BY u.upid ASC
-        ";
+    $sql = "SELECT DISTINCT u.upid FROM upid_patients u WHERE u.client_id = :clientID AND u.status IN (0,1,3) ORDER BY u.upid ASC";
 
     $stmt = $this->db->prepare($sql);
     $stmt->bindValue(':clientID', $clientID, PDO::PARAM_INT);
@@ -51,6 +45,7 @@ class ClientRegistryModel
 
                 -- IMPORTANT: real birth date (FHIR needs YYYY-MM-DD)
                 c.age AS birthdate,
+                u.status AS rhie_status,
 
                 p.province AS state,
                 p.province_id AS state_id,
@@ -66,7 +61,7 @@ class ClientRegistryModel
             INNER JOIN sectors_client s ON s.sector_id = c.sector AND s.district_id = d.district_id
             INNER JOIN cells_client ce ON ce.cell_id = c.cellule AND ce.sector_id = s.sector_id
 
-            WHERE u.upid = :upid
+            WHERE u.upid = :upid AND u.status IN (0,1,3)
             LIMIT 1
         ";
 

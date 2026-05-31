@@ -1,51 +1,130 @@
 <?php
+
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
-// rhie/api/view_upid_data.php
 header('Content-Type: application/json');
 
-// Include DB connection and required classes
-require __DIR__ . '/../../link2.php';
-include __DIR__ . '/../models/ClientRegistryModel.php';
+/*
+|--------------------------------------------------------------------------
+| ROOT
+|--------------------------------------------------------------------------
+*/
+define('APP_ROOT', realpath(__DIR__ . '/../../'));
 
-// ✅ Create the DB connection instance
-$database = new Database();
-$dbh = $database->connect(); // This returns the PDO object
+/*
+|--------------------------------------------------------------------------
+| LOAD FILES
+|--------------------------------------------------------------------------
+*/
+require_once APP_ROOT . '/config/hie_link.php';
 
-// Get the UPID from query params
+require_once APP_ROOT . '/rhie/models/ClientRegistryModel.php';
+
+/*
+|--------------------------------------------------------------------------
+| VALIDATE UPID
+|--------------------------------------------------------------------------
+*/
 if (!isset($_GET['upid']) || empty($_GET['upid'])) {
-  echo json_encode([
-    "success" => false,
-    "message" => "UPID is required."
-  ]);
-  exit;
+
+    echo json_encode([
+        "success" => false,
+        "message" => "UPID is required."
+    ]);
+
+    exit;
 }
 
-$upid = $_GET['upid'];
+/*
+|--------------------------------------------------------------------------
+| VALIDATE FACILITY ID
+|--------------------------------------------------------------------------
+*/
+if (!isset($_GET['facility_id']) || empty($_GET['facility_id'])) {
+
+    echo json_encode([
+        "success" => false,
+        "message" => "facility_id is required."
+    ]);
+
+    exit;
+}
+
+/*
+|--------------------------------------------------------------------------
+| GET VALUES
+|--------------------------------------------------------------------------
+*/
+$upid = trim($_GET['upid']);
+// echo "Received request for UPID: {$upid}" . PHP_EOL;
+
+$facility_id = (int) $_GET['facility_id'];
+
+/*
+|--------------------------------------------------------------------------
+| FACILITY DATABASE CONNECTION
+|--------------------------------------------------------------------------
+*/
+$dbh = getFacilityPDOConnection($facility_id);
+
+if (!$dbh) {
+
+    echo json_encode([
+        "success" => false,
+        "message" => "Failed connecting facility database."
+    ]);
+
+    exit;
+}
 
 try {
-  // Initialize model
-  $model = new ClientRegistryModel($dbh);
 
-  // Fetch data using model method
-  $data = $model->getClientDataByUpid($upid);
+    /*
+    |--------------------------------------------------------------------------
+    | MODEL
+    |--------------------------------------------------------------------------
+    */
+    $model = new ClientRegistryModel($dbh);
 
-  if (!$data) {
+    /*
+    |--------------------------------------------------------------------------
+    | FETCH CLIENT DATA
+    |--------------------------------------------------------------------------
+    */
+    $data = $model->getClientDataByUpid($upid);
+
+    /*
+    |--------------------------------------------------------------------------
+    | NO DATA
+    |--------------------------------------------------------------------------
+    */
+    if (!$data) {
+
+        echo json_encode([
+            "success" => false,
+            "message" => "No data found for UPID: {$upid}"
+        ]);
+
+        exit;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | SUCCESS
+    |--------------------------------------------------------------------------
+    */
     echo json_encode([
-      "success" => false,
-      "message" => "No data found for UPID: $upid"
+        "success" => true,
+        "facility_id" => $facility_id,
+        "message" => "Data retrieved successfully.",
+        "data" => $data
     ]);
-  } else {
+
+} catch (Throwable $e) {
+
     echo json_encode([
-      "success" => true,
-      "message" => "Data retrieved successfully.",
-      "data" => $data
+        "success" => false,
+        "message" => "Error occurred: " . $e->getMessage()
     ]);
-  }
-} catch (Exception $e) {
-  echo json_encode([
-    "success" => false,
-    "message" => "Error occurred: " . $e->getMessage()
-  ]);
 }

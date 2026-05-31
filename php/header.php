@@ -84,7 +84,9 @@ function createHeaderHome($icon, $heading, $sub_heading)
         </div>
       </div>
       <div class="col-md-1 col-sm-6 col-xs-12">
-
+        <a href="cbhi/cbhi_dash.php" class="btn btn-primary mb-2 mt-5" style="width:200px;">
+          <i class="fas fa-chart-line"></i> CBHI CLAIMS
+        </a>
       </div>
       <div class="col-md-5 col-lg-5 ms-auto d-flex align-items-center justify-content-end gap-3 p-2 rounded">
         <a href="kwivuza.php" class="nav-link text-light" target="_blank">

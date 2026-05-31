@@ -7,6 +7,8 @@ $title = "Register Patient";
 if (session_status() !== PHP_SESSION_ACTIVE) {
   session_start();
 }
+require_once __DIR__ . '/cbhi/cbhi_role_guard.php';
+cbhi_restrict_medisoft_access();
 
 /* ===== includes ===== */
 include __DIR__ . '/app/views/layouts/header.php';
@@ -191,6 +193,7 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
           </div>
 
           <div class="col-12 col-md-5 mb-2 p-2 border-bottom border-primary rounded-end" style="background-color: #D6E4FF;">
+            
             <form class="row" method="POST" action="" onsubmit="senddata(event);alert('You are logged in..!')">
               <div class="col-sm-8 d-flex">
                 <label for="" class="mt-2 mx-2">Kwivuza</label>

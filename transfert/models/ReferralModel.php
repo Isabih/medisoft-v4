@@ -36,6 +36,7 @@ class ReferralModel
                     referral_type,
                     referral_date,
                     referral_reason_id,
+                    reference_hospital_id,
                     referral_status,
                     ambulance_call_time,
                     departure_time,
@@ -53,6 +54,7 @@ class ReferralModel
                     :referral_type,
                     :referral_date,
                     :referral_reason_id,
+                    :reference_hospital_id,
                     :referral_status,
                     :ambulance_call_time,
                     :departure_time,
@@ -81,6 +83,9 @@ class ReferralModel
 
         ':referral_reason_id' =>
         $data['referral_reason_id'],
+
+        ':reference_hospital_id' =>
+        $data['receiving_facility_id'],
 
         ':referral_status' =>
         $data['referral_status'],
@@ -167,19 +172,18 @@ class ReferralModel
         ':date' => $data['referral_date'],
 
         /*
-            |--------------------------------------------------------------------------
-            | REFERRAL FLAG
-            |--------------------------------------------------------------------------
-            */
+        |--------------------------------------------------------------------------
+        | REFERRAL FLAG
+        |--------------------------------------------------------------------------
+        */
 
-        ':ref' =>
-        1,
+        ':ref' => $data['receiving_facility_id'],
 
         /*
-            |--------------------------------------------------------------------------
-            | REFERRAL REASON
-            |--------------------------------------------------------------------------
-            */
+        |--------------------------------------------------------------------------
+        | REFERRAL REASON
+        |--------------------------------------------------------------------------
+        */
 
         ':reference_reason' =>
         $data['referral_reason_id'],
@@ -227,6 +231,16 @@ class ReferralModel
   public function getReferenceReasons()
   {
     $sql = "SELECT * FROM reference_reasons WHERE 1";
+    $stmt = $this->conn->prepare($sql);
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+
+  // get list of facilities from Table: reference_hospital
+
+  public function getFacilities()
+  {
+    $sql = "SELECT id,name FROM reference_hospital WHERE 1";
     $stmt = $this->conn->prepare($sql);
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);

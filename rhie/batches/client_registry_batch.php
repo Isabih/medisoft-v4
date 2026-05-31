@@ -2,17 +2,8 @@
 /**
  * RHIE – Client Registry Batch
  * File: rhie/batches/client_registry_batch.php
- *
- * Purpose:
- *  - Loop through clients with pending UPIDs
- *  - Build valid FHIR Patient payloads
- *  - Send them to HIE Client Registry
- *  - Update status accordingly
  */
 
-// --------------------------------------------------
-// 1. Define project root (portable & CLI-safe)
-// --------------------------------------------------
 define('APP_ROOT', realpath(__DIR__ . '/../../'));
 
 if (!APP_ROOT) {
@@ -20,110 +11,155 @@ if (!APP_ROOT) {
     exit(1);
 }
 
-// --------------------------------------------------
-// 2. Load dependencies
-// --------------------------------------------------
-require_once APP_ROOT . '/link2.php';
+/*
+|--------------------------------------------------------------------------
+| LOAD FILES
+|--------------------------------------------------------------------------
+*/
+require_once APP_ROOT . '/config/hie_link.php';
 require_once APP_ROOT . '/link_base_url.php';
 
 require_once APP_ROOT . '/rhie/models/ClientRegistryModel.php';
 require_once APP_ROOT . '/rhie/controllers/ClientRegistryController.php';
 
-require_once __DIR__ . '/../../config/hie.php'; // Adjust as needed
+require_once APP_ROOT . '/config/hie.php';
 
-
-// --------------------------------------------------
-// 3. HIE configuration 
-// --------------------------------------------------
+/*
+|--------------------------------------------------------------------------
+| HIE CONFIG
+|--------------------------------------------------------------------------
+*/
 $config = [
-    // Client Registry base URL (NO trailing slash)
     'url' => $hie_url,
-
-    // Basic auth credentials
     'username' => $hie_username,
     'password' => $hie_password,
-    'local_api_url' => BASE_URL // ← MUST end with /
+    'local_api_url' => BASE_URL
 ];
 
+/*
+|--------------------------------------------------------------------------
+| GET ALL FACILITIES
+|--------------------------------------------------------------------------
+*/
+$facilities = getAllFacilities();
 
-// --------------------------------------------------
-// 4. Database connection
-// --------------------------------------------------
-try {
-    $database = new Database();
-    $db = $database->connect();
-} catch (Throwable $e) {
-    echo "❌ Database connection failed: {$e->getMessage()}\n";
+if (empty($facilities)) {
+
+    echo "❌ No facilities found.\n";
+
     exit(1);
 }
 
-// --------------------------------------------------
-// 5. Init MVC components
-// --------------------------------------------------
-$model = new ClientRegistryModel($db);
-$controller = new ClientRegistryController($model, $config);
+/*
+|--------------------------------------------------------------------------
+| START BATCH
+|--------------------------------------------------------------------------
+*/
+echo "========================================\n";
+echo "🚀 RHIE CLIENT REGISTRY MULTI-FACILITY\n";
+echo "========================================\n";
 
-// --------------------------------------------------
-// 6. Fetch clients to process
-//    status:
-//      0 = pending
-//      1 = retry
-//      3 = failed
-// --------------------------------------------------
-$sql = "SELECT DISTINCT client_id
-    FROM upid_patients
-    WHERE status IN (0,1,3)
-    ORDER BY client_id 
-";
+/*
+|--------------------------------------------------------------------------
+| LOOP FACILITIES
+|--------------------------------------------------------------------------
+*/
+foreach ($facilities as $facility) {
 
-$stmt = $db->prepare($sql);
-$stmt->execute();
+    $facilityID   = $facility['id'];
+    $facilityName = $facility['db_name'];
+    $facilityCode = $facility['fosaid'];
 
-$clientIDs = $stmt->fetchAll(PDO::FETCH_COLUMN);
-
-// --------------------------------------------------
-// 7. Nothing to process
-// --------------------------------------------------
-if (empty($clientIDs)) {
-    echo "✅ No clients to process.\n";
-    exit(0);
-}
-
-// --------------------------------------------------
-// 8. Batch processing loop
-// --------------------------------------------------
-echo "🚀 Starting Client Registry Batch\n";
-echo "=================================\n";
-
-foreach ($clientIDs as $clientID) {
-
-    echo "\n▶ Processing client ID: {$clientID}\n";
+    echo "\n";
+    echo "========================================\n";
+    echo "🏥 Facility: {$facilityName}\n";
+    echo "🏷 Code: {$facilityCode}\n";
+    echo "========================================\n";
 
     try {
-        // Capture controller JSON output (important for CLI)
-        ob_start();
-        $controller->processClient($clientID);
-        $output = ob_get_clean();
 
-        echo "✔ Result:\n";
-        echo $output . "\n";
+        /*
+        |--------------------------------------------------------------------------
+        | CONNECT FACILITY DB
+        |--------------------------------------------------------------------------
+        */
+        $db = getFacilityPDOConnection($facilityID);
+        if (!$db) {
+            echo "❌ Failed connecting facility database.\n";
+            continue;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | INIT MVC
+        |--------------------------------------------------------------------------
+        */
+        $model = new ClientRegistryModel($db);
+        $controller = new ClientRegistryController($model, $config);
+
+        /*
+        |--------------------------------------------------------------------------
+        | TESTING MODE
+        |--------------------------------------------------------------------------
+        | ONLY CLIENT 50
+        |--------------------------------------------------------------------------
+        */
+        $sql = "SELECT DISTINCT client_id FROM upid_patients WHERE status IN (0,1,3) ORDER BY client_id ASC ";
+        $stmt = $db->prepare($sql);
+        $stmt->execute();
+
+        $clientIDs = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+        /*
+        |--------------------------------------------------------------------------
+        | NO CLIENTS
+        |--------------------------------------------------------------------------
+        */
+        if (empty($clientIDs)) {
+            echo "⚠ No matching clients found.\n";
+            continue;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | PROCESS CLIENTS
+        |--------------------------------------------------------------------------
+        */
+
+        foreach ($clientIDs as $clientID) {
+            echo "\n";
+            echo "▶ Processing Client ID: {$clientID}\n";
+            echo "facility_id: {$facilityID}\n";
+            try {
+                ob_start();
+                $controller->processClient($clientID, $facilityID);
+                $output = ob_get_clean();
+                echo "✔ Upload Result:\n";
+                echo $output . "\n";
+            } catch (Throwable $e) {
+                echo "❌ Error processing client {$clientID}\n";
+                echo "Message: {$e->getMessage()}\n";
+                try {
+                    $model->markClientAsFailed($clientID);
+                } catch (Throwable $inner) {
+                    echo "⚠ Failed updating status.\n";
+                }
+            }
+            echo "----------------------------------------\n";
+        }
 
     } catch (Throwable $e) {
 
-        echo "❌ Error processing client {$clientID}: {$e->getMessage()}\n";
-
-        // OPTIONAL: mark all UPIDs of this client as failed (status = 3)
-        try {
-            $model->markClientAsFailed($clientID);
-        } catch (Throwable $inner) {
-            echo "⚠ Failed to update failure status for client {$clientID}\n";
-        }
+        echo "❌ Facility Error: {$e->getMessage()}\n";
     }
-
-    echo "---------------------------------\n";
 }
 
-// --------------------------------------------------
-// 9. Batch done
-// --------------------------------------------------
-echo "\n✅ Client Registry Batch completed successfully.\n";
+/*
+|--------------------------------------------------------------------------
+| DONE
+|--------------------------------------------------------------------------
+*/
+echo "\n";
+echo "========================================\n";
+echo "✅ MULTI-FACILITY BATCH COMPLETED\n";
+echo "========================================\n";

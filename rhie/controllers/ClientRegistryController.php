@@ -19,7 +19,7 @@ class ClientRegistryController
   /**
    * Main entry point
    */
-  public function processClient($clientID)
+  public function processClient($clientID, $facility_id)
   {
     $upids = $this->model->getUpidsByClient($clientID);
 
@@ -45,7 +45,7 @@ class ClientRegistryController
       // --------------------------------------------------
       // STEP 1: Fetch local data
       // --------------------------------------------------
-      $data = $this->getClientDataFromAPI($upid);
+      $data = $this->getClientDataFromAPI($upid, $facility_id);
 
       if (!$data) {
         $entry['steps'][] = [
@@ -200,28 +200,48 @@ class ClientRegistryController
   /**
    * Fetch local mapped patient data
    */
-  private function getClientDataFromAPI(string $upid): ?array
+  private function getClientDataFromAPI(string $upid, int $facility_id): ?array
   {
-    // BASE_URL .
-    $url = "http://localhost/hie/medisoft/rhie/api/view_upid_data.php?upid=" . urlencode($upid);
+    echo "Fetching local data for UPID: {$upid} and Facility ID: {$facility_id} from API..." . PHP_EOL;
+
+    $url = "http://localhost/hie/medisoft/rhie/api/view_upid_data.php?upid="
+      . urlencode($upid)
+      . "&facility_id="
+      . urlencode($facility_id);
 
     $ch = curl_init($url);
+
     curl_setopt_array($ch, [
       CURLOPT_RETURNTRANSFER => true,
-      CURLOPT_HTTPHEADER => ['Accept: application/json']
+      CURLOPT_HTTPHEADER => [
+        'Accept: application/json'
+      ]
     ]);
 
     $response = curl_exec($ch);
+
+    if ($response === false) {
+
+      curl_close($ch);
+
+      return null;
+    }
+
     curl_close($ch);
 
     $decoded = json_decode($response, true);
 
-    if (!$decoded || empty($decoded['success']) || empty($decoded['data'])) {
+    if (
+      !$decoded ||
+      empty($decoded['success']) ||
+      empty($decoded['data'])
+    ) {
       return null;
     }
 
     return $decoded['data'];
   }
+
 
   /**
    * Send Patient to HIE Client Registry
