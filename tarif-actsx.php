@@ -1,3 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
+    <script src="bootstrap/js/jquery.min.js"></script>
+    <script src="bootstrap/js/bootstrap.min.js"></script>
+    <script src="js/manage_products.js"></script>
+</head>    
 <?php
 session_start();
 if (!$_SESSION['valid_user']) {
@@ -69,7 +79,7 @@ if (isset($_POST['cat']) && ($_POST['ta'])) {
             </div>
 
             <div class="col-md-2">
-                <select name="cat" class="form-select">
+                <select name="cat" class="form-control">
                     <option value="">Category</option>
                     <option value="laboratoire">laboratoire</option>
                     <option value="soins">soins</option>
@@ -81,7 +91,7 @@ if (isset($_POST['cat']) && ($_POST['ta'])) {
             </div>
 
             <div class="col-md-1">
-                <select name="insured" class="form-select">
+                <select name="insured" class="form-control">
                     <option value="1">Yes</option>
                     <option value="0">No</option>
                 </select>

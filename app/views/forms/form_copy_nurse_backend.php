@@ -7,12 +7,13 @@ error_reporting(E_ALL);
 
 $client_id = $_GET['client_id'] ?? null;
 $date = $_GET['date'] ?? date('Y-m-d');
+$service = $_GET['service'] ?? '';
 
-if (!$client_id || !$date) {
+if (!$client_id || !$date || !$service) {
 	die("Missing parameters.");
 }
 
-$apiUrl = "http://localhost/hie/medisoft/app/api/forms/nurse_form_api.php?client_id={$client_id}&date={$date}";
+$apiUrl = "http://localhost/hie/medisoft/app/api/forms/nurse_form_api.php?client_id={$client_id}&date={$date}&service={$service}";
 $response = file_get_contents($apiUrl);
 
 if ($response === false) {

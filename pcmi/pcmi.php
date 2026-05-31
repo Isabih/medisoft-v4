@@ -103,6 +103,30 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                         echo ', <div class="mt-1">Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )</div>';
 
+                        // Display transfer info if service is 18
+									if (!empty($code)) {
+										$db = new Database();
+										$pdo = $db->connect();
+										if ($pdo) {
+											$transfer_query = "SELECT it.transfer_reason, s.service as from_service 
+												FROM internal_transfers it 
+												LEFT JOIN services s ON it.from_service_id = s.id 
+												WHERE it.client_id = ?  
+												ORDER BY it.created_at DESC LIMIT 1";
+											$stmt = $pdo->prepare($transfer_query);
+											$stmt->execute([$code]);
+											$transfer_row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+											if ($transfer_row) {
+												echo '<div class="mt-2 p-2 bg-warning rounded">';
+												echo '<strong>Transfer Information:</strong><br>';
+												echo 'From Service: ' . htmlspecialchars($transfer_row['from_service'] ?? 'Unknown') . '<br>';
+                                                echo 'To Service: ' . htmlspecialchars($service_name) . '<br>';
+												echo 'Reason: ' . htmlspecialchars($transfer_row['transfer_reason']);
+												echo '</div>';
+											}
+										}
+									}
                         ?>
                     </div>
                     <div class="col-md-12 rounded" style="background-color: #6be3e9;">
@@ -229,8 +253,24 @@ $use_id = getNurseByDiagnosticID($client_id);
                                     aria-label="Close"></button>
                             </div>
                             <div class="modal-body">
+                                <?php
+                                    require_once __DIR__ . '/../link2.php';
+                                    $database = new Database();
+                                    $pdo = $database->connect();
+                                ?>
                                 <form id="transferReasonForm">
                                     <div class="mb-3">
+                                        <label for="transferReason" class="form-label">Service to Transfer To:</label>
+                                        <select name="to_service" id="toServiceSelect" class="form-control" required>
+                                            <option value="">Select Service</option>
+                                            <?php
+                                            // Fetch services from database
+                                            $stmt = $pdo->query("SELECT id, service FROM services WHERE id NOT IN (12,16,17) ORDER BY service ASC");
+                                            while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+                                                echo '<option value="' . $row['id'] . '">' . htmlspecialchars($row['service']) . '</option>';
+                                            }
+                                            ?>
+                                        </select>
                                         <label for="transferReason" class="form-label">Transfer Reason</label>
                                         <textarea class="form-control" id="transferReason" name="reason" rows="4"
                                             placeholder="Enter reason for internal orientation..." required></textarea>
@@ -2978,17 +3018,18 @@ $use_id = getNurseByDiagnosticID($client_id);
         const data = {
             client_id: '<?= $code ?>',
             from_service_id: '<?= $service ?>',
-            to_service_id: 18,
+            to_service_id: document.getElementById('toServiceSelect').value,
             transfer_date: '<?= $date ?>',
             reason: reason
         };
 
-        $.post(base_url + 'APIs/opd/internal_transfer.php', data)
+        $.post(base_url + '../APIs/opd/internal_transfer.php', data)
             .done(function (response) {
                 if (response.status === 'success') {
                     alert('Patient transferred successfully!');
                     $('#internalOrientationModal').modal('hide');
-                    window.location.href = '../opd/internal-transfer.php?client_id=<?= $code ?>&date=<?= $date ?>';
+                    // window.location.href = '../opd/internal-transfer.php?client_id=<?= $code ?>&date=<?= $date ?>';
+                    location.reload();
                 } else {
                     alert('Transfer failed: ' + response.message);
                 }

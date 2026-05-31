@@ -139,11 +139,27 @@ error_reporting(E_ALL);
 							$section1 = $row['hc'];
 							echo strtoupper($row['hc']);
 						}
+
+						
+$stmt = mysqli_prepare($link, "
+    SELECT it.transfer_reason, s.service AS from_service
+    FROM internal_transfers it
+    LEFT JOIN services s ON it.from_service_id = s.id
+    WHERE it.client_id = ? AND it.transfer_date = ?
+    ORDER BY it.created_at DESC LIMIT 1
+");
+
+mysqli_stmt_bind_param($stmt, "is", $id, $date);
+mysqli_stmt_execute($stmt);
+$result = mysqli_stmt_get_result($stmt);
+$transfer = mysqli_fetch_assoc($result);
+mysqli_stmt_close($stmt);
+
 						?>
 						HC
 					</th>
 					<th style="width:6%;"></th>
-					<th style="width:30%;"></th>
+					<th style="width:30%;"><?php if(!empty($transfer)) { echo $transfer['from_service']; } else { echo 'Unknown'; } ?></th>
 				</tr>
 
 				<tr>

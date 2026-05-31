@@ -17,6 +17,7 @@ function getConsultationRoute(serviceId) {
     13: "../opd/opd-adult.php",
     14: "../consultation/consultation.php",
     15: "../opd/opd-adult.php",
+    18: "../opd/opd-adult.php"
   };
 
   return routes[serviceId] || "../cpn/cpn.php";
@@ -38,6 +39,7 @@ function getServiceName(serviceId) {
     13: "EMERGENCY Consultation",
     14: "ECHOGRAPHY Consultation",
     15: "PHYSIOTHERAPY Consultation",
+    18: "INTERNAL Consultation",
   };
 
   return names[serviceId] || "Consultation";

@@ -31,10 +31,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt = $pdo->prepare("SELECT COUNT(*) FROM clientts WHERE client_id = ? AND date = ?");
             $stmt->execute([$client_id, $transfer_date]);
             $token = $stmt->fetchColumn() + 1;
+
+              $patientCode = str_pad($client_id, 6, '0', STR_PAD_LEFT);
+
+  /* ==============================
+     GET FOSA
+  =============================== */
+  $stmt = $pdo->query("SELECT fosaid FROM address WHERE address_id = 1 LIMIT 1");
+  $fosaid = str_pad((int)$stmt->fetchColumn(), 4, '0', STR_PAD_LEFT);
+
+  /* ==============================
+     FORMAT DATE & VISIT CODE
+  =============================== */
+  $year  = date('y', strtotime($transfer_date));
+  $month = date('m', strtotime($transfer_date));
+  $day   = date('d', strtotime($transfer_date));
+
+  $visit = "v-$year$month$day-$fosaid-$patientCode";
             
             // Add patient to new service
-            $stmt = $pdo->prepare("INSERT INTO clientts (client_id, service_id, date, token, time, user_id) VALUES (?, ?, ?, ?, NOW(), ?)");
-            $stmt->execute([$client_id, $to_service_id, $transfer_date, $token, $user_id]);
+            $stmt = $pdo->prepare("INSERT INTO clientts (client_id, service_id, date, token, visits, time, user_id) VALUES (?, ?, ?, ?, ?, NOW(), ?)");
+            $stmt->execute([$client_id, $to_service_id, $transfer_date, $token, $visit, $user_id]);
         }
         
         // Store transfer reason in internal_transfers table

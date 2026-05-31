@@ -82,18 +82,17 @@
               </tr>
             </table>
           </th>
-          <th colspan="5"> </th>
+          <th colspan=""><th style="font-size:14px;color:blue;">From: <?php echo $transfer. '<br>' . 'Reason: ' . $reason; ?></th></th>          
         </tr>
         <tr>
           <th colspan="">Purpose of the visit/Motif de la visite:</th>
-          <th colspan="6"></th>
         </tr>
         <tr>
           <th colspan=""> Natural disease/Maladie naturelle</th>
           <th colspan="">
             <table border="1" class=" mt-1 ml-1">
               <tr>
-                <th style="width:20px;"> &nbsp;&nbsp; </th>
+                <th style="width:20px;"> &nbsp;&nbsp; </th>                
               </tr>
             </table>
           </th>

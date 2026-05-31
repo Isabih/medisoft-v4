@@ -1,3 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
+    <script src="js/jquery-3.6.0.min.js"></script>
+    <script src="js/jquery.js"></script>
+    <script src="js/jquery.dataTables.min.js"></script>
+    <script src="bootstrap/js/bootstrap.min.js"></script>
+    <script src="js/manage_products.js"></script>
+</head>    
 <?php
 session_start();
 if (!$_SESSION['valid_user']) {
@@ -81,7 +93,7 @@ if (isset($_POST['description']) && ($_POST['unit_price'])) {
             <input type="hidden" name="type" value="med">
 
             <div class="col-md-2">
-                <select name="insured" class="form-select">
+                <select name="insured" class="form-select form-control">
                     <option value="1">Yes</option>
                     <option value="0">No</option>
                 </select>

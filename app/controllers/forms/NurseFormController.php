@@ -11,9 +11,9 @@ class NurseFormController
     $this->model = new NurseFormModel();
   }
 
-  public function getNurseFormData($client_id, $date)
+  public function getNurseFormData($client_id, $date, $service)
   {
-    if (!$client_id || !$date) {
+    if (!$client_id || !$date || !$service) {
       return [
         "status" => "error",
         "message" => "Missing parameters"
@@ -57,7 +57,7 @@ class NurseFormController
     $secondaryDiagnoses = $this->model->getSecondaryDiagnoses($client_id, $date);
 
     // Get billing details
-    $billingDetails = $this->model->getBillingDetails($client_id, $date);
+    $billingDetails = $this->model->getBillingDetails($client_id, $date, $service);
 
     $patientReferences = $this->model->getPatientReference($client_id, $date);
 
