@@ -24,12 +24,18 @@ $allowedVitals = [1, 2, 3, 27, 28, 29, 20, 11, 12, 30, 5];
 
 try {
 	// count total
+	// $countStmt = $conn->prepare("
+    //     SELECT COUNT(*) 
+    //     FROM vital_sign 
+    //     WHERE patient_id = ? AND date = ? AND service = ? AND vital_id IN (" . implode(",", $allowedVitals) . ")
+    // ");
 	$countStmt = $conn->prepare("
         SELECT COUNT(*) 
         FROM vital_sign 
-        WHERE patient_id = ? AND date = ? AND service = ? AND vital_id IN (" . implode(",", $allowedVitals) . ")
+        WHERE patient_id = ? AND date = ? AND vital_id IN (" . implode(",", $allowedVitals) . ")
     ");
-	$countStmt->execute([$patient_id, $date, $service]);
+	$countStmt->execute([$patient_id, $date]);
+	// $countStmt->execute([$patient_id, $date, $service]);
 	$totalRows = $countStmt->fetchColumn();
 
 	// fetch only allowed vitals
@@ -38,16 +44,25 @@ try {
         FROM vital_sign
         WHERE patient_id = :pid
           AND date = :date
-          AND service = :service
           AND vital_id IN (" . implode(",", $allowedVitals) . ")
         ORDER BY created_at DESC
         LIMIT $limit OFFSET $offset
     ";
+	// $sql = "
+    //     SELECT vital_id, value, date, created_at
+    //     FROM vital_sign
+    //     WHERE patient_id = :pid
+    //       AND date = :date
+    //       AND service = :service
+    //       AND vital_id IN (" . implode(",", $allowedVitals) . ")
+    //     ORDER BY created_at DESC
+    //     LIMIT $limit OFFSET $offset
+    // ";
 
 	$stmt = $conn->prepare($sql);
 	$stmt->bindValue(":pid", $patient_id, PDO::PARAM_INT);
 	$stmt->bindValue(":date", $date, PDO::PARAM_STR);
-	$stmt->bindValue(":service", $service, PDO::PARAM_INT);
+	// $stmt->bindValue(":service", $service, PDO::PARAM_INT);
 
 	$stmt->execute();
 	$rows = $stmt->fetchAll(PDO::FETCH_ASSOC);

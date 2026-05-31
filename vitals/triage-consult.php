@@ -14,15 +14,37 @@ if ($services == 1)
 elseif ($services == 2) {
     $consltation = "CPN";
 } elseif ($services == 3) {
-    $consltation = "OPD";
+    $consltation = "OPHTALMOLOGY";
 } elseif ($services == 4) {
-    $consltation = "OPD";
+    $consltation = "PF";
 } else if ($services == 5) {
-    $consltation = "OPD";
+    $consltation = "MATERNITY";
 } else if ($services == 6) {
-    $consltation = "OPD";
+    $consltation = "ARV";
 } else if ($services == 7) {
     $consltation = "PCMIE";
+} else if ($services == 8) {
+    $consltation = "SURGERY";
+} else if ($services == 9) {
+    $consltation = "DENTISTRY";
+} else if ($services == 10) {
+    $consltation = "NCDs";
+} else if ($services == 11) {
+    $consltation = "MENTAL HEALTH";
+} else if ($services == 12) {
+    $consltation = "BABYL";
+} else if ($services == 13) {
+    $consltation = "EMERGENCY";
+} else if ($services == 14) {
+    $consltation = "ECOGRAPHY";
+} else if ($services == 15) {
+    $consltation = "PHYSIOTHERAPY";
+} else if ($services == 16) {
+    $consltation = "LABORATORY";
+} else if ($services == 17) {
+    $consltation = "RECEPTION";
+} else if ($services == 18) {
+    $consltation = "INTERNAL TRANSFER";
 } else {
     $consltation = "CPN";
 }
@@ -44,7 +66,6 @@ elseif ($services == 2) {
     <script>
     const base_url = "<?= BASE_URL ?>";
     </script>
-    <!-- jQuery FIRST -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
     <!-- Bootstrap JS (optional, depends on jQuery if using BS4) -->

@@ -1,6 +1,21 @@
 <?php
 // app/views/forms/form_copy_nurse.php
+// $date = $_GET['date'] ?? null;
+include '../../../link.php';
 include 'form_copy_nurse_backend.php';
+$id = $_GET['client_id'] ?? null;
+$stmt = mysqli_query($link, "
+    SELECT it.transfer_reason, s.service AS from_service
+    FROM internal_transfers it
+    LEFT JOIN services s ON it.from_service_id = s.id
+    WHERE it.client_id = $id AND it.transfer_date = '$date'
+    ORDER BY it.created_at DESC LIMIT 1
+");
+
+$result = mysqli_fetch_array($stmt, MYSQLI_ASSOC);
+$transfer = $result['from_service'] ?? 'Unknown';
+$reason = $result['transfer_reason'] ?? 'Unknown';
+// mysqli_stmt_close($stmt);
 ?>
 <!DOCTYPE html
 	PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">

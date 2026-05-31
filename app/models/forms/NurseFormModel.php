@@ -203,7 +203,7 @@ class NurseFormModel
   }
 
   // Get billing details for the client on the given date
-  public function getBillingDetails($client_id, $date)
+  public function getBillingDetails($client_id, $date, $service)
   {
     $data = [
       "consultation" => [],
@@ -261,13 +261,15 @@ class NurseFormModel
         AND DATE(o.date) = :date 
         AND o.deleted = 0
         AND (o.insured = 1 OR o.type = 'TM')
+        AND o.service = :service
         ";
 
 
     $stmt = $this->db->prepare($sql);
     $stmt->execute([
       ':client_id' => $client_id,
-      ':date' => $date
+      ':date' => $date,
+      ':service' => $service
     ]);
 
     $grossTotal = 0;

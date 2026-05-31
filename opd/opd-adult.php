@@ -175,14 +175,15 @@ include __DIR__ . '/php/fun-opd.php';
 									echo ', <div class="mt-1">Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )</div>';
 
 									// Display transfer info if service is 18
-									if ($service == 18 && !empty($code)) {
+									if (!empty($code)) {
 										$db = new Database();
 										$pdo = $db->connect();
 										if ($pdo) {
-											$transfer_query = "SELECT it.transfer_reason, s.service as from_service 
+											$transfer_query = "SELECT it.transfer_reason, s.service as from_service_name, t.service as to_service_name 
 												FROM internal_transfers it 
 												LEFT JOIN services s ON it.from_service_id = s.id 
-												WHERE it.client_id = ? AND it.to_service_id = 18 
+												LEFT JOIN services t ON it.to_service_id = t.id 
+												WHERE it.client_id = ?  
 												ORDER BY it.created_at DESC LIMIT 1";
 											$stmt = $pdo->prepare($transfer_query);
 											$stmt->execute([$code]);
@@ -191,7 +192,8 @@ include __DIR__ . '/php/fun-opd.php';
 											if ($transfer_row) {
 												echo '<div class="mt-2 p-2 bg-warning rounded">';
 												echo '<strong>Transfer Information:</strong><br>';
-												echo 'From Service: ' . htmlspecialchars($transfer_row['from_service'] ?? 'Unknown') . '<br>';
+												echo 'From Service: ' . htmlspecialchars($transfer_row['from_service_name'] ?? 'Unknown') . '<br>';
+												echo 'To Service: ' . htmlspecialchars($transfer_row['to_service_name'] ?? 'Unknown') . '<br>';
 												echo 'Reason: ' . htmlspecialchars($transfer_row['transfer_reason']);
 												echo '</div>';
 											}
@@ -333,10 +335,26 @@ include __DIR__ . '/php/fun-opd.php';
 												aria-label="Close"></button>
 										</div>
 										<div class="modal-body">
+											<?php
+												require_once __DIR__ . '/../link2.php';
+												$database = new Database();
+												$pdo = $database->connect();
+											?>
 											<form id="transferReasonForm">
 												<div class="mb-3">
+													<label for="transferReason" class="form-label">Service to Transfer To:</label>
+													<select name="to_service" id="toServiceSelect" class="form-control" required>
+														<option value="">Select Service</option>
+														<?php
+														// Fetch services from database
+														$stmt = $pdo->query("SELECT id, service FROM services WHERE id NOT IN (12,16,17) ORDER BY service ASC");
+														while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+															echo '<option value="' . $row['id'] . '">' . htmlspecialchars($row['service']) . '</option>';
+														}
+														?>
+													</select>
 													<label for="transferReason" class="form-label">Transfer
-														Reason</label>
+														Reason:</label>
 													<textarea class="form-control" id="transferReason" name="reason"
 														rows="4" placeholder="Enter reason for internal orientation..."
 														required></textarea>
@@ -452,7 +470,7 @@ include __DIR__ . '/php/fun-opd.php';
 												const data = {
 													client_id: '<?= $code ?>',
 													from_service_id: '<?= $service ?>',
-													to_service_id: 18,
+													to_service_id: document.getElementById('toServiceSelect').value,
 													transfer_date: '<?= $date ?>',
 													reason: reason
 												};

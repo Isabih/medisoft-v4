@@ -294,18 +294,23 @@ class Orders
 
   public function getDrugOrders($client_id, $date = null, $service = null)
   {
-    $sql = "SELECT o.order_id, o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot, o.service, p.description, pos.posologie,pos.duration, pos.date AS pos_date
+    $sql = "SELECT o.order_id, o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot, p.description, pos.posologie,pos.duration, pos.date AS pos_date
     FROM orders o 
     LEFT JOIN products p ON o.item = p.prod_id  
     LEFT JOIN posologies pos ON o.order_id = pos.order_id  
     WHERE o.type = 'med' AND o.client_id = :client_id AND o.deleted = 0";
+    // $sql = "SELECT o.order_id, o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot, o.service, p.description, pos.posologie,pos.duration, pos.date AS pos_date
+    // FROM orders o 
+    // LEFT JOIN products p ON o.item = p.prod_id  
+    // LEFT JOIN posologies pos ON o.order_id = pos.order_id  
+    // WHERE o.type = 'med' AND o.client_id = :client_id AND o.deleted = 0";
 
     if ($date) {
       $sql .= " AND o.date = :date";
     }
-    if ($service) {
-      $sql .= " AND o.service = :service";
-    }
+    // if ($service) {
+    //   $sql .= " AND o.service = :service";
+    // }
 
     $sql .= " LIMIT 20";
 
@@ -315,9 +320,9 @@ class Orders
     if ($date) {
       $stmt->bindParam(':date', $date, PDO::PARAM_STR);
     }
-    if ($service) {
-      $stmt->bindParam(':service', $service, PDO::PARAM_STR);
-    }
+    // if ($service) {
+    //   $stmt->bindParam(':service', $service, PDO::PARAM_STR);
+    // }
 
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -387,9 +392,9 @@ class Orders
     if ($date) {
       $sql .= " AND o.date = :date";
     }
-    if ($service) {
-      $sql .= " AND o.service = :service";
-    }
+    // if ($service) {
+    //   $sql .= " AND o.service = :service";
+    // }
 
     $sql .= " LIMIT 15";
 
@@ -399,9 +404,9 @@ class Orders
     if ($date) {
       $stmt->bindParam(':date', $date, PDO::PARAM_STR);
     }
-    if ($service) {
-      $stmt->bindParam(':service', $service, PDO::PARAM_STR);
-    }
+    // if ($service) {
+    //   $stmt->bindParam(':service', $service, PDO::PARAM_STR);
+    // }
 
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -470,9 +475,9 @@ class Orders
       $sql .= " AND o.date = :date";
     }
 
-    if ($service) {
-      $sql .= " AND o.service = :service";
-    }
+    // if ($service) {
+    //   $sql .= " AND o.service = :service";
+    // }
 
     $sql .= " LIMIT 15";
 
@@ -483,9 +488,9 @@ class Orders
       $stmt->bindParam(':date', $date, PDO::PARAM_STR);
     }
 
-    if ($service) {
-      $stmt->bindParam(':service', $service, PDO::PARAM_STR);
-    }
+    // if ($service) {
+    //   $stmt->bindParam(':service', $service, PDO::PARAM_STR);
+    // }
 
     $stmt->execute();
     $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -622,9 +627,9 @@ class Orders
       $sql .= " AND o.date = :date";
     }
 
-    if ($service) {
-      $sql .= " AND o.service = :service";
-    }
+    // if ($service) {
+    //   $sql .= " AND o.service = :service";
+    // }
 
     $sql .= " LIMIT 15";
 
@@ -635,9 +640,9 @@ class Orders
       $stmt->bindParam(':date', $date, PDO::PARAM_STR);
     }
 
-    if ($service) {
-      $stmt->bindParam(':service', $service, PDO::PARAM_STR);
-    }
+    // if ($service) {
+    //   $stmt->bindParam(':service', $service, PDO::PARAM_STR);
+    // }
 
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -702,9 +707,9 @@ class Orders
       $sql .= " AND o.date = :date";
     }
 
-    if ($service) {
-      $sql .= " AND o.service = :service";
-    }
+    // if ($service) {
+    //   $sql .= " AND o.service = :service";
+    // }
 
     $sql .= " LIMIT 15";
 
@@ -715,9 +720,9 @@ class Orders
       $stmt->bindParam(':date', $date, PDO::PARAM_STR);
     }
 
-    if ($service) {
-      $stmt->bindParam(':service', $service, PDO::PARAM_STR);
-    }
+    // if ($service) {
+    //   $stmt->bindParam(':service', $service, PDO::PARAM_STR);
+    // }
 
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -810,9 +815,9 @@ class Orders
       $sql .= " AND o.date = :date";
     }
 
-    if ($service) {
-      $sql .= " AND o.service = :service";
-    }
+    // if ($service) {
+    //   $sql .= " AND o.service = :service";
+    // }
 
     $sql .= " LIMIT 15";
 
@@ -823,9 +828,9 @@ class Orders
       $stmt->bindParam(':date', $date, PDO::PARAM_STR);
     }
 
-    if ($service) {
-      $stmt->bindParam(':service', $service, PDO::PARAM_STR);
-    }
+    // if ($service) {
+    //   $stmt->bindParam(':service', $service, PDO::PARAM_STR);
+    // }
 
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -903,9 +908,9 @@ class Orders
       $sql .= " AND o.date = :date";
     }
 
-    if ($service) {
-      $sql .= " AND o.service = :service";
-    }
+    // if ($service) {
+    //   $sql .= " AND o.service = :service";
+    // }
 
     $sql .= " LIMIT 15";
 
@@ -916,9 +921,9 @@ class Orders
       $stmt->bindParam(':date', $date, PDO::PARAM_STR);
     }
 
-    if ($service) {
-      $stmt->bindParam(':service', $service, PDO::PARAM_STR);
-    }
+    // if ($service) {
+    //   $stmt->bindParam(':service', $service, PDO::PARAM_STR);
+    // }
 
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
