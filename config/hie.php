@@ -1,7 +1,7 @@
 <?php
 // config/hie.php
 
-$production = true; // Set to false for testing, true for production
+$production = false; // Set to false for testing, true for production
 
 if (!$production) {
   $hie_url = "http://197.243.24.138:5001";
