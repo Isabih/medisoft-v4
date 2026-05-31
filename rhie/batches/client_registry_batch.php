@@ -30,13 +30,9 @@ require_once APP_ROOT . '/config/hie.php';
 |--------------------------------------------------------------------------
 */
 $config = [
-
     'url' => $hie_url,
-
     'username' => $hie_username,
-
     'password' => $hie_password,
-
     'local_api_url' => BASE_URL
 ];
 
@@ -88,11 +84,8 @@ foreach ($facilities as $facility) {
         |--------------------------------------------------------------------------
         */
         $db = getFacilityPDOConnection($facilityID);
-
         if (!$db) {
-
             echo "❌ Failed connecting facility database.\n";
-
             continue;
         }
 
@@ -102,7 +95,6 @@ foreach ($facilities as $facility) {
         |--------------------------------------------------------------------------
         */
         $model = new ClientRegistryModel($db);
-
         $controller = new ClientRegistryController($model, $config);
 
         /*
@@ -112,8 +104,7 @@ foreach ($facilities as $facility) {
         | ONLY CLIENT 50
         |--------------------------------------------------------------------------
         */
-        $sql = "SELECT DISTINCT client_id FROM upid_patients WHERE client_id = 50 ORDER BY client_id ASC ";
-
+        $sql = "SELECT DISTINCT client_id FROM upid_patients WHERE status IN (0,1,3) ORDER BY client_id ASC ";
         $stmt = $db->prepare($sql);
         $stmt->execute();
 
@@ -125,9 +116,7 @@ foreach ($facilities as $facility) {
         |--------------------------------------------------------------------------
         */
         if (empty($clientIDs)) {
-
             echo "⚠ No matching clients found.\n";
-
             continue;
         }
 
@@ -136,39 +125,26 @@ foreach ($facilities as $facility) {
         | PROCESS CLIENTS
         |--------------------------------------------------------------------------
         */
-        foreach ($clientIDs as $clientID) {
 
+        foreach ($clientIDs as $clientID) {
             echo "\n";
             echo "▶ Processing Client ID: {$clientID}\n";
-
+            echo "facility_id: {$facilityID}\n";
             try {
-
                 ob_start();
-
-                $controller->processClient($clientID);
-
+                $controller->processClient($clientID, $facilityID);
                 $output = ob_get_clean();
-
                 echo "✔ Upload Result:\n";
-
                 echo $output . "\n";
-
             } catch (Throwable $e) {
-
                 echo "❌ Error processing client {$clientID}\n";
-
                 echo "Message: {$e->getMessage()}\n";
-
                 try {
-
                     $model->markClientAsFailed($clientID);
-
                 } catch (Throwable $inner) {
-
                     echo "⚠ Failed updating status.\n";
                 }
             }
-
             echo "----------------------------------------\n";
         }
 
