@@ -101,10 +101,12 @@ foreach ($facilities as $facility) {
         |--------------------------------------------------------------------------
         | TESTING MODE
         |--------------------------------------------------------------------------
-        | ONLY CLIENT 50
+        | ONLY THOSE CLIENTS WHO HAVE BEEN REFERRALED (referral = true) WILL BE PROCESSED
         |--------------------------------------------------------------------------
         */
-        $sql = "SELECT DISTINCT client_id FROM upid_patients WHERE status IN (0,1,3) ORDER BY client_id ASC ";
+        $sql = "SELECT DISTINCT up.patient_id FROM upid_patients up
+        JOIN referral r ON up.patient_id = r.client_id
+        WHERE up.status IN (0,1,3) ORDER BY up.patient_id ASC ";
         $stmt = $db->prepare($sql);
         $stmt->execute();
 
