@@ -204,7 +204,7 @@ class ClientRegistryController
   {
     echo "Fetching local data for UPID: {$upid} and Facility ID: {$facility_id} from API..." . PHP_EOL;
 
-    $url = "http://localhost/hie/medisoft/rhie/api/view_upid_data.php?upid="
+    $url = "http://104.251.216.154/hie/medisoft/rhie/api/view_upid_data.php?upid="
       . urlencode($upid)
       . "&facility_id="
       . urlencode($facility_id);
