@@ -8,12 +8,13 @@ class EncounterController
   private $db;
   private $model;
 
-  public function __construct()
+  public function __construct(PDO $db)
   {
-    $database = new Database();
-    $this->db = $database->connect();
+    $this->db = $db;
+
     $this->model = new EncounterModel($this->db);
   }
+
 
   private function generateUuid()
   {
@@ -69,7 +70,7 @@ class EncounterController
       }
     }
 
-    echo "✔️ Inserted encounter for Patient ID {$orders['client_id']}" . PHP_EOL;
+    echo "✔️ Inserted encounter for Medicine ID {$orders['order_id']}" . PHP_EOL;
   }
 
   public function generateEncountersFromOrders($startDate, $type, $type_display)
