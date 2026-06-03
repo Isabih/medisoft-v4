@@ -658,7 +658,7 @@ class EncounterModel
 		AND DATE(em.date) = :date
 		AND em.client_id = :client_id
 
-		GROUP BY ep.encount_id;
+		GROUP BY ep.encount_id,em.encount_id;
 		";
 
 		$stmt = $this->conn->prepare($sql);

@@ -45,12 +45,12 @@ $facility_id = $_GET['facility_id'] ?? $_POST['facility_id'] ?? null;
 */
 if (!$date || !$client_id || !$facility_id) {
 
-    echo json_encode([
-        "status" => "error",
-        "message" => "date, client_id and facility_id are required"
-    ]);
+	echo json_encode([
+		"status" => "error",
+		"message" => "date, client_id and facility_id are required"
+	]);
 
-    exit;
+	exit;
 }
 
 /*
@@ -62,12 +62,12 @@ $db = getFacilityPDOConnection($facility_id);
 
 if (!$db) {
 
-    echo json_encode([
-        "status" => "error",
-        "message" => "Failed connecting facility database"
-    ]);
+	echo json_encode([
+		"status" => "error",
+		"message" => "Failed connecting facility database"
+	]);
 
-    exit;
+	exit;
 }
 
 /*
@@ -83,8 +83,8 @@ $controller = new EncounterController($db);
 |--------------------------------------------------------------------------
 */
 $response = $controller->fetchReferralEncounterDetails(
-    $date,
-    $client_id
+	$date,
+	$client_id
 );
 
 /*
@@ -93,7 +93,7 @@ $response = $controller->fetchReferralEncounterDetails(
 |--------------------------------------------------------------------------
 */
 echo json_encode([
-    "status" => "success",
-    "facility_id" => $facility_id,
-    "data" => $response
+	"status" => "success",
+	"facility_id" => $facility_id,
+	"data" => $response
 ], JSON_PRETTY_PRINT);
