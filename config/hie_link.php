@@ -8,7 +8,7 @@
 define('MS_HOST', '104.251.216.154');
 define('MS_USER', 'remote');
 define('MS_PASS', 'Raymond@1234');
-define('MS_DB',   'medisoft');
+define('MS_DB',   'medisoft_hie');
 
 /*
 |--------------------------------------------------------------------------

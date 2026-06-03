@@ -70,7 +70,7 @@ class EncounterController
       }
     }
 
-    echo "✔️ Inserted encounter for Medicine ID {$orders['order_id']}" . PHP_EOL;
+    // echo "✔️ Inserted encounter for Visit ID {$orders['client_id']}" . PHP_EOL;
   }
 
   public function generateEncountersFromOrders($startDate, $type, $type_display)
