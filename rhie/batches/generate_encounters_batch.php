@@ -88,6 +88,7 @@ foreach ($facilities as $facility) {
         |--------------------------------------------------------------------------
         */
         $controller = new EncounterController($db);
+        $generate_from = date('Y-m-d');
 
         /*
         |--------------------------------------------------------------------------
@@ -97,8 +98,8 @@ foreach ($facilities as $facility) {
         try {
 
             echo "🔸 Generating visit encounters..." . PHP_EOL;
-
-            $visitResult = $controller->generateEncountersVisit('2026-06-01');
+            
+            $visitResult = $controller->generateEncountersVisit($generate_from);
 
             echo "✅ Visit: {$visitResult['message']}" . PHP_EOL;
 
@@ -117,7 +118,7 @@ foreach ($facilities as $facility) {
             echo "🔸 Generating consultation encounters..." . PHP_EOL;
 
             $consultationResult = $controller->generateEncountersFromOrders(
-                '2026-06-01',
+                $generate_from,
                 'consultation',
                 'CONSULTATION_ENCOUNTER'
             );
@@ -139,7 +140,7 @@ foreach ($facilities as $facility) {
             echo "🔸 Generating complaint encounters..." . PHP_EOL;
 
             $complaintResult = $controller->generateComplaintEncounters(
-                '2026-06-01'
+                $generate_from
             );
 
             echo "✅ Complaint: {$complaintResult['message']}" . PHP_EOL;
@@ -177,7 +178,7 @@ foreach ($facilities as $facility) {
             echo "🔸 Generating lab request encounters..." . PHP_EOL;
 
             $labRequestResult = $controller->generateLabRequestEncounters(
-                '2026-06-01'
+                $generate_from
             );
 
             echo "✅ Lab Request: {$labRequestResult['message']}" . PHP_EOL;
@@ -197,7 +198,7 @@ foreach ($facilities as $facility) {
             echo "🔸 Generating medicine encounters..." . PHP_EOL;
 
             $medResult = $controller->generateEncountersFromOrders(
-                '2026-06-01',
+                $generate_from,
                 'med',
                 'MEDICINE_ENCOUNTER'
             );
@@ -218,7 +219,7 @@ foreach ($facilities as $facility) {
 
             echo "🔸 Generating lab encounters..." . PHP_EOL;
 
-            $labResult = $controller->generateLabEncounters('2026-06-01');
+            $labResult = $controller->generateLabEncounters($generate_from);
 
             echo "✅ Lab: {$labResult['message']}" . PHP_EOL;
 
@@ -236,7 +237,7 @@ foreach ($facilities as $facility) {
 
             echo "🔸 Generating diagnostic encounters..." . PHP_EOL;
 
-            $diagResult = $controller->generateDiagEncounters('2026-06-01');
+            $diagResult = $controller->generateDiagEncounters($generate_from);
 
             echo "✅ Diagnostic: {$diagResult['message']}" . PHP_EOL;
 
@@ -308,9 +309,7 @@ foreach ($facilities as $facility) {
 
             echo "🔸 Generating referral encounters..." . PHP_EOL;
 
-            $referralResult = $controller->generateReferralEncounters(
-                '2026-06-01'
-            );
+            $referralResult = $controller->generateReferralEncounters($generate_from);
 
             echo "✅ Referral: {$referralResult['message']}" . PHP_EOL;
 
