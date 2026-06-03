@@ -287,22 +287,46 @@ class EncounterController
 
   public function generateComplaintEncounters($startDate)
   {
-    $sql = "SELECT upid, patient_id, vital_sign_id AS source_id, date AS source_date, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
+    $sql = "SELECT 
+          upid,
+          patient_id,
+          vital_sign_id AS source_id,
+          date AS source_date,
+          referral
     FROM (
-      SELECT 
-        u.upid,
-        vs.patient_id,
-        vs.vital_sign_id ,
-        vs.date,
-        ROW_NUMBER() OVER (PARTITION BY u.upid ORDER BY vs.date ASC, vs.vital_sign_id ASC) AS rn
-      FROM vital_sign vs
-      JOIN upid_patients u ON vs.patient_id = u.patient_id
-      LEFT JOIN referral r ON vs.patient_id = r.client_id AND DATE(r.referral_date) = vs.date
-      WHERE vs.vital_id = 9
+        SELECT 
+          u.upid,
+          vs.patient_id,
+          vs.vital_sign_id,
+          vs.date,
+
+          CASE 
+            WHEN r.id IS NOT NULL THEN TRUE 
+            ELSE FALSE 
+          END AS referral,
+
+          ROW_NUMBER() OVER (
+            PARTITION BY u.upid 
+            ORDER BY vs.date ASC, vs.vital_sign_id ASC
+          ) AS rn
+
+        FROM vital_sign vs
+
+        JOIN upid_patients u 
+          ON vs.patient_id = u.patient_id
+
+        LEFT JOIN referral r 
+          ON vs.patient_id = r.client_id 
+          AND DATE(r.referral_date) = vs.date
+
+        WHERE vs.vital_id = 9
         AND vs.rhie_status = 0
         AND vs.date BETWEEN ? AND CURRENT_DATE()
+
     ) AS filtered
-    WHERE rn = 1";
+
+    WHERE rn = 1
+    ";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
     $plaintes = $stmt->fetchAll(PDO::FETCH_ASSOC);
