@@ -486,9 +486,9 @@ class EncounterModel
 				em.upid,
 				em.client_id,
 
+				em.date AS main_date,
 				p.beneficiary AS patient_name,
 
-				em.date AS main_date,
 
 				ep.encount_id AS observation_encount_id,
 				ep.source_id,
@@ -526,49 +526,33 @@ class EncounterModel
 				ad.fosaid AS location_id
 
 		FROM encounter_main em
-
-		/****************************************
-				DEDUPLICATED REFERRAL OBSERVATIONS
-		*****************************************/
 		INNER JOIN (
 				SELECT 
-						MIN(encount_id) AS encount_id,
-						client_id,
-						source_id,
-						DATE(date) AS referral_date,
-						rhie_status
-				FROM encounter_patients
+						MIN(eps.encount_id) AS encount_id,
+						eps.client_id,
+						eps.source_id,
+						DATE(eps.date) AS referral_date,
+						eps.rhie_status
+				FROM encounter_patients eps
 				WHERE type = 'referral'
-				GROUP BY client_id, source_id, DATE(date), rhie_status
+				GROUP BY eps.client_id, eps.source_id, DATE(eps.date), eps.rhie_status
 		) ep 
 				ON ep.client_id = em.client_id
 				AND ep.referral_date = DATE(em.date)
 				AND ep.rhie_status = 2
 
-		/****************************************
-				REFERRAL
-		*****************************************/
 		INNER JOIN referral r 
 				ON r.id = ep.source_id
 				AND r.client_id = em.client_id
 				AND DATE(r.referral_date) = DATE(em.date)
 				AND r.deleted = 0
 
-		/****************************************
-				PATIENT
-		*****************************************/
 		INNER JOIN patients p 
 				ON p.patient_id = em.client_id
 
-		/****************************************
-				USER
-		*****************************************/
 		LEFT JOIN users u 
 				ON r.caregiver_id = u.id
 
-		/****************************************
-				ADDRESS
-		*****************************************/
 		LEFT JOIN address ad 
 				ON ad.address_id = 1
 
@@ -577,14 +561,7 @@ class EncounterModel
 				AND DATE(vs.date) = DATE(em.date)
 				AND vs.vital_id IN (2,3,5,11,12,20,27,29,30)
 
-		/****************************************
-				AGGREGATED TREATMENTS
-		*****************************************/
-		LEFT JOIN (
-				SELECT 
-						o.client_id,
-						DATE(o.date) AS order_date,
-
+		LEFT JOIN (SELECT o.client_id,DATE(o.date) AS order_date,
 						GROUP_CONCAT(
 								DISTINCT CONCAT(
 										pr.full_desc,
@@ -603,30 +580,18 @@ class EncounterModel
 						) AS treatments
 
 				FROM orders o
-
-				LEFT JOIN posologies po 
-						ON po.order_id = o.order_id
-
-				LEFT JOIN products pr 
-						ON pr.prod_id = o.item
-
+				LEFT JOIN posologies po ON po.order_id = o.order_id
+				LEFT JOIN products pr ON pr.prod_id = o.item
 				WHERE o.type IN ('med', 'laboratoire')
 				AND pr.full_desc IS NOT NULL
-
 				GROUP BY o.client_id, DATE(o.date)
 
 		) tr 
 				ON tr.client_id = em.client_id
 				AND tr.order_date = DATE(em.date)
 
-		/****************************************
-				AGGREGATED LAB RESULTS
-		*****************************************/
-		LEFT JOIN (
-				SELECT 
-						lr.client_id,
-						DATE(lr.date) AS lab_date,
-
+		LEFT JOIN (SELECT 
+						lr.client_id,DATE(lr.date) AS lab_date,
 						GROUP_CONCAT(
 								DISTINCT CONCAT(
 										COALESCE(a.act, 'Unknown Test'),
@@ -641,24 +606,21 @@ class EncounterModel
 						) AS lab_results
 
 				FROM lab_results lr
-
-				LEFT JOIN acts a 
-						ON lr.exam_id = a.act_id
-
+				LEFT JOIN acts a ON lr.exam_id = a.act_id
 				GROUP BY lr.client_id, DATE(lr.date)
 
 		) lb 
 				ON lb.client_id = em.client_id
 				AND lb.lab_date = DATE(em.date)
 
-		/****************************************
-				MAIN FILTER
-		*****************************************/
 		WHERE em.type = 'VISIT_ENCOUNTER'
 		AND DATE(em.date) = :date
 		AND em.client_id = :client_id
 
-		GROUP BY ep.encount_id,em.encount_id;
+		GROUP BY em.encount_id,ep.encount_id,em.date,em.client_id,ep.source_id,
+        r.referral_reason_id,r.referral_type,r.referral_date,r.ambulance_call_time,r.departure_time,
+        r.receiving_clinician_name,r.receiving_clinician_contact,r.receiving_clinician_title,
+        p.beneficiary,p.insurance_id,u.fullname,ad.hc,ad.hospital,ad.fosaid,tr.treatments,lb.lab_results;
 		";
 
 		$stmt = $this->conn->prepare($sql);
