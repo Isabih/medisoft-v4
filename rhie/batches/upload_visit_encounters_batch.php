@@ -1,48 +1,206 @@
 <?php
 
-require_once __DIR__ . '/../models/UploadEncounterModel.php';
-require_once __DIR__ . '/../controllers/UploadVisitEncounterController.php';
-require_once __DIR__ . '/../../link2.php';
-require_once __DIR__ . '/../../link_base_url.php';
-require_once __DIR__ . '/../../config/hie.php'; // Adjust as needed
+ini_set('memory_limit', '500M');
 
+ini_set('max_execution_time', 0);
+
+/*
+|--------------------------------------------------------------------------
+| ROOT
+|--------------------------------------------------------------------------
+*/
+define('APP_ROOT', realpath(__DIR__ . '/../../'));
+
+/*
+|--------------------------------------------------------------------------
+| LOAD FILES
+|--------------------------------------------------------------------------
+*/
+require_once APP_ROOT . '/config/hie_link.php';
+
+require_once APP_ROOT . '/link_base_url.php';
+
+require_once APP_ROOT . '/config/hie.php';
+
+require_once APP_ROOT . '/rhie/models/UploadEncounterModel.php';
+
+require_once APP_ROOT . '/rhie/controllers/UploadVisitEncounterController.php';
+
+/*
+|--------------------------------------------------------------------------
+| HIE CREDENTIALS
+|--------------------------------------------------------------------------
+*/
 $creds = [
-  'url' => $hie_url,
+  'url'      => $hie_url,
   'username' => $hie_username,
   'password' => $hie_password
 ];
 
-$db = (new Database())->connect();
-$model = new UploadEncounterModel($db);
-$controller = new UploadVisitEncounterController($model, $creds);
+/*
+|--------------------------------------------------------------------------
+| START
+|--------------------------------------------------------------------------
+*/
+echo PHP_EOL;
+echo "==================================================" . PHP_EOL;
+echo "🚀 STARTING MULTI-FACILITY VISIT UPLOAD BATCH" . PHP_EOL;
+echo "==================================================" . PHP_EOL;
 
-/* ONLY VISIT */
-$sql = "SELECT DISTINCT client_id, date, encount_id AS resource_encount_id
-FROM encounter_main
-WHERE type IN ('VISIT_ENCOUNTER')
-AND rhie_status = 2
-ORDER BY date ASC
-";
+/*
+|--------------------------------------------------------------------------
+| GET FACILITIES
+|--------------------------------------------------------------------------
+*/
+$facilities = getAllFacilities();
 
-$stmt = $db->prepare($sql);
-$stmt->execute();
-$rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+if (empty($facilities)) {
 
-if (!$rows) {
-  echo "✅ Nothing to upload\n";
+  echo "❌ No facilities found." . PHP_EOL;
+
   exit;
 }
 
-foreach ($rows as $r) {
-  $result = $controller->upload($r['client_id'], $r['date'], 'VISIT_ENCOUNTER');
-  echo "-----------------------------\n";
-  echo json_encode([
-    "status" => "success",
-    "date" => $r['date'],
-    "client_id" => $r['client_id'],
-    "resource_encount_id" => $r['resource_encount_id'],
-    "response" => $result
-  ], JSON_PRETTY_PRINT);
+/*
+|--------------------------------------------------------------------------
+| LOOP FACILITIES
+|--------------------------------------------------------------------------
+*/
+foreach ($facilities as $facility) {
+
+  $facilityID = $facility['id'];
+
+  $facilityName = $facility['db_name'];
+
+  $fosaid = $facility['fosaid'];
+
+  echo PHP_EOL;
+  echo "==================================================" . PHP_EOL;
+  echo "🏥 FACILITY: {$facilityName}" . PHP_EOL;
+  echo "🏷 FOSAID: {$fosaid}" . PHP_EOL;
+  echo "🆔 FACILITY ID: {$facilityID}" . PHP_EOL;
+  echo "==================================================" . PHP_EOL;
+
+  try {
+
+    /*
+        |--------------------------------------------------------------------------
+        | FACILITY CONNECTION
+        |--------------------------------------------------------------------------
+        */
+    $db = getFacilityPDOConnection($facilityID);
+
+    if (!$db) {
+
+      echo "❌ Failed connecting facility database." . PHP_EOL;
+
+      continue;
+    }
+
+    /*
+        |--------------------------------------------------------------------------
+        | MVC
+        |--------------------------------------------------------------------------
+        */
+    $model = new UploadEncounterModel($db);
+
+    $controller = new UploadVisitEncounterController(
+      $model,
+      $creds
+    );
+
+    /*
+        |--------------------------------------------------------------------------
+        | FETCH VISIT ENCOUNTERS
+        |--------------------------------------------------------------------------
+        */
+    $sql = "
+            SELECT DISTINCT
+                client_id,
+                date,
+                encount_id AS resource_encount_id
+            FROM encounter_main
+            WHERE type IN ('VISIT_ENCOUNTER')
+            AND rhie_status = 2
+            ORDER BY date ASC
+        ";
+
+    $stmt = $db->prepare($sql);
+
+    $stmt->execute();
+
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    /*
+        |--------------------------------------------------------------------------
+        | NOTHING TO UPLOAD
+        |--------------------------------------------------------------------------
+        */
+    if (!$rows) {
+
+      echo "✅ Nothing to upload." . PHP_EOL;
+
+      continue;
+    }
+
+    /*
+        |--------------------------------------------------------------------------
+        | PROCESS ENCOUNTERS
+        |--------------------------------------------------------------------------
+        */
+    foreach ($rows as $r) {
+
+      try {
+
+        $result = $controller->upload(
+          $r['client_id'],
+          $r['date'],
+          'VISIT_ENCOUNTER'
+        );
+
+        echo "-----------------------------" . PHP_EOL;
+
+        echo json_encode([
+          "facility_id"         => $facilityID,
+          "facility_name"       => $facilityName,
+          "status"              => "success",
+          "date"                => $r['date'],
+          "client_id"           => $r['client_id'],
+          "resource_encount_id" => $r['resource_encount_id'],
+          "response"            => $result
+        ], JSON_PRETTY_PRINT);
+
+        echo PHP_EOL;
+      } catch (Throwable $e) {
+
+        echo "❌ Upload Error for Client ID {$r['client_id']}" . PHP_EOL;
+
+        echo "Message: {$e->getMessage()}" . PHP_EOL;
+
+        continue;
+      }
+    }
+  } catch (Throwable $e) {
+
+    /*
+        |--------------------------------------------------------------------------
+        | FACILITY FAILURE
+        |--------------------------------------------------------------------------
+        */
+    echo "❌ FACILITY FAILURE: {$facilityName}" . PHP_EOL;
+
+    echo "Message: {$e->getMessage()}" . PHP_EOL;
+
+    continue;
+  }
 }
 
-echo "✅ Batch finished\n";
+/*
+|--------------------------------------------------------------------------
+| FINISHED
+|--------------------------------------------------------------------------
+*/
+echo PHP_EOL;
+echo "==================================================" . PHP_EOL;
+echo "✅ MULTI-FACILITY VISIT UPLOAD BATCH FINISHED" . PHP_EOL;
+echo "==================================================" . PHP_EOL;
