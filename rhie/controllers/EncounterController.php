@@ -211,7 +211,7 @@ class EncounterController
     }
   }
 
-  public function generateDiagEncounters($startDate = '2026-01-10')
+  public function generateDiagEncounters($startDate)
   {
     $sql = "WITH ranked_diags AS ( 
     SELECT 
@@ -364,7 +364,7 @@ class EncounterController
     }
   }
 
-  public function generateVitalSignEncounters($startDate = '2026-01-10')
+  public function generateVitalSignEncounters($startDate)
   {
     $sql = "SELECT u.upid, vs.patient_id, vs.vital_sign_id AS source_id, vs.date AS source_date, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
     FROM vital_sign vs 
@@ -422,7 +422,7 @@ class EncounterController
     }
   }
 
-  public function generateVitalNCDsEncounters($startDate = '2026-01-10')
+  public function generateVitalNCDsEncounters($startDate)
   {
     $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
     FROM ncds nc 
@@ -480,7 +480,7 @@ class EncounterController
     }
   }
 
-  public function generatePlaintesNCDsEncounters($startDate = '2026-01-10')
+  public function generatePlaintesNCDsEncounters($startDate)
   {
     $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
     FROM ncds nc 
@@ -538,7 +538,7 @@ class EncounterController
     }
   }
 
-  public function generateDiagnosticNCDsEncounters($startDate = '2026-01-10')
+  public function generateDiagnosticNCDsEncounters($startDate)
   {
     $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
     FROM ncds nc 

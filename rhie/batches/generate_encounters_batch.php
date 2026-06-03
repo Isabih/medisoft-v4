@@ -159,7 +159,7 @@ foreach ($facilities as $facility) {
 
             echo "🔸 Generating vital encounters..." . PHP_EOL;
 
-            $vitalResult = $controller->generateVitalSignEncounters();
+            $vitalResult = $controller->generateVitalSignEncounters($generate_from);
 
             echo "✅ Vital: {$vitalResult['message']}" . PHP_EOL;
 
@@ -177,9 +177,7 @@ foreach ($facilities as $facility) {
 
             echo "🔸 Generating lab request encounters..." . PHP_EOL;
 
-            $labRequestResult = $controller->generateLabRequestEncounters(
-                $generate_from
-            );
+            $labRequestResult = $controller->generateLabRequestEncounters($generate_from);
 
             echo "✅ Lab Request: {$labRequestResult['message']}" . PHP_EOL;
 
@@ -197,11 +195,7 @@ foreach ($facilities as $facility) {
 
             echo "🔸 Generating medicine encounters..." . PHP_EOL;
 
-            $medResult = $controller->generateEncountersFromOrders(
-                $generate_from,
-                'med',
-                'MEDICINE_ENCOUNTER'
-            );
+            $medResult = $controller->generateEncountersFromOrders($generate_from, 'med','MEDICINE_ENCOUNTER');
 
             echo "✅ Medicine: {$medResult['message']}" . PHP_EOL;
 
@@ -255,7 +249,7 @@ foreach ($facilities as $facility) {
 
             echo "🔸 Generating NCD vital encounters..." . PHP_EOL;
 
-            $NCDsvitalResult = $controller->generateVitalNCDsEncounters();
+            $NCDsvitalResult = $controller->generateVitalNCDsEncounters($generate_from);
 
             echo "✅ NCD Vital: {$NCDsvitalResult['message']}" . PHP_EOL;
 
@@ -273,7 +267,7 @@ foreach ($facilities as $facility) {
 
             echo "🔸 Generating NCD plainte encounters..." . PHP_EOL;
 
-            $NCDsplaintResult = $controller->generatePlaintesNCDsEncounters();
+            $NCDsplaintResult = $controller->generatePlaintesNCDsEncounters($generate_from);
 
             echo "✅ NCD Plaintes: {$NCDsplaintResult['message']}" . PHP_EOL;
 
@@ -291,7 +285,7 @@ foreach ($facilities as $facility) {
 
             echo "🔸 Generating NCD diagnostic encounters..." . PHP_EOL;
 
-            $NCDsDiagnosticResult = $controller->generateDiagnosticNCDsEncounters();
+            $NCDsDiagnosticResult = $controller->generateDiagnosticNCDsEncounters($generate_from);
 
             echo "✅ NCD Diagnostic: {$NCDsDiagnosticResult['message']}" . PHP_EOL;
 
