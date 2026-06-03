@@ -33,9 +33,11 @@ class EncounterController
 
   public function generateEncountersVisit($startDate)
   {
-    $sql = "SELECT c.date, c.time, c.client_id, u.upid
+    $sql = "SELECT c.date, c.time, c.client_id, u.upid, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
+
             FROM clientts c
             JOIN upid_patients u ON c.client_id = u.patient_id
+            LEFT JOIN referral r ON c.client_id = r.client_id AND DATE(r.referral_date) = c.date
             WHERE c.rhie_status = 0 AND c.date BETWEEN ? AND CURRENT_DATE() AND c.deleted = 0
             ORDER BY c.date, c.client_id, c.time";
     $stmt = $this->db->prepare($sql);
@@ -75,9 +77,10 @@ class EncounterController
 
   public function generateEncountersFromOrders($startDate, $type, $type_display)
   {
-    $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid
+    $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
             FROM orders o
             JOIN upid_patients u ON o.client_id = u.client_id
+            LEFT JOIN referral r ON o.client_id = r.client_id AND DATE(r.referral_date) = o.date
             WHERE o.type = ? AND o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE() AND o.deleted = 0
             ORDER BY o.date, o.client_id, o.time";
     $stmt = $this->db->prepare($sql);
@@ -119,9 +122,10 @@ class EncounterController
 
   public function generateLabEncounters($startDate)
   {
-    $sql = "SELECT l.test_id, l.date, l.time, l.client_id, u.upid
+    $sql = "SELECT l.test_id, l.date, l.time, l.client_id, u.upid, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
             FROM lab_results l
             JOIN upid_patients u ON l.client_id = u.patient_id
+            LEFT JOIN referral r ON l.client_id = r.client_id AND DATE(r.referral_date) = l.date
             WHERE l.rhie_status = 0 AND l.date BETWEEN ? AND CURRENT_DATE()
             ORDER BY l.date, l.client_id, l.time";
     $stmt = $this->db->prepare($sql);
@@ -163,10 +167,11 @@ class EncounterController
 
   public function generateLabRequestEncounters($startDate)
   {
-    $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid,a.act
+    $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid, a.act, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
             FROM orders o
             INNER JOIN acts a ON o.item = a.act_id
             JOIN upid_patients u ON o.client_id = u.patient_id
+            LEFT JOIN referral r ON o.client_id = r.client_id AND DATE(r.referral_date) = o.date
             WHERE o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE() AND o.deleted = 0 AND o.type = 'laboratoire'
             ORDER BY o.date, o.client_id, o.time";
     $stmt = $this->db->prepare($sql);
@@ -219,13 +224,14 @@ class EncounterController
       ROW_NUMBER() OVER (
           PARTITION BY dc.client_id 
           ORDER BY LENGTH(COALESCE(d.english, '')) DESC
-      ) AS rn 
+      ) AS rn, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral 
     FROM diag_client dc 
     JOIN upid_patients u ON dc.client_id = u.patient_id 
     INNER JOIN diags d ON dc.diag_id = d.id 
+    LEFT JOIN referral r ON dc.client_id = r.client_id AND DATE(r.referral_date) = dc.date
     WHERE dc.rhie_status = 0 AND reference_reason IS NULL AND dc.date BETWEEN ? AND CURRENT_DATE()
     ) 
-    SELECT upid, client_id, source_id,source_date, diagnosis 
+    SELECT upid, client_id, source_id,source_date, diagnosis, referral
     FROM ranked_diags 
     WHERE rn = 1;
     ";
@@ -281,7 +287,7 @@ class EncounterController
 
   public function generateComplaintEncounters($startDate)
   {
-    $sql = "SELECT upid, patient_id, vital_sign_id AS source_id, date AS source_date
+    $sql = "SELECT upid, patient_id, vital_sign_id AS source_id, date AS source_date, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
     FROM (
       SELECT 
         u.upid,
@@ -291,6 +297,7 @@ class EncounterController
         ROW_NUMBER() OVER (PARTITION BY u.upid ORDER BY vs.date ASC, vs.vital_sign_id ASC) AS rn
       FROM vital_sign vs
       JOIN upid_patients u ON vs.patient_id = u.patient_id
+      LEFT JOIN referral r ON vs.patient_id = r.client_id AND DATE(r.referral_date) = vs.date
       WHERE vs.vital_id = 9
         AND vs.rhie_status = 0
         AND vs.date BETWEEN ? AND CURRENT_DATE()
@@ -335,9 +342,10 @@ class EncounterController
 
   public function generateVitalSignEncounters($startDate = '2026-01-10')
   {
-    $sql = "SELECT u.upid, vs.patient_id, vs.vital_sign_id AS source_id, vs.date AS source_date
+    $sql = "SELECT u.upid, vs.patient_id, vs.vital_sign_id AS source_id, vs.date AS source_date, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
     FROM vital_sign vs 
     JOIN upid_patients u ON vs.patient_id = u.patient_id 
+    LEFT JOIN referral r ON vs.patient_id = r.client_id AND DATE(r.referral_date) = vs.date
     WHERE vs.vital_id IN (1,2,3,8,9,11,12,20,27,28,29,30) AND vs.rhie_status = 0 AND vs.date BETWEEN ? AND CURRENT_DATE() 
     ";
     $stmt = $this->db->prepare($sql);
@@ -392,9 +400,10 @@ class EncounterController
 
   public function generateVitalNCDsEncounters($startDate = '2026-01-10')
   {
-    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date
+    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
     FROM ncds nc 
     JOIN upid_patients u ON nc.client_id = u.client_id 
+    LEFT JOIN referral r ON nc.client_id = r.client_id AND DATE(r.referral_date) = nc.date
     WHERE nc.vitael_id IN (1,2,3,5,11,12,13,15,17,20,21) AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE() 
     ";
     $stmt = $this->db->prepare($sql);
@@ -449,9 +458,10 @@ class EncounterController
 
   public function generatePlaintesNCDsEncounters($startDate = '2026-01-10')
   {
-    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date
+    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
     FROM ncds nc 
     JOIN upid_patients u ON nc.client_id = u.client_id 
+    LEFT JOIN referral r ON nc.client_id = r.client_id AND DATE(r.referral_date) = nc.date
     WHERE nc.vitael_id =18 AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE() 
     ";
     $stmt = $this->db->prepare($sql);
@@ -506,9 +516,10 @@ class EncounterController
 
   public function generateDiagnosticNCDsEncounters($startDate = '2026-01-10')
   {
-    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date
+    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
     FROM ncds nc 
     JOIN upid_patients u ON nc.client_id = u.client_id 
+    LEFT JOIN referral r ON nc.client_id = r.client_id AND DATE(r.referral_date) = nc.date
     WHERE nc.vitael_id =19 AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE() 
     ";
     $stmt = $this->db->prepare($sql);
