@@ -23,6 +23,7 @@ $borderColor = $borderColor ?? '#22c55e';
 ?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+
 <head>
     <meta charset="utf-8">
     <title>Print Receipt</title>
@@ -33,9 +34,9 @@ $borderColor = $borderColor ?? '#22c55e';
     <link rel="stylesheet" href="../css/irembo.css">
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://dashboard.irembopay.com/assets/payment/inline.js"></script>
-	<script>
-		const base_url = "<?= BASE_URL ?>";
-	</script>
+    <script>
+    const base_url = "<?= BASE_URL ?>";
+    </script>
 </head>
 
 <body>
@@ -56,7 +57,7 @@ $borderColor = $borderColor ?? '#22c55e';
 
         <button id="printBtn" class="btn btn-print" type="button" onclick="printDiv('printMe')">PRINT</button>
 
-        <button type="button" id="payCashBtn" class="btn btn-cash">PAY CASH</button>
+        <!-- <button type="button" id="payCashBtn" class="btn btn-cash">PAY CASH</button> -->
 
         <button type="button" id="payerBtn" class="btn btn-irembo">PAY WITH IREMBO</button>
     </div>
@@ -92,29 +93,29 @@ $borderColor = $borderColor ?? '#22c55e';
                 </div>
 
                 <?php if (!in_array($insu, ['PRIVE'])) : ?>
-                    <div class="line-row">
-                        <strong>TM-Ambulance:</strong>
-                        <span class="money" id="tm-ambulance-amount">0 RWF</span>
-                    </div>
-                    <div class="line-row">
-                        <strong>TM:</strong>
-                        <span class="money" id="tm-amount">0 RWF</span>
-                    </div>
+                <div class="line-row">
+                    <strong>TM-Ambulance:</strong>
+                    <span class="money" id="tm-ambulance-amount">0 RWF</span>
+                </div>
+                <div class="line-row">
+                    <strong>TM:</strong>
+                    <span class="money" id="tm-amount">0 RWF</span>
+                </div>
                 <?php endif; ?>
 
                 <?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
-                    <div class="line-row">
-                        <strong>Total (insured):</strong>
-                        <span class="money" id="total-insured">0 RWF</span>
-                    </div>
-                    <div class="line-row">
-                        <strong>Total (not insured):</strong>
-                        <span class="money" id="total-not-insured">0 RWF</span>
-                    </div>
-                    <div class="line-row">
-                        <strong>TOTAL DUE:</strong>
-                        <span class="money" id="tot-due-amount">0 RWF</span>
-                    </div>
+                <div class="line-row">
+                    <strong>Total (insured):</strong>
+                    <span class="money" id="total-insured">0 RWF</span>
+                </div>
+                <div class="line-row">
+                    <strong>Total (not insured):</strong>
+                    <span class="money" id="total-not-insured">0 RWF</span>
+                </div>
+                <div class="line-row">
+                    <strong>TOTAL DUE:</strong>
+                    <span class="money" id="tot-due-amount">0 RWF</span>
+                </div>
                 <?php endif; ?>
             </div>
 
@@ -130,4 +131,5 @@ $borderColor = $borderColor ?? '#22c55e';
     <script src="../../app/views/js/manage_orders_bill.js"></script>
     <script src="../js/irembo.js"></script>
 </body>
+
 </html>

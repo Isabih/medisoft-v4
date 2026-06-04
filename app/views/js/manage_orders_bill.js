@@ -1,4 +1,7 @@
 async function fetchOrders(code, date, insu, cat) {
+  // console.log("fetchOrders CALLED");
+  // console.log("FETCH ORDERS");
+  // console.log("PRINT BTN:", document.getElementById("printBtn"));
   const msgEl = document.getElementById("responseMsg");
   const tableBody = document.querySelector("#orders-body");
 
@@ -125,6 +128,11 @@ async function fetchOrders(code, date, insu, cat) {
     const printBtn = document.getElementById("printBtn");
     const payerBtn = document.getElementById("payerBtn");
     const payCashBtn = document.getElementById("payCashBtn");
+    // console.log("AT START OF BUTTON LOGIC:", {
+    //   paid: result.paid,
+    //   hasItems: hasItems,
+    //   printDisplay: printBtn?.style.display,
+    // });
     // let tmValue = window.currentTm || 0;
     // let tmAmbValue = window.currentTmAmb || 0;
 
@@ -140,27 +148,27 @@ async function fetchOrders(code, date, insu, cat) {
     }
 
     // 🔥 Case 1: No items visible
+    // Already paid
+    // No items -> hide everything
     if (!hasItems) {
-      if (receiptBox) receiptBox.style.border = "solid 3px #000000";
-
       if (payerBtn) payerBtn.style.display = "none";
       if (payCashBtn) payCashBtn.style.display = "none";
       if (printBtn) printBtn.style.display = "none";
     }
 
-    // 🔥 Case 2: Already paid
+    // Paid and has items -> show print
     else if (result.paid) {
-      if (receiptBox) receiptBox.style.border = "solid 3px #00CC00";
-
       if (payerBtn) payerBtn.style.display = "none";
       if (payCashBtn) payCashBtn.style.display = "none";
-      if (printBtn) printBtn.style.display = "inline-block";
+
+      if (printBtn) {
+        printBtn.style.display = "inline-block";
+        printBtn.classList.add("btn-print-paid");
+      }
     }
 
-    // 🔥 Case 3: Not paid BUT payment required
+    // Unpaid and has items -> show payment buttons
     else if (paymentRequired) {
-      if (receiptBox) receiptBox.style.border = "solid 3px #00CC00";
-
       if (printBtn) printBtn.style.display = "none";
       if (payerBtn) payerBtn.style.display = "inline-block";
       if (payCashBtn) payCashBtn.style.display = "inline-block";
@@ -196,8 +204,8 @@ async function fetchOrders(code, date, insu, cat) {
     //   if (payCashBtn) payCashBtn.style.display = "none"; // Hide Cash
     //   if (printBtn) printBtn.style.display = "none";
     // }
-    console.log("PAID:", result.paid);
-    console.log("TOTAL DUE:", totalDue);
+    // console.log("PAID:", result.paid);
+    // console.log("TOTAL DUE:", totalDue);
     if (msgEl) msgEl.innerHTML = "";
   } catch (error) {
     console.error("Error fetching orders:", error);
@@ -209,8 +217,8 @@ async function fetchOrders(code, date, insu, cat) {
       if (el) el.textContent = "-";
     });
   }
-  console.log("PAID:", result.paid);
-  console.log("TOTAL DUE:", totalDue);
+  // console.log("PAID:", result.paid);
+  // console.log("TOTAL DUE:", totalDue);
 }
 
 $(document).ready(function () {
