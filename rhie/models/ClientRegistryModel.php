@@ -53,6 +53,8 @@ class ClientRegistryModel
                 d.district AS district,
                 s.sector AS sector,
                 ce.cell  AS cell,CONCAT(d.district, ', ', s.sector, ', ', ce.cell) AS line
+                -- referral true/false by checking if client has a referral record in referrals table
+                , CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
 
             FROM upid_patients u
             INNER JOIN patients c ON u.patient_id = c.patient_id
@@ -60,6 +62,7 @@ class ClientRegistryModel
             INNER JOIN provinces p ON d.province_id = p.province_id
             INNER JOIN sectors_client s ON s.sector_id = c.sector AND s.district_id = d.district_id
             INNER JOIN cells_client ce ON ce.cell_id = c.cellule AND ce.sector_id = s.sector_id
+            LEFT JOIN referral r ON c.patient_id = r.client_id
 
             WHERE u.upid = :upid AND u.status IN (0,1,3)
             LIMIT 1

@@ -20,6 +20,7 @@ if (php_sapi_name() === 'cli') {
 
     // CLI mode (batch scripts)
     define('BASE_URL', 'http://localhost/hie/medisoft/');
+    define('BASE_URL_ONLINE', 'https://medisoft.rw/');
 
 } else {
 
@@ -38,4 +39,5 @@ if (php_sapi_name() === 'cli') {
     $base_path = rtrim($scriptDir, '/') . '/';
 
     define('BASE_URL', $protocol . '://' . $host . $base_path);
+    define('BASE_URL_ONLINE', 'https://medisoft.rw/');
 }

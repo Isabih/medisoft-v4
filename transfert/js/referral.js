@@ -4,6 +4,8 @@ document.addEventListener("DOMContentLoaded", function () {
   | ELEMENTS
   |--------------------------------------------------------------------------
   */
+  // get location from BASE_URL:<?= BASE_URL ?>
+  const BASE_URL = base_url; // Assuming base_url is defined globally in your PHP template
 
   const saveBtn = document.getElementById("saveReferralBtn");
 
@@ -22,7 +24,7 @@ document.addEventListener("DOMContentLoaded", function () {
   |--------------------------------------------------------------------------
   */
 
-  fetch("../transfert/api/get_reference_reason.php")
+  fetch(BASE_URL + "../transfert/api/get_reference_reason.php")
     .then((response) => response.json())
 
     .then((data) => {
@@ -52,7 +54,7 @@ document.addEventListener("DOMContentLoaded", function () {
   |--------------------------------------------------------------------------
   */
 
-  fetch("../transfert/api/get_facilities.php")
+  fetch(BASE_URL + "../transfert/api/get_facilities.php")
     .then((response) => response.json())
     .then((data) => {
       receivingFacilitySelect.innerHTML = '<option value="">Select receiving facility</option>';
@@ -74,7 +76,7 @@ document.addEventListener("DOMContentLoaded", function () {
   |--------------------------------------------------------------------------
   */
 
-  fetch("../transfert/api/get_clinitian_post.php")
+  fetch(BASE_URL + "../transfert/api/get_clinitian_post.php")
     .then((response) => response.json())
 
     .then((data) => {
@@ -159,7 +161,7 @@ document.addEventListener("DOMContentLoaded", function () {
     |--------------------------------------------------------------------------
     */
 
-    fetch("../transfert/api/insert_referral.php", {
+    fetch(BASE_URL + "../transfert/api/insert_referral.php", {
       method: "POST",
 
       body: formData,
