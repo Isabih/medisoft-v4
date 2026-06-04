@@ -417,20 +417,21 @@ function createHeaderPointage($icon, $heading, $sub_heading)
         </div>
       </div>
       <div class="col-md-4">
-        <p class="h4 pt-2">
+        <!-- <p class="h4 pt-2">
           &emsp;<?= $heading ?>
         </p>
         &emsp;&emsp;&emsp;<small class="font-weight-bold h6"><?= $sub_heading ?></small>
       </div>
-      <div class="col-md-6 float-left text-right mt-3 d-flex">
+      <div class="col-md-6 float-left text-right mt-3 d-flex"> -->
         <!-- <button type="button" class="btn btn-secondary p-3 shadow" style="opacity: 0.8;" data-toggle="modal" data-target="#pointModal">
           INSURANCE, CODE, NAME...
         </button> -->
-        <a href="#" class="btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;" role="button"
+        <div style="display:flex; width:600px;border:0px solid #f00">
+          <a href="#" class="btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;" role="button"
           onclick="openModal()">INSURANCE, CODE, NAME...</a>
-        <a href="../pharmacy/reporting/housing.php" class="btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;"
+          <a href="../pharmacy/reporting/housing.php" class="btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;"
           role="button">REPORTS & REQUISITION</a>
-
+        </div>
       </div>
       <div id="myModal" class="modal " style="top: 95px; width:45%; left:40%;">
         <div class="modal-content">

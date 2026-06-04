@@ -55,8 +55,7 @@
             <div class="row">
                 <div class="col-md-4 col-sm-12 sidebar">
                     <!-- side bar section -->
-                    <?php include __DIR__ . '/../lib/section/inservice.php';
-                    ?>
+                    <?php include __DIR__ . '/../lib/section/inservice.php'; ?>
                     <!-- side bar section end -->
                     <?php
                     // Define two DateTime objects
@@ -73,6 +72,7 @@
                         $code = $_GET["code"];
                         $insu = $_GET["insu"];
                         $pending = $_GET["pending"];
+                        $service = $_GET["service"];
                     } elseif (isset($_POST['search'])) {
                         $date = $_POST["date"];
                         $code = $_POST["code"];
@@ -179,7 +179,7 @@
                                             }
                                             if (mysqli_num_rows($rtvalmed) > 0) {
                                                 if ($insu == 'MUSA' && paid($link, $code, $date) == 0) {
-                                                    echo '<form action="../app/views/forms/form_copy_nurse.php?client_id=' . $code . '&date=' . $date . '&vn=' . $vn . '" target="_blank" method="POST">';
+                                                    echo '<form action="../app/views/forms/form_copy_nurse.php?client_id=' . $code . '&date=' . $date . '&vn=' . $vn . '&service=' . $service . '" target="_blank" method="POST">';
                                                     echo '<input type="hidden" class="form-control" value="2" name="pharmacy" placeholder="qtty">';
                                                     echo '<input type="hidden" class="form-control" value="' . $code . ' " name="code">';
                                                     echo '<input type="hidden" class="form-control" value="' . $date . '" name="date">';

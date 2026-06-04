@@ -24,7 +24,7 @@ $reason = $result['transfer_reason'] ?? 'Unknown';
 
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-	<link rel="shortcut icon" href="../../../img//favicon.ico" type="image/x-icon" />
+	<link rel="shortcut icon" href="../../../img/favicon.ico" type="image/x-icon" />
 	<link href="../../../dist/css/style.min.css" rel="stylesheet">
 	<script type="text/javascript" src="../../../highslide/highslide-with-html.js"></script>
 	<link rel="stylesheet" type="text/css" href="../../../highslide/highslide.css" />

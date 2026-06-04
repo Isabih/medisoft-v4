@@ -28,7 +28,7 @@ if (isset($_POST['tarif'])) {
     SET unit_price ='$new', date='$date', verified=0  
     WHERE id =$id");
 
-  exit;
+//   exit;
 }
 
 // DELETE
@@ -37,7 +37,7 @@ if (isset($_POST['mid'])) {
 
   mysqli_query($link, "DELETE FROM consommables WHERE id='$mid'");
 
-  exit;
+//   exit;
 }
 
 // ADD
@@ -54,11 +54,11 @@ if (isset($_POST['item']) && ($_POST['unityp'])) {
       VALUES ('$item','$medical','No Comment','00000', '$unityp', '$date', $assure)");
   } else {
     mysqli_query($link, "INSERT INTO consommables 
-      (name_consommable,type,full_desc, unit_price, date, insured)  
-      VALUES ('$item','$medical','No Comment', '$unityp', '$date', $assure)");
+      (name_consommable,type,full_desc,code, unit_price, date, insured)  
+      VALUES ('$item','$medical','No Comment', '00000', '$unityp', '$date', $assure)");
   }
 
-  exit;
+//   exit;
 }
 ?>
 
@@ -70,7 +70,7 @@ if (isset($_POST['item']) && ($_POST['unityp'])) {
     <div class="card-body">
 
         <!-- ADD FORM -->
-        <form id="addConsoForm" class="row g-3 mb-3">
+        <form id="addConsoForm" class="row g-3 mb-3" method="POST">
             <div class="col-md-4">
                 <input type="text" name="item" class="form-control" placeholder="New consumable" required>
             </div>
@@ -143,7 +143,7 @@ if (isset($_POST['item']) && ($_POST['unityp'])) {
 
                         <!-- UPDATE -->
                         <td>
-                            <form class="updateConsoForm d-flex gap-2">
+                            <form class="updateConsoForm d-flex gap-2" method="POST">
                                 <input type="text" name="tarif" class="form-control form-control-sm" required>
                                 <input type="hidden" name="pid" value="<?= $row['id'] ?>">
                                 <button class="btn btn-sm btn-primary">✔</button>
@@ -152,7 +152,7 @@ if (isset($_POST['item']) && ($_POST['unityp'])) {
 
                         <!-- DELETE -->
                         <td>
-                            <form class="deleteConsoForm">
+                            <form class="deleteConsoForm" method="POST">
                                 <input type="hidden" name="mid" value="<?= $row['id'] ?>">
                                 <button class="btn btn-sm btn-danger">🗑</button>
                             </form>

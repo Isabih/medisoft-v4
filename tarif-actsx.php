@@ -32,7 +32,7 @@ if (isset($_POST['tta'])) {
     SET ta=$ta, tb=$tb, tc=$tc, td=$td, te=$te, date='$date', verified=0 
     WHERE act_id =$id");
 
-  exit;
+//   exit;
 }
 
 // DELETE
@@ -41,7 +41,7 @@ if (isset($_POST['mid'])) {
 
   mysqli_query($link, "DELETE FROM acts WHERE act_id='$mid'");
 
-  exit;
+//   exit;
 }
 
 // ADD
@@ -60,7 +60,7 @@ if (isset($_POST['cat']) && ($_POST['ta'])) {
     (act_old, act, type, ta, tb, tc, td, te, insured, date) 
     VALUES ('$item','$item','$category',$ta,$tb,$tc,$td,$te,'$assure','$date')");
 
-  exit;
+//   exit;
 }
 ?>
 
@@ -72,14 +72,14 @@ if (isset($_POST['cat']) && ($_POST['ta'])) {
     <div class="card-body">
 
         <!-- ADD FORM -->
-        <form id="addActForm" class="row g-2 mb-3">
+        <form id="addActForm" class="row g-2 mb-3" method="POST">
 
             <div class="col-md-2">
                 <input type="text" name="act" class="form-control" placeholder="Act name" required>
             </div>
 
             <div class="col-md-2">
-                <select name="cat" class="form-control">
+                <select name="cat" class="form-control" required>
                     <option value="">Category</option>
                     <option value="laboratoire">laboratoire</option>
                     <option value="soins">soins</option>
@@ -97,11 +97,11 @@ if (isset($_POST['cat']) && ($_POST['ta'])) {
                 </select>
             </div>
 
-            <div class="col-md-1"><input type="number" name="ta" class="form-control" placeholder="TA" required></div>
-            <div class="col-md-1"><input type="number" name="tb" class="form-control" placeholder="TB"></div>
-            <div class="col-md-1"><input type="number" name="tc" class="form-control" placeholder="TC"></div>
-            <div class="col-md-1"><input type="number" name="td" class="form-control" placeholder="TD"></div>
-            <div class="col-md-1"><input type="number" name="te" class="form-control" placeholder="TE"></div>
+            <div class="col-md-1"><input type="number" name="ta" class="form-control" placeholder="MUSA" required></div>
+            <div class="col-md-1"><input type="number" name="tb" class="form-control" placeholder="RSSB"></div>
+            <div class="col-md-1"><input type="number" name="tc" class="form-control" placeholder="MMI"></div>
+            <div class="col-md-1"><input type="number" name="td" class="form-control" placeholder="P.Insu"></div>
+            <div class="col-md-1"><input type="number" name="te" class="form-control" placeholder="Private"></div>
 
             <div class="col-md-2">
                 <button class="btn btn-success w-100">✔ Add</button>
@@ -123,11 +123,11 @@ if (isset($_POST['cat']) && ($_POST['ta'])) {
                         <th>Designation</th>
                         <th>Type</th>
                         <th>Insured</th>
-                        <th>TA</th>
-                        <th>TB</th>
-                        <th>TC</th>
-                        <th>TD</th>
-                        <th>TE</th>
+                        <th>MUSA</th>
+                        <th>RSSB</th>
+                        <th>MMI</th>
+                        <th>P.Insurance</th>
+                        <th>Private</th>
                         <th colspan="2">Actions</th>
                     </tr>
                 </thead>
@@ -163,7 +163,7 @@ if (isset($_POST['cat']) && ($_POST['ta'])) {
 
                         <!-- FORM -->
                         <td>
-                            <form id="f<?= $i ?>" class="updateActForm">
+                            <form id="f<?= $i ?>" class="updateActForm" method="POST">
                                 <input type="hidden" name="pid" value="<?= $row['act_id'] ?>">
                                 <button class="btn btn-sm btn-primary">✔</button>
                             </form>
@@ -171,7 +171,7 @@ if (isset($_POST['cat']) && ($_POST['ta'])) {
 
                         <!-- DELETE -->
                         <td>
-                            <form class="deleteActForm">
+                            <form class="deleteActForm" method="POST">
                                 <input type="hidden" name="mid" value="<?= $row['act_id'] ?>">
                                 <button class="btn btn-sm btn-danger">🗑</button>
                             </form>
