@@ -22,6 +22,7 @@ $user_id = $_SESSION['user_id'];
                     <th>No</th>
                     <th>Code</th>
                     <th>Beneficiary</th>
+                    <th>V. Sign</th>
                     <th>Time</th>
                     <th>Action</th>
                 </tr>
@@ -61,6 +62,7 @@ function renderPatients(patients) {
                 <td>${index + 1}</td>
                 <td>${row.code}</td>
                 <td>${row.beneficiary}</td>
+                <td>Status</td>
                 <td>${formatTime(row.time)}</td>
                 <td>
                     <button class="btn btn-success btn-sm ok-btn"
