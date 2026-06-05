@@ -88,7 +88,7 @@ foreach ($facilities as $facility) {
         |--------------------------------------------------------------------------
         */
         $controller = new EncounterController($db);
-        $generate_from = "2026-06-04" . date('Y-m-d');
+        $generate_from = "2026-06-04" ?? date('Y-m-d');
 
         /*
         |--------------------------------------------------------------------------
