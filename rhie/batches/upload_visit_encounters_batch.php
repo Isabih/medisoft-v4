@@ -121,7 +121,7 @@ foreach ($facilities as $facility) {
             FROM encounter_main em
             JOIN referral r ON em.client_id = r.client_id
             WHERE type IN ('VISIT_ENCOUNTER')
-            AND rhie_status = 2
+            AND em.rhie_status = 2
             ORDER BY date ASC
         ";
 
