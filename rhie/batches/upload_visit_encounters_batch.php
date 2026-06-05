@@ -114,12 +114,12 @@ foreach ($facilities as $facility) {
         | FETCH VISIT ENCOUNTERS
         |--------------------------------------------------------------------------
         */
-    $sql = "
-            SELECT DISTINCT
-                client_id,
-                date,
-                encount_id AS resource_encount_id
-            FROM encounter_main
+    $sql = "SELECT DISTINCT
+                em.client_id,
+                em.date,
+                em.encount_id AS resource_encount_id
+            FROM encounter_main em
+            JOIN referral r ON em.client_id = r.client_id
             WHERE type IN ('VISIT_ENCOUNTER')
             AND rhie_status = 2
             ORDER BY date ASC
