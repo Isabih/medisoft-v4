@@ -139,9 +139,7 @@ foreach ($facilities as $facility) {
 
             echo "🔸 Generating complaint encounters..." . PHP_EOL;
 
-            $complaintResult = $controller->generateComplaintEncounters(
-                $generate_from
-            );
+            $complaintResult = $controller->generateComplaintEncounters($generate_from);
 
             echo "✅ Complaint: {$complaintResult['message']}" . PHP_EOL;
 

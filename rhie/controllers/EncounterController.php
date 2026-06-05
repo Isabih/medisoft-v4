@@ -72,7 +72,7 @@ class EncounterController
       }
     }
 
-    // echo "✔️ Inserted encounter for Visit ID {$orders['client_id']}" . PHP_EOL;
+    echo "✔️ Inserted encounter for Visit ID {$orders['client_id']},date: {$orders['date']}" . PHP_EOL;
   }
 
   public function generateEncountersFromOrders($startDate, $type, $type_display)
@@ -117,7 +117,7 @@ class EncounterController
       }
     }
 
-    echo "✔️ Inserted encounter for Medicine ID {$orders['order_id']}" . PHP_EOL;
+    echo "✔️ Inserted encounter for Medicine ID {$orders['order_id']},date: {$orders['date']}" . PHP_EOL;
   }
 
   public function generateLabEncounters($startDate)
@@ -161,7 +161,7 @@ class EncounterController
         $this->model->markLabAsUploaded($lab['test_id']);
       }
 
-      echo "✔️ Inserted encounter for lab result ID {$lab['test_id']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for lab result ID {$lab['test_id']},date: {$lab['date']}" . PHP_EOL;
     }
   }
 
@@ -207,7 +207,7 @@ class EncounterController
         $this->model->markOrderAsUploaded($lab_request['order_id']);
       }
 
-      echo "✔️ Inserted encounter for lab request ID {$lab_request['order_id']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for lab request ID {$lab_request['order_id']},date: {$lab_request['date']}" . PHP_EOL;
     }
   }
 
@@ -281,7 +281,7 @@ class EncounterController
         $this->model->markDiagAsUploaded($client_id, $date);
       }
 
-      echo "✔️ Inserted encounter for Diagnostic ID {$diag['source_id']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for Diagnostic ID {$diag['source_id']},date: {$diag['source_date']}" . PHP_EOL;
     }
   }
 
@@ -360,7 +360,7 @@ class EncounterController
         $this->model->markComplaintAsUploaded($client_id, $date);
       }
 
-      echo "✔️ Inserted encounter for Complainte ID {$plainte['source_id']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for Complainte ID {$plainte['source_id']},date: {$plainte['source_date']}" . PHP_EOL;
     }
   }
 
@@ -418,7 +418,7 @@ class EncounterController
         $this->model->markVitalSignAsUploaded($client_id, $date);
       }
 
-      echo "✔️ Inserted encounter for Vital Sign ID {$vital_sign['source_id']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for Vital Sign ID {$vital_sign['source_id']},date: {$vital_sign['source_date']}" . PHP_EOL;
     }
   }
 
@@ -476,7 +476,7 @@ class EncounterController
         $this->model->markVitalNCDsAsUploaded($client_id, $date);
       }
 
-      echo "✔️ Inserted encounter for Vital Sign NCDs ID {$vital_sign['source_id']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for Vital Sign NCDs ID {$vital_sign['source_id']},date: {$vital_sign['source_date']}" . PHP_EOL;
     }
   }
 
@@ -534,7 +534,7 @@ class EncounterController
         $this->model->markPlainteNCDsAsUploaded($client_id, $date);
       }
 
-      echo "✔️ Inserted encounter for Plaintes NCDs ID {$vital_sign['source_id']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for Plaintes NCDs ID {$vital_sign['source_id']},date: {$vital_sign['source_date']}" . PHP_EOL;
     }
   }
 
@@ -592,7 +592,7 @@ class EncounterController
         $this->model->markDiagnosticNCDsAsUploaded($client_id, $date);
       }
 
-      echo "✔️ Inserted encounter for Diagnostic NCDs ID {$vital_sign['source_id']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for Diagnostic NCDs ID {$vital_sign['source_id']},date: {$vital_sign['source_date']}" . PHP_EOL;
     }
   }
 
@@ -640,7 +640,7 @@ class EncounterController
         // Mark referral as uploaded if needed
       }
 
-      echo "✔️ Inserted encounter for Referral ID {$referral['source_id']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for Referral ID {$referral['source_id']},date: {$referral['source_date']}" . PHP_EOL;
     }
   }
 }
