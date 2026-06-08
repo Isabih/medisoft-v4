@@ -86,7 +86,8 @@ $controller = new EncounterController($db);
 */
 $response = $controller->fetchVisitEncounterDetails(
     $date,
-    $client_id
+    $client_id,
+    $facility_id
 );
 
 echo json_encode([
