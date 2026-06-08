@@ -766,17 +766,17 @@ class UploadEncounterController
 
   /* ================= UPLOADERS ================= */
 
-  private function uploadObservations($client_id, $date, $visitId)
+  private function uploadObservations($client_id, $date, $visitId, $facilityId)
   {
     $obs = array_merge(
-      $this->model->getComplaintEncounterData($client_id, $date),
-      $this->model->getVitalEncounterData($client_id, $date),
-      $this->model->getLaboEncounterData($client_id, $date),
-      $this->model->getDiagEncounterData($client_id, $date),
-      $this->model->getLabRequestEncounterData($client_id, $date),
-      $this->model->getMedicationData($client_id, $date),
-      $this->model->getMedicationAdmitData($client_id, $date),
-      $this->model->getReferralEncounterData($client_id, $date)
+      $this->model->getComplaintEncounterData($client_id, $date, $facilityId),
+      $this->model->getVitalEncounterData($client_id, $date, $facilityId),
+      $this->model->getLaboEncounterData($client_id, $date, $facilityId),
+      $this->model->getDiagEncounterData($client_id, $date, $facilityId),
+      $this->model->getLabRequestEncounterData($client_id, $date, $facilityId),
+      $this->model->getMedicationData($client_id, $date, $facilityId),
+      $this->model->getMedicationAdmitData($client_id, $date, $facilityId),
+      $this->model->getReferralEncounterData($client_id, $date, $facilityId)
     );
     echo "▶ Observations: " . count($obs) . " Date:" . $date . " CID:" . $client_id . "\n";
     foreach ($obs as $o) {
