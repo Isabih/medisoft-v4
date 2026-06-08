@@ -103,7 +103,7 @@ foreach ($facilities as $facility) {
         |--------------------------------------------------------------------------
         */
     $model = new UploadEncounterModel($db);
-
+    
     $controller = new UploadVisitEncounterController(
       $model,
       $creds
@@ -114,14 +114,17 @@ foreach ($facilities as $facility) {
         | FETCH VISIT ENCOUNTERS
         |--------------------------------------------------------------------------
         */
+        // dont take those with upid start with UP- because they are already uploaded but with errors, we will handle them in a separate batch, you can find them from table upid_patients in column upid
     $sql = "SELECT DISTINCT
                 em.client_id,
                 em.date,
                 em.encount_id AS resource_encount_id
             FROM encounter_main em
             JOIN referral r ON em.client_id = r.client_id
+            LEFT JOIN upid_patients up ON em.client_id = up.client_id
             WHERE type IN ('VISIT_ENCOUNTER')
             AND em.rhie_status = 2
+            AND (up.upid IS NULL OR up.upid NOT LIKE 'UP-%')
             ORDER BY date ASC
         ";
 
