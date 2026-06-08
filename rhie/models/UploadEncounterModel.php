@@ -50,48 +50,48 @@ class UploadEncounterModel
     return $this->fetchApi(BASE_URL_ONLINE . "rhie/api/consultation/get_consultation_api.php?date=$date&client_id=$client_id");
   }
 
-  public function getComplaintEncounterData($client_id, $date)
+  public function getComplaintEncounterData($client_id, $date, $facilityId)
   {
-    return $this->fetchApi(BASE_URL_ONLINE . "rhie/api/get_complaint_encounter_api.php?date=$date&client_id=$client_id");
+    return $this->fetchApi(BASE_URL_ONLINE . "rhie/api/get_complaint_encounter_api.php?date=$date&client_id=$client_id&facility_id=$facilityId");
   }
 
-  public function getVitalEncounterData($client_id, $date)
+  public function getVitalEncounterData($client_id, $date, $facilityId)
   {
-    return $this->fetchApi(BASE_URL_ONLINE . "rhie/api/get_vital_encounter_api.php?date=$date&client_id=$client_id");
+    return $this->fetchApi(BASE_URL_ONLINE . "rhie/api/get_vital_encounter_api.php?date=$date&client_id=$client_id&facility_id=$facilityId");
   }
 
-  public function getLabRequestEncounterData($client_id, $date)
+  public function getLabRequestEncounterData($client_id, $date, $facilityId)
   {
-    return $this->fetchApi(BASE_URL_ONLINE . "rhie/api/get_lab_request_encounter_api.php?date=$date&client_id=$client_id");
+    return $this->fetchApi(BASE_URL_ONLINE . "rhie/api/get_lab_request_encounter_api.php?date=$date&client_id=$client_id&facility_id=$facilityId");
   }
 
-  public function getLaboEncounterData($client_id, $date)
+  public function getLaboEncounterData($client_id, $date, $facilityId)
   {
-    return $this->fetchApi(BASE_URL_ONLINE . "rhie/api/get_labo_encounter_api.php?date=$date&client_id=$client_id");
+    return $this->fetchApi(BASE_URL_ONLINE . "rhie/api/get_labo_encounter_api.php?date=$date&client_id=$client_id&facility_id=$facilityId");
   }
 
 
-  public function getDiagEncounterData($client_id, $date)
+  public function getDiagEncounterData($client_id, $date, $facilityId)
   {
-    return $this->fetchApi(BASE_URL_ONLINE . "rhie/api/get_diag_encounter_api.php?date=$date&client_id=$client_id");
+    return $this->fetchApi(BASE_URL_ONLINE . "rhie/api/get_diag_encounter_api.php?date=$date&client_id=$client_id&facility_id=$facilityId");
   }
 
   /* ================= MEDICATION ================= */
 
-  public function getMedicationData($client_id, $date)
+  public function getMedicationData($client_id, $date, $facilityId)
   {
-    return $this->fetchApi(BASE_URL_ONLINE . "rhie/api/get_medication_encounter_api.php?date=$date&client_id=$client_id");
+    return $this->fetchApi(BASE_URL_ONLINE . "rhie/api/get_medication_encounter_api.php?date=$date&client_id=$client_id&facility_id=$facilityId");
   }
 
-  public function getMedicationAdmitData($client_id, $date)
+  public function getMedicationAdmitData($client_id, $date, $facilityId)
   {
-    return $this->fetchApi(BASE_URL_ONLINE . "rhie/api/get_medication_admin_encounter_api.php?date=$date&client_id=$client_id");
+    return $this->fetchApi(BASE_URL_ONLINE . "rhie/api/get_medication_admin_encounter_api.php?date=$date&client_id=$client_id&facility_id=$facilityId");
   }
 
   // +================= REFERRAL ENCOUNTER =================
-  public function getReferralEncounterData($client_id, $date)
+  public function getReferralEncounterData($client_id, $date, $facilityId)
   {
-    return $this->fetchApi(BASE_URL_ONLINE . "rhie/api/get_referral_encounter_api.php?date=$date&client_id=$client_id");
+    return $this->fetchApi(BASE_URL_ONLINE . "rhie/api/get_referral_encounter_api.php?date=$date&client_id=$client_id&facility_id=$facilityId");
   }
 
   /* ================= COMMON ================= */

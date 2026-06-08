@@ -114,15 +114,21 @@ foreach ($facilities as $facility) {
         | FETCH VISIT ENCOUNTERS
         |--------------------------------------------------------------------------
         */
-        $sql = "
-            SELECT DISTINCT
-                client_id,
-                date,
-                encount_id
+        $sql = "SELECT DISTINCT
+                em.client_id,
+                em.edate,
+                em.encount_id
             FROM encounter_main
+            JOIN referral r ON em.client_id = r.client_id
+            LEFT JOIN upid_patients up ON em.client_id = up.client_id
+            LEFT JOIN patients p ON em.client_id = p.patient_id
             WHERE type = 'VISIT_ENCOUNTER'
             AND rhie_status = 1
-            ORDER BY date ASC
+            AND (up.upid IS NULL OR up.upid NOT LIKE 'UP-%')
+            AND (up.document_number IS NOT NULL OR up.document_number NOT LIKE 'TP-%')
+            AND p.age IS NOT NULL
+            AND p.age REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+            ORDER BY em.date ASC
         ";
 
         $stmt = $db->prepare($sql);
@@ -152,11 +158,7 @@ foreach ($facilities as $facility) {
 
             try {
 
-                $result = $controller->uploadEncounter(
-                    $r['client_id'],
-                    $r['date'],
-                    $r['encount_id']
-                );
+                $result = $controller->uploadEncounter($r['client_id'], $r['date'], $r['encount_id'],$facilityID);
 
                 echo "-----------------------------" . PHP_EOL;
 

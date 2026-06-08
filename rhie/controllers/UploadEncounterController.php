@@ -17,7 +17,7 @@ class UploadEncounterController
 
   /* ================= ENTRY POINT ================= */
 
-  public function uploadEncounter($client_id, $date, $encount_id)
+  public function uploadEncounter($client_id, $date, $encount_id, $facilityId)
   {
     echo "▶ VISIT upload: client=$client_id date=$date encounter=$encount_id\n";
 
@@ -28,7 +28,7 @@ class UploadEncounterController
     }
 
     /* 2️⃣ OBSERVATIONS */
-    $this->uploadObservations($client_id, $date, $encount_id);
+    $this->uploadObservations($client_id, $date, $encount_id, $facilityId);
 
     /* 3️⃣ MEDICATION */
     // $this->uploadMedications($client_id, $date, $encount_id);
