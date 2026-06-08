@@ -16,10 +16,10 @@ class UploadVisitEncounterController
     $this->hie_password = $creds['password'];
   }
 
-  public function upload($clientId, $date, $type)
+  public function upload($clientId, $date, $type, $facilityId)
   {
     if ($type === 'VISIT_ENCOUNTER') {
-      $visits = $this->model->getVisitEncounterData($clientId, $date);
+      $visits = $this->model->getVisitEncounterData($clientId, $date, $facilityId);
     } elseif ($type === 'CONSULTATION_ENCOUNTER') {
       $visits = $this->model->getConsultationEncounterData($clientId, $date);
     } else {

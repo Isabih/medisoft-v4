@@ -161,11 +161,7 @@ foreach ($facilities as $facility) {
 
       try {
 
-        $result = $controller->upload(
-          $r['client_id'],
-          $r['date'],
-          'VISIT_ENCOUNTER'
-        );
+        $result = $controller->upload($r['client_id'], $r['date'], 'VISIT_ENCOUNTER',$facilityID);
 
         echo "-----------------------------" . PHP_EOL;
 

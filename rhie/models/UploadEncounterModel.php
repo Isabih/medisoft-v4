@@ -11,12 +11,12 @@ class UploadEncounterModel
     $this->conn = $db;
   }
 
-  public function getVisitEncounterData($client_id, $date)
+  public function getVisitEncounterData($client_id, $date, $facilityId)
   {
     echo ">>> Fetching visit encounter data for client_id: $client_id, date: $date\n";
     echo "BASE URL: " . BASE_URL_ONLINE . "\n";
 
-    $url =  BASE_URL_ONLINE . "rhie/api/get_visit_encounter_api.php?date=$date&client_id=$client_id";
+    $url =  BASE_URL_ONLINE . "rhie/api/get_visit_encounter_api.php?date=$date&client_id=$client_id&facility_id=$facilityId";
 
     $response = file_get_contents($url);
 
