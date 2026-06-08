@@ -17,8 +17,8 @@ define('APP_ROOT', realpath(__DIR__ . '/../../'));
 | LOAD FILES
 |--------------------------------------------------------------------------
 */
-// require_once APP_ROOT . '/config/hie_link.php';
-require_once APP_ROOT . '/link2.php';
+require_once APP_ROOT . '/config/hie_link.php';
+// require_once APP_ROOT . '/link2.php';
 
 require_once APP_ROOT . '/rhie/controllers/GetEncounterController.php';
 
