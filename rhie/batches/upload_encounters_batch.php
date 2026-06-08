@@ -118,7 +118,7 @@ foreach ($facilities as $facility) {
                 em.client_id,
                 em.edate,
                 em.encount_id
-            FROM encounter_main
+            FROM encounter_main em
             JOIN referral r ON em.client_id = r.client_id
             LEFT JOIN upid_patients up ON em.client_id = up.client_id
             LEFT JOIN patients p ON em.client_id = p.patient_id
