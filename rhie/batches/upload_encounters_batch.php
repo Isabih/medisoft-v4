@@ -116,7 +116,7 @@ foreach ($facilities as $facility) {
         */
         $sql = "SELECT DISTINCT
                 em.client_id,
-                em.edate,
+                em.date,
                 em.encount_id
             FROM encounter_main em
             JOIN referral r ON em.client_id = r.client_id
