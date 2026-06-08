@@ -125,6 +125,7 @@ foreach ($facilities as $facility) {
             WHERE type IN ('VISIT_ENCOUNTER')
             AND em.rhie_status = 2
             AND (up.upid IS NULL OR up.upid NOT LIKE 'UP-%')
+            AND (up.document_number IS NOT NULL OR up.document_number NOT LIKE 'TP-%')
             ORDER BY date ASC
         ";
 
