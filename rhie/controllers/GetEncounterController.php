@@ -25,11 +25,12 @@ class EncounterController
     | VISIT
     |--------------------------------------------------------------------------
     */
-    public function fetchVisitEncounterDetails($date, $client_id)
+    public function fetchVisitEncounterDetails($date, $client_id, $facilityId)
     {
         return $this->model->getVisitEncounterData(
             $date,
-            $client_id
+            $client_id,
+            $facilityId
         );
     }
 
@@ -38,11 +39,12 @@ class EncounterController
     | CONSULTATION
     |--------------------------------------------------------------------------
     */
-    public function fetchConsultationEncounterDetails($date, $client_id)
+    public function fetchConsultationEncounterDetails($date, $client_id, $facilityId)
     {
         return $this->model->getConsultationEncounterData(
             $date,
-            $client_id
+            $client_id,
+            $facilityId
         );
     }
 
@@ -51,11 +53,12 @@ class EncounterController
     | COMPLAINT
     |--------------------------------------------------------------------------
     */
-    public function fetchComplaintEncounterDetails($date, $client_id)
+    public function fetchComplaintEncounterDetails($date, $client_id, $facilityId)
     {
         return $this->model->getComplaintEncounterData(
             $date,
-            $client_id
+            $client_id,
+            $facilityId
         );
     }
 
@@ -64,11 +67,12 @@ class EncounterController
     | GENERAL ENCOUNTER
     |--------------------------------------------------------------------------
     */
-    public function fetchEncounterDetails($date, $client_id)
+    public function fetchEncounterDetails($date, $client_id, $facilityId)
     {
         return $this->model->getEncounterData(
             $date,
-            $client_id
+            $client_id,
+            $facilityId
         );
     }
 
@@ -77,11 +81,12 @@ class EncounterController
     | DIAGNOSTIC
     |--------------------------------------------------------------------------
     */
-    public function fetchDiagEncounterDetails($date, $client_id)
+    public function fetchDiagEncounterDetails($date, $client_id, $facilityId)
     {
         return $this->model->getDiagEncounterData(
             $date,
-            $client_id
+            $client_id,
+            $facilityId
         );
     }
 
@@ -90,11 +95,12 @@ class EncounterController
     | VITAL
     |--------------------------------------------------------------------------
     */
-    public function fetchVitalEncounterDetails($date, $client_id)
+    public function fetchVitalEncounterDetails($date, $client_id, $facilityId)
     {
         return $this->model->getVitalEncounterData(
             $date,
-            $client_id
+            $client_id,
+            $facilityId
         );
     }
 
@@ -103,11 +109,12 @@ class EncounterController
     | LABO
     |--------------------------------------------------------------------------
     */
-    public function fetchLaboEncounterDetails($date, $client_id)
+    public function fetchLaboEncounterDetails($date, $client_id, $facilityId)
     {
         return $this->model->getLaboEncounterData(
             $date,
-            $client_id
+            $client_id,
+            $facilityId
         );
     }
 
@@ -116,11 +123,12 @@ class EncounterController
     | LAB REQUEST
     |--------------------------------------------------------------------------
     */
-    public function fetchLabRequestEncounterDetails($date, $client_id)
+    public function fetchLabRequestEncounterDetails($date, $client_id, $facilityId)
     {
         return $this->model->getLabRequestEncounterData(
             $date,
-            $client_id
+            $client_id,
+            $facilityId
         );
     }
 
@@ -129,11 +137,12 @@ class EncounterController
     | MEDICATION
     |--------------------------------------------------------------------------
     */
-    public function fetchMedicationEncounterDetails($date, $client_id)
+    public function fetchMedicationEncounterDetails($date, $client_id, $facilityId)
     {
         return $this->model->getMedicationEncounterData(
             $date,
-            $client_id
+            $client_id,
+            $facilityId
         );
     }
 
@@ -142,11 +151,12 @@ class EncounterController
     | MEDICATION ADMIN
     |--------------------------------------------------------------------------
     */
-    public function fetchMedicationAdminEncounterDetails($date, $client_id)
+    public function fetchMedicationAdminEncounterDetails($date, $client_id, $facilityId)
     {
         return $this->model->getMedicationAdminEncounterData(
             $date,
-            $client_id
+            $client_id,
+            $facilityId
         );
     }
 
@@ -155,11 +165,12 @@ class EncounterController
     | NCD VITAL
     |--------------------------------------------------------------------------
     */
-    public function fetchNCDsVitalEncounterData($date, $client_id)
+    public function fetchNCDsVitalEncounterData($date, $client_id, $facilityId)
     {
         return $this->model->getNCDsVitalEncounterData(
             $date,
-            $client_id
+            $client_id,
+            $facilityId
         );
     }
 
@@ -168,11 +179,12 @@ class EncounterController
     | NCD PLAINT
     |--------------------------------------------------------------------------
     */
-    public function fetchNCDsPlaintEncounterData($date, $client_id)
+    public function fetchNCDsPlaintEncounterData($date, $client_id, $facilityId)
     {
         return $this->model->getNCDsPlaintEncounterData(
             $date,
-            $client_id
+            $client_id,
+            $facilityId
         );
     }
 
@@ -181,11 +193,12 @@ class EncounterController
     | NCD DIAGNOSTIC
     |--------------------------------------------------------------------------
     */
-    public function fetchNCDsDiagEncounterData($date, $client_id)
+    public function fetchNCDsDiagEncounterData($date, $client_id, $facilityId)
     {
         return $this->model->getNCDsDiagEncounterData(
             $date,
-            $client_id
+            $client_id,
+            $facilityId
         );
     }
 
@@ -194,11 +207,12 @@ class EncounterController
     | REFERRAL
     |--------------------------------------------------------------------------
     */
-    public function fetchReferralEncounterDetails($date, $client_id)
+    public function fetchReferralEncounterDetails($date, $client_id, $facilityId)
     {
         return $this->model->getReferralEncounterData(
             $date,
-            $client_id
+            $client_id,
+            $facilityId
         );
     }
 }
