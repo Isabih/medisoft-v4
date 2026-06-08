@@ -122,8 +122,8 @@ foreach ($facilities as $facility) {
             JOIN referral r ON em.client_id = r.client_id
             LEFT JOIN upid_patients up ON em.client_id = up.client_id
             LEFT JOIN patients p ON em.client_id = p.patient_id
-            WHERE type = 'VISIT_ENCOUNTER'
-            AND rhie_status = 1
+            WHERE em.type = 'VISIT_ENCOUNTER'
+            AND em.rhie_status = 1
             AND (up.upid IS NULL OR up.upid NOT LIKE 'UP-%')
             AND (up.document_number IS NOT NULL OR up.document_number NOT LIKE 'TP-%')
             AND p.age IS NOT NULL
