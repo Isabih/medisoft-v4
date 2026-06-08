@@ -114,9 +114,9 @@ foreach ($facilities as $facility) {
         | FETCH VISIT ENCOUNTERS
         |--------------------------------------------------------------------------
         */
-        // dont take those with upid start with UP- because they are already uploaded but with errors, we will handle them in a separate batch, you can find them from table upid_patients in column upid
     $sql = "SELECT DISTINCT
                 em.client_id,
+                up.upid,
                 em.date,
                 em.encount_id AS resource_encount_id
             FROM encounter_main em
@@ -169,6 +169,7 @@ foreach ($facilities as $facility) {
           "status"              => "success",
           "date"                => $r['date'],
           "client_id"           => $r['client_id'],
+          "upid"                => $r['upid'],
           "resource_encount_id" => $r['resource_encount_id'],
           "response"            => $result
         ], JSON_PRETTY_PRINT);
