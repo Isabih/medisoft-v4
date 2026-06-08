@@ -25,12 +25,20 @@ class UploadEncounterModel
       return [];
     }
 
+    // $json = json_decode($response, true);
+
+    // if ($json === null) {
+    //   echo ">>> FAILED to decode JSON\n";
+    //   return [];
+    // }
+
+    // return ($json['status'] === 'success') ? $json['data'] : [];
+
     $json = json_decode($response, true);
 
-    if ($json === null) {
-      echo ">>> FAILED to decode JSON\n";
-      return [];
-    }
+    echo "API URL: $url\n";
+    echo "API RESPONSE:\n";
+    print_r($json);
 
     return ($json['status'] === 'success') ? $json['data'] : [];
   }
@@ -69,17 +77,17 @@ class UploadEncounterModel
   }
 
   /* ================= MEDICATION ================= */
-  
-    public function getMedicationData($client_id, $date)
-    {
-      return $this->fetchApi(BASE_URL_ONLINE . "rhie/api/get_medication_encounter_api.php?date=$date&client_id=$client_id");
-    }
-  
-    public function getMedicationAdmitData($client_id, $date)
-    {
-      return $this->fetchApi(BASE_URL_ONLINE . "rhie/api/get_medication_admin_encounter_api.php?date=$date&client_id=$client_id");
-    }
-  
+
+  public function getMedicationData($client_id, $date)
+  {
+    return $this->fetchApi(BASE_URL_ONLINE . "rhie/api/get_medication_encounter_api.php?date=$date&client_id=$client_id");
+  }
+
+  public function getMedicationAdmitData($client_id, $date)
+  {
+    return $this->fetchApi(BASE_URL_ONLINE . "rhie/api/get_medication_admin_encounter_api.php?date=$date&client_id=$client_id");
+  }
+
   // +================= REFERRAL ENCOUNTER =================
   public function getReferralEncounterData($client_id, $date)
   {
