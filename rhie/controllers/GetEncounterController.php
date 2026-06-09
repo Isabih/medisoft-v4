@@ -41,11 +41,7 @@ class EncounterController
     */
     public function fetchConsultationEncounterDetails($date, $client_id, $facilityId)
     {
-        return $this->model->getConsultationEncounterData(
-            $date,
-            $client_id,
-            $facilityId
-        );
+        return $this->model->getConsultationEncounterData($date, $client_id, $facilityId);
     }
 
     /*
@@ -55,11 +51,7 @@ class EncounterController
     */
     public function fetchComplaintEncounterDetails($date, $client_id, $facilityId)
     {
-        return $this->model->getComplaintEncounterData(
-            $date,
-            $client_id,
-            $facilityId
-        );
+        return $this->model->getComplaintEncounterData($date,$client_id,$facilityId);
     }
 
     /*

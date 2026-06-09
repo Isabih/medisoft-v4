@@ -141,7 +141,7 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getComplaintEncounterData($date, $client_id)
+	public function getComplaintEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT 
 						em.encount_id AS reference_encount_id,
