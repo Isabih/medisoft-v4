@@ -11,18 +11,19 @@ header('Content-Type: application/json');
 // Get parameters from GET or POST
 $date = $_GET['date'] ?? $_POST['date'] ?? null;
 $client_id = $_GET['client_id'] ?? $_POST['client_id'] ?? null;
+$facilityId = $_GET['facilityId'] ?? $_POST['facilityId'] ?? null;
 
 // Validate inputs
-if (!$date || !$client_id) {
+if (!$date || !$client_id || !$facilityId) {
 	echo json_encode([
 		"status" => "error",
-		"message" => "Both 'date' and 'client_id' are required"
+		"message" => "All parameters 'date', 'client_id', and 'facilityId' are required"
 	]);
 	exit;
 }
 
 $controller = new EncounterController();
-$response = $controller->fetchComplaintEncounterDetails($date, $client_id);
+$response = $controller->fetchComplaintEncounterDetails($date, $client_id, $facilityId);
 
 echo json_encode([
 	"status" => "success",
