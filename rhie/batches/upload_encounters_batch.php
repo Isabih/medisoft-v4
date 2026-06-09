@@ -1,4 +1,5 @@
 <?php
+// rhie/batches/upload_encounters_batch.php
 
 ini_set('memory_limit', '500M');
 
@@ -44,7 +45,7 @@ $creds = [
 */
 echo PHP_EOL;
 echo "==================================================" . PHP_EOL;
-echo "🚀 STARTING MULTI-FACILITY VISIT ENCOUNTER UPLOAD" . PHP_EOL;
+echo "🚀 STARTING MULTI-FACILITY ENCOUNTER UPLOAD" . PHP_EOL;
 echo "==================================================" . PHP_EOL;
 
 /*
@@ -207,5 +208,5 @@ foreach ($facilities as $facility) {
 */
 echo PHP_EOL;
 echo "==================================================" . PHP_EOL;
-echo "✅ MULTI-FACILITY VISIT ENCOUNTER UPLOAD FINISHED" . PHP_EOL;
+echo "✅ MULTI-FACILITY ENCOUNTER UPLOAD FINISHED" . PHP_EOL;
 echo "==================================================" . PHP_EOL;
