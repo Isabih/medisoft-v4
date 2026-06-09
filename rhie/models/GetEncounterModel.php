@@ -45,7 +45,7 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getConsultationEncounterData($date, $client_id)
+	public function getConsultationEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT 
 			em.encount_id AS reference_encount_id,
@@ -76,7 +76,7 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getEncounterData($date, $client_id)
+	public function getEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT 
                 em.encount_id AS reference_encount_id,
@@ -112,7 +112,7 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getDiagEncounterData($date, $client_id)
+	public function getDiagEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT 
             em.encount_id AS reference_encount_id,
@@ -171,7 +171,7 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getLabRequestEncounterData($date, $client_id)
+	public function getLabRequestEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT 
 						em.encount_id AS reference_encount_id,
@@ -201,7 +201,7 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getLaboEncounterData($date, $client_id)
+	public function getLaboEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT
             em.encount_id AS reference_encount_id,
@@ -233,7 +233,7 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getVitalEncounterData($date, $client_id)
+	public function getVitalEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT
             em.encount_id AS reference_encount_id,
@@ -270,7 +270,7 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getNCDsVitalEncounterData($date, $client_id)
+	public function getNCDsVitalEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT 
 					em.encount_id AS reference_encount_id, 
@@ -316,7 +316,7 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getMedicationEncounterData($date, $client_id)
+	public function getMedicationEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT 
 					em.encount_id AS reference_encount_id, 
@@ -355,7 +355,7 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getMedicationAdminEncounterData($date, $client_id)
+	public function getMedicationAdminEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT 
 					em.encount_id AS reference_encount_id, 
@@ -394,7 +394,7 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getNCDsPlaintEncounterData($date, $client_id)
+	public function getNCDsPlaintEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT 
 					em.encount_id AS reference_encount_id, 
@@ -430,7 +430,7 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getNCDsDiagEncounterData($date, $client_id)
+	public function getNCDsDiagEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT 
 				em.encount_id AS reference_encount_id, 
@@ -479,7 +479,7 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getReferralEncounterData($date, $client_id)
+	public function getReferralEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT 
 				em.encount_id AS reference_encount_id,
