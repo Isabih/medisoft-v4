@@ -28,7 +28,10 @@ class UploadEncounterController
     }
 
     /* 2️⃣ OBSERVATIONS */
-    $this->uploadObservations($client_id, $date, $encount_id, $facilityId);
+    $obsResult =$this->uploadObservations($client_id, $date, $encount_id, $facilityId);
+
+
+    return $obsResult;
 
     /* 3️⃣ MEDICATION */
     // $this->uploadMedications($client_id, $date, $encount_id);
@@ -513,249 +516,249 @@ class UploadEncounterController
     $payload = [
       // "fullUrl" => $referral['observation_encount_id'],
       // "resource" => [
-        "resourceType" => "Encounter",
-        "id" => $referral['observation_encount_id'],
-        "meta" => [
-          "tag" => [
-            [
-              "system" => "http://fhir.openmrs.org/ext/encounter-tag",
-              "code" => "encounter",
-              "display" => "Encounter"
-            ]
+      "resourceType" => "Encounter",
+      "id" => $referral['observation_encount_id'],
+      "meta" => [
+        "tag" => [
+          [
+            "system" => "http://fhir.openmrs.org/ext/encounter-tag",
+            "code" => "encounter",
+            "display" => "Encounter"
           ]
-        ],
-        "extension" => [
-          [
-            "url" => "http://example.org/fhir/StructureDefinition/transfer-type",
-            "valueCodeableConcept" => [
-              "coding" => [
-                [
-                  "system" => "http://example.org/fhir/CodeSystem/transfer-type",
-                  "code" => "emergency",
-                  "display" => "Emergency"
-                ]
-              ]
-            ]
-          ],
-          [
-            "url" => "http://example.org/fhir/StructureDefinition/ambulance-call-time",
-            // $referral['ambulance_call_time'] should be in ISO 8601 format, e.g. "2025-11-19T13:00:00+02:00"
-            "valueDateTime" => date('c', strtotime($referral['ambulance_time'])) ?? "2025-11-19T13:00:00+02:00"
-          ],
-          [
-            "url" => "http://example.org/fhir/StructureDefinition/departure-time",
-            "valueDateTime" => date('c', strtotime($referral['departure_time'])) ?? "2025-11-19T13:35:35+02:00"
-          ],
-          [
-            "url" => "http://example.org/fhir/StructureDefinition/receiving-clinician-contact",
-            "valueString" => "Dr. John Doe - +250788123456"
-          ],
-          [
-            "url" => "http://example.org/fhir/StructureDefinition/insurance-type",
-            "valueCodeableConcept" => [
-              "coding" => [
-                [
-                  "system" => "http://example.org/fhir/CodeSystem/insurance-type",
-                  "code" => "cbhi",
-                  "display" => "CBHI (mutuelle)"
-                ]
-              ]
-            ]
-          ],
-          [
-            "url" => "http://example.org/fhir/StructureDefinition/caregiver-info",
-            "extension" => [
-              [
-                "url" => "name",
-                "valueString" => "Name of caregiver"
-              ],
-              [
-                "url" => "phone",
-                "valueString" => "Telephone"
-              ]
-            ]
-          ],
-          [
-            "url" => "http://example.org/fhir/StructureDefinition/vital-signs",
-            "valueString" => $referral['formatted_vitals'] ?? 'No vital signs recorded'
-          ],
-          [
-            "url" => "http://example.org/fhir/StructureDefinition/lab-results",
-            "valueString" => $referral['lab_results'] ?? 'No laboratory results recorded'
-          ],
-          [
-            "url" => "http://example.org/fhir/StructureDefinition/procedures-treatments",
-            "valueString" => $referral['treatments'] ?? 'No procedures recorded'
-          ],
-          [
-            "url" => "http://example.org/fhir/StructureDefinition/transport-type",
-            "valueCodeableConcept" => [
-              "coding" => [
-                [
-                  "system" => "http://example.org/fhir/CodeSystem/transport-type",
-                  "code" => "ambulance",
-                  "display" => "Ambulance"
-                ]
-              ]
-            ]
-          ]
-        ],
-        "status" => "finished",
-        "class" => [
-          "system" => "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-          "code" => "EMER",
-          "display" => "Emergency"
-        ],
-        "type" => [
-          [
-            "coding" => [
-              [
-                "code" => "TRANSFER_ENCOUNTER"
-              ]
-            ]
-          ]
-        ],
-        "serviceType" => [
-          "coding" => [
-            [
-              "system" => "http://terminology.hl7.org/CodeSystem/service-type",
-              "code" => "253",
-              "display" => "General medical practice"
-            ]
-          ]
-        ],
-        "subject" => [
-          "reference" => "Patient/" . $referral['upid'],
-          "type" => "Patient",
-          "identifier" => [
-            "type" => [
-              "coding" => [
-                [
-                  "code" => "UPID",
-                  "display" => "UPID"
-                ]
-              ]
-            ],
-            "value" => $referral['upid']
-          ],
-          "display" => $referral['patient_name']
-        ],
-        "participant" => [
-
-          [
-            "type" => [
-              [
-                "coding" => [
-                  [
-                    "system" => "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
-                    "code" => "REF",
-                    "display" => "Referrer"
-                  ]
-                ]
-              ]
-            ],
-
-            "individual" => [
-              "reference" => "Practitioner/HLC-PRAC-2025-00005",
-              "type" => "Practitioner",
-              "identifier" => [
-                "value" => "HLC-PRAC-2025-00005"
-              ],
-              "display" => $referral['practitioner_name']
-            ]
-          ]
-        ],
-        "period" => [
-          // end can be set to start + 5 hour for simplicity, or left out if not known
-          "start" => $date->format('Y-m-d\TH:i:sP'),
-          "end" => $date->add(new DateInterval('PT5H'))->format('Y-m-d\TH:i:sP')
-        ],
-        "length" => [
-          "value" => 5,
-          "unit" => "hours",
-          "system" => "http://unitsofmeasure.org",
-          "code" => "h"
-        ],
-        "reasoncode" => [
-          [
-            "coding" => [
-              [
-                "system" => "http://snomed.info/sct",
-                "code" => '261665006',
-                "display" => 'Unknown (qualifier)'
-              ]
-            ],
-            "text" => 'Reason for Transfer: [To be filled from form]'
-          ]
-        ],
-        "diagnosis" => [
-          [
-            "condition" => [
-              "reference" => "Condition/example-diagnosis",
-              "display" => "Primary Diagnosis"
-            ],
-            "use" => [
-              "coding" => [
-                [
-                  "system" => "http://terminology.hl7.org/CodeSystem/diagnosis-role",
-                  "code" => "AD",
-                  "display" => "Admission diagnosis"
-                ]
-              ]
-            ]
-          ]
-        ],
-        "hospitalization" => [
-          "origin" => [
-            "reference" => "Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f",
-            "identifier" => [
-              "value" => $referral['location_id']
-            ],
-            "display" => $referral['facility_name'] . ' Health Center'
-          ],
-          "admitSource" => [
-            "coding" => [
-              [
-                "system" => "http://terminology.hl7.org/CodeSystem/admit-source",
-                "code" => "hosp-trans",
-                "display" => "Hospital Transfer"
-              ]
-            ]
-          ],
-          "destination" => [
-            "reference" => "Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f",
-            "identifier" => [
-              "value" => "0002"
-            ],
-            "display" => $referral['hospital_name'] . ' Hospital'
-          ]
-        ],
-        "dischargeDisposition" => [
-          "coding" => [
-            [
-              "system" => "http://terminology.hl7.org/CodeSystem/discharge-disposition",
-              "code" => "hosp",
-              "display" => "Hospital"
-            ]
-          ]
-        ],
-        "location" => [
-          [
-            "location" => [
-              "reference" => "Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f",
-              "display" => $referral['hospital_name'] . ' Level Two Teaching Hospital'
-            ],
-            "status" => "completed",
-            "period" => [
-              "start" => "2025-11-19T13:35:35+02:00",
-              "end" => $date->add(new DateInterval('PT5H'))->format('Y-m-d\TH:i:sP')
-            ]
-          ]
-        ],
-        "partOf" => [
-          "reference" => "Encounter/" . $referral['reference_encount_id'],
-
         ]
+      ],
+      "extension" => [
+        [
+          "url" => "http://example.org/fhir/StructureDefinition/transfer-type",
+          "valueCodeableConcept" => [
+            "coding" => [
+              [
+                "system" => "http://example.org/fhir/CodeSystem/transfer-type",
+                "code" => "emergency",
+                "display" => "Emergency"
+              ]
+            ]
+          ]
+        ],
+        [
+          "url" => "http://example.org/fhir/StructureDefinition/ambulance-call-time",
+          // $referral['ambulance_call_time'] should be in ISO 8601 format, e.g. "2025-11-19T13:00:00+02:00"
+          "valueDateTime" => date('c', strtotime($referral['ambulance_time'])) ?? "2025-11-19T13:00:00+02:00"
+        ],
+        [
+          "url" => "http://example.org/fhir/StructureDefinition/departure-time",
+          "valueDateTime" => date('c', strtotime($referral['departure_time'])) ?? "2025-11-19T13:35:35+02:00"
+        ],
+        [
+          "url" => "http://example.org/fhir/StructureDefinition/receiving-clinician-contact",
+          "valueString" => "Dr. John Doe - +250788123456"
+        ],
+        [
+          "url" => "http://example.org/fhir/StructureDefinition/insurance-type",
+          "valueCodeableConcept" => [
+            "coding" => [
+              [
+                "system" => "http://example.org/fhir/CodeSystem/insurance-type",
+                "code" => "cbhi",
+                "display" => "CBHI (mutuelle)"
+              ]
+            ]
+          ]
+        ],
+        [
+          "url" => "http://example.org/fhir/StructureDefinition/caregiver-info",
+          "extension" => [
+            [
+              "url" => "name",
+              "valueString" => "Name of caregiver"
+            ],
+            [
+              "url" => "phone",
+              "valueString" => "Telephone"
+            ]
+          ]
+        ],
+        [
+          "url" => "http://example.org/fhir/StructureDefinition/vital-signs",
+          "valueString" => $referral['formatted_vitals'] ?? 'No vital signs recorded'
+        ],
+        [
+          "url" => "http://example.org/fhir/StructureDefinition/lab-results",
+          "valueString" => $referral['lab_results'] ?? 'No laboratory results recorded'
+        ],
+        [
+          "url" => "http://example.org/fhir/StructureDefinition/procedures-treatments",
+          "valueString" => $referral['treatments'] ?? 'No procedures recorded'
+        ],
+        [
+          "url" => "http://example.org/fhir/StructureDefinition/transport-type",
+          "valueCodeableConcept" => [
+            "coding" => [
+              [
+                "system" => "http://example.org/fhir/CodeSystem/transport-type",
+                "code" => "ambulance",
+                "display" => "Ambulance"
+              ]
+            ]
+          ]
+        ]
+      ],
+      "status" => "finished",
+      "class" => [
+        "system" => "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+        "code" => "EMER",
+        "display" => "Emergency"
+      ],
+      "type" => [
+        [
+          "coding" => [
+            [
+              "code" => "TRANSFER_ENCOUNTER"
+            ]
+          ]
+        ]
+      ],
+      "serviceType" => [
+        "coding" => [
+          [
+            "system" => "http://terminology.hl7.org/CodeSystem/service-type",
+            "code" => "253",
+            "display" => "General medical practice"
+          ]
+        ]
+      ],
+      "subject" => [
+        "reference" => "Patient/" . $referral['upid'],
+        "type" => "Patient",
+        "identifier" => [
+          "type" => [
+            "coding" => [
+              [
+                "code" => "UPID",
+                "display" => "UPID"
+              ]
+            ]
+          ],
+          "value" => $referral['upid']
+        ],
+        "display" => $referral['patient_name']
+      ],
+      "participant" => [
+
+        [
+          "type" => [
+            [
+              "coding" => [
+                [
+                  "system" => "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
+                  "code" => "REF",
+                  "display" => "Referrer"
+                ]
+              ]
+            ]
+          ],
+
+          "individual" => [
+            "reference" => "Practitioner/HLC-PRAC-2025-00005",
+            "type" => "Practitioner",
+            "identifier" => [
+              "value" => "HLC-PRAC-2025-00005"
+            ],
+            "display" => $referral['practitioner_name']
+          ]
+        ]
+      ],
+      "period" => [
+        // end can be set to start + 5 hour for simplicity, or left out if not known
+        "start" => $date->format('Y-m-d\TH:i:sP'),
+        "end" => $date->add(new DateInterval('PT5H'))->format('Y-m-d\TH:i:sP')
+      ],
+      "length" => [
+        "value" => 5,
+        "unit" => "hours",
+        "system" => "http://unitsofmeasure.org",
+        "code" => "h"
+      ],
+      "reasoncode" => [
+        [
+          "coding" => [
+            [
+              "system" => "http://snomed.info/sct",
+              "code" => '261665006',
+              "display" => 'Unknown (qualifier)'
+            ]
+          ],
+          "text" => 'Reason for Transfer: [To be filled from form]'
+        ]
+      ],
+      "diagnosis" => [
+        [
+          "condition" => [
+            "reference" => "Condition/example-diagnosis",
+            "display" => "Primary Diagnosis"
+          ],
+          "use" => [
+            "coding" => [
+              [
+                "system" => "http://terminology.hl7.org/CodeSystem/diagnosis-role",
+                "code" => "AD",
+                "display" => "Admission diagnosis"
+              ]
+            ]
+          ]
+        ]
+      ],
+      "hospitalization" => [
+        "origin" => [
+          "reference" => "Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f",
+          "identifier" => [
+            "value" => $referral['location_id']
+          ],
+          "display" => $referral['facility_name'] . ' Health Center'
+        ],
+        "admitSource" => [
+          "coding" => [
+            [
+              "system" => "http://terminology.hl7.org/CodeSystem/admit-source",
+              "code" => "hosp-trans",
+              "display" => "Hospital Transfer"
+            ]
+          ]
+        ],
+        "destination" => [
+          "reference" => "Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f",
+          "identifier" => [
+            "value" => "0002"
+          ],
+          "display" => $referral['hospital_name'] . ' Hospital'
+        ]
+      ],
+      "dischargeDisposition" => [
+        "coding" => [
+          [
+            "system" => "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+            "code" => "hosp",
+            "display" => "Hospital"
+          ]
+        ]
+      ],
+      "location" => [
+        [
+          "location" => [
+            "reference" => "Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f",
+            "display" => $referral['hospital_name'] . ' Level Two Teaching Hospital'
+          ],
+          "status" => "completed",
+          "period" => [
+            "start" => "2025-11-19T13:35:35+02:00",
+            "end" => $date->add(new DateInterval('PT5H'))->format('Y-m-d\TH:i:sP')
+          ]
+        ]
+      ],
+      "partOf" => [
+        "reference" => "Encounter/" . $referral['reference_encount_id'],
+
+      ]
       // ]
     ];
 
@@ -826,7 +829,7 @@ class UploadEncounterController
   {
     if ($type === 'observ') {
       // echo ">>> Payload for $resource ($type):\n" . json_encode($payload, JSON_PRETTY_PRINT) . "\n";
-      echo 'mm----'.$this->hie_url.'/shr/'.$resource."\n";
+      echo 'mm----' . $this->hie_url . '/shr/' . $resource . "\n";
       $ch = curl_init("{$this->hie_url}/shr/$resource");
     } else {
       // echo ">>> Payload for $resource ($type):\n" . json_encode($payload, JSON_PRETTY_PRINT) . "\n";
