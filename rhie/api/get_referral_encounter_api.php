@@ -1,7 +1,6 @@
 <?php
 
 error_reporting(E_ALL);
-
 ini_set('display_errors', 1);
 
 /*
@@ -17,7 +16,6 @@ define('APP_ROOT', realpath(__DIR__ . '/../../'));
 |--------------------------------------------------------------------------
 */
 require_once APP_ROOT . '/config/hie_link.php';
-
 require_once APP_ROOT . '/rhie/controllers/GetEncounterController.php';
 
 /*
@@ -36,7 +34,12 @@ $date = $_GET['date'] ?? $_POST['date'] ?? null;
 
 $client_id = $_GET['client_id'] ?? $_POST['client_id'] ?? null;
 
-$facility_id = $_GET['facility_id'] ?? $_POST['facility_id'] ?? null;
+$facility_id =
+    $_GET['facility_id']
+    ?? $_GET['facilityId']
+    ?? $_POST['facility_id']
+    ?? $_POST['facilityId']
+    ?? null;
 
 /*
 |--------------------------------------------------------------------------
@@ -45,12 +48,12 @@ $facility_id = $_GET['facility_id'] ?? $_POST['facility_id'] ?? null;
 */
 if (!$date || !$client_id || !$facility_id) {
 
-	echo json_encode([
-		"status" => "error",
-		"message" => "date, client_id and facility_id are required"
-	]);
+    echo json_encode([
+        "status" => "error",
+        "message" => "date, client_id and facility_id are required"
+    ]);
 
-	exit;
+    exit;
 }
 
 /*
@@ -62,12 +65,12 @@ $db = getFacilityPDOConnection($facility_id);
 
 if (!$db) {
 
-	echo json_encode([
-		"status" => "error",
-		"message" => "Failed connecting facility database"
-	]);
+    echo json_encode([
+        "status" => "error",
+        "message" => "Failed connecting facility database"
+    ]);
 
-	exit;
+    exit;
 }
 
 /*
@@ -83,8 +86,9 @@ $controller = new EncounterController($db);
 |--------------------------------------------------------------------------
 */
 $response = $controller->fetchReferralEncounterDetails(
-	$date,
-	$client_id
+    $date,
+    $client_id,
+    $facility_id
 );
 
 /*
@@ -93,7 +97,9 @@ $response = $controller->fetchReferralEncounterDetails(
 |--------------------------------------------------------------------------
 */
 echo json_encode([
-	"status" => "success",
-	"facility_id" => $facility_id,
-	"data" => $response
+    "status" => "success",
+    "facility_id" => $facility_id,
+    "date" => $date,
+    "client_id" => $client_id,
+    "data" => $response
 ], JSON_PRETTY_PRINT);
