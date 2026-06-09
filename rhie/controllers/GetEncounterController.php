@@ -1,4 +1,5 @@
 <?php
+// rhie/controllers/GetEncounterController.php
 
 require_once __DIR__ . '/../models/GetEncounterModel.php';
 
