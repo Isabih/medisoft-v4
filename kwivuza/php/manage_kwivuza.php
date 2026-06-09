@@ -614,7 +614,7 @@ function showButtons($id, $date)
         }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
           $vn = $row['voucher'];
-          echo '&nbsp;<a href="../form_copy_nurse.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHEss</a>';
+          echo '&nbsp;<a href="../app/views/forms/form_copy_nurse.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHEss</a>';
 
           // echo '&nbsp;<a href="../fiche/fishe-musa_pdf.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHE</a>';
         }
@@ -828,7 +828,7 @@ function showButtons2($id, $date, $column)
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
           $vn = $row['voucher'];
           $service1 = $row['service'];
-          echo '&nbsp;<a href="../form_copy_nurse.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '&service=' . $service1 . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHEdd</a>';
+          echo '&nbsp;<a href="../app/views/forms/form_copy_nurse.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '&service=' . $service1 . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHEdd</a>';
         }
         ?>
       </button>

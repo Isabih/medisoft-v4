@@ -95,19 +95,19 @@ async function fetchOrders(code, date, insu, cat) {
 
     if (insu === "MUSA") {
       // 🔥 For MUSA → only NOT insured + TM
-      totalAmount = totalNotInsured + tm;
+      totalAmount = totalNotInsured + tm + tmAmbulance;
     } else {
       totalAmount = Number(result.total_global) || 0;
     }
 
     if (insu === "MUSA") {
       // 🔥 For MUSA → only NOT insured + TM
-      totalAmount = totalNotInsured + tm;
+      totalAmount = totalNotInsured + tm + tmAmbulance;
     } else {
       totalAmount = Number(result.total_global) || 0;
     }
 
-    const totalDue = totalNotInsured + tm;
+    const totalDue = totalNotInsured + tm + tmAmbulance;
     // alert(totalAmount);
     if (elements.total)
       elements.total.textContent = `${totalAmount.toFixed(0)} RWF`;
