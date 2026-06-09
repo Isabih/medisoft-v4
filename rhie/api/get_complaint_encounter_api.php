@@ -11,8 +11,13 @@ header('Content-Type: application/json');
 // Get parameters from GET or POST
 $date = $_GET['date'] ?? $_POST['date'] ?? null;
 $client_id = $_GET['client_id'] ?? $_POST['client_id'] ?? null;
-$facilityId = $_GET['facilityId'] ?? $_POST['facilityId'] ?? null;
-
+$facilityId =
+    $_GET['facilityId']
+    ?? $_GET['facility_id']
+    ?? $_POST['facilityId']
+    ?? $_POST['facility_id']
+    ?? null;
+		
 // Validate inputs
 if (!$date || !$client_id || !$facilityId) {
 	echo json_encode([
