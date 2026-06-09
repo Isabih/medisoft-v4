@@ -13,8 +13,8 @@ class UploadEncounterModel
 
   public function getVisitEncounterData($client_id, $date, $facilityId)
   {
-    echo ">>> Fetching visit encounter data for client_id: $client_id, date: $date\n";
-    echo "BASE URL: " . BASE_URL_ONLINE . "\n";
+    // echo ">>> Fetching visit encounter data for client_id: $client_id, date: $date\n";
+    // echo "BASE URL: " . BASE_URL_ONLINE . "\n";
 
     $url =  BASE_URL_ONLINE . "rhie/api/get_visit_encounter_api.php?date=$date&client_id=$client_id&facility_id=$facilityId";
 
@@ -52,6 +52,7 @@ class UploadEncounterModel
 
   public function getComplaintEncounterData($client_id, $date, $facilityId)
   {
+    echo ">>> Fetching complaint encounter data for client_id: $client_id, date: $date, facilityId: $facilityId\n";
     return $this->fetchApi(BASE_URL_ONLINE . "rhie/api/get_complaint_encounter_api.php?date=$date&client_id=$client_id&facility_id=$facilityId");
   }
 
