@@ -518,7 +518,7 @@ async function run(cid,id,age,name,telephone,nurse,date,diag,consu,conso,lab,med
             await page.type('.text-segoe-regular.outline-none.flex-1', hosp[1][i]);  
          
           await page.waitForTimeout(1000);
-          await page.click('.sc-iCoIIZ.fxquJb.button-text.mt-3.btn.btn--primary.btn--sm');          
+          await page.click('.sc-bc625a82-0.bKVqWK.button-text.mt-3.btn.btn--primary.btn--sm');          
         }
       // await page.click('.w-full.flex.product-details-footer.items-center.justify-end.mt-2 button');
       // await page.waitForTimeout(1000);        
