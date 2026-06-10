@@ -18,6 +18,7 @@ define('APP_ROOT', realpath(__DIR__ . '/../../'));
 |--------------------------------------------------------------------------
 */
 require_once APP_ROOT . '/config/hie_link.php';
+require_once APP_ROOT . '/rhie/config/upid_filter.php';
 
 require_once APP_ROOT . '/rhie/models/ClientRegistryModel.php';
 
@@ -58,6 +59,16 @@ if (!isset($_GET['facility_id']) || empty($_GET['facility_id'])) {
 */
 $upid = trim($_GET['upid']);
 // echo "Received request for UPID: {$upid}" . PHP_EOL;
+
+if (rhieUpidIsExcluded($upid)) {
+
+    echo json_encode([
+        "success" => false,
+        "message" => "Temporary UPIDs starting with UP are excluded from HIE upload."
+    ]);
+
+    exit;
+}
 
 $facility_id = (int) $_GET['facility_id'];
 

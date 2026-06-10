@@ -1,6 +1,8 @@
 <?php
 // rhie/controllers/UploadVisitEncounterController.php
 
+require_once __DIR__ . '/../config/upid_filter.php';
+
 class UploadVisitEncounterController
 {
   private $model;
@@ -30,6 +32,10 @@ class UploadVisitEncounterController
 
 
     foreach ($visits as $visit) {
+      if (rhieUpidIsExcluded($visit['upid'] ?? null)) {
+        continue;
+      }
+
       $payload = $this->buildFHIRPayload($visit);
       $results[] = $this->sendToHIE($payload);
       $this->model->markVisitUploaded($visit['resource_encount_id']);

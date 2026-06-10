@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../models/EncounterModel.php';
+require_once __DIR__ . '/../config/upid_filter.php';
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
 class EncounterController
@@ -39,6 +40,7 @@ class EncounterController
             JOIN upid_patients u ON c.client_id = u.patient_id
             LEFT JOIN referral r ON c.client_id = r.client_id AND DATE(r.referral_date) = c.date
             WHERE c.rhie_status = 0 AND c.date BETWEEN ? AND CURRENT_DATE() AND c.deleted = 0
+            AND u.upid NOT LIKE 'UP%'
             ORDER BY c.date, c.client_id, c.time";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
@@ -82,6 +84,7 @@ class EncounterController
             JOIN upid_patients u ON o.client_id = u.client_id
             LEFT JOIN referral r ON o.client_id = r.client_id AND DATE(r.referral_date) = o.date
             WHERE o.type = ? AND o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE() AND o.deleted = 0
+            AND u.upid NOT LIKE 'UP%'
             ORDER BY o.date, o.client_id, o.time";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$type, $startDate]);
@@ -127,6 +130,7 @@ class EncounterController
             JOIN upid_patients u ON l.client_id = u.patient_id
             LEFT JOIN referral r ON l.client_id = r.client_id AND DATE(r.referral_date) = l.date
             WHERE l.rhie_status = 0 AND l.date BETWEEN ? AND CURRENT_DATE()
+            AND u.upid NOT LIKE 'UP%'
             ORDER BY l.date, l.client_id, l.time";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
@@ -173,6 +177,7 @@ class EncounterController
             JOIN upid_patients u ON o.client_id = u.patient_id
             LEFT JOIN referral r ON o.client_id = r.client_id AND DATE(r.referral_date) = o.date
             WHERE o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE() AND o.deleted = 0 AND o.type = 'laboratoire'
+            AND u.upid NOT LIKE 'UP%'
             ORDER BY o.date, o.client_id, o.time";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
@@ -230,6 +235,7 @@ class EncounterController
     INNER JOIN diags d ON dc.diag_id = d.id 
     LEFT JOIN referral r ON dc.client_id = r.client_id AND DATE(r.referral_date) = dc.date
     WHERE dc.rhie_status = 0 AND reference_reason IS NULL AND dc.date BETWEEN ? AND CURRENT_DATE()
+    AND u.upid NOT LIKE 'UP%'
     ) 
     SELECT upid, client_id, source_id,source_date, diagnosis, referral
     FROM ranked_diags 
@@ -322,6 +328,7 @@ class EncounterController
         WHERE vs.vital_id = 9
         AND vs.rhie_status = 0
         AND vs.date BETWEEN ? AND CURRENT_DATE()
+        AND u.upid NOT LIKE 'UP%'
 
     ) AS filtered
 
@@ -370,7 +377,8 @@ class EncounterController
     FROM vital_sign vs 
     JOIN upid_patients u ON vs.patient_id = u.patient_id 
     LEFT JOIN referral r ON vs.patient_id = r.client_id AND DATE(r.referral_date) = vs.date
-    WHERE vs.vital_id IN (1,2,3,8,9,11,12,20,27,28,29,30) AND vs.rhie_status = 0 AND vs.date BETWEEN ? AND CURRENT_DATE() 
+    WHERE vs.vital_id IN (1,2,3,8,9,11,12,20,27,28,29,30) AND vs.rhie_status = 0 AND vs.date BETWEEN ? AND CURRENT_DATE()
+    AND u.upid NOT LIKE 'UP%'
     ";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
@@ -428,7 +436,8 @@ class EncounterController
     FROM ncds nc 
     JOIN upid_patients u ON nc.client_id = u.client_id 
     LEFT JOIN referral r ON nc.client_id = r.client_id AND DATE(r.referral_date) = nc.date
-    WHERE nc.vitael_id IN (1,2,3,5,11,12,13,15,17,20,21) AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE() 
+    WHERE nc.vitael_id IN (1,2,3,5,11,12,13,15,17,20,21) AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE()
+    AND u.upid NOT LIKE 'UP%'
     ";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
@@ -486,7 +495,8 @@ class EncounterController
     FROM ncds nc 
     JOIN upid_patients u ON nc.client_id = u.client_id 
     LEFT JOIN referral r ON nc.client_id = r.client_id AND DATE(r.referral_date) = nc.date
-    WHERE nc.vitael_id =18 AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE() 
+    WHERE nc.vitael_id =18 AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE()
+    AND u.upid NOT LIKE 'UP%'
     ";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
@@ -544,7 +554,8 @@ class EncounterController
     FROM ncds nc 
     JOIN upid_patients u ON nc.client_id = u.client_id 
     LEFT JOIN referral r ON nc.client_id = r.client_id AND DATE(r.referral_date) = nc.date
-    WHERE nc.vitael_id =19 AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE() 
+    WHERE nc.vitael_id =19 AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE()
+    AND u.upid NOT LIKE 'UP%'
     ";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
@@ -606,6 +617,7 @@ class EncounterController
     FROM referral dc 
     JOIN upid_patients u ON dc.client_id = u.patient_id
     WHERE dc.rhie_status = 0 AND dc.referral_reason_id IS NOT NULL AND DATE(dc.referral_date) BETWEEN ? AND CURRENT_DATE() AND dc.deleted = 0
+    AND u.upid NOT LIKE 'UP%'
     ORDER BY dc.referral_date, dc.client_id, dc.referral_date";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);

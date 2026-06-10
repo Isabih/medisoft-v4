@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../link_base_url.php';
+require_once __DIR__ . '/../config/upid_filter.php';
 
 class ClientRegistryController
 {
@@ -35,6 +36,10 @@ class ClientRegistryController
     $log = [];
 
     foreach ($upids as $upid) {
+
+      if (rhieUpidIsExcluded($upid)) {
+        continue;
+      }
 
       $entry = [
         "client_id" => $clientID,

@@ -1,6 +1,8 @@
 <?php
 // rhie/models/GetEncounterModel.php
 
+require_once __DIR__ . '/../config/upid_filter.php';
+
 class EncounterModel
 {
 	private PDO $conn;
@@ -38,6 +40,7 @@ class EncounterModel
 		LEFT JOIN address ad ON ad.address_id = 1
 		WHERE em.rhie_status = 2 AND c.deleted = 0
 		AND em.type = 'VISIT_ENCOUNTER' AND em.date = '$date' AND em.client_id = $client_id
+		AND em.upid NOT LIKE 'UP%'
 		";
 
 		$stmt = $this->conn->prepare($sql);
@@ -69,6 +72,7 @@ class EncounterModel
 		LEFT JOIN users u ON u.id = c.user_id
 		LEFT JOIN address ad ON ad.address_id = 1
 		WHERE ep.rhie_status = 2 AND ep.date = '$date' AND ep.client_id = $client_id AND ep.type = 'CONSULTATION_ENCOUNTER'
+		AND em.upid NOT LIKE 'UP%'
 		";
 
 		$stmt = $this->conn->prepare($sql);
@@ -105,6 +109,7 @@ class EncounterModel
             LEFT JOIN products pr ON pr.prod_id = o.item
             WHERE em.rhie_status = 2 AND o.deleted = 0
             AND em.type = 'encountermedicine' AND em.date = '$date' AND em.client_id = $client_id
+            AND em.upid NOT LIKE 'UP%'
         ";
 
 		$stmt = $this->conn->prepare($sql);
@@ -133,7 +138,8 @@ class EncounterModel
 				INNER JOIN diag_client dc ON dc.id = ep.source_id 
 				LEFT JOIN diags d ON dc.diag_id = d.id 
 				LEFT JOIN users u ON dc.user = u.id
-        WHERE ep.type = 'diagnostic' AND em.date = '$date' AND em.client_id = $client_id;
+        WHERE ep.type = 'diagnostic' AND em.date = '$date' AND em.client_id = $client_id
+        AND em.upid NOT LIKE 'UP%';
         ";
 
 		$stmt = $this->conn->prepare($sql);
@@ -162,7 +168,8 @@ class EncounterModel
         INNER JOIN vital_sign vs ON vs.vital_sign_id = ep.source_id 
 				LEFT JOIN users u ON vs.user_id = u.id
         LEFT JOIN plaintes pl ON pl.id = vs.value
-        WHERE ep.type = 'complaint' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id;
+        WHERE ep.type = 'complaint' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id
+        AND em.upid NOT LIKE 'UP%';
 
         ";
 
@@ -192,7 +199,8 @@ class EncounterModel
 				INNER JOIN orders o ON o.order_id = ep.source_id AND o.client_id = em.client_id AND o.date = em.date AND o.deleted = 0
 				LEFT JOIN users u ON o.user = u.id
 				LEFT JOIN acts a ON o.item = a.act_id
-				WHERE ep.type = 'lab_request' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id;
+				WHERE ep.type = 'lab_request' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id
+				AND em.upid NOT LIKE 'UP%';
 
 				";
 
@@ -226,6 +234,7 @@ class EncounterModel
 				LEFT JOIN acts a ON lr.exam_id = a.act_id
 				LEFT JOIN users u ON lr.lab_tech = u.id
 				WHERE ep.type = 'lab' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id
+				AND em.upid NOT LIKE 'UP%'
 
         ";
 		$stmt = $this->conn->prepare($sql);
@@ -262,7 +271,8 @@ class EncounterModel
 						AND vs.vital_id != 9
         LEFT JOIN vital v ON vs.vital_id = v.vital_id
 				LEFT JOIN users u ON vs.user_id = u.id
-        WHERE em.type IN ('VISIT_ENCOUNTER') AND em.date = '$date' AND em.client_id = $client_id;
+        WHERE em.type IN ('VISIT_ENCOUNTER') AND em.date = '$date' AND em.client_id = $client_id
+        AND em.upid NOT LIKE 'UP%';
 
         ";
 		$stmt = $this->conn->prepare($sql);
@@ -309,7 +319,8 @@ class EncounterModel
 			LEFT JOIN vitael_sign vs 
 					ON nc.vitael_id = vs.id 
 			WHERE ep.rhie_status = 2 
-				AND em.type = 'encounterNCDsvital' AND em.date = '$date' AND em.client_id = $client_id";
+				AND em.type = 'encounterNCDsvital' AND em.date = '$date' AND em.client_id = $client_id
+				AND em.upid NOT LIKE 'UP%'";
 
 		$stmt = $this->conn->prepare($sql);
 		$stmt->execute();
@@ -347,7 +358,8 @@ class EncounterModel
 			LEFT JOIN posologies p ON p.order_id = ep.source_id 
 			LEFT JOIN products pr ON pr.prod_id = o.item
 			LEFT JOIN users u ON u.id = o.user
-			WHERE ep.type = 'MEDICINE_ENCOUNTER' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id AND pr.full_desc NOT LIKE '%inject%';
+			WHERE ep.type = 'MEDICINE_ENCOUNTER' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id AND pr.full_desc NOT LIKE '%inject%'
+			AND em.upid NOT LIKE 'UP%';
 		";
 
 		$stmt = $this->conn->prepare($sql);
@@ -386,7 +398,8 @@ class EncounterModel
 			LEFT JOIN posologies p ON p.order_id = ep.source_id 
 			LEFT JOIN products pr ON pr.prod_id = o.item
 			LEFT JOIN users u ON u.id = o.user
-			WHERE ep.type = 'MEDICINE_ENCOUNTER' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id AND pr.full_desc LIKE '%inject%';
+			WHERE ep.type = 'MEDICINE_ENCOUNTER' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id AND pr.full_desc LIKE '%inject%'
+			AND em.upid NOT LIKE 'UP%';
 		";
 
 		$stmt = $this->conn->prepare($sql);
@@ -423,7 +436,8 @@ class EncounterModel
 			LEFT JOIN plaintes pl 
 					ON nc.value = pl.id 
 			WHERE ep.rhie_status = 2 
-				AND em.type = 'encounterNCDsvital' AND em.date = '$date' AND em.client_id = $client_id";
+				AND em.type = 'encounterNCDsvital' AND em.date = '$date' AND em.client_id = $client_id
+				AND em.upid NOT LIKE 'UP%'";
 
 		$stmt = $this->conn->prepare($sql);
 		$stmt->execute();
@@ -472,6 +486,7 @@ class EncounterModel
 			AND em.type = 'encounterNCDsvital' 
 			AND DATE(em.date) = '$date' 
 			AND em.client_id = $client_id
+			AND em.upid NOT LIKE 'UP%'
 		";
 
 		$stmt = $this->conn->prepare($sql);
@@ -616,6 +631,7 @@ class EncounterModel
 		WHERE em.type = 'VISIT_ENCOUNTER'
 		AND DATE(em.date) = :date
 		AND em.client_id = :client_id
+		AND em.upid NOT LIKE 'UP%'
 
 		GROUP BY em.encount_id,ep.encount_id,em.date,em.client_id,ep.source_id,
         r.referral_reason_id,r.referral_type,r.referral_date,r.ambulance_call_time,r.departure_time,

@@ -112,7 +112,7 @@ foreach ($facilities as $facility) {
             INNER JOIN patients p
                 ON up.patient_id = p.patient_id
             WHERE up.status IN (0,1,3)
-                AND (up.upid IS NULL OR up.upid NOT LIKE 'UP-%')
+                AND up.upid NOT LIKE 'UP%'
                 AND up.document_number IS NOT NULL
                 AND up.document_number NOT LIKE 'TP-%'
                 AND p.age IS NOT NULL

@@ -1,5 +1,8 @@
 <?php
 // rhie/controllers/UploadEncounterController.php
+
+require_once __DIR__ . '/../config/upid_filter.php';
+
 class UploadEncounterController
 {
   private $model;
@@ -783,6 +786,10 @@ class UploadEncounterController
     );
     echo "▶ Observations: " . count($obs) . " Date:" . $date . " CID:" . $client_id . "\n";
     foreach ($obs as $o) {
+      if (rhieUpidIsExcluded($o['upid'] ?? null)) {
+        continue;
+      }
+
       if ($o['display'] === 'Chief Complaint') {
         echo "  - Observations display: " . $o['display'] . "  Description chef: " . $o['full_description'] . "\n";
         $resp = $this->send('Observation', 'observ', $this->buildComplaintObservation($o, $visitId));

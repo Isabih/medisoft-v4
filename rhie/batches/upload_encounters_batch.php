@@ -125,7 +125,7 @@ foreach ($facilities as $facility) {
             LEFT JOIN patients p ON em.client_id = p.patient_id
             WHERE em.type = 'VISIT_ENCOUNTER'
             AND em.rhie_status = 1
-            AND (up.upid IS NULL OR up.upid NOT LIKE 'UP-%')
+            AND up.upid NOT LIKE 'UP%'
             AND (up.document_number IS NOT NULL OR up.document_number NOT LIKE 'TP-%')
             AND p.age IS NOT NULL
             AND p.age REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
