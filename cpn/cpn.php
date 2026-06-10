@@ -68,7 +68,8 @@ $discharged = isPatientDischarge($client_id, $date);
     <script src="../app/views/js/manage_consult.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="js/opd.js"></script>
-    <script src="js/opd.js"></script>
+    <link rel="stylesheet" href="../css/consultation.css">
+
     <script src="../transfert/js/referral.js"></script>
     <title>Medisoft CPN</title>
     <style>
@@ -592,7 +593,7 @@ function checkPatientDetailsAndDisableTabs() {
                     e.stopImmediatePropagation();
                     alert(
                         'Patient detail of pregnant woman needed. Please fill the Patient Details tab.'
-                        );
+                    );
                     return false;
                 });
             }
@@ -690,7 +691,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 e.stopImmediatePropagation();
                 alert(
                     'Patient detail of pregnant woman needed. Please fill the Patient Details tab.'
-                    );
+                );
                 return false;
             }
             const targetTabId = this.getAttribute('data-bs-target');

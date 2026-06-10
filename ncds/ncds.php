@@ -59,7 +59,8 @@ include 'php/fun-opd.php';
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
     <script src="../app/views/js/manage_consult.js"></script>
     <script src="js/opd.js"></script>
-    <script src="js/opd.js"></script>
+    <link rel="stylesheet" href="../css/consultation.css">
+
     <script src="../transfert/js/referral.js"></script>
     <title>Medisoft NCDs</title>
     <style>
@@ -404,7 +405,7 @@ document.addEventListener('DOMContentLoaded', function() {
     tabButtons.forEach(button => {
         button.addEventListener('click', function() {
             const targetTabId = this.getAttribute('data-bs-target').substring(
-            1); // Remove the '#'
+                1); // Remove the '#'
             localStorage.setItem('activeTabId', targetTabId);
         });
     });

@@ -56,7 +56,8 @@ $service_name = htmlspecialchars($client['service']);
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="../app/views/js/manage_consult.js"></script>
     <script src="js/opd.js"></script>
-    <script src="js/opd.js"></script>
+    <link rel="stylesheet" href="../css/consultation.css">
+
     <script src="../transfert/js/referral.js"></script>
     <title>Medisoft OPD</title>
     <style>

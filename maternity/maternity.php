@@ -53,7 +53,8 @@ include 'php/fun-opd.php';
     <script src="../app/views/js/manage_consult.js"></script>
 
     <script src="js/opd.js"></script>
-    <script src="js/opd.js"></script>
+    <link rel="stylesheet" href="../css/consultation.css">
+
     <script src="../transfert/js/referral.js"></script>
     <title>Medisoft Maternity</title>
     <style>

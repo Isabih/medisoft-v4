@@ -64,7 +64,8 @@ $use_id = getNurseByDiagnosticID($client_id);
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="../app/views/js/manage_consult.js"></script>
     <script src="js/pcmi.js"></script>
-    <script src="js/opd.js"></script>
+    <link rel="stylesheet" href="../css/consultation.css">
+
     <script src="../transfert/js/referral.js"></script>
     <title>Medisoft PCMI<?= $client['age_group'] ?></title>
     <style>
@@ -1704,34 +1705,36 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                         <script>
                                                         function updateVaccine(pcmid, value) {
                                                             $.get(base_url +
-                                                            "../APIs/pcm/updateVaccinationRecord.php", {
-                                                                pcmid: pcmid,
-                                                                value: value,
-                                                                client: <?= $code ?>,
-                                                                service: <?= $service ?>,
-                                                                date: "<?= $date ?>"
-                                                            }, function(res) {
-                                                                console.log("Vaccine updated:", res);
-                                                            });
+                                                                "../APIs/pcm/updateVaccinationRecord.php", {
+                                                                    pcmid: pcmid,
+                                                                    value: value,
+                                                                    client: <?= $code ?>,
+                                                                    service: <?= $service ?>,
+                                                                    date: "<?= $date ?>"
+                                                                },
+                                                                function(res) {
+                                                                    console.log("Vaccine updated:", res);
+                                                                });
                                                         }
 
                                                         function fetchVaccines() {
                                                             $.get(base_url +
-                                                            "../APIs/pcm/updateVaccinationRecord.php", {
-                                                                action: "get",
-                                                                client: <?= $code ?>,
-                                                                service: <?= $service ?>,
-                                                                date: "<?= $date ?>"
-                                                            }, function(res) {
-                                                                if (res.status === "success") {
-                                                                    for (let pcmid in res.data) {
-                                                                        const el = document.getElementById(
-                                                                            "vac_pcm" + pcmid);
-                                                                        if (el) el.checked = res.data[pcmid] ==
-                                                                            "1";
+                                                                "../APIs/pcm/updateVaccinationRecord.php", {
+                                                                    action: "get",
+                                                                    client: <?= $code ?>,
+                                                                    service: <?= $service ?>,
+                                                                    date: "<?= $date ?>"
+                                                                },
+                                                                function(res) {
+                                                                    if (res.status === "success") {
+                                                                        for (let pcmid in res.data) {
+                                                                            const el = document.getElementById(
+                                                                                "vac_pcm" + pcmid);
+                                                                            if (el) el.checked = res.data[pcmid] ==
+                                                                                "1";
+                                                                        }
                                                                     }
-                                                                }
-                                                            });
+                                                                });
                                                         }
 
                                                         $(document).ready(function() {
@@ -1754,35 +1757,37 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                         <script>
                                                         function updateVaccinAdmin(pcmid, value, isComment = false) {
                                                             $.get(base_url +
-                                                            "../APIs/pcm/updateVaccinToAdminister.php", {
-                                                                pcmid: pcmid,
-                                                                value: value,
-                                                                comment: isComment,
-                                                                client: <?= $code ?>,
-                                                                service: <?= $service ?>,
-                                                                date: "<?= $date ?>"
-                                                            }, function(res) {
-                                                                console.log("Vaccin update:", res);
-                                                            });
+                                                                "../APIs/pcm/updateVaccinToAdminister.php", {
+                                                                    pcmid: pcmid,
+                                                                    value: value,
+                                                                    comment: isComment,
+                                                                    client: <?= $code ?>,
+                                                                    service: <?= $service ?>,
+                                                                    date: "<?= $date ?>"
+                                                                },
+                                                                function(res) {
+                                                                    console.log("Vaccin update:", res);
+                                                                });
                                                         }
 
                                                         function fetchVaccinAdmin() {
                                                             $.get(base_url +
-                                                            "../APIs/pcm/updateVaccinToAdminister.php", {
-                                                                action: "get",
-                                                                client: <?= $code ?>,
-                                                                service: <?= $service ?>,
-                                                                date: "<?= $date ?>"
-                                                            }, function(res) {
-                                                                if (res.status === "success") {
-                                                                    if (res.data['157']) document
-                                                                        .getElementById("vac_pcm157").checked =
-                                                                        res.data['157'] == 1;
-                                                                    if (res.data['158']) document
-                                                                        .getElementById("vac_pcm158").value =
-                                                                        res.data['158'];
-                                                                }
-                                                            });
+                                                                "../APIs/pcm/updateVaccinToAdminister.php", {
+                                                                    action: "get",
+                                                                    client: <?= $code ?>,
+                                                                    service: <?= $service ?>,
+                                                                    date: "<?= $date ?>"
+                                                                },
+                                                                function(res) {
+                                                                    if (res.status === "success") {
+                                                                        if (res.data['157']) document
+                                                                            .getElementById("vac_pcm157").checked =
+                                                                            res.data['157'] == 1;
+                                                                        if (res.data['158']) document
+                                                                            .getElementById("vac_pcm158").value =
+                                                                            res.data['158'];
+                                                                    }
+                                                                });
                                                         }
 
                                                         $(document).ready(function() {
@@ -2944,35 +2949,37 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                         <script>
                                                         function updateHivDiagnosis(pcmid, value) {
                                                             $.get(base_url +
-                                                            "../APIs/pcm/updateHivClassification.php", {
-                                                                pcmid: pcmid,
-                                                                value: value,
-                                                                client: clientId,
-                                                                service: serviceId,
-                                                                date: date
-                                                            }, function(res) {
-                                                                console.log("HIV classification updated:", res);
-                                                            });
+                                                                "../APIs/pcm/updateHivClassification.php", {
+                                                                    pcmid: pcmid,
+                                                                    value: value,
+                                                                    client: clientId,
+                                                                    service: serviceId,
+                                                                    date: date
+                                                                },
+                                                                function(res) {
+                                                                    console.log("HIV classification updated:", res);
+                                                                });
                                                         }
 
                                                         function fetchHivDiagnosis() {
                                                             $.get(base_url +
-                                                            "../APIs/pcm/updateHivClassification.php", {
-                                                                action: "get",
-                                                                client: clientId,
-                                                                service: serviceId,
-                                                                date: date
-                                                            }, function(res) {
-                                                                if (res.status === "success") {
-                                                                    const data = res.data;
-                                                                    for (let pcmid in data) {
-                                                                        const el = document.getElementById(
-                                                                            "hiv_diag_pcm" + pcmid);
-                                                                        if (el) el.checked = data[pcmid] ===
-                                                                            "1";
+                                                                "../APIs/pcm/updateHivClassification.php", {
+                                                                    action: "get",
+                                                                    client: clientId,
+                                                                    service: serviceId,
+                                                                    date: date
+                                                                },
+                                                                function(res) {
+                                                                    if (res.status === "success") {
+                                                                        const data = res.data;
+                                                                        for (let pcmid in data) {
+                                                                            const el = document.getElementById(
+                                                                                "hiv_diag_pcm" + pcmid);
+                                                                            if (el) el.checked = data[pcmid] ===
+                                                                                "1";
+                                                                        }
                                                                     }
-                                                                }
-                                                            });
+                                                                });
                                                         }
 
                                                         $(document).ready(function() {
