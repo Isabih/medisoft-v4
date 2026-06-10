@@ -608,13 +608,14 @@ function showButtons($id, $date)
       <button class="print">
         <?php
         require('../../link1.php');
-        $retval = mysqli_query($con, "SELECT MAX(voucher_no) AS voucher FROM orders WHERE client_id=$id AND date='$date' AND deleted=0");
+        $retval = mysqli_query($con, "SELECT service,MAX(voucher_no) AS voucher FROM orders WHERE client_id=$id AND date='$date' AND deleted=0 GROUP BY service;");
         if (!$retval) {
           die('Could not get data: ' . mysqli_error($con));
         }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
           $vn = $row['voucher'];
-          echo '&nbsp;<a href="../app/views/forms/form_copy_nurse.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHEss</a>';
+          $service11 = $row['service'];
+          echo '&nbsp;<a href="../app/views/forms/form_copy_nurse.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '&service=' . $service11 . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHEss</a>';
 
           // echo '&nbsp;<a href="../fiche/fishe-musa_pdf.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHE</a>';
         }
