@@ -441,8 +441,8 @@ async function run(cid,id,age,name,nurse,date,telephone,diag,consu,conso,lab,med
               await page.waitForTimeout(1000);    
             } 
 
-      await page.waitForSelector('.sc-iCoIIZ.fxquJb.ml-3.btn.btn--primary');      
-      await page.click('.sc-iCoIIZ.fxquJb.ml-3.btn.btn--primary');  
+      await page.waitForSelector('.sc-bc625a82-0.bKVqWK.ml-3.btn.btn--primary');      
+      await page.click('.sc-bc625a82-0.bKVqWK.ml-3.btn.btn--primary');  
     
     if(med.length > 0){     
         for (let i = 0; i < med.length; i++) {
@@ -526,7 +526,7 @@ async function run(cid,id,age,name,nurse,date,telephone,diag,consu,conso,lab,med
             await page.type('.text-segoe-regular.outline-none.flex-1', hosp[1][i]);  
           
           await page.waitForTimeout(1000);
-          await page.click('.sc-iCoIIZ.fxquJb.button-text.mt-3.btn.btn--primary.btn--sm');          
+          await page.click('.sc-bc625a82-0.bKVqWK.button-text.mt-3.btn.btn--primary.btn--sm');          
         }  
       // await page.click('.w-full.flex.product-details-footer.items-center.justify-end.mt-2 button');
       // await page.waitForTimeout(1000);        
@@ -601,8 +601,8 @@ async function run(cid,id,age,name,nurse,date,telephone,diag,consu,conso,lab,med
     await page.click('label[label="Ni wohereza uraba wemeje ko umurwayi yahawe izi serivise"]');      
     await page.waitForTimeout(1000);    
      
-    await page.waitForSelector('.sc-iCoIIZ.fxquJb.ml-3.btn.btn--primary');
-    await page.click('.sc-iCoIIZ.fxquJb.ml-3.btn.btn--primary');
+    await page.waitForSelector('.sc-bc625a82-0.bKVqWK.ml-3.btn.btn--primary');
+    await page.click('.sc-bc625a82-0.bKVqWK.ml-3.btn.btn--primary');
     await page.waitForTimeout(1000);   
      
     let voucher=0;
