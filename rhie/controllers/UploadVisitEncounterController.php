@@ -22,6 +22,8 @@ class UploadVisitEncounterController
   {
     if ($type === 'VISIT_ENCOUNTER') {
       $visits = $this->model->getVisitEncounterData($clientId, $date, $facilityId);
+    } elseif ($type === 'VISIT_ENCOUNTER_REF') {
+      $visits = $this->model->getVisitEncounterRefData($clientId, $date, $facilityId);
     } elseif ($type === 'CONSULTATION_ENCOUNTER') {
       $visits = $this->model->getConsultationEncounterData($clientId, $date);
     } else {
@@ -35,8 +37,11 @@ class UploadVisitEncounterController
       if (rhieUpidIsExcluded($visit['upid'] ?? null)) {
         continue;
       }
-
-      $payload = $this->buildFHIRPayload($visit);
+      if ($type === 'VISIT_ENCOUNTER_REF') {
+        $payload = $this->buildRefFHIRPayload($visit);
+      }else{
+        $payload = $this->buildFHIRPayload($visit);
+      }
       $results[] = $this->sendToHIE($payload);
       $this->model->markVisitUploaded($visit['resource_encount_id']);
       if (!$visit['resource_encount_id']) continue;
@@ -127,6 +132,114 @@ class UploadVisitEncounterController
       ]
     ];
   }
+//  create buildRefFHIRPayload similar to buildFHIRPayload but with different type and other necessary changes for referral encounter, also create buildConsultationFHIRPayload for consultation encounter
+  private function buildRefFHIRPayload($visit)
+  {    
+    return [
+      "resourceType" => "Encounter",
+      "id" => $visit['resource_encount_id'],
+      "meta" => [
+        "tag" => [
+          [
+            "system" => "http://fhir.openmrs.org/ext/encounter-tag",
+            "code" => "encounter",
+            "display" => "Encounter"
+          ]
+        ]
+      ],
+      "status" => "planned",
+      "class" => [
+        "system" => "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+        "code" => "AMB",
+        "display" => "Ambulatory"
+      ],
+      "type" => [
+        [
+          "coding" => [
+            [
+              "display" => $visit['type_display']
+            ]
+          ]
+        ]
+      ],
+      "serviceType" => [
+        "coding" => [
+          [
+            "system" => "http://terminology.hl7.org/CodeSystem/service-type",
+            "display" => "Outpatients"
+          ]
+        ]
+      ],
+      "subject" => [
+        "reference" => "Patient/" . $visit['upid'],
+        "type" => "Patient",
+        "identifier" => [
+          "type" => [
+            "coding" => [
+              [
+                "code" => "UPID",
+                "display" => "UPID"
+              ]
+            ]
+          ],
+          "value" => $visit['upid']
+        ],
+        "display" => $visit['patient_name'] ?? ''
+      ],
+      "participant" => [
+        [
+          "individual" => [
+            "reference" => "Practitioner/" . $visit['practitioner_id'],
+            "type" => "Practitioner",
+            "identifier" => [
+              "value" => $visit['practitioner_id']
+            ],
+            "display" => $visit['practitioner_name'] ?? ''
+          ]
+        ]
+      ],
+      "period" => [
+        // add 2 days for end
+        "start" => date('c', strtotime($visit['order_time'])),
+        "end" => date('c')
+      ],
+      "location" => [
+        [
+          "location" => [
+            "reference" => "Location/" . $visit['location_id'],
+            "type" => "Location",
+            "identifier" => [
+              "value" => $visit['facility_name']
+            ],
+            "display" => $visit['facility_name']. " HC"
+          ]
+        ]
+      ],
+      "hospitalization" => [
+        "origin" => [
+          "reference" => "Location/" . $visit['origin_location_id'],
+          "type" => "Location",
+          "identifier" => [
+            "value" => $visit['origin_facility_name']
+          ],
+          "display" => $visit['origin_facility_name']. " HC"
+        ],
+        "destination" => [
+          "reference" => "Location/" . $visit['destination_location_id'],
+          "type" => "Location",
+          "identifier" => [
+            "value" => $visit['destination_facility_name']
+          ],
+          "display" => $visit['destination_facility_name']. " HC"
+        ]
+      ],
+      "partOf" => [
+        "reference" => "Encounter/" . $visit['reference_encount_id'],
+
+      ]
+    ];
+  }
+
   private function sendToHIE($payload)
   {
     $ch = curl_init($this->hie_url . "/shr/Encounter");

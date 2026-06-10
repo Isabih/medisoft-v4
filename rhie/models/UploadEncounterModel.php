@@ -42,7 +42,38 @@ class UploadEncounterModel
 
     return ($json['status'] === 'success') ? $json['data'] : [];
   }
+  public function getVisitEncounterRefData($client_id, $date, $facilityId)
+  {
+    // echo ">>> Fetching visit encounter data for client_id: $client_id, date: $date\n";
+    // echo "BASE URL: " . BASE_URL_ONLINE . "\n";
 
+    $url =  BASE_URL_ONLINE . "rhie/api/get_visit_encounter_api.php?date=$date&client_id=$client_id&facility_id=$facilityId";
+
+    $response = file_get_contents($url);
+
+    if ($response === false) {
+      echo ">>> FAILED to fetch API\n";
+      return [];
+    }
+
+    // $json = json_decode($response, true);
+
+    // if ($json === null) {
+    //   echo ">>> FAILED to decode JSON\n";
+    //   return [];
+    // }
+
+    // return ($json['status'] === 'success') ? $json['data'] : [];
+
+    $json = json_decode($response, true);
+
+    echo "API URL: $url\n";
+    echo "API RESPONSE:\n";
+    // print_r($json);
+
+    return ($json['status'] === 'success') ? $json['data'] : [];
+  }
+  
   /* ================= OBSERVATIONS ================= */
 
   public function getConsultationEncounterData($client_id, $date)
