@@ -36,6 +36,12 @@ class ClientRegistryModel
    */
   public function getClientDataByUpid(string $upid): ?array
   {
+    $upid = rhieSanitizeUpid($upid) ?? '';
+
+    if ($upid === '') {
+      return null;
+    }
+
     $sql = "SELECT u.upid AS UPID,u.document_number AS nida,
 
                 c.beneficiary AS full_names,

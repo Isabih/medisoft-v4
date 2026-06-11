@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../../config/upid_filter.php';
+
 class ConsultationEncounterController
 {
   private $model;
@@ -20,6 +22,7 @@ class ConsultationEncounterController
     $encounters = $this->model->getConsultationEncounters();
 
     foreach ($encounters as $row) {
+      $row['upid'] = rhieSanitizeUpid($row['upid'] ?? null);
 
       $payload = $this->buildFHIRPayload($row);
 

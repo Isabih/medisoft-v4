@@ -786,7 +786,9 @@ class UploadEncounterController
     );
     echo "▶ Observations: " . count($obs) . " Date:" . $date . " CID:" . $client_id . "\n";
     foreach ($obs as $o) {
-      if (rhieUpidIsExcluded($o['upid'] ?? null)) {
+      $o['upid'] = rhieSanitizeUpid($o['upid'] ?? null);
+
+      if (rhieUpidIsExcluded($o['upid'])) {
         continue;
       }
 

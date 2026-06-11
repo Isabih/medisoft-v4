@@ -37,7 +37,9 @@ class ClientRegistryController
 
     foreach ($upids as $upid) {
 
-      if (rhieUpidIsExcluded($upid)) {
+      $upid = rhieSanitizeUpid($upid) ?? '';
+
+      if ($upid === '' || rhieUpidIsExcluded($upid)) {
         continue;
       }
 
@@ -132,18 +134,19 @@ class ClientRegistryController
     ];
 
     $ms = $maritalMap[$data['marital_status']] ?? $maritalMap['0'];
+    $upid = rhieSanitizeUpid($data['UPID'] ?? null) ?? '';
 
     return [
       "resourceType" => "Patient",
 
       // REQUIRED by this registry (non-standard FHIR)
-      "id" => $data['UPID'],
+      "id" => $upid,
       // "id" => "602645-3179-7909",
 
       "identifier" => [
         [
           "system" => "UPI",
-          "value"  => $data['UPID']
+          "value"  => $upid
         ],
         [
           "system" => "NID",

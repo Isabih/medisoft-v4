@@ -57,8 +57,18 @@ if (!isset($_GET['facility_id']) || empty($_GET['facility_id'])) {
 | GET VALUES
 |--------------------------------------------------------------------------
 */
-$upid = trim($_GET['upid']);
+$upid = rhieSanitizeUpid($_GET['upid']);
 // echo "Received request for UPID: {$upid}" . PHP_EOL;
+
+if (!$upid) {
+
+    echo json_encode([
+        "success" => false,
+        "message" => "UPID is required."
+    ]);
+
+    exit;
+}
 
 if (rhieUpidIsExcluded($upid)) {
 

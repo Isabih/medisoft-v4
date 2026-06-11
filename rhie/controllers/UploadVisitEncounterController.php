@@ -34,7 +34,9 @@ class UploadVisitEncounterController
 
 
     foreach ($visits as $visit) {
-      if (rhieUpidIsExcluded($visit['upid'] ?? null)) {
+      $visit['upid'] = rhieSanitizeUpid($visit['upid'] ?? null);
+
+      if (rhieUpidIsExcluded($visit['upid'])) {
         continue;
       }
       if ($type === 'VISIT_ENCOUNTER_REF') {

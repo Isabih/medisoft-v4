@@ -55,7 +55,7 @@ class EncounterController
     foreach ($grouped as $group) {
       $first = $group[0];
       $client_id = $first['client_id'];
-      $upid = $first['upid'];
+      $upid = rhieSanitizeUpid($first['upid']);
       $date = $first['date'];
       $time = $first['time'];
 
@@ -99,7 +99,7 @@ class EncounterController
     foreach ($grouped as $group) {
       $first = $group[0];
       $client_id = $first['client_id'];
-      $upid = $first['upid'];
+      $upid = rhieSanitizeUpid($first['upid']);
       $date = $first['date'];
       $time = $first['time'];
 
@@ -145,7 +145,7 @@ class EncounterController
     foreach ($grouped as $group) {
       $first = $group[0];
       $client_id = $first['client_id'];
-      $upid = $first['upid'];
+      $upid = rhieSanitizeUpid($first['upid']);
       $date = $first['date'];
       $time = $first['time'];
 
@@ -192,7 +192,7 @@ class EncounterController
     foreach ($grouped as $group) {
       $first = $group[0];
       $client_id = $first['client_id'];
-      $upid = $first['upid'];
+      $upid = rhieSanitizeUpid($first['upid']);
       $date = $first['date'];
       $time = $first['time'];
 
@@ -254,7 +254,7 @@ class EncounterController
     foreach ($grouped as $group) {
       $first = $group[0];
       $client_id = $first['client_id'];
-      $upid = $first['upid'];
+      $upid = rhieSanitizeUpid($first['upid']);
       $date = $first['source_date'];
       $time = date('Y-m-d H:i:s');
 
@@ -347,7 +347,7 @@ class EncounterController
     foreach ($grouped as $group) {
       $first = $group[0];
       $client_id = $first['patient_id'];
-      $upid = $first['upid'];
+      $upid = rhieSanitizeUpid($first['upid']);
       $date = $first['source_date'];
       $time = date('Y-m-d H:i:s');
 
@@ -393,7 +393,7 @@ class EncounterController
     foreach ($grouped as $group) {
       $first = $group[0];
       $client_id = $first['patient_id'];
-      $upid = $first['upid'];
+      $upid = rhieSanitizeUpid($first['upid']);
       $date = $first['source_date'];
       $time = date('Y-m-d H:i:s');
 
@@ -452,7 +452,7 @@ class EncounterController
     foreach ($grouped as $group) {
       $first = $group[0];
       $client_id = $first['client_id'];
-      $upid = $first['upid'];
+      $upid = rhieSanitizeUpid($first['upid']);
       $date = $first['source_date'];
       $time = date('Y-m-d H:i:s');
 
@@ -511,7 +511,7 @@ class EncounterController
     foreach ($grouped as $group) {
       $first = $group[0];
       $client_id = $first['client_id'];
-      $upid = $first['upid'];
+      $upid = rhieSanitizeUpid($first['upid']);
       $date = $first['source_date'];
       $time = date('Y-m-d H:i:s');
 
@@ -570,7 +570,7 @@ class EncounterController
     foreach ($grouped as $group) {
       $first = $group[0];
       $client_id = $first['client_id'];
-      $upid = $first['upid'];
+      $upid = rhieSanitizeUpid($first['upid']);
       $date = $first['source_date'];
       $time = date('Y-m-d H:i:s');
 
@@ -632,7 +632,7 @@ class EncounterController
     foreach ($grouped as $group) {
       $first = $group[0];
       $client_id = $first['client_id'];
-      $upid = $first['upid'];
+      $upid = rhieSanitizeUpid($first['upid']);
       $date = $first['source_date'];
       $time = date('Y-m-d H:i:s');
 
