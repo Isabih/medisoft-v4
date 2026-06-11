@@ -781,8 +781,7 @@ class UploadEncounterController
       $this->model->getDiagEncounterData($client_id, $date, $facilityId),
       $this->model->getLabRequestEncounterData($client_id, $date, $facilityId),
       $this->model->getMedicationData($client_id, $date, $facilityId),
-      $this->model->getMedicationAdmitData($client_id, $date, $facilityId),
-      $this->model->getReferralEncounterData($client_id, $date, $facilityId)
+      $this->model->getMedicationAdmitData($client_id, $date, $facilityId)
     );
     echo "▶ Observations: " . count($obs) . " Date:" . $date . " CID:" . $client_id . "\n";
     foreach ($obs as $o) {
@@ -813,9 +812,6 @@ class UploadEncounterController
       } else if ($o['display'] === 'Medication_Admit') {
         // echo "  - Observations display: " . $o['display'] . "  Description med: " . $o['full_description'] . "\n";
         // $resp = $this->send('MedicationRequest', 'observ', $this->buildMedicationRequestObservation($o, $visitId));
-      } else if ($o['display'] === 'Referral') {
-        echo "  - Observations display: " . $o['display'] . "  Description referral: " . $o['full_description'] . "\n";
-        $resp = $this->send('Encounter', 'observ', $this->buildReferralEncounter($o, $visitId));
       } else {
         // echo "  - Observations display: " . $o['display'] . "  Description else: " . $o['full_description'] . "\n";
         // $resp = $this->send('Observation','vital-signs', $this->buildObservation($o, $visitId));

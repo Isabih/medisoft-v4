@@ -44,34 +44,28 @@ class UploadEncounterModel
   }
   public function getVisitEncounterRefData($client_id, $date, $facilityId)
   {
-    // echo ">>> Fetching visit encounter data for client_id: $client_id, date: $date\n";
-    // echo "BASE URL: " . BASE_URL_ONLINE . "\n";
+    return $this->getTransferEncounterData($client_id, $date, $facilityId);
+  }
 
-    $url =  BASE_URL_ONLINE . "rhie/api/get_visit_encounter_api.php?date=$date&client_id=$client_id&facility_id=$facilityId";
+  public function getTransferEncounterData($client_id, $date, $facilityId)
+  {
+    $url = BASE_URL_ONLINE
+      . "rhie/api/get_referral_encounter_api.php?date=$date&client_id=$client_id&facility_id=$facilityId";
 
     $response = file_get_contents($url);
 
     if ($response === false) {
-      echo ">>> FAILED to fetch API\n";
+      echo ">>> FAILED to fetch transfer API\n";
       return [];
     }
-
-    // $json = json_decode($response, true);
-
-    // if ($json === null) {
-    //   echo ">>> FAILED to decode JSON\n";
-    //   return [];
-    // }
-
-    // return ($json['status'] === 'success') ? $json['data'] : [];
 
     $json = json_decode($response, true);
 
     echo "API URL: $url\n";
     echo "API RESPONSE:\n";
-    // print_r($json);
+    print_r($json);
 
-    return ($json['status'] === 'success') ? $json['data'] : [];
+    return ($json['status'] === 'success') ? ($json['data'] ?? []) : [];
   }
   
   /* ================= OBSERVATIONS ================= */
@@ -151,6 +145,14 @@ class UploadEncounterModel
   public function markObservationUploaded($encount_id)
   {
     $stmt = $this->conn->prepare("UPDATE encounter_patients SET rhie_status = 1, rhie_uploaded_at = NOW() WHERE encount_id = ?");
+    $stmt->execute([$encount_id]);
+  }
+
+  public function markTransferUploaded($encount_id)
+  {
+    $stmt = $this->conn->prepare(
+      "UPDATE encounter_patients SET rhie_status = 1, rhie_uploaded_at = NOW() WHERE encount_id = ? AND type = 'referral'"
+    );
     $stmt->execute([$encount_id]);
   }
 

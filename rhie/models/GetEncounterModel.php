@@ -496,215 +496,68 @@ class EncounterModel
 
 	public function getReferralEncounterData($date, $client_id, $facilityId)
 	{
-		$sql = "SELECT 
-				em.encount_id AS reference_encount_id,
-				em.upid,
-				em.client_id,
-
-				em.date AS main_date,
-				p.beneficiary AS patient_name,
-
-
+		$sql = "SELECT
+				ep.encount_id AS resource_encount_id,
 				ep.encount_id AS observation_encount_id,
+				em.encount_id AS reference_encount_id,
+				ep.upid,
+				ep.client_id,
+				ep.date AS main_date,
+				p.beneficiary AS patient_name,
 				ep.source_id,
-
+				'TRANSFER_ENCOUNTER' AS type_display,
 				'TRANSFER_ENCOUNTER' AS main_display,
 				'Referral' AS display,
-				'Referral' AS div_display,
-
 				r.referral_reason_id AS full_description,
 				r.referral_type,
-
+				r.referral_date AS order_time,
 				r.referral_date AS referral_time,
 				r.ambulance_call_time AS ambulance_time,
 				r.departure_time,
-
 				r.receiving_clinician_name AS receiving_clinician,
 				r.receiving_clinician_contact,
 				r.receiving_clinician_title,
-
-				GROUP_CONCAT(DISTINCT vs.vital_id ORDER BY vs.vital_id SEPARATOR ',') AS vital_ids,
-				GROUP_CONCAT(DISTINCT vs.value ORDER BY vs.vital_id SEPARATOR ',') AS vital_values,
-
-				tr.treatments,
-
-				lb.lab_results,
-
-				p.insurance_id AS insurance,
-
 				u.fullname AS practitioner_name,
-
-				'Refer-000' AS code,
-
+				'MS-PRAC-0025-001' AS practitioner_id,
 				ad.hc AS facility_name,
-				ad.hospital AS hospital_name,
-				ad.fosaid AS location_id
-
-		FROM encounter_main em
-		INNER JOIN (
-				SELECT 
-						MIN(eps.encount_id) AS encount_id,
-						eps.client_id,
-						eps.source_id,
-						DATE(eps.date) AS referral_date,
-						eps.rhie_status
-				FROM encounter_patients eps
-				WHERE type = 'referral'
-				GROUP BY eps.client_id, eps.source_id, DATE(eps.date), eps.rhie_status
-		) ep 
-				ON ep.client_id = em.client_id
-				AND ep.referral_date = DATE(em.date)
-				AND ep.rhie_status = 2
-
-		INNER JOIN referral r 
+				ad.hc AS origin_facility_name,
+				ad.fosaid AS location_id,
+				ad.fosaid AS origin_location_id,
+				COALESCE(rh.name, ad.hospital, 'Receiving Facility') AS destination_facility_name,
+				COALESCE(CAST(r.reference_hospital_id AS CHAR), ad.fosaid) AS destination_location_id,
+				ad.hospital AS hospital_name
+			FROM encounter_patients ep
+			INNER JOIN encounter_main em
+				ON em.client_id = ep.client_id
+				AND em.date = ep.date
+				AND em.type = 'VISIT_ENCOUNTER'
+				AND em.rhie_status = 1
+			INNER JOIN referral r
 				ON r.id = ep.source_id
-				AND r.client_id = em.client_id
-				AND DATE(r.referral_date) = DATE(em.date)
+				AND r.client_id = ep.client_id
+				AND DATE(r.referral_date) = DATE(ep.date)
 				AND r.deleted = 0
-
-		INNER JOIN patients p 
-				ON p.patient_id = em.client_id
-
-		LEFT JOIN users u 
+			INNER JOIN patients p
+				ON p.patient_id = ep.client_id
+			LEFT JOIN users u
 				ON r.caregiver_id = u.id
-
-		LEFT JOIN address ad 
+			LEFT JOIN address ad
 				ON ad.address_id = 1
-
-		LEFT JOIN vital_sign vs 
-				ON vs.patient_id = em.client_id
-				AND DATE(vs.date) = DATE(em.date)
-				AND vs.vital_id IN (2,3,5,11,12,20,27,29,30)
-
-		LEFT JOIN (SELECT o.client_id,DATE(o.date) AS order_date,
-						GROUP_CONCAT(
-								DISTINCT CONCAT(
-										pr.full_desc,
-										' || ',
-										COALESCE(po.posologie, ''),
-										' || ',
-										IF(
-												po.duration IS NOT NULL,
-												CONCAT(po.duration, ' days'),
-												''
-										),
-										' || ',
-										COALESCE(o.quantity, '')
-								)
-								SEPARATOR ' ## '
-						) AS treatments
-
-				FROM orders o
-				LEFT JOIN posologies po ON po.order_id = o.order_id
-				LEFT JOIN products pr ON pr.prod_id = o.item
-				WHERE o.type IN ('med', 'laboratoire')
-				AND pr.full_desc IS NOT NULL
-				GROUP BY o.client_id, DATE(o.date)
-
-		) tr 
-				ON tr.client_id = em.client_id
-				AND tr.order_date = DATE(em.date)
-
-		LEFT JOIN (SELECT 
-						lr.client_id,DATE(lr.date) AS lab_date,
-						GROUP_CONCAT(
-								DISTINCT CONCAT(
-										COALESCE(a.act, 'Unknown Test'),
-										' => ',
-										CASE
-												WHEN lr.pos_neg_result = '1' THEN 'Positif'
-												WHEN lr.pos_neg_result = '3' THEN 'Negatif'
-												ELSE COALESCE(lr.comment, '')
-										END
-								)
-								SEPARATOR ' ## '
-						) AS lab_results
-
-				FROM lab_results lr
-				LEFT JOIN acts a ON lr.exam_id = a.act_id
-				GROUP BY lr.client_id, DATE(lr.date)
-
-		) lb 
-				ON lb.client_id = em.client_id
-				AND lb.lab_date = DATE(em.date)
-
-		WHERE em.type = 'VISIT_ENCOUNTER'
-		AND DATE(em.date) = :date
-		AND em.client_id = :client_id
-		AND em.upid NOT LIKE 'UP%'
-
-		GROUP BY em.encount_id,ep.encount_id,em.date,em.client_id,ep.source_id,
-        r.referral_reason_id,r.referral_type,r.referral_date,r.ambulance_call_time,r.departure_time,
-        r.receiving_clinician_name,r.receiving_clinician_contact,r.receiving_clinician_title,
-        p.beneficiary,p.insurance_id,u.fullname,ad.hc,ad.hospital,ad.fosaid,tr.treatments,lb.lab_results;
+			LEFT JOIN reference_hospital rh
+				ON rh.id = r.reference_hospital_id
+			WHERE ep.type = 'referral'
+				AND ep.rhie_status = 2
+				AND DATE(ep.date) = :date
+				AND ep.client_id = :client_id
+				AND ep.upid NOT LIKE 'UP%'
+			ORDER BY ep.date ASC, ep.encount_id ASC
 		";
 
 		$stmt = $this->conn->prepare($sql);
-
 		$stmt->bindParam(':date', $date);
 		$stmt->bindParam(':client_id', $client_id);
-
 		$stmt->execute();
 
-		$results = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-		foreach ($results as &$row) {
-
-			$vitalIds = !empty($row['vital_ids'])
-				? explode(',', $row['vital_ids'])
-				: [];
-
-			$vitalValues = !empty($row['vital_values'])
-				? explode(',', $row['vital_values'])
-				: [];
-
-			$vitalMap = [
-				2  => ['label' => 'height', 'unit' => 'cm'],
-				3  => ['label' => 'weight', 'unit' => 'kg'],
-				5  => ['label' => 'RR', 'unit' => ''],
-				11 => ['label' => 'BP', 'unit' => ''],
-				12 => ['label' => 'BP', 'unit' => ''],
-				20 => ['label' => 'SpO2', 'unit' => '%'],
-				27 => ['label' => 'MUAC', 'unit' => 'cm'],
-				29 => ['label' => 'T', 'unit' => ''],
-				30 => ['label' => 'Pulse', 'unit' => '']
-			];
-
-			$formattedVitals = [];
-
-			for ($i = 0; $i < count($vitalIds); $i++) {
-
-				$id = (int)$vitalIds[$i];
-				$value = $vitalValues[$i] ?? '';
-
-				// Blood Pressure
-				if ($id == 11 && isset($vitalValues[$i + 1])) {
-
-					$systolic = $value;
-					$diastolic = $vitalValues[$i + 1];
-
-					$formattedVitals[] = "BP: {$systolic}/{$diastolic}";
-
-					continue;
-				}
-
-				// Skip diastolic because already combined
-				if ($id == 12) {
-					continue;
-				}
-
-				if (isset($vitalMap[$id])) {
-
-					$label = $vitalMap[$id]['label'];
-					$unit  = $vitalMap[$id]['unit'];
-
-					$formattedVitals[] = "{$label}: {$value}{$unit}";
-				}
-			}
-
-			$row['formatted_vitals'] = implode(', ', $formattedVitals);
-		}
-
-		return $results;
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 }
