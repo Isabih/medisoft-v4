@@ -281,7 +281,11 @@
                 return null;
             }
 
-            return { dateFrom, dateTo, indicatorName };
+            return {
+                dateFrom,
+                dateTo,
+                indicatorName
+            };
         }
 
         async function loadIndicators() {
@@ -339,7 +343,11 @@
                 return;
             }
 
-            const { dateFrom, dateTo, indicatorName } = input;
+            const {
+                dateFrom,
+                dateTo,
+                indicatorName
+            } = input;
 
             showLoader();
             resultSection.style.display = "none";
@@ -361,7 +369,7 @@
                 const rows = Array.isArray(data.data) ? data.data : [];
 
                 selectedIndicatorTitle.textContent = data.hmis_indicator || indicatorName;
-             
+
                 diagCountBadge.textContent = `${rows.length} diagnosis${rows.length === 1 ? "" : "es"}`;
 
                 diagnosisTableBody.innerHTML = "";
@@ -384,12 +392,12 @@
                     const F2039 = toInt(row.f_20_39);
                     const F40 = toInt(row.f_40);
                     const M04 = toInt(row.m_0_4);
-                    const M519 = toInt(row.m_5_19);                   
+                    const M519 = toInt(row.m_5_19);
                     const M2039 = toInt(row.m_20_39);
                     const M40 = toInt(row.m_40);
-                    const total = row.total !== undefined
-                        ? toInt(row.total)
-                        : M04 + F519 + M2039 + F40;
+                    const total =
+                        F04 + F519 + F2039 + F40 +
+                        M04 + M519 + M2039 + M40;
 
                     diagnosisTableBody.innerHTML += `
                         <tr>
