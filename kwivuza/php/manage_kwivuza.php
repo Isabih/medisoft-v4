@@ -33,7 +33,45 @@ if (isset($_GET['action']) && $_GET['action'] == "searchdatecode") {
   while ($row = mysqli_fetch_array($result)) {
     $dated = $row['date'];
     $service = $row['service'];
-    echo '<option>' . $dated . '</option>';
+       switch($service)
+	{						 
+		case"1":
+			$serviceb='OPD ADULTS';
+			break;
+		case"2":
+			$serviceb='CPN';
+			break;
+		case"3":
+			$serviceb='IPD';
+			break;
+		case"4":
+			$serviceb='PF';
+			break;
+		case"5":
+			$serviceb='Maternity';
+			break;
+		case"6":
+			$serviceb='ARV';
+			break;
+		case"7":
+			$serviceb='OPD KIDS';
+			break;
+		case"8":
+			$serviceb='SURGERY';
+			break;
+		case"9":
+			$serviceb='DENTISTRY';
+			break;
+		case"10":
+			$serviceb='NCDs';
+			break;
+		case"11":
+			$serviceb='MENTAL HEALTH';
+			break;					   
+		default:
+		// echo "No Service";
+	}	
+    echo '<option value="'.$dated.'">' . $dated . ' - ' .$serviceb. '</option>';
     // exit;
   }
   echo '</select>';
