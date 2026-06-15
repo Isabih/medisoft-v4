@@ -35,7 +35,28 @@
 			include "../link2.php";
 			require "../php/reports-header.php";
 			require "sections/manage_weekly.php";
-			createHeaderDash('home', 'IDSR', 'Weekly Reporting Form');
+			createHeaderDash('home', 'HMIS', 'Monthly Reporting Form');
+
+			$selectedPeriod = isset($_POST['period']) ? $_POST['period'] : ($_GET['month'] ?? '');
+			$selectedPeriod = is_string($selectedPeriod) ? trim($selectedPeriod, "\"' ") : '';
+
+			if (!preg_match('/^\d{4}-\d{2}$/', $selectedPeriod)) {
+				$selectedPeriod = '';
+			}
+
+			if ($selectedPeriod === '') {
+				$latestPeriodQuery = "SELECT DATE_FORMAT(MAX(date), '%Y-%m') AS period FROM diag_client";
+				$latestPeriodResult = mysqli_query($link, $latestPeriodQuery);
+
+				if ($latestPeriodResult && ($latestPeriodRow = mysqli_fetch_array($latestPeriodResult, MYSQLI_ASSOC))) {
+					$selectedPeriod = $latestPeriodRow['period'] ?? '';
+				}
+			}
+
+			if ($selectedPeriod !== '') {
+				$_POST['period'] = $selectedPeriod;
+				$_GET['month'] = $selectedPeriod;
+			}
 			?>
 			<!-- header section end -->
 
@@ -49,10 +70,7 @@
 								<td>
 									<select name="period" class="form-control">
 										<?php
-										// Get previously selected period (if any)
-										$selectedPeriod = isset($_POST['period']) ? $_POST['period'] : '';
-
-										$per = "SELECT DISTINCT EXTRACT(MONTH FROM date) AS d, EXTRACT(YEAR FROM date) AS y FROM diag_client";
+										$per = "SELECT DISTINCT EXTRACT(MONTH FROM date) AS d, EXTRACT(YEAR FROM date) AS y FROM diag_client ORDER BY y DESC, d DESC";
 										$retvalper = mysqli_query($link, $per);
 
 										if (!$retvalper) {

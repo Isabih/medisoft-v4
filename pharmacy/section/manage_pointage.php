@@ -55,7 +55,7 @@ function identification($code, $date, $pending, $link)
         <div class="row">
           <div class="col-12 mx-2 border border-secondary rounded">
             <div class="p-2 bd-highlight"><b>CODE</b>:&nbsp;<font color="salmon" size=+2>
-                <?= $rowlast['client_id']; ?></font>
+                <?= $code; ?></font>
             </div>
             <div class="p-2 bd-highlight d-none d-md-block">
               <font size=+2><b>CAT</b>:&nbsp;<?= $rowlast['insurance_id']; ?></font>
