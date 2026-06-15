@@ -6,6 +6,21 @@ ini_set('max_execution_time', 0);
 
 define('APP_ROOT', realpath(__DIR__ . '/../../'));
 
+$batchName = 'upload_visit_ref_encounters_batch';
+$isChild = defined('RHIE_BATCH_CHILD') && RHIE_BATCH_CHILD;
+
+require_once __DIR__ . '/batch_helpers.php';
+
+if (!$isChild) {
+  if (!rhieBatchAcquireLock($batchName)) {
+    exit(0);
+  }
+  if (!defined('RHIE_BATCH_DIRECT')) {
+    define('RHIE_BATCH_DIRECT', true);
+  }
+  $batchStartedAt = rhieBatchInitRuntime($batchName);
+}
+
 require_once APP_ROOT . '/config/hie_link.php';
 require_once APP_ROOT . '/link_base_url.php';
 require_once APP_ROOT . '/config/hie.php';
@@ -20,10 +35,10 @@ $creds = [
 
 echo PHP_EOL;
 echo "==================================================" . PHP_EOL;
-echo "🚀 STARTING MULTI-FACILITY TRANSFER UPLOAD BATCH" . PHP_EOL;
+echo "🚀 STARTING MULTI-FACILITY TRANSFER RETRY BATCH" . PHP_EOL;
 echo "==================================================" . PHP_EOL;
 
-$facilities = getAllFacilities();
+$facilities = rhieBatchFacilitySlice(getAllFacilities());
 
 if (empty($facilities)) {
   echo "❌ No facilities found." . PHP_EOL;
@@ -31,6 +46,11 @@ if (empty($facilities)) {
 }
 
 foreach ($facilities as $facility) {
+
+  if (rhieBatchShouldStop()) {
+    break;
+  }
+
   $facilityID = $facility['id'];
   $facilityName = $facility['db_name'];
   $fosaid = $facility['fosaid'];
@@ -73,6 +93,7 @@ foreach ($facilities as $facility) {
         AND p.age IS NOT NULL
         AND p.age REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
       ORDER BY ep.date ASC
+      LIMIT " . (int) rhieBatchRecordLimit((int) rhieBatchConfig()['transfer_batch_max_records']) . "
     ";
 
     $stmt = $db->prepare($sql);
@@ -85,6 +106,10 @@ foreach ($facilities as $facility) {
     }
 
     foreach ($rows as $r) {
+      if (rhieBatchShouldStop()) {
+        break 2;
+      }
+
       try {
         $encounterResult = $controller->upload(
           $r['client_id'],
@@ -128,5 +153,9 @@ foreach ($facilities as $facility) {
 
 echo PHP_EOL;
 echo "==================================================" . PHP_EOL;
-echo "✅ MULTI-FACILITY TRANSFER UPLOAD BATCH FINISHED" . PHP_EOL;
+echo "✅ MULTI-FACILITY TRANSFER RETRY BATCH FINISHED" . PHP_EOL;
 echo "==================================================" . PHP_EOL;
+
+if (!$isChild) {
+  rhieBatchFinish($batchStartedAt ?? microtime(true), $batchName);
+}

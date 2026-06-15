@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/../config/upid_filter.php';
 
-class EncounterModel
+class GetEncounterModel
 {
 	private PDO $conn;
 

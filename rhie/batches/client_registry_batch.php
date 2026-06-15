@@ -6,6 +6,21 @@
 
 define('APP_ROOT', realpath(__DIR__ . '/../../'));
 
+$batchName = 'client_registry_batch';
+$isChild = defined('RHIE_BATCH_CHILD') && RHIE_BATCH_CHILD;
+
+require_once __DIR__ . '/batch_helpers.php';
+
+if (!$isChild) {
+    if (!rhieBatchAcquireLock($batchName)) {
+        exit(0);
+    }
+    if (!defined('RHIE_BATCH_DIRECT')) {
+        define('RHIE_BATCH_DIRECT', true);
+    }
+    $batchStartedAt = rhieBatchInitRuntime($batchName);
+}
+
 if (!APP_ROOT) {
     echo "❌ Failed to resolve APP_ROOT\n";
     exit(1);
@@ -33,7 +48,8 @@ $config = [
     'url' => $hie_url,
     'username' => $hie_username,
     'password' => $hie_password,
-    'local_api_url' => BASE_URL
+    'local_api_url' => BASE_URL,
+    'direct' => true,
 ];
 
 /*
@@ -41,7 +57,7 @@ $config = [
 | GET ALL FACILITIES
 |--------------------------------------------------------------------------
 */
-$facilities = getAllFacilities();
+$facilities = rhieBatchFacilitySlice(getAllFacilities());
 
 if (empty($facilities)) {
 
@@ -139,7 +155,14 @@ foreach ($facilities as $facility) {
         |--------------------------------------------------------------------------
         */
 
+        $clientLimit = (int) rhieBatchConfig()['max_clients_registry_per_run'];
+        $processedClients = 0;
+
         foreach ($clientIDs as $clientID) {
+            if (rhieBatchShouldStop() || $processedClients >= $clientLimit) {
+                break;
+            }
+
             echo "\n";
             echo "▶ Processing Client ID: {$clientID}\n";
             echo "facility_id: {$facilityID}\n";
@@ -159,6 +182,7 @@ foreach ($facilities as $facility) {
                 }
             }
             echo "----------------------------------------\n";
+            $processedClients++;
         }
 
     } catch (Throwable $e) {
@@ -172,7 +196,10 @@ foreach ($facilities as $facility) {
 | DONE
 |--------------------------------------------------------------------------
 */
-echo "\n";
 echo "========================================\n";
 echo "✅ MULTI-FACILITY BATCH COMPLETED\n";
 echo "========================================\n";
+
+if (!$isChild) {
+    rhieBatchFinish($batchStartedAt ?? microtime(true), $batchName);
+}
