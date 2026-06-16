@@ -8,7 +8,7 @@
 define('MS_HOST', '104.251.216.154');
 define('MS_USER', 'remote');
 define('MS_PASS', 'Raymond@1234');
-define('MS_DB',   'medisoft');
+define('MS_DB',   'medisoft_hie');
 
 /*
 |--------------------------------------------------------------------------
@@ -95,4 +95,29 @@ function getFacilityPDOConnection($facility_id)
 
 		return null;
 	}
+}
+
+function resolveFacilityIdFromDbName(?string $dbName = null): ?int
+{
+	$targetDb = $dbName;
+
+	if ($targetDb === null && defined('DB_NAME')) {
+		$targetDb = DB_NAME;
+	}
+
+	$facilities = getAllFacilities();
+
+	if (empty($facilities)) {
+		return null;
+	}
+
+	if ($targetDb !== null) {
+		foreach ($facilities as $facility) {
+			if (($facility['db_name'] ?? '') === $targetDb) {
+				return (int) $facility['id'];
+			}
+		}
+	}
+
+	return (int) $facilities[0]['id'];
 }

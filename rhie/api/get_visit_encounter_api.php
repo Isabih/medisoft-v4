@@ -1,29 +1,97 @@
 <?php
 // rhie/api/get_visit_encounter_api.php
-require_once  __DIR__ . '/../controllers/GetEncounterController.php';
+
 error_reporting(E_ALL);
+
 ini_set('display_errors', 1);
 
-// Set the content type to JSON
+/*
+|--------------------------------------------------------------------------
+| ROOT
+|--------------------------------------------------------------------------
+*/
+define('APP_ROOT', realpath(__DIR__ . '/../../'));
+
+/*
+|--------------------------------------------------------------------------
+| LOAD FILES
+|--------------------------------------------------------------------------
+*/
+require_once APP_ROOT . '/config/hie_link.php';
+// require_once APP_ROOT . '/link2.php';
+
+require_once APP_ROOT . '/rhie/controllers/GetEncounterController.php';
+
+/*
+|--------------------------------------------------------------------------
+| JSON RESPONSE
+|--------------------------------------------------------------------------
+*/
 header('Content-Type: application/json');
 
-// Get parameters from GET or POST
+/*
+|--------------------------------------------------------------------------
+| INPUTS
+|--------------------------------------------------------------------------
+*/
 $date = $_GET['date'] ?? $_POST['date'] ?? null;
+
 $client_id = $_GET['client_id'] ?? $_POST['client_id'] ?? null;
 
-// Validate inputs
-if (!$date || !$client_id) {
-	echo json_encode([
-		"status" => "error",
-		"message" => "Both 'date' and 'client_id' are required"
-	]);
-	exit;
+$facility_id = $_GET['facility_id'] ?? $_POST['facility_id'] ?? null;
+
+/*
+|--------------------------------------------------------------------------
+| VALIDATION
+|--------------------------------------------------------------------------
+*/
+if (!$date || !$client_id || !$facility_id) {
+
+    echo json_encode([
+        "status" => "error",
+        "message" => "date, client_id and facility_id are required"
+    ]);
+
+    exit;
 }
 
-$controller = new EncounterController();
-$response = $controller->fetchVisitEncounterDetails($date, $client_id);
+/*
+|--------------------------------------------------------------------------
+| FACILITY CONNECTION
+|--------------------------------------------------------------------------
+*/
+$db = getFacilityPDOConnection($facility_id);
+
+if (!$db) {
+
+    echo json_encode([
+        "status" => "error",
+        "message" => "Failed connecting facility database"
+    ]);
+
+    exit;
+}
+
+/*
+|--------------------------------------------------------------------------
+| CONTROLLER
+|--------------------------------------------------------------------------
+*/
+$controller = new EncounterController($db);
+
+/*
+|--------------------------------------------------------------------------
+| RESPONSE
+|--------------------------------------------------------------------------
+*/
+$response = $controller->fetchVisitEncounterDetails(
+    $date,
+    $client_id,
+    $facility_id
+);
 
 echo json_encode([
-	"status" => "success",
-	"data" => $response
-]);
+    "status" => "success",
+    "facility_id" => $facility_id,
+    "data" => $response
+], JSON_PRETTY_PRINT);

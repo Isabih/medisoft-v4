@@ -40,7 +40,7 @@ try {
     $s = $pdo->prepare("
         SELECT COUNT(DISTINCT f.patient_id) FROM anc_followup f
         JOIN anc_ultrasound u ON u.consultation_id = f.consultation_id
-        WHERE f.visit_label = 'First Visit'
+        WHERE f.visit_label = 'First Visit' AND f.visit_type = 'Routine ANC Checkup (Standard)'
           AND CAST(SUBSTRING_INDEX(u.pregnancy_weeks,'.',1) AS UNSIGNED) <= 12
           AND f.followup_date BETWEEN :f AND :t
     ");
@@ -52,6 +52,7 @@ try {
         SELECT COUNT(*) FROM (
             SELECT patient_id FROM anc_followup
             WHERE followup_date BETWEEN :f AND :t
+              AND visit_type = 'Routine ANC Checkup (Standard)'
             GROUP BY patient_id HAVING COUNT(*) >= 4
         ) x
     ");
@@ -133,11 +134,13 @@ try {
 
     // 15. Screened for malnutrition (MUAC recorded, first visit)
     $s = $pdo->prepare("
-        SELECT COUNT(DISTINCT v.patient_id) FROM anc_vitals v
-        JOIN anc_followup f ON v.consultation_id = f.consultation_id
-        WHERE v.muac_cm IS NOT NULL
-          AND f.visit_label = 'First Visit'
+        SELECT COUNT(DISTINCT f.patient_id) FROM anc_followup f
+        WHERE f.visit_label = 'First Visit'
           AND f.followup_date BETWEEN :f AND :t
+          AND f.consultation_id IN (
+              SELECT DISTINCT consultation_id FROM anc_vitals
+              WHERE muac_cm IS NOT NULL
+          )
     ");
     $s->execute([':f'=>$from,':t'=>$to]);
     $r[15] = (int)$s->fetchColumn();
@@ -155,45 +158,54 @@ try {
 
     // 17. Tested for anemia (hemoglobin recorded, first visit)
     $s = $pdo->prepare("
-        SELECT COUNT(DISTINCT lp.patient_id) FROM anc_lab_panel lp
-        JOIN anc_followup f ON lp.consultation_id = f.consultation_id
-        WHERE lp.hemoglobin IS NOT NULL AND lp.hemoglobin != ''
+        SELECT COUNT(DISTINCT f.patient_id) FROM anc_followup f
+        JOIN orders o ON o.client_id = f.patient_id AND DATE(o.date) = f.followup_date
+        JOIN lab_results l ON l.client_id = o.client_id AND l.exam_id = o.item
+        WHERE o.item = 151 AND o.service = 2
+          AND l.comment IS NOT NULL AND l.comment != ''
           AND f.visit_label = 'First Visit'
           AND f.followup_date BETWEEN :f AND :t
     ");
     $s->execute([':f'=>$from,':t'=>$to]);
-    $r[17] = (int)$s->fetchColumn();
+    $r[17] = $s->fetchColumn();
 
     // 18. Anemia (Hgb < 10 covers both 7–9.9 and <7)
     $s = $pdo->prepare("
-        SELECT COUNT(DISTINCT lp.patient_id) FROM anc_lab_panel lp
-        JOIN anc_followup f ON lp.consultation_id = f.consultation_id
-        WHERE lp.hemoglobin IS NOT NULL AND lp.hemoglobin != ''
-          AND CAST(lp.hemoglobin AS DECIMAL(5,2)) < 10
+        SELECT COUNT(DISTINCT f.patient_id) FROM anc_followup f
+        JOIN orders o ON o.client_id = f.patient_id AND DATE(o.date) = f.followup_date
+        JOIN lab_results l ON l.client_id = o.client_id AND l.exam_id = o.item
+        WHERE o.item = 151 AND o.service = 2
+          AND l.comment IS NOT NULL AND l.comment != ''
+          AND CAST(REPLACE(l.comment, ',', '.') AS DECIMAL(5,2)) < 10
           AND f.followup_date BETWEEN :f AND :t
     ");
     $s->execute([':f'=>$from,':t'=>$to]);
-    $r[18] = (int)$s->fetchColumn();
+    $r[18] = $s->fetchColumn();
 
     // 19. Syphilis tested (RPR)
     $s = $pdo->prepare("
-        SELECT COUNT(DISTINCT lp.patient_id) FROM anc_lab_panel lp
-        JOIN anc_followup f ON lp.consultation_id = f.consultation_id
-        WHERE lp.rpr_mother IS NOT NULL AND lp.rpr_mother != ''
+        SELECT COUNT(DISTINCT f.patient_id) FROM anc_followup f
+        JOIN orders o ON o.client_id = f.patient_id AND DATE(o.date) = f.followup_date
+        JOIN lab_results l ON l.client_id = o.client_id AND l.exam_id = o.item
+        WHERE o.item = 158 AND o.service = 2
+          AND l.pos_neg_result IN (1, 2, 3)
+          AND f.visit_label = 'First Visit'
           AND f.followup_date BETWEEN :f AND :t
     ");
     $s->execute([':f'=>$from,':t'=>$to]);
-    $r[19] = (int)$s->fetchColumn();
+    $r[19] = $s->fetchColumn();
 
     // 20. Syphilis positive
     $s = $pdo->prepare("
-        SELECT COUNT(DISTINCT lp.patient_id) FROM anc_lab_panel lp
-        JOIN anc_followup f ON lp.consultation_id = f.consultation_id
-        WHERE lp.rpr_mother = 'Positive'
+        SELECT COUNT(DISTINCT f.patient_id) FROM anc_followup f
+        JOIN orders o ON o.client_id = f.patient_id AND DATE(o.date) = f.followup_date
+        JOIN lab_results l ON l.client_id = o.client_id AND l.exam_id = o.item
+        WHERE o.item = 158 AND o.service = 2
+          AND l.pos_neg_result IN (1, 2)
           AND f.followup_date BETWEEN :f AND :t
     ");
     $s->execute([':f'=>$from,':t'=>$to]);
-    $r[20] = (int)$s->fetchColumn();
+    $r[20] = $s->fetchColumn();
 
     // 21. Received ultrasound (first visit only)
     $s = $pdo->prepare("
@@ -208,23 +220,27 @@ try {
 
     // 22. Screened for HBV
     $s = $pdo->prepare("
-        SELECT COUNT(DISTINCT lp.patient_id) FROM anc_lab_panel lp
-        JOIN anc_followup f ON lp.consultation_id = f.consultation_id
-        WHERE lp.hepatitis_b IS NOT NULL AND lp.hepatitis_b != ''
+        SELECT COUNT(DISTINCT f.patient_id) FROM anc_followup f
+        JOIN orders o ON o.client_id = f.patient_id AND DATE(o.date) = f.followup_date
+        JOIN lab_results l ON l.client_id = o.client_id AND l.exam_id = o.item
+        WHERE o.item = 178 AND o.service = 2
+          AND l.pos_neg_result IN (1, 2, 3)
           AND f.followup_date BETWEEN :f AND :t
     ");
     $s->execute([':f'=>$from,':t'=>$to]);
-    $r[22] = (int)$s->fetchColumn();
+    $r[22] = $s->fetchColumn();
 
     // 23. HBsAg positive
     $s = $pdo->prepare("
-        SELECT COUNT(DISTINCT lp.patient_id) FROM anc_lab_panel lp
-        JOIN anc_followup f ON lp.consultation_id = f.consultation_id
-        WHERE lp.hepatitis_b = 'Positive'
+        SELECT COUNT(DISTINCT f.patient_id) FROM anc_followup f
+        JOIN orders o ON o.client_id = f.patient_id AND DATE(o.date) = f.followup_date
+        JOIN lab_results l ON l.client_id = o.client_id AND l.exam_id = o.item
+        WHERE o.item = 178 AND o.service = 2
+          AND l.pos_neg_result IN (1, 2)
           AND f.followup_date BETWEEN :f AND :t
     ");
     $s->execute([':f'=>$from,':t'=>$to]);
-    $r[23] = (int)$s->fetchColumn();
+    $r[23] = $s->fetchColumn();
 
     // 24–27: skipped
     $r[24] = 'N/A'; $r[25] = 'N/A'; $r[26] = 'N/A'; $r[27] = 'N/A';

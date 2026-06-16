@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../link_base_url.php';
+require_once __DIR__ . '/../config/upid_filter.php';
 
 class ClientRegistryController
 {
@@ -7,6 +8,7 @@ class ClientRegistryController
   private $hie_url;
   private $hie_username;
   private $hie_password;
+  private $directMode = false;
 
   public function __construct($model, $config)
   {
@@ -14,6 +16,7 @@ class ClientRegistryController
     $this->hie_url = $config['url']; // http://197.243.24.138:5001
     $this->hie_username = $config['username'];
     $this->hie_password = $config['password'];
+    $this->directMode = !empty($config['direct']);
   }
 
   /**
@@ -35,6 +38,12 @@ class ClientRegistryController
     $log = [];
 
     foreach ($upids as $upid) {
+
+      $upid = rhieSanitizeUpid($upid) ?? '';
+
+      if ($upid === '' || rhieUpidIsExcluded($upid)) {
+        continue;
+      }
 
       $entry = [
         "client_id" => $clientID,
@@ -127,18 +136,19 @@ class ClientRegistryController
     ];
 
     $ms = $maritalMap[$data['marital_status']] ?? $maritalMap['0'];
+    $upid = rhieSanitizeUpid($data['UPID'] ?? null) ?? '';
 
     return [
       "resourceType" => "Patient",
 
       // REQUIRED by this registry (non-standard FHIR)
-      "id" => $data['UPID'],
+      "id" => $upid,
       // "id" => "602645-3179-7909",
 
       "identifier" => [
         [
           "system" => "UPI",
-          "value"  => $data['UPID']
+          "value"  => $upid
         ],
         [
           "system" => "NID",
@@ -202,9 +212,21 @@ class ClientRegistryController
    */
   private function getClientDataFromAPI(string $upid, int $facility_id): ?array
   {
+    if (!empty($this->directMode)) {
+      require_once __DIR__ . '/../../config/hie_link.php';
+      $db = getFacilityPDOConnection($facility_id);
+
+      if (!$db) {
+        return null;
+      }
+
+      $model = new ClientRegistryModel($db);
+      return $model->getClientDataByUpid($upid);
+    }
+
     echo "Fetching local data for UPID: {$upid} and Facility ID: {$facility_id} from API..." . PHP_EOL;
 
-    $url = "http://localhost/hie/medisoft/rhie/api/view_upid_data.php?upid="
+    $url = "https://medisoft.rw/rhie/api/view_upid_data.php?upid="
       . urlencode($upid)
       . "&facility_id="
       . urlencode($facility_id);

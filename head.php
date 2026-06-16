@@ -52,6 +52,7 @@ if ($select_query_run) {
   <link href="dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
   <!-- <link href="dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
     <link href="dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet"> -->
+  <script src="js/jquery.js"></script>
   <link href="boot.css" rel="stylesheet" type="text/css" media="screen" />
   <script type="text/javascript" src="highslide/highslide-with-html.js"></script>
   <link rel="stylesheet" type="text/css" href="highslide/highslide.css" />

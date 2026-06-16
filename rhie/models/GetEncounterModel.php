@@ -1,16 +1,20 @@
 <?php
 // rhie/models/GetEncounterModel.php
 
-require_once __DIR__ . '/../../link2.php';
+require_once __DIR__ . '/../config/upid_filter.php';
 
-class EncounterModel
+class GetEncounterModel
 {
-	private $conn;
+	private PDO $conn;
 
-	public function __construct()
+	/*
+    |--------------------------------------------------------------------------
+    | CONSTRUCTOR
+    |--------------------------------------------------------------------------
+    */
+	public function __construct(PDO $db)
 	{
-		$db = new Database();
-		$this->conn = $db->connect();
+		$this->conn = $db;
 	}
 
 	public function getVisitEncounterData($date, $client_id)
@@ -36,6 +40,7 @@ class EncounterModel
 		LEFT JOIN address ad ON ad.address_id = 1
 		WHERE em.rhie_status = 2 AND c.deleted = 0
 		AND em.type = 'VISIT_ENCOUNTER' AND em.date = '$date' AND em.client_id = $client_id
+		AND em.upid NOT LIKE 'UP%'
 		";
 
 		$stmt = $this->conn->prepare($sql);
@@ -43,7 +48,7 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getConsultationEncounterData($date, $client_id)
+	public function getConsultationEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT 
 			em.encount_id AS reference_encount_id,
@@ -67,6 +72,7 @@ class EncounterModel
 		LEFT JOIN users u ON u.id = c.user_id
 		LEFT JOIN address ad ON ad.address_id = 1
 		WHERE ep.rhie_status = 2 AND ep.date = '$date' AND ep.client_id = $client_id AND ep.type = 'CONSULTATION_ENCOUNTER'
+		AND em.upid NOT LIKE 'UP%'
 		";
 
 		$stmt = $this->conn->prepare($sql);
@@ -74,7 +80,7 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getEncounterData($date, $client_id)
+	public function getEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT 
                 em.encount_id AS reference_encount_id,
@@ -103,6 +109,7 @@ class EncounterModel
             LEFT JOIN products pr ON pr.prod_id = o.item
             WHERE em.rhie_status = 2 AND o.deleted = 0
             AND em.type = 'encountermedicine' AND em.date = '$date' AND em.client_id = $client_id
+            AND em.upid NOT LIKE 'UP%'
         ";
 
 		$stmt = $this->conn->prepare($sql);
@@ -110,7 +117,7 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getDiagEncounterData($date, $client_id)
+	public function getDiagEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT 
             em.encount_id AS reference_encount_id,
@@ -131,7 +138,8 @@ class EncounterModel
 				INNER JOIN diag_client dc ON dc.id = ep.source_id 
 				LEFT JOIN diags d ON dc.diag_id = d.id 
 				LEFT JOIN users u ON dc.user = u.id
-        WHERE ep.type = 'diagnostic' AND em.date = '$date' AND em.client_id = $client_id;
+        WHERE ep.type = 'diagnostic' AND em.date = '$date' AND em.client_id = $client_id
+        AND em.upid NOT LIKE 'UP%';
         ";
 
 		$stmt = $this->conn->prepare($sql);
@@ -139,7 +147,7 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getComplaintEncounterData($date, $client_id)
+	public function getComplaintEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT 
 						em.encount_id AS reference_encount_id,
@@ -160,7 +168,8 @@ class EncounterModel
         INNER JOIN vital_sign vs ON vs.vital_sign_id = ep.source_id 
 				LEFT JOIN users u ON vs.user_id = u.id
         LEFT JOIN plaintes pl ON pl.id = vs.value
-        WHERE ep.type = 'complaint' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id;
+        WHERE ep.type = 'complaint' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id
+        AND em.upid NOT LIKE 'UP%';
 
         ";
 
@@ -169,7 +178,7 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getLabRequestEncounterData($date, $client_id)
+	public function getLabRequestEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT 
 						em.encount_id AS reference_encount_id,
@@ -190,7 +199,8 @@ class EncounterModel
 				INNER JOIN orders o ON o.order_id = ep.source_id AND o.client_id = em.client_id AND o.date = em.date AND o.deleted = 0
 				LEFT JOIN users u ON o.user = u.id
 				LEFT JOIN acts a ON o.item = a.act_id
-				WHERE ep.type = 'lab_request' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id;
+				WHERE ep.type = 'lab_request' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id
+				AND em.upid NOT LIKE 'UP%';
 
 				";
 
@@ -199,7 +209,7 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getLaboEncounterData($date, $client_id)
+	public function getLaboEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT
             em.encount_id AS reference_encount_id,
@@ -224,6 +234,7 @@ class EncounterModel
 				LEFT JOIN acts a ON lr.exam_id = a.act_id
 				LEFT JOIN users u ON lr.lab_tech = u.id
 				WHERE ep.type = 'lab' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id
+				AND em.upid NOT LIKE 'UP%'
 
         ";
 		$stmt = $this->conn->prepare($sql);
@@ -231,7 +242,7 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getVitalEncounterData($date, $client_id)
+	public function getVitalEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT
             em.encount_id AS reference_encount_id,
@@ -260,7 +271,8 @@ class EncounterModel
 						AND vs.vital_id != 9
         LEFT JOIN vital v ON vs.vital_id = v.vital_id
 				LEFT JOIN users u ON vs.user_id = u.id
-        WHERE em.type IN ('VISIT_ENCOUNTER') AND em.date = '$date' AND em.client_id = $client_id;
+        WHERE em.type IN ('VISIT_ENCOUNTER') AND em.date = '$date' AND em.client_id = $client_id
+        AND em.upid NOT LIKE 'UP%';
 
         ";
 		$stmt = $this->conn->prepare($sql);
@@ -268,7 +280,7 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getNCDsVitalEncounterData($date, $client_id)
+	public function getNCDsVitalEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT 
 					em.encount_id AS reference_encount_id, 
@@ -307,14 +319,15 @@ class EncounterModel
 			LEFT JOIN vitael_sign vs 
 					ON nc.vitael_id = vs.id 
 			WHERE ep.rhie_status = 2 
-				AND em.type = 'encounterNCDsvital' AND em.date = '$date' AND em.client_id = $client_id";
+				AND em.type = 'encounterNCDsvital' AND em.date = '$date' AND em.client_id = $client_id
+				AND em.upid NOT LIKE 'UP%'";
 
 		$stmt = $this->conn->prepare($sql);
 		$stmt->execute();
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getMedicationEncounterData($date, $client_id)
+	public function getMedicationEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT 
 					em.encount_id AS reference_encount_id, 
@@ -345,7 +358,8 @@ class EncounterModel
 			LEFT JOIN posologies p ON p.order_id = ep.source_id 
 			LEFT JOIN products pr ON pr.prod_id = o.item
 			LEFT JOIN users u ON u.id = o.user
-			WHERE ep.type = 'MEDICINE_ENCOUNTER' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id AND pr.full_desc NOT LIKE '%inject%';
+			WHERE ep.type = 'MEDICINE_ENCOUNTER' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id AND pr.full_desc NOT LIKE '%inject%'
+			AND em.upid NOT LIKE 'UP%';
 		";
 
 		$stmt = $this->conn->prepare($sql);
@@ -353,7 +367,7 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getMedicationAdminEncounterData($date, $client_id)
+	public function getMedicationAdminEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT 
 					em.encount_id AS reference_encount_id, 
@@ -384,7 +398,8 @@ class EncounterModel
 			LEFT JOIN posologies p ON p.order_id = ep.source_id 
 			LEFT JOIN products pr ON pr.prod_id = o.item
 			LEFT JOIN users u ON u.id = o.user
-			WHERE ep.type = 'MEDICINE_ENCOUNTER' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id AND pr.full_desc LIKE '%inject%';
+			WHERE ep.type = 'MEDICINE_ENCOUNTER' AND ep.rhie_status = 2 AND em.date = '$date' AND em.client_id = $client_id AND pr.full_desc LIKE '%inject%'
+			AND em.upid NOT LIKE 'UP%';
 		";
 
 		$stmt = $this->conn->prepare($sql);
@@ -392,7 +407,7 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getNCDsPlaintEncounterData($date, $client_id)
+	public function getNCDsPlaintEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT 
 					em.encount_id AS reference_encount_id, 
@@ -421,14 +436,15 @@ class EncounterModel
 			LEFT JOIN plaintes pl 
 					ON nc.value = pl.id 
 			WHERE ep.rhie_status = 2 
-				AND em.type = 'encounterNCDsvital' AND em.date = '$date' AND em.client_id = $client_id";
+				AND em.type = 'encounterNCDsvital' AND em.date = '$date' AND em.client_id = $client_id
+				AND em.upid NOT LIKE 'UP%'";
 
 		$stmt = $this->conn->prepare($sql);
 		$stmt->execute();
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getNCDsDiagEncounterData($date, $client_id)
+	public function getNCDsDiagEncounterData($date, $client_id, $facilityId)
 	{
 		$sql = "SELECT 
 				em.encount_id AS reference_encount_id, 
@@ -470,6 +486,7 @@ class EncounterModel
 			AND em.type = 'encounterNCDsvital' 
 			AND DATE(em.date) = '$date' 
 			AND em.client_id = $client_id
+			AND em.upid NOT LIKE 'UP%'
 		";
 
 		$stmt = $this->conn->prepare($sql);
@@ -477,254 +494,70 @@ class EncounterModel
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function getReferralEncounterData($date, $client_id)
+	public function getReferralEncounterData($date, $client_id, $facilityId)
 	{
-		$sql = "SELECT 
-    em.encount_id AS reference_encount_id,
-    em.upid,
-    em.client_id,
-
-    p.beneficiary AS patient_name,
-
-    em.date AS main_date,
-
-    ep.encount_id AS observation_encount_id,
-    ep.source_id,
-
-    'TRANSFER_ENCOUNTER' AS main_display,
-    'Referral' AS display,
-    'Referral' AS div_display,
-
-    r.referral_reason_id AS full_description,
-    r.referral_type,
-
-    r.referral_date AS referral_time,
-    r.ambulance_call_time AS ambulance_time,
-    r.departure_time,
-
-    r.receiving_clinician_name AS receiving_clinician,
-    r.receiving_clinician_contact,
-    r.receiving_clinician_title,
-
-		GROUP_CONCAT(DISTINCT vs.vital_id ORDER BY vs.vital_id SEPARATOR ',') AS vital_ids,
-		GROUP_CONCAT(DISTINCT vs.value ORDER BY vs.vital_id SEPARATOR ',') AS vital_values,
-
-    tr.treatments,
-
-    lb.lab_results,
-
-    p.insurance_id AS insurance,
-
-    u.fullname AS practitioner_name,
-
-    'Refer-000' AS code,
-
-    ad.hc AS facility_name,
-    ad.hospital AS hospital_name,
-    ad.fosaid AS location_id
-
-FROM encounter_main em
-
-/****************************************
-    DEDUPLICATED REFERRAL OBSERVATIONS
-*****************************************/
-INNER JOIN (
-    SELECT 
-        MIN(encount_id) AS encount_id,
-        client_id,
-        source_id,
-        DATE(date) AS referral_date,
-        rhie_status
-    FROM encounter_patients
-    WHERE type = 'referral'
-    GROUP BY client_id, source_id, DATE(date), rhie_status
-) ep 
-    ON ep.client_id = em.client_id
-    AND ep.referral_date = DATE(em.date)
-    AND ep.rhie_status = 2
-
-/****************************************
-    REFERRAL
-*****************************************/
-INNER JOIN referral r 
-    ON r.id = ep.source_id
-    AND r.client_id = em.client_id
-    AND DATE(r.referral_date) = DATE(em.date)
-    AND r.deleted = 0
-
-/****************************************
-    PATIENT
-*****************************************/
-INNER JOIN patients p 
-    ON p.patient_id = em.client_id
-
-/****************************************
-    USER
-*****************************************/
-LEFT JOIN users u 
-    ON r.caregiver_id = u.id
-
-/****************************************
-    ADDRESS
-*****************************************/
-LEFT JOIN address ad 
-    ON ad.address_id = 1
-
-LEFT JOIN vital_sign vs 
-    ON vs.patient_id = em.client_id
-    AND DATE(vs.date) = DATE(em.date)
-    AND vs.vital_id IN (2,3,5,11,12,20,27,29,30)
-
-/****************************************
-    AGGREGATED TREATMENTS
-*****************************************/
-LEFT JOIN (
-    SELECT 
-        o.client_id,
-        DATE(o.date) AS order_date,
-
-        GROUP_CONCAT(
-            DISTINCT CONCAT(
-                pr.full_desc,
-                ' || ',
-                COALESCE(po.posologie, ''),
-                ' || ',
-                IF(
-                    po.duration IS NOT NULL,
-                    CONCAT(po.duration, ' days'),
-                    ''
-                ),
-                ' || ',
-                COALESCE(o.quantity, '')
-            )
-            SEPARATOR ' ## '
-        ) AS treatments
-
-    FROM orders o
-
-    LEFT JOIN posologies po 
-        ON po.order_id = o.order_id
-
-    LEFT JOIN products pr 
-        ON pr.prod_id = o.item
-
-    WHERE o.type IN ('med', 'laboratoire')
-    AND pr.full_desc IS NOT NULL
-
-    GROUP BY o.client_id, DATE(o.date)
-
-) tr 
-    ON tr.client_id = em.client_id
-    AND tr.order_date = DATE(em.date)
-
-/****************************************
-    AGGREGATED LAB RESULTS
-*****************************************/
-LEFT JOIN (
-    SELECT 
-        lr.client_id,
-        DATE(lr.date) AS lab_date,
-
-        GROUP_CONCAT(
-            DISTINCT CONCAT(
-                COALESCE(a.act, 'Unknown Test'),
-                ' => ',
-                CASE
-                    WHEN lr.pos_neg_result = '1' THEN 'Positif'
-                    WHEN lr.pos_neg_result = '3' THEN 'Negatif'
-                    ELSE COALESCE(lr.comment, '')
-                END
-            )
-            SEPARATOR ' ## '
-        ) AS lab_results
-
-    FROM lab_results lr
-
-    LEFT JOIN acts a 
-        ON lr.exam_id = a.act_id
-
-    GROUP BY lr.client_id, DATE(lr.date)
-
-) lb 
-    ON lb.client_id = em.client_id
-    AND lb.lab_date = DATE(em.date)
-
-/****************************************
-    MAIN FILTER
-*****************************************/
-WHERE em.type = 'VISIT_ENCOUNTER'
-AND DATE(em.date) = :date
-AND em.client_id = :client_id
-
-GROUP BY ep.encount_id;
-				";
+		$sql = "SELECT
+				ep.encount_id AS resource_encount_id,
+				ep.encount_id AS observation_encount_id,
+				em.encount_id AS reference_encount_id,
+				ep.upid,
+				ep.client_id,
+				ep.date AS main_date,
+				p.beneficiary AS patient_name,
+				ep.source_id,
+				'TRANSFER_ENCOUNTER' AS type_display,
+				'TRANSFER_ENCOUNTER' AS main_display,
+				'Referral' AS display,
+				r.referral_reason_id AS full_description,
+				r.referral_type,
+				r.referral_date AS order_time,
+				r.referral_date AS referral_time,
+				r.ambulance_call_time AS ambulance_time,
+				r.departure_time,
+				r.receiving_clinician_name AS receiving_clinician,
+				r.receiving_clinician_contact,
+				r.receiving_clinician_title,
+				u.fullname AS practitioner_name,
+				'MS-PRAC-0025-001' AS practitioner_id,
+				ad.hc AS facility_name,
+				ad.hc AS origin_facility_name,
+				ad.fosaid AS location_id,
+				ad.fosaid AS origin_location_id,
+				COALESCE(rh.name, ad.hospital, 'Receiving Facility') AS destination_facility_name,
+				COALESCE(CAST(r.reference_hospital_id AS CHAR), ad.fosaid) AS destination_location_id,
+				ad.hospital AS hospital_name
+			FROM encounter_patients ep
+			INNER JOIN encounter_main em
+				ON em.client_id = ep.client_id
+				AND em.date = ep.date
+				AND em.type = 'VISIT_ENCOUNTER'
+				AND em.rhie_status = 1
+			INNER JOIN referral r
+				ON r.id = ep.source_id
+				AND r.client_id = ep.client_id
+				AND DATE(r.referral_date) = DATE(ep.date)
+				AND r.deleted = 0
+			INNER JOIN patients p
+				ON p.patient_id = ep.client_id
+			LEFT JOIN users u
+				ON r.caregiver_id = u.id
+			LEFT JOIN address ad
+				ON ad.address_id = 1
+			LEFT JOIN reference_hospital rh
+				ON rh.id = r.reference_hospital_id
+			WHERE ep.type = 'referral'
+				AND ep.rhie_status = 2
+				AND DATE(ep.date) = :date
+				AND ep.client_id = :client_id
+				AND ep.upid NOT LIKE 'UP%'
+			ORDER BY ep.date ASC, ep.encount_id ASC
+		";
 
 		$stmt = $this->conn->prepare($sql);
-
 		$stmt->bindParam(':date', $date);
 		$stmt->bindParam(':client_id', $client_id);
-
 		$stmt->execute();
 
-		$results = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-		foreach ($results as &$row) {
-
-			$vitalIds = !empty($row['vital_ids'])
-				? explode(',', $row['vital_ids'])
-				: [];
-
-			$vitalValues = !empty($row['vital_values'])
-				? explode(',', $row['vital_values'])
-				: [];
-
-			$vitalMap = [
-				2  => ['label' => 'height', 'unit' => 'cm'],
-				3  => ['label' => 'weight', 'unit' => 'kg'],
-				5  => ['label' => 'RR', 'unit' => ''],
-				11 => ['label' => 'BP', 'unit' => ''],
-				12 => ['label' => 'BP', 'unit' => ''],
-				20 => ['label' => 'SpO2', 'unit' => '%'],
-				27 => ['label' => 'MUAC', 'unit' => 'cm'],
-				29 => ['label' => 'T', 'unit' => ''],
-				30 => ['label' => 'Pulse', 'unit' => '']
-			];
-
-			$formattedVitals = [];
-
-			for ($i = 0; $i < count($vitalIds); $i++) {
-
-				$id = (int)$vitalIds[$i];
-				$value = $vitalValues[$i] ?? '';
-
-				// Blood Pressure
-				if ($id == 11 && isset($vitalValues[$i + 1])) {
-
-					$systolic = $value;
-					$diastolic = $vitalValues[$i + 1];
-
-					$formattedVitals[] = "BP: {$systolic}/{$diastolic}";
-
-					continue;
-				}
-
-				// Skip diastolic because already combined
-				if ($id == 12) {
-					continue;
-				}
-
-				if (isset($vitalMap[$id])) {
-
-					$label = $vitalMap[$id]['label'];
-					$unit  = $vitalMap[$id]['unit'];
-
-					$formattedVitals[] = "{$label}: {$value}{$unit}";
-				}
-			}
-
-			$row['formatted_vitals'] = implode(', ', $formattedVitals);
-		}
-
-		return $results;
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 }

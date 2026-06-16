@@ -2,6 +2,7 @@
 // rhie/controllers/ConsentController.php
 
 require_once __DIR__ . '/../models/ConsentModel.php';
+require_once __DIR__ . '/../config/upid_filter.php';
 
 class ConsentController
 {
@@ -14,6 +15,8 @@ class ConsentController
 
   public function create(string $upid): array
   {
+    $upid = rhieSanitizeUpid($upid) ?? '';
+
     if (empty($upid)) {
       return [
         "status" => "error",

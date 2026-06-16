@@ -33,7 +33,45 @@ if (isset($_GET['action']) && $_GET['action'] == "searchdatecode") {
   while ($row = mysqli_fetch_array($result)) {
     $dated = $row['date'];
     $service = $row['service'];
-    echo '<option>' . $dated . '</option>';
+       switch($service)
+	{						 
+		case"1":
+			$serviceb='OPD ADULTS';
+			break;
+		case"2":
+			$serviceb='CPN';
+			break;
+		case"3":
+			$serviceb='IPD';
+			break;
+		case"4":
+			$serviceb='PF';
+			break;
+		case"5":
+			$serviceb='Maternity';
+			break;
+		case"6":
+			$serviceb='ARV';
+			break;
+		case"7":
+			$serviceb='OPD KIDS';
+			break;
+		case"8":
+			$serviceb='SURGERY';
+			break;
+		case"9":
+			$serviceb='DENTISTRY';
+			break;
+		case"10":
+			$serviceb='NCDs';
+			break;
+		case"11":
+			$serviceb='MENTAL HEALTH';
+			break;					   
+		default:
+		// echo "No Service";
+	}	
+    echo '<option value="'.$dated.'">' . $dated . ' - ' .$serviceb. '</option>';
     // exit;
   }
   echo '</select>';
@@ -608,13 +646,14 @@ function showButtons($id, $date)
       <button class="print">
         <?php
         require('../../link1.php');
-        $retval = mysqli_query($con, "SELECT MAX(voucher_no) AS voucher FROM orders WHERE client_id=$id AND date='$date' AND deleted=0");
+        $retval = mysqli_query($con, "SELECT service,MAX(voucher_no) AS voucher FROM orders WHERE client_id=$id AND date='$date' AND deleted=0 GROUP BY service;");
         if (!$retval) {
           die('Could not get data: ' . mysqli_error($con));
         }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
           $vn = $row['voucher'];
-          echo '&nbsp;<a href="../form_copy_nurse.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHEss</a>';
+          $service11 = $row['service'];
+          echo '&nbsp;<a href="../app/views/forms/form_copy_nurse.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '&service=' . $service11 . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHEss</a>';
 
           // echo '&nbsp;<a href="../fiche/fishe-musa_pdf.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHE</a>';
         }
@@ -828,7 +867,7 @@ function showButtons2($id, $date, $column)
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
           $vn = $row['voucher'];
           $service1 = $row['service'];
-          echo '&nbsp;<a href="../form_copy_nurse.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '&service=' . $service1 . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHEdd</a>';
+          echo '&nbsp;<a href="../app/views/forms/form_copy_nurse.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '&service=' . $service1 . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHEdd</a>';
         }
         ?>
       </button>

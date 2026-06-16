@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../models/EncounterModel.php';
+require_once __DIR__ . '/../config/upid_filter.php';
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
 class EncounterController
@@ -8,12 +9,13 @@ class EncounterController
   private $db;
   private $model;
 
-  public function __construct()
+  public function __construct(PDO $db)
   {
-    $database = new Database();
-    $this->db = $database->connect();
+    $this->db = $db;
+
     $this->model = new EncounterModel($this->db);
   }
+
 
   private function generateUuid()
   {
@@ -32,10 +34,13 @@ class EncounterController
 
   public function generateEncountersVisit($startDate)
   {
-    $sql = "SELECT c.date, c.time, c.client_id, u.upid
+    $sql = "SELECT c.date, c.time, c.client_id, u.upid, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
+
             FROM clientts c
             JOIN upid_patients u ON c.client_id = u.patient_id
+            LEFT JOIN referral r ON c.client_id = r.client_id AND DATE(r.referral_date) = c.date
             WHERE c.rhie_status = 0 AND c.date BETWEEN ? AND CURRENT_DATE() AND c.deleted = 0
+            AND u.upid NOT LIKE 'UP%'
             ORDER BY c.date, c.client_id, c.time";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
@@ -50,7 +55,7 @@ class EncounterController
     foreach ($grouped as $group) {
       $first = $group[0];
       $client_id = $first['client_id'];
-      $upid = $first['upid'];
+      $upid = rhieSanitizeUpid($first['upid']);
       $date = $first['date'];
       $time = $first['time'];
 
@@ -69,15 +74,17 @@ class EncounterController
       }
     }
 
-    echo "✔️ Inserted encounter for Patient ID {$orders['client_id']}" . PHP_EOL;
+    echo "✔️ Inserted encounter for Visit ID {$orders['client_id']},date: {$orders['date']}" . PHP_EOL;
   }
 
   public function generateEncountersFromOrders($startDate, $type, $type_display)
   {
-    $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid
+    $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
             FROM orders o
             JOIN upid_patients u ON o.client_id = u.client_id
+            LEFT JOIN referral r ON o.client_id = r.client_id AND DATE(r.referral_date) = o.date
             WHERE o.type = ? AND o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE() AND o.deleted = 0
+            AND u.upid NOT LIKE 'UP%'
             ORDER BY o.date, o.client_id, o.time";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$type, $startDate]);
@@ -92,7 +99,7 @@ class EncounterController
     foreach ($grouped as $group) {
       $first = $group[0];
       $client_id = $first['client_id'];
-      $upid = $first['upid'];
+      $upid = rhieSanitizeUpid($first['upid']);
       $date = $first['date'];
       $time = $first['time'];
 
@@ -113,15 +120,17 @@ class EncounterController
       }
     }
 
-    echo "✔️ Inserted encounter for Medicine ID {$orders['order_id']}" . PHP_EOL;
+    echo "✔️ Inserted encounter for Medicine ID {$orders['order_id']},date: {$orders['date']}" . PHP_EOL;
   }
 
   public function generateLabEncounters($startDate)
   {
-    $sql = "SELECT l.test_id, l.date, l.time, l.client_id, u.upid
+    $sql = "SELECT l.test_id, l.date, l.time, l.client_id, u.upid, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
             FROM lab_results l
             JOIN upid_patients u ON l.client_id = u.patient_id
+            LEFT JOIN referral r ON l.client_id = r.client_id AND DATE(r.referral_date) = l.date
             WHERE l.rhie_status = 0 AND l.date BETWEEN ? AND CURRENT_DATE()
+            AND u.upid NOT LIKE 'UP%'
             ORDER BY l.date, l.client_id, l.time";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
@@ -136,7 +145,7 @@ class EncounterController
     foreach ($grouped as $group) {
       $first = $group[0];
       $client_id = $first['client_id'];
-      $upid = $first['upid'];
+      $upid = rhieSanitizeUpid($first['upid']);
       $date = $first['date'];
       $time = $first['time'];
 
@@ -156,17 +165,19 @@ class EncounterController
         $this->model->markLabAsUploaded($lab['test_id']);
       }
 
-      echo "✔️ Inserted encounter for lab result ID {$lab['test_id']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for lab result ID {$lab['test_id']},date: {$lab['date']}" . PHP_EOL;
     }
   }
 
   public function generateLabRequestEncounters($startDate)
   {
-    $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid,a.act
+    $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid, a.act, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
             FROM orders o
             INNER JOIN acts a ON o.item = a.act_id
             JOIN upid_patients u ON o.client_id = u.patient_id
+            LEFT JOIN referral r ON o.client_id = r.client_id AND DATE(r.referral_date) = o.date
             WHERE o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE() AND o.deleted = 0 AND o.type = 'laboratoire'
+            AND u.upid NOT LIKE 'UP%'
             ORDER BY o.date, o.client_id, o.time";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
@@ -181,7 +192,7 @@ class EncounterController
     foreach ($grouped as $group) {
       $first = $group[0];
       $client_id = $first['client_id'];
-      $upid = $first['upid'];
+      $upid = rhieSanitizeUpid($first['upid']);
       $date = $first['date'];
       $time = $first['time'];
 
@@ -201,11 +212,11 @@ class EncounterController
         $this->model->markOrderAsUploaded($lab_request['order_id']);
       }
 
-      echo "✔️ Inserted encounter for lab request ID {$lab_request['order_id']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for lab request ID {$lab_request['order_id']},date: {$lab_request['date']}" . PHP_EOL;
     }
   }
 
-  public function generateDiagEncounters($startDate = '2026-01-10')
+  public function generateDiagEncounters($startDate)
   {
     $sql = "WITH ranked_diags AS ( 
     SELECT 
@@ -218,13 +229,15 @@ class EncounterController
       ROW_NUMBER() OVER (
           PARTITION BY dc.client_id 
           ORDER BY LENGTH(COALESCE(d.english, '')) DESC
-      ) AS rn 
+      ) AS rn, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral 
     FROM diag_client dc 
     JOIN upid_patients u ON dc.client_id = u.patient_id 
     INNER JOIN diags d ON dc.diag_id = d.id 
+    LEFT JOIN referral r ON dc.client_id = r.client_id AND DATE(r.referral_date) = dc.date
     WHERE dc.rhie_status = 0 AND reference_reason IS NULL AND dc.date BETWEEN ? AND CURRENT_DATE()
+    AND u.upid NOT LIKE 'UP%'
     ) 
-    SELECT upid, client_id, source_id,source_date, diagnosis 
+    SELECT upid, client_id, source_id,source_date, diagnosis, referral
     FROM ranked_diags 
     WHERE rn = 1;
     ";
@@ -241,7 +254,7 @@ class EncounterController
     foreach ($grouped as $group) {
       $first = $group[0];
       $client_id = $first['client_id'];
-      $upid = $first['upid'];
+      $upid = rhieSanitizeUpid($first['upid']);
       $date = $first['source_date'];
       $time = date('Y-m-d H:i:s');
 
@@ -274,27 +287,53 @@ class EncounterController
         $this->model->markDiagAsUploaded($client_id, $date);
       }
 
-      echo "✔️ Inserted encounter for Diagnostic ID {$diag['source_id']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for Diagnostic ID {$diag['source_id']},date: {$diag['source_date']}" . PHP_EOL;
     }
   }
 
   public function generateComplaintEncounters($startDate)
   {
-    $sql = "SELECT upid, patient_id, vital_sign_id AS source_id, date AS source_date
+    $sql = "SELECT 
+          upid,
+          patient_id,
+          vital_sign_id AS source_id,
+          date AS source_date,
+          referral
     FROM (
-      SELECT 
-        u.upid,
-        vs.patient_id,
-        vs.vital_sign_id ,
-        vs.date,
-        ROW_NUMBER() OVER (PARTITION BY u.upid ORDER BY vs.date ASC, vs.vital_sign_id ASC) AS rn
-      FROM vital_sign vs
-      JOIN upid_patients u ON vs.patient_id = u.patient_id
-      WHERE vs.vital_id = 9
+        SELECT 
+          u.upid,
+          vs.patient_id,
+          vs.vital_sign_id,
+          vs.date,
+
+          CASE 
+            WHEN r.id IS NOT NULL THEN TRUE 
+            ELSE FALSE 
+          END AS referral,
+
+          ROW_NUMBER() OVER (
+            PARTITION BY u.upid 
+            ORDER BY vs.date ASC, vs.vital_sign_id ASC
+          ) AS rn
+
+        FROM vital_sign vs
+
+        JOIN upid_patients u 
+          ON vs.patient_id = u.patient_id
+
+        LEFT JOIN referral r 
+          ON vs.patient_id = r.client_id 
+          AND DATE(r.referral_date) = vs.date
+
+        WHERE vs.vital_id = 9
         AND vs.rhie_status = 0
         AND vs.date BETWEEN ? AND CURRENT_DATE()
+        AND u.upid NOT LIKE 'UP%'
+
     ) AS filtered
-    WHERE rn = 1";
+
+    WHERE rn = 1
+    ";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
     $plaintes = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -308,7 +347,7 @@ class EncounterController
     foreach ($grouped as $group) {
       $first = $group[0];
       $client_id = $first['patient_id'];
-      $upid = $first['upid'];
+      $upid = rhieSanitizeUpid($first['upid']);
       $date = $first['source_date'];
       $time = date('Y-m-d H:i:s');
 
@@ -328,16 +367,18 @@ class EncounterController
         $this->model->markComplaintAsUploaded($client_id, $date);
       }
 
-      echo "✔️ Inserted encounter for Complainte ID {$plainte['source_id']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for Complainte ID {$plainte['source_id']},date: {$plainte['source_date']}" . PHP_EOL;
     }
   }
 
-  public function generateVitalSignEncounters($startDate = '2026-01-10')
+  public function generateVitalSignEncounters($startDate)
   {
-    $sql = "SELECT u.upid, vs.patient_id, vs.vital_sign_id AS source_id, vs.date AS source_date
+    $sql = "SELECT u.upid, vs.patient_id, vs.vital_sign_id AS source_id, vs.date AS source_date, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
     FROM vital_sign vs 
     JOIN upid_patients u ON vs.patient_id = u.patient_id 
-    WHERE vs.vital_id IN (1,2,3,8,9,11,12,20,27,28,29,30) AND vs.rhie_status = 0 AND vs.date BETWEEN ? AND CURRENT_DATE() 
+    LEFT JOIN referral r ON vs.patient_id = r.client_id AND DATE(r.referral_date) = vs.date
+    WHERE vs.vital_id IN (1,2,3,8,9,11,12,20,27,28,29,30) AND vs.rhie_status = 0 AND vs.date BETWEEN ? AND CURRENT_DATE()
+    AND u.upid NOT LIKE 'UP%'
     ";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
@@ -352,7 +393,7 @@ class EncounterController
     foreach ($grouped as $group) {
       $first = $group[0];
       $client_id = $first['patient_id'];
-      $upid = $first['upid'];
+      $upid = rhieSanitizeUpid($first['upid']);
       $date = $first['source_date'];
       $time = date('Y-m-d H:i:s');
 
@@ -385,16 +426,18 @@ class EncounterController
         $this->model->markVitalSignAsUploaded($client_id, $date);
       }
 
-      echo "✔️ Inserted encounter for Vital Sign ID {$vital_sign['source_id']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for Vital Sign ID {$vital_sign['source_id']},date: {$vital_sign['source_date']}" . PHP_EOL;
     }
   }
 
-  public function generateVitalNCDsEncounters($startDate = '2026-01-10')
+  public function generateVitalNCDsEncounters($startDate)
   {
-    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date
+    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
     FROM ncds nc 
     JOIN upid_patients u ON nc.client_id = u.client_id 
-    WHERE nc.vitael_id IN (1,2,3,5,11,12,13,15,17,20,21) AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE() 
+    LEFT JOIN referral r ON nc.client_id = r.client_id AND DATE(r.referral_date) = nc.date
+    WHERE nc.vitael_id IN (1,2,3,5,11,12,13,15,17,20,21) AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE()
+    AND u.upid NOT LIKE 'UP%'
     ";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
@@ -409,7 +452,7 @@ class EncounterController
     foreach ($grouped as $group) {
       $first = $group[0];
       $client_id = $first['client_id'];
-      $upid = $first['upid'];
+      $upid = rhieSanitizeUpid($first['upid']);
       $date = $first['source_date'];
       $time = date('Y-m-d H:i:s');
 
@@ -442,16 +485,18 @@ class EncounterController
         $this->model->markVitalNCDsAsUploaded($client_id, $date);
       }
 
-      echo "✔️ Inserted encounter for Vital Sign NCDs ID {$vital_sign['source_id']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for Vital Sign NCDs ID {$vital_sign['source_id']},date: {$vital_sign['source_date']}" . PHP_EOL;
     }
   }
 
-  public function generatePlaintesNCDsEncounters($startDate = '2026-01-10')
+  public function generatePlaintesNCDsEncounters($startDate)
   {
-    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date
+    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
     FROM ncds nc 
     JOIN upid_patients u ON nc.client_id = u.client_id 
-    WHERE nc.vitael_id =18 AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE() 
+    LEFT JOIN referral r ON nc.client_id = r.client_id AND DATE(r.referral_date) = nc.date
+    WHERE nc.vitael_id =18 AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE()
+    AND u.upid NOT LIKE 'UP%'
     ";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
@@ -466,7 +511,7 @@ class EncounterController
     foreach ($grouped as $group) {
       $first = $group[0];
       $client_id = $first['client_id'];
-      $upid = $first['upid'];
+      $upid = rhieSanitizeUpid($first['upid']);
       $date = $first['source_date'];
       $time = date('Y-m-d H:i:s');
 
@@ -499,16 +544,18 @@ class EncounterController
         $this->model->markPlainteNCDsAsUploaded($client_id, $date);
       }
 
-      echo "✔️ Inserted encounter for Plaintes NCDs ID {$vital_sign['source_id']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for Plaintes NCDs ID {$vital_sign['source_id']},date: {$vital_sign['source_date']}" . PHP_EOL;
     }
   }
 
-  public function generateDiagnosticNCDsEncounters($startDate = '2026-01-10')
+  public function generateDiagnosticNCDsEncounters($startDate)
   {
-    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date
+    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
     FROM ncds nc 
     JOIN upid_patients u ON nc.client_id = u.client_id 
-    WHERE nc.vitael_id =19 AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE() 
+    LEFT JOIN referral r ON nc.client_id = r.client_id AND DATE(r.referral_date) = nc.date
+    WHERE nc.vitael_id =19 AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE()
+    AND u.upid NOT LIKE 'UP%'
     ";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
@@ -523,7 +570,7 @@ class EncounterController
     foreach ($grouped as $group) {
       $first = $group[0];
       $client_id = $first['client_id'];
-      $upid = $first['upid'];
+      $upid = rhieSanitizeUpid($first['upid']);
       $date = $first['source_date'];
       $time = date('Y-m-d H:i:s');
 
@@ -556,7 +603,7 @@ class EncounterController
         $this->model->markDiagnosticNCDsAsUploaded($client_id, $date);
       }
 
-      echo "✔️ Inserted encounter for Diagnostic NCDs ID {$vital_sign['source_id']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for Diagnostic NCDs ID {$vital_sign['source_id']},date: {$vital_sign['source_date']}" . PHP_EOL;
     }
   }
 
@@ -570,6 +617,7 @@ class EncounterController
     FROM referral dc 
     JOIN upid_patients u ON dc.client_id = u.patient_id
     WHERE dc.rhie_status = 0 AND dc.referral_reason_id IS NOT NULL AND DATE(dc.referral_date) BETWEEN ? AND CURRENT_DATE() AND dc.deleted = 0
+    AND u.upid NOT LIKE 'UP%'
     ORDER BY dc.referral_date, dc.client_id, dc.referral_date";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
@@ -584,7 +632,7 @@ class EncounterController
     foreach ($grouped as $group) {
       $first = $group[0];
       $client_id = $first['client_id'];
-      $upid = $first['upid'];
+      $upid = rhieSanitizeUpid($first['upid']);
       $date = $first['source_date'];
       $time = date('Y-m-d H:i:s');
 
@@ -604,7 +652,7 @@ class EncounterController
         // Mark referral as uploaded if needed
       }
 
-      echo "✔️ Inserted encounter for Referral ID {$referral['source_id']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for Referral ID {$referral['source_id']},date: {$referral['source_date']}" . PHP_EOL;
     }
   }
 }

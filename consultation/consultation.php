@@ -4,16 +4,16 @@
 session_start();
 
 if (!$_SESSION['valid_user']) {
-  header("Location: login.php");
-  exit;
+    header("Location: login.php");
+    exit;
 }
 ////////////////////////
 $idletime = 900;
 if (isset($_SESSION['timeout'])) {
-  $session_life = time() - $_SESSION['timeout'];
-  if ($session_life > $idletime) {
-    header("Location: ../logout.php");
-  }
+    $session_life = time() - $_SESSION['timeout'];
+    if ($session_life > $idletime) {
+        header("Location: ../logout.php");
+    }
 }
 $_SESSION['timeout'] = time();
 /////////////////////
@@ -26,17 +26,17 @@ include_once(__DIR__ . '/../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 if ($client['age_group'] == 'White' && $client['service_id'] == 2) {
-  $service = $client['service_id'];
-  header("Location: ../pcmi/pcmi.php?service=$service&client_id=$code&date=$date");
-  exit;
+    $service = $client['service_id'];
+    header("Location: ../pcmi/pcmi.php?service=$service&client_id=$code&date=$date");
+    exit;
 } elseif ($client['age_group'] == 'Yellow' && $client['service_id'] == 2) {
-  $service = $client['service_id'];
-  header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
-  exit;
+    $service = $client['service_id'];
+    header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
+    exit;
 } elseif ($client['age_group'] == 'Red' && $client['service_id'] == 2) {
-  $service = $client['service_id'];
-  header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
-  exit;
+    $service = $client['service_id'];
+    header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
+    exit;
 }
 $service_name = htmlspecialchars($client['service']);
 
@@ -56,6 +56,9 @@ $service_name = htmlspecialchars($client['service']);
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="../app/views/js/manage_consult.js"></script>
     <script src="js/opd.js"></script>
+    <link rel="stylesheet" href="../css/consultation.css">
+
+    <script src="../transfert/js/referral.js"></script>
     <title>Medisoft OPD</title>
     <style>
     body {
@@ -85,8 +88,8 @@ $service_name = htmlspecialchars($client['service']);
         <div class="card">
             <div class="card-header d-flex">
                 <?php
-        require_once __DIR__ . '/sections/navbar.php';
-        ?>
+                require_once __DIR__ . '/sections/navbar.php';
+                ?>
 
             </div>
             <div class="card-body" style="background-color: #EFEFEF;">
@@ -95,43 +98,43 @@ $service_name = htmlspecialchars($client['service']);
                         <div class="row h5 bg-light m-2 border border-light p-2 rounded">
                             <!-- <div class="bg-white m-2 d-flex"> -->
                             <?php
-              require_once __DIR__ . '/sections/patient.php';
-              $date_opd = $date;
-              $period = date('F-Y', strtotime($date));
-              echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )';
-              // Display transfer info if service is 18
-									if (!empty($code)) {
-										$db = new Database();
-										$pdo = $db->connect();
-										if ($pdo) {
-											$transfer_query = "SELECT it.transfer_reason, s.service as from_service 
+                            require_once __DIR__ . '/sections/patient.php';
+                            $date_opd = $date;
+                            $period = date('F-Y', strtotime($date));
+                            echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )';
+                            // Display transfer info if service is 18
+                            if (!empty($code)) {
+                                $db = new Database();
+                                $pdo = $db->connect();
+                                if ($pdo) {
+                                    $transfer_query = "SELECT it.transfer_reason, s.service as from_service 
 												FROM internal_transfers it 
 												LEFT JOIN services s ON it.from_service_id = s.id 
 												WHERE it.client_id = ?  
 												ORDER BY it.created_at DESC LIMIT 1";
-											$stmt = $pdo->prepare($transfer_query);
-											$stmt->execute([$code]);
-											$transfer_row = $stmt->fetch(PDO::FETCH_ASSOC);
+                                    $stmt = $pdo->prepare($transfer_query);
+                                    $stmt->execute([$code]);
+                                    $transfer_row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-											if ($transfer_row) {
-												echo '<div class="mt-2 p-2 bg-warning rounded">';
-												echo '<strong>Transfer Information:</strong><br>';
-												echo 'From Service: ' . htmlspecialchars($transfer_row['from_service'] ?? 'Unknown') . '<br>';
-                                                echo 'To Service: ' . htmlspecialchars($service_name) . '<br>';
-												echo 'Reason: ' . htmlspecialchars($transfer_row['transfer_reason']);
-												echo '</div>';
-											}
-										}
-									}
-              ?>
+                                    if ($transfer_row) {
+                                        echo '<div class="mt-2 p-2 bg-warning rounded">';
+                                        echo '<strong>Transfer Information:</strong><br>';
+                                        echo 'From Service: ' . htmlspecialchars($transfer_row['from_service'] ?? 'Unknown') . '<br>';
+                                        echo 'To Service: ' . htmlspecialchars($service_name) . '<br>';
+                                        echo 'Reason: ' . htmlspecialchars($transfer_row['transfer_reason']);
+                                        echo '</div>';
+                                    }
+                                }
+                            }
+                            ?>
                         </div>
                         <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                             <div class="row h5 bg-light m-2 border border-light p-2 rounded">
                                 <?php include 'zone.php';
-                if (!empty($client)) {
-                  include __DIR__ . '/./plaintes.php';
-                } else echo "";
-                ?>
+                                if (!empty($client)) {
+                                    include __DIR__ . '/./plaintes.php';
+                                } else echo "";
+                                ?>
                                 <div class="col-md-1 py-2 pl-4">
                                     NC:
                                     <input type="radio" name="nac_selection" id="pcm2"
@@ -185,7 +188,7 @@ $service_name = htmlspecialchars($client['service']);
                                     </script>
                                 </div>
                                 <?php // include 'input_vitals.php'; 
-                ?>
+                                ?>
                                 <div class="col-md-2 py-2 pl-4">
                                     Transferée par CHW:
                                     Oui
@@ -199,64 +202,73 @@ $service_name = htmlspecialchars($client['service']);
                         aria-hidden="true">
                         <!-- doctor's note -->
                         <?php
-            require_once __DIR__ . '/sections/doctor-notes.php';
-            ?>
+                        require_once __DIR__ . '/sections/doctor-notes.php';
+                        ?>
                     </div>
                     <?php
-          require_once __DIR__ . '/../app/rhie/history_popup.php';
-          ?>
-          
-          <!-- Internal Orientation Modal -->
-          <div class="modal fade" id="internalOrientationModal" tabindex="-1" aria-labelledby="internalOrientationModalLabel" aria-hidden="true">
-              <div class="modal-dialog">
-                  <div class="modal-content">
-                      <div class="modal-header">
-                          <h5 class="modal-title" id="internalOrientationModalLabel">Internal Orientation - Transfer Patient</h5>
-                          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                      </div>
-                      <div class="modal-body">
-                        <?php
-                            require_once __DIR__ . '/../link2.php';
-                            $database = new Database();
-                            $pdo = $database->connect();
-                        ?>
-                          <form id="transferReasonForm">
-                              <div class="mb-3">
-                                <label for="transferReason" class="form-label">Service to Transfer To:</label>
-                                    <select name="to_service" id="toServiceSelect" class="form-control" required>
-                                        <option value="">Select Service</option>
-                                        <?php
-                                        // Fetch services from database
-                                        $stmt = $pdo->query("SELECT id, service FROM services WHERE id NOT IN (12,16,17) ORDER BY service ASC");
-                                        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-                                            echo '<option value="' . $row['id'] . '">' . htmlspecialchars($row['service']) . '</option>';
-                                        }
-                                        ?>
-                                    </select>
-                                  <label for="transferReason" class="form-label">Transfer Reason</label>
-                                  <textarea class="form-control" id="transferReason" name="reason" rows="4" placeholder="Enter reason for internal orientation..." required></textarea>
-                              </div>
-                          </form>
-                      </div>
-                      <div class="modal-footer">
-                          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                          <button type="button" class="btn btn-primary" onclick="submitTransferReason()">Submit Transfer</button>
-                      </div>
-                  </div>
-              </div>
-          </div>
+                    require_once __DIR__ . '/../app/rhie/history_popup.php';
+                    ?>
+
+                    <!-- Internal Orientation Modal -->
+                    <div class="modal fade" id="internalOrientationModal" tabindex="-1"
+                        aria-labelledby="internalOrientationModalLabel" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="internalOrientationModalLabel">Internal Orientation -
+                                        Transfer Patient</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <?php
+                                    require_once __DIR__ . '/../link2.php';
+                                    $database = new Database();
+                                    $pdo = $database->connect();
+                                    ?>
+                                    <form id="transferReasonForm">
+                                        <div class="mb-3">
+                                            <label for="transferReason" class="form-label">Service to Transfer
+                                                To:</label>
+                                            <select name="to_service" id="toServiceSelect" class="form-control"
+                                                required>
+                                                <option value="">Select Service</option>
+                                                <?php
+                                                // Fetch services from database
+                                                $stmt = $pdo->query("SELECT id, service FROM services WHERE id NOT IN (12,16,17) ORDER BY service ASC");
+                                                while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+                                                    echo '<option value="' . $row['id'] . '">' . htmlspecialchars($row['service']) . '</option>';
+                                                }
+                                                ?>
+                                            </select>
+                                            <label for="transferReason" class="form-label">Transfer Reason</label>
+                                            <textarea class="form-control" id="transferReason" name="reason" rows="4"
+                                                placeholder="Enter reason for internal orientation..."
+                                                required></textarea>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary"
+                                        data-bs-dismiss="modal">Cancel</button>
+                                    <button type="button" class="btn btn-primary"
+                                        onclick="submitTransferReason()">Submit Transfer</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
                         <div class="row">
                             <div class="col-md-2">
                                 <?php
-                echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
-                if ($client['service_id'] == $_GET['service']) {
-                  echo $service_name;
-                } else {
-                  echo '<font size=2 color=white>Should be in </font>' . $service_name;
-                }
-                echo '</span>';
-                ?>
+                                echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
+                                if ($client['service_id'] == $_GET['service']) {
+                                    echo $service_name;
+                                } else {
+                                    echo '<font size=2 color=white>Should be in </font>' . $service_name;
+                                }
+                                echo '</span>';
+                                ?>
                             </div>
                             <div class="col-md-9 d-flex justify-content-end flex-wrap">
                                 <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient
@@ -272,7 +284,8 @@ $service_name = htmlspecialchars($client['service']);
                                 <button class="btn btn-info position-relative m-2" data-bs-toggle="modal"
                                     data-bs-target="#drsNoteModal">Dr's Note</button>
                                 <button class="btn btn-info position-relative m-2">Edit</button>
-                                <button class="btn btn-warning position-relative m-2" onclick="openInternalOrientation()">Internal Orientation</button>
+                                <button class="btn btn-warning position-relative m-2"
+                                    onclick="openInternalOrientation()">Internal Orientation</button>
                                 <form action="../app/views/complete_token.php" method="post">
                                     <input type="hidden" name="client_id" value="<?= $code ?>">
                                     <input type="hidden" name="date" value="<?= $date ?>">
@@ -303,8 +316,8 @@ $service_name = htmlspecialchars($client['service']);
                                 <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel"
                                     aria-labelledby="v-pills-home-tab">
                                     <?php
-                  require_once __DIR__ . '/../app/views/manage_consult.php';
-                  ?>
+                                    require_once __DIR__ . '/../app/views/manage_consult.php';
+                                    ?>
                                 </div>
                                 <div class="border border-danger mt-5 shadow rounded">
                                     <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
@@ -334,12 +347,12 @@ function openInternalOrientation() {
 
 function submitTransferReason() {
     const reason = document.getElementById('transferReason').value.trim();
-    
+
     if (!reason) {
         alert('Please enter a transfer reason.');
         return;
     }
-    
+
     const data = {
         client_id: '<?= $code ?>',
         from_service_id: '<?= $service ?>',
@@ -347,7 +360,7 @@ function submitTransferReason() {
         transfer_date: '<?= $date ?>',
         reason: reason
     };
-    
+
     $.post(base_url + '../APIs/opd/internal_transfer.php', data)
         .done(function(response) {
             if (response.status === 'success') {

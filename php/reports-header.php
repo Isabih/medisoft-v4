@@ -46,16 +46,16 @@ function createHeaderDash($icon, $heading, $sub_heading)
 
         </div>
         <div class="col-md-5 col-lg-5 ms-auto d-flex align-items-center justify-content-end gap-3 p-2 rounded">
-            <a href="kwivuza.php" class="nav-link text-light" target="_blank">
+            <a href="../kwivuza.php" class="nav-link text-light" target="_blank">
                 <span class="py-2 px-3 rounded shadow" style="background-color: darkblue;">Kwivuza</span>
             </a>
-            <a href="homex.php" class="nav-link text-light">
+            <a href="../homex.php" class="nav-link text-light">
                 <i class="fas fa-home bg-dark p-3 rounded shadow"></i>
             </a>
-            <a href="applicationsx.php" class="nav-link text-light">
+            <a href="../applicationsx.php" class="nav-link text-light">
                 <i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
             </a>
-            <a href="logout.php" class="nav-link text-light">
+            <a href="../logout.php" class="nav-link text-light">
                 <i class="fas fa-power-off bg-dark p-3 rounded shadow"></i>
             </a>
 

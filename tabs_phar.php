@@ -2,8 +2,8 @@
 
 <head>
   <title>EasyTabs</title>
-  <script src="vendor/jquery-1.7.1.min.js" type="text/javascript"></script>
-  <script src="vendor/jquery.hashchange.min.js" type="text/javascript"></script>
+  <script src="js/jquery.js" type="text/javascript"></script>
+  <script src="js/jquery.hashchange.min.js" type="text/javascript"></script>
   <script src="lib/jquery.easytabs.min.js" type="text/javascript"></script>
   <style>
     <?php

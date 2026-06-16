@@ -239,6 +239,21 @@ try {
 
   // If no finished orders remain → fully paid
   $paid = ($unpaidCount === 0);
+  // Check if receipt already exists for this client and date
+  $receiptCheck = $pdo->prepare("
+    SELECT COUNT(*)
+    FROM receipts
+    WHERE client_id = :client_id
+      AND receipt_date = :receipt_date
+      AND deleted = 0
+");
+
+  $receiptCheck->execute([
+    ':client_id' => $client_id,
+    ':receipt_date' => $date
+  ]);
+
+  $hasReceipt = ((int)$receiptCheck->fetchColumn() > 0);
   // ================================
   // 6. SEND RESPONSE
   // ================================
@@ -255,7 +270,8 @@ try {
     "insu" => $insu,
     "categorie" => $categorie,
     "percentage" => $percentage,
-    "paid" => $paid
+    "paid" => $paid,
+    "has_receipt" => $hasReceipt
   ]);
 } catch (Exception $e) {
   echo json_encode([

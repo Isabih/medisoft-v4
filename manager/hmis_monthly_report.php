@@ -36,7 +36,7 @@ $monthYearDisplay = date('F Y', strtotime($toDate)); // Use current month/year
   <title>HMIS Health Center Monthly Report</title>
   <!-- Bootstrap CSS -->
   <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
-  <script src="../bootstrap/js/jquery.min.js"></script>
+  <script src="../medisoft/js/jquery-3.6.0.min.js"></script>
   <script src="../bootstrap/js/bootstrap.min.js"></script>
   <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
   <link href="../dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
@@ -288,6 +288,9 @@ $monthYearDisplay = date('F Y', strtotime($toDate)); // Use current month/year
                     <button type="button" class="btn btn-outline-secondary btn-sm px-3" id="resetDatesBtn" style="margin-top: 24px;">
                       <i class="fas fa-refresh me-1"></i>Reset
                     </button>
+                    <a href="anc_appointments.php" class="btn btn-warning btn-sm px-3 ms-2" style="margin-top: 24px;">
+                      <i class="fas fa-calendar-alt me-1"></i>ANC Appointments Management
+                    </a>
                   </form>
                   <div class="vr" style="margin-top: 24px; height: 32px;"></div>
                   <input type="text" class="form-control form-control-sm" id="globalSearch" placeholder="🔍 Search data elements..." style="min-width: 220px; margin-top: 24px;">
@@ -489,8 +492,62 @@ $monthYearDisplay = date('F Y', strtotime($toDate)); // Use current month/year
   </div>
 </div>
 
+  <!-- Client Details Modal -->
+  <div class="modal fade" id="clientDetailsModal" tabindex="-1" aria-labelledby="clientDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="clientDetailsModalLabel">Client Details</h5>
+          <div>
+            <button type="button" class="btn btn-success btn-sm me-2" onclick="exportTableToExcel('clientDetailsTable')">Export to Excel</button>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover" id="clientDetailsTable">
+              <thead class="table-light">
+                <tr>
+                  <th>Client ID</th>
+                  <th>Names</th>
+                  <th>Age (DOB)</th>
+                  <th>Phone Number</th>
+                  <th>Visit Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
   <script src="../bootstrap/js/bootstrap.bundle.min.js"></script>
   <script>
+
+    // Export to Excel
+    function exportTableToExcel(tableID, filename = 'ANC_Clients_Report') {
+      var tableSelect = document.getElementById(tableID);
+      var html = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="utf-8"></head>
+        <body>${tableSelect.outerHTML}</body>
+        </html>
+      `;
+      var blob = new Blob([html], { type: 'application/vnd.ms-excel' });
+      var downloadLink = document.createElement("a");
+      downloadLink.href = URL.createObjectURL(blob);
+      downloadLink.download = filename + ".xls";
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+    }
+
     // Tab switching
     function showTab(tabId, btn) {
       document.querySelectorAll('.tab-pane-custom').forEach(p => p.classList.remove('active'));
@@ -509,6 +566,57 @@ $monthYearDisplay = date('F Y', strtotime($toDate)); // Use current month/year
       }
     }
 
+    function setAncVal(el, val, indicator) {
+      if (val === 'N/A') {
+        el.innerHTML = '<span class="muted-placeholder">N/A</span>';
+      } else if (val === 0 || val === '0') {
+        el.innerHTML = '<span style="color:#94a3b8">0</span>';
+      } else {
+        el.innerHTML = '<a href="javascript:void(0)" onclick="showAncDetails(' + indicator + ')" style="color:#0f766e; font-weight:bold; text-decoration:underline;">' + val + '</a>';
+      }
+    }
+
+    function showAncDetails(indicator) {
+      const from = document.getElementById('from_date').value;
+      const to   = document.getElementById('to_date').value;
+      
+      const el = document.getElementById('anc_' + indicator);
+      const indicatorTitle = el && el.previousElementSibling ? el.previousElementSibling.innerText : 'Indicator Details';
+      document.getElementById('clientDetailsModalLabel').innerText = indicatorTitle;
+      
+      const tbody = document.querySelector('#clientDetailsTable tbody');
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center">Loading...</td></tr>';
+      
+      $('#clientDetailsModal').modal('show');
+      
+      fetch('api/anc_report_details.php?indicator=' + indicator + '&from_date=' + from + '&to_date=' + to)
+        .then(res => res.json())
+        .then(data => {
+          if (data.status !== 'success') throw new Error(data.message || 'API error');
+          
+          tbody.innerHTML = '';
+          if (data.data && data.data.length > 0) {
+            data.data.forEach(client => {
+              const tr = document.createElement('tr');
+              tr.innerHTML = `
+                <td>${client.patient_id || ''}</td>
+                <td>${client.names || ''}</td>
+                <td>${client.age || ''}</td>
+                <td>${client.phone || ''}</td>
+                <td>${client.visit_date || ''}</td>
+              `;
+              tbody.appendChild(tr);
+            });
+          } else {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center">No clients found.</td></tr>';
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center text-danger">Error loading data.</td></tr>';
+        });
+    }
+
     // Load ANC data
     function loadAncData() {
       const from = document.getElementById('from_date').value;
@@ -523,7 +631,7 @@ $monthYearDisplay = date('F Y', strtotime($toDate)); // Use current month/year
           if (data.status !== 'success') throw new Error(data.message || 'API error');
           for (const key in data.anc) {
             const el = document.getElementById('anc_' + key);
-            if (el) setVal(el, data.anc[key]);
+            if (el) setAncVal(el, data.anc[key], key);
           }
         })
         .catch(err => console.error('ANC API error:', err));

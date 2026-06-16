@@ -31,9 +31,8 @@ if (isset($_POST['tarif'])) {
     $PA = $_POST['tarif'];
     $PV = $PA + (20 * $PA) / 100;
 
-    mysqli_query($link, "UPDATE products 
-    SET unit_price =$PV, date='$date', verified=0 
-    WHERE prod_id =$id");
+    $qry = mysqli_query($link, "UPDATE products SET unit_price =$PV, date='$date', verified=0 WHERE prod_id =$id");
+    if(!$qry){ die("Error: " . mysqli_error($link)); }
 
     if ($isAjax) {
         echo "ok";
@@ -83,7 +82,7 @@ if (isset($_POST['description']) && ($_POST['unit_price'])) {
     <div class="card-body">
 
         <!-- ADD FORM -->
-        <form id="addForm" class="row g-3 mb-4">
+        <form id="addForm" class="row g-3 mb-4" method="POST">
             <div class="col-md-5">
                 <input type="text" name="description" class="form-control" placeholder="New medicament" required>
             </div>
@@ -124,7 +123,7 @@ if (isset($_POST['description']) && ($_POST['unit_price'])) {
                         <th>20%</th>
                         <th>Selling Price</th>
                         <th>New Buying Price</th>
-                        <th>✏</th>
+                        <!-- <th>✏</th> -->
                         <th>🗑</th>
                     </tr>
                 </thead>
@@ -163,7 +162,7 @@ if (isset($_POST['description']) && ($_POST['unit_price'])) {
 
                             <!-- UPDATE -->
                             <td>
-                                <form class="updateForm d-flex gap-2">
+                                <form class="updateForm d-flex gap-2" method="POST">
                                     <input type="number" name="tarif" class="form-control form-control-sm" required>
                                     <input type="hidden" name="pid" value="<?= $row['prod_id'] ?>">
                                     <button class="btn btn-sm btn-primary">✔</button>
@@ -171,15 +170,15 @@ if (isset($_POST['description']) && ($_POST['unit_price'])) {
                             </td>
 
                             <!-- EDIT (KEEP OLD MODAL LINK) -->
-                            <td>
+                            <!-- <td>
                                 <a href="tarifx.php?pid=<?= $row['prod_id'] ?>" class="btn btn-sm btn-warning">✏</a>
-                            </td>
+                            </td> -->
 
 
 
                             <!-- DELETE -->
                             <td>
-                                <form class="deleteForm">
+                                <form class="deleteForm" method="POST">
                                     <input type="hidden" name="mid" value="<?= $row['prod_id'] ?>">
                                     <button class="btn btn-sm btn-danger">🗑</button>
                                 </form>
