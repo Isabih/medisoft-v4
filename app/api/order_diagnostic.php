@@ -63,6 +63,7 @@ class OrdersAPI
             "user" => $input['user'] ?? null,
             "online" => $input['online'] ?? date('F-Y'),
             "rhie_status" => $input['rhie_status'] ?? 'finished',
+            "service" => $input['service'] ?? null,
         ];
 
         // $orderResult = $this->ordersModel->insertOrder($orderData);

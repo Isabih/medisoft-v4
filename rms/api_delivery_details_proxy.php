@@ -49,7 +49,8 @@ $facilityId = $input['facility_id'];
 $orderNumber = $input['order_number'];
 
 // Call the API endpoint
-$apiUrl = 'http://197.243.23.190:8089/api/integration/delivery-details';
+// $apiUrl = 'http://197.243.23.190:8089/api/integration/delivery-details'; //Testing
+$apiUrl = 'http://197.243.23.190:9099/api/integration/delivery-details';
 
 $payload = json_encode([
   'facility_id' => $facilityId,

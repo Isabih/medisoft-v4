@@ -82,7 +82,11 @@
               </tr>
             </table>
           </th>
-          <th colspan=""><th style="font-size:14px;color:blue;">From: <?php echo $transfer. '<br>' . 'Reason: ' . $reason; ?></th></th>          
+          <?php if($transfer !== 'Unknown'){ ?>
+          <th colspan=""><th style="font-size:10px;color:blue;">Transfer:&nbsp;&nbsp;&nbsp;</th><th style="font-size:10px;color:blue;">Yes<br/>From: <?php echo $transfer. '<br>' . 'To:' . $to_service . '<br/>Reason: ' . $reason; ?></th></th>          
+          <?php }else{ ?>
+          <th colspan=""></th>
+          <?php } ?>
         </tr>
         <tr>
           <th colspan="">Purpose of the visit/Motif de la visite:</th>

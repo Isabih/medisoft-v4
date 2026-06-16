@@ -26,11 +26,13 @@
       <table>
         <tr>
           <td><label>Username:</label></td>
-          <td><input class="form-control" type="text" id="username" name="username" required placeholder="MOH.USER" /></td>
+          <!-- <td><input class="form-control" type="text" id="username" name="username" required placeholder="MOH.USER" /></td> --> <!-- testing -->
+          <td><input class="form-control" type="text" id="username" name="username" required placeholder="USER.MEDISOFT" /></td>
         </tr>
         <tr>
           <td><label>Password:</label></td>
-          <td><input class="form-control" type="password" id="password" name="password" value="VeRrzeUOzXM8" required placeholder="Password" /></td>
+          <!-- <td><input class="form-control" type="password" id="password" name="password" value="VeRrzeUOzXM8" required placeholder="Password" /></td> --> <!-- testing -->
+          <td><input class="form-control" type="password" id="password" name="password" value="P9n@T5#bZ6m!" required placeholder="Password" /></td>
         </tr>
         <tr>
           <td></td>

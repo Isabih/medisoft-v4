@@ -22,7 +22,7 @@ class Diagnostic
             $user = $_SESSION['name'] ?? ''; // session user name
             $user_id = $_SESSION['user_id'] ?? ''; // Default value for user if not provided
             $time = date('Y-m-d H:i:s'); // Get the current time
-            $sql = "INSERT INTO diag_client (client_id , diag_id, diag_id_sec, date, time, ref,user, rhie_status) VALUES (:client_id, :diag_id, :diag_id_sec, :date, :time, :ref,:user,:rhie_status)";
+            $sql = "INSERT INTO diag_client (client_id , diag_id, diag_id_sec, date, time, ref,user, rhie_status, service) VALUES (:client_id, :diag_id, :diag_id_sec, :date, :time, :ref,:user,:rhie_status,:service)";
             $stmt = $this->db->prepare($sql);
             // Bind parameters using PDO's named parameters
             $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT); //1
@@ -33,7 +33,7 @@ class Diagnostic
             $stmt->bindParam(':ref', $ref, PDO::PARAM_STR); //7
             $stmt->bindParam(':user', $user_id, PDO::PARAM_INT); //12
             $stmt->bindParam(':rhie_status', $data['rhie_status'], PDO::PARAM_STR); //12
-
+            $stmt->bindParam(':service', $data['service'], PDO::PARAM_INT); //12
             // Execute the query
             $stmt->execute();
             $id_diag = $this->db->lastInsertId();  // Get the last inserted ID

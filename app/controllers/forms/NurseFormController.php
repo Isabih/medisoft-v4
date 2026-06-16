@@ -51,7 +51,7 @@ class NurseFormController
     $insuredOrderCount = $this->model->getInsuredOrderCount($client_id, $date);
 
     // Get diagnoses
-    $primaryDiagnoses = $this->model->getPrimaryDiagnoses($client_id, $date);
+    $primaryDiagnoses = $this->model->getPrimaryDiagnoses($client_id, $date, $service);
 
     // Get secondary diagnoses
     $secondaryDiagnoses = $this->model->getSecondaryDiagnoses($client_id, $date);
@@ -82,7 +82,7 @@ class NurseFormController
     $beneficiarySignature = $this->model->getBeneficiarySignature($client_id, $date);
 
     // Get treated nurses
-    $treatedNurses = $this->model->getTreatedNurses($client_id, $date);
+    $treatedNurses = $this->model->getTreatedNurses($client_id, $date, $service);
 
     $treatedNurseData = [
       "nurseNames"      => $treatedNurses["nurseNames"],

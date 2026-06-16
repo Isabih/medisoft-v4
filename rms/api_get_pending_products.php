@@ -1,8 +1,4 @@
 <?php
-/**
- * API endpoint to get pending new products that haven't been reviewed yet
- */
-
 include(__DIR__ . '/../link.php');
 global $dbh;
 

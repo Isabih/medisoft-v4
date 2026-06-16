@@ -55,7 +55,8 @@ if (!isset($input['user'])) {
     $input['user'] = isset($_SESSION['name']) ? $_SESSION['name'] : 'system_user';
 }
 
-$baseUrl = 'http://197.243.23.190:8089';
+// $baseUrl = 'http://197.243.23.190:8089'; //Testing
+$baseUrl = 'http://197.243.23.190:9099';
 $url = $baseUrl . '/api/integration/submit-order';
 
 $options = [

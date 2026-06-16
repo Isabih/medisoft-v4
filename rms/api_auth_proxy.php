@@ -9,7 +9,8 @@ if (!isset($input['username']) || !isset($input['password'])) {
     exit;
 }
 
-$baseUrl = 'http://197.243.23.190:8089';
+// $baseUrl = 'http://197.243.23.190:8089'; //testing
+$baseUrl = 'http://197.243.23.190:9099'; //production
 $url = $baseUrl . '/api/authenticate';
 
 $options = [
