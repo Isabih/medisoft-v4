@@ -22,14 +22,11 @@ final class IremboReportModel
         FROM receipts r
 
         INNER JOIN orders o
-            ON r.order_id = o.order_id
+            ON o.order_id = r.order_id
 
-        INNER JOIN patients p
-            ON p.patient_id = r.client_id
-
-        WHERE r.irembo_invoice IS NOT NULL
+        WHERE r.irembo_status = 1
+          AND r.irembo_invoice IS NOT NULL
           AND r.irembo_invoice <> ''
-          AND r.irembo_status <> 0
 
           AND r.receipt_date BETWEEN :from AND :to
 
@@ -38,7 +35,6 @@ final class IremboReportModel
         GROUP BY
             r.receipt_id,
             r.client_id,
-            p.beneficiary,
             r.irembo_invoice,
             r.receipt_date
 
@@ -53,6 +49,6 @@ final class IremboReportModel
             ':to'   => $to
         ]);
 
-        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }

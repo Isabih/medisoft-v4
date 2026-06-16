@@ -26,7 +26,7 @@ $iremboApi = $apiRoot . 'cashier/analysis/irembo_report_api.php';
 
             <div class="col-md-3">
                 <label class="form-label">From Date</label>
-                <input type="date" id="dateFrom" class="form-control" value="<?= date('Y-m-01') ?>">
+                <input type="date" id="dateFrom" class="form-control" value="<?= date('Y-m-d') ?>">
             </div>
 
             <div class="col-md-3">
