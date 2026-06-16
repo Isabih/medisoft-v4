@@ -73,8 +73,6 @@ class EncounterController
         $this->model->markVisitAsUploaded($client_id);
       }
     }
-
-    echo "✔️ Inserted encounter for Visit ID {$orders['client_id']},date: {$orders['date']}" . PHP_EOL;
   }
 
   public function generateEncountersFromOrders($startDate, $type, $type_display)

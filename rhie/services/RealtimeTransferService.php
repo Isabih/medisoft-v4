@@ -26,8 +26,10 @@ class RealtimeTransferService
 
     try {
       $generateController = new EncounterController($db);
+      ob_start();
       $generateController->generateEncountersVisit($date);
       $generateController->generateReferralEncounters($date);
+      ob_end_clean();
 
       $visitStatus = $this->getVisitStatus($db, $clientId, $date);
       $result['steps'][] = ['step' => 'visit_status', 'status' => $visitStatus];
