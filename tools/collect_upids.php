@@ -378,5 +378,9 @@ $apiBase = 'collect_upids_api.php';
 
     loadList();
   </script>
+  <p class="text-center text-muted small mt-3">
+    Auto mode (every 5 min):
+    <a href="collect_upids_watch.php">collect_upids_watch.php</a>
+  </p>
 </body>
 </html>

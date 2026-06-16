@@ -475,4 +475,35 @@ class CollectUpidService
 
     return (int) $stmt->fetchColumn() > 0;
   }
+
+  public function collectPending(int $limit = 25): array
+  {
+    $limit = max(1, min(100, $limit));
+    $rows = $this->findInvalidUpids($limit, 0);
+    $results = [];
+    $ok = 0;
+    $fail = 0;
+
+    foreach ($rows as $row) {
+      $result = $this->collectUpid((int) $row['upid_id']);
+      $result['patient_label'] = $row['beneficiary'] ?? ('ID ' . $row['patient_id']);
+      $results[] = $result;
+
+      if (!empty($result['success'])) {
+        $ok++;
+      } else {
+        $fail++;
+      }
+    }
+
+    return [
+      'success' => true,
+      'processed' => count($results),
+      'updated' => $ok,
+      'failed' => $fail,
+      'remaining' => $this->countInvalidUpids(),
+      'results' => $results,
+      'ran_at' => date('Y-m-d H:i:s'),
+    ];
+  }
 }

@@ -64,6 +64,28 @@ try {
     exit;
   }
 
+  if ($action === 'collect_pending') {
+    $raw = file_get_contents('php://input');
+    $body = json_decode($raw, true);
+    if (!is_array($body)) {
+      $body = $_GET;
+    }
+
+    $limit = (int) ($body['limit'] ?? $_GET['limit'] ?? 25);
+    echo json_encode($service->collectPending($limit));
+    exit;
+  }
+
+  if ($action === 'status') {
+    echo json_encode([
+      'success' => true,
+      'pending' => $service->countInvalidUpids(),
+      'server_time' => date('Y-m-d H:i:s'),
+      'fosaid' => $pdo->query('SELECT fosaid FROM address WHERE address_id = 1')->fetchColumn(),
+    ]);
+    exit;
+  }
+
   http_response_code(400);
   echo json_encode(['success' => false, 'message' => 'Unknown action.']);
 } catch (Throwable $e) {
