@@ -146,11 +146,16 @@ async function loadIremboReport() {
     const from = document.getElementById("dateFrom").value;
     const to = document.getElementById("dateTo").value;
 
+    console.log("FROM:", from);
+    console.log("TO:", to);
+
+    const url = `${IREMBO_API}?action=list&from=${from}&to=${to}`;
+
+    console.log("URL:", url);
+
     try {
 
-        const response = await fetch(
-            `${IREMBO_API}?action=list&from=${from}&to=${to}`
-        );
+        const response = await fetch(url);
 
         const data = await response.json();
 

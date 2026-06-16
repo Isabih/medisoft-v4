@@ -145,6 +145,11 @@
                             <i class="fas fa-chart-pie nav-icon"></i>
                             Dashboard
                         </a>
+                        <!-- irembo -->
+                        <a class="nav-link-re" href="#" data-target="irembo">
+                            <i class="fas fa-file-invoice nav-icon"></i>
+                            Irembo Dashboard
+                        </a>
                         <!-- detailed item -->
 
                         <a class="nav-link-re" href="#" data-target="finder">
@@ -171,10 +176,7 @@
                             <i class="fas fa-newspaper nav-icon"></i>
                             Received Clients
                         </a>
-                        <a class="nav-link-re" href="#" data-target="irembo">
-                            <i class="fas fa-file-invoice nav-icon"></i>
-                            Irembo Invoices
-                        </a>
+
                     </nav>
                 </div>
             </div>
