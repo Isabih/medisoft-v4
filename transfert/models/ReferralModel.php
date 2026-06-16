@@ -124,6 +124,8 @@ class ReferralModel
 
       ]);
 
+      $referralId = (int) $this->conn->lastInsertId();
+
       /*
         |--------------------------------------------------------------------------
         | INSERT DIAG CLIENT
@@ -211,7 +213,7 @@ class ReferralModel
 
       $this->conn->commit();
 
-      return (int) $this->conn->lastInsertId();
+      return $referralId;
     } catch (Exception $e) {
 
       /*
