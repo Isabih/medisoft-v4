@@ -96,6 +96,6 @@ app/api/insert_tm_and_receipt.php
 
 //Stamp in footer to be changed for form_copy_nurse
 app/views/forms/footer.php
-img/stamp.png
+//img/stamp.png
 
 
