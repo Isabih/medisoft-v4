@@ -67,8 +67,8 @@
       </th>
     </tr>
     <tr>
-      <!-- <th colspan="4" style="text-align:left;">Health facility stamp/Cachet du CS/PS</th> -->
-       <th colspan="4" style="text-align:left;">Health facility stamp/Cachet du CS/PS <img style="width:150px; height:150px;border:0px solid #f00; position:relative; left:-90px;" src="../../../img/stamp_rukira.png"/></th>
+      <th colspan="4" style="text-align:left;">Health facility stamp/Cachet du CS/PS</th>
+       <!-- <th colspan="4" style="text-align:left;">Health facility stamp/Cachet du CS/PS <img style="width:150px; height:150px;border:0px solid #f00; position:relative; left:-90px;" src="../../../img/stamp_rukira.png"/></th> -->
       <th colspan="4"></th>
     </tr>
     <tr>
