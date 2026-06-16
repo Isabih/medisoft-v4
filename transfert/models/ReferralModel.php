@@ -12,6 +12,11 @@ class ReferralModel
     $this->conn = $database->connect();
   }
 
+  public function getConnection(): PDO
+  {
+    return $this->conn;
+  }
+
   public function insertReferral($data)
   {
     try {
@@ -206,7 +211,7 @@ class ReferralModel
 
       $this->conn->commit();
 
-      return true;
+      return (int) $this->conn->lastInsertId();
     } catch (Exception $e) {
 
       /*

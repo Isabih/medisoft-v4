@@ -96,3 +96,28 @@ function getFacilityPDOConnection($facility_id)
 		return null;
 	}
 }
+
+function resolveFacilityIdFromDbName(?string $dbName = null): ?int
+{
+	$targetDb = $dbName;
+
+	if ($targetDb === null && defined('DB_NAME')) {
+		$targetDb = DB_NAME;
+	}
+
+	$facilities = getAllFacilities();
+
+	if (empty($facilities)) {
+		return null;
+	}
+
+	if ($targetDb !== null) {
+		foreach ($facilities as $facility) {
+			if (($facility['db_name'] ?? '') === $targetDb) {
+				return (int) $facility['id'];
+			}
+		}
+	}
+
+	return (int) $facilities[0]['id'];
+}

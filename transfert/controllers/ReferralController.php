@@ -1,6 +1,7 @@
 <?php
 
 require_once '../models/ReferralModel.php';
+require_once __DIR__ . '/../../config/hie_link.php';
 
 class ReferralController
 {
@@ -139,11 +140,44 @@ class ReferralController
     $insert = $this->model->insertReferral($data);
 
     if ($insert) {
-
-      echo json_encode([
+      $response = [
         "status" => "success",
-        "message" => "Referral saved successfully"
-      ]);
+        "message" => "Referral saved successfully",
+        "referral_id" => is_int($insert) ? $insert : null,
+      ];
+
+      $facilityId = (int) ($_POST['facility_id'] ?? resolveFacilityIdFromDbName() ?? 0);
+
+      if ($facilityId > 0) {
+        try {
+          require_once __DIR__ . '/../../rhie/services/RealtimeTransferService.php';
+          $db = $this->model->getConnection();
+          $transferService = new RealtimeTransferService();
+          $hieResult = $transferService->processAfterReferralSave(
+            $db,
+            $facilityId,
+            (int) $data['client_id'],
+            $data['referral_date'],
+            is_int($insert) ? $insert : 0
+          );
+
+          $response['hie_upload'] = $hieResult;
+
+          if (!empty($hieResult['success'])) {
+            $response['message'] = 'Referral saved and transfer sent to HIE.';
+          } elseif (!empty($hieResult['message'])) {
+            $response['message'] = 'Referral saved. ' . $hieResult['message'];
+          }
+        } catch (Throwable $e) {
+          $response['hie_upload'] = [
+            'success' => false,
+            'message' => $e->getMessage(),
+          ];
+          $response['message'] = 'Referral saved locally. HIE transfer will retry in background.';
+        }
+      }
+
+      echo json_encode($response);
     } else {
 
       echo json_encode([

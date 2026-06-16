@@ -8,6 +8,7 @@ class ClientRegistryController
   private $hie_url;
   private $hie_username;
   private $hie_password;
+  private $directMode = false;
 
   public function __construct($model, $config)
   {
@@ -15,6 +16,7 @@ class ClientRegistryController
     $this->hie_url = $config['url']; // http://197.243.24.138:5001
     $this->hie_username = $config['username'];
     $this->hie_password = $config['password'];
+    $this->directMode = !empty($config['direct']);
   }
 
   /**
@@ -210,6 +212,18 @@ class ClientRegistryController
    */
   private function getClientDataFromAPI(string $upid, int $facility_id): ?array
   {
+    if (!empty($this->directMode)) {
+      require_once __DIR__ . '/../../config/hie_link.php';
+      $db = getFacilityPDOConnection($facility_id);
+
+      if (!$db) {
+        return null;
+      }
+
+      $model = new ClientRegistryModel($db);
+      return $model->getClientDataByUpid($upid);
+    }
+
     echo "Fetching local data for UPID: {$upid} and Facility ID: {$facility_id} from API..." . PHP_EOL;
 
     $url = "https://medisoft.rw/rhie/api/view_upid_data.php?upid="

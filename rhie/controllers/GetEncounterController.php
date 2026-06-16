@@ -7,7 +7,7 @@ class EncounterController
 {
     private PDO $db;
 
-    private EncounterModel $model;
+    private GetEncounterModel $model;
 
     /*
     |--------------------------------------------------------------------------
@@ -18,7 +18,7 @@ class EncounterController
     {
         $this->db = $db;
 
-        $this->model = new EncounterModel($this->db);
+        $this->model = new GetEncounterModel($this->db);
     }
 
     /*
