@@ -106,6 +106,8 @@ final class SoucheReleveController
                     'client_name' => $r['beneficiary'] ?? '',
                     'receipt_id' => $receiptId,
                     'insurance' => $r['insurance'] ?? '',
+                    'payment_method' => $r['payment_method'] ?? 'CASH',
+                    'irembo_invoice' => $r['irembo_invoice'] ?? null,
                     'items' => $items,
                     'total' => $tot,
                     'receptionist' => $receptionist,

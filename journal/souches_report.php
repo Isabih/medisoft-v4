@@ -188,6 +188,7 @@ ${(address.hc || "").toUpperCase()}<br>
 <th>Insurance</th>
 <th>Items</th>
 <th>Total</th>
+<th>Payment Method</th>
 <th>Receptionist</th>
 
 </tr>
@@ -197,6 +198,7 @@ ${(address.hc || "").toUpperCase()}<br>
 `;
 
         rows.forEach(r => {
+            // console.log(r);
 
             let items = "";
 
@@ -221,6 +223,25 @@ ${(address.hc || "").toUpperCase()}<br>
 <td>${items}</td>
 
 <td>${formatMoney(r.total)}</td>
+<td>
+    ${
+        r.payment_method === "IREMBO"
+        ? `
+            <span class="badge bg-success">
+                IREMBO
+            </span>
+            <br>
+            <small class="text-muted">
+                ${r.irembo_invoice || ""}
+            </small>
+          `
+        : `
+            <span class="badge bg-primary">
+                CASH
+            </span>
+          `
+    }
+</td>
 
 <td>${r.receptionist || ""}</td>
 
