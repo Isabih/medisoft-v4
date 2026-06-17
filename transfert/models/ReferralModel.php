@@ -140,6 +140,7 @@ class ReferralModel
                         date,
                         ref,
                         reference_reason,
+                        service,
                         user,
                         rhie_status,
                         time,
@@ -153,6 +154,7 @@ class ReferralModel
                         :date,
                         :ref,
                         :reference_reason,
+                        :service,
                         :user,
                         :rhie_status,
                         :time,
@@ -194,6 +196,13 @@ class ReferralModel
 
         ':reference_reason' =>
         $data['referral_reason_id'],
+        /*
+        |--------------------------------------------------------------------------
+        | SERVICE
+        |--------------------------------------------------------------------------
+        */
+
+        ':service' => $data['service'] ?? null,
 
         ':user' => $data['user'] ?? 1,
 

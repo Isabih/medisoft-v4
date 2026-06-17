@@ -10,14 +10,7 @@ final class IremboReportModel
 
     public function fetchInvoices(string $from, string $to): array
     {
-        $sql = "
-        SELECT
-            r.receipt_id,
-            r.client_id,
-            r.irembo_invoice,
-            r.receipt_date,
-
-            SUM(o.quantity * o.unityp) AS amount
+        $sql = "SELECT r.receipt_id, r.client_id, r.irembo_invoice, r.receipt_date, SUM(o.quantity * o.unityp) AS amount
 
         FROM receipts r
 
