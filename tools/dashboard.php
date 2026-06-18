@@ -77,46 +77,28 @@ require_once 'php/dashboard.php';
             <div class="stats-grid">
 
               <div class="stat">
-
                 <span>Today</span>
-
-                <strong>
-                  <?= number_format($row['today_visits']) ?>
-                </strong>
-
+                <strong><?= number_format($row['today_visits']) ?></strong>
               </div>
 
+              <div class="stat">
+                <span>Yesterday</span>
+                <strong><?= number_format($row['yesterday_visits']) ?></strong>
+              </div>
 
               <div class="stat">
-
                 <span>This Week</span>
-
-                <strong>
-                  <?= number_format($row['week_visits']) ?>
-                </strong>
-
+                <strong><?= number_format($row['week_visits']) ?></strong>
               </div>
 
-
               <div class="stat">
-
                 <span>This Month</span>
-
-                <strong>
-                  <?= number_format($row['month_visits']) ?>
-                </strong>
-
+                <strong><?= number_format($row['month_visits']) ?></strong>
               </div>
 
-
               <div class="stat">
-
                 <span>This Year</span>
-
-                <strong>
-                  <?= number_format($row['year_visits']) ?>
-                </strong>
-
+                <strong><?= number_format($row['year_visits']) ?></strong>
               </div>
 
             </div>
