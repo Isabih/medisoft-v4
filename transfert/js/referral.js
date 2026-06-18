@@ -208,7 +208,11 @@ document.addEventListener("DOMContentLoaded", function () {
         if (data.status === "success") {
           alertBox.className = "alert alert-success";
 
-          alertBox.innerHTML = data.message;
+          let msg = data.message;
+          if (data.diag_warning) {
+            msg += "<br><small class='text-warning'>" + data.diag_warning + "</small>";
+          }
+          alertBox.innerHTML = msg;
 
           form.reset();
         } else {

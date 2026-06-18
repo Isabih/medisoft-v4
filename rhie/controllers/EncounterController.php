@@ -656,12 +656,17 @@ class EncounterController
 
   public function ensureVisitEncounterForClient(int $clientId, string $date): array
   {
+    $deletedFilter = $this->clienttsHasDeletedColumn()
+      ? ' AND c.deleted = 0'
+      : '';
+
     $sql = "SELECT c.date, c.time, c.client_id, u.upid
             FROM clientts c
-            JOIN upid_patients u ON c.client_id = u.patient_id
+            JOIN upid_patients u
+              ON (c.client_id = u.patient_id OR c.client_id = u.client_id)
             WHERE c.client_id = ?
               AND c.date = ?
-              AND c.deleted = 0
+              {$deletedFilter}
               AND u.upid NOT LIKE 'UP%'
             LIMIT 1";
 
@@ -706,12 +711,24 @@ class EncounterController
     return ['ok' => true, 'created' => true, 'reason' => null];
   }
 
+  private function clienttsHasDeletedColumn(): bool
+  {
+    $stmt = $this->db->prepare(
+      'SELECT COUNT(*) FROM information_schema.columns
+       WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?'
+    );
+    $stmt->execute(['clientts', 'deleted']);
+
+    return (int) $stmt->fetchColumn() > 0;
+  }
+
   public function ensureReferralEncounterForClient(int $clientId, string $date, ?int $referralId = null): array
   {
     if ($referralId > 0) {
       $sql = "SELECT r.id AS source_id, u.upid, DATE(r.referral_date) AS source_date
               FROM referral r
-              JOIN upid_patients u ON r.client_id = u.patient_id
+              JOIN upid_patients u
+                ON (r.client_id = u.patient_id OR r.client_id = u.client_id)
               WHERE r.id = ?
                 AND r.client_id = ?
                 AND r.referral_reason_id IS NOT NULL
@@ -723,7 +740,8 @@ class EncounterController
     } else {
       $sql = "SELECT r.id AS source_id, u.upid, DATE(r.referral_date) AS source_date
               FROM referral r
-              JOIN upid_patients u ON r.client_id = u.patient_id
+              JOIN upid_patients u
+                ON (r.client_id = u.patient_id OR r.client_id = u.client_id)
               WHERE r.client_id = ?
                 AND DATE(r.referral_date) = ?
                 AND r.referral_reason_id IS NOT NULL
