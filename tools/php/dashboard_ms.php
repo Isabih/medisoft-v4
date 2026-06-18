@@ -19,33 +19,33 @@ foreach ($facilities as $facility) {
     $visitSql = "SELECT
 
     SUM(CASE WHEN DATE(date)=CURDATE()
-        THEN 1 ELSE 0 END) today_visits,
+      THEN 1 ELSE 0 END) today_visits,
 
     SUM(CASE WHEN DATE(date)=DATE_SUB(CURDATE(), INTERVAL 1 DAY)
-        THEN 1 ELSE 0 END) yesterday_visits,
+      THEN 1 ELSE 0 END) yesterday_visits,
 
     SUM(CASE WHEN YEARWEEK(date,1)=YEARWEEK(CURDATE(),1)
-        THEN 1 ELSE 0 END) week_visits,
+      THEN 1 ELSE 0 END) week_visits,
 
     SUM(CASE WHEN YEAR(date)=YEAR(CURDATE())
-        AND MONTH(date)=MONTH(CURDATE())
-        THEN 1 ELSE 0 END) month_visits,
+      AND MONTH(date)=MONTH(CURDATE())
+      THEN 1 ELSE 0 END) month_visits,
 
     SUM(CASE WHEN YEAR(date)=YEAR(CURDATE())
-        THEN 1 ELSE 0 END) year_visits,
+      THEN 1 ELSE 0 END) year_visits,
 
     COUNT(*) total_visits
 
-FROM encounter_main
-WHERE type='VISIT_ENCOUNTER'
-AND rhie_status IN (0,2,3);
+    FROM encounter_main
+    WHERE type='VISIT_ENCOUNTER'
+    AND rhie_status IN (0,2,3);
         ";
 
     $visitStats = $pdo->query($visitSql)->fetch();
 
     $encounterSql = " SELECT COUNT(*) total_encounters
-            FROM encounter_patients
-            WHERE rhie_status IN (0,2,3);
+      FROM encounter_patients
+      WHERE rhie_status IN (0,2,3);
         ";
 
     $encounters = $pdo->query($encounterSql)->fetch();
