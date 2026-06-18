@@ -15,22 +15,45 @@ final class SoucheReleveModel
      */
     public function fetchReceiptsForDate(string $date): array
     {
-        $sql = "
-        SELECT
-            r.receipt_id,
-            r.client_id,
-            p.beneficiary,
-            i.insurance
-        FROM receipts r
-        JOIN patients p ON r.client_id = p.patient_id
-        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-        LEFT JOIN insurances i ON ip.insu_id = i.id
-        WHERE r.receipt_date = :date
-        AND r.active NOT IN (0,2)
-        AND r.deleted = 0
-        GROUP BY r.receipt_id, r.client_id, p.beneficiary, i.insurance
-        ORDER BY r.receipt_id ASC
-        ";
+        $sql = " SELECT
+                    r.receipt_id,
+                    r.client_id,
+                    p.beneficiary,
+                    i.insurance,
+
+                    r.irembo_status,
+
+                    CASE
+                        WHEN r.irembo_status = 1 THEN 'IREMBO'
+                        ELSE 'CASH'
+                    END AS payment_method,
+
+                    r.irembo_invoice
+
+                FROM receipts r
+
+                JOIN patients p
+                    ON r.client_id = p.patient_id
+
+                LEFT JOIN insurance_patients ip
+                    ON p.insurance_id = ip.id
+
+                LEFT JOIN insurances i
+                    ON ip.insu_id = i.id
+
+                WHERE r.receipt_date = :date
+                AND r.active NOT IN (0,2)
+                AND r.deleted = 0
+
+                GROUP BY
+                    r.receipt_id,
+                    r.client_id,
+                    p.beneficiary,
+                    i.insurance,
+                    r.irembo_status,
+                    r.irembo_invoice
+
+                ORDER BY r.receipt_id ASC        ";
 
         $st = $this->db->prepare($sql);
         $st->execute(['date' => $date]);
