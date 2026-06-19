@@ -159,7 +159,8 @@ global $dbh;
 header('Content-Type: application/json');
 
 function fetchProductMaster($token) {
-    $baseUrl = 'http://197.243.23.190:8089';
+    // $baseUrl = 'http://197.243.23.190:8089'; // Testing
+    $baseUrl = 'http://197.243.23.190:9099'; // Production
     $url = $baseUrl . '/api/integration/product-master';
     
     $options = [

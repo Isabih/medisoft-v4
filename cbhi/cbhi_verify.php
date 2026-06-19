@@ -499,8 +499,11 @@ $offset = ($page - 1) * $per_page;
 // Handle search parameter
 $search = isset($_GET['search']) ? trim(mysqli_real_escape_string($link, $_GET['search'])) : '';
 $search_condition = '';
+$date_condition = "o.date BETWEEN '$start_date' AND '$end_date'";
 if ($search != '') {
-    $search_condition = "AND (o.voucher_rssb LIKE '%$search%' OR p.insurance_code LIKE '%$search%')";
+    $search_clean = str_replace(' ', '', $search);
+    $search_condition = "AND (o.voucher_rssb LIKE '%$search%' OR p.insurance_code LIKE '%$search%' OR p.insurance_code LIKE '%$search_clean%' OR o.client_id LIKE '%$search%' OR p.beneficiary LIKE '%$search%')";
+    $date_condition = "1=1"; // Bypass date filter on quick search
 }
 
 // Handle grouping by diagnostics
@@ -537,7 +540,7 @@ if ($group_by_diagnostics) {
                      FROM orders o
                      JOIN patients p ON o.client_id = p.patient_id
                      LEFT JOIN cbhi_verification_notes vn ON (o.client_id = vn.client_id AND o.date = vn.visit_date)
-                     WHERE o.date BETWEEN '$start_date' AND '$end_date' AND o.deleted = 0 AND o.insured = 1 $search_condition
+                     WHERE $date_condition AND o.deleted = 0 AND o.insured = 1 $search_condition
                      GROUP BY o.client_id, o.date, p.beneficiary, p.insurance_code
                      HAVING MAX(o.voucher_rssb) IS NOT NULL AND MAX(o.voucher_rssb) != ''
                      ORDER BY o.date DESC, MAX(o.time) DESC";
@@ -620,7 +623,7 @@ $sql_main = "SELECT
              FROM orders o
              JOIN patients p ON o.client_id = p.patient_id
              LEFT JOIN cbhi_verification_notes vn ON (o.client_id = vn.client_id AND o.date = vn.visit_date)
-             WHERE o.date BETWEEN '$start_date' AND '$end_date' AND o.deleted = 0 AND o.insured = 1 $search_condition
+             WHERE $date_condition AND o.deleted = 0 AND o.insured = 1 $search_condition
              GROUP BY o.client_id, o.date, p.beneficiary, p.insurance_code
              HAVING MAX(o.voucher_rssb) IS NOT NULL AND MAX(o.voucher_rssb) != ''
              ORDER BY o.date DESC, MAX(o.time) DESC
@@ -632,7 +635,7 @@ $sql_count = "SELECT COUNT(DISTINCT CONCAT(o.client_id, '-', o.date)) as total
               FROM orders o
               JOIN patients p ON o.client_id = p.patient_id
               LEFT JOIN cbhi_verification_notes vn ON (o.client_id = vn.client_id AND o.date = vn.visit_date)
-              WHERE o.date BETWEEN '$start_date' AND '$end_date' AND o.deleted = 0 AND o.insured = 1 $search_condition
+              WHERE $date_condition AND o.deleted = 0 AND o.insured = 1 $search_condition
               HAVING MAX(o.voucher_rssb) IS NOT NULL AND MAX(o.voucher_rssb) != ''";
 $count_result = mysqli_query($link, $sql_count);
 $count_row = mysqli_fetch_assoc($count_result);
@@ -1046,6 +1049,8 @@ if (empty($detail_orders)) {
                 <div class="panel-title">Claims Verification Queue</div>
                 <div style="display: flex; gap: 8px; align-items: center;">
                     <form method="GET" style="display: flex; gap: 8px; align-items: center;">
+                        <input type="hidden" name="start_date" value="<?= $start_date ?>">
+                        <input type="hidden" name="end_date" value="<?= $end_date ?>">
                         <select name="group_by" onchange="this.form.submit()" style="padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px;">
                             <option value="">Group by: None</option>
                             <option value="diagnostics" <?= (isset($_GET['group_by']) && $_GET['group_by'] == 'diagnostics') ? 'selected' : '' ?>>Find Same Diagnostics</option>
