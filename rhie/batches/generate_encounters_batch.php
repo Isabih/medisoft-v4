@@ -129,6 +129,24 @@ foreach ($facilities as $facility) {
 
         /*
         |--------------------------------------------------------------------------
+        | E-TRANSFER
+        |--------------------------------------------------------------------------
+        */
+        try {
+
+            echo "🔸 Generating visit encounters..." . PHP_EOL;
+            $start_from='2026-06-20';
+            $visitResult = $controller->generateEncountersTransfer($start_from);
+
+            echo "✅ Visit: {$visitResult['message']}" . PHP_EOL;
+
+        } catch (Throwable $e) {
+
+            echo "❌ Visit Error: {$e->getMessage()}" . PHP_EOL;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
         | CONSULTATION ENCOUNTERS
         |--------------------------------------------------------------------------
         */

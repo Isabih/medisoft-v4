@@ -75,6 +75,49 @@ class EncounterController
     }
   }
 
+  public function generateEncountersTransfer($startDate)
+  {
+    $sql = "SELECT c.date, c.time, c.client_id, u.upid, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
+
+            FROM clientts c
+            JOIN upid_patients u ON c.client_id = u.patient_id
+            LEFT JOIN referral r ON c.client_id = r.client_id AND DATE(r.referral_date) = c.date
+            WHERE c.rhie_status = 1 AND c.date BETWEEN ? AND CURRENT_DATE() AND c.deleted = 0
+            AND u.upid NOT LIKE 'UP%'
+            ORDER BY c.date, c.client_id, c.time";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$startDate]);
+    $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $grouped = [];
+    foreach ($orders as $order) {
+      $key = $order['client_id'] . '_' . $order['date'];
+      $grouped[$key][] = $order;
+    }
+
+    foreach ($grouped as $group) {
+      $first = $group[0];
+      $client_id = $first['client_id'];
+      $upid = rhieSanitizeUpid($first['upid']);
+      $date = $first['date'];
+      $time = $first['time'];
+
+      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'E_TRANSFER')) {
+        $this->model->insertMainEncounter([
+          $this->generateUuid(),
+          'E_TRANSFER',
+          $upid,
+          $client_id,
+          $date,
+          $time,
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+        // $this->model->markVisitAsUploaded($client_id);
+      }
+    }
+  }
+
   public function generateEncountersFromOrders($startDate, $type, $type_display)
   {
     $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
@@ -727,8 +770,7 @@ class EncounterController
     if ($referralId > 0) {
       $sql = "SELECT r.id AS source_id, u.upid, DATE(r.referral_date) AS source_date
               FROM referral r
-              JOIN upid_patients u
-                ON (r.client_id = u.patient_id OR r.client_id = u.client_id)
+              JOIN upid_patients u ON (r.client_id = u.patient_id OR r.client_id = u.client_id)
               WHERE r.id = ?
                 AND r.client_id = ?
                 AND r.referral_reason_id IS NOT NULL

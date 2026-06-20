@@ -114,12 +114,20 @@
                             </label>
 
                             <select name="insurance_type" class="select-consultation">
-
                                 <option value="">Select</option>
-                                <option value="1">Private</option>
-                                <option value="2">Public</option>
-                                <option value="3">Uninsured</option>
-
+                                <option value="1">MUSA</option>
+                                <option value="2">RSSB</option>
+                                <option value="3">PRIVE</option>
+                                <option value="4">MMI</option>
+                                <option value="5">INDIGENT</option>
+                                <option value="6">PRIME</option>
+                                <option value="7">UBF</option>
+                                <option value="8">EDEN CARE</option>
+                                <option value="9">UR</option>
+                                <option value="10">SANLAM</option>
+                                <option value="11">RADIANT</option>
+                                <option value="12">PRISONER</option>
+                                <option value="13">SAVE THE CHILDREN</option>
                             </select>
 
                         </div>

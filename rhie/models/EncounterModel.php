@@ -25,8 +25,7 @@ class EncounterModel
     */
   public function insertMainEncounter($data)
   {
-    $sql = "
-            INSERT INTO encounter_main
+    $sql = "INSERT INTO encounter_main
             (
                 encount_id,
                 type,
@@ -50,25 +49,24 @@ class EncounterModel
   }
 
   /*
-    |--------------------------------------------------------------------------
-    | INSERT ENCOUNTER
-    |--------------------------------------------------------------------------
-    */
+  |--------------------------------------------------------------------------
+  | INSERT ENCOUNTER
+  |--------------------------------------------------------------------------
+  */
   public function insertEncounter($data)
   {
-    $sql = "
-            INSERT INTO encounter_patients
+    $sql = "INSERT INTO encounter_patients
             (
-                encount_id,
-                type,
-                upid,
-                client_id,
-                source_id,
-                source_table,
-                date,
-                time,
-                rhie_status,
-                rhie_uploaded_at
+              encount_id,
+              type,
+              upid,
+              client_id,
+              source_id,
+              source_table,
+              date,
+              time,
+              rhie_status,
+              rhie_uploaded_at
             )
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ";
@@ -85,8 +83,7 @@ class EncounterModel
     */
   public function markVisitAsUploaded($client_id)
   {
-    $sql = "
-            UPDATE clientts
+    $sql = "UPDATE clientts
             SET rhie_status = 1
             WHERE client_id = ?
         ";
@@ -121,8 +118,7 @@ class EncounterModel
     */
   public function markLabAsUploaded($test_id)
   {
-    $sql = "
-            UPDATE lab_results
+    $sql = "UPDATE lab_results
             SET rhie_status = 1
             WHERE test_id = ?
         ";
@@ -139,8 +135,7 @@ class EncounterModel
     */
   public function markDiagAsUploaded($client_id, $date)
   {
-    $sql = "
-            UPDATE diag_client
+    $sql = "UPDATE diag_client
             SET rhie_status = 1
             WHERE client_id = ?
             AND date = ?
@@ -258,8 +253,7 @@ class EncounterModel
     $date,
     $type
   ) {
-    $sql = "
-            SELECT 1
+    $sql = "SELECT 1
             FROM encounter_main
             WHERE upid = ?
             AND client_id = ?

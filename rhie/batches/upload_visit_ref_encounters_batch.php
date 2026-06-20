@@ -88,7 +88,7 @@ foreach ($facilities as $facility) {
       LEFT JOIN patients p ON ep.client_id = p.patient_id
       WHERE ep.type = 'referral'
         AND ep.rhie_status = 2
-        AND up.upid NOT LIKE 'UP%'
+        AND up.upid NOT LIKE 'UP-%'
         AND (up.document_number IS NOT NULL OR up.document_number NOT LIKE 'TP-%')
         AND p.age IS NOT NULL
         AND p.age REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'

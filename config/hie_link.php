@@ -43,7 +43,11 @@ function getAllFacilities()
 			return [];
 		}
 
-		$sql = "SELECT id, db_name, fosaid, db_host, db_user, db_password FROM health_facilities WHERE db_name IS NOT NULL AND db_name != '' AND fosaid IS NOT NULL ORDER BY id ASC";
+		$sql = "SELECT id, db_name, fosaid, db_host, db_user, db_password 
+		FROM health_facilities 
+		WHERE db_name IS NOT NULL 
+		AND db_name != '' 
+		AND fosaid IS NOT NULL ORDER BY id ASC";
 		$stmt = $pdo->prepare($sql);
 		$stmt->execute();
 		return $stmt->fetchAll();
@@ -69,7 +73,9 @@ function getFacilityPDOConnection($facility_id)
 			return null;
 		}
 
-		$sql = "SELECT id, db_name, fosaid, db_host, db_user, db_password FROM health_facilities WHERE id = ? LIMIT 1 ";
+		$sql = "SELECT id, db_name, fosaid, db_host, db_user, db_password 
+		FROM health_facilities 
+		WHERE id = ? LIMIT 1 ";
 		$stmt = $central->prepare($sql);
 		$stmt->execute([$facility_id]);
 		$facility = $stmt->fetch();
