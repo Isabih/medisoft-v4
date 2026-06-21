@@ -391,6 +391,8 @@ class UploadVisitEncounterController
   private function sendToHIE($payload, string $kind)
   {
     if($kind ==='referral'){
+      echo ">>> Payload for type: ($kind):\n" . json_encode($payload, JSON_PRETTY_PRINT) . "\n";
+
       $ch = curl_init($this->hie_url . "/shr/Encounter/transfer");
     }else{
       $ch = curl_init($this->hie_url . "/shr/Encounter");
