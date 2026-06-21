@@ -64,7 +64,7 @@ class RealtimeTransferService
       $uploadController = new UploadVisitEncounterController($uploadModel, $creds);
 
       if ($visitStatus !== 1) {
-        $visitUpload = $uploadController->upload($clientId, $date, 'VISIT_ENCOUNTER', $facilityId);
+        $visitUpload = $uploadController->upload($clientId, $date, 'E_TRANSFER', $facilityId);
         $result['steps'][] = ['step' => 'upload_visit', 'response' => $visitUpload];
         $visitStatus = $this->getVisitStatus($db, $clientId, $date);
         $result['steps'][] = ['step' => 'visit_status_after_upload', 'status' => $visitStatus];
@@ -80,7 +80,7 @@ class RealtimeTransferService
       $encounterResult = $uploadController->upload(
         $clientId,
         $date,
-        'VISIT_ENCOUNTER_REF',
+        'E_TRANSFER',
         $facilityId
       );
       $transferResult = $uploadController->upload(
@@ -136,7 +136,7 @@ class RealtimeTransferService
             FROM encounter_main
             WHERE client_id = ?
               AND date = ?
-              AND type = 'VISIT_ENCOUNTER'
+              AND type = 'E_TRANSFER'
             LIMIT 1";
 
     $stmt = $db->prepare($sql);
