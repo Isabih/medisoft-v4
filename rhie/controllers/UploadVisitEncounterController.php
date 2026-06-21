@@ -20,6 +20,8 @@ class UploadVisitEncounterController
 
   public function upload($clientId, $date, $type, $facilityId)
   {
+    echo "▶ VISIT upload: client=$clientId date=$date $facilityId\n";
+
     if ($type === 'VISIT_ENCOUNTER') {
       $visits = $this->model->getVisitEncounterData($clientId, $date, $facilityId);
     } elseif ($type === 'E_TRANSFER') {
