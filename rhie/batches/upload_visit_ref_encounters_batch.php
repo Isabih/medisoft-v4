@@ -1,5 +1,5 @@
 <?php
-// rhie/batches/upload_visit_encounters_batch.php
+// rhie/batches/upload_visit_ref_encounters_batch.php
 
 ini_set('memory_limit', '500M');
 
