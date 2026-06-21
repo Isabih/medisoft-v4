@@ -20,7 +20,7 @@ class UploadVisitEncounterController
 
   public function upload($clientId, $date, $type, $facilityId)
   {
-    echo "▶ VISIT upload: client=$clientId date=$date $facilityId\n";
+    echo "▶ VISIT upload: client=$clientId date=$date $facilityId $type\n";
 
     if ($type === 'VISIT_ENCOUNTER') {
       $visits = $this->model->getVisitEncounterData($clientId, $date, $facilityId);
@@ -38,6 +38,10 @@ class UploadVisitEncounterController
 
 
     foreach ($visits as $visit) {
+      echo "Visits found: " . count($visits) . PHP_EOL;
+
+    echo "Processing encounter: " . $visit['resource_encount_id'] . PHP_EOL;
+
       $visit['upid'] = rhieSanitizeUpid($visit['upid'] ?? null);
 
       if (rhieUpidIsExcluded($visit['upid'])) {

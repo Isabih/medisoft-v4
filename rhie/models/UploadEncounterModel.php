@@ -80,7 +80,7 @@ class UploadEncounterModel
   public function getETransferEncounterData($client_id, $date, $facilityId)
   {
     if ($this->reader) {
-      return $this->readDirect('getReferralEncounterData', [$date, $client_id, $facilityId]);
+      return $this->readDirect('getETransferEncounterData', [$date, $client_id, $facilityId]);
     }
 
     return $this->fetchApi(
