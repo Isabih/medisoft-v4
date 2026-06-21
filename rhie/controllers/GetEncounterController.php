@@ -194,11 +194,7 @@ class EncounterController
     */
     public function fetchNCDsDiagEncounterData($date, $client_id, $facilityId)
     {
-        return $this->model->getNCDsDiagEncounterData(
-            $date,
-            $client_id,
-            $facilityId
-        );
+        return $this->model->getNCDsDiagEncounterData($date,$client_id,$facilityId);
     }
 
     /*
@@ -208,10 +204,6 @@ class EncounterController
     */
     public function fetchReferralEncounterDetails($date, $client_id, $facilityId)
     {
-        return $this->model->getReferralEncounterData(
-            $date,
-            $client_id,
-            $facilityId
-        );
+        return $this->model->getReferralEncounterData($date,$client_id,$facilityId);
     }
 }

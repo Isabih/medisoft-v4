@@ -517,8 +517,6 @@ class UploadEncounterController
     $date->setTimezone(new DateTimeZone('UTC'));
     echo "  - Referral Encounter date: " . $date->format('Y-m-d\TH:i:sP') . "\n";
     $payload = [
-      // "fullUrl" => $referral['observation_encount_id'],
-      // "resource" => [
       "resourceType" => "Encounter",
       "id" => $referral['observation_encount_id'],
       "meta" => [
@@ -762,7 +760,6 @@ class UploadEncounterController
         "reference" => "Encounter/" . $referral['reference_encount_id'],
 
       ]
-      // ]
     ];
 
     echo json_encode($payload, JSON_PRETTY_PRINT) . "\n";
@@ -781,7 +778,8 @@ class UploadEncounterController
       $this->model->getDiagEncounterData($client_id, $date, $facilityId),
       $this->model->getLabRequestEncounterData($client_id, $date, $facilityId),
       $this->model->getMedicationData($client_id, $date, $facilityId),
-      $this->model->getMedicationAdmitData($client_id, $date, $facilityId)
+      $this->model->getMedicationAdmitData($client_id, $date, $facilityId),
+      $this->model->getETransferEncounterData($client_id, $date, $facilityId)
     );
     echo "▶ Observations: " . count($obs) . " Date:" . $date . " CID:" . $client_id . "\n";
     foreach ($obs as $o) {
@@ -809,9 +807,9 @@ class UploadEncounterController
       } else if ($o['display'] === 'Medication_Request') {
         echo "  - Observations display: " . $o['display'] . "  Description med: " . $o['full_description'] . "\n";
         $resp = $this->send('MedicationRequest', 'observ', $this->buildMedicationRequestObservation($o, $visitId));
-      } else if ($o['display'] === 'Medication_Admit') {
-        // echo "  - Observations display: " . $o['display'] . "  Description med: " . $o['full_description'] . "\n";
-        // $resp = $this->send('MedicationRequest', 'observ', $this->buildMedicationRequestObservation($o, $visitId));
+      } else if ($o['display'] === 'Referral') {
+        echo "  - Observations display: " . $o['display'] . "  Description Referral: " . $o['full_description'] . "\n";
+        $resp = $this->send('MedicationRequest', 'observ', $this->buildReferralEncounter($o, $visitId));
       } else {
         // echo "  - Observations display: " . $o['display'] . "  Description else: " . $o['full_description'] . "\n";
         // $resp = $this->send('Observation','vital-signs', $this->buildObservation($o, $visitId));
