@@ -134,11 +134,11 @@ foreach ($facilities as $facility) {
         */
         try {
 
-            echo "🔸 Generating visit encounters..." . PHP_EOL;
+            echo "🔸 Generating E-transfer..." . PHP_EOL;
             $start_from='2026-06-20';
             $visitResult = $controller->generateEncountersTransfer($start_from);
 
-            echo "✅ Visit: {$visitResult['message']}" . PHP_EOL;
+            echo "✅ E-Transfer: {$visitResult['message']}" . PHP_EOL;
 
         } catch (Throwable $e) {
 
@@ -154,11 +154,7 @@ foreach ($facilities as $facility) {
 
             echo "🔸 Generating consultation encounters..." . PHP_EOL;
 
-            $consultationResult = $controller->generateEncountersFromOrders(
-                $generate_from,
-                'consultation',
-                'CONSULTATION_ENCOUNTER'
-            );
+            $consultationResult = $controller->generateEncountersFromOrders($generate_from, 'consultation', 'CONSULTATION_ENCOUNTER');
 
             echo "✅ Consultation: {$consultationResult['message']}" . PHP_EOL;
 
