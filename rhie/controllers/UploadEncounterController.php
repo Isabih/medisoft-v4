@@ -200,7 +200,6 @@ class UploadEncounterController
         ]
       ],
       "period" => [
-        // end can be set to start + 5 hour for simplicity, or left out if not known
         "start" => $date->format('Y-m-d\TH:i:sP'),
         "end" => $date->add(new DateInterval('PT5H'))->format('Y-m-d\TH:i:sP')
       ],
