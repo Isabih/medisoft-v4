@@ -178,7 +178,13 @@ class UploadEncounterModel
 
   public function getReferralEncounterData($client_id, $date, $facilityId)
   {
-    // return $this->getTransferEncounterData($client_id, $date, $facilityId);
+    if ($this->reader) {
+      return $this->readDirect('getReferralEncounterData', [$date, $client_id, $facilityId]);
+    }
+
+    return $this->fetchApi(
+      BASE_URL_ONLINE . "rhie/api/get_referral_encounter_api.php?date=$date&client_id=$client_id&facility_id=$facilityId"
+    );
   }
 
   public function getFosaDetails()

@@ -779,6 +779,7 @@ class UploadEncounterController
       $this->model->getLabRequestEncounterData($client_id, $date, $facilityId),
       $this->model->getMedicationData($client_id, $date, $facilityId),
       $this->model->getMedicationAdmitData($client_id, $date, $facilityId),
+      $this->model->getReferralEncounterData($client_id, $date, $facilityId),
       $this->model->getETransferEncounterData($client_id, $date, $facilityId)
     );
     echo "▶ Observations: " . count($obs) . " Date:" . $date . " CID:" . $client_id . "\n";
