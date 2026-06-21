@@ -196,6 +196,7 @@ foreach ($facilities as $facility) {
           "facility_id"         => $facilityID,
           "facility_name"       => $facilityName,
           "status"              => "success",
+          "we are in"           =>"visit batch",
           "date"                => $r['date'],
           "client_id"           => $r['client_id'],
           "upid"                => $r['upid'],

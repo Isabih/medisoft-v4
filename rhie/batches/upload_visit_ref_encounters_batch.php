@@ -195,6 +195,7 @@ foreach ($facilities as $facility) {
         echo json_encode([
           "facility_id"         => $facilityID,
           "facility_name"       => $facilityName,
+          "we are in"           =>"transfer batch",
           "status"              => "success",
           "date"                => $r['date'],
           "client_id"           => $r['client_id'],
