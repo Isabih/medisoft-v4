@@ -77,7 +77,7 @@ class UploadEncounterModel
     );
   }
 
-  public function getTransferEncounterData($client_id, $date, $facilityId)
+  public function getETransferEncounterData($client_id, $date, $facilityId)
   {
     if ($this->reader) {
       return $this->readDirect('getReferralEncounterData', [$date, $client_id, $facilityId]);
@@ -178,7 +178,7 @@ class UploadEncounterModel
 
   public function getReferralEncounterData($client_id, $date, $facilityId)
   {
-    return $this->getTransferEncounterData($client_id, $date, $facilityId);
+    // return $this->getTransferEncounterData($client_id, $date, $facilityId);
   }
 
   public function getFosaDetails()
