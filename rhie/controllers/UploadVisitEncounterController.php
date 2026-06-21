@@ -22,8 +22,8 @@ class UploadVisitEncounterController
   {
     if ($type === 'VISIT_ENCOUNTER') {
       $visits = $this->model->getVisitEncounterData($clientId, $date, $facilityId);
-    } elseif ($type === 'VISIT_ENCOUNTER_REF') {
-      $visits = $this->model->getVisitEncounterRefData($clientId, $date, $facilityId);
+    } elseif ($type === 'E_TRANSFER') {
+      $visits = $this->model->getETransferEncounterData($clientId, $date, $facilityId);
     } elseif ($type === 'TRANSFER_ENCOUNTER') {
       $visits = $this->model->getTransferEncounterData($clientId, $date, $facilityId);
     } elseif ($type === 'CONSULTATION_ENCOUNTER') {
@@ -41,7 +41,7 @@ class UploadVisitEncounterController
       if (rhieUpidIsExcluded($visit['upid'])) {
         continue;
       }
-      if ($type === 'VISIT_ENCOUNTER_REF') {
+      if ($type === 'E_TRANSFER') {
         $payload = $this->buildRefFHIRPayload($visit);
         $results[] = $this->sendToHIE($payload, 'referral');
       } elseif ($type === 'TRANSFER_ENCOUNTER') {
@@ -388,9 +388,13 @@ class UploadVisitEncounterController
     ];
   }
 
-  private function sendToHIE($payload, string $kind = 'visit')
+  private function sendToHIE($payload, string $kind)
   {
-    $ch = curl_init($this->hie_url . "/shr/Encounter");
+    if($kind ==='referral'){
+      $ch = curl_init($this->hie_url . "/shr/Encounter/transfer");
+    }else{
+      $ch = curl_init($this->hie_url . "/shr/Encounter");
+    }
 
     curl_setopt_array($ch, [
       CURLOPT_RETURNTRANSFER => true,

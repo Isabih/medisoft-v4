@@ -28,11 +28,17 @@ class EncounterController
     */
     public function fetchVisitEncounterDetails($date, $client_id, $facilityId)
     {
-        return $this->model->getVisitEncounterData(
-            $date,
-            $client_id,
-            $facilityId
-        );
+        return $this->model->getVisitEncounterData($date, $client_id, $facilityId);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | VISIT
+    |--------------------------------------------------------------------------
+    */
+    public function fetchETransferEncounterDetails($date, $client_id, $facilityId)
+    {
+        return $this->model->getETransferEncounterData($date, $client_id, $facilityId);
     }
 
     /*

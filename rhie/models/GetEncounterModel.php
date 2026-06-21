@@ -560,4 +560,48 @@ class GetEncounterModel
 
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
+
+	public function getETransferEncounterData($date, $client_id, $facilityId){
+		$sql = "SELECT 
+    et.encount_id AS resource_encount_id,
+    ve.encount_id AS reference_encount_id,
+    et.upid,
+    et.client_id,
+    et.date AS visit_date,
+    p.beneficiary AS patient_name,
+    'TRANSFER_ENCOUNTER' AS type_display,
+    'Transfer' AS display,
+    'Transfer Encounter' AS div_display,
+    c.time AS order_time,
+    u.fullname AS practitioner_name,
+    'MS-PRAC-0025-001' AS practitioner_id,
+    ad.hc AS origin_facility_name,
+    ad.hospital AS destination_facility_name,
+    ad.fosaid AS origin_location_id
+		FROM encounter_main et
+		INNER JOIN encounter_main ve
+				ON ve.client_id = et.client_id
+				AND ve.date = et.date
+				AND ve.type = 'VISIT_ENCOUNTER'
+				AND ve.rhie_status = 1
+		INNER JOIN clientts c
+				ON c.client_id = et.client_id
+				AND c.date = et.date
+		INNER JOIN patients p
+				ON p.patient_id = et.client_id
+		LEFT JOIN users u
+				ON c.user_id = u.id
+		LEFT JOIN address ad
+				ON ad.address_id = 1
+		WHERE et.rhie_status = 2
+    AND et.type = 'E_TRANSFER'
+    AND c.deleted = 0
+    AND et.date = '$date'
+    AND et.client_id = $client_id
+    AND et.upid NOT LIKE 'UP%';
+		";
+		$stmt = $this->conn->prepare($sql);
+		$stmt->execute();
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
 }
