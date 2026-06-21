@@ -37,7 +37,7 @@ foreach ($facilities as $facility) {
     COUNT(*) total_visits
 
     FROM encounter_main
-    WHERE type='VISIT_ENCOUNTER'
+    WHERE type='E_TRANSFER'
     AND rhie_status IN (0,2,3);
         ";
 

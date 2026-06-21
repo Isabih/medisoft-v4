@@ -143,7 +143,7 @@ foreach ($facilities as $facility) {
             LEFT JOIN upid_patients up ON em.client_id = up.client_id
             LEFT JOIN patients p ON em.client_id = p.patient_id
             WHERE em.type = 'VISIT_ENCOUNTER'
-            AND em.rhie_status = 1
+            AND em.rhie_status = 1 AND up.status = 2
             AND up.upid NOT LIKE 'UP%'
             AND (up.document_number IS NOT NULL OR up.document_number NOT LIKE 'TP-%')
             AND p.age IS NOT NULL
