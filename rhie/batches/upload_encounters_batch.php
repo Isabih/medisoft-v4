@@ -137,6 +137,7 @@ foreach ($facilities as $facility) {
         $sql = "SELECT DISTINCT
                 em.client_id,
                 em.date,
+                em.type,
                 em.encount_id
             FROM encounter_main em
             JOIN referral r ON em.client_id = r.client_id
@@ -191,6 +192,7 @@ foreach ($facilities as $facility) {
                     "facility_id"   => $facilityID,
                     "facility_name" => $facilityName,
                     "we are in"     =>"encounter batch",
+                    "type"          => $r['type'],
                     "client_id"     => $r['client_id'],
                     "date"          => $r['date'],
                     "encount_id"    => $r['encount_id'],
