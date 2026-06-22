@@ -2,6 +2,7 @@
 // rhie/controllers/UploadEncounterController.php
 
 require_once __DIR__ . '/../config/upid_filter.php';
+require_once __DIR__ . '/../config/date_helper.php';
 
 class UploadEncounterController
 {
@@ -31,7 +32,7 @@ class UploadEncounterController
     }
 
     /* 2️⃣ OBSERVATIONS */
-    $obsResult =$this->uploadObservations($client_id, $date, $encount_id, $facilityId);
+    $obsResult = $this->uploadObservations($client_id, $date, $encount_id, $facilityId);
 
 
     return $obsResult;
@@ -74,11 +75,11 @@ class UploadEncounterController
         [
           "url" => "http://example.org/fhir/StructureDefinition/ambulance-call-time",
           // $referral['ambulance_call_time'] should be in ISO 8601 format, e.g. "2025-11-19T13:00:00+02:00"
-          "valueDateTime" => date('c', strtotime($referral['ambulance_time'])) ?? "2025-11-19T13:00:00+02:00"
+          "valueDateTime" => rhieFormatDateTime($referral['ambulance_time'])
         ],
         [
           "url" => "http://example.org/fhir/StructureDefinition/departure-time",
-          "valueDateTime" => date('c', strtotime($referral['departure_time'])) ?? "2025-11-19T13:35:35+02:00"
+          "valueDateTime" => rhieFormatDateTime($referral['departure_time'])
         ],
         [
           "url" => "http://example.org/fhir/StructureDefinition/receiving-clinician-contact",
@@ -200,8 +201,8 @@ class UploadEncounterController
         ]
       ],
       "period" => [
-        "start" => $date->format('Y-m-d\TH:i:sP'),
-        "end" => $date->add(new DateInterval('PT5H'))->format('Y-m-d\TH:i:sP')
+        "start" => rhieFormatDateTimeOffset($date),
+        "end"   => rhieFormatDateTimeOffset($date, 'PT5H')
       ],
       "length" => [
         "value" => 5,
@@ -280,9 +281,9 @@ class UploadEncounterController
           ],
           "status" => "completed",
           "period" => [
-            "start" => "2025-11-19T13:35:35+02:00",
-            "end" => $date->add(new DateInterval('PT5H'))->format('Y-m-d\TH:i:sP')
-          ]
+            "start" => rhieFormatDateTimeOffset($date),
+            "end"   => rhieFormatDateTimeOffset($date, 'PT5H')
+          ],
         ]
       ],
       "partOf" => [
