@@ -74,12 +74,11 @@ class UploadEncounterController
         ],
         [
           "url" => "http://example.org/fhir/StructureDefinition/ambulance-call-time",
-          // $referral['ambulance_call_time'] should be in ISO 8601 format, e.g. "2025-11-19T13:00:00+02:00"
-          "valueDateTime" => rhieFormatDateTime($referral['ambulance_time'])
+          "valueDateTime" => rhieFormatDateTimeOffset($referral['ambulance_time'])
         ],
         [
           "url" => "http://example.org/fhir/StructureDefinition/departure-time",
-          "valueDateTime" => rhieFormatDateTime($referral['departure_time'])
+          "valueDateTime" => rhieFormatDateTimeOffset($referral['departure_time'])
         ],
         [
           "url" => "http://example.org/fhir/StructureDefinition/receiving-clinician-contact",
