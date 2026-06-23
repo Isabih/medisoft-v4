@@ -173,13 +173,14 @@ class NurseFormModel
             WHERE dc.client_id = :client_id
             AND DATE(dc.date) = :date
             AND dc.deleted = 0
-            AND dc.service = :service";
+            -- AND dc.service = :service
+            ";
 
     $stmt = $this->db->prepare($sql);
     $stmt->execute([
       ':client_id' => $client_id,
       ':date' => $date,
-      ':service' => $service
+      // ':service' => $service
     ]);
 
     return $stmt->fetchAll(PDO::FETCH_COLUMN);
@@ -263,7 +264,7 @@ class NurseFormModel
         AND DATE(o.date) = :date 
         AND o.deleted = 0
         AND (o.insured = 1 OR o.type = 'TM')
-        AND o.service = :service
+        -- AND o.service = :service
         ";
 
 
@@ -271,7 +272,7 @@ class NurseFormModel
     $stmt->execute([
       ':client_id' => $client_id,
       ':date' => $date,
-      ':service' => $service
+      // ':service' => $service
     ]);
 
     $grossTotal = 0;
@@ -403,14 +404,14 @@ class NurseFormModel
             INNER JOIN users u ON dc.user = u.id
             WHERE dc.client_id = :client_id
             AND DATE(dc.date) = :date
-            AND dc.service = :service
+            -- AND dc.service = :service
             AND dc.deleted = 0";
 
     $stmt = $this->db->prepare($sql);
     $stmt->execute([
       ':client_id' => $client_id,
       ':date'      => $date,
-      ':service'   => $service
+      // ':service'   => $service
     ]);
 
     $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);

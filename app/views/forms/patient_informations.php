@@ -57,7 +57,7 @@
           <th colspan="2">
             <table border="1" class=" mt-1 ml-1">
               <tr class="border border-left-0 border-right-0 border-bottom-0">
-                <th style="width:280px;"> <?php echo '&nbsp;' . htmlspecialchars($patient['famille']); ?> </th>
+                <th style="width:280px;"> <?php echo '&nbsp;' . htmlspecialchars($patient['famille'] ?? ''); ?> </th>
               </tr>
             </table>
           </th>
