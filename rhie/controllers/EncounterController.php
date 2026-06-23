@@ -73,8 +73,48 @@ class EncounterController
         $this->model->markVisitAsUploaded($client_id);
       }
     }
+  }
 
-    echo "✔️ Inserted encounter for Visit ID {$orders['client_id']},date: {$orders['date']}" . PHP_EOL;
+  public function generateEncountersTransfer($startDate)
+  {
+    $sql = "SELECT c.date, c.time, c.client_id, u.upid, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
+    FROM clientts c
+    JOIN upid_patients u ON c.client_id = u.patient_id
+    LEFT JOIN referral r ON c.client_id = r.client_id AND DATE(r.referral_date) = c.date
+    WHERE c.rhie_status = 1 AND c.date BETWEEN ? AND CURRENT_DATE() AND c.deleted = 0
+    AND u.upid NOT LIKE 'UP%'
+    ORDER BY c.date, c.client_id, c.time";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$startDate]);
+    $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $grouped = [];
+    foreach ($orders as $order) {
+      $key = $order['client_id'] . '_' . $order['date'];
+      $grouped[$key][] = $order;
+    }
+
+    foreach ($grouped as $group) {
+      $first = $group[0];
+      $client_id = $first['client_id'];
+      $upid = rhieSanitizeUpid($first['upid']);
+      $date = $first['date'];
+      $time = $first['time'];
+
+      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'E_TRANSFER')) {
+        $this->model->insertMainEncounter([
+          $this->generateUuid(),
+          'E_TRANSFER',
+          $upid,
+          $client_id,
+          $date,
+          $time,
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+        // $this->model->markVisitAsUploaded($client_id);
+      }
+    }
   }
 
   public function generateEncountersFromOrders($startDate, $type, $type_display)
@@ -654,5 +694,148 @@ class EncounterController
 
       echo "✔️ Inserted encounter for Referral ID {$referral['source_id']},date: {$referral['source_date']}" . PHP_EOL;
     }
+  }
+
+  public function ensureVisitEncounterForClient(int $clientId, string $date): array
+  {
+    $deletedFilter = $this->clienttsHasDeletedColumn()
+      ? ' AND c.deleted = 0'
+      : '';
+
+    $sql = "SELECT c.date, c.time, c.client_id, u.upid
+            FROM clientts c
+            JOIN upid_patients u
+              ON (c.client_id = u.patient_id OR c.client_id = u.client_id)
+            WHERE c.client_id = ?
+              AND c.date = ?
+              {$deletedFilter}
+              AND u.upid NOT LIKE 'UP%'
+            LIMIT 1";
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$clientId, $date]);
+    $visit = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$visit) {
+      return [
+        'ok' => false,
+        'created' => false,
+        'reason' => "No visit record in clientts for client {$clientId} on {$date}.",
+      ];
+    }
+
+    $upid = rhieSanitizeUpid($visit['upid']);
+
+    if (rhieUpidIsExcluded($upid)) {
+      return [
+        'ok' => false,
+        'created' => false,
+        'reason' => 'Patient UPID is excluded from HIE upload.',
+      ];
+    }
+
+    if ($this->model->checkMainEncounterExists($upid, $clientId, $date, 'VISIT_ENCOUNTER')) {
+      return ['ok' => true, 'created' => false, 'reason' => null];
+    }
+
+    $this->model->insertMainEncounter([
+      $this->generateUuid(),
+      'VISIT_ENCOUNTER',
+      $upid,
+      $clientId,
+      $date,
+      $visit['time'],
+      2,
+      date('Y-m-d H:i:s'),
+    ]);
+    $this->model->markVisitAsUploaded($clientId);
+
+    return ['ok' => true, 'created' => true, 'reason' => null];
+  }
+
+  private function clienttsHasDeletedColumn(): bool
+  {
+    $stmt = $this->db->prepare(
+      'SELECT COUNT(*) FROM information_schema.columns
+       WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?'
+    );
+    $stmt->execute(['clientts', 'deleted']);
+
+    return (int) $stmt->fetchColumn() > 0;
+  }
+
+  public function ensureReferralEncounterForClient(int $clientId, string $date, ?int $referralId = null): array
+  {
+    if ($referralId > 0) {
+      $sql = "SELECT r.id AS source_id, u.upid, DATE(r.referral_date) AS source_date
+              FROM referral r
+              JOIN upid_patients u ON (r.client_id = u.patient_id OR r.client_id = u.client_id)
+              WHERE r.id = ?
+                AND r.client_id = ?
+                AND r.referral_reason_id IS NOT NULL
+                AND r.deleted = 0
+                AND u.upid NOT LIKE 'UP%'
+              LIMIT 1";
+      $stmt = $this->db->prepare($sql);
+      $stmt->execute([$referralId, $clientId]);
+    } else {
+      $sql = "SELECT r.id AS source_id, u.upid, DATE(r.referral_date) AS source_date
+              FROM referral r
+              JOIN upid_patients u
+                ON (r.client_id = u.patient_id OR r.client_id = u.client_id)
+              WHERE r.client_id = ?
+                AND DATE(r.referral_date) = ?
+                AND r.referral_reason_id IS NOT NULL
+                AND r.deleted = 0
+                AND u.upid NOT LIKE 'UP%'
+              ORDER BY r.id DESC
+              LIMIT 1";
+      $stmt = $this->db->prepare($sql);
+      $stmt->execute([$clientId, $date]);
+    }
+
+    $referral = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$referral) {
+      return [
+        'ok' => false,
+        'created' => false,
+        'reason' => 'Referral record not found for HIE encounter generation.',
+      ];
+    }
+
+    $upid = rhieSanitizeUpid($referral['upid']);
+    $sourceId = (int) $referral['source_id'];
+    $encounterDate = $date;
+
+    $check = $this->db->prepare(
+      "SELECT 1
+       FROM encounter_patients
+       WHERE client_id = ?
+         AND date = ?
+         AND type = 'referral'
+         AND source_id = ?
+       LIMIT 1"
+    );
+    $check->execute([$clientId, $encounterDate, $sourceId]);
+
+    if ($check->fetchColumn()) {
+      return ['ok' => true, 'created' => false, 'reason' => null];
+    }
+
+    $this->model->insertEncounter([
+      $this->generateUuid(),
+      'referral',
+      $upid,
+      $clientId,
+      $sourceId,
+      'referral',
+      $encounterDate,
+      date('Y-m-d H:i:s'),
+      2,
+      date('Y-m-d H:i:s'),
+    ]);
+
+    return ['ok' => true, 'created' => true, 'reason' => null];
   }
 }

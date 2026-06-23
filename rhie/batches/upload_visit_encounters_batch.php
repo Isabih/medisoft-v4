@@ -148,7 +148,7 @@ foreach ($facilities as $facility) {
       LEFT JOIN upid_patients up ON em.client_id = up.client_id
       LEFT JOIN patients p ON em.client_id = p.patient_id
       WHERE type IN ('VISIT_ENCOUNTER')
-      AND em.rhie_status = 2
+      AND em.rhie_status = 2 AND up.status = 2
       AND up.upid NOT LIKE 'UP%'
       AND (up.document_number IS NOT NULL OR up.document_number NOT LIKE 'TP-%')
       AND p.age IS NOT NULL
@@ -196,6 +196,7 @@ foreach ($facilities as $facility) {
           "facility_id"         => $facilityID,
           "facility_name"       => $facilityName,
           "status"              => "success",
+          "we are in"           =>"visit batch",
           "date"                => $r['date'],
           "client_id"           => $r['client_id'],
           "upid"                => $r['upid'],

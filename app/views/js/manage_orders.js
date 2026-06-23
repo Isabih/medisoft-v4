@@ -648,18 +648,18 @@ $(document).ready(function () {
         msgBox
           .removeClass()
           .addClass("alert alert-success")
-          .text(response.message || "Exam added successfully").stop(true, true)
+          .text(response.message || "Exam added successfully")
+          .stop(true, true)
           .show()
           .delay(2000)
           .fadeOut();
 
-
         $("#orderExamForm")[0].reset();
 
         setTimeout(() => {
-        loadExamOrders(code, date, service);
-        loadRapidTestOrders(code, date, service);
-        fetchOrders(code, date, insu);
+          loadExamOrders(code, date, service);
+          loadRapidTestOrders(code, date, service);
+          fetchOrders(code, date, insu);
         }, 500);
       },
 
@@ -1609,9 +1609,12 @@ $(document).ready(function () {
           <div class="border-bottom d-flex justify-content-between align-items-center">
             <span><b class="text-dark">${hospitalName} - ${reasonName}</b></span>
             <button class="btn btn-sm btn-danger delete-refer"
-              data-id="${refer.id}" 
-              data-client="${code}" 
-              data-date="${date}">X</button>
+              data-id="${refer.id}"
+              data-client="${code}"
+              data-date="${date}"
+              data-service="${service}">
+              X
+          </button>
           </div>
         `);
         });
@@ -1619,7 +1622,8 @@ $(document).ready(function () {
         $(".delete-refer").click(function () {
           const referId = $(this).data("id");
           const clientId = $(this).data("client");
-          const referDate = $(this).data("date");
+          const date = $(this).data("date");
+          const service = $(this).data("service");
 
           $.ajax({
             url: base_url + "../app/api/order_reference.php",
@@ -1628,13 +1632,14 @@ $(document).ready(function () {
             data: JSON.stringify({
               client_id: clientId,
               id: referId,
-              date: referDate,
+              date: date,
+              service: service,
             }),
             success: function (res) {
               try {
                 const json = typeof res === "object" ? res : JSON.parse(res);
                 if (json.status === "success") {
-                  loadReferOrders(clientId, referDate, service);
+                  loadReferOrders(clientId, date, service);
                 }
               } catch (e) {}
             },

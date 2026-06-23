@@ -139,12 +139,26 @@ class ReferralController
 
     $insert = $this->model->insertReferral($data);
 
-    if ($insert) {
+    $referralId = null;
+    $diagWarning = null;
+
+    if (is_int($insert) && $insert > 0) {
+      $referralId = $insert;
+    } elseif (is_array($insert) && isset($insert['referral_id']) && (int) $insert['referral_id'] > 0) {
+      $referralId = (int) $insert['referral_id'];
+      $diagWarning = $insert['diag_warning'] ?? null;
+    }
+
+    if ($referralId !== null) {
       $response = [
         "status" => "success",
         "message" => "Referral saved successfully",
-        "referral_id" => is_int($insert) ? $insert : null,
+        "referral_id" => $referralId,
       ];
+
+      if ($diagWarning) {
+        $response['diag_warning'] = $diagWarning;
+      }
 
       $facilityId = (int) ($_POST['facility_id'] ?? resolveFacilityIdFromDbName() ?? 0);
 
@@ -158,7 +172,7 @@ class ReferralController
             $facilityId,
             (int) $data['client_id'],
             $data['referral_date'],
-            is_int($insert) ? $insert : 0
+            $referralId
           );
 
           $response['hie_upload'] = $hieResult;
@@ -179,10 +193,11 @@ class ReferralController
 
       echo json_encode($response);
     } else {
+      $message = is_array($insert) ? ($insert['message'] ?? 'Failed to save referral') : 'Failed to save referral';
 
       echo json_encode([
         "status" => "error",
-        "message" => "Failed to save referral"
+        "message" => $message,
       ]);
     }
 

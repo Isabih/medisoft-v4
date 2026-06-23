@@ -147,35 +147,48 @@ class Diagnostic
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function getReferOrders($client_id, $date = null)
+    public function getReferOrders($client_id, $date = null, $service = null)
     {
-        // $sql = "SELECT CONCAT_WS(' - ', rh.name, rr.name) AS ref,
-        //                dc.ref AS reference_reason_id,
-        //                dc.reference_hospital AS reference_hospital_id,
-        //                dc.id,
-        //                rh.name AS reference_hospital_name,
-        //                rr.name AS reference_reason_name,
-        //                CONCAT_WS(' - ', rh.name, rr.name) AS reference_label
-        //         FROM diag_client dc
-        //         LEFT JOIN reference_hospital rh ON rh.id = dc.reference_hospital
-        //         LEFT JOIN reference_reasons rr ON rr.id = dc.ref
-        //         WHERE dc.client_id = :client_id AND dc.ref != 'none' AND dc.deleted = 0";
-        $sql = "SELECT diag_client.id AS id, reference_hospital.name AS hospital,reference_reasons.name AS reason FROM diag_client,reference_hospital,reference_reasons WHERE diag_client.client_id=:client_id AND diag_client.date=:date AND diag_client.ref=reference_hospital.id AND diag_client.reference_reason=reference_reasons.id AND ref <> '' AND ref <> 'none' AND diag_client.deleted=0";
+        $sql = "
+        SELECT
+            diag_client.id,
+            reference_hospital.name AS hospital,
+            reference_reasons.name AS reason
+        FROM diag_client
+        JOIN reference_hospital
+            ON diag_client.ref = reference_hospital.id
+        JOIN reference_reasons
+            ON diag_client.reference_reason = reference_reasons.id
+        WHERE diag_client.client_id = :client_id
+          AND diag_client.deleted = 0
+          AND diag_client.ref <> ''
+          AND diag_client.ref <> 'none'
+    ";
 
         if ($date) {
-            $sql .= " AND date = :date";
+            $sql .= " AND diag_client.date = :date";
         }
 
-        $sql .= " LIMIT 15";
+        if ($service) {
+            $sql .= " AND diag_client.service = :service";
+        }
+
+        $sql .= " ORDER BY diag_client.id DESC LIMIT 15";
 
         $stmt = $this->db->prepare($sql);
-        $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+
+        $stmt->bindValue(':client_id', $client_id, PDO::PARAM_INT);
 
         if ($date) {
-            $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+            $stmt->bindValue(':date', $date, PDO::PARAM_STR);
+        }
+
+        if ($service) {
+            $stmt->bindValue(':service', $service, PDO::PARAM_INT);
         }
 
         $stmt->execute();
+
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 

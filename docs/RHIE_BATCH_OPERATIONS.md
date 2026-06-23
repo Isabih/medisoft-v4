@@ -147,6 +147,26 @@ HIE endpoints used:
 | `db/rhie_upload_queue.sql` | Migration SQL |
 | `rhie/models/UploadQueueModel.php` | Enqueue failed transfers with exponential backoff |
 
+### 3.8 UPID collection tools
+
+Invalid UPIDs (especially `UP-…` temp IDs and UPIDs with spaces) block all RHIE uploads. Collection tools find these in `upid_patients`, request real UPIDs from HIE, and update related encounter tables.
+
+| File | Role |
+|------|------|
+| `tools/CollectUpidService.php` | Core collection logic |
+| `tools/collect_upids.php` | Manual web UI (hidden URL) |
+| `tools/collect_upids_watch.php` | Browser auto-runner (every 5 min) |
+| `tools/collect_upids_cron.php` | CLI cron script (recommended for production PCs) |
+| `tools/collect_upids_api.php` | JSON API for web tools |
+
+**Full guide:** [docs/UPID_COLLECTION.md](./UPID_COLLECTION.md)
+
+**Example cron (every 5 minutes, Ubuntu XAMPP):**
+
+```cron
+*/5 * * * * /opt/lampp/bin/php /opt/lampp/htdocs/hie/medisoft/tools/collect_upids_cron.php >> /opt/lampp/htdocs/hie/medisoft/tools/logs/collect_upids_cron.log 2>&1
+```
+
 ---
 
 ## 4. New server setup (step-by-step)
@@ -423,7 +443,7 @@ Edit: `rhie/config/batch_config.php`
 | No `master_batch.log` | Batch never completed successfully | Run manual test (Section 4, Step 4) |
 | `retry_queue_pending` errors | Migration not run on facility DB | Run Section 4, Step 2 |
 | Transfers not in HIE | Realtime upload failed | Check `rhie_upload_queue` in facility DB; retry batch will pick up |
-| UPIDs rejected by HIE | Invalid/test UPIDs | UPIDs starting with `UP` are excluded by design |
+| UPIDs rejected by HIE | Invalid/test UPIDs | UPIDs starting with `UP` are excluded by design — run UPID collection (Section 3.8, [UPID_COLLECTION.md](./UPID_COLLECTION.md)) |
 
 ### Check if batch is running
 
@@ -462,7 +482,14 @@ rhie/services/RealtimeTransferService.php
 rhie/models/UploadQueueModel.php
 rhie/models/UploadEncounterModel.php
 transfert/controllers/ReferralController.php
+transfert/models/ReferralModel.php
 db/rhie_upload_queue.sql
+tools/CollectUpidService.php
+tools/collect_upids.php
+tools/collect_upids_watch.php
+tools/collect_upids_cron.php
+tools/collect_upids_api.php
+docs/UPID_COLLECTION.md
 ```
 
 ---
@@ -487,6 +514,11 @@ CRON (production)
 MONITOR
   php rhie/batches/batch_status.php (daily)
   tail /var/log/rhie.log (after cron fires)
+  tail tools/logs/collect_upids_cron.log (UPID collection, if cron enabled)
+
+UPID COLLECTION (invalid UP-… or spaced UPIDs)
+  See docs/UPID_COLLECTION.md
+  */5 * * * * php tools/collect_upids_cron.php >> tools/logs/collect_upids_cron.log 2>&1
 
 NEVER
   * * * * * (every minute)
