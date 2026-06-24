@@ -141,7 +141,8 @@ if (!isset($_SESSION['valid_user']) || !$_SESSION['valid_user']) {
           echo '<p style="background-color:red;"><strong>Les deux mots de pass sont differents.</strong><p/>';
         } else {
           
-          $hpw = password_hash($pw, PASSWORD_DEFAULT);
+          // $hpw = password_hash($pw, PASSWORD_DEFAULT);
+          $hpw = md5($pw);
 
     
           $select_query = "SELECT MAX(id) AS last_id FROM users";
