@@ -211,8 +211,7 @@ class EncounterModel
     */
   public function markPlainteNCDsAsUploaded($client_id, $date)
   {
-    $sql = "
-            UPDATE ncds
+    $sql = "UPDATE ncds
             SET rhie_status = 1
             WHERE client_id = ?
             AND date = ?

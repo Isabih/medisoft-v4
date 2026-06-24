@@ -28,31 +28,20 @@ require_once APP_ROOT . '/link_base_url.php';
 
 require_once APP_ROOT . '/rhie/models/ClientRegistryModel.php';
 require_once APP_ROOT . '/rhie/controllers/ClientRegistryController.php';
-// --------------------------------------------------
-// 3. HIE configuration (SINGLE SOURCE OF TRUTH) TESTING
-// --------------------------------------------------
-// $config = [
-//     // Client Registry base URL (NO trailing slash)
-//     'url' => 'http://197.243.24.138:5001',
 
-//     // Basic auth credentials
-//     'username' => 'medisoft',
-//     'password' => 'medisoft@hie2024',
-//     'local_api_url' => BASE_URL // ← MUST end with /
-// ];
+require_once APP_ROOT . '/config/hie.php';
 
-
-// --------------------------------------------------
-// 3. HIE configuration (SINGLE SOURCE OF TRUTH) PRODUCTION
-// --------------------------------------------------
+/*
+|--------------------------------------------------------------------------
+| HIE CONFIG
+|--------------------------------------------------------------------------
+*/
 $config = [
-    // Client Registry base URL (NO trailing slash)
-    'url' => 'https://devhie.moh.gov.rw:5000',
-
-    // Basic auth credentials
-    'username' => 'MRS_MEDISOFT',
-    'password' => 'Medisoft@hie2025',
-    'local_api_url' => BASE_URL // ← MUST end with /
+    'url' => $hie_url,
+    'username' => $hie_username,
+    'password' => $hie_password,
+    'local_api_url' => BASE_URL,
+    'direct' => true,
 ];
 
 // --------------------------------------------------
@@ -79,11 +68,20 @@ $controller = new ClientRegistryController($model, $config);
 //      1 = retry
 //      3 = failed
 // --------------------------------------------------
-$sql = "SELECT DISTINCT client_id
-    FROM upid_patients
-    WHERE status IN (0,1,3)
-    ORDER BY client_id
-";
+$sql = "SELECT DISTINCT
+    up.patient_id
+FROM upid_patients up
+INNER JOIN referral r
+    ON up.patient_id = r.client_id
+INNER JOIN patients p
+    ON up.patient_id = p.patient_id
+WHERE up.status IN (0,1,3)
+    AND up.upid NOT LIKE 'UP%'
+    AND up.document_number IS NOT NULL
+    AND up.document_number NOT LIKE 'TP-%'
+    AND p.age IS NOT NULL
+    AND p.age REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+ORDER BY up.patient_id ASC ";
 
 $stmt = $db->prepare($sql);
 $stmt->execute();

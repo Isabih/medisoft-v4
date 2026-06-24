@@ -21,7 +21,7 @@ if (!$date || !$client_id) {
 }
 
 $controller = new EncounterController();
-$response = $controller->fetchVisitEncounterDetails($date, $client_id);
+$response = $controller->fetchVisitEncounterDetails($date, $client_id,0);
 
 echo json_encode([
 	"status" => "success",
