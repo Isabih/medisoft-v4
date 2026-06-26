@@ -122,17 +122,17 @@ foreach ($facilities as $facility) {
         */
         $sql = "SELECT DISTINCT
                 up.patient_id
-            FROM upid_patients up
+            FROM upid_patients up/*
             INNER JOIN referral r
-                ON up.patient_id = r.client_id
+                ON up.patient_id = r.client_id*/
             INNER JOIN patients p
                 ON up.patient_id = p.patient_id
             WHERE up.status IN (0,1,3)
-                AND up.upid NOT LIKE 'UP%'
+                /*AND up.upid NOT LIKE 'UP%'
                 AND up.document_number IS NOT NULL
                 AND up.document_number NOT LIKE 'TP-%'
                 AND p.age IS NOT NULL
-                AND p.age REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+                AND p.age REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'*/
             ORDER BY up.patient_id ASC ";
         $stmt = $db->prepare($sql);
         $stmt->execute();
