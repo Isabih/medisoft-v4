@@ -20,10 +20,10 @@ $totalFailed = 0;
 
 $batches = [
     __DIR__ . '/client_registry_batch.php',
-    __DIR__ . '/generate_encounters_batch.php',
-    __DIR__ . '/upload_visit_encounters_batch.php',
-    __DIR__ . '/upload_visit_ref_encounters_batch.php',
-    __DIR__ . '/process_upload_retry_batch.php',
+    // __DIR__ . '/generate_encounters_batch.php',
+    // __DIR__ . '/upload_visit_encounters_batch.php',
+    // __DIR__ . '/upload_visit_ref_encounters_batch.php',
+    // __DIR__ . '/process_upload_retry_batch.php',
 ];
 
 if (!empty($config['enable_transfer_batch'])) {
