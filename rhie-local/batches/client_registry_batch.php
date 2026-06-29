@@ -26,8 +26,8 @@ if (!APP_ROOT) {
 require_once APP_ROOT . '/link2.php';
 require_once APP_ROOT . '/link_base_url.php';
 
-require_once APP_ROOT . '/rhie/models/ClientRegistryModel.php';
-require_once APP_ROOT . '/rhie/controllers/ClientRegistryController.php';
+require_once APP_ROOT . '/rhie-local/models/ClientRegistryModel.php';
+require_once APP_ROOT . '/rhie-local/controllers/ClientRegistryController.php';
 
 require_once APP_ROOT . '/config/hie.php';
 
@@ -81,7 +81,7 @@ WHERE up.status IN (0,1,3)
     AND up.document_number NOT LIKE 'TP-%'
     AND p.age IS NOT NULL
     AND p.age REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
-ORDER BY up.patient_id ASC ";
+ORDER BY up.patient_id ASC LIMIT 1";
 
 $stmt = $db->prepare($sql);
 $stmt->execute();

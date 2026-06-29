@@ -6,7 +6,7 @@ return [
     'username' => 'root',
     'password' => 'raymond1',
 
-    'current_database' => 'medisoft_testing',
+    'current_database' => 'gisenyi_198',
     'previous_database' => 'kinyinya_25'
 
 ];
