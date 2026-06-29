@@ -81,7 +81,7 @@ WHERE up.status IN (0,1,3)
     AND up.document_number NOT LIKE 'TP-%'
     AND p.age IS NOT NULL
     AND p.age REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
-ORDER BY up.patient_id ASC LIMIT 1";
+ORDER BY up.patient_id ASC";
 
 $stmt = $db->prepare($sql);
 $stmt->execute();
