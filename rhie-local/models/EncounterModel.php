@@ -81,6 +81,23 @@ class EncounterModel
     | MARK VISIT
     |--------------------------------------------------------------------------
     */
+  public function markMainEncounterVisitAsUploaded($client_id)
+  {
+    $sql = "UPDATE clientts
+            SET rhie_status = 1
+            WHERE client_id = ?
+        ";
+
+    $stmt = $this->db->prepare($sql);
+
+    return $stmt->execute([$client_id]);
+  }
+
+    /*
+    |--------------------------------------------------------------------------
+    | MARK VISIT
+    |--------------------------------------------------------------------------
+    */
   public function markVisitAsUploaded($client_id)
   {
     $sql = "UPDATE clientts

@@ -70,7 +70,7 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markVisitAsUploaded($client_id);
+        $this->model->markMainEncounterVisitAsUploaded($client_id);
       }
     }
   }
