@@ -2,21 +2,19 @@
 
 require_once __DIR__ . '/../models/UploadEncounterModel.php';
 require_once __DIR__ . '/../controllers/UploadVisitEncounterController.php';
+require_once __DIR__ . '/../../config/hie.php';
 require_once __DIR__ . '/../../link2.php';
 require_once __DIR__ . '/../../link_base_url.php';
 
-// TESTING CREDENTIALS
-// $creds = [
-//   'url' => 'http://197.243.24.138:5001',
-//   'username' => 'medisoft',
-//   'password' => 'medisoft@hie2024'
-// ];
-
-// PRODUCTION CREDENTIALS
+/*
+|--------------------------------------------------------------------------
+| HIE CREDENTIALS
+|--------------------------------------------------------------------------
+*/
 $creds = [
-  'url' => 'https://devhie.moh.gov.rw:5000',
-  'username' => 'MRS_MEDISOFT',
-  'password' => 'Medisoft@hie2025'
+  'url'      => $hie_url,
+  'username' => $hie_username,
+  'password' => $hie_password
 ];
 
 $db = (new Database())->connect();
@@ -27,7 +25,7 @@ $controller = new UploadVisitEncounterController($model, $creds);
 $sql = "SELECT DISTINCT client_id, date, encount_id AS resource_encount_id
 FROM encounter_main
 WHERE type IN ('VISIT_ENCOUNTER')
-AND rhie_status = 2 AND client_id = 20
+AND rhie_status = 2
 ORDER BY date ASC
 ";
 

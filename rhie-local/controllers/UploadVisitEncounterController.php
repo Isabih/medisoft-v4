@@ -18,14 +18,14 @@ class UploadVisitEncounterController
     $this->hie_password = $creds['password'];
   }
 
-  public function upload($clientId, $date, $type, $facilityId)
+  public function upload($clientId, $date, $type)
   {
-    echo "▶ VISIT upload: client=$clientId date=$date $facilityId $type\n";
+    echo "▶ VISIT upload: client=$clientId date=$date --- $type\n";
 
     if ($type === 'VISIT_ENCOUNTER') {
-      $visits = $this->model->getVisitEncounterData($clientId, $date, $facilityId);
+      $visits = $this->model->getVisitEncounterData($clientId, $date);
     } elseif ($type === 'E_TRANSFER') {
-      $visits = $this->model->getETransferEncounterData($clientId, $date, $facilityId);
+      $visits = $this->model->getETransferEncounterData($clientId, $date);
     } elseif ($type === 'CONSULTATION_ENCOUNTER') {
       $visits = $this->model->getConsultationEncounterData($clientId, $date);
     } else {
