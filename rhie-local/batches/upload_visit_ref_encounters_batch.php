@@ -51,7 +51,7 @@ if (!$rows) {
 }
 
 foreach ($rows as $r) {
-  $result = $controller->upload($r['client_id'], $r['date'], 'VISIT_ENCOUNTER');
+  $result = $controller->upload($r['client_id'], $r['date'], 'E_TRANSFER');
   echo "-----------------------------\n";
   echo json_encode([
     "status" => "success",

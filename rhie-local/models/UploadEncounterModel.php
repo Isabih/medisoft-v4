@@ -13,7 +13,7 @@ class UploadEncounterModel
 
   public function getVisitEncounterData($client_id, $date)
   {
-    echo BASE_URL;
+    // echo BASE_URL;
 
     // if ($this->reader) {
     //   return $this->readDirect('getVisitEncounterData', [$date, $client_id]);
@@ -44,13 +44,16 @@ class UploadEncounterModel
 
   public function getETransferEncounterData($client_id, $date)
   {
-    if ($this->reader) {
-      return $this->readDirect('getETransferEncounterData', [$date, $client_id]);
+    $url = BASE_URL . "rhie-local/api/get_etransfer_encounter_api.php?date=$date&client_id=$client_id";
+    $response = @file_get_contents($url);
+
+    if ($response === false) {
+      return [];
     }
 
-    return $this->fetchApi(
-      BASE_URL . "rhie-local/api/get_etransfer_encounter_api.php?date=$date&client_id=$client_id"
-    );
+    $json = json_decode($response, true);
+
+    return ($json['status'] ?? '') === 'success' ? ($json['data'] ?? []) : [];
   }
 
   public function getConsultationEncounterData($client_id, $date)
