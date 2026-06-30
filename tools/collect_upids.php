@@ -1,63 +1,21 @@
 <?php
-session_start();
 
-if (empty($_SESSION['valid_user'])) {
-  header('Location: ../login.php');
-  exit;
-}
+require_once __DIR__ . '/includes/bootstrap.php';
 
 $apiBase = 'collect_upids_api.php';
+$pageTitle = 'UPID Collection';
+$pageSlug = 'upids';
+$pageSubtitle = 'Fix UP- temp IDs and spaced UPIDs — required before RHIE uploads succeed';
+$batchCron = 15;
+$extraCss = ['../bootstrap/css/bootstrap.min.css', 'css/upid-tool.css'];
+
+require __DIR__ . '/sections/layout_start.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>UPID Collection Tool</title>
-  <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
-  <style>
-    body { background: #f4f6f9; }
-    .page-wrap { max-width: 1400px; margin: 0 auto; padding: 1.5rem; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.85rem; }
-    .issue-badge { font-size: 0.72rem; margin-right: 0.25rem; }
-    #progressLog {
-      max-height: 320px;
-      overflow-y: auto;
-      background: #111827;
-      color: #e5e7eb;
-      border-radius: 8px;
-      padding: 1rem;
-      font-size: 0.82rem;
-    }
-    #progressLog .ok { color: #86efac; }
-    #progressLog .err { color: #fca5a5; }
-    #progressLog .info { color: #93c5fd; }
-    .row-updated { background: #ecfdf5 !important; }
-    .row-failed { background: #fef2f2 !important; }
-    .before-after { font-size: 0.8rem; }
-    .sticky-actions {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(244, 246, 249, 0.95);
-      backdrop-filter: blur(4px);
-      padding-bottom: 0.75rem;
-      margin-bottom: 0.75rem;
-      border-bottom: 1px solid #dee2e6;
-    }
-  </style>
-</head>
-<body>
-  <div class="page-wrap">
-    <div class="sticky-actions">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-        <div>
-          <h1 class="h4 mb-1">UPID Collection Tool</h1>
-          <p class="text-muted mb-0 small">
-            Finds patients with system <code>UP-…</code> UPIDs or UPIDs containing spaces, then collects real UPIDs from HIE.
-          </p>
-        </div>
-        <div class="d-flex gap-2">
+
+<div class="upid-tool">
+  <div class="sticky-actions">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+      <div class="tool-actions ms-auto">
           <button type="button" class="btn btn-outline-secondary btn-sm" id="btnReload">Reload list</button>
           <button type="button" class="btn btn-primary btn-sm" id="btnCollectSelected" disabled>Collect selected</button>
           <button type="button" class="btn btn-warning btn-sm" id="btnCollectAll" disabled>Collect all on page</button>
@@ -378,9 +336,6 @@ $apiBase = 'collect_upids_api.php';
 
     loadList();
   </script>
-  <p class="text-center text-muted small mt-3">
-    Auto mode (every 5 min):
-    <a href="collect_upids_watch.php">collect_upids_watch.php</a>
-  </p>
-</body>
-</html>
+</div>
+
+<?php require __DIR__ . '/sections/layout_end.php'; ?>
