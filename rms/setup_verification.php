@@ -91,22 +91,30 @@ $essentialRmsTableDefinitions = [
     )",
     'purchase_orders' => "CREATE TABLE IF NOT EXISTS purchase_orders (
         id INT AUTO_INCREMENT PRIMARY KEY,
-        po_number VARCHAR(50) UNIQUE,
-        supplier_name VARCHAR(255),
-        order_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        total_amount DECIMAL(15, 2),
-        status VARCHAR(50),
-        created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    )",
+        order_number VARCHAR(100) NOT NULL,
+        facility_id VARCHAR(100) NOT NULL,
+        program VARCHAR(100) NOT NULL,
+        order_date DATE NOT NULL,
+        status VARCHAR(50) NOT NULL,
+        created_by VARCHAR(150) NOT NULL,
+        total_amount DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME NULL ON UPDATE CURRENT_TIMESTAMP,
+        UNIQUE KEY (order_number)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
+
     'purchase_order_items' => "CREATE TABLE IF NOT EXISTS purchase_order_items (
         id INT AUTO_INCREMENT PRIMARY KEY,
-        purchase_order_id INT,
-        product_id INT,
-        quantity INT,
-        unit_price DECIMAL(12, 2),
-        total_price DECIMAL(15, 2),
-        FOREIGN KEY (purchase_order_id) REFERENCES purchase_orders(id)
-    )",
+        order_id INT NOT NULL,
+        npc_code VARCHAR(100) NOT NULL,
+        item_name VARCHAR(255) NOT NULL,
+        quantity INT NOT NULL DEFAULT 0,
+        price DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+        total DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (order_id) REFERENCES purchase_orders(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
+
     'delivery_confirmations' => "CREATE TABLE IF NOT EXISTS delivery_confirmations (
         id INT AUTO_INCREMENT PRIMARY KEY,
         delivery_number VARCHAR(50) UNIQUE,
