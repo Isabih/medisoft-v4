@@ -21,7 +21,7 @@ class UploadEncounterController
 
   /* ================= ENTRY POINT ================= */
 
-  public function uploadEncounter($client_id, $date, $encount_id, $facilityId)
+  public function uploadEncounter($client_id, $date, $encount_id)
   {
     echo "▶ VISIT upload: client=$client_id date=$date encounter=$encount_id\n";
 
@@ -32,7 +32,7 @@ class UploadEncounterController
     }
 
     /* 2️⃣ OBSERVATIONS */
-    $obsResult = $this->uploadObservations($client_id, $date, $encount_id, $facilityId);
+    $obsResult = $this->uploadObservations($client_id, $date, $encount_id);
 
 
     return $obsResult;
@@ -298,10 +298,10 @@ class UploadEncounterController
 
   /* ================= UPLOADERS ================= */
 
-  private function uploadObservations($client_id, $date, $visitId, $facilityId)
+  private function uploadObservations($client_id, $date, $visitId)
   {
     $obs = array_merge(
-      $this->model->getReferralEncounterData($client_id, $date, $facilityId)
+      $this->model->getReferralEncounterData($client_id, $date)
     );
     echo "▶ Observations: " . count($obs) . " Date:" . $date . " CID:" . $client_id . "\n";
     foreach ($obs as $o) {

@@ -202,8 +202,8 @@ class EncounterController
     | REFERRAL
     |--------------------------------------------------------------------------
     */
-    public function fetchReferralEncounterDetails($date, $client_id, $facilityId)
+    public function fetchReferralEncounterDetails($date, $client_id)
     {
-        return $this->model->getReferralEncounterData($date,$client_id,$facilityId);
+        return $this->model->getReferralEncounterData($date,$client_id);
     }
 }
