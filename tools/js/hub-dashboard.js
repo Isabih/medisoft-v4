@@ -14,7 +14,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       const res = await fetch(API + '?' + Date.now());
-      const json = await res.json();
+      const text = await res.text();
+      let json;
+      try {
+        json = JSON.parse(text);
+      } catch (parseErr) {
+        const preview = text.trim().slice(0, 200);
+        throw new Error(
+          'Server returned invalid JSON. ' +
+          (preview.startsWith('Facility') || preview.startsWith('Central')
+            ? 'Database connection messages are leaking into the API response — reload after deploy.'
+            : 'Response preview: ' + preview)
+        );
+      }
       if (!json.success) throw new Error(json.message || 'Load failed');
       render(json.data);
     } catch (e) {

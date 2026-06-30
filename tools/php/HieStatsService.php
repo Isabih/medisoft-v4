@@ -15,42 +15,73 @@ class HieStatsService
 
   public function getDashboard(): array
   {
-    require_once dirname(__DIR__, 2) . '/config/hie_link.php';
+    ob_start();
 
-    if (!defined('APP_ROOT')) {
-      define('APP_ROOT', realpath(dirname(__DIR__, 2)));
+    try {
+      require_once dirname(__DIR__, 2) . '/config/hie_link.php';
+
+      if (!defined('APP_ROOT')) {
+        define('APP_ROOT', realpath(dirname(__DIR__, 2)));
+      }
+      if (!defined('RHIE_BATCH_DIRECT')) {
+        define('RHIE_BATCH_DIRECT', true);
+      }
+
+      require_once APP_ROOT . '/rhie/batches/batch_helpers.php';
+
+      $facilities = $this->callSilenced('getAllFacilities');
+      $rows = [];
+      $totals = $this->emptyTotals();
+
+      foreach ($facilities as $facility) {
+        $row = $this->getFacilityRow($facility);
+        $rows[] = $row;
+        $this->mergeTotals($totals, $row);
+      }
+
+      $totals['facility_count'] = count($rows);
+      $totals['healthy_facilities'] = count(array_filter($rows, static fn($r) => empty($r['error'])));
+      $totals['sync_rate'] = $this->syncRate(
+        $totals['visits_uploaded'],
+        $totals['visits_pending'] + $totals['visits_error'] + $totals['visits_old']
+      );
+
+      $result = [
+        'generated_at' => date('c'),
+        'generated_label' => date('l, d F Y — H:i'),
+        'facilities' => $rows,
+        'totals' => $totals,
+        'batch' => $this->getBatchMeta(),
+        'pipeline' => $this->pipelineStages($totals),
+      ];
+
+      $noise = trim(ob_get_clean());
+      if ($noise !== '') {
+        $result['warnings'] = $noise;
+      }
+
+      return $result;
+    } catch (Throwable $e) {
+      ob_end_clean();
+      throw $e;
     }
-    if (!defined('RHIE_BATCH_DIRECT')) {
-      define('RHIE_BATCH_DIRECT', true);
+  }
+
+  /**
+   * hie_link.php echoes connection errors; suppress so JSON/HTML responses stay clean.
+   *
+   * @template T
+   * @param callable(): T $callback
+   * @return T
+   */
+  private function callSilenced(callable $callback)
+  {
+    ob_start();
+    try {
+      return $callback();
+    } finally {
+      ob_end_clean();
     }
-
-    require_once APP_ROOT . '/rhie/batches/batch_helpers.php';
-
-    $facilities = getAllFacilities();
-    $rows = [];
-    $totals = $this->emptyTotals();
-
-    foreach ($facilities as $facility) {
-      $row = $this->getFacilityRow($facility);
-      $rows[] = $row;
-      $this->mergeTotals($totals, $row);
-    }
-
-    $totals['facility_count'] = count($rows);
-    $totals['healthy_facilities'] = count(array_filter($rows, static fn($r) => empty($r['error'])));
-    $totals['sync_rate'] = $this->syncRate(
-      $totals['visits_uploaded'],
-      $totals['visits_pending'] + $totals['visits_error'] + $totals['visits_old']
-    );
-
-    return [
-      'generated_at' => date('c'),
-      'generated_label' => date('l, d F Y — H:i'),
-      'facilities' => $rows,
-      'totals' => $totals,
-      'batch' => $this->getBatchMeta(),
-      'pipeline' => $this->pipelineStages($totals),
-    ];
   }
 
   private function getFacilityRow(array $facility): array
@@ -84,9 +115,12 @@ class HieStatsService
     ];
 
     try {
+      ob_start();
       $pdo = getFacilityPDOConnection($facilityId);
+      $connMsg = trim(ob_get_clean());
+
       if (!$pdo) {
-        $row['error'] = 'Could not connect to facility database.';
+        $row['error'] = $connMsg !== '' ? $connMsg : 'Could not connect to facility database.';
         return $row;
       }
 
