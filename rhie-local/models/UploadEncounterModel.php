@@ -13,9 +13,11 @@ class UploadEncounterModel
 
   public function getVisitEncounterData($client_id, $date)
   {
-    if ($this->reader) {
-      return $this->readDirect('getVisitEncounterData', [$date, $client_id]);
-    }
+    echo BASE_URL;
+
+    // if ($this->reader) {
+    //   return $this->readDirect('getVisitEncounterData', [$date, $client_id]);
+    // }
 
     $url = BASE_URL . "rhie-local/api/get_visit_encounter_api.php?date=$date&client_id=$client_id";
     $response = @file_get_contents($url);

@@ -19,8 +19,12 @@ if (!$date || !$client_id) {
 	]);
 	exit;
 }
+// Create PDO connection
+$database = new Database();
+$pdo = $database->connect();
 
-$controller = new EncounterController();
+
+$controller = new EncounterController($pdo);
 $response = $controller->fetchVisitEncounterDetails($date, $client_id);
 
 echo json_encode([
