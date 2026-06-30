@@ -26,9 +26,9 @@ class EncounterController
     | VISIT
     |--------------------------------------------------------------------------
     */
-    public function fetchVisitEncounterDetails($date, $client_id, $facilityId)
+    public function fetchVisitEncounterDetails($date, $client_id)
     {
-        return $this->model->getVisitEncounterData($date, $client_id, $facilityId);
+        return $this->model->getVisitEncounterData($date, $client_id);
     }
 
     /*

@@ -73,7 +73,7 @@ class EncounterController
         $this->model->markMainEncounterVisitAsUploaded($client_id);
       }
 
-      echo "✔️ Inserted encounter for E-Transfer ID {$visit['source_id']},date: {$visit['source_date']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for VISIT ID {$visit['source_id']},date: {$visit['source_date']}" . PHP_EOL;
 
     }
   }
