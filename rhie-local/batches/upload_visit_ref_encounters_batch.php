@@ -2,21 +2,19 @@
 
 require_once __DIR__ . '/../models/UploadEncounterModel.php';
 require_once __DIR__ . '/../controllers/UploadVisitEncounterController.php';
+require_once __DIR__ . '/../../config/hie.php';
 require_once __DIR__ . '/../../link2.php';
 require_once __DIR__ . '/../../link_base_url.php';
 
-// TESTING CREDENTIALS
-// $creds = [
-//   'url' => 'http://197.243.24.138:5001',
-//   'username' => 'medisoft',
-//   'password' => 'medisoft@hie2024'
-// ];
-
-// PRODUCTION CREDENTIALS
+/*
+|--------------------------------------------------------------------------
+| HIE CREDENTIALS
+|--------------------------------------------------------------------------
+*/
 $creds = [
-  'url' => 'https://devhie.moh.gov.rw:5000',
-  'username' => 'MRS_MEDISOFT',
-  'password' => 'Medisoft@hie2025'
+  'url'      => $hie_url,
+  'username' => $hie_username,
+  'password' => $hie_password
 ];
 
 $db = (new Database())->connect();
@@ -41,7 +39,6 @@ $sql = "SELECT DISTINCT
       AND p.age IS NOT NULL
       AND p.age REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
       ORDER BY date ASC
-      LIMIT " . (int) rhieBatchRecordLimit() . "
 ";
 
 $stmt = $db->prepare($sql);

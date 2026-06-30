@@ -36,9 +36,9 @@ class EncounterController
     | VISIT
     |--------------------------------------------------------------------------
     */
-    public function fetchETransferEncounterDetails($date, $client_id, $facilityId)
+    public function fetchETransferEncounterDetails($date, $client_id)
     {
-        return $this->model->getETransferEncounterData($date, $client_id, $facilityId);
+        return $this->model->getETransferEncounterData($date, $client_id);
     }
 
     /*
