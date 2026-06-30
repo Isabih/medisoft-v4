@@ -2,6 +2,8 @@
 
 Handover documentation for operators and developers who were not part of the original incident. Covers the server crash, fixes applied, deployment steps, and how to run and verify the batch system safely.
 
+**Related:** [RHIE Central Registry](./RHIE_CENTRAL_REGISTRY.md) — HIE state in `medisoft_hie`, backup/sync conflict fix, migration steps.
+
 ---
 
 ## 1. Incident summary
@@ -140,14 +142,26 @@ HIE endpoints used:
 | `POST /shr/Encounter` | Visit and referral encounters |
 | `POST /shr/Encounter/transfer` | Transfer encounters |
 
-### 3.7 Retry queue (new table per facility)
+### 3.7 Retry queue (per facility DB)
 
 | File | Role |
 |------|------|
 | `db/rhie_upload_queue.sql` | Migration SQL |
 | `rhie/models/UploadQueueModel.php` | Enqueue failed transfers with exponential backoff |
 
-### 3.8 UPID collection tools
+### 3.8 Central HIE registry (medisoft_hie)
+
+HIE integration state (upload status, patient registry, staging) is stored in the **central** database so local→online clinical sync does not conflict with batch updates.
+
+| File | Role |
+|------|------|
+| `db/rhie_central_registry.sql` | DDL for central tables |
+| `rhie/models/RhieRegistryModel.php` | Central read/write API |
+| `rhie/batches/migrate_central_registry.php` | One-time migration |
+
+**Full guide:** [RHIE_CENTRAL_REGISTRY.md](./RHIE_CENTRAL_REGISTRY.md)
+
+### 3.9 UPID collection tools
 
 Invalid UPIDs (especially `UP-…` temp IDs and UPIDs with spaces) block all RHIE uploads. Collection tools find these in `upid_patients`, request real UPIDs from HIE, and update related encounter tables.
 
