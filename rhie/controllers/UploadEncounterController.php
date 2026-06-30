@@ -318,7 +318,10 @@ class UploadEncounterController
         $resp = ['success' => false, 'response' => 'Skipped non-chief non-diagnostic observation'];
       }
       if ($resp['success']) {
-        $this->model->markObservationUploaded($o['observation_encount_id']);
+        $this->model->markObservationUploaded(
+          $o['observation_encount_id'],
+          (int) ($resp['http_code'] ?? 0)
+        );
         echo "  ✓ Observation" . " Resource ID: " . $o['observation_encount_id'] . "\n";
       } else {
         echo "  ❌ Observation upload failed\n";
@@ -353,7 +356,7 @@ class UploadEncounterController
     $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
 
-    return ['success' => in_array($code, [200, 201]), 'response' => $res];
+    return ['success' => in_array($code, [200, 201]), 'response' => $res, 'http_code' => $code];
   }
 
   private function extractId($response)

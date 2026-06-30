@@ -1,274 +1,202 @@
 <?php
 
 ini_set('memory_limit', '500M');
-
 ini_set('max_execution_time', 0);
+
+require_once __DIR__ . '/RhieRegistryModel.php';
 
 class EncounterModel
 {
   private PDO $db;
+  private int $facilityId;
+  private RhieRegistryModel $registry;
 
-  /*
-    |--------------------------------------------------------------------------
-    | CONSTRUCTOR
-    |--------------------------------------------------------------------------
-    */
-  public function __construct(PDO $db)
+  public function __construct(PDO $db, int $facilityId, ?RhieRegistryModel $registry = null)
   {
     $this->db = $db;
+    $this->facilityId = $facilityId;
+    $this->registry = $registry ?? new RhieRegistryModel();
   }
 
-  /*
-    |--------------------------------------------------------------------------
-    | INSERT MAIN ENCOUNTER
-    |--------------------------------------------------------------------------
-    */
-  public function insertMainEncounter($data)
+  public function insertMainEncounter(array $data): bool
   {
+    // data: encount_id, type, upid, client_id, date, time, rhie_status, rhie_uploaded_at
     $sql = "INSERT INTO encounter_main
-            (
-                encount_id,
-                type,
-                upid,
-                client_id,
-                date,
-                time,
-                rhie_status,
-                rhie_uploaded_at
-            )
+            (encount_id, type, upid, client_id, date, time, rhie_status, rhie_uploaded_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-
             ON DUPLICATE KEY UPDATE
                 rhie_status = VALUES(rhie_status),
-                rhie_uploaded_at = VALUES(rhie_uploaded_at)
-        ";
+                rhie_uploaded_at = VALUES(rhie_uploaded_at)";
 
     $stmt = $this->db->prepare($sql);
+    $ok = $stmt->execute($data);
 
-    return $stmt->execute($data);
+    if ($ok) {
+      $this->registry->stageEncounter(
+        $this->facilityId,
+        (string) $data[0],
+        'main',
+        (string) $data[1],
+        (string) $data[2],
+        (int) $data[3],
+        null,
+        null,
+        (string) $data[4]
+      );
+    }
+
+    return $ok;
   }
 
-  /*
-  |--------------------------------------------------------------------------
-  | INSERT ENCOUNTER
-  |--------------------------------------------------------------------------
-  */
-  public function insertEncounter($data)
+  public function insertEncounter(array $data): bool
   {
+    // encount_id, type, upid, client_id, source_id, source_table, date, time, rhie_status, rhie_uploaded_at
     $sql = "INSERT INTO encounter_patients
-            (
-              encount_id,
-              type,
-              upid,
-              client_id,
-              source_id,
-              source_table,
-              date,
-              time,
-              rhie_status,
-              rhie_uploaded_at
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ";
+            (encount_id, type, upid, client_id, source_id, source_table, date, time, rhie_status, rhie_uploaded_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
     $stmt = $this->db->prepare($sql);
+    $ok = $stmt->execute($data);
 
-    return $stmt->execute($data);
+    if ($ok) {
+      $this->registry->stageEncounter(
+        $this->facilityId,
+        (string) $data[0],
+        'detail',
+        (string) $data[1],
+        (string) $data[2],
+        (int) $data[3],
+        (string) $data[5],
+        (int) $data[4],
+        (string) $data[6]
+      );
+    }
+
+    return $ok;
   }
 
-  /*
-    |--------------------------------------------------------------------------
-    | MARK VISIT
-    |--------------------------------------------------------------------------
-    */
-  public function markVisitAsUploaded($client_id)
+  /** @deprecated Clinical tables are no longer updated — use central rhie_source_processed */
+  public function markVisitAsUploaded(int $clientId, string $date): bool
   {
-    $sql = "UPDATE clientts
-            SET rhie_status = 1
-            WHERE client_id = ?
-        ";
-
-    $stmt = $this->db->prepare($sql);
-
-    return $stmt->execute([$client_id]);
-  }
-
-  /*
-    |--------------------------------------------------------------------------
-    | MARK ORDER
-    |--------------------------------------------------------------------------
-    */
-  public function markOrderAsUploaded($order_id)
-  {
-    $sql = "
-            UPDATE orders
-            SET rhie_status = 1
-            WHERE order_id = ?
-        ";
-
-    $stmt = $this->db->prepare($sql);
-
-    return $stmt->execute([$order_id]);
-  }
-
-  /*
-    |--------------------------------------------------------------------------
-    | MARK LAB
-    |--------------------------------------------------------------------------
-    */
-  public function markLabAsUploaded($test_id)
-  {
-    $sql = "UPDATE lab_results
-            SET rhie_status = 1
-            WHERE test_id = ?
-        ";
-
-    $stmt = $this->db->prepare($sql);
-
-    return $stmt->execute([$test_id]);
-  }
-
-  /*
-    |--------------------------------------------------------------------------
-    | MARK DIAG
-    |--------------------------------------------------------------------------
-    */
-  public function markDiagAsUploaded($client_id, $date)
-  {
-    $sql = "UPDATE diag_client
-            SET rhie_status = 1
-            WHERE client_id = ?
-            AND date = ?
-        ";
-
-    $stmt = $this->db->prepare($sql);
-
-    return $stmt->execute([$client_id, $date]);
-  }
-
-  /*
-    |--------------------------------------------------------------------------
-    | MARK COMPLAINT
-    |--------------------------------------------------------------------------
-    */
-  public function markComplaintAsUploaded($client_id, $date)
-  {
-    $sql = "
-            UPDATE vital_sign
-            SET rhie_status = 1
-            WHERE patient_id = ?
-            AND vital_id = 9
-            AND date = ?
-        ";
-
-    $stmt = $this->db->prepare($sql);
-
-    return $stmt->execute([$client_id, $date]);
-  }
-
-  /*
-    |--------------------------------------------------------------------------
-    | MARK VITAL
-    |--------------------------------------------------------------------------
-    */
-  public function markVitalSignAsUploaded($client_id, $date)
-  {
-    $sql = "
-            UPDATE vital_sign
-            SET rhie_status = 1
-            WHERE patient_id = ?
-            AND date = ?
-        ";
-
-    $stmt = $this->db->prepare($sql);
-
-    return $stmt->execute([$client_id, $date]);
-  }
-
-  /*
-    |--------------------------------------------------------------------------
-    | MARK NCD VITAL
-    |--------------------------------------------------------------------------
-    */
-  public function markVitalNCDsAsUploaded($client_id, $date)
-  {
-    $sql = "
-            UPDATE ncds
-            SET rhie_status = 1
-            WHERE client_id = ?
-            AND date = ?
-        ";
-
-    $stmt = $this->db->prepare($sql);
-
-    return $stmt->execute([$client_id, $date]);
-  }
-
-  /*
-    |--------------------------------------------------------------------------
-    | MARK NCD PLAINTES
-    |--------------------------------------------------------------------------
-    */
-  public function markPlainteNCDsAsUploaded($client_id, $date)
-  {
-    $sql = "UPDATE ncds
-            SET rhie_status = 1
-            WHERE client_id = ?
-            AND date = ?
-        ";
-
-    $stmt = $this->db->prepare($sql);
-
-    return $stmt->execute([$client_id, $date]);
-  }
-
-  /*
-    |--------------------------------------------------------------------------
-    | MARK NCD DIAGNOSTIC
-    |--------------------------------------------------------------------------
-    */
-  public function markDiagnosticNCDsAsUploaded($client_id, $date)
-  {
-    $sql = "
-            UPDATE ncds
-            SET rhie_status = 1
-            WHERE client_id = ?
-            AND date = ?
-        ";
-
-    $stmt = $this->db->prepare($sql);
-
-    return $stmt->execute([$client_id, $date]);
-  }
-
-  /*
-    |--------------------------------------------------------------------------
-    | CHECK MAIN ENCOUNTER
-    |--------------------------------------------------------------------------
-    */
-  public function checkMainEncounterExists(
-    $upid,
-    $client_id,
-    $date,
-    $type
-  ) {
-    $sql = "SELECT 1
-            FROM encounter_main
-            WHERE upid = ?
-            AND client_id = ?
-            AND date = ?
-            AND type = ?
-        ";
-
-    $stmt = $this->db->prepare($sql);
-
-    $stmt->execute([
-      $upid,
-      $client_id,
+    return $this->registry->markSourceProcessed(
+      $this->facilityId,
+      'clientts',
+      $clientId,
       $date,
-      $type
-    ]);
+      'staged'
+    );
+  }
 
-    return $stmt->fetchColumn();
+  public function markOrderAsUploaded(int $orderId, string $date): bool
+  {
+    return $this->registry->markSourceProcessed(
+      $this->facilityId,
+      'orders',
+      $orderId,
+      $date,
+      'staged'
+    );
+  }
+
+  public function markLabAsUploaded(int $testId, string $date): bool
+  {
+    return $this->registry->markSourceProcessed(
+      $this->facilityId,
+      'lab_results',
+      $testId,
+      $date,
+      'staged'
+    );
+  }
+
+  public function markDiagAsUploaded(int $sourceId, string $date): bool
+  {
+    return $this->registry->markSourceProcessed(
+      $this->facilityId,
+      'diag_client',
+      $sourceId,
+      $date,
+      'staged'
+    );
+  }
+
+  public function markComplaintAsUploaded(int $sourceId, string $date): bool
+  {
+    return $this->registry->markSourceProcessed(
+      $this->facilityId,
+      'vital_sign',
+      $sourceId,
+      $date,
+      'staged'
+    );
+  }
+
+  public function markVitalSignAsUploaded(int $sourceId, string $date): bool
+  {
+    return $this->registry->markSourceProcessed(
+      $this->facilityId,
+      'vital_sign',
+      $sourceId,
+      $date,
+      'staged'
+    );
+  }
+
+  public function markVitalNCDsAsUploaded(int $sourceId, string $date): bool
+  {
+    return $this->registry->markSourceProcessed(
+      $this->facilityId,
+      'ncds',
+      $sourceId,
+      $date,
+      'staged'
+    );
+  }
+
+  public function markPlainteNCDsAsUploaded(int $sourceId, string $date): bool
+  {
+    return $this->registry->markSourceProcessed(
+      $this->facilityId,
+      'ncds',
+      $sourceId,
+      $date,
+      'staged'
+    );
+  }
+
+  public function markDiagnosticNCDsAsUploaded(int $sourceId, string $date): bool
+  {
+    return $this->registry->markSourceProcessed(
+      $this->facilityId,
+      'ncds',
+      $sourceId,
+      $date,
+      'staged'
+    );
+  }
+
+  public function checkMainEncounterExists(string $upid, int $clientId, string $date, string $type): bool
+  {
+    if ($this->registry->mainEncounterExists($this->facilityId, $upid, $clientId, $date, $type)) {
+      return true;
+    }
+
+    $sql = "SELECT 1 FROM encounter_main
+            WHERE upid = ? AND client_id = ? AND date = ? AND type = ? LIMIT 1";
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$upid, $clientId, $date, $type]);
+
+    return (bool) $stmt->fetchColumn();
+  }
+
+  public function registry(): RhieRegistryModel
+  {
+    return $this->registry;
+  }
+
+  public function facilityId(): int
+  {
+    return $this->facilityId;
   }
 }

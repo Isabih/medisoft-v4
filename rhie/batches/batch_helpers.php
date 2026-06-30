@@ -277,27 +277,45 @@ function rhieBatchRecordStageMetric(string $stage, int $processed, int $failed, 
     );
 }
 
-function rhieBatchCollectBacklog(PDO $db): array
+function rhieBatchCollectBacklog(PDO $db, int $facilityId = 0): array
 {
     $backlog = [
         'visits_pending' => 0,
         'observations_pending' => 0,
         'referrals_pending' => 0,
+        'transfers_pending' => 0,
+        'patients_pending' => 0,
         'retry_queue_pending' => 0,
     ];
 
     try {
-        $backlog['visits_pending'] = (int) $db->query(
-            "SELECT COUNT(*) FROM encounter_main WHERE type = 'VISIT_ENCOUNTER' AND rhie_status = 2"
-        )->fetchColumn();
+        if ($facilityId <= 0) {
+            if (!function_exists('resolveFacilityIdFromDbName')) {
+                require_once dirname(__DIR__, 2) . '/config/hie_link.php';
+            }
+            $facilityId = (int) (resolveFacilityIdFromDbName() ?? 0);
+        }
 
-        $backlog['observations_pending'] = (int) $db->query(
-            "SELECT COUNT(*) FROM encounter_patients WHERE rhie_status = 2"
-        )->fetchColumn();
+        if ($facilityId > 0) {
+            if (!function_exists('resolveFacilityIdFromDbName')) {
+                require_once dirname(__DIR__, 2) . '/config/hie_link.php';
+            }
+            require_once dirname(__DIR__) . '/models/RhieRegistryModel.php';
+            $centralBacklog = (new RhieRegistryModel())->collectBacklog($facilityId);
+            $backlog = array_merge($backlog, $centralBacklog);
+        } else {
+            $backlog['visits_pending'] = (int) $db->query(
+                "SELECT COUNT(*) FROM encounter_main WHERE type = 'VISIT_ENCOUNTER' AND rhie_status = 2"
+            )->fetchColumn();
 
-        $backlog['referrals_pending'] = (int) $db->query(
-            "SELECT COUNT(*) FROM encounter_patients WHERE type = 'referral' AND rhie_status = 2"
-        )->fetchColumn();
+            $backlog['observations_pending'] = (int) $db->query(
+                "SELECT COUNT(*) FROM encounter_patients WHERE rhie_status = 2"
+            )->fetchColumn();
+
+            $backlog['referrals_pending'] = (int) $db->query(
+                "SELECT COUNT(*) FROM encounter_patients WHERE type = 'referral' AND rhie_status = 2"
+            )->fetchColumn();
+        }
 
         require_once dirname(__DIR__) . '/models/UploadQueueModel.php';
         $backlog['retry_queue_pending'] = (new UploadQueueModel($db))->countPending();
@@ -310,7 +328,7 @@ function rhieBatchCollectBacklog(PDO $db): array
 
 function rhieBatchLogFacilityBacklog(int $facilityId, string $facilityName, PDO $db): void
 {
-    $backlog = rhieBatchCollectBacklog($db);
+    $backlog = rhieBatchCollectBacklog($db, $facilityId);
     rhieBatchLog(
         "BACKLOG facility={$facilityName} id={$facilityId} " . json_encode($backlog),
         'master_batch'

@@ -40,6 +40,8 @@ require_once APP_ROOT . '/config/hie.php';
 
 require_once APP_ROOT . '/rhie/models/UploadEncounterModel.php';
 
+require_once APP_ROOT . '/rhie/config/registry_sql.php';
+
 require_once APP_ROOT . '/rhie/controllers/UploadEncounterController.php';
 
 /*
@@ -122,7 +124,7 @@ foreach ($facilities as $facility) {
         | MVC
         |--------------------------------------------------------------------------
         */
-        $model = new UploadEncounterModel($db);
+        $model = new UploadEncounterModel($db, (int) $facilityID);
 
         $controller = new UploadEncounterController(
             $model,
@@ -144,7 +146,7 @@ foreach ($facilities as $facility) {
             LEFT JOIN upid_patients up ON em.client_id = up.client_id
             LEFT JOIN patients p ON em.client_id = p.patient_id
             WHERE em.type = 'E_TRANSFER'
-            AND em.rhie_status = 1 AND up.status = 2
+            AND em.rhie_status = 1 AND " . rhiePatientRegisteredSql((int) $facilityID) . "
             AND up.upid NOT LIKE 'UP%'
             AND (up.document_number IS NOT NULL OR up.document_number NOT LIKE 'TP-%')
             AND p.age IS NOT NULL

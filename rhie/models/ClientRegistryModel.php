@@ -2,43 +2,57 @@
 // rhie/models/ClientRegistryModel.php
 
 require_once __DIR__ . '/../config/upid_filter.php';
+require_once __DIR__ . '/RhieRegistryModel.php';
 
 class ClientRegistryModel
 {
   private PDO $db;
+  private int $facilityId;
+  private RhieRegistryModel $registry;
 
-  public function __construct(PDO $db)
+  public function __construct(PDO $db, int $facilityId = 0, ?RhieRegistryModel $registry = null)
   {
     $this->db = $db;
+    $this->facilityId = $facilityId;
+    $this->registry = $registry ?? new RhieRegistryModel();
   }
 
   /**
-   * Get UPIDs for a given client that need processing
-   * status:
-   *  0 = pending
-   *  1 = retry
-   *  3 = failed
+   * UPIDs for a client that still need HIE registry processing.
    */
   public function getUpidsByClient(int $clientID): array
   {
-    $sql = "SELECT DISTINCT u.upid FROM upid_patients u WHERE u.client_id = :clientID AND u.status IN (0,1,3) AND u.upid NOT LIKE 'UP%' ORDER BY u.upid ASC";
+    $sql = "SELECT DISTINCT u.upid
+            FROM upid_patients u
+            WHERE u.client_id = :clientID
+              AND u.upid NOT LIKE 'UP%'
+            ORDER BY u.upid ASC";
 
     $stmt = $this->db->prepare($sql);
     $stmt->bindValue(':clientID', $clientID, PDO::PARAM_INT);
     $stmt->execute();
 
-    return $stmt->fetchAll(PDO::FETCH_COLUMN);
+    $upids = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    return array_values(array_filter($upids, function ($upid) {
+      $upid = rhieSanitizeUpid($upid) ?? '';
+      if ($upid === '' || rhieUpidIsExcluded($upid)) {
+        return false;
+      }
+
+      return !$this->registry->isPatientRegistered($this->facilityId, $upid);
+    }));
   }
 
-  /**
-   * Fetch all data needed to build a Patient resource
-   * This structure matches the Controller's expectations exactly
-   */
   public function getClientDataByUpid(string $upid): ?array
   {
     $upid = rhieSanitizeUpid($upid) ?? '';
 
     if ($upid === '') {
+      return null;
+    }
+
+    if ($this->registry->isPatientRegistered($this->facilityId, $upid)) {
       return null;
     }
 
@@ -51,7 +65,6 @@ class ClientRegistryModel
                 c.marital_status AS marital_status,
                 c.tel AS phone,
 
-                -- IMPORTANT: real birth date (FHIR needs YYYY-MM-DD)
                 c.age AS birthdate,
                 u.status AS rhie_status,
 
@@ -61,7 +74,6 @@ class ClientRegistryModel
                 d.district AS district,
                 s.sector AS sector,
                 ce.cell  AS cell,CONCAT(d.district, ', ', s.sector, ', ', ce.cell) AS line
-                -- referral true/false by checking if client has a referral record in referrals table
                 , CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
 
             FROM upid_patients u
@@ -72,7 +84,7 @@ class ClientRegistryModel
             INNER JOIN cells_client ce ON ce.cell_id = c.cellule AND ce.sector_id = s.sector_id
             LEFT JOIN referral r ON c.patient_id = r.client_id
 
-            WHERE u.upid = :upid AND u.status IN (0,1,3) AND u.upid NOT LIKE 'UP%'
+            WHERE u.upid = :upid AND u.upid NOT LIKE 'UP%'
             LIMIT 1
         ";
 
@@ -86,30 +98,29 @@ class ClientRegistryModel
   }
 
   /**
-   * Update status of a single UPID
-   * 2 = success
-   * 3 = failed
+   * Record registry outcome in central DB only (does not touch facility upid_patients).
    */
-  public function updateUpidStatus(string $upid, int $status): void
+  public function updateUpidStatus(string $upid, int $status, int $clientId = 0, ?int $httpStatus = null, ?string $error = null): void
   {
-    $sql = "UPDATE upid_patients SET status = :status WHERE upid = :upid";
+    $mapped = ((int) $status === 2) ? 'registered' : (((int) $status === 3) ? 'failed' : 'pending');
 
-    $stmt = $this->db->prepare($sql);
-    $stmt->bindValue(':status', $status, PDO::PARAM_INT);
-    $stmt->bindValue(':upid', $upid, PDO::PARAM_STR);
-    $stmt->execute();
+    $this->registry->updatePatientRegistry(
+      $this->facilityId,
+      $upid,
+      $clientId,
+      $mapped,
+      $httpStatus,
+      $error
+    );
   }
 
-  /**
-   * Mark ALL UPIDs for a client as failed
-   * Used by batch error handling
-   */
   public function markClientAsFailed(int $clientID): void
   {
-    $sql = "UPDATE upid_patients SET status = 3 WHERE client_id = :clientID";
+    $this->registry->markFacilityPatientsFailed($this->facilityId, $clientID);
+  }
 
-    $stmt = $this->db->prepare($sql);
-    $stmt->bindValue(':clientID', $clientID, PDO::PARAM_INT);
-    $stmt->execute();
+  public function registry(): RhieRegistryModel
+  {
+    return $this->registry;
   }
 }

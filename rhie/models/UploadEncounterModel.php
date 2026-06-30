@@ -2,16 +2,22 @@
 // rhie/models/UploadEncounterModel.php
 
 require_once __DIR__ . '/../../link_base_url.php';
+require_once __DIR__ . '/../../config/hie_link.php';
 require_once __DIR__ . '/GetEncounterModel.php';
+require_once __DIR__ . '/RhieRegistryModel.php';
 
 class UploadEncounterModel
 {
   private $conn;
+  private int $facilityId;
+  private RhieRegistryModel $registry;
   private ?GetEncounterModel $reader = null;
 
-  public function __construct($db)
+  public function __construct($db, int $facilityId = 0, ?RhieRegistryModel $registry = null)
   {
     $this->conn = $db;
+    $this->facilityId = $facilityId > 0 ? $facilityId : (int) (resolveFacilityIdFromDbName() ?? 0);
+    $this->registry = $registry ?? new RhieRegistryModel();
 
     if ($this->useDirectReads()) {
       $this->reader = new GetEncounterModel($db);
@@ -192,32 +198,52 @@ class UploadEncounterModel
     return $this->conn->query("SELECT hc, fosaid FROM address WHERE address_id = 1")->fetch(PDO::FETCH_ASSOC);
   }
 
-  public function markVisitUploaded($visit_id)
+  public function markVisitUploaded($visit_id, ?int $httpStatus = null)
   {
-    $sql = "UPDATE encounter_main SET rhie_status = 1, rhie_uploaded_at = NOW() WHERE encount_id = ?";
-    $stmt = $this->conn->prepare($sql);
+    $this->registry->markManifestUploaded($this->facilityId, (string) $visit_id, $httpStatus);
+
+    $stmt = $this->conn->prepare(
+      "UPDATE encounter_main SET rhie_status = 1, rhie_uploaded_at = NOW() WHERE encount_id = ?"
+    );
     $stmt->execute([$visit_id]);
   }
 
-  public function markObservationUploaded($encount_id)
+  public function markObservationUploaded($encount_id, ?int $httpStatus = null)
   {
+    $this->registry->markManifestUploaded($this->facilityId, (string) $encount_id, $httpStatus);
+
     $stmt = $this->conn->prepare(
       "UPDATE encounter_patients SET rhie_status = 1, rhie_uploaded_at = NOW() WHERE encount_id = ?"
     );
     $stmt->execute([$encount_id]);
   }
 
-  public function markTransferUploaded($encount_id)
+  public function markTransferUploaded($encount_id, ?int $httpStatus = null)
   {
+    $this->registry->markManifestUploaded($this->facilityId, (string) $encount_id, $httpStatus);
+
     $stmt = $this->conn->prepare(
-      "UPDATE encounter_patients SET rhie_status = 1, rhie_uploaded_at = NOW() WHERE encount_id = ? AND type = 'referral'"
+      "UPDATE encounter_patients SET rhie_status = 1, rhie_uploaded_at = NOW()
+       WHERE encount_id = ? AND type = 'referral'"
     );
     $stmt->execute([$encount_id]);
   }
 
-  public function markMedicationUploaded($order_id)
+  public function markMedicationUploaded($order_id, ?int $httpStatus = null)
   {
-    $stmt = $this->conn->prepare("UPDATE orders SET rhie_status = 1, rhie_uploaded_at = NOW() WHERE order_id = ?");
+    $stmt = $this->conn->prepare(
+      "SELECT encount_id FROM encounter_patients WHERE source_id = ? AND source_table = 'orders' LIMIT 1"
+    );
     $stmt->execute([$order_id]);
+    $encountId = $stmt->fetchColumn();
+
+    if ($encountId) {
+      $this->registry->markManifestUploaded($this->facilityId, (string) $encountId, $httpStatus);
+    }
+  }
+
+  public function registry(): RhieRegistryModel
+  {
+    return $this->registry;
   }
 }

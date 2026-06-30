@@ -62,7 +62,7 @@ class ClientRegistryController
           "success" => false,
           "message" => "No local data found BASE_URL: " . BASE_URL
         ];
-        $this->model->updateUpidStatus($upid, 3);
+        $this->model->updateUpidStatus($upid, 3, $clientID);
         $log[] = $entry;
         continue;
       }
@@ -99,9 +99,15 @@ class ClientRegistryController
       // STEP 4: Update status
       // --------------------------------------------------
       if ($result['success']) {
-        $this->model->updateUpidStatus($upid, 2);
+        $this->model->updateUpidStatus($upid, 2, $clientID, (int) ($result['status'] ?? 0));
       } else {
-        $this->model->updateUpidStatus($upid, 3);
+        $this->model->updateUpidStatus(
+          $upid,
+          3,
+          $clientID,
+          isset($result['status']) ? (int) $result['status'] : null,
+          is_string($result['response'] ?? null) ? $result['response'] : json_encode($result['response'] ?? '')
+        );
       }
 
       $log[] = $entry;

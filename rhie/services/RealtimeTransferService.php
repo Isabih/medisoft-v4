@@ -29,7 +29,7 @@ class RealtimeTransferService
     ];
 
     try {
-      $generateController = new EncounterController($db);
+      $generateController = new EncounterController($db, $facilityId);
 
       $visitEnsure = $generateController->ensureVisitEncounterForClient($clientId, $date);
       $result['steps'][] = array_merge(['step' => 'ensure_visit'], $visitEnsure);
@@ -51,7 +51,7 @@ class RealtimeTransferService
         return $result;
       }
 
-      $visitStatus = $this->getVisitStatus($db, $clientId, $date);
+      $visitStatus = $this->getVisitStatus($db, $clientId, $date, $facilityId);
       $result['steps'][] = ['step' => 'visit_status', 'status' => $visitStatus];
 
       $creds = [
@@ -60,13 +60,13 @@ class RealtimeTransferService
         'password' => $GLOBALS['hie_password'] ?? '',
       ];
 
-      $uploadModel = new UploadEncounterModel($db);
+      $uploadModel = new UploadEncounterModel($db, $facilityId);
       $uploadController = new UploadVisitEncounterController($uploadModel, $creds);
 
       if ($visitStatus !== 1) {
         $visitUpload = $uploadController->upload($clientId, $date, 'E_TRANSFER', $facilityId);
         $result['steps'][] = ['step' => 'upload_visit', 'response' => $visitUpload];
-        $visitStatus = $this->getVisitStatus($db, $clientId, $date);
+        $visitStatus = $this->getVisitStatus($db, $clientId, $date, $facilityId);
         $result['steps'][] = ['step' => 'visit_status_after_upload', 'status' => $visitStatus];
       }
 
@@ -130,15 +130,29 @@ class RealtimeTransferService
     }
   }
 
-  private function getVisitStatus(PDO $db, int $clientId, string $date): ?int
+  private function getVisitStatus(PDO $db, int $clientId, string $date, int $facilityId): ?int
   {
-    $sql = "SELECT rhie_status
-            FROM encounter_main
-            WHERE client_id = ?
-              AND date = ?
-              AND type = 'E_TRANSFER'
-            LIMIT 1";
+    require_once __DIR__ . '/../models/RhieRegistryModel.php';
+    $registry = new RhieRegistryModel();
 
+    $sql = "SELECT encount_id FROM encounter_main
+            WHERE client_id = ? AND date = ? AND type = 'E_TRANSFER' LIMIT 1";
+    $stmt = $db->prepare($sql);
+    $stmt->execute([$clientId, $date]);
+    $encountId = $stmt->fetchColumn();
+
+    if ($encountId) {
+      $manifestStatus = $registry->getManifestPushStatus($facilityId, (string) $encountId);
+      if ($manifestStatus === 'uploaded') {
+        return 1;
+      }
+      if ($manifestStatus === 'staged') {
+        return 2;
+      }
+    }
+
+    $sql = "SELECT rhie_status FROM encounter_main
+            WHERE client_id = ? AND date = ? AND type = 'E_TRANSFER' LIMIT 1";
     $stmt = $db->prepare($sql);
     $stmt->execute([$clientId, $date]);
     $status = $stmt->fetchColumn();

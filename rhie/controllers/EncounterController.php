@@ -2,18 +2,35 @@
 
 require_once __DIR__ . '/../models/EncounterModel.php';
 require_once __DIR__ . '/../config/upid_filter.php';
+require_once __DIR__ . '/../../config/hie_link.php';
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
 class EncounterController
 {
-  private $db;
-  private $model;
+  private PDO $db;
+  private EncounterModel $model;
+  private int $facilityId;
 
-  public function __construct(PDO $db)
+  public function __construct(PDO $db, int $facilityId = 0)
   {
     $this->db = $db;
+    $this->facilityId = $facilityId > 0 ? $facilityId : (int) (resolveFacilityIdFromDbName() ?? 0);
+    $this->model = new EncounterModel($this->db, $this->facilityId);
+  }
 
-    $this->model = new EncounterModel($this->db);
+  private function notStaged(string $table, string $alias, string $idCol, string $dateCol): string
+  {
+    return $this->model->registry()->notStagedSql($this->facilityId, $table, $alias, $idCol, $dateCol);
+  }
+
+  private function isStaged(string $table, string $alias, string $idCol, string $dateCol): string
+  {
+    return $this->model->registry()->isStagedSql($this->facilityId, $table, $alias, $idCol, $dateCol);
+  }
+
+  private function notStagedExpr(string $table, string $idExpr, string $dateExpr): string
+  {
+    return $this->model->registry()->notStagedExprSql($this->facilityId, $table, $idExpr, $dateExpr);
   }
 
 
@@ -39,7 +56,8 @@ class EncounterController
             FROM clientts c
             JOIN upid_patients u ON c.client_id = u.patient_id
             LEFT JOIN referral r ON c.client_id = r.client_id AND DATE(r.referral_date) = c.date
-            WHERE c.rhie_status = 0 AND c.date BETWEEN ? AND CURRENT_DATE() AND c.deleted = 0
+            WHERE {$this->notStaged('clientts', 'c', 'client_id', 'date')}
+            AND c.date BETWEEN ? AND CURRENT_DATE() AND c.deleted = 0
             AND u.upid NOT LIKE 'UP%'
             ORDER BY c.date, c.client_id, c.time";
     $stmt = $this->db->prepare($sql);
@@ -70,7 +88,7 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markVisitAsUploaded($client_id);
+        $this->model->markVisitAsUploaded($client_id, $date);
       }
     }
   }
@@ -81,7 +99,8 @@ class EncounterController
     FROM clientts c
     JOIN upid_patients u ON c.client_id = u.patient_id
     LEFT JOIN referral r ON c.client_id = r.client_id AND DATE(r.referral_date) = c.date
-    WHERE c.rhie_status = 1 AND c.date BETWEEN ? AND CURRENT_DATE() AND c.deleted = 0
+    WHERE {$this->isStaged('clientts', 'c', 'client_id', 'date')}
+    AND c.date BETWEEN ? AND CURRENT_DATE() AND c.deleted = 0
     AND u.upid NOT LIKE 'UP%'
     ORDER BY c.date, c.client_id, c.time";
     $stmt = $this->db->prepare($sql);
@@ -123,7 +142,8 @@ class EncounterController
             FROM orders o
             JOIN upid_patients u ON o.client_id = u.client_id
             LEFT JOIN referral r ON o.client_id = r.client_id AND DATE(r.referral_date) = o.date
-            WHERE o.type = ? AND o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE() AND o.deleted = 0
+            WHERE o.type = ? AND {$this->notStaged('orders', 'o', 'order_id', 'date')}
+            AND o.date BETWEEN ? AND CURRENT_DATE() AND o.deleted = 0
             AND u.upid NOT LIKE 'UP%'
             ORDER BY o.date, o.client_id, o.time";
     $stmt = $this->db->prepare($sql);
@@ -156,7 +176,7 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markOrderAsUploaded($order['order_id']);
+        $this->model->markOrderAsUploaded($order['order_id'], $order['date']);
       }
     }
 
@@ -169,7 +189,8 @@ class EncounterController
             FROM lab_results l
             JOIN upid_patients u ON l.client_id = u.patient_id
             LEFT JOIN referral r ON l.client_id = r.client_id AND DATE(r.referral_date) = l.date
-            WHERE l.rhie_status = 0 AND l.date BETWEEN ? AND CURRENT_DATE()
+            WHERE {$this->notStaged('lab_results', 'l', 'test_id', 'date')}
+            AND l.date BETWEEN ? AND CURRENT_DATE()
             AND u.upid NOT LIKE 'UP%'
             ORDER BY l.date, l.client_id, l.time";
     $stmt = $this->db->prepare($sql);
@@ -202,7 +223,7 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markLabAsUploaded($lab['test_id']);
+        $this->model->markLabAsUploaded($lab['test_id'], $lab['date']);
       }
 
       echo "✔️ Inserted encounter for lab result ID {$lab['test_id']},date: {$lab['date']}" . PHP_EOL;
@@ -216,7 +237,8 @@ class EncounterController
             INNER JOIN acts a ON o.item = a.act_id
             JOIN upid_patients u ON o.client_id = u.patient_id
             LEFT JOIN referral r ON o.client_id = r.client_id AND DATE(r.referral_date) = o.date
-            WHERE o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE() AND o.deleted = 0 AND o.type = 'laboratoire'
+            WHERE {$this->notStaged('orders', 'o', 'order_id', 'date')}
+            AND o.date BETWEEN ? AND CURRENT_DATE() AND o.deleted = 0 AND o.type = 'laboratoire'
             AND u.upid NOT LIKE 'UP%'
             ORDER BY o.date, o.client_id, o.time";
     $stmt = $this->db->prepare($sql);
@@ -249,7 +271,7 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markOrderAsUploaded($lab_request['order_id']);
+        $this->model->markOrderAsUploaded($lab_request['order_id'], $lab_request['date']);
       }
 
       echo "✔️ Inserted encounter for lab request ID {$lab_request['order_id']},date: {$lab_request['date']}" . PHP_EOL;
@@ -274,7 +296,8 @@ class EncounterController
     JOIN upid_patients u ON dc.client_id = u.patient_id 
     INNER JOIN diags d ON dc.diag_id = d.id 
     LEFT JOIN referral r ON dc.client_id = r.client_id AND DATE(r.referral_date) = dc.date
-    WHERE dc.rhie_status = 0 AND reference_reason IS NULL AND dc.date BETWEEN ? AND CURRENT_DATE()
+    WHERE {$this->notStaged('diag_client', 'dc', 'id', 'date')}
+    AND reference_reason IS NULL AND dc.date BETWEEN ? AND CURRENT_DATE()
     AND u.upid NOT LIKE 'UP%'
     ) 
     SELECT upid, client_id, source_id,source_date, diagnosis, referral
@@ -324,7 +347,7 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markDiagAsUploaded($client_id, $date);
+        $this->model->markDiagAsUploaded((int) $diag['source_id'], $diag['source_date']);
       }
 
       echo "✔️ Inserted encounter for Diagnostic ID {$diag['source_id']},date: {$diag['source_date']}" . PHP_EOL;
@@ -366,7 +389,7 @@ class EncounterController
           AND DATE(r.referral_date) = vs.date
 
         WHERE vs.vital_id = 9
-        AND vs.rhie_status = 0
+        AND {$this->notStaged('vital_sign', 'vs', 'vital_sign_id', 'date')}
         AND vs.date BETWEEN ? AND CURRENT_DATE()
         AND u.upid NOT LIKE 'UP%'
 
@@ -404,7 +427,7 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markComplaintAsUploaded($client_id, $date);
+        $this->model->markComplaintAsUploaded((int) $plainte['source_id'], $plainte['source_date']);
       }
 
       echo "✔️ Inserted encounter for Complainte ID {$plainte['source_id']},date: {$plainte['source_date']}" . PHP_EOL;
@@ -417,7 +440,9 @@ class EncounterController
     FROM vital_sign vs 
     JOIN upid_patients u ON vs.patient_id = u.patient_id 
     LEFT JOIN referral r ON vs.patient_id = r.client_id AND DATE(r.referral_date) = vs.date
-    WHERE vs.vital_id IN (1,2,3,8,9,11,12,20,27,28,29,30) AND vs.rhie_status = 0 AND vs.date BETWEEN ? AND CURRENT_DATE()
+    WHERE vs.vital_id IN (1,2,3,8,9,11,12,20,27,28,29,30)
+    AND {$this->notStaged('vital_sign', 'vs', 'vital_sign_id', 'date')}
+    AND vs.date BETWEEN ? AND CURRENT_DATE()
     AND u.upid NOT LIKE 'UP%'
     ";
     $stmt = $this->db->prepare($sql);
@@ -463,7 +488,7 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markVitalSignAsUploaded($client_id, $date);
+        $this->model->markVitalSignAsUploaded((int) $vital_sign['source_id'], $vital_sign['source_date']);
       }
 
       echo "✔️ Inserted encounter for Vital Sign ID {$vital_sign['source_id']},date: {$vital_sign['source_date']}" . PHP_EOL;
@@ -476,7 +501,9 @@ class EncounterController
     FROM ncds nc 
     JOIN upid_patients u ON nc.client_id = u.client_id 
     LEFT JOIN referral r ON nc.client_id = r.client_id AND DATE(r.referral_date) = nc.date
-    WHERE nc.vitael_id IN (1,2,3,5,11,12,13,15,17,20,21) AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE()
+    WHERE nc.vitael_id IN (1,2,3,5,11,12,13,15,17,20,21)
+    AND {$this->notStagedExpr('ncds', 'nc.id', 'DATE(nc.date)')}
+    AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE()
     AND u.upid NOT LIKE 'UP%'
     ";
     $stmt = $this->db->prepare($sql);
@@ -522,7 +549,7 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markVitalNCDsAsUploaded($client_id, $date);
+        $this->model->markVitalNCDsAsUploaded((int) $vital_sign['source_id'], $vital_sign['source_date']);
       }
 
       echo "✔️ Inserted encounter for Vital Sign NCDs ID {$vital_sign['source_id']},date: {$vital_sign['source_date']}" . PHP_EOL;
@@ -535,7 +562,9 @@ class EncounterController
     FROM ncds nc 
     JOIN upid_patients u ON nc.client_id = u.client_id 
     LEFT JOIN referral r ON nc.client_id = r.client_id AND DATE(r.referral_date) = nc.date
-    WHERE nc.vitael_id =18 AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE()
+    WHERE nc.vitael_id =18
+    AND {$this->notStagedExpr('ncds', 'nc.id', 'DATE(nc.date)')}
+    AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE()
     AND u.upid NOT LIKE 'UP%'
     ";
     $stmt = $this->db->prepare($sql);
@@ -581,7 +610,7 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markPlainteNCDsAsUploaded($client_id, $date);
+        $this->model->markPlainteNCDsAsUploaded((int) $vital_sign['source_id'], $vital_sign['source_date']);
       }
 
       echo "✔️ Inserted encounter for Plaintes NCDs ID {$vital_sign['source_id']},date: {$vital_sign['source_date']}" . PHP_EOL;
@@ -594,7 +623,9 @@ class EncounterController
     FROM ncds nc 
     JOIN upid_patients u ON nc.client_id = u.client_id 
     LEFT JOIN referral r ON nc.client_id = r.client_id AND DATE(r.referral_date) = nc.date
-    WHERE nc.vitael_id =19 AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE()
+    WHERE nc.vitael_id =19
+    AND {$this->notStagedExpr('ncds', 'nc.id', 'DATE(nc.date)')}
+    AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE()
     AND u.upid NOT LIKE 'UP%'
     ";
     $stmt = $this->db->prepare($sql);
@@ -640,7 +671,7 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markDiagnosticNCDsAsUploaded($client_id, $date);
+        $this->model->markDiagnosticNCDsAsUploaded((int) $vital_sign['source_id'], $vital_sign['source_date']);
       }
 
       echo "✔️ Inserted encounter for Diagnostic NCDs ID {$vital_sign['source_id']},date: {$vital_sign['source_date']}" . PHP_EOL;
@@ -656,7 +687,9 @@ class EncounterController
       dc.referral_date AS source_date 
     FROM referral dc 
     JOIN upid_patients u ON dc.client_id = u.patient_id
-    WHERE dc.rhie_status = 0 AND dc.referral_reason_id IS NOT NULL AND DATE(dc.referral_date) BETWEEN ? AND CURRENT_DATE() AND dc.deleted = 0
+    WHERE dc.referral_reason_id IS NOT NULL
+    AND {$this->notStagedExpr('referral', 'dc.id', 'DATE(dc.referral_date)')}
+    AND DATE(dc.referral_date) BETWEEN ? AND CURRENT_DATE() AND dc.deleted = 0
     AND u.upid NOT LIKE 'UP%'
     ORDER BY dc.referral_date, dc.client_id, dc.referral_date";
     $stmt = $this->db->prepare($sql);
@@ -683,13 +716,19 @@ class EncounterController
           $upid,
           $client_id,
           $referral['source_id'],
-          'diag_client',
-          $referral['source_date'],
+          'referral',
+          date('Y-m-d', strtotime($referral['source_date'])),
           date('Y-m-d H:i:s'),
           2,
           date('Y-m-d H:i:s')
         ]);
-        // Mark referral as uploaded if needed
+        $this->model->registry()->markSourceProcessed(
+          $this->facilityId,
+          'referral',
+          (int) $referral['source_id'],
+          date('Y-m-d', strtotime($referral['source_date'])),
+          'staged'
+        );
       }
 
       echo "✔️ Inserted encounter for Referral ID {$referral['source_id']},date: {$referral['source_date']}" . PHP_EOL;
@@ -748,7 +787,7 @@ class EncounterController
       2,
       date('Y-m-d H:i:s'),
     ]);
-    $this->model->markVisitAsUploaded($clientId);
+    $this->model->markVisitAsUploaded($clientId, $date);
 
     return ['ok' => true, 'created' => true, 'reason' => null];
   }

@@ -17,6 +17,8 @@ $summary = [
         'visits_pending' => 0,
         'observations_pending' => 0,
         'referrals_pending' => 0,
+        'transfers_pending' => 0,
+        'patients_pending' => 0,
         'retry_queue_pending' => 0,
     ],
 ];
@@ -31,7 +33,7 @@ foreach ($facilities as $facility) {
         continue;
     }
 
-    $backlog = rhieBatchCollectBacklog($db);
+    $backlog = rhieBatchCollectBacklog($db, $facilityId);
     $summary['facilities'][] = [
         'id' => $facilityId,
         'db_name' => $facility['db_name'] ?? '',
