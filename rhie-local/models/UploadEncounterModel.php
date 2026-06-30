@@ -26,17 +26,6 @@ class UploadEncounterModel
     return ($json['status'] ?? '') === 'success' ? ($json['data'] ?? []) : [];
   }
 
-  public function getVisitEncounterRefData($client_id, $date)
-  {
-    if ($this->reader) {
-      return $this->readDirect($client_id, $date);
-    }
-
-    return $this->fetchApi(
-      BASE_URL . "rhie-local/api/get_referral_encounter_api.php?date=$date&client_id=$client_id"
-    );
-  }
-
   public function getETransferEncounterData($client_id, $date)
   {
     $url = BASE_URL . "rhie-local/api/get_etransfer_encounter_api.php?date=$date&client_id=$client_id";
@@ -68,7 +57,7 @@ class UploadEncounterModel
 
   public function getConsultationEncounterData($client_id, $date)
   {
-    $url = BASE_URL . "rhie-local/api/get_referral_encounter_api.php?date=$date&client_id=$client_id";
+    $url = BASE_URL . "rhie-local/api/get_consultation_api.php?date=$date&client_id=$client_id";
     $response = @file_get_contents($url);
 
     if ($response === false) {
@@ -78,14 +67,11 @@ class UploadEncounterModel
     $json = json_decode($response, true);
 
     return ($json['status'] ?? '') === 'success' ? ($json['data'] ?? []) : [];
-    return $this->fetchApi(
-      BASE_URL . "rhie-local/api/consultation/get_consultation_api.php?date=$date&client_id=$client_id"
-    );
   }
 
   public function getComplaintEncounterData($client_id, $date)
   {
-    $url = BASE_URL . "rhie-local/api/get_referral_encounter_api.php?date=$date&client_id=$client_id";
+    $url = BASE_URL . "rhie-local/api/get_complaint_encounter_api.php?date=$date&client_id=$client_id";
     $response = @file_get_contents($url);
 
     if ($response === false) {
@@ -96,14 +82,11 @@ class UploadEncounterModel
 
     return ($json['status'] ?? '') === 'success' ? ($json['data'] ?? []) : [];
 
-    return $this->fetchApi(
-      BASE_URL . "rhie-local/api/get_complaint_encounter_api.php?date=$date&client_id=$client_id"
-    );
   }
 
   public function getVitalEncounterData($client_id, $date)
   {
-    $url = BASE_URL . "rhie-local/api/get_referral_encounter_api.php?date=$date&client_id=$client_id";
+    $url = BASE_URL . "rhie-local/api/get_vital_encounter_api.php?date=$date&client_id=$client_id";
     $response = @file_get_contents($url);
 
     if ($response === false) {
@@ -113,14 +96,12 @@ class UploadEncounterModel
     $json = json_decode($response, true);
 
     return ($json['status'] ?? '') === 'success' ? ($json['data'] ?? []) : [];
-    return $this->fetchApi(
-      BASE_URL . "rhie-local/api/get_vital_encounter_api.php?date=$date&client_id=$client_id"
-    );
+
   }
 
   public function getLabRequestEncounterData($client_id, $date)
   {
-    $url = BASE_URL . "rhie-local/api/get_referral_encounter_api.php?date=$date&client_id=$client_id";
+    $url = BASE_URL . "rhie-local/api/get_lab_request_encounter_api.php?date=$date&client_id=$client_id";
     $response = @file_get_contents($url);
 
     if ($response === false) {
@@ -131,14 +112,11 @@ class UploadEncounterModel
 
     return ($json['status'] ?? '') === 'success' ? ($json['data'] ?? []) : [];
 
-    return $this->fetchApi(
-      BASE_URL . "rhie-local/api/get_lab_request_encounter_api.php?date=$date&client_id=$client_id"
-    );
   }
 
   public function getLaboEncounterData($client_id, $date)
   {
-    $url = BASE_URL . "rhie-local/api/get_referral_encounter_api.php?date=$date&client_id=$client_id";
+    $url = BASE_URL . "rhie-local/api/get_labo_encounter_api.php?date=$date&client_id=$client_id";
     $response = @file_get_contents($url);
 
     if ($response === false) {
@@ -148,14 +126,12 @@ class UploadEncounterModel
     $json = json_decode($response, true);
 
     return ($json['status'] ?? '') === 'success' ? ($json['data'] ?? []) : [];
-    return $this->fetchApi(
-      BASE_URL . "rhie-local/api/get_labo_encounter_api.php?date=$date&client_id=$client_id"
-    );
+
   }
 
   public function getDiagEncounterData($client_id, $date)
   {
-    $url = BASE_URL . "rhie-local/api/get_referral_encounter_api.php?date=$date&client_id=$client_id";
+    $url = BASE_URL . "rhie-local/api/get_diag_encounter_api.php?date=$date&client_id=$client_id";
     $response = @file_get_contents($url);
 
     if ($response === false) {
@@ -165,14 +141,12 @@ class UploadEncounterModel
     $json = json_decode($response, true);
 
     return ($json['status'] ?? '') === 'success' ? ($json['data'] ?? []) : [];
-    return $this->fetchApi(
-      BASE_URL . "rhie-local/api/get_diag_encounter_api.php?date=$date&client_id=$client_id"
-    );
+
   }
 
   public function getMedicationData($client_id, $date)
   {
-    $url = BASE_URL . "rhie-local/api/get_referral_encounter_api.php?date=$date&client_id=$client_id";
+    $url = BASE_URL . "rhie-local/api/get_medication_encounter_api.php?date=$date&client_id=$client_id";
     $response = @file_get_contents($url);
 
     if ($response === false) {
@@ -183,14 +157,11 @@ class UploadEncounterModel
 
     return ($json['status'] ?? '') === 'success' ? ($json['data'] ?? []) : [];
 
-    return $this->fetchApi(
-      BASE_URL . "rhie-local/api/get_medication_encounter_api.php?date=$date&client_id=$client_id"
-    );
   }
 
   public function getMedicationAdmitData($client_id, $date)
   {
-    $url = BASE_URL . "rhie-local/api/get_referral_encounter_api.php?date=$date&client_id=$client_id";
+    $url = BASE_URL . "rhie-local/api/get_medication_admin_encounter_api.php?date=$date&client_id=$client_id";
     $response = @file_get_contents($url);
 
     if ($response === false) {
@@ -201,9 +172,6 @@ class UploadEncounterModel
 
     return ($json['status'] ?? '') === 'success' ? ($json['data'] ?? []) : [];
 
-    return $this->fetchApi(
-      BASE_URL . "rhie-local/api/get_medication_admin_encounter_api.php?date=$date&client_id=$client_id"
-    );
   }
 
   public function getFosaDetails()
