@@ -93,6 +93,24 @@ class EncounterModel
     return $stmt->execute([$client_id]);
   }
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | MARK ETRANSFER
+    |--------------------------------------------------------------------------
+    */
+  public function markETransferAsUploaded($client_id)
+  {
+    $sql = "UPDATE clientts
+            SET rhie_status = 2
+            WHERE client_id = ?
+        ";
+
+    $stmt = $this->db->prepare($sql);
+
+    return $stmt->execute([$client_id]);
+  }
+
     /*
     |--------------------------------------------------------------------------
     | MARK VISIT

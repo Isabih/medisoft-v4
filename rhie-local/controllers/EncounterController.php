@@ -115,7 +115,7 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markVisitAsUploaded($client_id);
+        $this->model->markETransferAsUploaded($client_id);
       }
 
       echo "✔️ Inserted encounter for E-Transfer ID {$transfer['source_id']},date: {$transfer['source_date']}" . PHP_EOL;

@@ -25,7 +25,7 @@ $visitResult = $controller->generateEncountersVisit($start_from);
 echo "✅ Visit:" . ($visitResult['message'] ?? 'No message') . PHP_EOL;;
 
 // ---E-TRANSFER ---
-echo "🔸 Generating visit encounters..." . PHP_EOL;
+echo "🔸 Generating E-TRANSFER encounters..." . PHP_EOL;
 $etransferResult = $controller->generateEncountersTransfer($start_from);
 echo "✅ E-TRANSFER:" . ($etransferResult['message'] ?? 'No message') . PHP_EOL;;
 
