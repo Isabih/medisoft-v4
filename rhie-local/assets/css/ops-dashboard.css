@@ -81,7 +81,17 @@ body {
 .ops-grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-bottom: 20px; }
 .ops-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
 .ops-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
-.ops-grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 20px; }
+.ops-grid-3 { display: grid; grid-template-columns: 2fr 1fr 1.2fr; gap: 16px; margin-bottom: 20px; }
+.service-summary { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; font-size: 13px; }
+.service-badge { padding: 4px 10px; border-radius: 999px; background: rgba(148,163,184,0.15); }
+.service-badge.running { color: #22c55e; }
+.service-badge.failed { color: #ef4444; }
+.service-badge.stopped { color: #94a3b8; }
+.state-pill { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; text-transform: capitalize; }
+.state-pill.running { background: rgba(34,197,94,0.15); color: #22c55e; }
+.state-pill.failed { background: rgba(239,68,68,0.15); color: #ef4444; }
+.state-pill.stopped { background: rgba(148,163,184,0.15); color: #94a3b8; }
+.state-pill.restarting { background: rgba(234,179,8,0.15); color: #eab308; }
 
 @media (max-width: 1400px) { .ops-grid-6 { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 900px) {

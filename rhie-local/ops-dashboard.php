@@ -97,6 +97,21 @@
         <h3>💚 System Health</h3>
         <div class="health-grid" id="systemHealth"></div>
       </div>
+      <div class="glass-card">
+        <h3>⚙️ Production Services</h3>
+        <div id="serviceSummary" class="service-summary"></div>
+        <div class="ops-table-wrap">
+          <table class="ops-table">
+            <thead>
+              <tr>
+                <th>Service</th><th>State</th><th>PID</th><th>Uptime</th>
+                <th>Last Run</th><th>Next Run</th><th>Memory</th><th>Message</th>
+              </tr>
+            </thead>
+            <tbody id="servicesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
 
     <!-- FHIR RESOURCES + RECONCILIATION -->

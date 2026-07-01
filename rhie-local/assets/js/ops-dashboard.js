@@ -23,6 +23,8 @@
     activityTimeline: document.getElementById('activityTimeline'),
     reconciliation: document.getElementById('reconciliation'),
     batchHistory: document.getElementById('batchHistoryBody'),
+    servicesTable: document.getElementById('servicesTableBody'),
+    serviceSummary: document.getElementById('serviceSummary'),
     facilityName: document.getElementById('facilityName'),
     environment: document.getElementById('environment'),
     modal: document.getElementById('detailModal'),
@@ -106,6 +108,7 @@
     renderPipeline(data.pipeline);
     renderQueue(data.upload_queue);
     renderHealth(data.system_health);
+    renderServices(data.services, data.alerts);
     renderCharts(data.statistics);
     renderFhirTable(data.fhir_resources);
     renderErrors(data.errors);
@@ -264,6 +267,54 @@
       const value = h.value || h.label || '—';
       return `<div class="health-card ${status}"><div class="h-label">${label}</div><div class="h-value">${esc(value)}</div></div>`;
     }).join('');
+  }
+
+  function renderServices(panel, alerts) {
+    if (!panel) return;
+    const services = panel.services || [];
+    const summary = panel.summary || {};
+
+    if (els.serviceSummary) {
+      els.serviceSummary.innerHTML = [
+        ['running', summary.running || 0],
+        ['stopped', summary.stopped || 0],
+        ['failed', summary.failed || 0],
+      ].map(([state, n]) => `<span class="service-badge ${state}">${state}: ${n}</span>`).join('')
+        + (alerts?.alert_count ? `<span class="service-badge failed">alerts: ${alerts.alert_count}</span>` : '');
+    }
+
+    if (!els.servicesTable) return;
+    if (!services.length) {
+      els.servicesTable.innerHTML = '<tr><td colspan="8">No service status (install systemd units)</td></tr>';
+      return;
+    }
+
+    els.servicesTable.innerHTML = services.map((s) => {
+      const state = (s.state || 'stopped').toLowerCase();
+      const uptime = s.uptime_seconds != null ? formatDuration(s.uptime_seconds) : '—';
+      const mem = s.memory_mb != null ? s.memory_mb + ' MB' : '—';
+      return `<tr>
+        <td>${esc(s.service || '—')}</td>
+        <td><span class="state-pill ${esc(state)}">${esc(state)}</span></td>
+        <td>${esc(s.pid ?? '—')}</td>
+        <td>${esc(uptime)}</td>
+        <td>${esc(formatTs(s.last_execution))}</td>
+        <td>${esc(formatTs(s.next_execution))}</td>
+        <td>${esc(mem)}</td>
+        <td>${esc(s.message || '—')}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function formatTs(v) {
+    if (!v) return '—';
+    try { return new Date(v).toLocaleString(); } catch (e) { return v; }
+  }
+
+  function formatDuration(sec) {
+    if (sec < 60) return sec + 's';
+    if (sec < 3600) return Math.round(sec / 60) + 'm';
+    return (sec / 3600).toFixed(1) + 'h';
   }
 
   function renderCharts(stats) {

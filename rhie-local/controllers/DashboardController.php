@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../models/DashboardMetricsModel.php';
 require_once __DIR__ . '/../lib/DashboardLogReader.php';
 require_once __DIR__ . '/../lib/DashboardHealthChecker.php';
+require_once __DIR__ . '/../lib/RhieServiceStatus.php';
 
 /**
  * Operations dashboard controller — aggregates live metrics (read-only).
@@ -12,6 +13,7 @@ final class DashboardController
     private DashboardMetricsModel $metrics;
     private DashboardLogReader $logs;
     private DashboardHealthChecker $health;
+    private RhieServiceStatus $serviceStatus;
     private array $hieConfig;
 
     public function __construct(PDO $db, array $hieConfig)
@@ -19,6 +21,7 @@ final class DashboardController
         $this->metrics = new DashboardMetricsModel($db);
         $this->logs = new DashboardLogReader();
         $this->health = new DashboardHealthChecker($db, $hieConfig);
+        $this->serviceStatus = new RhieServiceStatus();
         $this->hieConfig = $hieConfig;
     }
 
@@ -66,6 +69,8 @@ final class DashboardController
             'activity'       => $this->logs->readRecentActivity(25),
             'reconciliation' => $this->metrics->getReconciliation(),
             'batch_history'  => $this->logs->getBatchHistory(),
+            'services'       => $this->getServicesPanel(),
+            'alerts'         => $this->readAlerts(),
         ];
     }
 
@@ -85,6 +90,8 @@ final class DashboardController
             'activity'       => ['activity' => $this->logs->readRecentActivity(40)],
             'reconciliation' => ['reconciliation' => $this->metrics->getReconciliation()],
             'batches'        => ['batch_history' => $this->logs->getBatchHistory()],
+            'services'       => $this->getServicesPanel(),
+            'alerts'         => ['alerts' => $this->readAlerts()],
             default          => $this->getFullDashboard($filters),
         };
     }
@@ -116,5 +123,40 @@ final class DashboardController
             'errors'            => $logDetail['errors'] ?? [],
             'log'               => $logDetail,
         ];
+    }
+
+    /**
+     * @return array{services: list<array<string, mixed>>, summary: array<string, int>}
+     */
+    public function getServicesPanel(): array
+    {
+        $services = $this->serviceStatus->readAll();
+        $summary = ['running' => 0, 'stopped' => 0, 'failed' => 0, 'restarting' => 0];
+
+        foreach ($services as $svc) {
+            $state = strtolower((string) ($svc['state'] ?? 'stopped'));
+            if (isset($summary[$state])) {
+                $summary[$state]++;
+            } else {
+                $summary['stopped']++;
+            }
+        }
+
+        return ['services' => $services, 'summary' => $summary];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function readAlerts(): array
+    {
+        $config = require dirname(__DIR__) . '/config/services.php';
+        $file = $config['alerts_file'];
+        if (!is_readable($file)) {
+            return ['alert_count' => 0, 'alerts' => []];
+        }
+        $data = json_decode((string) file_get_contents($file), true);
+
+        return is_array($data) ? $data : ['alert_count' => 0, 'alerts' => []];
     }
 }
