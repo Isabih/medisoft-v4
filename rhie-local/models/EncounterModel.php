@@ -90,6 +90,20 @@ class EncounterModel
     return (bool) $stmt->fetchColumn();
   }
 
+  /**
+   * One referral source_id maps to at most one staging row (visit link may change on regenerate).
+   */
+  public function encounterReferralSourceExists(int $sourceId): bool
+  {
+    $sql = "SELECT 1 FROM encounter_patients
+            WHERE type = 'referral' AND source_id = ?
+            LIMIT 1";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$sourceId]);
+
+    return (bool) $stmt->fetchColumn();
+  }
+
   /*
     |--------------------------------------------------------------------------
     | MARK VISIT

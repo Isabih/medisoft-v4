@@ -526,24 +526,14 @@ class GetEncounterModel
 				ad.hospital AS hospital_name,
 				ad.fosaid AS location_id
 		FROM encounter_main em
-		INNER JOIN (
-				SELECT 
-						MIN(eps.encount_id) AS encount_id,
-						eps.client_id,
-						eps.source_id,
-						DATE(eps.date) AS referral_date,
-						eps.rhie_status
-				FROM encounter_patients eps
-				WHERE type = 'referral'
-				GROUP BY eps.client_id, eps.source_id, DATE(eps.date), eps.rhie_status
-		) ep 
+		INNER JOIN encounter_patients ep
 				ON ep.client_id = em.client_id
-				AND ep.referral_date = DATE(em.date)
+				AND ep.date = em.date
+				AND ep.type = 'referral'
 				AND ep.rhie_status = 2
 		INNER JOIN referral r 
 				ON r.id = ep.source_id
 				AND r.client_id = em.client_id
-				AND DATE(r.referral_date) = DATE(em.date)
 				AND r.deleted = 0
 		INNER JOIN patients p 
 				ON p.patient_id = em.client_id

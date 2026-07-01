@@ -173,16 +173,38 @@ LEFT JOIN referral r ON r.id = ep.source_id AND r.client_id = ep.client_id AND r
 WHERE ep.type = 'referral'
 AND r.id IS NULL;
 
-SELECT '--- MISSING REFERRAL PARENT ENCOUNTER — referral without VISIT_ENCOUNTER same day ---' AS section;
-SELECT ep.id, ep.encount_id, ep.client_id, ep.source_id, ep.date
+SELECT '--- MISSING REFERRAL PARENT ENCOUNTER — referral without linked VISIT_ENCOUNTER ---' AS section;
+SELECT ep.id, ep.encount_id, ep.client_id, ep.source_id, ep.date AS linked_visit_date,
+       r.referral_date AS referral_issued
 FROM encounter_patients ep
-INNER JOIN referral r ON r.id = ep.source_id AND r.client_id = ep.client_id
+INNER JOIN referral r ON r.id = ep.source_id AND r.client_id = ep.client_id AND r.deleted = 0
 LEFT JOIN encounter_main em
   ON em.client_id = ep.client_id
- AND DATE(em.date) = DATE(r.referral_date)
+ AND em.date = ep.date
  AND em.type = 'VISIT_ENCOUNTER'
 WHERE ep.type = 'referral'
 AND em.encount_id IS NULL;
+
+SELECT '--- REFERRALS DEFERRED — valid referral with no visit in validity window (expected unstaged) ---' AS section;
+SELECT r.id, r.client_id, DATE(r.referral_date) AS referral_date
+FROM referral r
+WHERE r.deleted = 0
+  AND r.referral_reason_id IS NOT NULL
+  AND DATE(r.referral_date) >= @rhie_cutover
+  AND NOT EXISTS (
+    SELECT 1 FROM encounter_patients ep
+    WHERE ep.type = 'referral' AND ep.source_id = r.id
+  )
+  AND NOT EXISTS (
+    SELECT 1 FROM encounter_main em
+    WHERE em.client_id = r.client_id
+      AND em.type = 'VISIT_ENCOUNTER'
+      AND em.date >= DATE(r.referral_date)
+      AND (
+        (DAY(DATE(r.referral_date)) < 25 AND em.date <= LAST_DAY(DATE(r.referral_date)))
+        OR (DAY(DATE(r.referral_date)) >= 25 AND em.date <= LAST_DAY(DATE_ADD(DATE(r.referral_date), INTERVAL 1 MONTH)))
+      )
+  );
 
 -- ---------------------------------------------------------------------------
 -- 7. ORPHAN SOURCE REFERENCES (source_id / source_table → clinical row)
@@ -438,12 +460,12 @@ INSERT INTO phase1_verify_issues (check_name, issue_count)
 SELECT 'cross_table_uuid_collision', COUNT(*)
 FROM encounter_main em INNER JOIN encounter_patients ep ON ep.encount_id = em.encount_id;
 
+-- Staging tables only — legacy `encounters` holds pre-Phase-1 rows with corrupt encount_id values.
 INSERT INTO phase1_verify_issues (check_name, issue_count)
 SELECT 'global_uuid_collision', COUNT(*) FROM (
   SELECT encount_id FROM (
     SELECT encount_id FROM encounter_main
     UNION ALL SELECT encount_id FROM encounter_patients
-    UNION ALL SELECT encount_id FROM encounters
   ) all_ids
   GROUP BY encount_id HAVING COUNT(*) > 1
 ) t;

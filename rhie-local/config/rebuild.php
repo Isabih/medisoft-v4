@@ -36,4 +36,15 @@ return [
 
     /** Log channel prefix for rebuild uploads. */
     'log_channel' => 'rhie_rebuild',
+
+    /**
+     * Referral validity window for linking to Visit Encounters.
+     *
+     * - Default: valid from referral_date through end of that calendar month.
+     * - If referral is issued on/after month_extension_from_day, validity extends
+     *   through the last day of the following month (RHIE end-of-month workflow).
+     */
+    'referral' => [
+        'month_extension_from_day' => 25,
+    ],
 ];

@@ -3,6 +3,8 @@
 require_once __DIR__ . '/../models/EncounterModel.php';
 require_once __DIR__ . '/../config/upid_filter.php';
 require_once __DIR__ . '/../lib/RhieReferralScope.php';
+require_once __DIR__ . '/../lib/RhieReferralValidity.php';
+require_once __DIR__ . '/../lib/RhieReferralVisitMatcher.php';
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
 class EncounterController
@@ -666,6 +668,7 @@ class EncounterController
 
   public function generateReferralEncounters($startDate)
   {
+    $referralJoin = RhieReferralScope::joinReferral('dc.client_id');
     $sql = "SELECT 
       u.upid, 
       dc.client_id, 
@@ -673,46 +676,60 @@ class EncounterController
       dc.referral_date AS source_date 
     FROM referral dc 
     JOIN upid_patients u ON dc.client_id = u.patient_id
+    {$referralJoin}
     WHERE dc.rhie_status = 0 AND dc.referral_reason_id IS NOT NULL AND DATE(dc.referral_date) BETWEEN ? AND CURRENT_DATE() AND dc.deleted = 0
     AND u.upid NOT LIKE 'UP%'
-    ORDER BY dc.referral_date, dc.client_id, dc.referral_date";
+    ORDER BY dc.referral_date, dc.client_id, dc.id";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
     $referrals = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    $grouped = [];
+    $inserted = 0;
+    $skippedNoVisit = 0;
+
     foreach ($referrals as $referral) {
-      $key = $referral['client_id'] . '_' . $referral['source_date'];
-      $grouped[$key][] = $referral;
-    }
+      $client_id = (int) $referral['client_id'];
+      $sourceId = (int) $referral['source_id'];
+      $upid = rhieSanitizeUpid($referral['upid']);
 
-    foreach ($grouped as $group) {
-      $first = $group[0];
-      $client_id = $first['client_id'];
-      $upid = rhieSanitizeUpid($first['upid']);
-      $date = $first['source_date'];
-      $time = date('Y-m-d H:i:s');
-
-      foreach ($group as $referral) {
-        if ($this->model->encounterPatientSourceExists($client_id, 'referral', (int) $referral['source_id'], $referral['source_date'])) {
-          continue;
-        }
-        $this->model->insertEncounter([
-          $this->generateUuid(),
-          'referral',
-          $upid,
-          $client_id,
-          $referral['source_id'],
-          'referral',
-          $referral['source_date'],
-          date('Y-m-d H:i:s'),
-          2,
-          date('Y-m-d H:i:s')
-        ]);
+      if ($this->model->encounterReferralSourceExists($sourceId)) {
+        continue;
       }
 
-      echo "✔️ Inserted encounter for Referral ID {$referral['source_id']},date: {$referral['source_date']}" . PHP_EOL;
+      $visit = RhieReferralVisitMatcher::resolveVisitForReferral(
+        $this->db,
+        $client_id,
+        $referral['source_date']
+      );
+
+      if (!$visit) {
+        $skippedNoVisit++;
+        echo "⏭️ Skipped referral {$sourceId} — no Visit Encounter within validity window "
+          . RhieReferralValidity::startDate($referral['source_date'])
+          . ' → ' . RhieReferralValidity::endDate($referral['source_date']) . PHP_EOL;
+        continue;
+      }
+
+      $linkedVisitDate = $visit['visit_date'];
+
+      $this->model->insertEncounter([
+        $this->generateUuid(),
+        'referral',
+        $upid,
+        $client_id,
+        $sourceId,
+        'referral',
+        $linkedVisitDate,
+        date('Y-m-d H:i:s'),
+        2,
+        date('Y-m-d H:i:s'),
+      ]);
+      $inserted++;
+
+      echo "✔️ Referral {$sourceId} (issued {$referral['source_date']}) → Visit {$linkedVisitDate}" . PHP_EOL;
     }
+
+    echo "✅ Referral staging: {$inserted} inserted, {$skippedNoVisit} deferred (awaiting visit in validity window)" . PHP_EOL;
   }
 
   public function ensureVisitEncounterForClient(int $clientId, string $date): array
@@ -827,21 +844,23 @@ class EncounterController
 
     $upid = rhieSanitizeUpid($referral['upid']);
     $sourceId = (int) $referral['source_id'];
-    $encounterDate = $date;
 
-    $check = $this->db->prepare(
-      "SELECT 1
-       FROM encounter_patients
-       WHERE client_id = ?
-         AND date = ?
-         AND type = 'referral'
-         AND source_id = ?
-       LIMIT 1"
-    );
-    $check->execute([$clientId, $encounterDate, $sourceId]);
-
-    if ($check->fetchColumn()) {
+    if ($this->model->encounterReferralSourceExists($sourceId)) {
       return ['ok' => true, 'created' => false, 'reason' => null];
+    }
+
+    $visit = RhieReferralVisitMatcher::resolveVisitForReferral(
+      $this->db,
+      $clientId,
+      $referral['referral_date']
+    );
+
+    if (!$visit) {
+      return [
+        'ok' => false,
+        'created' => false,
+        'reason' => 'No Visit Encounter within referral validity window yet. Referral saved; staging deferred.',
+      ];
     }
 
     $this->model->insertEncounter([
@@ -851,7 +870,7 @@ class EncounterController
       $clientId,
       $sourceId,
       'referral',
-      $encounterDate,
+      $visit['visit_date'],
       date('Y-m-d H:i:s'),
       2,
       date('Y-m-d H:i:s'),
