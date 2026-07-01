@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * @deprecated Use rhie-local/controllers/EncounterController.php.
+ * Writes to encounter_main/encounter_patients are blocked in app/models/EncounterModel.php
+ * unless RHIE_ALLOW_LEGACY_WRITERS=1.
+ */
+
 require_once __DIR__ . '/../models/EncounterModel.php';
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);

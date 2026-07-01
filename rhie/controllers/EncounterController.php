@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * @deprecated Use rhie-local/controllers/EncounterController.php.
+ * Writes blocked in rhie/models/EncounterModel.php unless RHIE_ALLOW_LEGACY_WRITERS=1.
+ */
+
 require_once __DIR__ . '/../models/EncounterModel.php';
 require_once __DIR__ . '/../config/upid_filter.php';
 require_once __DIR__ . '/../../config/hie_link.php';

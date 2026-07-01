@@ -164,7 +164,7 @@ class ReferralController
 
       if ($facilityId > 0) {
         try {
-          require_once __DIR__ . '/../../rhie/services/RealtimeTransferService.php';
+          require_once __DIR__ . '/../../rhie-local/services/RealtimeTransferService.php';
           $db = $this->model->getConnection();
           $transferService = new RealtimeTransferService();
           $hieResult = $transferService->processAfterReferralSave(

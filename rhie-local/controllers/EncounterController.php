@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../models/EncounterModel.php';
 require_once __DIR__ . '/../config/upid_filter.php';
+require_once __DIR__ . '/../lib/RhieReferralScope.php';
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
 class EncounterController
@@ -79,10 +80,11 @@ class EncounterController
 
   public function generateEncountersTransfer($startDate)
   {
-    $sql = "SELECT c.date, c.time, c.client_id, u.upid, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
+    $referralJoin = RhieReferralScope::joinReferral('c.client_id');
+    $sql = "SELECT c.date, c.time, c.client_id, u.upid
     FROM clientts c
     JOIN upid_patients u ON c.client_id = u.patient_id
-    LEFT JOIN referral r ON c.client_id = r.client_id AND DATE(r.referral_date) = c.date
+    {$referralJoin}
     WHERE c.rhie_status = 1 AND c.date BETWEEN ? AND CURRENT_DATE() AND c.deleted = 0
     AND u.upid NOT LIKE 'UP%'
     ORDER BY c.date, c.client_id, c.time";
@@ -124,23 +126,18 @@ class EncounterController
 
   public function generateComplaintEncounters($startDate)
   {
+    $referralJoin = RhieReferralScope::joinReferral('vs.patient_id');
     $sql = "SELECT 
           upid,
           patient_id,
           vital_sign_id AS source_id,
-          date AS source_date,
-          referral
+          date AS source_date
     FROM (
         SELECT 
           u.upid,
           vs.patient_id,
           vs.vital_sign_id,
           vs.date,
-
-          CASE 
-            WHEN r.id IS NOT NULL THEN TRUE 
-            ELSE FALSE 
-          END AS referral,
 
           ROW_NUMBER() OVER (
             PARTITION BY u.upid 
@@ -150,7 +147,7 @@ class EncounterController
         FROM vital_sign vs
 
         JOIN upid_patients u ON vs.patient_id = u.patient_id
-        INNER JOIN referral r ON r.client_id = vs.patient_id AND r.deleted = 0
+        {$referralJoin}
         WHERE vs.vital_id = 9
         AND vs.rhie_status = 0
         AND vs.date BETWEEN ? AND CURRENT_DATE()
@@ -202,10 +199,11 @@ class EncounterController
 
   public function generateVitalSignEncounters($startDate)
   {
-    $sql = "SELECT u.upid, vs.patient_id, vs.vital_sign_id AS source_id, vs.date AS source_date, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
+    $referralJoin = RhieReferralScope::joinReferral('vs.patient_id');
+    $sql = "SELECT u.upid, vs.patient_id, vs.vital_sign_id AS source_id, vs.date AS source_date
     FROM vital_sign vs 
     JOIN upid_patients u ON vs.patient_id = u.patient_id 
-    INNER JOIN referral r ON r.client_id = vs.patient_id AND r.deleted = 0
+    {$referralJoin}
     WHERE vs.vital_id IN (1,2,3,8,9,11,12,20,27,28,29,30) AND vs.rhie_status = 0 AND vs.date BETWEEN ? AND CURRENT_DATE()
     AND u.upid NOT LIKE 'UP%'
     ";
@@ -274,15 +272,15 @@ class EncounterController
       ROW_NUMBER() OVER (
           PARTITION BY dc.client_id 
           ORDER BY LENGTH(COALESCE(d.english, '')) DESC
-      ) AS rn, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral 
+      ) AS rn
     FROM diag_client dc 
     JOIN upid_patients u ON dc.client_id = u.patient_id 
     INNER JOIN diags d ON dc.diag_id = d.id 
-    LEFT JOIN referral r ON dc.client_id = r.client_id AND DATE(r.referral_date) = dc.date
+    " . RhieReferralScope::joinReferral('dc.client_id') . "
     WHERE dc.rhie_status = 0 AND reference_reason IS NULL AND dc.date BETWEEN ? AND CURRENT_DATE()
     AND u.upid NOT LIKE 'UP%'
     ) 
-    SELECT upid, client_id, source_id,source_date, diagnosis, referral
+    SELECT upid, client_id, source_id, source_date, diagnosis
     FROM ranked_diags 
     WHERE rn = 1;
     ";
@@ -340,11 +338,12 @@ class EncounterController
 
   public function generateLabRequestEncounters($startDate)
   {
-    $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid, a.act, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
+    $referralJoin = RhieReferralScope::joinReferral('o.client_id');
+    $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid, a.act
             FROM orders o
             INNER JOIN acts a ON o.item = a.act_id
             JOIN upid_patients u ON o.client_id = u.patient_id
-            LEFT JOIN referral r ON o.client_id = r.client_id AND DATE(r.referral_date) = o.date
+            {$referralJoin}
             WHERE o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE() AND o.deleted = 0 AND o.type = 'laboratoire'
             AND u.upid NOT LIKE 'UP%'
             ORDER BY o.date, o.client_id, o.time";
@@ -389,10 +388,11 @@ class EncounterController
 
   public function generateLabEncounters($startDate)
   {
-    $sql = "SELECT l.test_id, l.date, l.time, l.client_id, u.upid, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
+    $referralJoin = RhieReferralScope::joinReferral('l.client_id');
+    $sql = "SELECT l.test_id, l.date, l.time, l.client_id, u.upid
             FROM lab_results l
             JOIN upid_patients u ON l.client_id = u.patient_id
-            LEFT JOIN referral r ON l.client_id = r.client_id AND DATE(r.referral_date) = l.date
+            {$referralJoin}
             WHERE l.rhie_status = 0 AND l.date BETWEEN ? AND CURRENT_DATE()
             AND u.upid NOT LIKE 'UP%'
             ORDER BY l.date, l.client_id, l.time";
@@ -437,10 +437,11 @@ class EncounterController
 
   public function generateEncountersFromOrders($startDate, $type, $type_display)
   {
-    $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
+    $referralJoin = RhieReferralScope::joinReferral('o.client_id');
+    $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid
             FROM orders o
             JOIN upid_patients u ON o.client_id = u.client_id
-            LEFT JOIN referral r ON o.client_id = r.client_id AND DATE(r.referral_date) = o.date
+            {$referralJoin}
             WHERE o.type = ? AND o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE() AND o.deleted = 0
             AND u.upid NOT LIKE 'UP%'
             ORDER BY o.date, o.client_id, o.time";
@@ -485,10 +486,11 @@ class EncounterController
 
   public function generateVitalNCDsEncounters($startDate)
   {
-    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
+    $referralJoin = RhieReferralScope::joinReferral('nc.client_id');
+    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date
     FROM ncds nc 
     JOIN upid_patients u ON nc.client_id = u.client_id 
-    LEFT JOIN referral r ON nc.client_id = r.client_id AND DATE(r.referral_date) = nc.date
+    {$referralJoin}
     WHERE nc.vitael_id IN (1,2,3,5,11,12,13,15,17,20,21) AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE()
     AND u.upid NOT LIKE 'UP%'
     ";
@@ -544,10 +546,11 @@ class EncounterController
 
   public function generatePlaintesNCDsEncounters($startDate)
   {
-    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
+    $referralJoin = RhieReferralScope::joinReferral('nc.client_id');
+    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date
     FROM ncds nc 
     JOIN upid_patients u ON nc.client_id = u.client_id 
-    LEFT JOIN referral r ON nc.client_id = r.client_id AND DATE(r.referral_date) = nc.date
+    {$referralJoin}
     WHERE nc.vitael_id =18 AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE()
     AND u.upid NOT LIKE 'UP%'
     ";
@@ -603,10 +606,11 @@ class EncounterController
 
   public function generateDiagnosticNCDsEncounters($startDate)
   {
-    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
+    $referralJoin = RhieReferralScope::joinReferral('nc.client_id');
+    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date
     FROM ncds nc 
     JOIN upid_patients u ON nc.client_id = u.client_id 
-    LEFT JOIN referral r ON nc.client_id = r.client_id AND DATE(r.referral_date) = nc.date
+    {$referralJoin}
     WHERE nc.vitael_id =19 AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE()
     AND u.upid NOT LIKE 'UP%'
     ";
@@ -717,10 +721,12 @@ class EncounterController
       ? ' AND c.deleted = 0'
       : '';
 
+    $referralJoin = RhieReferralScope::joinReferral('c.client_id');
     $sql = "SELECT c.date, c.time, c.client_id, u.upid
             FROM clientts c
             JOIN upid_patients u
               ON (c.client_id = u.patient_id OR c.client_id = u.client_id)
+            {$referralJoin}
             WHERE c.client_id = ?
               AND c.date = ?
               {$deletedFilter}
@@ -735,7 +741,7 @@ class EncounterController
       return [
         'ok' => false,
         'created' => false,
-        'reason' => "No visit record in clientts for client {$clientId} on {$date}.",
+        'reason' => "No referred visit record in clientts for client {$clientId} on {$date}.",
       ];
     }
 
