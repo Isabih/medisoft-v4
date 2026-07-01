@@ -276,6 +276,45 @@ final class GetPatientModel
     }
 
     /**
+     * Count upload-eligible pending UPIDs (referred patients only).
+     */
+    public function countPendingEligible(): int
+    {
+        $sql = "SELECT COUNT(DISTINCT up.upid)
+                FROM upid_patients up
+                " . RhieReferralScope::joinReferral('up.patient_id') . "
+                INNER JOIN patients p ON up.patient_id = p.patient_id
+                INNER JOIN districts_client d ON p.district = d.district_id
+                INNER JOIN provinces pr ON d.province_id = pr.province_id
+                INNER JOIN sectors_client s ON s.sector_id = p.sector AND s.district_id = d.district_id
+                INNER JOIN cells_client ce ON ce.cell_id = p.cellule AND ce.sector_id = s.sector_id
+                WHERE up.status IN (0, 1, 3)
+                  AND up.upid NOT LIKE 'UP%'
+                  AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
+                  AND up.document_number IS NOT NULL
+                  AND up.document_number NOT LIKE 'TP-%'
+                  AND p.age IS NOT NULL
+                  AND p.age REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'";
+
+        return (int) $this->db->query($sql)->fetchColumn();
+    }
+
+    /**
+     * All UPIDs with status=2 for final reconciliation sampling.
+     *
+     * @return list<string>
+     */
+    public function getUploadedUpids(int $limit = 0): array
+    {
+        $sql = "SELECT upid FROM upid_patients WHERE status = 2 ORDER BY upid ASC";
+        if ($limit > 0) {
+            $sql .= ' LIMIT ' . (int) $limit;
+        }
+
+        return $this->db->query($sql)->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    /**
      * Sample UPIDs for dry-run payload validation.
      *
      * @return list<string>

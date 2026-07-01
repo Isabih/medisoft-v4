@@ -99,6 +99,7 @@ final class UploadPatientController
         if ($row === null) {
             $result['stage']  = 'fetch';
             $result['errors'] = ['Patient row not found or not eligible (requires INNER JOIN referral)'];
+            $result['outcome'] = 'validation_failed';
             $result['failure_category'] = RhieUploadFailureClassifier::classify($result)['category'];
             $this->finalizeResult($result, $started);
 
@@ -111,6 +112,7 @@ final class UploadPatientController
         if ($built['payload'] === null) {
             $result['stage']  = 'build';
             $result['errors'] = $built['errors'];
+            $result['outcome'] = 'validation_failed';
             $result['failure_category'] = RhieUploadFailureClassifier::classify($result)['category'];
             $this->finalizeResult($result, $started);
 
@@ -126,6 +128,7 @@ final class UploadPatientController
         if (!$validation['valid']) {
             $result['stage']  = 'validate';
             $result['errors'] = $validation['errors'];
+            $result['outcome'] = 'validation_failed';
             $result['failure_category'] = RhieUploadFailureClassifier::classify($result)['category'];
             $this->finalizeResult($result, $started);
 
@@ -157,6 +160,7 @@ final class UploadPatientController
 
         if ($http['curl_error'] !== null) {
             $result['errors'][] = 'Transport error: ' . $http['curl_error'];
+            $result['outcome'] = 'network_failed';
             $classified = RhieUploadFailureClassifier::classify($result);
             $result['failure_category'] = $classified['category'];
             $result['errors'][] = $classified['reason'];
@@ -200,10 +204,17 @@ final class UploadPatientController
         if ($result['success']) {
             $this->writeModel->markUploaded($upid);
             $result['status_change'] = 'upid_patients.status → ' . RhieStatus::UPID_UPLOADED;
+            $result['outcome'] = ($status === 409) ? 'already_exists' : 'uploaded';
         } else {
             $result['errors'][] = $this->formatHttpError($status, $http['operation_outcome']);
             $classified = RhieUploadFailureClassifier::classify($result);
             $result['failure_category'] = $classified['category'];
+            $result['outcome'] = match ($classified['category']) {
+                'Authentication' => 'auth_failed',
+                'Network'        => 'network_failed',
+                'Validation'     => 'validation_failed',
+                default          => 'upload_failed',
+            };
         }
 
         $result['status_after'] = $this->readModel->getUpidStatus($upid);
