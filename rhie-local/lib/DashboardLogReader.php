@@ -35,6 +35,9 @@ final class DashboardLogReader
             'vital_sign_observation',
             'vital_sign_observation_bulk',
             'vital_sign_observation_live',
+            'diagnosis_condition',
+            'diagnosis_condition_bulk',
+            'diagnosis_condition_live',
         ];
 
         $entries = [];

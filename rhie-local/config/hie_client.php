@@ -46,4 +46,11 @@ return [
         'accept'       => 'application/fhir+json',
         'auth'         => 'basicAuth',
     ],
+    'condition' => [
+        'endpoint' => '/shr/Condition',
+        'method'   => 'POST',
+        'content_type' => 'application/fhir+json',
+        'accept'       => 'application/fhir+json',
+        'auth'         => 'basicAuth',
+    ],
 ];

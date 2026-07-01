@@ -96,6 +96,16 @@ final class RhieHieClient
     }
 
     /**
+     * POST Condition (diagnosis) to SHR.
+     *
+     * @return array<string, mixed>
+     */
+    public function postCondition(array $payload): array
+    {
+        return $this->request('POST', '/shr/Condition', $payload);
+    }
+
+    /**
      * GET encounter by UUID.
      *
      * @return array<string, mixed>
@@ -113,6 +123,16 @@ final class RhieHieClient
     public function getObservationById(string $observationId): array
     {
         return $this->request('GET', '/shr/Observation/' . rawurlencode($observationId));
+    }
+
+    /**
+     * GET condition by UUID.
+     *
+     * @return array<string, mixed>
+     */
+    public function getConditionById(string $conditionId): array
+    {
+        return $this->request('GET', '/shr/Condition/' . rawurlencode($conditionId));
     }
 
     /**
