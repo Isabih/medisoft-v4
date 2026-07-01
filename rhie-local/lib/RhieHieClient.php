@@ -76,6 +76,16 @@ final class RhieHieClient
     }
 
     /**
+     * POST Consultation Observation (chief complaint) to SHR.
+     *
+     * @return array<string, mixed>
+     */
+    public function postConsultationObservation(array $payload): array
+    {
+        return $this->request('POST', '/shr/Observation/consultation', $payload);
+    }
+
+    /**
      * GET encounter by UUID.
      *
      * @return array<string, mixed>
@@ -83,6 +93,16 @@ final class RhieHieClient
     public function getEncounterById(string $encounterId): array
     {
         return $this->request('GET', '/shr/Encounter/' . rawurlencode($encounterId));
+    }
+
+    /**
+     * GET observation by UUID.
+     *
+     * @return array<string, mixed>
+     */
+    public function getObservationById(string $observationId): array
+    {
+        return $this->request('GET', '/shr/Observation/' . rawurlencode($observationId));
     }
 
     /**

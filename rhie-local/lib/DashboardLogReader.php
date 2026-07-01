@@ -29,6 +29,9 @@ final class DashboardLogReader
             'transfer_encounter_bulk',
             'transfer_encounter_live',
             'transfer_encounter_realtime',
+            'complaint_observation',
+            'complaint_observation_bulk',
+            'complaint_observation_live',
         ];
 
         $entries = [];
