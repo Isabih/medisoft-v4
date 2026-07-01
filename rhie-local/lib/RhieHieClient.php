@@ -44,6 +44,18 @@ final class RhieHieClient
     }
 
     /**
+     * Verify a patient exists in Client Registry (GET search by identifier).
+     *
+     * @return array<string, mixed>
+     */
+    public function getPatientByIdentifier(string $upid): array
+    {
+        $path = '/clientregistry/Patient?identifier=' . rawurlencode($upid);
+
+        return $this->request('GET', $path);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function request(string $method, string $path, ?array $payload = null): array
@@ -74,6 +86,17 @@ final class RhieHieClient
 
         curl_setopt_array($ch, $opts);
 
+        $responseHeaders = [];
+        curl_setopt($ch, CURLOPT_HEADERFUNCTION, static function ($curl, $headerLine) use (&$responseHeaders) {
+            $len = strlen($headerLine);
+            if (str_contains($headerLine, ':')) {
+                [$name, $value] = explode(':', $headerLine, 2);
+                $responseHeaders[strtolower(trim($name))] = trim($value);
+            }
+
+            return $len;
+        });
+
         $started  = microtime(true);
         $response = curl_exec($ch);
         $elapsed  = (microtime(true) - $started) * 1000;
@@ -97,6 +120,7 @@ final class RhieHieClient
             'endpoint'          => $endpoint,
             'method'            => strtoupper($method),
             'headers'           => $headers,
+            'response_headers'  => $responseHeaders,
             'request_json'      => $requestJson,
             'response_body'     => $response,
             'response_json'     => $decoded,

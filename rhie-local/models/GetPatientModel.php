@@ -43,6 +43,56 @@ final class GetPatientModel
     }
 
     /**
+     * Pending UPIDs ready for upload (referred patients only), optionally capped.
+     *
+     * @return list<array{upid: string, patient_id: int}>
+     */
+    public function getPendingUpidsForUpload(int $limit = 0): array
+    {
+        $sql = "SELECT DISTINCT up.upid, up.patient_id
+                FROM upid_patients up
+                " . RhieReferralScope::joinReferral('up.patient_id') . "
+                INNER JOIN patients p ON up.patient_id = p.patient_id
+                INNER JOIN districts_client d ON p.district = d.district_id
+                INNER JOIN provinces pr ON d.province_id = pr.province_id
+                INNER JOIN sectors_client s ON s.sector_id = p.sector AND s.district_id = d.district_id
+                INNER JOIN cells_client ce ON ce.cell_id = p.cellule AND ce.sector_id = s.sector_id
+                WHERE up.status IN (0, 1, 3)
+                  AND up.upid NOT LIKE 'UP%'
+                  AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
+                  AND up.document_number IS NOT NULL
+                  AND up.document_number NOT LIKE 'TP-%'
+                  AND p.age IS NOT NULL
+                  AND p.age REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+                ORDER BY up.upid ASC";
+
+        if ($limit > 0) {
+            $sql .= ' LIMIT ' . (int) $limit;
+        }
+
+        $rows = $this->db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(static function (array $row): array {
+            return [
+                'upid'       => (string) $row['upid'],
+                'patient_id' => (int) $row['patient_id'],
+            ];
+        }, $rows);
+    }
+
+    /**
+     * Read current upid_patients.status for verification.
+     */
+    public function getUpidStatus(string $upid): ?int
+    {
+        $stmt = $this->db->prepare('SELECT status FROM upid_patients WHERE upid = :upid LIMIT 1');
+        $stmt->execute([':upid' => $upid]);
+        $status = $stmt->fetchColumn();
+
+        return $status === false ? null : (int) $status;
+    }
+
+    /**
      * UPIDs for a client that are pending upload (referred patients only).
      *
      * @return list<string>
