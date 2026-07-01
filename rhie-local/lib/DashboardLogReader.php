@@ -44,6 +44,9 @@ final class DashboardLogReader
             'lab_result_observation',
             'lab_result_observation_bulk',
             'lab_result_observation_live',
+            'medication',
+            'medication_bulk',
+            'medication_live',
         ];
 
         $entries = [];

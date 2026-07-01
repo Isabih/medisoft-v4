@@ -136,6 +136,46 @@ final class RhieHieClient
     }
 
     /**
+     * POST MedicationRequest to SHR.
+     *
+     * @return array<string, mixed>
+     */
+    public function postMedicationRequest(array $payload): array
+    {
+        return $this->request('POST', '/shr/MedicationRequest', $payload);
+    }
+
+    /**
+     * GET MedicationRequest by UUID.
+     *
+     * @return array<string, mixed>
+     */
+    public function getMedicationRequestById(string $medicationRequestId): array
+    {
+        return $this->request('GET', '/shr/MedicationRequest/' . rawurlencode($medicationRequestId));
+    }
+
+    /**
+     * POST MedicationAdministration to SHR.
+     *
+     * @return array<string, mixed>
+     */
+    public function postMedicationAdministration(array $payload): array
+    {
+        return $this->request('POST', '/shr/MedicationAdministration', $payload);
+    }
+
+    /**
+     * GET MedicationAdministration by UUID.
+     *
+     * @return array<string, mixed>
+     */
+    public function getMedicationAdministrationById(string $medicationAdministrationId): array
+    {
+        return $this->request('GET', '/shr/MedicationAdministration/' . rawurlencode($medicationAdministrationId));
+    }
+
+    /**
      * GET encounter by UUID.
      *
      * @return array<string, mixed>
