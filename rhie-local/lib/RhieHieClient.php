@@ -66,6 +66,16 @@ final class RhieHieClient
     }
 
     /**
+     * POST Transfer Encounter to SHR.
+     *
+     * @return array<string, mixed>
+     */
+    public function postTransferEncounter(array $payload): array
+    {
+        return $this->request('POST', '/shr/Encounter/transfer', $payload);
+    }
+
+    /**
      * GET encounter by UUID.
      *
      * @return array<string, mixed>

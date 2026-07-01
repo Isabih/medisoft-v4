@@ -14,8 +14,11 @@ require_once __DIR__ . '/../config/hie_client.php';
 require_once __DIR__ . '/../lib/RhieHieClient.php';
 require_once __DIR__ . '/../lib/RhieLogger.php';
 require_once __DIR__ . '/../controllers/UploadVisitEncounterController.php';
+require_once __DIR__ . '/../controllers/UploadTransferEncounterController.php';
 require_once __DIR__ . '/../models/GetVisitEncounterModel.php';
 require_once __DIR__ . '/../models/VisitEncounterUploadModel.php';
+require_once __DIR__ . '/../models/GetTransferEncounterModel.php';
+require_once __DIR__ . '/../models/TransferEncounterUploadModel.php';
 
 class RealtimeTransferService
 {
@@ -93,13 +96,40 @@ class RealtimeTransferService
         return $result;
       }
 
-      $encounterResult = ['deferred' => true, 'message' => 'E_TRANSFER upload deferred to Phase 4'];
-      $transferResult = ['deferred' => true, 'message' => 'TRANSFER_ENCOUNTER upload deferred to Phase 4'];
+      $transferReadModel = new GetTransferEncounterModel($db);
+      $transferWriteModel = new TransferEncounterUploadModel($db);
+      $transferController = new UploadTransferEncounterController(
+        $transferReadModel,
+        $transferWriteModel,
+        new RhieHieClient($hieConfig),
+        new RhieLogger('transfer_encounter_realtime'),
+        false
+      );
 
-      $result['steps'][] = ['step' => 'upload_referral_encounter', 'response' => $encounterResult];
-      $result['steps'][] = ['step' => 'upload_transfer', 'response' => $transferResult];
-      $result['success'] = true;
-      $result['message'] = 'Visit encounter uploaded. E_TRANSFER and TRANSFER_ENCOUNTER deferred to Phase 4.';
+      $transferEncountId = $transferReadModel->getEncountIdByClientAndDate($clientId, $date);
+      $transferUpload = $transferEncountId !== null
+        ? $transferController->processTransfer($transferEncountId)
+        : ['success' => false, 'errors' => ['No E_TRANSFER row for client/date']];
+
+      $result['steps'][] = ['step' => 'upload_transfer', 'response' => $transferUpload];
+      $result['success'] = ($transferUpload['success'] ?? false) === true;
+      $result['message'] = $result['success']
+        ? 'Visit and transfer encounters uploaded to HIE.'
+        : ($transferUpload['errors'][0] ?? 'Transfer upload failed.');
+
+      if (!$result['success'] && !$fromRetry) {
+        $queuePath = dirname(__DIR__, 2) . '/rhie/models/UploadQueueModel.php';
+        if (is_file($queuePath)) {
+          require_once $queuePath;
+          (new UploadQueueModel($db))->enqueueTransfer(
+            $clientId,
+            $date,
+            $referralId,
+            $result['message'] ?? 'transfer upload failed'
+          );
+          $result['queued_for_retry'] = true;
+        }
+      }
 
       return $result;
     } catch (Throwable $e) {
