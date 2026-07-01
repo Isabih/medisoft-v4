@@ -1,136 +1,88 @@
 <?php
 /**
- * RHIE – Client Registry Batch
- * File: rhie/batches/client_registry_batch.php
+ * RHIE Phase 2 — Client Registry Batch (referred patients only).
  *
- * Purpose:
- *  - Loop through clients with pending UPIDs
- *  - Build valid FHIR Patient payloads
- *  - Send them to HIE Client Registry
- *  - Update status accordingly
+ * Flow: Database → Payload → Swagger Validation → HTTP → Response Validation → Status Update
+ *
+ * Usage:
+ *   php rhie-local/batches/client_registry_batch.php
+ *   php rhie-local/batches/client_registry_batch.php --dry-run
  */
 
-// --------------------------------------------------
-// 1. Define project root (portable & CLI-safe)
-// --------------------------------------------------
 define('APP_ROOT', realpath(__DIR__ . '/../../'));
 
 if (!APP_ROOT) {
-    echo "❌ Failed to resolve APP_ROOT\n";
+    echo "Failed to resolve APP_ROOT\n";
     exit(1);
 }
 
-// --------------------------------------------------
-// 2. Load dependencies
-// --------------------------------------------------
 require_once APP_ROOT . '/link2.php';
-require_once APP_ROOT . '/link_base_url.php';
-
-require_once APP_ROOT . '/rhie-local/models/ClientRegistryModel.php';
-require_once APP_ROOT . '/rhie-local/controllers/ClientRegistryController.php';
-
-require_once APP_ROOT . '/config/hie.php';
 require_once __DIR__ . '/batch_helpers.php';
+require_once __DIR__ . '/../config/hie_client.php';
+require_once __DIR__ . '/../lib/RhieHieClient.php';
+require_once __DIR__ . '/../lib/RhieLogger.php';
+require_once __DIR__ . '/../controllers/UploadPatientController.php';
+require_once __DIR__ . '/../models/GetPatientModel.php';
+require_once __DIR__ . '/../models/PatientRegistryModel.php';
 
-/*
-|--------------------------------------------------------------------------
-| HIE CONFIG
-|--------------------------------------------------------------------------
-*/
-$config = [
-    'url' => $hie_url,
-    'username' => $hie_username,
-    'password' => $hie_password,
-    'local_api_url' => BASE_URL,
-    'direct' => true,
-];
+$dryRun = in_array('--dry-run', $argv ?? [], true);
+$hieConfig = require __DIR__ . '/../config/hie_client.php';
+$batchConfig = require __DIR__ . '/../config/batch_config.php';
+$maxClients = (int) ($batchConfig['max_clients_registry_per_run'] ?? 15);
 
-// --------------------------------------------------
-// 4. Database connection
-// --------------------------------------------------
 try {
     $database = new Database();
     $db = $database->connect();
 } catch (Throwable $e) {
-    echo "❌ Database connection failed: {$e->getMessage()}\n";
+    echo "Database connection failed: {$e->getMessage()}\n";
     exit(1);
 }
 
-// --------------------------------------------------
-// 5. Init MVC components
-// --------------------------------------------------
-$model = new ClientRegistryModel($db);
-$controller = new ClientRegistryController($model, $config);
+$readModel  = new GetPatientModel($db);
+$writeModel = new PatientRegistryModel($db);
+$hieClient  = new RhieHieClient($hieConfig);
+$logger     = new RhieLogger('patient_registry');
+$controller = new UploadPatientController($readModel, $writeModel, $hieClient, $logger, $dryRun);
 
-// --------------------------------------------------
-// 6. Fetch clients to process
-//    status:
-//      0 = pending
-//      1 = retry
-//      3 = failed
-// --------------------------------------------------
-$sql = "SELECT DISTINCT
-    up.patient_id
-FROM upid_patients up
-INNER JOIN referral r
-    ON up.patient_id = r.client_id
-INNER JOIN patients p
-    ON up.patient_id = p.patient_id
-WHERE up.status IN (0,1,3)
-    AND up.upid NOT LIKE 'UP%'
-    AND up.document_number IS NOT NULL
-    AND up.document_number NOT LIKE 'TP-%'
-    AND p.age IS NOT NULL
-    AND p.age REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
-ORDER BY up.patient_id ASC";
+$clientIds = $readModel->getPendingClientIds($maxClients);
 
-$stmt = $db->prepare($sql);
-$stmt->execute();
-
-$clientIDs = $stmt->fetchAll(PDO::FETCH_COLUMN);
-
-// --------------------------------------------------
-// 7. Nothing to process
-// --------------------------------------------------
-if (empty($clientIDs)) {
-    rhieBatchChildDone('✅ No clients to process.');
+if ($clientIds === []) {
+    rhieBatchChildDone('No referred patients pending upload.');
 }
 
-// --------------------------------------------------
-// 8. Batch processing loop
-// --------------------------------------------------
-echo "🚀 Starting Client Registry Batch\n";
+echo $dryRun ? "DRY RUN — Client Registry Batch\n" : "Client Registry Batch\n";
 echo "=================================\n";
+echo 'Pending clients this run: ' . count($clientIds) . "\n\n";
 
-foreach ($clientIDs as $clientID) {
+$summary = ['success' => 0, 'failed' => 0, 'skipped' => 0];
 
-    echo "\n▶ Processing client ID: {$clientID}\n";
+foreach ($clientIds as $clientId) {
+    echo "Processing client ID: {$clientId}\n";
 
     try {
-        // Capture controller JSON output (important for CLI)
-        ob_start();
-        $controller->processClient($clientID);
-        $output = ob_get_clean();
+        $result = $controller->processClient($clientId);
 
-        echo "✔ Result:\n";
-        echo $output . "\n";
-
-    } catch (Throwable $e) {
-
-        echo "❌ Error processing client {$clientID}: {$e->getMessage()}\n";
-
-        // OPTIONAL: mark all UPIDs of this client as failed (status = 3)
-        try {
-            $model->markClientAsFailed($clientID);
-        } catch (Throwable $inner) {
-            echo "⚠ Failed to update failure status for client {$clientID}\n";
+        foreach ($result['results'] as $item) {
+            if ($item['success']) {
+                $summary['success']++;
+                echo "  OK   UPID {$item['upid']}\n";
+            } elseif (($item['stage'] ?? '') === 'fetch' || ($item['stage'] ?? '') === 'build' || ($item['stage'] ?? '') === 'validate') {
+                $summary['skipped']++;
+                echo "  SKIP UPID {$item['upid']} — " . implode('; ', $item['errors']) . "\n";
+            } else {
+                $summary['failed']++;
+                echo "  FAIL UPID {$item['upid']} — " . implode('; ', $item['errors']) . "\n";
+            }
         }
+    } catch (Throwable $e) {
+        echo "  ERROR client {$clientId}: {$e->getMessage()}\n";
     }
 
     echo "---------------------------------\n";
 }
 
-// --------------------------------------------------
-// 9. Batch done
-// --------------------------------------------------
-echo "\n✅ Client Registry Batch completed successfully.\n";
+echo "\nBatch complete — success: {$summary['success']}, failed: {$summary['failed']}, skipped: {$summary['skipped']}\n";
+
+if ($dryRun) {
+    echo "Dry run: no HIE requests sent, no database status changes.\n";
+}

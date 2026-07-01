@@ -1,51 +1,35 @@
 <?php
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
-
-// rhie/api/view_upid_data.php
 header('Content-Type: application/json');
 
-// Include DB connection and required classes
 require __DIR__ . '/../../link2.php';
-include __DIR__ . '/../models/ClientRegistryModel.php';
+require __DIR__ . '/../models/GetPatientModel.php';
+require __DIR__ . '/../config/upid_filter.php';
 
-// ✅ Create the DB connection instance
-$database = new Database();
-$dbh = $database->connect(); // This returns the PDO object
-
-// Get the UPID from query params
-if (!isset($_GET['upid']) || empty($_GET['upid'])) {
-  echo json_encode([
-    "success" => false,
-    "message" => "UPID is required."
-  ]);
-  exit;
+if (!isset($_GET['upid']) || trim($_GET['upid']) === '') {
+    echo json_encode(['success' => false, 'message' => 'UPID is required.']);
+    exit;
 }
 
-$upid = $_GET['upid'];
+$upid = rhieSanitizeUpid($_GET['upid']) ?? '';
 
 try {
-  // Initialize model
-  $model = new ClientRegistryModel($dbh);
+    $db = (new Database())->connect();
+    $model = new GetPatientModel($db);
+    $data = $model->getPatientRowByUpid($upid);
 
-  // Fetch data using model method
-  $data = $model->getClientDataByUpid($upid);
+    if (!$data) {
+        echo json_encode([
+            'success' => false,
+            'message' => "No eligible referred patient data for UPID: {$upid}",
+        ]);
+        exit;
+    }
 
-  if (!$data) {
     echo json_encode([
-      "success" => false,
-      "message" => "No data found for UPID: $upid"
+        'success' => true,
+        'message' => 'Data retrieved successfully.',
+        'data'    => $data,
     ]);
-  } else {
-    echo json_encode([
-      "success" => true,
-      "message" => "Data retrieved successfully.",
-      "data" => $data
-    ]);
-  }
-} catch (Exception $e) {
-  echo json_encode([
-    "success" => false,
-    "message" => "Error occurred: " . $e->getMessage()
-  ]);
+} catch (Throwable $e) {
+    echo json_encode(['success' => false, 'message' => 'Error occurred: ' . $e->getMessage()]);
 }

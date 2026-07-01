@@ -1,0 +1,119 @@
+<?php
+
+require_once __DIR__ . '/RhieOperationOutcome.php';
+require_once __DIR__ . '/RhieStatus.php';
+
+/**
+ * HTTP client for RHIE Client Registry and SHR endpoints (Swagger-aligned).
+ */
+final class RhieHieClient
+{
+    private string $baseUrl;
+    private string $username;
+    private string $password;
+    private bool $verifySsl;
+
+    public function __construct(array $config)
+    {
+        $this->baseUrl   = rtrim((string) ($config['base_url'] ?? ''), '/');
+        $this->username  = (string) ($config['username'] ?? '');
+        $this->password  = (string) ($config['password'] ?? '');
+        $this->verifySsl = (bool) ($config['verify_ssl'] ?? false);
+    }
+
+    /**
+     * POST a FHIR resource to the Client Registry Patient endpoint.
+     *
+     * @return array{
+     *   success: bool,
+     *   http_status: int|null,
+     *   endpoint: string,
+     *   method: string,
+     *   headers: array<string, string>,
+     *   request_json: string,
+     *   response_body: mixed,
+     *   response_json: mixed,
+     *   operation_outcome: array{summary: string, issues: array},
+     *   processing_ms: float,
+     *   curl_error: string|null
+     * }
+     */
+    public function postPatient(array $payload): array
+    {
+        return $this->request('POST', '/clientregistry/Patient', $payload);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function request(string $method, string $path, ?array $payload = null): array
+    {
+        $endpoint = $this->baseUrl . $path;
+        $headers  = [
+            'Content-Type' => 'application/fhir+json',
+            'Accept'       => 'application/fhir+json',
+        ];
+
+        $requestJson = $payload !== null
+            ? json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+            : '';
+
+        $ch = curl_init($endpoint);
+        $opts = [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CUSTOMREQUEST  => strtoupper($method),
+            CURLOPT_HTTPHEADER     => $this->formatHeaders($headers),
+            CURLOPT_USERPWD        => $this->username . ':' . $this->password,
+            CURLOPT_SSL_VERIFYPEER => $this->verifySsl,
+            CURLOPT_SSL_VERIFYHOST => $this->verifySsl ? 2 : 0,
+        ];
+
+        if ($requestJson !== '') {
+            $opts[CURLOPT_POSTFIELDS] = $requestJson;
+        }
+
+        curl_setopt_array($ch, $opts);
+
+        $started  = microtime(true);
+        $response = curl_exec($ch);
+        $elapsed  = (microtime(true) - $started) * 1000;
+        $status   = curl_getinfo($ch, CURLINFO_HTTP_CODE) ?: null;
+        $curlErr  = curl_error($ch);
+        curl_close($ch);
+
+        $decoded = null;
+        if (is_string($response) && $response !== '') {
+            $decoded = json_decode($response, true);
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $decoded = $response;
+            }
+        }
+
+        $outcome = RhieOperationOutcome::parse($decoded ?? $response ?? '');
+
+        return [
+            'success'           => $status !== null && RhieStatus::isUploadSuccess((int) $status),
+            'http_status'       => $status,
+            'endpoint'          => $endpoint,
+            'method'            => strtoupper($method),
+            'headers'           => $headers,
+            'request_json'      => $requestJson,
+            'response_body'     => $response,
+            'response_json'     => $decoded,
+            'operation_outcome' => $outcome,
+            'processing_ms'     => round($elapsed, 2),
+            'curl_error'        => $curlErr !== '' ? $curlErr : null,
+        ];
+    }
+
+    /** @return list<string> */
+    private function formatHeaders(array $headers): array
+    {
+        $formatted = [];
+        foreach ($headers as $name => $value) {
+            $formatted[] = "{$name}: {$value}";
+        }
+
+        return $formatted;
+    }
+}

@@ -1,0 +1,21 @@
+<?php
+
+/**
+ * HIE connection settings for rhie-local upload pipeline.
+ * Swagger server: {base}/clientregistry — POST /Patient
+ */
+require_once dirname(__DIR__, 2) . '/config/hie.php';
+
+return [
+    'base_url'   => rtrim($hie_url, '/'),
+    'username'   => $hie_username,
+    'password'   => $hie_password,
+    'verify_ssl' => false,
+    'patient'    => [
+        'endpoint' => '/clientregistry/Patient',
+        'method'   => 'POST',
+        'content_type' => 'application/fhir+json',
+        'accept'       => 'application/fhir+json',
+        'auth'         => 'basicAuth',
+    ],
+];

@@ -42,6 +42,7 @@ final class RhieReferralScope
         return implode("\n      AND ", [
             self::joinReferral("{$clientAlias}.client_id"),
             "up.upid NOT LIKE 'UP%'",
+            "up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'",
             'up.document_number IS NOT NULL',
             "up.document_number NOT LIKE 'TP-%'",
             'p.age IS NOT NULL',
