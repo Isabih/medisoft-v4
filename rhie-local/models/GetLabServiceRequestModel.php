@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../lib/RhieReferralScope.php';
+require_once __DIR__ . '/../lib/RhieProcessingBaseline.php';
 require_once __DIR__ . '/../lib/RhieStatus.php';
 require_once __DIR__ . '/../lib/RhieLaboratoryActMapper.php';
 require_once __DIR__ . '/../config/upid_filter.php';
@@ -30,6 +31,7 @@ final class GetLabServiceRequestModel
                   AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
                   AND o.deleted = 0
                   AND o.type = 'laboratoire'
+                  " . RhieProcessingBaseline::onOrAfter('ep.date') . "
                 ORDER BY ep.date ASC, ep.client_id ASC";
 
         if ($limit > 0) {
@@ -51,6 +53,7 @@ final class GetLabServiceRequestModel
                   AND ep.type = 'lab_request'
                   AND ep.rhie_status = " . RhieStatus::PENDING . "
                   AND " . RhieReferralScope::existsReferral('ep.client_id') . "
+                  " . RhieProcessingBaseline::onOrAfter('ep.date') . "
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);

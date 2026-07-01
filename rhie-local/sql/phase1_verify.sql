@@ -3,7 +3,7 @@
 -- =============================================================================
 -- Purpose : Post-regeneration integrity and consistency checks.
 -- Usage   : mysql -u USER -p DATABASE < rhie-local/sql/phase1_verify.sql
--- Cutover : Must match config/rebuild.php start_date
+-- Cutover : Must match RHIE_PROCESSING_START_DATE in .env (config/processing_baseline.php)
 -- =============================================================================
 -- Does NOT modify data. Read-only verification queries.
 -- Any row returned from *_ISSUES sections indicates a problem.

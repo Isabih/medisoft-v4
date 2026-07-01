@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../lib/RhieReferralScope.php';
+require_once __DIR__ . '/../lib/RhieProcessingBaseline.php';
 require_once __DIR__ . '/../lib/RhieStatus.php';
 require_once __DIR__ . '/../config/upid_filter.php';
 
@@ -58,6 +59,7 @@ final class GetVisitEncounterModel
                   AND " . RhieReferralScope::existsReferral('em.client_id') . "
                   AND up.upid NOT LIKE 'UP%'
                   AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
+                  " . RhieProcessingBaseline::onOrAfter('em.date') . "
                 ORDER BY em.date ASC, em.client_id ASC";
 
         if ($limit > 0) {
@@ -98,6 +100,7 @@ final class GetVisitEncounterModel
                   AND em.type = 'VISIT_ENCOUNTER'
                   AND em.rhie_status = " . RhieStatus::PENDING . "
                   AND " . RhieReferralScope::existsReferral('em.client_id') . "
+                  " . RhieProcessingBaseline::onOrAfter('em.date') . "
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);
@@ -118,7 +121,8 @@ final class GetVisitEncounterModel
                   AND em.rhie_status = " . RhieStatus::PENDING . "
                   AND " . RhieReferralScope::existsReferral('em.client_id') . "
                   AND up.upid NOT LIKE 'UP%'
-                  AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'";
+                  AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
+                  " . RhieProcessingBaseline::onOrAfter('em.date');
 
         return (int) $this->db->query($sql)->fetchColumn();
     }

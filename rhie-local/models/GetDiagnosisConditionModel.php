@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../lib/RhieReferralScope.php';
+require_once __DIR__ . '/../lib/RhieProcessingBaseline.php';
 require_once __DIR__ . '/../lib/RhieStatus.php';
 require_once __DIR__ . '/../lib/RhieDiagnosisIcd11Mapper.php';
 require_once __DIR__ . '/../config/upid_filter.php';
@@ -31,6 +32,7 @@ final class GetDiagnosisConditionModel
                   AND dc.reference_reason IS NULL
                   AND d.english IS NOT NULL
                   AND TRIM(d.english) != ''
+                  " . RhieProcessingBaseline::onOrAfter('ep.date') . "
                 ORDER BY ep.date ASC, ep.client_id ASC";
 
         if ($limit > 0) {
@@ -52,6 +54,7 @@ final class GetDiagnosisConditionModel
                   AND ep.type = 'diagnostic'
                   AND ep.rhie_status = " . RhieStatus::PENDING . "
                   AND " . RhieReferralScope::existsReferral('ep.client_id') . "
+                  " . RhieProcessingBaseline::onOrAfter('ep.date') . "
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);

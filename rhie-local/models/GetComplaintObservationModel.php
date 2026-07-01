@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../lib/RhieReferralScope.php';
+require_once __DIR__ . '/../lib/RhieProcessingBaseline.php';
 require_once __DIR__ . '/../lib/RhieStatus.php';
 require_once __DIR__ . '/../config/upid_filter.php';
 
@@ -36,6 +37,7 @@ final class GetComplaintObservationModel
                   AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
                   AND pl.plainte IS NOT NULL
                   AND TRIM(pl.plainte) != ''
+                  " . RhieProcessingBaseline::onOrAfter('ep.date') . "
                 ORDER BY ep.date ASC, ep.client_id ASC";
 
         if ($limit > 0) {
@@ -52,6 +54,7 @@ final class GetComplaintObservationModel
                   AND ep.type = 'complaint'
                   AND ep.rhie_status = " . RhieStatus::PENDING . "
                   AND " . RhieReferralScope::existsReferral('ep.client_id') . "
+                  " . RhieProcessingBaseline::onOrAfter('ep.date') . "
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);
@@ -85,7 +88,8 @@ final class GetComplaintObservationModel
                   AND " . RhieReferralScope::existsReferral('ep.client_id') . "
                   AND up.upid NOT LIKE 'UP%'
                   AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
-                  AND TRIM(pl.plainte) != ''";
+                  AND TRIM(pl.plainte) != ''
+                  " . RhieProcessingBaseline::onOrAfter('ep.date');
 
         return (int) $this->db->query($sql)->fetchColumn();
     }

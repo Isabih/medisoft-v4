@@ -11,6 +11,9 @@ ini_set('max_execution_time', 0);
 $rebuild = require __DIR__ . '/../config/rebuild.php';
 $startDate = $rebuild['start_date'];
 
+require_once __DIR__ . '/../lib/RhieProcessingBaseline.php';
+echo '📅 Processing baseline (HC pull date): ' . RhieProcessingBaseline::startDate() . PHP_EOL;
+
 $database = new Database();
 $pdo = $database->connect();
 $controller = new EncounterController($pdo);

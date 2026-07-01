@@ -4,10 +4,14 @@
  *
  * Business rule (unchanged): only patients with a row in `referral` are RHIE-eligible.
  * See RhieReferralScope for SQL helpers enforcing that rule.
+ *
+ * Processing start date: config/processing_baseline.php (RHIE_PROCESSING_START_DATE in .env).
  */
+$processingBaseline = require __DIR__ . '/processing_baseline.php';
+
 return [
-    /** Clinical + derived data on/after this date participate in the clean rebuild. */
-    'start_date' => '2026-06-28',
+    /** Clinical + derived data on/after this date participate in generation and upload. */
+    'start_date' => $processingBaseline['start_date'],
 
     /** Authoritative OpenAPI spec (relative to rhie-local/). */
     'swagger_path' => __DIR__ . '/../docs/swagger.yaml',

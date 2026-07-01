@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../lib/RhieReferralScope.php';
+require_once __DIR__ . '/../lib/RhieProcessingBaseline.php';
 require_once __DIR__ . '/../lib/RhieStatus.php';
 require_once __DIR__ . '/../lib/RhieVitalSignLoincMapper.php';
 require_once __DIR__ . '/../config/upid_filter.php';
@@ -35,6 +36,7 @@ final class GetVitalSignObservationModel
                   AND vs.value IS NOT NULL
                   AND TRIM(vs.value) != ''
                   AND vs.value REGEXP '^[0-9]+(\\\\.[0-9]+)?$'
+                  " . RhieProcessingBaseline::onOrAfter('ep.date') . "
                 ORDER BY ep.date ASC, ep.client_id ASC, vs.vital_id ASC";
 
         if ($limit > 0) {
@@ -52,6 +54,7 @@ final class GetVitalSignObservationModel
                   AND ep.rhie_status = " . RhieStatus::PENDING . "
                   AND vs.vital_id NOT IN (" . implode(',', self::EXCLUDED_VITAL_IDS) . ")
                   AND " . RhieReferralScope::existsReferral('ep.client_id') . "
+                  " . RhieProcessingBaseline::onOrAfter('ep.date') . "
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);
@@ -80,7 +83,8 @@ final class GetVitalSignObservationModel
                   AND " . RhieReferralScope::existsReferral('ep.client_id') . "
                   AND up.upid NOT LIKE 'UP%'
                   AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
-                  AND vs.value REGEXP '^[0-9]+(\\\\.[0-9]+)?$'";
+                  AND vs.value REGEXP '^[0-9]+(\\\\.[0-9]+)?$'
+                  " . RhieProcessingBaseline::onOrAfter('ep.date');
 
         return (int) $this->db->query($sql)->fetchColumn();
     }
