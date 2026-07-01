@@ -32,6 +32,9 @@ final class DashboardLogReader
             'complaint_observation',
             'complaint_observation_bulk',
             'complaint_observation_live',
+            'vital_sign_observation',
+            'vital_sign_observation_bulk',
+            'vital_sign_observation_live',
         ];
 
         $entries = [];

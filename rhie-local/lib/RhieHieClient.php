@@ -86,6 +86,16 @@ final class RhieHieClient
     }
 
     /**
+     * POST Vital Sign Observation to SHR.
+     *
+     * @return array<string, mixed>
+     */
+    public function postVitalSignObservation(array $payload): array
+    {
+        return $this->request('POST', '/shr/Observation/vital-signs', $payload);
+    }
+
+    /**
      * GET encounter by UUID.
      *
      * @return array<string, mixed>
