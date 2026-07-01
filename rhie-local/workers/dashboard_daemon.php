@@ -14,9 +14,11 @@ require_once APP_ROOT . '/link2.php';
 require_once __DIR__ . '/../lib/RhieServiceRuntime.php';
 require_once __DIR__ . '/../lib/RhieServiceStatus.php';
 require_once __DIR__ . '/../lib/RhieDashboardCache.php';
+require_once __DIR__ . '/../lib/RhieLiveExecutionTracker.php';
 
 $runtime = new RhieServiceRuntime('rhie-dashboard', 'dashboard');
 $config = $runtime->config();
+$liveTracker = new RhieLiveExecutionTracker($config);
 
 if (!$runtime->boot()) {
     exit(0);
@@ -63,12 +65,23 @@ while (!$runtime->shouldShutdown()) {
                 : null,
         ]);
         $runtime->heartbeat(['phase' => 'refresh']);
+        $liveTracker->publishWorker('rhie-dashboard', [
+            'state' => 'running',
+            'phase' => 'cache_refresh',
+            'display_status' => 'Refreshing dashboard cache',
+        ]);
     } catch (Throwable $e) {
         $runtime->markFailed($e->getMessage());
     }
 
     $elapsed = round(microtime(true) - $started, 2);
     $runtime->log('info', "Dashboard refresh completed in {$elapsed}s");
+    $liveTracker->publishWorker('rhie-dashboard', [
+        'state' => 'running',
+        'phase' => 'sleep',
+        'display_status' => 'Waiting for next cache refresh',
+        'next_in_seconds' => (int) $config['dashboard_refresh_interval'],
+    ]);
     $runtime->sleepUntilNextCycle((int) $config['dashboard_refresh_interval']);
 }
 

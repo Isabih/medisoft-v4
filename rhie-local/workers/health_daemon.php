@@ -15,9 +15,11 @@ require_once __DIR__ . '/../config/hie_client.php';
 require_once __DIR__ . '/../lib/DashboardHealthChecker.php';
 require_once __DIR__ . '/../lib/RhieServiceRuntime.php';
 require_once __DIR__ . '/../lib/RhieServiceStatus.php';
+require_once __DIR__ . '/../lib/RhieLiveExecutionTracker.php';
 
 $runtime = new RhieServiceRuntime('rhie-health', 'health');
 $config = $runtime->config();
+$liveTracker = new RhieLiveExecutionTracker($config);
 
 if (!$runtime->boot()) {
     exit(0);
@@ -69,6 +71,13 @@ while (!$runtime->shouldShutdown()) {
             'hie_status' => $hie['connection_status'] ?? 'unknown',
         ]);
         $runtime->heartbeat(['phase' => 'probe']);
+        $liveTracker->publishWorker('rhie-health', [
+            'state' => 'running',
+            'phase' => 'health_probe',
+            'display_status' => $hieOk ? 'Probes OK' : 'HIE degraded',
+            'hie_status' => $hie['connection_status'] ?? 'unknown',
+            'latency_ms' => $hie['latency_ms'] ?? null,
+        ]);
     } catch (Throwable $e) {
         $runtime->markFailed($e->getMessage());
         file_put_contents($config['hie_pause_flag'], 'Health check error: ' . $e->getMessage());
@@ -76,6 +85,12 @@ while (!$runtime->shouldShutdown()) {
 
     $elapsed = round(microtime(true) - $started, 2);
     $runtime->log('info', "Health check completed in {$elapsed}s");
+    $liveTracker->publishWorker('rhie-health', [
+        'state' => 'running',
+        'phase' => 'sleep',
+        'display_status' => 'Waiting for next health check',
+        'next_in_seconds' => (int) $config['health_check_interval'],
+    ]);
     $runtime->sleepUntilNextCycle((int) $config['health_check_interval']);
 }
 

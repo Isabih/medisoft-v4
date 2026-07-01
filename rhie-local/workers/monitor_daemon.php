@@ -13,9 +13,11 @@ define('APP_ROOT', realpath(__DIR__ . '/../..'));
 require_once __DIR__ . '/../lib/RhieServiceRuntime.php';
 require_once __DIR__ . '/../lib/RhieServiceStatus.php';
 require_once __DIR__ . '/../lib/RhieServiceMonitor.php';
+require_once __DIR__ . '/../lib/RhieLiveExecutionTracker.php';
 
 $runtime = new RhieServiceRuntime('rhie-monitor', 'monitor');
 $config = $runtime->config();
+$liveTracker = new RhieLiveExecutionTracker($config);
 
 if (!$runtime->boot()) {
     exit(0);
@@ -49,12 +51,25 @@ while (!$runtime->shouldShutdown()) {
         }
 
         $runtime->heartbeat(['phase' => 'monitor']);
+        $liveTracker->publishWorker('rhie-monitor', [
+            'state' => ($report['alert_count'] ?? 0) > 0 ? 'failed' : 'running',
+            'phase' => 'monitor',
+            'display_status' => ($report['alert_count'] ?? 0) . ' alert(s)',
+            'alert_count' => $report['alert_count'] ?? 0,
+            'failed_recent' => $report['queue']['failed_recent'] ?? null,
+        ]);
     } catch (Throwable $e) {
         $runtime->markFailed($e->getMessage());
     }
 
     $elapsed = round(microtime(true) - $started, 2);
     $runtime->log('info', "Monitor cycle completed in {$elapsed}s");
+    $liveTracker->publishWorker('rhie-monitor', [
+        'state' => 'running',
+        'phase' => 'sleep',
+        'display_status' => 'Waiting for next monitor cycle',
+        'next_in_seconds' => (int) $config['monitor_interval'],
+    ]);
     $runtime->sleepUntilNextCycle((int) $config['monitor_interval']);
 }
 

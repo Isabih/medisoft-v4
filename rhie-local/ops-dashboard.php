@@ -61,7 +61,52 @@
       <button type="button" class="primary" id="btnRefresh">↻ Refresh</button>
     </div>
 
-    <!-- OVERVIEW CARDS -->
+    <!-- LIVE EXECUTION (real-time worker progress) -->
+    <section class="live-execution-section glass-card" id="liveExecutionSection">
+      <div class="live-exec-header">
+        <div>
+          <h2>⚡ Live Synchronization</h2>
+          <p class="section-subtitle">Real-time worker progress — updates every few seconds</p>
+        </div>
+        <div class="live-exec-meta">
+          <span id="liveDisplayStatus" class="live-status-pill waiting">—</span>
+          <span class="live-heartbeat">♥ <strong id="liveHeartbeat">—</strong></span>
+        </div>
+      </div>
+
+      <div class="live-overall-row">
+        <div class="live-overall-label">
+          <span id="liveStageLabel">—</span>
+          <span id="liveBatchName" class="live-batch-name"></span>
+        </div>
+        <div class="live-overall-pct" id="liveOverallPct">0%</div>
+      </div>
+      <div class="progress-track overall"><div class="progress-fill" id="liveOverallBar" style="width:0%"></div></div>
+
+      <div class="live-overall-row live-batch-row">
+        <div class="live-overall-label">Current batch</div>
+        <div class="live-overall-pct live-batch-pct" id="liveBatchPct">0%</div>
+      </div>
+      <div class="progress-track batch"><div class="progress-fill batch" id="liveBatchBar" style="width:0%"></div></div>
+
+      <div class="live-metrics-grid" id="liveMetricsGrid">
+        <div class="live-metric"><span class="k">Current record</span><span class="v" id="liveCurrentRecord">—</span></div>
+        <div class="live-metric"><span class="k">UPID</span><span class="v" id="liveCurrentUpid">—</span></div>
+        <div class="live-metric"><span class="k">Resource</span><span class="v" id="liveResourceType">—</span></div>
+        <div class="live-metric"><span class="k">Batch progress</span><span class="v" id="liveBatchProgress">—</span></div>
+        <div class="live-metric"><span class="k">Queue remaining</span><span class="v" id="liveQueueRemaining">—</span></div>
+        <div class="live-metric"><span class="k">Speed</span><span class="v" id="liveSpeed">—</span></div>
+        <div class="live-metric"><span class="k">ETA</span><span class="v" id="liveEta">—</span></div>
+        <div class="live-metric"><span class="k">Last success</span><span class="v" id="liveLastSuccess">—</span></div>
+      </div>
+
+      <div class="live-pipeline-stages" id="livePipelineStages"></div>
+
+      <div class="live-workers-row" id="liveWorkersRow"></div>
+    </section>
+
+    <!-- DATABASE TOTALS -->
+    <section class="section-title db-totals-title">Database Totals <span class="section-subtitle inline">(cumulative — not live progress)</span></section>
     <div class="ops-grid-6" id="overviewGrid"></div>
 
     <!-- LIVE PIPELINE -->

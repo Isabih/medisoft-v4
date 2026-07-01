@@ -6,8 +6,10 @@
 
   const API_BASE = 'api/dashboard_api.php';
   let refreshTimer = null;
+  let livePollTimer = null;
   let charts = {};
   let lastData = null;
+  let lastLive = null;
   let prevCounts = {};
 
   const els = {
@@ -44,9 +46,28 @@
     });
 
     setupAutoRefresh();
+    setupLivePoll();
     loadDashboard();
+    loadLiveExecution();
     setInterval(updateClock, 1000);
     updateClock();
+  }
+
+  function setupLivePoll() {
+    if (livePollTimer) clearInterval(livePollTimer);
+    livePollTimer = setInterval(() => loadLiveExecution(), 3000);
+  }
+
+  async function loadLiveExecution() {
+    try {
+      const res = await fetch(API_BASE + '?section=live');
+      const json = await res.json();
+      if (!json.ok) return;
+      lastLive = json.data?.live || json.data;
+      renderLiveExecution(lastLive);
+    } catch (e) {
+      /* silent — full dashboard refresh will surface errors */
+    }
   }
 
   function updateClock() {
@@ -109,6 +130,7 @@
     renderQueue(data.upload_queue);
     renderHealth(data.system_health);
     renderServices(data.services, data.alerts);
+    if (data.live) renderLiveExecution(data.live);
     renderCharts(data.statistics);
     renderFhirTable(data.fhir_resources);
     renderErrors(data.errors);
@@ -315,6 +337,91 @@
     if (sec < 60) return sec + 's';
     if (sec < 3600) return Math.round(sec / 60) + 'm';
     return (sec / 3600).toFixed(1) + 'h';
+  }
+
+  function renderLiveExecution(panel) {
+    if (!panel) return;
+    const ex = panel.live_execution || panel;
+    const state = (ex.sync_state || 'waiting').toLowerCase();
+
+    const statusEl = document.getElementById('liveDisplayStatus');
+    if (statusEl) {
+      statusEl.textContent = ex.display_status || 'Waiting for new records';
+      statusEl.className = 'live-status-pill ' + esc(state);
+    }
+
+    const hb = document.getElementById('liveHeartbeat');
+    if (hb) {
+      const age = panel.meta?.heartbeat_age_seconds;
+      hb.textContent = ex.heartbeat_at
+        ? (age != null ? `${age}s ago` : formatTs(ex.heartbeat_at))
+        : '—';
+    }
+
+    const overall = ex.overall_percent_complete ?? 0;
+    const overallBar = document.getElementById('liveOverallBar');
+    const overallPct = document.getElementById('liveOverallPct');
+    if (overallBar) overallBar.style.width = Math.min(100, overall) + '%';
+    if (overallPct) overallPct.textContent = Math.round(overall) + '%';
+
+    const batchPct = ex.percent_complete ?? 0;
+    const batchBar = document.getElementById('liveBatchBar');
+    const batchPctEl = document.getElementById('liveBatchPct');
+    if (batchBar) batchBar.style.width = Math.min(100, batchPct) + '%';
+    if (batchPctEl) batchPctEl.textContent = Math.round(batchPct) + '%';
+
+    const stageLabel = document.getElementById('liveStageLabel');
+    if (stageLabel) stageLabel.textContent = ex.display_status || ex.current_stage_label || '—';
+
+    const batchName = document.getElementById('liveBatchName');
+    if (batchName) {
+      batchName.textContent = ex.current_batch
+        ? `· ${ex.current_stage_label || ex.current_batch}`
+        : '';
+    }
+
+    setText('liveCurrentRecord', ex.current_record || '—');
+    setText('liveCurrentUpid', ex.current_upid || '—');
+    setText('liveResourceType', ex.current_resource_type || '—');
+
+    const proc = ex.processed_count ?? 0;
+    const tot = ex.total_count ?? 0;
+    setText('liveBatchProgress', tot > 0 ? `${proc} / ${tot} (${ex.percent_complete ?? 0}%)` : (state === 'running' ? 'Working…' : '—'));
+    setText('liveQueueRemaining', ex.queue_remaining != null ? String(ex.queue_remaining) : '—');
+    setText('liveSpeed', ex.records_per_second > 0 ? `${ex.records_per_second} rec/s` : '—');
+    setText('liveEta', ex.eta_human || '—');
+
+    const last = ex.last_successful_upload;
+    setText('liveLastSuccess', last
+      ? `${last.upid || last.record || 'OK'} @ ${formatTs(last.at)}`
+      : '—');
+
+    const stagesEl = document.getElementById('livePipelineStages');
+    if (stagesEl && Array.isArray(ex.pipeline)) {
+      stagesEl.innerHTML = ex.pipeline.map((p) => {
+        const st = (p.state || 'pending').toLowerCase();
+        const pct = p.percent ?? (st === 'done' ? 100 : 0);
+        return `<div class="live-stage-chip ${esc(st)}">
+          <span class="chip-label">${esc(p.label || p.name)}</span>
+          <div class="chip-bar"><div class="chip-bar-fill" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('');
+    }
+
+    const workersEl = document.getElementById('liveWorkersRow');
+    const workers = panel.workers || {};
+    if (workersEl) {
+      workersEl.innerHTML = Object.keys(workers).map((name) => {
+        const w = workers[name];
+        const active = (w.phase || '') !== 'sleep';
+        return `<span class="live-worker-chip ${active ? 'active' : ''}">${esc(name)}: ${esc(w.display_status || w.phase || '—')}</span>`;
+      }).join('') || '<span class="live-worker-chip">Workers idle — install systemd services</span>';
+    }
+  }
+
+  function setText(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
   }
 
   function renderCharts(stats) {

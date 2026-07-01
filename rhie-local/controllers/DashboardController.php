@@ -4,6 +4,7 @@ require_once __DIR__ . '/../models/DashboardMetricsModel.php';
 require_once __DIR__ . '/../lib/DashboardLogReader.php';
 require_once __DIR__ . '/../lib/DashboardHealthChecker.php';
 require_once __DIR__ . '/../lib/RhieServiceStatus.php';
+require_once __DIR__ . '/../lib/RhieLiveExecutionReader.php';
 
 /**
  * Operations dashboard controller — aggregates live metrics (read-only).
@@ -14,6 +15,7 @@ final class DashboardController
     private DashboardLogReader $logs;
     private DashboardHealthChecker $health;
     private RhieServiceStatus $serviceStatus;
+    private RhieLiveExecutionReader $liveReader;
     private array $hieConfig;
 
     public function __construct(PDO $db, array $hieConfig)
@@ -22,6 +24,7 @@ final class DashboardController
         $this->logs = new DashboardLogReader();
         $this->health = new DashboardHealthChecker($db, $hieConfig);
         $this->serviceStatus = new RhieServiceStatus();
+        $this->liveReader = new RhieLiveExecutionReader();
         $this->hieConfig = $hieConfig;
     }
 
@@ -71,6 +74,7 @@ final class DashboardController
             'batch_history'  => $this->logs->getBatchHistory(),
             'services'       => $this->getServicesPanel(),
             'alerts'         => $this->readAlerts(),
+            'live'           => $this->getLivePanel(),
         ];
     }
 
@@ -92,6 +96,7 @@ final class DashboardController
             'batches'        => ['batch_history' => $this->logs->getBatchHistory()],
             'services'       => $this->getServicesPanel(),
             'alerts'         => ['alerts' => $this->readAlerts()],
+            'live'           => $this->getLivePanel(),
             default          => $this->getFullDashboard($filters),
         };
     }
@@ -123,6 +128,14 @@ final class DashboardController
             'errors'            => $logDetail['errors'] ?? [],
             'log'               => $logDetail,
         ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function getLivePanel(): array
+    {
+        return $this->liveReader->getLivePanel($this->metrics->getOverviewCards());
     }
 
     /**

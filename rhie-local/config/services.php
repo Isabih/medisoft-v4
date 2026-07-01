@@ -32,6 +32,9 @@ return [
     'alerts_file' => $rhieRoot . '/logs/alerts.json',
     'hie_pause_flag' => $rhieRoot . '/logs/service_state/hie_pause.flag',
     'dashboard_cache_file' => $rhieRoot . '/logs/cache/dashboard_snapshot.json',
+    'live_execution_file' => $rhieRoot . '/logs/service_state/live_execution.json',
+    'live_workers_file' => $rhieRoot . '/logs/service_state/live_workers.json',
+    'live_poll_interval_seconds' => max(2, (int) (getenv('RHIE_LIVE_POLL_INTERVAL') ?: 3)),
 
     // Service identity
     'service_user' => getenv('RHIE_SERVICE_USER') ?: 'www-data',
@@ -44,16 +47,16 @@ return [
 
     // Sync pipeline — batch scripts relative to project root (invoked as separate CLI processes)
     'sync_pipeline' => [
-        ['name' => 'patient_registry', 'script' => 'rhie-local/batches/client_registry_batch.php', 'lock' => 'client_registry_batch', 'limit' => true],
-        ['name' => 'generate_encounters', 'script' => 'rhie-local/batches/generate_encounters_batch.php', 'lock' => 'generate_encounters_batch', 'limit' => false],
-        ['name' => 'visit_encounter', 'script' => 'rhie-local/batches/upload_visit_encounters_batch.php', 'lock' => 'upload_visit_encounters_batch', 'limit' => true],
-        ['name' => 'transfer_encounter', 'script' => 'rhie-local/batches/upload_transfer_encounters_batch.php', 'lock' => 'upload_transfer_encounters_batch', 'optional' => true, 'limit' => true],
-        ['name' => 'complaint', 'script' => 'rhie-local/batches/upload_complaint_observations_batch.php', 'lock' => 'upload_complaint_observations_batch', 'limit' => true],
-        ['name' => 'vital_signs', 'script' => 'rhie-local/batches/upload_vital_sign_observations_batch.php', 'lock' => 'upload_vital_sign_observations_batch', 'limit' => true],
-        ['name' => 'diagnosis', 'script' => 'rhie-local/batches/upload_diagnosis_conditions_batch.php', 'lock' => 'upload_diagnosis_conditions_batch', 'limit' => true],
-        ['name' => 'lab_request', 'script' => 'rhie-local/batches/upload_lab_service_requests_batch.php', 'lock' => 'upload_lab_service_requests_batch', 'limit' => true],
-        ['name' => 'lab_result', 'script' => 'rhie-local/batches/upload_lab_result_observations_batch.php', 'lock' => 'upload_lab_result_observations_batch', 'limit' => true],
-        ['name' => 'medication', 'script' => 'rhie-local/batches/upload_medications_batch.php', 'lock' => 'upload_medications_batch', 'limit' => true],
+        ['name' => 'patient_registry', 'label' => 'Patient Registry', 'resource_type' => 'Patient', 'script' => 'rhie-local/batches/client_registry_batch.php', 'lock' => 'client_registry_batch', 'limit' => true, 'jsonl' => 'patient_registry'],
+        ['name' => 'generate_encounters', 'label' => 'Generate Encounters', 'resource_type' => 'Encounter (staging)', 'script' => 'rhie-local/batches/generate_encounters_batch.php', 'lock' => 'generate_encounters_batch', 'limit' => false],
+        ['name' => 'visit_encounter', 'label' => 'Visit Encounter', 'resource_type' => 'Visit Encounter', 'script' => 'rhie-local/batches/upload_visit_encounters_batch.php', 'lock' => 'upload_visit_encounters_batch', 'limit' => true, 'jsonl' => 'visit_encounter'],
+        ['name' => 'transfer_encounter', 'label' => 'Transfer Encounter', 'resource_type' => 'Transfer Encounter', 'script' => 'rhie-local/batches/upload_transfer_encounters_batch.php', 'lock' => 'upload_transfer_encounters_batch', 'optional' => true, 'limit' => true, 'jsonl' => 'transfer_encounter'],
+        ['name' => 'complaint', 'label' => 'Complaint', 'resource_type' => 'Complaint Observation', 'script' => 'rhie-local/batches/upload_complaint_observations_batch.php', 'lock' => 'upload_complaint_observations_batch', 'limit' => true, 'jsonl' => 'complaint_observation'],
+        ['name' => 'vital_signs', 'label' => 'Vital Signs', 'resource_type' => 'Vital Sign Observation', 'script' => 'rhie-local/batches/upload_vital_sign_observations_batch.php', 'lock' => 'upload_vital_sign_observations_batch', 'limit' => true, 'jsonl' => 'vital_sign_observation'],
+        ['name' => 'diagnosis', 'label' => 'Diagnosis', 'resource_type' => 'Condition', 'script' => 'rhie-local/batches/upload_diagnosis_conditions_batch.php', 'lock' => 'upload_diagnosis_conditions_batch', 'limit' => true, 'jsonl' => 'diagnosis_condition'],
+        ['name' => 'lab_request', 'label' => 'Laboratory Request', 'resource_type' => 'Lab ServiceRequest', 'script' => 'rhie-local/batches/upload_lab_service_requests_batch.php', 'lock' => 'upload_lab_service_requests_batch', 'limit' => true, 'jsonl' => 'lab_service_request'],
+        ['name' => 'lab_result', 'label' => 'Laboratory Result', 'resource_type' => 'Lab Observation', 'script' => 'rhie-local/batches/upload_lab_result_observations_batch.php', 'lock' => 'upload_lab_result_observations_batch', 'limit' => true, 'jsonl' => 'lab_result_observation'],
+        ['name' => 'medication', 'label' => 'Medication', 'resource_type' => 'MedicationRequest', 'script' => 'rhie-local/batches/upload_medications_batch.php', 'lock' => 'upload_medications_batch', 'limit' => true, 'jsonl' => 'medication'],
     ],
 
     'enable_transfer_encounter' => filter_var(getenv('RHIE_ENABLE_TRANSFER_ENCOUNTER') ?: 'true', FILTER_VALIDATE_BOOLEAN),

@@ -14,6 +14,7 @@ final class RhieServiceRuntime
     private bool $shutdownRequested = false;
     private float $startedAt;
     private ?RhieServiceStatus $status = null;
+    private ?RhieLiveExecutionTracker $liveTracker = null;
 
     public function __construct(string $serviceName, string $logChannel, ?array $config = null)
     {
@@ -23,6 +24,16 @@ final class RhieServiceRuntime
         $this->startedAt = microtime(true);
         $this->ensureDirectories();
         $this->status = new RhieServiceStatus($this->config);
+    }
+
+    public function setLiveTracker(?RhieLiveExecutionTracker $tracker): void
+    {
+        $this->liveTracker = $tracker;
+    }
+
+    public function liveTracker(): ?RhieLiveExecutionTracker
+    {
+        return $this->liveTracker;
     }
 
     public function config(): array
@@ -106,11 +117,181 @@ final class RhieServiceRuntime
             'next_execution' => date('c', $next),
         ]);
 
+        $hiePaused = $this->isHiePaused();
+        if ($this->liveTracker !== null) {
+            $this->liveTracker->publishWaiting($seconds, $hiePaused);
+        }
+
         while ($seconds > 0 && !$this->shouldShutdown()) {
-            $chunk = min(5, $seconds);
+            $chunk = min(2, $seconds);
             sleep($chunk);
             $seconds -= $chunk;
+
+            if ($this->liveTracker !== null) {
+                $this->liveTracker->publishWaiting($seconds, $this->isHiePaused());
+            }
+            $this->heartbeat(['phase' => $hiePaused ? 'paused' : 'waiting']);
         }
+    }
+
+    /**
+     * Run batch with streaming stdout for live progress (no batch logic changes).
+     *
+     * @return array{ok: bool, exit_code: int, duration: float, stdout: string, stderr: string, skipped: bool, no_work: bool}
+     */
+    public function runBatchWithLiveProgress(array $step, int $stepIndex, int $totalSteps): array
+    {
+        if ($this->shouldShutdown()) {
+            return ['ok' => false, 'exit_code' => 130, 'duration' => 0, 'stdout' => '', 'stderr' => 'shutdown', 'skipped' => true, 'no_work' => false];
+        }
+
+        if (!empty($step['optional']) && empty($this->config['enable_transfer_encounter'])) {
+            $this->log('info', 'Skipping optional step: ' . $step['name']);
+            $this->liveTracker?->completeBatchStep($step, true, false);
+            return ['ok' => true, 'exit_code' => 0, 'duration' => 0, 'stdout' => '', 'stderr' => '', 'skipped' => true, 'no_work' => false];
+        }
+
+        if ($this->isHiePaused() && ($step['name'] ?? '') !== 'generate_encounters') {
+            $this->log('warn', 'HIE paused — skipping upload step: ' . $step['name']);
+            $this->liveTracker?->completeBatchStep($step, true, false);
+            return ['ok' => true, 'exit_code' => 0, 'duration' => 0, 'stdout' => '', 'stderr' => 'hie_paused', 'skipped' => true, 'no_work' => false];
+        }
+
+        $scriptPath = $this->config['project_root'] . '/' . ltrim($step['script'], '/');
+        if (!is_readable($scriptPath)) {
+            $this->log('error', 'Batch script not found: ' . $scriptPath);
+            return ['ok' => false, 'exit_code' => 127, 'duration' => 0, 'stdout' => '', 'stderr' => 'not found', 'skipped' => false, 'no_work' => false];
+        }
+
+        $this->liveTracker?->beginBatchStep($step, $stepIndex, $totalSteps);
+
+        $lockName = $step['lock'] ?? basename($step['script'], '.php');
+        $lockPath = rtrim($this->config['lock_dir'], '/') . '/rhie_' . $lockName . '.lock';
+        $limit = (int) $this->config['max_batch_size'];
+        $php = $this->config['php_binary'];
+        $timeout = (int) $this->config['subprocess_timeout_seconds'];
+        $limitArg = !empty($step['limit']) ? ' --limit=' . $limit : '';
+        $cmd = sprintf(
+            'flock -n %s timeout %d %s %s%s 2>&1',
+            escapeshellarg($lockPath),
+            $timeout,
+            escapeshellarg($php),
+            escapeshellarg($scriptPath),
+            $limitArg
+        );
+
+        $this->log('info', 'Running batch: ' . ($step['name'] ?? basename($scriptPath)));
+        $started = microtime(true);
+
+        $descriptors = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
+        $process = proc_open($cmd, $descriptors, $pipes, $this->config['project_root']);
+
+        if (!is_resource($process)) {
+            return ['ok' => false, 'exit_code' => 1, 'duration' => 0, 'stdout' => '', 'stderr' => 'proc_open failed', 'skipped' => false, 'no_work' => false];
+        }
+
+        fclose($pipes[0]);
+        stream_set_blocking($pipes[1], false);
+        stream_set_blocking($pipes[2], false);
+
+        $stdout = '';
+        $stderr = '';
+        $parser = $this->liveTracker?->getParser();
+        $progressState = ['step_started_at' => $started, 'processed_count' => 0, 'total_count' => 0];
+        $lastPublish = 0.0;
+        $noWork = false;
+
+        while (true) {
+            if ($this->shouldShutdown()) {
+                proc_terminate($process, 15);
+                break;
+            }
+
+            $read = [$pipes[1], $pipes[2]];
+            $write = null;
+            $except = null;
+            stream_select($read, $write, $except, 1);
+
+            foreach ($read as $stream) {
+                $chunk = stream_get_contents($stream);
+                if ($chunk === false || $chunk === '') {
+                    continue;
+                }
+                if ($stream === $pipes[1]) {
+                    $stdout .= $chunk;
+                    foreach (explode("\n", $chunk) as $line) {
+                        if ($parser !== null) {
+                            $parser->parseLine($line, $progressState);
+                            if (!empty($progressState['no_work'])) {
+                                $noWork = true;
+                            }
+                        }
+                    }
+                } else {
+                    $stderr .= $chunk;
+                }
+            }
+
+            $status = proc_get_status($process);
+            if (!$status['running']) {
+                break;
+            }
+
+            if ($this->liveTracker !== null && (microtime(true) - $lastPublish) >= 0.5) {
+                $this->liveTracker->updateBatchProgress($step, $progressState, $stepIndex, $totalSteps);
+                $lastPublish = microtime(true);
+            }
+        }
+
+        foreach ([$pipes[1], $pipes[2]] as $pipe) {
+            $remaining = stream_get_contents($pipe);
+            if ($remaining !== false && $remaining !== '') {
+                if ($pipe === $pipes[1]) {
+                    $stdout .= $remaining;
+                    foreach (explode("\n", $remaining) as $line) {
+                        $parser?->parseLine($line, $progressState);
+                    }
+                } else {
+                    $stderr .= $remaining;
+                }
+            }
+            fclose($pipe);
+        }
+
+        $exitCode = proc_close($process);
+        $duration = round(microtime(true) - $started, 2);
+        $text = trim($stdout . "\n" . $stderr);
+
+        if ($exitCode === 1 && str_contains($text, 'already running')) {
+            $this->log('warn', "Batch lock held for {$lockName} — skipped");
+            $this->liveTracker?->completeBatchStep($step, true, false);
+            return ['ok' => true, 'exit_code' => 0, 'duration' => $duration, 'stdout' => $text, 'stderr' => '', 'skipped' => true, 'no_work' => false];
+        }
+
+        if (preg_match('/no pending|nothing to upload|no referred patients pending/i', $text)) {
+            $noWork = true;
+        }
+
+        $this->liveTracker?->updateBatchProgress($step, $progressState, $stepIndex, $totalSteps);
+        $this->liveTracker?->completeBatchStep($step, false, $noWork);
+
+        $ok = in_array($exitCode, [0, 124], true);
+        $level = $ok ? 'info' : 'error';
+        $this->log($level, sprintf('Batch %s finished exit=%d duration=%ss', $step['name'] ?? $lockName, $exitCode, $duration));
+
+        if (!$ok && $text !== '') {
+            $this->appendErrorLog($step['name'] ?? $lockName, $text);
+        }
+
+        return [
+            'ok' => $ok,
+            'exit_code' => $exitCode,
+            'duration' => $duration,
+            'stdout' => $text,
+            'stderr' => $stderr,
+            'skipped' => false,
+            'no_work' => $noWork,
+        ];
     }
 
     /**

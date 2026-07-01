@@ -185,3 +185,52 @@ body {
 .recon-item { text-align: center; padding: 16px; background: rgba(0,0,0,0.25); border-radius: var(--radius-sm); }
 .recon-item .num { font-size: 1.75rem; font-weight: 700; color: var(--accent); }
 .recon-item .lbl { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+
+/* Live execution panel */
+.live-execution-section { margin-bottom: 24px; padding: 20px 24px; border: 1px solid rgba(56, 189, 248, 0.25); }
+.live-exec-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.live-exec-header h2 { font-size: 1.1rem; margin-bottom: 4px; }
+.section-subtitle { font-size: 0.75rem; color: var(--text-muted); font-weight: 400; text-transform: none; letter-spacing: 0; }
+.section-subtitle.inline { margin-left: 8px; }
+.db-totals-title { margin-top: 8px; }
+
+.live-exec-meta { display: flex; align-items: center; gap: 12px; font-size: 0.8rem; color: var(--text-secondary); }
+.live-status-pill { padding: 6px 14px; border-radius: 999px; font-weight: 600; font-size: 0.8rem; text-transform: capitalize; }
+.live-status-pill.running { background: rgba(34,197,94,0.15); color: var(--green); animation: pulse-live 2s infinite; }
+.live-status-pill.waiting { background: rgba(148,163,184,0.15); color: var(--text-secondary); }
+.live-status-pill.paused { background: rgba(234,179,8,0.15); color: var(--yellow); }
+.live-status-pill.failed { background: rgba(239,68,68,0.15); color: var(--red); }
+.live-status-pill.cycle_complete { background: rgba(56,189,248,0.15); color: var(--accent); }
+@keyframes pulse-live { 0%, 100% { opacity: 1; } 50% { opacity: 0.75; } }
+
+.live-overall-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 0.9rem; }
+.live-overall-pct { font-size: 1.5rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.live-batch-name { color: var(--text-muted); font-size: 0.8rem; margin-left: 8px; }
+
+.progress-track { height: 10px; background: rgba(0,0,0,0.35); border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
+.progress-track.overall { height: 14px; margin-bottom: 10px; }
+.progress-track.batch { height: 8px; margin-bottom: 16px; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--cyan)); border-radius: 999px; transition: width 0.4s ease; min-width: 0; }
+.progress-fill.batch { background: var(--green); }
+.live-batch-row { margin-bottom: 6px; font-size: 0.8rem; }
+.live-batch-pct { font-size: 1rem; color: var(--green); }
+
+.live-metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+@media (max-width: 900px) { .live-metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+.live-metric { background: rgba(0,0,0,0.25); padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+.live-metric .k { display: block; font-size: 0.65rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; margin-bottom: 4px; }
+.live-metric .v { display: block; font-size: 0.85rem; font-weight: 600; word-break: break-word; font-family: var(--mono); }
+
+.live-pipeline-stages { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.live-stage-chip { flex: 1 1 120px; min-width: 100px; padding: 8px 10px; border-radius: var(--radius-sm); background: rgba(0,0,0,0.2); border: 1px solid var(--border); font-size: 0.7rem; }
+.live-stage-chip.running { border-color: var(--accent); box-shadow: 0 0 12px rgba(56,189,248,0.2); }
+.live-stage-chip.done { border-color: rgba(34,197,94,0.4); opacity: 0.85; }
+.live-stage-chip.skipped { opacity: 0.5; }
+.live-stage-chip.pending { opacity: 0.45; }
+.live-stage-chip .chip-label { font-weight: 600; margin-bottom: 4px; display: block; }
+.live-stage-chip .chip-bar { height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; }
+.live-stage-chip .chip-bar-fill { height: 100%; background: var(--green); transition: width 0.3s; }
+
+.live-workers-row { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.75rem; color: var(--text-muted); }
+.live-worker-chip { padding: 4px 10px; border-radius: 999px; background: rgba(148,163,184,0.1); border: 1px solid var(--border); }
+.live-worker-chip.active { border-color: var(--green); color: var(--green); }
