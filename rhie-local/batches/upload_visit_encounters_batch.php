@@ -5,6 +5,7 @@ require_once __DIR__ . '/../controllers/UploadVisitEncounterController.php';
 require_once __DIR__ . '/../../config/hie.php';
 require_once __DIR__ . '/../../link2.php';
 require_once __DIR__ . '/../../link_base_url.php';
+require_once __DIR__ . '/batch_helpers.php';
 
 /*
 |--------------------------------------------------------------------------
@@ -46,8 +47,7 @@ $stmt->execute();
 $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 if (!$rows) {
-  echo "✅ Nothing to upload\n";
-  exit;
+  rhieBatchChildDone('✅ Nothing to upload');
 }
 
 foreach ($rows as $r) {
@@ -63,3 +63,7 @@ foreach ($rows as $r) {
 }
 
 echo "✅ Batch finished\n";
+
+if (defined('RHIE_BATCH_CHILD') && RHIE_BATCH_CHILD) {
+  return;
+}

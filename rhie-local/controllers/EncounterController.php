@@ -34,11 +34,10 @@ class EncounterController
 
   public function generateEncountersVisit($startDate)
   {
-    $sql = "SELECT c.date, c.time, c.client_id, u.upid, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
-
+    $sql = "SELECT c.date, c.time, c.client_id, u.upid
             FROM clientts c
-            JOIN upid_patients u ON c.client_id = u.patient_id
-            LEFT JOIN referral r ON c.client_id = r.client_id AND DATE(r.referral_date) = c.date
+            INNER JOIN upid_patients u ON c.client_id = u.patient_id
+            INNER JOIN referral r ON r.client_id = c.client_id AND r.deleted = 0
             WHERE c.rhie_status = 0 AND c.date BETWEEN ? AND CURRENT_DATE() AND c.deleted = 0
             AND u.upid NOT LIKE 'UP%'
             ORDER BY c.date, c.client_id, c.time";
@@ -150,13 +149,8 @@ class EncounterController
 
         FROM vital_sign vs
 
-        JOIN upid_patients u 
-          ON vs.patient_id = u.patient_id
-
-        LEFT JOIN referral r 
-          ON vs.patient_id = r.client_id 
-          AND DATE(r.referral_date) = vs.date
-
+        JOIN upid_patients u ON vs.patient_id = u.patient_id
+        INNER JOIN referral r ON r.client_id = vs.patient_id AND r.deleted = 0
         WHERE vs.vital_id = 9
         AND vs.rhie_status = 0
         AND vs.date BETWEEN ? AND CURRENT_DATE()
@@ -184,6 +178,9 @@ class EncounterController
       $time = date('Y-m-d H:i:s');
 
       foreach ($group as $plainte) {
+        if ($this->model->encounterPatientSourceExists($client_id, 'complaint', (int) $plainte['source_id'], $plainte['source_date'])) {
+          continue;
+        }
         $this->model->insertEncounter([
           $this->generateUuid(),
           'complaint',
@@ -196,7 +193,6 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markComplaintAsUploaded($client_id, $date);
       }
 
       echo "✔️ Inserted encounter for Complainte ID {$plainte['source_id']},date: {$plainte['source_date']}" . PHP_EOL;
@@ -209,7 +205,7 @@ class EncounterController
     $sql = "SELECT u.upid, vs.patient_id, vs.vital_sign_id AS source_id, vs.date AS source_date, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
     FROM vital_sign vs 
     JOIN upid_patients u ON vs.patient_id = u.patient_id 
-    LEFT JOIN referral r ON vs.patient_id = r.client_id AND DATE(r.referral_date) = vs.date
+    INNER JOIN referral r ON r.client_id = vs.patient_id AND r.deleted = 0
     WHERE vs.vital_id IN (1,2,3,8,9,11,12,20,27,28,29,30) AND vs.rhie_status = 0 AND vs.date BETWEEN ? AND CURRENT_DATE()
     AND u.upid NOT LIKE 'UP%'
     ";
@@ -244,6 +240,9 @@ class EncounterController
       }
 
       foreach ($group as $vital_sign) {
+        if ($this->model->encounterPatientSourceExists($client_id, 'vital_sign', (int) $vital_sign['source_id'], $vital_sign['source_date'])) {
+          continue;
+        }
         $this->model->insertEncounter([
           $this->generateUuid(),
           'vital_sign',
@@ -256,7 +255,6 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markVitalSignAsUploaded($client_id, $date);
       }
 
       echo "✔️ Inserted encounter for Vital Sign ID {$vital_sign['source_id']},date: {$vital_sign['source_date']}" . PHP_EOL;
@@ -319,6 +317,9 @@ class EncounterController
       }
 
       foreach ($group as $diag) {
+        if ($this->model->encounterPatientSourceExists($client_id, 'diagnostic', (int) $diag['source_id'], $diag['source_date'])) {
+          continue;
+        }
         $this->model->insertEncounter([
           $this->generateUuid(),
           'diagnostic',
@@ -331,7 +332,6 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markDiagAsUploaded($client_id, $date);
       }
 
       echo "✔️ Inserted encounter for Diagnostic ID {$diag['source_id']},date: {$diag['source_date']}" . PHP_EOL;
@@ -366,6 +366,9 @@ class EncounterController
       $time = $first['time'];
 
       foreach ($group as $lab_request) {
+        if ($this->model->encounterPatientSourceExists($client_id, 'lab_request', (int) $lab_request['order_id'], $lab_request['date'])) {
+          continue;
+        }
         $this->model->insertEncounter([
           $this->generateUuid(),
           'lab_request',
@@ -378,7 +381,6 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markOrderAsUploaded($lab_request['order_id']);
       }
 
       echo "✔️ Inserted encounter for lab request ID {$lab_request['order_id']},date: {$lab_request['date']}" . PHP_EOL;
@@ -412,6 +414,9 @@ class EncounterController
       $time = $first['time'];
 
       foreach ($group as $lab) {
+        if ($this->model->encounterPatientSourceExists($client_id, 'lab', (int) $lab['test_id'], $lab['date'])) {
+          continue;
+        }
         $this->model->insertEncounter([
           $this->generateUuid(),
           'lab',
@@ -424,7 +429,6 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markLabAsUploaded($lab['test_id']);
       }
 
       echo "✔️ Inserted encounter for lab result ID {$lab['test_id']},date: {$lab['date']}" . PHP_EOL;
@@ -458,6 +462,9 @@ class EncounterController
       $time = $first['time'];
 
       foreach ($group as $order) {
+        if ($this->model->encounterPatientSourceExists($client_id, $type_display, (int) $order['order_id'], $order['date'])) {
+          continue;
+        }
         $this->model->insertEncounter([
           $this->generateUuid(),
           $type_display,
@@ -470,7 +477,6 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markOrderAsUploaded($order['order_id']);
       }
     }
 
@@ -684,19 +690,21 @@ class EncounterController
       $time = date('Y-m-d H:i:s');
 
       foreach ($group as $referral) {
+        if ($this->model->encounterPatientSourceExists($client_id, 'referral', (int) $referral['source_id'], $referral['source_date'])) {
+          continue;
+        }
         $this->model->insertEncounter([
           $this->generateUuid(),
           'referral',
           $upid,
           $client_id,
           $referral['source_id'],
-          'diag_client',
+          'referral',
           $referral['source_date'],
           date('Y-m-d H:i:s'),
           2,
           date('Y-m-d H:i:s')
         ]);
-        // Mark referral as uploaded if needed
       }
 
       echo "✔️ Inserted encounter for Referral ID {$referral['source_id']},date: {$referral['source_date']}" . PHP_EOL;

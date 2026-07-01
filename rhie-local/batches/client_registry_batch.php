@@ -30,6 +30,7 @@ require_once APP_ROOT . '/rhie-local/models/ClientRegistryModel.php';
 require_once APP_ROOT . '/rhie-local/controllers/ClientRegistryController.php';
 
 require_once APP_ROOT . '/config/hie.php';
+require_once __DIR__ . '/batch_helpers.php';
 
 /*
 |--------------------------------------------------------------------------
@@ -92,8 +93,7 @@ $clientIDs = $stmt->fetchAll(PDO::FETCH_COLUMN);
 // 7. Nothing to process
 // --------------------------------------------------
 if (empty($clientIDs)) {
-    echo "✅ No clients to process.\n";
-    exit(0);
+    rhieBatchChildDone('✅ No clients to process.');
 }
 
 // --------------------------------------------------
