@@ -56,6 +56,26 @@ final class RhieHieClient
     }
 
     /**
+     * POST Visit Encounter to SHR.
+     *
+     * @return array<string, mixed>
+     */
+    public function postVisitEncounter(array $payload): array
+    {
+        return $this->request('POST', '/shr/Encounter', $payload);
+    }
+
+    /**
+     * GET encounter by UUID.
+     *
+     * @return array<string, mixed>
+     */
+    public function getEncounterById(string $encounterId): array
+    {
+        return $this->request('GET', '/shr/Encounter/' . rawurlencode($encounterId));
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function request(string $method, string $path, ?array $payload = null): array

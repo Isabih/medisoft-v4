@@ -18,4 +18,11 @@ return [
         'accept'       => 'application/fhir+json',
         'auth'         => 'basicAuth',
     ],
+    'visit_encounter' => [
+        'endpoint' => '/shr/Encounter',
+        'method'   => 'POST',
+        'content_type' => 'application/fhir+json',
+        'accept'       => 'application/fhir+json',
+        'auth'         => 'basicAuth',
+    ],
 ];

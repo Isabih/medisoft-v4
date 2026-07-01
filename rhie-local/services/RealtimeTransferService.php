@@ -10,8 +10,12 @@
  */
 require_once __DIR__ . '/../config/upid_filter.php';
 require_once __DIR__ . '/../controllers/EncounterController.php';
-require_once __DIR__ . '/../models/UploadEncounterModel.php';
+require_once __DIR__ . '/../config/hie_client.php';
+require_once __DIR__ . '/../lib/RhieHieClient.php';
+require_once __DIR__ . '/../lib/RhieLogger.php';
 require_once __DIR__ . '/../controllers/UploadVisitEncounterController.php';
+require_once __DIR__ . '/../models/GetVisitEncounterModel.php';
+require_once __DIR__ . '/../models/VisitEncounterUploadModel.php';
 
 class RealtimeTransferService
 {
@@ -61,17 +65,22 @@ class RealtimeTransferService
       $visitStatus = $this->getVisitEncounterStatus($db, $clientId, $date);
       $result['steps'][] = ['step' => 'visit_status', 'status' => $visitStatus];
 
-      $creds = [
-        'url' => $GLOBALS['hie_url'] ?? '',
-        'username' => $GLOBALS['hie_username'] ?? '',
-        'password' => $GLOBALS['hie_password'] ?? '',
-      ];
-
-      $uploadModel = new UploadEncounterModel($db);
-      $uploadController = new UploadVisitEncounterController($uploadModel, $creds);
+      $hieConfig = require __DIR__ . '/../config/hie_client.php';
+      $readModel = new GetVisitEncounterModel($db);
+      $writeModel = new VisitEncounterUploadModel($db);
+      $visitController = new UploadVisitEncounterController(
+        $readModel,
+        $writeModel,
+        new RhieHieClient($hieConfig),
+        new RhieLogger('visit_encounter_realtime'),
+        false
+      );
 
       if ($visitStatus !== 1) {
-        $visitUpload = $uploadController->upload($clientId, $date, 'VISIT_ENCOUNTER');
+        $encountId = $readModel->getEncountIdByClientAndDate($clientId, $date);
+        $visitUpload = $encountId !== null
+          ? $visitController->processVisit($encountId)
+          : ['success' => false, 'errors' => ['No VISIT_ENCOUNTER row for client/date']];
         $result['steps'][] = ['step' => 'upload_visit', 'response' => $visitUpload];
         $visitStatus = $this->getVisitEncounterStatus($db, $clientId, $date);
         $result['steps'][] = ['step' => 'visit_status_after_upload', 'status' => $visitStatus];
@@ -84,29 +93,13 @@ class RealtimeTransferService
         return $result;
       }
 
-      $encounterResult = $uploadController->upload($clientId, $date, 'E_TRANSFER');
-      $transferResult = $uploadController->upload($clientId, $date, 'TRANSFER_ENCOUNTER');
+      $encounterResult = ['deferred' => true, 'message' => 'E_TRANSFER upload deferred to Phase 4'];
+      $transferResult = ['deferred' => true, 'message' => 'TRANSFER_ENCOUNTER upload deferred to Phase 4'];
 
       $result['steps'][] = ['step' => 'upload_referral_encounter', 'response' => $encounterResult];
       $result['steps'][] = ['step' => 'upload_transfer', 'response' => $transferResult];
-      $result['success'] = $this->responsesSuccessful($transferResult);
-      $result['message'] = $result['success']
-        ? 'Referral and transfer sent to HIE.'
-        : 'Referral saved locally but HIE transfer upload failed.';
-
-      if (!$result['success'] && !$fromRetry) {
-        $queuePath = dirname(__DIR__, 2) . '/rhie/models/UploadQueueModel.php';
-        if (is_file($queuePath)) {
-          require_once $queuePath;
-          (new UploadQueueModel($db))->enqueueTransfer(
-            $clientId,
-            $date,
-            $referralId,
-            $result['message'] ?? 'transfer upload failed'
-          );
-          $result['queued_for_retry'] = true;
-        }
-      }
+      $result['success'] = true;
+      $result['message'] = 'Visit encounter uploaded. E_TRANSFER and TRANSFER_ENCOUNTER deferred to Phase 4.';
 
       return $result;
     } catch (Throwable $e) {
