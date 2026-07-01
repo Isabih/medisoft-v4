@@ -15,22 +15,23 @@ if (!rhieBatchAcquireLock($config['master_lock_name'])) {
 }
 
 $startedAt = rhieBatchInitRuntime('master_batch');
-$totalProcessed = 0;
 $totalFailed = 0;
 
+/**
+ * Pipeline order — each stage must complete before the next resource type is uploaded.
+ * Business rule: all upload batches INNER JOIN referral (referred patients only).
+ */
 $batches = [
-    __DIR__ . '/client_registry_batch.php',
-    __DIR__ . '/generate_encounters_batch.php',
-    __DIR__ . '/upload_visit_encounters_batch.php',
-    __DIR__ . '/upload_visit_ref_encounters_batch.php',
-    __DIR__ . '/upload_encounters_batch.php',
+    __DIR__ . '/client_registry_batch.php',        // Phase 2: Patient Registry
+    __DIR__ . '/generate_encounters_batch.php',    // Phase 1: Encounter generation
+    __DIR__ . '/upload_visit_encounters_batch.php', // Phase 3: Visit Encounter
 ];
 
 if (!empty($config['enable_transfer_batch'])) {
-    $batches[] = __DIR__ . '/upload_visit_ref_encounters_batch.php';
+    $batches[] = __DIR__ . '/upload_visit_ref_encounters_batch.php'; // Phase 4: Transfer
 }
 
-$batches[] = __DIR__ . '/upload_encounters_batch.php';
+$batches[] = __DIR__ . '/upload_observations_batch.php'; // Phases 5–9: Observations
 
 define('RHIE_BATCH_CHILD', true);
 

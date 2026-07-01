@@ -20,6 +20,9 @@ class EncounterModel
 
   public function insertMainEncounter(array $data): bool
   {
+    require_once dirname(__DIR__, 2) . '/rhie-local/lib/RhiePipelineGuard.php';
+    RhiePipelineGuard::assertLegacyWriteAllowed('rhie/models/EncounterModel::insertMainEncounter');
+
     // data: encount_id, type, upid, client_id, date, time, rhie_status, rhie_uploaded_at
     $sql = "INSERT INTO encounter_main
             (encount_id, type, upid, client_id, date, time, rhie_status, rhie_uploaded_at)
@@ -50,6 +53,9 @@ class EncounterModel
 
   public function insertEncounter(array $data): bool
   {
+    require_once dirname(__DIR__, 2) . '/rhie-local/lib/RhiePipelineGuard.php';
+    RhiePipelineGuard::assertLegacyWriteAllowed('rhie/models/EncounterModel::insertEncounter');
+
     // encount_id, type, upid, client_id, source_id, source_table, date, time, rhie_status, rhie_uploaded_at
     $sql = "INSERT INTO encounter_patients
             (encount_id, type, upid, client_id, source_id, source_table, date, time, rhie_status, rhie_uploaded_at)

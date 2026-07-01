@@ -76,6 +76,34 @@ class EncounterModel
     return $stmt->execute($data);
   }
 
+  /**
+   * Prevent duplicate staging rows when generation batch is re-run.
+   */
+  public function encounterPatientSourceExists(int $clientId, string $type, int $sourceId, string $date): bool
+  {
+    $sql = "SELECT 1 FROM encounter_patients
+            WHERE client_id = ? AND type = ? AND source_id = ? AND date = ?
+            LIMIT 1";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$clientId, $type, $sourceId, $date]);
+
+    return (bool) $stmt->fetchColumn();
+  }
+
+  /**
+   * One referral source_id maps to at most one staging row (visit link may change on regenerate).
+   */
+  public function encounterReferralSourceExists(int $sourceId): bool
+  {
+    $sql = "SELECT 1 FROM encounter_patients
+            WHERE type = 'referral' AND source_id = ?
+            LIMIT 1";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$sourceId]);
+
+    return (bool) $stmt->fetchColumn();
+  }
+
   /*
     |--------------------------------------------------------------------------
     | MARK VISIT

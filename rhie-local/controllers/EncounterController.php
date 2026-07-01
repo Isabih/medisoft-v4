@@ -2,6 +2,9 @@
 
 require_once __DIR__ . '/../models/EncounterModel.php';
 require_once __DIR__ . '/../config/upid_filter.php';
+require_once __DIR__ . '/../lib/RhieReferralScope.php';
+require_once __DIR__ . '/../lib/RhieReferralValidity.php';
+require_once __DIR__ . '/../lib/RhieReferralVisitMatcher.php';
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
 class EncounterController
@@ -34,11 +37,10 @@ class EncounterController
 
   public function generateEncountersVisit($startDate)
   {
-    $sql = "SELECT c.date, c.time, c.client_id, u.upid, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
-
+    $sql = "SELECT c.date, c.time, c.client_id, u.upid
             FROM clientts c
-            JOIN upid_patients u ON c.client_id = u.patient_id
-            LEFT JOIN referral r ON c.client_id = r.client_id AND DATE(r.referral_date) = c.date
+            INNER JOIN upid_patients u ON c.client_id = u.patient_id
+            INNER JOIN referral r ON r.client_id = c.client_id AND r.deleted = 0
             WHERE c.rhie_status = 0 AND c.date BETWEEN ? AND CURRENT_DATE() AND c.deleted = 0
             AND u.upid NOT LIKE 'UP%'
             ORDER BY c.date, c.client_id, c.time";
@@ -80,10 +82,11 @@ class EncounterController
 
   public function generateEncountersTransfer($startDate)
   {
-    $sql = "SELECT c.date, c.time, c.client_id, u.upid, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
+    $referralJoin = RhieReferralScope::joinReferral('c.client_id');
+    $sql = "SELECT c.date, c.time, c.client_id, u.upid
     FROM clientts c
     JOIN upid_patients u ON c.client_id = u.patient_id
-    LEFT JOIN referral r ON c.client_id = r.client_id AND DATE(r.referral_date) = c.date
+    {$referralJoin}
     WHERE c.rhie_status = 1 AND c.date BETWEEN ? AND CURRENT_DATE() AND c.deleted = 0
     AND u.upid NOT LIKE 'UP%'
     ORDER BY c.date, c.client_id, c.time";
@@ -125,23 +128,18 @@ class EncounterController
 
   public function generateComplaintEncounters($startDate)
   {
+    $referralJoin = RhieReferralScope::joinReferral('vs.patient_id');
     $sql = "SELECT 
           upid,
           patient_id,
           vital_sign_id AS source_id,
-          date AS source_date,
-          referral
+          date AS source_date
     FROM (
         SELECT 
           u.upid,
           vs.patient_id,
           vs.vital_sign_id,
           vs.date,
-
-          CASE 
-            WHEN r.id IS NOT NULL THEN TRUE 
-            ELSE FALSE 
-          END AS referral,
 
           ROW_NUMBER() OVER (
             PARTITION BY u.upid 
@@ -150,13 +148,8 @@ class EncounterController
 
         FROM vital_sign vs
 
-        JOIN upid_patients u 
-          ON vs.patient_id = u.patient_id
-
-        LEFT JOIN referral r 
-          ON vs.patient_id = r.client_id 
-          AND DATE(r.referral_date) = vs.date
-
+        JOIN upid_patients u ON vs.patient_id = u.patient_id
+        {$referralJoin}
         WHERE vs.vital_id = 9
         AND vs.rhie_status = 0
         AND vs.date BETWEEN ? AND CURRENT_DATE()
@@ -184,6 +177,9 @@ class EncounterController
       $time = date('Y-m-d H:i:s');
 
       foreach ($group as $plainte) {
+        if ($this->model->encounterPatientSourceExists($client_id, 'complaint', (int) $plainte['source_id'], $plainte['source_date'])) {
+          continue;
+        }
         $this->model->insertEncounter([
           $this->generateUuid(),
           'complaint',
@@ -196,7 +192,6 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markComplaintAsUploaded($client_id, $date);
       }
 
       echo "✔️ Inserted encounter for Complainte ID {$plainte['source_id']},date: {$plainte['source_date']}" . PHP_EOL;
@@ -206,10 +201,11 @@ class EncounterController
 
   public function generateVitalSignEncounters($startDate)
   {
-    $sql = "SELECT u.upid, vs.patient_id, vs.vital_sign_id AS source_id, vs.date AS source_date, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
+    $referralJoin = RhieReferralScope::joinReferral('vs.patient_id');
+    $sql = "SELECT u.upid, vs.patient_id, vs.vital_sign_id AS source_id, vs.date AS source_date
     FROM vital_sign vs 
     JOIN upid_patients u ON vs.patient_id = u.patient_id 
-    LEFT JOIN referral r ON vs.patient_id = r.client_id AND DATE(r.referral_date) = vs.date
+    {$referralJoin}
     WHERE vs.vital_id IN (1,2,3,8,9,11,12,20,27,28,29,30) AND vs.rhie_status = 0 AND vs.date BETWEEN ? AND CURRENT_DATE()
     AND u.upid NOT LIKE 'UP%'
     ";
@@ -244,6 +240,9 @@ class EncounterController
       }
 
       foreach ($group as $vital_sign) {
+        if ($this->model->encounterPatientSourceExists($client_id, 'vital_sign', (int) $vital_sign['source_id'], $vital_sign['source_date'])) {
+          continue;
+        }
         $this->model->insertEncounter([
           $this->generateUuid(),
           'vital_sign',
@@ -256,7 +255,6 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markVitalSignAsUploaded($client_id, $date);
       }
 
       echo "✔️ Inserted encounter for Vital Sign ID {$vital_sign['source_id']},date: {$vital_sign['source_date']}" . PHP_EOL;
@@ -276,15 +274,15 @@ class EncounterController
       ROW_NUMBER() OVER (
           PARTITION BY dc.client_id 
           ORDER BY LENGTH(COALESCE(d.english, '')) DESC
-      ) AS rn, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral 
+      ) AS rn
     FROM diag_client dc 
     JOIN upid_patients u ON dc.client_id = u.patient_id 
     INNER JOIN diags d ON dc.diag_id = d.id 
-    LEFT JOIN referral r ON dc.client_id = r.client_id AND DATE(r.referral_date) = dc.date
+    " . RhieReferralScope::joinReferral('dc.client_id') . "
     WHERE dc.rhie_status = 0 AND reference_reason IS NULL AND dc.date BETWEEN ? AND CURRENT_DATE()
     AND u.upid NOT LIKE 'UP%'
     ) 
-    SELECT upid, client_id, source_id,source_date, diagnosis, referral
+    SELECT upid, client_id, source_id, source_date, diagnosis
     FROM ranked_diags 
     WHERE rn = 1;
     ";
@@ -319,6 +317,9 @@ class EncounterController
       }
 
       foreach ($group as $diag) {
+        if ($this->model->encounterPatientSourceExists($client_id, 'diagnostic', (int) $diag['source_id'], $diag['source_date'])) {
+          continue;
+        }
         $this->model->insertEncounter([
           $this->generateUuid(),
           'diagnostic',
@@ -331,7 +332,6 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markDiagAsUploaded($client_id, $date);
       }
 
       echo "✔️ Inserted encounter for Diagnostic ID {$diag['source_id']},date: {$diag['source_date']}" . PHP_EOL;
@@ -340,11 +340,12 @@ class EncounterController
 
   public function generateLabRequestEncounters($startDate)
   {
-    $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid, a.act, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
+    $referralJoin = RhieReferralScope::joinReferral('o.client_id');
+    $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid, a.act
             FROM orders o
             INNER JOIN acts a ON o.item = a.act_id
             JOIN upid_patients u ON o.client_id = u.patient_id
-            LEFT JOIN referral r ON o.client_id = r.client_id AND DATE(r.referral_date) = o.date
+            {$referralJoin}
             WHERE o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE() AND o.deleted = 0 AND o.type = 'laboratoire'
             AND u.upid NOT LIKE 'UP%'
             ORDER BY o.date, o.client_id, o.time";
@@ -366,6 +367,9 @@ class EncounterController
       $time = $first['time'];
 
       foreach ($group as $lab_request) {
+        if ($this->model->encounterPatientSourceExists($client_id, 'lab_request', (int) $lab_request['order_id'], $lab_request['date'])) {
+          continue;
+        }
         $this->model->insertEncounter([
           $this->generateUuid(),
           'lab_request',
@@ -378,7 +382,6 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markOrderAsUploaded($lab_request['order_id']);
       }
 
       echo "✔️ Inserted encounter for lab request ID {$lab_request['order_id']},date: {$lab_request['date']}" . PHP_EOL;
@@ -387,10 +390,11 @@ class EncounterController
 
   public function generateLabEncounters($startDate)
   {
-    $sql = "SELECT l.test_id, l.date, l.time, l.client_id, u.upid, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
+    $referralJoin = RhieReferralScope::joinReferral('l.client_id');
+    $sql = "SELECT l.test_id, l.date, l.time, l.client_id, u.upid
             FROM lab_results l
             JOIN upid_patients u ON l.client_id = u.patient_id
-            LEFT JOIN referral r ON l.client_id = r.client_id AND DATE(r.referral_date) = l.date
+            {$referralJoin}
             WHERE l.rhie_status = 0 AND l.date BETWEEN ? AND CURRENT_DATE()
             AND u.upid NOT LIKE 'UP%'
             ORDER BY l.date, l.client_id, l.time";
@@ -412,6 +416,9 @@ class EncounterController
       $time = $first['time'];
 
       foreach ($group as $lab) {
+        if ($this->model->encounterPatientSourceExists($client_id, 'lab', (int) $lab['test_id'], $lab['date'])) {
+          continue;
+        }
         $this->model->insertEncounter([
           $this->generateUuid(),
           'lab',
@@ -424,7 +431,6 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markLabAsUploaded($lab['test_id']);
       }
 
       echo "✔️ Inserted encounter for lab result ID {$lab['test_id']},date: {$lab['date']}" . PHP_EOL;
@@ -433,10 +439,11 @@ class EncounterController
 
   public function generateEncountersFromOrders($startDate, $type, $type_display)
   {
-    $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
+    $referralJoin = RhieReferralScope::joinReferral('o.client_id');
+    $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid
             FROM orders o
             JOIN upid_patients u ON o.client_id = u.client_id
-            LEFT JOIN referral r ON o.client_id = r.client_id AND DATE(r.referral_date) = o.date
+            {$referralJoin}
             WHERE o.type = ? AND o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE() AND o.deleted = 0
             AND u.upid NOT LIKE 'UP%'
             ORDER BY o.date, o.client_id, o.time";
@@ -458,6 +465,9 @@ class EncounterController
       $time = $first['time'];
 
       foreach ($group as $order) {
+        if ($this->model->encounterPatientSourceExists($client_id, $type_display, (int) $order['order_id'], $order['date'])) {
+          continue;
+        }
         $this->model->insertEncounter([
           $this->generateUuid(),
           $type_display,
@@ -470,7 +480,6 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markOrderAsUploaded($order['order_id']);
       }
     }
 
@@ -479,10 +488,11 @@ class EncounterController
 
   public function generateVitalNCDsEncounters($startDate)
   {
-    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
+    $referralJoin = RhieReferralScope::joinReferral('nc.client_id');
+    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date
     FROM ncds nc 
     JOIN upid_patients u ON nc.client_id = u.client_id 
-    LEFT JOIN referral r ON nc.client_id = r.client_id AND DATE(r.referral_date) = nc.date
+    {$referralJoin}
     WHERE nc.vitael_id IN (1,2,3,5,11,12,13,15,17,20,21) AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE()
     AND u.upid NOT LIKE 'UP%'
     ";
@@ -538,10 +548,11 @@ class EncounterController
 
   public function generatePlaintesNCDsEncounters($startDate)
   {
-    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
+    $referralJoin = RhieReferralScope::joinReferral('nc.client_id');
+    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date
     FROM ncds nc 
     JOIN upid_patients u ON nc.client_id = u.client_id 
-    LEFT JOIN referral r ON nc.client_id = r.client_id AND DATE(r.referral_date) = nc.date
+    {$referralJoin}
     WHERE nc.vitael_id =18 AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE()
     AND u.upid NOT LIKE 'UP%'
     ";
@@ -597,10 +608,11 @@ class EncounterController
 
   public function generateDiagnosticNCDsEncounters($startDate)
   {
-    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date, CASE WHEN r.id IS NOT NULL THEN TRUE ELSE FALSE END AS referral
+    $referralJoin = RhieReferralScope::joinReferral('nc.client_id');
+    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date
     FROM ncds nc 
     JOIN upid_patients u ON nc.client_id = u.client_id 
-    LEFT JOIN referral r ON nc.client_id = r.client_id AND DATE(r.referral_date) = nc.date
+    {$referralJoin}
     WHERE nc.vitael_id =19 AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE()
     AND u.upid NOT LIKE 'UP%'
     ";
@@ -656,6 +668,7 @@ class EncounterController
 
   public function generateReferralEncounters($startDate)
   {
+    $referralJoin = RhieReferralScope::joinReferral('dc.client_id');
     $sql = "SELECT 
       u.upid, 
       dc.client_id, 
@@ -663,44 +676,60 @@ class EncounterController
       dc.referral_date AS source_date 
     FROM referral dc 
     JOIN upid_patients u ON dc.client_id = u.patient_id
+    {$referralJoin}
     WHERE dc.rhie_status = 0 AND dc.referral_reason_id IS NOT NULL AND DATE(dc.referral_date) BETWEEN ? AND CURRENT_DATE() AND dc.deleted = 0
     AND u.upid NOT LIKE 'UP%'
-    ORDER BY dc.referral_date, dc.client_id, dc.referral_date";
+    ORDER BY dc.referral_date, dc.client_id, dc.id";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
     $referrals = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    $grouped = [];
+    $inserted = 0;
+    $skippedNoVisit = 0;
+
     foreach ($referrals as $referral) {
-      $key = $referral['client_id'] . '_' . $referral['source_date'];
-      $grouped[$key][] = $referral;
-    }
+      $client_id = (int) $referral['client_id'];
+      $sourceId = (int) $referral['source_id'];
+      $upid = rhieSanitizeUpid($referral['upid']);
 
-    foreach ($grouped as $group) {
-      $first = $group[0];
-      $client_id = $first['client_id'];
-      $upid = rhieSanitizeUpid($first['upid']);
-      $date = $first['source_date'];
-      $time = date('Y-m-d H:i:s');
-
-      foreach ($group as $referral) {
-        $this->model->insertEncounter([
-          $this->generateUuid(),
-          'referral',
-          $upid,
-          $client_id,
-          $referral['source_id'],
-          'diag_client',
-          $referral['source_date'],
-          date('Y-m-d H:i:s'),
-          2,
-          date('Y-m-d H:i:s')
-        ]);
-        // Mark referral as uploaded if needed
+      if ($this->model->encounterReferralSourceExists($sourceId)) {
+        continue;
       }
 
-      echo "✔️ Inserted encounter for Referral ID {$referral['source_id']},date: {$referral['source_date']}" . PHP_EOL;
+      $visit = RhieReferralVisitMatcher::resolveVisitForReferral(
+        $this->db,
+        $client_id,
+        $referral['source_date']
+      );
+
+      if (!$visit) {
+        $skippedNoVisit++;
+        echo "⏭️ Skipped referral {$sourceId} — no Visit Encounter within validity window "
+          . RhieReferralValidity::startDate($referral['source_date'])
+          . ' → ' . RhieReferralValidity::endDate($referral['source_date']) . PHP_EOL;
+        continue;
+      }
+
+      $linkedVisitDate = $visit['visit_date'];
+
+      $this->model->insertEncounter([
+        $this->generateUuid(),
+        'referral',
+        $upid,
+        $client_id,
+        $sourceId,
+        'referral',
+        $linkedVisitDate,
+        date('Y-m-d H:i:s'),
+        2,
+        date('Y-m-d H:i:s'),
+      ]);
+      $inserted++;
+
+      echo "✔️ Referral {$sourceId} (issued {$referral['source_date']}) → Visit {$linkedVisitDate}" . PHP_EOL;
     }
+
+    echo "✅ Referral staging: {$inserted} inserted, {$skippedNoVisit} deferred (awaiting visit in validity window)" . PHP_EOL;
   }
 
   public function ensureVisitEncounterForClient(int $clientId, string $date): array
@@ -709,10 +738,12 @@ class EncounterController
       ? ' AND c.deleted = 0'
       : '';
 
+    $referralJoin = RhieReferralScope::joinReferral('c.client_id');
     $sql = "SELECT c.date, c.time, c.client_id, u.upid
             FROM clientts c
             JOIN upid_patients u
               ON (c.client_id = u.patient_id OR c.client_id = u.client_id)
+            {$referralJoin}
             WHERE c.client_id = ?
               AND c.date = ?
               {$deletedFilter}
@@ -727,7 +758,7 @@ class EncounterController
       return [
         'ok' => false,
         'created' => false,
-        'reason' => "No visit record in clientts for client {$clientId} on {$date}.",
+        'reason' => "No referred visit record in clientts for client {$clientId} on {$date}.",
       ];
     }
 
@@ -813,21 +844,23 @@ class EncounterController
 
     $upid = rhieSanitizeUpid($referral['upid']);
     $sourceId = (int) $referral['source_id'];
-    $encounterDate = $date;
 
-    $check = $this->db->prepare(
-      "SELECT 1
-       FROM encounter_patients
-       WHERE client_id = ?
-         AND date = ?
-         AND type = 'referral'
-         AND source_id = ?
-       LIMIT 1"
-    );
-    $check->execute([$clientId, $encounterDate, $sourceId]);
-
-    if ($check->fetchColumn()) {
+    if ($this->model->encounterReferralSourceExists($sourceId)) {
       return ['ok' => true, 'created' => false, 'reason' => null];
+    }
+
+    $visit = RhieReferralVisitMatcher::resolveVisitForReferral(
+      $this->db,
+      $clientId,
+      $referral['referral_date']
+    );
+
+    if (!$visit) {
+      return [
+        'ok' => false,
+        'created' => false,
+        'reason' => 'No Visit Encounter within referral validity window yet. Referral saved; staging deferred.',
+      ];
     }
 
     $this->model->insertEncounter([
@@ -837,7 +870,7 @@ class EncounterController
       $clientId,
       $sourceId,
       'referral',
-      $encounterDate,
+      $visit['visit_date'],
       date('Y-m-d H:i:s'),
       2,
       date('Y-m-d H:i:s'),

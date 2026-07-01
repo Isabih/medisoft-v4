@@ -360,3 +360,24 @@ function rhieBatchResolveFacilityId(?string $dbName = null): ?int
 {
     return resolveFacilityIdFromDbName($dbName);
 }
+
+/**
+ * Child batches included by master_batch must not call exit() — return gracefully instead.
+ */
+function rhieBatchChildDone(string $message = '', int $processed = 0): void
+{
+    if ($message !== '') {
+        rhieBatchLog($message, 'master_batch');
+    }
+
+    if (defined('RHIE_BATCH_CHILD') && RHIE_BATCH_CHILD) {
+        rhieBatchRecordStageMetric(basename(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0]['file'] ?? 'child'), $processed, 0);
+        return;
+    }
+
+    if ($message !== '') {
+        echo $message . PHP_EOL;
+    }
+
+    exit(0);
+}

@@ -1,2 +1,11 @@
+# Runtime artifacts — do not commit
 logs/
+*.jsonl
+phase*_live_validation_*.json
+bulk_*.json
+bulk_rollout_state.json
+visit_bulk_rollout_state.json
+master_batch.log
+rhie_master_batch.log
+config/processing_start_date.local.php
 docs/

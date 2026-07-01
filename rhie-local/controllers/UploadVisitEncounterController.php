@@ -1,295 +1,284 @@
 <?php
-// rhie/controllers/UploadVisitEncounterController.php
 
-require_once __DIR__ . '/../config/upid_filter.php';
+require_once __DIR__ . '/../lib/RhieHieClient.php';
+require_once __DIR__ . '/../lib/RhieLogger.php';
+require_once __DIR__ . '/../lib/RhieStatus.php';
+require_once __DIR__ . '/../lib/RhieUploadFailureClassifier.php';
+require_once __DIR__ . '/../lib/RhieVisitEncounterPayloadBuilder.php';
+require_once __DIR__ . '/../lib/RhieVisitEncounterValidator.php';
+require_once __DIR__ . '/../models/GetVisitEncounterModel.php';
+require_once __DIR__ . '/../models/VisitEncounterUploadModel.php';
 
-class UploadVisitEncounterController
+/**
+ * Phase 3 Visit Encounter upload — Swagger-compliant.
+ *
+ * Flow: Database → Patient HIE check → Payload → Validate → HTTP → Status Update
+ */
+final class UploadVisitEncounterController
 {
-  private $model;
-  private $hie_url;
-  private $hie_username;
-  private $hie_password;
+    private GetVisitEncounterModel $readModel;
+    private VisitEncounterUploadModel $writeModel;
+    private RhieHieClient $hieClient;
+    private RhieLogger $logger;
+    private bool $dryRun;
 
-  public function __construct($model, $creds)
-  {
-    $this->model = $model;
-    $this->hie_url = rtrim($creds['url'], '/');
-    $this->hie_username = $creds['username'];
-    $this->hie_password = $creds['password'];
-  }
-
-  public function upload($clientId, $date, $type)
-  {
-    echo "▶ VISIT upload: client=$clientId date=$date --- $type\n";
-
-    if ($type === 'VISIT_ENCOUNTER') {
-      $visits = $this->model->getVisitEncounterData($clientId, $date);
-    } elseif ($type === 'E_TRANSFER') {
-      $visits = $this->model->getETransferEncounterData($clientId, $date);
-    } elseif ($type === 'CONSULTATION_ENCOUNTER') {
-      $visits = $this->model->getConsultationEncounterData($clientId, $date);
-    } else {
-      throw new Exception("Unsupported encounter type: " . $type);
+    public function __construct(
+        GetVisitEncounterModel $readModel,
+        VisitEncounterUploadModel $writeModel,
+        RhieHieClient $hieClient,
+        ?RhieLogger $logger = null,
+        bool $dryRun = false
+    ) {
+        $this->readModel  = $readModel;
+        $this->writeModel = $writeModel;
+        $this->hieClient  = $hieClient;
+        $this->logger     = $logger ?? new RhieLogger('visit_encounter');
+        $this->dryRun     = $dryRun;
     }
 
-    $results = [];
+    /**
+     * @return array<string, mixed>
+     */
+    public function processVisit(string $encountId): array
+    {
+        $started = microtime(true);
+        $statusBefore = $this->readModel->getRhieStatus($encountId);
 
+        $result = [
+            'encount_id'     => $encountId,
+            'success'        => false,
+            'stage'          => 'fetch',
+            'errors'         => [],
+            'payload'        => null,
+            'http_status'    => null,
+            'status_before'  => $statusBefore,
+            'status_after'   => $statusBefore,
+            'status_change'  => 'none',
+            'patient_upid'   => null,
+            'client_id'      => null,
+        ];
 
-    foreach ($visits as $visit) {
-      echo "Visits found: " . count($visits) . PHP_EOL;
+        $row = $this->readModel->getVisitByEncountId($encountId);
+        if ($row === null) {
+            $result['errors'] = ['Visit encounter not found or not eligible'];
+            $this->logInfo('visit_skipped', $result, $started);
 
-      echo "Processing encounter: " . $visit['resource_encount_id'] . PHP_EOL;
+            return $result;
+        }
 
-      $visit['upid'] = rhieSanitizeUpid($visit['upid'] ?? null);
+        $result['client_id'] = (int) $row['client_id'];
+        $result['patient_upid'] = $row['patient_upid'] ?? $row['upid'];
 
-      if (rhieUpidIsExcluded($visit['upid'])) {
-        continue;
-      }
-      if ($type === 'E_TRANSFER') {
-        $payload = $this->buildRefFHIRPayload($visit);
-        $results[] = $this->sendToHIE($payload, 'referral');
-        $this->model->markVisitUploaded($visit['resource_encount_id']);
-      } elseif ($type === 'TRANSFER_ENCOUNTER') {
-        $payload = $this->buildTransferFHIRPayload($visit);
-        $results[] = $this->sendTransferToHIE($payload);
-        $this->model->markTransferUploaded($visit['resource_encount_id']);
-      } else {
-        $payload = $this->buildFHIRPayload($visit);
-        $results[] = $this->sendToHIE($payload, 'visit');
-        $this->model->markVisitUploaded($visit['resource_encount_id']);
-      }
+        if ((int) ($row['upid_status'] ?? 0) !== RhieStatus::UPID_UPLOADED) {
+            $result['stage'] = 'patient_check';
+            $result['errors'] = ['Patient is not registered on HIE (upid_patients.status != 2)'];
+            $this->logInfo('visit_patient_not_registered', $result, $started);
 
-      if (!$visit['resource_encount_id']) {
-        continue;
-      }
+            return $result;
+        }
+
+        if (!$this->dryRun) {
+            $patientCheck = $this->hieClient->getPatientByIdentifier($result['patient_upid']);
+            if (!$this->patientExistsOnHie($patientCheck['response_json'])) {
+                $result['stage'] = 'patient_check';
+                $result['errors'] = ['Patient not found on HIE Client Registry'];
+                $result['patient_hie_status'] = $patientCheck['http_status'];
+                $this->logInfo('visit_patient_hie_missing', $result, $started);
+
+                return $result;
+            }
+        }
+
+        $built = RhieVisitEncounterPayloadBuilder::build($row);
+        if ($built['payload'] === null) {
+            $result['stage']  = 'build';
+            $result['errors'] = $built['errors'];
+            $this->logInfo('visit_build_failed', $result, $started);
+
+            return $result;
+        }
+
+        $payload = $built['payload'];
+        $result['payload'] = $payload;
+
+        $validation = RhieVisitEncounterValidator::validate($payload);
+        $result['validation'] = $validation;
+
+        if (!$validation['valid']) {
+            $result['stage']  = 'validate';
+            $result['errors'] = $validation['errors'];
+            $this->logInfo('visit_validation_failed', $result, $started);
+
+            return $result;
+        }
+
+        if ($this->dryRun) {
+            $result['success'] = true;
+            $result['stage']   = 'dry_run';
+            $result['status_change'] = 'none (dry run)';
+            $this->logInfo('visit_dry_run', $result, $started);
+
+            return $result;
+        }
+
+        $http = $this->hieClient->postVisitEncounter($payload);
+        $result['stage']       = 'upload';
+        $result['http_status'] = $http['http_status'];
+        $result['response']    = $http['response_json'];
+        $result['http']        = [
+            'endpoint'          => $http['endpoint'],
+            'method'            => $http['method'],
+            'response_headers'  => $http['response_headers'] ?? [],
+            'processing_ms'     => $http['processing_ms'],
+            'operation_outcome' => $http['operation_outcome'],
+            'curl_error'        => $http['curl_error'],
+        ];
+
+        if ($http['curl_error'] !== null) {
+            $result['errors'][] = 'Transport error: ' . $http['curl_error'];
+            $result['status_after'] = $this->readModel->getRhieStatus($encountId);
+            $this->logUpload($result, $http, $started);
+
+            return $result;
+        }
+
+        $status = (int) ($http['http_status'] ?? 0);
+        $result['success'] = RhieStatus::isUploadSuccess($status)
+            && (
+                $this->isValidEncounterResponse($http['response_json'], $encountId)
+                || $this->isEmptyCreateResponse($http)
+            );
+
+        if ($result['success'] && $this->isEmptyCreateResponse($http)) {
+            $verify = $this->hieClient->getEncounterById($encountId);
+            $result['hie_verification'] = [
+                'http_status'  => $verify['http_status'],
+                'found_on_hie' => $this->isValidEncounterResponse($verify['response_json'], $encountId),
+            ];
+            if (!$result['hie_verification']['found_on_hie']) {
+                $result['success'] = false;
+                $result['errors'][] = 'HTTP 201 received but encounter not found on HIE GET verification';
+            }
+        } elseif (!$result['success'] && $status === 409) {
+            $verify = $this->hieClient->getEncounterById($encountId);
+            if ($this->isValidEncounterResponse($verify['response_json'], $encountId)) {
+                $result['success'] = true;
+                $result['errors'] = [];
+                $result['outcome'] = 'already_exists';
+            }
+        }
+
+        if ($result['success']) {
+            $this->writeModel->markUploaded($encountId);
+            $result['status_change'] = 'encounter_main.rhie_status → ' . RhieStatus::UPLOADED;
+        } else {
+            $result['errors'][] = $this->formatHttpError($status, $http['operation_outcome'] ?? []);
+            $classified = RhieUploadFailureClassifier::classify([
+                'stage'        => 'upload',
+                'http_status'  => $status,
+                'errors'       => $result['errors'],
+                'http'         => ['curl_error' => $http['curl_error']],
+            ]);
+            $result['failure_category'] = $classified['category'];
+        }
+
+        $result['status_after'] = $this->readModel->getRhieStatus($encountId);
+        $this->logUpload($result, $http, $started);
+
+        return $result;
     }
 
-    return $results;
-  }
+    /**
+     * @return array<string, mixed>
+     */
+    public function verifyOnHie(string $encountId): array
+    {
+        $http = $this->hieClient->getEncounterById($encountId);
 
-  private function buildFHIRPayload($visit)
-  {
-    return [
-      "resourceType" => "Encounter",
-      "id" => $visit['resource_encount_id'],
-      "meta" => [
-        "tag" => [
-          [
-            "system" => "http://fhir.openmrs.org/ext/encounter-tag",
-            "code" => "encounter",
-            "display" => "Encounter"
-          ]
-        ]
-      ],
-      "status" => "finished",
-      "class" => [
-        "system" => "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-        "code" => "AMB",
-        "display" => "Ambulatory"
-      ],
-      "type" => [
-        [
-          "coding" => [
-            [
-              "display" => $visit['type_display']
-            ]
-          ]
-        ]
-      ],
-      "serviceType" => [
-        "coding" => [
-          [
-            "system" => "http://terminology.hl7.org/CodeSystem/service-type",
-            "display" => "Outpatients"
-          ]
-        ]
-      ],
-      "subject" => [
-        "reference" => "Patient/" . $visit['upid'],
-        "type" => "Patient",
-        "identifier" => [
-          "type" => [
-            "coding" => [
-              [
-                "code" => "UPID",
-                "display" => "UPID"
-              ]
-            ]
-          ],
-          "value" => $visit['upid']
-        ],
-        "display" => $visit['patient_name'] ?? ''
-      ],
-      "participant" => [
-        [
-          "individual" => [
-            "reference" => "Practitioner/" . $visit['practitioner_id'],
-            "type" => "Practitioner",
-            "identifier" => [
-              "value" => $visit['practitioner_id']
-            ],
-            "display" => $visit['practitioner_name'] ?? ''
-          ]
-        ]
-      ],
-      "period" => [
-        "start" => date('c', strtotime($visit['order_time']))
-      ],
-      "location" => [
-        [
-          "location" => [
-            "reference" => "Location/" . $visit['location_id'],
-            "type" => "Location",
-            "identifier" => [
-              "value" => $visit['facility_name']
-            ],
-            "display" => $visit['facility_name']. " HC"
-          ]
-        ]
-      ]
-    ];
-  }
-  private function buildRefFHIRPayload(array $visit): array
-  {
-    $start = date('c', strtotime($visit['order_time'] ?? $visit['referral_time'] ?? 'now'));
-
-    return [
-      "resourceType" => "Encounter",
-      "id" => $visit['resource_encount_id'],
-      "meta" => [
-        "tag" => [
-          [
-            "system" => "http://fhir.openmrs.org/ext/encounter-tag",
-            "code" => "encounter",
-            "display" => "Encounter"
-          ]
-        ]
-      ],
-      "status" => "planned",
-      "class" => [
-        "system" => "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-        "code" => "AMB",
-        "display" => "Ambulatory"
-      ],
-      "type" => [
-        [
-          "coding" => [
-            [
-              "display" => $visit['type_display'] ?? 'TRANSFER_ENCOUNTER'
-            ]
-          ]
-        ]
-      ],
-      "serviceType" => [
-        "coding" => [
-          [
-            "system" => "http://terminology.hl7.org/CodeSystem/service-type",
-            "display" => "Outpatients"
-          ]
-        ]
-      ],
-      "subject" => [
-        "reference" => "Patient/" . $visit['upid'],
-        "type" => "Patient",
-        "identifier" => [
-          "type" => [
-            "coding" => [
-              [
-                "code" => "UPID",
-                "display" => "UPID"
-              ]
-            ]
-          ],
-          "value" => $visit['upid']
-        ],
-        "display" => $visit['patient_name'] ?? ''
-      ],
-      "participant" => [
-        [
-          "individual" => [
-            "reference" => "Practitioner/" . ($visit['practitioner_id'] ?? 'MS-PRAC-0025-001'),
-            "type" => "Practitioner",
-            "identifier" => [
-              "value" => $visit['practitioner_id'] ?? 'MS-PRAC-0025-001'
-            ],
-            "display" => $visit['practitioner_name'] ?? 'System'
-          ]
-        ]
-      ],
-      "period" => [
-        "start" => $start,
-        "end" => date('c')
-      ],
-      "location" => [
-        [
-          "location" => [
-            "reference" => "Location/" . $visit['origin_location_id'],
-            "type" => "Location",
-            "identifier" => [
-              "value" => $visit['origin_facility_name']
-            ],
-            "display" => ($visit['origin_facility_name'] ?? '') . ' HC'
-          ]
-        ]
-      ],
-      "hospitalization" => [
-        "origin" => [
-          "reference" => "Location/" . $visit['origin_location_id'],
-          "type" => "Location",
-          "identifier" => [
-            "value" => $visit['origin_facility_name']
-          ],
-          "display" => ($visit['origin_facility_name'] ?? '') . ' HC'
-        ],
-        "destination" => [
-          "reference" => "Location/" . $visit['destination_location_id'],
-          "type" => "Location",
-          "identifier" => [
-            "value" => $visit['destination_facility_name']
-          ],
-          "display" => $visit['destination_facility_name']
-        ]
-      ],
-      "partOf" => [
-        "reference" => "Encounter/" . $visit['reference_encount_id']
-      ]
-    ];
-  }
-
-  private function sendToHIE($payload, string $kind)
-  {
-    if($kind ==='referral'){
-      echo ">>> Payload for type: ($kind):\n" . json_encode($payload, JSON_PRETTY_PRINT) . "\n";
-
-      $ch = curl_init($this->hie_url . "/shr/Encounter/transfer");
-    }else{
-      $ch = curl_init($this->hie_url . "/shr/Encounter");
+        return [
+            'encount_id'    => $encountId,
+            'found_on_hie'  => $this->isValidEncounterResponse($http['response_json'], $encountId),
+            'http_status'   => $http['http_status'],
+            'response_json' => $http['response_json'],
+        ];
     }
 
-    curl_setopt_array($ch, [
-      CURLOPT_RETURNTRANSFER => true,
-      CURLOPT_POST => true,
-      CURLOPT_HTTPHEADER => [
-        "Content-Type: application/fhir+json",
-        "Accept: application/fhir+json"
-      ],
-      CURLOPT_POSTFIELDS => json_encode($payload),
-      CURLOPT_USERPWD => $this->hie_username . ":" . $this->hie_password,
-      CURLOPT_SSL_VERIFYPEER => false,
-      CURLOPT_SSL_VERIFYHOST => false
-    ]);
+    private function patientExistsOnHie($response): bool
+    {
+        if (!is_array($response)) {
+            return false;
+        }
 
-    $response = curl_exec($ch);
-    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
+        if (($response['resourceType'] ?? '') === 'Bundle') {
+            foreach ($response['entry'] ?? [] as $entry) {
+                if (($entry['resource']['resourceType'] ?? '') === 'Patient') {
+                    return true;
+                }
+            }
 
-    return [
-      "endpoint" => "/shr/Encounter",
-      "kind" => $kind,
-      "encounter_id" => $payload['id'],
-      "upid" => $payload['subject']['identifier']['value'],
-      "http_code" => $httpCode,
-      "response" => json_decode($response, true)
-    ];
-  }
+            return false;
+        }
+
+        return ($response['resourceType'] ?? '') === 'Patient';
+    }
+
+    private function isValidEncounterResponse($response, string $expectedId): bool
+    {
+        if (!is_array($response)) {
+            return false;
+        }
+
+        if (($response['resourceType'] ?? '') === 'OperationOutcome') {
+            return false;
+        }
+
+        return ($response['resourceType'] ?? '') === 'Encounter'
+            && ($response['id'] ?? '') === $expectedId;
+    }
+
+    private function isEmptyCreateResponse(array $http): bool
+    {
+        if (!RhieStatus::isUploadSuccess((int) ($http['http_status'] ?? 0))) {
+            return false;
+        }
+
+        $body = $http['response_body'] ?? '';
+
+        return is_string($body) && trim($body) === '';
+    }
+
+    private function logUpload(array $result, array $http, float $started): void
+    {
+        $this->logger->upload([
+            'encounter_uuid'    => $result['encount_id'],
+            'patient_upid'      => $result['patient_upid'],
+            'client_id'         => $result['client_id'],
+            'endpoint'          => $http['endpoint'],
+            'method'            => $http['method'],
+            'request_json'      => json_decode($http['request_json'], true),
+            'response_json'     => $http['response_json'],
+            'http_status'       => $http['http_status'],
+            'processing_ms'     => $http['processing_ms'],
+            'total_ms'          => round((microtime(true) - $started) * 1000, 2),
+            'status_before'     => $result['status_before'],
+            'status_after'      => $result['status_after'],
+            'status_change'     => $result['status_change'],
+            'success'           => $result['success'],
+            'errors'            => $result['errors'],
+            'operation_outcome' => $http['operation_outcome'],
+        ]);
+    }
+
+    private function logInfo(string $event, array $result, float $started): void
+    {
+        $this->logger->info($event, array_merge($result, [
+            'total_ms' => round((microtime(true) - $started) * 1000, 2),
+        ]));
+    }
+
+    /** @param array{summary?: string} $outcome */
+    private function formatHttpError(int $status, array $outcome): string
+    {
+        return 'HTTP ' . $status . ': ' . ($outcome['summary'] ?? 'Unknown HIE error');
+    }
 }

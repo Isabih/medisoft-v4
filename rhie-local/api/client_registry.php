@@ -1,76 +1,47 @@
 <?php
-// rhie/api/client_registry.php
+/**
+ * @deprecated Use UploadPatientController + GetPatientModel (Phase 2 rebuild).
+ * Kept only as a backward-compatible entry point for legacy callers.
+ */
 header('Content-Type: application/json');
 
-// Debug (remove in production)
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
-
-// --------------------------------------------------
-// Includes
-// --------------------------------------------------
 require __DIR__ . '/../../link2.php';
-require __DIR__ . '/../../link_base_url.php';
-require __DIR__ . '/../models/ClientRegistryModel.php';
-require __DIR__ . '/../controllers/ClientRegistryController.php';
+require __DIR__ . '/../config/hie_client.php';
+require __DIR__ . '/../lib/RhieHieClient.php';
+require __DIR__ . '/../lib/RhieLogger.php';
+require __DIR__ . '/../controllers/UploadPatientController.php';
+require __DIR__ . '/../models/GetPatientModel.php';
+require __DIR__ . '/../models/PatientRegistryModel.php';
 
-// --------------------------------------------------
-// Validate request method
-// --------------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-  http_response_code(405);
-  echo json_encode([
-    'success' => false,
-    'message' => 'Only POST method is allowed'
-  ]);
-  exit;
+    http_response_code(405);
+    echo json_encode(['success' => false, 'message' => 'Only POST method is allowed']);
+    exit;
 }
 
-// --------------------------------------------------
-// Read JSON input
-// --------------------------------------------------
 $input = json_decode(file_get_contents('php://input'), true);
+$dryRun = !empty($input['dry_run']);
 
 if (!$input || empty($input['client_id'])) {
-  http_response_code(400);
-  echo json_encode([
-    'success' => false,
-    'message' => 'client_id is required'
-  ]);
-  exit;
+    http_response_code(400);
+    echo json_encode(['success' => false, 'message' => 'client_id is required']);
+    exit;
 }
 
-$clientID = (int) $input['client_id'];
-
-// --------------------------------------------------
-// Init DB + MVC
-// --------------------------------------------------
 try {
-  $database = new Database();
-  $db = $database->connect();
+    $db = (new Database())->connect();
+    $hieConfig = require __DIR__ . '/../config/hie_client.php';
 
-  $model = new ClientRegistryModel($db);
+    $controller = new UploadPatientController(
+        new GetPatientModel($db),
+        new PatientRegistryModel($db),
+        new RhieHieClient($hieConfig),
+        new RhieLogger('patient_registry'),
+        $dryRun
+    );
 
-  $config = [
-    'url' => 'http://197.243.24.138:5001',
-    'username' => 'medisoft',
-    'password' => 'medisoft@hie2024'
-  ];
-
-  $controller = new ClientRegistryController($model, $config);
-
-  // --------------------------------------------------
-  // Execute controller
-  // --------------------------------------------------
-  ob_start();
-  $controller->processClient($clientID);
-  $output = ob_get_clean();
-
-  echo $output;
+    echo json_encode($controller->processClient((int) $input['client_id']), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 } catch (Throwable $e) {
-  http_response_code(500);
-  echo json_encode([
-    'success' => false,
-    'message' => $e->getMessage()
-  ]);
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => $e->getMessage()]);
 }
