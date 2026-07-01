@@ -53,4 +53,18 @@ return [
         'accept'       => 'application/fhir+json',
         'auth'         => 'basicAuth',
     ],
+    'service_request_lab' => [
+        'endpoint' => '/shr/ServiceRequest/lab',
+        'method'   => 'POST',
+        'content_type' => 'application/fhir+json',
+        'accept'       => 'application/fhir+json',
+        'auth'         => 'basicAuth',
+    ],
+    'observation_lab_results' => [
+        'endpoint' => '/shr/Observation/lab-results',
+        'method'   => 'POST',
+        'content_type' => 'application/fhir+json',
+        'accept'       => 'application/fhir+json',
+        'auth'         => 'basicAuth',
+    ],
 ];

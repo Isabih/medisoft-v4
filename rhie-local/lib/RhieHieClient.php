@@ -106,6 +106,36 @@ final class RhieHieClient
     }
 
     /**
+     * POST Laboratory ServiceRequest to SHR.
+     *
+     * @return array<string, mixed>
+     */
+    public function postLabServiceRequest(array $payload): array
+    {
+        return $this->request('POST', '/shr/ServiceRequest/lab', $payload);
+    }
+
+    /**
+     * POST Laboratory Result Observation to SHR.
+     *
+     * @return array<string, mixed>
+     */
+    public function postLabResultObservation(array $payload): array
+    {
+        return $this->request('POST', '/shr/Observation/lab-results', $payload);
+    }
+
+    /**
+     * GET ServiceRequest by UUID.
+     *
+     * @return array<string, mixed>
+     */
+    public function getServiceRequestById(string $serviceRequestId): array
+    {
+        return $this->request('GET', '/shr/ServiceRequest/' . rawurlencode($serviceRequestId));
+    }
+
+    /**
      * GET encounter by UUID.
      *
      * @return array<string, mixed>

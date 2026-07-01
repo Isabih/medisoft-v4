@@ -38,6 +38,12 @@ final class DashboardLogReader
             'diagnosis_condition',
             'diagnosis_condition_bulk',
             'diagnosis_condition_live',
+            'lab_service_request',
+            'lab_service_request_bulk',
+            'lab_service_request_live',
+            'lab_result_observation',
+            'lab_result_observation_bulk',
+            'lab_result_observation_live',
         ];
 
         $entries = [];

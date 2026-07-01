@@ -51,8 +51,14 @@ final class DashboardMetricsModel
             'type'  => 'diagnostic',
         ],
         [
+            'key'   => 'lab_request',
+            'label' => 'Lab Request',
+            'table' => 'encounter_patients',
+            'type'  => 'lab_request',
+        ],
+        [
             'key'   => 'laboratory',
-            'label' => 'Laboratory',
+            'label' => 'Lab Result',
             'table' => 'encounter_patients',
             'type'  => 'lab',
         ],
@@ -118,7 +124,8 @@ final class DashboardMetricsModel
                 'complaint'  => $this->encounterPatientsSummary('complaint'),
                 'vital'      => $this->encounterPatientsSummary('vital_sign'),
                 'diagnosis'  => $this->encounterPatientsSummary('diagnostic'),
-                'lab'        => $this->encounterPatientsSummary('lab') + ['lab_request' => $this->countEncounterPatients('lab_request', RhieStatus::PENDING)],
+                'lab_request' => $this->encounterPatientsSummary('lab_request'),
+                'lab'         => $this->encounterPatientsSummary('lab'),
                 'medication' => $this->encounterPatientsSummary('MEDICINE_ENCOUNTER'),
             ],
         ];
@@ -136,7 +143,8 @@ final class DashboardMetricsModel
             ['key' => 'complaint', 'label' => 'Complaint', 'icon' => '📝'],
             ['key' => 'vitals', 'label' => 'Vital Signs', 'icon' => '💓'],
             ['key' => 'diagnosis', 'label' => 'Diagnosis', 'icon' => '🩺'],
-            ['key' => 'laboratory', 'label' => 'Laboratory', 'icon' => '🧪'],
+            ['key' => 'lab_request', 'label' => 'Lab Request', 'icon' => '📋'],
+            ['key' => 'laboratory', 'label' => 'Lab Result', 'icon' => '🧪'],
             ['key' => 'medication', 'label' => 'Medication', 'icon' => '💊'],
         ];
 
@@ -151,7 +159,8 @@ final class DashboardMetricsModel
             'complaint' => $this->pipelineFromPatients('complaint'),
             'vitals'    => $this->pipelineFromPatients('vital_sign'),
             'diagnosis' => $this->pipelineFromPatients('diagnostic'),
-            'laboratory' => $this->pipelineFromPatients('lab'),
+            'lab_request' => $this->pipelineFromPatients('lab_request'),
+            'laboratory'  => $this->pipelineFromPatients('lab'),
             'medication' => $this->pipelineFromPatients('MEDICINE_ENCOUNTER'),
         ];
 
