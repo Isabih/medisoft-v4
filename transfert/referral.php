@@ -2,7 +2,7 @@
 
 <!-- Referral Modal -->
 
-<div class="modal fade rounded" id="referralModal" tabindex="-1">
+<div class="modal fade rounded" id="referralModal" tabindex="-1" data-bs-focus="false">
 
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
 
@@ -301,9 +301,9 @@
 
 </div>
 
-<!-- Caregiver phone update modal -->
+<!-- Caregiver phone update modal (moved to document.body via JS for proper stacking) -->
 <div class="modal fade" id="caregiverPhoneModal" tabindex="-1" aria-labelledby="caregiverPhoneModalLabel"
-    aria-hidden="true" data-bs-backdrop="static">
+    aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-sm">
         <div class="modal-content">
             <div class="modal-header">
@@ -316,9 +316,9 @@
                 <label class="form-label" for="caregiverPhoneInput">
                     Phone Number<span class="referral-required" aria-hidden="true">*</span>
                 </label>
-                <input type="text" id="caregiverPhoneInput" class="form-control" maxlength="10"
-                    inputmode="numeric" placeholder="10-digit phone number" autocomplete="off">
-                <div class="form-text">Exactly 10 digits, numbers only.</div>
+                <input type="text" id="caregiverPhoneInput" class="form-control referral-phone-input" maxlength="10"
+                    inputmode="numeric" placeholder="0781234567" autocomplete="off">
+                <div class="form-text">Enter 10 digits starting with 07 (e.g. 0781234567).</div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>

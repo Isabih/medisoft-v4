@@ -207,10 +207,10 @@ class ReferralController
       exit;
     }
 
-    if (!preg_match('/^\d{10}$/', $contact)) {
+    if (!preg_match('/^07\d{8}$/', $contact)) {
       echo json_encode([
         'status' => 'error',
-        'message' => 'Phone number must be exactly 10 digits (numbers only)',
+        'message' => 'Phone number must be 10 digits and start with 07 (e.g. 0781234567)',
       ]);
       exit;
     }

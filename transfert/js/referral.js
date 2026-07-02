@@ -1,5 +1,8 @@
 const CAREGIVER_NO_PHONE_MESSAGE =
   "This health care provider does not have a registered phone number. Please update the contact information before creating a referral.";
+const CAREGIVER_PHONE_INVALID_MESSAGE =
+  "Phone number must be 10 digits and start with 07 (e.g. 0781234567).";
+const CAREGIVER_PHONE_PATTERN = /^07\d{8}$/;
 
 document.addEventListener("DOMContentLoaded", function () {
   const BASE_URL = base_url;
@@ -20,7 +23,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
   let caregiverPhoneModal = null;
   if (caregiverPhoneModalEl && typeof bootstrap !== "undefined") {
+    ensurePhoneModalInBody();
     caregiverPhoneModal = bootstrap.Modal.getOrCreateInstance(caregiverPhoneModalEl);
+    caregiverPhoneModalEl.addEventListener("show.bs.modal", stackCaregiverPhoneModal);
+    caregiverPhoneModalEl.addEventListener("shown.bs.modal", focusCaregiverPhoneInput);
   }
 
   fetch(BASE_URL + "../transfert/api/get_reference_reason.php")
@@ -164,9 +170,53 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 
+function ensurePhoneModalInBody() {
+  const modal = document.getElementById("caregiverPhoneModal");
+  if (modal && modal.parentElement !== document.body) {
+    document.body.appendChild(modal);
+  }
+}
+
+function stackCaregiverPhoneModal() {
+  const modal = document.getElementById("caregiverPhoneModal");
+  if (!modal) {
+    return;
+  }
+
+  modal.style.zIndex = "1065";
+}
+
+function focusCaregiverPhoneInput() {
+  stackCaregiverPhoneModal();
+
+  window.setTimeout(() => {
+    const backdrops = document.querySelectorAll(".modal-backdrop");
+    const topBackdrop = backdrops[backdrops.length - 1];
+    if (topBackdrop) {
+      topBackdrop.style.zIndex = "1060";
+    }
+  }, 0);
+
+  const input = document.getElementById("caregiverPhoneInput");
+  if (!input) {
+    return;
+  }
+
+  input.readOnly = false;
+  input.disabled = false;
+  input.removeAttribute("readonly");
+  input.removeAttribute("disabled");
+  input.focus();
+  input.select();
+}
+
 function normalizeContactValue(contact) {
   const value = String(contact ?? "").trim();
-  return /^\d{10}$/.test(value) ? value : "";
+  return CAREGIVER_PHONE_PATTERN.test(value) ? value : "";
+}
+
+function isValidCaregiverPhone(contact) {
+  return CAREGIVER_PHONE_PATTERN.test(String(contact ?? "").trim());
 }
 
 function getSelectedCaregiverOption() {
@@ -231,6 +281,8 @@ function openCaregiverPhoneModal() {
     return;
   }
 
+  ensurePhoneModalInBody();
+
   const selectedOption = getSelectedCaregiverOption();
   const currentContact = normalizeContactValue(selectedOption?.dataset.contact ?? "");
 
@@ -242,6 +294,9 @@ function openCaregiverPhoneModal() {
 
   if (caregiverPhoneInput) {
     caregiverPhoneInput.value = currentContact;
+    caregiverPhoneInput.readOnly = false;
+    caregiverPhoneInput.disabled = false;
+    caregiverPhoneInput.classList.remove("is-invalid");
   }
 
   if (caregiverPhoneAlert) {
@@ -251,7 +306,6 @@ function openCaregiverPhoneModal() {
 
   if (typeof bootstrap !== "undefined") {
     bootstrap.Modal.getOrCreateInstance(caregiverPhoneModalEl).show();
-    caregiverPhoneInput?.focus();
   }
 }
 
@@ -271,10 +325,9 @@ function saveCaregiverPhone() {
     caregiverPhoneAlert.textContent = "";
   }
 
-  if (!/^\d{10}$/.test(contact)) {
+  if (!isValidCaregiverPhone(contact)) {
     if (caregiverPhoneAlert) {
-      caregiverPhoneAlert.textContent =
-        "Phone number must be exactly 10 digits (numbers only).";
+      caregiverPhoneAlert.textContent = CAREGIVER_PHONE_INVALID_MESSAGE;
       caregiverPhoneAlert.classList.remove("d-none");
     }
     caregiverPhoneInput?.classList.add("is-invalid");

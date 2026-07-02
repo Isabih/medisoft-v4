@@ -43,3 +43,16 @@
 .referral-readonly-input.is-invalid {
   background-color: #f8d7da;
 }
+
+.referral-phone-input {
+  background-color: #fff;
+  cursor: text;
+}
+
+#caregiverPhoneModal.modal.show {
+  z-index: 1065 !important;
+}
+
+#caregiverPhoneModal .modal-content {
+  pointer-events: auto;
+}

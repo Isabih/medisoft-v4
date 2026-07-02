@@ -250,7 +250,7 @@ class ReferralModel
       return null;
     }
 
-    if (!preg_match('/^\d{10}$/', $value)) {
+    if (!preg_match('/^07\d{8}$/', $value)) {
       return null;
     }
 
