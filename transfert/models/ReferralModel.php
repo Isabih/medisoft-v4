@@ -206,4 +206,54 @@ class ReferralModel
 
     return (int) $stmt->fetchColumn() > 0;
   }
+
+  public function getUserContact(int $userId): ?string
+  {
+    $stmt = $this->conn->prepare(
+      'SELECT contact FROM users WHERE id = :id LIMIT 1'
+    );
+    $stmt->execute([':id' => $userId]);
+    $contact = $stmt->fetchColumn();
+
+    if ($contact === false) {
+      return null;
+    }
+
+    return self::normalizeContact((string) $contact);
+  }
+
+  public function updateUserContact(int $userId, string $contact): bool
+  {
+    $normalized = self::normalizeContact($contact);
+    if ($normalized === null) {
+      return false;
+    }
+
+    $stmt = $this->conn->prepare(
+      'UPDATE users SET contact = :contact WHERE id = :id'
+    );
+
+    return $stmt->execute([
+      ':contact' => $normalized,
+      ':id' => $userId,
+    ]);
+  }
+
+  public static function normalizeContact(?string $contact): ?string
+  {
+    if ($contact === null) {
+      return null;
+    }
+
+    $value = trim($contact);
+    if ($value === '') {
+      return null;
+    }
+
+    if (!preg_match('/^\d{10}$/', $value)) {
+      return null;
+    }
+
+    return $value;
+  }
 }

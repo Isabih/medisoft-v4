@@ -75,17 +75,7 @@ class ReferralController
       exit;
     }
 
-    if ($data['referral_status'] === '') {
-      $data['referral_status'] = '1';
-    }
-
-    if ($data['insurance_type'] === '') {
-      $data['insurance_type'] = '1';
-    }
-
-    if ($data['service_type'] === '') {
-      $data['service_type'] = '2';
-    }
+    $data['caregiver_contact'] = $this->model->getUserContact((int) $data['caregiver_id']);
 
     /*
         |--------------------------------------------------------------------------
@@ -204,6 +194,61 @@ class ReferralController
     echo json_encode($result);
   }
 
+  public function updateCaregiverContact()
+  {
+    $userId = trim($_POST['user_id'] ?? '');
+    $contact = trim($_POST['contact'] ?? '');
+
+    if ($userId === '') {
+      echo json_encode([
+        'status' => 'error',
+        'message' => 'Health care provider is required',
+      ]);
+      exit;
+    }
+
+    if (!preg_match('/^\d{10}$/', $contact)) {
+      echo json_encode([
+        'status' => 'error',
+        'message' => 'Phone number must be exactly 10 digits (numbers only)',
+      ]);
+      exit;
+    }
+
+    if (!$this->userExists((int) $userId)) {
+      echo json_encode([
+        'status' => 'error',
+        'message' => 'Health care provider not found',
+      ]);
+      exit;
+    }
+
+    if (!$this->model->updateUserContact((int) $userId, $contact)) {
+      echo json_encode([
+        'status' => 'error',
+        'message' => 'Failed to update phone number',
+      ]);
+      exit;
+    }
+
+    echo json_encode([
+      'status' => 'success',
+      'message' => 'Phone number updated successfully',
+      'contact' => ReferralModel::normalizeContact($contact),
+    ]);
+    exit;
+  }
+
+  private function userExists(int $userId): bool
+  {
+    $stmt = $this->model->getConnection()->prepare(
+      'SELECT COUNT(*) FROM users WHERE id = :id'
+    );
+    $stmt->execute([':id' => $userId]);
+
+    return (int) $stmt->fetchColumn() > 0;
+  }
+
   /**
    * @param array<string, mixed> $data
    * @return list<string>
@@ -232,10 +277,22 @@ class ReferralController
       $errors[] = 'Receiving facility is required';
     }
 
-    if ($data['caregiver_contact'] !== '') {
-      if (!preg_match('/^\d{10}$/', $data['caregiver_contact'])) {
-        $errors[] = 'Caregiver contact must be exactly 10 digits (numbers only, no spaces or special characters)';
-      }
+    if ($data['referral_status'] === '') {
+      $errors[] = 'Referral status is required';
+    }
+
+    if ($data['insurance_type'] === '') {
+      $errors[] = 'Insurance type is required';
+    }
+
+    if ($data['service_type'] === '') {
+      $errors[] = 'Service type is required';
+    }
+
+    if ($data['caregiver_id'] === null || $data['caregiver_id'] === '') {
+      $errors[] = 'Referring health care provider is required';
+    } elseif ($this->model->getUserContact((int) $data['caregiver_id']) === null) {
+      $errors[] = 'This health care provider does not have a registered phone number. Please update the contact information before creating a referral.';
     }
 
     if ($data['referral_type'] === '1') {

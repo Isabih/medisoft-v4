@@ -1,3 +1,6 @@
+const CAREGIVER_NO_PHONE_MESSAGE =
+  "This health care provider does not have a registered phone number. Please update the contact information before creating a referral.";
+
 document.addEventListener("DOMContentLoaded", function () {
   const BASE_URL = base_url;
 
@@ -7,9 +10,18 @@ document.addEventListener("DOMContentLoaded", function () {
   const receivingFacilitySelect = document.getElementById("receiving_facility_id");
   const caregiverSelect = document.getElementById("caregiver_id");
   const caregiverContact = document.getElementById("caregiver_contact");
+  const caregiverPhoneBtn = document.getElementById("caregiverPhoneBtn");
+  const caregiverPhoneModalEl = document.getElementById("caregiverPhoneModal");
+  const caregiverPhoneInput = document.getElementById("caregiverPhoneInput");
+  const caregiverPhoneProviderName = document.getElementById("caregiverPhoneProviderName");
+  const caregiverPhoneAlert = document.getElementById("caregiverPhoneAlert");
+  const saveCaregiverPhoneBtn = document.getElementById("saveCaregiverPhoneBtn");
   const referralTypeSelect = document.getElementById("referral_type");
-  const ambulanceCallTime = document.getElementById("ambulance_call_time");
-  const departureTime = document.getElementById("departure_time");
+
+  let caregiverPhoneModal = null;
+  if (caregiverPhoneModalEl && typeof bootstrap !== "undefined") {
+    caregiverPhoneModal = bootstrap.Modal.getOrCreateInstance(caregiverPhoneModalEl);
+  }
 
   fetch(BASE_URL + "../transfert/api/get_reference_reason.php")
     .then((response) => response.json())
@@ -48,13 +60,15 @@ document.addEventListener("DOMContentLoaded", function () {
   fetch(BASE_URL + "../transfert/api/get_clinitian_post.php")
     .then((response) => response.json())
     .then((data) => {
-      caregiverSelect.innerHTML = '<option value="">Select caregiver</option>';
+      caregiverSelect.innerHTML =
+        '<option value="">Select referring health care provider</option>';
 
       data.forEach((caregiver) => {
         const option = document.createElement("option");
         option.value = caregiver.id;
         option.textContent = caregiver.fullname;
-        option.dataset.contact = caregiver.contact ?? "";
+        option.dataset.contact = normalizeContactValue(caregiver.contact ?? "");
+        option.dataset.fullname = caregiver.fullname ?? "";
         caregiverSelect.appendChild(option);
       });
     })
@@ -62,19 +76,29 @@ document.addEventListener("DOMContentLoaded", function () {
       console.error("Failed to load caregivers:", error);
     });
 
-  caregiverSelect.addEventListener("change", function () {
-    const selectedOption =
-      caregiverSelect.options[caregiverSelect.selectedIndex];
-
-    caregiverContact.value = selectedOption.dataset.contact || "";
-  });
+  caregiverSelect.addEventListener("change", syncCaregiverContactUI);
 
   if (referralTypeSelect) {
     referralTypeSelect.addEventListener("change", updateEmergencyFieldRequirements);
     updateEmergencyFieldRequirements();
   }
 
+  if (caregiverPhoneBtn) {
+    caregiverPhoneBtn.addEventListener("click", openCaregiverPhoneModal);
+  }
+
+  if (saveCaregiverPhoneBtn) {
+    saveCaregiverPhoneBtn.addEventListener("click", saveCaregiverPhone);
+  }
+
+  if (caregiverPhoneInput) {
+    caregiverPhoneInput.addEventListener("input", function () {
+      caregiverPhoneInput.value = caregiverPhoneInput.value.replace(/\D/g, "").slice(0, 10);
+    });
+  }
+
   saveBtn.addEventListener("click", function () {
+    syncCaregiverContactUI();
     clearReferralFormErrors();
 
     const validationErrors = validateReferralForm(referralForm);
@@ -115,6 +139,7 @@ document.addEventListener("DOMContentLoaded", function () {
           alertBox.innerHTML = msg;
 
           referralForm.reset();
+          syncCaregiverContactUI();
           updateEmergencyFieldRequirements();
         } else {
           alertBox.className = "alert alert-danger";
@@ -138,6 +163,169 @@ document.addEventListener("DOMContentLoaded", function () {
       });
   });
 });
+
+function normalizeContactValue(contact) {
+  const value = String(contact ?? "").trim();
+  return /^\d{10}$/.test(value) ? value : "";
+}
+
+function getSelectedCaregiverOption() {
+  const caregiverSelect = document.getElementById("caregiver_id");
+  if (!caregiverSelect || caregiverSelect.selectedIndex < 0) {
+    return null;
+  }
+
+  return caregiverSelect.options[caregiverSelect.selectedIndex];
+}
+
+function syncCaregiverContactUI() {
+  const caregiverSelect = document.getElementById("caregiver_id");
+  const caregiverContact = document.getElementById("caregiver_contact");
+  const caregiverPhoneBtn = document.getElementById("caregiverPhoneBtn");
+  const contactHint = document.getElementById("caregiverContactHint");
+  const contactWarning = document.getElementById("caregiverContactWarning");
+
+  if (!caregiverSelect || !caregiverContact || !caregiverPhoneBtn) {
+    return;
+  }
+
+  const selectedOption = getSelectedCaregiverOption();
+  const caregiverId = caregiverSelect.value;
+
+  caregiverContact.classList.remove("is-invalid");
+  contactHint?.classList.add("d-none");
+  contactWarning?.classList.add("d-none");
+
+  if (!caregiverId) {
+    caregiverContact.value = "";
+    caregiverContact.placeholder = "Select a health care provider";
+    caregiverPhoneBtn.classList.add("d-none");
+    return;
+  }
+
+  const contact = normalizeContactValue(selectedOption?.dataset.contact ?? "");
+  caregiverContact.value = contact;
+
+  if (contact) {
+    caregiverContact.placeholder = "";
+    contactHint?.classList.remove("d-none");
+    caregiverPhoneBtn.textContent = "Edit Phone Number";
+    caregiverPhoneBtn.classList.remove("d-none");
+    return;
+  }
+
+  caregiverContact.placeholder = "No registered phone number";
+  contactWarning?.classList.remove("d-none");
+  caregiverPhoneBtn.textContent = "Update Phone Number";
+  caregiverPhoneBtn.classList.remove("d-none");
+}
+
+function openCaregiverPhoneModal() {
+  const caregiverSelect = document.getElementById("caregiver_id");
+  const caregiverPhoneInput = document.getElementById("caregiverPhoneInput");
+  const caregiverPhoneProviderName = document.getElementById("caregiverPhoneProviderName");
+  const caregiverPhoneAlert = document.getElementById("caregiverPhoneAlert");
+  const caregiverPhoneModalEl = document.getElementById("caregiverPhoneModal");
+
+  if (!caregiverSelect?.value || !caregiverPhoneModalEl) {
+    return;
+  }
+
+  const selectedOption = getSelectedCaregiverOption();
+  const currentContact = normalizeContactValue(selectedOption?.dataset.contact ?? "");
+
+  if (caregiverPhoneProviderName) {
+    caregiverPhoneProviderName.textContent = selectedOption?.dataset.fullname
+      ? "Provider: " + selectedOption.dataset.fullname
+      : "";
+  }
+
+  if (caregiverPhoneInput) {
+    caregiverPhoneInput.value = currentContact;
+  }
+
+  if (caregiverPhoneAlert) {
+    caregiverPhoneAlert.classList.add("d-none");
+    caregiverPhoneAlert.textContent = "";
+  }
+
+  if (typeof bootstrap !== "undefined") {
+    bootstrap.Modal.getOrCreateInstance(caregiverPhoneModalEl).show();
+    caregiverPhoneInput?.focus();
+  }
+}
+
+function saveCaregiverPhone() {
+  const BASE_URL = base_url;
+  const caregiverSelect = document.getElementById("caregiver_id");
+  const caregiverPhoneInput = document.getElementById("caregiverPhoneInput");
+  const caregiverPhoneAlert = document.getElementById("caregiverPhoneAlert");
+  const caregiverPhoneModalEl = document.getElementById("caregiverPhoneModal");
+  const saveCaregiverPhoneBtn = document.getElementById("saveCaregiverPhoneBtn");
+
+  const userId = caregiverSelect?.value ?? "";
+  const contact = caregiverPhoneInput?.value.trim() ?? "";
+
+  if (caregiverPhoneAlert) {
+    caregiverPhoneAlert.classList.add("d-none");
+    caregiverPhoneAlert.textContent = "";
+  }
+
+  if (!/^\d{10}$/.test(contact)) {
+    if (caregiverPhoneAlert) {
+      caregiverPhoneAlert.textContent =
+        "Phone number must be exactly 10 digits (numbers only).";
+      caregiverPhoneAlert.classList.remove("d-none");
+    }
+    caregiverPhoneInput?.classList.add("is-invalid");
+    return;
+  }
+
+  caregiverPhoneInput?.classList.remove("is-invalid");
+  if (saveCaregiverPhoneBtn) {
+    saveCaregiverPhoneBtn.disabled = true;
+  }
+
+  const formData = new FormData();
+  formData.append("user_id", userId);
+  formData.append("contact", contact);
+
+  fetch(BASE_URL + "../transfert/api/update_caregiver_contact.php", {
+    method: "POST",
+    body: formData,
+  })
+    .then(async (response) => {
+      const rawText = await response.text();
+      return JSON.parse(rawText);
+    })
+    .then((data) => {
+      if (data.status !== "success") {
+        throw new Error(data.message || "Failed to update phone number");
+      }
+
+      const selectedOption = getSelectedCaregiverOption();
+      if (selectedOption) {
+        selectedOption.dataset.contact = normalizeContactValue(data.contact ?? contact);
+      }
+
+      syncCaregiverContactUI();
+
+      if (caregiverPhoneModalEl && typeof bootstrap !== "undefined") {
+        bootstrap.Modal.getOrCreateInstance(caregiverPhoneModalEl).hide();
+      }
+    })
+    .catch((error) => {
+      if (caregiverPhoneAlert) {
+        caregiverPhoneAlert.textContent = error.message;
+        caregiverPhoneAlert.classList.remove("d-none");
+      }
+    })
+    .finally(() => {
+      if (saveCaregiverPhoneBtn) {
+        saveCaregiverPhoneBtn.disabled = false;
+      }
+    });
+}
 
 function updateEmergencyFieldRequirements() {
   const referralTypeSelect = document.getElementById("referral_type");
@@ -163,12 +351,13 @@ function toggleEmergencyRequiredMarker(field, isRequired) {
     return;
   }
 
-  label.querySelector(".emergency-required-mark")?.remove();
+  label.querySelector(".referral-required-emergency")?.remove();
 
   if (isRequired) {
     const mark = document.createElement("span");
-    mark.className = "text-danger emergency-required-mark";
-    mark.textContent = " *";
+    mark.className = "referral-required referral-required-emergency";
+    mark.setAttribute("aria-hidden", "true");
+    mark.textContent = "*";
     label.appendChild(mark);
   }
 }
@@ -179,7 +368,6 @@ function validateReferralForm(form) {
   const referralDate = form.referral_date?.value?.trim() ?? "";
   const receivingFacility = form.receiving_facility_id?.value?.trim() ?? "";
   const referralReason = form.referral_reason_id?.value?.trim() ?? "";
-  const caregiverContact = form.caregiver_contact?.value?.trim() ?? "";
   const ambulanceCallTime = form.ambulance_call_time?.value?.trim() ?? "";
   const departureTime = form.departure_time?.value?.trim() ?? "";
 
@@ -199,10 +387,31 @@ function validateReferralForm(form) {
     errors.push("Referral reason is required");
   }
 
-  if (caregiverContact !== "" && !/^\d{10}$/.test(caregiverContact)) {
-    errors.push(
-      "Caregiver contact must be exactly 10 digits (numbers only, no spaces or special characters)",
-    );
+  const referralStatus = form.referral_status?.value?.trim() ?? "";
+  const insuranceType = form.insurance_type?.value?.trim() ?? "";
+  const serviceType = form.service_type?.value?.trim() ?? "";
+  const caregiverId = form.caregiver_id?.value?.trim() ?? "";
+
+  if (referralStatus === "") {
+    errors.push("Referral status is required");
+  }
+
+  if (insuranceType === "") {
+    errors.push("Insurance type is required");
+  }
+
+  if (serviceType === "") {
+    errors.push("Service type is required");
+  }
+
+  if (caregiverId === "") {
+    errors.push("Referring health care provider is required");
+  } else {
+    const selectedOption = getSelectedCaregiverOption();
+    const contact = normalizeContactValue(selectedOption?.dataset.contact ?? "");
+    if (!contact) {
+      errors.push(CAREGIVER_NO_PHONE_MESSAGE);
+    }
   }
 
   if (referralType === "1") {
@@ -266,8 +475,26 @@ function showReferralValidationErrors(errors) {
       );
     }
 
-    if (error.includes("Caregiver contact")) {
+    if (error.includes("Referral status")) {
+      showFieldError(document.querySelector('[name="referral_status"]'), error);
+    }
+
+    if (error.includes("Insurance type")) {
+      showFieldError(document.querySelector('[name="insurance_type"]'), error);
+    }
+
+    if (error.includes("Service type")) {
+      showFieldError(document.querySelector('[name="service_type"]'), error);
+    }
+
+    if (error.includes("Referring health care provider")) {
+      showFieldError(document.querySelector('[name="caregiver_id"]'), error);
+    }
+
+    if (error.includes("registered phone number")) {
+      showFieldError(document.querySelector('[name="caregiver_id"]'), error);
       showFieldError(document.querySelector('[name="caregiver_contact"]'), error);
+      alertBox.innerHTML = error;
     }
 
     if (error.includes("Ambulance call time")) {

@@ -1,0 +1,45 @@
+.referral-form-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 1rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: #495057;
+  background-color: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 0.25rem;
+}
+
+.referral-form-legend .referral-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.referral-field-label {
+  margin-bottom: 0.35rem;
+}
+
+.referral-required {
+  color: #dc3545;
+  margin-left: 0.15rem;
+  font-weight: 600;
+}
+
+.referral-optional {
+  color: #6c757d;
+  font-size: 0.875em;
+  font-weight: 400;
+  margin-left: 0.25rem;
+}
+
+.referral-readonly-input {
+  background-color: #e9ecef;
+  cursor: not-allowed;
+}
+
+.referral-readonly-input.is-invalid {
+  background-color: #f8d7da;
+}
