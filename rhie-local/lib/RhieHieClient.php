@@ -56,6 +56,27 @@ final class RhieHieClient
     }
 
     /**
+     * Read patient by HIE logical id (GET /Patient/{id}).
+     *
+     * @return array<string, mixed>
+     */
+    public function getPatientById(string $patientId): array
+    {
+        return $this->request('GET', '/clientregistry/Patient/' . rawurlencode($patientId));
+    }
+
+    /**
+     * Search patients (GET /Patient) — swagger params only.
+     *
+     * @param array<string, scalar|null> $params identifier|given|family|birthdate
+     * @return array<string, mixed>
+     */
+    public function searchPatients(array $params): array
+    {
+        return $this->request('GET', '/clientregistry/Patient' . $this->buildQuery($params));
+    }
+
+    /**
      * POST Visit Encounter to SHR.
      *
      * @return array<string, mixed>
@@ -136,6 +157,27 @@ final class RhieHieClient
     }
 
     /**
+     * Search service requests (GET /ServiceRequest) — page/size only per swagger.
+     *
+     * @param array<string, scalar|null> $params page|size
+     * @return array<string, mixed>
+     */
+    public function searchServiceRequests(array $params): array
+    {
+        return $this->request('GET', '/shr/ServiceRequest' . $this->buildQuery($params));
+    }
+
+    /**
+     * List service requests for patient (GET /ServiceRequest/$list-servicerequests).
+     *
+     * @return array<string, mixed>
+     */
+    public function listServiceRequestsByPatient(string $patientReference): array
+    {
+        return $this->request('GET', '/shr/ServiceRequest/$list-servicerequests?patient=' . rawurlencode($patientReference));
+    }
+
+    /**
      * POST MedicationRequest to SHR.
      *
      * @return array<string, mixed>
@@ -153,6 +195,27 @@ final class RhieHieClient
     public function getMedicationRequestById(string $medicationRequestId): array
     {
         return $this->request('GET', '/shr/MedicationRequest/' . rawurlencode($medicationRequestId));
+    }
+
+    /**
+     * Search medication requests (GET /MedicationRequest) — page/size only per swagger.
+     *
+     * @param array<string, scalar|null> $params page|size
+     * @return array<string, mixed>
+     */
+    public function searchMedicationRequests(array $params): array
+    {
+        return $this->request('GET', '/shr/MedicationRequest' . $this->buildQuery($params));
+    }
+
+    /**
+     * List medication requests for patient (GET /MedicationRequest/$list-medicationrequests).
+     *
+     * @return array<string, mixed>
+     */
+    public function listMedicationRequestsByPatient(string $patientReference): array
+    {
+        return $this->request('GET', '/shr/MedicationRequest/$list-medicationrequests?patient=' . rawurlencode($patientReference));
     }
 
     /**
@@ -186,6 +249,27 @@ final class RhieHieClient
     }
 
     /**
+     * Search encounters (GET /Encounter) — swagger params only.
+     *
+     * @param array<string, scalar|null> $params fromDate|toDate|page|size|searchSet|value
+     * @return array<string, mixed>
+     */
+    public function searchEncounters(array $params): array
+    {
+        return $this->request('GET', '/shr/Encounter' . $this->buildQuery($params));
+    }
+
+    /**
+     * List encounters for patient (GET /Encounter/$list-encounters).
+     *
+     * @return array<string, mixed>
+     */
+    public function listEncountersByPatient(string $patientReference): array
+    {
+        return $this->request('GET', '/shr/Encounter/$list-encounters?patient=' . rawurlencode($patientReference));
+    }
+
+    /**
      * GET observation by UUID.
      *
      * @return array<string, mixed>
@@ -196,6 +280,27 @@ final class RhieHieClient
     }
 
     /**
+     * Search observations (GET /Observation) — page/size only per swagger.
+     *
+     * @param array<string, scalar|null> $params page|size
+     * @return array<string, mixed>
+     */
+    public function searchObservations(array $params): array
+    {
+        return $this->request('GET', '/shr/Observation' . $this->buildQuery($params));
+    }
+
+    /**
+     * List observations for patient (GET /Observation/$list-observations).
+     *
+     * @return array<string, mixed>
+     */
+    public function listObservationsByPatient(string $patientReference): array
+    {
+        return $this->request('GET', '/shr/Observation/$list-observations?patient=' . rawurlencode($patientReference));
+    }
+
+    /**
      * GET condition by UUID.
      *
      * @return array<string, mixed>
@@ -203,6 +308,27 @@ final class RhieHieClient
     public function getConditionById(string $conditionId): array
     {
         return $this->request('GET', '/shr/Condition/' . rawurlencode($conditionId));
+    }
+
+    /**
+     * Search conditions (GET /Condition).
+     *
+     * @param array<string, scalar|null> $params patient|page|size
+     * @return array<string, mixed>
+     */
+    public function searchConditions(array $params): array
+    {
+        return $this->request('GET', '/shr/Condition' . $this->buildQuery($params));
+    }
+
+    /**
+     * List conditions for patient (GET /Condition/$list-conditions).
+     *
+     * @return array<string, mixed>
+     */
+    public function listConditionsByPatient(string $patientReference): array
+    {
+        return $this->request('GET', '/shr/Condition/$list-conditions?patient=' . rawurlencode($patientReference));
     }
 
     /**
@@ -289,5 +415,21 @@ final class RhieHieClient
         }
 
         return $formatted;
+    }
+
+    /**
+     * @param array<string, scalar|null> $params
+     */
+    private function buildQuery(array $params): string
+    {
+        $parts = [];
+        foreach ($params as $key => $value) {
+            if ($value === null || $value === '') {
+                continue;
+            }
+            $parts[] = rawurlencode((string) $key) . '=' . rawurlencode((string) $value);
+        }
+
+        return $parts === [] ? '' : '?' . implode('&', $parts);
     }
 }
