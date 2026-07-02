@@ -34,7 +34,7 @@
                                 Referral Type
                             </label>
 
-                            <select name="referral_type" class="select-consultation">
+                            <select name="referral_type" id="referral_type" class="select-consultation">
 
                                 <option value="">Select</option>
                                 <option value="1">Emergency</option>
@@ -142,7 +142,7 @@
                                 Ambulance Call Time
                             </label>
 
-                            <input type="datetime-local" name="ambulance_call_time" class="form-control">
+                            <input type="datetime-local" name="ambulance_call_time" id="ambulance_call_time" class="form-control">
 
                         </div>
 
@@ -152,7 +152,7 @@
                                 Departure Time
                             </label>
 
-                            <input type="datetime-local" name="departure_time" class="form-control">
+                            <input type="datetime-local" name="departure_time" id="departure_time" class="form-control">
 
                         </div>
 
@@ -229,7 +229,7 @@
                                 Caregiver ID
                             </label>
 
-                            <select name="caregiver_id" id="caregiver_id" class="select-consultation" required>
+                            <select name="caregiver_id" id="caregiver_id" class="select-consultation">
                                 <option value="">
                                     Select caregiver
                                 </option>
@@ -243,7 +243,8 @@
                             </label>
 
                             <input type="text" name="caregiver_contact" id="caregiver_contact" class="form-control"
-                                placeholder="Enter caregiver contact" required>
+                                placeholder="Enter caregiver contact (10 digits)" maxlength="10" inputmode="numeric"
+                                pattern="\d{10}">
 
                         </div>
 

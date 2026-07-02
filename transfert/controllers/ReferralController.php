@@ -57,40 +57,7 @@ class ReferralController
         |--------------------------------------------------------------------------
         */
 
-    $errors = [];
-
-    if ($data['client_id'] == '') {
-      $errors[] = "Client ID is required";
-    }
-
-    if ($data['referral_type'] == '') {
-      $errors[] = "Referral type is required";
-    }
-
-    if ($data['referral_date'] == '') {
-      $errors[] = "Referral date is required";
-    }
-
-    if ($data['referral_reason_id'] == '') {
-      $errors[] = "Referral reason is required";
-    }
-
-    if ($data['referral_status'] == '') {
-      $errors[] = "Referral status is required";
-    }
-
-    if ($data['insurance_type'] == '') {
-      $errors[] = "Insurance type is required";
-    }
-
-    if ($data['service_type'] == '') {
-      $errors[] = "Service type is required";
-    }
-
-    if ($data['receiving_facility_id'] == '') {
-      $errors[] = "Receiving facility is required";
-    }
-
+    $errors = $this->validateReferralData($data);
 
     /*
         |--------------------------------------------------------------------------
@@ -108,6 +75,17 @@ class ReferralController
       exit;
     }
 
+    if ($data['referral_status'] === '') {
+      $data['referral_status'] = '1';
+    }
+
+    if ($data['insurance_type'] === '') {
+      $data['insurance_type'] = '1';
+    }
+
+    if ($data['service_type'] === '') {
+      $data['service_type'] = '2';
+    }
 
     /*
         |--------------------------------------------------------------------------
@@ -224,6 +202,63 @@ class ReferralController
   {
     $result = $this->model->getUsers();
     echo json_encode($result);
+  }
+
+  /**
+   * @param array<string, mixed> $data
+   * @return list<string>
+   */
+  private function validateReferralData(array $data): array
+  {
+    $errors = [];
+
+    if ($data['client_id'] === '') {
+      $errors[] = 'Client ID is required';
+    }
+
+    if ($data['referral_type'] === '') {
+      $errors[] = 'Referral type is required';
+    }
+
+    if ($data['referral_date'] === '') {
+      $errors[] = 'Referral date is required';
+    }
+
+    if ($data['referral_reason_id'] === '') {
+      $errors[] = 'Referral reason is required';
+    }
+
+    if ($data['receiving_facility_id'] === '') {
+      $errors[] = 'Receiving facility is required';
+    }
+
+    if ($data['caregiver_contact'] !== '') {
+      if (!preg_match('/^\d{10}$/', $data['caregiver_contact'])) {
+        $errors[] = 'Caregiver contact must be exactly 10 digits (numbers only, no spaces or special characters)';
+      }
+    }
+
+    if ($data['referral_type'] === '1') {
+      if ($data['ambulance_call_time'] === null || $data['ambulance_call_time'] === '') {
+        $errors[] = 'Ambulance call time is required for emergency referrals';
+      }
+
+      if ($data['departure_time'] === null || $data['departure_time'] === '') {
+        $errors[] = 'Departure time is required for emergency referrals';
+      }
+    }
+
+    if ($data['client_id'] !== '' && $data['referral_date'] !== '') {
+      $referralTimestamp = strtotime($data['referral_date']);
+      if ($referralTimestamp !== false) {
+        $calendarDate = date('Y-m-d', $referralTimestamp);
+        if ($this->model->hasReferralForClientOnDate((int) $data['client_id'], $calendarDate)) {
+          $errors[] = 'This patient already has a referral created today.';
+        }
+      }
+    }
+
+    return $errors;
   }
 
 }

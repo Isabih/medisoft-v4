@@ -190,4 +190,20 @@ class ReferralModel
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
+
+  public function hasReferralForClientOnDate(int $clientId, string $calendarDate): bool
+  {
+    $stmt = $this->conn->prepare(
+      'SELECT COUNT(*) FROM referral
+       WHERE client_id = :client_id
+         AND DATE(referral_date) = :referral_date
+         AND deleted = 0'
+    );
+    $stmt->execute([
+      ':client_id' => $clientId,
+      ':referral_date' => $calendarDate,
+    ]);
+
+    return (int) $stmt->fetchColumn() > 0;
+  }
 }
