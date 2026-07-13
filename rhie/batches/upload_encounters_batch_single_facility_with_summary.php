@@ -70,12 +70,9 @@ echo "==================================================" . PHP_EOL;
 | GET SINGLE FACILITY
 |--------------------------------------------------------------------------
 */
-$facilityID = isset($argv[1]) ? (int)$argv[1] : 0;
+// Fixed facility for local testing
+$facilityID = 1; // <-- Change this value to the facility you want to process
 
-if ($facilityID <= 0) {
-    echo "Usage: php upload_encounters_batch.php <facility_id>" . PHP_EOL;
-    exit;
-}
 
 $facility = null;
 
