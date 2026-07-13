@@ -95,8 +95,9 @@ if (rhieBatchShouldStop()) {
     exit;
 }
 
-$facilityName = $facility['db_name'];
-$fosaid = $facility['fosaid'];
+$facilityName = 'Kibungo'; // $facility['db_name'];
+$fosaid = 435; // $facility['fosaid'];
+$facilityID = 1; // $facility['id'];
 
 echo PHP_EOL;
 echo "==================================================" . PHP_EOL;
