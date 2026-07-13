@@ -34,6 +34,8 @@ if (!$isChild) {
 */
 require_once APP_ROOT . '/config/hie_link.php';
 
+require_once APP_ROOT . '/../../link2.php';
+
 require_once APP_ROOT . '/link_base_url.php';
 
 require_once APP_ROOT . '/config/hie.php';
@@ -105,39 +107,42 @@ echo "==================================================" . PHP_EOL;
 
 try {
 
-        /*
+    /*
         |--------------------------------------------------------------------------
         | FACILITY CONNECTION
         |--------------------------------------------------------------------------
         */
-        $db = getFacilityPDOConnection($facilityID);
+    $database = new Database();
+    $db = $database->connect();
 
-        if (!$db) {
+    if (!$db) {
+        echo "❌ Failed connecting local database." . PHP_EOL;
+        exit(1);
+    }
 
-            echo "❌ Failed connecting facility database." . PHP_EOL;
+    echo "✅ Connected to local database: "
+        . $db->query("SELECT DATABASE()")->fetchColumn()
+        . PHP_EOL;
 
-            exit(1);
-        }
-
-        /*
+    /*
         |--------------------------------------------------------------------------
         | MVC
         |--------------------------------------------------------------------------
         */
-        $model = new UploadEncounterModel($db, (int) $facilityID);
+    $model = new UploadEncounterModel($db, (int) $facilityID);
 
-        $controller = new UploadEncounterController(
-            $model,
-            $creds
-        );
+    $controller = new UploadEncounterController(
+        $model,
+        $creds
+    );
 
-        /*
+    /*
         |--------------------------------------------------------------------------
         | FETCH VISIT ENCOUNTERS
         |--------------------------------------------------------------------------
         */
-        // between 2026-07-10 and current date
-        $sql = "SELECT DISTINCT em.client_id, em.date, em.type, em.encount_id
+    // between 2026-07-10 and current date
+    $sql = "SELECT DISTINCT em.client_id, em.date, em.type, em.encount_id
             FROM encounter_main em
             JOIN referral r ON em.client_id = r.client_id
             LEFT JOIN upid_patients up ON em.client_id = up.client_id
@@ -151,90 +156,94 @@ try {
             ORDER BY em.date ASC
         ";
 
-        $stmt = $db->prepare($sql);
+    $stmt = $db->prepare($sql);
 
-        $stmt->execute();
+    $stmt->execute();
 
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        /*
+    /*
         |--------------------------------------------------------------------------
         | NOTHING TO UPLOAD
         |--------------------------------------------------------------------------
         */
-        if (!$rows) {
+    if (!$rows) {
 
-            echo "✅ Nothing to upload." . PHP_EOL;
-            exit(1);
-        }
+        echo "✅ Nothing to upload." . PHP_EOL;
+        exit(1);
+    }
 
-        /*
+    /*
         |--------------------------------------------------------------------------
         | PROCESS ENCOUNTERS
         |--------------------------------------------------------------------------
         */
-        $uploaded = [];
-        $failed = [];
-        $total = count($rows);
-        $success = 0;
-        $error = 0;
+    $uploaded = [];
+    $failed = [];
+    $total = count($rows);
+    $success = 0;
+    $error = 0;
 
-        foreach ($rows as $r) {
+    foreach ($rows as $r) {
 
-            if (rhieBatchShouldStop()) {
-                exit(1);
-            }
-
-            try {
-
-                $result = $controller->uploadEncounter($r['client_id'], $r['date'], $r['encount_id'],$facilityID);
-
-                $success++;
-                $uploaded[] = [
-                    'client_id'=>$r['client_id'],
-                    'date'=>$r['date'],
-                    'type'=>$r['type'],
-                    'encount_id'=>$r['encount_id']
-                ];
-
-                echo "-----------------------------" . PHP_EOL;
-
-                echo json_encode([
-                    "facility_id"   => $facilityID,
-                    "facility_name" => $facilityName,
-                    "we are in"     =>"encounter batch",
-                    "type"          => $r['type'],
-                    "client_id"     => $r['client_id'],
-                    "date"          => $r['date'],
-                    "encount_id"    => $r['encount_id'],
-                    "response"      => $result
-                ], JSON_PRETTY_PRINT);
-
-                echo PHP_EOL;
-
-            } catch (Throwable $e) {
-
-                echo "❌ Upload Error" . PHP_EOL;
-
-                echo "Client ID: {$r['client_id']}" . PHP_EOL;
-
-                echo "Message: {$e->getMessage()}" . PHP_EOL;
-
-            }
+        if (rhieBatchShouldStop()) {
+            exit(1);
         }
 
-    } catch (Throwable $e) {
+        try {
 
-        /*
+            $result = $controller->uploadEncounter($r['client_id'], $r['date'], $r['encount_id'], $facilityID);
+
+            $success++;
+            $uploaded[] = [
+                'client_id' => $r['client_id'],
+                'date' => $r['date'],
+                'type' => $r['type'],
+                'encount_id' => $r['encount_id']
+            ];
+
+            echo "-----------------------------" . PHP_EOL;
+
+            echo json_encode([
+                "facility_id"   => $facilityID,
+                "facility_name" => $facilityName,
+                "we are in"     => "encounter batch",
+                "type"          => $r['type'],
+                "client_id"     => $r['client_id'],
+                "date"          => $r['date'],
+                "encount_id"    => $r['encount_id'],
+                "response"      => $result
+            ], JSON_PRETTY_PRINT);
+
+            echo PHP_EOL;
+        } catch (Throwable $e) {
+
+            echo "❌ Upload Error" . PHP_EOL;
+
+            echo "Client ID: {$r['client_id']}" . PHP_EOL;
+
+            echo "Message: {$e->getMessage()}" . PHP_EOL;
+            $error++;
+            $failed[] = [
+                'client_id' => $r['client_id'],
+                'date' => $r['date'],
+                'type' => $r['type'],
+                'encount_id' => $r['encount_id'],
+                'error' => $e->getMessage()
+            ];
+        }
+    }
+} catch (Throwable $e) {
+
+    /*
         |--------------------------------------------------------------------------
         | FACILITY FAILURE
         |--------------------------------------------------------------------------
         */
-        echo "❌ FACILITY FAILURE: {$facilityName}" . PHP_EOL;
+    echo "❌ FACILITY FAILURE: {$facilityName}" . PHP_EOL;
 
-        echo "Message: {$e->getMessage()}" . PHP_EOL;
-
-    }
+    echo "Message: {$e->getMessage()}" . PHP_EOL;
+}
 
 
 
@@ -247,15 +256,15 @@ echo "Errors        : {$error}" . PHP_EOL;
 echo PHP_EOL;
 echo "========== SUCCESSFULLY UPLOADED ==========" . PHP_EOL;
 foreach ($uploaded as $u) {
-    echo sprintf("Client:%s | Date:%s | Type:%s | Encounter:%s",$u['client_id'],$u['date'],$u['type'],$u['encount_id']) . PHP_EOL;
+    echo sprintf("Client:%s | Date:%s | Type:%s | Encounter:%s", $u['client_id'], $u['date'], $u['type'], $u['encount_id']) . PHP_EOL;
 }
 
 echo PHP_EOL;
 echo "=============== ERRORS ===================" . PHP_EOL;
 foreach ($failed as $f) {
-    echo sprintf("Client:%s | Date:%s | Type:%s | Encounter:%s",$f['client_id'],$f['date'],$f['type'],$f['encount_id']) . PHP_EOL;
+    echo sprintf("Client:%s | Date:%s | Type:%s | Encounter:%s", $f['client_id'], $f['date'], $f['type'], $f['encount_id']) . PHP_EOL;
     echo "Reason: {$f['error']}" . PHP_EOL;
-    echo str_repeat("-",60) . PHP_EOL;
+    echo str_repeat("-", 60) . PHP_EOL;
 }
 
 /*
