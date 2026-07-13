@@ -176,6 +176,12 @@ try {
         | PROCESS ENCOUNTERS
         |--------------------------------------------------------------------------
         */
+        $uploaded = [];
+        $failed = [];
+        $total = count($rows);
+        $success = 0;
+        $error = 0;
+
         foreach ($rows as $r) {
 
             if (rhieBatchShouldStop()) {
@@ -185,6 +191,14 @@ try {
             try {
 
                 $result = $controller->uploadEncounter($r['client_id'], $r['date'], $r['encount_id'],$facilityID);
+
+                $success++;
+                $uploaded[] = [
+                    'client_id'=>$r['client_id'],
+                    'date'=>$r['date'],
+                    'type'=>$r['type'],
+                    'encount_id'=>$r['encount_id']
+                ];
 
                 echo "-----------------------------" . PHP_EOL;
 
@@ -209,7 +223,6 @@ try {
 
                 echo "Message: {$e->getMessage()}" . PHP_EOL;
 
-                continue;
             }
         }
 
@@ -225,6 +238,28 @@ try {
         echo "Message: {$e->getMessage()}" . PHP_EOL;
 
     }
+
+
+
+echo PHP_EOL;
+echo "================ SUMMARY ================" . PHP_EOL;
+echo "Total Records : {$total}" . PHP_EOL;
+echo "Uploaded      : {$success}" . PHP_EOL;
+echo "Errors        : {$error}" . PHP_EOL;
+
+echo PHP_EOL;
+echo "========== SUCCESSFULLY UPLOADED ==========" . PHP_EOL;
+foreach ($uploaded as $u) {
+    echo sprintf("Client:%s | Date:%s | Type:%s | Encounter:%s",$u['client_id'],$u['date'],$u['type'],$u['encount_id']) . PHP_EOL;
+}
+
+echo PHP_EOL;
+echo "=============== ERRORS ===================" . PHP_EOL;
+foreach ($failed as $f) {
+    echo sprintf("Client:%s | Date:%s | Type:%s | Encounter:%s",$f['client_id'],$f['date'],$f['type'],$f['encount_id']) . PHP_EOL;
+    echo "Reason: {$f['error']}" . PHP_EOL;
+    echo str_repeat("-",60) . PHP_EOL;
+}
 
 /*
 |--------------------------------------------------------------------------
