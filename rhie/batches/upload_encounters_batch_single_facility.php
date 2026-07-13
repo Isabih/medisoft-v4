@@ -117,7 +117,7 @@ try {
         if (!$db) {
 
             echo "❌ Failed connecting facility database." . PHP_EOL;
-            
+
             continue;
         }
 
@@ -138,19 +138,19 @@ try {
         | FETCH VISIT ENCOUNTERS
         |--------------------------------------------------------------------------
         */
+        // between 2023-07-10 and current date
         $sql = "SELECT DISTINCT em.client_id, em.date, em.type, em.encount_id
             FROM encounter_main em
             JOIN referral r ON em.client_id = r.client_id
             LEFT JOIN upid_patients up ON em.client_id = up.client_id
             LEFT JOIN patients p ON em.client_id = p.patient_id
             WHERE em.type = 'E_TRANSFER'
-            AND em.rhie_status = 2 AND " . rhiePatientRegisteredSql((int) $facilityID) . "
+            AND em.rhie_status = 2 AND DATE(em.date) BETWEEN '2023-07-10' AND CURDATE()
             AND up.upid NOT LIKE 'UP%'
             AND (up.document_number IS NOT NULL OR up.document_number NOT LIKE 'TP-%')
             AND p.age IS NOT NULL
             AND p.age REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
             ORDER BY em.date ASC
-            LIMIT " . (int) rhieBatchRecordLimit() . "
         ";
 
         $stmt = $db->prepare($sql);
