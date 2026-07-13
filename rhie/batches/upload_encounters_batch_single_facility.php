@@ -119,7 +119,7 @@ try {
 
             echo "❌ Failed connecting facility database." . PHP_EOL;
 
-            continue;
+            exit(1);
         }
 
         /*
@@ -168,7 +168,7 @@ try {
         if (!$rows) {
 
             echo "✅ Nothing to upload." . PHP_EOL;
-            continue;
+            exit(1);
         }
 
         /*
@@ -179,7 +179,7 @@ try {
         foreach ($rows as $r) {
 
             if (rhieBatchShouldStop()) {
-                break 2;
+                exit(1);
             }
 
             try {
