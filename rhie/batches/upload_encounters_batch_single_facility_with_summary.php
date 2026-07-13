@@ -34,7 +34,7 @@ if (!$isChild) {
 */
 require_once APP_ROOT . '/config/hie_link.php';
 
-require_once APP_ROOT . '/../../link2.php';
+require_once APP_ROOT . '/link2.php';
 
 require_once APP_ROOT . '/link_base_url.php';
 
