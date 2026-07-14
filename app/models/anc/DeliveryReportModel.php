@@ -257,4 +257,69 @@ class DeliveryReportModel
             ':to'   => $to
         ]);
     }
+    /**
+     * obstetrical complications
+     */
+    public function getObstetricalStatistics(string $period): array
+    {
+        [$from, $to] = $this->getPeriodRange($period);
+
+        $sql = "
+        SELECT
+
+            COALESCE(SUM(post_abortion = 1),0) AS post_abortion,
+
+            COALESCE(SUM(pph_management_given > 0),0) AS pph_management,
+
+            COALESCE(SUM(uterotonic_3stage > 0),0) AS uterotonic,
+
+            COALESCE(SUM(placenta_delivery > 0),0) AS placenta_delivery,
+
+            COALESCE(SUM(labor_augmentation > 0),0) AS labor_augmentation,
+
+            COALESCE(SUM(mode_delivery = 2),0) AS assisted_vaginal_delivery,
+
+            COALESCE(SUM(hypertensive_disorder > 0),0) AS hypertensive_disorder,
+
+            COALESCE(SUM(maternal_outcome = 3),0) AS maternal_deaths
+
+        FROM (
+
+            SELECT
+
+                patient_id,
+
+                MAX(post_abortion) AS post_abortion,
+
+                MAX(pph_management_given) AS pph_management_given,
+
+                MAX(uterotonic_3stage) AS uterotonic_3stage,
+
+                MAX(placenta_delivery) AS placenta_delivery,
+
+                MAX(labor_augmentation) AS labor_augmentation,
+
+                MAX(mode_delivery) AS mode_delivery,
+
+                MAX(hypertensive_disorder) AS hypertensive_disorder,
+
+                MAX(maternal_outcome) AS maternal_outcome
+
+            FROM maternity
+
+            WHERE DATE(date_time_delivery)
+            BETWEEN :from AND :to
+
+            GROUP BY
+                patient_id,
+                DATE(date_time_delivery)
+
+        ) m
+    ";
+
+        return $this->fetchRow($sql, [
+            ':from' => $from,
+            ':to'   => $to
+        ]);
+    }
 }
