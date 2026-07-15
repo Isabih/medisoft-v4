@@ -107,13 +107,14 @@ class ReferralModel
   private function insertDiagClientForReferral(array $data): ?string
   {
     $date = date('Y-m-d', strtotime($data['referral_date']));
+    $userId = $_SESSION['user_id'] ?? 1;
     $baseParams = [
       ':client_id' => $data['client_id'],
       ':diag_id' => $data['diag_id'] ?? 0,
       ':diag_id_sec' => 0,
       ':date' => $date,
       ':ref' => $data['receiving_facility_id'],
-      ':user' => (string) ($data['user'] ?? 1),
+      ':user' =>  $userId,
       ':rhie_status' => 0,
       ':time' => date('Y-m-d H:i:s'),
       ':deleted' => 0,
