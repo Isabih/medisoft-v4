@@ -105,7 +105,7 @@ final class RhieHieClient
     {
         $config = require __DIR__ . '/../config/full_transfer.php';
 
-        return $this->request('POST', (string) ($config['endpoint'] ?? '/shr/Encounter/full-transfer'), $payload);
+        return $this->request('POST', (string) ($config['endpoint'] ?? '/shr/Encounter/transfer'), $payload);
     }
 
     /**
