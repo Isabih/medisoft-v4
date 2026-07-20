@@ -32,6 +32,13 @@ return [
         'accept'       => 'application/fhir+json',
         'auth'         => 'basicAuth',
     ],
+    'full_transfer_encounter' => [
+        'endpoint' => '/shr/Encounter/full-transfer',
+        'method'   => 'POST',
+        'content_type' => 'application/fhir+json',
+        'accept'       => 'application/fhir+json',
+        'auth'         => 'basicAuth',
+    ],
     'observation_consultation' => [
         'endpoint' => '/shr/Observation/consultation',
         'method'   => 'POST',

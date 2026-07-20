@@ -33,6 +33,12 @@ final class DashboardMetricsModel
             'type'  => 'E_TRANSFER',
         ],
         [
+            'key'   => 'full_transfer_encounter',
+            'label' => 'Full Transfer Encounter',
+            'table' => 'encounter_main',
+            'type'  => 'FULL_E_TRANSFER',
+        ],
+        [
             'key'   => 'complaint',
             'label' => 'Complaint',
             'table' => 'encounter_patients',
@@ -120,6 +126,7 @@ final class DashboardMetricsModel
             ],
             'visit_encounters' => $this->encounterMainSummary('VISIT_ENCOUNTER'),
             'transfer_encounters' => $this->encounterMainSummary('E_TRANSFER'),
+            'full_transfer_encounters' => $this->encounterMainSummary('FULL_E_TRANSFER'),
             'observations' => [
                 'complaint'  => $this->encounterPatientsSummary('complaint'),
                 'vital'      => $this->encounterPatientsSummary('vital_sign'),
@@ -140,6 +147,7 @@ final class DashboardMetricsModel
             ['key' => 'patients', 'label' => 'Patients', 'icon' => '👤'],
             ['key' => 'visits', 'label' => 'Visit Encounters', 'icon' => '🏥'],
             ['key' => 'transfers', 'label' => 'Transfer Encounters', 'icon' => '🔄'],
+            ['key' => 'full_transfers', 'label' => 'Full Transfer Encounters', 'icon' => '📦'],
             ['key' => 'complaint', 'label' => 'Complaint', 'icon' => '📝'],
             ['key' => 'vitals', 'label' => 'Vital Signs', 'icon' => '💓'],
             ['key' => 'diagnosis', 'label' => 'Diagnosis', 'icon' => '🩺'],
@@ -156,6 +164,7 @@ final class DashboardMetricsModel
             'transfers' => array_merge($this->pipelineFromMain('E_TRANSFER'), [
                 'uploading' => $queueProcessing,
             ]),
+            'full_transfers' => $this->pipelineFromMain('FULL_E_TRANSFER'),
             'complaint' => $this->pipelineFromPatients('complaint'),
             'vitals'    => $this->pipelineFromPatients('vital_sign'),
             'diagnosis' => $this->pipelineFromPatients('diagnostic'),

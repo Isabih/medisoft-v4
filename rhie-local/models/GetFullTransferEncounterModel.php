@@ -1,0 +1,564 @@
+<?php
+
+require_once __DIR__ . '/../lib/RhieReferralScope.php';
+require_once __DIR__ . '/../lib/RhieProcessingBaseline.php';
+require_once __DIR__ . '/../lib/RhieStatus.php';
+require_once __DIR__ . '/../lib/RhieVitalSignLoincMapper.php';
+require_once __DIR__ . '/../config/upid_filter.php';
+
+/**
+ * Phase 10 — FULL_E_TRANSFER read model with split section queries.
+ */
+final class GetFullTransferEncounterModel
+{
+    private PDO $db;
+
+    /** @var list<int> */
+    private const VITAL_IDS = [2, 3, 5, 11, 12, 20, 27, 29, 30];
+
+    public function __construct(PDO $db)
+    {
+        $this->db = $db;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function getPendingFullTransfers(int $limit = 0): array
+    {
+        $sql = "SELECT ft.encount_id
+                FROM encounter_main ft
+                INNER JOIN encounter_main ve
+                    ON ve.client_id = ft.client_id
+                   AND ve.date = ft.date
+                   AND ve.type = 'VISIT_ENCOUNTER'
+                   AND ve.rhie_status = " . RhieStatus::UPLOADED . "
+                INNER JOIN upid_patients up
+                    ON up.patient_id = ft.client_id
+                   AND up.status = " . RhieStatus::UPID_UPLOADED . "
+                WHERE ft.type = 'FULL_E_TRANSFER'
+                  AND ft.rhie_status = " . RhieStatus::PENDING . "
+                  AND " . RhieReferralScope::existsReferral('ft.client_id') . "
+                  AND up.upid NOT LIKE 'UP%'
+                  AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
+                  " . RhieProcessingBaseline::onOrAfter('ft.date') . "
+                ORDER BY ft.date ASC, ft.client_id ASC";
+
+        if ($limit > 0) {
+            $sql .= ' LIMIT ' . (int) $limit;
+        }
+
+        $ids = $this->db->query($sql)->fetchAll(PDO::FETCH_COLUMN);
+        $rows = [];
+        foreach ($ids as $id) {
+            $aggregate = $this->getAggregateByEncountId((string) $id);
+            if ($aggregate !== null) {
+                $rows[] = $aggregate;
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function getAggregateByEncountId(string $encountId): ?array
+    {
+        $transfer = $this->getTransfer($encountId);
+        if ($transfer === null) {
+            return null;
+        }
+
+        $clientId = (int) $transfer['client_id'];
+        $date = (string) $transfer['visit_date'];
+
+        $visit = $this->getVisitEncounter($clientId, $date);
+        if ($visit === null) {
+            return null;
+        }
+
+        return array_merge($transfer, [
+            'parent_visit_id'   => $visit['encount_id'],
+            'visit_encounter'   => $visit,
+            'patient'           => $this->getPatient($clientId),
+            'practitioner'      => $this->getPractitioner($clientId, $date),
+            'facility'          => $this->getFacility(),
+            'referral'          => $this->getReferral($clientId, $date),
+            'complaint'         => $this->getComplaint($clientId, $date),
+            'vitals'            => $this->getVitals($clientId, $date),
+            'laboratory'        => $this->getLaboratory($clientId, $date),
+            'treatments'        => $this->getTreatments($clientId, $date),
+            'diagnosis'         => $this->getDiagnosis($clientId, $date),
+            'insurance'         => $this->getInsurance($clientId, $date),
+            'clinical_scores'   => $this->getClinicalScores($clientId, $date),
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function getTransfer(string $encountId): ?array
+    {
+        $sql = "SELECT
+                    ft.encount_id,
+                    ft.client_id,
+                    ft.date AS visit_date,
+                    ft.upid,
+                    up.upid AS patient_upid,
+                    up.status AS upid_status,
+                    c.time AS visit_time,
+                    ft.rhie_status
+                FROM encounter_main ft
+                INNER JOIN upid_patients up
+                    ON up.patient_id = ft.client_id
+                   AND up.status = " . RhieStatus::UPID_UPLOADED . "
+                INNER JOIN clientts c
+                    ON c.client_id = ft.client_id
+                   AND c.date = ft.date
+                   AND c.deleted = 0
+                WHERE ft.encount_id = :encount_id
+                  AND ft.type = 'FULL_E_TRANSFER'
+                  AND ft.rhie_status = " . RhieStatus::PENDING . "
+                  AND " . RhieReferralScope::existsReferral('ft.client_id') . "
+                  " . RhieProcessingBaseline::onOrAfter('ft.date') . "
+                LIMIT 1";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':encount_id' => $encountId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $row ?: null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function getPatient(int $clientId): ?array
+    {
+        $sql = "SELECT
+                    up.upid,
+                    p.patient_id,
+                    p.beneficiary AS full_names,
+                    p.beneficiary AS patient_name,
+                    p.sex AS gender,
+                    p.age AS birthdate,
+                    p.tel AS phone,
+                    up.document_number AS nida,
+                    pr.province AS state,
+                    d.district,
+                    s.sector,
+                    ce.cell,
+                    CONCAT(d.district, ', ', s.sector, ', ', ce.cell) AS line
+                FROM patients p
+                INNER JOIN upid_patients up ON up.patient_id = p.patient_id
+                LEFT JOIN districts_client d ON p.district = d.district_id
+                LEFT JOIN provinces pr ON d.province_id = pr.province_id
+                LEFT JOIN sectors_client s ON s.sector_id = p.sector AND s.district_id = d.district_id
+                LEFT JOIN cells_client ce ON ce.cell_id = p.cellule AND ce.sector_id = s.sector_id
+                WHERE p.patient_id = :client_id
+                LIMIT 1";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':client_id' => $clientId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $row ?: null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function getVisitEncounter(int $clientId, string $date): ?array
+    {
+        $sql = "SELECT encount_id, rhie_status AS visit_rhie_status
+                FROM encounter_main
+                WHERE client_id = :client_id
+                  AND date = :date
+                  AND type = 'VISIT_ENCOUNTER'
+                  AND rhie_status = " . RhieStatus::UPLOADED . "
+                LIMIT 1";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':client_id' => $clientId, ':date' => $date]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $row ?: null;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function getPractitioner(int $clientId, string $date): array
+    {
+        $sql = "SELECT
+                    COALESCE(u.fullname, caregiver.fullname, 'System') AS practitioner_name,
+                    'MS-PRAC-0025-001' AS practitioner_id
+                FROM clientts c
+                LEFT JOIN users u ON u.id = c.user_id
+                LEFT JOIN referral r ON r.client_id = c.client_id AND r.deleted = 0
+                LEFT JOIN users caregiver ON caregiver.id = r.caregiver_id
+                WHERE c.client_id = :client_id AND c.date = :date AND c.deleted = 0
+                ORDER BY r.id DESC
+                LIMIT 1";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':client_id' => $clientId, ':date' => $date]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $row ?: [
+            'practitioner_name' => 'System',
+            'practitioner_id'   => 'MS-PRAC-0025-001',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function getFacility(): array
+    {
+        $row = $this->db->query(
+            "SELECT hc AS origin_facility_name, fosaid AS origin_location_id, hospital AS hospital_name
+             FROM address WHERE address_id = 1 LIMIT 1"
+        )->fetch(PDO::FETCH_ASSOC);
+
+        return $row ?: [
+            'origin_facility_name' => 'Origin',
+            'origin_location_id'   => '',
+            'hospital_name'        => '',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function getReferral(int $clientId, string $date): ?array
+    {
+        $sql = "SELECT
+                    r.id AS referral_id,
+                    r.referral_reason_id AS referral_reason,
+                    r.referral_type,
+                    r.referral_date,
+                    r.ambulance_call_time,
+                    r.departure_time,
+                    r.receiving_clinician_name,
+                    r.receiving_clinician_contact,
+                    r.receiving_clinician_title,
+                    r.insurance_type,
+                    r.service_type,
+                    r.caregiver_contact,
+                    COALESCE(caregiver.fullname, 'System') AS caregiver_name,
+                    rh.name AS destination_facility_name,
+                    CAST(rh.id AS CHAR) AS destination_location_id
+                FROM referral r
+                INNER JOIN reference_hospital rh ON rh.id = r.reference_hospital_id
+                LEFT JOIN users caregiver ON caregiver.id = r.caregiver_id
+                WHERE r.client_id = :client_id
+                  AND DATE(r.referral_date) = :date
+                  AND r.deleted = 0
+                  AND r.referral_reason_id IS NOT NULL
+                  AND TRIM(r.referral_reason_id) != ''
+                ORDER BY r.id DESC
+                LIMIT 1";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':client_id' => $clientId, ':date' => $date]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($row !== false) {
+            return $row;
+        }
+
+        $fallback = "SELECT
+                    r.id AS referral_id,
+                    r.referral_reason_id AS referral_reason,
+                    r.referral_type,
+                    r.referral_date,
+                    r.ambulance_call_time,
+                    r.departure_time,
+                    r.receiving_clinician_name,
+                    r.receiving_clinician_contact,
+                    r.receiving_clinician_title,
+                    r.insurance_type,
+                    r.service_type,
+                    r.caregiver_contact,
+                    COALESCE(caregiver.fullname, 'System') AS caregiver_name,
+                    rh.name AS destination_facility_name,
+                    CAST(rh.id AS CHAR) AS destination_location_id
+                FROM referral r
+                INNER JOIN reference_hospital rh ON rh.id = r.reference_hospital_id
+                LEFT JOIN users caregiver ON caregiver.id = r.caregiver_id
+                WHERE r.client_id = :client_id
+                  AND r.deleted = 0
+                  AND r.referral_reason_id IS NOT NULL
+                  AND TRIM(r.referral_reason_id) != ''
+                ORDER BY r.id DESC
+                LIMIT 1";
+
+        $stmt = $this->db->prepare($fallback);
+        $stmt->execute([':client_id' => $clientId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $row ?: null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function getComplaint(int $clientId, string $date): ?array
+    {
+        $sql = "SELECT pl.plainte AS text
+                FROM encounter_patients ep
+                INNER JOIN vital_sign vs ON vs.vital_sign_id = ep.source_id
+                LEFT JOIN plaintes pl ON pl.id = vs.value
+                WHERE ep.client_id = :client_id
+                  AND ep.date = :date
+                  AND ep.type = 'complaint'
+                ORDER BY ep.encount_id ASC
+                LIMIT 1";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':client_id' => $clientId, ':date' => $date]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $row ?: null;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function getVitals(int $clientId, string $date): array
+    {
+        $placeholders = implode(',', self::VITAL_IDS);
+        $sql = "SELECT vs.vital_id, vs.value, COALESCE(v.vital_name, CONCAT('vital_', vs.vital_id)) AS vital_name
+                FROM vital_sign vs
+                LEFT JOIN vital v ON v.vital_id = vs.vital_id
+                WHERE vs.patient_id = :client_id
+                  AND vs.date = :date
+                  AND vs.vital_id IN ({$placeholders})
+                ORDER BY vs.vital_id ASC";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':client_id' => $clientId, ':date' => $date]);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $result = [];
+        foreach ($rows as $row) {
+            $vitalId = (int) ($row['vital_id'] ?? 0);
+            $mapping = RhieVitalSignLoincMapper::map($vitalId);
+            $result[] = [
+                'vital_id'   => $vitalId,
+                'value'      => $row['value'] ?? '',
+                'vital_name' => $row['vital_name'] ?? '',
+                'display'    => $mapping['display'] ?? ($row['vital_name'] ?? 'Vital'),
+                'unit'       => $mapping['unit'] ?? '',
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function getLaboratory(int $clientId, string $date): array
+    {
+        $sql = "SELECT
+                    COALESCE(a.act, 'Unknown Test') AS test_name,
+                    CASE
+                        WHEN lr.pos_neg_result = '1' THEN 'Positif'
+                        WHEN lr.pos_neg_result = '3' THEN 'Negatif'
+                        ELSE COALESCE(lr.comment, '')
+                    END AS result
+                FROM lab_results lr
+                LEFT JOIN acts a ON lr.exam_id = a.act_id
+                WHERE lr.client_id = :client_id
+                  AND lr.date = :date
+                ORDER BY lr.test_id ASC";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':client_id' => $clientId, ':date' => $date]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function getTreatments(int $clientId, string $date): array
+    {
+        $sql = "SELECT
+                    CONCAT(
+                        COALESCE(pr.full_desc, 'Treatment'),
+                        ' || ',
+                        COALESCE(po.posologie, ''),
+                        ' || ',
+                        IF(po.duration IS NOT NULL, CONCAT(po.duration, ' days'), ''),
+                        ' || ',
+                        COALESCE(o.quantity, '')
+                    ) AS description
+                FROM orders o
+                LEFT JOIN posologies po ON po.order_id = o.order_id
+                LEFT JOIN products pr ON pr.prod_id = o.item
+                WHERE o.client_id = :client_id
+                  AND o.date = :date
+                  AND o.deleted = 0
+                  AND o.type IN ('med', 'laboratoire')
+                  AND pr.full_desc IS NOT NULL
+                ORDER BY o.order_id ASC";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':client_id' => $clientId, ':date' => $date]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function getDiagnosis(int $clientId, string $date): ?array
+    {
+        $sql = "SELECT
+                    ep.encount_id,
+                    d.english AS diagnosis_text,
+                    d.english AS display,
+                    dc.diag_id
+                FROM encounter_patients ep
+                INNER JOIN diag_client dc ON dc.id = ep.source_id
+                INNER JOIN diags d ON d.id = dc.diag_id
+                WHERE ep.client_id = :client_id
+                  AND ep.date = :date
+                  AND ep.type = 'diagnostic'
+                  AND dc.reference_reason IS NULL
+                  AND d.english IS NOT NULL
+                  AND TRIM(d.english) != ''
+                ORDER BY LENGTH(d.english) DESC
+                LIMIT 1";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':client_id' => $clientId, ':date' => $date]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $row ?: null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function getInsurance(int $clientId, string $date): ?array
+    {
+        $referral = $this->getReferral($clientId, $date);
+        if ($referral === null) {
+            return null;
+        }
+
+        $insuranceType = trim((string) ($referral['insurance_type'] ?? ''));
+        if ($insuranceType === '') {
+            $stmt = $this->db->prepare(
+                'SELECT insurance_id AS insurance_type FROM patients WHERE patient_id = :client_id LIMIT 1'
+            );
+            $stmt->execute([':client_id' => $clientId]);
+            $fallback = $stmt->fetchColumn();
+            $insuranceType = $fallback !== false ? (string) $fallback : '';
+        }
+
+        return ['insurance_type' => $insuranceType];
+    }
+
+    public function getClinicalScores(int $clientId, string $date): string
+    {
+        $sql = "SELECT GROUP_CONCAT(CONCAT(COALESCE(v.vital_name, CONCAT('vital_', vs.vital_id)), ': ', vs.value) SEPARATOR '; ') AS scores
+                FROM vital_sign vs
+                LEFT JOIN vital v ON v.vital_id = vs.vital_id
+                WHERE vs.patient_id = :client_id
+                  AND vs.date = :date
+                  AND vs.vital_id IN (8, 28)
+                ORDER BY vs.vital_id ASC";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':client_id' => $clientId, ':date' => $date]);
+        $value = $stmt->fetchColumn();
+
+        return $value !== false ? (string) $value : '';
+    }
+
+    public function countPending(): int
+    {
+        $sql = "SELECT COUNT(*)
+                FROM encounter_main ft
+                INNER JOIN encounter_main ve
+                    ON ve.client_id = ft.client_id
+                   AND ve.date = ft.date
+                   AND ve.type = 'VISIT_ENCOUNTER'
+                   AND ve.rhie_status = " . RhieStatus::UPLOADED . "
+                INNER JOIN upid_patients up
+                    ON up.patient_id = ft.client_id
+                   AND up.status = " . RhieStatus::UPID_UPLOADED . "
+                WHERE ft.type = 'FULL_E_TRANSFER'
+                  AND ft.rhie_status = " . RhieStatus::PENDING . "
+                  AND " . RhieReferralScope::existsReferral('ft.client_id') . "
+                  AND up.upid NOT LIKE 'UP%'
+                  AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
+                  " . RhieProcessingBaseline::onOrAfter('ft.date');
+
+        return (int) $this->db->query($sql)->fetchColumn();
+    }
+
+    public function getRhieStatus(string $encountId): ?int
+    {
+        $stmt = $this->db->prepare(
+            'SELECT rhie_status FROM encounter_main WHERE encount_id = :id LIMIT 1'
+        );
+        $stmt->execute([':id' => $encountId]);
+        $status = $stmt->fetchColumn();
+
+        return $status === false ? null : (int) $status;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function getSelectionAudit(): array
+    {
+        $total = (int) $this->db->query(
+            "SELECT COUNT(*) FROM encounter_main WHERE type = 'FULL_E_TRANSFER'"
+        )->fetchColumn();
+
+        $uploaded = (int) $this->db->query(
+            "SELECT COUNT(*) FROM encounter_main WHERE type = 'FULL_E_TRANSFER' AND rhie_status = " . RhieStatus::UPLOADED
+        )->fetchColumn();
+
+        $pending = $this->countPending();
+
+        $missingVisit = (int) $this->db->query(
+            "SELECT COUNT(*) FROM encounter_main ft
+             LEFT JOIN encounter_main ve
+               ON ve.client_id = ft.client_id AND ve.date = ft.date
+              AND ve.type = 'VISIT_ENCOUNTER' AND ve.rhie_status = " . RhieStatus::UPLOADED . "
+             WHERE ft.type = 'FULL_E_TRANSFER' AND ft.rhie_status = " . RhieStatus::PENDING . "
+             AND ve.encount_id IS NULL"
+        )->fetchColumn();
+
+        $missingPatient = (int) $this->db->query(
+            "SELECT COUNT(*) FROM encounter_main ft
+             LEFT JOIN upid_patients up ON up.patient_id = ft.client_id AND up.status = " . RhieStatus::UPID_UPLOADED . "
+             WHERE ft.type = 'FULL_E_TRANSFER' AND ft.rhie_status = " . RhieStatus::PENDING . "
+             AND up.upid IS NULL"
+        )->fetchColumn();
+
+        $missingReferral = (int) $this->db->query(
+            "SELECT COUNT(*) FROM encounter_main ft
+             WHERE ft.type = 'FULL_E_TRANSFER' AND ft.rhie_status = " . RhieStatus::PENDING . "
+             AND NOT " . RhieReferralScope::existsReferral('ft.client_id')
+        )->fetchColumn();
+
+        return [
+            'total_full_transfers'            => $total,
+            'uploaded'                        => $uploaded,
+            'pending_eligible'                => $pending,
+            'excluded_missing_visit'          => $missingVisit,
+            'excluded_patient_not_registered' => $missingPatient,
+            'excluded_non_referred'           => $missingReferral,
+        ];
+    }
+}

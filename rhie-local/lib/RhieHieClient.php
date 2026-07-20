@@ -97,6 +97,18 @@ final class RhieHieClient
     }
 
     /**
+     * POST FULL_E_TRANSFER Encounter (complete referral package) to SHR.
+     *
+     * @return array<string, mixed>
+     */
+    public function postFullTransferEncounter(array $payload): array
+    {
+        $config = require __DIR__ . '/../config/full_transfer.php';
+
+        return $this->request('POST', (string) ($config['endpoint'] ?? '/shr/Encounter/full-transfer'), $payload);
+    }
+
+    /**
      * POST Consultation Observation (chief complaint) to SHR.
      *
      * @return array<string, mixed>

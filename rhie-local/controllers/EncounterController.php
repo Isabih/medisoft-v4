@@ -126,6 +126,55 @@ class EncounterController
     }
   }
 
+  public function generateEncountersFullTransfer($startDate)
+  {
+    $referralJoin = RhieReferralScope::joinReferral('c.client_id');
+    $sql = "SELECT c.date, c.time, c.client_id, u.upid
+            FROM clientts c
+            JOIN upid_patients u ON c.client_id = u.patient_id
+            INNER JOIN encounter_main ve
+              ON ve.client_id = c.client_id
+             AND ve.date = c.date
+             AND ve.type = 'VISIT_ENCOUNTER'
+             AND ve.rhie_status = 1
+            {$referralJoin}
+            WHERE c.date BETWEEN ? AND CURRENT_DATE() AND c.deleted = 0
+            AND u.upid NOT LIKE 'UP%'
+            ORDER BY c.date, c.client_id, c.time";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$startDate]);
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $grouped = [];
+    foreach ($rows as $row) {
+      $key = $row['client_id'] . '_' . $row['date'];
+      $grouped[$key][] = $row;
+    }
+
+    foreach ($grouped as $group) {
+      $first = $group[0];
+      $client_id = $first['client_id'];
+      $upid = rhieSanitizeUpid($first['upid']);
+      $date = $first['date'];
+      $time = $first['time'];
+
+      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'FULL_E_TRANSFER')) {
+        $this->model->insertMainEncounter([
+          $this->generateUuid(),
+          'FULL_E_TRANSFER',
+          $upid,
+          $client_id,
+          $date,
+          $time,
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+      }
+
+      echo "✔️ Inserted FULL_E_TRANSFER for client {$client_id}, date: {$date}" . PHP_EOL;
+    }
+  }
+
   public function generateComplaintEncounters($startDate)
   {
     $referralJoin = RhieReferralScope::joinReferral('vs.patient_id');

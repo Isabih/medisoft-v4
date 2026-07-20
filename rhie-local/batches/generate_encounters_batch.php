@@ -28,6 +28,10 @@ echo "🔸 Generating E-TRANSFER encounters..." . PHP_EOL;
 $etransferResult = $controller->generateEncountersTransfer($startDate);
 echo "✅ E-TRANSFER: " . ($etransferResult['message'] ?? 'done') . PHP_EOL;
 
+echo "🔸 Generating FULL_E_TRANSFER encounters..." . PHP_EOL;
+$controller->generateEncountersFullTransfer($startDate);
+echo "✅ FULL_E_TRANSFER: done" . PHP_EOL;
+
 echo "🔸 Generating referral encounter_patients..." . PHP_EOL;
 $controller->generateReferralEncounters($startDate);
 echo "✅ Referral: done" . PHP_EOL;
