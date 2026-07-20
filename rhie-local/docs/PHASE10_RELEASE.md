@@ -3,7 +3,7 @@
 **Release date:** 2026-07-20  
 **Status:** ✅ Production Complete  
 **Facility:** GISENYI (FOSAID 198)  
-**HIE endpoint:** `POST /shr/Encounter/full-transfer`  
+**HIE endpoint:** `POST /shr/Encounter/transfer`  
 **Environment validated:** `https://devhie.moh.gov.rw:5000`
 
 ---
@@ -128,7 +128,7 @@ Load aggregate (GetFullTransferEncounterModel)
   → Verify Visit Encounter on HIE (GET /shr/Encounter/{visit_uuid})
   → Build payload (RhieFullTransferPayloadBuilder)
   → Validate (RhieFullTransferValidator)
-  → POST /shr/Encounter/full-transfer
+  → POST /shr/Encounter/transfer
   → HTTP 201 (+ GET reconcile if empty body)
   → UPDATE encounter_main.rhie_status = 1
   → RhieLogger (full_transfer_encounter.jsonl)

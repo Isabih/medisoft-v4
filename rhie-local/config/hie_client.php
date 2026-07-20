@@ -33,7 +33,7 @@ return [
         'auth'         => 'basicAuth',
     ],
     'full_transfer_encounter' => [
-        'endpoint' => '/shr/Encounter/full-transfer',
+        'endpoint' => '/shr/Encounter/transfer',
         'method'   => 'POST',
         'content_type' => 'application/fhir+json',
         'accept'       => 'application/fhir+json',

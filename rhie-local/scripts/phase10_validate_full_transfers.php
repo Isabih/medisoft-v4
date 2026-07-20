@@ -33,7 +33,7 @@ echo json_encode($model->getSelectionAudit(), JSON_PRETTY_PRINT) . "\n\n";
 echo "--- SWAGGER ENDPOINT ---\n";
 echo json_encode([
     'server'  => $hieConfig['base_url'] . '/shr',
-    'path'    => $fullTransferConfig['endpoint'] ?? '/Encounter/full-transfer',
+    'path'    => $fullTransferConfig['endpoint'] ?? '/Encounter/transfer',
     'method'  => 'POST',
     'type'    => 'FULL_E_TRANSFER',
 ], JSON_PRETTY_PRINT) . "\n\n";

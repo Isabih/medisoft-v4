@@ -1,7 +1,7 @@
 # Phase 10 — FULL_E_TRANSFER Encounter
 
 **Status:** ✅ Production Complete (additive — Phases 2–9 unchanged)  
-**Endpoint:** `POST /shr/Encounter/full-transfer`  
+**Endpoint:** `POST /shr/Encounter/transfer`  
 **DB type:** `encounter_main.type = FULL_E_TRANSFER`  
 **FHIR type:** `type.coding[0].display = FULL_E_TRANSFER`  
 **Parent link:** `partOf.reference` → `Encounter/{visit_encount_id}`
@@ -168,7 +168,7 @@ Load aggregate (GetFullTransferEncounterModel)
   → Verify Visit Encounter on HIE (GET /shr/Encounter/{visit_uuid})
   → Build payload (RhieFullTransferPayloadBuilder)
   → Validate (RhieFullTransferValidator)
-  → POST /shr/Encounter/full-transfer
+  → POST /shr/Encounter/transfer
   → HTTP 201 (+ GET reconcile if empty body)
   → UPDATE encounter_main.rhie_status = 1
   → RhieLogger (full_transfer_encounter.jsonl)

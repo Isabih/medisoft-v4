@@ -192,7 +192,7 @@ Medisoft's RHIE integration was rebuilt from scratch across ten phases. Each pha
 
 ### Phase 10 — FULL_E_TRANSFER Encounter
 
-**Resource:** `Encounter/full-transfer`  
+**Resource:** `Encounter/transfer`  
 **Uploaded:** 75 composite encounters (3 excluded — missing source diagnosis)
 
 - New Encounter type distinct from Phase 4 `E_TRANSFER`

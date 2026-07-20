@@ -42,7 +42,7 @@ $report = [
     'mode'       => $dryRun ? 'dry-run' : 'live',
     'limit'      => $limit,
     'started_at' => date('c'),
-    'endpoint'   => $hieConfig['base_url'] . ($fullTransferConfig['endpoint'] ?? '/shr/Encounter/full-transfer'),
+    'endpoint'   => $hieConfig['base_url'] . ($fullTransferConfig['endpoint'] ?? '/shr/Encounter/transfer'),
     'uploads'    => [],
 ];
 

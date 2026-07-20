@@ -102,7 +102,7 @@ return [
 
     'default_encounter_length_hours' => 5,
 
-    'endpoint' => '/shr/Encounter/full-transfer',
+    'endpoint' => '/shr/Encounter/transfer',
 
     /** Pre-rollout payload size thresholds (Phase 10.5) */
     'payload_size_warn_bytes' => 262144,
