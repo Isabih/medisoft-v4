@@ -295,20 +295,29 @@ final class RhieFullTransferPayloadBuilder
             ];
         }
 
-        $extensions[] = [
-            'url'         => $urls['vital_signs'],
-            'valueString' => RhieFullTransferFormatter::formatVitals($aggregate['vitals'] ?? []),
-        ];
+        $vitals = RhieFullTransferFormatter::formatVitals($aggregate['vitals'] ?? []);
+        if ($vitals !== '') {
+            $extensions[] = [
+                'url'         => $urls['vital_signs'],
+                'valueString' => $vitals,
+            ];
+        }
 
-        $extensions[] = [
-            'url'         => $urls['lab_results'],
-            'valueString' => RhieFullTransferFormatter::formatLaboratory($aggregate['laboratory'] ?? []),
-        ];
+        $laboratory = RhieFullTransferFormatter::formatLaboratory($aggregate['laboratory'] ?? []);
+        if ($laboratory !== '') {
+            $extensions[] = [
+                'url'         => $urls['lab_results'],
+                'valueString' => $laboratory,
+            ];
+        }
 
-        $extensions[] = [
-            'url'         => $urls['procedures_treatments'],
-            'valueString' => RhieFullTransferFormatter::formatTreatments($aggregate['treatments'] ?? []),
-        ];
+        $treatments = RhieFullTransferFormatter::formatTreatments($aggregate['treatments'] ?? []);
+        if ($treatments !== '') {
+            $extensions[] = [
+                'url'         => $urls['procedures_treatments'],
+                'valueString' => $treatments,
+            ];
+        }
 
         $transportCoding = RhieFullTransferFormatter::mapTransportType(self::$config, $referral);
         $extensions[] = [

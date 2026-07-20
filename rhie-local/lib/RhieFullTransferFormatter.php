@@ -14,7 +14,7 @@ final class RhieFullTransferFormatter
     public static function formatVitals(array $vitals): string
     {
         if ($vitals === []) {
-            return 'No vital signs recorded';
+            return '';
         }
 
         $parts = [];
@@ -28,7 +28,7 @@ final class RhieFullTransferFormatter
             $parts[] = $unit !== '' ? "{$label}: {$value} {$unit}" : "{$label}: {$value}";
         }
 
-        return $parts === [] ? 'No vital signs recorded' : implode('; ', $parts);
+        return $parts === [] ? '' : implode('; ', $parts);
     }
 
     /**
@@ -37,20 +37,20 @@ final class RhieFullTransferFormatter
     public static function formatLaboratory(array $labs): string
     {
         if ($labs === []) {
-            return 'No laboratory results recorded';
+            return '';
         }
 
         $parts = [];
         foreach ($labs as $lab) {
-            $test = trim((string) ($lab['test_name'] ?? 'Unknown Test'));
+            $test = trim((string) ($lab['test_name'] ?? ''));
             $result = trim((string) ($lab['result'] ?? ''));
             if ($result === '') {
                 continue;
             }
-            $parts[] = "{$test} => {$result}";
+            $parts[] = ($test !== '' ? $test : 'Lab') . ' => ' . $result;
         }
 
-        return $parts === [] ? 'No laboratory results recorded' : implode(' ## ', $parts);
+        return $parts === [] ? '' : implode(' ## ', $parts);
     }
 
     /**
@@ -59,7 +59,7 @@ final class RhieFullTransferFormatter
     public static function formatTreatments(array $treatments): string
     {
         if ($treatments === []) {
-            return 'No procedures recorded';
+            return '';
         }
 
         $parts = [];
@@ -70,7 +70,7 @@ final class RhieFullTransferFormatter
             }
         }
 
-        return $parts === [] ? 'No procedures recorded' : implode(' ## ', $parts);
+        return $parts === [] ? '' : implode(' ## ', $parts);
     }
 
     /**

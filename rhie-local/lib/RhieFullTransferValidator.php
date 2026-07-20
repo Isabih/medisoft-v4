@@ -17,9 +17,6 @@ final class RhieFullTransferValidator
     /** @var list<string> */
     private const REQUIRED_EXTENSIONS = [
         'transfer-type',
-        'vital-signs',
-        'lab-results',
-        'procedures-treatments',
         'transport-type',
         'source-system',
     ];
