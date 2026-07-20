@@ -439,6 +439,29 @@ final class GetFullTransferEncounterModel
         $stmt->execute([':client_id' => $clientId, ':date' => $date]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
+        if ($row !== false) {
+            return $row;
+        }
+
+        $fallback = "SELECT
+                    NULL AS encount_id,
+                    d.english AS diagnosis_text,
+                    d.english AS display,
+                    dc.diag_id
+                FROM diag_client dc
+                INNER JOIN diags d ON d.id = dc.diag_id
+                WHERE dc.client_id = :client_id
+                  AND dc.date = :date
+                  AND dc.reference_reason IS NULL
+                  AND d.english IS NOT NULL
+                  AND TRIM(d.english) != ''
+                ORDER BY LENGTH(d.english) DESC
+                LIMIT 1";
+
+        $stmt = $this->db->prepare($fallback);
+        $stmt->execute([':client_id' => $clientId, ':date' => $date]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
         return $row ?: null;
     }
 

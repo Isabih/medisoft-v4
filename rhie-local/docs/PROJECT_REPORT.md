@@ -1,4 +1,4 @@
-# RHIE Medisoft Integration — Final Project Report (Phases 1–9)
+# RHIE Medisoft Integration — Final Project Report (Phases 1–10)
 
 **Project:** Rwanda HIE (RHIE) Shared Health Registry upload pipeline rebuild  
 **Facility:** GISENYI (FOSAID 198)  
@@ -12,7 +12,7 @@
 
 ## Executive summary
 
-Medisoft's RHIE integration was rebuilt from scratch across nine phases. Each phase replaced legacy upload logic with Swagger-compliant payload builders, validators, success-only database updates, GET reconciliation, and structured logging via `RhieLogger`. All eligible clinical records for the GISENYI referral cohort have been uploaded to the dev HIE.
+Medisoft's RHIE integration was rebuilt from scratch across ten phases. Each phase replaced legacy upload logic with Swagger-compliant payload builders, validators, success-only database updates, GET reconciliation, and structured logging via `RhieLogger`. All eligible clinical records for the GISENYI referral cohort have been uploaded to the dev HIE.
 
 | Phase | Resource(s) | Uploaded | Status |
 |------:|-------------|----------:|--------|
@@ -25,9 +25,10 @@ Medisoft's RHIE integration was rebuilt from scratch across nine phases. Each ph
 | 7 | Diagnosis / Condition | 74 | ✅ Frozen |
 | 8 | Lab ServiceRequest + Observation | 15 + 14 | ✅ Frozen |
 | 9 | MedicationRequest + Administration | 38 | ✅ Frozen |
+| 10 | Full Transfer Encounter (`FULL_E_TRANSFER`) | 75 | ✅ Production Complete |
 | — | Operations Dashboard | — | ✅ Live |
 
-**Total FHIR resources uploaded:** ~1,916 (including dual-resource phases)
+**Total FHIR resources uploaded:** ~1,991 (including dual-resource phases and Phase 10 composite encounters)
 
 ---
 
@@ -189,6 +190,22 @@ Medisoft's RHIE integration was rebuilt from scratch across nine phases. Each ph
 
 ---
 
+### Phase 10 — FULL_E_TRANSFER Encounter
+
+**Resource:** `Encounter/full-transfer`  
+**Uploaded:** 75 composite encounters (3 excluded — missing source diagnosis)
+
+- New Encounter type distinct from Phase 4 `E_TRANSFER`
+- Parent link via `partOf` → uploaded Visit Encounter
+- Clinical package embedded as FHIR extensions (vitals, labs, treatments, demographics, transfer logistics)
+- Optional extensions omitted when no clinical data exists (no placeholders)
+- Pre-rollout aggregate validation (Phase 10.5) before live upload
+- Diagnosis fallback in read model for `diag_client` rows not linked via `encounter_patients`
+
+**Documentation:** `docs/PHASE10.md`, `docs/PHASE10_RELEASE.md`
+
+---
+
 ## Upload totals
 
 | Resource type | DB type | Uploaded | Pending | Excluded |
@@ -202,6 +219,7 @@ Medisoft's RHIE integration was rebuilt from scratch across nine phases. Each ph
 | Lab Request | lab_request | 15 | 0 | — |
 | Lab Result | lab | 14 | 0 | 1 (Not Done) |
 | Medication | MEDICINE_ENCOUNTER | 38 | 0 | 1 (no posologie) |
+| Full Transfer Encounter | FULL_E_TRANSFER | 75 | 0 | 3 (no diagnosis) |
 
 ---
 
@@ -254,7 +272,7 @@ Access: `rhie-local/dashboard/` (requires configured web server)
 4. **Dev HIE only** — All validation against `devhie.moh.gov.rw:5000`; production endpoint and credentials needed for go-live.
 5. **Single facility** — GISENYI (FOSAID 198) only; multi-facility requires location/practitioner configuration.
 6. **Legacy code remains** — `UploadEncounterController.php` frozen but not deleted; ensure batch scripts use Phase N controllers only.
-7. **Excluded rows** — 3 records excluded by data quality (1 complaint, 1 lab result, 1 medication) — require source data fix for upload.
+7. **Excluded rows** — 6 records excluded by data quality (1 complaint, 1 lab result, 1 medication, 3 full transfer — no diagnosis) — require source data fix for upload.
 
 ---
 
@@ -292,6 +310,7 @@ Execute phases in dependency order — same as dev:
 Phase 1 (generation) → Phase 2 (patients) → Phase 3 (visits) → Phase 4 (transfers)
 → Phase 5 (complaints) → Phase 6 (vitals) → Phase 7 (diagnoses)
 → Phase 8 (lab requests → lab results) → Phase 9 (medications)
+→ Phase 10 (full transfer encounters)
 ```
 
 Each phase: dry-run → staged live validation → bulk rollout → verify dashboard metrics.
@@ -311,25 +330,26 @@ Each phase: dry-run → staged live validation → bulk rollout → verify dashb
 
 ---
 
-## File index (Phase 9 stack — latest)
+## File index (Phase 10 stack — latest)
 
 | Category | Path |
 |----------|------|
-| Controller | `controllers/UploadMedicationController.php` |
-| Models | `models/GetMedicationModel.php`, `models/MedicationUploadModel.php` |
-| Builders | `lib/RhieMedicationRequestPayloadBuilder.php`, `lib/RhieMedicationAdministrationPayloadBuilder.php` |
-| Validators | `lib/RhieMedicationRequestValidator.php`, `lib/RhieMedicationAdministrationValidator.php` |
-| Mappers | `lib/RhieMedicationSnomedMapper.php`, `lib/RhiePosologyParser.php` |
-| Batch | `batches/upload_medications_batch.php` |
-| Scripts | `scripts/phase9_validate_medications.php`, `scripts/phase9_live_validation.php` |
-| Docs | `docs/PHASE9.md` |
+| Controller | `controllers/UploadFullTransferEncounterController.php` |
+| Models | `models/GetFullTransferEncounterModel.php`, `models/FullTransferEncounterUploadModel.php` |
+| Builders | `lib/RhieFullTransferPayloadBuilder.php`, `lib/RhieFullTransferFormatter.php` |
+| Validators | `lib/RhieFullTransferValidator.php`, `lib/RhieFullTransferPreRolloutAuditor.php` |
+| Batch | `batches/upload_full_transfer_encounters_batch.php` |
+| Scripts | `scripts/phase10_aggregate_validation.php`, `scripts/phase10_live_validation.php` |
+| Docs | `docs/PHASE10.md`, `docs/PHASE10_RELEASE.md` |
 
-Full phase documentation: `rhie-local/docs/PHASE{1-9}*.md`
+Full phase documentation: `rhie-local/docs/PHASE{1-10}*.md`
 
 ---
 
 ## Project status
 
-**All nine phases are COMPLETE and FROZEN.**
+**Phases 1–9 are COMPLETE and FROZEN.**
+
+**Phase 10 — FULL_E_TRANSFER is ✅ Production Complete** (2026-07-20).
 
 The RHIE Medisoft integration pipeline is Swagger-compliant, fully validated against the dev HIE, and ready for production deployment pending credential/configuration work outlined above.

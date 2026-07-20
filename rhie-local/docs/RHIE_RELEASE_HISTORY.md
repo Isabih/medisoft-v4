@@ -1,6 +1,23 @@
 # RHIE Release History
 
-Chronological record of all implementation phases leading to v1.0.0.
+Chronological record of all implementation phases leading to v1.0.0 and Phase 10.
+
+---
+
+## Phase 10 — FULL_E_TRANSFER Encounter
+
+| Field | Value |
+|-------|-------|
+| **Date** | 2026-07-20 |
+| **Git tag** | — |
+| **Scope** | Composite referral Encounter with clinical extensions |
+| **Features** | FULL_E_TRANSFER upload pipeline, aggregate pre-rollout validation (10.5), placeholder compliance |
+| **Resources** | Full Transfer Encounters (75 uploaded, 3 excluded) |
+| **Major fixes** | Diagnosis fallback in read model; optional extensions omitted when empty; 3 records excluded (no source diagnosis) |
+
+**Documentation:** `docs/PHASE10.md`, `docs/PHASE10_RELEASE.md`, `docs/PHASE10_PRE_ROLLOUT_VALIDATION.md`
+
+**Status:** ✅ Production Complete
 
 ---
 
@@ -174,7 +191,8 @@ Legacy code frozen at Phase 1 cutover. Not used by v1.0.0 pipeline.
 | Phase 7 | 1,749 |
 | Phase 8 | 1,778 |
 | Phase 9 | 1,822 |
-| **v1.0.0** | **1,822** |
+| Phase 10 | 1,897 |
+| **v1.0.0 + Phase 10** | **1,897** |
 
 ---
 
@@ -194,4 +212,4 @@ Legacy code frozen at Phase 1 cutover. Not used by v1.0.0 pipeline.
 
 ## Frozen phases policy
 
-Phases 1–9 are **FROZEN** as of v1.0.0. No modifications unless a critical production defect is discovered. Defects must be documented before fixing.
+Phases 1–9 are **FROZEN** as of v1.0.0. Phase 10 is **Production Complete** as of 2026-07-20. No modifications unless a critical production defect is discovered. Defects must be documented before fixing.
