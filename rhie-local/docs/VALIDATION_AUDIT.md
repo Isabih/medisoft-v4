@@ -201,3 +201,15 @@ php rhie-local/scripts/validation_audit.php
 | Medisoft Phase 4 + 10 payloads pass | ✅ |
 | No false validation failures in tested resources | ✅ |
 | Consistent rules via shared helpers | ✅ |
+
+---
+
+## Production Compatibility Audit (2026-07-21)
+
+Follow-up audit validating **exact HIE-uploaded payloads** from RhieLogger logs against all validators.
+
+**Result:** 11/11 PASS — see `docs/PRODUCTION_COMPATIBILITY_AUDIT.md`
+
+```bash
+php rhie-local/scripts/production_compatibility_audit.php
+```
