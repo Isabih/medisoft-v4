@@ -1,7 +1,7 @@
 <?php
 
 /**
- * FULL_E_TRANSFER encounter — extension URLs, code mappings, and defaults.
+ * TRANSFER_ENCOUNTER encounter — extension URLs, code mappings, and defaults.
  * Values are consumed by RhieFullTransferPayloadBuilder (not hardcoded in builder).
  */
 return [
@@ -38,7 +38,7 @@ return [
         'display' => 'Emergency',
     ],
 
-    'type_display' => 'FULL_E_TRANSFER',
+    'type_display' => 'TRANSFER_ENCOUNTER',
 
     'default_service_type' => [
         'system'  => 'http://terminology.hl7.org/CodeSystem/service-type',

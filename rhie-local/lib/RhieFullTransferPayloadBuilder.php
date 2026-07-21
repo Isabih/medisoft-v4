@@ -92,7 +92,7 @@ final class RhieFullTransferPayloadBuilder
                 [
                     'coding' => [
                         [
-                            'display' => (string) (self::$config['type_display'] ?? 'FULL_E_TRANSFER'),
+                            'display' => 'TRANSFER_ENCOUNTER',
                         ],
                     ],
                 ],
