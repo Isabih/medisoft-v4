@@ -1,24 +1,19 @@
 <?php
 
+require_once __DIR__ . '/RhieValidationHelpers.php';
+
 /**
- * Validates FHIR FULL_E_TRANSFER Encounter payloads (Phase 10).
+ * Validates FHIR full-transfer Encounter payloads (Phase 10 / eBuzima composite transfer).
+ *
+ * Aligns with docs/swagger.yaml EncounterTransfer schema and official eBuzima payloads.
+ * type.coding[0].display is TRANSFER_ENCOUNTER per swagger — not FULL_E_TRANSFER.
  */
 final class RhieFullTransferValidator
 {
-    private const UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
-
-    /** @var list<string> */
+    /** @var list<string> Swagger EncounterTransfer + EncounterVisit required fields */
     private const REQUIRED = [
         'resourceType', 'status', 'class', 'type', 'subject', 'participant',
-        'period', 'location', 'partOf', 'hospitalization', 'serviceType',
-        'reasonCode', 'diagnosis', 'extension', 'length',
-    ];
-
-    /** @var list<string> */
-    private const REQUIRED_EXTENSIONS = [
-        'transfer-type',
-        'transport-type',
-        'source-system',
+        'period', 'location', 'partOf', 'hospitalization',
     ];
 
     /**
@@ -38,113 +33,102 @@ final class RhieFullTransferValidator
             $errors[] = 'resourceType must be Encounter';
         }
 
-        if (isset($payload['id']) && !preg_match(self::UUID_PATTERN, (string) $payload['id'])) {
-            $errors[] = 'id must be a UUID';
+        if (isset($payload['id']) && !RhieValidationHelpers::isValidUuid((string) $payload['id'])) {
+            $errors[] = 'id must be a UUID when present';
         }
 
-        $typeDisplay = $payload['type'][0]['coding'][0]['display'] ?? null;
-        if ($typeDisplay !== 'FULL_E_TRANSFER') {
-            $errors[] = 'type.coding[0].display must be FULL_E_TRANSFER';
+        if ($err = RhieValidationHelpers::validateEncounterTypeDisplay(
+            $payload['type'] ?? null,
+            RhieValidationHelpers::TRANSFER_ENCOUNTER_TYPE_DISPLAYS
+        )) {
+            $errors[] = $err;
         }
 
-        if (!in_array($payload['class']['code'] ?? '', ['EMER', 'AMB'], true)) {
-            $errors[] = 'class.code must be EMER or AMB';
+        if ($err = RhieValidationHelpers::validateEncounterClass($payload['class'] ?? null)) {
+            $errors[] = $err;
         }
 
-        $subjectRef = (string) ($payload['subject']['reference'] ?? '');
-        if (!preg_match('/^Patient\/.+/', $subjectRef)) {
-            $errors[] = 'subject.reference must match ^Patient/.+';
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['subject']['reference'] ?? ''),
+            '/^Patient\/.+/',
+            'subject.reference'
+        )) {
+            $errors[] = $err;
         }
 
-        $participantRef = (string) ($payload['participant'][0]['individual']['reference'] ?? '');
-        if (!preg_match('/^Practitioner\/.+/', $participantRef)) {
-            $errors[] = 'participant[0].individual.reference must match ^Practitioner/.+';
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['participant'][0]['individual']['reference'] ?? ''),
+            '/^Practitioner\/.+/',
+            'participant[0].individual.reference'
+        )) {
+            $errors[] = $err;
         }
 
-        $periodStart = (string) ($payload['period']['start'] ?? '');
-        if ($periodStart === '' || strtotime($periodStart) === false) {
-            $errors[] = 'period.start must be a valid date-time';
+        $errors = array_merge($errors, RhieValidationHelpers::validatePeriod($payload['period'] ?? null, false));
+
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['location'][0]['location']['reference'] ?? ''),
+            '/^Location\/.+/',
+            'location[0].location.reference'
+        )) {
+            $errors[] = $err;
         }
 
-        $periodEnd = (string) ($payload['period']['end'] ?? '');
-        if ($periodEnd === '' || strtotime($periodEnd) === false) {
-            $errors[] = 'period.end must be a valid date-time';
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['partOf']['reference'] ?? ''),
+            '/^Encounter\/.+/',
+            'partOf.reference'
+        )) {
+            $errors[] = $err;
         }
 
-        $locationRef = (string) ($payload['location'][0]['location']['reference'] ?? '');
-        if (!preg_match('/^Location\/.+/', $locationRef)) {
-            $errors[] = 'location[0].location.reference must match ^Location/.+';
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['hospitalization']['origin']['reference'] ?? ''),
+            '/^Location\/.+/',
+            'hospitalization.origin.reference'
+        )) {
+            $errors[] = $err;
         }
 
-        $partOfRef = (string) ($payload['partOf']['reference'] ?? '');
-        if (!preg_match('/^Encounter\/.+/', $partOfRef)) {
-            $errors[] = 'partOf.reference must match ^Encounter/.+';
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['hospitalization']['destination']['reference'] ?? ''),
+            '/^Location\/.+/',
+            'hospitalization.destination.reference'
+        )) {
+            $errors[] = $err;
         }
 
-        $originRef = (string) ($payload['hospitalization']['origin']['reference'] ?? '');
-        if (!preg_match('/^Location\/.+/', $originRef)) {
-            $errors[] = 'hospitalization.origin.reference must match ^Location/.+';
+        if (isset($payload['serviceType'])) {
+            if ($err = RhieValidationHelpers::validateServiceType($payload['serviceType'])) {
+                $errors[] = $err;
+            }
         }
 
-        $destRef = (string) ($payload['hospitalization']['destination']['reference'] ?? '');
-        if (!preg_match('/^Location\/.+/', $destRef)) {
-            $errors[] = 'hospitalization.destination.reference must match ^Location/.+';
+        if (isset($payload['reasonCode'])) {
+            if (!is_array($payload['reasonCode']) || $payload['reasonCode'] === []) {
+                $errors[] = 'reasonCode must be a non-empty array when present';
+            }
         }
 
-        if (!is_array($payload['reasonCode'] ?? null) || ($payload['reasonCode'] ?? []) === []) {
-            $errors[] = 'reasonCode must contain at least one entry';
+        if (isset($payload['diagnosis'])) {
+            $errors = array_merge($errors, RhieValidationHelpers::validateDiagnosisEntries($payload['diagnosis']));
         }
 
-        if (!is_array($payload['diagnosis'] ?? null) || ($payload['diagnosis'] ?? []) === []) {
-            $errors[] = 'diagnosis must contain at least one entry';
+        if (isset($payload['length']['value']) && (!is_numeric($payload['length']['value']) || (float) $payload['length']['value'] <= 0)) {
+            $errors[] = 'length.value must be a positive number when length is present';
         }
 
-        if (!is_array($payload['extension'] ?? null) || ($payload['extension'] ?? []) === []) {
-            $errors[] = 'extension array is required';
-        } else {
-            $errors = array_merge($errors, self::validateExtensions($payload['extension']));
+        if (isset($payload['extension']) && !is_array($payload['extension'])) {
+            $errors[] = 'extension must be an array when present';
         }
 
-        $lengthValue = $payload['length']['value'] ?? null;
-        if (!is_numeric($lengthValue) || (float) $lengthValue <= 0) {
-            $errors[] = 'length.value must be a positive number';
+        if ($err = RhieValidationHelpers::validateDischargeDisposition($payload)) {
+            $errors[] = $err;
         }
 
         return [
             'valid'  => $errors === [],
             'errors' => $errors,
         ];
-    }
-
-    /**
-     * @param list<array<string, mixed>> $extensions
-     * @return list<string>
-     */
-    private static function validateExtensions(array $extensions): array
-    {
-        $errors = [];
-        $foundUrls = [];
-
-        foreach ($extensions as $ext) {
-            $url = (string) ($ext['url'] ?? '');
-            if ($url !== '') {
-                $foundUrls[] = $url;
-            }
-        }
-
-        foreach (self::REQUIRED_EXTENSIONS as $fragment) {
-            $matched = false;
-            foreach ($foundUrls as $url) {
-                if (str_contains($url, $fragment)) {
-                    $matched = true;
-                    break;
-                }
-            }
-            if (!$matched) {
-                $errors[] = "Missing required extension containing: {$fragment}";
-            }
-        }
-
-        return $errors;
     }
 }

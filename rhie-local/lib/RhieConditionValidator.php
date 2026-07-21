@@ -1,12 +1,12 @@
 <?php
 
+require_once __DIR__ . '/RhieValidationHelpers.php';
+
 /**
  * Validates FHIR Condition payloads against docs/swagger.yaml Condition schema.
  */
 final class RhieConditionValidator
 {
-    private const UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
-
     /** @var list<string> */
     private const REQUIRED = [
         'resourceType', 'clinicalStatus', 'verificationStatus', 'code',
@@ -36,8 +36,8 @@ final class RhieConditionValidator
             $errors[] = 'resourceType must be Condition';
         }
 
-        if (isset($payload['id']) && !preg_match(self::UUID_PATTERN, (string) $payload['id'])) {
-            $errors[] = 'id must be a UUID';
+        if (isset($payload['id']) && !RhieValidationHelpers::isValidUuid((string) $payload['id'])) {
+            $errors[] = 'id must be a UUID when present';
         }
 
         $clinicalCode = $payload['clinicalStatus']['coding'][0]['code'] ?? null;
@@ -50,14 +50,18 @@ final class RhieConditionValidator
             $errors[] = 'verificationStatus.coding[0].code must be a valid condition-ver-status code';
         }
 
-        $codeSystem = $payload['code']['coding'][0]['system'] ?? null;
-        if ($codeSystem !== 'https://icd.who.int') {
-            $errors[] = 'code.coding[0].system must be https://icd.who.int';
+        if ($err = RhieValidationHelpers::validateCodingArray(
+            $payload['code']['coding'] ?? null,
+            ['https://icd.who.int'],
+            true,
+            'code.coding'
+        )) {
+            $errors[] = $err;
         }
 
         $icdCode = trim((string) ($payload['code']['coding'][0]['code'] ?? ''));
-        if ($icdCode === '' || $icdCode === 'unknown' || $icdCode === 'NUM-00') {
-            $errors[] = 'code.coding[0].code must be a valid ICD-11 code';
+        if ($icdCode === 'NUM-00') {
+            $errors[] = 'code.coding[0].code must be a valid ICD-11 code (NUM-00 placeholder not accepted)';
         }
 
         $subjectRef = (string) ($payload['subject']['reference'] ?? '');

@@ -22,6 +22,10 @@ This document records **every real HIE behaviour** discovered during Phases 1–
 | 8 | Client-provided UUID ignored | MedicationAdministration (sometimes) | Location header fallback |
 | 9 | Full JSON body returned | Most resources (when not empty) | Validate response id |
 | 10 | OperationOutcome on error | All resources | Parsed by RhieOperationOutcome |
+| 11 | Full-transfer type display is TRANSFER_ENCOUNTER | Encounter/full-transfer (eBuzima) | Validator accepts `TRANSFER_ENCOUNTER` (swagger enum), not internal label `FULL_E_TRANSFER` |
+| 12 | serviceType may be display-only | Encounter/full-transfer (eBuzima) | No `code` required when `display` present |
+| 13 | diagnosis.condition may be display-only | Encounter/full-transfer (eBuzima) | `reference` optional when `display` present |
+| 14 | dischargeDisposition under hospitalization | Encounter/full-transfer (eBuzima) | Accepted at root or `hospitalization.dischargeDisposition` |
 
 ---
 

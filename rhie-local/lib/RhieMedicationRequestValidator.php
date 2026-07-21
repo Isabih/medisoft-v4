@@ -1,12 +1,12 @@
 <?php
 
+require_once __DIR__ . '/RhieValidationHelpers.php';
+
 /**
  * Validates FHIR MedicationRequest payloads against docs/swagger.yaml schema.
  */
 final class RhieMedicationRequestValidator
 {
-    private const UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
-
     /** @var list<string> */
     private const REQUIRED = [
         'resourceType', 'status', 'intent', 'medicationCodeableConcept', 'subject',
@@ -31,34 +31,45 @@ final class RhieMedicationRequestValidator
             $errors[] = 'resourceType must be MedicationRequest';
         }
 
-        if (isset($payload['id']) && !preg_match(self::UUID_PATTERN, (string) $payload['id'])) {
-            $errors[] = 'id must be a UUID';
+        if (isset($payload['id']) && !RhieValidationHelpers::isValidUuid((string) $payload['id'])) {
+            $errors[] = 'id must be a UUID when present';
         }
 
         if (($payload['intent'] ?? '') !== 'order') {
             $errors[] = 'intent must be order';
         }
 
-        $codeSystem = $payload['medicationCodeableConcept']['coding'][0]['system'] ?? null;
-        if ($codeSystem !== 'http://snomed.info/sct') {
-            $errors[] = 'medicationCodeableConcept.coding[0].system must be http://snomed.info/sct';
+        if ($err = RhieValidationHelpers::validateCodingArray(
+            $payload['medicationCodeableConcept']['coding'] ?? null,
+            ['http://snomed.info/sct'],
+            true,
+            'medicationCodeableConcept.coding'
+        )) {
+            $errors[] = $err;
         }
 
-        $snomed = trim((string) ($payload['medicationCodeableConcept']['coding'][0]['code'] ?? ''));
-        if ($snomed === '' || $snomed === 'unknown') {
-            $errors[] = 'medicationCodeableConcept must have a valid SNOMED code';
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['subject']['reference'] ?? ''),
+            '/^Patient\/.+/',
+            'subject.reference'
+        )) {
+            $errors[] = $err;
         }
 
-        if (!preg_match('/^Patient\/.+/', (string) ($payload['subject']['reference'] ?? ''))) {
-            $errors[] = 'subject.reference must match ^Patient/.+';
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['encounter']['reference'] ?? ''),
+            '/^Encounter\/.+/',
+            'encounter.reference'
+        )) {
+            $errors[] = $err;
         }
 
-        if (!preg_match('/^Encounter\/.+/', (string) ($payload['encounter']['reference'] ?? ''))) {
-            $errors[] = 'encounter.reference must match ^Encounter/.+';
-        }
-
-        if (!preg_match('/^Practitioner\/.+/', (string) ($payload['requester']['reference'] ?? ''))) {
-            $errors[] = 'requester.reference must match ^Practitioner/.+';
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['requester']['reference'] ?? ''),
+            '/^Practitioner\/.+/',
+            'requester.reference'
+        )) {
+            $errors[] = $err;
         }
 
         if (trim((string) ($payload['groupIdentifier']['value'] ?? '')) === '') {
@@ -75,9 +86,9 @@ final class RhieMedicationRequestValidator
             $errors[] = 'dosageInstruction[0].text is required';
         }
 
-        $locationRef = (string) ($payload['extension'][0]['valueReference']['reference'] ?? '');
-        if (!preg_match('/^Location\/.+/', $locationRef)) {
-            $errors[] = 'extension location reference must match ^Location/.+';
+        $extensions = is_array($payload['extension'] ?? null) ? $payload['extension'] : [];
+        if (RhieValidationHelpers::findExtensionLocationReference($extensions) === null) {
+            $errors[] = 'extension must include a Location reference (valueReference.reference ^Location/.+)';
         }
 
         $authored = (string) ($payload['authoredOn'] ?? '');

@@ -1,13 +1,12 @@
 <?php
 
+require_once __DIR__ . '/RhieValidationHelpers.php';
+
 /**
  * Validates FHIR Observation (lab results) payloads against docs/swagger.yaml ObservationLabResults schema.
  */
 final class RhieLabResultObservationValidator
 {
-    private const UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
-    private const NA_VALUES = ['n/a', 'na', 'none', 'null', '-'];
-
     /** @var list<string> */
     private const REQUIRED = [
         'resourceType', 'status', 'category', 'code', 'subject', 'encounter', 'performer', 'effectiveDateTime',
@@ -30,8 +29,8 @@ final class RhieLabResultObservationValidator
             $errors[] = 'resourceType must be Observation';
         }
 
-        if (isset($payload['id']) && !preg_match(self::UUID_PATTERN, (string) $payload['id'])) {
-            $errors[] = 'id must be a UUID';
+        if (isset($payload['id']) && !RhieValidationHelpers::isValidUuid((string) $payload['id'])) {
+            $errors[] = 'id must be a UUID when present';
         }
 
         if (($payload['status'] ?? '') !== 'final' && ($payload['status'] ?? '') !== 'preliminary') {
@@ -43,27 +42,37 @@ final class RhieLabResultObservationValidator
             $errors[] = 'category.coding[0].code must be laboratory';
         }
 
-        $codeSystem = $payload['code']['coding'][0]['system'] ?? null;
-        if ($codeSystem !== 'http://loinc.org') {
-            $errors[] = 'code.coding[0].system must be http://loinc.org';
+        if ($err = RhieValidationHelpers::validateCodingArray(
+            $payload['code']['coding'] ?? null,
+            ['http://loinc.org'],
+            true,
+            'code.coding'
+        )) {
+            $errors[] = $err;
         }
 
-        $loincCode = trim((string) ($payload['code']['coding'][0]['code'] ?? ''));
-        if ($loincCode === '' || $loincCode === 'unknown') {
-            $errors[] = 'code.coding[0].code must be a valid LOINC code';
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['subject']['reference'] ?? ''),
+            '/^Patient\/.+/',
+            'subject.reference'
+        )) {
+            $errors[] = $err;
         }
 
-        if (!preg_match('/^Patient\/.+/', (string) ($payload['subject']['reference'] ?? ''))) {
-            $errors[] = 'subject.reference must match ^Patient/.+';
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['encounter']['reference'] ?? ''),
+            '/^Encounter\/.+/',
+            'encounter.reference'
+        )) {
+            $errors[] = $err;
         }
 
-        if (!preg_match('/^Encounter\/.+/', (string) ($payload['encounter']['reference'] ?? ''))) {
-            $errors[] = 'encounter.reference must match ^Encounter/.+';
-        }
-
-        $performerRef = (string) ($payload['performer'][0]['reference'] ?? '');
-        if (!preg_match('/^Practitioner\/.+/', $performerRef)) {
-            $errors[] = 'performer[0].reference must match ^Practitioner/.+';
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['performer'][0]['reference'] ?? ''),
+            '/^Practitioner\/.+/',
+            'performer[0].reference'
+        )) {
+            $errors[] = $err;
         }
 
         $effective = (string) ($payload['effectiveDateTime'] ?? '');
@@ -71,31 +80,10 @@ final class RhieLabResultObservationValidator
             $errors[] = 'effectiveDateTime must be a valid date-time';
         }
 
-        if (!self::hasValidValue($payload)) {
-            $errors[] = 'value is required and cannot be N/A';
+        if (!RhieValidationHelpers::hasObservationValue($payload)) {
+            $errors[] = 'A value[x] field is required and cannot be N/A';
         }
 
         return ['valid' => $errors === [], 'errors' => $errors];
-    }
-
-    private static function hasValidValue(array $payload): bool
-    {
-        if (isset($payload['valueString']) && trim((string) $payload['valueString']) !== '') {
-            return !in_array(strtolower(trim((string) $payload['valueString'])), self::NA_VALUES, true);
-        }
-
-        if (isset($payload['valueQuantity']['value']) && $payload['valueQuantity']['value'] !== null) {
-            return true;
-        }
-
-        if (isset($payload['valueInteger'])) {
-            return true;
-        }
-
-        if (isset($payload['valueCodeableConcept']['coding'][0]['code'])) {
-            return trim((string) $payload['valueCodeableConcept']['coding'][0]['code']) !== '';
-        }
-
-        return false;
     }
 }

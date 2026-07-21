@@ -1,13 +1,12 @@
 <?php
 
+require_once __DIR__ . '/RhieValidationHelpers.php';
+
 /**
  * Validates FHIR Transfer Encounter payloads against docs/swagger.yaml EncounterTransfer schema.
  */
 final class RhieTransferEncounterValidator
 {
-    private const UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
-    private const UPID_PATTERN = '/^\d{6}-\d{4}-\d{4}$/';
-
     /** @var list<string> */
     private const REQUIRED = [
         'resourceType', 'status', 'class', 'type', 'subject', 'participant',
@@ -31,52 +30,73 @@ final class RhieTransferEncounterValidator
             $errors[] = 'resourceType must be Encounter';
         }
 
-        if (isset($payload['id']) && !preg_match(self::UUID_PATTERN, (string) $payload['id'])) {
-            $errors[] = 'id must be a UUID';
+        if (isset($payload['id']) && !RhieValidationHelpers::isValidUuid((string) $payload['id'])) {
+            $errors[] = 'id must be a UUID when present';
         }
 
-        if (($payload['class']['code'] ?? '') !== 'AMB') {
-            $errors[] = 'class.code must be AMB';
+        if ($err = RhieValidationHelpers::validateEncounterClass($payload['class'] ?? null)) {
+            $errors[] = $err;
         }
 
-        $typeDisplay = $payload['type'][0]['coding'][0]['display'] ?? null;
-        if ($typeDisplay !== 'TRANSFER_ENCOUNTER') {
-            $errors[] = 'type.coding[0].display must be TRANSFER_ENCOUNTER';
+        if ($err = RhieValidationHelpers::validateEncounterTypeDisplay(
+            $payload['type'] ?? null,
+            RhieValidationHelpers::TRANSFER_ENCOUNTER_TYPE_DISPLAYS
+        )) {
+            $errors[] = $err;
         }
 
-        $subjectRef = (string) ($payload['subject']['reference'] ?? '');
-        if (!preg_match('/^Patient\/.+/', $subjectRef)) {
-            $errors[] = 'subject.reference must match ^Patient/.+';
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['subject']['reference'] ?? ''),
+            '/^Patient\/.+/',
+            'subject.reference'
+        )) {
+            $errors[] = $err;
         }
 
-        $participantRef = (string) ($payload['participant'][0]['individual']['reference'] ?? '');
-        if (!preg_match('/^Practitioner\/.+/', $participantRef)) {
-            $errors[] = 'participant[0].individual.reference must match ^Practitioner/.+';
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['participant'][0]['individual']['reference'] ?? ''),
+            '/^Practitioner\/.+/',
+            'participant[0].individual.reference'
+        )) {
+            $errors[] = $err;
         }
 
-        $periodStart = (string) ($payload['period']['start'] ?? '');
-        if ($periodStart === '' || strtotime($periodStart) === false) {
-            $errors[] = 'period.start must be a valid date-time';
+        $errors = array_merge($errors, RhieValidationHelpers::validatePeriod($payload['period'] ?? null, false));
+
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['location'][0]['location']['reference'] ?? ''),
+            '/^Location\/.+/',
+            'location[0].location.reference'
+        )) {
+            $errors[] = $err;
         }
 
-        $locationRef = (string) ($payload['location'][0]['location']['reference'] ?? '');
-        if (!preg_match('/^Location\/.+/', $locationRef)) {
-            $errors[] = 'location[0].location.reference must match ^Location/.+';
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['partOf']['reference'] ?? ''),
+            '/^Encounter\/.+/',
+            'partOf.reference'
+        )) {
+            $errors[] = $err;
         }
 
-        $partOfRef = (string) ($payload['partOf']['reference'] ?? '');
-        if (!preg_match('/^Encounter\/.+/', $partOfRef)) {
-            $errors[] = 'partOf.reference must match ^Encounter/.+';
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['hospitalization']['origin']['reference'] ?? ''),
+            '/^Location\/.+/',
+            'hospitalization.origin.reference'
+        )) {
+            $errors[] = $err;
         }
 
-        $originRef = (string) ($payload['hospitalization']['origin']['reference'] ?? '');
-        if (!preg_match('/^Location\/.+/', $originRef)) {
-            $errors[] = 'hospitalization.origin.reference must match ^Location/.+';
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['hospitalization']['destination']['reference'] ?? ''),
+            '/^Location\/.+/',
+            'hospitalization.destination.reference'
+        )) {
+            $errors[] = $err;
         }
 
-        $destRef = (string) ($payload['hospitalization']['destination']['reference'] ?? '');
-        if (!preg_match('/^Location\/.+/', $destRef)) {
-            $errors[] = 'hospitalization.destination.reference must match ^Location/.+';
+        if ($err = RhieValidationHelpers::validateDischargeDisposition($payload)) {
+            $errors[] = $err;
         }
 
         return [

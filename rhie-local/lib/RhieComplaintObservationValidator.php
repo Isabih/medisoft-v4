@@ -1,13 +1,12 @@
 <?php
 
+require_once __DIR__ . '/RhieValidationHelpers.php';
+
 /**
  * Validates FHIR Complaint Observation payloads against docs/swagger.yaml ObservationConsultation schema.
  */
 final class RhieComplaintObservationValidator
 {
-    private const UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
-    private const NA_VALUES = ['n/a', 'na', 'none', 'null', '-'];
-
     /** @var list<string> */
     private const REQUIRED = [
         'resourceType', 'status', 'category', 'code', 'subject',
@@ -34,8 +33,8 @@ final class RhieComplaintObservationValidator
             $errors[] = 'resourceType must be Observation';
         }
 
-        if (isset($payload['id']) && !preg_match(self::UUID_PATTERN, (string) $payload['id'])) {
-            $errors[] = 'id must be a UUID';
+        if (isset($payload['id']) && !RhieValidationHelpers::isValidUuid((string) $payload['id'])) {
+            $errors[] = 'id must be a UUID when present';
         }
 
         if (($payload['status'] ?? '') !== 'final' && ($payload['status'] ?? '') !== 'preliminary') {
@@ -47,9 +46,13 @@ final class RhieComplaintObservationValidator
             $errors[] = 'category.coding[0].code must be survey, exam, or social-history';
         }
 
-        $codeSystem = $payload['code']['coding'][0]['system'] ?? null;
-        if ($codeSystem !== 'http://loinc.org') {
-            $errors[] = 'code.coding[0].system must be http://loinc.org';
+        if ($err = RhieValidationHelpers::validateCodingArray(
+            $payload['code']['coding'] ?? null,
+            ['http://loinc.org'],
+            false,
+            'code.coding'
+        )) {
+            $errors[] = $err;
         }
 
         $subjectRef = (string) ($payload['subject']['reference'] ?? '');
@@ -67,9 +70,8 @@ final class RhieComplaintObservationValidator
             $errors[] = 'performer[0].reference must match ^Practitioner/.+';
         }
 
-        $valueString = trim((string) ($payload['valueString'] ?? ''));
-        if ($valueString === '' || in_array(strtolower($valueString), self::NA_VALUES, true)) {
-            $errors[] = 'valueString is required and cannot be N/A';
+        if (!RhieValidationHelpers::hasObservationValue($payload)) {
+            $errors[] = 'A value[x] field is required and cannot be N/A';
         }
 
         $effectiveDateTime = (string) ($payload['effectiveDateTime'] ?? '');

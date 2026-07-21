@@ -1,13 +1,12 @@
 <?php
 
+require_once __DIR__ . '/RhieValidationHelpers.php';
+
 /**
  * Validates Referral Clinical Summary Observation payloads (ObservationConsultation schema).
  */
 final class RhieReferralSummaryValidator
 {
-    private const UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
-    private const NA_VALUES = ['n/a', 'na', 'none', 'null', '-'];
-
     /** @var list<string> */
     private const REQUIRED = [
         'resourceType', 'status', 'category', 'code', 'subject',
@@ -34,8 +33,8 @@ final class RhieReferralSummaryValidator
             $errors[] = 'resourceType must be Observation';
         }
 
-        if (isset($payload['id']) && !preg_match(self::UUID_PATTERN, (string) $payload['id'])) {
-            $errors[] = 'id must be a UUID';
+        if (isset($payload['id']) && !RhieValidationHelpers::isValidUuid((string) $payload['id'])) {
+            $errors[] = 'id must be a UUID when present';
         }
 
         if (($payload['status'] ?? '') !== 'final' && ($payload['status'] ?? '') !== 'preliminary') {
@@ -47,25 +46,41 @@ final class RhieReferralSummaryValidator
             $errors[] = 'category.coding[0].code must be survey, exam, or social-history';
         }
 
-        if (($payload['code']['coding'][0]['system'] ?? null) !== 'http://loinc.org') {
-            $errors[] = 'code.coding[0].system must be http://loinc.org';
+        if ($err = RhieValidationHelpers::validateCodingArray(
+            $payload['code']['coding'] ?? null,
+            ['http://loinc.org'],
+            false,
+            'code.coding'
+        )) {
+            $errors[] = $err;
         }
 
-        if (!preg_match('/^Patient\/.+/', (string) ($payload['subject']['reference'] ?? ''))) {
-            $errors[] = 'subject.reference must match ^Patient/.+';
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['subject']['reference'] ?? ''),
+            '/^Patient\/.+/',
+            'subject.reference'
+        )) {
+            $errors[] = $err;
         }
 
-        if (!preg_match('/^Encounter\/.+/', (string) ($payload['encounter']['reference'] ?? ''))) {
-            $errors[] = 'encounter.reference must match ^Encounter/.+';
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['encounter']['reference'] ?? ''),
+            '/^Encounter\/.+/',
+            'encounter.reference'
+        )) {
+            $errors[] = $err;
         }
 
-        if (!preg_match('/^Practitioner\/.+/', (string) ($payload['performer'][0]['reference'] ?? ''))) {
-            $errors[] = 'performer[0].reference must match ^Practitioner/.+';
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['performer'][0]['reference'] ?? ''),
+            '/^Practitioner\/.+/',
+            'performer[0].reference'
+        )) {
+            $errors[] = $err;
         }
 
-        $valueString = trim((string) ($payload['valueString'] ?? ''));
-        if ($valueString === '' || in_array(strtolower($valueString), self::NA_VALUES, true)) {
-            $errors[] = 'valueString is required and cannot be N/A';
+        if (!RhieValidationHelpers::hasObservationValue($payload)) {
+            $errors[] = 'A value[x] field is required and cannot be N/A';
         }
 
         if ((string) ($payload['effectiveDateTime'] ?? '') === '' || strtotime((string) $payload['effectiveDateTime']) === false) {

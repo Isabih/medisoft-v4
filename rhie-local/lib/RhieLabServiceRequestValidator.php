@@ -1,12 +1,12 @@
 <?php
 
+require_once __DIR__ . '/RhieValidationHelpers.php';
+
 /**
  * Validates FHIR ServiceRequest (lab order) payloads against docs/swagger.yaml ServiceRequestLab schema.
  */
 final class RhieLabServiceRequestValidator
 {
-    private const UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
-
     /** @var list<string> */
     private const REQUIRED = [
         'resourceType', 'status', 'intent', 'category', 'code',
@@ -33,8 +33,8 @@ final class RhieLabServiceRequestValidator
             $errors[] = 'resourceType must be ServiceRequest';
         }
 
-        if (isset($payload['id']) && !preg_match(self::UUID_PATTERN, (string) $payload['id'])) {
-            $errors[] = 'id must be a UUID';
+        if (isset($payload['id']) && !RhieValidationHelpers::isValidUuid((string) $payload['id'])) {
+            $errors[] = 'id must be a UUID when present';
         }
 
         $status = (string) ($payload['status'] ?? '');
@@ -51,34 +51,53 @@ final class RhieLabServiceRequestValidator
             $errors[] = 'category.coding.code must be 108252007 (Laboratory procedure)';
         }
 
-        $codeSystem = $payload['code']['coding'][0]['system'] ?? null;
-        if ($codeSystem !== 'http://snomed.info/sct') {
-            $errors[] = 'code.coding[0].system must be http://snomed.info/sct';
+        if ($err = RhieValidationHelpers::validateCodingArray(
+            $payload['code']['coding'] ?? null,
+            ['http://snomed.info/sct'],
+            true,
+            'code.coding'
+        )) {
+            $errors[] = $err;
         }
 
-        $snomedCode = trim((string) ($payload['code']['coding'][0]['code'] ?? ''));
-        if ($snomedCode === '' || $snomedCode === 'unknown') {
-            $errors[] = 'code.coding[0].code must be a valid SNOMED CT code';
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['subject']['reference'] ?? ''),
+            '/^Patient\/.+/',
+            'subject.reference'
+        )) {
+            $errors[] = $err;
         }
 
-        if (!preg_match('/^Patient\/.+/', (string) ($payload['subject']['reference'] ?? ''))) {
-            $errors[] = 'subject.reference must match ^Patient/.+';
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['encounter']['reference'] ?? ''),
+            '/^Encounter\/.+/',
+            'encounter.reference'
+        )) {
+            $errors[] = $err;
         }
 
-        if (!preg_match('/^Encounter\/.+/', (string) ($payload['encounter']['reference'] ?? ''))) {
-            $errors[] = 'encounter.reference must match ^Encounter/.+';
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['requester']['reference'] ?? ''),
+            '/^Practitioner\/.+/',
+            'requester.reference'
+        )) {
+            $errors[] = $err;
         }
 
-        if (!preg_match('/^Practitioner\/.+/', (string) ($payload['requester']['reference'] ?? ''))) {
-            $errors[] = 'requester.reference must match ^Practitioner/.+';
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['performer']['reference'] ?? ''),
+            '/^Practitioner\/.+/',
+            'performer.reference'
+        )) {
+            $errors[] = $err;
         }
 
-        if (!preg_match('/^Practitioner\/.+/', (string) ($payload['performer']['reference'] ?? ''))) {
-            $errors[] = 'performer.reference must match ^Practitioner/.+';
-        }
-
-        if (!preg_match('/^Location\/.+/', (string) ($payload['locationReference']['reference'] ?? ''))) {
-            $errors[] = 'locationReference.reference must match ^Location/.+';
+        if ($err = RhieValidationHelpers::validateReference(
+            (string) ($payload['locationReference']['reference'] ?? ''),
+            '/^Location\/.+/',
+            'locationReference.reference'
+        )) {
+            $errors[] = $err;
         }
 
         $occurrence = (string) ($payload['occurrenceDateTime'] ?? '');
