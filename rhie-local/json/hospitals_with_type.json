@@ -1,0 +1,490 @@
+[
+  {
+    "code": 3,
+    "fosaid": "0003",
+    "organization_name": "CHK(CHUK) HNR",
+    "ownership": "Public",
+    "sector": "Nyarugenge",
+    "type": "Referral Hospital"
+  },
+  {
+    "code": 8,
+    "fosaid": "0008",
+    "organization_name": "Muhima DH",
+    "ownership": "Public",
+    "sector": "Muhima",
+    "type": "District Hospital"
+  },
+  {
+    "code": 14,
+    "fosaid": "0014",
+    "organization_name": "Caraes Ndera Hnr",
+    "ownership": "Agree",
+    "sector": "Ndera",
+    "type": "Referral Hospital"
+  },
+  {
+    "code": 19,
+    "fosaid": "0019",
+    "organization_name": "Kacyiru DH",
+    "ownership": "Public",
+    "sector": "Kacyiru",
+    "type": "District Hospital"
+  },
+  {
+    "code": 24,
+    "fosaid": "0024",
+    "organization_name": "King Faisal Hospital HNR",
+    "ownership": "Public",
+    "sector": "Kacyiru",
+    "type": "Referral Hospital"
+  },
+  {
+    "code": 34,
+    "fosaid": "0034",
+    "organization_name": "Rwanda Military Hospital",
+    "ownership": "Public",
+    "sector": "Nyarugunga",
+    "type": "Referral Hospital"
+  },
+  {
+    "code": 49,
+    "fosaid": "0049",
+    "organization_name": "Nyanza DH",
+    "ownership": "Public",
+    "sector": "Busasamana",
+    "type": "District Hospital"
+  },
+  {
+    "code": 54,
+    "fosaid": "0054",
+    "organization_name": "Gakoma DH",
+    "ownership": "Public",
+    "sector": "Mamba",
+    "type": "District Hospital"
+  },
+  {
+    "code": 61,
+    "fosaid": "0061",
+    "organization_name": "Kibilizi DH",
+    "ownership": "Public",
+    "sector": "Kibirizi",
+    "type": "District Hospital"
+  },
+  {
+    "code": 74,
+    "fosaid": "0074",
+    "organization_name": "Munini DH",
+    "ownership": "Public",
+    "sector": "Munini",
+    "type": "District Hospital"
+  },
+  {
+    "code": 82,
+    "fosaid": "0082",
+    "organization_name": "Butare Chu Hnr (huye)",
+    "ownership": "Public",
+    "sector": "Ngoma (Huye District)",
+    "type": "Referral Hospital"
+  },
+  {
+    "code": 85,
+    "fosaid": "0085",
+    "organization_name": "Kabutare DH",
+    "ownership": "Public",
+    "sector": "Ngoma (Huye District)",
+    "type": "District Hospital"
+  },
+  {
+    "code": 101,
+    "fosaid": "0101",
+    "organization_name": "Kaduha DH",
+    "ownership": "Public",
+    "sector": "Kaduha",
+    "type": "District Hospital"
+  },
+  {
+    "code": 103,
+    "fosaid": "0103",
+    "organization_name": "Kigeme DH",
+    "ownership": "Public",
+    "sector": "Gasaka",
+    "type": "District Hospital"
+  },
+  {
+    "code": 116,
+    "fosaid": "0116",
+    "organization_name": "Gitwe DH",
+    "ownership": "Public",
+    "sector": "Bweramana",
+    "type": "District Hospital"
+  },
+  {
+    "code": 153,
+    "fosaid": "0153",
+    "organization_name": "Remera Rukoma DH",
+    "ownership": "Public",
+    "sector": "Rukoma",
+    "type": "District Hospital"
+  },
+  {
+    "code": 162,
+    "fosaid": "0162",
+    "organization_name": "Kibuye RH",
+    "ownership": "Public",
+    "sector": "Bwishyura",
+    "type": "Referral Hospital"
+  },
+  {
+    "code": 165,
+    "fosaid": "0165",
+    "organization_name": "Kirinda DH",
+    "ownership": "Agree",
+    "sector": "Murambi (Karongi)",
+    "type": "District Hospital"
+  },
+  {
+    "code": 169,
+    "fosaid": "0169",
+    "organization_name": "Mugonero DH",
+    "ownership": "Agree",
+    "sector": "Gishyita",
+    "type": "District Hospital"
+  },
+  {
+    "code": 190,
+    "fosaid": "0190",
+    "organization_name": "Murunda DH",
+    "ownership": "Agree",
+    "sector": "Murunda",
+    "type": "District Hospital"
+  },
+  {
+    "code": 199,
+    "fosaid": "0199",
+    "organization_name": "Gisenyi DH",
+    "ownership": "Public",
+    "sector": "Gisenyi",
+    "type": "District Hospital"
+  },
+  {
+    "code": 222,
+    "fosaid": "0222",
+    "organization_name": "Shyira DH",
+    "ownership": "Agree",
+    "sector": "Shyira",
+    "type": "District Hospital"
+  },
+  {
+    "code": 225,
+    "fosaid": "0225",
+    "organization_name": "Kabaya DH",
+    "ownership": "Public",
+    "sector": "KABAYA",
+    "type": "District Hospital"
+  },
+  {
+    "code": 227,
+    "fosaid": "0227",
+    "organization_name": "Muhororo DH",
+    "ownership": "Public",
+    "sector": "GATUMBA",
+    "type": "District Hospital"
+  },
+  {
+    "code": 241,
+    "fosaid": "0241",
+    "organization_name": "Gihundwe DH",
+    "ownership": "Public",
+    "sector": "Kamembe",
+    "type": "District Hospital"
+  },
+  {
+    "code": 245,
+    "fosaid": "0245",
+    "organization_name": "Mibilizi DH",
+    "ownership": "Agree",
+    "sector": "Gashonga",
+    "type": "District Hospital"
+  },
+  {
+    "code": 253,
+    "fosaid": "0253",
+    "organization_name": "Bushenge PH",
+    "ownership": "Public",
+    "sector": "Bushenge",
+    "type": "Provincial Hospital"
+  },
+  {
+    "code": 282,
+    "fosaid": "0282",
+    "organization_name": "Rutongo DH",
+    "ownership": "Public",
+    "sector": "Ngoma (Rulindo)",
+    "type": "District Hospital"
+  },
+  {
+    "code": 297,
+    "fosaid": "0297",
+    "organization_name": "Nemba DH",
+    "ownership": "Public",
+    "sector": "Nemba (Gakenke)",
+    "type": "District Hospital"
+  },
+  {
+    "code": 302,
+    "fosaid": "0302",
+    "organization_name": "Ruli DH",
+    "ownership": "Public",
+    "sector": "Ruli",
+    "type": "District Hospital"
+  },
+  {
+    "code": 317,
+    "fosaid": "0317",
+    "organization_name": "Ruhengeri L2TH",
+    "ownership": "Public",
+    "sector": "Muhoza",
+    "type": "Referral Hospital"
+  },
+  {
+    "code": 365,
+    "fosaid": "0365",
+    "organization_name": "Rwamagana L2TH",
+    "ownership": "Public",
+    "sector": "Kigabiro",
+    "type": "Provincial Hospital"
+  },
+  {
+    "code": 380,
+    "fosaid": "0380",
+    "organization_name": "Nyagatare DH",
+    "ownership": "Public",
+    "sector": "Nyagatare",
+    "type": "District Hospital"
+  },
+  {
+    "code": 395,
+    "fosaid": "0395",
+    "organization_name": "Kiziguro DH",
+    "ownership": "Agree",
+    "sector": "Kiziguro",
+    "type": "District Hospital"
+  },
+  {
+    "code": 398,
+    "fosaid": "0398",
+    "organization_name": "Ngarama DH",
+    "ownership": "Public",
+    "sector": "Ngarama",
+    "type": "District Hospital"
+  },
+  {
+    "code": 406,
+    "fosaid": "0406",
+    "organization_name": "Gahini DH",
+    "ownership": "Agree",
+    "sector": "Gahini",
+    "type": "District Hospital"
+  },
+  {
+    "code": 417,
+    "fosaid": "0417",
+    "organization_name": "Rwinkwavu DH",
+    "ownership": "Public",
+    "sector": "Rwinkwavu",
+    "type": "District Hospital"
+  },
+  {
+    "code": 424,
+    "fosaid": "0424",
+    "organization_name": "Kirehe DH",
+    "ownership": "Public",
+    "sector": "Kirehe",
+    "type": "District Hospital"
+  },
+  {
+    "code": 436,
+    "fosaid": "0436",
+    "organization_name": "Kibungo L2TH",
+    "ownership": "Public",
+    "sector": "Kibungo",
+    "type": "Referral Hospital"
+  },
+  {
+    "code": 466,
+    "fosaid": "0466",
+    "organization_name": "Hopital Croix du Sud",
+    "ownership": "Private",
+    "sector": "Remera",
+    "type": "Private Hospital"
+  },
+  {
+    "code": 1234,
+    "fosaid": "1234",
+    "organization_name": "Masaka DH",
+    "ownership": "Public",
+    "sector": "Masaka",
+    "type": "District Hospital"
+  },
+  {
+    "code": 1277,
+    "fosaid": "1277",
+    "organization_name": "Ruhango PH",
+    "ownership": "Public",
+    "sector": "Kinazi (Ruhango  District)",
+    "type": "Provincial Hospital"
+  },
+  {
+    "code": 1313,
+    "fosaid": "1313",
+    "organization_name": "Kinihira PH",
+    "ownership": "Public",
+    "sector": "KINIHIRA (Rulindo)",
+    "type": "Provincial Hospital"
+  },
+  {
+    "code": 1359,
+    "fosaid": "1359",
+    "organization_name": "Rilima Orthopedic Center",
+    "ownership": "Private",
+    "sector": "Rilima",
+    "type": "Specialised Hospital"
+  },
+  {
+    "code": 1424,
+    "fosaid": "1424",
+    "organization_name": "Dr Agarwal's Eye Hosp",
+    "ownership": "Private",
+    "sector": "Remera",
+    "type": "Private Hospital"
+  },
+  {
+    "code": 1653,
+    "fosaid": "1653",
+    "organization_name": "HVP Gatagara_Gikondo",
+    "ownership": null,
+    "sector": "Gikondo",
+    "type": "Specialised Hospital"
+  },
+  {
+    "code": 1659,
+    "fosaid": "1659",
+    "organization_name": "Baho International Hospital",
+    "ownership": "Private",
+    "sector": "Remera",
+    "type": "Private Hospital"
+  },
+  {
+    "code": 1686,
+    "fosaid": "1686",
+    "organization_name": "WIWO Specialized Hosp",
+    "ownership": "Private",
+    "sector": "Remera",
+    "type": "Private Hospital"
+  },
+  {
+    "code": 2147,
+    "fosaid": "2147",
+    "organization_name": "MBC Hospital",
+    "ownership": "Private",
+    "sector": "Nyarugenge",
+    "type": "Private Hospital"
+  },
+  {
+    "code": 2356,
+    "fosaid": "2356",
+    "organization_name": "Rwanda Charity Eye Hospital",
+    "ownership": "Private",
+    "sector": "Runda",
+    "type": "Private Hospital"
+  },
+  {
+    "code": 2361,
+    "fosaid": "2361",
+    "organization_name": "Ejo Heza Surgical Center Hosp",
+    "ownership": "Private",
+    "sector": "Nyarugenge",
+    "type": "Private Hospital"
+  },
+  {
+    "code": 2367,
+    "fosaid": "2367",
+    "organization_name": "Dream Medical Center Hospital",
+    "ownership": null,
+    "sector": "Gatenga",
+    "type": "Private Hospital"
+  },
+  {
+    "code": 2656,
+    "fosaid": "2656",
+    "organization_name": "Dr Agarwal's Eye Hosp_Rusizi",
+    "ownership": null,
+    "sector": "Kamembe",
+    "type": "Private Hospital"
+  },
+  {
+    "code": 2716,
+    "fosaid": "2716",
+    "organization_name": "Gatunda DH",
+    "ownership": null,
+    "sector": "GATUNDA",
+    "type": "District Hospital"
+  },
+  {
+    "code": 2732,
+    "fosaid": "2732",
+    "organization_name": "Nyarugenge DH",
+    "ownership": null,
+    "sector": "Nyamirambo",
+    "type": "District Hospital"
+  },
+  {
+    "code": 2755,
+    "fosaid": "2755",
+    "organization_name": "Gatonde DH",
+    "ownership": "Public",
+    "sector": "Mugunga",
+    "type": "District Hospital"
+  },
+  {
+    "code": 2764,
+    "fosaid": "2764",
+    "organization_name": "Domenico montevecchi Bitsibo Eye hospital",
+    "ownership": null,
+    "sector": "Musha (Rwamagana  District)",
+    "type": "Private Hospital"
+  },
+  {
+    "code": 2821,
+    "fosaid": "2821",
+    "organization_name": "Huye Isange Rehabilitation Center",
+    "ownership": null,
+    "sector": "Ngoma (Huye District)",
+    "type": "Specialised Hospital"
+  },
+  {
+    "code": 2960,
+    "fosaid": "2960",
+    "organization_name": "Nyabikenke DH",
+    "ownership": null,
+    "sector": "Kiyumba",
+    "type": "District Hospital"
+  },
+  {
+    "code": 3113,
+    "fosaid": "3113",
+    "organization_name": "Best Care Specialist Hospital",
+    "ownership": null,
+    "sector": "Kicukiro",
+    "type": "Specialised Hospital"
+  },
+  {
+    "code": 3138,
+    "fosaid": "3138",
+    "organization_name": "Kigali Mental Health Referral Center",
+    "ownership": null,
+    "sector": "Kinyinya",
+    "type": "Specialised Hospital"
+  }
+]
