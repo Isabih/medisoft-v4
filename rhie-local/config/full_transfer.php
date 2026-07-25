@@ -1,8 +1,9 @@
 <?php
 
 /**
- * TRANSFER_ENCOUNTER encounter — extension URLs, code mappings, and defaults.
- * Values are consumed by RhieFullTransferPayloadBuilder (not hardcoded in builder).
+ * TRANSFER_ENCOUNTER encounter — extension URLs, FHIR structural defaults.
+ * Business displays (referral type, service, reason, insurance) come from the DB
+ * via GetFullTransferEncounterModel — not from maps in this file.
  *
  * Extension URLs and nesting match the official eBuzima FULL_E_TRANSFER payload.
  */
@@ -46,60 +47,7 @@ return [
 
     'default_practitioner_id' => 'MS-PRAC-0025-001',
 
-    'encounter_class' => [
-        'system'  => 'http://terminology.hl7.org/CodeSystem/v3-ActCode',
-        'code'    => 'EMER',
-        'display' => 'Emergency',
-    ],
-
     'type_display' => 'TRANSFER_ENCOUNTER',
-
-    'default_service_type' => [
-        'system'  => 'http://terminology.hl7.org/CodeSystem/service-type',
-        'code'    => '253',
-        'display' => 'General medical practice',
-    ],
-
-    'service_type_map' => [
-        '1'         => ['code' => '117', 'display' => 'Emergency department'],
-        '2'         => ['code' => '253', 'display' => 'General medical practice'],
-        'opd'       => ['code' => '253', 'display' => 'General medical practice'],
-        'emergency' => ['code' => '117', 'display' => 'Emergency department'],
-        'maternity' => ['code' => '124', 'display' => 'Obstetrics and gynecology'],
-    ],
-
-    'department_map' => [
-        '1' => 'Emergency/Critical Care',
-        '2' => 'General medical practice',
-        'opd' => 'OPD Consultation',
-        'emergency' => 'Emergency/Critical Care',
-        'maternity' => 'Maternity',
-    ],
-
-    'insurance_type_map' => [
-        '1'      => ['code' => 'cbhi-mutuelle-de-sante', 'display' => 'CBHI (Mutuelle de sante)'],
-        '2'      => ['code' => 'cbhi-mutuelle-de-sante', 'display' => 'CBHI (Mutuelle de sante)'],
-        'cbhi'   => ['code' => 'cbhi-mutuelle-de-sante', 'display' => 'CBHI (Mutuelle de sante)'],
-        'mutuel' => ['code' => 'cbhi-mutuelle-de-sante', 'display' => 'CBHI (Mutuelle de sante)'],
-        'rssb'   => ['code' => 'rssb', 'display' => 'RSSB'],
-        'private'=> ['code' => 'private', 'display' => 'Private insurance'],
-        'none'   => ['code' => 'none', 'display' => 'None / self-pay'],
-    ],
-
-    'transport_type_map' => [
-        'ambulance' => ['code' => 'ambulance', 'display' => 'Ambulance'],
-        '1'         => ['code' => 'ambulance', 'display' => 'Ambulance'],
-        'walk'      => ['code' => 'walk-in', 'display' => 'Walk-in'],
-        'vehicle'   => ['code' => 'private-vehicle', 'display' => 'Private Vehicle'],
-        '2'         => ['code' => 'private-vehicle', 'display' => 'Private Vehicle'],
-    ],
-
-    'transfer_type_map' => [
-        'emergency' => ['code' => 'emergency', 'display' => 'Emergency'],
-        '1'         => ['code' => 'emergency', 'display' => 'Emergency'],
-        'routine'   => ['code' => 'routine', 'display' => 'Routine'],
-        '2'         => ['code' => 'routine', 'display' => 'Routine'],
-    ],
 
     'admit_source' => [
         'system'  => 'http://terminology.hl7.org/CodeSystem/admit-source',
@@ -122,12 +70,20 @@ return [
     'default_reason_snomed' => [
         'system'  => 'http://snomed.info/sct',
         'code'    => '261665006',
-        'display' => 'Unknown (qualifier value)',
+        'display' => 'Unknown (qualifier)',
     ],
 
     'source_system' => [
         'name' => 'Medisoft',
     ],
+
+    'meta_tag' => [
+        'system'  => 'http://fhir.openmrs.org/ext/encounter-tag',
+        'code'    => 'encounter',
+        'display' => 'Encounter',
+    ],
+
+    'fosa_identifier_system' => 'http://fhir.openmrs.org/ext/fosa-code',
 
     'default_encounter_length_days' => 30,
 

@@ -237,18 +237,68 @@ final class GetFullTransferEncounterModel
      */
     public function getReferral(int $clientId, string $date): ?array
     {
-        $sql = "SELECT
+        $select = "SELECT
                     r.id AS referral_id,
-                    r.referral_reason_id AS referral_reason,
+                    r.referral_reason_id,
+                    rr.name AS referral_reason,
                     r.referral_type,
+                    CASE r.referral_type
+                        WHEN 1 THEN 'Emergency'
+                        WHEN 2 THEN 'Routine'
+                        WHEN 3 THEN 'Follow-Up'
+                        ELSE NULL
+                    END AS referral_type_display,
+                    CASE
+                        WHEN r.referral_type = 1 THEN 'EMER'
+                        ELSE 'AMB'
+                    END AS encounter_class_code,
+                    CASE r.referral_type
+                        WHEN 1 THEN 'Emergency'
+                        WHEN 2 THEN 'Routine'
+                        WHEN 3 THEN 'Follow-Up'
+                        ELSE NULL
+                    END AS encounter_class_display,
+                    CASE r.referral_type
+                        WHEN 1 THEN 'emergency'
+                        WHEN 2 THEN 'routine'
+                        WHEN 3 THEN 'follow-up'
+                        ELSE NULL
+                    END AS transfer_type_code,
+                    CASE r.referral_type
+                        WHEN 1 THEN 'Emergency'
+                        WHEN 2 THEN 'Routine'
+                        WHEN 3 THEN 'Follow-Up'
+                        ELSE NULL
+                    END AS transfer_type_display,
                     r.referral_date,
                     r.ambulance_call_time,
                     r.departure_time,
                     r.receiving_clinician_name,
                     r.receiving_clinician_contact,
                     r.receiving_clinician_title,
+                    CASE r.receiving_clinician_title
+                        WHEN 1 THEN 'Doctor'
+                        WHEN 2 THEN 'Nurse'
+                        WHEN 3 THEN 'Paramedic'
+                        WHEN 4 THEN 'Other'
+                        ELSE NULL
+                    END AS receiving_clinician_title_label,
                     r.insurance_type,
                     r.service_type,
+                    CASE r.service_type
+                        WHEN 1 THEN 'Inpatient'
+                        WHEN 2 THEN 'Outpatient'
+                        WHEN 3 THEN 'Emergency'
+                        ELSE NULL
+                    END AS care_setting_display,
+                    CASE r.service_type
+                        WHEN 1 THEN 'Inpatient'
+                        WHEN 2 THEN 'OPD Consultation'
+                        WHEN 3 THEN 'Emergency/Critical Care'
+                        ELSE NULL
+                    END AS receiving_department_display,
+                    COALESCE(c.service_id, c_latest.service_id) AS service_id,
+                    COALESCE(svc.service, svc_latest.service) AS service_name,
                     r.caregiver_contact,
                     COALESCE(caregiver.fullname, 'System') AS caregiver_name,
                     rh.name AS destination_facility_name,
@@ -256,13 +306,31 @@ final class GetFullTransferEncounterModel
                     CAST(rh.id AS CHAR) AS destination_location_id
                 FROM referral r
                 INNER JOIN reference_hospital rh ON rh.id = r.reference_hospital_id
+                INNER JOIN reference_reasons rr ON rr.id = r.referral_reason_id
                 LEFT JOIN users caregiver ON caregiver.id = r.caregiver_id
+                LEFT JOIN clientts c
+                    ON c.client_id = r.client_id
+                   AND c.date = DATE(r.referral_date)
+                   AND c.deleted = 0
+                LEFT JOIN services svc ON svc.id = c.service_id
+                LEFT JOIN clientts c_latest
+                    ON c_latest.client_id = r.client_id
+                   AND c_latest.deleted = 0
+                   AND c_latest.mouvement_id = (
+                        SELECT MAX(c3.mouvement_id)
+                        FROM clientts c3
+                        WHERE c3.client_id = r.client_id
+                          AND c3.deleted = 0
+                   )
+                LEFT JOIN services svc_latest ON svc_latest.id = c_latest.service_id";
+
+        $sql = $select . "
                 WHERE r.client_id = :client_id
                   AND DATE(r.referral_date) = :date
                   AND r.deleted = 0
-                  AND r.referral_reason_id IS NOT NULL
-                  AND TRIM(r.referral_reason_id) != ''
-                ORDER BY r.id DESC
+                  AND rr.name IS NOT NULL
+                  AND TRIM(rr.name) != ''
+                ORDER BY r.id DESC, c.mouvement_id DESC
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);
@@ -273,31 +341,12 @@ final class GetFullTransferEncounterModel
             return $row;
         }
 
-        $fallback = "SELECT
-                    r.id AS referral_id,
-                    r.referral_reason_id AS referral_reason,
-                    r.referral_type,
-                    r.referral_date,
-                    r.ambulance_call_time,
-                    r.departure_time,
-                    r.receiving_clinician_name,
-                    r.receiving_clinician_contact,
-                    r.receiving_clinician_title,
-                    r.insurance_type,
-                    r.service_type,
-                    r.caregiver_contact,
-                    COALESCE(caregiver.fullname, 'System') AS caregiver_name,
-                    rh.name AS destination_facility_name,
-                    rh.ref_fosaid AS destination_location_fosaid,
-                    CAST(rh.id AS CHAR) AS destination_location_id
-                FROM referral r
-                INNER JOIN reference_hospital rh ON rh.id = r.reference_hospital_id
-                LEFT JOIN users caregiver ON caregiver.id = r.caregiver_id
+        $fallback = $select . "
                 WHERE r.client_id = :client_id
                   AND r.deleted = 0
-                  AND r.referral_reason_id IS NOT NULL
-                  AND TRIM(r.referral_reason_id) != ''
-                ORDER BY r.id DESC
+                  AND rr.name IS NOT NULL
+                  AND TRIM(rr.name) != ''
+                ORDER BY r.id DESC, c.mouvement_id DESC
                 LIMIT 1";
 
         $stmt = $this->db->prepare($fallback);
@@ -471,26 +520,72 @@ final class GetFullTransferEncounterModel
     }
 
     /**
-     * @return array<string, mixed>|null
+     * Resolve insurance name:
+     * patients.insurance_id → insurance_patients.id → insurance_patients.insu_id → insurances.insurance
+     * Fallback: referral.insurance_type → insurances.id (form stores insurance product id)
+     *
+     * @return array{insurance_name: string, insurance_code: string}|null
      */
     public function getInsurance(int $clientId, string $date): ?array
     {
-        $referral = $this->getReferral($clientId, $date);
-        if ($referral === null) {
-            return null;
+        $sql = "SELECT
+                    i.insurance AS insurance_name,
+                    LOWER(REPLACE(TRIM(i.insurance), ' ', '-')) AS insurance_code
+                FROM patients p
+                INNER JOIN insurance_patients ip ON ip.id = p.insurance_id
+                INNER JOIN insurances i ON i.id = ip.insu_id
+                WHERE p.patient_id = :client_id
+                  AND i.insurance IS NOT NULL
+                  AND TRIM(i.insurance) != ''
+                LIMIT 1";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':client_id' => $clientId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($row !== false) {
+            return $row;
         }
 
-        $insuranceType = trim((string) ($referral['insurance_type'] ?? ''));
-        if ($insuranceType === '') {
-            $stmt = $this->db->prepare(
-                'SELECT insurance_id AS insurance_type FROM patients WHERE patient_id = :client_id LIMIT 1'
-            );
-            $stmt->execute([':client_id' => $clientId]);
-            $fallback = $stmt->fetchColumn();
-            $insuranceType = $fallback !== false ? (string) $fallback : '';
+        // Fallback when patient.insurance_id is unset: resolve referral.insurance_type via insurances
+        $fallback = "SELECT
+                        i.insurance AS insurance_name,
+                        LOWER(REPLACE(TRIM(i.insurance), ' ', '-')) AS insurance_code
+                     FROM referral r
+                     INNER JOIN insurances i ON i.id = r.insurance_type
+                     WHERE r.client_id = :client_id
+                       AND r.deleted = 0
+                       AND DATE(r.referral_date) = :date
+                       AND i.insurance IS NOT NULL
+                       AND TRIM(i.insurance) != ''
+                     ORDER BY r.id DESC
+                     LIMIT 1";
+
+        $stmt = $this->db->prepare($fallback);
+        $stmt->execute([':client_id' => $clientId, ':date' => $date]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($row !== false) {
+            return $row;
         }
 
-        return ['insurance_type' => $insuranceType];
+        $fallbackAny = "SELECT
+                            i.insurance AS insurance_name,
+                            LOWER(REPLACE(TRIM(i.insurance), ' ', '-')) AS insurance_code
+                        FROM referral r
+                        INNER JOIN insurances i ON i.id = r.insurance_type
+                        WHERE r.client_id = :client_id
+                          AND r.deleted = 0
+                          AND i.insurance IS NOT NULL
+                          AND TRIM(i.insurance) != ''
+                        ORDER BY r.id DESC
+                        LIMIT 1";
+
+        $stmt = $this->db->prepare($fallbackAny);
+        $stmt->execute([':client_id' => $clientId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $row ?: null;
     }
 
     /**

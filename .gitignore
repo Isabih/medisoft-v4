@@ -27,6 +27,7 @@ maternity1/
 cpn1/
 # # target/
 # # dist/
+db/
 notes
 # # # JetBrains IDE
 # # .idea/

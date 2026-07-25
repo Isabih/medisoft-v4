@@ -112,16 +112,38 @@ final class GetReferralSummaryObservationModel
                     ve.rhie_status AS visit_rhie_status,
                     p.beneficiary AS patient_name,
                     c.time AS visit_time,
-                    r.referral_reason_id AS referral_reason,
+                    r.referral_reason_id,
+                    rr.name AS referral_reason,
                     r.referral_type,
+                    CASE r.referral_type
+                        WHEN 1 THEN 'Emergency'
+                        WHEN 2 THEN 'Routine'
+                        WHEN 3 THEN 'Follow-Up'
+                        ELSE NULL
+                    END AS referral_type_display,
                     r.referral_date,
                     r.ambulance_call_time,
                     r.departure_time,
                     r.receiving_clinician_name,
                     r.receiving_clinician_contact,
                     r.receiving_clinician_title,
+                    CASE r.receiving_clinician_title
+                        WHEN 1 THEN 'Doctor'
+                        WHEN 2 THEN 'Nurse'
+                        WHEN 3 THEN 'Paramedic'
+                        WHEN 4 THEN 'Other'
+                        ELSE NULL
+                    END AS receiving_clinician_title_label,
                     r.insurance_type,
+                    i.insurance AS insurance_name,
                     r.service_type,
+                    CASE r.service_type
+                        WHEN 1 THEN 'Inpatient'
+                        WHEN 2 THEN 'Outpatient'
+                        WHEN 3 THEN 'Emergency'
+                        ELSE NULL
+                    END AS care_setting_display,
+                    svc.service AS service_name,
                     r.caregiver_contact,
                     rh.name AS destination_hospital,
                     rh.ref_fosaid AS destination_hospital_fosaid,
@@ -142,14 +164,19 @@ final class GetReferralSummaryObservationModel
                     ON r.id = ep.source_id
                    AND r.client_id = ep.client_id
                    AND r.deleted = 0
+                INNER JOIN reference_reasons rr
+                    ON rr.id = r.referral_reason_id
                 INNER JOIN reference_hospital rh
                     ON rh.id = r.reference_hospital_id
                 INNER JOIN clientts c
                     ON c.client_id = ep.client_id
                    AND c.date = ep.date
                    AND c.deleted = 0
+                LEFT JOIN services svc ON svc.id = c.service_id
                 INNER JOIN patients p
                     ON p.patient_id = ep.client_id
+                LEFT JOIN insurance_patients ip ON ip.id = p.insurance_id
+                LEFT JOIN insurances i ON i.id = ip.insu_id
                 LEFT JOIN users caregiver
                     ON caregiver.id = r.caregiver_id
                 LEFT JOIN address ad

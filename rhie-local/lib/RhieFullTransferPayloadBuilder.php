@@ -62,9 +62,31 @@ final class RhieFullTransferPayloadBuilder
             $errors[] = 'participant practitioner id is required';
         }
 
-        $reasonText = trim((string) ($referral['referral_reason'] ?? ''));
-        if ($reasonText === '') {
-            $errors[] = 'reasonCode text is required (referral reason)';
+        // reasonCode.text = "Reason for Transfer: {reference_reasons.name}" — never raw IDs
+        $referralReasonName = trim((string) ($referral['referral_reason'] ?? ''));
+        if ($referralReasonName === '' || ctype_digit($referralReasonName)) {
+            $errors[] = 'reasonCode text requires reference_reasons.name via referral.referral_reason_id';
+            $referralReasonName = '';
+        }
+        $reasonText = $referralReasonName !== ''
+            ? ('Reason for Transfer: ' . $referralReasonName)
+            : '';
+
+        $serviceName = trim((string) ($referral['service_name'] ?? ''));
+        if ($serviceName === '') {
+            $errors[] = 'serviceType.display is required (service name from services via clientts.service_id)';
+        }
+
+        // class.display from referral.referral_type resolved label (Emergency / Routine / Follow-Up)
+        $classDisplay = trim((string) (
+            $referral['encounter_class_display']
+            ?? $referral['referral_type_display']
+            ?? $referral['transfer_type_display']
+            ?? ''
+        ));
+        $classCode = trim((string) ($referral['encounter_class_code'] ?? ''));
+        if ($classDisplay === '' || $classCode === '' || ctype_digit($classDisplay)) {
+            $errors[] = 'Encounter.class.display must be derived from referral.referral_type';
         }
 
         $diagnosisBlock = self::buildDiagnosis($aggregate['diagnosis'] ?? null);
@@ -82,14 +104,29 @@ final class RhieFullTransferPayloadBuilder
         $originName = trim((string) ($facility['origin_facility_name'] ?? 'Origin'));
         $destinationName = trim((string) ($referral['destination_facility_name'] ?? 'Destination'));
         $destinationFosaid = trim((string) ($referral['destination_location_fosaid'] ?? ''));
+        $destinationRef = $destinationFosaid !== '' ? $destinationFosaid : trim((string) ($referral['destination_location_id'] ?? ''));
+        $fosaSystem = (string) (self::$config['fosa_identifier_system'] ?? 'http://fhir.openmrs.org/ext/fosa-code');
         $lengthDays = (int) (self::$config['default_encounter_length_days'] ?? 30);
         $lengthHours = max(1, $lengthDays * 24);
+        $metaTag = self::$config['meta_tag'] ?? [
+            'system'  => 'http://fhir.openmrs.org/ext/encounter-tag',
+            'code'    => 'encounter',
+            'display' => 'Encounter',
+        ];
 
+        // Field order / nesting aligned with db/eTransfer.json
         $payload = [
             'resourceType' => 'Encounter',
             'id'           => $encountId,
+            'meta'         => [
+                'tag' => [$metaTag],
+            ],
             'status'       => 'finished',
-            'class'        => self::$config['encounter_class'],
+            'class'        => [
+                'system'  => 'http://terminology.hl7.org/CodeSystem/v3-ActCode',
+                'code'    => $classCode,
+                'display' => $classDisplay,
+            ],
             'type'         => [
                 [
                     'coding' => [
@@ -101,7 +138,10 @@ final class RhieFullTransferPayloadBuilder
             ],
             'serviceType' => [
                 'coding' => [
-                    RhieFullTransferFormatter::mapServiceType(self::$config, $referral),
+                    [
+                        'system'  => 'http://terminology.hl7.org/CodeSystem/service-type',
+                        'display' => $serviceName,
+                    ],
                 ],
             ],
             'subject' => [
@@ -119,6 +159,14 @@ final class RhieFullTransferPayloadBuilder
             ],
             'participant' => [
                 [
+                    'individual' => [
+                        'reference' => 'Practitioner/' . $practitionerId,
+                        'type'      => 'Practitioner',
+                        'identifier' => [
+                            'value' => $practitionerId,
+                        ],
+                        'display'   => $practitionerName,
+                    ],
                     'type' => [
                         [
                             'coding' => [
@@ -130,15 +178,52 @@ final class RhieFullTransferPayloadBuilder
                             ],
                         ],
                     ],
-                    'individual' => [
-                        'reference' => 'Practitioner/' . $practitionerId,
-                        'display'   => $practitionerName,
-                    ],
                 ],
             ],
             'period' => [
                 'start' => $period['start'],
                 'end'   => $period['end'],
+            ],
+            'hospitalization' => [
+                'origin' => array_filter([
+                    'reference'  => 'Location/' . $originId,
+                    'identifier' => $originId !== '' ? [
+                        'system' => $fosaSystem,
+                        'value'  => $originId,
+                    ] : null,
+                    'display'    => $originName,
+                ]),
+                'destination' => array_filter([
+                    'reference'  => 'Location/' . $destinationRef,
+                    'identifier' => $destinationFosaid !== '' ? [
+                        'system' => $fosaSystem,
+                        'value'  => $destinationFosaid,
+                    ] : null,
+                    'display'    => $destinationName,
+                ]),
+                'admitSource' => [
+                    'coding' => [
+                        self::$config['admit_source'],
+                    ],
+                ],
+                'dischargeDisposition' => [
+                    'coding' => [
+                        self::$config['discharge_disposition'],
+                    ],
+                ],
+            ],
+            'location' => [
+                [
+                    'location' => [
+                        'reference' => 'Location/' . $destinationRef,
+                        'display'   => $destinationName,
+                    ],
+                    'status' => 'completed',
+                    'period' => [
+                        'start' => $period['start'],
+                        'end'   => $period['end'],
+                    ],
+                ],
             ],
             'length' => [
                 'value'  => $lengthHours,
@@ -152,50 +237,18 @@ final class RhieFullTransferPayloadBuilder
                         self::$config['default_reason_snomed'] ?? [
                             'system'  => 'http://snomed.info/sct',
                             'code'    => '261665006',
-                            'display' => 'Unknown (qualifier value)',
+                            'display' => 'Unknown (qualifier)',
                         ],
                     ],
-                    'text' => 'Reason for Transfer: ' . $reasonText,
+                    // Human-readable reason from reference_reasons — never numeric IDs
+                    'text' => $reasonText,
                 ],
             ],
             'diagnosis' => $diagnosisBlock,
-            'location' => [
-                [
-                    'location' => [
-                        'reference' => 'Location/' . $destinationFosaid,
-                        'display'   => $destinationName,
-                    ],
-                    'status' => 'completed',
-                    'period' => [
-                        'start' => $period['start'],
-                        'end'   => $period['end'],
-                    ],
-                ],
-            ],
+            'extension' => self::buildExtensions($aggregate),
             'partOf' => [
                 'reference' => 'Encounter/' . $parentVisitId,
             ],
-            'hospitalization' => [
-                'origin' => [
-                    'reference' => 'Location/' . $originId,
-                    'display'   => $originName,
-                ],
-                'admitSource' => [
-                    'coding' => [
-                        self::$config['admit_source'],
-                    ],
-                ],
-                'destination' => [
-                    'reference' => 'Location/' . $destinationFosaid,
-                    'display'   => $destinationName,
-                ],
-            ],
-            'dischargeDisposition' => [
-                'coding' => [
-                    self::$config['discharge_disposition'],
-                ],
-            ],
-            'extension' => self::buildExtensions($aggregate),
         ];
 
         return ['payload' => $payload, 'errors' => []];
@@ -241,18 +294,21 @@ final class RhieFullTransferPayloadBuilder
             ],
         ];
 
-        // 2. transfer-type
-        $transferCoding = RhieFullTransferFormatter::mapTransferType(self::$config, $referral);
-        $extensions[] = [
-            'url' => $urls['transfer_type'],
-            'valueCodeableConcept' => [
-                'coding' => [[
-                    'system'  => $codeSystems['transfer_type'] ?? '',
-                    'code'    => $transferCoding['code'],
-                    'display' => $transferCoding['display'],
-                ]],
-            ],
-        ];
+        // 2. transfer-type (from referral.referral_type resolved labels)
+        $transferCode = trim((string) ($referral['transfer_type_code'] ?? ''));
+        $transferDisplay = trim((string) ($referral['transfer_type_display'] ?? ''));
+        if ($transferCode !== '' && $transferDisplay !== '') {
+            $extensions[] = [
+                'url' => $urls['transfer_type'],
+                'valueCodeableConcept' => [
+                    'coding' => [[
+                        'system'  => $codeSystems['transfer_type'] ?? '',
+                        'code'    => $transferCode,
+                        'display' => $transferDisplay,
+                    ]],
+                ],
+            ];
+        }
 
         // 3. ambulance-call-time
         $ambulanceTime = rhieFormatDateTime($referral['ambulance_call_time'] ?? null);
@@ -272,19 +328,17 @@ final class RhieFullTransferPayloadBuilder
             ];
         }
 
-        // 5. insurance-type
-        $insuranceCoding = RhieFullTransferFormatter::mapInsuranceType(
-            self::$config,
-            $insurance ?? $referral
-        );
-        if ($insuranceCoding !== null) {
+        // 5. insurance-type (patients → insurance_patients → insurances)
+        $insuranceName = trim((string) ($insurance['insurance_name'] ?? ''));
+        $insuranceCode = trim((string) ($insurance['insurance_code'] ?? ''));
+        if ($insuranceName !== '') {
             $extensions[] = [
                 'url' => $urls['insurance_type'],
                 'valueCodeableConcept' => [
                     'coding' => [[
                         'system'  => $codeSystems['insurance_type'] ?? '',
-                        'code'    => $insuranceCoding['code'],
-                        'display' => $insuranceCoding['display'],
+                        'code'    => $insuranceCode !== '' ? $insuranceCode : strtolower(str_replace(' ', '-', $insuranceName)),
+                        'display' => $insuranceName,
                     ]],
                 ],
             ];
@@ -308,7 +362,7 @@ final class RhieFullTransferPayloadBuilder
             ];
         }
 
-        // 8. transport-type
+        // 8. transport-type (ambulance when emergency referral, otherwise private-vehicle)
         $transportCoding = RhieFullTransferFormatter::mapTransportType(self::$config, $referral);
         $extensions[] = [
             'url' => $urls['transport_type'],
@@ -321,7 +375,7 @@ final class RhieFullTransferPayloadBuilder
             ],
         ];
 
-        // 9. receiving-department
+        // 9. receiving-department (clinician title label or care setting)
         $receivingDept = RhieFullTransferFormatter::formatReceivingDepartment($referral, self::$config);
         if ($receivingDept !== '') {
             $extensions[] = [
@@ -330,7 +384,7 @@ final class RhieFullTransferPayloadBuilder
             ];
         }
 
-        // 10. referring-department
+        // 10. referring-department (visit service name from services table)
         $referringDept = RhieFullTransferFormatter::formatReferringDepartment(
             $referral,
             $facility,

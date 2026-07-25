@@ -110,7 +110,7 @@ final class RhieFullTransferFormatter
         $presentation = trim((string) ($diagnosis['diagnosis_text'] ?? $diagnosis['display'] ?? ''));
         $immediate = trim((string) ($complaint['text'] ?? ''));
         if ($immediate === '') {
-            $immediate = trim((string) ($referral['referral_reason'] ?? ''));
+            $immediate = self::resolvedReasonText($referral);
         }
 
         $nested = [];
@@ -251,9 +251,13 @@ final class RhieFullTransferFormatter
             $nested[] = ['url' => 'destination-country', 'valueString' => 'Rwanda'];
         }
 
-        $contacted = trim((string) ($referral['receiving_clinician_contact'] ?? ''));
-        if ($contacted !== '') {
-            $nested[] = ['url' => 'contacted-at-receiving', 'valueString' => 'Yes'];
+        // eTransfer.json always includes contacted-at-receiving as Yes/No
+        if ($referral !== null) {
+            $contacted = trim((string) ($referral['receiving_clinician_contact'] ?? ''));
+            $nested[] = [
+                'url'         => 'contacted-at-receiving',
+                'valueString' => ($contacted !== '' && $contacted !== '0') ? 'Yes' : 'No',
+            ];
         }
 
         $categorization = self::transferCategorization($referral);
@@ -263,7 +267,7 @@ final class RhieFullTransferFormatter
 
         $motif = trim((string) ($complaint['text'] ?? ''));
         if ($motif === '') {
-            $motif = trim((string) ($referral['referral_reason'] ?? ''));
+            $motif = self::resolvedReasonText($referral);
         }
         if ($motif !== '') {
             $nested[] = ['url' => 'consultation-motif', 'valueString' => $motif];
@@ -286,20 +290,25 @@ final class RhieFullTransferFormatter
     }
 
     /**
+     * Receiving department (eTransfer style): from referral.service_type labels.
+     *
      * @param array<string, mixed>|null $referral
      * @param array<string, mixed> $config
      */
     public static function formatReceivingDepartment(?array $referral, array $config): string
     {
-        $title = trim((string) ($referral['receiving_clinician_title'] ?? ''));
-        if ($title !== '') {
-            return $title;
+        $dept = trim((string) ($referral['receiving_department_display'] ?? ''));
+        if ($dept !== '') {
+            return $dept;
         }
 
-        return self::mapDepartment($config, $referral);
+        return trim((string) ($referral['care_setting_display'] ?? ''));
     }
 
     /**
+     * Referring department (eTransfer style): "{service} - {facility}".
+     * Service name from services via clientts.service_id.
+     *
      * @param array<string, mixed>|null $referral
      * @param array<string, mixed>|null $facility
      * @param array<string, mixed> $config
@@ -309,14 +318,18 @@ final class RhieFullTransferFormatter
         ?array $facility,
         array $config
     ): string {
-        $dept = self::mapDepartment($config, $referral);
-        $facilityName = trim((string) ($facility['origin_facility_name'] ?? ''));
+        $serviceName = trim((string) ($referral['service_name'] ?? ''));
+        $facilityName = trim((string) (
+            $facility['origin_facility_name']
+            ?? $facility['hospital_name']
+            ?? ''
+        ));
 
-        if ($dept !== '' && $facilityName !== '') {
-            return $dept . ' - ' . $facilityName;
+        if ($serviceName !== '' && $facilityName !== '') {
+            return $serviceName . ' - ' . $facilityName;
         }
 
-        return $dept !== '' ? $dept : $facilityName;
+        return $serviceName !== '' ? $serviceName : $facilityName;
     }
 
     /**
@@ -329,7 +342,7 @@ final class RhieFullTransferFormatter
         }
 
         $parts = array_filter([
-            trim((string) ($referral['receiving_clinician_title'] ?? '')),
+            trim((string) ($referral['receiving_clinician_title_label'] ?? '')),
             trim((string) ($referral['receiving_clinician_name'] ?? '')),
             trim((string) ($referral['receiving_clinician_contact'] ?? '')),
         ]);
@@ -338,145 +351,29 @@ final class RhieFullTransferFormatter
     }
 
     /**
-     * @param array<string, mixed> $config
-     * @param array<string, mixed>|null $referral
-     * @return array{code: string, display: string}|null
-     */
-    public static function mapInsuranceType(array $config, ?array $referral): ?array
-    {
-        $raw = strtolower(trim((string) ($referral['insurance_type'] ?? '')));
-        if ($raw === '') {
-            return null;
-        }
-
-        $map = $config['insurance_type_map'] ?? [];
-        if (isset($map[$raw])) {
-            return $map[$raw];
-        }
-
-        foreach ($map as $key => $coding) {
-            if (str_contains($raw, (string) $key)) {
-                return $coding;
-            }
-        }
-
-        return ['code' => $raw, 'display' => ucfirst($raw)];
-    }
-
-    /**
+     * Transport inferred from referral ambulance_call_time when present;
+     * otherwise from resolved emergency referral type.
+     *
      * @param array<string, mixed> $config
      * @param array<string, mixed>|null $referral
      * @return array{code: string, display: string}
      */
     public static function mapTransportType(array $config, ?array $referral): array
     {
-        $type = strtolower(trim((string) ($referral['referral_type'] ?? '')));
-        $map = $config['transport_type_map'] ?? [];
-
-        if (isset($map[$type])) {
-            return $map[$type];
+        $ambulanceTime = trim((string) ($referral['ambulance_call_time'] ?? ''));
+        if ($ambulanceTime !== '' && $ambulanceTime !== '0000-00-00 00:00:00') {
+            return ['code' => 'ambulance', 'display' => 'Ambulance'];
         }
 
-        if ($type !== '' && str_contains($type, 'emerg')) {
-            return $map['ambulance'] ?? ['code' => 'ambulance', 'display' => 'Ambulance'];
+        $typeCode = strtolower(trim((string) ($referral['transfer_type_code'] ?? '')));
+        $typeDisplay = strtolower(trim((string) ($referral['transfer_type_display'] ?? '')));
+        $rawType = strtolower(trim((string) ($referral['referral_type'] ?? '')));
+
+        if ($typeCode === 'emergency' || $typeDisplay === 'emergency' || $rawType === '1') {
+            return ['code' => 'ambulance', 'display' => 'Ambulance'];
         }
 
-        foreach ($map as $key => $coding) {
-            if ($type !== '' && str_contains($type, (string) $key)) {
-                return $coding;
-            }
-        }
-
-        return $map['ambulance'] ?? ['code' => 'ambulance', 'display' => 'Ambulance'];
-    }
-
-    /**
-     * @param array<string, mixed> $config
-     * @param array<string, mixed>|null $referral
-     * @return array{code: string, display: string}
-     */
-    public static function mapTransferType(array $config, ?array $referral): array
-    {
-        $type = strtolower(trim((string) ($referral['referral_type'] ?? '')));
-        $map = $config['transfer_type_map'] ?? [];
-
-        if (isset($map[$type])) {
-            return $map[$type];
-        }
-
-        if ($type !== '' && str_contains($type, 'emerg')) {
-            return $map['emergency'] ?? ['code' => 'emergency', 'display' => 'Emergency'];
-        }
-
-        return $map['routine'] ?? ['code' => 'routine', 'display' => 'Routine'];
-    }
-
-    /**
-     * @param array<string, mixed> $config
-     * @param array<string, mixed>|null $referral
-     * @return array{system: string, code: string, display: string}
-     */
-    public static function mapServiceType(array $config, ?array $referral): array
-    {
-        $raw = strtolower(trim((string) ($referral['service_type'] ?? '')));
-        $map = $config['service_type_map'] ?? [];
-        $default = $config['default_service_type'] ?? [];
-
-        if (isset($map[$raw])) {
-            return [
-                'system'  => $default['system'] ?? 'http://terminology.hl7.org/CodeSystem/service-type',
-                'code'    => $map[$raw]['code'],
-                'display' => $map[$raw]['display'],
-            ];
-        }
-
-        foreach ($map as $key => $coding) {
-            if ($raw !== '' && str_contains($raw, (string) $key)) {
-                return [
-                    'system'  => $default['system'] ?? 'http://terminology.hl7.org/CodeSystem/service-type',
-                    'code'    => $coding['code'],
-                    'display' => $coding['display'],
-                ];
-            }
-        }
-
-        if ($raw !== '') {
-            return [
-                'system'  => $default['system'] ?? 'http://terminology.hl7.org/CodeSystem/service-type',
-                'code'    => $raw,
-                'display' => ucfirst($raw),
-            ];
-        }
-
-        return [
-            'system'  => (string) ($default['system'] ?? 'http://terminology.hl7.org/CodeSystem/service-type'),
-            'code'    => (string) ($default['code'] ?? '253'),
-            'display' => (string) ($default['display'] ?? 'General medical practice'),
-        ];
-    }
-
-    /**
-     * @param array<string, mixed> $config
-     * @param array<string, mixed>|null $referral
-     */
-    private static function mapDepartment(array $config, ?array $referral): string
-    {
-        $raw = strtolower(trim((string) ($referral['service_type'] ?? '')));
-        $map = $config['department_map'] ?? [];
-
-        if ($raw !== '' && isset($map[$raw])) {
-            return (string) $map[$raw];
-        }
-
-        foreach ($map as $key => $label) {
-            if ($raw !== '' && str_contains($raw, (string) $key)) {
-                return (string) $label;
-            }
-        }
-
-        $service = self::mapServiceType($config, $referral);
-
-        return (string) ($service['display'] ?? '');
+        return ['code' => 'private-vehicle', 'display' => 'Private Vehicle'];
     }
 
     /**
@@ -488,15 +385,27 @@ final class RhieFullTransferFormatter
             return '';
         }
 
-        $type = strtolower(trim((string) ($referral['referral_type'] ?? '')));
-        if ($type === '1' || str_contains($type, 'emerg')) {
-            return 'Emergency Transfer';
-        }
-        if ($type !== '') {
-            return 'Post-Treatment Transfer';
+        $display = trim((string) ($referral['transfer_type_display'] ?? $referral['referral_type_display'] ?? ''));
+        if ($display !== '') {
+            return $display . ' Transfer';
         }
 
         return '';
+    }
+
+    /**
+     * Human-readable referral reason from reference_reasons.name (never raw IDs).
+     *
+     * @param array<string, mixed>|null $referral
+     */
+    private static function resolvedReasonText(?array $referral): string
+    {
+        $reason = trim((string) ($referral['referral_reason'] ?? ''));
+        if ($reason === '' || ctype_digit($reason)) {
+            return '';
+        }
+
+        return $reason;
     }
 
     private static function formatGender(mixed $gender): string
