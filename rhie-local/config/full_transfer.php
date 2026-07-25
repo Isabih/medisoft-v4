@@ -3,31 +3,45 @@
 /**
  * TRANSFER_ENCOUNTER encounter — extension URLs, code mappings, and defaults.
  * Values are consumed by RhieFullTransferPayloadBuilder (not hardcoded in builder).
+ *
+ * Extension URLs and nesting match the official eBuzima FULL_E_TRANSFER payload.
  */
 return [
     'extension_urls' => [
+        'transfer_flow_type'      => 'http://example.org/fhir/StructureDefinition/transfer-flow-type',
         'transfer_type'           => 'http://example.org/fhir/StructureDefinition/transfer-type',
         'ambulance_call_time'     => 'http://example.org/fhir/StructureDefinition/ambulance-call-time',
         'departure_time'          => 'http://example.org/fhir/StructureDefinition/departure-time',
-        'receiving_clinician'     => 'http://example.org/fhir/StructureDefinition/receiving-clinician-contact',
         'insurance_type'          => 'http://example.org/fhir/StructureDefinition/insurance-type',
-        'caregiver_info'          => 'http://example.org/fhir/StructureDefinition/caregiver-info',
-        'clinical_presentation'   => 'http://example.org/fhir/StructureDefinition/clinical-presentation',
         'vital_signs'             => 'http://example.org/fhir/StructureDefinition/vital-signs',
         'lab_results'             => 'http://example.org/fhir/StructureDefinition/lab-results',
-        'procedures_treatments'   => 'http://example.org/fhir/StructureDefinition/procedures-treatments',
         'transport_type'          => 'http://example.org/fhir/StructureDefinition/transport-type',
-        'patient_demographics'    => 'http://example.org/fhir/StructureDefinition/patient-demographics',
+        'receiving_department'    => 'http://example.org/fhir/StructureDefinition/receiving-department',
+        'referring_department'    => 'http://example.org/fhir/StructureDefinition/referring-department',
+        'clinical_presentation'   => 'http://example.org/fhir/StructureDefinition/clinical-presentation',
+        'extended_vitals'         => 'http://example.org/fhir/StructureDefinition/extended-vitals',
         'patient_address'         => 'http://example.org/fhir/StructureDefinition/patient-address',
+        'patient_demographics'    => 'http://example.org/fhir/StructureDefinition/patient-demographics',
         'clinical_scores'         => 'http://example.org/fhir/StructureDefinition/clinical-scores',
-        'source_facility'         => 'http://example.org/fhir/StructureDefinition/source-facility',
+        'transfer_flags'          => 'http://example.org/fhir/StructureDefinition/transfer-flags',
         'source_system'           => 'http://example.org/fhir/StructureDefinition/source-system',
+        'source_facility'         => 'http://example.org/fhir/StructureDefinition/source-facility',
+        // Non-conflicting Medisoft extras (retained after canonical extensions)
+        'receiving_clinician'     => 'http://example.org/fhir/StructureDefinition/receiving-clinician-contact',
+        'caregiver_info'          => 'http://example.org/fhir/StructureDefinition/caregiver-info',
+        'procedures_treatments'   => 'http://example.org/fhir/StructureDefinition/procedures-treatments',
     ],
 
     'code_systems' => [
-        'transfer_type'  => 'http://example.org/fhir/CodeSystem/transfer-type',
-        'insurance_type' => 'http://example.org/fhir/CodeSystem/insurance-type',
-        'transport_type' => 'http://example.org/fhir/CodeSystem/transport-type',
+        'transfer_flow_type' => 'http://example.org/fhir/CodeSystem/transfer-flow-type',
+        'transfer_type'      => 'http://example.org/fhir/CodeSystem/transfer-type',
+        'insurance_type'     => 'http://example.org/fhir/CodeSystem/insurance-type',
+        'transport_type'     => 'http://example.org/fhir/CodeSystem/transport-type',
+    ],
+
+    'transfer_flow_type' => [
+        'code'    => 'transfer-out',
+        'display' => 'Transfer Out',
     ],
 
     'default_practitioner_id' => 'MS-PRAC-0025-001',
@@ -47,28 +61,44 @@ return [
     ],
 
     'service_type_map' => [
+        '1'         => ['code' => '117', 'display' => 'Emergency department'],
+        '2'         => ['code' => '253', 'display' => 'General medical practice'],
         'opd'       => ['code' => '253', 'display' => 'General medical practice'],
         'emergency' => ['code' => '117', 'display' => 'Emergency department'],
         'maternity' => ['code' => '124', 'display' => 'Obstetrics and gynecology'],
     ],
 
+    'department_map' => [
+        '1' => 'Emergency/Critical Care',
+        '2' => 'General medical practice',
+        'opd' => 'OPD Consultation',
+        'emergency' => 'Emergency/Critical Care',
+        'maternity' => 'Maternity',
+    ],
+
     'insurance_type_map' => [
-        'cbhi'   => ['code' => 'cbhi',   'display' => 'CBHI (mutuelle)'],
-        'mutuel' => ['code' => 'cbhi',   'display' => 'CBHI (mutuelle)'],
-        'rssb'   => ['code' => 'rssb',   'display' => 'RSSB'],
-        'private'=> ['code' => 'private','display' => 'Private insurance'],
-        'none'   => ['code' => 'none',   'display' => 'None / self-pay'],
+        '1'      => ['code' => 'cbhi-mutuelle-de-sante', 'display' => 'CBHI (Mutuelle de sante)'],
+        '2'      => ['code' => 'cbhi-mutuelle-de-sante', 'display' => 'CBHI (Mutuelle de sante)'],
+        'cbhi'   => ['code' => 'cbhi-mutuelle-de-sante', 'display' => 'CBHI (Mutuelle de sante)'],
+        'mutuel' => ['code' => 'cbhi-mutuelle-de-sante', 'display' => 'CBHI (Mutuelle de sante)'],
+        'rssb'   => ['code' => 'rssb', 'display' => 'RSSB'],
+        'private'=> ['code' => 'private', 'display' => 'Private insurance'],
+        'none'   => ['code' => 'none', 'display' => 'None / self-pay'],
     ],
 
     'transport_type_map' => [
         'ambulance' => ['code' => 'ambulance', 'display' => 'Ambulance'],
-        'walk'      => ['code' => 'walk-in',   'display' => 'Walk-in'],
-        'vehicle'   => ['code' => 'vehicle',   'display' => 'Private vehicle'],
+        '1'         => ['code' => 'ambulance', 'display' => 'Ambulance'],
+        'walk'      => ['code' => 'walk-in', 'display' => 'Walk-in'],
+        'vehicle'   => ['code' => 'private-vehicle', 'display' => 'Private Vehicle'],
+        '2'         => ['code' => 'private-vehicle', 'display' => 'Private Vehicle'],
     ],
 
     'transfer_type_map' => [
         'emergency' => ['code' => 'emergency', 'display' => 'Emergency'],
-        'routine'   => ['code' => 'routine',   'display' => 'Routine'],
+        '1'         => ['code' => 'emergency', 'display' => 'Emergency'],
+        'routine'   => ['code' => 'routine', 'display' => 'Routine'],
+        '2'         => ['code' => 'routine', 'display' => 'Routine'],
     ],
 
     'admit_source' => [
@@ -96,8 +126,7 @@ return [
     ],
 
     'source_system' => [
-        'name'    => 'Medisoft',
-        'version' => 'RHIE Phase 10',
+        'name' => 'Medisoft',
     ],
 
     'default_encounter_length_days' => 30,

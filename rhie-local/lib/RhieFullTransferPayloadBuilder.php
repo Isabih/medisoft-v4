@@ -82,7 +82,8 @@ final class RhieFullTransferPayloadBuilder
         $originName = trim((string) ($facility['origin_facility_name'] ?? 'Origin'));
         $destinationName = trim((string) ($referral['destination_facility_name'] ?? 'Destination'));
         $destinationFosaid = trim((string) ($referral['destination_location_fosaid'] ?? ''));
-        $lengthHours = (int) (self::$config['default_encounter_length_hours'] ?? 5);
+        $lengthDays = (int) (self::$config['default_encounter_length_days'] ?? 30);
+        $lengthHours = max(1, $lengthDays * 24);
 
         $payload = [
             'resourceType' => 'Encounter',
@@ -201,34 +202,59 @@ final class RhieFullTransferPayloadBuilder
     }
 
     /**
+     * Builds FULL_E_TRANSFER extensions in the official eBuzima order/structure.
+     *
      * @param array<string, mixed> $aggregate
      * @return list<array<string, mixed>>
      */
     private static function buildExtensions(array $aggregate): array
     {
         $urls = self::$config['extension_urls'] ?? [];
+        $codeSystems = self::$config['code_systems'] ?? [];
         $referral = $aggregate['referral'] ?? null;
         $patient = $aggregate['patient'] ?? null;
         $facility = $aggregate['facility'] ?? null;
         $complaint = $aggregate['complaint'] ?? null;
         $insurance = $aggregate['insurance'] ?? null;
+        $diagnosis = $aggregate['diagnosis'] ?? null;
+        $vitalsRows = $aggregate['vitals'] ?? [];
+        $treatments = $aggregate['treatments'] ?? [];
+        $scores = is_array($aggregate['clinical_scores'] ?? null)
+            ? $aggregate['clinical_scores']
+            : [];
 
         $extensions = [];
 
+        // 1. transfer-flow-type
+        $flow = self::$config['transfer_flow_type'] ?? [
+            'code' => 'transfer-out',
+            'display' => 'Transfer Out',
+        ];
+        $extensions[] = [
+            'url' => $urls['transfer_flow_type'],
+            'valueCodeableConcept' => [
+                'coding' => [[
+                    'system'  => $codeSystems['transfer_flow_type'] ?? '',
+                    'code'    => $flow['code'],
+                    'display' => $flow['display'],
+                ]],
+            ],
+        ];
+
+        // 2. transfer-type
         $transferCoding = RhieFullTransferFormatter::mapTransferType(self::$config, $referral);
         $extensions[] = [
             'url' => $urls['transfer_type'],
             'valueCodeableConcept' => [
-                'coding' => [
-                    [
-                        'system'  => self::$config['code_systems']['transfer_type'] ?? '',
-                        'code'    => $transferCoding['code'],
-                        'display' => $transferCoding['display'],
-                    ],
-                ],
+                'coding' => [[
+                    'system'  => $codeSystems['transfer_type'] ?? '',
+                    'code'    => $transferCoding['code'],
+                    'display' => $transferCoding['display'],
+                ]],
             ],
         ];
 
+        // 3. ambulance-call-time
         $ambulanceTime = rhieFormatDateTime($referral['ambulance_call_time'] ?? null);
         if ($ambulanceTime !== null) {
             $extensions[] = [
@@ -237,6 +263,7 @@ final class RhieFullTransferPayloadBuilder
             ];
         }
 
+        // 4. departure-time
         $departureTime = rhieFormatDateTime($referral['departure_time'] ?? null);
         if ($departureTime !== null) {
             $extensions[] = [
@@ -245,14 +272,7 @@ final class RhieFullTransferPayloadBuilder
             ];
         }
 
-        $clinicianContact = RhieFullTransferFormatter::formatReceivingClinician($referral);
-        if ($clinicianContact !== '') {
-            $extensions[] = [
-                'url'         => $urls['receiving_clinician'],
-                'valueString' => $clinicianContact,
-            ];
-        }
-
+        // 5. insurance-type
         $insuranceCoding = RhieFullTransferFormatter::mapInsuranceType(
             self::$config,
             $insurance ?? $referral
@@ -261,14 +281,154 @@ final class RhieFullTransferPayloadBuilder
             $extensions[] = [
                 'url' => $urls['insurance_type'],
                 'valueCodeableConcept' => [
-                    'coding' => [
-                        [
-                            'system'  => self::$config['code_systems']['insurance_type'] ?? '',
-                            'code'    => $insuranceCoding['code'],
-                            'display' => $insuranceCoding['display'],
-                        ],
-                    ],
+                    'coding' => [[
+                        'system'  => $codeSystems['insurance_type'] ?? '',
+                        'code'    => $insuranceCoding['code'],
+                        'display' => $insuranceCoding['display'],
+                    ]],
                 ],
+            ];
+        }
+
+        // 6. vital-signs
+        $vitals = RhieFullTransferFormatter::formatVitals($vitalsRows);
+        if ($vitals !== '') {
+            $extensions[] = [
+                'url'         => $urls['vital_signs'],
+                'valueString' => $vitals,
+            ];
+        }
+
+        // 7. lab-results (omit when empty — no placeholders)
+        $laboratory = RhieFullTransferFormatter::formatLaboratory($aggregate['laboratory'] ?? []);
+        if ($laboratory !== '') {
+            $extensions[] = [
+                'url'         => $urls['lab_results'],
+                'valueString' => $laboratory,
+            ];
+        }
+
+        // 8. transport-type
+        $transportCoding = RhieFullTransferFormatter::mapTransportType(self::$config, $referral);
+        $extensions[] = [
+            'url' => $urls['transport_type'],
+            'valueCodeableConcept' => [
+                'coding' => [[
+                    'system'  => $codeSystems['transport_type'] ?? '',
+                    'code'    => $transportCoding['code'],
+                    'display' => $transportCoding['display'],
+                ]],
+            ],
+        ];
+
+        // 9. receiving-department
+        $receivingDept = RhieFullTransferFormatter::formatReceivingDepartment($referral, self::$config);
+        if ($receivingDept !== '') {
+            $extensions[] = [
+                'url'         => $urls['receiving_department'],
+                'valueString' => $receivingDept,
+            ];
+        }
+
+        // 10. referring-department
+        $referringDept = RhieFullTransferFormatter::formatReferringDepartment(
+            $referral,
+            $facility,
+            self::$config
+        );
+        if ($referringDept !== '') {
+            $extensions[] = [
+                'url'         => $urls['referring_department'],
+                'valueString' => $referringDept,
+            ];
+        }
+
+        // 11. clinical-presentation (nested)
+        $presentationNested = RhieFullTransferFormatter::formatClinicalPresentationNested(
+            $diagnosis,
+            $complaint,
+            $referral
+        );
+        if ($presentationNested !== []) {
+            $extensions[] = [
+                'url'       => $urls['clinical_presentation'],
+                'extension' => $presentationNested,
+            ];
+        }
+
+        // 12. extended-vitals (nested)
+        $extendedVitals = RhieFullTransferFormatter::formatExtendedVitalsNested($vitalsRows);
+        if ($extendedVitals !== []) {
+            $extensions[] = [
+                'url'       => $urls['extended_vitals'],
+                'extension' => $extendedVitals,
+            ];
+        }
+
+        // 13. patient-address (nested)
+        $addressNested = RhieFullTransferFormatter::formatPatientAddressNested($patient);
+        if ($addressNested !== []) {
+            $extensions[] = [
+                'url'       => $urls['patient_address'],
+                'extension' => $addressNested,
+            ];
+        }
+
+        // 14. patient-demographics (nested)
+        $demographicsNested = RhieFullTransferFormatter::formatPatientDemographicsNested($patient);
+        if ($demographicsNested !== []) {
+            $extensions[] = [
+                'url'       => $urls['patient_demographics'],
+                'extension' => $demographicsNested,
+            ];
+        }
+
+        // 15. clinical-scores (nested)
+        $scoresNested = RhieFullTransferFormatter::formatClinicalScoresNested($scores);
+        if ($scoresNested !== []) {
+            $extensions[] = [
+                'url'       => $urls['clinical_scores'],
+                'extension' => $scoresNested,
+            ];
+        }
+
+        // 16. transfer-flags (nested)
+        $flagsNested = RhieFullTransferFormatter::formatTransferFlagsNested(
+            $patient,
+            $referral,
+            $complaint,
+            $treatments,
+            $aggregate
+        );
+        if ($flagsNested !== []) {
+            $extensions[] = [
+                'url'       => $urls['transfer_flags'],
+                'extension' => $flagsNested,
+            ];
+        }
+
+        // 17. source-system
+        $sourceSystem = self::$config['source_system'] ?? [];
+        $extensions[] = [
+            'url'         => $urls['source_system'],
+            'valueString' => trim((string) ($sourceSystem['name'] ?? 'Medisoft')),
+        ];
+
+        // 18. source-facility (FOSAID per eBuzima)
+        $originFosaid = trim((string) ($facility['origin_location_id'] ?? ''));
+        if ($originFosaid !== '') {
+            $extensions[] = [
+                'url'         => $urls['source_facility'],
+                'valueString' => $originFosaid,
+            ];
+        }
+
+        // Non-conflicting Medisoft extras (after canonical order)
+        $clinicianContact = RhieFullTransferFormatter::formatReceivingClinician($referral);
+        if ($clinicianContact !== '') {
+            $extensions[] = [
+                'url'         => $urls['receiving_clinician'],
+                'valueString' => $clinicianContact,
             ];
         }
 
@@ -288,91 +448,13 @@ final class RhieFullTransferPayloadBuilder
             ];
         }
 
-        $presentation = RhieFullTransferFormatter::formatClinicalPresentation($complaint);
-        if ($presentation !== '') {
-            $extensions[] = [
-                'url'         => $urls['clinical_presentation'],
-                'valueString' => $presentation,
-            ];
-        }
-
-        $vitals = RhieFullTransferFormatter::formatVitals($aggregate['vitals'] ?? []);
-        if ($vitals !== '') {
-            $extensions[] = [
-                'url'         => $urls['vital_signs'],
-                'valueString' => $vitals,
-            ];
-        }
-
-        $laboratory = RhieFullTransferFormatter::formatLaboratory($aggregate['laboratory'] ?? []);
-        if ($laboratory !== '') {
-            $extensions[] = [
-                'url'         => $urls['lab_results'],
-                'valueString' => $laboratory,
-            ];
-        }
-
-        $treatments = RhieFullTransferFormatter::formatTreatments($aggregate['treatments'] ?? []);
-        if ($treatments !== '') {
+        $treatmentText = RhieFullTransferFormatter::formatTreatments($treatments);
+        if ($treatmentText !== '') {
             $extensions[] = [
                 'url'         => $urls['procedures_treatments'],
-                'valueString' => $treatments,
+                'valueString' => $treatmentText,
             ];
         }
-
-        $transportCoding = RhieFullTransferFormatter::mapTransportType(self::$config, $referral);
-        $extensions[] = [
-            'url' => $urls['transport_type'],
-            'valueCodeableConcept' => [
-                'coding' => [
-                    [
-                        'system'  => self::$config['code_systems']['transport_type'] ?? '',
-                        'code'    => $transportCoding['code'],
-                        'display' => $transportCoding['display'],
-                    ],
-                ],
-            ],
-        ];
-
-        $demographics = RhieFullTransferFormatter::formatPatientDemographics($patient);
-        if ($demographics !== '') {
-            $extensions[] = [
-                'url'         => $urls['patient_demographics'],
-                'valueString' => $demographics,
-            ];
-        }
-
-        $address = RhieFullTransferFormatter::formatPatientAddress($patient);
-        if ($address !== '') {
-            $extensions[] = [
-                'url'         => $urls['patient_address'],
-                'valueString' => $address,
-            ];
-        }
-
-        $scores = trim((string) ($aggregate['clinical_scores'] ?? ''));
-        if ($scores !== '') {
-            $extensions[] = [
-                'url'         => $urls['clinical_scores'],
-                'valueString' => $scores,
-            ];
-        }
-
-        $originName = trim((string) ($facility['origin_facility_name'] ?? ''));
-        if ($originName !== '') {
-            $extensions[] = [
-                'url'         => $urls['source_facility'],
-                'valueString' => $originName,
-            ];
-        }
-
-        $sourceSystem = self::$config['source_system'] ?? [];
-        $extensions[] = [
-            'url'         => $urls['source_system'],
-            'valueString' => trim(
-                ($sourceSystem['name'] ?? 'Medisoft') . ' ' . ($sourceSystem['version'] ?? '')
-            ),
-        ];
 
         return $extensions;
     }

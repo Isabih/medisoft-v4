@@ -144,11 +144,13 @@ final class GetFullTransferEncounterModel
                     p.sex AS gender,
                     p.age AS birthdate,
                     p.tel AS phone,
+                    p.disability,
                     up.document_number AS nida,
                     pr.province AS state,
                     d.district,
                     s.sector,
                     ce.cell,
+                    v.village,
                     CONCAT(d.district, ', ', s.sector, ', ', ce.cell) AS line
                 FROM patients p
                 INNER JOIN upid_patients up ON up.patient_id = p.patient_id
@@ -156,6 +158,7 @@ final class GetFullTransferEncounterModel
                 LEFT JOIN provinces pr ON d.province_id = pr.province_id
                 LEFT JOIN sectors_client s ON s.sector_id = p.sector AND s.district_id = d.district_id
                 LEFT JOIN cells_client ce ON ce.cell_id = p.cellule AND ce.sector_id = s.sector_id
+                LEFT JOIN villages v ON v.village_id = p.village AND v.cell_id = ce.cell_id
                 WHERE p.patient_id = :client_id
                 LIMIT 1";
 
@@ -490,21 +493,46 @@ final class GetFullTransferEncounterModel
         return ['insurance_type' => $insuranceType];
     }
 
-    public function getClinicalScores(int $clientId, string $date): string
+    /**
+     * Structured clinical scores for nested clinical-scores extension.
+     *
+     * @return array{bmi: string, bmi_status: string, pain_score: string, gcs_score: string}
+     */
+    public function getClinicalScores(int $clientId, string $date): array
     {
-        $sql = "SELECT GROUP_CONCAT(CONCAT(COALESCE(v.vital_name, CONCAT('vital_', vs.vital_id)), ': ', vs.value) SEPARATOR '; ') AS scores
+        $sql = "SELECT vs.vital_id, vs.value
                 FROM vital_sign vs
-                LEFT JOIN vital v ON v.vital_id = vs.vital_id
                 WHERE vs.patient_id = :client_id
                   AND vs.date = :date
-                  AND vs.vital_id IN (8, 28)
+                  AND vs.vital_id IN (1, 28)
                 ORDER BY vs.vital_id ASC";
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute([':client_id' => $clientId, ':date' => $date]);
-        $value = $stmt->fetchColumn();
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
-        return $value !== false ? (string) $value : '';
+        $byId = [];
+        foreach ($rows as $row) {
+            $id = (int) ($row['vital_id'] ?? 0);
+            $value = trim((string) ($row['value'] ?? ''));
+            if ($id > 0 && $value !== '') {
+                $byId[$id] = $value;
+            }
+        }
+
+        $bmi = $byId[1] ?? '';
+        $bmiStatus = '';
+        if ($bmi !== '' && is_numeric($bmi)) {
+            $v = (float) $bmi;
+            $bmiStatus = $v < 18.5 ? 'Underweight' : ($v < 25 ? 'Normal' : ($v < 30 ? 'Overweight' : 'Obese'));
+        }
+
+        return [
+            'bmi'         => $bmi,
+            'bmi_status'  => $bmiStatus,
+            'pain_score'  => $byId[28] ?? '',
+            'gcs_score'   => '',
+        ];
     }
 
     public function countPending(): int
