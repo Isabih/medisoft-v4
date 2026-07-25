@@ -103,9 +103,6 @@ final class RhieTransferEncounterPayloadBuilder
                     ],
                 ],
             ],
-            'partOf' => [
-                'reference' => 'Encounter/' . $parentVisitId,
-            ],
             'hospitalization' => [
                 'origin' => [
                     'reference' => 'Location/' . $originId,
@@ -115,6 +112,9 @@ final class RhieTransferEncounterPayloadBuilder
                     'reference' => 'Location/' . $destinationFosaid,
                     'display'   => $destinationName,
                 ],
+            ],
+            'partOf' => [
+                'reference' => 'Encounter/' . $parentVisitId,
             ],
         ];
 

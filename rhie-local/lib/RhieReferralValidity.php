@@ -28,22 +28,8 @@ final class RhieReferralValidity
 
     public static function endDate(string $referralDate): string
     {
-        $start = new DateTime(self::startDate($referralDate));
-        $dayOfMonth = (int) $start->format('d');
-        $extensionFrom = (int) (self::config()['month_extension_from_day'] ?? 25);
-
-        if ($dayOfMonth >= $extensionFrom) {
-            $end = clone $start;
-            $end->modify('first day of next month');
-            $end->modify('last day of this month');
-
-            return $end->format('Y-m-d');
-        }
-
-        $end = clone $start;
-        $end->modify('last day of this month');
-
-        return $end->format('Y-m-d');
+        $days = (int) (self::config()['default_encounter_length_days'] ?? 30);
+        return date('Y-m-d', strtotime($referralDate . ' + ' . $days . ' days'));
     }
 
     /**

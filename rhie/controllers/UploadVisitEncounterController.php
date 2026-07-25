@@ -166,7 +166,7 @@ class UploadVisitEncounterController
   private function buildRefFHIRPayload(array $visit): array
   {
     $start = date('c', strtotime($visit['order_time'] ?? $visit['referral_time'] ?? 'now'));
-
+    $end = date('c', strtotime($start . ' + ' . (int) (RhieReferralValidity::config()['default_encounter_length_days'] ?? 30) . ' days'));
     return [
       "resourceType" => "Encounter",
       "id" => $visit['resource_encount_id'],

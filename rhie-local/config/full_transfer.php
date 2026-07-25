@@ -100,7 +100,7 @@ return [
         'version' => 'RHIE Phase 10',
     ],
 
-    'default_encounter_length_hours' => 5,
+    'default_encounter_length_days' => 30,
 
     'endpoint' => '/shr/Encounter/transfer',
 

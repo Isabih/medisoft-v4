@@ -447,10 +447,11 @@ final class RhieFullTransferPayloadBuilder
 
         $end = null;
         if ($start !== null) {
-            $hours = (int) (self::$config['default_encounter_length_hours'] ?? 5);
+            // we need 30 days from the start date
+            $days = 30;
             $ts = strtotime($start);
             if ($ts !== false) {
-                $end = date('c', $ts + ($hours * 3600));
+                $end = date('c', $ts + ($days * 24 * 3600));
             }
         }
 
