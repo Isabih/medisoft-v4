@@ -180,6 +180,7 @@ final class GetTransferEncounterModel
                     ad.hc AS origin_facility_name,
                     ad.fosaid AS origin_location_id,
                     rh.name AS destination_facility_name,
+                    rh.ref_fosaid AS destination_location_fosaid,
                     CAST(rh.id AS CHAR) AS destination_location_id,
                     r.id AS referral_id,
                     et.rhie_status

@@ -19,7 +19,9 @@ final class RhieReferralSummaryFormatter
         self::appendLine($lines, 'Service Type', $row['service_type'] ?? null);
         self::appendLine($lines, 'Insurance', $row['insurance_type'] ?? null);
         self::appendLine($lines, 'Destination Hospital', $row['destination_hospital'] ?? null);
+        self::appendLine($lines, 'Destination Location', $row['destination_location_fosaid'] ?? null);
         self::appendLine($lines, 'Origin Facility', $row['origin_facility_name'] ?? null);
+        self::appendLine($lines, 'Origin Location', $row['origin_location_fosaid'] ?? null);
         self::appendLine($lines, 'Referral Date', self::formatTimestamp($row['referral_date'] ?? null));
         self::appendLine($lines, 'Ambulance Call Time', self::formatTimestamp($row['ambulance_call_time'] ?? null));
         self::appendLine($lines, 'Departure Time', self::formatTimestamp($row['departure_time'] ?? null));

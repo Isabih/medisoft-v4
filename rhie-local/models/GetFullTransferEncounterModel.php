@@ -249,6 +249,7 @@ final class GetFullTransferEncounterModel
                     r.caregiver_contact,
                     COALESCE(caregiver.fullname, 'System') AS caregiver_name,
                     rh.name AS destination_facility_name,
+                    rh.ref_fosaid AS destination_location_fosaid,
                     CAST(rh.id AS CHAR) AS destination_location_id
                 FROM referral r
                 INNER JOIN reference_hospital rh ON rh.id = r.reference_hospital_id
@@ -284,6 +285,7 @@ final class GetFullTransferEncounterModel
                     r.caregiver_contact,
                     COALESCE(caregiver.fullname, 'System') AS caregiver_name,
                     rh.name AS destination_facility_name,
+                    rh.ref_fosaid AS destination_location_fosaid,
                     CAST(rh.id AS CHAR) AS destination_location_id
                 FROM referral r
                 INNER JOIN reference_hospital rh ON rh.id = r.reference_hospital_id

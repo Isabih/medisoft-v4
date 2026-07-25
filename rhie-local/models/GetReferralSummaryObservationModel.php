@@ -124,6 +124,7 @@ final class GetReferralSummaryObservationModel
                     r.service_type,
                     r.caregiver_contact,
                     rh.name AS destination_hospital,
+                    rh.ref_fosaid AS destination_hospital_fosaid,
                     ad.hc AS origin_facility_name,
                     COALESCE(caregiver.fullname, 'System') AS caregiver_name,
                     COALESCE(caregiver.fullname, 'System') AS practitioner_name,

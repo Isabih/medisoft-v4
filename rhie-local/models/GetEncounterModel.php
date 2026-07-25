@@ -518,6 +518,7 @@ class GetEncounterModel
 				COALESCE(u.fullname, 'System') AS caregiver_name,
 				ad.hc AS facility_name,
 				rh.name AS hospital_name
+				rh.ref_fosaid AS hospital_fosaid,
 		FROM encounter_main em
 		INNER JOIN encounter_patients ep
 				ON ep.client_id = em.client_id

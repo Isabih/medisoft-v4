@@ -58,6 +58,7 @@ final class RhieTransferEncounterPayloadBuilder
 
         $originName = trim((string) ($row['origin_facility_name'] ?? 'Origin'));
         $destinationName = trim((string) ($row['destination_facility_name'] ?? 'Destination'));
+        $destinationFosaid = trim((string) ($row['destination_location_fosaid'] ?? ''));
         $practitionerName = trim((string) ($row['practitioner_name'] ?? 'System'));
         $patientName = trim((string) ($row['patient_name'] ?? ''));
 
@@ -97,7 +98,7 @@ final class RhieTransferEncounterPayloadBuilder
             'location' => [
                 [
                     'location' => [
-                        'reference' => 'Location/' . $destinationId,
+                        'reference' => 'Location/' . $destinationFosaid,
                         'display'   => $destinationName,
                     ],
                 ],
@@ -111,7 +112,7 @@ final class RhieTransferEncounterPayloadBuilder
                     'display'   => $originName,
                 ],
                 'destination' => [
-                    'reference' => 'Location/' . $destinationId,
+                    'reference' => 'Location/' . $destinationFosaid,
                     'display'   => $destinationName,
                 ],
             ],

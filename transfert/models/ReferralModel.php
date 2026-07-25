@@ -178,7 +178,7 @@ class ReferralModel
 
   public function getFacilities()
   {
-    $sql = "SELECT id,name FROM reference_hospital WHERE 1";
+    $sql = "SELECT id,name,ref_fosaid FROM reference_hospital WHERE 1";
     $stmt = $this->conn->prepare($sql);
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);

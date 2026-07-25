@@ -81,6 +81,7 @@ final class RhieFullTransferPayloadBuilder
         $practitionerName = trim((string) ($practitioner['practitioner_name'] ?? 'System'));
         $originName = trim((string) ($facility['origin_facility_name'] ?? 'Origin'));
         $destinationName = trim((string) ($referral['destination_facility_name'] ?? 'Destination'));
+        $destinationFosaid = trim((string) ($referral['destination_location_fosaid'] ?? ''));
         $lengthHours = (int) (self::$config['default_encounter_length_hours'] ?? 5);
 
         $payload = [
@@ -160,7 +161,7 @@ final class RhieFullTransferPayloadBuilder
             'location' => [
                 [
                     'location' => [
-                        'reference' => 'Location/' . $destinationId,
+                        'reference' => 'Location/' . $destinationFosaid,
                         'display'   => $destinationName,
                     ],
                     'status' => 'completed',
@@ -184,7 +185,7 @@ final class RhieFullTransferPayloadBuilder
                     ],
                 ],
                 'destination' => [
-                    'reference' => 'Location/' . $destinationId,
+                    'reference' => 'Location/' . $destinationFosaid,
                     'display'   => $destinationName,
                 ],
             ],
