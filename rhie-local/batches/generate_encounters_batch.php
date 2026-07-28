@@ -24,9 +24,9 @@ echo "🔸 Generating visit encounters..." . PHP_EOL;
 $visitResult = $controller->generateEncountersVisit($startDate);
 echo "✅ Visit: " . ($visitResult['message'] ?? 'done') . PHP_EOL;
 
-echo "🔸 Generating E-TRANSFER encounters..." . PHP_EOL;
-$etransferResult = $controller->generateEncountersTransfer($startDate);
-echo "✅ E-TRANSFER: " . ($etransferResult['message'] ?? 'done') . PHP_EOL;
+// echo "🔸 Generating E-TRANSFER encounters..." . PHP_EOL;
+// $etransferResult = $controller->generateEncountersTransfer($startDate);
+// echo "✅ E-TRANSFER: " . ($etransferResult['message'] ?? 'done') . PHP_EOL;
 
 echo "🔸 Generating FULL_E_TRANSFER encounters..." . PHP_EOL;
 $controller->generateEncountersFullTransfer($startDate);

@@ -25,13 +25,13 @@ return [
         'accept'       => 'application/fhir+json',
         'auth'         => 'basicAuth',
     ],
-    'transfer_encounter' => [
-        'endpoint' => '/shr/Encounter/transfer',
-        'method'   => 'POST',
-        'content_type' => 'application/fhir+json',
-        'accept'       => 'application/fhir+json',
-        'auth'         => 'basicAuth',
-    ],
+    // 'transfer_encounter' => [
+    //     'endpoint' => '/shr/Encounter/transfer',
+    //     'method'   => 'POST',
+    //     'content_type' => 'application/fhir+json',
+    //     'accept'       => 'application/fhir+json',
+    //     'auth'         => 'basicAuth',
+    // ],
     'full_transfer_encounter' => [
         'endpoint' => '/shr/Encounter/transfer',
         'method'   => 'POST',

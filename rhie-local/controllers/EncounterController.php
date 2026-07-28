@@ -80,51 +80,51 @@ class EncounterController
     }
   }
 
-  public function generateEncountersTransfer($startDate)
-  {
-    $referralJoin = RhieReferralScope::joinReferral('c.client_id');
-    $sql = "SELECT c.date, c.time, c.client_id, u.upid
-    FROM clientts c
-    JOIN upid_patients u ON c.client_id = u.patient_id
-    {$referralJoin}
-    WHERE c.rhie_status = 1 AND c.date BETWEEN ? AND CURRENT_DATE() AND c.deleted = 0
-    AND u.upid NOT LIKE 'UP%'
-    ORDER BY c.date, c.client_id, c.time";
-    $stmt = $this->db->prepare($sql);
-    $stmt->execute([$startDate]);
-    $transfers = $stmt->fetchAll(PDO::FETCH_ASSOC);
+  // public function generateEncountersTransfer($startDate)
+  // {
+  //   $referralJoin = RhieReferralScope::joinReferral('c.client_id');
+  //   $sql = "SELECT c.date, c.time, c.client_id, u.upid
+  //   FROM clientts c
+  //   JOIN upid_patients u ON c.client_id = u.patient_id
+  //   {$referralJoin}
+  //   WHERE c.rhie_status = 1 AND c.date BETWEEN ? AND CURRENT_DATE() AND c.deleted = 0
+  //   AND u.upid NOT LIKE 'UP%'
+  //   ORDER BY c.date, c.client_id, c.time";
+  //   $stmt = $this->db->prepare($sql);
+  //   $stmt->execute([$startDate]);
+  //   $transfers = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    $grouped = [];
-    foreach ($transfers as $transfer) {
-      $key = $transfer['client_id'] . '_' . $transfer['date'];
-      $grouped[$key][] = $transfer;
-    }
+  //   $grouped = [];
+  //   foreach ($transfers as $transfer) {
+  //     $key = $transfer['client_id'] . '_' . $transfer['date'];
+  //     $grouped[$key][] = $transfer;
+  //   }
 
-    foreach ($grouped as $group) {
-      $first = $group[0];
-      $client_id = $first['client_id'];
-      $upid = rhieSanitizeUpid($first['upid']);
-      $date = $first['date'];
-      $time = $first['time'];
+  //   foreach ($grouped as $group) {
+  //     $first = $group[0];
+  //     $client_id = $first['client_id'];
+  //     $upid = rhieSanitizeUpid($first['upid']);
+  //     $date = $first['date'];
+  //     $time = $first['time'];
 
-      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'E_TRANSFER')) {
-        $this->model->insertMainEncounter([
-          $this->generateUuid(),
-          'E_TRANSFER',
-          $upid,
-          $client_id,
-          $date,
-          $time,
-          2,
-          date('Y-m-d H:i:s')
-        ]);
-        $this->model->markETransferAsUploaded($client_id);
-      }
+  //     if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'E_TRANSFER')) {
+  //       $this->model->insertMainEncounter([
+  //         $this->generateUuid(),
+  //         'E_TRANSFER',
+  //         $upid,
+  //         $client_id,
+  //         $date,
+  //         $time,
+  //         2,
+  //         date('Y-m-d H:i:s')
+  //       ]);
+  //       $this->model->markETransferAsUploaded($client_id);
+  //     }
 
-      echo "✔️ Inserted encounter for E-Transfer ID {$transfer['source_id']},date: {$transfer['source_date']}" . PHP_EOL;
+  //     echo "✔️ Inserted encounter for E-Transfer ID {$transfer['source_id']},date: {$transfer['source_date']}" . PHP_EOL;
 
-    }
-  }
+  //   }
+  // }
 
   public function generateEncountersFullTransfer($startDate)
   {
