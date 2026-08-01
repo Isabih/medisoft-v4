@@ -163,10 +163,18 @@ class ReferralController
     } else {
       $message = is_array($insert) ? ($insert['message'] ?? 'Failed to save referral') : 'Failed to save referral';
 
-      echo json_encode([
-        "status" => "error",
-        "message" => $message,
-      ]);
+      if (is_array($insert) && !empty($insert['duplicate'])) {
+        echo json_encode([
+          'status' => 'error',
+          'errors' => [$message],
+          'message' => $message,
+        ]);
+      } else {
+        echo json_encode([
+          'status' => 'error',
+          'message' => $message,
+        ]);
+      }
     }
 
     exit;
@@ -310,7 +318,7 @@ class ReferralController
       if ($referralTimestamp !== false) {
         $calendarDate = date('Y-m-d', $referralTimestamp);
         if ($this->model->hasReferralForClientOnDate((int) $data['client_id'], $calendarDate)) {
-          $errors[] = 'This patient already has a referral created today.';
+          $errors[] = ReferralModel::DUPLICATE_REFERRAL_MESSAGE;
         }
       }
     }

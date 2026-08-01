@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   const saveBtn = document.getElementById("saveReferralBtn");
   const referralForm = document.getElementById("referralForm");
+  const referralModalEl = document.getElementById("referralModal");
   const referralReasonSelect = document.getElementById("referral_reason_id");
   const receivingFacilitySelect = document.getElementById("receiving_facility_id");
   const caregiverSelect = document.getElementById("caregiver_id");
@@ -28,6 +29,12 @@ document.addEventListener("DOMContentLoaded", function () {
     caregiverPhoneModalEl.addEventListener("show.bs.modal", stackCaregiverPhoneModal);
     caregiverPhoneModalEl.addEventListener("shown.bs.modal", focusCaregiverPhoneInput);
   }
+
+  initReferralDirtyGuard({
+    referralForm,
+    referralModalEl,
+    saveBtn,
+  });
 
   fetch(BASE_URL + "../transfert/api/get_reference_reason.php")
     .then((response) => response.json())
@@ -104,6 +111,10 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   saveBtn.addEventListener("click", function () {
+    if (saveBtn.dataset.saving === "1") {
+      return;
+    }
+
     syncCaregiverContactUI();
     clearReferralFormErrors();
 
@@ -114,6 +125,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     const formData = new FormData(referralForm);
+    saveBtn.dataset.saving = "1";
+    saveBtn.disabled = true;
 
     fetch(BASE_URL + "../transfert/api/insert_referral.php", {
       method: "POST",
@@ -147,6 +160,7 @@ document.addEventListener("DOMContentLoaded", function () {
           referralForm.reset();
           syncCaregiverContactUI();
           updateEmergencyFieldRequirements();
+          window.ReferralDirtyGuard?.markCleanAndClose();
         } else {
           alertBox.className = "alert alert-danger";
 
@@ -166,9 +180,200 @@ document.addEventListener("DOMContentLoaded", function () {
         alertBox.innerHTML = `
           <strong>Server Error</strong><br><br>
           <pre style="white-space: pre-wrap; font-size: 13px; margin:0;">${error.message}</pre>`;
+      })
+      .finally(() => {
+        saveBtn.dataset.saving = "0";
+        saveBtn.disabled = false;
       });
   });
 });
+
+/**
+ * Dirty-form protection for the referral modal.
+ * Prevents accidental close / navigation while unsaved fields exist.
+ */
+function initReferralDirtyGuard({ referralForm, referralModalEl, saveBtn }) {
+  if (!referralForm || !referralModalEl || typeof bootstrap === "undefined") {
+    window.ReferralDirtyGuard = {
+      markCleanAndClose() {},
+    };
+    return;
+  }
+
+  const unsavedModalEl = document.getElementById("referralUnsavedModal");
+  const cancelConfirmModalEl = document.getElementById("referralCancelConfirmModal");
+  const closeBtn = document.getElementById("referralModalCloseBtn");
+  const cancelBtn = document.getElementById("referralModalCancelBtn");
+  const unsavedContinueBtn = document.getElementById("referralUnsavedContinueBtn");
+  const unsavedDiscardBtn = document.getElementById("referralUnsavedDiscardBtn");
+  const cancelContinueBtn = document.getElementById("referralCancelContinueBtn");
+  const cancelConfirmBtn = document.getElementById("referralCancelConfirmBtn");
+
+  const referralModal = bootstrap.Modal.getOrCreateInstance(referralModalEl);
+  const unsavedModal = unsavedModalEl
+    ? bootstrap.Modal.getOrCreateInstance(unsavedModalEl)
+    : null;
+  const cancelConfirmModal = cancelConfirmModalEl
+    ? bootstrap.Modal.getOrCreateInstance(cancelConfirmModalEl)
+    : null;
+
+  let dirty = false;
+  let baseline = "";
+  let allowHide = false;
+  let trackingEnabled = false;
+
+  function serializeForm() {
+    const data = new FormData(referralForm);
+    const pairs = [];
+    data.forEach((value, key) => {
+      pairs.push(key + "=" + String(value ?? ""));
+    });
+    pairs.sort();
+    return pairs.join("&");
+  }
+
+  function refreshDirtyFromForm() {
+    if (!trackingEnabled) {
+      return;
+    }
+    dirty = serializeForm() !== baseline;
+  }
+
+  function markClean() {
+    dirty = false;
+    baseline = serializeForm();
+    trackingEnabled = true;
+  }
+
+  function resetFormToClean() {
+    clearReferralFormErrors();
+    referralForm.reset();
+    syncCaregiverContactUI();
+    updateEmergencyFieldRequirements();
+    markClean();
+  }
+
+  function closeReferralModalCleanly() {
+    allowHide = true;
+    dirty = false;
+    trackingEnabled = false;
+    referralModal.hide();
+  }
+
+  function showUnsavedWarning() {
+    if (!unsavedModal) {
+      return;
+    }
+    ensureConfirmModalInBody(unsavedModalEl);
+    unsavedModal.show();
+  }
+
+  function showCancelConfirmation() {
+    if (!cancelConfirmModal) {
+      return;
+    }
+    ensureConfirmModalInBody(cancelConfirmModalEl);
+    cancelConfirmModal.show();
+  }
+
+  function requestCloseWithGuards() {
+    refreshDirtyFromForm();
+    if (!dirty) {
+      closeReferralModalCleanly();
+      return;
+    }
+    showUnsavedWarning();
+  }
+
+  referralModalEl.addEventListener("shown.bs.modal", function () {
+    clearReferralFormErrors();
+    // Capture baseline after any caller prefill settles.
+    window.setTimeout(markClean, 0);
+  });
+
+  referralModalEl.addEventListener("hide.bs.modal", function (event) {
+    if (allowHide) {
+      allowHide = false;
+      return;
+    }
+
+    refreshDirtyFromForm();
+    if (!dirty) {
+      return;
+    }
+
+    event.preventDefault();
+    showUnsavedWarning();
+  });
+
+  referralModalEl.addEventListener("hidden.bs.modal", function () {
+    trackingEnabled = false;
+    dirty = false;
+    allowHide = false;
+  });
+
+  referralForm.addEventListener("input", refreshDirtyFromForm);
+  referralForm.addEventListener("change", refreshDirtyFromForm);
+
+  closeBtn?.addEventListener("click", function (event) {
+    event.preventDefault();
+    requestCloseWithGuards();
+  });
+
+  cancelBtn?.addEventListener("click", function (event) {
+    event.preventDefault();
+    requestCloseWithGuards();
+  });
+
+  unsavedContinueBtn?.addEventListener("click", function () {
+    unsavedModal?.hide();
+  });
+
+  unsavedDiscardBtn?.addEventListener("click", function () {
+    unsavedModal?.hide();
+    // Intentional leave path: require second confirmation.
+    window.setTimeout(showCancelConfirmation, 150);
+  });
+
+  cancelContinueBtn?.addEventListener("click", function () {
+    cancelConfirmModal?.hide();
+  });
+
+  cancelConfirmBtn?.addEventListener("click", function () {
+    cancelConfirmModal?.hide();
+    resetFormToClean();
+    closeReferralModalCleanly();
+  });
+
+  window.addEventListener("beforeunload", function (event) {
+    refreshDirtyFromForm();
+    if (!dirty || !referralModalEl.classList.contains("show")) {
+      return;
+    }
+    event.preventDefault();
+    event.returnValue = "";
+  });
+
+  window.ReferralDirtyGuard = {
+    markCleanAndClose() {
+      markClean();
+      closeReferralModalCleanly();
+    },
+    isDirty() {
+      refreshDirtyFromForm();
+      return dirty;
+    },
+  };
+
+  // Silence unused lint for saveBtn in this scope (used by caller for double-submit).
+  void saveBtn;
+}
+
+function ensureConfirmModalInBody(modalEl) {
+  if (modalEl && modalEl.parentElement !== document.body) {
+    document.body.appendChild(modalEl);
+  }
+}
 
 function ensurePhoneModalInBody() {
   const modal = document.getElementById("caregiverPhoneModal");
@@ -513,7 +718,11 @@ function showReferralValidationErrors(errors) {
       showFieldError(document.querySelector('[name="referral_type"]'), error);
     }
 
-    if (error.includes("Referral date") || error.includes("referral created today")) {
+    if (
+      error.includes("Referral date") ||
+      error.includes("referral created today") ||
+      error.includes("Only one referral is allowed per patient per day")
+    ) {
       showFieldError(document.querySelector('[name="referral_date"]'), error);
     }
 
@@ -561,7 +770,10 @@ function showReferralValidationErrors(errors) {
       showFieldError(document.querySelector('[name="departure_time"]'), error);
     }
 
-    if (error.includes("referral created today")) {
+    if (
+      error.includes("referral created today") ||
+      error.includes("Only one referral is allowed per patient per day")
+    ) {
       alertBox.innerHTML = error;
     }
   });

@@ -2,7 +2,8 @@
 
 <!-- Referral Modal -->
 
-<div class="modal fade rounded" id="referralModal" tabindex="-1" data-bs-focus="false">
+<div class="modal fade rounded" id="referralModal" tabindex="-1" data-bs-focus="false"
+    data-bs-backdrop="true" data-bs-keyboard="true">
 
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
 
@@ -16,7 +17,8 @@
                 </h5>
                 <h6></h6>
 
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"> </button>
+                <button type="button" class="btn-close btn-close-white" id="referralModalCloseBtn"
+                    aria-label="Close"></button>
 
             </div>
 
@@ -281,7 +283,7 @@
                     Update Phone Number
                 </button>
 
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                <button type="button" class="btn btn-secondary" id="referralModalCancelBtn">
 
                     Close
 
@@ -299,6 +301,47 @@
 
     </div>
 
+</div>
+
+<!-- Unsaved changes confirmation -->
+<div class="modal fade" id="referralUnsavedModal" tabindex="-1" aria-labelledby="referralUnsavedModalLabel"
+    aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="referralUnsavedModalLabel">Unsaved referral information</h5>
+            </div>
+            <div class="modal-body">
+                You have unsaved referral information.<br>
+                If you leave now, all entered information will be lost.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="referralUnsavedContinueBtn">Continue Editing</button>
+                <button type="button" class="btn btn-outline-danger" id="referralUnsavedDiscardBtn">Discard Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cancel confirmation (second step after Discard Changes / intentional Close) -->
+<div class="modal fade" id="referralCancelConfirmModal" tabindex="-1"
+    aria-labelledby="referralCancelConfirmModalLabel" aria-hidden="true"
+    data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="referralCancelConfirmModalLabel">Cancel this referral?</h5>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to cancel this referral?<br><br>
+                All entered information will be permanently lost.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="referralCancelContinueBtn">Continue Editing</button>
+                <button type="button" class="btn btn-danger" id="referralCancelConfirmBtn">Yes, Cancel Referral</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- Caregiver phone update modal (moved to document.body via JS for proper stacking) -->
