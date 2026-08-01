@@ -32,9 +32,13 @@ echo "✅ Visit: " . ($visitResult['message'] ?? 'done') . PHP_EOL;
 // $etransferResult = $controller->generateEncountersTransfer($startDate);
 // echo "✅ E-TRANSFER: " . ($etransferResult['message'] ?? 'done') . PHP_EOL;
 
-echo "🔸 Generating FULL_E_TRANSFER encounters..." . PHP_EOL;
-$controller->generateEncountersFullTransfer($startDate);
-echo "✅ FULL_E_TRANSFER: done" . PHP_EOL;
+echo "🔸 Generating FULL_E_TRANSFER encounters (one per referral → matched visit)..." . PHP_EOL;
+$fullTransferResult = $controller->generateEncountersFullTransfer($startDate);
+echo "✅ FULL_E_TRANSFER: done"
+    . " (inserted=" . ($fullTransferResult['inserted'] ?? 0)
+    . ", deferred=" . ($fullTransferResult['skipped_no_visit'] ?? 0)
+    . ", processed=" . ($fullTransferResult['processed'] ?? 0) . ")"
+    . PHP_EOL;
 
 echo "🔸 Generating referral encounter_patients..." . PHP_EOL;
 $controller->generateReferralEncounters($startDate);

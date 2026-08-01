@@ -127,53 +127,127 @@ class EncounterController
   //   }
   // }
 
+  /**
+   * Stage one FULL_E_TRANSFER per referral, dated on the matched Visit Encounter.
+   *
+   * Uses RhieReferralVisitMatcher (same visit link as referral staging / partOf).
+   * Does NOT create a transfer for every visit of a referred patient.
+   *
+   * @return array{processed:int, inserted:int, already_exists:int, skipped_no_visit:int}
+   */
   public function generateEncountersFullTransfer($startDate)
   {
-    $referralJoin = RhieReferralScope::joinReferral('c.client_id');
-    $sql = "SELECT c.date, c.time, c.client_id, u.upid
-            FROM clientts c
-            JOIN upid_patients u ON c.client_id = u.patient_id
-            INNER JOIN encounter_main ve
-              ON ve.client_id = c.client_id
-             AND ve.date = c.date
-             AND ve.type = 'VISIT_ENCOUNTER'
-             AND ve.rhie_status = 1
-            {$referralJoin}
-            WHERE c.date BETWEEN ? AND CURRENT_DATE() AND c.deleted = 0
-            AND u.upid NOT LIKE 'UP%'
-            ORDER BY c.date, c.client_id, c.time";
+    $effectiveStart = RhieReferralScope::clampStartDate((string) $startDate);
+    $minDateSql = RhieReferralScope::andReferralDateOnOrAfterBound('r.referral_date', '?');
+
+    $sql = "SELECT
+              u.upid,
+              r.client_id,
+              r.id AS referral_id,
+              r.referral_date
+            FROM referral r
+            JOIN upid_patients u ON r.client_id = u.patient_id
+            WHERE r.deleted = 0
+              AND r.referral_reason_id IS NOT NULL
+              AND TRIM(r.referral_reason_id) != ''
+              AND DATE(r.referral_date) BETWEEN ? AND CURRENT_DATE()
+              {$minDateSql}
+              AND u.upid NOT LIKE 'UP%'
+            ORDER BY r.referral_date, r.client_id, r.id";
+
     $stmt = $this->db->prepare($sql);
-    $stmt->execute([$startDate]);
-    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-    $grouped = [];
-    foreach ($rows as $row) {
-      $key = $row['client_id'] . '_' . $row['date'];
-      $grouped[$key][] = $row;
+    $params = [$effectiveStart];
+    $minReferralDate = RhieReferralScope::minReferralDate();
+    if ($minReferralDate !== null) {
+      $params[] = $minReferralDate;
     }
+    $stmt->execute($params);
+    $referrals = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    foreach ($grouped as $group) {
-      $first = $group[0];
-      $client_id = $first['client_id'];
-      $upid = rhieSanitizeUpid($first['upid']);
-      $date = $first['date'];
-      $time = $first['time'];
+    $processed = 0;
+    $inserted = 0;
+    $alreadyExists = 0;
+    $skippedNoVisit = 0;
 
-      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'FULL_E_TRANSFER')) {
-        $this->model->insertMainEncounter([
-          $this->generateUuid(),
-          'FULL_E_TRANSFER',
-          $upid,
-          $client_id,
-          $date,
-          $time,
-          2,
-          date('Y-m-d H:i:s')
-        ]);
+    foreach ($referrals as $referral) {
+      $processed++;
+      $clientId = (int) $referral['client_id'];
+      $referralId = (int) $referral['referral_id'];
+      $upid = rhieSanitizeUpid($referral['upid']);
+
+      $visit = RhieReferralVisitMatcher::resolveVisitForReferral(
+        $this->db,
+        $clientId,
+        (string) $referral['referral_date']
+      );
+
+      if ($visit === null) {
+        $skippedNoVisit++;
+        echo "⏭️ Skipped FULL_E_TRANSFER for referral {$referralId} — no Visit Encounter within validity window "
+          . RhieReferralValidity::startDate((string) $referral['referral_date'])
+          . ' → ' . RhieReferralValidity::endDate((string) $referral['referral_date']) . PHP_EOL;
+        continue;
       }
 
-      echo "✔️ Inserted FULL_E_TRANSFER for client {$client_id}, date: {$date}" . PHP_EOL;
+      $date = $visit['visit_date'];
+      $time = $this->resolveVisitTimeForClientDate($clientId, $date);
+
+      if ($this->model->checkMainEncounterExists($upid, $clientId, $date, 'FULL_E_TRANSFER')) {
+        $alreadyExists++;
+        echo "ℹ️ FULL_E_TRANSFER already exists for referral {$referralId} → visit {$date}" . PHP_EOL;
+        continue;
+      }
+
+      $this->model->insertMainEncounter([
+        $this->generateUuid(),
+        'FULL_E_TRANSFER',
+        $upid,
+        $clientId,
+        $date,
+        $time,
+        2,
+        date('Y-m-d H:i:s'),
+      ]);
+      $inserted++;
+
+      echo "✔️ FULL_E_TRANSFER referral {$referralId} (issued {$referral['referral_date']}) → Visit {$date}" . PHP_EOL;
     }
+
+    echo "✅ FULL_E_TRANSFER staging: {$inserted} inserted, {$alreadyExists} already present, "
+      . "{$skippedNoVisit} deferred (awaiting visit in validity window), {$processed} referrals processed"
+      . PHP_EOL;
+
+    return [
+      'processed' => $processed,
+      'inserted' => $inserted,
+      'already_exists' => $alreadyExists,
+      'skipped_no_visit' => $skippedNoVisit,
+    ];
+  }
+
+  /**
+   * Visit time from clientts for the matched encounter date (first mouvement).
+   */
+  private function resolveVisitTimeForClientDate(int $clientId, string $date): string
+  {
+    $deletedFilter = $this->clienttsHasDeletedColumn()
+      ? ' AND deleted = 0'
+      : '';
+
+    $sql = "SELECT time
+            FROM clientts
+            WHERE client_id = ?
+              AND date = ?
+              {$deletedFilter}
+            ORDER BY mouvement_id ASC
+            LIMIT 1";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$clientId, $date]);
+    $time = $stmt->fetchColumn();
+
+    return $time !== false && $time !== null && $time !== ''
+      ? (string) $time
+      : date('Y-m-d H:i:s');
   }
 
   public function generateComplaintEncounters($startDate)
