@@ -83,6 +83,7 @@ final class GetReferralSummaryObservationModel
                   AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
                   AND r.referral_reason_id IS NOT NULL
                   AND TRIM(r.referral_reason_id) != ''
+                  " . RhieReferralScope::andReferralDateOnOrAfter('r.referral_date') . "
                   " . RhieProcessingBaseline::onOrAfter('ep.date');
 
         return (int) $this->db->query($sql)->fetchColumn();
@@ -164,6 +165,7 @@ final class GetReferralSummaryObservationModel
                     ON r.id = ep.source_id
                    AND r.client_id = ep.client_id
                    AND r.deleted = 0
+                   " . RhieReferralScope::andReferralDateOnOrAfter('r.referral_date') . "
                 INNER JOIN reference_reasons rr
                     ON rr.id = r.referral_reason_id
                 INNER JOIN reference_hospital rh

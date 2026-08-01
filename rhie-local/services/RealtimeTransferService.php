@@ -9,6 +9,7 @@
  * Business rule: only referred patients (referral row must exist — enforced in ensure* methods).
  */
 require_once __DIR__ . '/../lib/RhieProcessingBaseline.php';
+require_once __DIR__ . '/../lib/RhieReferralScope.php';
 require_once __DIR__ . '/../config/upid_filter.php';
 require_once __DIR__ . '/../controllers/EncounterController.php';
 require_once __DIR__ . '/../config/hie_client.php';
@@ -44,6 +45,16 @@ class RealtimeTransferService
         'success' => false,
         'skipped' => true,
         'reason'  => "Referral date {$date} is before processing baseline {$baseline}",
+        'steps'   => [],
+      ];
+    }
+
+    $minReferralDate = RhieReferralScope::minReferralDate();
+    if ($minReferralDate !== null && $date < $minReferralDate) {
+      return [
+        'success' => false,
+        'skipped' => true,
+        'reason'  => "Referral date {$date} is before upload.min_referral_date {$minReferralDate}",
         'steps'   => [],
       ];
     }

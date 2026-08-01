@@ -218,7 +218,7 @@ final class GetPatientModel
                 'reason'   => 'No referral row (non-referred patient)',
                 'category' => 'Business Rule',
                 'sql'      => "SELECT COUNT(*) FROM upid_patients up
-                               LEFT JOIN referral r ON r.client_id = up.patient_id AND r.deleted = 0
+                               LEFT JOIN referral r ON " . RhieReferralScope::onReferral('up.patient_id') . "
                                WHERE r.id IS NULL",
             ],
             [
@@ -235,21 +235,21 @@ final class GetPatientModel
                 'reason'   => 'Missing or temporary NID (document_number NULL or TP-%)',
                 'category' => 'Data Quality',
                 'sql'      => "SELECT COUNT(*) FROM upid_patients up
-                               INNER JOIN referral r ON r.client_id = up.patient_id AND r.deleted = 0
+                               " . RhieReferralScope::joinReferral('up.patient_id') . "
                                WHERE up.document_number IS NULL OR up.document_number LIKE 'TP-%'",
             ],
             [
                 'reason'   => 'Invalid UPID format (must match ^\\d{6}-\\d{4}-\\d{4})',
                 'category' => 'Data Quality',
                 'sql'      => "SELECT COUNT(*) FROM upid_patients up
-                               INNER JOIN referral r ON r.client_id = up.patient_id AND r.deleted = 0
+                               " . RhieReferralScope::joinReferral('up.patient_id') . "
                                WHERE up.upid NOT REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'",
             ],
             [
                 'reason'   => 'Invalid birth date (patients.age not YYYY-MM-DD)',
                 'category' => 'Data Quality',
                 'sql'      => "SELECT COUNT(*) FROM upid_patients up
-                               INNER JOIN referral r ON r.client_id = up.patient_id AND r.deleted = 0
+                               " . RhieReferralScope::joinReferral('up.patient_id') . "
                                INNER JOIN patients p ON up.patient_id = p.patient_id
                                WHERE p.age IS NULL OR p.age NOT REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'",
             ],
@@ -257,7 +257,7 @@ final class GetPatientModel
                 'reason'   => 'Incomplete geographic hierarchy (district/sector/cell join failure)',
                 'category' => 'Data Quality',
                 'sql'      => "SELECT COUNT(*) FROM upid_patients up
-                               INNER JOIN referral r ON r.client_id = up.patient_id AND r.deleted = 0
+                               " . RhieReferralScope::joinReferral('up.patient_id') . "
                                INNER JOIN patients p ON up.patient_id = p.patient_id
                                LEFT JOIN districts_client d ON p.district = d.district_id
                                LEFT JOIN sectors_client s ON s.sector_id = p.sector AND s.district_id = d.district_id

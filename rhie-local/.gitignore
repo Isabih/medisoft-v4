@@ -13,3 +13,5 @@ monitor.log
 dashboard.log
 errors.log
 config/processing_start_date.local.php
+
+logs2/

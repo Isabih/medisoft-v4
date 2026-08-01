@@ -174,7 +174,7 @@ final class GetVisitEncounterModel
 
         $excludedNonReferred = (int) $this->db->query(
             "SELECT COUNT(*) FROM encounter_main em
-             LEFT JOIN referral r ON r.client_id = em.client_id AND r.deleted = 0
+             LEFT JOIN referral r ON " . RhieReferralScope::onReferral('em.client_id') . "
              WHERE em.type = 'VISIT_ENCOUNTER' AND em.rhie_status = " . RhieStatus::PENDING . "
              AND r.id IS NULL"
         )->fetchColumn();

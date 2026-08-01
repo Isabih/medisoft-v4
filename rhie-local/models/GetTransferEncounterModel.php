@@ -202,6 +202,7 @@ final class GetTransferEncounterModel
                     SELECT client_id, MAX(id) AS referral_id
                     FROM referral
                     WHERE deleted = 0
+                    " . RhieReferralScope::andReferralDateOnOrAfter('referral_date') . "
                     GROUP BY client_id
                 ) rpick ON rpick.client_id = et.client_id
                 INNER JOIN referral r ON r.id = rpick.referral_id

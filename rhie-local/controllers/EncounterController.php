@@ -37,10 +37,11 @@ class EncounterController
 
   public function generateEncountersVisit($startDate)
   {
+    $referralJoin = RhieReferralScope::joinReferral('c.client_id');
     $sql = "SELECT c.date, c.time, c.client_id, u.upid
             FROM clientts c
             INNER JOIN upid_patients u ON c.client_id = u.patient_id
-            INNER JOIN referral r ON r.client_id = c.client_id AND r.deleted = 0
+            {$referralJoin}
             WHERE c.rhie_status = 0 AND c.date BETWEEN ? AND CURRENT_DATE() AND c.deleted = 0
             AND u.upid NOT LIKE 'UP%'
             ORDER BY c.date, c.client_id, c.time";
@@ -718,6 +719,8 @@ class EncounterController
   public function generateReferralEncounters($startDate)
   {
     $referralJoin = RhieReferralScope::joinReferral('dc.client_id');
+    $effectiveStart = RhieReferralScope::clampStartDate((string) $startDate);
+    $minDateSql = RhieReferralScope::andReferralDateOnOrAfterBound('dc.referral_date', '?');
     $sql = "SELECT 
       u.upid, 
       dc.client_id, 
@@ -726,11 +729,19 @@ class EncounterController
     FROM referral dc 
     JOIN upid_patients u ON dc.client_id = u.patient_id
     {$referralJoin}
-    WHERE dc.rhie_status = 0 AND dc.referral_reason_id IS NOT NULL AND DATE(dc.referral_date) BETWEEN ? AND CURRENT_DATE() AND dc.deleted = 0
+    WHERE dc.rhie_status = 0 AND dc.referral_reason_id IS NOT NULL
+      AND DATE(dc.referral_date) BETWEEN ? AND CURRENT_DATE()
+      AND dc.deleted = 0
+      {$minDateSql}
     AND u.upid NOT LIKE 'UP%'
     ORDER BY dc.referral_date, dc.client_id, dc.id";
     $stmt = $this->db->prepare($sql);
-    $stmt->execute([$startDate]);
+    $params = [$effectiveStart];
+    $minReferralDate = RhieReferralScope::minReferralDate();
+    if ($minReferralDate !== null) {
+      $params[] = $minReferralDate;
+    }
+    $stmt->execute($params);
     $referrals = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     $inserted = 0;
@@ -853,6 +864,9 @@ class EncounterController
 
   public function ensureReferralEncounterForClient(int $clientId, string $date, ?int $referralId = null): array
   {
+    $minDateSql = RhieReferralScope::andReferralDateOnOrAfterBound('r.referral_date', '?');
+    $minDate = RhieReferralScope::minReferralDate();
+
     if ($referralId > 0) {
       $sql = "SELECT r.id AS source_id, u.upid, DATE(r.referral_date) AS source_date
               FROM referral r
@@ -861,10 +875,15 @@ class EncounterController
                 AND r.client_id = ?
                 AND r.referral_reason_id IS NOT NULL
                 AND r.deleted = 0
+                {$minDateSql}
                 AND u.upid NOT LIKE 'UP%'
               LIMIT 1";
       $stmt = $this->db->prepare($sql);
-      $stmt->execute([$referralId, $clientId]);
+      $params = [$referralId, $clientId];
+      if ($minDate !== null) {
+        $params[] = $minDate;
+      }
+      $stmt->execute($params);
     } else {
       $sql = "SELECT r.id AS source_id, u.upid, DATE(r.referral_date) AS source_date
               FROM referral r
@@ -874,11 +893,16 @@ class EncounterController
                 AND DATE(r.referral_date) = ?
                 AND r.referral_reason_id IS NOT NULL
                 AND r.deleted = 0
+                {$minDateSql}
                 AND u.upid NOT LIKE 'UP%'
               ORDER BY r.id DESC
               LIMIT 1";
       $stmt = $this->db->prepare($sql);
-      $stmt->execute([$clientId, $date]);
+      $params = [$clientId, $date];
+      if ($minDate !== null) {
+        $params[] = $minDate;
+      }
+      $stmt->execute($params);
     }
 
     $referral = $stmt->fetch(PDO::FETCH_ASSOC);

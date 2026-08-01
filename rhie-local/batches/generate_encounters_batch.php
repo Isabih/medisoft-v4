@@ -12,7 +12,11 @@ $rebuild = require __DIR__ . '/../config/rebuild.php';
 $startDate = $rebuild['start_date'];
 
 require_once __DIR__ . '/../lib/RhieProcessingBaseline.php';
+require_once __DIR__ . '/../lib/RhieReferralScope.php';
 echo '📅 Processing baseline (HC pull date): ' . RhieProcessingBaseline::startDate() . PHP_EOL;
+$minReferralDate = RhieReferralScope::minReferralDate();
+echo '📅 Min referral date (upload filter): '
+    . ($minReferralDate ?? '(disabled)') . PHP_EOL;
 
 $database = new Database();
 $pdo = $database->connect();

@@ -8,6 +8,7 @@
 define('APP_ROOT', realpath(__DIR__ . '/../..'));
 
 require_once APP_ROOT . '/link2.php';
+require_once __DIR__ . '/../lib/RhieReferralScope.php';
 require_once __DIR__ . '/../lib/RhieFullTransferPayloadBuilder.php';
 require_once __DIR__ . '/../lib/RhieFullTransferValidator.php';
 require_once __DIR__ . '/../models/GetFullTransferEncounterModel.php';
@@ -20,6 +21,7 @@ $sql = "SELECT ft.encount_id, ft.client_id, ft.date
         INNER JOIN upid_patients up ON up.patient_id = ft.client_id AND up.status = 2
         INNER JOIN referral r ON r.client_id = ft.client_id AND r.deleted = 0
           AND r.referral_reason_id IS NOT NULL AND TRIM(r.referral_reason_id) != ''
+          " . RhieReferralScope::andReferralDateOnOrAfter('r.referral_date') . "
         WHERE ft.type = 'FULL_E_TRANSFER'
         ORDER BY ft.date DESC
         LIMIT 80";

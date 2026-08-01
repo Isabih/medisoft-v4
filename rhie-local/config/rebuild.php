@@ -51,4 +51,17 @@ return [
     'referral' => [
         'month_extension_from_day' => 25,
     ],
+
+    /**
+     * Upload / generation eligibility cutover.
+     *
+     * Only patients with referral.referral_date on or after min_referral_date
+     * are selected for encounter generation and upload batches.
+     *
+     * Set min_referral_date to null (or '') to disable the filter.
+     * Enforced centrally by RhieReferralScope — do not duplicate in controllers.
+     */
+    'upload' => [
+        'min_referral_date' => '2026-08-01',
+    ],
 ];
