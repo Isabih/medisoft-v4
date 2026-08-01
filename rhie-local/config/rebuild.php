@@ -62,6 +62,8 @@ return [
      * Enforced centrally by RhieReferralScope — do not duplicate in controllers.
      */
     'upload' => [
-        'min_referral_date' => '2026-08-01',
+        // Aligned to available same-day clinical episodes (referral+visit on 2026-07-20).
+        // Raise again when restarting from a later cutover with empty historical staging.
+        'min_referral_date' => '2026-07-20',
     ],
 ];

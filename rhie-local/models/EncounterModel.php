@@ -109,13 +109,25 @@ class EncounterModel
     | MARK VISIT
     |--------------------------------------------------------------------------
     */
-  public function markMainEncounterVisitAsUploaded($client_id)
+  /**
+   * Mark clientts visit row(s) as visit-staged (rhie_status = 1).
+   * Prefer passing $date so rebuilds do not flip unrelated visit days.
+   */
+  public function markMainEncounterVisitAsUploaded($client_id, $date = null)
   {
+    if ($date !== null && $date !== '') {
+      $sql = "UPDATE clientts
+              SET rhie_status = 1
+              WHERE client_id = ?
+                AND date = ?";
+      $stmt = $this->db->prepare($sql);
+
+      return $stmt->execute([$client_id, $date]);
+    }
+
     $sql = "UPDATE clientts
             SET rhie_status = 1
-            WHERE client_id = ?
-        ";
-
+            WHERE client_id = ?";
     $stmt = $this->db->prepare($sql);
 
     return $stmt->execute([$client_id]);
@@ -144,16 +156,9 @@ class EncounterModel
     | MARK VISIT
     |--------------------------------------------------------------------------
     */
-  public function markVisitAsUploaded($client_id)
+  public function markVisitAsUploaded($client_id, $date = null)
   {
-    $sql = "UPDATE clientts
-            SET rhie_status = 1
-            WHERE client_id = ?
-        ";
-
-    $stmt = $this->db->prepare($sql);
-
-    return $stmt->execute([$client_id]);
+    return $this->markMainEncounterVisitAsUploaded($client_id, $date);
   }
 
   /*

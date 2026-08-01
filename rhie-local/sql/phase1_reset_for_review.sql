@@ -35,7 +35,10 @@ TRUNCATE TABLE encounter_main;
 -- ---------------------------------------------------------------------------
 -- 2. SOURCE CLINICAL TABLES — reset rhie_status for cutover window (referred only)
 -- ---------------------------------------------------------------------------
--- Semantics: 0 = untouched/legacy, 2 = pending upload (generation reads rhie_status=0)
+-- Semantics: source rhie_status reset aids clinical-table generators (vitals/diag/labs).
+-- VISIT_ENCOUNTER generation no longer gates on clientts.rhie_status=0; it keys off
+-- same-day referral+clientts and dedups via encounter_main. Resetting clientts is still
+-- recommended after truncate so other pipelines stay consistent.
 
 UPDATE clientts c
 INNER JOIN rhie_referred_clients rc ON rc.client_id = c.client_id

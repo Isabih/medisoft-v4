@@ -24,19 +24,26 @@ $controller = new EncounterController($pdo);
 
 echo "🟡 Starting batch encounter generation from {$startDate}..." . PHP_EOL;
 
-echo "🔸 Generating visit encounters..." . PHP_EOL;
+echo "🔸 Generating visit encounters (same-day referral + clientts)..." . PHP_EOL;
 $visitResult = $controller->generateEncountersVisit($startDate);
-echo "✅ Visit: " . ($visitResult['message'] ?? 'done') . PHP_EOL;
+echo "✅ Visit: done"
+    . " (inserted=" . ($visitResult['inserted'] ?? 0)
+    . ", already=" . ($visitResult['already_exists'] ?? 0)
+    . ", processed=" . ($visitResult['processed'] ?? 0) . ")"
+    . PHP_EOL;
 
 // echo "🔸 Generating E-TRANSFER encounters..." . PHP_EOL;
 // $etransferResult = $controller->generateEncountersTransfer($startDate);
 // echo "✅ E-TRANSFER: " . ($etransferResult['message'] ?? 'done') . PHP_EOL;
 
-echo "🔸 Generating FULL_E_TRANSFER encounters (one per referral → matched visit)..." . PHP_EOL;
+echo "🔸 Generating FULL_E_TRANSFER encounters (same-day visit + diagnosis + vitals)..." . PHP_EOL;
 $fullTransferResult = $controller->generateEncountersFullTransfer($startDate);
 echo "✅ FULL_E_TRANSFER: done"
     . " (inserted=" . ($fullTransferResult['inserted'] ?? 0)
-    . ", deferred=" . ($fullTransferResult['skipped_no_visit'] ?? 0)
+    . ", no_visit=" . ($fullTransferResult['skipped_no_visit'] ?? 0)
+    . ", no_diag=" . ($fullTransferResult['skipped_no_diagnosis'] ?? 0)
+    . ", no_vitals=" . ($fullTransferResult['skipped_no_vitals'] ?? 0)
+    . ", date_mismatch=" . ($fullTransferResult['skipped_date_mismatch'] ?? 0)
     . ", processed=" . ($fullTransferResult['processed'] ?? 0) . ")"
     . PHP_EOL;
 

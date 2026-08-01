@@ -35,50 +35,138 @@ class EncounterController
     );
   }
 
+  /**
+   * Stage one VISIT_ENCOUNTER per referral when a same-day clientts visit exists.
+   *
+   * Business rule: DATE(clientts.date) = DATE(referral.referral_date).
+   * Dedup via encounter_main — does NOT require clientts.rhie_status = 0
+   * (so rebuild after truncate can regenerate legitimate visits).
+   *
+   * @return array{
+   *   processed:int,
+   *   inserted:int,
+   *   already_exists:int,
+   *   skipped_no_visit:int,
+   *   skipped:list<array{referral_id:int, client_id:int, reason:string, detail?:string}>
+   * }
+   */
   public function generateEncountersVisit($startDate)
   {
-    $referralJoin = RhieReferralScope::joinReferral('c.client_id');
-    $sql = "SELECT c.date, c.time, c.client_id, u.upid
-            FROM clientts c
-            INNER JOIN upid_patients u ON c.client_id = u.patient_id
-            {$referralJoin}
-            WHERE c.rhie_status = 0 AND c.date BETWEEN ? AND CURRENT_DATE() AND c.deleted = 0
-            AND u.upid NOT LIKE 'UP%'
-            ORDER BY c.date, c.client_id, c.time";
-    $stmt = $this->db->prepare($sql);
-    $stmt->execute([$startDate]);
-    $visits = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $effectiveStart = RhieReferralScope::clampStartDate((string) $startDate);
+    $minDateSql = RhieReferralScope::andReferralDateOnOrAfterBound('r.referral_date', '?');
+    $deletedFilter = $this->clienttsHasDeletedColumn() ? ' AND c.deleted = 0' : '';
 
-    $grouped = [];
-    foreach ($visits as $visit) {
-      $key = $visit['client_id'] . '_' . $visit['date'];
-      $grouped[$key][] = $visit;
+    $sql = "SELECT
+              r.id AS referral_id,
+              DATE(r.referral_date) AS clinical_date,
+              r.client_id,
+              u.upid,
+              c.date AS visit_date,
+              c.time,
+              c.mouvement_id
+            FROM referral r
+            INNER JOIN upid_patients u ON r.client_id = u.patient_id
+            LEFT JOIN clientts c
+              ON c.client_id = r.client_id
+             AND DATE(c.date) = DATE(r.referral_date)
+             {$deletedFilter}
+            WHERE r.deleted = 0
+              AND r.referral_reason_id IS NOT NULL
+              AND TRIM(r.referral_reason_id) != ''
+              AND DATE(r.referral_date) BETWEEN ? AND CURRENT_DATE()
+              {$minDateSql}
+              AND u.upid NOT LIKE 'UP%'
+            ORDER BY r.referral_date, r.client_id, r.id, c.mouvement_id ASC";
+
+    $stmt = $this->db->prepare($sql);
+    $params = [$effectiveStart];
+    $minReferralDate = RhieReferralScope::minReferralDate();
+    if ($minReferralDate !== null) {
+      $params[] = $minReferralDate;
+    }
+    $stmt->execute($params);
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    // One decision per referral (first same-day clientts mouvement when present).
+    $byReferral = [];
+    foreach ($rows as $row) {
+      $rid = (int) $row['referral_id'];
+      if (!isset($byReferral[$rid])) {
+        $byReferral[$rid] = $row;
+      }
     }
 
-    foreach ($grouped as $group) {
-      $first = $group[0];
-      $client_id = $first['client_id'];
-      $upid = rhieSanitizeUpid($first['upid']);
-      $date = $first['date'];
-      $time = $first['time'];
+    $processed = 0;
+    $inserted = 0;
+    $alreadyExists = 0;
+    $skippedNoVisit = 0;
+    $skipped = [];
 
-      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'VISIT_ENCOUNTER')) {
-        $this->model->insertMainEncounter([
-          $this->generateUuid(),
-          'VISIT_ENCOUNTER',
-          $upid,
-          $client_id,
-          $date,
-          $time,
-          2,
-          date('Y-m-d H:i:s')
-        ]);
-        $this->model->markMainEncounterVisitAsUploaded($client_id);
+    foreach ($byReferral as $row) {
+      $processed++;
+      $clientId = (int) $row['client_id'];
+      $referralId = (int) $row['referral_id'];
+      $upid = rhieSanitizeUpid($row['upid']);
+      $date = (string) $row['clinical_date'];
+
+      if ($row['visit_date'] === null || $row['visit_date'] === '') {
+        $skippedNoVisit++;
+        $skipped[] = [
+          'referral_id' => $referralId,
+          'client_id' => $clientId,
+          'reason' => 'no_same_day_clientts',
+          'detail' => "expected DATE(clientts.date)={$date}",
+        ];
+        echo "⏭️ Skipped VISIT for referral {$referralId} — no same-day clientts on {$date}" . PHP_EOL;
+        continue;
       }
 
-      echo "✔️ Inserted encounter for VISIT ID {$visit['source_id']},date: {$visit['source_date']}" . PHP_EOL;
+      if ($date !== (string) $row['visit_date']) {
+        $skippedNoVisit++;
+        $skipped[] = [
+          'referral_id' => $referralId,
+          'client_id' => $clientId,
+          'reason' => 'date_mismatch_clientts',
+          'detail' => "referral={$date} clientts={$row['visit_date']}",
+        ];
+        echo "⚠️ Skipped VISIT for referral {$referralId} — date integrity mismatch "
+          . "referral_day={$date} clientts.date={$row['visit_date']}" . PHP_EOL;
+        continue;
+      }
 
+      if ($this->model->checkMainEncounterExists($upid, $clientId, $date, 'VISIT_ENCOUNTER')) {
+        $alreadyExists++;
+        echo "ℹ️ VISIT_ENCOUNTER already exists for referral {$referralId} → {$date}" . PHP_EOL;
+        continue;
+      }
+
+      $this->model->insertMainEncounter([
+        $this->generateUuid(),
+        'VISIT_ENCOUNTER',
+        $upid,
+        $clientId,
+        $date,
+        (string) $row['time'],
+        2,
+        date('Y-m-d H:i:s'),
+      ]);
+      $this->model->markMainEncounterVisitAsUploaded($clientId, $date);
+      $inserted++;
+
+      echo "✔️ VISIT_ENCOUNTER referral {$referralId} → {$date}" . PHP_EOL;
     }
+
+    echo "✅ VISIT staging: {$inserted} inserted, {$alreadyExists} already present, "
+      . "{$skippedNoVisit} skipped (no same-day visit / integrity), {$processed} referrals processed"
+      . PHP_EOL;
+
+    return [
+      'processed' => $processed,
+      'inserted' => $inserted,
+      'already_exists' => $alreadyExists,
+      'skipped_no_visit' => $skippedNoVisit,
+      'skipped' => $skipped,
+    ];
   }
 
   // public function generateEncountersTransfer($startDate)
@@ -128,12 +216,23 @@ class EncounterController
   // }
 
   /**
-   * Stage one FULL_E_TRANSFER per referral, dated on the matched Visit Encounter.
+   * Stage one FULL_E_TRANSFER per referral when the same-day clinical episode is complete.
    *
-   * Uses RhieReferralVisitMatcher (same visit link as referral staging / partOf).
-   * Does NOT create a transfer for every visit of a referred patient.
+   * Required same calendar date:
+   *   DATE(referral.referral_date) = DATE(clientts.date)
+   *     = DATE(diag_client.date) = DATE(vital_sign.date)
+   *     = VISIT_ENCOUNTER.date = FULL_E_TRANSFER.date
    *
-   * @return array{processed:int, inserted:int, already_exists:int, skipped_no_visit:int}
+   * @return array{
+   *   processed:int,
+   *   inserted:int,
+   *   already_exists:int,
+   *   skipped_no_visit:int,
+   *   skipped_no_diagnosis:int,
+   *   skipped_no_vitals:int,
+   *   skipped_date_mismatch:int,
+   *   skipped:list<array{referral_id:int, client_id:int, reason:string, detail?:string}>
+   * }
    */
   public function generateEncountersFullTransfer($startDate)
   {
@@ -144,7 +243,8 @@ class EncounterController
               u.upid,
               r.client_id,
               r.id AS referral_id,
-              r.referral_date
+              r.referral_date,
+              DATE(r.referral_date) AS clinical_date
             FROM referral r
             JOIN upid_patients u ON r.client_id = u.patient_id
             WHERE r.deleted = 0
@@ -168,33 +268,124 @@ class EncounterController
     $inserted = 0;
     $alreadyExists = 0;
     $skippedNoVisit = 0;
+    $skippedNoDiagnosis = 0;
+    $skippedNoVitals = 0;
+    $skippedDateMismatch = 0;
+    $skipped = [];
 
     foreach ($referrals as $referral) {
       $processed++;
       $clientId = (int) $referral['client_id'];
       $referralId = (int) $referral['referral_id'];
       $upid = rhieSanitizeUpid($referral['upid']);
+      $clinicalDate = (string) $referral['clinical_date'];
 
-      $visit = RhieReferralVisitMatcher::resolveVisitForReferral(
-        $this->db,
-        $clientId,
-        (string) $referral['referral_date']
-      );
-
-      if ($visit === null) {
+      $clienttsDate = $this->resolveSameDayClienttsDate($clientId, $clinicalDate);
+      if ($clienttsDate === null) {
         $skippedNoVisit++;
-        echo "⏭️ Skipped FULL_E_TRANSFER for referral {$referralId} — no Visit Encounter within validity window "
-          . RhieReferralValidity::startDate((string) $referral['referral_date'])
-          . ' → ' . RhieReferralValidity::endDate((string) $referral['referral_date']) . PHP_EOL;
+        $skipped[] = [
+          'referral_id' => $referralId,
+          'client_id' => $clientId,
+          'reason' => 'no_same_day_clientts',
+          'detail' => "expected DATE(clientts.date)={$clinicalDate}",
+        ];
+        echo "⏭️ Skipped FULL_E_TRANSFER for referral {$referralId} — no same-day clientts visit on {$clinicalDate}" . PHP_EOL;
         continue;
       }
 
-      $date = $visit['visit_date'];
+      if ($clienttsDate !== $clinicalDate) {
+        $skippedDateMismatch++;
+        $skipped[] = [
+          'referral_id' => $referralId,
+          'client_id' => $clientId,
+          'reason' => 'date_mismatch_clientts',
+          'detail' => "referral={$clinicalDate} clientts={$clienttsDate}",
+        ];
+        echo "⚠️ DATA INTEGRITY referral {$referralId}: referral_date={$clinicalDate} ≠ clientts.date={$clienttsDate}" . PHP_EOL;
+        continue;
+      }
+
+      $visitEncounter = $this->resolveVisitEncounterOnDate($clientId, $clinicalDate);
+      if ($visitEncounter === null) {
+        $skippedNoVisit++;
+        $skipped[] = [
+          'referral_id' => $referralId,
+          'client_id' => $clientId,
+          'reason' => 'no_visit_encounter',
+          'detail' => "VISIT_ENCOUNTER missing on {$clinicalDate}",
+        ];
+        echo "⏭️ Skipped FULL_E_TRANSFER for referral {$referralId} — VISIT_ENCOUNTER missing on {$clinicalDate}" . PHP_EOL;
+        continue;
+      }
+
+      if ((string) $visitEncounter['visit_date'] !== $clinicalDate) {
+        $skippedDateMismatch++;
+        $skipped[] = [
+          'referral_id' => $referralId,
+          'client_id' => $clientId,
+          'reason' => 'date_mismatch_visit_encounter',
+          'detail' => "referral={$clinicalDate} visit={$visitEncounter['visit_date']}",
+        ];
+        echo "⚠️ DATA INTEGRITY referral {$referralId}: referral_date={$clinicalDate} ≠ VISIT_ENCOUNTER.date={$visitEncounter['visit_date']}" . PHP_EOL;
+        continue;
+      }
+
+      $diagDate = $this->resolveSameDayDiagnosisDate($clientId, $clinicalDate);
+      if ($diagDate === null) {
+        $skippedNoDiagnosis++;
+        $skipped[] = [
+          'referral_id' => $referralId,
+          'client_id' => $clientId,
+          'reason' => 'no_same_day_diagnosis',
+          'detail' => "expected DATE(diag_client.date)={$clinicalDate}",
+        ];
+        echo "⏭️ Skipped FULL_E_TRANSFER for referral {$referralId} — no same-day diagnosis on {$clinicalDate}" . PHP_EOL;
+        continue;
+      }
+
+      if ($diagDate !== $clinicalDate) {
+        $skippedDateMismatch++;
+        $skipped[] = [
+          'referral_id' => $referralId,
+          'client_id' => $clientId,
+          'reason' => 'date_mismatch_diagnosis',
+          'detail' => "referral={$clinicalDate} diagnosis={$diagDate}",
+        ];
+        echo "⚠️ DATA INTEGRITY referral {$referralId}: referral_date={$clinicalDate} ≠ diag_client.date={$diagDate}" . PHP_EOL;
+        continue;
+      }
+
+      $vitalDate = $this->resolveSameDayVitalDate($clientId, $clinicalDate);
+      if ($vitalDate === null) {
+        $skippedNoVitals++;
+        $skipped[] = [
+          'referral_id' => $referralId,
+          'client_id' => $clientId,
+          'reason' => 'no_same_day_vitals',
+          'detail' => "expected DATE(vital_sign.date)={$clinicalDate}",
+        ];
+        echo "⏭️ Skipped FULL_E_TRANSFER for referral {$referralId} — no same-day vital signs on {$clinicalDate}" . PHP_EOL;
+        continue;
+      }
+
+      if ($vitalDate !== $clinicalDate) {
+        $skippedDateMismatch++;
+        $skipped[] = [
+          'referral_id' => $referralId,
+          'client_id' => $clientId,
+          'reason' => 'date_mismatch_vitals',
+          'detail' => "referral={$clinicalDate} vitals={$vitalDate}",
+        ];
+        echo "⚠️ DATA INTEGRITY referral {$referralId}: referral_date={$clinicalDate} ≠ vital_sign.date={$vitalDate}" . PHP_EOL;
+        continue;
+      }
+
+      $date = $clinicalDate;
       $time = $this->resolveVisitTimeForClientDate($clientId, $date);
 
       if ($this->model->checkMainEncounterExists($upid, $clientId, $date, 'FULL_E_TRANSFER')) {
         $alreadyExists++;
-        echo "ℹ️ FULL_E_TRANSFER already exists for referral {$referralId} → visit {$date}" . PHP_EOL;
+        echo "ℹ️ FULL_E_TRANSFER already exists for referral {$referralId} → {$date} (visit {$visitEncounter['encount_id']})" . PHP_EOL;
         continue;
       }
 
@@ -210,11 +401,12 @@ class EncounterController
       ]);
       $inserted++;
 
-      echo "✔️ FULL_E_TRANSFER referral {$referralId} (issued {$referral['referral_date']}) → Visit {$date}" . PHP_EOL;
+      echo "✔️ FULL_E_TRANSFER referral {$referralId} → {$date} (partOf VISIT {$visitEncounter['encount_id']})" . PHP_EOL;
     }
 
     echo "✅ FULL_E_TRANSFER staging: {$inserted} inserted, {$alreadyExists} already present, "
-      . "{$skippedNoVisit} deferred (awaiting visit in validity window), {$processed} referrals processed"
+      . "{$skippedNoVisit} no visit, {$skippedNoDiagnosis} no diagnosis, {$skippedNoVitals} no vitals, "
+      . "{$skippedDateMismatch} date integrity, {$processed} referrals processed"
       . PHP_EOL;
 
     return [
@@ -222,6 +414,10 @@ class EncounterController
       'inserted' => $inserted,
       'already_exists' => $alreadyExists,
       'skipped_no_visit' => $skippedNoVisit,
+      'skipped_no_diagnosis' => $skippedNoDiagnosis,
+      'skipped_no_vitals' => $skippedNoVitals,
+      'skipped_date_mismatch' => $skippedDateMismatch,
+      'skipped' => $skipped,
     ];
   }
 
@@ -248,6 +444,83 @@ class EncounterController
     return $time !== false && $time !== null && $time !== ''
       ? (string) $time
       : date('Y-m-d H:i:s');
+  }
+
+  /** @return string|null YYYY-MM-DD */
+  private function resolveSameDayClienttsDate(int $clientId, string $clinicalDate): ?string
+  {
+    $deletedFilter = $this->clienttsHasDeletedColumn() ? ' AND deleted = 0' : '';
+    $sql = "SELECT DATE(date) AS d
+            FROM clientts
+            WHERE client_id = ?
+              AND DATE(date) = ?
+              {$deletedFilter}
+            ORDER BY mouvement_id ASC
+            LIMIT 1";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$clientId, $clinicalDate]);
+    $d = $stmt->fetchColumn();
+
+    return $d !== false && $d !== null && $d !== '' ? (string) $d : null;
+  }
+
+  /** @return array{visit_date:string, encount_id:string}|null */
+  private function resolveVisitEncounterOnDate(int $clientId, string $clinicalDate): ?array
+  {
+    $sql = "SELECT em.date AS visit_date, em.encount_id
+            FROM encounter_main em
+            WHERE em.client_id = ?
+              AND em.type = 'VISIT_ENCOUNTER'
+              AND em.date = ?
+            ORDER BY em.id ASC
+            LIMIT 1";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$clientId, $clinicalDate]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    return $row ?: null;
+  }
+
+  /** @return string|null YYYY-MM-DD — clinical diagnosis (non-referral marker rows). */
+  private function resolveSameDayDiagnosisDate(int $clientId, string $clinicalDate): ?string
+  {
+    $sql = "SELECT DATE(dc.date) AS d
+            FROM diag_client dc
+            INNER JOIN diags d ON d.id = dc.diag_id
+            WHERE dc.client_id = ?
+              AND DATE(dc.date) = ?
+              AND dc.deleted = 0
+              AND dc.reference_reason IS NULL
+              AND d.english IS NOT NULL
+              AND TRIM(d.english) != ''
+            ORDER BY dc.id ASC
+            LIMIT 1";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$clientId, $clinicalDate]);
+    $d = $stmt->fetchColumn();
+
+    return $d !== false && $d !== null && $d !== '' ? (string) $d : null;
+  }
+
+  /**
+   * Same vital set as GetFullTransferEncounterModel::VITAL_IDS.
+   *
+   * @return string|null YYYY-MM-DD
+   */
+  private function resolveSameDayVitalDate(int $clientId, string $clinicalDate): ?string
+  {
+    $sql = "SELECT DATE(vs.date) AS d
+            FROM vital_sign vs
+            WHERE vs.patient_id = ?
+              AND DATE(vs.date) = ?
+              AND vs.vital_id IN (2, 3, 5, 11, 12, 20, 27, 29, 30)
+            ORDER BY vs.vital_sign_id ASC
+            LIMIT 1";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$clientId, $clinicalDate]);
+    $d = $stmt->fetchColumn();
+
+    return $d !== false && $d !== null && $d !== '' ? (string) $d : null;
   }
 
   public function generateComplaintEncounters($startDate)
@@ -871,28 +1144,43 @@ class EncounterController
     $deletedFilter = $this->clienttsHasDeletedColumn()
       ? ' AND c.deleted = 0'
       : '';
+    $minDateSql = RhieReferralScope::andReferralDateOnOrAfterBound('r.referral_date', '?');
 
-    $referralJoin = RhieReferralScope::joinReferral('c.client_id');
-    $sql = "SELECT c.date, c.time, c.client_id, u.upid
+    // Same-day referral episode: DATE(referral) = DATE(clientts).
+    $sql = "SELECT c.date, c.time, c.client_id, u.upid, r.id AS referral_id
             FROM clientts c
             JOIN upid_patients u
               ON (c.client_id = u.patient_id OR c.client_id = u.client_id)
-            {$referralJoin}
+            INNER JOIN referral r
+              ON r.client_id = c.client_id
+             AND r.deleted = 0
+             AND DATE(r.referral_date) = DATE(c.date)
+             AND r.referral_reason_id IS NOT NULL
+             AND TRIM(r.referral_reason_id) != ''
+             {$minDateSql}
             WHERE c.client_id = ?
               AND c.date = ?
               {$deletedFilter}
               AND u.upid NOT LIKE 'UP%'
+            ORDER BY r.id DESC, c.mouvement_id ASC
             LIMIT 1";
 
     $stmt = $this->db->prepare($sql);
-    $stmt->execute([$clientId, $date]);
+    $params = [];
+    $minReferralDate = RhieReferralScope::minReferralDate();
+    if ($minReferralDate !== null) {
+      $params[] = $minReferralDate;
+    }
+    $params[] = $clientId;
+    $params[] = $date;
+    $stmt->execute($params);
     $visit = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$visit) {
       return [
         'ok' => false,
         'created' => false,
-        'reason' => "No referred visit record in clientts for client {$clientId} on {$date}.",
+        'reason' => "No same-day referral+clientts episode for client {$clientId} on {$date}.",
       ];
     }
 
@@ -920,7 +1208,7 @@ class EncounterController
       2,
       date('Y-m-d H:i:s'),
     ]);
-    $this->model->markVisitAsUploaded($clientId);
+    $this->model->markVisitAsUploaded($clientId, $date);
 
     return ['ok' => true, 'created' => true, 'reason' => null];
   }
