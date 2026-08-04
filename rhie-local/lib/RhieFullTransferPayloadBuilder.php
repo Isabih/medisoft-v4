@@ -77,7 +77,7 @@ final class RhieFullTransferPayloadBuilder
             $errors[] = 'serviceType.display is required (service name from services via clientts.service_id)';
         }
 
-        // class.display from referral.referral_type resolved label (Emergency / Routine / Follow-Up)
+        // class.display from referral.referral_type resolved label (Emergency / Non-Emergency / Follow-Up)
         $classDisplay = trim((string) (
             $referral['encounter_class_display']
             ?? $referral['referral_type_display']

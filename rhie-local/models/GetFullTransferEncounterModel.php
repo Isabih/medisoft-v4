@@ -244,7 +244,7 @@ final class GetFullTransferEncounterModel
                     r.referral_type,
                     CASE r.referral_type
                         WHEN 1 THEN 'Emergency'
-                        WHEN 2 THEN 'Routine'
+                        WHEN 2 THEN 'Non-Emergency'
                         WHEN 3 THEN 'Follow-Up'
                         ELSE NULL
                     END AS referral_type_display,
@@ -254,19 +254,19 @@ final class GetFullTransferEncounterModel
                     END AS encounter_class_code,
                     CASE r.referral_type
                         WHEN 1 THEN 'Emergency'
-                        WHEN 2 THEN 'Routine'
+                        WHEN 2 THEN 'Non-Emergency'
                         WHEN 3 THEN 'Follow-Up'
                         ELSE NULL
                     END AS encounter_class_display,
                     CASE r.referral_type
                         WHEN 1 THEN 'emergency'
-                        WHEN 2 THEN 'routine'
+                        WHEN 2 THEN 'non-emergency'
                         WHEN 3 THEN 'follow-up'
                         ELSE NULL
                     END AS transfer_type_code,
                     CASE r.referral_type
                         WHEN 1 THEN 'Emergency'
-                        WHEN 2 THEN 'Routine'
+                        WHEN 2 THEN 'Non-Emergency'
                         WHEN 3 THEN 'Follow-Up'
                         ELSE NULL
                     END AS transfer_type_display,
@@ -293,7 +293,7 @@ final class GetFullTransferEncounterModel
                     END AS care_setting_display,
                     CASE r.service_type
                         WHEN 1 THEN 'Inpatient'
-                        WHEN 2 THEN 'OPD Consultation'
+                        WHEN 2 THEN 'Outpatient'
                         WHEN 3 THEN 'Emergency/Critical Care'
                         ELSE NULL
                     END AS receiving_department_display,

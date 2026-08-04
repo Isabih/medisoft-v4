@@ -115,7 +115,7 @@ foreach ($candidates as $row) {
     $reasonName = (string) ($agg['referral']['referral_reason'] ?? '');
 
     $checks = [
-        'class_from_referral_type' => in_array($classDisplay, ['Emergency', 'Routine', 'Follow-Up'], true)
+        'class_from_referral_type' => in_array($classDisplay, ['Emergency', 'Non-Emergency', 'Follow-Up'], true)
             && $classDisplay === (string) ($agg['referral']['referral_type_display'] ?? ''),
         'serviceType_is_service_name' => $serviceDisplay !== ''
             && !$looksLikeId($serviceDisplay)

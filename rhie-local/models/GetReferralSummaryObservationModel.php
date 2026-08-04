@@ -118,7 +118,7 @@ final class GetReferralSummaryObservationModel
                     r.referral_type,
                     CASE r.referral_type
                         WHEN 1 THEN 'Emergency'
-                        WHEN 2 THEN 'Routine'
+                        WHEN 2 THEN 'Non-Emergency'
                         WHEN 3 THEN 'Follow-Up'
                         ELSE NULL
                     END AS referral_type_display,

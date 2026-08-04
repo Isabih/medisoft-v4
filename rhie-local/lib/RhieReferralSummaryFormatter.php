@@ -104,7 +104,7 @@ final class RhieReferralSummaryFormatter
     {
         return match ((string) $raw) {
             '1', 'emergency' => 'Emergency',
-            '2', 'routine', 'non-emergency' => 'Routine',
+            '2', 'routine', 'non-emergency' => 'Non-Emergency',
             '3', 'follow-up', 'follow_up' => 'Follow-Up',
             default => (!ctype_digit(trim((string) $raw)) ? trim((string) $raw) : ''),
         };
