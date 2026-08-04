@@ -250,6 +250,7 @@ final class GetFullTransferEncounterModel
                     END AS referral_type_display,
                     CASE
                         WHEN r.referral_type = 1 THEN 'EMER'
+                        WHEN r.referral_type = 2 THEN 'EMER'
                         ELSE 'AMB'
                     END AS encounter_class_code,
                     CASE r.referral_type
