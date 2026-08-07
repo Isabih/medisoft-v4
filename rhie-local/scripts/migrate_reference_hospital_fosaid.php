@@ -50,7 +50,7 @@ const ABBREVIATION_MAP = [
     'rh'   => 'referral hospital',
     'ph'   => 'provincial hospital',
     'hnr'  => 'hospital',
-    'l2th' => 'hospital',
+    'l2th' => 'Level Two Teaching Hospital',
 ];
 
 /**
