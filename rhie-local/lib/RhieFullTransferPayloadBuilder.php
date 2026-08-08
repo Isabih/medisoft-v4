@@ -216,13 +216,12 @@ final class RhieFullTransferPayloadBuilder
                 [
                     'location' => [
                         'reference' => 'Location/' . $destinationRef,
-                        'display'   => $destinationName,
+                        'type' => 'Location',
+                        'identifier' => [
+                            'value' => $destinationName,
+                        ],
                     ],
-                    'status' => 'completed',
-                    'period' => [
-                        'start' => $period['start'],
-                        'end'   => $period['end'],
-                    ],
+                    'display' => $destinationName,
                 ],
             ],
             'length' => [
