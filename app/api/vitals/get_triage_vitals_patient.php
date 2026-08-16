@@ -12,6 +12,13 @@ $db = (new Database())->connect();
 $controller = new ClientController($db);
 
 $service = (int) ($_GET['service'] ?? 0);
+$q       = trim($_GET['q'] ?? '');
+
+// Search mode: find clients from ANY date (and any service) by code or name
+if ($q !== '') {
+    $controller->searchClients($q);
+    exit;
+}
 
 if ($service !== 0) {
     $controller->fetchTodayClientsByService($service);

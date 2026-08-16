@@ -312,6 +312,8 @@ $discharged = isPatientDischarge($client_id, $date);
                         <div class="col-md-9 d-flex justify-content-end flex-wrap">
                             <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History
                                 (RHIE)</button>
+                            <button class="btn btn-success position-relative m-2"
+                                onclick="openAncWorklist()">Worklist</button>
                             <a href="../app/views/forms/form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>"
                                 target="_blank" class="btn btn-secondary position-relative m-2">
                                 Fiche MUSA
@@ -708,4 +710,37 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
 
+
+<!-- ===== ANC Worklists modal (added 2026-08-13) =====
+     Near-fullscreen Bootstrap modal embedding the ANC app (/anc/), lazy-loaded
+     on first open and kept alive after close so reopening is instant.
+     Revert: restore cpn/_backups/cpn.php.2026-08-13-worklist-btn-v1 -->
+<div class="modal fade" id="ancWorklistModal" tabindex="-1" aria-labelledby="ancWorklistModalLabel" aria-hidden="true">
+    <div class="modal-dialog" style="width:96vw;max-width:96vw;height:94vh;margin:3vh auto;">
+        <div class="modal-content" style="height:100%;border-radius:10px;overflow:hidden;">
+            <div class="modal-header py-2" style="background:#1B3B6F;color:#fff;">
+                <h5 class="modal-title" id="ancWorklistModalLabel" style="font-size:15px;">
+                    ANC Actionable Worklists
+                </h5>
+                <button type="button" class="ms-auto" aria-label="Close"
+                    onclick="$(&#39;#ancWorklistModal&#39;).modal(&#39;hide&#39;)"
+                    style="background:#E63946;color:#fff;border:0;border-radius:6px;font-size:13px;font-weight:700;padding:7px 16px;cursor:pointer;margin-left:auto;">
+                    &#10005;&nbsp; Close</button>
+            </div>
+            <div class="modal-body p-0" style="height:calc(100% - 46px);">
+                <iframe id="ancWorklistFrame" data-src="/anc/" title="ANC Worklists"
+                    style="width:100%;height:100%;border:0;display:block;"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+function openAncWorklist() {
+    var frame = document.getElementById('ancWorklistFrame');
+    if (!frame.getAttribute('src')) {
+        frame.setAttribute('src', frame.getAttribute('data-src') + '?_=' + Date.now()); // lazy-load once, cache-proof
+    }
+    $('#ancWorklistModal').modal('show');
+}
+</script>
 </html>

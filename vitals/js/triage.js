@@ -132,7 +132,7 @@ function loadExistingVitals(patientId) {
   console.log("Fetching existing vitals for patient:", patientId);
 
   $.ajax({
-    url: base_url + "../app/api/opd/get_triage_vitals_patient.php",
+    url: base_url + "../app/api/opd/get_patient_vitals.php",
     type: "GET",
     data: {
       patient_id: patientId,
@@ -146,84 +146,36 @@ function loadExistingVitals(patientId) {
         return;
       }
 
-      // resp.data is an OBJECT, not array
+      // resp.data is an OBJECT keyed by vital_id ("2", "3", ...) or
+      // device vital name ("Heart Rate", "Blood Pressure", ...)
       Object.entries(resp.data).forEach(([vitalName, vitalValue]) => {
         console.log("Processing:", vitalName, vitalValue);
 
         // Blood Pressure: "112/73 mmHg"
         if (vitalName === "Blood Pressure") {
-          const match = vitalValue.match(/(\d+)\s*\/\s*(\d+)/);
+          const match = String(vitalValue).match(/(\d+)\s*\/\s*(\d+)/);
           if (match) {
             $("#vital-systolic").val(match[1]);
             $("#vital-diastolic").val(match[2]);
           }
           return;
         }
-        // Height as vital_id 2
-        if (vitalName === 2) {
-          const numericHeight = parseFloat(vitalValue);
-          if (!isNaN(numericHeight)) {
-            $("#vital-height").val(numericHeight);
-          }
-          return;
+
+        // Resolve to a vital_id: numeric key → itself, name → map
+        let vitalId = null;
+        if (/^\d+$/.test(vitalName)) {
+          vitalId = parseInt(vitalName, 10);
+        } else if (onlineVitalMap[vitalName] !== undefined) {
+          vitalId = onlineVitalMap[vitalName];
         }
 
-        // Today vitals may have been given as vital_id (3,4,5,9,20,27,28,29,30,31,32,33,34) → map directly
-        if (
-          vitalName === 3 ||
-          vitalName === 4 ||
-          vitalName === 5 ||
-          vitalName === 9 ||
-          vitalName === 20 ||
-          vitalName === 27 ||
-          vitalName === 28 ||
-          vitalName === 29 ||
-          vitalName === 30 ||
-          vitalName === 31 ||
-          vitalName === 32 ||
-          vitalName === 33 ||
-          vitalName === 34
-        ) {
-          const numericVal = parseFloat(vitalValue);
-          alert(numericVal);
-          if (!isNaN(numericVal)) {
-            $(`[data-vital-id="${vitalName}"]`).val(numericVal);
-          }
-          return;
-        }
-
-        // Remove units like "23 breaths/min", "91 bpm"
-        const numericValue = parseFloat(vitalValue);
-
-        const onlineVitalMap = {
-          "Respiration Rate": 5,
-          PRQ: 31,
-          "Stress Level": 32,
-          "Mean R-R Interval": 33,
-          HRV: 34,
-          "Heart Rate": 30,
-          2: 2, // Height
-          3: 3, // Weight
-          5: 5, // Respiration Rate
-          27: 27, // MUAC
-          28: 28, // Pain
-          29: 29, // Temperature
-          20: 20, // Oxygen
-          11: 11, // Systolic
-          12: 12, // Diastolic
-          30: 30, // Heart Rate
-          31: 31, // PRQ
-          32: 32, // Stress Level
-          33: 33, // Mean R-R Interval
-          34: 34, // HRV
-        };
-
-        const vitalId = onlineVitalMap[vitalName];
         if (!vitalId) {
           console.warn("Unmapped vital:", vitalName);
           return;
         }
 
+        // parseFloat strips units like "23 breaths/min", "91 bpm"
+        const numericValue = parseFloat(vitalValue);
         const input = $(`[data-vital-id="${vitalId}"]`);
         if (input.length && !isNaN(numericValue)) {
           input.val(numericValue);
@@ -233,7 +185,23 @@ function loadExistingVitals(patientId) {
       // Recalculate BMI if needed
       $("#vital-height, #vital-weight").trigger("input");
 
-      // Show Continue to CPN button if vitals exist
+      // Tell the nurse when these vitals were taken, if not from today
+      if (resp.latest_date) {
+        const d = new Date(String(resp.latest_date).replace(" ", "T"));
+        if (!isNaN(d) && d.toDateString() !== new Date().toDateString()) {
+          const dateStr = d.toLocaleDateString([], {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          });
+          showAlert(
+            `Loaded previous vitals from ${dateStr} — review them, check the record date, and save.`,
+            "success",
+          );
+        }
+      }
+
+      // Show Continue to consultation button if vitals exist
       $("#continue-consult-btn").show();
     },
     error: function (xhr) {
@@ -349,6 +317,7 @@ $(document).on("click", ".ok-btn", function () {
   const patientId = $(this).data("code");
   const beneficiary = $(this).data("beneficiary");
   const age = parseInt($(this).data("age")) || 0;
+  const lastVisit = String($(this).data("time") || "");
 
   $("#global-patient-age").val(age); // ✅ STORE IT
 
@@ -363,7 +332,25 @@ $(document).on("click", ".ok-btn", function () {
   $("#global-service-id").val(serviceId);
 
   const today = new Date().toISOString().split("T")[0];
-  $("#vital-date").val(today);
+
+  // Client from a previous date → show the record-date picker,
+  // defaulting to their last visit date (never in the future)
+  const lastVisitDate = lastVisit.includes(" ")
+    ? lastVisit.split(" ")[0]
+    : lastVisit.split("T")[0];
+  const isPastClient = lastVisitDate && lastVisitDate !== today;
+
+  $("#vital-date").attr("max", today);
+
+  if (isPastClient) {
+    $("#vital-date").val(lastVisitDate);
+    $("#record-date-card").removeClass("d-none");
+  } else {
+    $("#vital-date").val(today);
+    $("#record-date-card").addClass("d-none");
+  }
+
+  const recordDate = $("#vital-date").val() || today;
 
   $("#patientNameHeader").html(
     `<i class="mx-2 fas fa-user-md me-2"></i>Patient: <font class="fw-bold">${patientId} </font>- ${beneficiary} (Age: <font color="salmon">${age}</font>)`,
@@ -386,10 +373,10 @@ $(document).on("click", ".ok-btn", function () {
     .removeClass("btn-success")
     .addClass("btn-secondary");
 
-  checkTodayVitals(patientId, today);
+  checkTodayVitals(patientId, recordDate);
 
   // Load complaints dynamically
-  loadPlaintes(patientId, serviceId, today);
+  loadPlaintes(patientId, serviceId, recordDate);
 
   $("#vitals-tab").tab("show");
 
@@ -398,6 +385,21 @@ $(document).on("click", ".ok-btn", function () {
     $("#global-user-id").val(),
     $("#global-service-id").val(),
   );
+});
+
+/* ===============================
+       RECORD DATE CHANGE
+       Reload complaints + saved-vitals check for the picked date
+    ================================ */
+$(document).on("change", "#vital-date", function () {
+  const patientId = $("#global-patient-id").val();
+  const serviceId = $("#global-service-id").val();
+  const date = $(this).val();
+
+  if (!patientId || !date) return;
+
+  checkTodayVitals(patientId, date);
+  loadPlaintes(patientId, serviceId, date);
 });
 
 /* ===============================
@@ -694,6 +696,7 @@ function saveMedicalHistoryAjax() {
   formData.append("patient_id", $("#global-patient-id").val());
   formData.append("user_id", $("#global-user-id").val());
   formData.append("service", $("#global-service-id").val());
+  formData.append("date", $("#vital-date").val());
 
   fetch(base_url + "../app/api/opd/save_medical_history.php", {
     method: "POST",

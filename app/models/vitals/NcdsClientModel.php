@@ -57,5 +57,35 @@ class ClientModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
     }
 
+    /**
+     * Search clients by code or name across ALL dates and ALL services.
+     * Returns one row per patient with their most recent visit time.
+     */
+    public function searchClientsAnyDate(string $term, int $limit = 50): array
+    {
+        $sql = "SELECT
+                c.client_id AS code,
+                p.beneficiary,
+                MAX(c.time) AS time,
+                p.age AS birth_date,
+                TIMESTAMPDIFF(YEAR, p.age, CURDATE()) AS age
+            FROM clientts c
+            INNER JOIN patients p
+                ON p.patient_id = c.client_id
+            WHERE (c.client_id LIKE :term_code OR p.beneficiary LIKE :term_name)
+            GROUP BY c.client_id, p.beneficiary, p.age
+            ORDER BY MAX(c.time) DESC
+            LIMIT " . (int) $limit;
+
+        $like = '%' . $term . '%';
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':term_code' => $like,
+            ':term_name' => $like
+        ]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    }
 
 }

@@ -13,7 +13,7 @@ $user_id = $_SESSION['user_id'];
     <h6 class="mb-3"><i class="fas fa-users me-2"></i>Today's Patients (<?= $consltation ?>)</h6>
 
     <!-- Search Box -->
-    <input type="text" id="patientSearch" class="form-control search-box" placeholder="Search patients...">
+    <input type="text" id="patientSearch" class="form-control search-box" placeholder="Search patients (any date)...">
 
     <div class="table-responsive">
         <table class="table table-sm align-middle text">
@@ -41,13 +41,30 @@ const serviceId = "<?= $_GET['service'] ?>";
 const api = base_url.replace('/vitals/', '/') + 'app/api/vitals/get_triage_vitals_patient.php';
 let allPatients = []; // Store all patients for search
 
-// Format timestamp
+// Format timestamp: time only if today, otherwise date + time
 function formatTime(timestamp) {
+    if (!timestamp) return '';
     let date = new Date(timestamp.replace(' ', 'T'));
-    return date.toLocaleTimeString([], {
+    if (isNaN(date)) return timestamp;
+
+    const timeStr = date.toLocaleTimeString([], {
         hour: '2-digit',
         minute: '2-digit'
     });
+
+    const now = new Date();
+    const isToday = date.getFullYear() === now.getFullYear() &&
+        date.getMonth() === now.getMonth() &&
+        date.getDate() === now.getDate();
+
+    if (isToday) return timeStr;
+
+    const dateStr = date.toLocaleDateString([], {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+    });
+    return `${dateStr} ${timeStr}`;
 }
 
 // Render patients table
@@ -55,7 +72,7 @@ function renderPatients(patients) {
     let rows = '';
 
     if (!patients || patients.length === 0) {
-        rows = `<tr><td colspan="5" class="text-center text-muted">No records found</td></tr>`;
+        rows = `<tr><td colspan="6" class="text-center text-muted">No records found</td></tr>`;
     } else {
         $.each(patients, function(index, row) {
             rows += `<tr>
@@ -68,6 +85,7 @@ function renderPatients(patients) {
                     <button class="btn btn-success btn-sm ok-btn"
                         data-age="${row.age}"
                         data-code="${row.code}"
+                        data-time="${row.time || ''}"
                         data-beneficiary="${row.beneficiary}">
                         <i class="fas fa-check"></i>
                     </button>
@@ -79,25 +97,53 @@ function renderPatients(patients) {
     $('#clientTable').html(rows);
 }
 
-// Live search functionality
+// Live search: queries the server across ALL dates (debounced).
+// Empty search restores today's list.
+let searchTimer = null;
+let searchRequest = null;
+
 $(document).on('input', '#patientSearch', function() {
-    const searchTerm = $(this).val().toLowerCase();
-    console.log('Search term:', searchTerm);
-    console.log('All patients:', allPatients);
+    const searchTerm = $(this).val().trim();
+
+    clearTimeout(searchTimer);
 
     if (searchTerm === '') {
+        if (searchRequest) searchRequest.abort();
         renderPatients(allPatients);
-    } else {
-        const filtered = allPatients.filter(patient => {
-            const codeMatch = patient.code && patient.code.toString().toLowerCase().includes(
-                searchTerm);
-            const nameMatch = patient.beneficiary && patient.beneficiary.toLowerCase().includes(
-                searchTerm);
-            return codeMatch || nameMatch;
-        });
-        console.log('Filtered patients:', filtered);
-        renderPatients(filtered);
+        return;
     }
+
+    searchTimer = setTimeout(function() {
+        // cancel any in-flight search so an older response can't overwrite a newer one
+        if (searchRequest) searchRequest.abort();
+
+        $('#clientTable').html(
+            `<tr><td colspan="6" class="text-center text-muted"><i class="fas fa-spinner fa-spin me-1"></i> Searching...</td></tr>`
+        );
+
+        searchRequest = $.ajax({
+            url: api,
+            type: 'GET',
+            data: {
+                q: searchTerm
+            },
+            dataType: 'json',
+            success: function(response) {
+                if (response.status && response.data) {
+                    renderPatients(response.data);
+                } else {
+                    renderPatients([]);
+                }
+            },
+            error: function(xhr, status, error) {
+                if (status === 'abort') return;
+                $('#clientTable').html(
+                    `<tr><td colspan="6" class="text-danger text-center">Search failed</td></tr>`
+                );
+                console.error('Error searching clients:', error, xhr.responseText);
+            }
+        });
+    }, 300);
 });
 
 // Load today's clients

@@ -122,6 +122,16 @@ elseif ($services == 2) {
                         <div class="col-lg-9 col-md-8">
                             <form id="vitalSignsForm">
                                 <div class="row g-3">
+                                    <!-- Record date (shown only for clients whose last visit is not today) -->
+                                    <div class="col-12 d-none" id="record-date-card">
+                                        <div class="vital-card" style="border-left: 4px solid #ffc107;">
+                                            <label><i class="mx-2 fas fa-calendar-alt me-1"></i>Record Date</label>
+                                            <input type="date" id="vital-date" name="date" class="form-control"
+                                                style="max-width: 220px;">
+                                            <small class="text-muted">This client is not from today — pick the date
+                                                these records belong to.</small>
+                                        </div>
+                                    </div>
                                     <div class="col-md-4 col-sm-6">
                                         <div class="vital-card">
                                             <label><i class="mx-2 fas fa-ruler-vertical me-1"></i>Height (cm)</label>
@@ -229,10 +239,6 @@ elseif ($services == 2) {
                                                 class="form-control vital-input">
                                         </div>
                                     </div>
-
-                                    <!-- Hidden fields -->
-
-                                    <input type="hidden" id="vital-date" name="date">
 
                                     <div id="vital-status" class="mt-3"></div>
                                 </div>
