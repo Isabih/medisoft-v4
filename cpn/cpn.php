@@ -711,10 +711,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
 
-<!-- ===== ANC Worklists modal (added 2026-08-13) =====
-     Near-fullscreen Bootstrap modal embedding the ANC app (/anc/), lazy-loaded
-     on first open and kept alive after close so reopening is instant.
-     Revert: restore cpn/_backups/cpn.php.2026-08-13-worklist-btn-v1 -->
+<!-- ===== ANC Worklists modal (added 2026-08-13, repointed 2026-08-16) =====
+     Near-fullscreen Bootstrap modal embedding the ANC module served from
+     /hie/medisoft/anc_worklist/ (PHP + MySQL build), lazy-loaded on first open
+     and kept alive after close so reopening is instant.
+     Revert: restore cpn/_backups/cpn.php.2026-08-16-before-anc_worklist-path -->
 <div class="modal fade" id="ancWorklistModal" tabindex="-1" aria-labelledby="ancWorklistModalLabel" aria-hidden="true">
     <div class="modal-dialog" style="width:96vw;max-width:96vw;height:94vh;margin:3vh auto;">
         <div class="modal-content" style="height:100%;border-radius:10px;overflow:hidden;">
@@ -728,7 +729,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     &#10005;&nbsp; Close</button>
             </div>
             <div class="modal-body p-0" style="height:calc(100% - 46px);">
-                <iframe id="ancWorklistFrame" data-src="/anc/" title="ANC Worklists"
+                <iframe id="ancWorklistFrame" data-src="/hie/medisoft/anc_worklist/" title="ANC Worklists"
                     style="width:100%;height:100%;border:0;display:block;"></iframe>
             </div>
         </div>
