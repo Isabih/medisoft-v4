@@ -125,24 +125,114 @@ function getVitalName(vitalId) {
   return names[vitalId] || "Unknown";
 }
 
+/* =============================================================================
+   ADDED: blank-form handling for dates with no vitals.
+
+   THE PROBLEM THIS SOLVES
+   -----------------------
+   get_patient_vitals.php used to return the client's latest vitals from ANY
+   date, so opening a client with nothing recorded for the selected date still
+   pre-filled the form with numbers from an old visit. Those are live inputs -
+   a nurse who saved without editing wrote a previous visit's blood pressure as
+   today's reading. It also contradicted the sidebar, which correctly showed
+   V. Sign = No.
+
+   THE FIX
+   -------
+   The endpoint now takes a date and returns only that date's vitals. When it
+   comes back empty the form is left blank, which is the clear signal to
+   measure and enter fresh values.
+============================================================================= */
+
+/* -----------------------------------------------------------------------------
+ * ADDED: empty every vital input.
+ *
+ * Called before each load, so values from the previously selected patient or
+ * the previously selected date can never linger and be mistaken for this one.
+ *
+ * Targets [data-vital-id] because every vital input in triage-consult.php
+ * carries that attribute - including BMI, which is derived but still needs
+ * clearing so a stale figure is not left on screen.
+ * -------------------------------------------------------------------------- */
+function clearVitalInputs() {
+  $("[data-vital-id]").val("");
+}
+
+/* -----------------------------------------------------------------------------
+ * ADDED: turn a yyyy-mm-dd record date into something readable for a message.
+ *
+ * Falls back to the raw string if it cannot be parsed, and to "this date" if
+ * there is nothing at all, so the sentence always reads properly.
+ * -------------------------------------------------------------------------- */
+function formatRecordDate(value) {
+  if (!value) return "this date";
+
+  const d = new Date(String(value).replace(" ", "T"));
+  if (isNaN(d)) return String(value);
+
+  return d.toLocaleDateString([], {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 /* ===============================
        LOAD EXISTING VITALS
     ================================ */
-function loadExistingVitals(patientId) {
-  console.log("Fetching existing vitals for patient:", patientId);
+/* -----------------------------------------------------------------------------
+ * MODIFIED: now takes the record date, and empties the form first.
+ *
+ * date - the date being worked on, taken from #vital-date. Passed to the API
+ *        so only that date's vitals come back. If omitted the endpoint falls
+ *        back to its old latest-visit-wins behaviour.
+ * -------------------------------------------------------------------------- */
+function loadExistingVitals(patientId, date) {
+  console.log("Fetching existing vitals for patient:", patientId, "date:", date);
+
+  // ADDED: blank the form up front. If the request returns nothing - or fails -
+  // the nurse is left with empty fields rather than another date's numbers.
+  clearVitalInputs();
+
+  const requestData = { patient_id: patientId };
+
+  // ADDED: only send the date when there is one, so the endpoint keeps its
+  // original behaviour for any caller that does not supply it.
+  if (date) {
+    requestData.date = date;
+  }
 
   $.ajax({
     url: base_url + "../app/api/opd/get_patient_vitals.php",
     type: "GET",
-    data: {
-      patient_id: patientId,
-    },
+    data: requestData,
     dataType: "json",
     success: function (resp) {
       console.log("API response:", resp);
 
       if (resp.status !== "success" || !resp.data) {
         console.warn("No vitals returned");
+        return;
+      }
+
+      /* -----------------------------------------------------------------
+       * ADDED: nothing recorded for this date.
+       *
+       * resp.data is an object keyed by vital_id, so an empty object means
+       * this client has no vitals for the selected date. The form was
+       * already blanked by clearVitalInputs() above, so all that is needed
+       * here is to tell the nurse why it is empty and stop.
+       *
+       * Returning early also skips the "Continue" button reveal at the
+       * bottom - correct, because there is nothing to continue with until
+       * vitals are entered and saved.
+       * ----------------------------------------------------------------- */
+      if (Object.keys(resp.data).length === 0) {
+        const shownDate = formatRecordDate(resp.date || date);
+        showAlert(
+          `No vital signs recorded for ${shownDate}. Please measure and enter the current vital signs below.`,
+          "warning",
+        );
         return;
       }
 
@@ -184,22 +274,6 @@ function loadExistingVitals(patientId) {
 
       // Recalculate BMI if needed
       $("#vital-height, #vital-weight").trigger("input");
-
-      // Tell the nurse when these vitals were taken, if not from today
-      if (resp.latest_date) {
-        const d = new Date(String(resp.latest_date).replace(" ", "T"));
-        if (!isNaN(d) && d.toDateString() !== new Date().toDateString()) {
-          const dateStr = d.toLocaleDateString([], {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-          });
-          showAlert(
-            `Loaded previous vitals from ${dateStr} — review them, check the record date, and save.`,
-            "success",
-          );
-        }
-      }
 
       // Show Continue to consultation button if vitals exist
       $("#continue-consult-btn").show();
@@ -356,7 +430,9 @@ $(document).on("click", ".ok-btn", function () {
     `<i class="mx-2 fas fa-user-md me-2"></i>Patient: <font class="fw-bold">${patientId} </font>- ${beneficiary} (Age: <font color="salmon">${age}</font>)`,
   );
 
-  loadExistingVitals(patientId);
+  // MODIFIED: pass the record date, so only that date's vitals are loaded
+  // and the form stays blank when there are none.
+  loadExistingVitals(patientId, recordDate);
   // $('#continue-consult-btn').hide();
 
   const service = parseInt(serviceId);
@@ -399,6 +475,19 @@ $(document).on("change", "#vital-date", function () {
   if (!patientId || !date) return;
 
   checkTodayVitals(patientId, date);
+
+  /* ---------------------------------------------------------------------
+   * ADDED: reload the vitals for the newly picked date.
+   *
+   * Previously changing the record date left whatever was already in the
+   * form on screen, so the values shown could belong to a different date
+   * than the one about to be saved against.
+   *
+   * loadExistingVitals() blanks the form first, so switching to a date
+   * with no vitals correctly leaves it empty for fresh entry.
+   * ------------------------------------------------------------------ */
+  loadExistingVitals(patientId, date);
+
   loadPlaintes(patientId, serviceId, date);
 });
 
@@ -506,6 +595,25 @@ $("#save-vitals-btn").on("click", function () {
       if (resp.status === "success") {
         showAlert("Vitals saved successfully!", "success");
 
+        /* -------------------------------------------------------------
+         * ADDED: refresh the patient list in the sidebar.
+         *
+         * The V. Sign column is drawn from data fetched when the list was
+         * loaded, so without this the row for the patient just triaged
+         * would keep showing "No" until the page was reloaded manually.
+         *
+         * refreshTriageSidebar() is defined in vitals/sections/sidenav.php
+         * and published on window there. It also handles the case where a
+         * search is on screen, so nothing needs to be checked here.
+         *
+         * The typeof guard means this file still works if it is ever loaded
+         * on a page that does not include that sidebar - it simply skips
+         * the refresh instead of throwing.
+         * ------------------------------------------------------------- */
+        if (typeof window.refreshTriageSidebar === "function") {
+          window.refreshTriageSidebar();
+        }
+
         // Enable continue button
         $("#continue-consult-btn")
           .prop("disabled", false)
@@ -545,7 +653,9 @@ $("#sync-vitals-btn").on("click", function () {
         // Reload existing vitals after sync
         const patientId = $("#global-patient-id").val();
         if (patientId) {
-          loadExistingVitals(patientId);
+          // MODIFIED: reload for the record date currently selected, so a
+          // sync cannot pull in another date's readings.
+          loadExistingVitals(patientId, $("#vital-date").val());
         }
       } else {
         showAlert(resp.message || "Sync failed", "danger");
@@ -585,10 +695,30 @@ $("#continue-consult-btn").on("click", function () {
        ALERT HELPER
     ================================ */
 function showAlert(message, type = "success", containerId = "vital-status") {
-  const alertClass = type === "success" ? "alert-success" : "alert-danger";
+  /* ---------------------------------------------------------------------
+   * MODIFIED: added a third type, "warning".
+   *
+   * Previously anything that was not "success" rendered red (alert-danger).
+   * The "these vitals are from a previous visit" message was being passed
+   * as "success", so a safety warning was showing up GREEN - which is the
+   * colour the nurse reads as "all good".
+   *
+   * The ternaries below keep the two original types behaving exactly as
+   * before, so no existing caller changes behaviour.
+   * ------------------------------------------------------------------ */
+  const alertClass =
+    type === "success"
+      ? "alert-success"
+      : type === "warning"
+        ? "alert-warning"
+        : "alert-danger";
 
   const icon =
-    type === "success" ? "fas fa-check-circle" : "fas fa-exclamation-triangle";
+    type === "success"
+      ? "fas fa-check-circle"
+      : type === "warning"
+        ? "fas fa-history"
+        : "fas fa-exclamation-triangle";
 
   const container = $("#" + containerId);
 
@@ -599,6 +729,19 @@ function showAlert(message, type = "success", containerId = "vital-status") {
             <i class="${icon} me-2"></i>${message}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>`);
+
+  /* ---------------------------------------------------------------------
+   * MODIFIED: warnings no longer auto-dismiss.
+   *
+   * The old code faded EVERY alert after 3 seconds. For a stale-vitals
+   * warning that is far too short - the nurse can easily be looking at the
+   * patient rather than the screen and miss it entirely, then save last
+   * visit's blood pressure as today's reading.
+   *
+   * Warnings now stay until the nurse dismisses them with the X.
+   * Success and error messages keep the original 3 second behaviour.
+   * ------------------------------------------------------------------ */
+  if (type === "warning") return;
 
   setTimeout(() => {
     container.find(".alert").fadeOut();

@@ -79,6 +79,17 @@ elseif ($services == 2) {
     <div class="d-flex">
         <?php include __DIR__ . "/sections/sidenav.php"; ?>
 
+        <!-- ADDED: visual connector between the patient queue and the entry
+             form, reinforcing the left-to-right "pick a patient, then record
+             their vitals" flow. It sits once in the DOM here, between the
+             sidebar and #mainContent; because #mainContent starts hidden
+             (display:none in triage.css) and #welcomeMessage follows later
+             in the DOM, this same divider ends up positioned correctly next
+             to whichever of the two is actually showing. -->
+        <div class="panel-flow-divider" aria-hidden="true">
+            <i class="fas fa-arrow-right"></i>
+        </div>
+
         <!-- Main Content -->
         <div id="mainContent" class="flex-grow-1"
             style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
@@ -86,6 +97,14 @@ elseif ($services == 2) {
             require __DIR__ . "/../php/reports-header.php";
             createHeaderDash('home', 'Patient Triage', '');
             ?>
+            <!-- ADDED: "STEP 2" banner, mirroring the sidebar's "STEP 1" -
+                 labels this panel as where vitals get recorded, for whichever
+                 patient was picked on the left. -->
+            <div class="step-banner step-banner-entry">
+                <span class="step-number">2</span>
+                <span>Vital Signs Entry &mdash; Record for Selected Patient</span>
+            </div>
+
             <div class="patient-header">
                 <h4 id="patientNameHeader" class="mb-0">
                     <i class="mx-2 fas fa-user-md me-2"></i>&nbsp;Patient Details
@@ -516,6 +535,13 @@ elseif ($services == 2) {
             <?php
             createHeaderDash('home', 'Patient Triage', '');
             ?>
+            <!-- ADDED: same "STEP 2" banner as #mainContent above, so the
+                 label is present from the very first load, before any
+                 patient has been picked - not just after. -->
+            <div class="step-banner step-banner-entry mx-4 mt-2">
+                <span class="step-number">2</span>
+                <span>Vital Signs Entry &mdash; Record for Selected Patient</span>
+            </div>
             <div class="welcome-message">
                 <i class="mx-2 fas fa-stethoscope"></i>
                 <h3>Triage Consultation</h3>

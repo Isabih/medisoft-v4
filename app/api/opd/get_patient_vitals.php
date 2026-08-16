@@ -10,6 +10,27 @@ $conn = $db->connect();
 
 $patient_id = $_GET['patient_id'] ?? null;
 
+/* -----------------------------------------------------------------------------
+ * ADDED: optional date filter.
+ *
+ * Without it this endpoint returns the client's latest vitals from ANY date,
+ * so the triage form pre-filled with values from an old visit even when the
+ * client had nothing recorded for the date being worked on.
+ *
+ * When a date IS supplied, only vitals belonging to that date are returned -
+ * so "no vitals for this date" comes back as an empty data set and the form
+ * can be left blank for fresh measurements.
+ *
+ * The parameter is OPTIONAL on purpose. Omit it and the endpoint behaves
+ * exactly as it always did (latest visit wins), so any other caller that has
+ * not been updated is unaffected.
+ * -------------------------------------------------------------------------- */
+$date = $_GET['date'] ?? null;
+
+if ($date !== null && trim($date) === '') {
+    $date = null;
+}
+
 if (!$patient_id) {
     echo json_encode([
         "status" => "error",
@@ -25,16 +46,43 @@ $latestDate = null; // most recent timestamp among the returned vitals
 /* =========================
    1️⃣  Latest LOCAL value per vital_id (any date → latest visit wins)
 ========================= */
+/* -----------------------------------------------------------------------------
+ * ADDED: $dateFilterLocal.
+ *
+ * Two date columns are matched, the same rule check_today_vitals.php uses:
+ *   DATE(date)       - the clinical record date, covering back-dated entries
+ *   DATE(created_at) - the row insert time, covering synced or older rows
+ *                      whose date column is empty or written differently
+ *
+ * Built as a separate string and concatenated so the SQL stays a single
+ * prepared statement with named placeholders. Never interpolate $date itself.
+ *
+ * Two DISTINCT placeholder names are used rather than repeating one. Reusing
+ * the same named placeholder twice only works when PDO emulates prepares; with
+ * native prepared statements it fails with "Invalid parameter number". Two
+ * names work in both modes.
+ * -------------------------------------------------------------------------- */
+$dateFilterLocal = $date === null
+    ? ""
+    : " AND (DATE(date) = :vdate_a OR DATE(created_at) = :vdate_b) ";
+
 $sqlLocal = "
     SELECT vital_id, value, created_at
     FROM vital_sign
     WHERE patient_id = :pid
       AND vital_id IN (1,2,3,4,5,9,11,12,20,27,28,29,30,31,32,33,34)
+      " . $dateFilterLocal . "
     ORDER BY created_at DESC
 ";
 
+$paramsLocal = [':pid' => $patient_id];
+if ($date !== null) {
+    $paramsLocal[':vdate_a'] = $date;
+    $paramsLocal[':vdate_b'] = $date;
+}
+
 $stmtLocal = $conn->prepare($sqlLocal);
-$stmtLocal->execute([':pid' => $patient_id]);
+$stmtLocal->execute($paramsLocal);
 $rows = $stmtLocal->fetchAll(PDO::FETCH_ASSOC);
 
 foreach ($rows as $row) {
@@ -63,6 +111,11 @@ $onlineToId = [
     'Blood Pressure'    => 11, // compare against systolic
 ];
 
+// ADDED: same optional date filter for the device-captured vitals.
+$dateFilterOnline = $date === null
+    ? ""
+    : " AND DATE(measurement_time) = :vdate ";
+
 $sqlOnline = "
     SELECT vital_name, vital_value, measurement_time
     FROM vital_sign_online
@@ -76,11 +129,17 @@ $sqlOnline = "
         'HRV',
         'Blood Pressure'
     )
+    " . $dateFilterOnline . "
     ORDER BY measurement_time DESC
 ";
 
+$paramsOnline = [':pid' => $patient_id];
+if ($date !== null) {
+    $paramsOnline[':vdate'] = $date;
+}
+
 $stmtOnline = $conn->prepare($sqlOnline);
-$stmtOnline->execute([':pid' => $patient_id]);
+$stmtOnline->execute($paramsOnline);
 $onlineVitals = $stmtOnline->fetchAll(PDO::FETCH_ASSOC);
 
 $seenOnline = [];
@@ -111,5 +170,9 @@ foreach ($onlineVitals as $row) {
 echo json_encode([
     "status"      => "success",
     "data"        => $result,
-    "latest_date" => $latestDate
+    "latest_date" => $latestDate,
+    // ADDED: echoes back the date this response was filtered to (null when
+    // unfiltered), so the front end can tell "nothing for this date" apart
+    // from "endpoint ignored my date".
+    "date"        => $date
 ]);
