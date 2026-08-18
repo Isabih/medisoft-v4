@@ -1020,6 +1020,12 @@ $("#save-vitals-btn").on("click", function () {
       service: service,
       date: date,
       vitals: vitals,
+      // ADDED: same age used by updateBpFieldsVisibility() to hide/skip
+      // Systolic & Diastolic for a PCIME patient under 5 - passed through
+      // so the server can drop the SAME two fields from its own mandatory
+      // list instead of rejecting the save with "All vitals are mandatory"
+      // (see save_input_vitals.php's $required_vitals check).
+      age: $("#global-patient-age").val(),
     }),
     success: function (resp) {
       if (resp.status === "success") {
