@@ -140,6 +140,27 @@ function showNoPatientsMessage() {
   `;
 }
 
+/* -----------------------------------------------------------------------------
+ * ADDED: services that should never be offered from this reception list.
+ * Kept as a commented-out-by-config list (not deleted from the DB/services
+ * table) - remove an entry here to bring that service back into the dropdown.
+ * Matched case-insensitively against the `services.service` column text.
+ * -------------------------------------------------------------------------- */
+const EXCLUDED_SERVICES = ["BABYL", "LABORATORY"];
+
+/* -----------------------------------------------------------------------------
+ * ADDED: identifies the PCIME (pediatric IMCI) service so it can be the ONLY
+ * option offered for patients under 5 years old. Matches either spelling used
+ * elsewhere in the app for this same service - "PCMIE" in the $consltation
+ * switch in vitals/triage-consult.php vs. "PCIME KIDS Consultation" in
+ * getServiceName() in vitals/js/triage.js - so this doesn't silently produce
+ * an empty dropdown if the `services` table uses one spelling over the other.
+ * -------------------------------------------------------------------------- */
+function isPcimeService(serviceName) {
+  const upper = String(serviceName || "").toUpperCase();
+  return upper.includes("PCIME") || upper.includes("PCMIE");
+}
+
 // ✅ Display patients in the table
 function displayPatients(patients) {
   let tableBody = document.getElementById("patientsTableBody");
@@ -178,12 +199,53 @@ function displayPatients(patients) {
 
     // Populate service dropdown
     let select = row.querySelector(".service");
+
+    // ADDED: patients under 5 years old should only be offered PCIME KIDS -
+    // see isPcimeService() above. `patient.age` is the whole-year count
+    // already shown in the Age column, same source used for this check.
+    const patientAge = parseFloat(patient.age);
+    const isUnder5 = !isNaN(patientAge) && patientAge < 5;
+
+    // MODIFIED: check UP FRONT whether a PCIME-ish service actually exists
+    // in servicesList, instead of finding out only after the filter had
+    // already dropped every option. Previously isUnder5 alone drove the
+    // filter, so if the services table spells the pediatric service
+    // differently than "PCIME"/"PCMIE", the dropdown for every under-5
+    // patient came out empty except the placeholder - blocking reception
+    // from assigning ANY service to that patient. Now the restriction only
+    // kicks in when there's actually a matching service to restrict to
+    // (fail OPEN to the normal full list, not fail closed to nothing).
+    const hasPcimeService = servicesList.some((service) => isPcimeService(service.service));
+    const restrictToPcime = isUnder5 && hasPcimeService;
+
     servicesList.forEach((service) => {
+      // ADDED: BABYL / LABORATORY never appear in this list - see
+      // EXCLUDED_SERVICES above.
+      if (EXCLUDED_SERVICES.includes(String(service.service || "").toUpperCase())) {
+        return;
+      }
+
+      // ADDED: under 5 (and a PCIME service is actually available) -> PCIME
+      // KIDS only.
+      if (restrictToPcime && !isPcimeService(service.service)) {
+        return;
+      }
+
       let option = document.createElement("option");
       option.value = service.id;
       option.textContent = service.service;
       select.appendChild(option);
     });
+
+    // ADDED: surfaces the "no PCIME service matched" case in the console -
+    // the dropdown itself now falls back to the full list instead of going
+    // empty, but this still flags that the PCIME-only restriction didn't
+    // apply for this patient.
+    if (isUnder5 && !hasPcimeService) {
+      console.warn(
+        `No PCIME service found in servicesList for patient ${patient.patient_id} (age ${patient.age}) - showing the full service list instead. Check the services table's naming for the pediatric IMCI service.`,
+      );
+    }
   });
 }
 

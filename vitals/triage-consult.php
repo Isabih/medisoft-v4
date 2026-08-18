@@ -137,6 +137,7 @@ elseif ($services == 2) {
 
                 <!-- Vital Signs -->
                 <div class="tab-pane fade show active" id="vitals" role="tabpanel" aria-labelledby="vitals-tab">
+
                     <div class="row">
                         <div class="col-lg-9 col-md-8">
                             <form id="vitalSignsForm">
@@ -167,69 +168,151 @@ elseif ($services == 2) {
                                     </div>
                                     <div class="col-md-4 col-sm-6">
                                         <div class="vital-card">
-                                            <label><i class="mx-2 fas fa-calculator me-1"></i>BMI</label>
+                                            <!-- MODIFIED: label and badge now share one row instead of the
+                                                 badge sitting on its own line - label on the left, the
+                                                 matching condition on the right, same line. It is the
+                                                 condition that applies to the BMI value below - not the
+                                                 full BMI Categories legend in the side panel, the ONE
+                                                 category this number actually falls into. Filled in live by
+                                                 js/triage.js as height/weight change; hidden (d-none) until
+                                                 there is a BMI to judge. -->
+                                            <div class="d-flex justify-content-center align-items-center gap-2 mb-2">
+                                                <label class="mb-0"><i class="mx-2 fas fa-calculator me-1"></i>BMI</label>
+                                                <span id="vital-bmi-category" class="modern-badge d-none"></span>
+                                            </div>
                                             <input type="text" id="vital-bmi" data-vital-id="1" class="form-control"
                                                 readonly>
                                         </div>
                                     </div>
                                     <div class="col-md-4 col-sm-6">
                                         <div class="vital-card">
-                                            <label><i class="mx-2 fas fa-tape me-1"></i>MUAC (cm)</label>
+                                            <!-- ADDED: MUAC condition badge.
+                                                 CAVEAT (see js/triage.js muacCategoryFor for the full note):
+                                                 malnutrition MUAC cutoffs differ for children under 5 vs
+                                                 adults. This uses the patient's age (already captured in
+                                                 #global-patient-age when a client is selected) to pick the
+                                                 right cutoff set - verify these thresholds against your
+                                                 facility's actual protocol before relying on them
+                                                 clinically. -->
+                                            <div class="d-flex justify-content-center align-items-center gap-2 mb-2">
+                                                <label class="mb-0"><i class="mx-2 fas fa-tape me-1"></i>MUAC (cm)</label>
+                                                <span id="vital-muac-category" class="modern-badge d-none"></span>
+                                            </div>
                                             <input type="number" id="vital-muac" data-vital-id="27"
                                                 class="form-control vital-input">
                                         </div>
                                     </div>
                                     <div class="col-md-4 col-sm-6">
                                         <div class="vital-card">
-                                            <label><i class="mx-2 fas fa-exclamation-triangle me-1"></i>Pain
-                                                (0-10)</label>
+                                            <!-- MODIFIED: same one-line layout as the BMI card above -
+                                                 label on the left, the matching Pain Scale category
+                                                 (Mild/Moderate/Severe) on the right, same row, shown live
+                                                 as the nurse types. -->
+                                            <div class="d-flex justify-content-center align-items-center gap-2 mb-2">
+                                                <label class="mb-0"><i class="mx-2 fas fa-exclamation-triangle me-1"></i>Pain
+                                                    (0-10)</label>
+                                                <span id="vital-pain-category" class="modern-badge d-none"></span>
+                                            </div>
                                             <input type="number" id="vital-pain" data-vital-id="28"
                                                 class="form-control vital-input" min="0" max="10">
                                         </div>
                                     </div>
                                     <div class="col-md-4 col-sm-6">
                                         <div class="vital-card">
-                                            <label><i class="mx-2 fas fa-thermometer-half me-1"></i>Temperature
-                                                (°C)</label>
+                                            <!-- ADDED: Temperature condition badge - Hypothermia / Low /
+                                                 Normal / Elevated / Fever, live from js/triage.js. -->
+                                            <div class="d-flex justify-content-center align-items-center gap-2 mb-2">
+                                                <label class="mb-0"><i class="mx-2 fas fa-thermometer-half me-1"></i>Temperature
+                                                    (°C)</label>
+                                                <span id="vital-temp-category" class="modern-badge d-none"></span>
+                                            </div>
                                             <input type="number" id="vital-temp" data-vital-id="29"
                                                 class="form-control vital-input" step="0.1">
                                         </div>
                                     </div>
                                     <div class="col-md-4 col-sm-6">
                                         <div class="vital-card">
-                                            <label><i class="mx-2 fas fa-lungs me-1"></i>Oxygen (%)</label>
+                                            <!-- ADDED: Oxygen saturation condition badge - Severe Hypoxemia
+                                                 / Low / Normal, live from js/triage.js. -->
+                                            <div class="d-flex justify-content-center align-items-center gap-2 mb-2">
+                                                <label class="mb-0"><i class="mx-2 fas fa-lungs me-1"></i>Oxygen (%)</label>
+                                                <span id="vital-oxygen-category" class="modern-badge d-none"></span>
+                                            </div>
                                             <input type="number" id="vital-oxygen" data-vital-id="20"
                                                 class="form-control vital-input">
                                         </div>
                                     </div>
-                                    <div class="col-md-4 col-sm-6">
+                                    <!-- ADDED: id on the column wrapper so js/triage.js can hide the whole
+                                         Systolic card for PCIME (pediatric) patients under 5 years old -
+                                         see updateBpFieldsVisibility() in js/triage.js. -->
+                                    <div class="col-md-4 col-sm-6" id="systolic-vital-col">
                                         <div class="vital-card">
-                                            <label><i class="mx-2 fas fa-arrow-up me-1"></i>Systolic</label>
+                                            <!-- ADDED: Blood Pressure condition badge.
+                                                 Systolic and Diastolic are judged TOGETHER as one reading,
+                                                 not independently - the same category is shown on both the
+                                                 Systolic and Diastolic cards, computed in js/triage.js from
+                                                 whichever of the two fields have values, and kept in sync as
+                                                 either one changes. -->
+                                            <div class="d-flex justify-content-center align-items-center gap-2 mb-2">
+                                                <label class="mb-0"><i class="mx-2 fas fa-arrow-up me-1"></i>Systolic</label>
+                                                <span id="vital-systolic-category" class="modern-badge d-none"></span>
+                                            </div>
                                             <input type="number" id="vital-systolic" data-vital-id="11"
                                                 class="form-control vital-input">
                                         </div>
                                     </div>
-                                    <div class="col-md-4 col-sm-6">
+                                    <!-- ADDED: id on the column wrapper - see note on the Systolic column above. -->
+                                    <div class="col-md-4 col-sm-6" id="diastolic-vital-col">
                                         <div class="vital-card">
-                                            <label><i class="mx-2 fas fa-arrow-down me-1"></i>Diastolic</label>
+                                            <!-- ADDED: same Blood Pressure category as the Systolic card -
+                                                 see the note there. -->
+                                            <div class="d-flex justify-content-center align-items-center gap-2 mb-2">
+                                                <label class="mb-0"><i class="mx-2 fas fa-arrow-down me-1"></i>Diastolic</label>
+                                                <span id="vital-diastolic-category" class="modern-badge d-none"></span>
+                                            </div>
                                             <input type="number" id="vital-diastolic" data-vital-id="12"
                                                 class="form-control vital-input">
                                         </div>
                                     </div>
                                     <div class="col-md-4 col-sm-6">
                                         <div class="vital-card">
-                                            <label><i class="mx-2 fas fa-heartbeat me-1"></i>Heart Rate</label>
+                                            <!-- ADDED: Heart Rate condition badge - Bradycardia / Normal /
+                                                 Tachycardia, live from js/triage.js. -->
+                                            <div class="d-flex justify-content-center align-items-center gap-2 mb-2">
+                                                <label class="mb-0"><i class="mx-2 fas fa-heartbeat me-1"></i>Heart Rate</label>
+                                                <span id="vital-heart-category" class="modern-badge d-none"></span>
+                                            </div>
                                             <input type="number" id="vital-heart" data-vital-id="30"
                                                 class="form-control vital-input">
                                         </div>
                                     </div>
                                     <div class="col-md-4 col-sm-6">
                                         <div class="vital-card">
-                                            <label><i class="mx-2 fas fa-lungs me-1"></i>Respiration Rate</label>
+                                            <!-- ADDED: Respiration Rate condition badge - Low / Normal /
+                                                 High, live from js/triage.js. -->
+                                            <div class="d-flex justify-content-center align-items-center gap-2 mb-2">
+                                                <label class="mb-0"><i class="mx-2 fas fa-lungs me-1"></i>Respiration Rate</label>
+                                                <span id="vital-respiration-category" class="modern-badge d-none"></span>
+                                            </div>
                                             <input type="number" id="vital-respiration" data-vital-id="5"
                                                 class="form-control vital-input">
                                         </div>
                                     </div>
+                                    <?php /* ================================================================
+                                     * HIDDEN: PRQ, Stress Level, Mean R-R Interval, HRV.
+                                     *
+                                     * Not used at this facility - commented out rather than deleted, so
+                                     * they can be switched back on by removing this comment block if that
+                                     * ever changes.
+                                     *
+                                     * Left ALONE on purpose: the inputs' data-vital-id values (31-34), the
+                                     * matching entries in js/triage.js (vitalRanges, vitalUnits,
+                                     * onlineVitalMap, getVitalName, optionalVitals) and the online-sync
+                                     * mapping. None of those needed to change - optionalVitals already
+                                     * treats 31-34 as non-required, so hiding the fields here does not
+                                     * affect validation, and get_patient_vitals.php simply has nothing to
+                                     * fill them with if a synced device ever reports these values.
+                                     * ================================================================
                                     <div class="col-md-4 col-sm-6">
                                         <div class="vital-card">
                                             <label><i class="mx-2 fas fa-pulse me-1"></i>PRQ</label>
@@ -258,6 +341,7 @@ elseif ($services == 2) {
                                                 class="form-control vital-input">
                                         </div>
                                     </div>
+                                    */ ?>
 
                                     <div id="vital-status" class="mt-3"></div>
                                 </div>

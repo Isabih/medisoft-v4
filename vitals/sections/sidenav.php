@@ -141,6 +141,7 @@ function renderPatients(patients) {
                 <td>
                     <button class="btn btn-success btn-sm ok-btn"
                         data-age="${row.age}"
+                        data-birth-date="${row.birth_date || ''}"
                         data-code="${row.code}"
                         data-time="${row.time || ''}"
                         data-beneficiary="${row.beneficiary}">

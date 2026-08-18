@@ -1652,6 +1652,135 @@ $(document).ready(function () {
   }
 
   // End referee
+
+  // ADDED: live clinical condition badges for the OPD "Vital Sign" tab.
+  // Same pattern/thresholds as vitals/triage-consult.php's vitals/js/triage.js, so the two
+  // vitals-entry screens in the app give the clinician a consistent, at-a-glance read.
+
+  // Shows/hides a small colored badge next to a vital's label. Pass text=null to hide it.
+  function setConditionBadge($badge, text, colorClass) {
+    if (!$badge || !$badge.length) return;
+    if (text === null || text === undefined) {
+      $badge.addClass("d-none").text("");
+      return;
+    }
+    $badge
+      .removeClass("bg-success bg-warning bg-danger bg-info")
+      .addClass("modern-badge text-white " + colorClass)
+      .removeClass("d-none")
+      .text(text);
+  }
+
+  function bmiCategoryFor(bmi) {
+    if (isNaN(bmi)) return null;
+    if (bmi < 18.5) return ["Underweight", "bg-info"];
+    if (bmi < 25) return ["Normal", "bg-success"];
+    if (bmi < 30) return ["Overweight", "bg-warning"];
+    return ["Obese", "bg-danger"];
+  }
+
+  function painCategoryFor(pain) {
+    if (isNaN(pain)) return null;
+    if (pain <= 3) return ["Mild", "bg-success"];
+    if (pain <= 6) return ["Moderate", "bg-warning"];
+    return ["Severe", "bg-danger"];
+  }
+
+  function tempCategoryFor(temp) {
+    if (isNaN(temp)) return null;
+    if (temp < 35.0) return ["Hypothermia", "bg-info"];
+    if (temp < 36.1) return ["Low", "bg-info"];
+    if (temp <= 37.2) return ["Normal", "bg-success"];
+    if (temp <= 38.0) return ["Elevated", "bg-warning"];
+    return ["Fever", "bg-danger"];
+  }
+
+  function oxygenCategoryFor(spo2) {
+    if (isNaN(spo2)) return null;
+    if (spo2 < 90) return ["Severe Hypoxemia", "bg-danger"];
+    if (spo2 < 95) return ["Low", "bg-warning"];
+    return ["Normal", "bg-success"];
+  }
+
+  function heartRateCategoryFor(hr) {
+    if (isNaN(hr)) return null;
+    if (hr < 60) return ["Bradycardia", "bg-info"];
+    if (hr <= 100) return ["Normal", "bg-success"];
+    return ["Tachycardia", "bg-danger"];
+  }
+
+  function respirationCategoryFor(rr) {
+    if (isNaN(rr)) return null;
+    if (rr < 12) return ["Low", "bg-info"];
+    if (rr <= 20) return ["Normal", "bg-success"];
+    return ["High", "bg-danger"];
+  }
+
+  // Judges systolic + diastolic TOGETHER (AHA-style adult categories), not independently.
+  function bpCategoryFor(systolic, diastolic) {
+    const hasSys = !isNaN(systolic);
+    const hasDia = !isNaN(diastolic);
+    if (!hasSys && !hasDia) return null;
+    const sys = hasSys ? systolic : -Infinity;
+    const dia = hasDia ? diastolic : -Infinity;
+    const sysLow = hasSys ? systolic : Infinity;
+    const diaLow = hasDia ? diastolic : Infinity;
+    if (sys > 180 || dia > 120) return ["Hypertensive Crisis", "bg-danger"];
+    if (sys >= 140 || dia >= 90) return ["High (Stage 2)", "bg-danger"];
+    if (sys >= 130 || dia >= 80) return ["High (Stage 1)", "bg-warning"];
+    if (sysLow < 90 || diaLow < 60) return ["Low", "bg-info"];
+    if (sys >= 120) return ["Elevated", "bg-warning"];
+    return ["Normal", "bg-success"];
+  }
+
+  // Age-aware (WHO): child thresholds differ from adult. Age is read from the hidden
+  // #global-patient-age field added to opd/sections/patient.php. If age is unavailable,
+  // falls back to adult thresholds. NOTE: verify against facility protocol before relying
+  // on this clinically — MUAC cutoffs can vary by guideline/program.
+  function muacCategoryFor(muac, ageYears) {
+    if (isNaN(muac)) return null;
+    const isChild = typeof ageYears === "number" && !isNaN(ageYears) && ageYears < 5;
+    if (isChild) {
+      if (muac < 11.5) return ["Severe Malnutrition", "bg-danger"];
+      if (muac < 12.5) return ["Moderate Malnutrition", "bg-warning"];
+      return ["Normal", "bg-success"];
+    }
+    if (muac < 21) return ["Severe Undernutrition", "bg-danger"];
+    if (muac < 23) return ["Moderate Undernutrition", "bg-warning"];
+    return ["Normal", "bg-success"];
+  }
+
+  // Wires an input's live value to a category function and its badge span.
+  function bindConditionBadge(inputSelector, badgeSelector, categoryFn) {
+    const $input = $(inputSelector);
+    const $badge = $(badgeSelector);
+    if (!$input.length || !$badge.length) return;
+    $input.on("input", function () {
+      const value = parseFloat($(this).val());
+      const result = categoryFn(value);
+      setConditionBadge($badge, result ? result[0] : null, result ? result[1] : null);
+    });
+  }
+
+  bindConditionBadge("#vital-muac", "#vital-muac-category", function (value) {
+    const age = parseFloat($("#global-patient-age").val());
+    return muacCategoryFor(value, age);
+  });
+  bindConditionBadge("#vital-pain", "#vital-pain-category", painCategoryFor);
+  bindConditionBadge("#vital-temp", "#vital-temp-category", tempCategoryFor);
+  bindConditionBadge("#vital-oxygen", "#vital-oxygen-category", oxygenCategoryFor);
+  bindConditionBadge("#vital-heart", "#vital-heart-category", heartRateCategoryFor);
+  bindConditionBadge("#vital-resp", "#vital-resp-category", respirationCategoryFor);
+
+  // Systolic + diastolic are judged together, so both badges update from a single shared handler.
+  $("#vital-systolic, #vital-diastolic").on("input", function () {
+    const systolic = parseFloat($("#vital-systolic").val());
+    const diastolic = parseFloat($("#vital-diastolic").val());
+    const result = bpCategoryFor(systolic, diastolic);
+    setConditionBadge($("#vital-systolic-category"), result ? result[0] : null, result ? result[1] : null);
+    setConditionBadge($("#vital-diastolic-category"), result ? result[0] : null, result ? result[1] : null);
+  });
+
   // Vital ranges
   const vitalRanges = {
     1: [5, 80], // BMI
@@ -1835,6 +1964,19 @@ $(document).ready(function () {
     // Clear BMI
     $("#vital-bmi").val("");
 
+    // ADDED: hide all live condition badges along with the values they described.
+    [
+      "#vital-bmi-category",
+      "#vital-muac-category",
+      "#vital-pain-category",
+      "#vital-temp-category",
+      "#vital-oxygen-category",
+      "#vital-systolic-category",
+      "#vital-diastolic-category",
+      "#vital-heart-category",
+      "#vital-resp-category",
+    ].forEach((sel) => setConditionBadge($(sel), null));
+
     // Clear status text after a short delay (optional)
     setTimeout(() => {
       $("#vital-status").text("");
@@ -1848,11 +1990,16 @@ $(document).ready(function () {
 
     if (!height || !weight) {
       $("#vital-bmi").val("");
+      // ADDED: no height/weight yet, so no BMI condition to show.
+      setConditionBadge($("#vital-bmi-category"), null);
       return null;
     }
 
     const bmi = (weight / Math.pow(height / 100, 2)).toFixed(1);
     $("#vital-bmi").val(bmi);
+    // ADDED: live BMI condition badge, same thresholds as vitals/triage-consult.php.
+    const result = bmiCategoryFor(parseFloat(bmi));
+    setConditionBadge($("#vital-bmi-category"), result ? result[0] : null, result ? result[1] : null);
     return bmi;
   }
 
@@ -1902,6 +2049,19 @@ $(document).ready(function () {
               .val("")
               .removeClass("is-valid is-invalid")
               .prop("readonly", false);
+            // ADDED: no vitals for this date, so no condition to show yet.
+            $("#vital-bmi").val("");
+            [
+              "#vital-bmi-category",
+              "#vital-muac-category",
+              "#vital-pain-category",
+              "#vital-temp-category",
+              "#vital-oxygen-category",
+              "#vital-systolic-category",
+              "#vital-diastolic-category",
+              "#vital-heart-category",
+              "#vital-resp-category",
+            ].forEach((sel) => setConditionBadge($(sel), null));
             return;
           }
 
@@ -1940,6 +2100,12 @@ $(document).ready(function () {
           });
 
           $("#vital-height, #vital-weight").trigger("input");
+          // ADDED: fire the same "input" event on the other vitals so their live condition
+          // badges compute immediately from the prefilled/saved values (mirrors the fix used
+          // on vitals/triage-consult.php — .val() alone does not trigger jQuery input handlers).
+          $(
+            "#vital-pain, #vital-temp, #vital-oxygen, #vital-heart, #vital-resp, #vital-muac, #vital-systolic, #vital-diastolic",
+          ).trigger("input");
 
           renderVitalsTable(res.data);
         },

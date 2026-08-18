@@ -156,6 +156,34 @@ function getVitalName(vitalId) {
  * -------------------------------------------------------------------------- */
 function clearVitalInputs() {
   $("[data-vital-id]").val("");
+
+  /* ---------------------------------------------------------------------
+   * ADDED: also hide the BMI / Pain condition badges.
+   *
+   * These two <span> badges are not form inputs, so blanking [data-vital-id]
+   * above does not touch them, and the native form .reset() called when a
+   * new patient is picked does not fire "input" events to recompute them
+   * either. Without this, a badge from the PREVIOUSLY selected patient could
+   * stay on screen for a moment after switching to one with no BMI/Pain yet.
+   * setConditionBadge is defined further down this file, after this
+   * function - fine in JavaScript, since function declarations are hoisted.
+   * ------------------------------------------------------------------ */
+  setConditionBadge($("#vital-bmi-category"), null);
+  setConditionBadge($("#vital-pain-category"), null);
+
+  /* ---------------------------------------------------------------------
+   * ADDED: same reasoning, for the badges added for the remaining vitals -
+   * Temperature, Oxygen, Systolic, Diastolic, Heart Rate, Respiration Rate,
+   * MUAC. Every one of them needs hiding here for the same reason as BMI/Pain
+   * above: none of these are form inputs, so nothing else clears them.
+   * ------------------------------------------------------------------ */
+  setConditionBadge($("#vital-temp-category"), null);
+  setConditionBadge($("#vital-oxygen-category"), null);
+  setConditionBadge($("#vital-systolic-category"), null);
+  setConditionBadge($("#vital-diastolic-category"), null);
+  setConditionBadge($("#vital-heart-category"), null);
+  setConditionBadge($("#vital-respiration-category"), null);
+  setConditionBadge($("#vital-muac-category"), null);
 }
 
 /* -----------------------------------------------------------------------------
@@ -275,6 +303,24 @@ function loadExistingVitals(patientId, date) {
       // Recalculate BMI if needed
       $("#vital-height, #vital-weight").trigger("input");
 
+      /* -------------------------------------------------------------
+       * ADDED/MODIFIED: same reasoning as the BMI trigger above, now
+       * covering every field that has a condition badge.
+       *
+       * The fill loop sets each of these with .val(), which does not fire
+       * an "input" event, so none of the badge handlers would ever run for
+       * a value loaded from a saved record - only for one the nurse types
+       * fresh. Triggering them here covers both cases. #vital-systolic and
+       * #vital-diastolic share one handler (see bpCategoryFor), so
+       * triggering either is enough to recompute both badges - both are
+       * still listed so the trigger fires regardless of which one, if
+       * either, actually received a loaded value.
+       * ------------------------------------------------------------- */
+      $(
+        "#vital-pain, #vital-temp, #vital-oxygen, #vital-heart, " +
+          "#vital-respiration, #vital-muac, #vital-systolic, #vital-diastolic",
+      ).trigger("input");
+
       // Show Continue to consultation button if vitals exist
       $("#continue-consult-btn").show();
     },
@@ -387,13 +433,95 @@ $('a[data-bs-toggle="tab"][href="#complaints"]').on(
 /* ===============================
        OK BUTTON (SELECT PATIENT)
 ================================ */
+/* =============================================================================
+   ADDED: formats a patient's age for display the same way the "AGE:" banner
+   already does on the other consultation pages (e.g. opd/sections/patient.php,
+   pcmi/sections/patient.php, cpn/ncds/maternity's sections/patient.php): under
+   1 month -> days, under 1 year -> months, otherwise -> whole years. Mirrors
+   those pages' PHP `DateTime::diff()` calendar-aware year/month/day breakdown,
+   just computed client-side from the same birth date.
+
+   `birthDateStr` is the patient's raw date of birth (row.birth_date from the
+   client-list API - see app/models/vitals/NcdsClientModel.php, which already
+   selects "p.age AS birth_date"). `fallbackYears` is the whole-year count the
+   API also computes server-side (TIMESTAMPDIFF(YEAR, ...)); it's used only if
+   the birth date is missing or unparseable, so this never regresses to a blank
+   display.
+============================================================================= */
+function formatAgeDisplay(birthDateStr, fallbackYears) {
+  const dob = birthDateStr ? new Date(birthDateStr) : null;
+
+  if (!dob || isNaN(dob.getTime())) {
+    return isNaN(fallbackYears) ? "" : `${fallbackYears} yrs`;
+  }
+
+  const now = new Date();
+
+  let years = now.getFullYear() - dob.getFullYear();
+  let months = now.getMonth() - dob.getMonth();
+  let days = now.getDate() - dob.getDate();
+
+  if (days < 0) {
+    months -= 1;
+    // Number of days in the month before "now" (day 0 of this month).
+    const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+    days += prevMonth.getDate();
+  }
+  if (months < 0) {
+    years -= 1;
+    months += 12;
+  }
+
+  if (years < 1 && months < 1) return `${days} day${days === 1 ? "" : "s"}`;
+  if (years < 1) return `${months} mons`;
+  return `${years} yrs`;
+}
+
+/* =============================================================================
+   ADDED: PCIME - hide Systolic/Diastolic for children under 5.
+   In the PCIME (pediatric IMCI) consultation service, blood pressure is not
+   routinely taken for children under 5 years old, so the nurse should not be
+   asked to enter Systolic/Diastolic at all for these patients - the two
+   vital-cards (wrapped in #systolic-vital-col / #diastolic-vital-col in
+   triage-consult.php) are hidden entirely rather than just marked optional.
+   `serviceId` is the global set by vitals/sections/sidenav.php from ?service=;
+   PCIME is service 7 (see $consltation mapping in triage-consult.php).
+   Any other service, or a patient 5 years or older, shows both fields as usual.
+============================================================================= */
+function updateBpFieldsVisibility(ageYears) {
+  const isPcimeService = String(serviceId) === "7";
+  const hideBp =
+    isPcimeService && !isNaN(ageYears) && parseFloat(ageYears) < 5;
+
+  const $bpCols = $("#systolic-vital-col, #diastolic-vital-col");
+
+  if (hideBp) {
+    $bpCols.hide();
+    // Clear any stale value/badge so a hidden field never gets saved or shown stale.
+    $("#vital-systolic, #vital-diastolic").val("");
+    setConditionBadge($("#vital-systolic-category"), null);
+    setConditionBadge($("#vital-diastolic-category"), null);
+  } else {
+    $bpCols.show();
+  }
+}
+
 $(document).on("click", ".ok-btn", function () {
   const patientId = $(this).data("code");
   const beneficiary = $(this).data("beneficiary");
   const age = parseInt($(this).data("age")) || 0;
+  // ADDED: raw birth date, used to format the header's displayed age in
+  // days/months/years instead of the bare whole-year number - see
+  // formatAgeDisplay() above.
+  const birthDate = $(this).data("birth-date");
   const lastVisit = String($(this).data("time") || "");
 
   $("#global-patient-age").val(age); // ✅ STORE IT
+
+  // ADDED: PCIME (pediatric) patients under 5 don't get Systolic/Diastolic taken
+  // routinely, so hide those two vital-cards instead of asking the nurse to enter
+  // values that won't be measured. See updateBpFieldsVisibility() below.
+  updateBpFieldsVisibility(age);
 
   // Hide welcome message
   $("#welcomeMessage").hide();
@@ -426,8 +554,10 @@ $(document).on("click", ".ok-btn", function () {
 
   const recordDate = $("#vital-date").val() || today;
 
+  // MODIFIED: was `(Age: ${age})` - a bare whole-year number, so a 3-month-old
+  // showed "0" with no unit. Now shows days/months/years via formatAgeDisplay().
   $("#patientNameHeader").html(
-    `<i class="mx-2 fas fa-user-md me-2"></i>Patient: <font class="fw-bold">${patientId} </font>- ${beneficiary} (Age: <font color="salmon">${age}</font>)`,
+    `<i class="mx-2 fas fa-user-md me-2"></i>Patient: <font class="fw-bold">${patientId} </font>- ${beneficiary} (Age: <font color="salmon">${formatAgeDisplay(birthDate, age)}</font>)`,
   );
 
   // MODIFIED: pass the record date, so only that date's vitals are loaded
@@ -491,18 +621,311 @@ $(document).on("change", "#vital-date", function () {
   loadPlaintes(patientId, serviceId, date);
 });
 
+/* =============================================================================
+   ADDED: live "which category does this value fall into" badges.
+
+   THE PROBLEM THIS SOLVES
+   -----------------------
+   The BMI Categories / Pain Scale cards in the right-hand "Clinical Reference"
+   panel show the full legend (all four BMI bands, all three pain bands), but
+   they don't say which ONE applies to the number just entered. Reading 27.2 or
+   2 off the input and matching it against a legend elsewhere is exactly the
+   extra step a nurse should not have to take mid-consultation.
+
+   THE FIX
+   -------
+   As soon as BMI or Pain has a value, a small badge appears directly on that
+   card naming the matching category, colour-matched to the legend
+   (info/success/warning/danger) so it reads at a glance. Empty or invalid
+   values hide the badge rather than showing something misleading.
+
+   Boundaries match the legend exactly:
+     BMI:   <18.5 Underweight | 18.5-24.9 Normal | 25-29.9 Overweight | >=30 Obese
+     Pain:  0-3 Mild | 4-6 Moderate | 7-10 Severe
+============================================================================= */
+
+// Shared by both badges: set text + Bootstrap color class, or hide if null.
+function setConditionBadge($badge, text, colorClass) {
+  if (text === null) {
+    $badge.addClass("d-none").text("");
+    return;
+  }
+  $badge
+    .removeClass("d-none bg-info bg-success bg-warning bg-danger")
+    .addClass(colorClass + " text-white")
+    .text(text);
+}
+
+function bmiCategoryFor(bmi) {
+  if (bmi < 18.5) return ["Underweight", "bg-info"];
+  if (bmi < 25) return ["Normal", "bg-success"];
+  if (bmi < 30) return ["Overweight", "bg-warning"];
+  return ["Obese", "bg-danger"];
+}
+
+function painCategoryFor(pain) {
+  if (pain <= 3) return ["Mild", "bg-success"];
+  if (pain <= 6) return ["Moderate", "bg-warning"];
+  return ["Severe", "bg-danger"];
+}
+
 /* ===============================
        BMI AUTO CALCULATION
     ================================ */
 $("#vital-weight, #vital-height").on("input", function () {
   const height = parseFloat($("#vital-height").val());
   const weight = parseFloat($("#vital-weight").val());
+  const $badge = $("#vital-bmi-category");
 
   if (height && weight) {
     const bmi = weight / Math.pow(height / 100, 2);
     $("#vital-bmi").val(bmi.toFixed(1));
+
+    // ADDED: show which BMI category this computed value falls into.
+    const [label, colorClass] = bmiCategoryFor(bmi);
+    setConditionBadge($badge, label, colorClass);
   } else {
     $("#vital-bmi").val("");
+    // ADDED: no height/weight yet -> nothing to judge, hide the badge.
+    setConditionBadge($badge, null);
+  }
+});
+
+/* -----------------------------------------------------------------------------
+ * ADDED: Pain Scale badge, live as the nurse types.
+ *
+ * Pain has no derived-value trigger like BMI does (it is typed directly), so
+ * this is its own "input" handler rather than being folded into the one above.
+ * -------------------------------------------------------------------------- */
+$("#vital-pain").on("input", function () {
+  const pain = parseFloat($(this).val());
+  const $badge = $("#vital-pain-category");
+
+  if (!isNaN(pain) && pain >= 0 && pain <= 10) {
+    const [label, colorClass] = painCategoryFor(pain);
+    setConditionBadge($badge, label, colorClass);
+  } else {
+    setConditionBadge($badge, null);
+  }
+});
+
+/* =============================================================================
+   ADDED: condition badges for the remaining vitals - Temperature, Oxygen,
+   Blood Pressure (Systolic+Diastolic), Heart Rate, Respiration Rate, MUAC.
+
+   Same pattern as BMI/Pain above: a *CategoryFor() function returns
+   [label, colorClass], an "input" handler calls setConditionBadge() with it
+   or with null to hide the badge when the field is empty/invalid.
+
+   THRESHOLDS - WHERE THEY COME FROM AND THEIR LIMITS
+   ----------------------------------------------------
+   Temperature, Oxygen, Heart Rate and Respiration Rate use the SAME normal
+   bands already printed in this page's own "Normal Ranges" reference card
+   (see triage-consult.php - Temperature 36.1-37.2C, Oxygen 95-100%, Heart
+   Rate 60-100 bpm, Respiration 12-20/min), with standard clinical bands added
+   above and below that normal range. These are general adult clinical
+   reference ranges, not a substitute for this facility's own protocol.
+
+   Blood Pressure uses standard AHA adult categories (Normal / Elevated /
+   High Stage 1 / High Stage 2 / Hypertensive Crisis / Low), judged from
+   systolic AND diastolic TOGETHER - see bpCategoryFor() below for why.
+
+   MUAC is the one that needs the most caution: malnutrition cutoffs are
+   different for children under 5 and for adults, and this facility's own
+   national protocol may use different exact cutoff values than the WHO
+   reference figures used here. See muacCategoryFor() below for the full
+   explanation - treat this one badge as a starting point to verify, not a
+   ready-to-trust clinical rule.
+============================================================================= */
+
+function tempCategoryFor(temp) {
+  if (temp < 35.0) return ["Hypothermia", "bg-info"];
+  if (temp < 36.1) return ["Low", "bg-info"];
+  if (temp <= 37.2) return ["Normal", "bg-success"];
+  if (temp <= 38.0) return ["Elevated", "bg-warning"];
+  return ["Fever", "bg-danger"];
+}
+
+function oxygenCategoryFor(spo2) {
+  if (spo2 < 90) return ["Severe Hypoxemia", "bg-danger"];
+  if (spo2 < 95) return ["Low", "bg-warning"];
+  return ["Normal", "bg-success"];
+}
+
+function heartRateCategoryFor(hr) {
+  if (hr < 60) return ["Bradycardia", "bg-info"];
+  if (hr <= 100) return ["Normal", "bg-success"];
+  return ["Tachycardia", "bg-danger"];
+}
+
+function respirationCategoryFor(rr) {
+  if (rr < 12) return ["Low", "bg-info"];
+  if (rr <= 20) return ["Normal", "bg-success"];
+  return ["High", "bg-danger"];
+}
+
+/* -----------------------------------------------------------------------------
+ * ADDED: Blood Pressure category - standard AHA adult categories.
+ *
+ * Judged from systolic AND diastolic TOGETHER, not independently: a systolic
+ * of 150 with a diastolic of 70 is still clinically High (Stage 2), even
+ * though 70 alone reads as normal. Whichever value would push the reading
+ * into a higher-severity category wins - checked crisis-first, down to low.
+ *
+ * Standard adult categories (mmHg):
+ *   Hypertensive Crisis: systolic > 180 or diastolic > 120
+ *   High (Stage 2):       systolic >= 140 or diastolic >= 90
+ *   High (Stage 1):       systolic >= 130 or diastolic >= 80
+ *   Elevated:              systolic 120-129 and diastolic < 80
+ *   Normal:                 systolic < 120 and diastolic < 80
+ *   Low:                    systolic < 90 or diastolic < 60
+ *
+ * Returns null if neither value is present - there is nothing to judge yet.
+ * -------------------------------------------------------------------------- */
+function bpCategoryFor(systolic, diastolic) {
+  const hasSys = !isNaN(systolic);
+  const hasDia = !isNaN(diastolic);
+  if (!hasSys && !hasDia) return null;
+
+  // Treat a missing half as "not contributing" rather than 0, so a lone
+  // systolic or diastolic value can still be judged on its own.
+  const sys = hasSys ? systolic : -Infinity;
+  const dia = hasDia ? diastolic : -Infinity;
+  const sysLow = hasSys ? systolic : Infinity;
+  const diaLow = hasDia ? diastolic : Infinity;
+
+  if (sys > 180 || dia > 120) return ["Hypertensive Crisis", "bg-danger"];
+  if (sys >= 140 || dia >= 90) return ["High (Stage 2)", "bg-danger"];
+  if (sys >= 130 || dia >= 80) return ["High (Stage 1)", "bg-warning"];
+  if (sysLow < 90 || diaLow < 60) return ["Low", "bg-info"];
+  if (sys >= 120) return ["Elevated", "bg-warning"];
+  return ["Normal", "bg-success"];
+}
+
+/* -----------------------------------------------------------------------------
+ * ADDED: MUAC (malnutrition screening) category.
+ *
+ * CAUTION - read before trusting this badge clinically:
+ *
+ * MUAC (Mid-Upper Arm Circumference) is used to screen for acute malnutrition,
+ * but the cutoff values are different for children under 5 and for adults, and
+ * different guidelines (WHO vs national protocols) can set slightly different
+ * exact numbers. This function makes a best effort using the patient's age -
+ * already captured in #global-patient-age when a client is selected in the
+ * sidebar - to pick between the two cutoff sets below:
+ *
+ *   Children under 5 (WHO, cm):  <11.5 Severe Acute Malnutrition (SAM)
+ *                                 11.5-<12.5 Moderate Acute Malnutrition (MAM)
+ *                                 >=12.5 Normal
+ *   Adults (WHO reference, cm):  <21 Severe Undernutrition
+ *                                 21-<23 Moderate Undernutrition
+ *                                 >=23 Normal
+ *
+ * If age is missing or looks invalid, this falls back to the adult cutoffs
+ * rather than guessing - a wrong "child" reading on an adult (or vice versa)
+ * is the more dangerous mistake.
+ *
+ * VERIFY THESE NUMBERS against your facility's actual protocol (e.g. Rwanda
+ * MoH IMCI guidelines) before relying on this badge for a real malnutrition
+ * decision - it is a starting point, not a substitute for that protocol.
+ * -------------------------------------------------------------------------- */
+function muacCategoryFor(muac, ageYears) {
+  const isChild = typeof ageYears === "number" && !isNaN(ageYears) && ageYears < 5;
+
+  if (isChild) {
+    if (muac < 11.5) return ["Severe Malnutrition", "bg-danger"];
+    if (muac < 12.5) return ["Moderate Malnutrition", "bg-warning"];
+    return ["Normal", "bg-success"];
+  }
+
+  if (muac < 21) return ["Severe Undernutrition", "bg-danger"];
+  if (muac < 23) return ["Moderate Undernutrition", "bg-warning"];
+  return ["Normal", "bg-success"];
+}
+
+// Simple single-value fields: same shape as the Pain handler above.
+$("#vital-temp").on("input", function () {
+  const v = parseFloat($(this).val());
+  const $badge = $("#vital-temp-category");
+  if (!isNaN(v)) {
+    const [label, colorClass] = tempCategoryFor(v);
+    setConditionBadge($badge, label, colorClass);
+  } else {
+    setConditionBadge($badge, null);
+  }
+});
+
+$("#vital-oxygen").on("input", function () {
+  const v = parseFloat($(this).val());
+  const $badge = $("#vital-oxygen-category");
+  if (!isNaN(v) && v >= 0) {
+    const [label, colorClass] = oxygenCategoryFor(v);
+    setConditionBadge($badge, label, colorClass);
+  } else {
+    setConditionBadge($badge, null);
+  }
+});
+
+$("#vital-heart").on("input", function () {
+  const v = parseFloat($(this).val());
+  const $badge = $("#vital-heart-category");
+  if (!isNaN(v) && v > 0) {
+    const [label, colorClass] = heartRateCategoryFor(v);
+    setConditionBadge($badge, label, colorClass);
+  } else {
+    setConditionBadge($badge, null);
+  }
+});
+
+$("#vital-respiration").on("input", function () {
+  const v = parseFloat($(this).val());
+  const $badge = $("#vital-respiration-category");
+  if (!isNaN(v) && v > 0) {
+    const [label, colorClass] = respirationCategoryFor(v);
+    setConditionBadge($badge, label, colorClass);
+  } else {
+    setConditionBadge($badge, null);
+  }
+});
+
+/* -----------------------------------------------------------------------------
+ * ADDED: MUAC handler - reads the patient's age from #global-patient-age
+ * (already stored there when a client is selected - see the ok-btn handler)
+ * so muacCategoryFor() can choose between child and adult cutoffs.
+ * -------------------------------------------------------------------------- */
+$("#vital-muac").on("input", function () {
+  const v = parseFloat($(this).val());
+  const $badge = $("#vital-muac-category");
+  if (!isNaN(v) && v > 0) {
+    const ageYears = parseFloat($("#global-patient-age").val());
+    const [label, colorClass] = muacCategoryFor(v, ageYears);
+    setConditionBadge($badge, label, colorClass);
+  } else {
+    setConditionBadge($badge, null);
+  }
+});
+
+/* -----------------------------------------------------------------------------
+ * ADDED: Blood Pressure handler - shared by both Systolic and Diastolic, so
+ * either field changing recomputes the SAME category and writes it to BOTH
+ * badges, keeping the two cards in sync (see bpCategoryFor() above for why
+ * they must not be judged independently).
+ * -------------------------------------------------------------------------- */
+$("#vital-systolic, #vital-diastolic").on("input", function () {
+  const sys = parseFloat($("#vital-systolic").val());
+  const dia = parseFloat($("#vital-diastolic").val());
+  const result = bpCategoryFor(sys, dia);
+
+  const $sysBadge = $("#vital-systolic-category");
+  const $diaBadge = $("#vital-diastolic-category");
+
+  if (result) {
+    const [label, colorClass] = result;
+    setConditionBadge($sysBadge, label, colorClass);
+    setConditionBadge($diaBadge, label, colorClass);
+  } else {
+    setConditionBadge($sysBadge, null);
+    setConditionBadge($diaBadge, null);
   }
 });
 
@@ -524,6 +947,13 @@ $("#save-vitals-btn").on("click", function () {
   let hasError = false;
 
   $(".vital-input").each(function () {
+    // ADDED: skip fields that are currently hidden (e.g. Systolic/Diastolic hidden
+    // for a PCIME patient under 5 - see updateBpFieldsVisibility()). A hidden field
+    // is neither required nor sent to the server.
+    if (!$(this).is(":visible")) {
+      return; // continue loop
+    }
+
     const vitalId = parseInt($(this).data("vital-id"));
     const val = $(this).val().trim();
 
