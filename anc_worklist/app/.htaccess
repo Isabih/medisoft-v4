@@ -1,0 +1,2 @@
+# Application classes are never requested directly over HTTP.
+Require all denied
