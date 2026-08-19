@@ -23,14 +23,18 @@ if (!$patient_id || !$date) {
 
 try {
 
+    // Vitals exist for the selected date if EITHER:
+    //  - the record date column matches (covers back-dated saves), OR
+    //  - the row was created on that day (covers synced/older rows
+    //    where the date column is empty or set differently)
     $stmt = $conn->prepare("
         SELECT COUNT(*) as total
         FROM vital_sign
         WHERE patient_id = ?
-        AND DATE(created_at) = ?
+        AND (DATE(date) = ? OR DATE(created_at) = ?)
     ");
 
-    $stmt->execute([$patient_id,  $date]);
+    $stmt->execute([$patient_id, $date, $date]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
     echo json_encode([

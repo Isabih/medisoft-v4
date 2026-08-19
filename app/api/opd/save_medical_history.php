@@ -8,9 +8,10 @@ $conn = $db->connect();
 
 try {
 
-    $patient_id = $_POST['patient_id'] ?? null;
-    $user_id    = $_POST['user_id'] ?? null;
-    $service    = $_POST['service'] ?? null;
+    $patient_id  = $_POST['patient_id'] ?? null;
+    $user_id     = $_POST['user_id'] ?? null;
+    $service     = $_POST['service'] ?? null;
+    $record_date = $_POST['date'] ?? date('Y-m-d');
 
     if (!$patient_id || !$user_id || !$service) {
         echo json_encode([
@@ -48,11 +49,24 @@ try {
         exit;
     }
 
+    // Store the record date too, if the table has a date column
+    $hasDateCol = false;
+    try {
+        $colCheck = $conn->query("SHOW COLUMNS FROM medical_history LIKE 'date'");
+        $hasDateCol = $colCheck && $colCheck->rowCount() > 0;
+    } catch (Exception $e) {
+        $hasDateCol = false;
+    }
+
+    $dateColSql   = $hasDateCol ? "date," : "";
+    $dateValueSql = $hasDateCol ? ":record_date," : "";
+
     $stmt = $conn->prepare("
         INSERT INTO medical_history (
             patient_id,
             user_id,
             service,
+            $dateColSql
 
             surgical_history, surgical_details,
             medicines, medicine_details,
@@ -67,6 +81,7 @@ try {
             :patient_id,
             :user_id,
             :service,
+            $dateValueSql
 
             :surgical_history, :surgical_details,
             :medicines, :medicine_details,
@@ -79,7 +94,7 @@ try {
         )
     ");
 
-    $stmt->execute([
+    $params = [
         ':patient_id' => $patient_id,
         ':user_id' => $user_id,
         ':service' => $service,
@@ -107,7 +122,13 @@ try {
 
         ':heart_disease' => $_POST['heart_disease'] ?? null,
         ':heart_details' => $_POST['heart_details'] ?? null,
-    ]);
+    ];
+
+    if ($hasDateCol) {
+        $params[':record_date'] = $record_date;
+    }
+
+    $stmt->execute($params);
 
     echo json_encode([
         'status' => 'success',

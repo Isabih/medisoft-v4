@@ -102,3 +102,8 @@ app/views/forms/footer.php
 //img/stamp.png
 
 
+# --- ANC worklist module (folded into this repo 2026-08-16) ---
+# Local restore-point snapshots stay on disk only; git history is the restore point.
+_backups/
+# The global "db/" rule above would swallow the ANC installer/schema/seeder — keep them tracked.
+!anc_worklist/db/

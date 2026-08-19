@@ -11,6 +11,12 @@ $vitals     = $input['vitals'] ?? null; // Expecting array: [['vital_id'=>2,'val
 $service    = $input['service'] ?? 1;
 $user_id    = $_SESSION['user_id'] ?? 1;
 $date       = $input['date'] ?? date("Y-m-d");
+// ADDED: age of the patient this save is for, passed through by
+// vitals/js/triage.js from #global-patient-age - used below to relax the
+// Systolic/Diastolic requirement for a PCIME patient under 5, matching
+// updateBpFieldsVisibility() in triage.js which hides (and so never
+// submits) those two fields for that same patient.
+$age        = $input['age'] ?? null;
 
 // -------- VALIDATION --------
 function validateVital($vital_id, $value)
@@ -50,6 +56,23 @@ if (!$patient_id || !$vitals || !is_array($vitals)) {
 
 // -------- CHECK ALL MANDATORY VITALS --------
 $required_vitals = [1, 2, 3, 27, 28, 29, 20, 11, 12, 30]; // list of all required vital_ids
+
+/* -----------------------------------------------------------------------
+ * MODIFIED: Systolic (11) and Diastolic (12) are dropped from the
+ * mandatory list for a PCIME patient under 5 - service id 7 is PCIME (see
+ * the $consltation switch in vitals/triage-consult.php). Before this, a
+ * PCIME-under-5 save always failed with "All vitals are mandatory"
+ * because the front end correctly hides & skips Systolic/Diastolic for
+ * that patient (updateBpFieldsVisibility() in triage.js), but this list
+ * still demanded them regardless.
+ * ---------------------------------------------------------------------- */
+$isPcimeService = ((string)$service === '7');
+$isUnder5       = $age !== null && $age !== '' && is_numeric($age) && floatval($age) < 5;
+
+if ($isPcimeService && $isUnder5) {
+  $required_vitals = array_values(array_diff($required_vitals, [11, 12]));
+}
+
 $submitted_ids   = array_column($vitals, 'vital_id');
 
 $missing = array_diff($required_vitals, $submitted_ids);

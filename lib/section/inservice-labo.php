@@ -18,6 +18,8 @@
             <tbody id="tableBody">
                 <?php
 
+        require_once __DIR__ . '/../../laboratory/php/laboratory_payment_guard.php';
+
         $paidCandidates = [
           __DIR__ . '/php/manage_pointage.php',
           __DIR__ . '/../php/manage_pointage.php',
@@ -39,6 +41,7 @@
             return strtoupper(trim((string)$insu)) === 'PRIVE';
           }
         }
+
 
         // Define the number of records per page
         $records_per_page = 10;
@@ -120,14 +123,8 @@
           $ser = $services[$service] ?? 'Unknown';
 
 
-          $notPaid = false;
-          if (isPrive($insu)) {
-            if (function_exists('paid')) {
-              $notPaid = (paid($link, $code, $date) != 0); // same as pharmacy usage
-            } else {
-              $notPaid = true;
-            }
-          }
+          $paymentState = getLaboratoryPaymentState($link, (int) $code, (string) $date);
+          $notPaid = ($paymentState['private'] === true && $paymentState['locked'] === true);
 
           $i++;
           $row_color = ($i % 2 == 0) ? '#F1F1F1' : '';
@@ -149,21 +146,22 @@
 
           echo '<td>' . substr($ser, 0, 5) . '</td>';
 
-
           echo '<td>';
-          if ($notPaid) {
+          $lockedValue = $notPaid ? 1 : 0;
+          $laboratoryUrl = '../laboratory/laboratory.php?code=' . urlencode((string)$code)
+            . '&pending=' . urlencode((string)$pending)
+            . '&service=' . urlencode((string)$service)
+            . '&insu=' . urlencode((string)$insu)
+            . '&date=' . urlencode((string)$date)
+            . '&locked=' . $lockedValue;
 
-            echo '<span class="btn btn-secondary m-1" style="opacity:0.7;cursor:not-allowed;" onclick="alert(\'PRIVE: you have to pay first (return to reception)\')">
-                    <span>OK</span>
-                  </span>';
-          } else {
-            echo '<form action="../laboratory/laboratory.php?code=' . $code . '&pending=' . $pending . '&service=' . $service . '&insu=' . $insu . '&date=' . $date . '" method="post">
-                    <input type="hidden" name="code" value="' . $code . '" >
-                    <input type="hidden" name="date" value="' . $date . '" >
-                    <input type="hidden" name="loss" value="1" >
-                    <button style="submit" class="btn btn-info m-1" name="submit" ><span>OK</span></button>
-                  </form>';
-          }
+          echo '<form action="' . htmlspecialchars($laboratoryUrl, ENT_QUOTES, 'UTF-8') . '" method="post">
+                  <input type="hidden" name="code" value="' . (int)$code . '">
+                  <input type="hidden" name="date" value="' . htmlspecialchars((string)$date, ENT_QUOTES, 'UTF-8') . '">
+                  <input type="hidden" name="locked" value="' . $lockedValue . '">
+                  <input type="hidden" name="loss" value="1">
+                  <button type="submit" class="btn btn-info m-1" name="submit"><span>OK</span></button>
+                </form>';
           echo '</td>';
 
           echo '</tr>';
