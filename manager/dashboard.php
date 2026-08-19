@@ -23,21 +23,27 @@ $fromDateDisplay = DateTime::createFromFormat('Y-m-d', $fromDate)->format('d/m/Y
 $toDateDisplay = DateTime::createFromFormat('Y-m-d', $toDate)->format('d/m/Y');
 
 $metricsData = [
-	'total_patients' => ['total' => 0, 'today' => 0],
-	'opd_patients' => ['total' => 0, 'today' => 0],
-	'lab_exams' => ['total' => 0, 'today' => 0],
-	'pharmacy' => ['total' => 0, 'today' => 0],
-	'imci_visits' => ['total' => 0, 'today' => 0],
-	'sales_invoices' => ['total' => 0, 'today' => 0],
-	'maternity_visits' => ['total' => 0, 'today' => 0],
-	'anc_visits' => ['total' => 0, 'today' => 0],
-	'family_planning' => ['total' => 0, 'today' => 0],
-	'mental_health' => ['total' => 0, 'today' => 0],
-	'ncds_management' => ['total' => 0, 'today' => 0],
-	'ipd_visits' => ['total' => 0, 'today' => 0],
-	'dentistry' => ['total' => 0, 'today' => 0],
-	'transfer' => ['total' => 0, 'today' => 0],
-	'ophthalmology' => ['total' => 0, 'today' => 0]
+    'total_patients' => ['total' => 0, 'today' => 0],
+    'opd_patients' => ['total' => 0, 'today' => 0],
+    'lab_exams' => ['total' => 0, 'today' => 0],
+    'pharmacy' => ['total' => 0, 'today' => 0],
+    'imci_visits' => ['total' => 0, 'today' => 0],
+    'sales_invoices' => ['total' => 0, 'today' => 0],
+    'irembo_transactions' => ['total' => 0, 'today' => 0],
+    'maternity_visits' => ['total' => 0, 'today' => 0],
+    'anc_visits' => ['total' => 0, 'today' => 0],
+    'family_planning' => ['total' => 0, 'today' => 0],
+    'mental_health' => ['total' => 0, 'today' => 0],
+    'ncds_management' => ['total' => 0, 'today' => 0],
+    'ipd_visits' => ['total' => 0, 'today' => 0],
+    'dentistry' => ['total' => 0, 'today' => 0],
+    'transfer' => ['total' => 0, 'today' => 0],
+    'surgery' => ['total' => 0, 'today' => 0],
+    'echography' => ['total' => 0, 'today' => 0],
+    'ophthalmology' => ['total' => 0, 'today' => 0],
+    'e_transfer' => ['total' => 0, 'today' => 0],
+    'e_transfer_shared' => ['total' => 0, 'today' => 0],
+    'e_transfer_not_shared' => ['total' => 0, 'today' => 0]
 ];
 
 
@@ -90,9 +96,9 @@ $apiServiceMetricsUrl = $base_url . '/serviceMetrics.php';
         <div class="container p-4">
 
             <?php
-			require "../php/reports-header.php";
-			createHeaderDash('home', 'Dashboard', 'Usage Metrics Dashboard');
-			?>
+            require "../php/reports-header.php";
+            createHeaderDash('home', 'Dashboard', 'Usage Metrics Dashboard');
+            ?>
             <div class="row">
                 <div class="col-md-10">
 
@@ -132,6 +138,7 @@ $apiServiceMetricsUrl = $base_url . '/serviceMetrics.php';
         'LABORATORY': 'lab_exams',
         'PHARMACY': 'pharmacy',
         'SALES INVOICES': 'sales_invoices',
+        'IREMBO TRANSACTIONS': 'irembo_transactions',
         'IMCI': 'imci_visits',
         'MATERNITY': 'maternity_visits',
         'ANC': 'anc_visits',
@@ -140,8 +147,13 @@ $apiServiceMetricsUrl = $base_url . '/serviceMetrics.php';
         'NCDS MANAGEMENT': 'ncds_management',
         'IPD': 'ipd_visits',
         'DENTISTRY': 'dentistry',
+        'SURGERY': 'surgery',
+        'ECHOGRAPHY': 'echography',
         'TRANSFER': 'transfer',
-        'OPHTALMOLOGY': 'ophthalmology'
+        'OPHTALMOLOGY': 'ophthalmology',
+        'E-TRANSFER': 'e_transfer',
+        'E-TRANSFER SHARED': 'e_transfer_shared',
+        'E-TRANSFER NOT SHARED': 'e_transfer_not_shared'
     };
 
     // Load metrics from APIs
@@ -290,34 +302,34 @@ $apiServiceMetricsUrl = $base_url . '/serviceMetrics.php';
     // Load metrics when page loads
     document.addEventListener('DOMContentLoaded', loadMetrics);
 
-		function getDateTimeName() {
-			const d = new Date();
+    function getDateTimeName() {
+        const d = new Date();
 
-			const pad = n => n.toString().padStart(2, "0");
+        const pad = n => n.toString().padStart(2, "0");
 
-			return (
-				d.getFullYear() + "-" +
-				pad(d.getMonth() + 1) + "-" +
-				pad(d.getDate()) + "_" +
-				pad(d.getHours()) + "-" +
-				pad(d.getMinutes()) + "-" +
-				pad(d.getSeconds())
-			);
-		}
+        return (
+            d.getFullYear() + "-" +
+            pad(d.getMonth() + 1) + "-" +
+            pad(d.getDate()) + "_" +
+            pad(d.getHours()) + "-" +
+            pad(d.getMinutes()) + "-" +
+            pad(d.getSeconds())
+        );
+    }
 
-		document.getElementById("screenshotBtn").addEventListener("click", function () {
-			const element = document.getElementById("captureArea");
+    document.getElementById("screenshotBtn").addEventListener("click", function() {
+        const element = document.getElementById("captureArea");
 
-			html2canvas(element, {
-				scale: 2,
-				useCORS: true
-			}).then(canvas => {
-				const link = document.createElement("a");
-				link.download = "screenshot_" + getDateTimeName() + ".png";
-				link.href = canvas.toDataURL("image/png");
-				link.click();
-			});
-		});
+        html2canvas(element, {
+            scale: 2,
+            useCORS: true
+        }).then(canvas => {
+            const link = document.createElement("a");
+            link.download = "screenshot_" + getDateTimeName() + ".png";
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+        });
+    });
     </script>
 </body>
 

@@ -57,40 +57,7 @@ class ReferralController
         |--------------------------------------------------------------------------
         */
 
-    $errors = [];
-
-    if ($data['client_id'] == '') {
-      $errors[] = "Client ID is required";
-    }
-
-    if ($data['referral_type'] == '') {
-      $errors[] = "Referral type is required";
-    }
-
-    if ($data['referral_date'] == '') {
-      $errors[] = "Referral date is required";
-    }
-
-    if ($data['referral_reason_id'] == '') {
-      $errors[] = "Referral reason is required";
-    }
-
-    if ($data['referral_status'] == '') {
-      $errors[] = "Referral status is required";
-    }
-
-    if ($data['insurance_type'] == '') {
-      $errors[] = "Insurance type is required";
-    }
-
-    if ($data['service_type'] == '') {
-      $errors[] = "Service type is required";
-    }
-
-    if ($data['receiving_facility_id'] == '') {
-      $errors[] = "Receiving facility is required";
-    }
-
+    $errors = $this->validateReferralData($data);
 
     /*
         |--------------------------------------------------------------------------
@@ -108,6 +75,7 @@ class ReferralController
       exit;
     }
 
+    $data['caregiver_contact'] = $this->model->getUserContact((int) $data['caregiver_id']);
 
     /*
         |--------------------------------------------------------------------------
@@ -164,7 +132,7 @@ class ReferralController
 
       if ($facilityId > 0) {
         try {
-          require_once __DIR__ . '/../../rhie/services/RealtimeTransferService.php';
+          require_once __DIR__ . '/../../rhie-local/services/RealtimeTransferService.php';
           $db = $this->model->getConnection();
           $transferService = new RealtimeTransferService();
           $hieResult = $transferService->processAfterReferralSave(
@@ -195,10 +163,18 @@ class ReferralController
     } else {
       $message = is_array($insert) ? ($insert['message'] ?? 'Failed to save referral') : 'Failed to save referral';
 
-      echo json_encode([
-        "status" => "error",
-        "message" => $message,
-      ]);
+      if (is_array($insert) && !empty($insert['duplicate'])) {
+        echo json_encode([
+          'status' => 'error',
+          'errors' => [$message],
+          'message' => $message,
+        ]);
+      } else {
+        echo json_encode([
+          'status' => 'error',
+          'message' => $message,
+        ]);
+      }
     }
 
     exit;
@@ -224,6 +200,130 @@ class ReferralController
   {
     $result = $this->model->getUsers();
     echo json_encode($result);
+  }
+
+  public function updateCaregiverContact()
+  {
+    $userId = trim($_POST['user_id'] ?? '');
+    $contact = trim($_POST['contact'] ?? '');
+
+    if ($userId === '') {
+      echo json_encode([
+        'status' => 'error',
+        'message' => 'Health care provider is required',
+      ]);
+      exit;
+    }
+
+    if (!preg_match('/^07\d{8}$/', $contact)) {
+      echo json_encode([
+        'status' => 'error',
+        'message' => 'Phone number must be 10 digits and start with 07 (e.g. 0781234567)',
+      ]);
+      exit;
+    }
+
+    if (!$this->userExists((int) $userId)) {
+      echo json_encode([
+        'status' => 'error',
+        'message' => 'Health care provider not found',
+      ]);
+      exit;
+    }
+
+    if (!$this->model->updateUserContact((int) $userId, $contact)) {
+      echo json_encode([
+        'status' => 'error',
+        'message' => 'Failed to update phone number',
+      ]);
+      exit;
+    }
+
+    echo json_encode([
+      'status' => 'success',
+      'message' => 'Phone number updated successfully',
+      'contact' => ReferralModel::normalizeContact($contact),
+    ]);
+    exit;
+  }
+
+  private function userExists(int $userId): bool
+  {
+    $stmt = $this->model->getConnection()->prepare(
+      'SELECT COUNT(*) FROM users WHERE id = :id'
+    );
+    $stmt->execute([':id' => $userId]);
+
+    return (int) $stmt->fetchColumn() > 0;
+  }
+
+  /**
+   * @param array<string, mixed> $data
+   * @return list<string>
+   */
+  private function validateReferralData(array $data): array
+  {
+    $errors = [];
+
+    if ($data['client_id'] === '') {
+      $errors[] = 'Client ID is required';
+    }
+
+    if ($data['referral_type'] === '') {
+      $errors[] = 'Referral type is required';
+    }
+
+    if ($data['referral_date'] === '') {
+      $errors[] = 'Referral date is required';
+    }
+
+    if ($data['referral_reason_id'] === '') {
+      $errors[] = 'Referral reason is required';
+    }
+
+    if ($data['receiving_facility_id'] === '') {
+      $errors[] = 'Receiving facility is required';
+    }
+
+    if ($data['referral_status'] === '') {
+      $errors[] = 'Referral status is required';
+    }
+
+    if ($data['insurance_type'] === '') {
+      $errors[] = 'Insurance type is required';
+    }
+
+    if ($data['service_type'] === '') {
+      $errors[] = 'Service type is required';
+    }
+
+    if ($data['caregiver_id'] === null || $data['caregiver_id'] === '') {
+      $errors[] = 'Referring health care provider is required';
+    } elseif ($this->model->getUserContact((int) $data['caregiver_id']) === null) {
+      $errors[] = 'This health care provider does not have a registered phone number. Please update the contact information before creating a referral.';
+    }
+
+    if ($data['referral_type'] === '1') {
+      if ($data['ambulance_call_time'] === null || $data['ambulance_call_time'] === '') {
+        $errors[] = 'Ambulance call time is required for emergency referrals';
+      }
+
+      if ($data['departure_time'] === null || $data['departure_time'] === '') {
+        $errors[] = 'Departure time is required for emergency referrals';
+      }
+    }
+
+    if ($data['client_id'] !== '' && $data['referral_date'] !== '') {
+      $referralTimestamp = strtotime($data['referral_date']);
+      if ($referralTimestamp !== false) {
+        $calendarDate = date('Y-m-d', $referralTimestamp);
+        if ($this->model->hasReferralForClientOnDate((int) $data['client_id'], $calendarDate)) {
+          $errors[] = ReferralModel::DUPLICATE_REFERRAL_MESSAGE;
+        }
+      }
+    }
+
+    return $errors;
   }
 
 }

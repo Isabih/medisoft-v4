@@ -35,6 +35,29 @@ class ClientController
         }
     }
 
+    /**
+     * Search clients by code or name across all dates and services
+     */
+    public function searchClients(string $term): void
+    {
+        try {
+            $data = $this->model->searchClientsAnyDate($term);
+
+            echo json_encode([
+                'status' => true,
+                'count'  => count($data),
+                'data'   => $data
+            ]);
+        } catch (Throwable $e) {
+            http_response_code(500);
+            echo json_encode([
+                'status'  => false,
+                'message' => 'Server error',
+                'error'   => $e->getMessage()
+            ]);
+        }
+    }
+
     public function fetchTodayClientsByService($service_id): void
     {
         try {

@@ -1,0 +1,15 @@
+/opt/lampp/htdocs/hie/medisoft/rhie-local/logs/*.log
+/opt/lampp/htdocs/hie/medisoft/rhie-local/logs/service_state/*.json
+{
+    daily
+    rotate 14
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0644 www-data www-data
+    sharedscripts
+    postrotate
+        systemctl reload rhie-sync.service 2>/dev/null || true
+    endscript
+}

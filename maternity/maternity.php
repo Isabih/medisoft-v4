@@ -214,11 +214,29 @@ include 'php/fun-opd.php';
                                     aria-label="Close"></button>
                             </div>
                             <div class="modal-body">
+                                <?php
+                                    require_once __DIR__ . '/../link2.php';
+                                    $database = new Database();
+                                    $pdo = $database->connect();
+                                ?>
                                 <form id="transferReasonForm">
                                     <div class="mb-3">
-                                        <label for="transferReason" class="form-label">Transfer Reason</label>
-                                        <textarea class="form-control" id="transferReason" name="reason" rows="4"
-                                            placeholder="Enter reason for internal orientation..." required></textarea>
+                                        <label for="transferReason" class="form-label">Service to Transfer To:</label>
+                                        <select name="to_service" id="toServiceSelect" class="form-control" required>
+                                            <option value="">Select Service</option>
+                                            <?php
+                                            // Fetch services from database
+                                            $stmt = $pdo->query("SELECT id, service FROM services WHERE id NOT IN (12,16,17) ORDER BY service ASC");
+                                            while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+                                                echo '<option value="' . $row['id'] . '">' . htmlspecialchars($row['service']) . '</option>';
+                                            }
+                                            ?>
+                                        </select>
+                                        <label for="transferReason" class="form-label">Transfer
+                                            Reason:</label>
+                                        <textarea class="form-control" id="transferReason" name="reason"
+                                            rows="4" placeholder="Enter reason for internal orientation..."
+                                            required></textarea>
                                     </div>
                                 </form>
                             </div>

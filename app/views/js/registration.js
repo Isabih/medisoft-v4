@@ -23,6 +23,91 @@ document.addEventListener("DOMContentLoaded", function () {
   const resultsDiv = document.getElementById("results");
   const fosaInput = document.getElementById("fosa");
   let debounceTimer = null;
+
+  /* -----------------------------------------------------------------------
+   * ADDED: services offered in the "Select Service" dropdown on each search
+   * result card below (see renderResults). Same rule as the reception list
+   * (app/views/js/list_patient.js) - BABYL and LABORATORY are never offered
+   * here, kept as a commented-out-by-config list rather than removed from
+   * the services table.
+   * ---------------------------------------------------------------------- */
+  const EXCLUDED_SERVICES = ["BABYL", "LABORATORY"];
+
+  /* -----------------------------------------------------------------------
+   * ADDED: identifies the PCIME (pediatric IMCI) service so it can be the
+   * ONLY option offered for a patient under 5 years old. Matches either
+   * spelling used elsewhere in the app for this same service - "PCMIE" in
+   * the $consltation switch in vitals/triage-consult.php vs. "PCIME KIDS
+   * Consultation" in getServiceName() in vitals/js/triage.js - so this
+   * doesn't silently produce an empty dropdown if the `services` table uses
+   * one spelling over the other.
+   * ---------------------------------------------------------------------- */
+  function isPcimeService(serviceName) {
+    const upper = String(serviceName || "").toUpperCase();
+    return upper.includes("PCIME") || upper.includes("PCMIE");
+  }
+
+  /* -----------------------------------------------------------------------
+   * ADDED: services list used to build each result card's "Select Service"
+   * dropdown below, fetched once and cached (same response shape as
+   * get_services.php elsewhere: {status, data: [{id, service}, ...]}).
+   * ---------------------------------------------------------------------- */
+  let cardServicesList = [];
+  let cardServicesPromise = null;
+  function ensureCardServicesLoaded() {
+    if (!cardServicesPromise) {
+      cardServicesPromise = fetch(base_url + "app/api/get_services.php")
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status === "success") {
+            cardServicesList = data.data;
+          }
+        })
+        .catch((error) => {
+          console.error("Error fetching services for result cards:", error);
+        });
+    }
+    return cardServicesPromise;
+  }
+  ensureCardServicesLoaded();
+
+  /* -----------------------------------------------------------------------
+   * ADDED: builds the <option> markup for one result card's Select Service
+   * dropdown - excludes BABYL/LABORATORY, and restricts to PCIME KIDS only
+   * for a patient under 5 years old. Fails OPEN to the full (excluded-minus)
+   * list if no PCIME-ish service is found in cardServicesList, rather than
+   * leaving the dropdown with nothing pickable - same fail-open fix applied
+   * to list_patient.js after an empty-dropdown bug there.
+   * ---------------------------------------------------------------------- */
+  function buildCardServiceOptions(age) {
+    const patientAge = parseFloat(age);
+    const isUnder5 = !isNaN(patientAge) && patientAge < 5;
+    const hasPcimeService = cardServicesList.some((service) =>
+      isPcimeService(service.service),
+    );
+    const restrictToPcime = isUnder5 && hasPcimeService;
+
+    let optionsHtml = "";
+    cardServicesList.forEach((service) => {
+      if (
+        EXCLUDED_SERVICES.includes(String(service.service || "").toUpperCase())
+      ) {
+        return;
+      }
+      if (restrictToPcime && !isPcimeService(service.service)) {
+        return;
+      }
+      optionsHtml += `<option value="${service.id}">${service.service}</option>`;
+    });
+
+    if (isUnder5 && !hasPcimeService) {
+      console.warn(
+        `No PCIME service found in cardServicesList for a result card (age ${age}) - showing the full service list instead. Check the services table's naming for the pediatric IMCI service.`,
+      );
+    }
+
+    return optionsHtml;
+  }
   /* =============================
       RESET IDENTITY FIELDS
   ============================== */
@@ -815,7 +900,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
-  function renderResults(response) {
+  async function renderResults(response) {
     resultsDiv.innerHTML = "";
 
     if (response.status !== "success" || response.count === 0) {
@@ -828,7 +913,19 @@ document.addEventListener("DOMContentLoaded", function () {
     // date today
     date = new Date();
     today = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+
+    // ADDED: make sure the services list used to build each card's Select
+    // Service dropdown has arrived before the cards are built - it was
+    // already kicked off once above, this just waits for it.
+    await ensureCardServicesLoaded();
+
     response.data.forEach((patient) => {
+      // MODIFIED: the "View" link (which jumped straight to
+      // detail/details.php with service hard-coded to 17/RECEPTION) is
+      // replaced by a Select Service dropdown + Ok button, same
+      // BABYL/LABORATORY-excluded, under-5-gets-PCIME-KIDS-only rule used
+      // on the reception list (list_patient.js).
+      const serviceOptions = buildCardServiceOptions(patient.age);
       const card = `
         <div class="col-md-12 col-lg-12 mb-3">
           <div class="card patient-card shadow-sm border border-info h-100">
@@ -840,7 +937,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <div class="col-md-1 col-lg-1 text-left p-1 rounded">
                   <strong>Sex:</strong> ${patient.sex} <br> <strong>Age:</strong> ${patient.age}
                 </div>
-                <div class="col-md-3 col-lg-3 text-left p-1 rounded ">
+                <div class="col-md-2 col-lg-2 text-left p-1 rounded ">
                   <strong>NID:</strong> <br> ${patient.nida ?? "-"}
                 </div>
                 <div class="col-md-2 col-lg-2 text-left p-1 rounded ">
@@ -849,10 +946,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 <div class="col-md-2 col-lg-2 text-left p-1 rounded ">
                   <strong>Insu:</strong> <br> ${patient.insurance_code ?? "-"}
                 </div>
-                <div class="col-md-1 col-lg-1 text-left p-1 rounded ">
-                <a href="${base_url}detail/details.php?client_id=${patient.patient_id}&date=${today}&service=17" class="btn btn-primary btn-sm w-100">
-                  View
-                </a>
+                <div class="col-md-2 col-lg-2 text-left p-1 rounded ">
+                  <select class="form-control form-control-sm card-service-select mb-1" data-client-id="${patient.patient_id}">
+                    <option value="">Select Service</option>
+                    ${serviceOptions}
+                  </select>
+                  <button type="button" class="btn btn-primary btn-sm w-100 card-ok-btn" data-client-id="${patient.patient_id}">
+                    Ok
+                  </button>
                 </div>
               </div>
 
@@ -864,6 +965,73 @@ document.addEventListener("DOMContentLoaded", function () {
       resultsDiv.insertAdjacentHTML("beforeend", card);
     });
   }
+
+  /* -----------------------------------------------------------------------
+   * ADDED: handles the "Ok" button on a search result card (see
+   * renderResults above). Delegated on resultsDiv since cards are rebuilt
+   * on every search. Reads the matching card's Select Service dropdown by
+   * client id and, same as the old "View" link, continues to
+   * detail/details.php - now with whichever service was actually picked
+   * instead of a hard-coded service=17.
+   * ---------------------------------------------------------------------- */
+  resultsDiv.addEventListener("click", function (e) {
+    const btn = e.target.closest(".card-ok-btn");
+    if (!btn) return;
+
+    const clientId = btn.dataset.clientId;
+    const select = resultsDiv.querySelector(
+      `.card-service-select[data-client-id="${clientId}"]`,
+    );
+    const serviceId = select ? select.value : "";
+
+    if (!serviceId) {
+      alert("Please select a service.");
+      return;
+    }
+
+    // MODIFIED: zero-pad month/day (e.g. "2026-08-18", not "2026-8-18") so
+    // the date always parses correctly downstream, and always use "right
+    // now" rather than a value computed when the search results loaded, in
+    // case the list has been sitting open for a while.
+    const now = new Date();
+    const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+    /* ---------------------------------------------------------------------
+     * ADDED: create/update the visit (clientts row) for this client/date
+     * BEFORE navigating to detail/details.php - same call the reception
+     * list's own Ok button makes (see the go-btn handler + add_service.php
+     * near the top of app/views/js/list_patient.js). Redirecting straight
+     * to details.php without this step, as the card's Ok button used to,
+     * skipped creating the visit record details.php expects to find.
+     * -------------------------------------------------------------------- */
+    btn.disabled = true;
+
+    fetch(base_url + "app/api/add_service.php", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: new URLSearchParams({
+        client_id: clientId,
+        service_id: serviceId,
+        date: dateStr,
+      }),
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.status === "success" || data.status === "updated") {
+          window.location.href = `${base_url}detail/details.php?client_id=${data.client_id ?? clientId}&date=${data.date ?? dateStr}&service=${data.service_id ?? serviceId}`;
+        } else {
+          alert("Failed: " + (data.message || "Unknown error"));
+          btn.disabled = false;
+        }
+      })
+      .catch((error) => {
+        console.error("Error creating visit:", error);
+        alert("Server error. Please try again later.");
+        btn.disabled = false;
+      });
+  });
 
   /* ================= AJAX SUBMIT ============================= */
   saveBtn.addEventListener("click", function () {

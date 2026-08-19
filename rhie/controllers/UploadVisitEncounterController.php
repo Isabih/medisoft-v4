@@ -28,6 +28,8 @@ class UploadVisitEncounterController
       $visits = $this->model->getETransferEncounterData($clientId, $date, $facilityId);
     } elseif ($type === 'CONSULTATION_ENCOUNTER') {
       $visits = $this->model->getConsultationEncounterData($clientId, $date);
+    } elseif ($type === 'TRANSFER_ENCOUNTER') {
+      $visits = $this->model->getReferralEncounterData($clientId, $date, $facilityId);
     } else {
       throw new Exception("Unsupported encounter type: " . $type);
     }
@@ -47,16 +49,28 @@ class UploadVisitEncounterController
       }
       if ($type === 'E_TRANSFER') {
         $payload = $this->buildRefFHIRPayload($visit);
-        $results[] = $this->sendToHIE($payload, 'referral');
-        $this->model->markVisitUploaded($visit['resource_encount_id']);
+        $response = $this->sendToHIE($payload, 'referral');
+        $results[] = $response;
+        if ($this->isSuccessResponse($response)) {
+          $this->model->markVisitUploaded($visit['resource_encount_id'], (int) ($response['http_code'] ?? 0));
+        }
       } elseif ($type === 'TRANSFER_ENCOUNTER') {
         $payload = $this->buildTransferFHIRPayload($visit);
-        $results[] = $this->sendTransferToHIE($payload);
-        $this->model->markTransferUploaded($visit['resource_encount_id']);
+        $response = $this->sendTransferToHIE($payload);
+        $results[] = $response;
+        if ($this->isSuccessResponse($response)) {
+          $this->model->markTransferUploaded(
+            $visit['observation_encount_id'] ?? $visit['resource_encount_id'],
+            (int) ($response['http_code'] ?? 0)
+          );
+        }
       } else {
         $payload = $this->buildFHIRPayload($visit);
-        $results[] = $this->sendToHIE($payload, 'visit');
-        $this->model->markVisitUploaded($visit['resource_encount_id']);
+        $response = $this->sendToHIE($payload, 'visit');
+        $results[] = $response;
+        if ($this->isSuccessResponse($response)) {
+          $this->model->markVisitUploaded($visit['resource_encount_id'], (int) ($response['http_code'] ?? 0));
+        }
       }
 
       if (!$visit['resource_encount_id']) {
@@ -152,7 +166,7 @@ class UploadVisitEncounterController
   private function buildRefFHIRPayload(array $visit): array
   {
     $start = date('c', strtotime($visit['order_time'] ?? $visit['referral_time'] ?? 'now'));
-
+    $end = date('c', strtotime($start . ' + ' . (int) (RhieReferralValidity::config()['default_encounter_length_days'] ?? 30) . ' days'));
     return [
       "resourceType" => "Encounter",
       "id" => $visit['resource_encount_id'],
@@ -291,5 +305,77 @@ class UploadVisitEncounterController
       "http_code" => $httpCode,
       "response" => json_decode($response, true)
     ];
+  }
+
+  private function buildTransferFHIRPayload(array $referral): array
+  {
+    $encountId = $referral['observation_encount_id'] ?? $referral['resource_encount_id'] ?? null;
+
+    return [
+      "resourceType" => "Encounter",
+      "id" => $encountId,
+      "status" => "finished",
+      "class" => [
+        "system" => "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+        "code" => "EMER",
+        "display" => "Emergency",
+      ],
+      "type" => [[
+        "coding" => [[
+          "code" => "TRANSFER_ENCOUNTER",
+        ]],
+      ]],
+      "subject" => [
+        "reference" => "Patient/" . ($referral['upid'] ?? ''),
+        "identifier" => [
+          "value" => $referral['upid'] ?? '',
+        ],
+        "display" => $referral['patient_name'] ?? '',
+      ],
+      "period" => [
+        "start" => date('c', strtotime($referral['referral_time'] ?? $referral['order_time'] ?? 'now')),
+      ],
+      "partOf" => [
+        "reference" => "Encounter/" . ($referral['reference_encount_id'] ?? ''),
+      ],
+    ];
+  }
+
+  private function sendTransferToHIE(array $payload): array
+  {
+    $ch = curl_init($this->hie_url . "/shr/Encounter");
+
+    curl_setopt_array($ch, [
+      CURLOPT_RETURNTRANSFER => true,
+      CURLOPT_POST => true,
+      CURLOPT_HTTPHEADER => [
+        "Content-Type: application/fhir+json",
+        "Accept: application/fhir+json",
+      ],
+      CURLOPT_POSTFIELDS => json_encode($payload),
+      CURLOPT_USERPWD => $this->hie_username . ":" . $this->hie_password,
+      CURLOPT_SSL_VERIFYPEER => false,
+      CURLOPT_SSL_VERIFYHOST => false,
+    ]);
+
+    $response = curl_exec($ch);
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    return [
+      "endpoint" => "/shr/Encounter",
+      "kind" => "transfer_encounter",
+      "encounter_id" => $payload['id'] ?? null,
+      "upid" => $payload['subject']['identifier']['value'] ?? null,
+      "http_code" => $httpCode,
+      "response" => json_decode($response, true),
+    ];
+  }
+
+  private function isSuccessResponse(array $response): bool
+  {
+    $code = (int) ($response['http_code'] ?? 0);
+
+    return in_array($code, [200, 201], true);
   }
 }

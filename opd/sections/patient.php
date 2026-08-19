@@ -79,6 +79,10 @@ if ($code):
         echo ' </font>(' . '' . $day . ' ' . $mon . ' ' . $year . ')'
         ?>&nbsp;
     </div>
+    <!-- ADDED: exposes the patient's age in years (fractional) to JS so vitals condition badges
+         (e.g. MUAC, which uses different thresholds for children under 5) can be age-aware.
+         Mirrors the #global-patient-age convention already used on vitals/triage-consult.php. -->
+    <input type="hidden" id="global-patient-age" value="<?= $years + ($mons / 12) ?>">
     <div class="p-2 bd-highlight d-none d-md-block">
       <?php if ($insu == 'MUSA') {
         echo "<strong>CAT:</strong> " . $categorie;

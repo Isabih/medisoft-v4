@@ -1,6 +1,6 @@
 <?php
 
-require_once '../config/hie_link.php';
+require_once dirname(__DIR__, 2) . '/config/hie_link.php';
 
 $facilities = getAllFacilities();
 

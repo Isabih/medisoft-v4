@@ -39,6 +39,7 @@ include __DIR__ . '/../link_base_url.php';
 </head>
 
 <body>
+    <script>window.LABORATORY_ANSWERS_LOCKED = false;</script>
     <?php //include "sections/sidenav.html"; 
 	?>
     <div class="container-fluid ">
@@ -49,6 +50,7 @@ include __DIR__ . '/../link_base_url.php';
 			include __DIR__ . '/../link.php';
 			include __DIR__ . '/../link1.php';
 			include __DIR__ . '/../link2.php';
+            require_once __DIR__ . '/php/laboratory_payment_guard.php';
 			require "../php/header.php";
 			require "sections/manage_laboratory.php";
 			require "php/manage_laboratory.php";
@@ -101,7 +103,28 @@ include __DIR__ . '/../link_base_url.php';
 						$pending = 0;
 						$insu = "";
 					}
+
+                    // Always calculate the current state from the database.
+                    // URL/session lock values are ignored because they become stale after payment.
+                    $paymentState = getLaboratoryPaymentState(
+                        $link,
+                        (int) $code,
+                        (string) $date
+                    );
+
+                    $laboratoryLocked = (
+                        $paymentState['private'] === true &&
+                        $paymentState['locked'] === true
+                    );
+
+                    $GLOBALS['laboratory_answers_locked'] = $laboratoryLocked;
+
+                    if ((int) $code > 0 && !empty($date)) {
+                        $lockKey = 'laboratory_lock_' . (int) $code . '_' . preg_replace('/[^0-9-]/', '', (string) $date);
+                        $_SESSION[$lockKey] = $laboratoryLocked ? 1 : 0;
+                    }
 					?>
+                    <script>window.LABORATORY_ANSWERS_LOCKED = <?= $laboratoryLocked ? 'true' : 'false' ?>;</script>
                 </div>
                 <div class="col-md-8 col-sm-12 mainContent">
                     <div class="row">
@@ -121,7 +144,7 @@ include __DIR__ . '/../link_base_url.php';
                             <div class="col-md-3 m-2 d-flex" id="sms_result">
                                 <?php  ?>
                                 <form
-                                    action="?code=<?= $code ?>&service=<?= $service ?>&pending=<?= $pending ?>&insu=<?= $insu ?>"
+                                    action="?code=<?= $code ?>&service=<?= $service ?>&pending=<?= $pending ?>&insu=<?= urlencode((string)$insu) ?>&date=<?= urlencode((string)$date) ?>"
                                     method="post" class="d-flex">
                                     <?php
 									discharge($link, $code, $date);
@@ -187,6 +210,10 @@ include __DIR__ . '/../link_base_url.php';
     </script>
     <script>
     function insertData(i) {
+        if (window.LABORATORY_ANSWERS_LOCKED === true) {
+            alert('Payment required: this private patient must pay before laboratory results can be entered.');
+            return;
+        }
         var inputResult = document.getElementById("dataResult" + i).value;
         // var inputComment = document.getElementById("dataComment" + i).value;
         var inputComment = encodeURIComponent(document.getElementById("dataComment" + i).value);
@@ -201,6 +228,10 @@ include __DIR__ . '/../link_base_url.php';
         xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
 
         xhr.onreadystatechange = function() {
+            if (xhr.readyState == 4 && xhr.status == 403) {
+                alert(xhr.responseText || 'Payment required before entering laboratory results.');
+                return;
+            }
             if (xhr.readyState == 4 && xhr.status == 200) {
                 // Display the response from the server
                 // document.getElementById("status").innerHTML = xhr.responseText; 

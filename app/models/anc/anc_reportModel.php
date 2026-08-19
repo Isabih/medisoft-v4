@@ -177,8 +177,7 @@ WHERE SUBSTRING_INDEX(period, '-', -1) = ?
     "))->fetchAll(PDO::FETCH_ASSOC));
 
         // Indicator 8 (newborns)
-        $sql = "
-    SELECT 
+        $sql = "SELECT 
         CASE
             WHEN TIMESTAMPDIFF(YEAR, p.age, CURDATE()) BETWEEN 15 AND 19 THEN '15-19'
             WHEN TIMESTAMPDIFF(YEAR, p.age, CURDATE()) BETWEEN 20 AND 24 THEN '20-24'
@@ -188,11 +187,10 @@ WHERE SUBSTRING_INDEX(period, '-', -1) = ?
     FROM maternity m
     JOIN patients p ON p.patient_id = m.patient_id
     JOIN newborn_details nd ON nd.patient_id = m.patient_id
-    JOIN clientts c ON c.client_id = m.patient_id
+    JOIN clients c ON c.client_id = m.patient_id
     WHERE DATE(c.date) BETWEEN '$start' AND '$end'
     AND LOWER(m.hiv_status_admission) = 'positive'
-    GROUP BY age_group
-    ";
+    GROUP BY age_group ";
         $data[8] = $format($this->db->query($sql)->fetchAll(PDO::FETCH_ASSOC));
 
         $data[9] = $format($this->db->query($baseQuery("

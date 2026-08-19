@@ -191,30 +191,52 @@ function nfs_details($i, $code, $date)
 
 function card_laboratory($link, $insu, $code, $date, $service)
 {
+  $locked = isset($GLOBALS['laboratory_answers_locked'])
+    ? (bool) $GLOBALS['laboratory_answers_locked']
+    : false;
 ?>
   <div class="card-body">
-    <!-- <div class="row"> -->
+    <?php if ($locked): ?>
+      <div
+        class="mx-3 my-4 p-4 text-center border border-warning rounded"
+        style="background:#fff3cd;color:#664d03;min-height:220px;display:flex;align-items:center;justify-content:center;"
+      >
+        <div>
+          <div style="font-size:42px;line-height:1;margin-bottom:14px;">&#9888;</div>
+          <h4 style="font-weight:700;margin-bottom:12px;">Payment Required</h4>
+          <p style="font-size:16px;margin-bottom:8px;">
+            This is a private patient and the laboratory services have not been paid.
+          </p>
+          <p style="font-size:15px;margin:0;">
+            Please send the patient to the cashier. Requested examinations and result fields will become available after payment is confirmed.
+          </p>
+        </div>
+      </div>
+    <?php else: ?>
       <form method="post" action="">
-        <div class="row" id="laboratory_entry"  style="font-size:12px;">
+        <div class="row" id="laboratory_entry" style="font-size:12px;">
           <?php
           echo '<div class="col-md-11">';
           text_input(11, 'Examens de Labo', '', 'flex', '', 'consum', $insu, $code, $date, $service);
           echo '</div>';
+
           echo '<div class="col-md-11 border border-secondary rounded bg-light" id="laboratory_res">';
-          examin($link, $code, $date, $service); // php manage laboratory
+          examin($link, $code, $date, $service);
           echo '</div>';
           ?>
         </div>
       </form>
-    <!-- </div> -->
+    <?php endif; ?>
   </div>
 <?php
 }
 
-function pos_neg($i)
+function pos_neg($i, $locked = false)
 {
 ?>
-  <select class="form-control rounded border border-primary" id="dataResult<?= $i; ?>" name="dataResult" oninput="insertData(<?= $i; ?>)" required>
+  <select class="form-control rounded border border-primary" id="dataResult<?= $i; ?>" name="dataResult"
+    oninput="insertData(<?= $i; ?>)"
+    <?= $locked ? 'disabled style="opacity:0.55;cursor:not-allowed;background:#e9ecef;" title="Payment required before entering results"' : 'required' ?>>
     <option value=""></option>
     <option value="1">Positif</option>
     <option value="3">Negatif</option>
@@ -224,20 +246,23 @@ function pos_neg($i)
 <?php
 }
 
-function groupe($i)
+function groupe($i, $locked = false)
 {
 ?>
-  <select class="form-control rounded border border-primary" id="dataResult<?= $i; ?>" name="dataResult" oninput="insertData(<?= $i; ?>)" required>
+  <select class="form-control rounded border border-primary" id="dataResult<?= $i; ?>" name="dataResult"
+    oninput="insertData(<?= $i; ?>)"
+    <?= $locked ? 'disabled style="opacity:0.55;cursor:not-allowed;background:#e9ecef;" title="Payment required before entering results"' : 'required' ?>>
     <option value=""></option>
-    <option value="A-"> A-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</option>
-    <option value="A+"> A+</option>
-    <option value="B-"> B-</option>
-    <option value="B+"> B+</option>
-    <option value="AB-"> AB-</option>
-    <option value="AB+"> AB+</option>
-    <option value="O-"> O-</option>
-    <option value="O+"> O+</option>
-  <?php
+    <option value="A-">A-</option>
+    <option value="A+">A+</option>
+    <option value="B-">B-</option>
+    <option value="B+">B+</option>
+    <option value="AB-">AB-</option>
+    <option value="AB+">AB+</option>
+    <option value="O-">O-</option>
+    <option value="O+">O+</option>
+  </select>
+<?php
 }
 
 function result_blood_group($result)
@@ -274,6 +299,7 @@ function normal_input($row, $bg, $id, $date, $service, $nurse, $i, $item)
   $lu = ($row['less_unit'] == 0) ? '' : $row['less_unit'];
   $lg = ($row['great_unit'] == 0) ? '' : $row['great_unit'];
   global $link;
+  $locked = isset($GLOBALS['laboratory_answers_locked']) ? (bool) $GLOBALS['laboratory_answers_locked'] : false;
 
   ?>
     <div class="row"  style="font-size:12px;">
@@ -288,11 +314,11 @@ function normal_input($row, $bg, $id, $date, $service, $nurse, $i, $item)
           || $item == '512' || $item == '513' || $item == '514' || $item == '515' || $item == '516' || $item == '517' 
           || $item == '518' || $item == '519' || $item == '520' || $item == '521' || $item == '522' || $item == '523' || $item == '524') {
             echo'<div class="col-md-2 m-1">';
-            // groupe($i);
+            // groupe($i, $locked);
             ?>
             <input type="hidden" value="2"  id="dataResult<?= $i; ?>" name="dataResult" oninput="insertData(<?= $i; ?>)">
 
-            <input value="" height="145" type="text" class="form-control rounded border border-primary" id="dataComment<?= $i; ?>" name="dataComment" placeholder="0.0-0.0 unit nn" oninput="insertData(<?= $i; ?>)">
+            <input value="" height="145" type="text" class="form-control rounded border border-primary" id="dataComment<?= $i; ?>" name="dataComment" placeholder="0.0-0.0 unit nn" oninput="insertData(<?= $i; ?>)" <?= $locked ? 'disabled readonly style="opacity:0.55;cursor:not-allowed;background:#e9ecef;" title="Payment required before entering results"' : '' ?>>
             </div>
             <div class="col-md-2 m-1">
             </div>
@@ -300,9 +326,9 @@ function normal_input($row, $bg, $id, $date, $service, $nurse, $i, $item)
             <?php
           } elseif ($item == '14' || $item == '241') {
             echo'<div class="col-md-2 m-1">';
-            groupe($i);
+            groupe($i, $locked);
             ?>
-            <input value="" height="145" type="hidden" class="form-control rounded border border-primary" id="dataComment<?= $i; ?>" name="dataComment" placeholder="Comment" oninput="insertData(<?= $i; ?>)">
+            <input value="" height="145" type="hidden" class="form-control rounded border border-primary" id="dataComment<?= $i; ?>" name="dataComment" placeholder="Comment" oninput="insertData(<?= $i; ?>)" <?= $locked ? 'disabled readonly style="opacity:0.55;cursor:not-allowed;background:#e9ecef;" title="Payment required before entering results"' : '' ?>>
             </div>
             <div class="col-md-2 m-1">
             </div>
@@ -310,12 +336,12 @@ function normal_input($row, $bg, $id, $date, $service, $nurse, $i, $item)
             <?php
           } else {
             echo'<div class="col-md-2 m-1">';
-            pos_neg($i);
+            pos_neg($i, $locked);
             ?>
             </div>
             
             <div class="col-md-2 m-1">
-            <input value="" height="145" type="text" class="form-control rounded border border-primary" id="dataComment<?= $i; ?>" name="dataComment" placeholder="Comment" oninput="insertData(<?= $i; ?>)">
+            <input value="" height="145" type="text" class="form-control rounded border border-primary" id="dataComment<?= $i; ?>" name="dataComment" placeholder="Comment" oninput="insertData(<?= $i; ?>)" <?= $locked ? 'disabled readonly style="opacity:0.55;cursor:not-allowed;background:#e9ecef;" title="Payment required before entering results"' : '' ?>>
             </div>
           <?php } ?>
           <input type="hidden" id="dataId" name="dataId" value="<?= $id ?>" oninput="insertData()">
@@ -443,19 +469,23 @@ function sending_sms($link,$id, $date){
 }
 
 function discharge($link,$id, $date){
+  $locked = isset($GLOBALS['laboratory_answers_locked']) ? (bool) $GLOBALS['laboratory_answers_locked'] : false;
   if(isset($_POST['discharge'])){
-    $code = $_POST['code'];
-    $date = $_POST['date'];
-    $sql="UPDATE orders SET discharge=2 where date='$date' and client_id=$code";
-    if ($link->query($sql) === TRUE) {
-      echo "";
+    if ($locked) {
+      echo '<div class="alert alert-danger py-1 px-2">Payment is required before completing laboratory results.</div>';
     } else {
-      echo "Error updating record: " . $link->error;
+      $code = (int) $_POST['code'];
+      $safeDate = mysqli_real_escape_string($link, (string) $_POST['date']);
+      $sql="UPDATE orders SET discharge=2 where date='$safeDate' and client_id=$code";
+      if ($link->query($sql) !== TRUE) {
+        echo "Error updating record: " . $link->error;
+      }
     }
   }
 ?>
   <input type="hidden" value="<?=$id?>" name="code">
-  <input type="hidden" value="<?=$date?>" name="date">
-  <button class="btn btn-warning m-1" name="discharge" type="submit">Complete</button>
+  <input type="hidden" value="<?=htmlspecialchars((string)$date, ENT_QUOTES, 'UTF-8')?>" name="date">
+  <button class="btn btn-warning m-1" name="discharge" type="submit"
+    <?= $locked ? 'disabled style="opacity:0.6;cursor:not-allowed;" title="Payment required before completing laboratory results"' : '' ?>>Complete</button>
 <?php
 }

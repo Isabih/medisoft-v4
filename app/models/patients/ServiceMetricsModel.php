@@ -46,13 +46,11 @@ class ServiceMetricsModel
         WHEN s.service IN ('EMERGENCY') THEN 'EMERGENCY'
         WHEN s.service IN ('PHYSIOTHERAPY') THEN 'PHYSIOTHERAPY'
         WHEN s.service IN ('SURGERY') THEN 'SURGERY'
-        WHEN s.service IN ('ECHOGRAPHY') THEN 'IMAGING'
+        WHEN s.service IN ('ECHOGRAPHY') THEN 'ECHOGRAPHY'
         WHEN s.service IN ('RECEPTION') THEN 'RECEPTION'
         ELSE NULL
         END";
     }
-
-
 
     // Get service stats including lab metrics
     public function getServiceStats(?string $fromDate, ?string $toDate, string $today, ?int $serviceId): array
@@ -100,14 +98,18 @@ class ServiceMetricsModel
             'FAMILY PLANNING',
             'MENTAL HEALTH',
             'NCDS MANAGEMENT',
+            'SURGERY',
+            'ECHOGRAPHY',
             'IPD',
             'DENTISTRY',
             'TRANSFER',
             'OPHTALMOLOGY',
-            'SALES INVOICES'
+            'SALES INVOICES',
+            'IREMBO TRANSACTIONS',
+            'E-TRANSFER',
+            'E-TRANSFER SHARED',
+            'E-TRANSFER NOT SHARED',
         ];
-
-
         // Initialize service stats with 0
         $serviceStats = [];
         foreach ($serviceKeys as $key) {
@@ -162,15 +164,33 @@ class ServiceMetricsModel
 
         $serviceStats['SALES INVOICES']['total_patients_range'] =
             (int)$sales['total_range'];
+        // IREMBO transactions (independent metric)
+        $irembo = $this->getIremboMetrics($fromDate ?? $today, $toDate ?? $today, $today);
+        $serviceStats['IREMBO TRANSACTIONS']['total_patients'] = (int)$irembo['total_range'];
+        $serviceStats['IREMBO TRANSACTIONS']['total_patients_today'] = (int)$irembo['total_today'];
+        $serviceStats['IREMBO TRANSACTIONS']['total_patients_range'] = (int)$irembo['total_range'];
+
+        // E-TRANSFER metrics (independent metric)
+        $etransfer = $this->getETransferMetrics($fromDate ?? $today, $toDate ?? $today, $today);
+        $serviceStats['E-TRANSFER']['total_patients'] = (int)$etransfer['total_range'];
+        $serviceStats['E-TRANSFER']['total_patients_today'] = (int)$etransfer['total_today'];
+        $serviceStats['E-TRANSFER']['total_patients_range'] = (int)$etransfer['total_range'];
+
+        // E-TRANSFER shared metrics
+        $serviceStats['E-TRANSFER SHARED']['total_patients'] = (int)$etransfer['shared_range'];
+        $serviceStats['E-TRANSFER SHARED']['total_patients_today'] = (int)$etransfer['shared_today'];
+        $serviceStats['E-TRANSFER SHARED']['total_patients_range'] = (int)$etransfer['shared_range'];
+        // E-TRANSFER not shared metrics
+        $serviceStats['E-TRANSFER NOT SHARED']['total_patients'] = (int)$etransfer['not_shared_range'];
+        $serviceStats['E-TRANSFER NOT SHARED']['total_patients_today'] = (int)$etransfer['not_shared_today'];
+        $serviceStats['E-TRANSFER NOT SHARED']['total_patients_range'] = (int)$etransfer['not_shared_range'];
+
         // IPD / Hospitalized patients
         $ipd = $this->getIpdMetrics($fromDate ?? $today, $toDate ?? $today, $today);
 
         $serviceStats['IPD']['total_patients'] = (int)$ipd['total_range'];
         $serviceStats['IPD']['total_patients_today'] = (int)$ipd['total_today'];
         $serviceStats['IPD']['total_patients_range'] = (int)$ipd['total_range'];
-
-
-
 
         // If no range specified, total_range = total_patients
         if (!$useRange) {
@@ -206,6 +226,100 @@ class ServiceMetricsModel
         ]);
 
         return $stmt->fetch() ?: ['total_range' => 0, 'total_today' => 0];
+    }
+    // get IREMBO Transaction metrics (independent of service)
+    public function getIremboMetrics(string $fromDate, string $toDate, string $today): array
+    {
+        $sql = "SELECT COUNT(DISTINCT r.receipt_id) AS total_range,COUNT(DISTINCT CASE
+                WHEN DATE(r.receipt_date) = :today
+                THEN r.receipt_id
+            END) AS total_today
+        FROM receipts r
+        WHERE  r.irembo_status = 1 AND r.irembo_invoice IS NOT NULL AND r.deleted = 0 AND DATE(r.receipt_date) BETWEEN :from AND :to ";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':from'  => $fromDate,
+            ':to'    => $toDate,
+            ':today' => $today
+        ]);
+
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: [
+            'total_range' => 0,
+            'total_today' => 0
+        ];
+    }
+    // get e-transfer metrics (independent of service)
+    public function getETransferMetrics(string $fromDate, string $toDate, string $today): array
+    {
+        $sql = "SELECT
+            COUNT(DISTINCT r.client_id) AS total_range,
+
+            COUNT(DISTINCT CASE
+                WHEN DATE(r.created_at) = :today
+                THEN r.client_id
+            END) AS total_today,
+
+            COUNT(DISTINCT CASE
+                WHEN ep.client_id IS NOT NULL
+                THEN r.client_id
+            END) AS shared_range,
+
+            COUNT(DISTINCT CASE
+                WHEN ep.client_id IS NOT NULL
+                 AND DATE(r.created_at) = :today
+                THEN r.client_id
+            END) AS shared_today,
+
+            COUNT(DISTINCT r.client_id)
+                - COUNT(DISTINCT CASE
+                    WHEN ep.client_id IS NOT NULL
+                    THEN r.client_id
+                  END) AS not_shared_range,
+
+            COUNT(DISTINCT CASE
+                WHEN DATE(r.created_at) = :today
+                THEN r.client_id
+            END)
+                - COUNT(DISTINCT CASE
+                    WHEN ep.client_id IS NOT NULL
+                     AND DATE(r.created_at) = :today
+                    THEN r.client_id
+                  END) AS not_shared_today
+
+        FROM referral r
+
+        INNER JOIN clientts c
+            ON c.client_id = r.client_id
+
+        LEFT JOIN (
+            SELECT DISTINCT
+                client_id,
+                DATE(date) AS encounter_date
+            FROM encounter_patients
+            WHERE type = 'referral'
+        ) ep
+            ON ep.client_id = r.client_id
+           AND ep.encounter_date = DATE(r.created_at)
+
+        WHERE DATE(r.created_at) BETWEEN :from AND :to
+    ";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':from'  => $fromDate,
+            ':to'    => $toDate,
+            ':today' => $today
+        ]);
+
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: [
+            'total_range'      => 0,
+            'total_today'      => 0,
+            'shared_range'     => 0,
+            'shared_today'     => 0,
+            'not_shared_range' => 0,
+            'not_shared_today' => 0,
+        ];
     }
     // pharmacy handled separately
     public function getPharmacyMetrics(string $fromDate, string $toDate, string $today): array

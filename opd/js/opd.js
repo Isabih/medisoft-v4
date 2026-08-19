@@ -107,7 +107,7 @@ function updateNACSelection(selectedValue, date, client, service) {
   // selectedValue is 2 for NC or 3 for AC.
   // We send an AJAX request with a "group" parameter set to "nac" so the server can handle it appropriately.
   $.ajax({
-    url: base_url + "opd/pcmdata_old.php", // Backend handler
+    url: base_url + "../opd/pcmdata_old.php", // Backend handler
     type: "GET",
     data:
       "value=" +
@@ -133,7 +133,7 @@ function updateNACSelection(selectedValue, date, client, service) {
 function updateTBSelection(selectedValue, date, client, service) {
   // selectedValue: 26 (Y) or 27 (N)
   $.ajax({
-    url: base_url + "opd/pcmdata_old.php", // Server-side handler
+    url: base_url + "../opd/pcmdata_old.php", // Server-side handler
     type: "GET",
     data:
       "value=" +

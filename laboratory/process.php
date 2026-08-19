@@ -7,6 +7,7 @@ error_reporting(E_ALL);
 
 
 include __DIR__ . '/../link.php';
+require_once __DIR__ . '/php/laboratory_payment_guard.php';
 session_start();
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
   $dalt = urlencode($_POST["dataResult"]);
@@ -20,6 +21,24 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
   $user1 = urlencode($_POST["dataUser"]);
   $service = $_POST["dataService"];
   $user = $_SESSION["user_id"];
+
+  // Enforce the same current payment rule on the backend.
+  $paymentState = getLaboratoryPaymentState(
+    $link,
+    (int) $id,
+    (string) $date
+  );
+
+  if ($paymentState['private'] === true && $paymentState['locked'] === true) {
+    http_response_code(403);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode([
+      'status' => 'error',
+      'code' => 'PAYMENT_REQUIRED',
+      'message' => 'This private patient has unpaid laboratory examinations.'
+    ]);
+    exit;
+  }
   
   if ($dataResult == 2) {
     $checkQuery = "SELECT * FROM lab_results WHERE exam_id = '$act' AND client_id=$id AND date='$date'";

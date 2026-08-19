@@ -124,6 +124,17 @@
             <i class="bi bi-receipt"></i>
         </div>
     </div>
+    <!-- IREMBO TRANSACTIONS -->
+    <div class="stat-card border-purple">
+        <div class="stat-title">IREMBO Transactions</div>
+        <div class="stat-value" id="irembo_transactions">-</div>
+        <div class="stat-today text-secondary">
+            <span id="irembo_transactions_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
+        </div>
+        <div class="stat-icon bg-purple">
+            <i class="bi bi-credit-card"></i>
+        </div>
+    </div>
 
     <!-- Maternity Visits -->
     <div class="stat-card border-pink">
@@ -207,15 +218,26 @@
             <i class="bi bi-tooth"></i>
         </div>
     </div>
-    <!-- Transfer -->
+    <!-- Surgery -->
+    <div class="stat-card border-red">
+        <div class="stat-title">Surgery</div>
+        <div class="stat-value" id="surgery">-</div>
+        <div class="stat-today text-danger">
+            <span id="surgery_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
+        </div>
+        <div class="stat-icon bg-red">
+            <i class="bi bi-heart"></i>
+        </div>
+    </div>
+    <!-- ECHOGRAPHY -->
     <div class="stat-card border-purple">
-        <div class="stat-title">INTERNAL Transfer</div>
-        <div class="stat-value" id="transfer">-</div>
-        <div class="stat-today text-info">
-            <span id="transfer_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
+        <div class="stat-title">Echography</div>
+        <div class="stat-value" id="echography">-</div>
+        <div class="stat-today text-secondary">
+            <span id="echography_today">0</span> <?php echo htmlspecialchars($todayFormatted); ?>
         </div>
         <div class="stat-icon bg-purple">
-            <i class="bi bi-arrow-right-circle"></i>
+            <i class="bi bi-heart-pulse"></i>
         </div>
     </div>
     <!-- Ophthalmology -->
@@ -227,6 +249,31 @@
         </div>
         <div class="stat-icon bg-pink">
             <i class="bi bi-eye-fill"></i>
+        </div>
+    </div>
+    <!-- e-transfer -->
+    <div class="stat-card border-yellow">
+        <div class="stat-title">e-Transfer</div>
+
+        <div class="stat-value" id="e_transfer">0</div>
+
+        <div class="small text-success">
+            Shared to HIE:
+            <strong id="e_transfer_shared">0</strong>
+        </div>
+
+        <div class="small text-danger">
+            Not Shared:
+            <strong id="e_transfer_not_shared">0</strong>
+        </div>
+
+        <div class="stat-today text-warning">
+            <span id="e_transfer_today">0</span>
+            <?php echo htmlspecialchars($todayFormatted); ?>
+        </div>
+
+        <div class="stat-icon bg-yellow">
+            <i class="bi bi-arrow-right-circle"></i>
         </div>
     </div>
 

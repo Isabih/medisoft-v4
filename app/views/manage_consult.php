@@ -68,9 +68,13 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
                 </div>
 
                 <!-- BMI -->
+                <!-- ADDED: live condition badge (label + badge centered above the input), same pattern as vitals/triage-consult.php -->
                 <div class="col-6 col-md-2">
                     <div class="card p-2 shadow-sm">
-                        <label class="form-label small mb-1">BMI</label>
+                        <div class="d-flex justify-content-center align-items-center gap-1 mb-1">
+                            <label class="form-label small mb-0">BMI</label>
+                            <span id="vital-bmi-category" class="modern-badge d-none"></span>
+                        </div>
                         <input type="text" id="vital-bmi" data-vital-id="1"
                             class="form-control form-control-sm text-center" readonly>
                     </div>
@@ -79,7 +83,10 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
                 <!-- MUAC -->
                 <div class="col-6 col-md-2">
                     <div class="card p-2 shadow-sm">
-                        <label class="form-label small mb-1">MUAC</label>
+                        <div class="d-flex justify-content-center align-items-center gap-1 mb-1">
+                            <label class="form-label small mb-0">MUAC</label>
+                            <span id="vital-muac-category" class="modern-badge d-none"></span>
+                        </div>
                         <input type="number" id="vital-muac" data-vital-id="27"
                             class="form-control form-control-sm vital-input text-center">
                     </div>
@@ -88,7 +95,10 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
                 <!-- Pain -->
                 <div class="col-6 col-md-2">
                     <div class="card p-2 shadow-sm">
-                        <label class="form-label small mb-1">Pain</label>
+                        <div class="d-flex justify-content-center align-items-center gap-1 mb-1">
+                            <label class="form-label small mb-0">Pain</label>
+                            <span id="vital-pain-category" class="modern-badge d-none"></span>
+                        </div>
                         <input type="number" id="vital-pain" data-vital-id="28"
                             class="form-control form-control-sm vital-input text-center">
                     </div>
@@ -97,7 +107,10 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
                 <!-- Temperature -->
                 <div class="col-6 col-md-2">
                     <div class="card p-2 shadow-sm">
-                        <label class="form-label small mb-1">Temp (°C)</label>
+                        <div class="d-flex justify-content-center align-items-center gap-1 mb-1">
+                            <label class="form-label small mb-0">Temp (°C)</label>
+                            <span id="vital-temp-category" class="modern-badge d-none"></span>
+                        </div>
                         <input type="number" id="vital-temp" data-vital-id="29"
                             class="form-control form-control-sm vital-input text-center">
                     </div>
@@ -106,7 +119,10 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
                 <!-- Oxygen -->
                 <div class="col-6 col-md-2">
                     <div class="card p-2 shadow-sm">
-                        <label class="form-label small mb-1">Oxygen (%)</label>
+                        <div class="d-flex justify-content-center align-items-center gap-1 mb-1">
+                            <label class="form-label small mb-0">Oxygen (%)</label>
+                            <span id="vital-oxygen-category" class="modern-badge d-none"></span>
+                        </div>
                         <input type="number" id="vital-oxygen" data-vital-id="20"
                             class="form-control form-control-sm vital-input text-center">
                     </div>
@@ -115,7 +131,10 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
                 <!-- Systolic -->
                 <div class="col-6 col-md-2">
                     <div class="card p-2 shadow-sm">
-                        <label class="form-label small mb-1">Systolic</label>
+                        <div class="d-flex justify-content-center align-items-center gap-1 mb-1">
+                            <label class="form-label small mb-0">Systolic</label>
+                            <span id="vital-systolic-category" class="modern-badge d-none"></span>
+                        </div>
                         <input type="number" id="vital-systolic" data-vital-id="11"
                             class="form-control form-control-sm vital-input text-center">
                     </div>
@@ -124,7 +143,10 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
                 <!-- Diastolic -->
                 <div class="col-6 col-md-2">
                     <div class="card p-2 shadow-sm">
-                        <label class="form-label small mb-1">Diastolic</label>
+                        <div class="d-flex justify-content-center align-items-center gap-1 mb-1">
+                            <label class="form-label small mb-0">Diastolic</label>
+                            <span id="vital-diastolic-category" class="modern-badge d-none"></span>
+                        </div>
                         <input type="number" id="vital-diastolic" data-vital-id="12"
                             class="form-control form-control-sm vital-input text-center">
                     </div>
@@ -133,7 +155,10 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
                 <!-- Heart Rate -->
                 <div class="col-6 col-md-2">
                     <div class="card p-2 shadow-sm">
-                        <label class="form-label small mb-1">Heart Rate</label>
+                        <div class="d-flex justify-content-center align-items-center gap-1 mb-1">
+                            <label class="form-label small mb-0">Heart Rate</label>
+                            <span id="vital-heart-category" class="modern-badge d-none"></span>
+                        </div>
                         <input type="number" id="vital-heart" data-vital-id="30"
                             class="form-control form-control-sm vital-input text-center">
                     </div>
@@ -141,7 +166,10 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
                 <!-- respiration rate -->
                 <div class="col-6 col-md-2">
                     <div class="card p-2 shadow-sm">
-                        <label class="form-label small mb-1">Respiration Rate</label>
+                        <div class="d-flex justify-content-center align-items-center gap-1 mb-1">
+                            <label class="form-label small mb-0">Respiration Rate</label>
+                            <span id="vital-resp-category" class="modern-badge d-none"></span>
+                        </div>
                         <input type="number" id="vital-resp" data-vital-id="5"
                             class="form-control form-control-sm vital-input text-center">
                     </div>

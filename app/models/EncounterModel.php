@@ -13,6 +13,9 @@ class EncounterModel
 
   public function insertMainEncounter($data)
   {
+    require_once dirname(__DIR__, 2) . '/rhie-local/lib/RhiePipelineGuard.php';
+    RhiePipelineGuard::assertLegacyWriteAllowed('app/models/EncounterModel::insertMainEncounter');
+
     $sql = "INSERT INTO encounter_main (encount_id, type, upid, client_id, date, time, rhie_status, rhie_uploaded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE rhie_status=VALUES(rhie_status), rhie_uploaded_at=VALUES(rhie_uploaded_at)";
     $stmt = $this->db->prepare($sql);
     return $stmt->execute($data);
@@ -20,6 +23,9 @@ class EncounterModel
 
   public function insertEncounter($data)
   {
+    require_once dirname(__DIR__, 2) . '/rhie-local/lib/RhiePipelineGuard.php';
+    RhiePipelineGuard::assertLegacyWriteAllowed('app/models/EncounterModel::insertEncounter');
+
     $sql = "INSERT INTO encounter_patients (encount_id, type, upid, client_id, source_id,source_table, date, time, rhie_status, rhie_uploaded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
     $stmt = $this->db->prepare($sql);
     return $stmt->execute($data);
