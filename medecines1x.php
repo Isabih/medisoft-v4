@@ -20,11 +20,11 @@
           echo '</form>';
         }
         ?>
-        <div
+        <!-- <div
           style="width:99.5%;height:84vh;box-shadow:0px 0px 5px 0px #000;border:1px solid #09F;position:relative;background-color:#FFF;left:4px;top:60px;overflow:auto;">
           <iframe style="border: 0px solid #09F; overflow: hidden; background-color: #FFF;width: 100%; height: 82vh;"
             src="tabs_phar.php"></iframe>
-        </div>
+        </div> -->
       </div>
     </div>
   </div>

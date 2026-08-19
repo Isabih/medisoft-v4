@@ -3,6 +3,8 @@
   <title>EasyTabs</title>
   <script src="vendor/jquery-1.7.1.min.js" type="text/javascript"></script> 
   <script src="vendor/jquery.hashchange.min.js" type="text/javascript"></script>
+  <script src="js/jquery.js" type="text/javascript"></script>
+  <script src="js/jquery.hashchange.min.js" type="text/javascript"></script>
   <script src="lib/jquery.easytabs.min.js" type="text/javascript"></script>
   <style>	 
 	 <?php 
@@ -53,7 +55,7 @@ if($_SESSION['phar']!=='pharmacist' && $_SESSION['acc']!=='accountant' && $_SESS
    <li class='tab'><a href="#cons"><strong>DRUG MOVEMENT</strong></a></li>
    <li class='tab'><a href="#lab"><strong>REQUISITION</strong></a></li>
    <li class='tab'><a href="#ver"><strong>CURRENT INVENTORY</strong></a></li>
-   <li class='tab'><a href="#sto"><strong>STOCK INVENTORY</strong></a></li>
+   <!-- <li class='tab'><a href="#sto"><strong>STOCK INVENTORY</strong></a></li> -->
    <li class='tab'><a href="#ver2"><strong>LOSSES</strong></a></li>  
  </ul>
  <div class='panel-container'>
@@ -73,9 +75,9 @@ if($_SESSION['phar']!=='pharmacist' && $_SESSION['acc']!=='accountant' && $_SESS
      <iframe style="border: 0px solid #F00; width: 100%; height: 100%;" src="stock_inventoryx.php"></iframe>    
    </div>
 
-   <div id="sto">    
+   <!-- <div id="sto">    
      <iframe style="border: 0px solid #F00; width: 100%; height: 100%;" src="inventory1.php"></iframe>    
-   </div>
+   </div> -->
   
    <div id="ver2">
      <iframe style="border: 0px solid #F00; width: 100%; height: 100%;" src="stock-perte.php"></iframe>
