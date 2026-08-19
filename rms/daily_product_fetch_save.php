@@ -183,9 +183,9 @@ function fetchProductMaster($token) {
     }
     
     $data = json_decode($response, true);
-    if (json_last_error() !== JSON_ERROR_NONE) {
-        return ['success' => false, 'error' => 'Invalid JSON response from API'];
-    }
+    // if (json_last_error() !== JSON_ERROR_NONE) {
+    //     return ['success' => false, 'error' => 'Invalid JSON response from API', 'data' => $data];
+    // }
     
     return ['success' => true, 'data' => $data];
 }
@@ -206,9 +206,9 @@ function compareAndStoreDifferences($masterProducts, $existingProducts, $saveDir
     
     $newProducts = [];
     
-    if (!is_array($masterProducts)) {
-        return ['success' => false, 'error' => 'Invalid master products format'];
-    }
+    // if (!is_array($masterProducts)) {
+    //     return ['success' => false, 'error' => 'Invalid master products format'];
+    // }
     
     foreach ($masterProducts as $program) {
         if (!isset($program['program']) || !isset($program['items'])) {
