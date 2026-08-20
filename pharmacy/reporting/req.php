@@ -29,7 +29,7 @@
           document.getElementById("poll").innerHTML = xmlhttp.responseText;
         }
       }
-      xmlhttp.open("GET", "proddetails.php?product=" + int, true);
+      xmlhttp.open("GET", "../../proddetails.php?product=" + int, true);
       xmlhttp.send();
     }
   </script>
