@@ -2,7 +2,7 @@
 <?php include(__DIR__ . '/navbar.php'); ?>
 <title>.::STOCK::.</title>
 
-<div class="container">
+<div style="width:90% !important;border:0px solid #09F;margin:0 auto;position:relative;top:20px;">
   <div class="row">
     <div class="col-lg-8 mt-5">
       <div style="background-color:#ECF5FF !important;width:100%;opacity:1;position:relative;box-shadow:0px 0px 0px #888;padding:2px;margin:1px 0;box-shadow:inset 5px 5px 5px rgba(0,0,0,.2);-webkit-box-shadow:inset 0 1px 4px rgba(0,0,0,.2);-webkit-border-radius:10px;border-color:#000;box-shadow:0px 0px 5px #000;height:88vh;overflow:auto;">
