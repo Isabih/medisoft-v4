@@ -93,6 +93,24 @@ class ClientModel
          * is never bound and execute() fails with "Invalid parameter number".
          * Keep the SQL string free of comments.
          * ------------------------------------------------------------------ */
+        /* ---------------------------------------------------------------------
+         * MODIFIED (performance): every "= CURDATE()" comparison here used to
+         * wrap the column itself in DATE(...) - e.g. DATE(c.time) = CURDATE().
+         * MySQL cannot use an index to satisfy a condition once the indexed
+         * column is wrapped in a function like that, so this forced a full
+         * scan of clientts (for the outer WHERE) and, worse, a full scan of
+         * vital_sign for EVERY row being checked (the EXISTS subquery runs
+         * once per client in today's queue) - on a vital_sign table that only
+         * grows, this was the main reason the page and its patient list got
+         * slower over time.
+         *
+         * Rewritten as a sargable half-open range - col >= CURDATE() AND
+         * col < CURDATE() + INTERVAL 1 DAY - which is exactly equivalent to
+         * "same calendar day as today" for both DATE and DATETIME/TIMESTAMP
+         * columns, but lets MySQL use an index on that column (e.g.
+         * clientts(service_id, time) or vital_sign(patient_id, date)) instead
+         * of evaluating a function on every row.
+         * ------------------------------------------------------------------ */
         $sql = "SELECT
                 c.client_id AS code,
                 p.beneficiary,
@@ -103,7 +121,10 @@ class ClientModel
                     SELECT 1
                     FROM vital_sign v
                     WHERE v.patient_id = c.client_id
-                      AND (DATE(v.date) = CURDATE() OR DATE(v.created_at) = CURDATE())
+                      AND (
+                            (v.date >= CURDATE() AND v.date < CURDATE() + INTERVAL 1 DAY)
+                         OR (v.created_at >= CURDATE() AND v.created_at < CURDATE() + INTERVAL 1 DAY)
+                          )
                 ) AS has_vitals,
                 CASE
                     WHEN c.token_end IS NOT NULL AND YEAR(c.token_end) > 1970 THEN 1
@@ -113,7 +134,7 @@ class ClientModel
             INNER JOIN patients p
                 ON p.patient_id = c.client_id
             WHERE c.service_id = :service_id
-              AND DATE(c.time) = CURDATE()
+              AND c.time >= CURDATE() AND c.time < CURDATE() + INTERVAL 1 DAY
             ORDER BY has_vitals ASC, c.time ASC
         ";
 
@@ -150,6 +171,17 @@ class ClientModel
          * SQL that PDO has to scan for :named placeholders can break parameter
          * binding.
          * ------------------------------------------------------------------ */
+        /* ---------------------------------------------------------------------
+         * MODIFIED (performance): same fix as getTodayServiceClients() above -
+         * DATE(v.date) = CURDATE() / DATE(v.created_at) = CURDATE() wrapped an
+         * indexed column in a function, forcing MySQL to scan vital_sign
+         * instead of using an index on it. Rewritten as a sargable range.
+         * Note this doesn't touch the c.client_id / p.beneficiary LIKE
+         * '%term%' search below - a leading wildcard can't use a normal index
+         * either way, so that part still scans clientts/patients regardless.
+         * That's a separate, bigger change (e.g. a FULLTEXT index) if the
+         * search itself still feels slow after this.
+         * ------------------------------------------------------------------ */
         $sql = "SELECT
                 c.client_id AS code,
                 p.beneficiary,
@@ -161,7 +193,10 @@ class ClientModel
                                  SELECT 1
                                  FROM vital_sign v
                                  WHERE v.patient_id = c.client_id
-                                   AND (DATE(v.date) = CURDATE() OR DATE(v.created_at) = CURDATE())
+                                   AND (
+                                         (v.date >= CURDATE() AND v.date < CURDATE() + INTERVAL 1 DAY)
+                                      OR (v.created_at >= CURDATE() AND v.created_at < CURDATE() + INTERVAL 1 DAY)
+                                       )
                              ) THEN 1
                         ELSE 0
                     END) AS has_vitals,
