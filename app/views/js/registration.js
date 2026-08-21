@@ -935,7 +935,7 @@ document.addEventListener("DOMContentLoaded", function () {
                   <strong>${patient.patient_id} </strong> <br> ${patient.beneficiary}
                 </div>
                 <div class="col-md-1 col-lg-1 text-left p-1 rounded">
-                  <strong>Sex:</strong> ${patient.sex} <br> <strong>Age:</strong> ${patient.age}
+                  <strong>Sex:</strong> ${patient.sex} <br> <strong>Age:</strong> ${window.formatAgeDisplay ? window.formatAgeDisplay(patient.birth_date, patient.age) : patient.age}
                 </div>
                 <div class="col-md-2 col-lg-2 text-left p-1 rounded ">
                   <strong>NID:</strong> <br> ${patient.nida ?? "-"}

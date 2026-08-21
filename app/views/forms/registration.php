@@ -295,7 +295,7 @@ require __DIR__ . '/../register/manage_adress.php';
     </div>
 </div>
 
-<script src="app/views/js/registration.js"></script>
+<script src="app/views/js/registration.js?v=<?= @filemtime(__DIR__ . '/../js/registration.js') ?: '1' ?>"></script>
 <script>
     // Function to fetch services and populate the select dropdown
     window.onload = function() {

@@ -182,12 +182,12 @@ document.addEventListener("DOMContentLoaded", function() {
             const badge = c.triage_status === "Completed" ?
                 `<span class="badge bg-success">Completed</span>` :
                 `<span class="badge bg-warning text-dark">Pending</span>`;
-            const row = `<tr data-client-id="${c.client_id}" data-date="${c.date}" data-age="${c.age}" data-service-id="${c.service_id}"
+            const row = `<tr data-client-id="${c.client_id}" data-date="${c.date}" data-age="${c.age}" data-birth-date="${c.birth_date||""}" data-service-id="${c.service_id}"
                 data-beneficiary="${c.beneficiary||""}" data-upid="${c.upid||""}" data-sex="${c.sex||""}" data-service="${c.service||""}"
                 data-status="${c.triage_status||"Pending"}">
                 <td>${c.client_id}</td>
                 <td>${c.beneficiary}</td>
-                <td>${c.age}</td>
+                <td>${ageText(c.birth_date, c.age)}</td>
                 <td>${c.upid||"-"}</td>
                 <td>${c.service||"-"}</td>
                 <td>${c.date}</td>
@@ -235,6 +235,7 @@ document.addEventListener("DOMContentLoaded", function() {
             code: row.data("client-id"),
             sex: row.data("sex"),
             age: row.data("age"),
+            birthDate: row.data("birth-date"),
             upid: row.data("upid"),
             service: row.data("service"),
             date: row.data("date"),
@@ -267,6 +268,14 @@ document.addEventListener("DOMContentLoaded", function() {
         return String(value);
     }
 
+    // Display-only age string. Falls back to the whole-year number if the
+    // shared formatter did not load, so the column never breaks.
+    function ageText(birthDate, years) {
+        return typeof window.formatAgeDisplay === "function"
+            ? window.formatAgeDisplay(birthDate, years)
+            : (years === null || years === undefined || years === "" ? "-" : String(years));
+    }
+
     function patientDetails(p) {
         return `<div class="card mb-3">
             <div class="card-header bg-info text-white">Patient Details</div>
@@ -275,7 +284,7 @@ document.addEventListener("DOMContentLoaded", function() {
                     <div class="col-6 col-md-4"><strong>Code:</strong> ${p.code ?? "-"}</div>
                     <div class="col-6 col-md-8"><strong>Beneficiary:</strong> ${p.beneficiary || "-"}</div>
                     <div class="col-6 col-md-4"><strong>Sex:</strong> ${formatSex(p.sex)}</div>
-                    <div class="col-6 col-md-4"><strong>Age:</strong> ${p.age ?? "-"}</div>
+                    <div class="col-6 col-md-4"><strong>Age:</strong> ${ageText(p.birthDate, p.age)}</div>
                     <div class="col-6 col-md-4"><strong>UPID:</strong> ${p.upid || "-"}</div>
                     <div class="col-6 col-md-4"><strong>Service:</strong> ${p.service || "-"}</div>
                     <div class="col-6 col-md-8"><strong>Date:</strong> ${p.date || "-"}</div>

@@ -16,6 +16,7 @@ class PatientSearchModel
         p.patient_id,
         p.nida,
         TIMESTAMPDIFF(YEAR, p.age, CURDATE()) AS age,
+        p.age AS birth_date,
         p.famille,
         p.beneficiary,
         u.upid,
