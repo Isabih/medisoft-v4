@@ -118,8 +118,8 @@ if (!isset($_SESSION['valid_user'])) {
         border-left: 4px solid #28a745;
     }
 
-    .kpi-card.debt { border-left-color: #dc3545; }
-    .kpi-card.global { border-left-color: var(--accent-1); }
+    .kpi-card.cash { border-left-color: var(--accent-1); }
+    .kpi-card.irembo { border-left-color: #667eea; }
     .kpi-card.items { border-left-color: #f6ad55; }
 
     .kpi-card .label {
@@ -221,13 +221,13 @@ if (!isset($_SESSION['valid_user'])) {
         <div class="label">Total en Caisse</div>
         <div class="value" id="kpiCaisse">—</div>
     </div>
-    <div class="kpi-card debt">
-        <div class="label">Total Debt</div>
-        <div class="value" id="kpiDebt">—</div>
+    <div class="kpi-card cash">
+        <div class="label">Total Cash</div>
+        <div class="value" id="kpiCash">—</div>
     </div>
-    <div class="kpi-card global">
-        <div class="label">Global Total</div>
-        <div class="value" id="kpiGlobal">—</div>
+    <div class="kpi-card irembo">
+        <div class="label">Total in Irembo</div>
+        <div class="value" id="kpiIrembo">—</div>
     </div>
     <div class="kpi-card items">
         <div class="label">Total Items</div>
@@ -257,6 +257,7 @@ if (!isset($_SESSION['valid_user'])) {
 const API_URL = '../app/api/cashier/analysis/paid_item_report_api.php';
 const API_USERS_URL = '../app/api/cashier/analysis/patients_by_user_api.php';
 const API_DAILY_URL = '../app/api/cashier/analysis/daily_collection_api.php';
+const API_PAYMENT_SPLIT_URL = '../app/api/cashier/analysis/payment_method_totals_api.php';
 const palette = ['#0d6aa8', '#5fccdf', '#28a745', '#f6ad55', '#dc3545', '#a0aec0', '#667eea', '#38b2ac'];
 
 let itemsChart, userChart, monthlyChart;
@@ -323,13 +324,9 @@ function loadDashboard() {
     fetchReport(p1, p2)
         .then(data => {
             const musaTotal = parseFloat(data.musa_total || 0);
-            const totalDebt = parseFloat(data.total_debt || 0);
-            const globalTotal = musaTotal + totalDebt;
             const totalItems = parseInt(data.total_items || 0);
 
             document.getElementById('kpiCaisse').textContent = formatMoney(musaTotal);
-            document.getElementById('kpiDebt').textContent = formatMoney(totalDebt);
-            document.getElementById('kpiGlobal').textContent = formatMoney(globalTotal);
             document.getElementById('kpiItems').textContent = totalItems.toLocaleString();
 
             // Top paid items (pie)
@@ -465,9 +462,24 @@ function loadPatientsByUser() {
         .catch(err => console.error(err));
 }
 
+function loadPaymentSplit() {
+    const p1 = document.getElementById('p1').value;
+    const p2 = document.getElementById('p2').value;
+
+    fetch(`${API_PAYMENT_SPLIT_URL}?p1=${encodeURIComponent(p1)}&p2=${encodeURIComponent(p2)}`)
+        .then(res => res.json())
+        .then(res => {
+            if (res.status !== 'success') throw new Error(res.message || 'error');
+            document.getElementById('kpiCash').textContent = formatMoney(res.data.cash || 0);
+            document.getElementById('kpiIrembo').textContent = formatMoney(res.data.irembo || 0);
+        })
+        .catch(err => console.error(err));
+}
+
 function refreshAll() {
     loadDashboard();
     loadPatientsByUser();
+    loadPaymentSplit();
 }
 
 document.getElementById('p1').value = monthStartStr(0);
