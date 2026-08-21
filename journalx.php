@@ -140,8 +140,13 @@
                 <div class="sidebar-nav">
                     <h5 class="mb-3" style="color: #2d3748;">Report Categories</h5>
                     <nav class="nav flex-column">
+                        <!-- review dashboard -->
+                        <a class="nav-link-re active" href="#" data-target="review">
+                            <i class="fas fa-chart-pie nav-icon"></i>
+                            Review dashboard
+                        </a>
                         <!-- dashboard -->
-                        <a class="nav-link-re active" href="#" data-target="global">
+                        <a class="nav-link-re" href="#" data-target="global">
                             <i class="fas fa-chart-pie nav-icon"></i>
                             Dashboard
                         </a>
@@ -183,7 +188,7 @@
 
             <div class="col-lg-10">
                 <div class="content-panel border border-secondary">
-                    <iframe id="content-frame" class="content-iframe" src="journal/paid_item_report.php"></iframe>
+                    <iframe id="content-frame" class="content-iframe" src="journal/review_dashboard.php"></iframe>
                 </div>
             </div>
         </div>
@@ -196,6 +201,7 @@
         const contentFrame = document.getElementById('content-frame');
 
         const reportUrls = {
+            'review': 'journal/review_dashboard.php',
             'global': 'journal/paid_item_report.php',
             // 'details': 'analysis.php',
             // 'collection_tools': 'new-cashier.php',
