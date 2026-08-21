@@ -130,7 +130,11 @@
           <div class="sidebar-nav">
             <h5 class="mb-3" style="color: #2d3748;">Report Categories</h5>
             <nav class="nav flex-column">
-              <a class="nav-link-side active" href="#" data-target="nurse">
+              <a class="nav-link-side active" href="#" data-target="dashboard">
+                <i class="fas fa-chart-pie nav-icon"></i>
+                Dashboard
+              </a>
+              <a class="nav-link-side" href="#" data-target="nurse">
                 <i class="fas fa-user-nurse nav-icon"></i>
                 Nurse Reports
               </a>
@@ -176,7 +180,7 @@
 
         <div class="col-lg-9">
           <div class="content-panel">
-            <iframe id="content-frame" class="content-iframe" src="report_consx.php"></iframe>
+            <iframe id="content-frame" class="content-iframe" src="reports_dashboard.php"></iframe>
           </div>
         </div>
       </div>
@@ -189,6 +193,7 @@
       const contentFrame = document.getElementById('content-frame');
 
       const reportUrls = {
+        'dashboard': 'reports_dashboard.php',
         'nurse': 'report_consx.php',
         'clients_opd_service': 'client_servicesx.php',
         'clients_service': 'app/views/reports/clientpcmi_report_frontend.php',
