@@ -361,6 +361,16 @@ elseif ($services == 2) {
 
                                     </div>
                                 </div>
+
+                                <!-- Previous Vital Signs - the same history table the
+                                     Triage tab renders (app/views/triage.php), placed
+                                     under the action buttons. Filled by
+                                     loadVitalsHistoryTable() in vitals/js/triage.js, and
+                                     left empty when the patient has no earlier records
+                                     so nothing takes up space for nothing. -->
+                                <div class="row">
+                                    <div class="col-12" id="previous-vitals-history"></div>
+                                </div>
                             </form>
                         </div>
 
@@ -633,7 +643,7 @@ elseif ($services == 2) {
             </div>
         </div>
     </div>
-    <script src="js/triage.js"></script>
+    <script src="js/triage.js?v=<?= @filemtime(__DIR__ . '/js/triage.js') ?: '1' ?>"></script>
 </body>
 
 </html>
