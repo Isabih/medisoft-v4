@@ -1,4 +1,17 @@
 <?php
+// DEPRECATED — superseded by app/api/save_vitals.php, which the triage form
+// (app/views/triage.php) posts to. The code below still carries unresolved
+// placeholder indicator ids (999 / 998), so anything it wrote to evaluations /
+// evaluations_old was wrong. Kept as a loud failure rather than deleted, the
+// same way app/batch/batch_master.php retires the legacy RHIE uploaders.
+header('Content-Type: application/json');
+http_response_code(410);
+echo json_encode([
+    'status'  => 'error',
+    'message' => 'submit_triage.php is deprecated. Post to app/api/save_vitals.php instead.'
+]);
+exit;
+
 require_once __DIR__ . '/../../link2.php';
 
 $db = new Database();

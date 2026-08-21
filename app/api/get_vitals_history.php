@@ -25,7 +25,8 @@ $sql = "
         MAX(CASE WHEN vital_id = 1 THEN value END) AS bmi,
         MAX(CASE WHEN vital_id = 27 THEN value END) AS muac,
         MAX(CASE WHEN vital_id = 28 THEN value END) AS pain_score,
-        MAX(CASE WHEN vital_id = 30 THEN value END) AS heart_rate
+        MAX(CASE WHEN vital_id = 30 THEN value END) AS heart_rate,
+        MAX(CASE WHEN vital_id = 5 THEN value END) AS respiration_rate
 
     FROM vital_sign
     WHERE patient_id = ?
