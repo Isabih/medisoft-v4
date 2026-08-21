@@ -49,7 +49,7 @@ function createHeaderHome($icon, $heading, $sub_heading)
 
     <div class="header-title col-md-12 d-flex bg-light">
       <div class="col-md-2 col-sm-4 col-xs-12">
-        <img src="img/logo.png" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="" srcset="">
+        <img src="img/logo.png" class="img-fluid img-responsive border-0 m-1 p-2 rounded" alt="" srcset="">
       </div>
       <div class="col-md-4 col-sm-6 col-xs-12">
         <p class="h6 pt-4">
@@ -89,7 +89,7 @@ function createHeaderDetails($icon, $heading, $sub_heading)
 
     <div class="header-title col-md-12 d-flex bg-light">
       <div class="col-md-2 col-sm-4 col-xs-12">
-        <img src="../img/logo.png" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="" srcset="">
+        <img src="../img/logo.png" class="img-fluid img-responsive border-0 m-1 p-2 rounded" alt="" srcset="">
       </div>
       <div class="col-md-4 col-sm-6 col-xs-12">
         <p class="h6 pt-4">
