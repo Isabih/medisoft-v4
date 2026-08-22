@@ -178,6 +178,18 @@ document.addEventListener("DOMContentLoaded", function () {
     controlled.forEach((el) => (el.disabled = !enable));
     saveBtn.disabled = !enable;
 
+    /* -----------------------------------------------------------------------
+     * ADDED: Chef of Household is mandatory, but only for MUSA insurance -
+     * its wrapper is musa-only/hidden for every other insurance type. The
+     * blanket `.controlled` loop above re-enables it for ANY insurance
+     * selected, so without this it would be enabled-but-hidden (and, once
+     * required, would block Save) for RSSB/RSSB-like/prive/etc. registrations.
+     * Reset to not-required/disabled here, then re-enable + require only in
+     * the MUSA branch below - same pattern already used for identifierInput.
+     * ---------------------------------------------------------------------- */
+    chefHouseholdName.required = false;
+    chefHouseholdName.disabled = true;
+
     document
       .querySelectorAll(".insurance-extra")
       .forEach((e) => e.classList.add("d-none"));
@@ -231,6 +243,10 @@ document.addEventListener("DOMContentLoaded", function () {
       identifierInput.placeholder = "Enter Head of Household Identifier";
       // identifierInput is required
       identifierInput.required = true;
+
+      // Chef of Household is required for MUSA (see reset above)
+      chefHouseholdName.disabled = false;
+      chefHouseholdName.required = true;
     }
 
     if (insurance.value === "rssb") {
