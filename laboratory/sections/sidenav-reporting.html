@@ -48,6 +48,16 @@
         </h1>
       </div>
       <!-- logo class -->
+      <!-- Leaves the reporting section for the main Results screen. Kept at the
+           very top so it reads as "out of here", not as one of the reports. -->
+      <div class="main-menu-item">
+        <a href="../laboratory.php"
+          class=" btn btn-info btn-sm px-4 w-100">
+          <i class="fa fa-arrow-left"></i><span>&nbsp;Back to Results</span>
+        </a>
+      </div>
+      <!-- back to results end -->
+
       <!-- Laboratory dashboard - first item. Takes the dark styling the first
            entry has always carried; Results keeps the same teal as the rest. -->
       <div class="main-menu-item">
@@ -58,14 +68,17 @@
       </div>
       <!-- Laboratory dashboard end -->
 
-      <!-- results start -->
+      <!-- Reports: the exam + date-range line listing. It was previously
+           reachable only from the REPORTS button in the page header, so it
+           never appeared in this menu at all. -->
       <div class="main-menu-item">
-        <a href="../laboratory.php"
+        <a href="../reporting/report.php"
           class=" btn btn-info btn-sm px-4 w-100">
-          <i class="fa fa-dashboard"></i><span>&nbsp;Results</span>
+          <i class="fa fa-file-alt"></i><span>&nbsp;Reports</span>
         </a>
       </div>
-      <!-- results end -->
+      <!-- Reports end -->
+
 
       <!-- Exams Edit Results strat -->
       <!-- <div id="third" class="main-menu-item" onclick="showhide(this.id);">

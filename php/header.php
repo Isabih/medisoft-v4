@@ -477,7 +477,7 @@ function createHeaderReporting($icon, $heading, $sub_heading)
       <div class="col-md-6 float-left text-right mt-3 d-flex">
         <a href="#" class="btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;" role="button"
           onclick="openModal()">INSURANCE, CODE, NAME...</a>
-        <a href="../reporting/report.php" class="btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;"
+        <a href="../reporting/dashboard.php" class="btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;"
           role="button">REPORTS</a>
 
       </div>
@@ -565,7 +565,7 @@ function createHeaderlaboratory($icon, $heading, $sub_heading)
         </button> -->
         <a href="#" class="btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;" role="button"
           onclick="openModal()">INSURANCE, CODE, NAME...</a>
-        <a href="../laboratory/reporting/report.php" class="btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;"
+        <a href="../laboratory/reporting/dashboard.php" class="btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;"
           role="button">REPORTS</a>
 
       </div>
