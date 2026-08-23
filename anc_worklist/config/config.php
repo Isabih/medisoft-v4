@@ -14,7 +14,7 @@ return [
         // config/.htaccess already blocks it from being served over HTTP.
         'host'    => getenv('ANC_DB_HOST') ?: '127.0.0.1',
         'port'    => (int) (getenv('ANC_DB_PORT') ?: 3306),
-        'name'    => getenv('ANC_DB_NAME') ?: 'zaza_445',
+        'name'    => getenv('ANC_DB_NAME') ?: 'kinyinya',
         'user'    => getenv('ANC_DB_USER') ?: 'root',
         'pass'    => getenv('ANC_DB_PASS') !== false ? (string) getenv('ANC_DB_PASS') : 'raymond1',
         'charset' => 'utf8mb4',
@@ -22,7 +22,7 @@ return [
     ],
 
     // Must match a row in `facilities`.`code`.
-    'facility_code' => getenv('ANC_FACILITY') ?: 'zaza_445',
+    'facility_code' => getenv('ANC_FACILITY') ?: 'KINYINYA',
 
     // Until a login exists, every write is attributed to this user (see `users`).
     'current_user_id' => 1,

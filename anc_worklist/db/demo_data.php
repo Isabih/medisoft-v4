@@ -806,7 +806,7 @@ function anc_demo_dataset(?\DateTimeImmutable $today = null): array
 
     return [
         'facility'  => [
-            'code' => 'zaza_445', 'name' => $KINYINYA,
+            'code' => 'KINYINYA', 'name' => $KINYINYA,
             'province' => 'Kigali City', 'district' => 'Gasabo',
         ],
         'providers' => [$P_UWERA, $P_HABIMANA, $P_MUKUNZI, $P_KAYITESI],
