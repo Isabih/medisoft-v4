@@ -764,8 +764,12 @@ document.addEventListener("DOMContentLoaded", function () {
             upid.value = upiValue;
             upid.disabled = false;
           } else {
+            // ADDED: UPID is mandatory (see required attribute in HTML) - if
+            // the registry lookup didn't return one, leave the field enabled
+            // (not disabled) so staff must type it in manually rather than
+            // it silently being left blank and exempt from validation.
             upid.value = "";
-            upid.disabled = true;
+            upid.disabled = false;
           }
 
           /* ---------- AGE (FHIR often missing DOB) ---------- */
@@ -802,7 +806,11 @@ document.addEventListener("DOMContentLoaded", function () {
           upid.disabled = false;
           upid.value = d.upi;
         } else {
-          upid.disabled = true;
+          // ADDED: same reasoning as the CLIENT_REGISTRY branch above - UPID
+          // is mandatory, so a lookup that returns none must still leave the
+          // field enabled for manual entry rather than disabled/exempt.
+          upid.value = "";
+          upid.disabled = false;
         }
 
         /* ---------- NAME ---------- */
