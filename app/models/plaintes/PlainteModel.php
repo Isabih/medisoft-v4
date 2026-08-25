@@ -130,4 +130,211 @@ class PlainteModel
             ':val' => $value
         ]);
     }
+
+    public function isValidVisitDate($date): bool
+    {
+        if (!is_string($date) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+            return false;
+        }
+
+        $parts = explode('-', $date);
+        return checkdate((int) $parts[1], (int) $parts[2], (int) $parts[0]);
+    }
+
+    public function hasComplaintVitalSign($client_id, $date): bool
+    {
+        $client_id = (int) $client_id;
+        if ($client_id <= 0 || !$this->isValidVisitDate((string) $date)) {
+            return false;
+        }
+
+        $stmt = $this->conn->prepare(
+            "SELECT vital_sign_id
+             FROM vital_sign
+             WHERE patient_id = :client_id
+               AND vital_id = 9
+               AND date = :date
+             LIMIT 1"
+        );
+        $stmt->execute([
+            ':client_id' => $client_id,
+            ':date' => $date,
+        ]);
+
+        return (bool) $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    public function searchPlaintesWithId($search): array
+    {
+        $term = trim((string) $search);
+        if ($term === '') {
+            return [];
+        }
+
+        $sql = "SELECT id, plainte
+                FROM plaintes
+                WHERE LOWER(plainte) LIKE :s
+                ORDER BY CASE WHEN LOWER(plainte) = LOWER(:exact) THEN 0 ELSE 1 END, plainte ASC
+                LIMIT 15";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([
+            ':s' => '%' . mb_strtolower($term) . '%',
+            ':exact' => $term,
+        ]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    }
+
+    public function getPlainteById($id): ?array
+    {
+        $id = (int) $id;
+        if ($id <= 0) {
+            return null;
+        }
+
+        $stmt = $this->conn->prepare(
+            "SELECT id, plainte FROM plaintes WHERE id = :id LIMIT 1"
+        );
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $row ?: null;
+    }
+
+    /**
+     * Record a referral complaint into vital_sign (vital_id = 9, value = plaintes.id).
+     * Creates a new plaintes row first when needed, inside a transaction.
+     *
+     * @return array{ok:bool,message?:string,already_exists?:bool,created_plainte?:bool,plainte_id?:int}
+     */
+    public function recordReferralComplaint(
+        $client_id,
+        $date,
+        $user_id,
+        $service,
+        $plainte_id = null,
+        $new_plainte_text = null
+    ): array {
+        $client_id = (int) $client_id;
+        $user_id = (int) $user_id;
+        $service = (int) $service;
+        $date = trim((string) $date);
+
+        if ($client_id <= 0) {
+            return ['ok' => false, 'message' => 'Client ID is required.'];
+        }
+
+        if (!$this->isValidVisitDate($date)) {
+            return ['ok' => false, 'message' => 'A valid consultation date is required.'];
+        }
+
+        if ($user_id <= 0) {
+            return ['ok' => false, 'message' => 'You must be logged in to record a complaint.'];
+        }
+
+        if ($service <= 0) {
+            $service = 5;
+        }
+
+        $this->conn->beginTransaction();
+
+        try {
+            $lock = $this->conn->prepare(
+                "SELECT vital_sign_id
+                 FROM vital_sign
+                 WHERE patient_id = :client_id
+                   AND vital_id = 9
+                   AND date = :date
+                 LIMIT 1
+                 FOR UPDATE"
+            );
+            $lock->execute([
+                ':client_id' => $client_id,
+                ':date' => $date,
+            ]);
+
+            if ($lock->fetch(PDO::FETCH_ASSOC)) {
+                $this->conn->commit();
+                return ['ok' => true, 'already_exists' => true];
+            }
+
+            $resolvedId = 0;
+            $createdNew = false;
+            $plainte_id = $plainte_id !== null && $plainte_id !== '' ? (int) $plainte_id : 0;
+
+            if ($plainte_id > 0) {
+                $existing = $this->getPlainteById($plainte_id);
+                if (!$existing) {
+                    $this->conn->rollBack();
+                    return ['ok' => false, 'message' => 'The selected complaint was not found.'];
+                }
+                $resolvedId = (int) $existing['id'];
+            } else {
+                $text = trim((string) $new_plainte_text);
+                if ($text === '') {
+                    $this->conn->rollBack();
+                    return ['ok' => false, 'message' => 'Please select or enter a complaint.'];
+                }
+                if (mb_strlen($text) > 500) {
+                    $this->conn->rollBack();
+                    return ['ok' => false, 'message' => 'Complaint text is too long.'];
+                }
+
+                $find = $this->conn->prepare(
+                    "SELECT id FROM plaintes WHERE LOWER(plainte) = LOWER(:p) LIMIT 1"
+                );
+                $find->execute([':p' => $text]);
+                $found = $find->fetch(PDO::FETCH_ASSOC);
+
+                if ($found) {
+                    $resolvedId = (int) $found['id'];
+                } else {
+                    $insertPlainte = $this->conn->prepare(
+                        "INSERT INTO plaintes (plainte) VALUES (:p)"
+                    );
+                    $insertPlainte->execute([':p' => $text]);
+                    $resolvedId = (int) $this->conn->lastInsertId();
+                    if ($resolvedId <= 0) {
+                        $this->conn->rollBack();
+                        return ['ok' => false, 'message' => 'Failed to create the complaint.'];
+                    }
+                    $createdNew = true;
+                }
+            }
+
+            $insertVs = $this->conn->prepare(
+                "INSERT INTO vital_sign
+                    (patient_id, vital_id, value, date, service, user_id)
+                 VALUES
+                    (:patient_id, 9, :value, :date, :service, :user_id)"
+            );
+            $ok = $insertVs->execute([
+                ':patient_id' => $client_id,
+                ':value' => $resolvedId,
+                ':date' => $date,
+                ':service' => $service,
+                ':user_id' => $user_id,
+            ]);
+
+            if (!$ok) {
+                $this->conn->rollBack();
+                return ['ok' => false, 'message' => 'Failed to save the complaint. Please try again.'];
+            }
+
+            $this->conn->commit();
+
+            return [
+                'ok' => true,
+                'already_exists' => false,
+                'created_plainte' => $createdNew,
+                'plainte_id' => $resolvedId,
+            ];
+        } catch (Throwable $e) {
+            if ($this->conn->inTransaction()) {
+                $this->conn->rollBack();
+            }
+            error_log('recordReferralComplaint: ' . $e->getMessage());
+            return ['ok' => false, 'message' => 'Failed to save the complaint. Please try again.'];
+        }
+    }
 }

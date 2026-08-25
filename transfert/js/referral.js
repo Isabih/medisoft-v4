@@ -30,6 +30,13 @@ document.addEventListener("DOMContentLoaded", function () {
     caregiverPhoneModalEl.addEventListener("shown.bs.modal", focusCaregiverPhoneInput);
   }
 
+  initReferralPlainteGate({
+    BASE_URL,
+    referralForm,
+    referralModalEl,
+    saveBtn,
+  });
+
   initReferralDirtyGuard({
     referralForm,
     referralModalEl,
@@ -115,6 +122,17 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
 
+    if (!referralModalEl || referralModalEl.dataset.plainteReady !== "1") {
+      const alertBox = document.getElementById("referralAlert");
+      if (alertBox) {
+        alertBox.className = "alert alert-warning";
+        alertBox.classList.remove("d-none");
+        alertBox.textContent =
+          "Please select the patient's complaint before continuing with the referral.";
+      }
+      return;
+    }
+
     syncCaregiverContactUI();
     clearReferralFormErrors();
 
@@ -183,10 +201,299 @@ document.addEventListener("DOMContentLoaded", function () {
       })
       .finally(() => {
         saveBtn.dataset.saving = "0";
-        saveBtn.disabled = false;
+        if (referralModalEl && referralModalEl.dataset.plainteReady === "1") {
+          saveBtn.disabled = false;
+        }
       });
   });
 });
+
+function initReferralPlainteGate({ BASE_URL, referralForm, referralModalEl, saveBtn }) {
+  const gate = document.getElementById("referralPlainteGate");
+  const searchInput = document.getElementById("referralPlainteSearch");
+  const resultsBox = document.getElementById("referralPlainteResults");
+  const errorBox = document.getElementById("referralPlainteError");
+  const statusBox = document.getElementById("referralPlainteStatus");
+
+  if (!referralForm || !referralModalEl) {
+    return;
+  }
+
+  const apiUrl = BASE_URL + "../transfert/api/referral_plainte.php";
+  let searchTimer = null;
+  let activeQuery = 0;
+  let savingPlainte = false;
+
+  function getClientId() {
+    return String(referralForm.querySelector('[name="client_id"]')?.value ?? "").trim();
+  }
+
+  function getVisitDate() {
+    return String(referralForm.querySelector('[name="visit_date"]')?.value ?? "").trim();
+  }
+
+  function getService() {
+    return String(referralForm.querySelector('[name="service"]')?.value ?? "5").trim();
+  }
+
+  function setUnlocked(unlocked) {
+    referralModalEl.dataset.plainteReady = unlocked ? "1" : "0";
+
+    if (gate) {
+      gate.classList.toggle("d-none", unlocked);
+    }
+
+    referralForm.classList.toggle("d-none", !unlocked);
+
+    if (saveBtn) {
+      saveBtn.classList.toggle("d-none", !unlocked);
+      saveBtn.disabled = !unlocked || saveBtn.dataset.saving === "1";
+    }
+  }
+
+  function showPlainteError(message) {
+    if (!errorBox) {
+      return;
+    }
+    errorBox.textContent = message;
+    errorBox.classList.remove("d-none");
+    if (statusBox) {
+      statusBox.classList.add("d-none");
+    }
+  }
+
+  function hidePlainteError() {
+    if (errorBox) {
+      errorBox.classList.add("d-none");
+      errorBox.textContent = "";
+    }
+  }
+
+  function setStatus(message) {
+    if (!statusBox) {
+      return;
+    }
+    if (!message) {
+      statusBox.classList.add("d-none");
+      statusBox.textContent = "";
+      return;
+    }
+    statusBox.textContent = message;
+    statusBox.classList.remove("d-none");
+  }
+
+  function hideResults() {
+    if (!resultsBox) {
+      return;
+    }
+    resultsBox.classList.add("d-none");
+    resultsBox.innerHTML = "";
+  }
+
+  function parseJsonResponse(rawText) {
+    try {
+      return JSON.parse(rawText);
+    } catch (e) {
+      throw new Error("Invalid JSON returned from complaint API.");
+    }
+  }
+
+  function unlockReferral() {
+    hideResults();
+    hidePlainteError();
+    setUnlocked(true);
+  }
+
+  async function refreshPlainteStatus() {
+    const clientId = getClientId();
+    const visitDate = getVisitDate();
+
+    if (!clientId || !visitDate) {
+      setUnlocked(false);
+      return;
+    }
+
+    try {
+      const params = new URLSearchParams({
+        action: "check",
+        client_id: clientId,
+        date: visitDate,
+      });
+      const response = await fetch(apiUrl + "?" + params.toString());
+      const data = parseJsonResponse(await response.text());
+      if (data.status === "success" && data.has_plainte) {
+        unlockReferral();
+      } else {
+        setUnlocked(false);
+      }
+    } catch (error) {
+      console.error("Failed to check referral complaint:", error);
+      setUnlocked(referralModalEl.dataset.plainteReady === "1");
+    }
+  }
+
+  async function savePlainte({ plainteId, newPlainte }) {
+    if (savingPlainte) {
+      return;
+    }
+
+    hidePlainteError();
+    savingPlainte = true;
+    setStatus("Saving complaint...");
+
+    const body = new FormData();
+    body.append("action", "save");
+    body.append("client_id", getClientId());
+    body.append("date", getVisitDate());
+    body.append("service", getService() || "5");
+    if (plainteId) {
+      body.append("plainte_id", String(plainteId));
+    }
+    if (newPlainte) {
+      body.append("new_plainte", newPlainte);
+    }
+
+    try {
+      const response = await fetch(apiUrl, {
+        method: "POST",
+        body,
+      });
+      const data = parseJsonResponse(await response.text());
+
+      if (data.status !== "success") {
+        showPlainteError(
+          data.message || "Failed to save the complaint. Please try again.",
+        );
+        setStatus("");
+        return;
+      }
+
+      unlockReferral();
+      setStatus("");
+    } catch (error) {
+      console.error("Failed to save referral complaint:", error);
+      showPlainteError("Failed to save the complaint. Please try again.");
+      setStatus("");
+    } finally {
+      savingPlainte = false;
+    }
+  }
+
+  function renderResults(query, rows) {
+    if (!resultsBox) {
+      return;
+    }
+
+    resultsBox.innerHTML = "";
+    const term = String(query || "").trim();
+    const items = Array.isArray(rows) ? rows : [];
+    let hasExact = false;
+
+    items.forEach((row) => {
+      const label = String(row.plainte ?? "");
+      if (label.toLowerCase() === term.toLowerCase()) {
+        hasExact = true;
+      }
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "referral-plainte-item";
+      button.textContent = label;
+      button.addEventListener("click", function () {
+        savePlainte({ plainteId: row.id });
+      });
+      resultsBox.appendChild(button);
+    });
+
+    if (term.length >= 2 && !hasExact) {
+      const createBtn = document.createElement("button");
+      createBtn.type = "button";
+      createBtn.className = "referral-plainte-item is-create";
+      createBtn.textContent = 'Create new complaint: "' + term + '"';
+      createBtn.addEventListener("click", function () {
+        savePlainte({ newPlainte: term });
+      });
+      resultsBox.appendChild(createBtn);
+    }
+
+    if (!resultsBox.childElementCount) {
+      hideResults();
+      return;
+    }
+
+    resultsBox.classList.remove("d-none");
+  }
+
+  async function runSearch(query) {
+    const requestId = ++activeQuery;
+    const term = String(query || "").trim();
+
+    if (term.length < 1) {
+      hideResults();
+      return;
+    }
+
+    try {
+      const params = new URLSearchParams({
+        action: "search",
+        q: term,
+      });
+      const response = await fetch(apiUrl + "?" + params.toString());
+      const data = parseJsonResponse(await response.text());
+      if (requestId !== activeQuery) {
+        return;
+      }
+      renderResults(term, data.results || []);
+    } catch (error) {
+      console.error("Failed to search complaints:", error);
+      if (requestId === activeQuery) {
+        showPlainteError("Unable to search complaints. Please try again.");
+        hideResults();
+      }
+    }
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener("input", function () {
+      hidePlainteError();
+      const value = searchInput.value;
+      window.clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(function () {
+        runSearch(value);
+      }, 250);
+    });
+
+    searchInput.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        hideResults();
+      }
+    });
+  }
+
+  document.addEventListener("click", function (event) {
+    if (!resultsBox || resultsBox.classList.contains("d-none")) {
+      return;
+    }
+    const wrap = searchInput ? searchInput.parentElement : null;
+    if (wrap && wrap.contains(event.target)) {
+      return;
+    }
+    hideResults();
+  });
+
+  referralModalEl.addEventListener("shown.bs.modal", function () {
+    refreshPlainteStatus();
+    if (searchInput && referralModalEl.dataset.plainteReady !== "1") {
+      searchInput.focus();
+    }
+  });
+
+  if (referralModalEl.dataset.plainteReady === "1") {
+    setUnlocked(true);
+  } else {
+    setUnlocked(false);
+  }
+}
 
 /**
  * Dirty-form protection for the referral modal.

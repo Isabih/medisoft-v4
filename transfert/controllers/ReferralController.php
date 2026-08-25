@@ -1,6 +1,7 @@
 <?php
 
 require_once '../models/ReferralModel.php';
+require_once __DIR__ . '/../../app/models/plaintes/PlainteModel.php';
 require_once __DIR__ . '/../../config/hie_link.php';
 
 class ReferralController
@@ -37,9 +38,23 @@ class ReferralController
       'insurance_type'              => trim($_POST['insurance_type'] ?? ''),
       'caregiver_id'                => trim($_POST['caregiver_id'] ?? '') ?: null,
       'caregiver_contact'           => trim($_POST['caregiver_contact'] ?? ''),
-      'service_type'                => trim($_POST['service_type'] ?? '')
+      'service_type'                => trim($_POST['service_type'] ?? ''),
+      'visit_date'                  => trim($_POST['visit_date'] ?? ''),
 
     ];
+
+    $plainteModel = new PlainteModel($this->model->getConnection());
+    $visitDate = $data['visit_date'];
+    $clientId = (int) $data['client_id'];
+
+    if ($clientId <= 0 || !$plainteModel->isValidVisitDate($visitDate) || !$plainteModel->hasComplaintVitalSign($clientId, $visitDate)) {
+      echo json_encode([
+        'status' => 'error',
+        'message' => "Please select the patient's complaint before continuing with the referral.",
+        'errors' => ["Please select the patient's complaint before continuing with the referral."],
+      ]);
+      exit;
+    }
 
 
     /*

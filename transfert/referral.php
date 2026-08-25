@@ -1,11 +1,65 @@
+<?php
+$referralClientId = isset($_GET['client_id'])
+    ? (int) $_GET['client_id']
+    : (isset($code) ? (int) $code : 0);
+
+$referralVisitDateRaw = isset($_GET['date'])
+    ? trim((string) $_GET['date'])
+    : (isset($date) ? trim((string) $date) : '');
+
+$referralVisitDate = preg_match('/^\d{4}-\d{2}-\d{2}$/', $referralVisitDateRaw)
+    ? $referralVisitDateRaw
+    : '';
+
+$referralServiceId = isset($_GET['service'])
+    ? (int) $_GET['service']
+    : (isset($service) ? (int) $service : 5);
+if ($referralServiceId <= 0) {
+    $referralServiceId = 5;
+}
+
+$referralHasPlainte = false;
+if ($referralClientId > 0 && $referralVisitDate !== '') {
+    $plaintePdo = null;
+    if (isset($dbh) && $dbh instanceof PDO) {
+        $plaintePdo = $dbh;
+    } elseif (class_exists('Database')) {
+        try {
+            $plaintePdo = (new Database())->connect();
+        } catch (Throwable $e) {
+            $plaintePdo = null;
+        }
+    }
+
+    if ($plaintePdo instanceof PDO) {
+        try {
+            $plainteStmt = $plaintePdo->prepare(
+                'SELECT vital_sign_id
+                 FROM vital_sign
+                 WHERE patient_id = :client_id
+                   AND vital_id = 9
+                   AND date = :date
+                 LIMIT 1'
+            );
+            $plainteStmt->execute([
+                ':client_id' => $referralClientId,
+                ':date' => $referralVisitDate,
+            ]);
+            $referralHasPlainte = (bool) $plainteStmt->fetch(PDO::FETCH_ASSOC);
+        } catch (Throwable $e) {
+            $referralHasPlainte = false;
+        }
+    }
+}
+?>
 <link rel="stylesheet" href="../transfert/css/referral-form.css">
 
 <!-- Referral Modal -->
 
-<div class="modal fade rounded" id="referralModal" tabindex="-1" data-bs-focus="false"
-    data-bs-backdrop="true" data-bs-keyboard="true">
+<div class="modal fade rounded" id="referralModal" tabindex="-1" data-bs-focus="false" data-bs-backdrop="true" data-bs-keyboard="true"
+    data-plainte-ready="<?= $referralHasPlainte ? '1' : '0' ?>">
 
-    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable" >
 
         <div class="modal-content">
 
@@ -28,7 +82,29 @@
                 <div id="referralAlert" class="alert d-none">
                 </div>
 
-                <form id="referralForm">
+                <div id="referralPlainteGate" class="referral-plainte-gate<?= $referralHasPlainte ? ' d-none' : '' ?>">
+                    <div class="alert alert-warning mb-3">
+                        Please select the patient's complaint before continuing with the referral.
+                    </div>
+                    <?php if ($referralVisitDate === ''): ?>
+                        <div class="alert alert-danger mb-0">
+                            Consultation date is missing from the URL, so a complaint cannot be recorded for this visit.
+                        </div>
+                    <?php else: ?>
+                        <label class="form-label referral-field-label" for="referralPlainteSearch">
+                            Patient complaint<span class="referral-required" aria-hidden="true">*</span>
+                        </label>
+                        <div class="referral-plainte-search-wrap">
+                            <input type="text" id="referralPlainteSearch" class="form-control"
+                                autocomplete="off" placeholder="Search existing complaints or type a new one">
+                            <div id="referralPlainteResults" class="referral-plainte-results d-none" role="listbox"></div>
+                        </div>
+                        <div id="referralPlainteError" class="alert alert-danger mt-2 d-none"></div>
+                        <div id="referralPlainteStatus" class="small text-muted mt-2 d-none"></div>
+                    <?php endif; ?>
+                </div>
+
+                <form id="referralForm" class="<?= $referralHasPlainte ? '' : 'd-none' ?>">
 
                     <div class="referral-form-legend" aria-label="Form field requirements">
                         <span class="referral-legend-item">
@@ -59,6 +135,7 @@
                             </select>
                             <input type="hidden" name="client_id" value="<?= $client_id ?>">
                             <input type="hidden" name="service" value="<?= $service ?>">
+                            <input type="hidden" name="visit_date" id="referral_visit_date" value="<?= htmlspecialchars($referralVisitDate, ENT_QUOTES, 'UTF-8') ?>">
                         </div>
 
                         <div class="col-md-6 mb-3">
@@ -289,7 +366,7 @@
 
                 </button>
 
-                <button type="button" class="btn btn-primary" id="saveReferralBtn">
+                <button type="button" class="btn btn-primary<?= $referralHasPlainte ? '' : ' d-none' ?>" id="saveReferralBtn"<?= $referralHasPlainte ? '' : ' disabled' ?>>
 
                     Save Referral
 
