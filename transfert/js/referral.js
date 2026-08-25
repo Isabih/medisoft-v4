@@ -127,8 +127,17 @@ document.addEventListener("DOMContentLoaded", function () {
       if (alertBox) {
         alertBox.className = "alert alert-warning";
         alertBox.classList.remove("d-none");
-        alertBox.textContent =
-          "Please select the patient's complaint before continuing with the referral.";
+        alertBox.textContent = "Complaint is required before referral.";
+      }
+      return;
+    }
+
+    if (referralModalEl.dataset.diagnosticReady !== "1") {
+      const alertBox = document.getElementById("referralAlert");
+      if (alertBox) {
+        alertBox.className = "alert alert-warning";
+        alertBox.classList.remove("d-none");
+        alertBox.textContent = "Diagnostic is required before referral.";
       }
       return;
     }
@@ -201,7 +210,11 @@ document.addEventListener("DOMContentLoaded", function () {
       })
       .finally(() => {
         saveBtn.dataset.saving = "0";
-        if (referralModalEl && referralModalEl.dataset.plainteReady === "1") {
+        if (
+          referralModalEl &&
+          referralModalEl.dataset.plainteReady === "1" &&
+          referralModalEl.dataset.diagnosticReady === "1"
+        ) {
           saveBtn.disabled = false;
         }
       });
@@ -210,19 +223,28 @@ document.addEventListener("DOMContentLoaded", function () {
 
 function initReferralPlainteGate({ BASE_URL, referralForm, referralModalEl, saveBtn }) {
   const gate = document.getElementById("referralPlainteGate");
+  const diagnosticGate = document.getElementById("referralDiagnosticGate");
   const searchInput = document.getElementById("referralPlainteSearch");
   const resultsBox = document.getElementById("referralPlainteResults");
   const errorBox = document.getElementById("referralPlainteError");
   const statusBox = document.getElementById("referralPlainteStatus");
+  const diagnosticSearchInput = document.getElementById("referralDiagnosticSearch");
+  const diagnosticResultsBox = document.getElementById("referralDiagnosticResults");
+  const diagnosticErrorBox = document.getElementById("referralDiagnosticError");
+  const diagnosticStatusBox = document.getElementById("referralDiagnosticStatus");
 
   if (!referralForm || !referralModalEl) {
     return;
   }
 
   const apiUrl = BASE_URL + "../transfert/api/referral_plainte.php";
+  const diagnosticApiUrl = BASE_URL + "../transfert/api/referral_diagnostic.php";
   let searchTimer = null;
   let activeQuery = 0;
   let savingPlainte = false;
+  let diagnosticSearchTimer = null;
+  let diagnosticActiveQuery = 0;
+  let savingDiagnostic = false;
 
   function getClientId() {
     return String(referralForm.querySelector('[name="client_id"]')?.value ?? "").trim();
@@ -236,19 +258,31 @@ function initReferralPlainteGate({ BASE_URL, referralForm, referralModalEl, save
     return String(referralForm.querySelector('[name="service"]')?.value ?? "5").trim();
   }
 
-  function setUnlocked(unlocked) {
-    referralModalEl.dataset.plainteReady = unlocked ? "1" : "0";
+  function applyGateState(hasPlainte, hasDiagnostic) {
+    hasPlainte = !!hasPlainte;
+    hasDiagnostic = !!(hasPlainte && hasDiagnostic);
+    const ready = hasPlainte && hasDiagnostic;
+
+    referralModalEl.dataset.plainteReady = hasPlainte ? "1" : "0";
+    referralModalEl.dataset.diagnosticReady = hasDiagnostic ? "1" : "0";
 
     if (gate) {
-      gate.classList.toggle("d-none", unlocked);
+      gate.classList.toggle("d-none", hasPlainte);
+    }
+    if (diagnosticGate) {
+      diagnosticGate.classList.toggle("d-none", !hasPlainte || hasDiagnostic);
     }
 
-    referralForm.classList.toggle("d-none", !unlocked);
+    referralForm.classList.toggle("d-none", !ready);
 
     if (saveBtn) {
-      saveBtn.classList.toggle("d-none", !unlocked);
-      saveBtn.disabled = !unlocked || saveBtn.dataset.saving === "1";
+      saveBtn.classList.toggle("d-none", !ready);
+      saveBtn.disabled = !ready || saveBtn.dataset.saving === "1";
     }
+  }
+
+  function setUnlocked(unlocked) {
+    applyGateState(unlocked, unlocked && referralModalEl.dataset.diagnosticReady === "1");
   }
 
   function showPlainteError(message) {
@@ -301,15 +335,32 @@ function initReferralPlainteGate({ BASE_URL, referralForm, referralModalEl, save
   function unlockReferral() {
     hideResults();
     hidePlainteError();
-    setUnlocked(true);
+    refreshAllGateStatus();
   }
 
-  async function refreshPlainteStatus() {
+  async function checkHasDiagnostic() {
+    const clientId = getClientId();
+    const visitDate = getVisitDate();
+    if (!clientId || !visitDate) {
+      return false;
+    }
+
+    const params = new URLSearchParams({
+      action: "check",
+      client_id: clientId,
+      date: visitDate,
+    });
+    const response = await fetch(diagnosticApiUrl + "?" + params.toString());
+    const data = parseJsonResponse(await response.text());
+    return data.status === "success" && !!data.has_diagnostic;
+  }
+
+  async function refreshAllGateStatus() {
     const clientId = getClientId();
     const visitDate = getVisitDate();
 
     if (!clientId || !visitDate) {
-      setUnlocked(false);
+      applyGateState(false, false);
       return;
     }
 
@@ -321,15 +372,31 @@ function initReferralPlainteGate({ BASE_URL, referralForm, referralModalEl, save
       });
       const response = await fetch(apiUrl + "?" + params.toString());
       const data = parseJsonResponse(await response.text());
-      if (data.status === "success" && data.has_plainte) {
-        unlockReferral();
-      } else {
-        setUnlocked(false);
+      const hasPlainte = data.status === "success" && !!data.has_plainte;
+      if (!hasPlainte) {
+        applyGateState(false, false);
+        return;
       }
+
+      let hasDiagnostic = false;
+      try {
+        hasDiagnostic = await checkHasDiagnostic();
+      } catch (error) {
+        console.error("Failed to check referral diagnostic:", error);
+        hasDiagnostic = referralModalEl.dataset.diagnosticReady === "1";
+      }
+      applyGateState(true, hasDiagnostic);
     } catch (error) {
       console.error("Failed to check referral complaint:", error);
-      setUnlocked(referralModalEl.dataset.plainteReady === "1");
+      applyGateState(
+        referralModalEl.dataset.plainteReady === "1",
+        referralModalEl.dataset.diagnosticReady === "1",
+      );
     }
+  }
+
+  async function refreshPlainteStatus() {
+    await refreshAllGateStatus();
   }
 
   async function savePlainte({ plainteId, newPlainte }) {
@@ -368,8 +435,13 @@ function initReferralPlainteGate({ BASE_URL, referralForm, referralModalEl, save
         return;
       }
 
-      unlockReferral();
+      hideResults();
+      hidePlainteError();
+      await refreshAllGateStatus();
       setStatus("");
+      if (diagnosticSearchInput) {
+        diagnosticSearchInput.focus();
+      }
     } catch (error) {
       console.error("Failed to save referral complaint:", error);
       showPlainteError("Failed to save the complaint. Please try again.");
@@ -482,17 +554,204 @@ function initReferralPlainteGate({ BASE_URL, referralForm, referralModalEl, save
   });
 
   referralModalEl.addEventListener("shown.bs.modal", function () {
-    refreshPlainteStatus();
-    if (searchInput && referralModalEl.dataset.plainteReady !== "1") {
-      searchInput.focus();
-    }
+    refreshAllGateStatus().then(function () {
+      if (searchInput && referralModalEl.dataset.plainteReady !== "1") {
+        searchInput.focus();
+      } else if (
+        diagnosticSearchInput &&
+        referralModalEl.dataset.plainteReady === "1" &&
+        referralModalEl.dataset.diagnosticReady !== "1"
+      ) {
+        diagnosticSearchInput.focus();
+      }
+    });
   });
 
-  if (referralModalEl.dataset.plainteReady === "1") {
-    setUnlocked(true);
-  } else {
-    setUnlocked(false);
+  applyGateState(
+    referralModalEl.dataset.plainteReady === "1",
+    referralModalEl.dataset.diagnosticReady === "1",
+  );
+
+  function showDiagnosticError(message) {
+    if (!diagnosticErrorBox) {
+      return;
+    }
+    diagnosticErrorBox.textContent = message;
+    diagnosticErrorBox.classList.remove("d-none");
+    if (diagnosticStatusBox) {
+      diagnosticStatusBox.classList.add("d-none");
+    }
   }
+
+  function hideDiagnosticError() {
+    if (diagnosticErrorBox) {
+      diagnosticErrorBox.classList.add("d-none");
+      diagnosticErrorBox.textContent = "";
+    }
+  }
+
+  function setDiagnosticStatus(message) {
+    if (!diagnosticStatusBox) {
+      return;
+    }
+    if (!message) {
+      diagnosticStatusBox.classList.add("d-none");
+      diagnosticStatusBox.textContent = "";
+      return;
+    }
+    diagnosticStatusBox.textContent = message;
+    diagnosticStatusBox.classList.remove("d-none");
+  }
+
+  function hideDiagnosticResults() {
+    if (!diagnosticResultsBox) {
+      return;
+    }
+    diagnosticResultsBox.classList.add("d-none");
+    diagnosticResultsBox.innerHTML = "";
+  }
+
+  async function saveDiagnostic(diagId) {
+    if (savingDiagnostic) {
+      return;
+    }
+    if (referralModalEl.dataset.plainteReady !== "1") {
+      showDiagnosticError("Complaint is required before referral.");
+      return;
+    }
+
+    hideDiagnosticError();
+    savingDiagnostic = true;
+    setDiagnosticStatus("Saving diagnostic...");
+
+    const body = new FormData();
+    body.append("action", "save");
+    body.append("client_id", getClientId());
+    body.append("date", getVisitDate());
+    body.append("service", getService() || "0");
+    body.append("diag_id", String(diagId));
+
+    try {
+      const response = await fetch(diagnosticApiUrl, {
+        method: "POST",
+        body,
+      });
+      const data = parseJsonResponse(await response.text());
+
+      if (data.status !== "success" || !data.has_diagnostic) {
+        showDiagnosticError(
+          data.message || "Failed to save the diagnostic. Please try again.",
+        );
+        setDiagnosticStatus("");
+        applyGateState(true, false);
+        return;
+      }
+
+      const confirmed = await checkHasDiagnostic();
+      if (!confirmed) {
+        showDiagnosticError("Failed to save the diagnostic. Please try again.");
+        setDiagnosticStatus("");
+        applyGateState(true, false);
+        return;
+      }
+
+      hideDiagnosticResults();
+      hideDiagnosticError();
+      setDiagnosticStatus("");
+      applyGateState(true, true);
+    } catch (error) {
+      console.error("Failed to save referral diagnostic:", error);
+      showDiagnosticError("Failed to save the diagnostic. Please try again.");
+      setDiagnosticStatus("");
+      applyGateState(true, false);
+    } finally {
+      savingDiagnostic = false;
+    }
+  }
+
+  function renderDiagnosticResults(rows) {
+    if (!diagnosticResultsBox) {
+      return;
+    }
+
+    diagnosticResultsBox.innerHTML = "";
+    const items = Array.isArray(rows) ? rows : [];
+
+    items.forEach((row) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "referral-plainte-item";
+      button.textContent = row.label || ((row.english || "") + " / " + (row.french || ""));
+      button.addEventListener("click", function () {
+        saveDiagnostic(row.id);
+      });
+      diagnosticResultsBox.appendChild(button);
+    });
+
+    if (!diagnosticResultsBox.childElementCount) {
+      hideDiagnosticResults();
+      return;
+    }
+
+    diagnosticResultsBox.classList.remove("d-none");
+  }
+
+  async function runDiagnosticSearch(query) {
+    const requestId = ++diagnosticActiveQuery;
+    const term = String(query || "").trim();
+
+    if (term.length < 1) {
+      hideDiagnosticResults();
+      return;
+    }
+
+    try {
+      const params = new URLSearchParams({
+        action: "search",
+        q: term,
+      });
+      const response = await fetch(diagnosticApiUrl + "?" + params.toString());
+      const data = parseJsonResponse(await response.text());
+      if (requestId !== diagnosticActiveQuery) {
+        return;
+      }
+      renderDiagnosticResults(data.results || []);
+    } catch (error) {
+      console.error("Failed to search diagnostics:", error);
+      if (requestId === diagnosticActiveQuery) {
+        showDiagnosticError("Unable to search diagnostics. Please try again.");
+        hideDiagnosticResults();
+      }
+    }
+  }
+
+  if (diagnosticSearchInput) {
+    diagnosticSearchInput.addEventListener("input", function () {
+      hideDiagnosticError();
+      const value = diagnosticSearchInput.value;
+      window.clearTimeout(diagnosticSearchTimer);
+      diagnosticSearchTimer = window.setTimeout(function () {
+        runDiagnosticSearch(value);
+      }, 250);
+    });
+
+    diagnosticSearchInput.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        hideDiagnosticResults();
+      }
+    });
+  }
+
+  document.addEventListener("click", function (event) {
+    if (!diagnosticResultsBox || diagnosticResultsBox.classList.contains("d-none")) {
+      return;
+    }
+    const wrap = diagnosticSearchInput ? diagnosticSearchInput.parentElement : null;
+    if (wrap && wrap.contains(event.target)) {
+      return;
+    }
+    hideDiagnosticResults();
+  });
 }
 
 /**

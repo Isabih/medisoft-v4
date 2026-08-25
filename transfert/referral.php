@@ -19,6 +19,7 @@ if ($referralServiceId <= 0) {
 }
 
 $referralHasPlainte = false;
+$referralHasDiagnostic = false;
 if ($referralClientId > 0 && $referralVisitDate !== '') {
     $plaintePdo = null;
     if (isset($dbh) && $dbh instanceof PDO) {
@@ -49,15 +50,38 @@ if ($referralClientId > 0 && $referralVisitDate !== '') {
         } catch (Throwable $e) {
             $referralHasPlainte = false;
         }
+
+        if ($referralHasPlainte) {
+            try {
+                $diagStmt = $plaintePdo->prepare(
+                    'SELECT id
+                     FROM diag_client
+                     WHERE client_id = :client_id
+                       AND date = :date
+                       AND deleted = 0
+                       AND diag_id > 0
+                     LIMIT 1'
+                );
+                $diagStmt->execute([
+                    ':client_id' => $referralClientId,
+                    ':date' => $referralVisitDate,
+                ]);
+                $referralHasDiagnostic = (bool) $diagStmt->fetch(PDO::FETCH_ASSOC);
+            } catch (Throwable $e) {
+                $referralHasDiagnostic = false;
+            }
+        }
     }
 }
+$referralReady = $referralHasPlainte && $referralHasDiagnostic;
 ?>
 <link rel="stylesheet" href="../transfert/css/referral-form.css">
 
 <!-- Referral Modal -->
 
 <div class="modal fade rounded" id="referralModal" tabindex="-1" data-bs-focus="false" data-bs-backdrop="true" data-bs-keyboard="true"
-    data-plainte-ready="<?= $referralHasPlainte ? '1' : '0' ?>">
+    data-plainte-ready="<?= $referralHasPlainte ? '1' : '0' ?>"
+    data-diagnostic-ready="<?= $referralHasDiagnostic ? '1' : '0' ?>">
 
     <div class="modal-dialog modal-xl modal-dialog-scrollable" >
 
@@ -104,7 +128,33 @@ if ($referralClientId > 0 && $referralVisitDate !== '') {
                     <?php endif; ?>
                 </div>
 
-                <form id="referralForm" class="<?= $referralHasPlainte ? '' : 'd-none' ?>">
+                <div id="referralDiagnosticGate" class="referral-diagnostic-gate<?= ($referralHasPlainte && !$referralHasDiagnostic) ? '' : ' d-none' ?>">
+                    <div class="alert alert-success mb-3">
+                        Complaint selected.
+                    </div>
+                    <div class="alert alert-warning mb-3">
+                        Please select a diagnostic before continuing with the referral.
+                    </div>
+                    <?php if ($referralVisitDate === ''): ?>
+                        <div class="alert alert-danger mb-0">
+                            Consultation date is missing from the URL, so a diagnostic cannot be recorded for this visit.
+                        </div>
+                    <?php else: ?>
+                        <label class="form-label referral-field-label" for="referralDiagnosticSearch">
+                            Diagnostic<span class="referral-required" aria-hidden="true">*</span>
+                        </label>
+                        <div class="referral-plainte-search-wrap">
+                            <input type="text" id="referralDiagnosticSearch" class="form-control"
+                                autocomplete="off" placeholder="Search English or French diagnostic">
+                            <div id="referralDiagnosticResults" class="referral-plainte-results d-none" role="listbox"></div>
+                        </div>
+                        <div class="form-text">Search in English or French. Results are shown as English / French.</div>
+                        <div id="referralDiagnosticError" class="alert alert-danger mt-2 d-none"></div>
+                        <div id="referralDiagnosticStatus" class="small text-muted mt-2 d-none"></div>
+                    <?php endif; ?>
+                </div>
+
+                <form id="referralForm" class="<?= $referralReady ? '' : 'd-none' ?>">
 
                     <div class="referral-form-legend" aria-label="Form field requirements">
                         <span class="referral-legend-item">
@@ -366,7 +416,7 @@ if ($referralClientId > 0 && $referralVisitDate !== '') {
 
                 </button>
 
-                <button type="button" class="btn btn-primary<?= $referralHasPlainte ? '' : ' d-none' ?>" id="saveReferralBtn"<?= $referralHasPlainte ? '' : ' disabled' ?>>
+                <button type="button" class="btn btn-primary<?= $referralReady ? '' : ' d-none' ?>" id="saveReferralBtn"<?= $referralReady ? '' : ' disabled' ?>>
 
                     Save Referral
 

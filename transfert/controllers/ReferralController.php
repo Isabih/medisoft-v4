@@ -1,6 +1,7 @@
 <?php
 
 require_once '../models/ReferralModel.php';
+require_once __DIR__ . '/../models/ReferralDiagnosticModel.php';
 require_once __DIR__ . '/../../app/models/plaintes/PlainteModel.php';
 require_once __DIR__ . '/../../config/hie_link.php';
 
@@ -44,14 +45,33 @@ class ReferralController
     ];
 
     $plainteModel = new PlainteModel($this->model->getConnection());
+    $diagnosticModel = new ReferralDiagnosticModel($this->model->getConnection());
     $visitDate = $data['visit_date'];
     $clientId = (int) $data['client_id'];
 
-    if ($clientId <= 0 || !$plainteModel->isValidVisitDate($visitDate) || !$plainteModel->hasComplaintVitalSign($clientId, $visitDate)) {
+    if ($clientId <= 0 || !$plainteModel->isValidVisitDate($visitDate)) {
       echo json_encode([
         'status' => 'error',
-        'message' => "Please select the patient's complaint before continuing with the referral.",
-        'errors' => ["Please select the patient's complaint before continuing with the referral."],
+        'message' => 'Complaint is required before referral.',
+        'errors' => ['Complaint is required before referral.'],
+      ]);
+      exit;
+    }
+
+    if (!$plainteModel->hasComplaintVitalSign($clientId, $visitDate)) {
+      echo json_encode([
+        'status' => 'error',
+        'message' => 'Complaint is required before referral.',
+        'errors' => ['Complaint is required before referral.'],
+      ]);
+      exit;
+    }
+
+    if (!$diagnosticModel->hasActiveDiagnostic($clientId, $visitDate)) {
+      echo json_encode([
+        'status' => 'error',
+        'message' => 'Diagnostic is required before referral.',
+        'errors' => ['Diagnostic is required before referral.'],
       ]);
       exit;
     }
