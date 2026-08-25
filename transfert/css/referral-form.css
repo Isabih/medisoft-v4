@@ -110,3 +110,7 @@
   font-weight: 600;
   margin-right: 0.25rem;
 }
+
+#referralModal.referral-modal--requirements .modal-content {
+  height: 540px;
+}

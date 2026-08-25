@@ -79,7 +79,7 @@ $referralReady = $referralHasPlainte && $referralHasDiagnostic;
 
 <!-- Referral Modal -->
 
-<div class="modal fade rounded" id="referralModal" tabindex="-1" data-bs-focus="false" data-bs-backdrop="true" data-bs-keyboard="true"
+<div class="modal fade rounded referral-modal<?= $referralReady ? '' : ' referral-modal--requirements' ?>" id="referralModal" tabindex="-1" data-bs-focus="false" data-bs-backdrop="true" data-bs-keyboard="true"
     data-plainte-ready="<?= $referralHasPlainte ? '1' : '0' ?>"
     data-diagnostic-ready="<?= $referralHasDiagnostic ? '1' : '0' ?>">
 

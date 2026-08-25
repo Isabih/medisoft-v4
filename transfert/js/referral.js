@@ -22,12 +22,16 @@ document.addEventListener("DOMContentLoaded", function () {
   const saveCaregiverPhoneBtn = document.getElementById("saveCaregiverPhoneBtn");
   const referralTypeSelect = document.getElementById("referral_type");
 
+  ensureReferralModalsInBody();
+  interceptReferralModalTriggers(referralModalEl);
+
   let caregiverPhoneModal = null;
   if (caregiverPhoneModalEl && typeof bootstrap !== "undefined") {
     ensurePhoneModalInBody();
     caregiverPhoneModal = bootstrap.Modal.getOrCreateInstance(caregiverPhoneModalEl);
     caregiverPhoneModalEl.addEventListener("show.bs.modal", stackCaregiverPhoneModal);
     caregiverPhoneModalEl.addEventListener("shown.bs.modal", focusCaregiverPhoneInput);
+    caregiverPhoneModalEl.addEventListener("hidden.bs.modal", cleanupReferralModalOverlay);
   }
 
   initReferralPlainteGate({
@@ -279,6 +283,8 @@ function initReferralPlainteGate({ BASE_URL, referralForm, referralModalEl, save
       saveBtn.classList.toggle("d-none", !ready);
       saveBtn.disabled = !ready || saveBtn.dataset.saving === "1";
     }
+
+    referralModalEl.classList.toggle("referral-modal--requirements", !ready);
   }
 
   function setUnlocked(unlocked) {
@@ -876,6 +882,7 @@ function initReferralDirtyGuard({ referralForm, referralModalEl, saveBtn }) {
     trackingEnabled = false;
     dirty = false;
     allowHide = false;
+    cleanupReferralModalOverlay();
   });
 
   referralForm.addEventListener("input", refreshDirtyFromForm);
@@ -911,6 +918,10 @@ function initReferralDirtyGuard({ referralForm, referralModalEl, saveBtn }) {
     closeReferralModalCleanly();
   });
 
+  [unsavedModalEl, cancelConfirmModalEl].forEach(function (el) {
+    el?.addEventListener("hidden.bs.modal", cleanupReferralModalOverlay);
+  });
+
   window.addEventListener("beforeunload", function (event) {
     refreshDirtyFromForm();
     if (!dirty || !referralModalEl.classList.contains("show")) {
@@ -939,6 +950,52 @@ function ensureConfirmModalInBody(modalEl) {
   if (modalEl && modalEl.parentElement !== document.body) {
     document.body.appendChild(modalEl);
   }
+}
+
+function ensureReferralModalsInBody() {
+  [
+    "referralModal",
+    "referralUnsavedModal",
+    "referralCancelConfirmModal",
+    "caregiverPhoneModal",
+  ].forEach(function (id) {
+    ensureConfirmModalInBody(document.getElementById(id));
+  });
+}
+
+function interceptReferralModalTriggers(referralModalEl) {
+  if (!referralModalEl || typeof bootstrap === "undefined") {
+    return;
+  }
+
+  document.addEventListener(
+    "click",
+    function (event) {
+      const trigger = event.target.closest('[data-bs-target="#referralModal"]');
+      if (!trigger) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      bootstrap.Modal.getOrCreateInstance(referralModalEl).show();
+    },
+    true,
+  );
+}
+
+function cleanupReferralModalOverlay() {
+  const openModal = document.querySelector(".modal.show");
+  if (openModal) {
+    return;
+  }
+
+  document.querySelectorAll(".modal-backdrop").forEach(function (backdrop) {
+    backdrop.remove();
+  });
+
+  document.body.classList.remove("modal-open");
+  document.body.style.removeProperty("overflow");
+  document.body.style.removeProperty("padding-right");
 }
 
 function ensurePhoneModalInBody() {
