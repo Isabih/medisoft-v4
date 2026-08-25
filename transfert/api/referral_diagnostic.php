@@ -57,6 +57,8 @@ if ($action === 'check') {
         'status' => 'success',
         'has_plainte' => $hasPlainte,
         'has_diagnostic' => $hasDiagnostic,
+        'complaints' => $plainteModel->getReferralComplaints($clientId, $date),
+        'diagnostics' => $hasPlainte ? $model->getActiveDiagnostics($clientId, $date) : [],
     ]);
 }
 
@@ -148,9 +150,48 @@ if ($action === 'save') {
         'diag_id' => isset($result['diag_id']) ? (int) $result['diag_id'] : $diagId,
         'diag_client_id' => isset($result['diag_client_id']) ? (int) $result['diag_client_id'] : null,
         'has_diagnostic' => true,
+        'diagnostics' => $model->getActiveDiagnostics($clientId, $date),
         'message' => !empty($result['already_exists'])
             ? 'This diagnostic is already recorded for this visit.'
             : 'Diagnostic recorded. You can continue with the referral.',
+    ]);
+}
+
+if ($action === 'delete') {
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        referralDiagnosticJson([
+            'status' => 'error',
+            'message' => 'Invalid request method.',
+        ], 405);
+    }
+
+    $clientId = (int) ($_POST['client_id'] ?? 0);
+    $date = trim((string) ($_POST['date'] ?? ''));
+    $diagClientId = (int) ($_POST['diag_client_id'] ?? 0);
+
+    if (!$plainteModel->hasComplaintVitalSign($clientId, $date)) {
+        referralDiagnosticJson([
+            'status' => 'error',
+            'has_diagnostic' => false,
+            'message' => 'Complaint is required before referral.',
+        ], 400);
+    }
+
+    $result = $model->softDeleteReferralDiagnostic($clientId, $date, $diagClientId);
+    if (empty($result['ok'])) {
+        referralDiagnosticJson([
+            'status' => 'error',
+            'message' => $result['message'] ?? 'Failed to delete the diagnostic. Please try again.',
+        ], 400);
+    }
+
+    $hasDiagnostic = $model->hasActiveDiagnostic($clientId, $date);
+    referralDiagnosticJson([
+        'status' => 'success',
+        'has_plainte' => true,
+        'has_diagnostic' => $hasDiagnostic,
+        'diagnostics' => $model->getActiveDiagnostics($clientId, $date),
+        'message' => 'Diagnostic removed.',
     ]);
 }
 

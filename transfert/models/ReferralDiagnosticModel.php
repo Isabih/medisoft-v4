@@ -43,6 +43,100 @@ class ReferralDiagnosticModel
         return (bool) $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
+    public function getActiveDiagnostics($client_id, $date): array
+    {
+        $client_id = (int) $client_id;
+        if ($client_id <= 0 || !$this->isValidVisitDate((string) $date)) {
+            return [];
+        }
+
+        $stmt = $this->conn->prepare(
+            "SELECT dc.id AS diag_client_id, dc.diag_id, d.code, d.english, d.french
+             FROM diag_client dc
+             LEFT JOIN diags d ON d.id = dc.diag_id
+             WHERE dc.client_id = :client_id
+               AND dc.date = :date
+               AND dc.deleted = 0
+               AND dc.diag_id > 0
+             ORDER BY dc.id ASC"
+        );
+        $stmt->execute([
+            ':client_id' => $client_id,
+            ':date' => $date,
+        ]);
+
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        $result = [];
+        foreach ($rows as $row) {
+            $result[] = $this->formatDiagnosticRow($row);
+        }
+
+        return $result;
+    }
+
+    /**
+     * @return array{ok:bool,message?:string,has_diagnostic?:bool,diagnostics?:array}
+     */
+    public function softDeleteReferralDiagnostic($client_id, $date, $diag_client_id): array
+    {
+        $client_id = (int) $client_id;
+        $diag_client_id = (int) $diag_client_id;
+        $date = trim((string) $date);
+
+        if ($client_id <= 0 || $diag_client_id <= 0 || !$this->isValidVisitDate($date)) {
+            return ['ok' => false, 'message' => 'Invalid diagnostic delete request.'];
+        }
+
+        $stmt = $this->conn->prepare(
+            "UPDATE diag_client
+             SET deleted = 1, deleted_at = NOW()
+             WHERE id = :diag_client_id
+               AND client_id = :client_id
+               AND date = :date
+               AND deleted = 0
+               AND diag_id > 0"
+        );
+        $stmt->execute([
+            ':diag_client_id' => $diag_client_id,
+            ':client_id' => $client_id,
+            ':date' => $date,
+        ]);
+
+        if ($stmt->rowCount() < 1) {
+            return ['ok' => false, 'message' => 'The diagnostic was not found for this patient and date.'];
+        }
+
+        return [
+            'ok' => true,
+            'has_diagnostic' => $this->hasActiveDiagnostic($client_id, $date),
+            'diagnostics' => $this->getActiveDiagnostics($client_id, $date),
+        ];
+    }
+
+    private function formatDiagnosticRow(array $row): array
+    {
+        $english = trim((string) ($row['english'] ?? ''));
+        $french = trim((string) ($row['french'] ?? ''));
+        $code = trim((string) ($row['code'] ?? ''));
+        if ($english === '' && $french === '') {
+            $label = 'Unknown diagnostic';
+        } else {
+            $label = $english . ' / ' . $french;
+            if ($code !== '') {
+                $label = $code . ' — ' . $label;
+            }
+        }
+
+        return [
+            'diag_client_id' => (int) $row['diag_client_id'],
+            'diag_id' => (int) $row['diag_id'],
+            'code' => $code,
+            'english' => $english,
+            'french' => $french,
+            'label' => $label,
+        ];
+    }
+
     public function searchDiagnostics($search): array
     {
         $term = trim((string) $search);

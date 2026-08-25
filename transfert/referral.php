@@ -106,10 +106,20 @@ $referralReady = $referralHasPlainte && $referralHasDiagnostic;
                 <div id="referralAlert" class="alert d-none">
                 </div>
 
-                <div id="referralPlainteGate" class="referral-plainte-gate<?= $referralHasPlainte ? ' d-none' : '' ?>">
-                    <div class="alert alert-warning mb-3">
+                <div id="referralRequirementsNote" class="alert alert-warning mb-3<?= $referralReady ? ' d-none' : '' ?>">
+                    <?php if (!$referralHasPlainte): ?>
                         Please select the patient's complaint before continuing with the referral.
-                    </div>
+                    <?php else: ?>
+                        Please select a diagnostic before continuing with the referral.
+                    <?php endif; ?>
+                </div>
+
+                <div id="referralSavedComplaintsWrap" class="referral-requirement-block d-none">
+                    <div class="referral-requirement-label">Complaint</div>
+                    <div id="referralSavedComplaints"></div>
+                </div>
+
+                <div id="referralPlainteGate" class="referral-plainte-gate<?= $referralHasPlainte ? ' d-none' : '' ?>">
                     <?php if ($referralVisitDate === ''): ?>
                         <div class="alert alert-danger mb-0">
                             Consultation date is missing from the URL, so a complaint cannot be recorded for this visit.
@@ -128,13 +138,12 @@ $referralReady = $referralHasPlainte && $referralHasDiagnostic;
                     <?php endif; ?>
                 </div>
 
+                <div id="referralSavedDiagnosticsWrap" class="referral-requirement-block d-none">
+                    <div class="referral-requirement-label">Diagnostic</div>
+                    <div id="referralSavedDiagnostics"></div>
+                </div>
+
                 <div id="referralDiagnosticGate" class="referral-diagnostic-gate<?= ($referralHasPlainte && !$referralHasDiagnostic) ? '' : ' d-none' ?>">
-                    <div class="alert alert-success mb-3">
-                        Complaint selected.
-                    </div>
-                    <div class="alert alert-warning mb-3">
-                        Please select a diagnostic before continuing with the referral.
-                    </div>
                     <?php if ($referralVisitDate === ''): ?>
                         <div class="alert alert-danger mb-0">
                             Consultation date is missing from the URL, so a diagnostic cannot be recorded for this visit.
@@ -466,6 +475,26 @@ $referralReady = $referralHasPlainte && $referralHasDiagnostic;
             <div class="modal-footer">
                 <button type="button" class="btn btn-primary" id="referralCancelContinueBtn">Continue Editing</button>
                 <button type="button" class="btn btn-danger" id="referralCancelConfirmBtn">Yes, Cancel Referral</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete requirement confirmation -->
+<div class="modal fade" id="referralDeleteConfirmModal" tabindex="-1"
+    aria-labelledby="referralDeleteConfirmModalLabel" aria-hidden="true"
+    data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="referralDeleteConfirmModalLabel">Delete this requirement?</h5>
+            </div>
+            <div class="modal-body" id="referralDeleteConfirmBody">
+                Are you sure you want to delete this requirement?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="referralDeleteCancelBtn">Cancel</button>
+                <button type="button" class="btn btn-danger" id="referralDeleteConfirmBtn">Delete</button>
             </div>
         </div>
     </div>

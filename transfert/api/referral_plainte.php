@@ -49,6 +49,7 @@ if ($action === 'check') {
     referralPlainteJson([
         'status' => 'success',
         'has_plainte' => $model->hasComplaintVitalSign($clientId, $date),
+        'complaints' => $model->getReferralComplaints($clientId, $date),
     ]);
 }
 
@@ -114,9 +115,41 @@ if ($action === 'save') {
         'already_exists' => !empty($result['already_exists']),
         'created_plainte' => !empty($result['created_plainte']),
         'plainte_id' => isset($result['plainte_id']) ? (int) $result['plainte_id'] : null,
+        'has_plainte' => $model->hasComplaintVitalSign($clientId, $date),
+        'complaints' => $model->getReferralComplaints($clientId, $date),
         'message' => !empty($result['already_exists'])
             ? 'A complaint is already recorded for this visit.'
             : 'Complaint recorded. You can continue with the referral.',
+    ]);
+}
+
+if ($action === 'delete') {
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        referralPlainteJson([
+            'status' => 'error',
+            'message' => 'Invalid request method.',
+        ], 405);
+    }
+
+    $clientId = (int) ($_POST['client_id'] ?? 0);
+    $date = trim((string) ($_POST['date'] ?? ''));
+    $vitalSignId = (int) ($_POST['vital_sign_id'] ?? 0);
+    $plainteId = (int) ($_POST['plainte_id'] ?? 0);
+
+    $result = $model->deleteReferralComplaint($clientId, $date, $vitalSignId, $plainteId);
+    if (empty($result['ok'])) {
+        referralPlainteJson([
+            'status' => 'error',
+            'message' => $result['message'] ?? 'Failed to delete the complaint. Please try again.',
+        ], 400);
+    }
+
+    $hasPlainte = $model->hasComplaintVitalSign($clientId, $date);
+    referralPlainteJson([
+        'status' => 'success',
+        'has_plainte' => $hasPlainte,
+        'complaints' => $model->getReferralComplaints($clientId, $date),
+        'message' => 'Complaint removed.',
     ]);
 }
 

@@ -236,6 +236,16 @@ function initReferralPlainteGate({ BASE_URL, referralForm, referralModalEl, save
   const diagnosticResultsBox = document.getElementById("referralDiagnosticResults");
   const diagnosticErrorBox = document.getElementById("referralDiagnosticError");
   const diagnosticStatusBox = document.getElementById("referralDiagnosticStatus");
+  const requirementsNote = document.getElementById("referralRequirementsNote");
+  const savedComplaintsWrap = document.getElementById("referralSavedComplaintsWrap");
+  const savedComplaintsBox = document.getElementById("referralSavedComplaints");
+  const savedDiagnosticsWrap = document.getElementById("referralSavedDiagnosticsWrap");
+  const savedDiagnosticsBox = document.getElementById("referralSavedDiagnostics");
+  const deleteConfirmModalEl = document.getElementById("referralDeleteConfirmModal");
+  const deleteConfirmTitle = document.getElementById("referralDeleteConfirmModalLabel");
+  const deleteConfirmBody = document.getElementById("referralDeleteConfirmBody");
+  const deleteConfirmBtn = document.getElementById("referralDeleteConfirmBtn");
+  const deleteCancelBtn = document.getElementById("referralDeleteCancelBtn");
 
   if (!referralForm || !referralModalEl) {
     return;
@@ -249,6 +259,12 @@ function initReferralPlainteGate({ BASE_URL, referralForm, referralModalEl, save
   let diagnosticSearchTimer = null;
   let diagnosticActiveQuery = 0;
   let savingDiagnostic = false;
+  let deletingRequirement = false;
+  let pendingDelete = null;
+  const deleteConfirmModal =
+    deleteConfirmModalEl && typeof bootstrap !== "undefined"
+      ? bootstrap.Modal.getOrCreateInstance(deleteConfirmModalEl)
+      : null;
 
   function getClientId() {
     return String(referralForm.querySelector('[name="client_id"]')?.value ?? "").trim();
@@ -262,13 +278,30 @@ function initReferralPlainteGate({ BASE_URL, referralForm, referralModalEl, save
     return String(referralForm.querySelector('[name="service"]')?.value ?? "5").trim();
   }
 
-  function applyGateState(hasPlainte, hasDiagnostic) {
+  function applyGateState(hasPlainte, hasDiagnostic, extras) {
     hasPlainte = !!hasPlainte;
     hasDiagnostic = !!(hasPlainte && hasDiagnostic);
     const ready = hasPlainte && hasDiagnostic;
+    const complaints = Array.isArray(extras && extras.complaints) ? extras.complaints : [];
+    const diagnostics = Array.isArray(extras && extras.diagnostics) ? extras.diagnostics : [];
 
     referralModalEl.dataset.plainteReady = hasPlainte ? "1" : "0";
     referralModalEl.dataset.diagnosticReady = hasDiagnostic ? "1" : "0";
+
+    if (requirementsNote) {
+      if (ready) {
+        requirementsNote.classList.add("d-none");
+      } else {
+        requirementsNote.classList.remove("d-none");
+        requirementsNote.className = "alert alert-warning mb-3";
+        requirementsNote.textContent = hasPlainte
+          ? "Please select a diagnostic before continuing with the referral."
+          : "Please select the patient's complaint before continuing with the referral.";
+      }
+    }
+
+    renderSavedComplaints(complaints);
+    renderSavedDiagnostics(hasPlainte ? diagnostics : []);
 
     if (gate) {
       gate.classList.toggle("d-none", hasPlainte);
@@ -348,7 +381,7 @@ function initReferralPlainteGate({ BASE_URL, referralForm, referralModalEl, save
     const clientId = getClientId();
     const visitDate = getVisitDate();
     if (!clientId || !visitDate) {
-      return false;
+      return { hasDiagnostic: false, diagnostics: [], complaints: [] };
     }
 
     const params = new URLSearchParams({
@@ -358,7 +391,12 @@ function initReferralPlainteGate({ BASE_URL, referralForm, referralModalEl, save
     });
     const response = await fetch(diagnosticApiUrl + "?" + params.toString());
     const data = parseJsonResponse(await response.text());
-    return data.status === "success" && !!data.has_diagnostic;
+    return {
+      hasDiagnostic: data.status === "success" && !!data.has_diagnostic,
+      diagnostics: Array.isArray(data.diagnostics) ? data.diagnostics : [],
+      complaints: Array.isArray(data.complaints) ? data.complaints : [],
+      hasPlainte: data.status === "success" && !!data.has_plainte,
+    };
   }
 
   async function refreshAllGateStatus() {
@@ -366,7 +404,7 @@ function initReferralPlainteGate({ BASE_URL, referralForm, referralModalEl, save
     const visitDate = getVisitDate();
 
     if (!clientId || !visitDate) {
-      applyGateState(false, false);
+      applyGateState(false, false, { complaints: [], diagnostics: [] });
       return;
     }
 
@@ -379,19 +417,23 @@ function initReferralPlainteGate({ BASE_URL, referralForm, referralModalEl, save
       const response = await fetch(apiUrl + "?" + params.toString());
       const data = parseJsonResponse(await response.text());
       const hasPlainte = data.status === "success" && !!data.has_plainte;
+      const complaints = Array.isArray(data.complaints) ? data.complaints : [];
       if (!hasPlainte) {
-        applyGateState(false, false);
+        applyGateState(false, false, { complaints: [], diagnostics: [] });
         return;
       }
 
       let hasDiagnostic = false;
+      let diagnostics = [];
       try {
-        hasDiagnostic = await checkHasDiagnostic();
+        const diagState = await checkHasDiagnostic();
+        hasDiagnostic = diagState.hasDiagnostic;
+        diagnostics = diagState.diagnostics;
       } catch (error) {
         console.error("Failed to check referral diagnostic:", error);
         hasDiagnostic = referralModalEl.dataset.diagnosticReady === "1";
       }
-      applyGateState(true, hasDiagnostic);
+      applyGateState(true, hasDiagnostic, { complaints, diagnostics });
     } catch (error) {
       console.error("Failed to check referral complaint:", error);
       applyGateState(
@@ -649,27 +691,19 @@ function initReferralPlainteGate({ BASE_URL, referralForm, referralModalEl, save
           data.message || "Failed to save the diagnostic. Please try again.",
         );
         setDiagnosticStatus("");
-        applyGateState(true, false);
-        return;
-      }
-
-      const confirmed = await checkHasDiagnostic();
-      if (!confirmed) {
-        showDiagnosticError("Failed to save the diagnostic. Please try again.");
-        setDiagnosticStatus("");
-        applyGateState(true, false);
+        await refreshAllGateStatus();
         return;
       }
 
       hideDiagnosticResults();
       hideDiagnosticError();
       setDiagnosticStatus("");
-      applyGateState(true, true);
+      await refreshAllGateStatus();
     } catch (error) {
       console.error("Failed to save referral diagnostic:", error);
       showDiagnosticError("Failed to save the diagnostic. Please try again.");
       setDiagnosticStatus("");
-      applyGateState(true, false);
+      await refreshAllGateStatus();
     } finally {
       savingDiagnostic = false;
     }
@@ -758,6 +792,159 @@ function initReferralPlainteGate({ BASE_URL, referralForm, referralModalEl, save
     }
     hideDiagnosticResults();
   });
+
+  function renderSavedComplaints(complaints) {
+    if (!savedComplaintsWrap || !savedComplaintsBox) {
+      return;
+    }
+    savedComplaintsBox.innerHTML = "";
+    if (!complaints.length) {
+      savedComplaintsWrap.classList.add("d-none");
+      return;
+    }
+    complaints.forEach(function (item) {
+      savedComplaintsBox.appendChild(
+        createRequirementRow(
+          item.plainte || "Unknown complaint",
+          "Delete complaint",
+          function () {
+            requestDeleteRequirement({
+              type: "complaint",
+              vitalSignId: item.vital_sign_id,
+              plainteId: item.plainte_id,
+              label: item.plainte || "this complaint",
+            });
+          },
+        ),
+      );
+    });
+    savedComplaintsWrap.classList.remove("d-none");
+  }
+
+  function renderSavedDiagnostics(diagnostics) {
+    if (!savedDiagnosticsWrap || !savedDiagnosticsBox) {
+      return;
+    }
+    savedDiagnosticsBox.innerHTML = "";
+    if (!diagnostics.length) {
+      savedDiagnosticsWrap.classList.add("d-none");
+      return;
+    }
+    diagnostics.forEach(function (item) {
+      savedDiagnosticsBox.appendChild(
+        createRequirementRow(
+          item.label || ((item.english || "") + " / " + (item.french || "")),
+          "Delete diagnostic",
+          function () {
+            requestDeleteRequirement({
+              type: "diagnostic",
+              diagClientId: item.diag_client_id,
+              label: item.label || "this diagnostic",
+            });
+          },
+        ),
+      );
+    });
+    savedDiagnosticsWrap.classList.remove("d-none");
+  }
+
+  function createRequirementRow(text, deleteLabel, onDelete) {
+    const row = document.createElement("div");
+    row.className = "referral-requirement-row";
+
+    const label = document.createElement("div");
+    label.className = "referral-requirement-text";
+    label.textContent = text;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn-sm btn-danger";
+    button.textContent = "Delete";
+    button.setAttribute("aria-label", deleteLabel);
+    button.title = deleteLabel;
+    button.addEventListener("click", function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      onDelete();
+    });
+
+    row.appendChild(label);
+    row.appendChild(button);
+    return row;
+  }
+
+  function requestDeleteRequirement(payload) {
+    pendingDelete = payload;
+    if (deleteConfirmTitle) {
+      deleteConfirmTitle.textContent =
+        payload.type === "complaint" ? "Delete complaint?" : "Delete diagnostic?";
+    }
+    if (deleteConfirmBody) {
+      deleteConfirmBody.textContent =
+        payload.type === "complaint"
+          ? 'Delete the complaint "' + payload.label + '" from this visit? The complaint will remain in the catalog.'
+          : 'Delete the diagnostic "' + payload.label + '" from this visit? The diagnostic will remain in the catalog.';
+    }
+    if (deleteConfirmModal) {
+      ensureConfirmModalInBody(deleteConfirmModalEl);
+      deleteConfirmModal.show();
+      return;
+    }
+    if (window.confirm(deleteConfirmBody ? deleteConfirmBody.textContent : "Delete this requirement?")) {
+      performPendingDelete();
+    }
+  }
+
+  async function performPendingDelete() {
+    if (!pendingDelete || deletingRequirement) {
+      return;
+    }
+    const current = pendingDelete;
+    deletingRequirement = true;
+    try {
+      const body = new FormData();
+      body.append("action", "delete");
+      body.append("client_id", getClientId());
+      body.append("date", getVisitDate());
+      let url = apiUrl;
+      if (current.type === "complaint") {
+        body.append("vital_sign_id", String(current.vitalSignId || ""));
+        body.append("plainte_id", String(current.plainteId || ""));
+      } else {
+        url = diagnosticApiUrl;
+        body.append("diag_client_id", String(current.diagClientId || ""));
+      }
+
+      const response = await fetch(url, { method: "POST", body });
+      const data = parseJsonResponse(await response.text());
+      if (data.status !== "success") {
+        const box = current.type === "complaint" ? errorBox : diagnosticErrorBox;
+        if (box) {
+          box.textContent = data.message || "Failed to delete. Please try again.";
+          box.classList.remove("d-none");
+        }
+        return;
+      }
+      await refreshAllGateStatus();
+    } catch (error) {
+      console.error("Failed to delete referral requirement:", error);
+    } finally {
+      deletingRequirement = false;
+      pendingDelete = null;
+    }
+  }
+
+  deleteCancelBtn?.addEventListener("click", function () {
+    pendingDelete = null;
+    deleteConfirmModal?.hide();
+  });
+
+  deleteConfirmBtn?.addEventListener("click", function () {
+    deleteConfirmModal?.hide();
+    performPendingDelete();
+  });
+
+  deleteConfirmModalEl?.addEventListener("hidden.bs.modal", cleanupReferralModalOverlay);
 }
 
 /**
@@ -957,6 +1144,7 @@ function ensureReferralModalsInBody() {
     "referralModal",
     "referralUnsavedModal",
     "referralCancelConfirmModal",
+    "referralDeleteConfirmModal",
     "caregiverPhoneModal",
   ].forEach(function (id) {
     ensureConfirmModalInBody(document.getElementById(id));

@@ -114,3 +114,29 @@
 #referralModal.referral-modal--requirements .modal-content {
   height: 540px;
 }
+
+.referral-requirement-block {
+  margin-bottom: 0.85rem;
+}
+
+.referral-requirement-label {
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.referral-requirement-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  background-color: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 0.25rem;
+}
+
+.referral-requirement-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}

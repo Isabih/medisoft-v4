@@ -164,6 +164,84 @@ class PlainteModel
         return (bool) $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
+    public function getReferralComplaints($client_id, $date): array
+    {
+        $client_id = (int) $client_id;
+        if ($client_id <= 0 || !$this->isValidVisitDate((string) $date)) {
+            return [];
+        }
+
+        $stmt = $this->conn->prepare(
+            "SELECT vs.vital_sign_id, vs.value AS plainte_id, p.plainte
+             FROM vital_sign vs
+             LEFT JOIN plaintes p ON p.id = vs.value
+             WHERE vs.patient_id = :client_id
+               AND vs.vital_id = 9
+               AND vs.date = :date
+             ORDER BY vs.vital_sign_id ASC"
+        );
+        $stmt->execute([
+            ':client_id' => $client_id,
+            ':date' => $date,
+        ]);
+
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        $result = [];
+        foreach ($rows as $row) {
+            $plainteId = (int) $row['plainte_id'];
+            $text = trim((string) ($row['plainte'] ?? ''));
+            $result[] = [
+                'vital_sign_id' => (int) $row['vital_sign_id'],
+                'plainte_id' => $plainteId,
+                'plainte' => $text !== '' ? $text : 'Unknown complaint',
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
+     * @return array{ok:bool,message?:string,has_plainte?:bool,complaints?:array}
+     */
+    public function deleteReferralComplaint($client_id, $date, $vital_sign_id, $plainte_id): array
+    {
+        $client_id = (int) $client_id;
+        $vital_sign_id = (int) $vital_sign_id;
+        $plainte_id = (int) $plainte_id;
+        $date = trim((string) $date);
+
+        if ($client_id <= 0 || $vital_sign_id <= 0 || $plainte_id <= 0 || !$this->isValidVisitDate($date)) {
+            return ['ok' => false, 'message' => 'Invalid complaint delete request.'];
+        }
+
+        $stmt = $this->conn->prepare(
+            "DELETE FROM vital_sign
+             WHERE vital_sign_id = :vital_sign_id
+               AND patient_id = :client_id
+               AND vital_id = 9
+               AND date = :date
+               AND value = :plainte_id"
+        );
+        $stmt->execute([
+            ':vital_sign_id' => $vital_sign_id,
+            ':client_id' => $client_id,
+            ':date' => $date,
+            ':plainte_id' => $plainte_id,
+        ]);
+
+        if ($stmt->rowCount() < 1) {
+            return ['ok' => false, 'message' => 'The complaint was not found for this patient and date.'];
+        }
+
+        $complaints = $this->getReferralComplaints($client_id, $date);
+
+        return [
+            'ok' => true,
+            'has_plainte' => $this->hasComplaintVitalSign($client_id, $date),
+            'complaints' => $complaints,
+        ];
+    }
+
     public function searchPlaintesWithId($search): array
     {
         $term = trim((string) $search);
