@@ -2,6 +2,9 @@
 
 /**
  * Validates FHIR Patient payloads against docs/swagger.yaml Patient schema.
+ *
+ * 2026-08-26 — La Paix: address.line must be string[] with RHIE labeled
+ * province/sector/cell/village entries (not a single concatenated string).
  */
 final class RhiePatientValidator
 {
@@ -157,8 +160,24 @@ final class RhiePatientValidator
                     if (isset($address['type']) && !in_array($address['type'], self::ADDRESS_TYPES, true)) {
                         $errors[] = "address[{$idx}].type must be physical or postal";
                     }
-                    if (isset($address['line']) && !is_string($address['line'])) {
-                        $errors[] = "address[{$idx}].line must be a string per swagger.yaml";
+                    // 2026-08-26 — La Paix: RHIE requires Address.line as string[]
+                    // (province:/sector:/cell:/village: labels), FHIR R4 shape.
+                    if (isset($address['line'])) {
+                        if (!is_array($address['line'])) {
+                            $errors[] = "address[{$idx}].line must be an array of strings (RHIE location structure)";
+                        } else {
+                            foreach ($address['line'] as $lineIdx => $lineValue) {
+                                if (!is_string($lineValue) || trim($lineValue) === '') {
+                                    $errors[] = "address[{$idx}].line[{$lineIdx}] must be a non-empty string";
+                                }
+                            }
+                        }
+                    }
+                    if (isset($address['country']) && trim((string) $address['country']) === '') {
+                        $errors[] = "address[{$idx}].country is required by RHIE";
+                    }
+                    if (isset($address['district']) && trim((string) $address['district']) === '') {
+                        $errors[] = "address[{$idx}].district is required by RHIE";
                     }
                 }
             }
