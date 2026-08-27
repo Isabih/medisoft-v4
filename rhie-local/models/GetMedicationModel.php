@@ -9,6 +9,9 @@ require_once __DIR__ . '/../config/upid_filter.php';
 
 /**
  * Phase 9 — Medication read model.
+ *
+ * 2026-08-26 — La Paix: select patient sex/DOB/phone for RHIE
+ * MedicationRequest patient-demographics extension.
  */
 final class GetMedicationModel
 {
@@ -172,6 +175,9 @@ final class GetMedicationModel
                     te.encount_id AS transfer_encount_id,
                     te.rhie_status AS transfer_rhie_status,
                     pt.beneficiary AS patient_name,
+                    pt.sex AS patient_gender,
+                    pt.age AS patient_dob,
+                    pt.tel AS patient_phone,
                     o.time AS order_time,
                     c.time AS visit_time,
                     COALESCE(u.fullname, 'System') AS practitioner_name,
