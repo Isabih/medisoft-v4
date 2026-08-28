@@ -97,7 +97,27 @@ $(document).ready(function () {
     let date = $(this).closest("tr").find(".visit-date").val(); // Get selected date
     let serviceId = getQueryParam("service"); // Get the service ID from the URL
 
-    window.location.href = `../vitals/triage-consult.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
+    // Only open the patient's OPD record directly if they already have a
+    // completed vitals record for the selected date - otherwise send them
+    // to triage first, same as before this check existed. If the check
+    // itself fails (network/server error), fail safe to triage rather than
+    // risk opening OPD for a patient with no vitals on file.
+    $.ajax({
+      url: base_url + "../app/api/vitals/check_patient_vitals.php",
+      method: "GET",
+      data: { client_id: client_id, date: date },
+      dataType: "json",
+      success: function (response) {
+        if (response && response.ok && response.hasVitals) {
+          window.location.href = `opd-adult.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
+        } else {
+          window.location.href = `../vitals/triage-consult.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
+        }
+      },
+      error: function () {
+        window.location.href = `../vitals/triage-consult.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
+      },
+    });
   });
 });
 

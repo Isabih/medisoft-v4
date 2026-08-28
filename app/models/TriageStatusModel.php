@@ -4,6 +4,14 @@ class TriageStatusModel
 {
     private $conn;
 
+    // Must mirror REQUIRED_FIELDS in app/views/triage.php: weight 3, height 2,
+    // temperature 29, systolic 11, diastolic 12, oxygen 20, MUAC 27, pain 28,
+    // heart rate 30, respiration rate 5. That form asks every patient for all
+    // ten, so a patient only counts as having vitals once every one of these
+    // is on record. Kept as a single constant so getTriageStatusByDateRange(),
+    // fetchVitalsForClients(), and hasCompletedVitals() can't drift apart.
+    private const REQUIRED_VITAL_IDS = [3, 2, 29, 20, 27, 28, 30, 5, 11, 12];
+
     public function __construct($db)
     {
         $this->conn = $db;
@@ -71,20 +79,26 @@ class TriageStatusModel
         foreach ($clients as &$client) {
             $key = (int) $client['client_id'] . '|' . substr((string) $client['date'], 0, 10);
             $present = $vitalsByClient[$key] ?? [];
-            // Must mirror REQUIRED_FIELDS in app/views/triage.php: weight 3,
-            // height 2, temperature 29, systolic 11, diastolic 12, oxygen 20,
-            // MUAC 27, pain 28, heart rate 30, respiration rate 5. That form
-            // asks every patient for all ten, so there is no age branch here
-            // either — the previous placeholder sets disagreed with the form
-            // and marked rows Completed while fields were still outstanding.
-            $required = [3, 2, 29, 20, 27, 28, 30, 5, 11, 12];
-            $client['triage_status'] = count(array_diff($required, $present)) === 0 ? "Completed" : "Pending";
+            $client['triage_status'] = count(array_diff(self::REQUIRED_VITAL_IDS, $present)) === 0 ? "Completed" : "Pending";
         }
         unset($client);
 
         return $clients;
     }
 
+    /**
+     * Whether one patient has every required vital on record for one visit
+     * date. Used to gate entry into OPD consultation from the "Search
+     * Patients" popup: a patient with no completed vitals for the selected
+     * date should be sent to triage first instead of straight into OPD.
+     */
+    public function hasCompletedVitals(int $clientId, string $date): bool
+    {
+        $vitalsByClient = $this->fetchVitalsForClients([$clientId], $date, $date);
+        $present = $vitalsByClient[$clientId . '|' . $date] ?? [];
+
+        return count(array_diff(self::REQUIRED_VITAL_IDS, $present)) === 0;
+    }
 
     private function calculateAge($birthDate)
     {
@@ -114,14 +128,16 @@ class TriageStatusModel
 
         $placeholders = implode(',', array_fill(0, count($clientIds), '?'));
 
+        $vitalPlaceholders = implode(',', array_fill(0, count(self::REQUIRED_VITAL_IDS), '?'));
+
         $sql = "SELECT DISTINCT patient_id, DATE(date) AS vital_date, vital_id
                 FROM vital_sign
                 WHERE patient_id IN ($placeholders)
-                  AND vital_id IN (2, 3, 5, 11, 12, 20, 27, 28, 29, 30)
+                  AND vital_id IN ($vitalPlaceholders)
                   AND date BETWEEN ? AND ?";
 
         $stmt = $this->conn->prepare($sql);
-        $stmt->execute(array_merge($clientIds, [$fromDate, $toDate]));
+        $stmt->execute(array_merge($clientIds, self::REQUIRED_VITAL_IDS, [$fromDate, $toDate]));
         $stmt->setFetchMode(PDO::FETCH_ASSOC);
 
         $map = [];
