@@ -34,7 +34,7 @@
                         <h3>Manage Perte</h3>
                     </div>
                     <div class="form-container">
-                        <form method="post" action="perte.php">
+                        <form method="post" action="manage_test_report.php">
                             <div class="form-group p-3 border rounded shadow-sm bg-light">
                                 <div class="mb-3">
                                     <label for="comment" class="form-label">Comment</label>
@@ -47,59 +47,90 @@
                                         class="form-control">
                                 </div>
 
-                                <div class="row g-2 align-items-end">
-                                    <div class="col-2">
+                                <div class="form-row align-items-end">
+                                    <div class="col-6">
                                         <label for="product" class="form-label">Drug</label>
-                                        <select name="product" id="product" class="form-select form-select-sm">
+                                        <select name="product" id="product" class="form-control form-control-sm">
                                             <option value="">Select</option>
                                             <?php
                                             $products = "SELECT * FROM products ORDER BY description ASC";
                                             $retval = mysqli_query($link, $products);
                                             while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-                                                echo '<option value="' . $row['prod_id'] . '">' . $row['description'] . '</option>';
+                                                echo '<option value="' . $row['prod_id'] . '" data-qtty="' . $row['qtty'] . '">' . $row['description'] . '</option>';
                                             }
                                             ?>
                                         </select>
                                     </div>
 
-                                    <div class="col-2">
-                                        <label for="qtty" class="form-label">Qty</label>
+                                    <div class="col-3">
+                                        <!-- <label for="qtty" class="form-label">Qty</label> -->
+                                        <span class="badge badge-info d-block mb-1" style="font-size:.85em;">In distribution: <span id="available_qty">-</span></span>
                                         <input type="number" name="qtty" id="qtty" class="form-control form-control-sm"
                                             placeholder="Qty">
                                     </div>
 
-                                    <div class="col-2">
+                                    <div class="col-3">
                                         <label class="form-label d-block invisible">Add</label>
                                         <button type="submit" class="btn btn-primary btn-sm w-100">+</button>
                                     </div>
                                 </div>
                             </div>
                         </form>
+                        <script>
+                            (function () {
+                                var productSelect = document.getElementById('product');
+                                var availableQty = document.getElementById('available_qty');
+
+                                function updateAvailableQty() {
+                                    var selected = productSelect.options[productSelect.selectedIndex];
+                                    var qtty = selected ? selected.getAttribute('data-qtty') : null;
+                                    availableQty.textContent = (qtty !== null && qtty !== '') ? qtty : '-';
+                                }
+
+                                productSelect.addEventListener('change', updateAvailableQty);
+                                updateAvailableQty();
+                            })();
+                        </script>
                     </div>
                 </div>
-            </div>
-            <div class="col-md-6">
-                <div class="form-heading">
-                    <h3>Perte List</h3>
+                <!-- "Perte List" is a sibling column of "Manage Perte" within
+                     the same .row (it used to sit outside the row entirely,
+                     which broke the side-by-side layout and left two
+                     unclosed divs at the end of the page) -->
+                <div class="col-md-6">
+                    <div class="form-heading">
+                        <h3>Perte List</h3>
+                    </div>
+                    <?php
+                    // The "+" button used to post to a non-existent perte.php,
+                    // which produced a 404 instead of ever reaching this
+                    // insert logic - the form now posts back to this page
+                    // (see the <form> tag above) so this actually runs.
+                    if (isset($_POST['qtty'])) {
+                        $comment = $_POST['comment'];
+                        $date = $_POST['date'];
+                        $period = date("M-Y", strtotime($date));
+                        $product = $_POST['product'];
+                        $qtty = $_POST['qtty'];
+
+                        // A blank Drug selection or non-numeric Qty would
+                        // otherwise reach the queries below as an empty/
+                        // invalid value and fail with a SQL error.
+                        if ($product !== '' && is_numeric($product) && is_numeric($qtty) && $qtty > 0) {
+                            mysqli_query($link, "INSERT INTO perte(comment, date, period, prod_id, user_id, qtty)
+                                       VALUES ('$comment', '$date', '$period',$product, '$user_id', '$qtty')");
+                            mysqli_query($link, "UPDATE products SET qtty=qtty-$qtty WHERE prod_id =$product");
+                        } else {
+                            echo '<div class="alert alert-danger">Please select a drug and enter a valid quantity.</div>';
+                        }
+                    }
+                    ?>
+                    <iframe style="width:100%; height:325px; border:1px solid #069; overflow:auto;" src="perte1.php">
+                    </iframe>
                 </div>
-                <?php
-                if (isset($_POST['qtty'])) {
-                    $comment = $_POST['comment'];
-                    $date = $_POST['date'];
-                    $period = date("M-Y", strtotime($date));
-                    $product = $_POST['product'];
-                    $qtty = $_POST['qtty'];
-                    mysqli_query($link, "INSERT INTO perte(comment, date, period, prod_id, user_id, qtty) 
-                               VALUES ('$comment', '$date', '$period',$product, '$user_id', '$qtty')");
-                    mysqli_query($link, "UPDATE products SET qtty=qtty-$qtty WHERE prod_id =$product");
-                    mysqli_query($link, "SELECT products, qtty-qtty as Difference FROM products 
-                    INNER JOIN perte
-                    ON prod_id=id_perte ");
-                }
-                ?>
-                <iframe style="width:100%; height:325px; border:1px solid #069; overflow:auto;" src="perte1.php">
-                </iframe>
-            </div>
+            </div><!-- /.row -->
+        </div><!-- /.container -->
+    </div><!-- /.container-fluid -->
 </body>
 
 </html>
