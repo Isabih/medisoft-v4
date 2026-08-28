@@ -1,3 +1,37 @@
+<?php
+session_start();
+include(__DIR__ . '/../../link.php');
+$user_id = $_SESSION['user_id'];
+
+// Handle the "Manage Perte" form here, before any HTML is sent, so we can
+// redirect afterwards (Post/Redirect/Get). Previously this ran deep in the
+// page body after the insert - pressing refresh (F5) after submitting made
+// the browser resubmit that same POST, inserting the same perte row and
+// decrementing the product's stock a second time. Redirecting back to a
+// plain GET of this page after a successful insert means a refresh just
+// reloads the page instead of resubmitting the form.
+$perte_error = null;
+if (isset($_POST['qtty'])) {
+    $comment = $_POST['comment'];
+    $date = $_POST['date'];
+    $period = date("M-Y", strtotime($date));
+    $product = $_POST['product'];
+    $qtty = $_POST['qtty'];
+
+    // A blank Drug selection or non-numeric Qty would otherwise reach the
+    // queries below as an empty/invalid value and fail with a SQL error.
+    if ($product !== '' && is_numeric($product) && is_numeric($qtty) && $qtty > 0) {
+        mysqli_query($link, "INSERT INTO perte(comment, date, period, prod_id, user_id, qtty)
+                   VALUES ('$comment', '$date', '$period',$product, '$user_id', '$qtty')");
+        mysqli_query($link, "UPDATE products SET qtty=qtty-$qtty WHERE prod_id =$product");
+
+        header('Location: manage_test_report.php');
+        exit;
+    } else {
+        $perte_error = 'Please select a drug and enter a valid quantity.';
+    }
+}
+?>
 <head>
     <meta charset="utf-8">
     <title>Laboratory - Home</title>
@@ -10,11 +44,6 @@
     <link rel="shortcut icon" href="../../img/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../../css/sidenav-home.css">
     <link rel="stylesheet" href="../../css/home-sidenav.css">
-    <?php
-    session_start();
-    include('../../link.php');
-    $user_id = $_SESSION['user_id'];
-    ?>
 
 <body>
     <?php include "../section/sidenav-reporting.html"; ?>
@@ -101,30 +130,9 @@
                     <div class="form-heading">
                         <h3>Perte List</h3>
                     </div>
-                    <?php
-                    // The "+" button used to post to a non-existent perte.php,
-                    // which produced a 404 instead of ever reaching this
-                    // insert logic - the form now posts back to this page
-                    // (see the <form> tag above) so this actually runs.
-                    if (isset($_POST['qtty'])) {
-                        $comment = $_POST['comment'];
-                        $date = $_POST['date'];
-                        $period = date("M-Y", strtotime($date));
-                        $product = $_POST['product'];
-                        $qtty = $_POST['qtty'];
-
-                        // A blank Drug selection or non-numeric Qty would
-                        // otherwise reach the queries below as an empty/
-                        // invalid value and fail with a SQL error.
-                        if ($product !== '' && is_numeric($product) && is_numeric($qtty) && $qtty > 0) {
-                            mysqli_query($link, "INSERT INTO perte(comment, date, period, prod_id, user_id, qtty)
-                                       VALUES ('$comment', '$date', '$period',$product, '$user_id', '$qtty')");
-                            mysqli_query($link, "UPDATE products SET qtty=qtty-$qtty WHERE prod_id =$product");
-                        } else {
-                            echo '<div class="alert alert-danger">Please select a drug and enter a valid quantity.</div>';
-                        }
-                    }
-                    ?>
+                    <?php if ($perte_error): ?>
+                        <div class="alert alert-danger"><?php echo htmlspecialchars($perte_error); ?></div>
+                    <?php endif; ?>
                     <iframe style="width:100%; height:325px; border:1px solid #069; overflow:auto;" src="perte1.php">
                     </iframe>
                 </div>
