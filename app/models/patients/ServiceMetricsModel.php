@@ -29,6 +29,17 @@ class ServiceMetricsModel
     }
 
     // Map services into service groups
+    //
+    // FIXED: the OPHTALMOLOGY branch below used to compare against
+    // 'OPHTALMOLOGY' (P-H), but the services table / patient-routing
+    // dropdown (client_servicesx.php option value=3) actually stores this
+    // service as 'OPTHALMOLOGY' (P-T) - the same spelling already used in
+    // app/models/reports/ReportconsxModel.php's service_id map. The P-H
+    // spelling never matched any real row, so this dashboard's Ophthalmology
+    // KPI silently showed 0 regardless of actual activity. Only the
+    // compared-against string is corrected; the output group name stays
+    // 'OPHTALMOLOGY' so $serviceKeys below and manager/dashboard.php's
+    // serviceKeyMap don't need to change.
     private function serviceCase(): string
     {
         return "CASE
@@ -41,7 +52,7 @@ class ServiceMetricsModel
         WHEN s.service IN ('NCDs') THEN 'NCDS MANAGEMENT'
         WHEN s.service IN ('DENTISTRY') THEN 'DENTISTRY'
         WHEN s.service IN ('TRANSFER') THEN 'TRANSFER'
-        WHEN s.service IN ('OPHTALMOLOGY') THEN 'OPHTALMOLOGY'
+        WHEN s.service IN ('OPTHALMOLOGY') THEN 'OPHTALMOLOGY'
         WHEN s.service IN ('ARV') THEN 'ARV'
         WHEN s.service IN ('EMERGENCY') THEN 'EMERGENCY'
         WHEN s.service IN ('PHYSIOTHERAPY') THEN 'PHYSIOTHERAPY'
@@ -203,19 +214,23 @@ class ServiceMetricsModel
     }
 
     // Get lab metrics independently of services
+    //
+    // FIXED: this used to count DISTINCT patients from `orders` where
+    // type='laboratoire' - i.e. exams ORDERED, which can include exams
+    // later cancelled or never actually run. Switched to `lab_results`
+    // (a row only exists once a lab technician submits a result via
+    // laboratory/process.php - the same table the OPD page's "Lab Results"
+    // button counts from), so "Total Lab Exams" means exams actually
+    // COMPLETED, consistent with "Total Pharmacy Dispensed" meaning
+    // medication actually dispensed rather than just prescribed.
     public function getLabMetrics(string $fromDate, string $toDate, string $today): array
     {
-        $sql = " SELECT
-        COUNT(DISTINCT o.client_id) AS total_range,
-        COUNT(DISTINCT CASE WHEN o.date = :today THEN o.client_id END) AS total_today
-        FROM orders o
-        LEFT JOIN patients p ON o.client_id = p.patient_id
-        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-        LEFT JOIN insurances i ON ip.insu_id = i.id
-        WHERE o.item NOT IN (288)
-        AND o.type = 'laboratoire'
-        AND o.quantity > 0
-        AND o.date BETWEEN :from AND :to
+        $sql = "SELECT
+        COUNT(DISTINCT lr.client_id) AS total_range,
+        COUNT(DISTINCT CASE WHEN lr.date = :today THEN lr.client_id END) AS total_today
+        FROM lab_results lr
+        INNER JOIN patients p ON lr.client_id = p.patient_id
+        WHERE lr.date BETWEEN :from AND :to
         ";
 
         $stmt = $this->db->prepare($sql);
@@ -250,6 +265,15 @@ class ServiceMetricsModel
         ];
     }
     // get e-transfer metrics (independent of service)
+    //
+    // FIXED: "shared" used to require encounter_patients.date to fall on the
+    // exact same calendar day as referral.created_at. HIE uploads in this
+    // app run as an async/batched pipeline (see rhie_upload_queue etc.), so
+    // a referral genuinely shared a day or more after it was created was
+    // being miscounted as "not shared". The join below now only checks
+    // whether the client was EVER pushed as a referral encounter, dropping
+    // the same-day requirement - consistent with every other metric on this
+    // dashboard, which counts DISTINCT clients rather than same-day events.
     public function getETransferMetrics(string $fromDate, string $toDate, string $today): array
     {
         $sql = "SELECT
@@ -293,14 +317,11 @@ class ServiceMetricsModel
             ON c.client_id = r.client_id
 
         LEFT JOIN (
-            SELECT DISTINCT
-                client_id,
-                DATE(date) AS encounter_date
+            SELECT DISTINCT client_id
             FROM encounter_patients
             WHERE type = 'referral'
         ) ep
             ON ep.client_id = r.client_id
-           AND ep.encounter_date = DATE(r.created_at)
 
         WHERE DATE(r.created_at) BETWEEN :from AND :to
     ";
@@ -381,6 +402,12 @@ class ServiceMetricsModel
     }
 
     // sales invoice metrics can be added similarly
+    //
+    // FIXED: was filtering o.insured = 1, which counts INSURED orders -
+    // largely the same population already tracked by the OPD/Irembo/other
+    // service cards on this dashboard. "Sales Invoices" is the private/
+    // cash-sale line (walk-in purchases not billed to an insurer), so this
+    // now filters o.insured = 0 to count that distinct population instead.
     public function getSalesInvoiceMetrics(string $fromDate, string $toDate, string $today): array
     {
         $sql = "SELECT
@@ -388,10 +415,10 @@ class ServiceMetricsModel
         COUNT(DISTINCT CASE WHEN o.date = :today THEN o.client_id END) AS total_today
         FROM orders o
         INNER JOIN patients p ON p.patient_id = o.client_id
-        WHERE o.insured = 1
+        WHERE o.insured = 0
         AND o.deleted = 0
         AND o.quantity > 0
-        AND o.date BETWEEN :from AND :to;
+        AND o.date BETWEEN :from AND :to
 
         ";
 
