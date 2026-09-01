@@ -85,6 +85,7 @@ final class GetFullTransferEncounterModel
             'practitioner'      => $this->getPractitioner($clientId, $date),
             'facility'          => $this->getFacility(),
             'referral'          => $this->getReferral($clientId, $date),
+            'referral_feedback' => $this->getReferralFeedback($clientId, $date),
             'complaint'         => $this->getComplaint($clientId, $date),
             'vitals'            => $this->getVitals($clientId, $date),
             'laboratory'        => $this->getLaboratory($clientId, $date),
@@ -242,6 +243,27 @@ final class GetFullTransferEncounterModel
                     r.referral_reason_id,
                     rr.name AS referral_reason,
                     r.referral_type,
+                    COALESCE(r.rhie_transfer_type, 2) AS rhie_transfer_type,
+                    CASE COALESCE(r.rhie_transfer_type, 2)
+                        WHEN 1 THEN 'NORMAL_TRANSFER'
+                        WHEN 2 THEN 'REFERRAL'
+                        WHEN 3 THEN 'COUNTER_REFERRAL'
+                        ELSE 'REFERRAL'
+                    END AS rhie_transfer_type_code,
+                    CASE COALESCE(r.rhie_transfer_type, 2)
+                        WHEN 1 THEN 'Normal Transfer'
+                        WHEN 2 THEN 'Referral'
+                        WHEN 3 THEN 'Counter Referral'
+                        ELSE 'Referral'
+                    END AS rhie_transfer_type_display,
+                    r.transport_type,
+                    r.ambulance_source,
+                    r.provider_facility_id,
+                    r.private_provider_name,
+                    r.provider_phone,
+                    r.parent_referral_id,
+                    pf.name AS provider_facility_name,
+                    pf.ref_fosaid AS provider_facility_fosaid,
                     CASE r.referral_type
                         WHEN 1 THEN 'Emergency'
                         WHEN 2 THEN 'Non-Emergency'
@@ -308,6 +330,7 @@ final class GetFullTransferEncounterModel
                 FROM referral r
                 INNER JOIN reference_hospital rh ON rh.id = r.reference_hospital_id
                 INNER JOIN reference_reasons rr ON rr.id = r.referral_reason_id
+                LEFT JOIN reference_hospital pf ON pf.id = r.provider_facility_id
                 LEFT JOIN users caregiver ON caregiver.id = r.caregiver_id
                 LEFT JOIN clientts c
                     ON c.client_id = r.client_id
@@ -355,6 +378,44 @@ final class GetFullTransferEncounterModel
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
         return $row ?: null;
+    }
+
+    /**
+     * Referral feedback / counter-referral outcome when recorded.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function getReferralFeedback(int $clientId, string $date): ?array
+    {
+        if (!$this->tableExists('referral_feedback')) {
+            return null;
+        }
+
+        $sql = "SELECT rf.*
+                FROM referral_feedback rf
+                INNER JOIN referral r ON r.id = rf.referral_id AND r.deleted = 0
+                WHERE r.client_id = :client_id
+                  AND DATE(r.referral_date) = :date
+                  AND rf.deleted = 0
+                ORDER BY rf.id DESC
+                LIMIT 1";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':client_id' => $clientId, ':date' => $date]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $row ?: null;
+    }
+
+    private function tableExists(string $table): bool
+    {
+        $stmt = $this->db->prepare(
+            'SELECT COUNT(*) FROM information_schema.tables
+             WHERE table_schema = DATABASE() AND table_name = ?'
+        );
+        $stmt->execute([$table]);
+
+        return (int) $stmt->fetchColumn() > 0;
     }
 
     /**

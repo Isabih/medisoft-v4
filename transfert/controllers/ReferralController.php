@@ -41,6 +41,13 @@ class ReferralController
       'caregiver_contact'           => trim($_POST['caregiver_contact'] ?? ''),
       'service_type'                => trim($_POST['service_type'] ?? ''),
       'visit_date'                  => trim($_POST['visit_date'] ?? ''),
+      'rhie_transfer_type'          => trim($_POST['rhie_transfer_type'] ?? '') ?: '2',
+      'transport_type'              => trim($_POST['transport_type'] ?? '') ?: null,
+      'ambulance_source'            => trim($_POST['ambulance_source'] ?? '') ?: null,
+      'provider_facility_id'        => trim($_POST['provider_facility_id'] ?? '') ?: null,
+      'private_provider_name'       => trim($_POST['private_provider_name'] ?? '') ?: null,
+      'provider_phone'              => trim($_POST['provider_phone'] ?? '') ?: null,
+      'parent_referral_id'          => trim($_POST['parent_referral_id'] ?? '') ?: null,
 
     ];
 
@@ -345,6 +352,26 @@ class ReferralController
 
       if ($data['departure_time'] === null || $data['departure_time'] === '') {
         $errors[] = 'Departure time is required for emergency referrals';
+      }
+    }
+
+    if ($data['transport_type'] === null || $data['transport_type'] === '') {
+      $errors[] = 'Transport type is required';
+    }
+
+    if ($data['transport_type'] === '1') {
+      if ($data['ambulance_source'] === null || $data['ambulance_source'] === '') {
+        $errors[] = 'Ambulance source is required when transport is ambulance';
+      }
+
+      if ($data['ambulance_source'] === '2' && ($data['provider_facility_id'] === null || $data['provider_facility_id'] === '')) {
+        $errors[] = 'Provider facility is required when ambulance is borrowed from another facility';
+      }
+
+      if ($data['ambulance_source'] === '3') {
+        if ($data['private_provider_name'] === null || trim((string) $data['private_provider_name']) === '') {
+          $errors[] = 'Private provider name is required for private ambulance transport';
+        }
       }
     }
 

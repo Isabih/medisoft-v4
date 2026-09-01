@@ -5,10 +5,11 @@
  * Business displays (referral type, service, reason, insurance) come from the DB
  * via GetFullTransferEncounterModel — not from maps in this file.
  *
- * Extension URLs and nesting match the official eBuzima FULL_E_TRANSFER payload.
+ * transfer-details nesting added 2026-09-01 per RHIE transfer workflow update.
  */
 return [
     'extension_urls' => [
+        'transfer_details'        => 'http://example.org/fhir/StructureDefinition/transfer-details',
         'transfer_flow_type'      => 'http://example.org/fhir/StructureDefinition/transfer-flow-type',
         'transfer_type'           => 'http://example.org/fhir/StructureDefinition/transfer-type',
         'ambulance_call_time'     => 'http://example.org/fhir/StructureDefinition/ambulance-call-time',
@@ -36,8 +37,10 @@ return [
     'code_systems' => [
         'transfer_flow_type' => 'http://example.org/fhir/CodeSystem/transfer-flow-type',
         'transfer_type'      => 'http://example.org/fhir/CodeSystem/transfer-type',
+        'transfer_outcome'   => 'http://example.org/fhir/CodeSystem/transfer-outcome',
         'insurance_type'     => 'http://example.org/fhir/CodeSystem/insurance-type',
         'transport_type'     => 'http://example.org/fhir/CodeSystem/transport-type',
+        'ambulance_source'   => 'http://example.org/fhir/CodeSystem/ambulance-source',
     ],
 
     'transfer_flow_type' => [

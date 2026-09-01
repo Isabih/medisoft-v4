@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const referralModalEl = document.getElementById("referralModal");
   const referralReasonSelect = document.getElementById("referral_reason_id");
   const receivingFacilitySelect = document.getElementById("receiving_facility_id");
+  const providerFacilitySelect = document.getElementById("provider_facility_id");
   const caregiverSelect = document.getElementById("caregiver_id");
   const caregiverContact = document.getElementById("caregiver_contact");
   const caregiverPhoneBtn = document.getElementById("caregiverPhoneBtn");
@@ -76,6 +77,17 @@ document.addEventListener("DOMContentLoaded", function () {
         option.textContent = facility.name;
         receivingFacilitySelect.appendChild(option);
       });
+
+      if (providerFacilitySelect) {
+        providerFacilitySelect.innerHTML =
+          '<option value="">Select provider facility</option>';
+        data.forEach((facility) => {
+          const option = document.createElement("option");
+          option.value = facility.id;
+          option.textContent = facility.name;
+          providerFacilitySelect.appendChild(option);
+        });
+      }
     })
     .catch((error) => {
       console.error("Failed to load facilities:", error);
@@ -106,6 +118,8 @@ document.addEventListener("DOMContentLoaded", function () {
     referralTypeSelect.addEventListener("change", updateEmergencyFieldRequirements);
     updateEmergencyFieldRequirements();
   }
+
+  initTransportFieldVisibility();
 
   if (caregiverPhoneBtn) {
     caregiverPhoneBtn.addEventListener("click", openCaregiverPhoneModal);
@@ -191,6 +205,7 @@ document.addEventListener("DOMContentLoaded", function () {
           referralForm.reset();
           syncCaregiverContactUI();
           updateEmergencyFieldRequirements();
+          updateTransportFieldVisibility();
           window.ReferralDirtyGuard?.markCleanAndClose();
         } else {
           alertBox.className = "alert alert-danger";
@@ -1009,6 +1024,7 @@ function initReferralDirtyGuard({ referralForm, referralModalEl, saveBtn }) {
     referralForm.reset();
     syncCaregiverContactUI();
     updateEmergencyFieldRequirements();
+    updateTransportFieldVisibility();
     markClean();
   }
 
@@ -1396,6 +1412,52 @@ function saveCaregiverPhone() {
     });
 }
 
+function initTransportFieldVisibility() {
+  const transportType = document.getElementById("transport_type");
+  const ambulanceSource = document.getElementById("ambulance_source");
+
+  transportType?.addEventListener("change", updateTransportFieldVisibility);
+  ambulanceSource?.addEventListener("change", updateTransportFieldVisibility);
+  updateTransportFieldVisibility();
+}
+
+function updateTransportFieldVisibility() {
+  const transportType = document.getElementById("transport_type");
+  const ambulanceSource = document.getElementById("ambulance_source");
+  const ambulanceWrap = document.querySelector(".referral-transport-ambulance");
+  const borrowedWrap = document.querySelector(".referral-transport-borrowed");
+  const privateWrap = document.querySelector(".referral-transport-private");
+
+  const isAmbulance = transportType?.value === "1";
+  ambulanceWrap?.classList.toggle("d-none", !isAmbulance);
+
+  if (ambulanceSource) {
+    ambulanceSource.required = isAmbulance;
+  }
+
+  if (!isAmbulance) {
+    borrowedWrap?.classList.add("d-none");
+    privateWrap?.classList.add("d-none");
+    if (ambulanceSource) {
+      ambulanceSource.value = "";
+    }
+    return;
+  }
+
+  const source = ambulanceSource?.value ?? "";
+  borrowedWrap?.classList.toggle("d-none", source !== "2");
+  privateWrap?.classList.toggle("d-none", source !== "3");
+
+  const providerFacility = document.getElementById("provider_facility_id");
+  const privateName = document.getElementById("private_provider_name");
+  if (providerFacility) {
+    providerFacility.required = source === "2";
+  }
+  if (privateName) {
+    privateName.required = source === "3";
+  }
+}
+
 function updateEmergencyFieldRequirements() {
   const referralTypeSelect = document.getElementById("referral_type");
   const ambulanceCallTime = document.getElementById("ambulance_call_time");
@@ -1460,6 +1522,8 @@ function validateReferralForm(form) {
   const insuranceType = form.insurance_type?.value?.trim() ?? "";
   const serviceType = form.service_type?.value?.trim() ?? "";
   const caregiverId = form.caregiver_id?.value?.trim() ?? "";
+  const transportType = form.transport_type?.value?.trim() ?? "";
+  const ambulanceSource = form.ambulance_source?.value?.trim() ?? "";
 
   if (referralStatus === "") {
     errors.push("Referral status is required");
@@ -1490,6 +1554,22 @@ function validateReferralForm(form) {
 
     if (departureTime === "") {
       errors.push("Departure time is required for emergency referrals");
+    }
+  }
+
+  if (transportType === "") {
+    errors.push("Transport type is required");
+  }
+
+  if (transportType === "1") {
+    if (ambulanceSource === "") {
+      errors.push("Ambulance source is required when transport is ambulance");
+    }
+    if (ambulanceSource === "2" && (form.provider_facility_id?.value?.trim() ?? "") === "") {
+      errors.push("Provider facility is required when ambulance is borrowed from another facility");
+    }
+    if (ambulanceSource === "3" && (form.private_provider_name?.value?.trim() ?? "") === "") {
+      errors.push("Private provider name is required for private ambulance transport");
     }
   }
 
@@ -1579,6 +1659,22 @@ function showReferralValidationErrors(errors) {
 
     if (error.includes("Departure time")) {
       showFieldError(document.querySelector('[name="departure_time"]'), error);
+    }
+
+    if (error.includes("Transport type")) {
+      showFieldError(document.querySelector('[name="transport_type"]'), error);
+    }
+
+    if (error.includes("Ambulance source")) {
+      showFieldError(document.querySelector('[name="ambulance_source"]'), error);
+    }
+
+    if (error.includes("Provider facility")) {
+      showFieldError(document.querySelector('[name="provider_facility_id"]'), error);
+    }
+
+    if (error.includes("Private provider name")) {
+      showFieldError(document.querySelector('[name="private_provider_name"]'), error);
     }
 
     if (

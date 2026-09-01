@@ -32,59 +32,86 @@ class ReferralModel
       $calendarDate = date('Y-m-d', strtotime((string) $data['referral_date']));
       $this->assertNoActiveReferralForClientOnDate((int) $data['client_id'], $calendarDate);
 
-      $sql = "INSERT INTO referral (
-                    client_id,
-                    referral_type,
-                    referral_date,
-                    referral_reason_id,
-                    reference_hospital_id,
-                    referral_status,
-                    ambulance_call_time,
-                    departure_time,
-                    receiving_clinician_contact,
-                    receiving_clinician_name,
-                    receiving_clinician_title,
-                    insurance_type,
-                    caregiver_id,
-                    caregiver_contact,
-                    service_type
-                ) VALUES (
-                    :client_id,
-                    :referral_type,
-                    :referral_date,
-                    :referral_reason_id,
-                    :reference_hospital_id,
-                    :referral_status,
-                    :ambulance_call_time,
-                    :departure_time,
-                    :receiving_clinician_contact,
-                    :receiving_clinician_name,
-                    :receiving_clinician_title,
-                    :insurance_type,
-                    :caregiver_id,
-                    :caregiver_contact,
-                    :service_type
-                )";
+      $columns = [
+        'client_id',
+        'referral_type',
+        'referral_date',
+        'referral_reason_id',
+        'reference_hospital_id',
+        'referral_status',
+        'ambulance_call_time',
+        'departure_time',
+        'receiving_clinician_contact',
+        'receiving_clinician_name',
+        'receiving_clinician_title',
+        'insurance_type',
+        'caregiver_id',
+        'caregiver_contact',
+        'service_type',
+      ];
+
+      $optionalColumns = [
+        'rhie_transfer_type'    => 'rhie_transfer_type',
+        'transport_type'        => 'transport_type',
+        'ambulance_source'      => 'ambulance_source',
+        'provider_facility_id'  => 'provider_facility_id',
+        'private_provider_name' => 'private_provider_name',
+        'provider_phone'        => 'provider_phone',
+        'parent_referral_id'    => 'parent_referral_id',
+      ];
+
+      foreach ($optionalColumns as $column => $dataKey) {
+        if ($this->tableHasColumn('referral', $column)) {
+          $columns[] = $column;
+        }
+      }
+
+      $placeholders = array_map(static fn (string $c): string => ':' . $c, $columns);
+      $sql = 'INSERT INTO referral (' . implode(', ', $columns) . ') VALUES (' . implode(', ', $placeholders) . ')';
+
+      $params = [
+        ':client_id' => $data['client_id'],
+        ':referral_type' => $data['referral_type'],
+        ':referral_date' => $data['referral_date'],
+        ':referral_reason_id' => $data['referral_reason_id'],
+        ':reference_hospital_id' => $data['receiving_facility_id'],
+        ':referral_status' => $data['referral_status'],
+        ':ambulance_call_time' => $data['ambulance_call_time'],
+        ':departure_time' => $data['departure_time'],
+        ':receiving_clinician_contact' => $data['receiving_clinician_contact'],
+        ':receiving_clinician_name' => $data['receiving_clinician_name'],
+        ':receiving_clinician_title' => $data['receiving_clinician_title'],
+        ':insurance_type' => $data['insurance_type'],
+        ':caregiver_id' => $data['caregiver_id'],
+        ':caregiver_contact' => $data['caregiver_contact'],
+        ':service_type' => $data['service_type'],
+      ];
+
+      if ($this->tableHasColumn('referral', 'rhie_transfer_type')) {
+        $params[':rhie_transfer_type'] = $data['rhie_transfer_type'] ?? 2;
+      }
+      if ($this->tableHasColumn('referral', 'transport_type')) {
+        $params[':transport_type'] = $data['transport_type'] ?? null;
+      }
+      if ($this->tableHasColumn('referral', 'ambulance_source')) {
+        $params[':ambulance_source'] = $data['ambulance_source'] ?? null;
+      }
+      if ($this->tableHasColumn('referral', 'provider_facility_id')) {
+        $params[':provider_facility_id'] = $data['provider_facility_id'] ?? null;
+      }
+      if ($this->tableHasColumn('referral', 'private_provider_name')) {
+        $params[':private_provider_name'] = $data['private_provider_name'] ?? null;
+      }
+      if ($this->tableHasColumn('referral', 'provider_phone')) {
+        $params[':provider_phone'] = $data['provider_phone'] ?? null;
+      }
+      if ($this->tableHasColumn('referral', 'parent_referral_id')) {
+        $params[':parent_referral_id'] = $data['parent_referral_id'] ?? null;
+      }
 
       $stmt = $this->conn->prepare($sql);
       try {
-        $stmt->execute([
-          ':client_id' => $data['client_id'],
-          ':referral_type' => $data['referral_type'],
-          ':referral_date' => $data['referral_date'],
-          ':referral_reason_id' => $data['referral_reason_id'],
-          ':reference_hospital_id' => $data['receiving_facility_id'],
-          ':referral_status' => $data['referral_status'],
-          ':ambulance_call_time' => $data['ambulance_call_time'],
-          ':departure_time' => $data['departure_time'],
-          ':receiving_clinician_contact' => $data['receiving_clinician_contact'],
-          ':receiving_clinician_name' => $data['receiving_clinician_name'],
-          ':receiving_clinician_title' => $data['receiving_clinician_title'],
-          ':insurance_type' => $data['insurance_type'],
-          ':caregiver_id' => $data['caregiver_id'],
-          ':caregiver_contact' => $data['caregiver_contact'],
-          ':service_type' => $data['service_type'],
-        ]);
+        $stmt->execute($params);
       } catch (PDOException $e) {
         if ($this->isDuplicateKeyException($e)) {
           throw new ReferralDuplicateException(self::DUPLICATE_REFERRAL_MESSAGE, 0, $e);

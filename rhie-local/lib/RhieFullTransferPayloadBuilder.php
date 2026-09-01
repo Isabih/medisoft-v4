@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../config/upid_filter.php';
 require_once __DIR__ . '/../config/date_helper.php';
 require_once __DIR__ . '/RhieFullTransferFormatter.php';
+require_once __DIR__ . '/RhieTransferCodeMaps.php';
 
 /**
  * Builds FHIR FULL_E_TRANSFER Encounter payloads from aggregated read-model data.
@@ -277,11 +278,8 @@ final class RhieFullTransferPayloadBuilder
 
         $extensions = [];
 
-        // 1. transfer-flow-type
-        $flow = self::$config['transfer_flow_type'] ?? [
-            'code' => 'transfer-out',
-            'display' => 'Transfer Out',
-        ];
+        // 1. transfer-flow-type (outbound vs counter-referral inbound)
+        $flow = RhieTransferCodeMaps::transferFlowType($referral['rhie_transfer_type'] ?? null);
         $extensions[] = [
             'url' => $urls['transfer_flow_type'],
             'valueCodeableConcept' => [
@@ -293,19 +291,17 @@ final class RhieFullTransferPayloadBuilder
             ],
         ];
 
-        // 2. transfer-type (from referral.referral_type resolved labels)
-        $transferCode = trim((string) ($referral['transfer_type_code'] ?? ''));
-        $transferDisplay = trim((string) ($referral['transfer_type_display'] ?? ''));
-        if ($transferCode !== '' && $transferDisplay !== '') {
+        // 2. transfer-details (RHIE nested: transfer-type, referral-feedback, transport)
+        $feedback = $aggregate['referral_feedback'] ?? null;
+        $transferDetailsNested = RhieTransferCodeMaps::buildTransferDetailsNested(
+            $referral,
+            is_array($feedback) ? $feedback : null,
+            self::$config
+        );
+        if ($transferDetailsNested !== []) {
             $extensions[] = [
-                'url' => $urls['transfer_type'],
-                'valueCodeableConcept' => [
-                    'coding' => [[
-                        'system'  => $codeSystems['transfer_type'] ?? '',
-                        'code'    => $transferCode,
-                        'display' => $transferDisplay,
-                    ]],
-                ],
+                'url'       => $urls['transfer_details'],
+                'extension' => $transferDetailsNested,
             ];
         }
 
@@ -352,7 +348,7 @@ final class RhieFullTransferPayloadBuilder
             ];
         }
 
-        // 7. lab-results (omit when empty — no placeholders)
+        // 8. lab-results (omit when empty — no placeholders)
         $laboratory = RhieFullTransferFormatter::formatLaboratory($aggregate['laboratory'] ?? []);
         if ($laboratory !== '') {
             $extensions[] = [
@@ -360,19 +356,6 @@ final class RhieFullTransferPayloadBuilder
                 'valueString' => $laboratory,
             ];
         }
-
-        // 8. transport-type (ambulance when emergency referral, otherwise private-vehicle)
-        $transportCoding = RhieFullTransferFormatter::mapTransportType(self::$config, $referral);
-        $extensions[] = [
-            'url' => $urls['transport_type'],
-            'valueCodeableConcept' => [
-                'coding' => [[
-                    'system'  => $codeSystems['transport_type'] ?? '',
-                    'code'    => $transportCoding['code'],
-                    'display' => $transportCoding['display'],
-                ]],
-            ],
-        ];
 
         // 9. receiving-department (clinician title label or care setting)
         $receivingDept = RhieFullTransferFormatter::formatReceivingDepartment($referral, self::$config);

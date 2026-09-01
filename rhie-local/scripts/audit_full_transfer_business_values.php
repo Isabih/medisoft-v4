@@ -55,6 +55,7 @@ $buildAggregate = static function (GetFullTransferEncounterModel $model, PDO $db
         'practitioner'    => $model->getPractitioner($clientId, $date),
         'facility'        => $model->getFacility(),
         'referral'        => $model->getReferral($clientId, $date),
+        'referral_feedback' => $model->getReferralFeedback($clientId, $date),
         'complaint'       => $model->getComplaint($clientId, $date),
         'vitals'          => $model->getVitals($clientId, $date),
         'laboratory'      => $model->getLaboratory($clientId, $date),
@@ -77,7 +78,23 @@ $extByKey = static function (array $payload): array {
         } elseif (isset($ext['extension'])) {
             $nested = [];
             foreach ($ext['extension'] as $n) {
-                $nested[(string) ($n['url'] ?? '')] = $n['valueString'] ?? null;
+                $nUrl = (string) ($n['url'] ?? '');
+                if (isset($n['valueCodeableConcept']['coding'][0])) {
+                    $nested[$nUrl] = $n['valueCodeableConcept']['coding'][0];
+                } elseif (isset($n['valueString'])) {
+                    $nested[$nUrl] = $n['valueString'];
+                } elseif (isset($n['extension'])) {
+                    $inner = [];
+                    foreach ($n['extension'] as $i) {
+                        $iUrl = (string) ($i['url'] ?? '');
+                        if (isset($i['valueCodeableConcept']['coding'][0])) {
+                            $inner[$iUrl] = $i['valueCodeableConcept']['coding'][0];
+                        } elseif (isset($i['valueString'])) {
+                            $inner[$iUrl] = $i['valueString'];
+                        }
+                    }
+                    $nested[$nUrl] = $inner;
+                }
             }
             $out[$key] = $nested;
         }
@@ -130,7 +147,12 @@ foreach ($candidates as $row) {
                 !$looksLikeId($ext['insurance-type']['display'] ?? null)
                 && ($ext['insurance-type']['display'] ?? null) === ($agg['insurance']['insurance_name'] ?? null)
             ),
-        'transfer_type_not_id' => !isset($ext['transfer-type']) || !$looksLikeId($ext['transfer-type']['display'] ?? null),
+        'transfer_type_not_id' => !isset($ext['transfer-details']['transfer-type'])
+            || !$looksLikeId($ext['transfer-details']['transfer-type']['display'] ?? null),
+        'transfer_details_present' => isset($ext['transfer-details'])
+            && is_array($ext['transfer-details'])
+            && isset($ext['transfer-details']['transfer-type']),
+        'transport_in_details' => isset($ext['transfer-details']['transport']['transport-type']),
         'receiving_dept_not_id' => !isset($ext['receiving-department']) || !$looksLikeId($ext['receiving-department']),
         'validator_pass'       => (bool) ($validation['valid'] ?? false),
     ];
@@ -145,8 +167,9 @@ foreach ($candidates as $row) {
             'serviceType'          => $payload['serviceType'],
             'reasonCode.text'      => $payload['reasonCode'][0]['text'] ?? null,
             'transfer-type'        => $ext['transfer-type'] ?? null,
+            'transfer-details'     => $ext['transfer-details'] ?? null,
             'insurance-type'       => $ext['insurance-type'] ?? null,
-            'transport-type'       => $ext['transport-type'] ?? null,
+            'transport-type'       => $ext['transport-type'] ?? ($ext['transfer-details']['transport']['transport-type'] ?? null),
             'receiving-department' => $ext['receiving-department'] ?? null,
             'referring-department' => $ext['referring-department'] ?? null,
         ],

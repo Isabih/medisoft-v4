@@ -358,11 +358,22 @@ final class RhieFullTransferFormatter
      * @param array<string, mixed>|null $referral
      * @return array{code: string, display: string}
      */
-    public static function mapTransportType(array $config, ?array $referral): array
+    /**
+     * Legacy inference for rows without transport_type column/value.
+     *
+     * @param array<string, mixed> $config
+     * @param array<string, mixed>|null $referral
+     * @return array{code: string, display: string}
+     */
+    public static function mapTransportTypeLegacy(array $config, ?array $referral): array
     {
+        if ($referral === null) {
+            return ['code' => 'PRIVATE_VEHICLE', 'display' => 'Private vehicle'];
+        }
+
         $ambulanceTime = trim((string) ($referral['ambulance_call_time'] ?? ''));
         if ($ambulanceTime !== '' && $ambulanceTime !== '0000-00-00 00:00:00') {
-            return ['code' => 'ambulance', 'display' => 'Ambulance'];
+            return ['code' => 'AMBULANCE', 'display' => 'Ambulance'];
         }
 
         $typeCode = strtolower(trim((string) ($referral['transfer_type_code'] ?? '')));
@@ -370,10 +381,22 @@ final class RhieFullTransferFormatter
         $rawType = strtolower(trim((string) ($referral['referral_type'] ?? '')));
 
         if ($typeCode === 'emergency' || $typeDisplay === 'emergency' || $rawType === '1') {
-            return ['code' => 'ambulance', 'display' => 'Ambulance'];
+            return ['code' => 'AMBULANCE', 'display' => 'Ambulance'];
         }
 
-        return ['code' => 'private-vehicle', 'display' => 'Private Vehicle'];
+        return ['code' => 'PRIVATE_VEHICLE', 'display' => 'Private vehicle'];
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed>|null $referral
+     * @return array{code: string, display: string}
+     */
+    public static function mapTransportType(array $config, ?array $referral): array
+    {
+        require_once __DIR__ . '/RhieTransferCodeMaps.php';
+
+        return RhieTransferCodeMaps::transportType($referral, $config);
     }
 
     /**

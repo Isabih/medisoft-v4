@@ -243,6 +243,97 @@ $referralReady = $referralHasPlainte && $referralHasDiagnostic;
 
                         <div class="col-md-6 mb-3">
 
+                            <label class="form-label referral-field-label" for="rhie_transfer_type">
+                                RHIE Transfer Type<span class="referral-required" aria-hidden="true">*</span>
+                            </label>
+
+                            <select name="rhie_transfer_type" id="rhie_transfer_type" class="select-consultation" required>
+                                <option value="2" selected>Referral</option>
+                                <option value="1">Normal Transfer</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label referral-field-label" for="transport_type">
+                                Transport Type<span class="referral-required" aria-hidden="true">*</span>
+                            </label>
+
+                            <select name="transport_type" id="transport_type" class="select-consultation" required>
+                                <option value="">Select</option>
+                                <option value="1">Ambulance</option>
+                                <option value="2">Private vehicle</option>
+                                <option value="3">Facility vehicle</option>
+                                <option value="4">Air ambulance</option>
+                                <option value="5">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3 referral-transport-ambulance d-none">
+
+                            <label class="form-label referral-field-label" for="ambulance_source">
+                                Ambulance Source<span class="referral-required" aria-hidden="true">*</span>
+                            </label>
+
+                            <select name="ambulance_source" id="ambulance_source" class="select-consultation">
+                                <option value="">Select</option>
+                                <option value="1">Facility-owned ambulance</option>
+                                <option value="2">Borrowed from another health facility</option>
+                                <option value="3">Private ambulance provider</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div class="row referral-transport-borrowed d-none">
+
+                        <div class="col-md-12 mb-3">
+
+                            <label class="form-label referral-field-label" for="provider_facility_id">
+                                Ambulance Provider Facility<span class="referral-required" aria-hidden="true">*</span>
+                            </label>
+
+                            <select name="provider_facility_id" id="provider_facility_id" class="select-consultation">
+                                <option value="">Select provider facility</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div class="row referral-transport-private d-none">
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label referral-field-label" for="private_provider_name">
+                                Private Provider Name<span class="referral-required" aria-hidden="true">*</span>
+                            </label>
+
+                            <input type="text" name="private_provider_name" id="private_provider_name"
+                                class="form-control" placeholder="Example Rwanda Ambulance Services">
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label referral-field-label" for="provider_phone">
+                                Provider Phone<span class="referral-optional">(Optional)</span>
+                            </label>
+
+                            <input type="text" name="provider_phone" id="provider_phone" class="form-control"
+                                placeholder="+250788000000">
+
+                        </div>
+
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+
                             <label class="form-label referral-field-label" for="referral_status">
                                 Referral Status<span class="referral-required" aria-hidden="true">*</span>
                             </label>
