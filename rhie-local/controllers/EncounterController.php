@@ -1287,7 +1287,7 @@ class EncounterController
     $visit = RhieReferralVisitMatcher::resolveVisitForReferral(
       $this->db,
       $clientId,
-      $referral['referral_date']
+      $referral['source_date']
     );
 
     if (!$visit) {
