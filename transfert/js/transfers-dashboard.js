@@ -1,0 +1,192 @@
+(function () {
+  const BASE = window.TRANSFER_DASHBOARD_BASE || "../transfert/api/";
+
+  const els = {
+    from: document.getElementById("filterFrom"),
+    to: document.getElementById("filterTo"),
+    type: document.getElementById("filterType"),
+    status: document.getElementById("filterStatus"),
+    apply: document.getElementById("applyFiltersBtn"),
+    tableBody: document.getElementById("transfersTableBody"),
+    loading: document.getElementById("transfersLoading"),
+    empty: document.getElementById("transfersEmpty"),
+    cards: {
+      total: document.getElementById("cardTotal"),
+      referral: document.getElementById("cardReferral"),
+      normal: document.getElementById("cardNormal"),
+      counter: document.getElementById("cardCounter"),
+      completed: document.getElementById("cardCompleted"),
+      pending: document.getElementById("cardPending"),
+      transport: document.getElementById("cardTransport"),
+    },
+    detailModal: document.getElementById("transferDetailModal"),
+    detailBody: document.getElementById("transferDetailBody"),
+  };
+
+  function badgeClass(typeId) {
+    if (typeId === 1) return "td-badge-normal";
+    if (typeId === 3) return "td-badge-counter";
+    return "td-badge-referral";
+  }
+
+  function statusClass(statusId) {
+    if (statusId === 2) return "td-badge-completed";
+    if (statusId === 3) return "td-badge-cancelled";
+    return "td-badge-pending";
+  }
+
+  function esc(s) {
+    const d = document.createElement("div");
+    d.textContent = s ?? "";
+    return d.innerHTML;
+  }
+
+  function setCards(summary) {
+    Object.keys(els.cards).forEach((key) => {
+      const el = els.cards[key];
+      if (!el) return;
+      const map = {
+        total: summary.total,
+        referral: summary.referral,
+        normal: summary.normal_transfer,
+        counter: summary.counter_referral,
+        completed: summary.completed,
+        pending: summary.pending,
+        transport: summary.with_transport,
+      };
+      el.textContent = map[key] ?? "0";
+    });
+  }
+
+  function renderRows(items) {
+    if (!els.tableBody) return;
+    els.tableBody.innerHTML = "";
+    if (!items.length) {
+      els.empty?.classList.remove("d-none");
+      return;
+    }
+    els.empty?.classList.add("d-none");
+
+    items.forEach((row) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML =
+        "<td>" + esc(row.referral_date_display) + "</td>" +
+        "<td><strong>" + esc(row.transfer_id || "—") + "</strong></td>" +
+        "<td>" + esc(row.patient_name) + "</td>" +
+        "<td><small class='text-muted'>" + esc(row.upid || "—") + "</small></td>" +
+        "<td><span class='td-badge " + badgeClass(row.rhie_transfer_type) + "'>" +
+          esc(row.transfer_type_label) + "</span></td>" +
+        "<td><span class='td-badge " + statusClass(row.referral_status) + "'>" +
+          esc(row.status_label) + "</span></td>" +
+        "<td>" + esc(row.destination_facility) + "</td>" +
+        "<td>" + esc(row.caregiver_name) + "</td>" +
+        "<td><button type='button' class='btn btn-sm btn-outline-primary btn-view-detail' data-id='" +
+          row.id + "'>Details</button></td>";
+      els.tableBody.appendChild(tr);
+    });
+
+    document.querySelectorAll(".btn-view-detail").forEach((btn) => {
+      btn.addEventListener("click", () => openDetail(btn.dataset.id));
+    });
+  }
+
+  function detailItem(label, value) {
+    return (
+      '<div class="td-detail-item"><label>' + esc(label) + "</label><span>" +
+      esc(value || "—") + "</span></div>"
+    );
+  }
+
+  function openDetail(id) {
+    if (!els.detailBody) return;
+    els.detailBody.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary"></div></div>';
+    const modal = bootstrap.Modal.getOrCreateInstance(els.detailModal);
+    modal.show();
+
+    fetch(BASE + "get_transfer_detail.php?id=" + encodeURIComponent(id))
+      .then((r) => r.json())
+      .then((res) => {
+        if (res.status !== "success" || !res.data) {
+          els.detailBody.innerHTML = '<div class="alert alert-danger">Could not load details.</div>';
+          return;
+        }
+        const d = res.data;
+        const fb = d.feedback || {};
+        els.detailBody.innerHTML =
+          '<div class="td-section-title">Transfer</div>' +
+          '<div class="td-detail-grid">' +
+          detailItem("Transfer ID", d.transfer_id) +
+          detailItem("Date", d.referral_date_display) +
+          detailItem("Type", d.transfer_type_label) +
+          detailItem("Status", d.status_label) +
+          detailItem("Reason", d.referral_reason) +
+          detailItem("QR Code", d.qr_code) +
+          "</div>" +
+          '<div class="td-section-title">Patient</div>' +
+          '<div class="td-detail-grid">' +
+          detailItem("Name", d.patient_name) +
+          detailItem("UPID", d.upid) +
+          detailItem("Phone", d.patient_phone) +
+          detailItem("Client ID", d.client_id) +
+          "</div>" +
+          '<div class="td-section-title">Facilities & Clinicians</div>' +
+          '<div class="td-detail-grid">' +
+          detailItem("Destination", d.destination_facility) +
+          detailItem("FOSA ID", d.destination_fosaid) +
+          detailItem("Referring Provider", d.caregiver_name) +
+          detailItem("Provider Phone", d.caregiver_phone) +
+          detailItem("License", d.caregiver_license) +
+          detailItem("Qualification", d.caregiver_qualification) +
+          detailItem("Receiving Clinician", d.receiving_clinician) +
+          detailItem("Receiving Contact", d.receiving_clinician_contact) +
+          "</div>" +
+          '<div class="td-section-title">Transport</div>' +
+          '<div class="td-detail-grid">' +
+          detailItem("Transport", d.transport_label) +
+          detailItem("Required", d.transport_required ? "Yes" : "No") +
+          detailItem("Ambulance ID", d.ambulance_id) +
+          detailItem("Vehicle Reg.", d.vehicle_registration) +
+          detailItem("Provider Facility", d.provider_facility_name) +
+          detailItem("Private Provider", d.private_provider_name) +
+          detailItem("Comments", d.transport_comments) +
+          "</div>" +
+          (fb.outcome || fb.treatment
+            ? '<div class="td-section-title">Referral Feedback</div><div class="td-detail-grid">' +
+              detailItem("Outcome", fb.outcome) +
+              detailItem("Final Diagnosis", fb.diagnosis) +
+              detailItem("Treatment", fb.treatment) +
+              detailItem("Comments", fb.comments) +
+              detailItem("Recommendation", fb.recommendation) +
+              detailItem("Follow-up", fb.follow_up_date) +
+              "</div>"
+            : "");
+      })
+      .catch(() => {
+        els.detailBody.innerHTML = '<div class="alert alert-danger">Network error.</div>';
+      });
+  }
+
+  function loadTransfers() {
+    const params = new URLSearchParams({
+      from: els.from?.value || "",
+      to: els.to?.value || "",
+    });
+    if (els.type?.value) params.set("type", els.type.value);
+    if (els.status?.value) params.set("status", els.status.value);
+
+    els.loading?.classList.remove("d-none");
+    fetch(BASE + "list_transfers.php?" + params.toString())
+      .then((r) => r.json())
+      .then((res) => {
+        if (res.status === "success") {
+          setCards(res.summary || {});
+          renderRows(res.items || []);
+        }
+      })
+      .catch(console.error)
+      .finally(() => els.loading?.classList.add("d-none"));
+  }
+
+  els.apply?.addEventListener("click", loadTransfers);
+  document.addEventListener("DOMContentLoaded", loadTransfers);
+})();
