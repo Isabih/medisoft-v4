@@ -48,8 +48,16 @@ class ReferralController
       'private_provider_name'       => trim($_POST['private_provider_name'] ?? '') ?: null,
       'provider_phone'              => trim($_POST['provider_phone'] ?? '') ?: null,
       'parent_referral_id'          => trim($_POST['parent_referral_id'] ?? '') ?: null,
+      'transport_required'          => trim($_POST['transport_required'] ?? '') === '1' ? 1 : 0,
+      'ambulance_id'                => trim($_POST['ambulance_id'] ?? '') ?: null,
+      'vehicle_registration'        => trim($_POST['vehicle_registration'] ?? '') ?: null,
+      'transport_comments'          => trim($_POST['transport_comments'] ?? '') ?: null,
 
     ];
+
+    if (($data['transport_type'] ?? '') !== '' && in_array((string) $data['transport_type'], ['1', '3', '4'], true)) {
+      $data['transport_required'] = 1;
+    }
 
     $plainteModel = new PlainteModel($this->model->getConnection());
     $diagnosticModel = new ReferralDiagnosticModel($this->model->getConnection());
@@ -281,6 +289,13 @@ class ReferralController
       exit;
     }
 
+    $this->model->updateUserRhieProfile((int) $userId, [
+      'contact'             => ReferralModel::normalizeContact($contact),
+      'license_number'      => trim($_POST['license_number'] ?? '') ?: null,
+      'qualification_code'  => trim($_POST['qualification_code'] ?? '') ?: null,
+      'specialty_code'      => trim($_POST['specialty_code'] ?? '') ?: null,
+    ]);
+
     echo json_encode([
       'status' => 'success',
       'message' => 'Phone number updated successfully',
@@ -373,6 +388,10 @@ class ReferralController
           $errors[] = 'Private provider name is required for private ambulance transport';
         }
       }
+    }
+
+    if ($data['rhie_transfer_type'] === '3' && ($data['parent_referral_id'] === null || $data['parent_referral_id'] === '')) {
+      $errors[] = 'Original referral is required for counter-referral';
     }
 
     if ($data['client_id'] !== '' && $data['referral_date'] !== '') {

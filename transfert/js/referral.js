@@ -120,6 +120,8 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   initTransportFieldVisibility();
+  initRhieTransferTypeVisibility();
+  initReferralFeedbackModal({ BASE_URL, referralForm });
 
   if (caregiverPhoneBtn) {
     caregiverPhoneBtn.addEventListener("click", openCaregiverPhoneModal);
@@ -192,10 +194,18 @@ document.addEventListener("DOMContentLoaded", function () {
         const alertBox = document.getElementById("referralAlert");
         alertBox.classList.remove("d-none");
 
-        if (data.status === "success") {
+          if (data.status === "success") {
           alertBox.className = "alert alert-success";
 
           let msg = data.message;
+          if (data.referral_id) {
+            msg += "<br><small>Transfer ID will be assigned after save (TRF-YYYY-######).</small>";
+            const feedbackBtn = document.getElementById("openReferralFeedbackBtn");
+            if (feedbackBtn && data.referral_id) {
+              feedbackBtn.classList.remove("d-none");
+              feedbackBtn.dataset.referralId = String(data.referral_id);
+            }
+          }
           if (data.diag_warning) {
             msg +=
               "<br><small class='text-warning'>" + data.diag_warning + "</small>";
@@ -1374,6 +1384,9 @@ function saveCaregiverPhone() {
   const formData = new FormData();
   formData.append("user_id", userId);
   formData.append("contact", contact);
+  formData.append("license_number", document.getElementById("caregiverLicenseInput")?.value?.trim() ?? "");
+  formData.append("qualification_code", document.getElementById("caregiverQualificationInput")?.value?.trim() ?? "");
+  formData.append("specialty_code", document.getElementById("caregiverSpecialtyInput")?.value?.trim() ?? "");
 
   fetch(BASE_URL + "../transfert/api/update_caregiver_contact.php", {
     method: "POST",
@@ -1421,14 +1434,38 @@ function initTransportFieldVisibility() {
   updateTransportFieldVisibility();
 }
 
+function initRhieTransferTypeVisibility() {
+  const rhieType = document.getElementById("rhie_transfer_type");
+  const parentWrap = document.querySelector(".referral-counter-parent");
+  const parentInput = document.getElementById("parent_referral_id");
+
+  const sync = () => {
+    const isCounter = rhieType?.value === "3";
+    parentWrap?.classList.toggle("d-none", !isCounter);
+    if (parentInput) {
+      parentInput.required = isCounter;
+    }
+  };
+
+  rhieType?.addEventListener("change", sync);
+  sync();
+}
+
 function updateTransportFieldVisibility() {
   const transportType = document.getElementById("transport_type");
   const ambulanceSource = document.getElementById("ambulance_source");
+  const transportRequired = document.getElementById("transport_required");
   const ambulanceWrap = document.querySelector(".referral-transport-ambulance");
   const borrowedWrap = document.querySelector(".referral-transport-borrowed");
   const privateWrap = document.querySelector(".referral-transport-private");
 
   const isAmbulance = transportType?.value === "1";
+  const needsTransport = ["1", "3", "4"].includes(transportType?.value ?? "");
+
+  if (transportRequired) {
+    transportRequired.checked = needsTransport;
+  }
+
   ambulanceWrap?.classList.toggle("d-none", !isAmbulance);
 
   if (ambulanceSource) {
@@ -1573,7 +1610,129 @@ function validateReferralForm(form) {
     }
   }
 
+  if (form.rhie_transfer_type?.value === "3" && (form.parent_referral_id?.value?.trim() ?? "") === "") {
+    errors.push("Original referral ID is required for counter-referral");
+  }
+
   return errors;
+}
+
+function initReferralFeedbackModal({ BASE_URL, referralForm }) {
+  const modalEl = document.getElementById("referralFeedbackModal");
+  const openBtn = document.getElementById("openReferralFeedbackBtn");
+  const saveBtn = document.getElementById("saveReferralFeedbackBtn");
+  const linesWrap = document.getElementById("feedbackTreatmentLines");
+  const addLineBtn = document.getElementById("addFeedbackTreatmentBtn");
+  const facilitySelect = document.getElementById("feedback_referred_back_facility_id");
+  const alertBox = document.getElementById("referralFeedbackAlert");
+
+  if (!modalEl || !saveBtn) {
+    return;
+  }
+
+  fetch(BASE_URL + "../transfert/api/get_facilities.php")
+    .then((r) => r.json())
+    .then((data) => {
+      if (!facilitySelect) {
+        return;
+      }
+      facilitySelect.innerHTML = '<option value="">Select facility</option>';
+      data.forEach((f) => {
+        const opt = document.createElement("option");
+        opt.value = f.id;
+        opt.textContent = f.name;
+        facilitySelect.appendChild(opt);
+      });
+    })
+    .catch(() => {});
+
+  openBtn?.addEventListener("click", () => {
+    const rid = openBtn.dataset.referralId || "";
+    const feedbackIdInput = document.getElementById("feedback_referral_id");
+    if (feedbackIdInput && rid) {
+      feedbackIdInput.value = rid;
+    } else if (referralForm) {
+      const clientId = referralForm.querySelector('[name="client_id"]')?.value ?? "";
+      const visitDate = referralForm.querySelector('[name="visit_date"]')?.value ?? "";
+      fetch(
+        BASE_URL +
+          "../transfert/api/get_referral_for_feedback.php?client_id=" +
+          encodeURIComponent(clientId) +
+          "&date=" +
+          encodeURIComponent(visitDate),
+      )
+        .then((r) => r.json())
+        .then((data) => {
+          if (feedbackIdInput && data.referral_id) {
+            feedbackIdInput.value = String(data.referral_id);
+          }
+        })
+        .catch(() => {});
+    }
+    if (typeof bootstrap !== "undefined") {
+      bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+  });
+
+  addLineBtn?.addEventListener("click", () => {
+    if (!linesWrap) {
+      return;
+    }
+    const row = document.createElement("div");
+    row.className = "row g-2 mb-2 feedback-treatment-row";
+    row.innerHTML =
+      '<div class="col-md-3"><select class="form-control feedback-treatment-type"><option value="1">Medication</option><option value="2">Procedure</option><option value="3">Other</option></select></div>' +
+      '<div class="col-md-8"><input type="text" class="form-control feedback-treatment-desc" placeholder="Description"></div>' +
+      '<div class="col-md-1"><button type="button" class="btn btn-outline-danger btn-sm w-100 remove-treatment-line">×</button></div>';
+    linesWrap.appendChild(row);
+    row.querySelector(".remove-treatment-line")?.addEventListener("click", () => row.remove());
+  });
+
+  saveBtn.addEventListener("click", () => {
+    const form = document.getElementById("referralFeedbackForm");
+    if (!form) {
+      return;
+    }
+
+    const treatments = [];
+    document.querySelectorAll(".feedback-treatment-row").forEach((row) => {
+      const type = row.querySelector(".feedback-treatment-type")?.value ?? "";
+      const desc = row.querySelector(".feedback-treatment-desc")?.value?.trim() ?? "";
+      if (type && desc) {
+        treatments.push({ treatment_type: type, description: desc });
+      }
+    });
+
+    const body = new FormData(form);
+    body.append("treatments", JSON.stringify(treatments));
+
+    saveBtn.disabled = true;
+    fetch(BASE_URL + "../transfert/api/save_referral_feedback.php", { method: "POST", body })
+      .then(async (r) => ({ ok: r.ok, data: JSON.parse(await r.text()) }))
+      .then(({ ok, data }) => {
+        if (!alertBox) {
+          return;
+        }
+        alertBox.classList.remove("d-none");
+        if (ok && data.status === "success") {
+          alertBox.className = "alert alert-success";
+          alertBox.textContent = data.message || "Feedback saved.";
+        } else {
+          alertBox.className = "alert alert-danger";
+          alertBox.textContent = data.message || "Failed to save feedback.";
+        }
+      })
+      .catch((e) => {
+        if (alertBox) {
+          alertBox.className = "alert alert-danger";
+          alertBox.classList.remove("d-none");
+          alertBox.textContent = e.message;
+        }
+      })
+      .finally(() => {
+        saveBtn.disabled = false;
+      });
+  });
 }
 
 function clearReferralFormErrors() {

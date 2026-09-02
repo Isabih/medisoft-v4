@@ -1,6 +1,7 @@
 <?php
 
 require_once '../../link2.php';
+require_once __DIR__ . '/../../rhie-local/lib/RhieTransferIdHelper.php';
 
 class ReferralDuplicateException extends RuntimeException
 {
@@ -58,6 +59,10 @@ class ReferralModel
         'private_provider_name' => 'private_provider_name',
         'provider_phone'        => 'provider_phone',
         'parent_referral_id'    => 'parent_referral_id',
+        'transport_required'    => 'transport_required',
+        'ambulance_id'          => 'ambulance_id',
+        'vehicle_registration'  => 'vehicle_registration',
+        'transport_comments'    => 'transport_comments',
       ];
 
       foreach ($optionalColumns as $column => $dataKey) {
@@ -108,6 +113,18 @@ class ReferralModel
       if ($this->tableHasColumn('referral', 'parent_referral_id')) {
         $params[':parent_referral_id'] = $data['parent_referral_id'] ?? null;
       }
+      if ($this->tableHasColumn('referral', 'transport_required')) {
+        $params[':transport_required'] = $data['transport_required'] ?? 0;
+      }
+      if ($this->tableHasColumn('referral', 'ambulance_id')) {
+        $params[':ambulance_id'] = $data['ambulance_id'] ?? null;
+      }
+      if ($this->tableHasColumn('referral', 'vehicle_registration')) {
+        $params[':vehicle_registration'] = $data['vehicle_registration'] ?? null;
+      }
+      if ($this->tableHasColumn('referral', 'transport_comments')) {
+        $params[':transport_comments'] = $data['transport_comments'] ?? null;
+      }
 
       $stmt = $this->conn->prepare($sql);
       try {
@@ -123,6 +140,8 @@ class ReferralModel
       if ($referralId <= 0) {
         throw new RuntimeException('Referral insert did not return an ID. Is the referral table migrated?');
       }
+
+      $this->assignTransferIdentity($referralId, (int) $data['client_id'], (string) $data['referral_date']);
 
       $this->conn->commit();
 
@@ -180,6 +199,34 @@ class ReferralModel
     if ($stmt->fetchColumn() !== false) {
       throw new ReferralDuplicateException(self::DUPLICATE_REFERRAL_MESSAGE);
     }
+  }
+
+  private function assignTransferIdentity(int $referralId, int $clientId, string $referralDate): void
+  {
+    if (!$this->tableHasColumn('referral', 'transfer_id')) {
+      return;
+    }
+
+    $transferId = RhieTransferIdHelper::buildTransferId($referralId, $referralDate);
+    $upid = '';
+    $stmt = $this->conn->prepare(
+      'SELECT upid FROM upid_patients WHERE patient_id = :client_id LIMIT 1'
+    );
+    $stmt->execute([':client_id' => $clientId]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($row !== false) {
+      $upid = trim((string) ($row['upid'] ?? ''));
+    }
+
+    $qrCode = $upid !== '' ? RhieTransferIdHelper::buildQrCode($transferId, $upid) : null;
+    $update = $this->conn->prepare(
+      'UPDATE referral SET transfer_id = :transfer_id, qr_code = :qr_code WHERE id = :id'
+    );
+    $update->execute([
+      ':transfer_id' => $transferId,
+      ':qr_code'     => $qrCode,
+      ':id'          => $referralId,
+    ]);
   }
 
   private function isDuplicateKeyException(PDOException $e): bool
@@ -296,6 +343,38 @@ class ReferralModel
     ]);
 
     return (int) $stmt->fetchColumn() > 0;
+  }
+
+  public function updateUserRhieProfile(int $userId, array $data): bool
+  {
+    $sets = [];
+    $params = [':id' => $userId];
+
+    if ($this->tableHasColumn('users', 'contact') && isset($data['contact'])) {
+      $sets[] = 'contact = :contact';
+      $params[':contact'] = $data['contact'];
+    }
+    if ($this->tableHasColumn('users', 'license_number') && array_key_exists('license_number', $data)) {
+      $sets[] = 'license_number = :license_number';
+      $params[':license_number'] = $data['license_number'] ?: null;
+    }
+    if ($this->tableHasColumn('users', 'qualification_code') && array_key_exists('qualification_code', $data)) {
+      $sets[] = 'qualification_code = :qualification_code';
+      $params[':qualification_code'] = $data['qualification_code'] ?: null;
+    }
+    if ($this->tableHasColumn('users', 'specialty_code') && array_key_exists('specialty_code', $data)) {
+      $sets[] = 'specialty_code = :specialty_code';
+      $params[':specialty_code'] = $data['specialty_code'] ?: null;
+    }
+
+    if ($sets === []) {
+      return false;
+    }
+
+    $sql = 'UPDATE users SET ' . implode(', ', $sets) . ' WHERE id = :id';
+    $stmt = $this->conn->prepare($sql);
+
+    return $stmt->execute($params);
   }
 
   public function getUserContact(int $userId): ?string

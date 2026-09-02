@@ -78,14 +78,27 @@ final class GetFullTransferEncounterModel
             return null;
         }
 
+        $referral = $this->getReferral($clientId, $date);
+        $feedback = $this->getReferralFeedback($clientId, $date);
+        $feedbackTreatments = $feedback !== null
+            ? $this->getReferralFeedbackTreatments((int) ($feedback['id'] ?? 0))
+            : [];
+        $parentTransfer = null;
+        if ($referral !== null && !empty($referral['parent_referral_id'])) {
+            $parentTransfer = $this->getParentTransferEncounter((int) $referral['parent_referral_id']);
+        }
+
         return array_merge($transfer, [
             'parent_visit_id'   => $visit['encount_id'],
             'visit_encounter'   => $visit,
             'patient'           => $this->getPatient($clientId),
             'practitioner'      => $this->getPractitioner($clientId, $date),
+            'doctor'            => $this->getDoctorFromReferral($referral),
             'facility'          => $this->getFacility(),
-            'referral'          => $this->getReferral($clientId, $date),
-            'referral_feedback' => $this->getReferralFeedback($clientId, $date),
+            'referral'          => $referral,
+            'referral_feedback' => $feedback,
+            'referral_feedback_treatments' => $feedbackTreatments,
+            'parent_transfer'   => $parentTransfer,
             'complaint'         => $this->getComplaint($clientId, $date),
             'vitals'            => $this->getVitals($clientId, $date),
             'laboratory'        => $this->getLaboratory($clientId, $date),
@@ -195,25 +208,157 @@ final class GetFullTransferEncounterModel
      */
     public function getPractitioner(int $clientId, string $date): array
     {
-        $sql = "SELECT
-                    COALESCE(u.fullname, caregiver.fullname, 'System') AS practitioner_name,
-                    'MS-PRAC-0025-001' AS practitioner_id
-                FROM clientts c
-                LEFT JOIN users u ON u.id = c.user_id
-                LEFT JOIN referral r ON r.client_id = c.client_id AND r.deleted = 0
-                LEFT JOIN users caregiver ON caregiver.id = r.caregiver_id
-                WHERE c.client_id = :client_id AND c.date = :date AND c.deleted = 0
-                ORDER BY r.id DESC
-                LIMIT 1";
+        $doctor = $this->getDoctorFromReferral($this->getReferral($clientId, $date));
+        if ($doctor !== null) {
+            return [
+                'practitioner_name' => $doctor['name'] ?? 'System',
+                'practitioner_id'   => ($doctor['license_number'] ?? '') !== ''
+                    ? $doctor['license_number']
+                    : 'MS-PRAC-0025-001',
+            ];
+        }
 
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute([':client_id' => $clientId, ':date' => $date]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        return $row ?: [
+        return [
             'practitioner_name' => 'System',
             'practitioner_id'   => 'MS-PRAC-0025-001',
         ];
+    }
+
+    /**
+     * @param array<string, mixed>|null $referral
+     * @return array<string, mixed>|null
+     */
+    public function getDoctorFromReferral(?array $referral): ?array
+    {
+        if ($referral === null) {
+            return null;
+        }
+
+        $caregiverId = (int) ($referral['caregiver_id'] ?? 0);
+        if ($caregiverId <= 0) {
+            return null;
+        }
+
+        $hasLicense = $this->columnExists('users', 'license_number');
+        $licenseSelect = $hasLicense ? 'u.license_number' : "NULL AS license_number";
+        $qualSelect = $this->columnExists('users', 'qualification_code')
+            ? 'u.qualification_code' : "NULL AS qualification_code";
+        $specSelect = $this->columnExists('users', 'specialty_code')
+            ? 'u.specialty_code' : "NULL AS specialty_code";
+
+        $sql = "SELECT u.id, u.fullname, u.contact, u.post, {$licenseSelect}, {$qualSelect}, {$specSelect}
+                FROM users u WHERE u.id = :id LIMIT 1";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $caregiverId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($row === false) {
+            return null;
+        }
+
+        $qualCode = trim((string) ($row['qualification_code'] ?? ''));
+        if ($qualCode === '') {
+            $qualCode = self::qualificationFromPost((string) ($row['post'] ?? ''));
+        }
+
+        return [
+            'name'                  => trim((string) ($row['fullname'] ?? '')),
+            'phone'                 => trim((string) ($row['contact'] ?? '')),
+            'license_number'        => trim((string) ($row['license_number'] ?? '')),
+            'qualification_code'    => $qualCode,
+            'qualification_display' => self::qualificationDisplay($qualCode),
+            'specialty_code'        => trim((string) ($row['specialty_code'] ?? '')),
+            'specialty_display'     => trim((string) ($row['specialty_code'] ?? '')),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function getParentTransferEncounter(int $parentReferralId): ?array
+    {
+        if ($parentReferralId <= 0) {
+            return null;
+        }
+
+        $transferIdCol = $this->columnExists('referral', 'transfer_id')
+            ? 'r.transfer_id'
+            : "NULL AS transfer_id";
+
+        $sql = "SELECT {$transferIdCol}, em.encount_id
+                FROM referral r
+                LEFT JOIN encounter_main em
+                    ON em.client_id = r.client_id
+                   AND em.date = DATE(r.referral_date)
+                   AND em.type = 'FULL_E_TRANSFER'
+                WHERE r.id = :id AND r.deleted = 0
+                LIMIT 1";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $parentReferralId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $row ?: null;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function getReferralFeedbackTreatments(int $feedbackId): array
+    {
+        if ($feedbackId <= 0 || !$this->tableExists('referral_feedback_treatment')) {
+            return [];
+        }
+
+        $stmt = $this->db->prepare(
+            'SELECT treatment_type, description, sort_order
+             FROM referral_feedback_treatment
+             WHERE referral_feedback_id = :id
+             ORDER BY sort_order ASC, id ASC'
+        );
+        $stmt->execute([':id' => $feedbackId]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    }
+
+    private static function qualificationFromPost(string $post): string
+    {
+        $p = strtolower(trim($post));
+        if (str_contains($p, 'doctor') || str_contains($p, 'medecin') || $p === '1') {
+            return 'MD';
+        }
+        if (str_contains($p, 'nurse') || str_contains($p, 'infirm')) {
+            return 'RN';
+        }
+
+        return '';
+    }
+
+    private static function qualificationDisplay(string $code): string
+    {
+        return match (strtoupper($code)) {
+            'MD' => 'Doctor of Medicine',
+            'RN' => 'Registered Nurse',
+            default => $code,
+        };
+    }
+
+    private function columnExists(string $table, string $column): bool
+    {
+        $stmt = $this->db->prepare(
+            'SELECT COUNT(*) FROM information_schema.columns
+             WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?'
+        );
+        $stmt->execute([$table, $column]);
+
+        return (int) $stmt->fetchColumn() > 0;
+    }
+
+    private function referralCol(string $column, string $default = 'NULL'): string
+    {
+        if ($this->columnExists('referral', $column)) {
+            return 'r.' . $column;
+        }
+
+        return $default . ' AS ' . $column;
     }
 
     /**
@@ -238,30 +383,57 @@ final class GetFullTransferEncounterModel
      */
     public function getReferral(int $clientId, string $date): ?array
     {
+        $rhieTypeExpr = $this->columnExists('referral', 'rhie_transfer_type')
+            ? 'COALESCE(r.rhie_transfer_type, 2)'
+            : '2';
+        $transportTypeCol = $this->referralCol('transport_type');
+        $ambulanceSourceCol = $this->referralCol('ambulance_source');
+        $providerFacilityCol = $this->referralCol('provider_facility_id');
+        $privateProviderCol = $this->referralCol('private_provider_name');
+        $providerPhoneCol = $this->referralCol('provider_phone');
+        $parentReferralCol = $this->referralCol('parent_referral_id');
+        $transferIdCol = $this->referralCol('transfer_id');
+        $qrCodeCol = $this->referralCol('qr_code');
+        $transportRequiredCol = $this->referralCol('transport_required', '0');
+        $ambulanceIdCol = $this->referralCol('ambulance_id');
+        $vehicleRegCol = $this->referralCol('vehicle_registration');
+        $transportCommentsCol = $this->referralCol('transport_comments');
+        $providerJoin = $this->columnExists('referral', 'provider_facility_id')
+            ? 'LEFT JOIN reference_hospital pf ON pf.id = r.provider_facility_id'
+            : 'LEFT JOIN reference_hospital pf ON 1 = 0';
+
         $select = "SELECT
                     r.id AS referral_id,
                     r.referral_reason_id,
                     rr.name AS referral_reason,
                     r.referral_type,
-                    COALESCE(r.rhie_transfer_type, 2) AS rhie_transfer_type,
-                    CASE COALESCE(r.rhie_transfer_type, 2)
+                    {$rhieTypeExpr} AS rhie_transfer_type,
+                    CASE {$rhieTypeExpr}
                         WHEN 1 THEN 'NORMAL_TRANSFER'
                         WHEN 2 THEN 'REFERRAL'
                         WHEN 3 THEN 'COUNTER_REFERRAL'
                         ELSE 'REFERRAL'
                     END AS rhie_transfer_type_code,
-                    CASE COALESCE(r.rhie_transfer_type, 2)
+                    CASE {$rhieTypeExpr}
                         WHEN 1 THEN 'Normal Transfer'
                         WHEN 2 THEN 'Referral'
                         WHEN 3 THEN 'Counter Referral'
                         ELSE 'Referral'
                     END AS rhie_transfer_type_display,
-                    r.transport_type,
-                    r.ambulance_source,
-                    r.provider_facility_id,
-                    r.private_provider_name,
-                    r.provider_phone,
-                    r.parent_referral_id,
+                    {$transportTypeCol},
+                    {$ambulanceSourceCol},
+                    {$providerFacilityCol},
+                    {$privateProviderCol},
+                    {$providerPhoneCol},
+                    {$parentReferralCol},
+                    {$transferIdCol},
+                    {$qrCodeCol},
+                    {$transportRequiredCol},
+                    {$ambulanceIdCol},
+                    {$vehicleRegCol},
+                    {$transportCommentsCol},
+                    r.referral_status,
+                    r.caregiver_id,
                     pf.name AS provider_facility_name,
                     pf.ref_fosaid AS provider_facility_fosaid,
                     CASE r.referral_type
@@ -330,7 +502,7 @@ final class GetFullTransferEncounterModel
                 FROM referral r
                 INNER JOIN reference_hospital rh ON rh.id = r.reference_hospital_id
                 INNER JOIN reference_reasons rr ON rr.id = r.referral_reason_id
-                LEFT JOIN reference_hospital pf ON pf.id = r.provider_facility_id
+                {$providerJoin}
                 LEFT JOIN users caregiver ON caregiver.id = r.caregiver_id
                 LEFT JOIN clientts c
                     ON c.client_id = r.client_id
@@ -391,9 +563,12 @@ final class GetFullTransferEncounterModel
             return null;
         }
 
-        $sql = "SELECT rf.*
+        $sql = "SELECT rf.*,
+                        rb.name AS referred_back_facility_name,
+                        rb.ref_fosaid AS referred_back_fosaid
                 FROM referral_feedback rf
                 INNER JOIN referral r ON r.id = rf.referral_id AND r.deleted = 0
+                LEFT JOIN reference_hospital rb ON rb.id = rf.referred_back_facility_id
                 WHERE r.client_id = :client_id
                   AND DATE(r.referral_date) = :date
                   AND rf.deleted = 0

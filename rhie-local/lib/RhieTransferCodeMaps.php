@@ -1,8 +1,11 @@
 <?php
 
+require_once __DIR__ . '/RhieTransferIdHelper.php';
+require_once __DIR__ . '/RhieFullTransferFormatter.php';
+
 /**
- * RHIE transfer-details code maps (2026-09-01).
- * Maps Medisoft tinyint / string values to FHIR CodeableConcept coding arrays.
+ * RHIE transfer-details builder — aligned with HIE example.rw Encounter transfer sample (2026-09-02).
+ * Uses valueCoding on nested extensions per HIE spec.
  */
 final class RhieTransferCodeMaps
 {
@@ -39,9 +42,13 @@ final class RhieTransferCodeMaps
         6 => ['code' => 'REFERRED_HIGHER_LEVEL', 'display' => 'Referred to higher-level facility'],
     ];
 
-    /**
-     * @return array{code: string, display: string}
-     */
+    /** @var array<int, array{code: string, display: string}> */
+    private const TREATMENT_TYPE = [
+        1 => ['code' => 'MEDICATION', 'display' => 'Medication'],
+        2 => ['code' => 'PROCEDURE', 'display' => 'Procedure'],
+        3 => ['code' => 'OTHER', 'display' => 'Other'],
+    ];
+
     public static function rhieTransferType(mixed $value, ?array $referral = null): array
     {
         $id = self::toInt($value);
@@ -49,19 +56,9 @@ final class RhieTransferCodeMaps
             return self::RHIE_TRANSFER_TYPE[$id];
         }
 
-        // Legacy rows: outbound referral form → REFERRAL
-        if ($referral !== null) {
-            return self::RHIE_TRANSFER_TYPE[2];
-        }
-
         return self::RHIE_TRANSFER_TYPE[2];
     }
 
-    /**
-     * @param array<string, mixed>|null $referral
-     * @param array<string, mixed> $config
-     * @return array{code: string, display: string}
-     */
     public static function transportType(?array $referral, array $config = []): array
     {
         $id = self::toInt($referral['transport_type'] ?? null);
@@ -69,80 +66,44 @@ final class RhieTransferCodeMaps
             return self::TRANSPORT_TYPE[$id];
         }
 
-        // Fallback for unmigrated rows — delegate to legacy inference
-        require_once __DIR__ . '/RhieFullTransferFormatter.php';
-
         return RhieFullTransferFormatter::mapTransportTypeLegacy($config, $referral);
     }
 
-    /**
-     * @return array{code: string, display: string}|null
-     */
     public static function ambulanceSource(mixed $value): ?array
     {
         $id = self::toInt($value);
 
-        return ($id !== null && isset(self::AMBULANCE_SOURCE[$id]))
-            ? self::AMBULANCE_SOURCE[$id]
-            : null;
+        return ($id !== null && isset(self::AMBULANCE_SOURCE[$id])) ? self::AMBULANCE_SOURCE[$id] : null;
     }
 
-    /**
-     * @return array{code: string, display: string}|null
-     */
     public static function transferOutcome(mixed $value): ?array
     {
         $id = self::toInt($value);
 
-        return ($id !== null && isset(self::TRANSFER_OUTCOME[$id]))
-            ? self::TRANSFER_OUTCOME[$id]
-            : null;
+        return ($id !== null && isset(self::TRANSFER_OUTCOME[$id])) ? self::TRANSFER_OUTCOME[$id] : null;
     }
 
-    /**
-     * transfer-flow-type from rhie_transfer_type.
-     *
-     * @return array{code: string, display: string}
-     */
-    public static function transferFlowType(mixed $rhieTransferType): array
+    public static function treatmentType(mixed $value): ?array
     {
-        $id = self::toInt($rhieTransferType);
-        if ($id === 3) {
-            return ['code' => 'transfer-in', 'display' => 'Transfer In'];
-        }
+        $id = self::toInt($value);
 
-        return ['code' => 'transfer-out', 'display' => 'Transfer Out'];
+        return ($id !== null && isset(self::TREATMENT_TYPE[$id])) ? self::TREATMENT_TYPE[$id] : null;
     }
 
     /**
-     * @param array{code: string, display: string} $coding
-     * @param string $system
-     * @return array{url: string, valueCodeableConcept: array<string, mixed>}
-     */
-    public static function codeableNestedExtension(string $url, array $coding, string $system): array
-    {
-        return [
-            'url' => $url,
-            'valueCodeableConcept' => [
-                'coding' => [[
-                    'system'  => $system,
-                    'code'    => $coding['code'],
-                    'display' => $coding['display'],
-                ]],
-            ],
-        ];
-    }
-
-    /**
+     * @param array<string, mixed> $config
      * @param array<string, mixed>|null $referral
      * @param array<string, mixed>|null $feedback
-     * @param array<string, mixed> $config
+     * @param array<string, mixed>|null $parentTransfer
+     * @param list<array<string, mixed>> $treatmentLines
      * @return list<array<string, mixed>>
      */
     public static function buildTransferDetailsNested(
         ?array $referral,
         ?array $feedback,
-        array $config
+        array $config,
+        ?array $parentTransfer = null,
+        array $treatmentLines = []
     ): array {
         if ($referral === null) {
             return [];
@@ -151,83 +112,355 @@ final class RhieTransferCodeMaps
         $codeSystems = $config['code_systems'] ?? [];
         $nested = [];
 
+        $transferId = trim((string) ($referral['transfer_id'] ?? ''));
+        if ($transferId !== '') {
+            $nested[] = ['url' => 'transfer-id', 'valueString' => $transferId];
+        }
+
         $transferType = self::rhieTransferType($referral['rhie_transfer_type'] ?? null, $referral);
-        $nested[] = self::codeableNestedExtension(
+        $nested[] = self::codingExtension(
             'transfer-type',
             $transferType,
-            (string) ($codeSystems['transfer_type'] ?? 'http://example.org/fhir/CodeSystem/transfer-type')
+            (string) ($codeSystems['transfer_type'] ?? 'http://example.rw/fhir/CodeSystem/transfer-type')
         );
 
-        $outcome = self::transferOutcome($feedback['outcome'] ?? null);
-        if ($outcome !== null) {
-            $feedbackNested = [
-                self::codeableNestedExtension(
-                    'outcome',
-                    $outcome,
-                    (string) ($codeSystems['transfer_outcome'] ?? 'http://example.org/fhir/CodeSystem/transfer-outcome')
-                ),
-            ];
+        $qr = trim((string) ($referral['qr_code'] ?? ''));
+        if ($qr !== '') {
+            $nested[] = ['url' => 'qr-code', 'valueString' => $qr];
+        }
 
-            $finalDx = trim((string) ($feedback['final_diagnosis'] ?? ''));
-            if ($finalDx !== '') {
-                $feedbackNested[] = ['url' => 'final-diagnosis', 'valueString' => $finalDx];
-            }
-            $treatment = trim((string) ($feedback['treatment_given'] ?? ''));
-            if ($treatment !== '') {
-                $feedbackNested[] = ['url' => 'treatment-given', 'valueString' => $treatment];
-            }
-            $recommendation = trim((string) ($feedback['recommendation'] ?? ''));
-            if ($recommendation !== '') {
-                $feedbackNested[] = ['url' => 'recommendation', 'valueString' => $recommendation];
-            }
+        $referralLink = self::buildReferralLinkNested($referral, $parentTransfer);
+        if ($referralLink !== []) {
+            $nested[] = ['url' => 'referral', 'extension' => $referralLink];
+        }
 
+        $feedbackNested = self::buildReferralFeedbackNested($feedback, $treatmentLines, $codeSystems);
+        if ($feedbackNested !== []) {
             $nested[] = ['url' => 'referral-feedback', 'extension' => $feedbackNested];
         }
 
-        $transportCoding = self::transportType($referral, $config);
-        $transportNested = [
-            self::codeableNestedExtension(
-                'transport-type',
-                $transportCoding,
-                (string) ($codeSystems['transport_type'] ?? 'http://example.org/fhir/CodeSystem/transport-type')
-            ),
-        ];
+        $counterNested = self::buildCounterReferralNested($feedback, $config);
+        if ($counterNested !== []) {
+            $nested[] = ['url' => 'counter-referral', 'extension' => $counterNested];
+        }
 
-        $ambSource = self::ambulanceSource($referral['ambulance_source'] ?? null);
-        if ($ambSource !== null) {
-            $transportNested[] = self::codeableNestedExtension(
-                'ambulance-source',
-                $ambSource,
-                (string) ($codeSystems['ambulance_source'] ?? 'http://example.org/fhir/CodeSystem/ambulance-source')
+        $transportNested = self::buildTransportNested($referral, $config);
+        if ($transportNested !== []) {
+            $nested[] = ['url' => 'transport', 'extension' => $transportNested];
+        }
+
+        return $nested;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private static function buildReferralLinkNested(?array $referral, ?array $parentTransfer): array
+    {
+        $rhieType = self::toInt($referral['rhie_transfer_type'] ?? null);
+        if ($rhieType !== 3 && $parentTransfer === null) {
+            return [];
+        }
+
+        $link = [];
+        $prevTransferId = trim((string) ($parentTransfer['transfer_id'] ?? ''));
+        if ($prevTransferId !== '') {
+            $link[] = ['url' => 'previous-transfer-id', 'valueString' => $prevTransferId];
+        }
+
+        $prevEncountId = trim((string) ($parentTransfer['encount_id'] ?? ''));
+        if ($prevEncountId !== '') {
+            $link[] = [
+                'url' => 'previous-encounter',
+                'valueReference' => [
+                    'reference' => 'Encounter/' . $prevEncountId,
+                    'type'      => 'Encounter',
+                ],
+            ];
+        }
+
+        return $link;
+    }
+
+    /**
+     * @param array<string, mixed>|null $feedback
+     * @param list<array<string, mixed>> $treatmentLines
+     * @param array<string, mixed> $codeSystems
+     * @return list<array<string, mixed>>
+     */
+    private static function buildReferralFeedbackNested(
+        ?array $feedback,
+        array $treatmentLines,
+        array $codeSystems
+    ): array {
+        if ($feedback === null) {
+            return [];
+        }
+
+        $nested = [];
+        $finalDx = trim((string) ($feedback['final_diagnosis'] ?? ''));
+        if ($finalDx !== '') {
+            $nested[] = ['url' => 'final-diagnosis-comment', 'valueString' => $finalDx];
+        }
+
+        $treatmentGivenNested = self::buildTreatmentGivenNested($feedback, $treatmentLines, $codeSystems);
+        if ($treatmentGivenNested !== []) {
+            $nested[] = ['url' => 'treatment-given', 'extension' => $treatmentGivenNested];
+        }
+
+        $outcome = self::transferOutcome($feedback['outcome'] ?? null);
+        if ($outcome !== null) {
+            $nested[] = self::codingExtension(
+                'outcome',
+                $outcome,
+                (string) ($codeSystems['transfer_outcome'] ?? 'http://example.rw/fhir/CodeSystem/transfer-outcome')
             );
         }
 
-        $providerFacilityName = trim((string) ($referral['provider_facility_name'] ?? ''));
-        $providerFacilityFosaid = trim((string) ($referral['provider_facility_fosaid'] ?? ''));
-        if ($providerFacilityName !== '' || $providerFacilityFosaid !== '') {
-            $ref = $providerFacilityFosaid !== '' ? $providerFacilityFosaid : (string) ($referral['provider_facility_id'] ?? '');
-            $transportNested[] = [
-                'url' => 'provider-facility',
-                'valueReference' => array_filter([
-                    'reference' => $ref !== '' ? 'Location/' . $ref : null,
-                    'display'   => $providerFacilityName !== '' ? $providerFacilityName : null,
-                ]),
+        $comments = trim((string) ($feedback['comments'] ?? ''));
+        if ($comments !== '') {
+            $nested[] = ['url' => 'comments', 'valueString' => $comments];
+        }
+
+        return $nested;
+    }
+
+    /**
+     * @param array<string, mixed>|null $feedback
+     * @param list<array<string, mixed>> $treatmentLines
+     * @param array<string, mixed> $codeSystems
+     * @return list<array<string, mixed>>
+     */
+    private static function buildTreatmentGivenNested(
+        ?array $feedback,
+        array $treatmentLines,
+        array $codeSystems
+    ): array {
+        if ($feedback === null) {
+            return [];
+        }
+
+        $nested = [];
+        foreach ($treatmentLines as $line) {
+            $type = self::treatmentType($line['treatment_type'] ?? null);
+            $desc = trim((string) ($line['description'] ?? ''));
+            if ($type === null || $desc === '') {
+                continue;
+            }
+            $nested[] = [
+                'url' => 'treatment',
+                'extension' => [
+                    self::codingExtension('treatment-type', $type, ''),
+                    ['url' => 'description', 'valueString' => $desc],
+                ],
             ];
+        }
+
+        $summary = trim((string) ($feedback['treatment_given'] ?? ''));
+        if ($summary !== '') {
+            $nested[] = ['url' => 'description', 'valueString' => $summary];
+        }
+
+        return $nested;
+    }
+
+    /**
+     * @param array<string, mixed>|null $feedback
+     * @param array<string, mixed> $config
+     * @return list<array<string, mixed>>
+     */
+    private static function buildCounterReferralNested(?array $feedback, array $config): array
+    {
+        if ($feedback === null) {
+            return [];
+        }
+
+        $nested = [];
+        $recommendation = trim((string) ($feedback['recommendation'] ?? ''));
+        if ($recommendation !== '') {
+            $nested[] = ['url' => 'recommendation', 'valueString' => $recommendation];
+        }
+
+        $followUp = trim((string) ($feedback['follow_up_date'] ?? ''));
+        if ($followUp !== '' && preg_match('/^\d{4}-\d{2}-\d{2}/', $followUp)) {
+            $nested[] = ['url' => 'follow-up-date', 'valueDate' => substr($followUp, 0, 10)];
+        }
+
+        $facilityName = trim((string) ($feedback['referred_back_facility_name'] ?? ''));
+        $fosaId = trim((string) ($feedback['referred_back_fosaid'] ?? ''));
+        if ($facilityName !== '' || $fosaId !== '') {
+            $referredBack = [];
+            if ($facilityName !== '') {
+                $referredBack[] = ['url' => 'facility-name', 'valueString' => $facilityName];
+            }
+            if ($fosaId !== '') {
+                $referredBack[] = ['url' => 'fosa-id', 'valueString' => $fosaId];
+                $referredBack[] = [
+                    'url' => 'facility-reference',
+                    'valueReference' => [
+                        'reference' => 'Organization/facility-' . $fosaId,
+                        'type'      => 'Organization',
+                        'display'   => $facilityName !== '' ? $facilityName : ('Facility ' . $fosaId),
+                    ],
+                ];
+            }
+            $nested[] = ['url' => 'referred-back-to', 'extension' => $referredBack];
+        }
+
+        return $nested;
+    }
+
+    /**
+     * @param array<string, mixed>|null $referral
+     * @param array<string, mixed> $config
+     * @return list<array<string, mixed>>
+     */
+    private static function buildTransportNested(?array $referral, array $config): array
+    {
+        if ($referral === null) {
+            return [];
+        }
+
+        $codeSystems = $config['code_systems'] ?? [];
+        $nested = [];
+
+        $required = (int) ($referral['transport_required'] ?? 0) === 1;
+        $nested[] = ['url' => 'required', 'valueBoolean' => $required];
+
+        $transportCoding = self::transportType($referral, $config);
+        $nested[] = self::codingExtension(
+            'transport-type',
+            $transportCoding,
+            (string) ($codeSystems['transport_type'] ?? 'http://example.rw/fhir/CodeSystem/transfer-transport-type')
+        );
+
+        $ambSource = self::ambulanceSource($referral['ambulance_source'] ?? null);
+        if ($ambSource !== null) {
+            $nested[] = self::codingExtension(
+                'ambulance-source',
+                $ambSource,
+                (string) ($codeSystems['ambulance_source'] ?? 'http://example.rw/fhir/CodeSystem/ambulance-source')
+            );
+        }
+
+        $providerName = trim((string) ($referral['provider_facility_name'] ?? ''));
+        $providerFosa = trim((string) ($referral['provider_facility_fosaid'] ?? ''));
+        $ambSourceId = self::toInt($referral['ambulance_source'] ?? null);
+
+        if ($ambSourceId === 2 && ($providerName !== '' || $providerFosa !== '')) {
+            if ($providerName !== '') {
+                $nested[] = ['url' => 'facility-name', 'valueString' => $providerName];
+            }
+            if ($providerFosa !== '') {
+                $nested[] = ['url' => 'fosa-id', 'valueString' => $providerFosa];
+            }
         }
 
         $privateName = trim((string) ($referral['private_provider_name'] ?? ''));
         if ($privateName !== '') {
-            $transportNested[] = ['url' => 'private-provider-name', 'valueString' => $privateName];
+            $nested[] = ['url' => 'private-provider-name', 'valueString' => $privateName];
         }
 
-        $providerPhone = trim((string) ($referral['provider_phone'] ?? ''));
-        if ($providerPhone !== '') {
-            $transportNested[] = ['url' => 'provider-phone', 'valueString' => $providerPhone];
+        $phone = RhieTransferIdHelper::normalizePhone($referral['provider_phone'] ?? null);
+        if ($phone !== '') {
+            $nested[] = ['url' => 'phone-number', 'valueString' => $phone];
         }
 
-        $nested[] = ['url' => 'transport', 'extension' => $transportNested];
+        $ambulanceId = trim((string) ($referral['ambulance_id'] ?? ''));
+        if ($ambulanceId !== '') {
+            $nested[] = ['url' => 'ambulance-id', 'valueString' => $ambulanceId];
+        }
+
+        $plate = trim((string) ($referral['vehicle_registration'] ?? ''));
+        if ($plate !== '') {
+            $nested[] = ['url' => 'vehicle-registration-number', 'valueString' => $plate];
+        }
+
+        $transportComments = trim((string) ($referral['transport_comments'] ?? ''));
+        if ($transportComments !== '') {
+            $nested[] = ['url' => 'transport-comments', 'valueString' => $transportComments];
+        }
 
         return $nested;
+    }
+
+    /**
+     * @param array{code: string, display: string} $coding
+     * @return array<string, mixed>
+     */
+    public static function codingExtension(string $url, array $coding, string $system): array
+    {
+        $valueCoding = [
+            'code'    => $coding['code'],
+            'display' => $coding['display'],
+        ];
+        if ($system !== '') {
+            $valueCoding['system'] = $system;
+        }
+
+        return ['url' => $url, 'valueCoding' => $valueCoding];
+    }
+
+    /**
+     * @param array<string, mixed>|null $doctor
+     * @param array<string, mixed> $config
+     * @return array<string, mixed>|null
+     */
+    public static function buildDoctorDetailsExtension(?array $doctor, array $config): ?array
+    {
+        if ($doctor === null) {
+            return null;
+        }
+
+        $url = (string) ($config['extension_urls']['doctor_details'] ?? 'http://example.rw/fhir/StructureDefinition/doctor-details');
+        $codeSystems = $config['code_systems'] ?? [];
+        $nested = [];
+
+        $license = trim((string) ($doctor['license_number'] ?? ''));
+        if ($license !== '') {
+            $nested[] = ['url' => 'license-number', 'valueString' => $license];
+        }
+
+        $qualCode = trim((string) ($doctor['qualification_code'] ?? ''));
+        $qualDisplay = trim((string) ($doctor['qualification_display'] ?? ''));
+        if ($qualCode !== '') {
+            $nested[] = [
+                'url' => 'qualification',
+                'valueCodeableConcept' => [
+                    'coding' => [[
+                        'system'  => (string) ($codeSystems['doctor_qualification'] ?? 'http://example.rw/fhir/CodeSystem/doctor-qualification'),
+                        'code'    => $qualCode,
+                        'display' => $qualDisplay !== '' ? $qualDisplay : $qualCode,
+                    ]],
+                ],
+            ];
+        }
+
+        $specCode = trim((string) ($doctor['specialty_code'] ?? ''));
+        $specDisplay = trim((string) ($doctor['specialty_display'] ?? ''));
+        if ($specCode !== '') {
+            $nested[] = [
+                'url' => 'specialty',
+                'valueCodeableConcept' => [
+                    'coding' => [[
+                        'system'  => (string) ($codeSystems['doctor_specialty'] ?? 'http://example.rw/fhir/CodeSystem/doctor-specialty'),
+                        'code'    => $specCode,
+                        'display' => $specDisplay !== '' ? $specDisplay : $specCode,
+                    ]],
+                ],
+            ];
+        }
+
+        $phone = RhieTransferIdHelper::normalizePhone($doctor['phone'] ?? null);
+        if ($phone !== '') {
+            $nested[] = ['url' => 'phone-number', 'valueString' => $phone];
+        }
+
+        if ($nested === []) {
+            return null;
+        }
+
+        return ['url' => $url, 'extension' => $nested];
     }
 
     private static function toInt(mixed $value): ?int
@@ -235,18 +468,11 @@ final class RhieTransferCodeMaps
         if ($value === null || $value === '') {
             return null;
         }
-
         if (is_int($value)) {
             return $value > 0 ? $value : null;
         }
-
         $s = trim((string) $value);
-        if ($s === '' || !ctype_digit($s)) {
-            return null;
-        }
 
-        $n = (int) $s;
-
-        return $n > 0 ? $n : null;
+        return ($s !== '' && ctype_digit($s) && (int) $s > 0) ? (int) $s : null;
     }
 }

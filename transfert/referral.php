@@ -250,7 +250,19 @@ $referralReady = $referralHasPlainte && $referralHasDiagnostic;
                             <select name="rhie_transfer_type" id="rhie_transfer_type" class="select-consultation" required>
                                 <option value="2" selected>Referral</option>
                                 <option value="1">Normal Transfer</option>
+                                <option value="3">Counter Referral</option>
                             </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3 referral-counter-parent d-none">
+
+                            <label class="form-label referral-field-label" for="parent_referral_id">
+                                Original Referral ID<span class="referral-required" aria-hidden="true">*</span>
+                            </label>
+
+                            <input type="number" name="parent_referral_id" id="parent_referral_id" class="form-control"
+                                placeholder="ID of the original outbound referral" min="1">
+
                         </div>
 
                     </div>
@@ -328,6 +340,35 @@ $referralReady = $referralHasPlainte && $referralHasDiagnostic;
 
                         </div>
 
+                    </div>
+
+                    <div class="row referral-transport-extra">
+
+                        <div class="col-md-4 mb-3">
+                            <div class="form-check mt-4">
+                                <input class="form-check-input" type="checkbox" name="transport_required" id="transport_required" value="1">
+                                <label class="form-check-label" for="transport_required">Transport required</label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label referral-field-label" for="ambulance_id">Ambulance ID<span class="referral-optional">(Optional)</span></label>
+                            <input type="text" name="ambulance_id" id="ambulance_id" class="form-control" placeholder="AMB-041-03">
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label referral-field-label" for="vehicle_registration">Vehicle Registration<span class="referral-optional">(Optional)</span></label>
+                            <input type="text" name="vehicle_registration" id="vehicle_registration" class="form-control" placeholder="RAB 123 C">
+                        </div>
+
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label referral-field-label" for="transport_comments">Transport Comments<span class="referral-optional">(Optional)</span></label>
+                            <textarea name="transport_comments" id="transport_comments" class="form-control" rows="2"
+                                placeholder="e.g. Sending facility ambulance unavailable; borrowed from another facility."></textarea>
+                        </div>
                     </div>
 
                     <div class="row">
@@ -510,6 +551,10 @@ $referralReady = $referralHasPlainte && $referralHasDiagnostic;
                     Update Phone Number
                 </button>
 
+                <button type="button" class="btn btn-outline-secondary d-none" id="openReferralFeedbackBtn">
+                    Referral Feedback
+                </button>
+
                 <button type="button" class="btn btn-secondary" id="referralModalCancelBtn">
 
                     Close
@@ -594,7 +639,7 @@ $referralReady = $referralHasPlainte && $referralHasDiagnostic;
 <!-- Caregiver phone update modal (moved to document.body via JS for proper stacking) -->
 <div class="modal fade" id="caregiverPhoneModal" tabindex="-1" aria-labelledby="caregiverPhoneModalLabel"
     aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="caregiverPhoneModalLabel">Provider Phone Number</h5>
@@ -609,10 +654,93 @@ $referralReady = $referralHasPlainte && $referralHasDiagnostic;
                 <input type="text" id="caregiverPhoneInput" class="form-control referral-phone-input" maxlength="10"
                     inputmode="numeric" placeholder="0781234567" autocomplete="off">
                 <div class="form-text">Enter 10 digits starting with 07 (e.g. 0781234567).</div>
+                <label class="form-label mt-3" for="caregiverLicenseInput">License Number<span class="referral-optional">(Optional)</span></label>
+                <input type="text" id="caregiverLicenseInput" class="form-control" placeholder="MDC-RW-12345">
+                <label class="form-label mt-2" for="caregiverQualificationInput">Qualification Code<span class="referral-optional">(Optional)</span></label>
+                <input type="text" id="caregiverQualificationInput" class="form-control" placeholder="MD">
+                <label class="form-label mt-2" for="caregiverSpecialtyInput">Specialty Code<span class="referral-optional">(Optional)</span></label>
+                <input type="text" id="caregiverSpecialtyInput" class="form-control" placeholder="NEUROLOGY">
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                 <button type="button" class="btn btn-primary" id="saveCaregiverPhoneBtn">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Referral feedback / counter-referral (receiving facility) -->
+<div class="modal fade" id="referralFeedbackModal" tabindex="-1" aria-labelledby="referralFeedbackModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-secondary text-white">
+                <h5 class="modal-title" id="referralFeedbackModalLabel">Referral Feedback / Counter-Referral</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="referralFeedbackAlert" class="alert d-none"></div>
+                <form id="referralFeedbackForm">
+                    <input type="hidden" name="referral_id" id="feedback_referral_id">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="feedback_outcome">Outcome<span class="referral-required">*</span></label>
+                            <select name="outcome" id="feedback_outcome" class="form-control" required>
+                                <option value="">Select</option>
+                                <option value="1">Stabilized</option>
+                                <option value="2">Cured</option>
+                                <option value="3">Died</option>
+                                <option value="4">Escaped</option>
+                                <option value="5">To be followed up</option>
+                                <option value="6">Referred to higher-level facility</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="feedback_follow_up_date">Follow-up Date</label>
+                            <input type="date" name="follow_up_date" id="feedback_follow_up_date" class="form-control">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="feedback_final_diagnosis">Final Diagnosis Comment</label>
+                        <textarea name="final_diagnosis" id="feedback_final_diagnosis" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="feedback_treatment_given">Overall Treatment Summary<span class="referral-required">*</span></label>
+                        <textarea name="treatment_given" id="feedback_treatment_given" class="form-control" rows="2" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Treatment Lines (optional)</label>
+                        <div id="feedbackTreatmentLines"></div>
+                        <button type="button" class="btn btn-sm btn-outline-secondary mt-2" id="addFeedbackTreatmentBtn">Add Treatment Line</button>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="feedback_comments">Clinical Comments</label>
+                        <textarea name="comments" id="feedback_comments" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="feedback_recommendation">Counter-Referral Recommendation</label>
+                        <textarea name="recommendation" id="feedback_recommendation" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="feedback_referred_back_facility_id">Refer Back To Facility</label>
+                        <select name="referred_back_facility_id" id="feedback_referred_back_facility_id" class="form-control">
+                            <option value="">Select facility</option>
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="feedback_admission_date">Admission Date</label>
+                            <input type="datetime-local" name="admission_date" id="feedback_admission_date" class="form-control">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="feedback_discharge_date">Discharge Date</label>
+                            <input type="datetime-local" name="discharge_date" id="feedback_discharge_date" class="form-control">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="saveReferralFeedbackBtn">Save Feedback</button>
             </div>
         </div>
     </div>

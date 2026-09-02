@@ -14,17 +14,29 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $db = (new Database())->connect();
 $model = new ReferralFeedbackModel($db);
 
+$treatments = [];
+$rawTreatments = $_POST['treatments'] ?? '';
+if (is_string($rawTreatments) && $rawTreatments !== '') {
+    $decoded = json_decode($rawTreatments, true);
+    if (is_array($decoded)) {
+        $treatments = $decoded;
+    }
+}
+
 $result = $model->save([
-    'referral_id'             => $_POST['referral_id'] ?? '',
-    'final_diagnosis'         => $_POST['final_diagnosis'] ?? '',
-    'treatment_given'         => $_POST['treatment_given'] ?? '',
-    'outcome'                 => $_POST['outcome'] ?? '',
-    'recommendation'          => $_POST['recommendation'] ?? '',
-    'admission_date'          => $_POST['admission_date'] ?? '',
-    'discharge_date'          => $_POST['discharge_date'] ?? '',
-    'recorded_at_facility_id' => $_POST['recorded_at_facility_id'] ?? '',
-    'recorded_by'             => $_SESSION['user_id'] ?? ($_POST['recorded_by'] ?? ''),
-]);
+    'referral_id'               => $_POST['referral_id'] ?? '',
+    'final_diagnosis'           => $_POST['final_diagnosis'] ?? '',
+    'treatment_given'           => $_POST['treatment_given'] ?? '',
+    'outcome'                   => $_POST['outcome'] ?? '',
+    'recommendation'            => $_POST['recommendation'] ?? '',
+    'comments'                  => $_POST['comments'] ?? '',
+    'follow_up_date'            => $_POST['follow_up_date'] ?? '',
+    'referred_back_facility_id' => $_POST['referred_back_facility_id'] ?? '',
+    'admission_date'            => $_POST['admission_date'] ?? '',
+    'discharge_date'            => $_POST['discharge_date'] ?? '',
+    'recorded_at_facility_id'   => $_POST['recorded_at_facility_id'] ?? '',
+    'recorded_by'               => $_SESSION['user_id'] ?? ($_POST['recorded_by'] ?? ''),
+], $treatments);
 
 if (!$result['success']) {
     http_response_code(422);
