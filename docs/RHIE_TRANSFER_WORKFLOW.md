@@ -32,7 +32,10 @@ mysqldump -u root -p your_facility_db > backup_before_transfer_v2.sql
 ```bash
 mysql -u root -p your_facility_db < db/migrations/2026_09_01_referral_rhie_transfer_fields.sql
 mysql -u root -p your_facility_db < db/migrations/2026_09_02_referral_hie_transfer_v2.sql
+mysql -u root -p your_facility_db < db/migrations/2026_09_02_users_rhie_profile.sql
 ```
+
+See also: **[User Management & RHIE Staff Profiles](./USER_RHIE_MANAGEMENT.md)** for the redesigned `usercontrolx.php` (nurse/doctor license, email, qualification).
 
 ### 3. Deploy code
 
@@ -56,6 +59,10 @@ rhie-local/models/GetFullTransferEncounterModel.php
 rhie-local/scripts/test_transfer_details_payload.php
 rhie-local/scripts/audit_full_transfer_business_values.php
 docs/RHIE_TRANSFER_WORKFLOW.md
+docs/USER_RHIE_MANAGEMENT.md
+usercontrolx.php
+users/
+db/migrations/2026_09_02_users_rhie_profile.sql
 ```
 
 ### 4. Verify
@@ -118,8 +125,11 @@ Line items under `referral-feedback.treatment-given.treatment`:
 | `license_number` | `doctor-details.license-number` |
 | `qualification_code` | `doctor-details.qualification` (e.g. MD) |
 | `specialty_code` | `doctor-details.specialty` (e.g. NEUROLOGY) |
+| `contact` | Phone for doctor-details / caregiver contact |
+| `email` | Staff email (administrative) |
+| `gender` | Staff gender (`M` / `F`) |
 
-Set via **Update Phone Number** modal on referral form (now includes RHIE profile fields).
+Manage via **User Control** (`usercontrolx.php`) or **Update Phone Number** on the referral form. Full guide: [USER_RHIE_MANAGEMENT.md](./USER_RHIE_MANAGEMENT.md).
 
 ---
 
