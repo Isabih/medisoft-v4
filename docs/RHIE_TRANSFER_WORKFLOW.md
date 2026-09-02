@@ -33,6 +33,7 @@ mysqldump -u root -p your_facility_db > backup_before_transfer_v2.sql
 mysql -u root -p your_facility_db < db/migrations/2026_09_01_referral_rhie_transfer_fields.sql
 mysql -u root -p your_facility_db < db/migrations/2026_09_02_referral_hie_transfer_v2.sql
 mysql -u root -p your_facility_db < db/migrations/2026_09_02_users_rhie_profile.sql
+mysql -u root -p your_facility_db < db/migrations/2026_09_02_referral_recorded_by.sql
 ```
 
 See also: **[User Management & RHIE Staff Profiles](./USER_RHIE_MANAGEMENT.md)** for the redesigned `usercontrolx.php` (nurse/doctor license, email, qualification).
@@ -95,6 +96,18 @@ Expected test output: all checks `true` including `has_counter_referral`, `uses_
 | `ambulance_id` | Optional fleet id |
 | `vehicle_registration` | Plate number |
 | `transport_comments` | Free text |
+| `recorded_by` | Logged-in user id at save time (RHIE transfer author / doctor-details) |
+
+### `referral` — logged-in provider on transfer
+
+When a referral is saved, the system stores:
+
+- **`recorded_by`** — `$_SESSION['user_id']` (who clicked Save)
+- **`caregiver_id`** — referring provider (defaults to logged-in user if left empty)
+
+The RHIE payload **`doctor-details`** extension and Encounter **`participant`** use the logged-in user profile first (`recorded_by`), merged with the selected caregiver when fields are missing (license, phone, qualification, specialty).
+
+Staff RHIE fields live on **`users`**. Manage them in **User Control** (`usercontrolx.php`) or via **Update Phone Number** on the referral form. The referral modal shows a live **RHIE provider profile** preview for the selected provider and notes when the logged-in user is recorded as transfer author.
 
 ### `referral_feedback`
 
@@ -138,8 +151,9 @@ Manage via **User Control** (`usercontrolx.php`) or **Update Phone Number** on t
 ### A. Outbound referral / normal transfer (Facility A → B)
 
 1. Complete complaint + diagnosis on visit.
-2. Open **Referral** modal.
-3. Set **RHIE Transfer Type**: Referral or Normal Transfer.
+2. Open **Referral** modal — logged-in provider is pre-selected when listed as clinician.
+3. Confirm **RHIE provider profile** (license + phone); use **Update Phone Number** if incomplete.
+4. Set **RHIE Transfer Type**: Referral or Normal Transfer.
 4. Fill **Transport Type** and conditional ambulance fields.
 5. Optional: ambulance ID, vehicle registration, transport comments.
 6. Save → system assigns `transfer_id` + `qr_code`, stages/uploads `FULL_E_TRANSFER`.

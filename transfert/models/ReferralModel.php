@@ -63,6 +63,7 @@ class ReferralModel
         'ambulance_id'          => 'ambulance_id',
         'vehicle_registration'  => 'vehicle_registration',
         'transport_comments'    => 'transport_comments',
+        'recorded_by'             => 'recorded_by',
       ];
 
       foreach ($optionalColumns as $column => $dataKey) {
@@ -124,6 +125,9 @@ class ReferralModel
       }
       if ($this->tableHasColumn('referral', 'transport_comments')) {
         $params[':transport_comments'] = $data['transport_comments'] ?? null;
+      }
+      if ($this->tableHasColumn('referral', 'recorded_by')) {
+        $params[':recorded_by'] = $data['recorded_by'] ?? null;
       }
 
       $stmt = $this->conn->prepare($sql);
@@ -323,10 +327,88 @@ class ReferralModel
 
   public function getUsers()
   {
-    $sql = "SELECT id,fullname,post,contact,role FROM users WHERE post NOT IN  ('laboratin','caissiere', 'accountant', 'manager') ";
+    $extra = '';
+    if ($this->tableHasColumn('users', 'license_number')) {
+      $extra .= ', license_number, qualification_code, specialty_code';
+    }
+    if ($this->tableHasColumn('users', 'email')) {
+      $extra .= ', email';
+    }
+    if ($this->tableHasColumn('users', 'gender')) {
+      $extra .= ', gender';
+    }
+
+    $sql = "SELECT id, fullname, post, contact, role{$extra}
+            FROM users
+            WHERE post NOT IN ('laboratin','caissiere', 'accountant', 'manager')
+            ORDER BY fullname ASC";
     $stmt = $this->conn->prepare($sql);
     $stmt->execute();
+
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+
+  /**
+   * RHIE doctor-details profile for a staff user.
+   *
+   * @return array<string, mixed>|null
+   */
+  public function getUserRhieProfile(int $userId): ?array
+  {
+    if ($userId <= 0) {
+      return null;
+    }
+
+    $cols = ['id', 'fullname', 'post', 'contact'];
+    foreach (['license_number', 'qualification_code', 'specialty_code', 'email', 'gender'] as $c) {
+      if ($this->tableHasColumn('users', $c)) {
+        $cols[] = $c;
+      }
+    }
+
+    $sql = 'SELECT ' . implode(', ', $cols) . ' FROM users WHERE id = :id LIMIT 1';
+    $stmt = $this->conn->prepare($sql);
+    $stmt->execute([':id' => $userId]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($row === false) {
+      return null;
+    }
+
+    $qualCode = trim((string) ($row['qualification_code'] ?? ''));
+    if ($qualCode === '') {
+      $qualCode = self::qualificationFromPost((string) ($row['post'] ?? ''));
+    }
+
+    return [
+      'id'                    => (int) $row['id'],
+      'name'                  => trim((string) ($row['fullname'] ?? '')),
+      'phone'                 => trim((string) ($row['contact'] ?? '')),
+      'email'                 => trim((string) ($row['email'] ?? '')),
+      'gender'                => trim((string) ($row['gender'] ?? '')),
+      'license_number'        => trim((string) ($row['license_number'] ?? '')),
+      'qualification_code'    => $qualCode,
+      'qualification_display' => self::qualificationDisplay($qualCode),
+      'specialty_code'        => trim((string) ($row['specialty_code'] ?? '')),
+      'specialty_display'     => trim((string) ($row['specialty_code'] ?? '')),
+    ];
+  }
+
+  private static function qualificationFromPost(string $post): string
+  {
+    return match (strtolower(trim($post))) {
+      'doctor', 'dentist' => 'MD',
+      'nurse', 'midwife'  => 'RN',
+      default             => '',
+    };
+  }
+
+  private static function qualificationDisplay(string $code): string
+  {
+    return match (strtoupper(trim($code))) {
+      'MD' => 'Medical Doctor',
+      'RN' => 'Registered Nurse',
+      default => $code,
+    };
   }
 
   public function hasReferralForClientOnDate(int $clientId, string $calendarDate): bool

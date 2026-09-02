@@ -126,17 +126,18 @@ contact, email, gender, license_number, qualification_code, specialty_code
 
 ## Link to transfer workflow
 
-When a referral is saved with a **Referring Health Care Provider** (`caregiver_id`):
+When a referral is saved:
 
-1. Referral stores `caregiver_id` and `caregiver_contact` on the `referral` row.  
-2. On upload, `GetFullTransferEncounterModel::getDoctorFromReferral()` reads the linked `users` row.  
-3. `RhieFullTransferPayloadBuilder` emits:
+1. **`recorded_by`** is set from the logged-in session user (`$_SESSION['user_id']`).
+2. **`caregiver_id`** is the referring provider (defaults to logged-in user if not selected).
+3. On upload, `GetFullTransferEncounterModel::getDoctorForTransfer()` uses the logged-in user profile first, merged with the caregiver when fields are missing.
+4. `RhieFullTransferPayloadBuilder` emits:
    - Extension `doctor-details` (license, qualification, specialty, phone)  
    - `participant` with ATND type and license identifier  
 
-**Referral form shortcut:** On the referral modal, **Update Phone Number** also saves license, qualification, and specialty for the selected provider (same columns on `users`).
+**Referral form:** The modal pre-selects the logged-in provider, shows an **RHIE provider profile** preview, and **Update Phone Number** saves phone + license + qualification + specialty for the selected provider.
 
-Ensure nurses and doctors who appear on transfers have **phone** and **license** filled via User Control or the referral phone modal.
+Ensure staff who create transfers have **phone** and **license** filled via User Control or the referral phone modal.
 
 ---
 
@@ -147,9 +148,10 @@ Ensure nurses and doctors who appear on transfers have **phone** and **license**
 
    ```bash
    mysql -u root -p your_facility_db < db/migrations/2026_09_02_users_rhie_profile.sql
+   mysql -u root -p your_facility_db < db/migrations/2026_09_02_referral_recorded_by.sql
    ```
 
-   (Plus `2026_09_02_referral_hie_transfer_v2.sql` if not already applied — adds license/qualification/specialty.)
+   (Plus `2026_09_02_referral_hie_transfer_v2.sql` if not already applied — adds license/qualification/specialty on `users`.)
 
 3. Deploy files:
 

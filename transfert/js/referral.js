@@ -48,6 +48,8 @@ document.addEventListener("DOMContentLoaded", function () {
     saveBtn,
   });
 
+  updateRhiePreview();
+
   fetch(BASE_URL + "../transfert/api/get_reference_reason.php")
     .then((response) => response.json())
     .then((data) => {
@@ -105,14 +107,31 @@ document.addEventListener("DOMContentLoaded", function () {
         option.textContent = caregiver.fullname;
         option.dataset.contact = normalizeContactValue(caregiver.contact ?? "");
         option.dataset.fullname = caregiver.fullname ?? "";
+        option.dataset.license = caregiver.license_number ?? "";
+        option.dataset.qualification = caregiver.qualification_code ?? "";
+        option.dataset.specialty = caregiver.specialty_code ?? "";
+        option.dataset.email = caregiver.email ?? "";
         caregiverSelect.appendChild(option);
       });
+
+      const loggedIn = window.LOGGED_IN_PROVIDER;
+      if (loggedIn?.id) {
+        const match = caregiverSelect.querySelector('option[value="' + loggedIn.id + '"]');
+        if (match) {
+          caregiverSelect.value = String(loggedIn.id);
+        }
+      }
+      syncCaregiverContactUI();
+      updateRhiePreview();
     })
     .catch((error) => {
       console.error("Failed to load caregivers:", error);
     });
 
-  caregiverSelect.addEventListener("change", syncCaregiverContactUI);
+  caregiverSelect.addEventListener("change", () => {
+    syncCaregiverContactUI();
+    updateRhiePreview();
+  });
 
   if (referralTypeSelect) {
     referralTypeSelect.addEventListener("change", updateEmergencyFieldRequirements);
@@ -1312,6 +1331,68 @@ function syncCaregiverContactUI() {
   caregiverPhoneBtn.classList.remove("d-none");
 }
 
+function formatRhieProfileText(profile) {
+  if (!profile) {
+    return "No RHIE profile — add license and phone via Update Phone Number or User Control.";
+  }
+  const parts = [];
+  if (profile.name) parts.push(profile.name);
+  if (profile.license_number) parts.push("License: " + profile.license_number);
+  if (profile.qualification_code) parts.push("Qualification: " + profile.qualification_code);
+  if (profile.specialty_code) parts.push("Specialty: " + profile.specialty_code);
+  if (profile.phone) parts.push("Phone: " + profile.phone);
+  if (profile.email) parts.push("Email: " + profile.email);
+  return parts.length ? parts.join(" · ") : "Profile incomplete — add license and phone.";
+}
+
+function getSelectedProviderProfile() {
+  const selected = getSelectedCaregiverOption();
+  const loggedIn = window.LOGGED_IN_PROVIDER;
+  if (!selected?.value) {
+    return loggedIn ?? null;
+  }
+  return {
+    id: selected.value,
+    name: selected.dataset.fullname ?? "",
+    phone: selected.dataset.contact ?? "",
+    license_number: selected.dataset.license ?? "",
+    qualification_code: selected.dataset.qualification ?? "",
+    specialty_code: selected.dataset.specialty ?? "",
+    email: selected.dataset.email ?? "",
+  };
+}
+
+function updateRhiePreview() {
+  const preview = document.getElementById("caregiverRhiePreviewText");
+  const box = document.getElementById("caregiverRhiePreview");
+  if (!preview) return;
+
+  const loggedIn = window.LOGGED_IN_PROVIDER;
+  const selected = getSelectedProviderProfile();
+  const isLoggedInUser =
+    loggedIn?.id && selected?.id && String(loggedIn.id) === String(selected.id);
+
+  let text = formatRhieProfileText(selected);
+  if (loggedIn?.id && !isLoggedInUser) {
+    text +=
+      " · Logged-in user (" +
+      (loggedIn.name || "you") +
+      ") will also be recorded as transfer author";
+    if (loggedIn.license_number) {
+      text += " — author license: " + loggedIn.license_number;
+    }
+  } else if (isLoggedInUser) {
+    text = "Logged-in provider · " + text;
+  }
+
+  preview.textContent = text;
+  if (box) {
+    const complete = selected?.license_number && selected?.phone;
+    box.classList.toggle("alert-info", !!complete);
+    box.classList.toggle("alert-warning", !complete);
+  }
+}
+
 function openCaregiverPhoneModal() {
   const caregiverSelect = document.getElementById("caregiver_id");
   const caregiverPhoneInput = document.getElementById("caregiverPhoneInput");
@@ -1340,6 +1421,13 @@ function openCaregiverPhoneModal() {
     caregiverPhoneInput.disabled = false;
     caregiverPhoneInput.classList.remove("is-invalid");
   }
+
+  const licenseInput = document.getElementById("caregiverLicenseInput");
+  const qualInput = document.getElementById("caregiverQualificationInput");
+  const specInput = document.getElementById("caregiverSpecialtyInput");
+  if (licenseInput) licenseInput.value = selectedOption?.dataset.license ?? "";
+  if (qualInput) qualInput.value = selectedOption?.dataset.qualification ?? "";
+  if (specInput) specInput.value = selectedOption?.dataset.specialty ?? "";
 
   if (caregiverPhoneAlert) {
     caregiverPhoneAlert.classList.add("d-none");
@@ -1404,9 +1492,19 @@ function saveCaregiverPhone() {
       const selectedOption = getSelectedCaregiverOption();
       if (selectedOption) {
         selectedOption.dataset.contact = normalizeContactValue(data.contact ?? contact);
+        if (data.license_number !== undefined) {
+          selectedOption.dataset.license = data.license_number ?? "";
+        }
+        if (data.qualification_code !== undefined) {
+          selectedOption.dataset.qualification = data.qualification_code ?? "";
+        }
+        if (data.specialty_code !== undefined) {
+          selectedOption.dataset.specialty = data.specialty_code ?? "";
+        }
       }
 
       syncCaregiverContactUI();
+      updateRhiePreview();
 
       if (caregiverPhoneModalEl && typeof bootstrap !== "undefined") {
         bootstrap.Modal.getOrCreateInstance(caregiverPhoneModalEl).hide();

@@ -74,6 +74,20 @@ if ($referralClientId > 0 && $referralVisitDate !== '') {
     }
 }
 $referralReady = $referralHasPlainte && $referralHasDiagnostic;
+
+$loggedInProvider = null;
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    @session_start();
+}
+$loggedInUserId = (int) ($_SESSION['user_id'] ?? 0);
+if ($loggedInUserId > 0) {
+    require_once __DIR__ . '/models/ReferralModel.php';
+    try {
+        $loggedInProvider = (new ReferralModel())->getUserRhieProfile($loggedInUserId);
+    } catch (Throwable $e) {
+        $loggedInProvider = null;
+    }
+}
 ?>
 <link rel="stylesheet" href="../transfert/css/referral-form.css">
 
@@ -541,6 +555,15 @@ $referralReady = $referralHasPlainte && $referralHasDiagnostic;
 
                     </div>
 
+                    <div class="row">
+                        <div class="col-12 mb-3">
+                            <div class="alert alert-info py-2 mb-0 small" id="caregiverRhiePreview" role="status">
+                                <strong>RHIE provider profile (sent on transfer):</strong>
+                                <span id="caregiverRhiePreviewText">Loading logged-in user profile…</span>
+                            </div>
+                        </div>
+                    </div>
+
                 </form>
 
             </div>
@@ -745,3 +768,7 @@ $referralReady = $referralHasPlainte && $referralHasDiagnostic;
         </div>
     </div>
 </div>
+
+<script>
+window.LOGGED_IN_PROVIDER = <?= json_encode($loggedInProvider, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+</script>

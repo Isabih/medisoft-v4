@@ -52,8 +52,14 @@ class ReferralController
       'ambulance_id'                => trim($_POST['ambulance_id'] ?? '') ?: null,
       'vehicle_registration'        => trim($_POST['vehicle_registration'] ?? '') ?: null,
       'transport_comments'          => trim($_POST['transport_comments'] ?? '') ?: null,
+      'recorded_by'                 => (int) ($_SESSION['user_id'] ?? 0) ?: null,
 
     ];
+
+    if (($data['caregiver_id'] === null || $data['caregiver_id'] === '')
+        && !empty($_SESSION['user_id'])) {
+      $data['caregiver_id'] = (string) $_SESSION['user_id'];
+    }
 
     if (($data['transport_type'] ?? '') !== '' && in_array((string) $data['transport_type'], ['1', '3', '4'], true)) {
       $data['transport_required'] = 1;
@@ -300,6 +306,9 @@ class ReferralController
       'status' => 'success',
       'message' => 'Phone number updated successfully',
       'contact' => ReferralModel::normalizeContact($contact),
+      'license_number' => trim($_POST['license_number'] ?? ''),
+      'qualification_code' => trim($_POST['qualification_code'] ?? ''),
+      'specialty_code' => trim($_POST['specialty_code'] ?? ''),
     ]);
     exit;
   }

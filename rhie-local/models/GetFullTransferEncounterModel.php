@@ -93,7 +93,7 @@ final class GetFullTransferEncounterModel
             'visit_encounter'   => $visit,
             'patient'           => $this->getPatient($clientId),
             'practitioner'      => $this->getPractitioner($clientId, $date),
-            'doctor'            => $this->getDoctorFromReferral($referral),
+            'doctor'            => $this->getDoctorForTransfer($referral),
             'facility'          => $this->getFacility(),
             'referral'          => $referral,
             'referral_feedback' => $feedback,
@@ -208,7 +208,7 @@ final class GetFullTransferEncounterModel
      */
     public function getPractitioner(int $clientId, string $date): array
     {
-        $doctor = $this->getDoctorFromReferral($this->getReferral($clientId, $date));
+        $doctor = $this->getDoctorForTransfer($this->getReferral($clientId, $date));
         if ($doctor !== null) {
             return [
                 'practitioner_name' => $doctor['name'] ?? 'System',
@@ -225,17 +225,46 @@ final class GetFullTransferEncounterModel
     }
 
     /**
+     * Doctor-details for RHIE transfer: logged-in user (recorded_by) first, then referring caregiver.
+     *
      * @param array<string, mixed>|null $referral
      * @return array<string, mixed>|null
      */
-    public function getDoctorFromReferral(?array $referral): ?array
+    public function getDoctorForTransfer(?array $referral): ?array
     {
         if ($referral === null) {
             return null;
         }
 
+        $recordedBy = (int) ($referral['recorded_by'] ?? 0);
         $caregiverId = (int) ($referral['caregiver_id'] ?? 0);
-        if ($caregiverId <= 0) {
+
+        $recorded = $recordedBy > 0 ? $this->loadUserRhieProfile($recordedBy) : null;
+        $caregiver = $caregiverId > 0 ? $this->loadUserRhieProfile($caregiverId) : null;
+
+        if ($recorded !== null) {
+            return $this->mergeDoctorProfiles($recorded, $caregiver);
+        }
+
+        return $caregiver;
+    }
+
+    /**
+     * @param array<string, mixed>|null $referral
+     * @return array<string, mixed>|null
+     * @deprecated Use getDoctorForTransfer()
+     */
+    public function getDoctorFromReferral(?array $referral): ?array
+    {
+        return $this->getDoctorForTransfer($referral);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function loadUserRhieProfile(int $userId): ?array
+    {
+        if ($userId <= 0) {
             return null;
         }
 
@@ -245,11 +274,17 @@ final class GetFullTransferEncounterModel
             ? 'u.qualification_code' : "NULL AS qualification_code";
         $specSelect = $this->columnExists('users', 'specialty_code')
             ? 'u.specialty_code' : "NULL AS specialty_code";
+        $emailSelect = $this->columnExists('users', 'email')
+            ? 'u.email' : "NULL AS email";
+        $genderSelect = $this->columnExists('users', 'gender')
+            ? 'u.gender' : "NULL AS gender";
 
-        $sql = "SELECT u.id, u.fullname, u.contact, u.post, {$licenseSelect}, {$qualSelect}, {$specSelect}
+        $sql = "SELECT u.id, u.fullname, u.contact, u.post,
+                       {$licenseSelect}, {$qualSelect}, {$specSelect},
+                       {$emailSelect}, {$genderSelect}
                 FROM users u WHERE u.id = :id LIMIT 1";
         $stmt = $this->db->prepare($sql);
-        $stmt->execute([':id' => $caregiverId]);
+        $stmt->execute([':id' => $userId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         if ($row === false) {
             return null;
@@ -261,14 +296,37 @@ final class GetFullTransferEncounterModel
         }
 
         return [
+            'id'                    => (int) $row['id'],
             'name'                  => trim((string) ($row['fullname'] ?? '')),
             'phone'                 => trim((string) ($row['contact'] ?? '')),
+            'email'                 => trim((string) ($row['email'] ?? '')),
+            'gender'                => trim((string) ($row['gender'] ?? '')),
             'license_number'        => trim((string) ($row['license_number'] ?? '')),
             'qualification_code'    => $qualCode,
             'qualification_display' => self::qualificationDisplay($qualCode),
             'specialty_code'        => trim((string) ($row['specialty_code'] ?? '')),
             'specialty_display'     => trim((string) ($row['specialty_code'] ?? '')),
         ];
+    }
+
+    /**
+     * @param array<string, mixed> $primary
+     * @param array<string, mixed>|null $fallback
+     * @return array<string, mixed>
+     */
+    private function mergeDoctorProfiles(array $primary, ?array $fallback): array
+    {
+        if ($fallback === null) {
+            return $primary;
+        }
+
+        foreach (['phone', 'license_number', 'qualification_code', 'qualification_display', 'specialty_code', 'specialty_display', 'email'] as $field) {
+            if (($primary[$field] ?? '') === '' && ($fallback[$field] ?? '') !== '') {
+                $primary[$field] = $fallback[$field];
+            }
+        }
+
+        return $primary;
     }
 
     /**
@@ -398,6 +456,7 @@ final class GetFullTransferEncounterModel
         $ambulanceIdCol = $this->referralCol('ambulance_id');
         $vehicleRegCol = $this->referralCol('vehicle_registration');
         $transportCommentsCol = $this->referralCol('transport_comments');
+        $recordedByCol = $this->referralCol('recorded_by');
         $providerJoin = $this->columnExists('referral', 'provider_facility_id')
             ? 'LEFT JOIN reference_hospital pf ON pf.id = r.provider_facility_id'
             : 'LEFT JOIN reference_hospital pf ON 1 = 0';
@@ -432,6 +491,7 @@ final class GetFullTransferEncounterModel
                     {$ambulanceIdCol},
                     {$vehicleRegCol},
                     {$transportCommentsCol},
+                    {$recordedByCol},
                     r.referral_status,
                     r.caregiver_id,
                     pf.name AS provider_facility_name,
