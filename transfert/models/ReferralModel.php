@@ -402,6 +402,76 @@ class ReferralModel
     ];
   }
 
+  /**
+   * Collect transfer_id + qr_code for every active referral in the date range that is missing either.
+   *
+   * @return array{from: string, to: string, found: int, collected: int, already_ok: int, failed: int, items: list<array<string, mixed>>}
+   */
+  public function collectAllMissingTransferIdentities(string $from, string $to): array
+  {
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $from) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $to)) {
+      throw new InvalidArgumentException('Invalid date range');
+    }
+
+    if (!$this->tableHasColumn('referral', 'transfer_id')) {
+      throw new RuntimeException('referral.transfer_id column missing. Run RHIE transfer migrations.');
+    }
+
+    $qrPred = $this->tableHasColumn('referral', 'qr_code')
+      ? 'OR r.qr_code IS NULL OR TRIM(r.qr_code) = \'\''
+      : '';
+
+    $sql = "SELECT r.id
+            FROM referral r
+            WHERE r.deleted = 0
+              AND DATE(r.referral_date) BETWEEN :from_date AND :to_date
+              AND (r.transfer_id IS NULL OR TRIM(r.transfer_id) = '' {$qrPred})
+            ORDER BY r.id ASC";
+    $stmt = $this->conn->prepare($sql);
+    $stmt->execute([':from_date' => $from, ':to_date' => $to]);
+    $ids = array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN) ?: []);
+
+    $items = [];
+    $collected = 0;
+    $alreadyOk = 0;
+    $failed = 0;
+
+    foreach ($ids as $id) {
+      try {
+        $result = $this->collectTransferIdentityAndResetFullETransfer($id);
+        if (!empty($result['collected'])) {
+          $collected++;
+        } else {
+          $alreadyOk++;
+        }
+        $items[] = [
+          'status' => 'success',
+          'referral_id' => $id,
+          'transfer_id' => $result['transfer_id'] ?? null,
+          'qr_code' => $result['qr_code'] ?? null,
+          'collected' => (bool) ($result['collected'] ?? false),
+        ];
+      } catch (Throwable $e) {
+        $failed++;
+        $items[] = [
+          'status' => 'error',
+          'referral_id' => $id,
+          'message' => $e->getMessage(),
+        ];
+      }
+    }
+
+    return [
+      'from' => $from,
+      'to' => $to,
+      'found' => count($ids),
+      'collected' => $collected,
+      'already_ok' => $alreadyOk,
+      'failed' => $failed,
+      'items' => $items,
+    ];
+  }
+
   private function isDuplicateKeyException(PDOException $e): bool
   {
     $sqlState = (string) $e->getCode();

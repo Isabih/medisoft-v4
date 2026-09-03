@@ -98,7 +98,14 @@ $toDefault = date('Y-m-d');
                     <i class="bi bi-funnel"></i> Apply
                 </button>
             </div>
+            <div>
+                <button type="button" id="collectAllMissingBtn" class="btn btn-warning btn-sm">
+                    <i class="bi bi-collection"></i> Collect all missing IDs
+                    <span class="badge text-bg-dark ms-1" id="missingIdCount">0</span>
+                </button>
+            </div>
         </div>
+        <div id="collectAllStatus" class="alert d-none no-print py-2" role="status"></div>
 
         <div id="transfersLoading" class="text-center py-3 d-none no-print">
             <div class="spinner-border text-primary" role="status"></div>

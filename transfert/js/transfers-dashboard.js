@@ -7,6 +7,9 @@
     type: document.getElementById("filterType"),
     status: document.getElementById("filterStatus"),
     apply: document.getElementById("applyFiltersBtn"),
+    collectAll: document.getElementById("collectAllMissingBtn"),
+    missingCount: document.getElementById("missingIdCount"),
+    collectAllStatus: document.getElementById("collectAllStatus"),
     tableBody: document.getElementById("transfersTableBody"),
     loading: document.getElementById("transfersLoading"),
     empty: document.getElementById("transfersEmpty"),
@@ -58,9 +61,27 @@
     });
   }
 
+  function setMissingCount(items) {
+    const missing = (items || []).filter((row) => !row.transfer_id).length;
+    if (els.missingCount) {
+      els.missingCount.textContent = String(missing);
+    }
+    if (els.collectAll) {
+      els.collectAll.disabled = missing === 0;
+    }
+  }
+
+  function showCollectStatus(type, message) {
+    if (!els.collectAllStatus) return;
+    els.collectAllStatus.className = "alert alert-" + type + " no-print py-2";
+    els.collectAllStatus.textContent = message;
+    els.collectAllStatus.classList.remove("d-none");
+  }
+
   function renderRows(items) {
     if (!els.tableBody) return;
     els.tableBody.innerHTML = "";
+    setMissingCount(items);
     if (!items.length) {
       els.empty?.classList.remove("d-none");
       return;
@@ -240,6 +261,62 @@
       .finally(() => els.loading?.classList.add("d-none"));
   }
 
+  function collectAllMissing() {
+    const from = els.from?.value || "";
+    const to = els.to?.value || "";
+    if (!from || !to) {
+      showCollectStatus("danger", "Select a From and To date first.");
+      return;
+    }
+
+    if (!confirm("Collect transfer IDs for every transfer in this date range that is missing one? RHIE status will be reset to pending so they can be re-sent.")) {
+      return;
+    }
+
+    if (els.collectAll) {
+      els.collectAll.disabled = true;
+    }
+    showCollectStatus("info", "Collecting missing transfer IDs…");
+
+    const form = new URLSearchParams();
+    form.set("from", from);
+    form.set("to", to);
+
+    fetch(BASE + "collect_all_transfer_ids.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: form.toString(),
+    })
+      .then((r) => r.json())
+      .then((payload) => {
+        if (payload.status !== "success") {
+          showCollectStatus("danger", payload.message || "Collect all failed.");
+          return;
+        }
+        const d = payload.data || {};
+        const found = d.found ?? 0;
+        const collected = d.collected ?? 0;
+        const failed = d.failed ?? 0;
+        const type = failed > 0 ? "warning" : "success";
+        showCollectStatus(
+          type,
+          "Found " + found + " missing. Collected " + collected +
+            (failed ? ", failed " + failed : "") +
+            ". RHIE can now resend those with IDs."
+        );
+        loadTransfers();
+      })
+      .catch(() => {
+        showCollectStatus("danger", "Network error while collecting all missing IDs.");
+      })
+      .finally(() => {
+        if (els.collectAll) {
+          els.collectAll.disabled = false;
+        }
+      });
+  }
+
   els.apply?.addEventListener("click", loadTransfers);
+  els.collectAll?.addEventListener("click", collectAllMissing);
   document.addEventListener("DOMContentLoaded", loadTransfers);
 })();
