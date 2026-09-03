@@ -45,20 +45,6 @@
     return "td-badge-pending";
   }
 
-  function rhieClass(code, rhieStatus) {
-    if (code === "uploaded") return "td-badge-completed";
-    if (code === "cancelled") return "td-badge-cancelled";
-    if (code === "rhie_error" || rhieStatus === 3) return "td-badge-cancelled";
-    if (code === "queued" || rhieStatus === 2) return "td-badge-pending";
-    return "td-badge-queued";
-  }
-
-  function causeClass(code) {
-    if (code === "uploaded") return "td-cause-ok";
-    if (code === "queued") return "td-cause-info";
-    return "td-cause-warn";
-  }
-
   function esc(s) {
     const d = document.createElement("div");
     d.textContent = s ?? "";
@@ -131,10 +117,6 @@
           esc(row.transfer_type_label) + "</span></td>" +
         "<td><span class='td-badge " + statusClass(row.referral_status) + "'>" +
           esc(row.status_label) + "</span></td>" +
-        "<td><span class='td-badge " + rhieClass(row.status_cause_code, row.rhie_status) + "'>" +
-          esc(row.rhie_status_label || "—") + "</span></td>" +
-        "<td><span class='td-cause " + causeClass(row.status_cause_code) + "' title='" +
-          esc(row.status_cause || "") + "'>" + esc(row.status_cause || "—") + "</span></td>" +
         "<td>" + esc(row.destination_facility) + "</td>" +
         "<td>" + esc(row.caregiver_name) + "</td>" +
         "<td><button type='button' class='" + actionClass + "' data-id='" +
@@ -183,6 +165,19 @@
               '</button>' +
             '</div>'
           : '';
+        const rhiePanelHtml =
+          '<div class="mt-3 no-print">' +
+            '<button type="button" class="btn btn-outline-secondary btn-sm" id="toggleRhieCauseBtn">' +
+              '<i class="bi bi-info-circle me-1"></i>Show RHIE status &amp; cause' +
+            '</button>' +
+            '<div id="rhieCausePanel" class="d-none mt-3">' +
+              '<div class="td-section-title">RHIE</div>' +
+              '<div class="td-detail-grid">' +
+                detailItem("RHIE Status", d.rhie_status_label) +
+                detailItem("Cause", d.status_cause) +
+              '</div>' +
+            '</div>' +
+          '</div>';
         els.detailBody.innerHTML =
           '<div class="td-section-title">Transfer</div>' +
           collectAlertHtml +
@@ -191,11 +186,10 @@
           detailItem("Date", d.referral_date_display) +
           detailItem("Type", d.transfer_type_label) +
           detailItem("Status", d.status_label) +
-          detailItem("RHIE Status", d.rhie_status_label) +
-          detailItem("Cause", d.status_cause) +
           detailItem("Reason", d.referral_reason) +
           detailItem("QR Code", d.qr_code) +
           "</div>" +
+          rhiePanelHtml +
           '<div class="td-section-title">Patient</div>' +
           '<div class="td-detail-grid">' +
           detailItem("Name", d.patient_name) +
@@ -235,6 +229,18 @@
               "</div>"
             : "") +
           collectBtnHtml;
+
+        const toggleRhieBtn = document.getElementById("toggleRhieCauseBtn");
+        const rhiePanel = document.getElementById("rhieCausePanel");
+        if (toggleRhieBtn && rhiePanel) {
+          toggleRhieBtn.addEventListener("click", () => {
+            const open = !rhiePanel.classList.contains("d-none");
+            rhiePanel.classList.toggle("d-none", open);
+            toggleRhieBtn.innerHTML = open
+              ? '<i class="bi bi-info-circle me-1"></i>Show RHIE status &amp; cause'
+              : '<i class="bi bi-eye-slash me-1"></i>Hide RHIE status &amp; cause';
+          });
+        }
 
         const collectBtn = document.getElementById("collectTransferIdBtn");
         if (collectBtn) {

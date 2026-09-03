@@ -155,8 +155,6 @@ $toDefault = date('Y-m-d');
                         <th>UPID</th>
                         <th>Type</th>
                         <th>Status</th>
-                        <th>RHIE</th>
-                        <th>Cause</th>
                         <th>Destination</th>
                         <th>Provider</th>
                         <th class="no-print">Action</th>
