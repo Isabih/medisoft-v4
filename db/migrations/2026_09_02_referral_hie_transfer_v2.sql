@@ -1,7 +1,26 @@
 -- RHIE HIE transfer v2 fields (2026-09-02) — example.rw payload alignment
 -- Run after 2026_09_01_referral_rhie_transfer_fields.sql
+-- Safe if v1 was only partially applied (creates referral_feedback if missing).
 
 SET @db := DATABASE();
+
+-- Ensure base feedback table exists (v1 may have aborted before CREATE on strict sites).
+CREATE TABLE IF NOT EXISTS referral_feedback (
+  id INT NOT NULL AUTO_INCREMENT,
+  referral_id INT NOT NULL,
+  final_diagnosis TEXT NULL,
+  treatment_given TEXT NULL,
+  outcome TINYINT NULL COMMENT '1=STABILIZED, 2=CURED, 3=DIED, 4=ESCAPED, 5=FOLLOW_UP, 6=REFERRED_HIGHER_LEVEL',
+  recommendation TEXT NULL,
+  admission_date DATETIME NULL,
+  discharge_date DATETIME NULL,
+  recorded_at_facility_id INT NULL,
+  recorded_by INT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_referral_feedback_referral (referral_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- transfer_id
 SET @col_exists := (

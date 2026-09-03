@@ -36,6 +36,10 @@ mysql -u root -p your_facility_db < db/migrations/2026_09_02_users_rhie_profile.
 mysql -u root -p your_facility_db < db/migrations/2026_09_02_referral_recorded_by.sql
 ```
 
+All four scripts are **idempotent** — safe to re-run after a partial failure.
+
+**Site note (strict MySQL):** Older `referral` rows often store `ambulance_call_time = '0000-00-00 00:00:00'`. Migration 1 now relaxes session `sql_mode` briefly, creates `referral_feedback` before data backfill, and converts zero datetimes to `NULL`. Migration 2 also creates `referral_feedback` if it is missing.
+
 See also: **[User Management & RHIE Staff Profiles](./USER_RHIE_MANAGEMENT.md)** for the redesigned `usercontrolx.php` (nurse/doctor license, email, qualification).
 
 ### 3. Deploy code

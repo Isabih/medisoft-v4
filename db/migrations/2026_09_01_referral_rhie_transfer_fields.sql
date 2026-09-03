@@ -1,8 +1,12 @@
 -- RHIE transfer workflow fields (2026-09-01)
 -- Run once per facility database before deploying code update.
 -- Safe to re-run: uses information_schema checks.
+-- Compatible with STRICT / NO_ZERO_DATE sql_mode (site servers).
 
 SET @db := DATABASE();
+SET @old_sql_mode := @@SESSION.sql_mode;
+SET SESSION sql_mode = REPLACE(REPLACE(REPLACE(@@SESSION.sql_mode,
+  'NO_ZERO_IN_DATE', ''), 'NO_ZERO_DATE', ''), 'STRICT_TRANS_TABLES', '');
 
 -- rhie_transfer_type
 SET @col_exists := (
@@ -84,22 +88,7 @@ SET @sql := IF(@col_exists = 0,
 );
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
-UPDATE referral SET rhie_transfer_type = 2 WHERE rhie_transfer_type = 0 OR rhie_transfer_type IS NULL;
-
-UPDATE referral
-SET transport_type = 1
-WHERE transport_type IS NULL
-  AND ambulance_call_time IS NOT NULL
-  AND ambulance_call_time != '0000-00-00 00:00:00';
-
-UPDATE referral
-SET transport_type = 2
-WHERE transport_type IS NULL;
-
-UPDATE referral
-SET ambulance_source = 1
-WHERE transport_type = 1 AND ambulance_source IS NULL;
-
+-- Create feedback table before data backfill so partial failures still leave schema usable.
 CREATE TABLE IF NOT EXISTS referral_feedback (
   id INT NOT NULL AUTO_INCREMENT,
   referral_id INT NOT NULL,
@@ -116,3 +105,29 @@ CREATE TABLE IF NOT EXISTS referral_feedback (
   PRIMARY KEY (id),
   UNIQUE KEY uq_referral_feedback_referral (referral_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Normalize legacy zero datetimes to NULL (requires relaxed sql_mode above).
+UPDATE referral
+SET ambulance_call_time = NULL
+WHERE CAST(ambulance_call_time AS CHAR(19)) IN ('0000-00-00 00:00:00', '0000-00-00');
+
+UPDATE referral
+SET departure_time = NULL
+WHERE CAST(departure_time AS CHAR(19)) IN ('0000-00-00 00:00:00', '0000-00-00');
+
+UPDATE referral SET rhie_transfer_type = 2 WHERE rhie_transfer_type = 0 OR rhie_transfer_type IS NULL;
+
+UPDATE referral
+SET transport_type = 1
+WHERE transport_type IS NULL
+  AND ambulance_call_time IS NOT NULL;
+
+UPDATE referral
+SET transport_type = 2
+WHERE transport_type IS NULL;
+
+UPDATE referral
+SET ambulance_source = 1
+WHERE transport_type = 1 AND ambulance_source IS NULL;
+
+SET SESSION sql_mode = @old_sql_mode;
