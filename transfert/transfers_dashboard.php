@@ -4,7 +4,7 @@ if (empty($_SESSION['name'])) {
     header('Location: ../login.php');
     exit;
 }
-$fromDefault = date('Y-m-01');
+$fromDefault = date('Y-m-d');
 $toDefault = date('Y-m-d');
 ?>
 <!DOCTYPE html>

@@ -11,7 +11,7 @@ if (empty($_SESSION['name'])) {
     exit;
 }
 
-$from = trim((string) ($_GET['from'] ?? date('Y-m-01')));
+$from = trim((string) ($_GET['from'] ?? date('Y-m-d')));
 $to = trim((string) ($_GET['to'] ?? date('Y-m-d')));
 $type = isset($_GET['type']) && $_GET['type'] !== '' ? (int) $_GET['type'] : null;
 $status = isset($_GET['status']) && $_GET['status'] !== '' ? (int) $_GET['status'] : null;
