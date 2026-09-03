@@ -73,7 +73,7 @@
       const actionClass = canCollect
         ? "btn btn-sm btn-outline-warning btn-view-detail"
         : "btn btn-sm btn-outline-primary btn-view-detail";
-      const actionLabel = canCollect ? "Collect ID" : "Details";
+      const actionLabel = canCollect ? "Collect Transfer ID" : "Details";
       tr.innerHTML =
         "<td>" + esc(row.referral_date_display) + "</td>" +
         "<td><strong>" + esc(row.transfer_id || "—") + "</strong></td>" +
@@ -118,6 +118,12 @@
         const d = res.data;
         const fb = d.feedback || {};
         const showCollectBtn = !d.transfer_id || !d.qr_code;
+        const collectAlertHtml = showCollectBtn
+          ? '<div class="alert alert-warning no-print mt-3">' +
+              '<strong>Transfer identifier missing.</strong> ' +
+              'Click the button below to collect/generate `transfer_id` + `qr_code` and reset RHIE status so it can be re-sent.' +
+            '</div>'
+          : '';
         const collectBtnHtml = showCollectBtn
           ? '<div class="mt-3 no-print">' +
               '<button type="button" class="btn btn-warning" id="collectTransferIdBtn" data-referral-id="' + esc(d.id) + '">' +
@@ -127,6 +133,7 @@
           : '';
         els.detailBody.innerHTML =
           '<div class="td-section-title">Transfer</div>' +
+          collectAlertHtml +
           '<div class="td-detail-grid">' +
           detailItem("Transfer ID", d.transfer_id) +
           detailItem("Date", d.referral_date_display) +
