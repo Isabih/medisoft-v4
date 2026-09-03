@@ -148,9 +148,18 @@
 .td-badge-referral { background: #e7f1ff; color: #0b5ed7; }
 .td-badge-normal { background: #e8f5e9; color: #2e7d32; }
 .td-badge-counter { background: #f3e8ff; color: #6f42c1; }
-.td-badge-pending { background: #fff3cd; color: #856404; }
-.td-badge-completed { background: #d1e7dd; color: #0f5132; }
-.td-badge-cancelled { background: #f8d7da; color: #842029; }
+.td-badge-queued { background: #e2e3e5; color: #41464b; }
+
+.td-cause {
+  display: block;
+  max-width: 240px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.td-cause-ok { color: #0f5132; }
+.td-cause-info { color: #084298; }
+.td-cause-warn { color: #9a3412; }
 
 .td-empty {
   text-align: center;

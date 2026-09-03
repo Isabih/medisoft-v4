@@ -15,6 +15,7 @@ $from = trim((string) ($_GET['from'] ?? date('Y-m-01')));
 $to = trim((string) ($_GET['to'] ?? date('Y-m-d')));
 $type = isset($_GET['type']) && $_GET['type'] !== '' ? (int) $_GET['type'] : null;
 $status = isset($_GET['status']) && $_GET['status'] !== '' ? (int) $_GET['status'] : null;
+$rhieStatus = isset($_GET['rhie_status']) && $_GET['rhie_status'] !== '' ? (int) $_GET['rhie_status'] : null;
 
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $from) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $to)) {
     http_response_code(422);
@@ -29,7 +30,7 @@ try {
         'from'    => $from,
         'to'      => $to,
         'summary' => $model->getSummary($from, $to),
-        'items'   => $model->listTransfers($from, $to, $type, $status),
+        'items'   => $model->listTransfers($from, $to, $type, $status, $rhieStatus),
     ], JSON_UNESCAPED_UNICODE);
 } catch (Throwable $e) {
     http_response_code(500);

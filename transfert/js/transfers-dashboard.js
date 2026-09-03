@@ -6,6 +6,7 @@
     to: document.getElementById("filterTo"),
     type: document.getElementById("filterType"),
     status: document.getElementById("filterStatus"),
+    rhieStatus: document.getElementById("filterRhieStatus"),
     apply: document.getElementById("applyFiltersBtn"),
     collectAll: document.getElementById("collectAllMissingBtn"),
     missingCount: document.getElementById("missingIdCount"),
@@ -20,6 +21,12 @@
       counter: document.getElementById("cardCounter"),
       completed: document.getElementById("cardCompleted"),
       pending: document.getElementById("cardPending"),
+      cancelled: document.getElementById("cardCancelled"),
+      rhieUploaded: document.getElementById("cardRhieUploaded"),
+      rhiePending: document.getElementById("cardRhiePending"),
+      rhieError: document.getElementById("cardRhieError"),
+      rhieNotQueued: document.getElementById("cardRhieNotQueued"),
+      missingId: document.getElementById("cardMissingId"),
       transport: document.getElementById("cardTransport"),
     },
     detailModal: document.getElementById("transferDetailModal"),
@@ -36,6 +43,20 @@
     if (statusId === 2) return "td-badge-completed";
     if (statusId === 3) return "td-badge-cancelled";
     return "td-badge-pending";
+  }
+
+  function rhieClass(code, rhieStatus) {
+    if (code === "uploaded") return "td-badge-completed";
+    if (code === "cancelled") return "td-badge-cancelled";
+    if (code === "rhie_error" || rhieStatus === 3) return "td-badge-cancelled";
+    if (code === "queued" || rhieStatus === 2) return "td-badge-pending";
+    return "td-badge-queued";
+  }
+
+  function causeClass(code) {
+    if (code === "uploaded") return "td-cause-ok";
+    if (code === "queued") return "td-cause-info";
+    return "td-cause-warn";
   }
 
   function esc(s) {
@@ -55,6 +76,12 @@
         counter: summary.counter_referral,
         completed: summary.completed,
         pending: summary.pending,
+        cancelled: summary.cancelled,
+        rhieUploaded: summary.rhie_uploaded,
+        rhiePending: summary.rhie_pending,
+        rhieError: summary.rhie_error,
+        rhieNotQueued: summary.rhie_not_queued,
+        missingId: summary.missing_transfer_id,
         transport: summary.with_transport,
       };
       el.textContent = map[key] ?? "0";
@@ -104,6 +131,10 @@
           esc(row.transfer_type_label) + "</span></td>" +
         "<td><span class='td-badge " + statusClass(row.referral_status) + "'>" +
           esc(row.status_label) + "</span></td>" +
+        "<td><span class='td-badge " + rhieClass(row.status_cause_code, row.rhie_status) + "'>" +
+          esc(row.rhie_status_label || "—") + "</span></td>" +
+        "<td><span class='td-cause " + causeClass(row.status_cause_code) + "' title='" +
+          esc(row.status_cause || "") + "'>" + esc(row.status_cause || "—") + "</span></td>" +
         "<td>" + esc(row.destination_facility) + "</td>" +
         "<td>" + esc(row.caregiver_name) + "</td>" +
         "<td><button type='button' class='" + actionClass + "' data-id='" +
@@ -160,6 +191,8 @@
           detailItem("Date", d.referral_date_display) +
           detailItem("Type", d.transfer_type_label) +
           detailItem("Status", d.status_label) +
+          detailItem("RHIE Status", d.rhie_status_label) +
+          detailItem("Cause", d.status_cause) +
           detailItem("Reason", d.referral_reason) +
           detailItem("QR Code", d.qr_code) +
           "</div>" +
@@ -247,6 +280,7 @@
     });
     if (els.type?.value) params.set("type", els.type.value);
     if (els.status?.value) params.set("status", els.status.value);
+    if (els.rhieStatus?.value) params.set("rhie_status", els.rhieStatus.value);
 
     els.loading?.classList.remove("d-none");
     fetch(BASE + "list_transfers.php?" + params.toString())

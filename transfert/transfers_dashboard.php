@@ -57,8 +57,32 @@ $toDefault = date('Y-m-d');
                 <div class="td-card-value" id="cardCompleted">0</div>
             </div>
             <div class="td-card" style="--card-accent:#856404">
-                <div class="td-card-label">Pending</div>
+                <div class="td-card-label">Referral Pending</div>
                 <div class="td-card-value" id="cardPending">0</div>
+            </div>
+            <div class="td-card" style="--card-accent:#842029">
+                <div class="td-card-label">Cancelled</div>
+                <div class="td-card-value" id="cardCancelled">0</div>
+            </div>
+            <div class="td-card" style="--card-accent:#198754">
+                <div class="td-card-label">RHIE Uploaded</div>
+                <div class="td-card-value" id="cardRhieUploaded">0</div>
+            </div>
+            <div class="td-card" style="--card-accent:#d39e00">
+                <div class="td-card-label">RHIE Pending</div>
+                <div class="td-card-value" id="cardRhiePending">0</div>
+            </div>
+            <div class="td-card" style="--card-accent:#dc3545">
+                <div class="td-card-label">RHIE Error</div>
+                <div class="td-card-value" id="cardRhieError">0</div>
+            </div>
+            <div class="td-card" style="--card-accent:#6c757d">
+                <div class="td-card-label">Not Queued</div>
+                <div class="td-card-value" id="cardRhieNotQueued">0</div>
+            </div>
+            <div class="td-card" style="--card-accent:#fd7e14">
+                <div class="td-card-label">Missing Transfer ID</div>
+                <div class="td-card-value" id="cardMissingId">0</div>
             </div>
             <div class="td-card" style="--card-accent:#fd7e14">
                 <div class="td-card-label">With Transport</div>
@@ -85,12 +109,22 @@ $toDefault = date('Y-m-d');
                 </select>
             </div>
             <div>
-                <label for="filterStatus">Status</label>
+                <label for="filterStatus">Referral Status</label>
                 <select id="filterStatus" class="form-select form-select-sm">
                     <option value="">All statuses</option>
                     <option value="1">Pending</option>
                     <option value="2">Completed</option>
                     <option value="3">Cancelled</option>
+                </select>
+            </div>
+            <div>
+                <label for="filterRhieStatus">RHIE Status</label>
+                <select id="filterRhieStatus" class="form-select form-select-sm">
+                    <option value="">All RHIE</option>
+                    <option value="1">Uploaded</option>
+                    <option value="2">Pending</option>
+                    <option value="3">Error</option>
+                    <option value="-1">Not queued</option>
                 </select>
             </div>
             <div>
@@ -121,6 +155,8 @@ $toDefault = date('Y-m-d');
                         <th>UPID</th>
                         <th>Type</th>
                         <th>Status</th>
+                        <th>RHIE</th>
+                        <th>Cause</th>
                         <th>Destination</th>
                         <th>Provider</th>
                         <th class="no-print">Action</th>
