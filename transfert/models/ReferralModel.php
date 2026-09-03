@@ -1,6 +1,6 @@
 <?php
 
-require_once '../../link2.php';
+require_once __DIR__ . '/../../link2.php';
 require_once __DIR__ . '/../../rhie-local/lib/RhieTransferIdHelper.php';
 
 class ReferralDuplicateException extends RuntimeException
