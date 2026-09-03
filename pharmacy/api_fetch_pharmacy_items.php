@@ -16,26 +16,33 @@ if (!$start || !$end) {
 }
 
 try {
-    // Try a best-effort query. Adjust this query if your schema differs.
+    // Build an aggregated view per product using available tables:
+    // - products: product master (code, description, ncds)
+    // - orders: consumption records (type='med')
+    // - delivery_confirmations + delivery_confirmation_items: received quantities
+    // - stock: balances snapshot
     $pdo = $dbh; // from link.php
     $sql = "SELECT 
-        COALESCE(item_code, '') AS externalItemCode,
-        COALESCE(npc_code, '') AS npcCode,
-        COALESCE(material_code, '') AS materialCode,
-        COALESCE(item_description, '') AS itemDescription,
-        COALESCE(unit, '') AS unitOfMeasure,
-        COALESCE(opening_balance, 0) AS openingBalance,
-        COALESCE(quantity_received, 0) AS quantityReceived,
-        COALESCE(quantity_consumed, 0) AS quantityConsumed,
-        COALESCE(adjustments, 0) AS adjustments,
-        COALESCE(losses, 0) AS losses,
-        COALESCE(closing_balance, 0) AS closingBalance,
-        COALESCE(days_out_of_stock, 0) AS daysOutOfStock,
-        COALESCE(batch_number, '') AS batchNumber,
-        COALESCE(expiry_date, '') AS expiryDate,
-        COALESCE(remarks, '') AS remarks
-    FROM pharmacy_items
-    WHERE date BETWEEN :start AND :end
+        p.prod_id AS materialCode,
+        p.code AS externalItemCode,
+        COALESCE(p.ncds, '') AS npcCode,
+        p.description AS itemDescription,
+        'BOX' AS unitOfMeasure,
+        COALESCE((SELECT s.balance FROM stock s WHERE s.prod_id = p.prod_id AND s.date <= :start ORDER BY s.date DESC LIMIT 1), 0) AS openingBalance,
+        COALESCE((SELECT SUM(dci.accepted_quantity) FROM delivery_confirmation_items dci JOIN delivery_confirmations dc ON dci.confirmation_id = dc.id WHERE (dci.npc_code = p.ncds OR dci.product_code = p.code) AND dc.delivery_datedate BETWEEN :start AND :end), 0) AS quantityReceived,
+        COALESCE((SELECT SUM(o.quantity) FROM orders o WHERE o.type = 'med' AND o.date BETWEEN :start AND :end AND (o.item = p.code OR o.item = p.description)), 0) AS quantityConsumed,
+        0 AS adjustments,
+        0 AS losses,
+        COALESCE((SELECT s2.balance FROM stock s2 WHERE s2.prod_id = p.prod_id AND s2.date <= :end ORDER BY s2.date DESC LIMIT 1), 0) AS closingBalance,
+        0 AS daysOutOfStock,
+        (SELECT dci.batch FROM delivery_confirmation_items dci JOIN delivery_confirmations dc ON dci.confirmation_id = dc.id WHERE (dci.npc_code = p.ncds OR dci.product_code = p.code) AND dc.delivery_datedate <= :end ORDER BY dc.delivery_datedate DESC LIMIT 1) AS batchNumber,
+        (SELECT dci.expiry_datedate FROM delivery_confirmation_items dci JOIN delivery_confirmations dc ON dci.confirmation_id = dc.id WHERE (dci.npc_code = p.ncds OR dci.product_code = p.code) AND dc.delivery_datedate <= :end ORDER BY dc.delivery_datedate DESC LIMIT 1) AS expiryDate
+    FROM products p
+    WHERE (
+        (SELECT IFNULL(SUM(o.quantity),0) FROM orders o WHERE o.type = 'med' AND o.date BETWEEN :start AND :end AND (o.item = p.code OR o.item = p.description)) > 0
+        OR (SELECT IFNULL(SUM(dci.accepted_quantity),0) FROM delivery_confirmation_items dci JOIN delivery_confirmations dc ON dci.confirmation_id = dc.id WHERE (dci.npc_code = p.ncds OR dci.product_code = p.code) AND dc.delivery_datedate BETWEEN :start AND :end) > 0
+        OR (SELECT COUNT(*) FROM stock s WHERE s.prod_id = p.prod_id AND s.date BETWEEN :start AND :end) > 0
+    )
     LIMIT 500";
 
     $stmt = $pdo->prepare($sql);
@@ -43,7 +50,6 @@ try {
     $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     if (!empty($rows)) {
-        // add lineId and ensure numeric fields are cast
         $items = [];
         $i = 1;
         foreach ($rows as $r) {
