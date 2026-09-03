@@ -6,7 +6,7 @@
 
 <head>
   <meta charset="utf-8">
-  <title>Laboratory - Home</title>
+  <title>Pharmacy - Home</title>
   <link rel="stylesheet" href="../../bootstrap/css/bootstrap.min.css">
   <script src="../../bootstrap/js/jquery.min.js"></script>
   <script src="../../bootstrap/js/bootstrap.min.js"></script>
@@ -43,7 +43,7 @@
       <!-- form content -->
       <div class="row">
 
-      &nbsp;&nbsp;&nbsp;UNDERCOSTRUCTION
+      <!-- &nbsp;&nbsp;&nbsp;UNDERCOSTRUCTION -->
       </div>
 
     </div>

@@ -148,7 +148,7 @@ session_start();
 									$p1 = date('Y-m-d');
 									$p2 = date('Y-m-d');
 								}
-								$med = "SELECT DISTINCT item,description FROM orders,products WHERE orders.item=products.prod_id AND orders.date BETWEEN '$p1' AND '$p2' AND orders.type='med' ORDER BY description ASC";
+								$med = "SELECT DISTINCT item,description FROM orders,products WHERE orders.item=products.prod_id AND orders.date BETWEEN '$p1' AND '$p2' AND orders.type='med' AND products.code NOT IN ('0000') ORDER BY description ASC";
 								$retvalmed = mysqli_query($link, $med);
 								if (! $retvalmed) {
 									die('Could not get data: 1' . mysqli_error($link));
@@ -163,7 +163,7 @@ session_start();
 									$pod = $rowmed['description'];
 									echo '<td>' . $i . '</td>';
 									echo '<td>' . $pod . '</td>';
-									$med1 = "SELECT SUM(orders.quantity) AS total_qty, orders.unityp,products.prod_id, products.qtty  FROM orders, products WHERE orders.type='med' AND orders.item='$med' AND orders.date BETWEEN '$p1' AND '$p2' AND products.description='$pod' GROUP BY products.prod_id, orders.unityp,products.qtty";
+									$med1 = "SELECT SUM(orders.quantity) AS total_qty, orders.unityp,products.prod_id, products.qtty  FROM orders, products WHERE orders.type='med' AND orders.item='$med' AND orders.date BETWEEN '$p1' AND '$p2' AND products.description='$pod' AND products.code NOT IN ('0000') GROUP BY products.prod_id, orders.unityp,products.qtty";
 									$retvalmed1 = mysqli_query($link, $med1);
 									if (!$retvalmed1) {
 										die('Could not get data: 2' . mysqli_error($link));
