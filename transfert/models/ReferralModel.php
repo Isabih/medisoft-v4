@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../../link2.php';
 require_once __DIR__ . '/../../rhie-local/lib/RhieTransferIdHelper.php';
+require_once __DIR__ . '/../../rhie-local/lib/RhieStatus.php';
 
 class ReferralDuplicateException extends RuntimeException
 {
@@ -231,6 +232,174 @@ class ReferralModel
       ':qr_code'     => $qrCode,
       ':id'          => $referralId,
     ]);
+  }
+
+  /**
+   * Backfill referral.transfer_id + referral.qr_code and reset FULL_E_TRANSFER rhie_status to pending
+   * so the RHIE batch can re-send the payload.
+   *
+   * @return array<string, mixed>
+   */
+  public function collectTransferIdentityAndResetFullETransfer(int $referralId): array
+  {
+    $referralId = (int) $referralId;
+    if ($referralId <= 0) {
+      throw new InvalidArgumentException('referralId is required');
+    }
+
+    if (!$this->tableHasColumn('referral', 'transfer_id')) {
+      throw new RuntimeException('referral.transfer_id column missing. Run RHIE transfer migrations.');
+    }
+
+    $transferIdCol = $this->tableHasColumn('referral', 'transfer_id')
+      ? 'r.transfer_id'
+      : "'' AS transfer_id";
+    $qrCol = $this->tableHasColumn('referral', 'qr_code')
+      ? 'r.qr_code'
+      : "'' AS qr_code";
+    $parentReferralCol = $this->tableHasColumn('referral', 'parent_referral_id')
+      ? 'r.parent_referral_id'
+      : 'NULL AS parent_referral_id';
+    $rhieTypeCol = $this->tableHasColumn('referral', 'rhie_transfer_type')
+      ? 'COALESCE(r.rhie_transfer_type, 2)'
+      : '2 AS rhie_transfer_type';
+
+    $sql = "SELECT
+                r.id AS referral_row_id,
+                r.client_id,
+                r.referral_date,
+                {$transferIdCol} AS transfer_id,
+                {$qrCol} AS qr_code,
+                {$rhieTypeCol} AS rhie_transfer_type,
+                {$parentReferralCol} AS parent_referral_id
+            FROM referral r
+            WHERE r.id = :id AND r.deleted = 0
+            LIMIT 1";
+    $stmt = $this->conn->prepare($sql);
+    $stmt->execute([':id' => $referralId]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($row === false) {
+      throw new RuntimeException('Referral not found');
+    }
+
+    $clientId = (int) ($row['client_id'] ?? 0);
+    $referralDate = (string) ($row['referral_date'] ?? '');
+    $existingTransferId = trim((string) ($row['transfer_id'] ?? ''));
+    $existingQr = trim((string) ($row['qr_code'] ?? ''));
+
+    $referralDateOnly = date('Y-m-d', strtotime($referralDate));
+    if ($referralDateOnly === '1970-01-01') {
+      throw new RuntimeException('Referral referral_date is invalid');
+    }
+
+    // Collect transfer id if missing (or QR missing as it depends on UPID).
+    $needCollect = $existingTransferId === '' || $existingQr === '';
+
+    $newTransferId = $existingTransferId;
+    $newQr = $existingQr;
+
+    if ($needCollect) {
+      $newTransferId = RhieTransferIdHelper::buildTransferId($referralId, $referralDate);
+
+      $upid = '';
+      $upidStmt = $this->conn->prepare(
+        'SELECT upid FROM upid_patients WHERE patient_id = :client_id LIMIT 1'
+      );
+      $upidStmt->execute([':client_id' => $clientId]);
+      $upidRow = $upidStmt->fetch(PDO::FETCH_ASSOC);
+      if ($upidRow !== false) {
+        $upid = trim((string) ($upidRow['upid'] ?? ''));
+      }
+
+      $newQr = $upid !== '' ? RhieTransferIdHelper::buildQrCode($newTransferId, $upid) : '';
+
+      if ($newQr === '') {
+        throw new RuntimeException('UPID is missing for this patient; cannot build qr_code. Ensure patient has UPID before re-sending RHIE.');
+      }
+
+      $update = $this->conn->prepare(
+        'UPDATE referral
+         SET transfer_id = :transfer_id, qr_code = :qr_code
+         WHERE id = :id'
+      );
+      $update->execute([
+        ':transfer_id' => $newTransferId,
+        ':qr_code' => $newQr !== '' ? $newQr : null,
+        ':id' => $referralId,
+      ]);
+    }
+
+    // Reset FULL_E_TRANSFER rhie_status so the batch can re-send with the corrected transfer-id.
+    $encountStmt = $this->conn->prepare(
+      'SELECT encount_id, rhie_status
+       FROM encounter_main
+       WHERE client_id = :client_id
+         AND date = :date
+         AND type = \'FULL_E_TRANSFER\'
+       LIMIT 1'
+    );
+    $encountStmt->execute([
+      ':client_id' => $clientId,
+      ':date'      => $referralDateOnly,
+    ]);
+    $encountRow = $encountStmt->fetch(PDO::FETCH_ASSOC);
+
+    $encounterUpdate = null;
+    if ($encountRow !== false) {
+      $encountId = (string) ($encountRow['encount_id'] ?? '');
+      $before = (int) ($encountRow['rhie_status'] ?? 0);
+
+      if ($encountId !== '') {
+        $updEncounter = $this->conn->prepare(
+          'UPDATE encounter_main
+           SET rhie_status = :status, rhie_uploaded_at = NULL
+           WHERE encount_id = :encount_id AND type = \'FULL_E_TRANSFER\''
+        );
+        $updEncounter->execute([
+          ':status' => RhieStatus::PENDING,
+          ':encount_id' => $encountId,
+        ]);
+
+        $afterStmt = $this->conn->prepare(
+          'SELECT rhie_status FROM encounter_main WHERE encount_id = :encount_id LIMIT 1'
+        );
+        $afterStmt->execute([':encount_id' => $encountId]);
+        $after = (int) ($afterStmt->fetchColumn() ?? RhieStatus::PENDING);
+
+        $encounterUpdate = [
+          'encount_id' => $encountId,
+          'rhie_status_before' => $before,
+          'rhie_status_after' => $after,
+        ];
+      }
+    }
+
+    // If this is a counter-referral, ensure the parent transfer has an id too.
+    $didCollectParent = false;
+    $parentReferralId = (int) ($row['parent_referral_id'] ?? 0);
+    $rhieTransferType = (int) ($row['rhie_transfer_type'] ?? 2);
+    if ($rhieTransferType === 3 && $parentReferralId > 0) {
+      $didCollectParent = true;
+      try {
+        $parentResult = $this->collectTransferIdentityAndResetFullETransfer($parentReferralId);
+        // We only return parent summary; parent can have more nested effects.
+        unset($parentResult['encounterUpdate']);
+      } catch (Throwable $e) {
+        $didCollectParent = false;
+      }
+    }
+
+    return [
+      'referral_id' => $referralId,
+      'client_id' => $clientId,
+      'referral_date' => $referralDateOnly,
+      'transfer_id' => $newTransferId,
+      'qr_code' => $newQr,
+      'collected' => $needCollect,
+      'encounterUpdate' => $encounterUpdate,
+      'didCollectParent' => $didCollectParent,
+    ];
   }
 
   private function isDuplicateKeyException(PDOException $e): bool

@@ -69,6 +69,11 @@
 
     items.forEach((row) => {
       const tr = document.createElement("tr");
+      const canCollect = !row.transfer_id;
+      const actionClass = canCollect
+        ? "btn btn-sm btn-outline-warning btn-view-detail"
+        : "btn btn-sm btn-outline-primary btn-view-detail";
+      const actionLabel = canCollect ? "Collect ID" : "Details";
       tr.innerHTML =
         "<td>" + esc(row.referral_date_display) + "</td>" +
         "<td><strong>" + esc(row.transfer_id || "—") + "</strong></td>" +
@@ -80,8 +85,8 @@
           esc(row.status_label) + "</span></td>" +
         "<td>" + esc(row.destination_facility) + "</td>" +
         "<td>" + esc(row.caregiver_name) + "</td>" +
-        "<td><button type='button' class='btn btn-sm btn-outline-primary btn-view-detail' data-id='" +
-          row.id + "'>Details</button></td>";
+        "<td><button type='button' class='" + actionClass + "' data-id='" +
+          row.id + "'>" + actionLabel + "</button></td>";
       els.tableBody.appendChild(tr);
     });
 
@@ -112,6 +117,14 @@
         }
         const d = res.data;
         const fb = d.feedback || {};
+        const showCollectBtn = !d.transfer_id || !d.qr_code;
+        const collectBtnHtml = showCollectBtn
+          ? '<div class="mt-3 no-print">' +
+              '<button type="button" class="btn btn-warning" id="collectTransferIdBtn" data-referral-id="' + esc(d.id) + '">' +
+                '<i class="bi bi-arrow-clockwise me-2"></i>Collect Transfer ID & Re-send RHIE' +
+              '</button>' +
+            '</div>'
+          : '';
         els.detailBody.innerHTML =
           '<div class="td-section-title">Transfer</div>' +
           '<div class="td-detail-grid">' +
@@ -159,7 +172,40 @@
               detailItem("Recommendation", fb.recommendation) +
               detailItem("Follow-up", fb.follow_up_date) +
               "</div>"
-            : "");
+            : "") +
+          collectBtnHtml;
+
+        const collectBtn = document.getElementById("collectTransferIdBtn");
+        if (collectBtn) {
+          collectBtn.addEventListener("click", () => {
+            const referralId = collectBtn.dataset.referralId;
+            collectBtn.disabled = true;
+            collectBtn.innerHTML =
+              '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>' +
+              'Collecting...';
+
+            const form = new URLSearchParams();
+            form.set("referral_id", referralId);
+
+            fetch(BASE + "collect_transfer_id.php", {
+              method: "POST",
+              headers: { "Content-Type": "application/x-www-form-urlencoded" },
+              body: form.toString(),
+            })
+              .then((r) => r.json())
+              .then((payload) => {
+                if (payload.status !== "success") {
+                  const msg = payload.message || payload.data?.message || "Collect failed";
+                  els.detailBody.innerHTML = '<div class="alert alert-danger">' + esc(msg) + "</div>";
+                  return;
+                }
+                openDetail(referralId);
+              })
+              .catch(() => {
+                els.detailBody.innerHTML = '<div class="alert alert-danger">Network error while collecting.</div>';
+              });
+          });
+        }
       })
       .catch(() => {
         els.detailBody.innerHTML = '<div class="alert alert-danger">Network error.</div>';
