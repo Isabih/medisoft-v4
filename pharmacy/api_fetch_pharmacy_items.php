@@ -1,6 +1,5 @@
 <?php
-// Returns pharmacy items for a given date range and facility.
-// Tries to query the DB; if the table/query fails, returns sample items so UI can work.
+
 
 header('Content-Type: application/json');
 require_once __DIR__ . '/../link.php';
@@ -77,7 +76,7 @@ $sample = [
         'externalItemCode' => 'ITEM-000045',
         'npcCode' => 'N02BE0103E',
         'materialCode' => 'MAT-000045',
-        // 'itemDescription' => 'PARACETAMOL 100 MG TABLET',
+        'itemDescription' => 'PARACETAMOL 100 MG TABLET',
         'unitOfMeasure' => 'BOX',
         'openingBalance' => 120,
         'quantityReceived' => 50,

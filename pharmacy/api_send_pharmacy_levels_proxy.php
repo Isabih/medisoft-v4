@@ -38,9 +38,9 @@ if ($authHeader) {
 }
 
 // fallback to session-stored token if no Authorization header provided
-if (!$token) {
-    $token = $_SESSION['rms_auth_token'] ?? null;
-}
+// if (!$token) {
+//     $token = $_SESSION['rms_auth_token'] ?? null;
+// }
 
 if (!$token) {
     http_response_code(401);
