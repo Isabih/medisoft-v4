@@ -4,6 +4,10 @@ require_once __DIR__ . '/../config/upid_filter.php';
 
 /**
  * Builds FHIR Patient payloads per docs/swagger.yaml components/schemas/Patient.
+ *
+ * 2026-08-26 — La Paix: RHIE requested Patient.address with country, district,
+ * and line as labeled string array (province/sector/cell/village).
+ * See FHIR R4 Patient.address and RHIE CR feedback.
  */
 final class RhiePatientPayloadBuilder
 {
@@ -92,21 +96,41 @@ final class RhiePatientPayloadBuilder
             ];
         }
 
-        $state    = trim((string) ($row['state'] ?? ''));
+        // 2026-08-26 — La Paix: RHIE address structure (country + district + labeled line[]).
+        $province = trim((string) ($row['province'] ?? $row['state'] ?? ''));
         $district = trim((string) ($row['district'] ?? ''));
-        $line     = trim((string) ($row['line'] ?? ''));
+        $sector   = trim((string) ($row['sector'] ?? ''));
+        $cell     = trim((string) ($row['cell'] ?? ''));
+        $village  = trim((string) ($row['village'] ?? ''));
 
-        if ($state !== '' || $district !== '' || $line !== '') {
-            $payload['address'] = [
-                [
-                    'type'    => 'physical',
-                    'country' => 'Rwanda',
-                    'state'   => $state,
-                    'district'=> $district,
-                    'line'    => $line,
-                    'city'    => $state,
-                ],
+        $addressLines = [];
+        if ($province !== '') {
+            $addressLines[] = 'province: ' . $province;
+        }
+        if ($sector !== '') {
+            $addressLines[] = 'sector: ' . $sector;
+        }
+        if ($cell !== '') {
+            $addressLines[] = 'cell: ' . $cell;
+        }
+        if ($village !== '') {
+            $addressLines[] = 'village: ' . $village;
+        }
+
+        if ($district !== '' || $addressLines !== []) {
+            $address = [
+                'type'     => 'physical',
+                'country'  => 'Rwanda',
+                'district' => $district,
+                'line'     => $addressLines,
             ];
+
+            if ($province !== '') {
+                $address['state'] = $province;
+                $address['city']  = $province;
+            }
+
+            $payload['address'] = [$address];
         }
 
         $marital = self::mapMaritalStatus($row['marital_status'] ?? null);

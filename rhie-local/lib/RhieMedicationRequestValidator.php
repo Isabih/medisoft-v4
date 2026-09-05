@@ -4,9 +4,14 @@ require_once __DIR__ . '/RhieValidationHelpers.php';
 
 /**
  * Validates FHIR MedicationRequest payloads against docs/swagger.yaml schema.
+ *
+ * 2026-08-26 — La Paix: also require RHIE patient-demographics extension
+ * (gender / dob / phone coding) on MedicationRequest.
  */
 final class RhieMedicationRequestValidator
 {
+    private const PATIENT_DEMOGRAPHICS_URL = 'https://example.rw/fhir/StructureDefinition/patient-demographics';
+
     /** @var list<string> */
     private const REQUIRED = [
         'resourceType', 'status', 'intent', 'medicationCodeableConcept', 'subject',
@@ -89,6 +94,40 @@ final class RhieMedicationRequestValidator
         $extensions = is_array($payload['extension'] ?? null) ? $payload['extension'] : [];
         if (RhieValidationHelpers::findExtensionLocationReference($extensions) === null) {
             $errors[] = 'extension must include a Location reference (valueReference.reference ^Location/.+)';
+        }
+
+        // 2026-08-26 — La Paix: RHIE patient-demographics extension check.
+        $demoExt = null;
+        foreach ($extensions as $ext) {
+            if (($ext['url'] ?? '') === self::PATIENT_DEMOGRAPHICS_URL) {
+                $demoExt = $ext;
+                break;
+            }
+        }
+        if ($demoExt === null) {
+            $errors[] = 'extension must include patient-demographics (' . self::PATIENT_DEMOGRAPHICS_URL . ')';
+        } else {
+            $coding = $demoExt['valueCodeableConcept']['coding'] ?? null;
+            if (!is_array($coding) || $coding === []) {
+                $errors[] = 'patient-demographics.valueCodeableConcept.coding is required';
+            } else {
+                $codes = [];
+                foreach ($coding as $idx => $item) {
+                    $code = trim((string) ($item['code'] ?? ''));
+                    $display = trim((string) ($item['display'] ?? ''));
+                    if ($code === '' || $display === '') {
+                        $errors[] = "patient-demographics.coding[{$idx}] requires code and display";
+                        continue;
+                    }
+                    $codes[] = $code;
+                }
+                // Require gender + dob; phone is included when available.
+                foreach (['gender', 'dob'] as $requiredCode) {
+                    if (!in_array($requiredCode, $codes, true)) {
+                        $errors[] = "patient-demographics missing coding.code={$requiredCode}";
+                    }
+                }
+            }
         }
 
         $authored = (string) ($payload['authoredOn'] ?? '');

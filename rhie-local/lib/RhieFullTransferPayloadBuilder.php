@@ -3,6 +3,8 @@
 require_once __DIR__ . '/../config/upid_filter.php';
 require_once __DIR__ . '/../config/date_helper.php';
 require_once __DIR__ . '/RhieFullTransferFormatter.php';
+require_once __DIR__ . '/RhieTransferCodeMaps.php';
+require_once __DIR__ . '/RhieTransferIdHelper.php';
 
 /**
  * Builds FHIR FULL_E_TRANSFER Encounter payloads from aggregated read-model data.
@@ -77,17 +79,34 @@ final class RhieFullTransferPayloadBuilder
             $errors[] = 'serviceType.display is required (service name from services via clientts.service_id)';
         }
 
-        // class.display from referral.referral_type resolved label (Emergency / Non-Emergency / Follow-Up)
+        // Encounter.class from service_type (HIE inpatient sample uses IMP)
+        $serviceTypeId = self::toInt($referral['service_type'] ?? null);
         $classDisplay = trim((string) (
             $referral['encounter_class_display']
             ?? $referral['referral_type_display']
-            ?? $referral['transfer_type_display']
             ?? ''
         ));
         $classCode = trim((string) ($referral['encounter_class_code'] ?? ''));
-        if ($classDisplay === '' || $classCode === '' || ctype_digit($classDisplay)) {
-            $errors[] = 'Encounter.class.display must be derived from referral.referral_type';
+        if ($serviceTypeId === 1) {
+            $classCode = 'IMP';
+            $classDisplay = 'inpatient encounter';
+        } elseif ($serviceTypeId === 3) {
+            $classCode = 'EMER';
+            $classDisplay = 'emergency';
+        } elseif ($classCode === '') {
+            $classCode = 'AMB';
+            $classDisplay = $classDisplay !== '' ? $classDisplay : 'ambulatory';
         }
+        if ($classDisplay === '' || $classCode === '') {
+            $errors[] = 'Encounter.class is required';
+        }
+
+        $referralStatus = self::toInt($referral['referral_status'] ?? null);
+        $encounterStatus = match ($referralStatus) {
+            2       => 'finished',
+            3       => 'cancelled',
+            default => 'in-progress',
+        };
 
         $diagnosisBlock = self::buildDiagnosis($aggregate['diagnosis'] ?? null);
         if ($diagnosisBlock === []) {
@@ -101,6 +120,11 @@ final class RhieFullTransferPayloadBuilder
         $patient = $aggregate['patient'] ?? null;
         $patientName = trim((string) ($patient['full_names'] ?? $patient['patient_name'] ?? ''));
         $practitionerName = trim((string) ($practitioner['practitioner_name'] ?? 'System'));
+        $doctor = is_array($aggregate['doctor'] ?? null) ? $aggregate['doctor'] : null;
+        $licenseNumber = trim((string) ($doctor['license_number'] ?? $practitionerId));
+        $practitionerRef = $licenseNumber !== '' ? ('Practitioner/' . $licenseNumber) : ('Practitioner/' . $practitionerId);
+        $licenseSystem = (string) (self::$config['practitioner_license_system'] ?? 'http://example.rw/practitioner/license-number');
+        $patientIdSystem = (string) (self::$config['patient_identifier_system'] ?? 'UPI');
         $originName = trim((string) ($facility['origin_facility_name'] ?? 'Origin'));
         $destinationName = trim((string) ($referral['destination_facility_name'] ?? 'Destination'));
         $destinationFosaid = trim((string) ($referral['destination_location_fosaid'] ?? ''));
@@ -121,7 +145,7 @@ final class RhieFullTransferPayloadBuilder
             'meta'         => [
                 'tag' => [$metaTag],
             ],
-            'status'       => 'finished',
+            'status'       => $encounterStatus,
             'class'        => [
                 'system'  => 'http://terminology.hl7.org/CodeSystem/v3-ActCode',
                 'code'    => $classCode,
@@ -148,23 +172,20 @@ final class RhieFullTransferPayloadBuilder
                 'reference' => 'Patient/' . $upid,
                 'type'      => 'Patient',
                 'identifier' => [
-                    'type' => [
-                        'coding' => [
-                            ['code' => 'UPID', 'display' => 'UPID'],
-                        ],
-                    ],
-                    'value' => $upid,
+                    'system' => $patientIdSystem,
+                    'value'  => $upid,
                 ],
                 'display' => $patientName,
             ],
             'participant' => [
                 [
                     'individual' => [
-                        'reference' => 'Practitioner/' . $practitionerId,
+                        'reference' => $practitionerRef,
                         'type'      => 'Practitioner',
-                        'identifier' => [
-                            'value' => $practitionerId,
-                        ],
+                        'identifier' => array_filter([
+                            'system' => $licenseNumber !== '' ? $licenseSystem : null,
+                            'value'  => $licenseNumber !== '' ? $licenseNumber : $practitionerId,
+                        ]),
                         'display'   => $practitionerName,
                     ],
                     'type' => [
@@ -172,8 +193,8 @@ final class RhieFullTransferPayloadBuilder
                             'coding' => [
                                 [
                                     'system'  => 'http://terminology.hl7.org/CodeSystem/v3-ParticipationType',
-                                    'code'    => 'REF',
-                                    'display' => 'Referrer',
+                                    'code'    => 'ATND',
+                                    'display' => 'attender',
                                 ],
                             ],
                         ],
@@ -187,6 +208,7 @@ final class RhieFullTransferPayloadBuilder
             'hospitalization' => [
                 'origin' => array_filter([
                     'reference'  => 'Location/' . $originId,
+                    'type'       => 'Location',
                     'identifier' => $originId !== '' ? [
                         'system' => $fosaSystem,
                         'value'  => $originId,
@@ -195,6 +217,7 @@ final class RhieFullTransferPayloadBuilder
                 ]),
                 'destination' => array_filter([
                     'reference'  => 'Location/' . $destinationRef,
+                    'type'       => 'Location',
                     'identifier' => $destinationFosaid !== '' ? [
                         'system' => $fosaSystem,
                         'value'  => $destinationFosaid,
@@ -216,13 +239,20 @@ final class RhieFullTransferPayloadBuilder
                 [
                     'location' => [
                         'reference' => 'Location/' . $destinationRef,
-                        'type' => 'Location',
-                        'identifier' => [
-                            'value' => $destinationName,
-                        ],
+                        'type'      => 'Location',
+                        'display'   => $destinationName,
                     ],
-                    'display' => $destinationName,
+                    'status' => 'active',
                 ],
+            ],
+            'serviceProvider' => [
+                'reference' => 'Organization/facility-' . ($destinationFosaid !== '' ? $destinationFosaid : $destinationRef),
+                'type'      => 'Organization',
+                'identifier' => $destinationFosaid !== '' ? [
+                    'system' => $fosaSystem,
+                    'value'  => $destinationFosaid,
+                ] : null,
+                'display'   => $destinationName,
             ],
             'length' => [
                 'value'  => $lengthHours,
@@ -277,39 +307,42 @@ final class RhieFullTransferPayloadBuilder
 
         $extensions = [];
 
-        // 1. transfer-flow-type
-        $flow = self::$config['transfer_flow_type'] ?? [
-            'code' => 'transfer-out',
-            'display' => 'Transfer Out',
-        ];
-        $extensions[] = [
-            'url' => $urls['transfer_flow_type'],
-            'valueCodeableConcept' => [
-                'coding' => [[
-                    'system'  => $codeSystems['transfer_flow_type'] ?? '',
-                    'code'    => $flow['code'],
-                    'display' => $flow['display'],
-                ]],
-            ],
-        ];
-
-        // 2. transfer-type (from referral.referral_type resolved labels)
-        $transferCode = trim((string) ($referral['transfer_type_code'] ?? ''));
-        $transferDisplay = trim((string) ($referral['transfer_type_display'] ?? ''));
-        if ($transferCode !== '' && $transferDisplay !== '') {
+        $phone = RhieTransferIdHelper::normalizePhone($patient['phone'] ?? null);
+        if ($phone !== '') {
             $extensions[] = [
-                'url' => $urls['transfer_type'],
-                'valueCodeableConcept' => [
-                    'coding' => [[
-                        'system'  => $codeSystems['transfer_type'] ?? '',
-                        'code'    => $transferCode,
-                        'display' => $transferDisplay,
-                    ]],
-                ],
+                'url'         => self::$config['extension_urls']['patient_phone'] ?? 'patient-phone',
+                'valueString' => $phone,
             ];
         }
 
-        // 3. ambulance-call-time
+        $doctorExt = RhieTransferCodeMaps::buildDoctorDetailsExtension(
+            is_array($aggregate['doctor'] ?? null) ? $aggregate['doctor'] : null,
+            self::$config
+        );
+        if ($doctorExt !== null) {
+            $extensions[] = $doctorExt;
+        }
+
+        // transfer-details (HIE example.rw nested structure)
+        $feedback = $aggregate['referral_feedback'] ?? null;
+        $treatmentLines = is_array($aggregate['referral_feedback_treatments'] ?? null)
+            ? $aggregate['referral_feedback_treatments']
+            : [];
+        $transferDetailsNested = RhieTransferCodeMaps::buildTransferDetailsNested(
+            $referral,
+            is_array($feedback) ? $feedback : null,
+            self::$config,
+            is_array($aggregate['parent_transfer'] ?? null) ? $aggregate['parent_transfer'] : null,
+            $treatmentLines
+        );
+        if ($transferDetailsNested !== []) {
+            $extensions[] = [
+                'url'       => $urls['transfer_details'],
+                'extension' => $transferDetailsNested,
+            ];
+        }
+
+        // ambulance-call-time
         $ambulanceTime = rhieFormatDateTime($referral['ambulance_call_time'] ?? null);
         if ($ambulanceTime !== null) {
             $extensions[] = [
@@ -352,7 +385,7 @@ final class RhieFullTransferPayloadBuilder
             ];
         }
 
-        // 7. lab-results (omit when empty — no placeholders)
+        // 8. lab-results (omit when empty — no placeholders)
         $laboratory = RhieFullTransferFormatter::formatLaboratory($aggregate['laboratory'] ?? []);
         if ($laboratory !== '') {
             $extensions[] = [
@@ -360,19 +393,6 @@ final class RhieFullTransferPayloadBuilder
                 'valueString' => $laboratory,
             ];
         }
-
-        // 8. transport-type (ambulance when emergency referral, otherwise private-vehicle)
-        $transportCoding = RhieFullTransferFormatter::mapTransportType(self::$config, $referral);
-        $extensions[] = [
-            'url' => $urls['transport_type'],
-            'valueCodeableConcept' => [
-                'coding' => [[
-                    'system'  => $codeSystems['transport_type'] ?? '',
-                    'code'    => $transportCoding['code'],
-                    'display' => $transportCoding['display'],
-                ]],
-            ],
-        ];
 
         // 9. receiving-department (clinician title label or care setting)
         $receivingDept = RhieFullTransferFormatter::formatReceivingDepartment($referral, self::$config);
@@ -536,6 +556,7 @@ final class RhieFullTransferPayloadBuilder
             [
                 'condition' => array_filter([
                     'reference' => $conditionRef,
+                    'type'      => $conditionRef !== null ? 'Condition' : null,
                     'display'   => $display,
                 ]),
                 'use' => [
@@ -547,8 +568,22 @@ final class RhieFullTransferPayloadBuilder
                         ],
                     ],
                 ],
+                'rank' => 1,
             ],
         ];
+    }
+
+    private static function toInt(mixed $value): ?int
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if (is_int($value)) {
+            return $value;
+        }
+        $s = trim((string) $value);
+
+        return ($s !== '' && ctype_digit($s)) ? (int) $s : null;
     }
 
     /**

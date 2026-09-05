@@ -26,7 +26,7 @@
 			</button>
 			<button id="popupLaboTrigger" type="button" style="opacity: 0.8;" class="btn btn-secondary position-relative m-2" onclick="showPatientLabresult()">
 				Lab Results
-				<span class="position-absolute top-0 text-dark start-100 translate-middle badge rounded-pill bg-warning h4">
+				<span id="labResultsBadge" class="position-absolute top-0 text-dark start-100 translate-middle badge rounded-pill bg-warning h4">
 					<?php echo getLabResultsCount($link,$date, $service); ?>
 
 				</span>

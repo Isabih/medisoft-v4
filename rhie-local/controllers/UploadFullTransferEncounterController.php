@@ -98,6 +98,23 @@ final class UploadFullTransferEncounterController
             return $result;
         }
 
+        // Hard guard: never upload FULL_E_TRANSFER payloads without a transfer-id.
+        // If transfer-id is missing, the receiving HIE side cannot route/track the transfer correctly.
+        $transferId = trim((string) ($aggregate['referral']['transfer_id'] ?? ''));
+        $qrCode = trim((string) ($aggregate['referral']['qr_code'] ?? ''));
+        if ($transferId === '' || $qrCode === '') {
+            $result['stage'] = 'transfer_id_check';
+            $result['errors'] = ['Missing transfer_id/qr_code on referral. Collect transfer ID before retrying RHIE upload.'];
+
+            if (!$this->dryRun) {
+                $this->writeModel->markError($encountId);
+                $result['status_after'] = $this->readModel->getRhieStatus($encountId);
+            }
+
+            $this->logInfo('full_transfer_missing_transfer_id', $result, $started);
+            return $result;
+        }
+
         if (!$this->dryRun) {
             $patientCheck = $this->hieClient->getPatientByIdentifier((string) $result['patient_upid']);
             if (!$this->patientExistsOnHie($patientCheck['response_json'])) {

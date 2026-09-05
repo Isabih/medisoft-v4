@@ -105,7 +105,8 @@ session_start();
                     'EMERGENCY'        => 'truck-medical',
                     'ULTRA-SOUND'      => 'wave-square',
                     'PHYSIOTHERAPY'    => 'dumbbell',
-                    'INTER-TRANSFER'   => 'right-left'
+                    'INTER-TRANSFER'   => 'right-left',
+                    'TRANSFERS'        => 'exchange-alt'
                 ];
 
                 return $icons[$title] ?? 'stethoscope';
@@ -129,7 +130,8 @@ session_start();
                     'EMERGENCY'      => 'Emergency medical care',
                     'ULTRA-SOUND'    => 'Ultrasound imaging',
                     'PHYSIOTHERAPY'  => 'Physical therapy services',
-                    'INTER-TRANSFER' => 'Internal patient transfers'
+                    'INTER-TRANSFER' => 'Internal patient transfers',
+                    'TRANSFERS'      => 'View and analyze RHIE transfers'
                 ];
 
                 return $descriptions[$title] ?? 'Medical service';
@@ -182,6 +184,7 @@ session_start();
             modern_service_card('ULTRA-SOUND', 'img/ultra.jpg', 'vitals/triage-consult.php?service=14');
             modern_service_card('PHYSIOTHERAPY', 'img/physiot.png', 'vitals/triage-consult.php?service=15');
             modern_service_card('INTER-TRANSFER', 'img/it.png', 'vitals/triage-consult.php?service=18');
+            modern_service_card('TRANSFERS', 'img/it.png', 'transfert/transfers_dashboard.php', 'View and analyze RHIE transfers');
             ?>
         </div>
     </div>
