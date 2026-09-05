@@ -97,6 +97,7 @@ session_start();
                     'PCIME KIDS'       => 'child',
                     'ARV'              => 'pills',
                     'PF'               => 'heart',
+                    'FAMILY PLANNING'  => 'venus',
                     'SURGERY'          => 'scalpel',
                     'DENTISTRY'        => 'tooth',
                     'NCDs'             => 'heartbeat',
@@ -120,6 +121,7 @@ session_start();
                     'PCIME KIDS'     => 'Pediatric care for children',
                     'ARV'            => 'Antiretroviral therapy',
                     'PF'             => 'Family planning services',
+                    'FAMILY PLANNING' => 'FP consultations, worklists and stock',
                     'SURGERY'        => 'Surgical procedures',
                     'DENTISTRY'      => 'Dental care services',
                     'NCDs'           => 'Non-communicable diseases',
@@ -169,7 +171,9 @@ session_start();
             modern_service_card('MATERNITY', 'img/maternity.jpg', 'vitals/triage-consult.php?service=5');
             modern_service_card('PCIME KIDS', 'img/opdd.png', 'vitals/triage-consult.php?service=7');
             modern_service_card('ARV', 'img/arv.jpg', 'vitals/triage-consult.php?service=6');
-            modern_service_card('PF', 'img/pf.png', 'vitals/triage-consult.php?service=4');
+            // PF triage card hidden 2026-09-05 — the FAMILY PLANNING tile below is the entry point.
+            // modern_service_card('PF', 'img/pf.png', 'vitals/triage-consult.php?service=4');
+            modern_service_card('FAMILY PLANNING', 'img/fp.png', 'fp/index.html');
             modern_service_card('SURGERY', 'img/surgery.jpg', 'vitals/triage-consult.php?service=8');
             modern_service_card('DENTISTRY', 'img/dent.png', 'vitals/triage-consult.php?service=9');
             modern_service_card('NCDs', 'img/ncds.png', 'vitals/triage-consult.php?service=10');

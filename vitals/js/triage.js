@@ -6,7 +6,7 @@ function getConsultationRoute(serviceId) {
     1: "../opd/opd-adult.php",
     2: "../cpn/cpn.php",
     3: "../opd/opd-adult.php",
-    4: "../consultation/consultation.php",
+    4: "../fp/index.html",              /* PF: the Family Planning module (deep link ?client_id=) */
     5: "../maternity/maternity.php",
     6: "../consultation/consultation.php",
     7: "../pcmi/pcmi.php",
