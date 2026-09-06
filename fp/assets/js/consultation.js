@@ -738,8 +738,16 @@ function fill(id, list) {
   /* Preserve the current selection: initConsultationForm re-runs on every
      visit to the page, and rebuilding options must not wipe entered data. */
   const prev = sel.value;
+  /* Entries may be plain strings (value === label) or {value, label} - the
+     latter for lists where the stored code and the readable name differ, such
+     as the zone codes Z / HZ / HD that Medisoft keeps in
+     patients.department_aff. */
   sel.innerHTML = `<option value="">${placeholder}</option>` +
-    list.filter(v => v !== '').map(v => `<option value="${v}">${v}</option>`).join('');
+    list.filter(v => v !== '' && v != null).map(v => {
+      const value = (v && typeof v === 'object') ? v.value : v;
+      const label = (v && typeof v === 'object') ? (v.label || v.value) : v;
+      return `<option value="${value}">${label}</option>`;
+    }).join('');
   if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
 }
 
@@ -925,6 +933,7 @@ function setConsultationClient(c) {
      now, so a switch can never leave one client's history under another's name.
      The stage re-fetches the moment it is opened. */
   if (window.FP_VITALS) FP_VITALS.reset();
+  loadConsultAddress(window.FP_CURRENT_PATIENT_ID, c.residence);
   window.FP_CURRENT_VISIT_CODE = c.visitCode || null;
   setConsultModalText('consult-client-upid', c.upid || c.id || '-');
   setConsultModalText('consult-client-name', c.name || '-');
@@ -945,7 +954,8 @@ function openConsultationFor(raw) {
     sex:  raw.sex || 'F',
     contact: raw.contact || raw.phone || '',
     patientId: raw.patientId || null,   /* Medisoft patients.patient_id */
-    visitCode: raw.visitCode || null    /* clientts.visits code for today */
+    visitCode: raw.visitCode || null,   /* clientts.visits code for today */
+    residence: raw.residence || null    /* province/district/sector/cell/village */
   };
   const currentUpid = document.getElementById('consult-client-upid')?.textContent || '';
   const proceed = () => {
@@ -1667,6 +1677,102 @@ function fpConsultHasRealClient() {
   const upid = (document.getElementById('consult-client-upid')?.textContent || '').trim();
   return !!window.FP_CURRENT_PATIENT_ID || (upid !== '' && upid !== '-' && upid !== FP_PLACEHOLDER_UPID);
 }
+/* =============================================================================
+   Client residence - the REAL address of the selected patient
+   -----------------------------------------------------------------------------
+   These five inputs shipped with the prototype's demo address hard-coded into
+   index.html ("Northern Province / Gicumbi / Giti / Tanda / Nganwa"), and
+   nothing ever replaced it: every client, in every consultation, was shown the
+   same fictional village. Worse, it looked authoritative and it looked
+   editable, so it could be copied into a follow-up plan or a printed form.
+
+   The data was already there - api/clients.php resolves patients.district /
+   sector / cellule / village through districts_client, provinces,
+   sectors_client, cells_client and villages, and returns them as `residence`.
+   Only the wiring was missing.
+
+   Reception owns this address (patient creation and edits live in homex.php),
+   so the fields are READ-ONLY here in live mode: a nurse typing a correction
+   into them would change nothing in the patient's record, while the consultation
+   snapshot would quietly store an address that disagrees with the register.
+   The demo copy keeps its frozen sample address, exactly as it keeps the frozen
+   consultation date.
+   ============================================================================= */
+const CONSULT_ADDRESS_FIELDS = {
+  'addr-province': 'province',
+  'addr-district': 'district',
+  'addr-sector':   'sector',
+  'addr-cell':     'cell',
+  'addr-village':  'village'
+};
+
+function applyConsultAddress(residence) {
+  let known = 0;
+  Object.keys(CONSULT_ADDRESS_FIELDS).forEach(id => {
+    const input = document.getElementById(id);
+    if (!input) return;
+    const value = (residence && residence[CONSULT_ADDRESS_FIELDS[id]]) || '';
+    input.value = value;
+    input.readOnly = true;
+    input.classList.toggle('is-unset', !value);
+    /* An empty box says nothing; the placeholder says WHY it is empty. */
+    input.placeholder = value ? '' : 'Not recorded';
+    if (value) known++;
+  });
+  const note = document.getElementById('consult-address-note');
+  if (note) {
+    const hasClient = typeof fpConsultHasRealClient === 'function' ? fpConsultHasRealClient() : false;
+    if (!hasClient) {
+      note.classList.add('hidden');
+    } else if (known === 0) {
+      note.textContent = 'No residence on file for this client - add it at reception (patient file) so follow-up and catchment reporting can use it.';
+      note.classList.remove('hidden');
+    } else if (known < 5) {
+      note.textContent = 'Part of this client\'s residence is missing from their Medisoft record - complete it at reception.';
+      note.classList.remove('hidden');
+    } else {
+      note.classList.add('hidden');
+    }
+  }
+  if (typeof refreshConsultationCompletionState === 'function') refreshConsultationCompletionState();
+}
+
+/* Catchment area is the FP register's own field (fp_enrollments.catchment_area)
+   but it holds the SAME zone codes the host keeps in patients.department_aff -
+   Z (Zone), HZ (Hors Zone), HD (Hors District), set at reception. So it is
+   pre-selected from whichever is known: the client's existing FP enrollment
+   first (a nurse may have corrected it), otherwise reception's value. A stored
+   value that is not one of the three - an old row from the prototype's list of
+   Kigali sector names - simply will not match an option, and the fallback
+   applies. The nurse can always change it; this only saves the typing. */
+function applyConsultCatchment(client) {
+  const sel = document.getElementById('catchment');
+  if (!sel || !client) return;
+  if (sel.value) return;                         /* never overwrite a choice */
+  const candidates = [client.catchment, client.departmentAff];
+  for (const raw of candidates) {
+    const code = String(raw || '').trim().toUpperCase();
+    if (!code) continue;
+    if ([...sel.options].some(o => o.value === code)) { sel.value = code; break; }
+  }
+  if (sel.value && typeof refreshConsultationCompletionState === 'function') {
+    refreshConsultationCompletionState();
+  }
+}
+
+/** Fill the residence and catchment for the patient now in the context bar. */
+function loadConsultAddress(patientId, known) {
+  if (!window.FP_API || FP_API.mode === 'static') return;   /* demo copy keeps its sample */
+  if (!patientId) { applyConsultAddress(null); return; }
+  /* Paint whatever the worklist row already carried, so the old address never
+     lingers while the request is in flight - then read the full row, which is
+     also where the zone code comes from. */
+  if (known) applyConsultAddress(known);
+  FP_API.getClient(patientId)
+    .then(c => { applyConsultAddress(c && c.residence); applyConsultCatchment(c); })
+    .catch(() => { if (!known) applyConsultAddress(null); });
+}
+
 function applyLiveClientDefaults() {
   if (!window.FP_API || FP_API.mode === 'static') return;
   if (fpConsultHasRealClient()) return;
@@ -1678,6 +1784,9 @@ function applyLiveClientDefaults() {
   if (avatar) avatar.textContent = '?';
   const phone = document.getElementById('visit-phone');
   if (phone && phone.value === '0788 765 434') phone.value = '';
+  /* No client yet: clear the prototype's village rather than leaving it as a
+     plausible-looking address attached to nobody. */
+  applyConsultAddress(null);
 }
 window.fpConsultHasRealClient = fpConsultHasRealClient;
 
@@ -1918,6 +2027,10 @@ function applyConsultDraft(draft) {
     if (draft.patientId) window.FP_CURRENT_PATIENT_ID = draft.patientId;
     if (draft.visitCode) window.FP_CURRENT_VISIT_CODE = draft.visitCode;
     if (typeof applyLiveClientDefaults === 'function') applyLiveClientDefaults();
+    /* A draft carries the client, not their registry record: re-read the
+       residence rather than restoring whatever the fields held when the draft
+       was written (reception may have corrected it since). */
+    if (typeof loadConsultAddress === 'function') loadConsultAddress(draft.patientId);
   }
   const fields = draft.fields || {};
   consultDraftFields().forEach((c, i) => {

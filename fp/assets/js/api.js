@@ -101,6 +101,17 @@ var FP_API = {
     return this._get('worklist.php?view=stock');
   },
 
+  /* One patient as the HOST holds them - clients.php already resolves the
+     residence ids (patients.district / sector / cellule / village) through
+     districts_client / provinces / sectors_client / cells_client / villages
+     and returns them as `residence`. */
+  async getClient(patientId) {
+    if (this.mode === 'static') {
+      return (window.FP_CLIENTS || []).find(c => c.patientId === patientId) || null;
+    }
+    return this._get('clients.php?patient_id=' + encodeURIComponent(patientId));
+  },
+
   async getTriageVitals(patientId) {
     if (this.mode === 'static') return { hasVitals: false };
     return this._get('vitals.php?patient_id=' + encodeURIComponent(patientId));

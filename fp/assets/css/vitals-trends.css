@@ -286,3 +286,36 @@
     grid-template-columns: 1fr !important;
   }
 }
+
+/* ---- client residence (Client & Visit stage) -------------------------------
+   Read-only because reception owns the patient's address; styled as a fact
+   rather than an input the nurse is being asked to fill, so nobody types a
+   correction here that the register will never see. ------------------------- */
+
+#page-consultation input[readonly].is-unset,
+#page-consultation #addr-province[readonly],
+#page-consultation #addr-district[readonly],
+#page-consultation #addr-sector[readonly],
+#page-consultation #addr-cell[readonly],
+#page-consultation #addr-village[readonly] {
+  background: var(--gray-bg);
+  color: var(--text);
+  cursor: default;
+}
+
+#page-consultation input[readonly].is-unset {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.address-source-note {
+  margin: -4px 0 10px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: var(--warning-bg);
+  border: 1px solid rgba(217, 119, 6, 0.25);
+  color: var(--warning);
+  font-size: 12px;
+  font-weight: 600;
+}
+.address-source-note.hidden { display: none; }
