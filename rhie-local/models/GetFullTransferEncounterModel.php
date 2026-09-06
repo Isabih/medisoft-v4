@@ -129,6 +129,8 @@ final class GetFullTransferEncounterModel
      */
     public function getTransfer(string $encountId): ?array
     {
+        // Any rhie_status — Preview/Upload/Resync must work on uploaded rows too.
+        // Pending-queue filters stay in getPendingFullTransfers().
         $sql = "SELECT
                     ft.encount_id,
                     ft.client_id,
@@ -139,18 +141,14 @@ final class GetFullTransferEncounterModel
                     c.time AS visit_time,
                     ft.rhie_status
                 FROM encounter_main ft
-                INNER JOIN upid_patients up
+                LEFT JOIN upid_patients up
                     ON up.patient_id = ft.client_id
-                   AND up.status = " . RhieStatus::UPID_UPLOADED . "
-                INNER JOIN clientts c
+                LEFT JOIN clientts c
                     ON c.client_id = ft.client_id
                    AND c.date = ft.date
                    AND c.deleted = 0
                 WHERE ft.encount_id = :encount_id
                   AND ft.type = 'FULL_E_TRANSFER'
-                  AND ft.rhie_status = " . RhieStatus::PENDING . "
-                  AND " . RhieReferralScope::existsReferral('ft.client_id') . "
-                  " . RhieProcessingBaseline::onOrAfter('ft.date') . "
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);
@@ -203,12 +201,15 @@ final class GetFullTransferEncounterModel
      */
     public function getVisitEncounter(int $clientId, string $date): ?array
     {
+        // Prefer uploaded visit; still return non-uploaded so Preview can explain blockers.
         $sql = "SELECT encount_id, rhie_status AS visit_rhie_status
                 FROM encounter_main
                 WHERE client_id = :client_id
                   AND date = :date
                   AND type = 'VISIT_ENCOUNTER'
-                  AND rhie_status = " . RhieStatus::UPLOADED . "
+                ORDER BY
+                    CASE WHEN rhie_status = " . RhieStatus::UPLOADED . " THEN 0 ELSE 1 END,
+                    rhie_uploaded_at DESC
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);

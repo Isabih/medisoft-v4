@@ -86,7 +86,13 @@ final class UploadFullTransferEncounterController
 
         $aggregate = $this->readModel->getAggregateByEncountId($encountId);
         if ($aggregate === null) {
-            $result['errors'] = ['FULL_E_TRANSFER encounter not found or not eligible'];
+            $bare = $this->readModel->getTransfer($encountId);
+            if ($bare === null) {
+                $result['errors'] = ['FULL_E_TRANSFER encounter not found for this UUID'];
+            } else {
+                $result['errors'] = ['FULL_E_TRANSFER found but missing same-day VISIT_ENCOUNTER (cannot build payload)'];
+                $result['status_before'] = isset($bare['rhie_status']) ? (int) $bare['rhie_status'] : $statusBefore;
+            }
             $this->logInfo('full_transfer_skipped', $result, $started);
 
             return $result;
