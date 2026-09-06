@@ -1,0 +1,2056 @@
+/* =============================================================================
+   consultation.js - 7-tab Family Planning encounter form
+   -----------------------------------------------------------------------------
+   Tabs: General Information -> Consultation -> Investigation -> Final Conclusion ->
+         Treatment -> Consumables -> Follow-ups -> Discharge
+
+   The Consultation tab branches on the answer to
+   "Is patient coming for Vasectomy or Tubal ligation?":
+     Yes -> show Permanent-method block (Method Offered, Chronic Illnesses,
+            Medical History, Method Offered Information). Hide Health History.
+     No  -> show Health History + Physical Examination + Vital Signs.
+
+   The Discharge tab reveals "Discharging Status" + "Discharge Date" only when
+   the "Discharging" checkbox is checked.
+   ----------------------------------------------------------------------------- */
+
+function initConsultationForm() {
+  wireStepper();
+  wireBranching();
+  wireDischargeToggle();
+  wireFollowupModal();
+  wireRepeaters();
+  wireTodayVisitsConsultModal();
+  wireConsultationSmartSkips();
+  wireConsultationActions();
+
+  /* Populate selects from FP_REF */
+  populateSelects();
+  wireConsultTypeGate();
+  applyLiveDateDefaults();
+  applyLiveClientDefaults();
+
+  /* Build the eligibility matrix (Decision stage) */
+  buildEligibilityMatrix('fp-eligibility-host', { interactive: true });
+
+  /* Phase-2 additions */
+  wireCollapsibleSections();
+  wireAccompaniedToggle();
+  populateMethodDecisionSelects();
+  wireDecisionSection();
+  wireEligibilityPrefill();
+  wireVitalFlags();
+  if (window.FP_VITALS) FP_VITALS.wire();
+  wireConsultAutosave();
+  maybeOfferDraftResume();
+
+  /* Build the section subnav for the initially active stage */
+  buildStageSubnav(activeStageKey());
+}
+
+/* =============================================================================
+   Focus mode - one short section at a time (default), with Full view fallback.
+   ============================================================================= */
+let CONSULT_VIEW_MODE = 'focus';
+try { CONSULT_VIEW_MODE = localStorage.getItem(window.fpStoreKey ? fpStoreKey('fp-consult-view') : 'fp-consult-view') || 'focus'; } catch (e) {}
+const CONSULT_FOCUS = {};   /* stageKey -> current section index */
+
+function stageSectionPairs(stageKey) {
+  const pairs = [];
+  document.querySelectorAll(activeStagePaneSelector(stageKey, ' .form-section-title')).forEach(t => {
+    let n = t, hidden = false;
+    while (n && n.id !== 'page-consultation') {
+      if (n.classList?.contains('hidden')) { hidden = true; break; }
+      n = n.parentElement;
+    }
+    const body = t.nextElementSibling;
+    if (!hidden && body && body.classList.contains('section-body')) pairs.push({ title: t, body });
+  });
+  return pairs;
+}
+
+function showFocusSection(stageKey, idx) {
+  const pairs = stageSectionPairs(stageKey);
+  if (!pairs.length) return;
+  idx = Math.max(0, Math.min(idx || 0, pairs.length - 1));
+  CONSULT_FOCUS[stageKey] = idx;
+  pairs.forEach((p, i) => {
+    const on = i === idx;
+    p.title.classList.toggle('focus-hidden', !on);
+    p.body.classList.toggle('focus-hidden', !on);
+    if (on) {
+      p.body.classList.remove('sec-collapsed');
+      p.title.classList.remove('collapsed');
+      p.title.setAttribute('aria-expanded', 'true');
+    }
+  });
+  /* subnav: highlight the current section chip + counter */
+  const chips = [...document.querySelectorAll('#clinical-subnav [data-anchor]')];
+  chips.forEach(b => b.classList.toggle('active', b.dataset.anchor === pairs[idx].title.id));
+  const counter = document.getElementById('focus-counter');
+  if (counter) counter.textContent = (idx + 1) + ' / ' + pairs.length;
+  updateFooterNavState();
+  scrollConsultBodyTop();
+}
+
+function applyConsultViewMode() {
+  const page = document.getElementById('page-consultation');
+  if (!page) return;
+  const focus = CONSULT_VIEW_MODE === 'focus';
+  page.classList.toggle('focus-mode', focus);
+  if (focus) {
+    showFocusSection(activeStageKey(), CONSULT_FOCUS[activeStageKey()] || 0);
+  } else {
+    page.querySelectorAll('.focus-hidden').forEach(x => x.classList.remove('focus-hidden'));
+    document.querySelectorAll('#clinical-subnav [data-anchor]').forEach(b => b.classList.remove('active'));
+    updateFooterNavState();
+  }
+  const t = document.getElementById('focus-mode-toggle');
+  if (t) t.innerHTML = (typeof fpIcon === 'function' ? fpIcon(focus ? 'clipboard' : 'zap', 13) : '') +
+    ' ' + (focus ? 'Full view' : 'Focus mode');
+  const ca = document.getElementById('sections-toggle-all');
+  if (ca) ca.style.display = focus ? 'none' : 'inline-flex';
+  const fc = document.getElementById('focus-counter');
+  if (fc) fc.style.display = focus ? 'inline-flex' : 'none';
+}
+
+function updateFooterNavState() {
+  const idx = CONSULT_STAGES.findIndex(x => x.key === activeStageKey());
+  const focus = CONSULT_VIEW_MODE === 'focus';
+  let firstOfAll = idx === 0, lastOfAll = idx === CONSULT_STAGES.length - 1;
+  if (focus) {
+    const pairs = stageSectionPairs(activeStageKey());
+    const sIdx = CONSULT_FOCUS[activeStageKey()] || 0;
+    firstOfAll = firstOfAll && sIdx === 0;
+    lastOfAll = lastOfAll && sIdx >= pairs.length - 1;
+  }
+  document.querySelectorAll('[data-tab-prev]').forEach(b => { b.disabled = firstOfAll; });
+  document.querySelectorAll('[data-tab-next]').forEach(b => { b.disabled = lastOfAll; });
+}
+
+/* =============================================================================
+   Collapsible form sections - every .form-section-title becomes a header that
+   shows/hides its content. Containers that hold their own section titles
+   (branch blocks) are left in place and processed recursively.
+   ============================================================================= */
+function wireCollapsibleSections() {
+  const page = document.getElementById('page-consultation');
+  if (!page || page.dataset.sectionsWired) return;
+  page.dataset.sectionsWired = '1';
+
+  const parents = new Set();
+  page.querySelectorAll('.fp-form-pane .form-section-title').forEach(t => parents.add(t.parentElement));
+  parents.forEach(groupCollapsibleSections);
+
+  /* Clinical stage: sections start collapsed by default - only the pathway
+     (the decision that opens the form) stays visible. Chips on each header
+     show what is still missing inside. */
+  page.querySelectorAll('.fp-form-pane[data-tab="consultation"] .section-body, .fp-form-pane[data-tab="investigation"] .section-body')
+    .forEach(b => {
+      const title = b.previousElementSibling;
+      if (title?.id === 'sec-pathway') return;
+      b.classList.add('sec-collapsed');
+      title?.classList?.add('collapsed');
+      title?.setAttribute?.('aria-expanded', 'false');
+    });
+}
+
+function groupCollapsibleSections(parent) {
+  const children = [...parent.children];
+  let wrapper = null;
+  children.forEach(ch => {
+    if (ch.classList.contains('form-section-title')) {
+      wrapper = document.createElement('div');
+      wrapper.className = 'section-body';
+      parent.insertBefore(wrapper, ch.nextSibling);
+      makeSectionHeader(ch, wrapper);
+    } else if (ch.querySelector && ch.querySelector('.form-section-title')) {
+      /* container with its own sections (branch block) - boundary, keep in place */
+      wrapper = null;
+    } else if (wrapper) {
+      wrapper.appendChild(ch);
+    }
+  });
+}
+
+function makeSectionHeader(title, wrapper) {
+  title.classList.add('collapsible');
+  const chev = document.createElement('span');
+  chev.className = 'sec-chevron';
+  chev.innerHTML = (typeof fpIcon === 'function') ? fpIcon('chevron-down', 15) : '▾';
+  title.appendChild(chev);
+  title.setAttribute('role', 'button');
+  title.setAttribute('aria-expanded', 'true');
+  title.addEventListener('click', () => {
+    if (CONSULT_VIEW_MODE === 'focus') return;   /* focus mode: sections are paged, not collapsed */
+    const collapsed = wrapper.classList.toggle('sec-collapsed');
+    title.classList.toggle('collapsed', collapsed);
+    title.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+  });
+}
+
+/* Expand every collapsed section containing el (used by subnav + validation) */
+function expandSectionFor(el) {
+  let node = el;
+  while (node && node.id !== 'page-consultation') {
+    if (node.classList?.contains('sec-collapsed')) {
+      node.classList.remove('sec-collapsed');
+      node.previousElementSibling?.classList?.remove('collapsed');
+      node.previousElementSibling?.setAttribute?.('aria-expanded', 'true');
+    }
+    node = node.parentElement;
+  }
+}
+
+/* ---- Yes/No button groups ----
+   Buttons write into a hidden input so branching, validation, and
+   autosave keep working unchanged. */
+function wireYnButtons(wrapId, hiddenId) {
+  const wrap = document.getElementById(wrapId);
+  const hidden = document.getElementById(hiddenId);
+  if (!wrap || !hidden || wrap.dataset.bound) return;
+  wrap.dataset.bound = '1';
+
+  const sync = () => {
+    wrap.querySelectorAll('button').forEach(b => {
+      b.classList.toggle('active', b.dataset.val === hidden.value);
+      b.setAttribute('aria-pressed', b.dataset.val === hidden.value ? 'true' : 'false');
+    });
+  };
+  wrap.querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', () => {
+      hidden.value = b.dataset.val;
+      sync();
+      hidden.dispatchEvent(new Event('change', { bubbles: true }));
+      hidden.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  });
+  /* Keep buttons in sync when a draft restore or reset sets the hidden value */
+  hidden.addEventListener('change', sync);
+  sync();
+}
+
+function wireAccompaniedToggle() {
+  wireYnButtons('accompanied-toggle', 'accompanied-by');
+  wireYnButtons('vasec-toggle', 'vasec-tubal');
+}
+
+/* =============================================================================
+   4-stage stepper (replaces the 8 tabs)
+   ============================================================================= */
+const CONSULT_STAGES = [
+  /* Vitals lead the consultation: the nurse measures the client at the desk
+     before asking anything, and the eligibility matrix (BMI, BP) is driven from
+     these numbers - so capturing them first is both the real-world order and
+     the one that has the rest of the form pre-answered by the time it opens. */
+  { key: 'vitals',   label: 'Vitals & Trends', panes: ['vitals'] },
+  { key: 'client',   label: 'Client & Visit', panes: ['general'] },
+  { key: 'clinical', label: 'Clinical',       panes: ['consultation', 'investigation'] },
+  { key: 'decision', label: 'Decision',       panes: ['conclusion'] },
+  { key: 'care',     label: 'Care & Close',   panes: ['treatment', 'consumables', 'followups', 'discharge'] }
+];
+
+function stageOfPane(paneKey) {
+  const s = CONSULT_STAGES.find(st => st.panes.includes(paneKey));
+  return s ? s.key : 'client';
+}
+function activeStageKey() {
+  return document.querySelector('#consult-stepper .stage.active')?.dataset.stage || 'client';
+}
+
+function wireStepper() {
+  document.querySelectorAll('#consult-stepper .stage').forEach(btn => {
+    if (btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', () => activateStage(btn.dataset.stage));
+  });
+  document.querySelectorAll('[data-tab-next]').forEach(b => {
+    if (b.dataset.bound) return;
+    b.dataset.bound = '1';
+    b.addEventListener('click', () => {
+      const idx = CONSULT_STAGES.findIndex(s => s.key === activeStageKey());
+      if (CONSULT_VIEW_MODE === 'focus') {
+        const pairs = stageSectionPairs(activeStageKey());
+        const sIdx = CONSULT_FOCUS[activeStageKey()] || 0;
+        if (sIdx < pairs.length - 1) { showFocusSection(activeStageKey(), sIdx + 1); return; }
+        if (idx < CONSULT_STAGES.length - 1) {
+          CONSULT_FOCUS[CONSULT_STAGES[idx + 1].key] = 0;
+          activateStage(CONSULT_STAGES[idx + 1].key);
+        }
+        return;
+      }
+      if (idx < CONSULT_STAGES.length - 1) activateStage(CONSULT_STAGES[idx + 1].key);
+    });
+  });
+  document.querySelectorAll('[data-tab-prev]').forEach(b => {
+    if (b.dataset.bound) return;
+    b.dataset.bound = '1';
+    b.addEventListener('click', () => {
+      const idx = CONSULT_STAGES.findIndex(s => s.key === activeStageKey());
+      if (CONSULT_VIEW_MODE === 'focus') {
+        const sIdx = CONSULT_FOCUS[activeStageKey()] || 0;
+        if (sIdx > 0) { showFocusSection(activeStageKey(), sIdx - 1); return; }
+        if (idx > 0) {
+          const prevKey = CONSULT_STAGES[idx - 1].key;
+          CONSULT_FOCUS[prevKey] = Math.max(0, stageSectionPairs(prevKey).length - 1);
+          activateStage(prevKey);
+        }
+        return;
+      }
+      if (idx > 0) activateStage(CONSULT_STAGES[idx - 1].key);
+    });
+  });
+}
+
+function activateStage(stageKey) {
+  const stage = CONSULT_STAGES.find(s => s.key === stageKey) || CONSULT_STAGES[0];
+  document.querySelectorAll('#consult-stepper .stage').forEach(b => {
+    b.classList.toggle('active', b.dataset.stage === stage.key);
+    b.setAttribute('aria-selected', b.dataset.stage === stage.key ? 'true' : 'false');
+  });
+  document.querySelectorAll('.fp-form-pane').forEach(p => {
+    p.classList.toggle('active', stage.panes.includes(p.dataset.tab));
+  });
+  /* Opening Vitals & Trends is what pulls the client's history and today's
+     triage reading - doing it on stage entry rather than on page load keeps a
+     consultation that never visits the tab from fetching anything. */
+  if (stage.key === 'vitals' && window.FP_VITALS) FP_VITALS.refresh();
+  /* Every stage gets an in-page section subnav + collapse-all control */
+  buildStageSubnav(stage.key);
+  applyConsultViewMode();
+  if (CONSULT_VIEW_MODE !== 'focus') scrollConsultBodyTop();
+}
+
+/* Scroll so the form body starts right below the sticky chrome
+   (client bar + stepper + subnav) instead of hiding underneath it. */
+function scrollConsultBodyTop() {
+  const content = document.querySelector('.content');
+  const body = document.querySelector('#page-consultation .fp-form-body');
+  if (!content || !body) return;
+  const chrome = ['#page-consultation .client-context-bar', '#consult-stepper', '#clinical-subnav']
+    .map(sel => document.querySelector(sel))
+    .filter(el => el && !el.classList.contains('hidden'))
+    .reduce((h, el) => h + el.offsetHeight, 0);
+  const target = content.scrollTop + body.getBoundingClientRect().top -
+                 content.getBoundingClientRect().top - chrome - 6;
+  content.scrollTo({ top: Math.max(0, target) });
+}
+
+/* Back-compat shim - older code activates a pane by its tab key. */
+function activateTab(tabKey) {
+  activateStage(stageOfPane(tabKey));
+  const pane = document.querySelector(`.fp-form-pane[data-tab="${tabKey}"]`);
+  if (pane && pane !== document.querySelector('.fp-form-pane.active')) {
+    pane.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+}
+
+function activeStagePaneSelector(stageKey, suffix) {
+  const stg = CONSULT_STAGES.find(s => s.key === (stageKey || activeStageKey())) || CONSULT_STAGES[0];
+  return stg.panes.map(p => `.fp-form-pane[data-tab="${p}"]` + (suffix || '')).join(', ');
+}
+
+/* Back-compat name used by branching */
+function buildClinicalSubnav() { buildStageSubnav(activeStageKey()); }
+
+function buildStageSubnav(stageKey) {
+  const subnav = document.getElementById('clinical-subnav');
+  if (!subnav) return;
+  const panes = document.querySelectorAll(activeStagePaneSelector(stageKey));
+  const anchors = [];
+  panes.forEach(p => {
+    p.querySelectorAll('.form-section-title').forEach(t => {
+      /* only visible sections (skip collapsed branches) */
+      let node = t, hidden = false;
+      while (node && node.id !== 'page-consultation') {
+        if (node.classList?.contains('hidden')) { hidden = true; break; }
+        node = node.parentElement;
+      }
+      if (!hidden) anchors.push(t);
+    });
+  });
+  subnav.innerHTML = anchors.slice(0, 9).map((t, i) => {
+    if (!t.id) t.id = 'sec-' + (stageKey || 'stage') + '-' + i;
+    const label = t.textContent.replace(/^\d+\.\s*/, '').replace(/\d+\s*missing|complete/gi, '').trim();
+    return `<button type="button" data-anchor="${t.id}">${label}</button>`;
+  }).join('') +
+  `<span class="focus-counter" id="focus-counter"></span>` +
+  `<button class="subnav-toggle-all" id="focus-mode-toggle" type="button"></button>` +
+  `<button class="subnav-toggle-all" id="sections-toggle-all" type="button"></button>`;
+  subnav.classList.toggle('hidden', anchors.length === 0);
+  wireToggleAllSections(stageKey);
+  const fmBtn = document.getElementById('focus-mode-toggle');
+  fmBtn?.addEventListener('click', () => {
+    CONSULT_VIEW_MODE = CONSULT_VIEW_MODE === 'focus' ? 'full' : 'focus';
+    try { localStorage.setItem(window.fpStoreKey ? fpStoreKey('fp-consult-view') : 'fp-consult-view', CONSULT_VIEW_MODE); } catch (e) {}
+    applyConsultViewMode();
+  });
+  applyConsultViewMode();
+  subnav.querySelectorAll('[data-anchor]').forEach(b => {
+    b.addEventListener('click', () => {
+      const target = document.getElementById(b.dataset.anchor);
+      if (!target) return;
+      if (CONSULT_VIEW_MODE === 'focus') {
+        const pairs = stageSectionPairs(activeStageKey());
+        const i = pairs.findIndex(p => p.title === target);
+        if (i > -1) showFocusSection(activeStageKey(), i);
+        return;
+      }
+      /* full view: expand the section this title heads, and any collapsed ancestors */
+      if (target.classList.contains('collapsed')) target.click();
+      expandSectionFor(target);
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+}
+
+function wireToggleAllSections(stageKey) {
+  const btn = document.getElementById('sections-toggle-all');
+  if (!btn) return;
+  const bodies = () => [...document.querySelectorAll(activeStagePaneSelector(stageKey, ' .section-body'))];
+  const refreshLabel = () => {
+    const anyOpen = bodies().some(b => !b.classList.contains('sec-collapsed'));
+    btn.innerHTML = (typeof fpIcon === 'function' ? fpIcon(anyOpen ? 'chevron-down' : 'chevron-right', 13) : '') +
+      ' ' + (anyOpen ? 'Collapse all' : 'Expand all');
+    btn.dataset.mode = anyOpen ? 'collapse' : 'expand';
+  };
+  btn.addEventListener('click', () => {
+    const collapse = btn.dataset.mode === 'collapse';
+    bodies().forEach(b => {
+      b.classList.toggle('sec-collapsed', collapse);
+      const t = b.previousElementSibling;
+      t?.classList?.toggle('collapsed', collapse);
+      t?.setAttribute?.('aria-expanded', collapse ? 'false' : 'true');
+    });
+    refreshLabel();
+  });
+  refreshLabel();
+}
+
+/* ---- Yes/No branching on the Consultation tab ---- */
+/* ---- Consultation-type gate: the two path cards only appear once a
+        consultation type has been chosen. ---- */
+function wireConsultTypeGate() {
+  const sel = document.getElementById('cons-type');
+  const q = document.querySelector('#page-consultation .pathway-q');
+  if (!sel || !q) return;
+  const apply = () => {
+    q.classList.toggle('hidden', !sel.value);
+    /* Visible/required fields changed - refresh subnav + footer progress */
+    if (typeof activeStageKey === 'function' && activeStageKey() === 'clinical') buildClinicalSubnav();
+    if (typeof refreshConsultationCompletionState === 'function') refreshConsultationCompletionState();
+  };
+  if (!sel.dataset.gateBound) {
+    sel.dataset.gateBound = '1';
+    sel.addEventListener('change', apply);
+  }
+  apply();
+}
+
+function wireBranching() {
+  const dd = document.getElementById('vasec-tubal');
+  if (!dd) return;
+  const apply = () => {
+    const v = dd.value;
+    const yesBlock = document.getElementById('cons-yes-block');
+    const noBlock  = document.getElementById('cons-no-block');
+    if (v === 'Yes') {
+      yesBlock?.classList.remove('hidden');
+      noBlock?.classList.add('hidden');
+    } else if (v === 'No') {
+      yesBlock?.classList.add('hidden');
+      noBlock?.classList.remove('hidden');
+    } else {
+      yesBlock?.classList.add('hidden');
+      noBlock?.classList.add('hidden');
+    }
+    /* The visible clinical sections changed - rebuild the in-page subnav */
+    if (typeof activeStageKey === 'function' && activeStageKey() === 'clinical') buildClinicalSubnav();
+  };
+  dd.addEventListener('change', apply);
+  apply();
+}
+
+/* ---- Discharge tab toggle ---- */
+function wireDischargeToggle() {
+  const cb = document.getElementById('discharging-check');
+  if (!cb) return;
+  const block = document.getElementById('discharge-fields');
+  const apply = () => block?.classList.toggle('hidden', !cb.checked);
+  cb.addEventListener('change', apply);
+  apply();
+}
+
+/* ---- Follow-up modal ---- */
+function wireFollowupModal() {
+  const addBtn  = document.getElementById('fu-add-row-btn');
+  const modal   = document.getElementById('followupRowModal');
+  const closeBtn= document.getElementById('fu-close');
+  const saveBtn = document.getElementById('fu-save');
+
+  /* Guard against double-binding: initConsultationForm runs on every visit
+     to the Consultation page. */
+  if (saveBtn?.dataset.bound) return;
+  if (saveBtn) saveBtn.dataset.bound = '1';
+
+  addBtn?.addEventListener('click', () => {
+    /* the modal's read-only patient fields mirror the context bar */
+    const u = document.getElementById('fu-patient-upid'), n = document.getElementById('fu-patient-name');
+    if (u) u.value = document.getElementById('consult-client-upid')?.textContent || '';
+    if (n) n.value = document.getElementById('consult-client-name')?.textContent || '';
+    modal?.classList.add('open');
+  });
+  closeBtn?.addEventListener('click', () => modal?.classList.remove('open'));
+
+  saveBtn?.addEventListener('click', () => {
+    const date    = document.getElementById('fu-visit-date')?.value || '-';
+    const prac    = document.getElementById('fu-prac-name')?.value || '-';
+    const method  = document.getElementById('fu-method-prov')?.value || '-';
+
+    /* General exam */
+    const weightVal = document.getElementById('fu-weight')?.value;
+    const weight = weightVal ? `${weightVal} kg` : '-';
+    const bpS = document.getElementById('fu-bp-sys')?.value;
+    const bpD = document.getElementById('fu-bp-dia')?.value;
+    const bp = (bpS || bpD) ? `${bpS || '?'}/${bpD || '?'}` : '-';
+
+    /* Gynecological exam summary */
+    const gynParts = [];
+    [['Vulva', 'fu-vulva'], ['Cervical', 'fu-cervical'], ['Uterus', 'fu-uterus']].forEach(([lbl, id]) => {
+      const v = document.getElementById(id)?.value;
+      if (v && v !== '-') gynParts.push(`${lbl}: ${v}`);
+    });
+    const gynOthers = (document.getElementById('fu-gyn-others')?.value || '').trim();
+    if (gynOthers) gynParts.push(gynOthers);
+    const gyn = gynParts.length ? gynParts.join(' · ') : '-';
+
+    const obs  = (document.getElementById('fu-observations')?.value || '').trim() || '-';
+    const next = document.getElementById('fu-next-appt')?.value || '-';
+
+    const tbody = document.getElementById('fu-list-body');
+    if (!tbody) return;
+    /* clear "no data" row */
+    if (tbody.querySelector('.no-data')) tbody.innerHTML = '';
+    const idx = tbody.children.length + 1;
+    const tr = el('tr');
+    tr.innerHTML = `
+      <td>${idx}</td>
+      <td>${date}</td>
+      <td>${prac}</td>
+      <td>${weight}</td>
+      <td>${bp}</td>
+      <td>${gyn}</td>
+      <td>${obs}</td>
+      <td>${method}</td>
+      <td>${next}</td>
+      <td><button class="rm-btn" title="Remove">✕</button></td>`;
+    tr.querySelector('.rm-btn').addEventListener('click', () => {
+      tr.remove();
+      if (tbody.children.length === 0) {
+        tbody.innerHTML = `<tr class="no-data"><td colspan="10" class="no-data">No Data - click "Add Row" to schedule a follow-up.</td></tr>`;
+      }
+    });
+    tbody.appendChild(tr);
+    modal.classList.remove('open');
+  });
+}
+
+/* ---- Repeater rows (diagnosis, drugs, consumables) ---- */
+function wireRepeaters() {
+  document.querySelectorAll('[data-repeater-add]').forEach(btn => {
+    if (btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', () => {
+      const targetId = btn.dataset.repeaterAdd;
+      const tbody = document.getElementById(targetId);
+      if (!tbody) return;
+      if (tbody.querySelector('.no-data')) tbody.innerHTML = '';
+
+      const tpl = btn.dataset.template;
+      const idx = tbody.children.length + 1;
+
+      const tr = el('tr');
+      if (tpl === 'diagnosis') {
+        tr.innerHTML = `
+          <td>${idx}</td>
+          <td><input type="text" placeholder="ICD-11"></td>
+          <td><input type="text" placeholder="Title"></td>
+          <td><input type="text" placeholder="URI"></td>
+          <td><select><option>Active</option><option>Provisional</option><option>Resolved</option></select></td>
+          <td><select><option>Primary</option><option>Secondary</option></select></td>
+          <td><button class="rm-btn">✕</button></td>`;
+      } else if (tpl === 'drug') {
+        tr.innerHTML = `
+          <td>${idx}</td>
+          <td><input type="text" placeholder="Drug & presentation"></td>
+          <td><input type="text" placeholder="Frequency"></td>
+          <td><input type="text" placeholder="Duration"></td>
+          <td><select><option>Tablet</option><option>Capsule</option><option>Injection</option><option>Cream</option></select></td>
+          <td><input type="number" placeholder="0" min="0"></td>
+          <td><input type="number" placeholder="0" min="0"></td>
+          <td><input type="text" placeholder="UOM"></td>
+          <td><input type="text" placeholder="Comment"></td>
+          <td><button class="rm-btn">✕</button></td>`;
+      } else if (tpl === 'consumable') {
+        tr.innerHTML = `
+          <td>${idx}</td>
+          <td><input type="text" placeholder="Item code"></td>
+          <td><input type="date"></td>
+          <td><input type="number" placeholder="Qty"></td>
+          <td><input type="text" placeholder="UOM"></td>
+          <td><input type="text" placeholder="Comment"></td>
+          <td><button class="rm-btn">✕</button></td>`;
+      } else if (tpl === 'examresult') {
+        tr.innerHTML = `
+          <td>${idx}</td>
+          <td><input type="date"></td>
+          <td><input type="text" placeholder="Type of requested exam"></td>
+          <td><input type="text" placeholder="Result"></td>
+          <td><button class="rm-btn">✕</button></td>`;
+      }
+      tr.querySelector('.rm-btn')?.addEventListener('click', () => {
+        tr.remove();
+        if (tbody.children.length === 0) {
+          tbody.innerHTML = `<tr class="no-data"><td colspan="10" class="no-data">No Data - click "Add Row" to add an entry.</td></tr>`;
+        }
+      });
+      tbody.appendChild(tr);
+    });
+  });
+}
+
+/* ---- Vital-sign range flags: highlight abnormal values as they are typed.
+        Adult, non-pregnant reference ranges; "warn" = review, "danger" = act. ---- */
+var VITAL_RANGES = [
+  { id: 'vs-bmi',    band: v => v < 16   ? ['danger', 'Severely underweight'] :
+                          v < 18.5 ? ['warn', 'Underweight'] :
+                          v < 25   ? null :
+                          v < 30   ? ['warn', 'Overweight'] :
+                                     ['danger', 'Obese (BMI ≥ 30)'] },
+  { id: 'vs-bp-sys', band: v => v < 80  ? ['danger', 'Very low'] :
+                          v < 90  ? ['warn', 'Low'] :
+                          v < 140 ? null :
+                          v < 160 ? ['warn', 'High (≥ 140)'] :
+                                    ['danger', 'Very high (≥ 160)'] },
+  { id: 'vs-bp-dia', band: v => v < 50  ? ['danger', 'Very low'] :
+                          v < 60  ? ['warn', 'Low'] :
+                          v < 90  ? null :
+                          v < 100 ? ['warn', 'High (≥ 90)'] :
+                                    ['danger', 'Very high (≥ 100)'] },
+  { id: 'vs-temp',   band: v => v < 35   ? ['danger', 'Hypothermia'] :
+                          v < 37.5 ? null :
+                          v < 38.5 ? ['warn', 'Fever'] :
+                                     ['danger', 'High fever (≥ 38.5)'] },
+  { id: 'vs-rr',     band: v => v < 10 ? ['danger', 'Very low'] :
+                          v < 12 ? ['warn', 'Low'] :
+                          v <= 20 ? null :
+                          v <= 24 ? ['warn', 'High'] :
+                                    ['danger', 'Very high (> 24)'] },
+  { id: 'vs-pulse',  band: v => v < 50  ? ['danger', 'Bradycardia (< 50)'] :
+                          v < 60  ? ['warn', 'Low'] :
+                          v <= 100 ? null :
+                          v <= 120 ? ['warn', 'High'] :
+                                     ['danger', 'Tachycardia (> 120)'] },
+  { id: 'vs-spo2',   band: v => v < 90 ? ['danger', 'Critical (< 90%)'] :
+                          v < 95 ? ['warn', 'Low (90-94%)'] :
+                                   null }
+];
+
+function evalVitalFlag(cfg) {
+  const input = document.getElementById(cfg.id);
+  if (!input) return;
+  const field = input.closest('.field');
+  if (!field) return;
+  let flag = field.querySelector('.vital-flag');
+  const raw = parseFloat(String(input.value).replace(',', '.'));
+  const res = isFinite(raw) ? cfg.band(raw) : null;
+  field.classList.remove('vital-warn', 'vital-danger');
+  if (!res) { flag?.remove(); return; }
+  const [tone, label] = res;
+  field.classList.add(tone === 'danger' ? 'vital-danger' : 'vital-warn');
+  if (!flag) {
+    flag = document.createElement('span');
+    flag.className = 'vital-flag';
+    field.appendChild(flag);
+  }
+  flag.className = 'vital-flag ' + tone;
+  flag.textContent = (tone === 'danger' ? '⚠ ' : '▲ ') + label;
+}
+
+function refreshVitalFlags() {
+  VITAL_RANGES.forEach(evalVitalFlag);
+}
+
+function wireVitalFlags() {
+  VITAL_RANGES.forEach(cfg => {
+    const input = document.getElementById(cfg.id);
+    if (!input || input.dataset.vitalBound) return;
+    input.dataset.vitalBound = '1';
+    input.addEventListener('input', () => evalVitalFlag(cfg));
+    input.addEventListener('change', () => evalVitalFlag(cfg));
+  });
+  /* BMI is readonly and recomputed from weight/height - re-check it after
+     those inputs fire (the compute listener runs on the same events). */
+  ['vs-weight', 'vs-height'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el || el.dataset.vitalBmiBound) return;
+    el.dataset.vitalBmiBound = '1';
+    el.addEventListener('input', () => setTimeout(() => evalVitalFlag(VITAL_RANGES[0]), 60));
+  });
+  refreshVitalFlags();
+}
+
+/* ---- Helper: populate dropdowns from FP_REF ---- */
+function populateSelects() {
+  fill('edu-level', FP_REF.educationLevels);
+  fill('profession', FP_REF.professions);
+  fill('marital-status', FP_REF.maritalStatuses);
+  fill('catchment', FP_REF.catchmentAreas);
+  fill('cons-type', FP_REF.consultationTypes);
+  fill('prev-util', FP_REF.yesNoUnk);
+  fill('prev-method', FP_REF.previousMethods);
+  fill('prev-method-2', FP_REF.previousMethods);
+  fill('obs-desired-method', FP_REF.desiredMethods);
+  fill('mode-arrive', FP_REF.transportModes);
+  fill('mode-return', FP_REF.transportModes);
+  fill('reasons-nomore', FP_REF.fpReasonsNoMoreChildren);
+  fill('concerns', FP_REF.yesNo);
+  fill('informed-by', FP_REF.fpInformationSources);
+  fill('breastfeeding', FP_REF.yesNo);
+  fill('regularity', ['Regular', 'Irregular', 'Amenorrhea']);
+  fill('discharge-status', FP_REF.dischargeStatuses);
+
+  /* Accompanied-by branching */
+  const acc = document.getElementById('accompanied-by');
+  const partnerBlock = document.getElementById('partner-block');
+  if (acc && partnerBlock) {
+    const apply = () => partnerBlock.classList.toggle('hidden', acc.value !== 'Yes');
+    acc.addEventListener('change', apply);
+    apply();
+  }
+}
+
+function fill(id, list) {
+  const sel = document.getElementById(id);
+  if (!sel) return;
+  if (sel.tagName !== 'SELECT') return;
+  const placeholder = sel.dataset.placeholder || '-- Select --';
+  /* Preserve the current selection: initConsultationForm re-runs on every
+     visit to the page, and rebuilding options must not wipe entered data. */
+  const prev = sel.value;
+  /* Entries may be plain strings (value === label) or {value, label} - the
+     latter for lists where the stored code and the readable name differ, such
+     as the zone codes Z / HZ / HD that Medisoft keeps in
+     patients.department_aff. */
+  sel.innerHTML = `<option value="">${placeholder}</option>` +
+    list.filter(v => v !== '' && v != null).map(v => {
+      const value = (v && typeof v === 'object') ? v.value : v;
+      const label = (v && typeof v === 'object') ? (v.label || v.value) : v;
+      return `<option value="${value}">${label}</option>`;
+    }).join('');
+  if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+
+window.initConsultationForm = initConsultationForm;
+
+
+/* ---- Today's Visits quick picker modal on New Consultation ---- */
+const TODAY_VISITS_CONSULT_STATE = {
+  filter: 'all',
+  rows: null,          /* live mode: today's PF queue from the backend */
+  search: [],          /* live mode: register search hits */
+  searchQ: ''
+};
+
+function wireTodayVisitsConsultModal() {
+  const openBtn = document.getElementById('openTodayVisitsConsultModal');
+  const changeBtn = document.getElementById('changeConsultClientBtn');
+  const modal = document.getElementById('todayVisitsConsultModal');
+  const closeBtn = document.getElementById('closeTodayVisitsConsultModal');
+  const closeFooterBtn = document.getElementById('closeTodayVisitsConsultModalFooter');
+
+  if (!modal) return;
+
+  const live = () => window.FP_API && FP_API.mode !== 'static';
+  const openModal = () => {
+    TODAY_VISITS_CONSULT_STATE.filter = 'all';
+    document.getElementById('today-picker-search-wrap')?.classList.toggle('hidden', !live());
+    renderTodayVisitsConsultModal();
+    modal.classList.add('open');
+    if (live()) {
+      /* the demo array in data.js is never a valid client inside Medisoft:
+         load the real PF queue for today */
+      FP_API.getTodayVisits().then(rows => {
+        TODAY_VISITS_CONSULT_STATE.rows = Array.isArray(rows) ? rows : [];
+        renderTodayVisitsConsultModal();
+      }).catch(() => { TODAY_VISITS_CONSULT_STATE.rows = []; renderTodayVisitsConsultModal(); });
+    }
+  };
+  const searchInput = document.getElementById('today-picker-search');
+  if (searchInput && !searchInput.dataset.bound) {
+    searchInput.dataset.bound = '1';
+    let timer = null;
+    searchInput.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      const q = searchInput.value.trim();
+      timer = window.setTimeout(() => {
+        TODAY_VISITS_CONSULT_STATE.searchQ = q;
+        if (q.length < 2) { TODAY_VISITS_CONSULT_STATE.search = []; renderTodayVisitsConsultModal(); return; }
+        FP_API.searchAllPatients(q).then(hits => {
+          if (searchInput.value.trim() !== q) return;
+          TODAY_VISITS_CONSULT_STATE.search = (hits || []).map(c => ({
+            patientId: c.patientId, upid: c.upid || c.id, name: c.name, age: c.age, sex: c.sex,
+            contact: c.phone, type: 'search', serviceStatus: c.status ? 'FP: ' + c.status : 'Register'
+          }));
+          renderTodayVisitsConsultModal();
+        }).catch(() => {});
+      }, 250);
+    });
+  }
+
+  const closeModal = () => modal.classList.remove('open');
+
+  openBtn?.addEventListener('click', openModal);
+  changeBtn?.addEventListener('click', openModal);
+  closeBtn?.addEventListener('click', closeModal);
+  closeFooterBtn?.addEventListener('click', closeModal);
+
+  modal.addEventListener('click', (event) => {
+    if (event.target === modal) closeModal();
+  });
+
+  document.querySelectorAll('#today-picker-filters .today-picker-filter').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      TODAY_VISITS_CONSULT_STATE.filter = btn.dataset.filter || 'all';
+      renderTodayVisitsConsultModal();
+    });
+  });
+
+  document.getElementById('today-picker-list')?.addEventListener('click', (event) => {
+    const row = event.target.closest('[data-today-visit-upid]');
+    if (!row) return;
+    selectTodayVisitForConsultation(row.dataset.todayVisitUpid);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && modal.classList.contains('open')) closeModal();
+  });
+
+  renderTodayVisitsConsultModal();
+}
+
+/* The picker's rows: the backend queue inside Medisoft, the demo array in
+   the standalone copy. */
+function todayPickerVisits() {
+  if (window.FP_API && FP_API.mode !== 'static') return TODAY_VISITS_CONSULT_STATE.rows || [];
+  return Array.isArray(window.FP_TODAY_VISITS) ? window.FP_TODAY_VISITS : [];
+}
+
+function renderTodayVisitsConsultModal() {
+  const visits = todayPickerVisits();
+  const total = visits.length;
+  const serviced = visits.filter(v => normalizeServiceStatus(v.serviceStatus) === 'serviced').length;
+  const percent = total ? Math.round((serviced / total) * 100) : 0;
+
+  setConsultModalText('consult-today-count', total);
+  setConsultModalText('today-picker-serviced-summary', `Serviced ${serviced} / ${total} Today's Visits`);
+  setConsultModalText('today-picker-progress-label', `${percent}%`);
+
+  const progressBar = document.getElementById('today-picker-progress-bar');
+  if (progressBar) progressBar.style.width = `${percent}%`;
+
+  const counts = {
+    all: total,
+    scheduled: visits.filter(v => v.type === 'scheduled').length,
+    new_reg: visits.filter(v => v.type === 'new_reg').length,
+    catchup: visits.filter(v => v.type === 'catchup').length
+  };
+  setConsultModalText('tv-modal-count-all', counts.all);
+  setConsultModalText('tv-modal-count-scheduled', counts.scheduled);
+  setConsultModalText('tv-modal-count-newreg', counts.new_reg);
+  setConsultModalText('tv-modal-count-catchup', counts.catchup);
+
+  document.querySelectorAll('#today-picker-filters .today-picker-filter').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.filter === TODAY_VISITS_CONSULT_STATE.filter);
+  });
+
+  let filtered = visits.filter(v => TODAY_VISITS_CONSULT_STATE.filter === 'all' || v.type === TODAY_VISITS_CONSULT_STATE.filter);
+  const list = document.getElementById('today-picker-list');
+  if (!list) return;
+
+  const live = window.FP_API && FP_API.mode !== 'static';
+  const searching = live && TODAY_VISITS_CONSULT_STATE.searchQ.length >= 2;
+  if (searching) filtered = TODAY_VISITS_CONSULT_STATE.search;
+
+  if (!filtered.length) {
+    list.innerHTML = '<div class="today-picker-empty">' + (searching
+      ? 'No patient in the register matches "' + escapeConsultHtml(TODAY_VISITS_CONSULT_STATE.searchQ) + '".'
+      : (live && TODAY_VISITS_CONSULT_STATE.rows === null ? 'Loading today\'s PF queue...'
+        : (live ? 'No client in the PF queue today - patients arrive here from reception / triage, or search the register below.'
+                : 'No clients found in this visit group.'))) + '</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map((v) => {
+    const typeLabel = v.type === 'search' ? 'Register' : todayVisitTypeLabel(v.type);
+    const statusLabel = v.serviceStatus || 'Waiting';
+    const statusClass = `status-${normalizeServiceStatus(statusLabel)}`;
+    return `
+      <button class="today-picker-row" type="button" data-today-visit-upid="${escapeConsultHtml(v.upid)}" data-today-visit-pid="${escapeConsultHtml(String(v.patientId || ''))}">
+        <div class="today-picker-client">
+          <b>${escapeConsultHtml(v.name)}</b>
+          <span>${escapeConsultHtml(v.upid)}</span>
+        </div>
+        <div class="today-picker-age">${escapeConsultHtml(String(v.age ?? '-'))} yrs</div>
+        <div><span class="today-picker-tag">${escapeConsultHtml(typeLabel)}</span></div>
+        <div><span class="today-picker-status ${statusClass}">${escapeConsultHtml(statusLabel)}</span></div>
+        <div class="today-picker-action">Open Consultation</div>
+      </button>`;
+  }).join('');
+}
+
+function selectTodayVisitForConsultation(upid) {
+  const pool = todayPickerVisits().concat(TODAY_VISITS_CONSULT_STATE.search || []);
+  const visit = pool.find(v => v.upid === upid);
+  if (!visit) return;
+  /* openConsultationFor carries the Medisoft identity (patientId, visitCode)
+     and runs the entry-point plumbing (triage prefill, draft guard) */
+  if (typeof openConsultationFor === 'function') openConsultationFor(visit);
+  else setConsultationClient(visit);
+  document.getElementById('todayVisitsConsultModal')?.classList.remove('open');
+  /* Land on stage 1 - Vitals & Trends - not on the old first pane. */
+  if (typeof activateStage === 'function') activateStage('vitals');
+}
+
+/* ---- Active consultation client ------------------------------------------
+   The context bar at the top of the consultation page is the single source
+   of truth for WHO the consultation is about. Every entry point that opens
+   a consultation for a specific patient goes through openConsultationFor(). */
+function setConsultationClient(c) {
+  /* Medisoft identity for the backend payload (null for demo clients) */
+  window.FP_CURRENT_PATIENT_ID = c.patientId || null;
+  /* Trends and the "last recorded" chip belong to the OLD client - drop them
+     now, so a switch can never leave one client's history under another's name.
+     The stage re-fetches the moment it is opened. */
+  if (window.FP_VITALS) FP_VITALS.reset();
+  loadConsultAddress(window.FP_CURRENT_PATIENT_ID, c.residence);
+  window.FP_CURRENT_VISIT_CODE = c.visitCode || null;
+  setConsultModalText('consult-client-upid', c.upid || c.id || '-');
+  setConsultModalText('consult-client-name', c.name || '-');
+  setConsultModalText('consult-client-sex-age', `${todayVisitSexLabel(c.sex || 'F')} · ${c.age ?? '-'} yrs`);
+  setConsultModalText('consult-client-phone', c.contact || c.phone || '-');
+  const avatar = document.querySelector('#page-consultation .client-context-bar .ava-lg');
+  if (avatar) avatar.textContent = initialsFromClientName(c.name || '');
+  /* Sync the visit phone field with the selected client */
+  const phoneInput = document.getElementById('visit-phone');
+  if (phoneInput) phoneInput.value = c.contact || c.phone || '';
+}
+
+function openConsultationFor(raw) {
+  const c = {
+    upid: raw.upid || raw.id || '-',
+    name: raw.name || '-',
+    age:  raw.age,
+    sex:  raw.sex || 'F',
+    contact: raw.contact || raw.phone || '',
+    patientId: raw.patientId || null,   /* Medisoft patients.patient_id */
+    visitCode: raw.visitCode || null,   /* clientts.visits code for today */
+    residence: raw.residence || null    /* province/district/sector/cell/village */
+  };
+  const currentUpid = document.getElementById('consult-client-upid')?.textContent || '';
+  const proceed = () => {
+    setConsultationClient(c);
+    if (typeof showFpPage === 'function') showFpPage('Consultation');
+    if (typeof activateStage === 'function') activateStage('vitals');
+  };
+  /* Same client already open -> just navigate, keep any in-progress work */
+  if (c.upid === currentUpid) {
+    if (typeof showFpPage === 'function') showFpPage('Consultation');
+    return;
+  }
+  /* Different client: protect an unfinished draft that belongs to someone else */
+  let draft = null;
+  try { draft = JSON.parse(localStorage.getItem(CONSULT_DRAFT_KEY) || 'null'); } catch (e) {}
+  const startFresh = () => {
+    resetConsultationEditableFields();
+    clearConsultDraft();
+    if (typeof clearAllEligAnswers === 'function') clearAllEligAnswers();
+    proceed();
+  };
+  /* a draft that belongs to nobody (no client loaded, or the prototype
+     placeholder) never blocks opening a real client */
+  const draftOwner = draft && draft.client && draft.client !== '-' && draft.client !== FP_PLACEHOLDER_UPID ? draft.client : null;
+  if (draftOwner && draftOwner !== c.upid && typeof fpConfirm === 'function') {
+    fpConfirm({
+      title: 'Switch client?',
+      bodyHtml: 'An unfinished consultation draft exists for <b>' + (draft.name || draft.client) + '</b>.' +
+        '<br>Opening <b>' + c.name + '</b> will discard that draft and start a fresh form.',
+      confirmLabel: 'Discard draft & open ' + c.name,
+      tone: 'success'
+    }).then(yes => { if (yes) startFresh(); });
+    return;
+  }
+  startFresh();
+}
+window.openConsultationFor = openConsultationFor;
+window.setConsultationClient = setConsultationClient;
+
+function setConsultModalText(id, text) {
+  const node = document.getElementById(id);
+  if (node) node.textContent = text;
+}
+
+function todayVisitTypeLabel(type) {
+  if (type === 'scheduled') return 'Scheduled';
+  if (type === 'new_reg') return 'New Registration';
+  if (type === 'catchup') return 'Catch-up';
+  return 'Visit';
+}
+
+function todayVisitSexLabel(sex) {
+  if (sex === 'F') return 'Female';
+  if (sex === 'M') return 'Male';
+  return '-';
+}
+
+function normalizeServiceStatus(status) {
+  return String(status || 'Waiting').toLowerCase().replace(/\s+/g, '-');
+}
+
+function initialsFromClientName(name) {
+  return String(name || 'Client')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(part => part.charAt(0).toUpperCase())
+    .join('') || 'CL';
+}
+
+function escapeConsultHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+
+
+/* ---- Nurse-first consultation UX: conditional visibility, validation, and actions ---- */
+function wireConsultationSmartSkips() {
+  const pathSelect = document.getElementById('vasec-tubal');
+  const pathHint = document.getElementById('consult-path-hint');
+  const pregnancyStatus = document.getElementById('pregnancy-status');
+  const pregnancyAlert = document.getElementById('pregnancy-status-alert');
+
+  const applyPathHint = () => {
+    if (!pathHint) return;
+    const value = pathSelect?.value || '';
+    pathHint.classList.remove('selected-permanent', 'selected-reversible');
+    if (value === 'Yes') {
+      pathHint.classList.add('selected-permanent');
+      pathHint.textContent = 'Permanent-method path opened: complete method choice, clinical risk screening, counseling, and relevant history.';
+    } else if (value === 'No') {
+      pathHint.classList.add('selected-reversible');
+      pathHint.textContent = 'Reversible-method path opened: complete reproductive context, utilization history, examination, and method decision.';
+    } else {
+      pathHint.textContent = 'Select whether this is a permanent-method consultation to reveal the correct clinical path.';
+    }
+  };
+
+  const applyPregnancyAlert = () => {
+    if (!pregnancyAlert || !pregnancyStatus) return;
+    const value = pregnancyStatus.value;
+    const needsReview = value === 'Pregnant' || value === 'Unknown';
+    pregnancyAlert.classList.toggle('hidden', !needsReview);
+  };
+
+  wirePreviousUtilizationToggle('prev-util', 'prev-util-details');
+  wirePreviousUtilizationToggle('prev-util-2', 'prev-util-details-2');
+
+  pathSelect?.addEventListener('change', () => {
+    applyPathHint();
+    refreshConsultationCompletionState();
+  });
+  pregnancyStatus?.addEventListener('change', () => {
+    applyPregnancyAlert();
+    refreshConsultationCompletionState();
+  });
+
+  applyPathHint();
+  applyPregnancyAlert();
+}
+
+function wirePreviousUtilizationToggle(selectId, panelId) {
+  const select = document.getElementById(selectId);
+  const panel = document.getElementById(panelId);
+  if (!select || !panel) return;
+
+  const apply = () => {
+    const show = select.value === 'Yes';
+    panel.classList.toggle('hidden', !show);
+    panel.querySelectorAll('input, select, textarea').forEach(control => {
+      if (!show) control.classList.remove('validation-error');
+    });
+    refreshConsultationCompletionState();
+  };
+
+  select.addEventListener('change', apply);
+  apply();
+}
+
+function wireConsultationActions() {
+  const page = document.getElementById('page-consultation');
+  if (!page) return;
+
+  /* Guard: initConsultationForm runs at boot AND on every visit to this page.
+     Without this, each visit stacks another listener on the action buttons -
+     e.g. one click on "Complete" would open several stacked confirm dialogs. */
+  if (page.dataset.actionsBound) { refreshConsultationCompletionState(); return; }
+  page.dataset.actionsBound = '1';
+
+  page.addEventListener('input', (event) => {
+    const field = event.target.closest('.field');
+    if (field) clearConsultFieldError(field);
+    refreshConsultationCompletionState();
+  });
+
+  page.addEventListener('change', (event) => {
+    const field = event.target.closest('.field');
+    if (field) clearConsultFieldError(field);
+    refreshConsultationCompletionState();
+  });
+
+  document.getElementById('consult-save-draft-btn')?.addEventListener('click', () => {
+    saveConsultDraft();
+    showConsultationToast('Draft saved on this computer - safe to close or switch pages.', 'success');
+  });
+
+  document.getElementById('consult-reset-btn')?.addEventListener('click', () => {
+    resetConsultationEditableFields();
+    clearConsultDraft();
+    if (typeof clearAllEligAnswers === 'function') clearAllEligAnswers();
+    showConsultationToast('Consultation form reset - the saved draft was discarded.', 'info');
+    refreshConsultationCompletionState();
+  });
+
+  /* Validation summary jumps to the first missing field */
+  document.getElementById('consult-validation-summary')?.addEventListener('click', () => {
+    jumpToFirstMissingField();
+  });
+
+  document.getElementById('consult-complete-btn')?.addEventListener('click', () => {
+    const missing = validateConsultationRequiredFields({ showErrors: true });
+    if (missing.length) {
+      jumpToFirstMissingField();
+      showConsultationToast(`Complete ${missing.length} required field${missing.length === 1 ? '' : 's'} before finalizing.`, 'info');
+      refreshConsultationCompletionState();
+      return;
+    }
+    openCompletionSummary();
+  });
+
+  refreshConsultationCompletionState();
+}
+
+function jumpToFirstMissingField() {
+  const missing = validateConsultationRequiredFields({ showErrors: true });
+  if (!missing.length) return;
+  const first = missing[0];
+  const pane = first.closest('.fp-form-pane');
+  if (pane?.dataset.tab) activateStage(stageOfPane(pane.dataset.tab));
+  if (CONSULT_VIEW_MODE === 'focus') {
+    const pairs = stageSectionPairs(activeStageKey());
+    const i = pairs.findIndex(p => p.body.contains(first));
+    if (i > -1) showFocusSection(activeStageKey(), i);
+  }
+  expandSectionFor(first);
+  first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  first.querySelector('input, select, textarea')?.focus({ preventScroll: true });
+}
+
+/* ---- Completion summary (digital "signature moment" before finalizing) ---- */
+function openCompletionSummary() {
+  const val = id => document.getElementById(id)?.value || '-';
+  const txt = id => document.getElementById(id)?.textContent || '-';
+  const path = document.getElementById('vasec-tubal')?.value === 'Yes' ? 'Permanent method' : 'Reversible method';
+  const pregnancy = document.getElementById('pregnancy-status')?.value || '-';
+  const nDiag = document.querySelectorAll('#diagnosis-body tr:not(.no-data)').length;
+  const nDrugs = document.querySelectorAll('#drug-body tr:not(.no-data)').length;
+  const nFu = document.querySelectorAll('#fu-list-body tr:not(.no-data)').length;
+  const fmtD = (typeof fmtDate === 'function') ? fmtDate : (x => x);
+
+  const body =
+    'Review the consultation before finalizing - this is the record that will feed the register and the HMIS report.' +
+    '<div class="confirm-summary">' +
+      `<div><span>Client</span><b>${txt('consult-client-name')} · ${txt('consult-client-upid')}</b></div>` +
+      `<div><span>Consultation path</span><b>${path}</b></div>` +
+      `<div><span>Pregnancy status</span><b>${pregnancy}</b></div>` +
+      `<div><span>Chosen method (client)</span><b>${val('chosen-method')}${(function(){ const p = document.getElementById('method-product'); const t = p && p.value ? p.options[p.selectedIndex].text : ''; return t ? ' - ' + t : ''; })()}</b></div>` +
+      `<div><span>Method offered</span><b>${val('method-offered')}</b></div>` +
+      `<div><span>Initiation date</span><b>${fmtD(val('method-init-date'))}</b></div>` +
+      `<div><span>First appointment</span><b>${fmtD(val('first-appt-date'))}</b></div>` +
+      `<div><span>Diagnoses / drugs / follow-ups</span><b>${nDiag} / ${nDrugs} / ${nFu}</b></div>` +
+      billingSummaryLine() +
+    '</div>';
+
+  if (typeof fpConfirm === 'function') {
+    fpConfirm({ title: 'Complete consultation', bodyHtml: body, confirmLabel: 'Complete consultation', tone: 'success' })
+      .then(yes => {
+        if (!yes) return;
+        /* Persist through the data-access layer: queued locally in static
+           mode, POSTed to api/consultations.php once the backend is live. */
+        if (window.FP_API) {
+          FP_API.saveConsultation(FP_API.collectConsultationPayload())
+            .catch(err => showConsultationToast('Save failed: ' + err.message, 'error'));
+        }
+        showConsultationToast('Consultation completed and recorded.', 'success');
+        document.querySelectorAll('#consult-stepper .stage').forEach(s => s.classList.add('completed'));
+        clearConsultDraft();
+        refreshConsultationCompletionState();
+      });
+  }
+}
+
+/* Billing line for the completion summary (billing.js). Warns when acts were
+   ticked but never confirmed - completing does NOT bill by itself. */
+function billingSummaryLine() {
+  if (!window.FP_BILLING || !window.FP_API || FP_API.mode === 'static') return '';
+  const b = FP_BILLING.summary();
+  if (!b.billed && !b.selected) return '';
+  let txt = b.billed + ' item' + (b.billed === 1 ? '' : 's') + ' on the invoice';
+  if (b.selected) txt += ' - <span style="color:var(--warning)">' + b.selected + ' selected but NOT yet billed</span>';
+  return '<div><span>Billing</span><b>' + txt + '</b></div>';
+}
+
+function consultationRequiredFields() {
+  const page = document.getElementById('page-consultation');
+  if (!page) return [];
+  return [...page.querySelectorAll('.field')].filter(field => {
+    const requiredLabel = field.querySelector('label.req');
+    const control = field.querySelector('input, select, textarea');
+    return requiredLabel && control && isConsultFieldRelevant(field);
+  });
+}
+
+function isConsultFieldRelevant(field) {
+  let node = field;
+  while (node && node.id !== 'page-consultation') {
+    if (node.classList?.contains('hidden')) return false;
+    node = node.parentElement;
+  }
+  return true;
+}
+
+function requiredControlValue(field) {
+  const control = field.querySelector('input, select, textarea');
+  if (!control) return '';
+  if (control.type === 'checkbox') return control.checked ? 'checked' : '';
+  return String(control.value || '').trim();
+}
+
+function validateConsultationRequiredFields({ showErrors = false } = {}) {
+  const fields = consultationRequiredFields();
+  const missing = fields.filter(field => !requiredControlValue(field));
+
+  fields.forEach(field => {
+    const invalid = missing.includes(field);
+    if (showErrors && invalid) setConsultFieldError(field, 'Required before completion.');
+    if (!invalid) clearConsultFieldError(field);
+  });
+
+  return missing;
+}
+
+function setConsultFieldError(field, message) {
+  field.classList.add('has-validation-error');
+  let note = field.querySelector('.field-error-message');
+  if (!note) {
+    note = document.createElement('div');
+    note.className = 'field-error-message';
+    field.appendChild(note);
+  }
+  note.textContent = message;
+}
+
+function clearConsultFieldError(field) {
+  field.classList.remove('has-validation-error');
+  field.querySelector('.field-error-message')?.remove();
+}
+
+function refreshConsultationCompletionState() {
+  const missing = validateConsultationRequiredFields({ showErrors: false });
+  const summary = document.getElementById('consult-validation-summary');
+  const completeBtn = document.getElementById('consult-complete-btn');
+
+  if (summary) {
+    const total = consultationRequiredFields().length;
+    const done = total - missing.length;
+    const pct = total ? Math.round((done / total) * 100) : 100;
+    summary.classList.toggle('ready', missing.length === 0);
+    summary.classList.toggle('error', missing.length > 0);
+    summary.setAttribute('title', missing.length ? 'Click to jump to the next missing field' : '');
+    summary.innerHTML =
+      `<div class="vs-top">` +
+        (missing.length
+          ? `<span class="vs-count">${missing.length}</span><span class="vs-text"><b>required field${missing.length === 1 ? '' : 's'} left</b> · ${done}/${total} done - click to jump to the next one</span>`
+          : `${typeof fpIcon === 'function' ? fpIcon('check', 16) : '✓'}<span class="vs-text"><b>All ${total} required fields complete</b> - ready to finalize</span>`) +
+      `</div>` +
+      `<div class="vs-bar"><span style="width:${pct}%"></span></div>`;
+  }
+
+  if (completeBtn) {
+    completeBtn.dataset.ready = missing.length === 0 ? 'true' : 'false';
+    completeBtn.setAttribute('aria-describedby', 'consult-validation-summary');
+  }
+
+  updateConsultationTabCompletion();
+}
+
+function updateConsultationTabCompletion() {
+  /* Per-stage badges: amber count of missing required fields, or a green check. */
+  CONSULT_STAGES.forEach(stage => {
+    const host = document.querySelector(`[data-stage-state="${stage.key}"]`);
+    const stepBtn = document.querySelector(`#consult-stepper .stage[data-stage="${stage.key}"]`);
+    if (!host) return;
+    let required = [], missing = [];
+    stage.panes.forEach(paneKey => {
+      const pane = document.querySelector(`#page-consultation .fp-form-pane[data-tab="${paneKey}"]`);
+      if (!pane) return;
+      [...pane.querySelectorAll('.field')].forEach(field => {
+        if (field.querySelector('label.req') && field.querySelector('input, select, textarea') && isConsultFieldRelevant(field)) {
+          required.push(field);
+          if (!requiredControlValue(field)) missing.push(field);
+        }
+      });
+    });
+    /* Vitals & Trends carries no label.req field: BP and weight are clinically
+       expected but not gate-keepers for finalising the consultation, so making
+       them formally required would change what "Complete Consultation" means.
+       The stage still needs a done state, or the first connector in the
+       stepper could never turn green - so it reports on the measurements
+       themselves rather than on a required-field count. */
+    /* Vitals are saved explicitly, so a full set of numbers on screen is not
+       the same as a recorded one: an all-fields-entered stage must not show a
+       green check while the save is still pending, or a nurse could leave the
+       stage believing the reading was filed. Missing fields fall through to
+       the ordinary amber count; complete-but-unsaved gets its own marker. */
+    if (stage.key === 'vitals' && !missing.length) {
+      const unsaved = !!(window.FP_VITALS && FP_VITALS.isDirty && FP_VITALS.isDirty());
+      host.innerHTML = unsaved
+        ? `<span class="stage-badge warn" title="Vital signs not saved yet - press Save vital signs">!</span>`
+        : `<span class="stage-badge done" title="Vital signs saved to the patient file">${typeof fpIcon === 'function' ? fpIcon('check', 12) : '✓'}</span>`;
+      stepBtn?.classList.toggle('completed', !unsaved);
+      return;
+    }
+    if (missing.length > 0) {
+      host.innerHTML = `<span class="stage-badge warn" title="${missing.length} required field(s) missing">${missing.length}</span>`;
+      stepBtn?.classList.remove('completed');
+    } else if (required.length > 0) {
+      host.innerHTML = `<span class="stage-badge done" title="All required fields complete">${typeof fpIcon === 'function' ? fpIcon('check', 12) : '✓'}</span>`;
+      stepBtn?.classList.add('completed');
+    } else {
+      host.innerHTML = '';
+      stepBtn?.classList.remove('completed');
+    }
+  });
+  /* Per-section status chips on collapsible headers */
+  document.querySelectorAll('#page-consultation .form-section-title.collapsible').forEach(t => {
+    const body = t.nextElementSibling;
+    if (!body || !body.classList.contains('section-body')) return;
+    let req = 0, miss = 0;
+    body.querySelectorAll('.field').forEach(f => {
+      if (f.querySelector('label.req') && f.querySelector('input, select, textarea') && isConsultFieldRelevant(f)) {
+        req++;
+        if (!requiredControlValue(f)) miss++;
+      }
+    });
+    let chip = t.querySelector('.sec-state');
+    if (!chip) {
+      chip = document.createElement('span');
+      chip.className = 'sec-state';
+      const chev = t.querySelector('.sec-chevron');
+      if (chev) t.insertBefore(chip, chev); else t.appendChild(chip);
+    }
+    if (miss > 0) {
+      chip.className = 'sec-state warn';
+      chip.textContent = miss + ' missing';
+    } else if (req > 0) {
+      chip.className = 'sec-state done';
+      chip.innerHTML = (typeof fpIcon === 'function' ? fpIcon('check', 11) : '✓') + ' complete';
+    } else {
+      chip.className = 'sec-state';
+      chip.textContent = '';
+    }
+  });
+
+  /* Progress line: connectors turn green once the stage before them is complete */
+  var stageEls = [...document.querySelectorAll('#consult-stepper .stage')];
+  document.querySelectorAll('#consult-stepper .stage-connector').forEach((c, i) => {
+    c.classList.toggle('done', !!stageEls[i]?.classList.contains('completed'));
+  });
+}
+
+function resetConsultationEditableFields() {
+  const page = document.getElementById('page-consultation');
+  if (!page) return;
+
+  /* Suspend autosave: the reset dispatches many synthetic change events,
+     and the debounced save must not resurrect a draft for a wiped form. */
+  CONSULT_AUTOSAVE_SUSPENDED = true;
+  window.clearTimeout(CONSULT_AUTOSAVE_TIMER);
+  /* All synthetic dispatches in this reset are synchronous, so releasing on
+     the next macrotask is enough - real user input afterwards saves normally. */
+  window.setTimeout(function(){ CONSULT_AUTOSAVE_SUSPENDED = false; }, 0);
+
+  page.querySelectorAll('input, select, textarea').forEach(control => {
+    if (control.readOnly || control.disabled) return;
+    if (control.type === 'checkbox' || control.type === 'radio') {
+      control.checked = control.defaultChecked;
+    } else if (control.tagName === 'SELECT') {
+      control.selectedIndex = 0;
+    } else {
+      /* Restore the pristine HTML default (e.g. consultation date, the
+         "children died = 0" default) rather than blanking everything. */
+      control.value = control.defaultValue || '';
+    }
+  });
+
+  page.querySelectorAll('.field').forEach(clearConsultFieldError);
+  document.querySelectorAll('#consult-stepper .stage').forEach(s => s.classList.remove('completed'));
+  document.getElementById('decision-lock-banner')?.classList.add('hidden');
+  document.getElementById('method-caution-wrap')?.classList.add('hidden');
+  document.getElementById('method-choice-note')?.classList.add('hidden');
+
+  document.getElementById('cons-yes-block')?.classList.add('hidden');
+  document.getElementById('cons-no-block')?.classList.add('hidden');
+  document.getElementById('partner-block')?.classList.add('hidden');
+  document.getElementById('discharge-fields')?.classList.add('hidden');
+  document.getElementById('prev-util-details')?.classList.add('hidden');
+  document.getElementById('prev-util-details-2')?.classList.add('hidden');
+  document.getElementById('pregnancy-status-alert')?.classList.add('hidden');
+
+  const pathHint = document.getElementById('consult-path-hint');
+  if (pathHint) {
+    pathHint.classList.remove('selected-permanent', 'selected-reversible');
+    pathHint.textContent = 'Select whether this is a permanent-method consultation to reveal the correct clinical path.';
+  }
+
+  /* Re-sync Yes/No button groups with their cleared hidden inputs */
+  ['cons-type', 'vasec-tubal', 'accompanied-by'].forEach(id => {
+    document.getElementById(id)?.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+
+  activateTab('general');
+}
+
+function showConsultationToast(message, tone = 'info') {
+  document.querySelector('#page-consultation .consult-action-toast')?.remove();
+  const toast = document.createElement('div');
+  toast.className = `consult-action-toast ${tone}`;
+  toast.textContent = message;
+  document.getElementById('page-consultation')?.appendChild(toast);
+  window.setTimeout(() => toast.remove(), 2600);
+}
+
+
+/* =============================================================================
+   PHASE 2 - Method decision wiring, eligibility auto-prefill, autosave/resume
+   ============================================================================= */
+
+/* ---- Method decision selects (options come from the matrix columns) ---- */
+function populateMethodDecisionSelects() {
+  ['chosen-method', 'method-offered'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel || sel.dataset.populated) return;
+    const placeholder = sel.dataset.placeholder || '- Select method -';
+    sel.innerHTML = `<option value="">${placeholder}</option>` +
+      (window.METHOD_COLS || []).map(c => `<option value="${c.key}">${c.full}</option>`).join('');
+    sel.dataset.populated = '1';
+  });
+}
+
+/* ---- Product select (HMIS form XVIII splits three families by product) ----
+   Follows the CHOSEN method: visible and required only for inj / imp / bar,
+   with that family's products as options. Any other family hides it and
+   clears it, so a stale product can never travel with a different method.
+   `keep` lets a draft restore re-apply the saved product after the options
+   exist (the restore sets values before change events fire). */
+function syncMethodProduct(keep) {
+  const wrap = document.getElementById('method-product-wrap');
+  const sel  = document.getElementById('method-product');
+  if (!wrap || !sel) return;
+  const family = document.getElementById('chosen-method')?.value || '';
+  const list = (window.FP_REF && FP_REF.products && FP_REF.products[family]) || null;
+  if (!list) {
+    wrap.classList.add('hidden');
+    sel.innerHTML = '';
+    sel.value = '';
+    sel.dataset.family = '';
+    return;
+  }
+  const wanted = keep || (sel.dataset.family === family ? sel.value : '');
+  if (sel.dataset.family !== family) {
+    sel.innerHTML = `<option value="">${sel.dataset.placeholder || '- Select product -'}</option>` +
+      list.map(p => `<option value="${p.key}">${p.name}</option>`).join('');
+    sel.dataset.family = family;
+  }
+  sel.value = list.some(p => p.key === wanted) ? wanted : '';
+  wrap.classList.remove('hidden');
+}
+window.syncMethodProduct = syncMethodProduct;
+
+/* ---- Decision section: verdict feedback + pregnancy lock ---- */
+let CONSULT_VERDICTS = null;
+
+function wireDecisionSection() {
+  ['chosen-method', 'method-offered'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel || sel.dataset.decisionBound) return;
+    sel.dataset.decisionBound = '1';
+    sel.addEventListener('change', updateMethodChoiceFeedback);
+    if (id === 'chosen-method') {
+      sel.addEventListener('change', () => { syncMethodProduct(); refreshConsultationCompletionState(); });
+    }
+  });
+  const prod = document.getElementById('method-product');
+  if (prod && !prod.dataset.decisionBound) {
+    prod.dataset.decisionBound = '1';
+    prod.addEventListener('change', refreshConsultationCompletionState);
+  }
+  syncMethodProduct();
+  const eligText = document.getElementById('eligible-methods-text');
+  if (eligText && !eligText.dataset.decisionBound) {
+    eligText.dataset.decisionBound = '1';
+    eligText.addEventListener('input', () => { eligText.dataset.userEdited = '1'; });
+  }
+
+  /* Matrix modal open/close */
+  const eligModal = document.getElementById('eligModal');
+  const openElig = () => eligModal?.classList.add('open');
+  const closeElig = () => eligModal?.classList.remove('open');
+  if (eligModal && !eligModal.dataset.bound) {
+    eligModal.dataset.bound = '1';
+    document.getElementById('open-elig-modal')?.addEventListener('click', openElig);
+    document.getElementById('close-elig-modal')?.addEventListener('click', closeElig);
+    document.getElementById('elig-modal-done')?.addEventListener('click', closeElig);
+    eligModal.addEventListener('click', e => { if (e.target === eligModal) closeElig(); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && eligModal.classList.contains('open')) closeElig();
+    });
+  }
+
+  /* Eligibility engine callback */
+  window.onEligibilityChange = function(verdicts, answers) {
+    CONSULT_VERDICTS = verdicts;
+    renderInlineEligSummary(verdicts, answers);
+    /* Auto-fill the eligible-methods textarea unless the nurse edited it */
+    const box = document.getElementById('eligible-methods-text');
+    if (box && !box.dataset.userEdited) {
+      const names = verdicts.filter(v => v.eligible).map(v => v.full + (v.caution ? ' (caution)' : ''));
+      box.value = names.length ? names.join(' | ') : '';
+    }
+    applyPregnancyLock(answers);
+    updateMethodChoiceFeedback();
+  };
+}
+
+function renderInlineEligSummary(verdicts, answers) {
+  const panel = document.getElementById('elig-inline-verdict');
+  const count = document.getElementById('elig-answer-count');
+  if (count) count.textContent = Object.keys(answers || {}).length + ' / 33 criteria answered';
+  if (!panel) return;
+  const answered = Object.keys(answers || {}).length;
+  if (!answered) {
+    panel.innerHTML = '<span class="text-muted">No criteria answered yet - many rows answer themselves from the clinical form.</span>';
+    return;
+  }
+  const ok = verdicts.filter(v => v.eligible && !v.caution);
+  const caution = verdicts.filter(v => v.eligible && v.caution);
+  const blocked = verdicts.filter(v => !v.eligible);
+  const chips = (list, cls, reasonKey) => list.map(v => {
+    const reasons = reasonKey && v[reasonKey] && v[reasonKey].length ? v[reasonKey].join(' · ') : v.full;
+    return `<span class="method-chip ${cls}" title="${reasons.replace(/"/g, '&quot;')}">${v.label}</span>`;
+  }).join('');
+  panel.innerHTML =
+    `<div class="verdict-group"><span class="verdict-label ok">Eligible</span><div class="verdict-chips">${ok.length ? chips(ok, 'chip-ok') : '<span class="text-muted">none</span>'}</div></div>` +
+    `<div class="verdict-group"><span class="verdict-label warn">With caution</span><div class="verdict-chips">${caution.length ? chips(caution, 'chip-warn', 'cautionBy') : '<span class="text-muted">none</span>'}</div></div>` +
+    `<div class="verdict-group"><span class="verdict-label bad">Not eligible</span><div class="verdict-chips">${blocked.length ? chips(blocked, 'chip-bad', 'blockedBy') : '<span class="text-muted">none</span>'}</div></div>`;
+}
+
+function applyPregnancyLock(answers) {
+  const locked = !!(answers && answers['C15'] && answers['C15'].val === 'Y');
+  document.getElementById('decision-lock-banner')?.classList.toggle('hidden', !locked);
+  ['chosen-method', 'method-offered', 'method-init-date', 'first-appt-date', 'method-period'].forEach(id => {
+    const c = document.getElementById(id);
+    if (c) c.disabled = locked;
+  });
+  document.getElementById('decision-fields-2')?.classList.toggle('decision-locked', locked);
+}
+
+function updateMethodChoiceFeedback() {
+  const note = document.getElementById('method-choice-note');
+  const cautionWrap = document.getElementById('method-caution-wrap');
+  if (!note) return;
+  const verdictOf = key => (CONSULT_VERDICTS || []).find(v => v.key === key);
+  const picks = ['chosen-method', 'method-offered']
+    .map(id => ({ id, key: document.getElementById(id)?.value }))
+    .filter(p => p.key);
+
+  if (!picks.length || !CONSULT_VERDICTS) {
+    note.classList.add('hidden');
+    cautionWrap?.classList.add('hidden');
+    return;
+  }
+  let worst = 'ok', msgs = [];
+  picks.forEach(p => {
+    const v = verdictOf(p.key);
+    if (!v) return;
+    if (!v.eligible) {
+      worst = 'bad';
+      msgs.push(`<b>${v.full}</b> is <b>not eligible</b> for this client (${(v.blockedBy[0] || 'see matrix')}).`);
+    } else if (v.caution) {
+      if (worst !== 'bad') worst = 'warn';
+      msgs.push(`<b>${v.full}</b> is allowed <b>with caution</b> (${(v.cautionBy[0] || 'see matrix')}) - add a short justification.`);
+    }
+  });
+  if (!msgs.length) {
+    note.className = 'method-choice-note ok';
+    note.innerHTML = (typeof fpIcon === 'function' ? fpIcon('check', 14) : '✓') + ' Selected method is eligible for this client.';
+    note.classList.remove('hidden');
+    cautionWrap?.classList.add('hidden');
+    return;
+  }
+  note.className = 'method-choice-note ' + (worst === 'bad' ? 'bad' : 'warn');
+  note.innerHTML = (typeof fpIcon === 'function' ? fpIcon('alert', 14) : '⚠') + ' ' + msgs.join('<br>');
+  note.classList.remove('hidden');
+  cautionWrap?.classList.toggle('hidden', worst !== 'warn');
+  refreshConsultationCompletionState();
+}
+
+/* ---- Eligibility auto-prefill from captured clinical data ---- */
+function wireEligibilityPrefill() {
+  const ids = ['obs-gravidity', 'obs-last-delivery', 'obs-last-abortion', 'breastfeeding',
+               'pregnancy-status', 'vs-weight', 'vs-height', 'vs-bp-sys', 'vs-bp-dia'];
+  ids.forEach(id => {
+    const c = document.getElementById(id);
+    if (!c || c.dataset.prefillBound) return;
+    c.dataset.prefillBound = '1';
+    c.addEventListener('input', refreshEligibilityPrefill);
+    c.addEventListener('change', refreshEligibilityPrefill);
+  });
+  refreshEligibilityPrefill();
+}
+
+function consultClientAge() {
+  const m = /(\d+)\s*yrs/.exec(document.getElementById('consult-client-sex-age')?.textContent || '');
+  return m ? parseInt(m[1], 10) : null;
+}
+
+/* Live module: date fields must default to TODAY, not the prototype's frozen
+   demo date baked into index.html (2026-05-17). The standalone demo copy
+   keeps the frozen date because its sample data is built around it. Local
+   date on purpose (toISOString would be UTC - wrong after 22:00 in Kigali). */
+function fpTodayISO() { return fpLocalISO(); }   /* helpers.js */
+function applyLiveDateDefaults() {
+  if (!window.FP_API || FP_API.mode === 'static') return;
+  const DEMO = ['2026-05-17', '2026-08-17'];
+  const today = fpTodayISO();
+  ['consult-date', 'method-init-date', 'fu-visit-date', 'discharge-date'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && (!el.value || DEMO.includes(el.value))) el.value = today;
+  });
+  /* the first appointment is a clinical choice - never pre-fill a stale one */
+  const appt = document.getElementById('first-appt-date');
+  if (appt && DEMO.includes(appt.value)) appt.value = '';
+  syncConsultContextDate();
+  const cd = document.getElementById('consult-date');
+  if (cd && !cd.dataset.ctxBound) { cd.dataset.ctxBound = '1'; cd.addEventListener('change', syncConsultContextDate); }
+}
+/* Live module: the context bar must never show the prototype's placeholder
+   client (Mukamana Annick) as if she were a Medisoft patient. With no real
+   client loaded, say so - every entry point that carries a patient
+   (triage handoff, worklist, today's visits picker, enroll) replaces it. */
+const FP_PLACEHOLDER_UPID = 'HLC-PAT-2025-668644';
+function fpConsultHasRealClient() {
+  const upid = (document.getElementById('consult-client-upid')?.textContent || '').trim();
+  return !!window.FP_CURRENT_PATIENT_ID || (upid !== '' && upid !== '-' && upid !== FP_PLACEHOLDER_UPID);
+}
+/* =============================================================================
+   Client residence - the REAL address of the selected patient
+   -----------------------------------------------------------------------------
+   These five inputs shipped with the prototype's demo address hard-coded into
+   index.html ("Northern Province / Gicumbi / Giti / Tanda / Nganwa"), and
+   nothing ever replaced it: every client, in every consultation, was shown the
+   same fictional village. Worse, it looked authoritative and it looked
+   editable, so it could be copied into a follow-up plan or a printed form.
+
+   The data was already there - api/clients.php resolves patients.district /
+   sector / cellule / village through districts_client, provinces,
+   sectors_client, cells_client and villages, and returns them as `residence`.
+   Only the wiring was missing.
+
+   Reception owns this address (patient creation and edits live in homex.php),
+   so the fields are READ-ONLY here in live mode: a nurse typing a correction
+   into them would change nothing in the patient's record, while the consultation
+   snapshot would quietly store an address that disagrees with the register.
+   The demo copy keeps its frozen sample address, exactly as it keeps the frozen
+   consultation date.
+   ============================================================================= */
+const CONSULT_ADDRESS_FIELDS = {
+  'addr-province': 'province',
+  'addr-district': 'district',
+  'addr-sector':   'sector',
+  'addr-cell':     'cell',
+  'addr-village':  'village'
+};
+
+function applyConsultAddress(residence) {
+  let known = 0;
+  Object.keys(CONSULT_ADDRESS_FIELDS).forEach(id => {
+    const input = document.getElementById(id);
+    if (!input) return;
+    const value = (residence && residence[CONSULT_ADDRESS_FIELDS[id]]) || '';
+    input.value = value;
+    input.readOnly = true;
+    input.classList.toggle('is-unset', !value);
+    /* An empty box says nothing; the placeholder says WHY it is empty. */
+    input.placeholder = value ? '' : 'Not recorded';
+    if (value) known++;
+  });
+  const note = document.getElementById('consult-address-note');
+  if (note) {
+    const hasClient = typeof fpConsultHasRealClient === 'function' ? fpConsultHasRealClient() : false;
+    if (!hasClient) {
+      note.classList.add('hidden');
+    } else if (known === 0) {
+      note.textContent = 'No residence on file for this client - add it at reception (patient file) so follow-up and catchment reporting can use it.';
+      note.classList.remove('hidden');
+    } else if (known < 5) {
+      note.textContent = 'Part of this client\'s residence is missing from their Medisoft record - complete it at reception.';
+      note.classList.remove('hidden');
+    } else {
+      note.classList.add('hidden');
+    }
+  }
+  if (typeof refreshConsultationCompletionState === 'function') refreshConsultationCompletionState();
+}
+
+/* Catchment area is the FP register's own field (fp_enrollments.catchment_area)
+   but it holds the SAME zone codes the host keeps in patients.department_aff -
+   Z (Zone), HZ (Hors Zone), HD (Hors District), set at reception. So it is
+   pre-selected from whichever is known: the client's existing FP enrollment
+   first (a nurse may have corrected it), otherwise reception's value. A stored
+   value that is not one of the three - an old row from the prototype's list of
+   Kigali sector names - simply will not match an option, and the fallback
+   applies. The nurse can always change it; this only saves the typing. */
+function applyConsultCatchment(client) {
+  const sel = document.getElementById('catchment');
+  if (!sel || !client) return;
+  if (sel.value) return;                         /* never overwrite a choice */
+  const candidates = [client.catchment, client.departmentAff];
+  for (const raw of candidates) {
+    const code = String(raw || '').trim().toUpperCase();
+    if (!code) continue;
+    if ([...sel.options].some(o => o.value === code)) { sel.value = code; break; }
+  }
+  if (sel.value && typeof refreshConsultationCompletionState === 'function') {
+    refreshConsultationCompletionState();
+  }
+}
+
+/** Fill the residence and catchment for the patient now in the context bar. */
+function loadConsultAddress(patientId, known) {
+  if (!window.FP_API || FP_API.mode === 'static') return;   /* demo copy keeps its sample */
+  if (!patientId) { applyConsultAddress(null); return; }
+  /* Paint whatever the worklist row already carried, so the old address never
+     lingers while the request is in flight - then read the full row, which is
+     also where the zone code comes from. */
+  if (known) applyConsultAddress(known);
+  FP_API.getClient(patientId)
+    .then(c => { applyConsultAddress(c && c.residence); applyConsultCatchment(c); })
+    .catch(() => { if (!known) applyConsultAddress(null); });
+}
+
+function applyLiveClientDefaults() {
+  if (!window.FP_API || FP_API.mode === 'static') return;
+  if (fpConsultHasRealClient()) return;
+  setConsultModalText('consult-client-upid', '-');
+  setConsultModalText('consult-client-name', 'No client selected');
+  setConsultModalText('consult-client-sex-age', '-');
+  setConsultModalText('consult-client-phone', '-');
+  const avatar = document.querySelector('#page-consultation .client-context-bar .ava-lg');
+  if (avatar) avatar.textContent = '?';
+  const phone = document.getElementById('visit-phone');
+  if (phone && phone.value === '0788 765 434') phone.value = '';
+  /* No client yet: clear the prototype's village rather than leaving it as a
+     plausible-looking address attached to nobody. */
+  applyConsultAddress(null);
+}
+window.fpConsultHasRealClient = fpConsultHasRealClient;
+
+/* Context bar mirrors the consultation date field (dd/mm/yyyy) */
+function syncConsultContextDate() {
+  const out = document.getElementById('consult-context-date');
+  const v = document.getElementById('consult-date')?.value;
+  if (!out || !v) return;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+  out.textContent = m ? m[3] + '/' + m[2] + '/' + m[1] : v;
+}
+
+function consultDateValue() {
+  const inp = document.getElementById('consult-date') ||
+    document.querySelector('#page-consultation .fp-form-pane[data-tab="general"] input[type="date"]');
+  if (inp && inp.value) return inp.value;
+  return (window.FP_API && FP_API.mode !== 'static') ? fpTodayISO() : '2026-05-17';
+}
+
+function computeBmi() {
+  const w = parseFloat(document.getElementById('vs-weight')?.value);
+  const h = parseFloat(document.getElementById('vs-height')?.value);
+  const out = document.getElementById('vs-bmi');
+  if (!w || !h) { if (out) out.value = ''; return null; }
+  const bmi = w / Math.pow(h / 100, 2);
+  if (!isFinite(bmi) || bmi <= 0) { if (out) out.value = ''; return null; }
+  const rounded = Math.round(bmi * 10) / 10;
+  if (out) {
+    const label = rounded < 18.5 ? 'underweight' : rounded < 25 ? 'normal' : rounded < 30 ? 'overweight' : 'obese';
+    out.value = rounded + ' - ' + label;
+  }
+  return rounded;
+}
+
+function refreshEligibilityPrefill() {
+  if (typeof setEligAnswer !== 'function') return;
+  const auto = (no, val, src) => setEligAnswer(no, val, { auto: true, source: src });
+  const clear = no => clearEligAutoAnswer(no);
+  const DAY = 86400000;
+
+  /* A1 Nulligravida ← gravidity */
+  const grav = document.getElementById('obs-gravidity')?.value;
+  if (grav === '' || grav == null) clear('A1');
+  else auto('A1', parseInt(grav, 10) === 0 ? 'Y' : 'N', 'Gravidity = ' + grav);
+
+  /* A2-A8 postpartum windows ← date of last delivery + breastfeeding */
+  const ppRows = ['A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8'];
+  const delivery = document.getElementById('obs-last-delivery')?.value;
+  const bfRaw = document.getElementById('breastfeeding')?.value;
+  const bf = bfRaw === 'Yes' ? true : (bfRaw === 'No' ? false : null);
+  if (!delivery || bf === null) {
+    ppRows.forEach(clear);
+  } else {
+    const days = Math.floor((new Date(consultDateValue()) - new Date(delivery)) / DAY);
+    const src = 'delivery ' + (typeof fmtDate === 'function' ? fmtDate(delivery) : delivery) +
+                ' (' + days + ' d), ' + (bf ? 'breastfeeding' : 'not breastfeeding');
+    const win = days < 0 ? null : (days < 2 ? '48h' : days < 28 ? '4wk' : days < 42 ? '6wk' : days < 183 ? '6mo' : 'none');
+    if (win === null) { ppRows.forEach(clear); }
+    else {
+      auto('A2', (bf && win === '48h') ? 'Y' : 'N', src);
+      auto('A3', (!bf && win === '48h') ? 'Y' : 'N', src);
+      auto('A4', (bf && win === '4wk') ? 'Y' : 'N', src);
+      auto('A5', (!bf && win === '4wk') ? 'Y' : 'N', src);
+      auto('A6', (bf && win === '6wk') ? 'Y' : 'N', src);
+      auto('A7', (!bf && win === '6wk') ? 'Y' : 'N', src);
+      auto('A8', (bf && (win === '6wk' || win === '6mo')) ? 'Y' : 'N', src);
+    }
+  }
+
+  /* A9 post-abortion < 6 weeks ← date of last abortion */
+  const abortion = document.getElementById('obs-last-abortion')?.value;
+  if (!abortion) clear('A9');
+  else {
+    const days = Math.floor((new Date(consultDateValue()) - new Date(abortion)) / DAY);
+    if (days < 0) clear('A9');
+    else auto('A9', days < 42 ? 'Y' : 'N', 'abortion ' + (typeof fmtDate === 'function' ? fmtDate(abortion) : abortion) + ' (' + days + ' d)');
+  }
+
+  /* BMI-derived rows */
+  const bmi = computeBmi();
+  if (bmi === null) clear('C3');
+  else auto('C3', bmi > 30 ? 'Y' : 'N', 'BMI ' + bmi);
+
+  /* C4 BP > 140/90 ← vitals BP */
+  const sys = parseFloat(document.getElementById('vs-bp-sys')?.value);
+  const dia = parseFloat(document.getElementById('vs-bp-dia')?.value);
+  if (!sys && !dia) clear('C4');
+  else if (sys || dia) auto('C4', (sys > 140 || dia > 90) ? 'Y' : 'N', 'BP ' + (sys || '?') + '/' + (dia || '?'));
+
+  /* A11 "two of: age>35, tobacco, obesity" - tobacco is not captured, so only
+     conclude when it cannot change the outcome. */
+  const age = consultClientAge();
+  if (age !== null && bmi !== null) {
+    const known = (age > 35 ? 1 : 0) + (bmi > 30 ? 1 : 0);
+    if (known >= 2)      auto('A11', 'Y', 'age ' + age + ', BMI ' + bmi);
+    else if (known === 0) auto('A11', 'N', 'age ' + age + ', BMI ' + bmi + ' (tobacco cannot reach 2 signs alone)');
+    else clear('A11');
+  } else clear('A11');
+
+  /* C15 pregnancy ← pregnancy status */
+  const preg = document.getElementById('pregnancy-status')?.value;
+  if (preg === 'Pregnant') auto('C15', 'Y', 'pregnancy status: Pregnant');
+  else if (preg === 'Not pregnant') auto('C15', 'N', 'pregnancy status: Not pregnant');
+  else clear('C15');
+}
+
+/* ---- Autosave + resume (localStorage; survives refresh and power cuts) ---- */
+function fpHHMM(d) {
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+function fpDDMMYYYY(d) {
+  return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
+}
+const CONSULT_DRAFT_KEY = (window.fpStoreKey ? fpStoreKey('fp-consult-draft-v1') : 'fp-consult-draft-v1');
+/* One-time migration: adopt a draft saved under the old un-prefixed key */
+try {
+  if (window.fpStoreKey && !localStorage.getItem(CONSULT_DRAFT_KEY) && localStorage.getItem('fp-consult-draft-v1')) {
+    localStorage.setItem(CONSULT_DRAFT_KEY, localStorage.getItem('fp-consult-draft-v1'));
+    localStorage.removeItem('fp-consult-draft-v1');
+  }
+} catch (e) {}
+let CONSULT_AUTOSAVE_TIMER = null;
+
+function consultDraftFields() {
+  return [...document.querySelectorAll('#page-consultation input, #page-consultation select, #page-consultation textarea')]
+    .filter(c => !c.closest('.repeater-table') && !c.closest('.yn-toggle') && c.type !== 'button');
+}
+
+function consultFieldKey(c, i) { return c.id || 'fx' + i; }
+
+function saveConsultDraft() {
+  try {
+    /* No real client on the page (live mode: nothing loaded yet, or a client
+       switch was cancelled) -> never write a draft: it would overwrite the
+       draft of the client who IS being worked on. */
+    if (typeof fpConsultHasRealClient === 'function' && window.FP_API && FP_API.mode !== 'static' && !fpConsultHasRealClient()) {
+      setAutosaveStatus('Autosave on');
+      return;
+    }
+    const fields = {};
+    consultDraftFields().forEach((c, i) => {
+      const v = (c.type === 'checkbox' || c.type === 'radio') ? c.checked : c.value;
+      if (v !== '' && v !== false) fields[consultFieldKey(c, i)] = v;
+    });
+    /* An empty form is not a draft: saving one would trigger misleading
+       "unfinished draft" prompts (e.g. right after a reset or client switch). */
+    const eligAnswers = (typeof getEligAnswers === 'function') ? getEligAnswers() : {};
+    if (Object.keys(fields).length === 0 && Object.keys(eligAnswers).length === 0) {
+      localStorage.removeItem(CONSULT_DRAFT_KEY);
+      setAutosaveStatus('Autosave on');
+      return;
+    }
+    const draft = {
+      ts: Date.now(),
+      client: document.getElementById('consult-client-upid')?.textContent || '',
+      name: document.getElementById('consult-client-name')?.textContent || '',
+      sexAge: document.getElementById('consult-client-sex-age')?.textContent || '',
+      phone: document.getElementById('consult-client-phone')?.textContent || '',
+      patientId: window.FP_CURRENT_PATIENT_ID || null,
+      visitCode: window.FP_CURRENT_VISIT_CODE || null,
+      stage: activeStageKey(),
+      fields,
+      elig: eligAnswers
+    };
+    localStorage.setItem(CONSULT_DRAFT_KEY, JSON.stringify(draft));
+    setAutosaveStatus('Saved · ' + fpHHMM(new Date()));
+  } catch (e) { /* storage unavailable - degrade silently */ }
+}
+
+function clearConsultDraft() {
+  try { localStorage.removeItem(CONSULT_DRAFT_KEY); } catch (e) {}
+  setAutosaveStatus('Autosave on');
+  document.getElementById('consult-resume-banner')?.classList.add('hidden');
+}
+
+var CONSULT_AUTOSAVE_SUSPENDED = false;
+function scheduleConsultAutosave() {
+  if (CONSULT_AUTOSAVE_SUSPENDED) return;
+  setAutosaveStatus('Saving...');
+  window.clearTimeout(CONSULT_AUTOSAVE_TIMER);
+  CONSULT_AUTOSAVE_TIMER = window.setTimeout(saveConsultDraft, 800);
+}
+
+function setAutosaveStatus(text) {
+  const n = document.getElementById('consult-autosave-text');
+  if (n) n.textContent = text;
+}
+
+function wireConsultAutosave() {
+  const page = document.getElementById('page-consultation');
+  if (!page || page.dataset.autosaveBound) return;
+  page.dataset.autosaveBound = '1';
+  page.addEventListener('input', scheduleConsultAutosave);
+  page.addEventListener('change', scheduleConsultAutosave);
+}
+
+function maybeOfferDraftResume() {
+  let draft = null;
+  try { draft = JSON.parse(localStorage.getItem(CONSULT_DRAFT_KEY) || 'null'); } catch (e) {}
+  const banner = document.getElementById('consult-resume-banner');
+  if (!banner || !draft || !draft.fields || Object.keys(draft.fields).length === 0) return;
+  if (banner.dataset.decided) return;
+
+  const when = new Date(draft.ts);
+  const whenLabel = fpDDMMYYYY(when) + ' ' + fpHHMM(when);
+  banner.innerHTML =
+    '<span class="icon-holder">' + (typeof fpIcon === 'function' ? fpIcon('clipboard', 18) : '') + '</span>' +
+    '<div class="resume-text"><b>Unfinished consultation found</b> - ' +
+    (draft.name || 'client') + ' (' + (draft.client || '-') + '), saved ' + whenLabel + '.</div>' +
+    '<button class="btn btn-sm btn-blue" id="consult-resume-yes" type="button">Resume draft</button>' +
+    '<button class="btn btn-sm" id="consult-resume-no" type="button">Discard</button>';
+  banner.classList.remove('hidden');
+
+  document.getElementById('consult-resume-yes')?.addEventListener('click', () => {
+    applyConsultDraft(draft);
+    banner.classList.add('hidden');
+    banner.dataset.decided = '1';
+    showConsultationToast('Draft restored - continuing where you left off.', 'success');
+  });
+  document.getElementById('consult-resume-no')?.addEventListener('click', () => {
+    clearConsultDraft();
+    banner.dataset.decided = '1';
+    showConsultationToast('Saved draft discarded.', 'info');
+  });
+}
+
+function applyConsultDraft(draft) {
+  /* Restore the client the draft belongs to, so form data and the client
+     bar can never point at two different patients. */
+  if (draft.client) {
+    setConsultModalText('consult-client-upid', draft.client);
+    setConsultModalText('consult-client-name', draft.name || '-');
+    if (draft.sexAge) setConsultModalText('consult-client-sex-age', draft.sexAge);
+    if (draft.phone)  setConsultModalText('consult-client-phone', draft.phone);
+    const avatar = document.querySelector('#page-consultation .client-context-bar .ava-lg');
+    if (avatar) avatar.textContent = initialsFromClientName(draft.name || '');
+    /* Medisoft identity travels with the draft (billing + save need it) */
+    if (draft.patientId) window.FP_CURRENT_PATIENT_ID = draft.patientId;
+    if (draft.visitCode) window.FP_CURRENT_VISIT_CODE = draft.visitCode;
+    if (typeof applyLiveClientDefaults === 'function') applyLiveClientDefaults();
+    /* A draft carries the client, not their registry record: re-read the
+       residence rather than restoring whatever the fields held when the draft
+       was written (reception may have corrected it since). */
+    if (typeof loadConsultAddress === 'function') loadConsultAddress(draft.patientId);
+  }
+  const fields = draft.fields || {};
+  consultDraftFields().forEach((c, i) => {
+    const key = consultFieldKey(c, i);
+    if (!(key in fields)) return;
+    if (c.readOnly || c.disabled) return;
+    if (c.type === 'checkbox' || c.type === 'radio') c.checked = !!fields[key];
+    else c.value = fields[key];
+  });
+  /* Re-run branching so conditional blocks reopen */
+  ['cons-type', 'vasec-tubal', 'accompanied-by', 'prev-util', 'prev-util-2', 'pregnancy-status', 'breastfeeding', 'discharging-check']
+    .forEach(id => document.getElementById(id)?.dispatchEvent(new Event('change', { bubbles: true })));
+  /* The product select's options depend on the chosen method, which was only
+     just restored - rebuild them, then re-apply the saved product. */
+  syncMethodProduct(fields['method-product'] || '');
+  /* Restore eligibility answers (manual + overrides), then re-run prefill */
+  if (typeof restoreEligAnswers === 'function') restoreEligAnswers(draft.elig || {});
+  refreshEligibilityPrefill();
+  if (typeof refreshVitalFlags === 'function') refreshVitalFlags();
+  if (draft.stage) activateStage(draft.stage);
+  refreshConsultationCompletionState();
+  saveConsultDraft();
+}
