@@ -95,7 +95,7 @@ final class UploadManagerModel
             $params[':to'] = $filters['to'];
         }
         if (!empty($filters['q'])) {
-            $where[] = '(ft.encount_id LIKE :q OR up.upid LIKE :q OR CONCAT(IFNULL(p.lname,\'\'), \' \', IFNULL(p.fname,\'\')) LIKE :q OR r.transfer_id LIKE :q)';
+            $where[] = '(ft.encount_id LIKE :q OR up.upid LIKE :q OR p.beneficiary LIKE :q OR r.transfer_id LIKE :q)';
             $params[':q'] = '%' . $filters['q'] . '%';
         }
 
@@ -113,7 +113,7 @@ final class UploadManagerModel
                     {$attemptCol},
                     up.upid,
                     up.status AS upid_status,
-                    CONCAT(TRIM(CONCAT(IFNULL(p.lname,''), ' ', IFNULL(p.fname,'')))) AS patient_name,
+                    p.beneficiary AS patient_name,
                     {$transferIdCol},
                     r.id AS referral_id,
                     ve.encount_id AS parent_visit_id,
