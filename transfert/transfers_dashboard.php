@@ -29,6 +29,9 @@ $toDefault = date('Y-m-d');
                 <a href="../applications1x.php" class="btn btn-outline-secondary btn-sm">
                     <i class="bi bi-grid"></i> Services
                 </a>
+                <a href="../rhie-local/upload-manager.php" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-cloud-upload"></i> HIE Upload Manager
+                </a>
                 <a href="transfer_metrics.php" class="btn btn-primary btn-sm">
                     <i class="bi bi-bar-chart-line"></i> View Metrics
                 </a>

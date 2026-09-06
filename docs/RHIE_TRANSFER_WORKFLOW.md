@@ -7,6 +7,26 @@
 
 ---
 
+## Sync status & Upload Manager (2026-09-06)
+
+FULL_E_TRANSFER **creates** on HIE when the Encounter UUID is new, and **updates (PUT)** when the same id already exists. Local edits (transfer ID collect, referral feedback) mark the row dirty (`rhie_needs_resync`) so it is resent.
+
+**Migration:**
+
+```bash
+mysql -u root -p your_facility_db < db/migrations/2026_09_06_rhie_transfer_sync_tracking.sql
+```
+
+**Manager UI:** `rhie-local/upload-manager.php` (also **HIE UPLOADS** on Applications).
+
+- Cards: uploaded / pending / error / needs resync  
+- Preview FHIR payload · upload one · reset for resync · verify on HIE  
+- Service status · pause/resume · restart sync · run generate/upload now  
+
+**Pipeline:** `master_batch.php` and the sync daemon both run `upload_full_transfer_encounters_batch.php` (required step).
+
+---
+
 ## What this release delivers
 
 Alignment with the **official HIE transfer Encounter sample**:

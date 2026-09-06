@@ -1,0 +1,258 @@
+(() => {
+  const API = 'api/upload_manager_api.php';
+
+  const els = {
+    connBadge: document.getElementById('connBadge'),
+    migrationWarn: document.getElementById('migrationWarn'),
+    cTotal: document.getElementById('cTotal'),
+    cUploaded: document.getElementById('cUploaded'),
+    cPending: document.getElementById('cPending'),
+    cError: document.getElementById('cError'),
+    cDirty: document.getElementById('cDirty'),
+    pausePill: document.getElementById('pausePill'),
+    servicesList: document.getElementById('servicesList'),
+    toolConsole: document.getElementById('toolConsole'),
+    queueBody: document.getElementById('queueBody'),
+    logBody: document.getElementById('logBody'),
+    filterFrom: document.getElementById('filterFrom'),
+    filterTo: document.getElementById('filterTo'),
+    filterStatus: document.getElementById('filterStatus'),
+    filterQ: document.getElementById('filterQ'),
+    previewModal: document.getElementById('previewModal'),
+    previewTitle: document.getElementById('previewTitle'),
+    previewMeta: document.getElementById('previewMeta'),
+    previewJson: document.getElementById('previewJson'),
+  };
+
+  function esc(s) {
+    return String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  async function api(action, opts = {}) {
+    const method = opts.method || 'GET';
+    let url = `${API}?action=${encodeURIComponent(action)}`;
+    if (method === 'GET' && opts.params) {
+      Object.entries(opts.params).forEach(([k, v]) => {
+        if (v !== '' && v != null) url += `&${encodeURIComponent(k)}=${encodeURIComponent(v)}`;
+      });
+    }
+    const init = { method, headers: {} };
+    if (method === 'POST') {
+      init.headers['Content-Type'] = 'application/json';
+      init.body = JSON.stringify({ action, ...(opts.body || {}) });
+    }
+    const res = await fetch(url, init);
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'Request failed');
+    return data.data;
+  }
+
+  function showConsole(text) {
+    els.toolConsole.hidden = false;
+    els.toolConsole.textContent = text;
+  }
+
+  function statusClass(label) {
+    const l = (label || '').toLowerCase();
+    if (l.includes('resync')) return 'needs-resync';
+    if (l.includes('upload')) return 'uploaded';
+    if (l.includes('pending')) return 'pending';
+    if (l.includes('error')) return 'error';
+    return 'other';
+  }
+
+  function renderSummary(s) {
+    els.cTotal.textContent = s.total ?? 0;
+    els.cUploaded.textContent = s.uploaded ?? 0;
+    els.cPending.textContent = s.pending ?? 0;
+    els.cError.textContent = s.error ?? 0;
+    els.cDirty.textContent = s.needs_resync ?? 0;
+  }
+
+  function renderServices(overview) {
+    const hie = overview.hie || {};
+    const conn = hie.connection_status || 'offline';
+    els.connBadge.className = `um-badge ${conn}`;
+    els.connBadge.textContent = `HIE: ${conn}${hie.latency_ms != null ? ` (${hie.latency_ms}ms)` : ''}`;
+
+    const mig = overview.migration || {};
+    els.migrationWarn.classList.toggle('hidden', !!(mig.sync_columns && mig.sync_log));
+
+    if (overview.hie_paused) {
+      els.pausePill.className = 'um-pill paused';
+      els.pausePill.textContent = overview.pause_reason || 'Uploads paused';
+    } else {
+      els.pausePill.className = 'um-pill running';
+      els.pausePill.textContent = 'Uploads active';
+    }
+
+    const services = overview.services || [];
+    els.servicesList.innerHTML = services.map((svc) => {
+      const alive = svc.process_alive ? 'alive' : 'stopped';
+      return `<div class="um-svc">
+        <strong>${esc(svc.service)}</strong>
+        <span class="muted">${esc(svc.state || '—')} · ${alive}
+        ${svc.pid ? ` · pid ${esc(svc.pid)}` : ''}
+        ${svc.uptime_seconds != null ? ` · up ${esc(svc.uptime_seconds)}s` : ''}</span>
+        <div class="muted">${esc(svc.message || '')}</div>
+      </div>`;
+    }).join('') || '<div class="muted">No systemd status files yet</div>';
+  }
+
+  function renderQueue(items) {
+    if (!items.length) {
+      els.queueBody.innerHTML = '<tr><td colspan="7">No transfers match filters</td></tr>';
+      return;
+    }
+    els.queueBody.innerHTML = items.map((row) => {
+      const id = esc(row.encount_id);
+      const chip = statusClass(row.status_label);
+      return `<tr>
+        <td>${esc(row.visit_date)}</td>
+        <td>
+          <div>${esc(row.patient_name || '—')}</div>
+          <div class="muted" style="color:var(--muted);font-size:0.75rem">${esc(row.upid || '')}</div>
+        </td>
+        <td><code style="font-size:0.75rem">${esc(row.transfer_id || '—')}</code></td>
+        <td><span class="status-chip ${chip}">${esc(row.status_label)}</span></td>
+        <td>${esc(row.rhie_last_sync_action || '—')}
+          ${row.rhie_last_http_status != null ? `<div class="muted" style="color:var(--muted);font-size:0.72rem">HTTP ${esc(row.rhie_last_http_status)}</div>` : ''}
+        </td>
+        <td class="cause">${esc(row.cause || '')}</td>
+        <td class="um-actions">
+          <button type="button" class="um-btn sm" data-act="preview" data-id="${id}">Preview</button>
+          <button type="button" class="um-btn sm primary" data-act="upload" data-id="${id}">Upload</button>
+          <button type="button" class="um-btn sm" data-act="reset" data-id="${id}">Resync</button>
+          <button type="button" class="um-btn sm" data-act="verify" data-id="${id}">Verify HIE</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderLog(rows) {
+    if (!rows.length) {
+      els.logBody.innerHTML = '<tr><td colspan="6">No sync log yet (run migration + upload)</td></tr>';
+      return;
+    }
+    els.logBody.innerHTML = rows.map((r) => `<tr>
+      <td>${esc(r.created_at)}</td>
+      <td><code style="font-size:0.7rem">${esc((r.encount_id || '').slice(0, 8))}…</code></td>
+      <td>${esc(r.sync_action)}</td>
+      <td>${esc(r.http_status ?? '—')}</td>
+      <td>${Number(r.success) === 1 ? '✓' : '✗'}</td>
+      <td class="cause">${esc(r.error_message || '')}</td>
+    </tr>`).join('');
+  }
+
+  async function loadAll() {
+    const overview = await api('overview');
+    renderSummary(overview.summary || {});
+    renderServices(overview);
+
+    const list = await api('list', {
+      params: {
+        status: els.filterStatus.value,
+        from: els.filterFrom.value,
+        to: els.filterTo.value,
+        q: els.filterQ.value,
+        limit: 80,
+      },
+    });
+    renderSummary(list.summary || overview.summary || {});
+    renderQueue(list.items || []);
+
+    const log = await api('sync_log', { params: { limit: 40 } });
+    renderLog(log || []);
+  }
+
+  async function openPreview(encountId) {
+    els.previewTitle.textContent = 'Payload preview';
+    els.previewMeta.textContent = 'Building…';
+    els.previewJson.textContent = '';
+    els.previewModal.hidden = false;
+    try {
+      const data = await api('preview', { params: { encount_id: encountId } });
+      const sum = data.payload_summary || {};
+      els.previewMeta.innerHTML = `
+        <span>Stage: <strong>${esc(data.stage)}</strong></span>
+        <span>Hash: <code>${esc((data.content_hash || '').slice(0, 12))}…</code></span>
+        <span>Diagnosis: <strong>${esc((sum.diagnosis_displays || []).join(', ') || 'none')}</strong></span>
+        <span>Extensions: <strong>${esc((sum.extensions || []).join(', ') || 'none')}</strong></span>
+        ${data.errors?.length ? `<span style="color:#f87171">${esc(data.errors.join('; '))}</span>` : ''}
+      `;
+      els.previewJson.textContent = JSON.stringify(data.payload || data, null, 2);
+    } catch (e) {
+      els.previewMeta.textContent = e.message;
+    }
+  }
+
+  els.queueBody.addEventListener('click', async (ev) => {
+    const btn = ev.target.closest('button[data-act]');
+    if (!btn) return;
+    const id = btn.getAttribute('data-id');
+    const act = btn.getAttribute('data-act');
+    btn.disabled = true;
+    try {
+      if (act === 'preview') {
+        await openPreview(id);
+      } else if (act === 'upload') {
+        const data = await api('upload', { method: 'POST', body: { encount_id: id } });
+        showConsole(JSON.stringify(data, null, 2));
+        await loadAll();
+      } else if (act === 'reset') {
+        const data = await api('reset', { method: 'POST', body: { encount_id: id } });
+        showConsole(JSON.stringify(data, null, 2));
+        await loadAll();
+      } else if (act === 'verify') {
+        const data = await api('verify', { params: { encount_id: id } });
+        showConsole(JSON.stringify({
+          encount_id: data.encount_id,
+          found_on_hie: data.found_on_hie,
+          http_status: data.http_status,
+        }, null, 2));
+      }
+    } catch (e) {
+      showConsole('Error: ' + e.message);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  async function serviceAction(service_action) {
+    showConsole(`Running ${service_action}…`);
+    const data = await api('service', { method: 'POST', body: { service_action } });
+    showConsole(JSON.stringify(data, null, 2));
+    await loadAll();
+  }
+
+  document.getElementById('btnRefresh').addEventListener('click', () => loadAll().catch((e) => showConsole(e.message)));
+  document.getElementById('btnFilter').addEventListener('click', () => loadAll().catch((e) => showConsole(e.message)));
+  document.getElementById('btnCheckStatus').addEventListener('click', () => serviceAction('status').catch((e) => showConsole(e.message)));
+  document.getElementById('btnRestart').addEventListener('click', () => {
+    if (confirm('Restart RHIE sync service?')) serviceAction('restart_sync').catch((e) => showConsole(e.message));
+  });
+  document.getElementById('btnPause').addEventListener('click', () => serviceAction('pause').catch((e) => showConsole(e.message)));
+  document.getElementById('btnResume').addEventListener('click', () => serviceAction('resume').catch((e) => showConsole(e.message)));
+  document.getElementById('btnGenerate').addEventListener('click', () => serviceAction('run_generate').catch((e) => showConsole(e.message)));
+  document.getElementById('btnRunUpload').addEventListener('click', () => serviceAction('run_upload').catch((e) => showConsole(e.message)));
+  document.getElementById('btnResetErrors').addEventListener('click', async () => {
+    if (!confirm('Reset all ERROR transfers to PENDING for resync?')) return;
+    try {
+      const data = await api('reset_errors', { method: 'POST', body: { limit: 200 } });
+      showConsole(JSON.stringify(data, null, 2));
+      await loadAll();
+    } catch (e) {
+      showConsole(e.message);
+    }
+  });
+  document.getElementById('btnClosePreview').addEventListener('click', () => {
+    els.previewModal.hidden = true;
+  });
+
+  // Leave dates empty by default so the full queue is visible
+  loadAll().catch((e) => showConsole(e.message));
+})();

@@ -22,10 +22,16 @@ final class GetFullTransferEncounterModel
     }
 
     /**
+     * Pending, error, or dirty FULL_E_TRANSFER rows ready for create/update sync.
+     *
      * @return list<array<string, mixed>>
      */
     public function getPendingFullTransfers(int $limit = 0): array
     {
+        $dirtyClause = $this->hasSyncColumn('rhie_needs_resync')
+            ? ' OR ft.rhie_needs_resync = 1'
+            : '';
+
         $sql = "SELECT ft.encount_id
                 FROM encounter_main ft
                 INNER JOIN encounter_main ve
@@ -37,12 +43,21 @@ final class GetFullTransferEncounterModel
                     ON up.patient_id = ft.client_id
                    AND up.status = " . RhieStatus::UPID_UPLOADED . "
                 WHERE ft.type = 'FULL_E_TRANSFER'
-                  AND ft.rhie_status = " . RhieStatus::PENDING . "
+                  AND (
+                        ft.rhie_status = " . RhieStatus::PENDING . "
+                     OR ft.rhie_status = " . RhieStatus::ERROR . "
+                     {$dirtyClause}
+                  )
                   AND " . RhieReferralScope::existsReferral('ft.client_id') . "
                   AND up.upid NOT LIKE 'UP%'
                   AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
                   " . RhieProcessingBaseline::onOrAfter('ft.date') . "
-                ORDER BY ft.date ASC, ft.client_id ASC";
+                ORDER BY
+                    CASE WHEN ft.rhie_status = " . RhieStatus::PENDING . " THEN 0
+                         WHEN ft.rhie_status = " . RhieStatus::ERROR . " THEN 1
+                         ELSE 2 END,
+                    ft.date ASC,
+                    ft.client_id ASC";
 
         if ($limit > 0) {
             $sql .= ' LIMIT ' . (int) $limit;
@@ -410,6 +425,11 @@ final class GetFullTransferEncounterModel
         return (int) $stmt->fetchColumn() > 0;
     }
 
+    private function hasSyncColumn(string $column): bool
+    {
+        return $this->columnExists('encounter_main', $column);
+    }
+
     private function referralCol(string $column, string $default = 'NULL'): string
     {
         if ($this->columnExists('referral', $column)) {
@@ -769,21 +789,24 @@ final class GetFullTransferEncounterModel
      */
     public function getDiagnosis(int $clientId, string $date): ?array
     {
+        // Prefer clinical diagnosis not tied to referral reason; fall back to any same-day diagnosis.
         $sql = "SELECT
                     ep.encount_id,
                     d.english AS diagnosis_text,
                     d.english AS display,
-                    dc.diag_id
+                    dc.diag_id,
+                    dc.reference_reason
                 FROM encounter_patients ep
                 INNER JOIN diag_client dc ON dc.id = ep.source_id
                 INNER JOIN diags d ON d.id = dc.diag_id
                 WHERE ep.client_id = :client_id
                   AND ep.date = :date
                   AND ep.type = 'diagnostic'
-                  AND dc.reference_reason IS NULL
                   AND d.english IS NOT NULL
                   AND TRIM(d.english) != ''
-                ORDER BY LENGTH(d.english) DESC
+                ORDER BY
+                    CASE WHEN dc.reference_reason IS NULL THEN 0 ELSE 1 END,
+                    LENGTH(d.english) DESC
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);
@@ -798,15 +821,17 @@ final class GetFullTransferEncounterModel
                     NULL AS encount_id,
                     d.english AS diagnosis_text,
                     d.english AS display,
-                    dc.diag_id
+                    dc.diag_id,
+                    dc.reference_reason
                 FROM diag_client dc
                 INNER JOIN diags d ON d.id = dc.diag_id
                 WHERE dc.client_id = :client_id
                   AND dc.date = :date
-                  AND dc.reference_reason IS NULL
                   AND d.english IS NOT NULL
                   AND TRIM(d.english) != ''
-                ORDER BY LENGTH(d.english) DESC
+                ORDER BY
+                    CASE WHEN dc.reference_reason IS NULL THEN 0 ELSE 1 END,
+                    LENGTH(d.english) DESC
                 LIMIT 1";
 
         $stmt = $this->db->prepare($fallback);
