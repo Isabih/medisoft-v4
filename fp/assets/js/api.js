@@ -106,6 +106,21 @@ var FP_API = {
     return this._get('vitals.php?patient_id=' + encodeURIComponent(patientId));
   },
 
+  /* ---- Vitals & Trends stage (api/vitals.php, api/vitals-trends.php) ----
+     saveVitals writes to Medisoft's `vital_sign` under the PF service, so the
+     reading lands in the patient's Medisoft file, not only in this module.
+     getVitalsTrends returns { bp:[...], sugar:[...], meta:{...} }, newest
+     first; the chart reverses each series to plot oldest -> newest. */
+  async saveVitals(payload) {
+    if (this.mode === 'static') return { saved: 0, demo: true };
+    return this._post('vitals.php', payload);
+  },
+
+  async getVitalsTrends(patientId) {
+    if (this.mode === 'static') return { bp: [], sugar: [] };
+    return this._get('vitals-trends.php?patient_id=' + encodeURIComponent(patientId));
+  },
+
   async getSession() {
     if (this.mode === 'static') return null;
     return this._get('session.php');

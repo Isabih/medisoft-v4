@@ -40,6 +40,7 @@ function initConsultationForm() {
   wireDecisionSection();
   wireEligibilityPrefill();
   wireVitalFlags();
+  if (window.FP_VITALS) FP_VITALS.wire();
   wireConsultAutosave();
   maybeOfferDraftResume();
 
@@ -238,6 +239,11 @@ function wireAccompaniedToggle() {
    4-stage stepper (replaces the 8 tabs)
    ============================================================================= */
 const CONSULT_STAGES = [
+  /* Vitals lead the consultation: the nurse measures the client at the desk
+     before asking anything, and the eligibility matrix (BMI, BP) is driven from
+     these numbers - so capturing them first is both the real-world order and
+     the one that has the rest of the form pre-answered by the time it opens. */
+  { key: 'vitals',   label: 'Vitals & Trends', panes: ['vitals'] },
   { key: 'client',   label: 'Client & Visit', panes: ['general'] },
   { key: 'clinical', label: 'Clinical',       panes: ['consultation', 'investigation'] },
   { key: 'decision', label: 'Decision',       panes: ['conclusion'] },
@@ -305,6 +311,10 @@ function activateStage(stageKey) {
   document.querySelectorAll('.fp-form-pane').forEach(p => {
     p.classList.toggle('active', stage.panes.includes(p.dataset.tab));
   });
+  /* Opening Vitals & Trends is what pulls the client's history and today's
+     triage reading - doing it on stage entry rather than on page load keeps a
+     consultation that never visits the tab from fetching anything. */
+  if (stage.key === 'vitals' && window.FP_VITALS) FP_VITALS.refresh();
   /* Every stage gets an in-page section subnav + collapse-all control */
   buildStageSubnav(stage.key);
   applyConsultViewMode();
@@ -900,7 +910,8 @@ function selectTodayVisitForConsultation(upid) {
   if (typeof openConsultationFor === 'function') openConsultationFor(visit);
   else setConsultationClient(visit);
   document.getElementById('todayVisitsConsultModal')?.classList.remove('open');
-  if (typeof activateTab === 'function') activateTab('general');
+  /* Land on stage 1 - Vitals & Trends - not on the old first pane. */
+  if (typeof activateStage === 'function') activateStage('vitals');
 }
 
 /* ---- Active consultation client ------------------------------------------
@@ -910,6 +921,10 @@ function selectTodayVisitForConsultation(upid) {
 function setConsultationClient(c) {
   /* Medisoft identity for the backend payload (null for demo clients) */
   window.FP_CURRENT_PATIENT_ID = c.patientId || null;
+  /* Trends and the "last recorded" chip belong to the OLD client - drop them
+     now, so a switch can never leave one client's history under another's name.
+     The stage re-fetches the moment it is opened. */
+  if (window.FP_VITALS) FP_VITALS.reset();
   window.FP_CURRENT_VISIT_CODE = c.visitCode || null;
   setConsultModalText('consult-client-upid', c.upid || c.id || '-');
   setConsultModalText('consult-client-name', c.name || '-');
@@ -936,7 +951,7 @@ function openConsultationFor(raw) {
   const proceed = () => {
     setConsultationClient(c);
     if (typeof showFpPage === 'function') showFpPage('Consultation');
-    if (typeof activateStage === 'function') activateStage('client');
+    if (typeof activateStage === 'function') activateStage('vitals');
   };
   /* Same client already open -> just navigate, keep any in-progress work */
   if (c.upid === currentUpid) {
@@ -1300,6 +1315,25 @@ function updateConsultationTabCompletion() {
         }
       });
     });
+    /* Vitals & Trends carries no label.req field: BP and weight are clinically
+       expected but not gate-keepers for finalising the consultation, so making
+       them formally required would change what "Complete Consultation" means.
+       The stage still needs a done state, or the first connector in the
+       stepper could never turn green - so it reports on the measurements
+       themselves rather than on a required-field count. */
+    /* Vitals are saved explicitly, so a full set of numbers on screen is not
+       the same as a recorded one: an all-fields-entered stage must not show a
+       green check while the save is still pending, or a nurse could leave the
+       stage believing the reading was filed. Missing fields fall through to
+       the ordinary amber count; complete-but-unsaved gets its own marker. */
+    if (stage.key === 'vitals' && !missing.length) {
+      const unsaved = !!(window.FP_VITALS && FP_VITALS.isDirty && FP_VITALS.isDirty());
+      host.innerHTML = unsaved
+        ? `<span class="stage-badge warn" title="Vital signs not saved yet - press Save vital signs">!</span>`
+        : `<span class="stage-badge done" title="Vital signs saved to the patient file">${typeof fpIcon === 'function' ? fpIcon('check', 12) : '✓'}</span>`;
+      stepBtn?.classList.toggle('completed', !unsaved);
+      return;
+    }
     if (missing.length > 0) {
       host.innerHTML = `<span class="stage-badge warn" title="${missing.length} required field(s) missing">${missing.length}</span>`;
       stepBtn?.classList.remove('completed');
