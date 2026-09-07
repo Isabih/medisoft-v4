@@ -81,6 +81,8 @@ return [
 
     'default_encounter_length_days' => 30,
     'endpoint' => '/shr/Encounter/transfer',
+    // FHIR update when Encounter UUID already exists on HIE (same id → update, new id → create)
+    'update_endpoint_template' => '/shr/Encounter/{id}',
     'payload_size_warn_bytes' => 262144,
     'payload_size_max_bytes'  => 524288,
 ];

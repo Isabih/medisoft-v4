@@ -53,16 +53,17 @@ foreach ($pending as $row) {
 
     $result = $controller->processFullTransfer($encountId);
 
-    if ($result['success']) {
-        $summary['success']++;
-        echo "  OK HTTP {$result['http_status']} — {$result['status_change']}\n";
-    } elseif (in_array($result['stage'], ['fetch', 'build', 'validate', 'patient_check', 'visit_check', 'dry_run'], true)) {
-        $summary['skipped']++;
-        echo '  SKIP — ' . implode('; ', $result['errors']) . "\n";
-    } else {
-        $summary['failed']++;
-        echo '  FAIL — ' . implode('; ', $result['errors']) . "\n";
-    }
+        if ($result['success']) {
+            $summary['success']++;
+            $action = $result['sync_action'] ?? 'upload';
+            echo "  OK HTTP {$result['http_status']} — {$action} — {$result['status_change']}\n";
+        } elseif (in_array($result['stage'], ['fetch', 'build', 'validate', 'patient_check', 'visit_check', 'transfer_id_check', 'dry_run'], true)) {
+            $summary['skipped']++;
+            echo '  SKIP — ' . implode('; ', $result['errors']) . "\n";
+        } else {
+            $summary['failed']++;
+            echo '  FAIL — ' . implode('; ', $result['errors']) . "\n";
+        }
 }
 
 echo "\nDone — success: {$summary['success']}, failed: {$summary['failed']}, skipped: {$summary['skipped']}\n";
