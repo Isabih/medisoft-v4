@@ -68,15 +68,15 @@
     ov.innerHTML =
       '<div style="background:#fff;border-radius:12px;max-width:420px;padding:26px 28px;' +
       'box-shadow:0 18px 50px rgba(0,0,0,.25);font-family:inherit;text-align:center;">' +
-      '<div style="font-size:17px;font-weight:700;margin-bottom:8px;">Medisoft session expired</div>' +
-      '<div style="font-size:13px;color:#475569;margin-bottom:18px;">' +
+      '<div style="font-size:19.5px;font-weight:700;margin-bottom:8px;">Medisoft session expired</div>' +
+      '<div style="font-size:15px;color:#475569;margin-bottom:18px;">' +
       'You are not signed in (or the 15-minute session timed out). ' +
       'Your consultation draft is saved on this computer - sign in and retry to continue where you left off.</div>' +
       '<div style="display:flex;gap:10px;justify-content:center;">' +
       '<a href="../login.php" target="_blank" rel="noopener" style="background:#2563eb;color:#fff;' +
-      'padding:9px 18px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:600;">Sign in to Medisoft</a>' +
+      'padding:9px 18px;border-radius:8px;text-decoration:none;font-size:15px;font-weight:600;">Sign in to Medisoft</a>' +
       '<button type="button" id="fp-auth-retry" style="background:#e2e8f0;color:#0f172a;border:0;' +
-      'padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Retry</button>' +
+      'padding:9px 18px;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;">Retry</button>' +
       '</div></div>';
     document.body.appendChild(ov);
     ov.querySelector('#fp-auth-retry').addEventListener('click', function () {
@@ -165,12 +165,12 @@
     ov.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(15,23,42,.55);' +
       'display:flex;align-items:center;justify-content:center;';
     var inner = role === 'reports'
-      ? '<div style="font-size:17px;font-weight:700;margin-bottom:8px;">Reports access only</div>' +
-        '<div style="font-size:13px;color:#475569;margin-bottom:18px;">Your Medisoft account (' + fpEsc(post) + ') can view the FP monthly report but not the clinical module.</div>' +
-        '<a href="hmis-report.php" style="background:#2563eb;color:#fff;padding:9px 18px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:600;">Open the HMIS FP report</a>'
-      : '<div style="font-size:17px;font-weight:700;margin-bottom:8px;">No access to Family Planning</div>' +
-        '<div style="font-size:13px;color:#475569;margin-bottom:18px;">Your Medisoft account (' + fpEsc(post || 'no post') + ') does not have access to the FP module. Ask the administrator if you need it.</div>' +
-        '<a href="../applicationsx.php" style="background:#2563eb;color:#fff;padding:9px 18px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:600;">Back to Medisoft</a>';
+      ? '<div style="font-size:19.5px;font-weight:700;margin-bottom:8px;">Reports access only</div>' +
+        '<div style="font-size:15px;color:#475569;margin-bottom:18px;">Your Medisoft account (' + fpEsc(post) + ') can view the FP monthly report but not the clinical module.</div>' +
+        '<a href="hmis-report.php" style="background:#2563eb;color:#fff;padding:9px 18px;border-radius:8px;text-decoration:none;font-size:15px;font-weight:600;">Open the HMIS FP report</a>'
+      : '<div style="font-size:19.5px;font-weight:700;margin-bottom:8px;">No access to Family Planning</div>' +
+        '<div style="font-size:15px;color:#475569;margin-bottom:18px;">Your Medisoft account (' + fpEsc(post || 'no post') + ') does not have access to the FP module. Ask the administrator if you need it.</div>' +
+        '<a href="../applicationsx.php" style="background:#2563eb;color:#fff;padding:9px 18px;border-radius:8px;text-decoration:none;font-size:15px;font-weight:600;">Back to Medisoft</a>';
     ov.innerHTML =
       '<div style="background:#fff;border-radius:12px;max-width:420px;padding:26px 28px;' +
       'box-shadow:0 18px 50px rgba(0,0,0,.25);font-family:inherit;text-align:center;">' + inner + '</div>';

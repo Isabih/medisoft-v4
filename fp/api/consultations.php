@@ -9,27 +9,13 @@
    ============================================================================= */
 require __DIR__ . '/config.php';
 
-/* ---- method key normalisation --------------------------------------------
-   The consultation form's method selects use the eligibility matrix columns
-   (pc, pp, inj, ...) while fp_methods - which chosen_method, method_offered
-   and fp_enrollments.current_method reference by foreign key - keys the
-   7 canonical method families (pill, inject, ...). Map before writing; the
-   exact matrix choice is preserved in form_data and in the label. */
-$FP_MATRIX_TO_METHOD = [
-    'pc' => 'pill',   'pp'   => 'pill',    'inj' => 'inject',
-    'imp' => 'implant', 'cu' => 'iud',     'lng' => 'iud',
-    'mao' => 'natural', 'mama' => 'natural', 'col' => 'natural',
-    'bar' => 'condom', 'ccv'  => 'perm',
-];
-$FP_MATRIX_LABELS = [
-    'pc'  => 'Combined Pills',  'pp'   => 'Progestin-only Pills',
-    'inj' => 'Injectables',     'imp'  => 'Implants',
-    'cu'  => 'Copper IUD',      'lng'  => 'Hormonal IUD (LNG)',
-    'mao' => 'Observation method',
-    'mama' => 'Lactational Amenorrhea method (LAM)',
-    'col' => 'CycleBeads / Standard Days Method',
-    'bar' => 'Barrier methods', 'ccv'  => 'Vasectomy / Tubal ligation',
-];
+/* Matrix key -> canonical fp_methods key, and the readable labels. Both maps
+   now live in config.php (FP_MATRIX_TO_METHOD / FP_MATRIX_LABELS), because
+   clients.php makes the same translation when the method is filed the moment
+   it is picked - see fp_canonical_method() / fp_method_label() there. Local
+   aliases keep the rest of this file unchanged. */
+$FP_MATRIX_TO_METHOD = FP_MATRIX_TO_METHOD;
+$FP_MATRIX_LABELS    = FP_MATRIX_LABELS;
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 

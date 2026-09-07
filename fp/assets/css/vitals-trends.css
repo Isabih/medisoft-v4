@@ -40,7 +40,7 @@
   background: var(--primary-light);
   color: var(--primary-dark);
   border: 1px solid rgba(44, 123, 229, 0.22);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -52,7 +52,7 @@
   border-radius: 999px;
   background: var(--gray-bg);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -78,13 +78,13 @@
 }
 
 .fp-trends-title {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--text);
 }
 
 .fp-trends-sub {
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -105,13 +105,13 @@
 
 .fp-trend-card-title b {
   display: block;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--text);
 }
 .fp-trend-card-title span {
   display: block;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--muted);
 }
 
@@ -123,19 +123,19 @@
   white-space: nowrap;
 }
 .fp-trend-stat b {
-  font-size: 17px;
+  font-size: 19.5px;
   font-weight: 700;
   color: var(--text);
 }
 .fp-trend-stat b.is-high { color: var(--danger); }
 .fp-trend-stat b small {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--muted);
   margin-left: 3px;
 }
 .fp-trend-stat .trend-delta {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   font-style: normal;
   padding: 1px 6px;
@@ -151,7 +151,7 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--muted);
   margin: 2px 0 4px;
 }
@@ -173,9 +173,9 @@
 .fp-trend-svg .trend-band   { fill: var(--success); opacity: 0.07; }
 .fp-trend-svg .trend-grid   { stroke: var(--border); stroke-width: 1; }
 .fp-trend-svg .trend-target { stroke: var(--success); stroke-width: 1.2; stroke-dasharray: 5 4; opacity: 0.85; }
-.fp-trend-svg .trend-target-label { font-size: 9.5px; fill: var(--success); font-weight: 600; }
-.fp-trend-svg .trend-ytick  { font-size: 9.5px; fill: var(--muted); }
-.fp-trend-svg .trend-xlabel { font-size: 9.5px; fill: var(--muted); }
+.fp-trend-svg .trend-target-label { font-size: 11px; fill: var(--success); font-weight: 600; }
+.fp-trend-svg .trend-ytick  { font-size: 11px; fill: var(--muted); }
+.fp-trend-svg .trend-xlabel { font-size: 11px; fill: var(--muted); }
 .fp-trend-svg .trend-xlabel.is-last { fill: var(--text); font-weight: 700; }
 .fp-trend-svg .trend-line   { fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
 .fp-trend-svg .trend-pt     { stroke: var(--surface); stroke-width: 1.4; }
@@ -193,11 +193,11 @@
   border-radius: 8px;
   background: var(--navy);
   color: #fff;
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.35;
   box-shadow: 0 6px 18px rgba(18, 44, 86, 0.28);
 }
-.fp-trend-tip b { display: block; font-size: 13px; font-weight: 700; }
+.fp-trend-tip b { display: block; font-size: 15px; font-weight: 700; }
 .fp-trend-tip span { opacity: 0.8; }
 
 /* ---- save bar, directly under the fields it saves -------------------------
@@ -315,7 +315,7 @@
   background: var(--warning-bg);
   border: 1px solid rgba(217, 119, 6, 0.25);
   color: var(--warning);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 .address-source-note.hidden { display: none; }
@@ -345,7 +345,7 @@
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 12px 14px;
-  font-size: 12.5px;
+  font-size: 14.5px;
 }
 
 .client-record-card .rec-head {
@@ -356,8 +356,8 @@
   margin-bottom: 6px;
   border-bottom: 1px solid var(--border);
 }
-.client-record-card .rec-head b { font-size: 13px; color: var(--text); }
-.client-record-card .rec-sub { font-size: 11px; color: var(--muted); }
+.client-record-card .rec-head b { font-size: 15px; color: var(--text); }
+.client-record-card .rec-sub { font-size: 12.5px; color: var(--muted); }
 
 .client-record-card .rec-row {
   display: flex;
@@ -401,7 +401,7 @@
 /* "edited" = the form now differs from the register; "new" = nothing on file
    yet. Both describe what completing this consultation would change. */
 .client-record-card .rec-flag {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 999px;
@@ -418,7 +418,7 @@
 .diag-status {
   margin-top: 6px;
   min-height: 16px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--muted);
 }
@@ -428,7 +428,7 @@
 
 /* Catalogue code beside a recorded diagnosis. */
 .diag-code {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 999px;
@@ -439,7 +439,7 @@
 /* A diag_client row written by another service on the same day: shown for
    context, not removable from here. */
 .diag-other {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 999px;
@@ -453,7 +453,7 @@
 #diagnosis-table tr.diag-group td {
   background: var(--gray-bg);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -468,7 +468,7 @@
    section titles. */
 .diag-subhead {
   margin: 16px 0 8px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -486,6 +486,21 @@
 }
 
 
+/* Autosave feedback for the method selection. Quiet by default, and it takes
+   no vertical space until it has something to say - the Decision stage is
+   already dense. */
+.method-save-status {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+/* :empty covers the initial render, before any save has set the class. */
+.method-save-status.empty,
+.method-save-status:empty { display: none; }
+.method-save-status.ok   { color: var(--success); }
+.method-save-status.warn { color: var(--warning); }
+.method-save-status.bad  { color: var(--danger); font-weight: 600; }
+
 /* =============================================================================
    Method on file (Decision stage)
    -----------------------------------------------------------------------------
@@ -502,7 +517,7 @@
 
 .method-onfile .mof-empty {
   padding: 12px 14px;
-  font-size: 12.5px;
+  font-size: 14.5px;
   color: var(--muted);
 }
 .method-onfile .mof-empty.bad { color: var(--danger); }
@@ -521,16 +536,17 @@
 .mof-current.none { background: var(--surface-2, #f7f7f8); }
 .mof-current-main { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .mof-current .mof-k {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--muted);
 }
-.mof-current b { font-size: 14px; }
+.mof-current b { font-size: 16px; }
 .mof-current .rec-none { font-weight: 400; color: var(--muted); }
+.mof-chip.warn { background: var(--warning-bg, #fef3e2); color: #8A4B06; border-color: #F3D9AE; }
 .mof-chip {
-  font-size: 11px;
+  font-size: 12.5px;
   padding: 2px 8px;
   border-radius: 999px;
   border: 1px solid var(--border);
@@ -539,10 +555,10 @@
   white-space: nowrap;
 }
 
-.mof-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.mof-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .mof-table th {
   text-align: left;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -559,7 +575,7 @@
 .mof-table tr:last-child td { border-bottom: 0; }
 .mof-table tr.mof-today td { background: var(--info-bg, #f4f8ff); }
 .mof-flag {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -567,9 +583,25 @@
 }
 .mof-table td:last-child { text-align: right; white-space: nowrap; }
 
+/* The pathway written to fp_consultations, beside the consultation type it
+   belongs to. Permanent is called out because it is the irreversible one. */
+.mof-path {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--gray-bg, #f1f3f6);
+  color: var(--muted);
+  vertical-align: 1px;
+}
+.mof-path.perm { background: var(--violet-bg, #efe9fe); color: #5B21B6; }
+
 .mof-use {
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   padding: 4px 10px;
   border-radius: 6px;
   border: 1px solid var(--primary, #2563eb);
@@ -583,5 +615,5 @@
    the rest of the form never does. Let this one panel scroll instead. */
 @media (max-width: 720px) {
   .method-onfile { overflow-x: auto; }
-  .mof-table { min-width: 520px; }
+  .mof-table { min-width: 640px; }
 }

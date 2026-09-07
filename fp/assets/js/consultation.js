@@ -15,6 +15,7 @@
    ----------------------------------------------------------------------------- */
 
 function initConsultationForm() {
+  captureHiddenPristineValues();
   wireStepper();
   wireBranching();
   wireDischargeToggle();
@@ -51,6 +52,7 @@ function initConsultationForm() {
   /* Standing client details are filed as they are chosen, not only on
      "Complete Consultation" - see persistConsultClientDetails(). */
   wireConsultClientDetailsSave();
+  wireConsultMethodSave();
   wireClientRecordCard();
   if (window.FP_DIAGNOSES) FP_DIAGNOSES.wire();
 
@@ -944,6 +946,7 @@ function setConsultationClient(c) {
   if (window.FP_VITALS) FP_VITALS.reset();
   if (window.FP_DIAGNOSES) FP_DIAGNOSES.reset();
   loadConsultAddress(window.FP_CURRENT_PATIENT_ID, c.residence);
+  if (typeof setMethodSaveStatus === 'function') setMethodSaveStatus('');
   window.FP_CURRENT_VISIT_CODE = c.visitCode || null;
   setConsultModalText('consult-client-upid', c.upid || c.id || '-');
   setConsultModalText('consult-client-name', c.name || '-');
@@ -1435,6 +1438,33 @@ function updateConsultationTabCompletion() {
   });
 }
 
+/* THE HIDDEN-INPUT RESET TRAP.
+   For <input type="hidden">, the `value` IDL attribute REFLECTS the content
+   attribute - unlike a text input, where .value is a separate property. So
+   `hidden.value = 'Yes'` rewrites the HTML attribute, defaultValue becomes
+   'Yes' too, and `control.value = control.defaultValue` - the line the reset
+   relies on - restores the value it was supposed to clear. A hidden input
+   could never be reset at all.
+
+   That is not cosmetic. #vasec-tubal is the consultation PATHWAY, and
+   #accompanied-by opens the partner block. After a client switch the new
+   client silently inherited the previous one's pathway: the "Yes - Permanent
+   method" card still ticked, the permanent-method blocks still open, and
+   `pathway: 'permanent'` on its way into HER fp_consultations row - while the
+   pathway question itself was hidden again (it only appears once a
+   consultation type is picked), so the nurse could not see it, let alone
+   correct it.
+
+   So record the real pristine value once, at load, before anything can touch
+   it, and reset to that. */
+function captureHiddenPristineValues() {
+  document.querySelectorAll('#page-consultation input[type="hidden"]').forEach(h => {
+    /* Once only: initConsultationForm() re-runs every time the page is opened,
+       and re-capturing would freeze whatever the nurse had just chosen. */
+    if (!('pristine' in h.dataset)) h.dataset.pristine = h.value || '';
+  });
+}
+
 function resetConsultationEditableFields() {
   const page = document.getElementById('page-consultation');
   if (!page) return;
@@ -1453,6 +1483,13 @@ function resetConsultationEditableFields() {
       control.checked = control.defaultChecked;
     } else if (control.tagName === 'SELECT') {
       control.selectedIndex = 0;
+    } else if (control.type === 'hidden') {
+      /* See captureHiddenPristineValues(): defaultValue is useless here. */
+      control.value = control.dataset.pristine || '';
+      /* These drive UI that nothing else re-reads - the Yes/No cards, the
+         partner block, the permanent-method path - and none of it listens for
+         anything but `change`. */
+      control.dispatchEvent(new Event('change', { bubbles: true }));
     } else {
       /* Restore the pristine HTML default rather than blanking everything.
          NOTE: for the date fields that default is the PROTOTYPE'S frozen demo
@@ -1748,15 +1785,24 @@ function renderMethodOnFile() {
   const rec = (typeof CONSULT_CLIENT_RECORD !== 'undefined' && CONSULT_CLIENT_RECORD) || null;
   let html = '';
 
-  /* --- standing method, straight off the enrolment --- */
+  /* --- standing method, straight off the enrolment ---
+     The status chip is shown ONLY for a client who is actually enrolled.
+     fp_enrollments.status defaults to 'Active', and clients.php creates a
+     details-only row (enrolled_date NULL) as soon as a standing detail or a
+     method is picked - so an unenrolled client came back with status 'Active'
+     and the panel dutifully labelled her an active FP client. She is not one
+     until a completed consultation stamps enrolled_date; the chip now says so. */
   const standing = rec && (rec.methodLabel || rec.method);
+  const enrolled = !!(rec && rec.enrolled);
   html += '<div class="mof-current' + (standing ? '' : ' none') + '">' +
     '<div class="mof-current-main">' +
       '<span class="mof-k">Current method</span>' +
       '<b>' + (standing ? fpRecEsc(standing) : '<i class="rec-none">None recorded</i>') + '</b>' +
     '</div>' +
-    (rec && rec.status ? '<span class="mof-chip">' + fpRecEsc(rec.status) + '</span>' : '') +
-    (rec && rec.nextVisit ? '<span class="mof-chip">Next ' + fpRecEsc(fpRecDate(rec.nextVisit)) + '</span>' : '') +
+    (enrolled
+      ? (rec.status ? '<span class="mof-chip">' + fpRecEsc(rec.status) + '</span>' : '') +
+        (rec.nextVisit ? '<span class="mof-chip">Next ' + fpRecEsc(fpRecDate(rec.nextVisit)) + '</span>' : '')
+      : '<span class="mof-chip warn">not yet enrolled</span>') +
   '</div>';
 
   /* --- the decision made at each previous visit --- */
@@ -1771,32 +1817,42 @@ function renderMethodOnFile() {
     return;
   }
 
-  /* Only visits where a method was actually decided. A consultation saved
-     without one is real, but it is not part of the method story and listing it
-     as "-" would pad the table with nothing. */
-  const rows = CONSULT_METHOD_HISTORY.filter(r => r.chosenLabel || r.offeredLabel);
+  /* Every recorded consultation, not only the ones that ended in a method.
+     A "Counseling only" or "Side-effect review" visit decides no method and
+     would have been invisible here - yet its consultation type and pathway ARE
+     written to fp_consultations, and being able to see them is the only way to
+     tell a save that worked from a save that silently did not. */
+  const rows = CONSULT_METHOD_HISTORY;
   const today = document.getElementById('consult-date')?.value || '';
+  /* "Continue" belongs on her most recent METHOD decision, which is not
+     necessarily her most recent visit: a counselling or side-effect visit in
+     between decides no method and must not hide the option. */
+  const continueIdx = rows.findIndex(r => r.matrixChosen);
 
   if (!rows.length) {
-    html += '<div class="mof-empty">No method decision recorded for her yet - this consultation will be the first.</div>';
+    html += '<div class="mof-empty">No consultation recorded for her yet - this one will be the first.</div>';
     host.innerHTML = html;
     return;
   }
 
   html += '<table class="mof-table"><thead><tr>' +
-      '<th>Visit</th><th>Chosen by client</th><th>Offered</th><th>Started</th><th></th>' +
+      '<th>Visit</th><th>Type</th><th>Chosen by client</th><th>Offered</th><th>Started</th><th></th>' +
     '</tr></thead><tbody>' +
     rows.map((r, i) => {
       const isToday = r.consultDate && r.consultDate === today;
+      const perm = String(r.pathway || '') === 'permanent';
       return '<tr' + (isToday ? ' class="mof-today"' : '') + '>' +
         '<td>' + fpRecEsc(fpRecDate(r.consultDate)) +
           (isToday ? ' <span class="mof-flag">this visit</span>' : '') + '</td>' +
+        '<td>' + (r.consultType ? fpRecEsc(r.consultType) : '<span class="text-muted">-</span>') +
+          (r.pathway ? ' <span class="mof-path' + (perm ? ' perm' : '') + '">' +
+            (perm ? 'permanent' : 'reversible') + '</span>' : '') + '</td>' +
         '<td>' + (r.chosenLabel ? fpRecEsc(r.chosenLabel) : '<span class="text-muted">-</span>') + '</td>' +
         '<td>' + (r.offeredLabel ? fpRecEsc(r.offeredLabel) : '<span class="text-muted">-</span>') + '</td>' +
         '<td>' + (r.methodInitDate ? fpRecEsc(fpRecDate(r.methodInitDate)) : '<span class="text-muted">-</span>') + '</td>' +
         /* Only the most recent decision can be continued: re-applying an older
            one would skip whatever replaced it. */
-        '<td>' + (i === 0 && !isToday && r.matrixChosen
+        '<td>' + (i === continueIdx && !isToday
           ? '<button class="mof-use" type="button" data-mof-use="' + i + '">Continue this method</button>'
           : '') + '</td>' +
       '</tr>';
@@ -1871,8 +1927,7 @@ function wireMethodOnFile() {
   host.addEventListener('click', e => {
     const btn = e.target.closest('[data-mof-use]');
     if (!btn) return;
-    const rows = (CONSULT_METHOD_HISTORY || []).filter(r => r.chosenLabel || r.offeredLabel);
-    applyMethodFromHistory(rows[+btn.getAttribute('data-mof-use')]);
+    applyMethodFromHistory((CONSULT_METHOD_HISTORY || [])[+btn.getAttribute('data-mof-use')]);
   });
   /* The "this visit" marker and the Continue button both depend on the
      consultation date, so they have to follow it. */
@@ -2090,6 +2145,81 @@ function persistConsultClientDetails() {
     .then(c => setClientRecord(c))
     .catch(() => {});
 }
+
+/* =============================================================================
+   The chosen method, filed the moment it is picked
+   -----------------------------------------------------------------------------
+   The method decision reached the database only when "Complete Consultation"
+   was pressed. A client could therefore sit with "Injectables / Depo-Provera"
+   on screen while the panel below it - reading the actual record - correctly
+   said "Current method: None recorded", and an interrupted consultation kept
+   none of it.
+
+   It now follows the same rule as vitals, diagnoses and the standing client
+   details: written as soon as it is chosen. The consultation still writes the
+   full decision (dates, offered method, justification) on completion; this is
+   the standing answer to "what is she on", which is what fp_enrollments holds.
+
+   Two safeguards, both server-side in api/clients.php:
+     - it UPDATEs, or creates a details-only row - it never stamps
+       enrolled_date, so filing a method cannot enrol anyone; and
+     - every register count now excludes rows with no enrolled_date, so a
+       method picked in an unfinished consultation cannot reach the dashboard
+       or the HMIS report. */
+function setMethodSaveStatus(text, tone) {
+  const el = document.getElementById('method-save-status');
+  if (!el) return;
+  el.textContent = text || '';
+  el.className = 'method-save-status' + (tone ? ' ' + tone : '') + (text ? '' : ' empty');
+}
+
+function persistConsultMethodChoice() {
+  if (!window.FP_API || FP_API.mode === 'static') return;
+  const patientId = window.FP_CURRENT_PATIENT_ID;
+  if (!patientId) { setMethodSaveStatus('Select a client before choosing a method.', 'warn'); return; }
+
+  const chosen = document.getElementById('chosen-method');
+  if (!chosen) return;
+  /* The product select is rebuilt per family; send it only when it belongs to
+     the method being sent, or a stale brand could travel with a new method. */
+  const prod = document.getElementById('method-product');
+  const product = (prod && prod.dataset.family === chosen.value) ? (prod.value || '') : '';
+  const cleared = !chosen.value;
+
+  setMethodSaveStatus(cleared ? 'Clearing the recorded method...' : 'Saving the method...');
+
+  FP_API.updateClientDetails(patientId, { methodKey: chosen.value || '', product: product })
+    .then(res => {
+      /* Report what the SERVER stored, not what the form holds: the two are the
+         same only if the write actually landed. */
+      const label = res && res.methodLabel;
+      setMethodSaveStatus(cleared
+        ? 'Method cleared from her record.'
+        : 'Saved to her record' + (label ? ': ' + label : '') + '.', 'ok');
+      return FP_API.getClient(patientId).then(c => setClientRecord(c));
+    })
+    .catch(err => {
+      /* Never silent. A save the nurse believes happened, and did not, is worse
+         than no autosave at all: the completed consultation would be the only
+         copy, and she would have no reason to check. */
+      setMethodSaveStatus('NOT saved: ' + ((err && err.message) || 'the server rejected it') +
+        ' - it will still be recorded when you complete the consultation.', 'bad');
+    });
+}
+
+function wireConsultMethodSave() {
+  ['chosen-method', 'method-product'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el || el.dataset.methodSaveBound) return;
+    el.dataset.methodSaveBound = '1';
+    el.addEventListener('change', () => {
+      window.clearTimeout(CONSULT_METHOD_SAVE_TIMER);
+      /* Debounced: picking a family and then its product is one decision. */
+      CONSULT_METHOD_SAVE_TIMER = window.setTimeout(persistConsultMethodChoice, 700);
+    });
+  });
+}
+let CONSULT_METHOD_SAVE_TIMER = null;
 
 function wireConsultClientDetailsSave() {
   CONSULT_CLIENT_DETAILS.forEach(spec => {

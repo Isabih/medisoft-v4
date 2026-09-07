@@ -28,7 +28,13 @@ $st = db()->query(
     "SELECT e.current_method AS `key`, m.name AS label, COUNT(*) AS `count`
      FROM fp_enrollments e
      JOIN fp_methods m ON m.method_key = e.current_method
+     /* enrolled_date IS NOT NULL excludes the details-only rows clients.php
+        creates while a consultation is still being filled in: those now carry a
+        current_method too (it is filed the moment it is picked), and without
+        this guard picking a method in an unfinished consultation would show up
+        in the register's method mix. */
      WHERE e.status = 'Active' AND e.current_method IS NOT NULL
+       AND e.enrolled_date IS NOT NULL
      GROUP BY e.current_method, m.name
      ORDER BY `count` DESC, m.sort_order");
 foreach ($st as $r) $mix[] = ['key' => $r['key'], 'label' => $r['label'], 'count' => (int)$r['count']];
@@ -58,7 +64,7 @@ $priorities = [
      'label' => 'implant / IUD clients have a follow-up due within 60 days', 'goto' => 'worklist:upcoming:implant'],
     ['key' => 'missed_14',   'count' => $one("SELECT COUNT(*) FROM fp_appointments WHERE status = 'missed' AND appt_date < ?", [$ago14]),
      'label' => 'clients missed a scheduled follow-up more than 14 days ago', 'goto' => 'worklist:missed'],
-    ['key' => 'perm_active', 'count' => $one("SELECT COUNT(*) FROM fp_enrollments WHERE status = 'Active' AND current_method = 'perm'"),
+    ['key' => 'perm_active', 'count' => $one("SELECT COUNT(*) FROM fp_enrollments WHERE status = 'Active' AND current_method = 'perm' AND enrolled_date IS NOT NULL"),
      'label' => 'clients on a permanent method in the register', 'goto' => 'fplist:perm'],
 ];
 /* Counselling summary for the month, from the saved form snapshots */

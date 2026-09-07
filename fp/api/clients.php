@@ -206,16 +206,46 @@ if ($method === 'PATCH') {
         'catchment'      => 'catchment_area',
     ];
 
-    $set = [];
-    $args = [];
+    /* column => value, so the UPDATE and the INSERT below are built from one
+       structure. (This used to be two parallel arrays whose indexes had to line
+       up; adding a column that writes NULL - clearing the method - broke that
+       assumption silently, which is exactly the kind of bug parallel arrays
+       exist to cause.) */
+    $fields = [];
     foreach ($EDITABLE as $key => $col) {
         if (!array_key_exists($key, $b)) continue;
         $value = trim((string)$b[$key]);
         if ($value === '') continue;
-        $set[] = "$col = ?";
-        $args[] = $value;
+        $fields[$col] = $value;
     }
-    if (!$set) json_error('No client details supplied', 422);
+
+    /* ---- the method, filed the moment it is chosen -------------------------
+       The method decision used to reach the database only when "Complete
+       Consultation" was pressed, so a client could sit with Injectables /
+       Depo-Provera on screen while her record said "None recorded" - and a
+       consultation interrupted before the end kept none of it.
+
+       `methodKey` is the eligibility-matrix key the select holds (inj, cu, ...),
+       translated here through the same maps consultations.php uses, so the two
+       write paths can never disagree. An unknown key writes nothing rather than
+       risking the fp_methods foreign key.
+
+       An EMPTY methodKey is meaningful - the nurse cleared the select - and
+       blanks the stored method, which is why it is not filtered out like the
+       details above. */
+    if (array_key_exists('methodKey', $b)) {
+        $raw   = trim((string)$b['methodKey']);
+        $canon = fp_canonical_method($raw);
+        if ($raw === '') {
+            $fields['current_method'] = null;
+            $fields['current_method_label'] = null;
+        } elseif ($canon !== null) {
+            $fields['current_method'] = $canon;
+            $fields['current_method_label'] = fp_method_label($raw, $b['product'] ?? null);
+        }
+    }
+
+    if (!$fields) json_error('No client details supplied', 422);
 
     /* The client must exist in the host register - this endpoint stores details
        ABOUT a patient, it does not invent one. */
@@ -228,24 +258,24 @@ if ($method === 'PATCH') {
     $existing = $st->fetchColumn();
 
     if ($existing) {
+        $sets = array_map(fn ($c) => "$c = ?", array_keys($fields));
+        $args = array_values($fields);
         $args[] = $patientId;
-        $up = db()->prepare('UPDATE fp_enrollments SET ' . implode(', ', $set) . ' WHERE patient_id = ?');
-        $up->execute($args);
+        db()->prepare('UPDATE fp_enrollments SET ' . implode(', ', $sets) . ' WHERE patient_id = ?')
+            ->execute($args);
         $created = false;
     } else {
         /* Create the row so the details are kept now, but WITHOUT enrolled_date:
            see the note above - a details-only row is not a register entry, and
-           the completed consultation is what stamps enrolled_date. */
+           the completed consultation is what stamps enrolled_date. Every count
+           and list of the register filters on enrolled_date IS NOT NULL, so a
+           method filed here cannot inflate the dashboard or HMIS. */
         $st = db()->prepare("SELECT upid FROM upid_patients WHERE patient_id = ? LIMIT 1");
         $st->execute([$patientId]);
         $upid = $st->fetchColumn() ?: null;
 
-        $cols = ['patient_id', 'upid'];
-        $vals = [$patientId, $upid];
-        foreach ($set as $i => $assign) {
-            $cols[] = explode(' =', $assign)[0];
-            $vals[] = $args[$i];
-        }
+        $cols = array_merge(['patient_id', 'upid'], array_keys($fields));
+        $vals = array_merge([$patientId, $upid], array_values($fields));
         $place = implode(',', array_fill(0, count($cols), '?'));
         db()->prepare('INSERT INTO fp_enrollments (' . implode(',', $cols) . ') VALUES (' . $place . ')')
             ->execute($vals);
@@ -253,11 +283,12 @@ if ($method === 'PATCH') {
     }
 
     json_ok([
-        'patientId' => $patientId,
-        'created'   => $created,
-        'enrolled'  => false !== $existing,
-        'updated'   => count($set),
-        'fields'    => array_map(fn ($x) => explode(' =', $x)[0], $set),
+        'patientId'   => $patientId,
+        'created'     => $created,
+        'enrolled'    => false !== $existing,
+        'updated'     => count($fields),
+        'fields'      => array_keys($fields),
+        'methodLabel' => $fields['current_method_label'] ?? null,
     ]);
 }
 
