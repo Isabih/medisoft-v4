@@ -284,6 +284,16 @@ var FP_API = {
                         '&patient_id=' + encodeURIComponent(patientId));
   },
 
+  /* Consultation history for one client, newest first. Each row carries both
+     the canonical family (chosenMethod: pill / iud / ...) and the exact matrix
+     choice with its product (matrixChosen + chosenLabel: "Copper IUD",
+     "Injectables - Depo-Provera"), so the Decision stage can show what was
+     actually decided and re-apply it without guessing which IUD was meant. */
+  async getConsultationHistory(patientId) {
+    if (this.mode === 'static') return [];
+    return this._get('consultations.php?patient_id=' + encodeURIComponent(patientId));
+  },
+
   async saveConsultation(payload) {
     if (this.mode === 'static') {
       /* Offline/demo mode: queue locally so nothing is lost. The queue is

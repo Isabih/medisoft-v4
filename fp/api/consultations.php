@@ -9,30 +9,6 @@
    ============================================================================= */
 require __DIR__ . '/config.php';
 
-$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-
-if ($method === 'GET') {
-    $where = ''; $arg = null;
-    if (!empty($_GET['patient_id'])) { $where = 'co.patient_id = ?'; $arg = (int)$_GET['patient_id']; }
-    elseif (!empty($_GET['upid']))   { $where = 'co.upid = ?';       $arg = $_GET['upid']; }
-    else json_error('patient_id or upid required');
-
-    $st = db()->prepare(
-        "SELECT co.id, co.consult_date AS consultDate, co.consult_type AS consultType,
-                co.pathway, co.chosen_method AS chosenMethod, co.method_offered AS methodOffered,
-                co.first_appt_date AS firstApptDate, co.status
-         FROM fp_consultations co WHERE $where ORDER BY co.consult_date DESC");
-    $st->execute([$arg]);
-    json_ok($st->fetchAll());
-}
-
-if ($method !== 'POST') json_error('Method not allowed', 405);
-
-$b = request_body();
-$meta = $b['meta'] ?? [];
-$upid = trim((string)($b['client']['upid'] ?? ''));
-$patientId = (int)($b['client']['patientId'] ?? 0);
-
 /* ---- method key normalisation --------------------------------------------
    The consultation form's method selects use the eligibility matrix columns
    (pc, pp, inj, ...) while fp_methods - which chosen_method, method_offered
@@ -54,6 +30,81 @@ $FP_MATRIX_LABELS = [
     'col' => 'CycleBeads / Standard Days Method',
     'bar' => 'Barrier methods', 'ccv'  => 'Vasectomy / Tubal ligation',
 ];
+
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+if ($method === 'GET') {
+    $where = ''; $arg = null;
+    if (!empty($_GET['patient_id'])) { $where = 'co.patient_id = ?'; $arg = (int)$_GET['patient_id']; }
+    elseif (!empty($_GET['upid']))   { $where = 'co.upid = ?';       $arg = $_GET['upid']; }
+    else json_error('patient_id or upid required');
+
+    /* The history is what the Decision stage shows back to the nurse under
+       "Method on file", so it carries the whole decision, not just the key:
+
+       - chosen_method / method_offered are the CANONICAL families (pill,
+         inject, iud, ...) because fp_enrollments and the HMIS report key on
+         them. On their own they lose the clinical detail - "iud" cannot say
+         whether the client is carrying a copper or a hormonal device.
+       - form_data holds the exact matrix choice the nurse made (`chosen-method`
+         = cu / lng / ...) and the product (`method-product`). That is the level
+         the next visit needs, and it is also what lets the UI re-apply a
+         previous decision into the selects without guessing.
+
+       So resolve both: the canonical name from fp_methods for continuity with
+       the register, and the matrix key + product from form_data for accuracy.
+       form_data itself is not returned - it is the entire consultation. */
+    $st = db()->prepare(
+        "SELECT co.id, co.consult_date AS consultDate, co.consult_type AS consultType,
+                co.pathway, co.chosen_method AS chosenMethod, co.method_offered AS methodOffered,
+                co.method_init_date AS methodInitDate, co.first_appt_date AS firstApptDate,
+                co.caution_note AS cautionNote, co.status, co.completed_at AS completedAt,
+                mc.name AS chosenName, mo.name AS offeredName, co.form_data AS formData
+         FROM fp_consultations co
+         LEFT JOIN fp_methods mc ON mc.method_key = co.chosen_method
+         LEFT JOIN fp_methods mo ON mo.method_key = co.method_offered
+         WHERE $where
+         ORDER BY co.consult_date DESC, co.id DESC");
+    $st->execute([$arg]);
+    $rows = $st->fetchAll();
+
+    foreach ($rows as &$r) {
+        $fd = [];
+        if (!empty($r['formData'])) {
+            $decoded = json_decode((string)$r['formData'], true);
+            if (is_array($decoded)) $fd = $decoded;
+        }
+        unset($r['formData']);
+
+        $mk = trim((string)($fd['chosen-method'] ?? ''));
+        $mo = trim((string)($fd['method-offered'] ?? ''));
+        $pr = trim((string)($fd['method-product'] ?? ''));
+
+        $r['matrixChosen']  = $mk !== '' ? $mk : null;
+        $r['matrixOffered'] = $mo !== '' ? $mo : null;
+        $r['product']       = $pr !== '' ? $pr : null;
+        /* Prefer the precise matrix label; fall back to the canonical family
+           name for rows saved before the matrix key was carried in form_data. */
+        $r['chosenLabel']  = $FP_MATRIX_LABELS[$mk] ?? ($r['chosenName']  ?: null);
+        $r['offeredLabel'] = $FP_MATRIX_LABELS[$mo] ?? ($r['offeredName'] ?: null);
+        if ($r['chosenLabel'] !== null && $pr !== '' && isset(FP_METHOD_PRODUCTS[$mk][$pr])) {
+            $r['productLabel'] = FP_METHOD_PRODUCTS[$mk][$pr];
+            $r['chosenLabel'] .= ' - ' . $r['productLabel'];
+        }
+        $r['period'] = trim((string)($fd['method-period'] ?? '')) ?: null;
+    }
+    unset($r);
+
+    json_ok($rows);
+}
+
+if ($method !== 'POST') json_error('Method not allowed', 405);
+
+$b = request_body();
+$meta = $b['meta'] ?? [];
+$upid = trim((string)($b['client']['upid'] ?? ''));
+$patientId = (int)($b['client']['patientId'] ?? 0);
+
 $fp_method_key = function ($raw) use ($FP_MATRIX_TO_METHOD) {
     $raw = trim((string)$raw);
     if ($raw === '') return null;

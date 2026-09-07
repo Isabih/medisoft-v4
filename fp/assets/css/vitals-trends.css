@@ -484,3 +484,104 @@
 @media (prefers-reduced-motion: reduce) {
   #diagnosis-table tr.diag-flash td { animation: none; background: var(--success-bg); }
 }
+
+
+/* =============================================================================
+   Method on file (Decision stage)
+   -----------------------------------------------------------------------------
+   Sits under the two method selects and answers the question they cannot: what
+   is she already on, and what was decided at each previous visit. Read-only by
+   design - the one action is "Continue this method", which fills the selects.
+   ============================================================================= */
+.method-onfile {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  overflow: hidden;
+}
+
+.method-onfile .mof-empty {
+  padding: 12px 14px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.method-onfile .mof-empty.bad { color: var(--danger); }
+
+/* The standing method reads as a statement, not a table row: it is the one
+   fact the nurse needs before she touches either select. */
+.mof-current {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  background: var(--success-bg, #f2f9f4);
+  border-bottom: 1px solid var(--border);
+}
+.mof-current.none { background: var(--surface-2, #f7f7f8); }
+.mof-current-main { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.mof-current .mof-k {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.mof-current b { font-size: 14px; }
+.mof-current .rec-none { font-weight: 400; color: var(--muted); }
+.mof-chip {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface, #fff);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.mof-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.mof-table th {
+  text-align: left;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2, #fafafb);
+}
+.mof-table td {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border-soft, #f0f0f2);
+  vertical-align: middle;
+}
+.mof-table tr:last-child td { border-bottom: 0; }
+.mof-table tr.mof-today td { background: var(--info-bg, #f4f8ff); }
+.mof-flag {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--primary, #2563eb);
+}
+.mof-table td:last-child { text-align: right; white-space: nowrap; }
+
+.mof-use {
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--primary, #2563eb);
+  background: transparent;
+  color: var(--primary, #2563eb);
+  cursor: pointer;
+}
+.mof-use:hover { background: var(--primary, #2563eb); color: #fff; }
+
+/* Narrow screens: the table would force the stage to scroll sideways, which
+   the rest of the form never does. Let this one panel scroll instead. */
+@media (max-width: 720px) {
+  .method-onfile { overflow-x: auto; }
+  .mof-table { min-width: 520px; }
+}

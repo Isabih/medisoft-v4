@@ -844,7 +844,7 @@
 /* Make the selected client name the most visible item in the consultation context bar */
 #page-consultation .client-context-bar #consult-client-name {
   display: inline-block;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.15;
   font-weight: 800;
   color: var(--text);
@@ -858,7 +858,7 @@
 
 @media (min-width: 1200px) {
   #page-consultation .client-context-bar #consult-client-name {
-    font-size: 17px;
+    font-size: 16px;
   }
 }
 
@@ -2760,3 +2760,97 @@ tr.elig-row-hidden { display: none; }
 .hmis-report-table th small { display: block; font-weight: 400; font-style: italic; color: var(--muted); font-size: 10.5px; margin-top: 2px; }
 .hmis-report-table .report-rownum { display: inline-block; min-width: 18px; color: var(--muted); font-weight: 700; font-size: 11px; }
 .hmis-report-table td.report-na { background: #d9d9d9; }   /* shaded cell, as on the official form */
+
+
+/* =============================================================================
+   Consultation context bar - colour-coded identity chips
+   -----------------------------------------------------------------------------
+   The bar held five facts in one uniform grey, so reading it meant reading all
+   of it. Each item is now tinted by the KIND of fact it holds, and the hue is
+   fixed per field - never per value - so the colour is a wayfinding aid and
+   never an encoding someone could misread as clinical meaning (rose on
+   "Sex / Age" says "this is the demographic slot", not "female").
+
+   Patient ID leads, in violet and monospaced: it is Medisoft's own
+   patients.patient_id, the key every other table joins on.
+
+   .no-client drains the whole bar to grey. The prototype's placeholder client
+   must never wear the same confident colour as a patient really loaded from
+   the register - that mistake is the one this module has spent the longest
+   undoing.
+   ============================================================================= */
+/* Six chips have to share the row with the action buttons, so they are packed
+   tight and allowed to wrap as a block rather than squeezing the buttons off
+   the bar. */
+#page-consultation .client-context-bar .meta { gap: 6px; align-items: stretch; min-width: 0; }
+
+#page-consultation .client-context-bar .meta .item {
+  --chip: var(--muted);        /* the rail: a graphical accent, 3:1 is enough */
+  --chip-ink: #4B5563;         /* the text: must clear 4.5:1 on --chip-bg */
+  --chip-bg: var(--gray-bg);
+  position: relative;
+  padding: 2px 8px 3px 9px;
+  border-radius: 7px;
+  background: var(--chip-bg);
+  min-width: 0;
+}
+/* A left rail rather than a full border: enough to separate the chips without
+   drawing six boxes across the top of every consultation. */
+#page-consultation .client-context-bar .meta .item::before {
+  content: '';
+  position: absolute; left: 0; top: 5px; bottom: 5px;
+  width: 3px; border-radius: 3px;
+  background: var(--chip);
+}
+/* Label and value both take --chip-ink, the darkened shade: the palette's own
+   hues are chosen for fills and borders and land around 3:1 on their pale
+   backgrounds, which is fine for a rail and not fine for 10.5px uppercase. The
+   hue still reads - it is the same colour, further down. */
+#page-consultation .client-context-bar .meta .item span {
+  color: var(--chip-ink);
+  opacity: 0.9;
+  font-size: 10.5px;
+  letter-spacing: 0.5px;
+}
+#page-consultation .client-context-bar .meta .item b {
+  color: var(--chip-ink);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+#page-consultation .client-context-bar .meta .item[data-k="pid"]    { --chip: var(--violet);  --chip-ink: #5B21B6; --chip-bg: var(--violet-bg); }
+/* NOT --primary-light: that is the bar's own background, and the chip would
+   vanish into it. A step deeper keeps it a chip. */
+#page-consultation .client-context-bar .meta .item[data-k="upid"]   { --chip: var(--primary); --chip-ink: #1A4E8F; --chip-bg: #CBDFF8; }
+#page-consultation .client-context-bar .meta .item[data-k="name"]   { --chip: var(--navy);    --chip-ink: var(--navy); --chip-bg: #EAF0FA; }
+#page-consultation .client-context-bar .meta .item[data-k="sexage"] { --chip: var(--rose);    --chip-ink: #9D174D; --chip-bg: var(--rose-bg); }
+#page-consultation .client-context-bar .meta .item[data-k="phone"]  { --chip: var(--m-iud);   --chip-ink: #0B5F55; --chip-bg: var(--m-iud-bg); }
+#page-consultation .client-context-bar .meta .item[data-k="date"]   { --chip: var(--warning); --chip-ink: #8A4B06; --chip-bg: var(--warning-bg); }
+
+/* The id is a number to be read digit by digit and typed into a query - it is
+   worth the tabular figures. */
+#page-consultation .client-context-bar #consult-client-pid {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 13px;
+  letter-spacing: 0.2px;
+}
+
+/* The name stays the anchor of the bar: largest, its own deep tint. Targeted
+   by id because the earlier "most visible item" rule is also an id selector and
+   would otherwise keep it var(--text). */
+#page-consultation .client-context-bar #consult-client-name { color: var(--navy); }
+#page-consultation .client-context-bar.no-client #consult-client-name { color: var(--muted); }
+
+/* No real client: no colour. */
+#page-consultation .client-context-bar.no-client .meta .item {
+  --chip: var(--muted);
+  --chip-ink: var(--muted);
+  --chip-bg: var(--gray-bg);
+}
+#page-consultation .client-context-bar.no-client .meta .item b { color: var(--muted); }
+#page-consultation .client-context-bar.no-client .ava-lg { background: var(--muted); }
+
+@media (max-width: 900px) {
+  #page-consultation .client-context-bar .meta { gap: 6px; }
+  #page-consultation .client-context-bar .meta .item { padding: 2px 8px 2px 9px; }
+}

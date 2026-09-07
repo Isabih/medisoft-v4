@@ -38,6 +38,7 @@ function initConsultationForm() {
   wireAccompaniedToggle();
   populateMethodDecisionSelects();
   wireDecisionSection();
+  wireMethodOnFile();
   wireEligibilityPrefill();
   wireVitalFlags();
   if (window.FP_VITALS) FP_VITALS.wire();
@@ -946,6 +947,9 @@ function setConsultationClient(c) {
   window.FP_CURRENT_VISIT_CODE = c.visitCode || null;
   setConsultModalText('consult-client-upid', c.upid || c.id || '-');
   setConsultModalText('consult-client-name', c.name || '-');
+  /* The Medisoft id and the bar's colour both follow the client - update them
+     here rather than waiting for the next form change to notice. */
+  if (typeof syncConsultIdentityChips === 'function') syncConsultIdentityChips();
   setConsultModalText('consult-client-sex-age', `${todayVisitSexLabel(c.sex || 'F')} · ${c.age ?? '-'} yrs`);
   setConsultModalText('consult-client-phone', c.contact || c.phone || '-');
   const avatar = document.querySelector('#page-consultation .client-context-bar .ava-lg');
@@ -1229,6 +1233,11 @@ function openCompletionSummary() {
             document.querySelectorAll('#consult-stepper .stage').forEach(s => s.classList.add('completed'));
             clearConsultDraft();
             refreshConsultationCompletionState();
+            /* Show the row that was just written. The method decision is now a
+               fact in fp_consultations; "Method on file" is where it lives from
+               here on, and re-reading it is also the cheapest honest proof to
+               the nurse that the save landed. */
+            if (typeof loadMethodOnFile === 'function') loadMethodOnFile(true);
           })
           .catch(err => {
             showConsultationToast('NOT saved: ' + (err && err.message ? err.message : 'the server rejected it') +
@@ -1313,6 +1322,7 @@ function refreshConsultationCompletionState() {
      bar while the panels obey the field. This runs on every refresh, so the bar
      can no longer sit stale for more than one interaction. */
   if (typeof syncConsultContextDate === 'function') syncConsultContextDate();
+  if (typeof syncConsultIdentityChips === 'function') syncConsultIdentityChips();
   const missing = validateConsultationRequiredFields({ showErrors: false });
   const summary = document.getElementById('consult-validation-summary');
   const completeBtn = document.getElementById('consult-complete-btn');
@@ -1683,6 +1693,193 @@ function updateMethodChoiceFeedback() {
   refreshConsultationCompletionState();
 }
 
+/* =============================================================================
+   Method on file - the decision this client already carries
+   -----------------------------------------------------------------------------
+   The Decision stage asked "Chosen method by client" and "Method offered" with
+   two empty selects and nothing else on screen. For a returning client that is
+   the wrong question asked in a vacuum: she IS on something, the register knows
+   what and since when, and the nurse had to leave the consultation to find out.
+
+   Worse, the two selects are the only trace of the decision in the form, and
+   they are cleared by every reset - so a decision that had been saved to
+   fp_consultations looked, on the next visit, exactly like a decision never
+   made. The data was inserted; nothing read it back.
+
+   This reads it back. `fp_enrollments` gives the standing method (already
+   fetched for the "On file" card, so no extra request), and
+   api/consultations.php GET gives the decision made at each previous visit -
+   with the exact matrix choice and product out of form_data, not just the
+   canonical family, because "IUD" does not tell you copper from hormonal.
+
+   The previous decision is offered, never applied on its own. Choosing a
+   method is a clinical act at THIS visit; pre-selecting it would let a
+   continuation be recorded by doing nothing at all, which is precisely the
+   failure mode the rest of this module has been unpicking. One click applies
+   it, and then it is the nurse's choice on the record.
+   ============================================================================= */
+
+let CONSULT_METHOD_HISTORY = null;      /* null = not read yet, [] = read, none */
+let CONSULT_METHOD_HISTORY_FOR = null;  /* patient id the list belongs to */
+let CONSULT_METHOD_HISTORY_ERR = '';
+
+function methodOnFileLive() { return window.FP_API && FP_API.mode !== 'static'; }
+
+function methodLabelFor(key) {
+  const c = (window.METHOD_COLS || []).find(x => x.key === key);
+  return c ? c.full : '';
+}
+
+function renderMethodOnFile() {
+  const host = document.getElementById('method-onfile');
+  const head = document.getElementById('method-onfile-head');
+  if (!host) return;
+
+  /* The demo copy has no register behind it - say nothing rather than show an
+     empty panel that reads as "she has no history". */
+  if (!methodOnFileLive()) { host.innerHTML = ''; head?.classList.add('hidden'); return; }
+  head?.classList.remove('hidden');
+
+  if (!window.FP_CURRENT_PATIENT_ID) {
+    host.innerHTML = '<div class="mof-empty">Select a client to see the method she is already on.</div>';
+    return;
+  }
+
+  const rec = (typeof CONSULT_CLIENT_RECORD !== 'undefined' && CONSULT_CLIENT_RECORD) || null;
+  let html = '';
+
+  /* --- standing method, straight off the enrolment --- */
+  const standing = rec && (rec.methodLabel || rec.method);
+  html += '<div class="mof-current' + (standing ? '' : ' none') + '">' +
+    '<div class="mof-current-main">' +
+      '<span class="mof-k">Current method</span>' +
+      '<b>' + (standing ? fpRecEsc(standing) : '<i class="rec-none">None recorded</i>') + '</b>' +
+    '</div>' +
+    (rec && rec.status ? '<span class="mof-chip">' + fpRecEsc(rec.status) + '</span>' : '') +
+    (rec && rec.nextVisit ? '<span class="mof-chip">Next ' + fpRecEsc(fpRecDate(rec.nextVisit)) + '</span>' : '') +
+  '</div>';
+
+  /* --- the decision made at each previous visit --- */
+  if (CONSULT_METHOD_HISTORY === null) {
+    html += '<div class="mof-empty">Reading her previous consultations...</div>';
+    host.innerHTML = html;
+    return;
+  }
+  if (CONSULT_METHOD_HISTORY_ERR) {
+    html += '<div class="mof-empty bad">' + fpRecEsc(CONSULT_METHOD_HISTORY_ERR) + '</div>';
+    host.innerHTML = html;
+    return;
+  }
+
+  /* Only visits where a method was actually decided. A consultation saved
+     without one is real, but it is not part of the method story and listing it
+     as "-" would pad the table with nothing. */
+  const rows = CONSULT_METHOD_HISTORY.filter(r => r.chosenLabel || r.offeredLabel);
+  const today = document.getElementById('consult-date')?.value || '';
+
+  if (!rows.length) {
+    html += '<div class="mof-empty">No method decision recorded for her yet - this consultation will be the first.</div>';
+    host.innerHTML = html;
+    return;
+  }
+
+  html += '<table class="mof-table"><thead><tr>' +
+      '<th>Visit</th><th>Chosen by client</th><th>Offered</th><th>Started</th><th></th>' +
+    '</tr></thead><tbody>' +
+    rows.map((r, i) => {
+      const isToday = r.consultDate && r.consultDate === today;
+      return '<tr' + (isToday ? ' class="mof-today"' : '') + '>' +
+        '<td>' + fpRecEsc(fpRecDate(r.consultDate)) +
+          (isToday ? ' <span class="mof-flag">this visit</span>' : '') + '</td>' +
+        '<td>' + (r.chosenLabel ? fpRecEsc(r.chosenLabel) : '<span class="text-muted">-</span>') + '</td>' +
+        '<td>' + (r.offeredLabel ? fpRecEsc(r.offeredLabel) : '<span class="text-muted">-</span>') + '</td>' +
+        '<td>' + (r.methodInitDate ? fpRecEsc(fpRecDate(r.methodInitDate)) : '<span class="text-muted">-</span>') + '</td>' +
+        /* Only the most recent decision can be continued: re-applying an older
+           one would skip whatever replaced it. */
+        '<td>' + (i === 0 && !isToday && r.matrixChosen
+          ? '<button class="mof-use" type="button" data-mof-use="' + i + '">Continue this method</button>'
+          : '') + '</td>' +
+      '</tr>';
+    }).join('') +
+    '</tbody></table>';
+
+  host.innerHTML = html;
+}
+
+function loadMethodOnFile(force) {
+  const pid = window.FP_CURRENT_PATIENT_ID || null;
+  if (!methodOnFileLive()) { renderMethodOnFile(); return Promise.resolve(); }
+
+  if (!pid) {
+    CONSULT_METHOD_HISTORY = null;
+    CONSULT_METHOD_HISTORY_FOR = null;
+    CONSULT_METHOD_HISTORY_ERR = '';
+    renderMethodOnFile();
+    return Promise.resolve();
+  }
+  if (!force && CONSULT_METHOD_HISTORY_FOR === pid && CONSULT_METHOD_HISTORY !== null) {
+    renderMethodOnFile();
+    return Promise.resolve();
+  }
+
+  CONSULT_METHOD_HISTORY_FOR = pid;
+  CONSULT_METHOD_HISTORY = null;
+  CONSULT_METHOD_HISTORY_ERR = '';
+  renderMethodOnFile();
+
+  return FP_API.getConsultationHistory(pid)
+    .then(rows => { CONSULT_METHOD_HISTORY = Array.isArray(rows) ? rows : []; })
+    .catch(err => {
+      CONSULT_METHOD_HISTORY = [];
+      CONSULT_METHOD_HISTORY_ERR = (err && err.message) || 'Could not read her previous consultations.';
+    })
+    .then(renderMethodOnFile);
+}
+window.loadMethodOnFile = loadMethodOnFile;
+window.renderMethodOnFile = renderMethodOnFile;
+
+/* Apply a previous decision to this visit's selects. Everything downstream -
+   the product select, the eligibility feedback, the completion counter - is
+   driven by `change`, so dispatch it rather than setting values silently. */
+function applyMethodFromHistory(row) {
+  if (!row) return;
+  const set = (id, key) => {
+    const sel = document.getElementById(id);
+    if (!sel || !key) return;
+    if (![...sel.options].some(o => o.value === key)) return;
+    sel.value = key;
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  set('chosen-method', row.matrixChosen);
+  set('method-offered', row.matrixOffered || row.matrixChosen);
+  /* syncMethodProduct rebuilds the options for the new family; pass the saved
+     product so a continuation keeps the same brand (Jadelle stays Jadelle). */
+  if (typeof syncMethodProduct === 'function') syncMethodProduct(row.product || '');
+  const period = document.getElementById('method-period');
+  if (period && !period.value && row.period) period.value = row.period;
+  if (typeof refreshConsultationCompletionState === 'function') refreshConsultationCompletionState();
+  if (typeof showConsultationToast === 'function') {
+    showConsultationToast('Continued ' + (row.chosenLabel || 'her previous method') +
+      ' - check the initiation date and the plan.', 'info');
+  }
+}
+
+function wireMethodOnFile() {
+  const host = document.getElementById('method-onfile');
+  if (!host || host.dataset.mofBound) return;
+  host.dataset.mofBound = '1';
+  host.addEventListener('click', e => {
+    const btn = e.target.closest('[data-mof-use]');
+    if (!btn) return;
+    const rows = (CONSULT_METHOD_HISTORY || []).filter(r => r.chosenLabel || r.offeredLabel);
+    applyMethodFromHistory(rows[+btn.getAttribute('data-mof-use')]);
+  });
+  /* The "this visit" marker and the Continue button both depend on the
+     consultation date, so they have to follow it. */
+  document.getElementById('consult-date')?.addEventListener('change', renderMethodOnFile);
+  loadMethodOnFile(false);
+}
+
 /* ---- Eligibility auto-prefill from captured clinical data ---- */
 function wireEligibilityPrefill() {
   const ids = ['obs-gravidity', 'obs-last-delivery', 'obs-last-abortion', 'breastfeeding',
@@ -2032,6 +2229,9 @@ function renderClientRecordCard() {
 function setClientRecord(client, message) {
   CONSULT_CLIENT_RECORD = client || (message ? {} : null);
   renderClientRecordCard();
+  /* The Decision stage shows the standing method from this same record, and
+     the client only just changed - re-read her consultation history with it. */
+  if (typeof loadMethodOnFile === 'function') loadMethodOnFile(true);
   if (message) {
     const host = document.getElementById('client-record-card');
     if (host) host.innerHTML = '<div class="rec-head"><b>On file</b></div><div class="rec-empty">' + fpRecEsc(message) + '</div>';
@@ -2055,6 +2255,7 @@ function applyLiveClientDefaults() {
   if (fpConsultHasRealClient()) return;
   setConsultModalText('consult-client-upid', '-');
   setConsultModalText('consult-client-name', 'No client selected');
+  if (typeof syncConsultIdentityChips === 'function') syncConsultIdentityChips();
   setConsultModalText('consult-client-sex-age', '-');
   setConsultModalText('consult-client-phone', '-');
   const avatar = document.querySelector('#page-consultation .client-context-bar .ava-lg');
@@ -2067,6 +2268,44 @@ function applyLiveClientDefaults() {
   setClientRecord(null);
 }
 window.fpConsultHasRealClient = fpConsultHasRealClient;
+
+/* =============================================================================
+   Identity chips in the context bar
+   -----------------------------------------------------------------------------
+   Two jobs, both about not being misread.
+
+   1. Show Medisoft's own patients.patient_id. Every other table - vital_sign,
+      diag_client, fp_enrollments, fp_consultations - joins on it, so it is the
+      number you need in hand when checking the form against the database, and
+      it was the one identifier the form never showed. The UPID beside it is the
+      human-facing card number; they are not interchangeable, so they are
+      labelled apart rather than merged into one "Client" field.
+
+   2. Keep the colour honest. The bar is tinted per KIND of fact, and the tint
+      drains to grey whenever no real client is loaded - the prototype's
+      placeholder must never be dressed up in the same confident colour as a
+      patient actually pulled from the register.
+
+   Called from refreshConsultationCompletionState(), which runs on every change,
+   because - as the consultation date learnt the hard way - a mirror wired only
+   to the event that first set a value will sooner or later disagree with it. */
+function syncConsultIdentityChips() {
+  const bar = document.querySelector('#page-consultation .client-context-bar');
+  if (!bar) return;
+
+  const live = !!(window.FP_API && FP_API.mode !== 'static');
+  const pid  = window.FP_CURRENT_PATIENT_ID || null;
+  const real = (typeof fpConsultHasRealClient === 'function') ? fpConsultHasRealClient() : !!pid;
+
+  /* The demo copy has no Medisoft, so it has no patient_id to show - an empty
+     "Patient ID -" there would only look like a fault. */
+  document.getElementById('consult-pid-item')?.classList.toggle('hidden', !live);
+  const out = document.getElementById('consult-client-pid');
+  if (out) out.textContent = pid ? String(pid) : '-';
+
+  bar.classList.toggle('no-client', !real);
+}
+window.syncConsultIdentityChips = syncConsultIdentityChips;
 
 /* Context bar mirrors the consultation date field (dd/mm/yyyy) */
 function syncConsultContextDate() {
