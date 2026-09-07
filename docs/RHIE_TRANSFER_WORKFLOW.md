@@ -46,6 +46,8 @@ Also creates audit table **`rhie_upload_sync_log`**.
 | Transfers Dashboard | button **HIE Upload Manager** |
 | Ops | link from Upload Manager → `ops-dashboard.php` |
 
+Typography is compact (base **13px**) in `rhie-local/assets/css/upload-manager.css`. After deploy, hard-refresh the browser so the CSS updates.
+
 **Tools on the page:**
 
 - Summary cards: total / uploaded / pending / error / needs resync  

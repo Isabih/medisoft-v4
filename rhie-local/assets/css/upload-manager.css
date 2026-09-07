@@ -23,6 +23,8 @@
 body {
   margin: 0;
   font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.45;
   background:
     radial-gradient(ellipse at 10% 0%, rgba(13, 148, 136, 0.12), transparent 45%),
     radial-gradient(ellipse at 90% 100%, rgba(37, 99, 235, 0.08), transparent 40%),
@@ -31,23 +33,23 @@ body {
   min-height: 100vh;
 }
 
-.um-app { max-width: 1400px; margin: 0 auto; padding: 20px 18px 48px; }
+.um-app { max-width: 1400px; margin: 0 auto; padding: 16px 14px 40px; }
 
 .um-topbar {
-  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px;
-  align-items: flex-start; margin-bottom: 18px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+  align-items: flex-start; margin-bottom: 14px;
 }
-.um-topbar h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.02em; }
-.um-sub { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
-.um-topbar-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.um-topbar h1 { margin: 0; font-size: 1.15rem; font-weight: 650; letter-spacing: -0.01em; }
+.um-sub { margin: 3px 0 0; color: var(--muted); font-size: 0.85rem; }
+.um-topbar-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .um-link {
-  color: var(--accent-2); text-decoration: none; font-size: 0.85rem;
-  border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px;
+  color: var(--accent-2); text-decoration: none; font-size: 0.8rem;
+  border: 1px solid var(--border); padding: 5px 9px; border-radius: 7px;
 }
 .um-link:hover { background: var(--panel); }
 
 .um-badge {
-  font-size: 0.8rem; font-weight: 600; padding: 6px 12px; border-radius: 999px;
+  font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
   border: 1px solid var(--border);
 }
 .um-badge.connected { background: rgba(22,163,74,.15); color: #4ade80; }
@@ -56,22 +58,22 @@ body {
 
 .um-alert {
   background: rgba(202,138,4,.12); border: 1px solid rgba(202,138,4,.35);
-  color: #fde68a; padding: 12px 14px; border-radius: var(--radius); margin-bottom: 14px;
-  font-size: 0.9rem;
+  color: #fde68a; padding: 10px 12px; border-radius: var(--radius); margin-bottom: 12px;
+  font-size: 0.85rem;
 }
 .um-alert.hidden { display: none; }
-.um-alert code { font-family: var(--mono); font-size: 0.8rem; }
+.um-alert code { font-family: var(--mono); font-size: 0.78rem; }
 
 .um-cards {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 10px; margin-bottom: 16px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px; margin-bottom: 12px;
 }
 .um-card {
   background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
-  padding: 14px 16px;
+  padding: 10px 12px;
 }
-.um-card-label { display: block; color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
-.um-card strong { font-size: 1.6rem; }
+.um-card-label { display: block; color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.um-card strong { font-size: 1.25rem; font-weight: 650; }
 .um-card.ok strong { color: #4ade80; }
 .um-card.pending strong { color: #60a5fa; }
 .um-card.error strong { color: #f87171; }
@@ -79,24 +81,24 @@ body {
 
 .um-panel {
   background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
-  padding: 14px 16px; margin-bottom: 14px;
+  padding: 12px 14px; margin-bottom: 12px;
 }
 .um-panel-head {
-  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
-  align-items: center; margin-bottom: 12px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+  align-items: center; margin-bottom: 10px;
 }
-.um-panel-head h2 { margin: 0; font-size: 1.05rem; }
+.um-panel-head h2 { margin: 0; font-size: 0.95rem; font-weight: 650; }
 
-.um-toolbar, .um-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.um-toolbar, .um-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .um-filters input, .um-filters select {
   background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
-  padding: 7px 10px; border-radius: 8px; font-size: 0.85rem;
+  padding: 5px 8px; border-radius: 7px; font-size: 0.8rem;
 }
-.um-filters input[type="search"] { min-width: 220px; }
+.um-filters input[type="search"] { min-width: 200px; }
 
 .um-btn {
   background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
-  padding: 7px 12px; border-radius: 8px; font-size: 0.85rem; cursor: pointer;
+  padding: 5px 10px; border-radius: 7px; font-size: 0.8rem; cursor: pointer;
 }
 .um-btn:hover { border-color: var(--accent); }
 .um-btn.primary { background: var(--accent); border-color: var(--accent); color: #042f2e; font-weight: 600; }
@@ -118,28 +120,28 @@ body {
 }
 .um-svc {
   background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
-  padding: 10px 12px; font-size: 0.85rem;
+  padding: 8px 10px; font-size: 0.8rem;
 }
-.um-svc strong { display: block; margin-bottom: 4px; }
-.um-svc .muted { color: var(--muted); font-size: 0.75rem; }
+.um-svc strong { display: block; margin-bottom: 3px; font-size: 0.85rem; }
+.um-svc .muted { color: var(--muted); font-size: 0.72rem; }
 
 .um-console {
-  margin-top: 10px; background: #0b1220; border: 1px solid var(--border);
-  border-radius: 8px; padding: 10px; max-height: 220px; overflow: auto;
-  font-family: var(--mono); font-size: 0.75rem; white-space: pre-wrap;
+  margin-top: 8px; background: #0b1220; border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px; max-height: 200px; overflow: auto;
+  font-family: var(--mono); font-size: 0.72rem; white-space: pre-wrap;
 }
 
 .um-table-wrap { overflow-x: auto; }
-.um-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.um-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
 .um-table th, .um-table td {
-  text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top;
+  text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top;
 }
-.um-table th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
-.um-table .cause { color: var(--muted); max-width: 280px; font-size: 0.8rem; }
+.um-table th { color: var(--muted); font-weight: 600; font-size: 0.7rem; text-transform: uppercase; }
+.um-table .cause { color: var(--muted); max-width: 280px; font-size: 0.75rem; }
 .um-actions { display: flex; flex-wrap: wrap; gap: 4px; }
 
 .status-chip {
-  display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600;
+  display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.68rem; font-weight: 600;
 }
 .status-chip.uploaded { background: rgba(22,163,74,.2); color: #86efac; }
 .status-chip.pending { background: rgba(37,99,235,.2); color: #93c5fd; }
@@ -149,26 +151,26 @@ body {
 
 .um-modal {
   position: fixed; inset: 0; background: rgba(0,0,0,.65); display: flex;
-  align-items: center; justify-content: center; padding: 20px; z-index: 50;
+  align-items: center; justify-content: center; padding: 16px; z-index: 50;
 }
 .um-modal[hidden] { display: none !important; }
 .um-modal-card {
-  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
   width: min(920px, 100%); max-height: 90vh; display: flex; flex-direction: column;
   overflow: hidden;
 }
 .um-modal-head {
   display: flex; justify-content: space-between; align-items: center;
-  padding: 12px 16px; border-bottom: 1px solid var(--border);
+  padding: 10px 12px; border-bottom: 1px solid var(--border);
 }
-.um-modal-head h3 { margin: 0; font-size: 1rem; }
+.um-modal-head h3 { margin: 0; font-size: 0.95rem; }
 .um-preview-meta {
-  padding: 10px 16px; font-size: 0.85rem; color: var(--muted);
-  border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 12px;
+  padding: 8px 12px; font-size: 0.8rem; color: var(--muted);
+  border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 10px;
 }
 .um-json {
-  margin: 0; padding: 14px 16px; overflow: auto; flex: 1;
-  font-family: var(--mono); font-size: 0.75rem; background: #0b1220; color: #d1fae5;
+  margin: 0; padding: 12px; overflow: auto; flex: 1;
+  font-family: var(--mono); font-size: 0.72rem; background: #0b1220; color: #d1fae5;
 }
 
 @media (max-width: 720px) {
