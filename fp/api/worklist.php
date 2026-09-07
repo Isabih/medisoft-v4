@@ -35,7 +35,9 @@ switch ($view) {
         $missed = (int)$mi->fetch()['missed'];
 
         $enrolled = (int)db()->query(
-            "SELECT COUNT(*) FROM fp_enrollments WHERE status <> 'Discharged'")->fetchColumn();
+            /* enrolled_date IS NOT NULL excludes details-only rows - see api/clients.php. */
+            "SELECT COUNT(*) FROM fp_enrollments
+              WHERE status <> 'Discharged' AND enrolled_date IS NOT NULL")->fetchColumn();
 
         $den = (int)$p['den']; $num = (int)$p['num'];
         json_ok([

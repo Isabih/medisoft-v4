@@ -45,7 +45,8 @@ for ($i = 5; $i >= 0; $i--) {
 }
 
 /* Active register + stewardship counts (live replacements for the demo cards) */
-$activeClients = $one("SELECT COUNT(*) FROM fp_enrollments WHERE status = 'Active'");
+/* enrolled_date IS NOT NULL excludes details-only rows - see api/clients.php. */
+$activeClients = $one("SELECT COUNT(*) FROM fp_enrollments WHERE status = 'Active' AND enrolled_date IS NOT NULL");
 $today = date('Y-m-d');
 $in7   = date('Y-m-d', strtotime('+7 days'));
 $in60  = date('Y-m-d', strtotime('+60 days'));

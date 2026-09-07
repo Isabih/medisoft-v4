@@ -319,3 +319,168 @@
   font-weight: 600;
 }
 .address-source-note.hidden { display: none; }
+
+/* ---- "On file" card beside Visit details ----------------------------------
+   The Visit details row uses about half the width; the rest was empty. The
+   card fills it with the register's own values, so the pre-filled form and the
+   saved record are visibly two different things. ---------------------------- */
+
+.visit-details-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+  gap: 18px;
+  align-items: start;
+}
+
+/* The form must never be squeezed to keep the card: below this width the card
+   drops under the fields instead. */
+@media (max-width: 1080px) {
+  .visit-details-split { grid-template-columns: 1fr; }
+}
+
+.client-record-card:empty { display: none; }
+
+.client-record-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 12.5px;
+}
+
+.client-record-card .rec-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.client-record-card .rec-head b { font-size: 13px; color: var(--text); }
+.client-record-card .rec-sub { font-size: 11px; color: var(--muted); }
+
+.client-record-card .rec-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 3px 0;
+}
+.client-record-card .rec-row > span {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.client-record-card .rec-row > b {
+  color: var(--text);
+  font-weight: 650;
+  text-align: right;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.client-record-card .rec-none {
+  color: var(--muted);
+  font-weight: 500;
+  font-style: italic;
+}
+
+.client-record-card .rec-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 8px 0 6px;
+}
+
+.client-record-card .rec-empty {
+  color: var(--muted);
+  line-height: 1.45;
+  padding: 2px 0 4px;
+}
+
+/* "edited" = the form now differs from the register; "new" = nothing on file
+   yet. Both describe what completing this consultation would change. */
+.client-record-card .rec-flag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.client-record-card .rec-flag.edit { background: var(--warning-bg); color: var(--warning); }
+.client-record-card .rec-flag.new  { background: var(--info-bg);    color: var(--info); }
+
+/* ---- Diagnosis lookup (Decision stage) ------------------------------------
+   The search box reuses .billing-search-wrap / .billing-search-results so it
+   behaves and looks like the lab and billing pickers already do. Only the bits
+   those do not cover live here. ---------------------------------------------- */
+
+.diag-status {
+  margin-top: 6px;
+  min-height: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.diag-status.ok   { color: var(--success); }
+.diag-status.warn { color: var(--warning); }
+.diag-status.bad  { color: var(--danger); }
+
+/* Catalogue code beside a recorded diagnosis. */
+.diag-code {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+}
+
+/* A diag_client row written by another service on the same day: shown for
+   context, not removable from here. */
+.diag-other {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--gray-bg);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Group headings inside the recorded-diagnoses table, and the read-only rows
+   belonging to earlier visits. */
+#diagnosis-table tr.diag-group td {
+  background: var(--gray-bg);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 5px 10px;
+}
+#diagnosis-table tr.diag-past td { color: var(--muted); }
+#diagnosis-table tr.diag-past td:nth-child(2) { color: var(--text); }
+
+/* A heading INSIDE a section, not a section of its own: focus mode pages by
+   .form-section-title, so anything that must stay beside its control cannot be
+   one. Styled to read as a sub-heading rather than competing with the real
+   section titles. */
+.diag-subhead {
+  margin: 16px 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+/* The row just recorded (or found already present) is marked for a moment. */
+@keyframes fpDiagFlash {
+  from { background: var(--success-bg); }
+  to   { background: transparent; }
+}
+#diagnosis-table tr.diag-flash td { animation: fpDiagFlash 1.8s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  #diagnosis-table tr.diag-flash td { animation: none; background: var(--success-bg); }
+}

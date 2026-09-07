@@ -12,7 +12,7 @@
 <link href="assets/css/components.css?v=20260903g" rel="stylesheet"/>
 <link href="assets/css/pages.css?v=20260903k" rel="stylesheet"/>
 <link href="assets/css/modals.css?v=20260903g" rel="stylesheet"/>
-<link href="assets/css/vitals-trends.css?v=20260906f" rel="stylesheet"/>
+<link href="assets/css/vitals-trends.css?v=20260906p" rel="stylesheet"/>
 <link href="assets/css/responsive.css?v=20260901a" rel="stylesheet"/>
 </head>
 <body>
@@ -854,11 +854,18 @@
 <!-- 1. GENERAL INFORMATION -->
 <div class="fp-form-pane" data-tab="general">
 <div class="form-section-title">1. Visit details</div><div class="section-helper">Client identity is shown in the bar above - complete the visit details below.</div>
+<div class="visit-details-split">
 <div class="visit-compact-row">
 <div class="field"><label class="req" title="Required field">Consultation date</label><input id="consult-date" type="date" value="2026-05-17"/></div>
 <div class="field"><label class="req" title="Required field">Education level</label><select data-placeholder="-- Select --" id="edu-level"></select></div>
 <div class="field"><label class="req" title="Required field">Profession</label><select data-placeholder="-- Select --" id="profession"></select></div>
 <div class="field"><label>Phone number</label><input id="visit-phone" type="tel" value="0788 765 434"/></div>
+</div>
+<!-- What the FP register already holds for this client. Read-only: it is the
+     saved record, shown beside the form so "already on file" and "entered just
+     now" are never the same thing on screen. Rendered by
+     renderClientRecordCard() in consultation.js. -->
+<aside class="client-record-card" id="client-record-card" aria-live="polite"></aside>
 </div>
 <div class="form-section-title">Address and contact</div><div class="section-helper">Residence is read from the client's Medisoft record - it is maintained at reception, not here. Catchment area is the FP register's own field.</div>
 <div class="address-source-note hidden" id="consult-address-note"></div>
@@ -990,7 +997,7 @@
 <div class="field field-sm"><label class="req" title="Required field">Gravidity</label><input id="obs-gravidity" min="0" placeholder="0" type="number"/></div>
 <div class="field field-sm"><label class="req" title="Required field">Parity</label><input id="obs-parity" min="0" placeholder="0" type="number"/></div>
 <div class="field field-sm"><label>Children in life</label><input id="obs-children-alive" min="0" type="number"/></div>
-<div class="field field-sm"><label class="req" title="Required field">Children died</label><input id="obs-children-died" min="0" type="number" value="0"/></div>
+<div class="field field-sm"><label class="req" title="Required field">Children died</label><input id="obs-children-died" min="0" placeholder="0" type="number"/></div>
 <div class="field field-sm"><label>Desired children</label><input id="obs-desired-children" min="0" type="number"/></div>
 <div class="field"><label>Pregnancy complications</label><select id="obs-complications"><option>-</option><option>None</option><option>HTN</option><option>Diabetes</option><option>Other</option></select></div>
 <div class="mini-group">Current status</div>
@@ -1092,20 +1099,29 @@
 </div>
 <!-- 4. FINAL CONCLUSION -->
 <div class="fp-form-pane" data-tab="conclusion">
-<div class="form-section-title">Diagnosis lookup</div>
+<div class="form-section-title" id="sec-diagnosis">Diagnosis lookup</div><div class="section-helper">Search Medisoft's diagnosis list. What you pick is recorded against the client straight away, in her Medisoft file. The list below shows this consultation date only - change the date on Client &amp; Visit to see another day.</div>
 <div class="form-grid cols-1 smart-grid">
-<div class="field icd11-search field-wide">
+<div class="field field-wide">
 <label>Search diagnosis</label>
-<input placeholder="Type code or condition (e.g. QA21 contraceptive counseling)" type="text"/>
-<div class="icd11-status">Tip: ICD-11 codes most used for FP - QA21, QA20.0, QA21.0</div>
+<div class="billing-search-wrap">
+<input autocomplete="off" id="diag-search" placeholder="Type a condition in English or French (e.g. family planning, grossesse)..." type="text"/>
+<div class="billing-search-results hidden" id="diag-search-results"></div>
+</div>
+<div class="diag-status" id="diag-status"></div>
 </div>
 </div>
-<div class="form-section-title">Recorded diagnoses</div>
+<!-- Deliberately NOT a .form-section-title. The consultation runs in focus
+     mode, which pages ONE section at a time: as its own section this table sat
+     on page 2 of 5, so a nurse picking a diagnosis on page 1 was told it was
+     recorded and shown nothing. A plain sub-heading keeps the list in the same
+     section as the search that fills it. -->
+<div class="diag-subhead" id="diag-subhead">Recorded diagnoses</div>
 <table class="repeater-table" id="diagnosis-table">
-<thead><tr><th style="width:36px;">No.</th><th>Code</th><th>Title</th><th>URI</th><th>Case status</th><th>Diagnosis type</th><th></th></tr></thead>
-<tbody id="diagnosis-body"><tr class="no-data"><td class="no-data" colspan="7">No Data - click "Add Row" to add an entry.</td></tr></tbody>
+<thead><tr><th style="width:36px;">No.</th><th>Diagnosis</th><th>French</th><th>Recorded</th><th style="width:44px;"></th></tr></thead>
+<!-- Rows come from diag_client (see api/diagnoses.php); the old free-text
+     ICD-11 repeater was never wired to anything and never saved. -->
+<tbody id="diagnosis-body"><tr class="no-data"><td class="no-data" colspan="5">Select a client to see her diagnoses.</td></tr></tbody>
 </table>
-<button class="repeater-add" data-repeater-add="diagnosis-body" data-template="diagnosis">＋ Add row</button>
 <div class="form-section-title">Eligibility review</div><div class="section-helper">Review the matrix before confirming the method offered.</div>
 <div class="elig-inline-summary">
 <div class="verdict-panel" id="elig-inline-verdict"><span class="text-muted">No criteria answered yet - many rows answer themselves from the clinical form.</span></div>
@@ -1520,21 +1536,22 @@
 </div>
 </div>
 <script src="assets/js/data.js?v=20260906g"></script>
-<script src="assets/js/api.js?v=20260906f"></script>
-<script src="assets/js/integration.js?v=20260903k"></script>
+<script src="assets/js/api.js?v=20260906m"></script>
+<script src="assets/js/integration.js?v=20260906h"></script>
 <script src="assets/js/helpers.js?v=20260903d"></script>
 <script src="assets/js/navigation.js?v=20260901a"></script>
 <script src="assets/js/modals.js?v=20260903j"></script>
-<script src="assets/js/followup-actions.js?v=20260901g"></script>
+<script src="assets/js/followup-actions.js?v=20260906h"></script>
 <script src="assets/js/worklist.js?v=20260901f"></script>
 <script src="assets/js/dashboard.js?v=20260903b"></script>
 <script src="assets/js/fp-list.js?v=20260901f"></script>
 <script src="assets/js/reports.js?v=20260905a"></script>
 <script src="assets/js/eligibility.js?v=20260901a"></script>
-<script src="assets/js/vitals-trends.js?v=20260906e"></script>
-<script src="assets/js/consultation.js?v=20260906g"></script>
+<script src="assets/js/vitals-trends.js?v=20260906h"></script>
+<script src="assets/js/consultation.js?v=20260907b"></script>
 <script src="assets/js/billing.js?v=20260903j"></script>
 <script src="assets/js/labs.js?v=20260903b"></script>
+<script src="assets/js/diagnoses.js?v=20260906q"></script>
 <script src="assets/js/orders-modal.js?v=20260903a"></script>
 <script src="assets/js/paper-form.js?v=20260903j"></script>
 <script src="assets/js/appointments.js?v=20260904a"></script>

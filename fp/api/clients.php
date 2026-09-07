@@ -126,6 +126,16 @@ if ($method === 'GET') {
     $limit  = min(200, max(1, (int)($_GET['limit'] ?? 50)));
     $offset = max(0, (int)($_GET['offset'] ?? 0));
 
+/* An fp_enrollments row with enrolled_date IS NULL is NOT an enrolment: it is a
+   details-only row created by the consultation's PATCH so a client's education
+   level, profession, marital status and catchment are kept the moment they are
+   chosen, before she has been enrolled into the FP register. She becomes a real
+   register entry when a completed consultation stamps enrolled_date.
+   Every count and list OF THE REGISTER must therefore exclude these rows, or
+   touching a dropdown would inflate the active-client figure. (HMIS is already
+   safe: its queries require current_method IS NOT NULL AND enrolled_date <= ?.) */
+    if (!$any) { $where[] = 'e.enrolled_date IS NOT NULL'; }
+
     $sql = sprintf(CLIENT_SELECT, $any ? 'LEFT' : 'INNER')
          . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
          . " ORDER BY p.family_name, p.given_name LIMIT $limit OFFSET $offset";
@@ -165,6 +175,90 @@ if ($method === 'POST') {
         ]);
 
     json_ok(['patientId' => $patientId, 'upid' => $upid, 'enrolled' => true]);
+}
+
+/* -----------------------------------------------------------------------------
+   PATCH {patientId, educationLevel?, profession?, maritalStatus?, catchment?}
+   -----------------------------------------------------------------------------
+   The consultation files these four the moment the nurse picks them, instead of
+   holding them until "Complete Consultation" - they are standing facts about the
+   client, not about the visit, and a consultation abandoned halfway used to keep
+   none of them.
+
+   UPDATE ONLY, never INSERT: choosing an education level must not enrol a woman
+   into the FP register as a side effect. A client with no enrollment row answers
+   enrolled:false, and the values still ride along with the completed
+   consultation save (api/consultations.php), which remains the authority.
+
+   A blank is "not answered", never an erase: only non-empty values are written,
+   so clearing a select does not wipe what the register already knows.
+   ---------------------------------------------------------------------------- */
+if ($method === 'PATCH') {
+    $b = request_body();
+    $patientId = (int)($b['patientId'] ?? 0);
+    if ($patientId <= 0) json_error('patientId required');
+
+    /* payload key => fp_enrollments column */
+    $EDITABLE = [
+        'educationLevel' => 'education_level',
+        'profession'     => 'profession',
+        'maritalStatus'  => 'marital_status',
+        'catchment'      => 'catchment_area',
+    ];
+
+    $set = [];
+    $args = [];
+    foreach ($EDITABLE as $key => $col) {
+        if (!array_key_exists($key, $b)) continue;
+        $value = trim((string)$b[$key]);
+        if ($value === '') continue;
+        $set[] = "$col = ?";
+        $args[] = $value;
+    }
+    if (!$set) json_error('No client details supplied', 422);
+
+    /* The client must exist in the host register - this endpoint stores details
+       ABOUT a patient, it does not invent one. */
+    $st = db()->prepare("SELECT patient_id FROM patients WHERE patient_id = ? LIMIT 1");
+    $st->execute([$patientId]);
+    if (!$st->fetchColumn()) json_error('Unknown patient_id', 404);
+
+    $st = db()->prepare("SELECT id FROM fp_enrollments WHERE patient_id = ? LIMIT 1");
+    $st->execute([$patientId]);
+    $existing = $st->fetchColumn();
+
+    if ($existing) {
+        $args[] = $patientId;
+        $up = db()->prepare('UPDATE fp_enrollments SET ' . implode(', ', $set) . ' WHERE patient_id = ?');
+        $up->execute($args);
+        $created = false;
+    } else {
+        /* Create the row so the details are kept now, but WITHOUT enrolled_date:
+           see the note above - a details-only row is not a register entry, and
+           the completed consultation is what stamps enrolled_date. */
+        $st = db()->prepare("SELECT upid FROM upid_patients WHERE patient_id = ? LIMIT 1");
+        $st->execute([$patientId]);
+        $upid = $st->fetchColumn() ?: null;
+
+        $cols = ['patient_id', 'upid'];
+        $vals = [$patientId, $upid];
+        foreach ($set as $i => $assign) {
+            $cols[] = explode(' =', $assign)[0];
+            $vals[] = $args[$i];
+        }
+        $place = implode(',', array_fill(0, count($cols), '?'));
+        db()->prepare('INSERT INTO fp_enrollments (' . implode(',', $cols) . ') VALUES (' . $place . ')')
+            ->execute($vals);
+        $created = true;
+    }
+
+    json_ok([
+        'patientId' => $patientId,
+        'created'   => $created,
+        'enrolled'  => false !== $existing,
+        'updated'   => count($set),
+        'fields'    => array_map(fn ($x) => explode(' =', $x)[0], $set),
+    ]);
 }
 
 json_error('Method not allowed', 405);

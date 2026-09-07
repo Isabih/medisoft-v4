@@ -102,10 +102,33 @@
         }
         var texts = chip.querySelectorAll(':scope > div:not(.avatar) > div');
         if (texts[0]) texts[0].textContent = s.name;
-        if (texts[1] && s.post) texts[1].textContent = s.post.charAt(0).toUpperCase() + s.post.slice(1);
+        /* A session without a post used to leave the prototype's role line
+           ("Nurse - FP Clinic") sitting under the REAL user's name, which reads
+           as a claim about who they are. Say nothing instead. */
+        if (texts[1]) {
+          texts[1].textContent = s.post
+            ? s.post.charAt(0).toUpperCase() + s.post.slice(1)
+            : '';
+        }
       }
       applyRoleGate(s.post);
-    }).catch(function () { /* keep the placeholder chip */ });
+    }).catch(function () {
+      /* The chip ships with an invented nurse ("Mizero Annick - Nurse - FP
+         Clinic") for the demo copy. Keeping it when the session lookup fails
+         puts a fabricated name in the top bar of a live clinic and attributes
+         the session to someone who is not there - blank it instead. */
+      clearPlaceholderUserChip();
+    });
+  }
+
+  function clearPlaceholderUserChip() {
+    var chip = document.querySelector('.user-chip');
+    if (!chip) return;
+    var ava = chip.querySelector('.avatar');
+    if (ava) ava.textContent = '?';
+    var texts = chip.querySelectorAll(':scope > div:not(.avatar) > div');
+    if (texts[0]) texts[0].textContent = 'Not signed in';
+    if (texts[1]) texts[1].textContent = '';
   }
 
   /* ---- role gate (mirrors api/config.php's "simple clinical rule") --------- */

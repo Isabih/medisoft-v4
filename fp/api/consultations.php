@@ -226,6 +226,12 @@ try {
             current_method  = COALESCE(VALUES(current_method), current_method),
             current_method_label = COALESCE(VALUES(current_method_label), current_method_label),
             status          = 'Active',
+            /* A details-only row (created by clients.php PATCH so the four
+               standing details were not lost mid-visit) carries enrolled_date
+               NULL and is deliberately invisible to the register. Completing
+               the consultation is what enrols her, so stamp it here - COALESCE
+               so a genuine enrolment date is never rewritten by a later visit. */
+            enrolled_date   = COALESCE(enrolled_date, VALUES(enrolled_date)),
             last_visit      = VALUES(last_visit),
             next_visit      = VALUES(next_visit)")
         ->execute([
