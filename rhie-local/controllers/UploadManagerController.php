@@ -258,26 +258,37 @@ final class UploadManagerController
             }
         }
 
-        // Soft restart: signal running sync pid to stop; systemd/supervisor should respawn.
-        // Fallback: spawn one sync cycle in background (not a full daemon).
+        // Fallback for localhost / XAMPP (no passwordless sudo): start sync_daemon in background.
         $worker = dirname(__DIR__) . '/workers/sync_daemon.php';
         $php = $this->servicesConfig['php_binary'] ?? PHP_BINARY;
+        $logDir = $this->servicesConfig['log_dir'] ?? (dirname(__DIR__) . '/logs');
+        if (!is_dir($logDir)) {
+            @mkdir($logDir, 0755, true);
+        }
+        $outLog = rtrim($logDir, '/') . '/sync_spawn.log';
+
         if (is_readable($worker)) {
             $cmd = sprintf(
-                'nohup %s %s > /dev/null 2>&1 & echo $!',
+                'nohup %s %s >> %s 2>&1 & echo $!',
                 escapeshellarg($php),
-                escapeshellarg($worker)
+                escapeshellarg($worker),
+                escapeshellarg($outLog)
             );
             $out = [];
             exec($cmd, $out);
             $pid = (int) ($out[0] ?? 0);
-            $tried[] = ['cmd' => 'spawn sync_daemon', 'pid' => $pid];
+            $tried[] = ['cmd' => 'spawn sync_daemon', 'pid' => $pid, 'log' => $outLog];
             if ($pid > 0) {
                 return [
                     'success' => true,
-                    'message' => 'Started sync_daemon in background (pid ' . $pid . '). Install systemd for managed restart.',
+                    'message' => 'Local/dev fallback: sync_daemon started (pid '
+                        . $pid . '). systemd restart needs sudo on the server. '
+                        . 'On this Mac/XAMPP host use “Upload pending now” or run: php rhie-local/workers/sync_daemon.php. '
+                        . 'Log: rhie-local/logs/sync_spawn.log',
                     'method' => 'spawn',
                     'pid' => $pid,
+                    'log_file' => $outLog,
+                    'hint' => 'Production (HC): ssh then: cd rhie-local/deploy && sudo ./restart-services.sh',
                     'tried' => $tried,
                 ];
             }
@@ -285,7 +296,9 @@ final class UploadManagerController
 
         return [
             'success' => false,
-            'message' => 'Could not restart service. Run: sudo rhie-local/deploy/restart-services.sh',
+            'message' => 'Could not restart via systemd (sudo password required) and could not spawn sync_daemon. '
+                . 'On the HC server run: cd /opt/lampp/htdocs/hie/medisoft/rhie-local/deploy && sudo ./restart-services.sh. '
+                . 'On localhost run: php rhie-local/workers/sync_daemon.php  OR use “Upload pending now”.',
             'tried' => $tried,
         ];
     }

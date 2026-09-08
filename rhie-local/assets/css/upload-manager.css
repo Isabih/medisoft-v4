@@ -107,6 +107,20 @@ body {
 .um-btn.sm { padding: 4px 8px; font-size: 0.75rem; }
 .um-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
+.um-hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+.um-hint code {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  background: var(--panel-2);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
 .um-pill {
   font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
   color: var(--muted);

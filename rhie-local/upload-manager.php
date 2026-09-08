@@ -46,13 +46,14 @@
       </div>
       <div class="um-toolbar">
         <button type="button" class="um-btn primary" id="btnCheckStatus">Check service status</button>
-        <button type="button" class="um-btn" id="btnRestart">Restart sync service</button>
+        <button type="button" class="um-btn" id="btnRestart" title="Needs sudo on HC server; on localhost spawns sync_daemon">Restart sync service</button>
         <button type="button" class="um-btn" id="btnPause">Pause uploads</button>
         <button type="button" class="um-btn" id="btnResume">Resume uploads</button>
         <button type="button" class="um-btn" id="btnGenerate">Run generate now</button>
-        <button type="button" class="um-btn primary" id="btnRunUpload">Upload pending now</button>
+        <button type="button" class="um-btn primary" id="btnRunUpload" title="Best option on localhost / XAMPP">Upload pending now</button>
         <button type="button" class="um-btn warn" id="btnResetErrors">Reset all errors → pending</button>
       </div>
+      <p class="um-hint">Localhost tip: use <strong>Upload pending now</strong> / <strong>Run generate now</strong>. “Restart sync” needs <code>sudo</code> on HC servers with systemd; here it only spawns a background daemon.</p>
       <div class="um-services" id="servicesList"></div>
       <pre class="um-console" id="toolConsole" hidden></pre>
     </section>
