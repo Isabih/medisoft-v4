@@ -68,7 +68,7 @@
         <button type="button" class="um-btn primary" id="btnRunUpload" title="Upload pending FULL_E_TRANSFER now">Upload pending now</button>
         <button type="button" class="um-btn warn" id="btnResetErrors">Reset all errors → pending</button>
       </div>
-      <p class="um-hint">Queue defaults to <strong>today</strong>. Use <strong>Start / restart sync</strong> (no sudo) or <strong>Upload pending now</strong> for a one-shot upload. Full systemd restart still needs CLI: <code>sudo systemctl restart rhie-sync</code>.</p>
+      <p class="um-hint">Queue defaults to <strong>today</strong>. For passwordless Start/Restart on HC (once per server): <code>cd rhie-local/deploy &amp;&amp; sudo ./allow-web-control.sh</code>. Or use <strong>Upload pending now</strong> for a one-shot upload.</p>
       <div class="um-services" id="servicesList"></div>
       <pre class="um-console" id="toolConsole" hidden></pre>
     </section>

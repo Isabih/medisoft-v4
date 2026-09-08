@@ -323,6 +323,9 @@
 
   function formatServiceResult(data) {
     if (!data || typeof data !== 'object') return String(data);
+    if (data.success === false && data.message) {
+      return 'FAIL: ' + data.message;
+    }
     if (data.message) {
       const bits = [data.message];
       if (data.pid) bits.push('pid ' + data.pid);

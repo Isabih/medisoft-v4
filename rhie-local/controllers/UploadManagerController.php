@@ -233,21 +233,24 @@ final class UploadManagerController
     }
 
     /**
-     * Start/restart sync from the web UI without sudo.
-     * On HC, Apache cannot systemctl; if sync is already up, report success.
-     * If down, spawn sync_daemon as the web user.
+     * Start/restart sync from the web UI.
+     * Prefer passwordless helper (after allow-web-control.sh), else spawn as web user.
      *
      * @return array<string, mixed>
      */
     private function startOrRestartSyncService(): array
     {
+        $helper = $this->tryWebRestartHelper();
+        if (!empty($helper['success'])) {
+            return $helper;
+        }
+
         $status = new RhieServiceStatus($this->servicesConfig);
         $current = $status->read('rhie-sync');
         $pid = isset($current['pid']) ? (int) $current['pid'] : $this->readPidFile();
         $alive = $pid > 0 && $this->pidAlive($pid);
 
         if ($alive) {
-            // Try graceful restart only if we can signal the process (same user).
             $stopped = $this->tryStopPid($pid);
             if (!$stopped) {
                 return [
@@ -264,14 +267,14 @@ final class UploadManagerController
         if (!empty($started['success'])) {
             return [
                 'success' => true,
-                'message' => 'Sync service started (pid ' . ($started['pid'] ?? '?') . ')',
+                'message' => $started['message']
+                    ?? ('Sync service started (pid ' . ($started['pid'] ?? '?') . ')'),
                 'method' => 'web_spawn',
                 'pid' => $started['pid'] ?? null,
                 'log_file' => $started['log_file'] ?? null,
             ];
         }
 
-        // Spawn failed — often because systemd lock still held by another instance
         if ($this->pidAlive($pid)) {
             return [
                 'success' => true,
@@ -281,11 +284,89 @@ final class UploadManagerController
             ];
         }
 
+        $hint = 'On the HC server run once: cd rhie-local/deploy && sudo ./allow-web-control.sh';
+
         return [
             'success' => false,
-            'message' => $started['message']
-                ?? 'Could not start sync_daemon. Check PHP CLI path and write access to rhie-local/logs/.',
+            'message' => ($started['message'] ?? 'Could not start sync')
+                . ' — ' . $hint,
+            'hint' => $hint,
+            'helper_tried' => $helper['message'] ?? null,
         ];
+    }
+
+    /**
+     * Uses sudo -n on deploy/web-restart-sync.sh (NOPASSWD after allow-web-control.sh).
+     *
+     * @return array<string, mixed>
+     */
+    private function tryWebRestartHelper(): array
+    {
+        $script = getenv('RHIE_WEB_RESTART_SCRIPT')
+            ?: (dirname(__DIR__) . '/deploy/web-restart-sync.sh');
+
+        if (!is_readable($script) || !is_executable($script)) {
+            return [
+                'success' => false,
+                'message' => 'web-restart-sync.sh missing or not executable',
+            ];
+        }
+
+        $cmd = 'sudo -n ' . escapeshellarg($script) . ' 2>&1';
+        $out = [];
+        $code = 1;
+        @exec($cmd, $out, $code);
+        $text = trim(implode("\n", $out));
+
+        if ($code === 0) {
+            $status = new RhieServiceStatus($this->servicesConfig);
+            $current = $status->read('rhie-sync');
+            $pid = isset($current['pid']) ? (int) $current['pid'] : $this->readPidFile();
+
+            return [
+                'success' => true,
+                'message' => $text !== '' ? $text : 'Sync service restarted',
+                'method' => 'web_restart_helper',
+                'pid' => $pid > 0 ? $pid : null,
+            ];
+        }
+
+        // sudo needs password / not configured — silent fallback to spawn
+        return [
+            'success' => false,
+            'message' => $text !== '' ? $text : 'sudo helper unavailable',
+        ];
+    }
+
+    /**
+     * Prefer a real PHP CLI (Apache PHP_BINARY is often unusable for nohup).
+     */
+    private function resolvePhpCli(): string
+    {
+        $candidates = [
+            getenv('RHIE_PHP_BINARY') ?: '',
+            $this->servicesConfig['php_binary'] ?? '',
+            '/opt/lampp/bin/php',
+            '/Applications/XAMPP/xamppfiles/bin/php',
+            '/usr/bin/php',
+            'php',
+        ];
+
+        foreach ($candidates as $bin) {
+            $bin = trim((string) $bin);
+            if ($bin === '') {
+                continue;
+            }
+            $base = strtolower(basename($bin));
+            if (str_contains($base, 'httpd') || str_contains($base, 'apache')) {
+                continue;
+            }
+            if ($bin === 'php' || is_executable($bin)) {
+                return $bin;
+            }
+        }
+
+        return 'php';
     }
 
     /**
@@ -294,7 +375,7 @@ final class UploadManagerController
     private function spawnSyncDaemon(): array
     {
         $worker = dirname(__DIR__) . '/workers/sync_daemon.php';
-        $php = $this->servicesConfig['php_binary'] ?? PHP_BINARY;
+        $php = $this->resolvePhpCli();
         $logDir = $this->servicesConfig['log_dir'] ?? (dirname(__DIR__) . '/logs');
         $stateDir = $this->servicesConfig['state_dir'] ?? ($logDir . '/service_state');
 
@@ -304,11 +385,16 @@ final class UploadManagerController
         if (!is_dir($logDir) && !@mkdir($logDir, 0755, true)) {
             return ['success' => false, 'message' => 'Cannot create log dir: ' . $logDir];
         }
+        if (!is_writable($logDir)) {
+            return [
+                'success' => false,
+                'message' => 'Cannot write logs dir (run allow-web-control.sh to fix ownership): ' . $logDir,
+            ];
+        }
         if (!is_dir($stateDir) && !@mkdir($stateDir, 0755, true)) {
             return ['success' => false, 'message' => 'Cannot create state dir: ' . $stateDir];
         }
 
-        // Release stale lock from a dead previous process so boot() can acquire it
         $lockPath = rtrim($this->servicesConfig['lock_dir'] ?? sys_get_temp_dir(), '/') . '/rhie-sync.service.lock';
         if (is_file($lockPath)) {
             $lockPidFile = rtrim($stateDir, '/') . '/rhie-sync.pid';
@@ -316,6 +402,12 @@ final class UploadManagerController
             if ($oldPid <= 0 || !$this->pidAlive($oldPid)) {
                 @unlink($lockPath);
                 @unlink($lockPidFile);
+            } elseif ($this->pidAlive($oldPid)) {
+                return [
+                    'success' => true,
+                    'pid' => $oldPid,
+                    'message' => 'Sync service is already running (pid ' . $oldPid . ')',
+                ];
             }
         }
 
@@ -327,18 +419,19 @@ final class UploadManagerController
             escapeshellarg($outLog)
         );
         $out = [];
-        exec($cmd, $out);
+        $code = 0;
+        @exec($cmd, $out, $code);
         $pid = (int) ($out[0] ?? 0);
 
         if ($pid <= 0) {
             return [
                 'success' => false,
-                'message' => 'Failed to spawn sync_daemon. PHP binary: ' . $php,
+                'message' => 'Failed to spawn sync_daemon (exec blocked or bad PHP). PHP: ' . $php
+                    . ' — run: sudo rhie-local/deploy/allow-web-control.sh',
             ];
         }
 
-        // Give boot() a moment to write status / exit on lock
-        usleep(400000);
+        usleep(500000);
         if (!$this->pidAlive($pid)) {
             $status = new RhieServiceStatus($this->servicesConfig);
             $current = $status->read('rhie-sync');
@@ -352,12 +445,13 @@ final class UploadManagerController
                 ];
             }
             $tail = is_readable($outLog) ? trim((string) @file_get_contents($outLog)) : '';
-            $tail = $tail !== '' ? substr($tail, -400) : '';
+            $tail = $tail !== '' ? substr($tail, -300) : '';
 
             return [
                 'success' => false,
                 'message' => 'sync_daemon exited immediately'
-                    . ($tail !== '' ? ': ' . $tail : '. Check ' . $outLog),
+                    . ($tail !== '' ? ': ' . $tail : '')
+                    . ' — on HC run: sudo ./allow-web-control.sh',
                 'log_file' => $outLog,
             ];
         }
@@ -374,6 +468,7 @@ final class UploadManagerController
             'success' => true,
             'pid' => $pid,
             'log_file' => $outLog,
+            'message' => 'Sync service started (pid ' . $pid . ')',
         ];
     }
 
