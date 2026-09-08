@@ -68,7 +68,9 @@ Actions: `overview`, `list`, `preview`, `upload`, `reset`, `reset_errors`, `veri
 2. Generate encounters (stages `FULL_E_TRANSFER`)  
 3. Visit upload  
 4. **`upload_full_transfer_encounters_batch.php`** (create/update) — in **`master_batch.php`** and sync daemon (`services.php`, required step)  
-5. Observations / conditions / etc.
+5. Observations / conditions / labs / medications  
+
+Clinical batches (complaint, vitals, diagnosis, lab, medication) require an uploaded parent transfer. They accept **`FULL_E_TRANSFER` or legacy `E_TRANSFER`** via `RhieTransferParent` (FULL preferred). Controllers still check `transfer_rhie_status = UPLOADED` on that joined parent.
 
 ```bash
 # Manual
