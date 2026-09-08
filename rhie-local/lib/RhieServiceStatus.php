@@ -75,6 +75,11 @@ final class RhieServiceStatus
         $pid = isset($status['pid']) ? (int) $status['pid'] : 0;
         if ($pid > 0 && $this->pidAlive($pid)) {
             $status['process_alive'] = true;
+            // Do not downgrade a live process to "stopped" (common when Apache
+            // and systemd use different users — posix_kill(0) can return EPERM).
+            if (($status['state'] ?? '') === 'stopped' || ($status['state'] ?? '') === '') {
+                $status['state'] = 'running';
+            }
             if (!empty($status['started_at'])) {
                 $started = strtotime((string) $status['started_at']);
                 if ($started !== false) {
@@ -121,9 +126,21 @@ final class RhieServiceStatus
         if ($pid <= 0) {
             return false;
         }
-        if (function_exists('posix_kill')) {
-            return @posix_kill($pid, 0);
+        // /proc is authoritative on Linux even when we cannot signal another user's PID
+        if (is_dir('/proc/' . $pid)) {
+            return true;
         }
-        return is_dir('/proc/' . $pid);
+        if (function_exists('posix_kill') && @posix_kill($pid, 0)) {
+            return true;
+        }
+        // macOS / no /proc
+        if (!is_dir('/proc')) {
+            $out = [];
+            $code = 1;
+            @exec('ps -p ' . $pid . ' -o pid= 2>/dev/null', $out, $code);
+            return $code === 0 && trim(implode('', $out)) !== '';
+        }
+
+        return false;
     }
 }

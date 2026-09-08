@@ -13,6 +13,7 @@
     cStaged: document.getElementById('cStaged'),
     cNotStaged: document.getElementById('cNotStaged'),
     bridgeAlert: document.getElementById('bridgeAlert'),
+    gapReasons: document.getElementById('gapReasons'),
     cLastOkAt: document.getElementById('cLastOkAt'),
     cLastOkMeta: document.getElementById('cLastOkMeta'),
     cLastOkAge: document.getElementById('cLastOkAge'),
@@ -94,22 +95,48 @@
     const referrals = Number(b.referrals || 0);
     const notStaged = Number(b.not_staged || 0);
     const staged = Number(b.staged || 0);
+    const why = b.why_not_staged || {};
 
     if (referrals > 0 && notStaged > 0) {
       els.bridgeAlert.classList.remove('hidden');
       els.bridgeAlert.innerHTML = esc(
         `Transfers Dashboard has ${referrals} EMR referral(s) in this date range, but ${notStaged} are not staged as FULL_E_TRANSFER yet`
-      ) + '. Click <strong>Run generate now</strong>, then <strong>Upload pending now</strong>. '
-        + 'Needs same-day visit + diagnosis + vitals; otherwise generate skips them.';
+      ) + '. Click <strong>Start / restart all services</strong>, then <strong>Run generate now</strong>, then <strong>Upload pending now</strong>.';
     } else if (referrals > 0 && staged > 0 && notStaged === 0) {
       els.bridgeAlert.classList.remove('hidden');
       els.bridgeAlert.textContent = `All ${referrals} EMR referral(s) in range are staged for HIE. Queue cards below are the upload status.`;
-    } else if (referrals === 0) {
-      els.bridgeAlert.classList.add('hidden');
-      els.bridgeAlert.textContent = '';
     } else {
       els.bridgeAlert.classList.add('hidden');
+      els.bridgeAlert.textContent = '';
     }
+
+    renderGapReasons(why, notStaged);
+  }
+
+  function renderGapReasons(why, notStaged) {
+    if (!els.gapReasons) return;
+    const labels = {
+      ready_to_stage: 'Ready — will stage on generate',
+      no_visit_encounter: 'Missing VISIT_ENCOUNTER (run generate / sync first)',
+      no_same_day_visit: 'No same-day clinic visit (clientts)',
+      no_same_day_diagnosis: 'No same-day diagnosis',
+      no_same_day_vitals: 'No same-day vital signs',
+      missing_upid: 'Patient not in upid_patients',
+      placeholder_upid: 'Placeholder UPID (UP…) — register patient on HIE first',
+      missing_referral_reason: 'Missing referral reason',
+    };
+    const parts = [];
+    Object.keys(labels).forEach((key) => {
+      const n = Number(why[key] || 0);
+      if (n > 0) parts.push(`<li><strong>${n}</strong> — ${esc(labels[key])}</li>`);
+    });
+    if (!parts.length || notStaged <= 0) {
+      els.gapReasons.classList.add('hidden');
+      els.gapReasons.innerHTML = '';
+      return;
+    }
+    els.gapReasons.classList.remove('hidden');
+    els.gapReasons.innerHTML = `<h3>Why not staged (${notStaged})</h3><ul>${parts.join('')}</ul>`;
   }
 
   function formatWhen(iso) {
@@ -205,16 +232,19 @@
     }
 
     const services = overview.services || [];
-    els.servicesList.innerHTML = services.map((svc) => {
-      const alive = svc.process_alive ? 'alive' : 'stopped';
-      return `<div class="um-svc">
+    const aliveCount = services.filter((s) => s.process_alive).length;
+    els.servicesList.innerHTML = (services.map((svc) => {
+      const alive = !!svc.process_alive;
+      const cls = alive ? 'alive' : 'dead';
+      return `<div class="um-svc ${cls}">
         <strong>${esc(svc.service)}</strong>
-        <span class="muted">${esc(svc.state || '—')} · ${alive}
+        <span class="muted">${esc(svc.state || '—')} · ${alive ? 'running' : 'STOPPED'}
         ${svc.pid ? ` · pid ${esc(svc.pid)}` : ''}
         ${svc.uptime_seconds != null ? ` · up ${esc(svc.uptime_seconds)}s` : ''}</span>
         <div class="muted">${esc(svc.message || '')}</div>
       </div>`;
-    }).join('') || '<div class="muted">No systemd status files yet</div>';
+    }).join('') || '<div class="muted">No service status yet</div>')
+      + `<div class="muted" style="margin-top:6px">${aliveCount}/${services.length || 4} services running — transfer needs rhie-sync at minimum</div>`;
   }
 
   function todayYmd() {
@@ -410,7 +440,7 @@
   });
   document.getElementById('btnCheckStatus').addEventListener('click', () => serviceAction('status').catch((e) => showConsole(e.message)));
   document.getElementById('btnRestart').addEventListener('click', () => {
-    if (confirm('Start or restart RHIE sync (web user, no sudo)?')) {
+    if (confirm('Start / restart ALL RHIE services (sync + health + monitor + dashboard)?')) {
       serviceAction('start_sync').catch((e) => showConsole(e.message));
     }
   });

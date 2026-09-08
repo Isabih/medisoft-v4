@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time HC setup: let Upload Manager Start/Restart sync WITHOUT a sudo password.
+# One-time HC setup: let Upload Manager start/restart ALL RHIE services WITHOUT a sudo password.
 #
 # Run on each hospital server (once):
 #   cd /opt/lampp/htdocs/hie/medisoft/rhie-local/deploy
@@ -7,9 +7,9 @@
 #
 # What it does:
 #   1) Detects Apache/XAMPP web user
-#   2) Installs passwordless sudo for ONLY web-restart-sync.sh
+#   2) Installs passwordless sudo for ONLY web-restart-sync.sh (sync+health+monitor+dashboard)
 #   3) Makes rhie-local/logs writable by that user
-#   4) Restarts sync once to verify
+#   4) Restarts all RHIE services once to verify
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -93,7 +93,7 @@ echo ""
 echo "Verifying passwordless restart as ${WEB_USER}…"
 if sudo -u "${WEB_USER}" -n sudo -n "${RESTART_SCRIPT}"; then
   echo ""
-  echo "SUCCESS — Upload Manager “Start / restart sync” can run without a sudo password."
+  echo "SUCCESS — Upload Manager “Start / restart all services” can run without a sudo password."
   echo "Open: http://localhost/hie/medisoft/rhie-local/upload-manager.php"
 else
   echo ""

@@ -1,14 +1,20 @@
 #!/usr/bin/env bash
-# Restart RHIE sync without an interactive sudo password.
-# Intended to be called from Apache via: sudo -n /path/to/web-restart-sync.sh
+# Restart ALL RHIE services without an interactive sudo password.
+# Called from Apache via: sudo -n /path/to/web-restart-sync.sh
 # Install once with: sudo ./allow-web-control.sh
+#
+# Transfer upload depends on the full pipeline (patients → visits → generate →
+# FULL_E_TRANSFER → clinical), so we restart sync + health + monitor + dashboard.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RHIE_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 PROJECT_ROOT="$(cd "${RHIE_ROOT}/.." && pwd)"
 LOG_DIR="${RHIE_ROOT}/logs"
+STATE_DIR="${LOG_DIR}/service_state"
 PHP_BIN="${RHIE_PHP_BINARY:-}"
+
+UNITS="rhie-sync rhie-health rhie-monitor rhie-dashboard"
 
 resolve_php() {
   if [[ -n "${PHP_BIN}" && -x "${PHP_BIN}" ]]; then
@@ -24,53 +30,89 @@ resolve_php() {
   echo "php"
 }
 
+worker_for() {
+  case "$1" in
+    rhie-sync) echo "sync_daemon.php" ;;
+    rhie-health) echo "health_daemon.php" ;;
+    rhie-monitor) echo "monitor_daemon.php" ;;
+    rhie-dashboard) echo "dashboard_daemon.php" ;;
+    *) echo "" ;;
+  esac
+}
+
+spawn_one() {
+  local svc="$1"
+  local worker
+  worker="$(worker_for "${svc}")"
+  local worker_path="${RHIE_ROOT}/workers/${worker}"
+  local out_log="${LOG_DIR}/${svc}_spawn.log"
+  local pid_file="${STATE_DIR}/${svc}.pid"
+  local lock="${TMPDIR:-/tmp}/${svc}.service.lock"
+  local php="$2"
+
+  if [[ -z "${worker}" || ! -r "${worker_path}" ]]; then
+    echo "FAIL missing worker for ${svc}" >&2
+    return 1
+  fi
+
+  if [[ -f "${pid_file}" ]]; then
+    local old_pid
+    old_pid="$(tr -d '[:space:]' < "${pid_file}" || true)"
+    if [[ -n "${old_pid}" ]] && kill -0 "${old_pid}" 2>/dev/null; then
+      kill -TERM "${old_pid}" 2>/dev/null || true
+      sleep 0.3
+      kill -KILL "${old_pid}" 2>/dev/null || true
+    fi
+    rm -f "${pid_file}"
+  fi
+  rm -f "${lock}" || true
+
+  nohup "${php}" "${worker_path}" >> "${out_log}" 2>&1 &
+  echo $! > "${pid_file}"
+  sleep 0.4
+  local new_pid
+  new_pid="$(tr -d '[:space:]' < "${pid_file}")"
+  if kill -0 "${new_pid}" 2>/dev/null; then
+    echo "OK spawned ${svc} pid ${new_pid}"
+    return 0
+  fi
+  echo "FAIL ${svc} did not stay up — see ${out_log}" >&2
+  tail -n 20 "${out_log}" 2>/dev/null >&2 || true
+  return 1
+}
+
+mkdir -p "${STATE_DIR}" "${LOG_DIR}/cache"
+
 if command -v systemctl >/dev/null 2>&1 && systemctl list-unit-files rhie-sync.service 2>/dev/null | grep -q rhie-sync; then
-  systemctl restart rhie-sync.service
-  # Give unit a moment to come up
+  FAIL=0
+  for u in ${UNITS}; do
+    if systemctl restart "${u}.service"; then
+      echo "OK systemctl ${u} restarted"
+    else
+      echo "FAIL systemctl ${u}" >&2
+      FAIL=1
+    fi
+  done
   sleep 1
-  if systemctl is-active --quiet rhie-sync.service; then
-    echo "OK systemctl rhie-sync active"
-    exit 0
-  fi
-  echo "FAIL rhie-sync not active after restart" >&2
-  systemctl status rhie-sync.service --no-pager -l 2>&1 | tail -n 20 >&2 || true
-  exit 1
+  for u in ${UNITS}; do
+    if systemctl is-active --quiet "${u}.service"; then
+      echo "OK ${u} active"
+    else
+      echo "FAIL ${u} not active" >&2
+      systemctl status "${u}.service" --no-pager -l 2>&1 | tail -n 8 >&2 || true
+      FAIL=1
+    fi
+  done
+  exit "${FAIL}"
 fi
 
-# No systemd unit — spawn sync_daemon (CLI / XAMPP fallback)
-mkdir -p "${LOG_DIR}/service_state"
+# No systemd — spawn all daemons (XAMPP / local)
 PHP="$(resolve_php)"
-WORKER="${RHIE_ROOT}/workers/sync_daemon.php"
-OUT_LOG="${LOG_DIR}/sync_spawn.log"
-
-# Stop previous web-spawned daemon if pid file exists
-PID_FILE="${LOG_DIR}/service_state/rhie-sync.pid"
-if [[ -f "${PID_FILE}" ]]; then
-  OLD_PID="$(tr -d '[:space:]' < "${PID_FILE}" || true)"
-  if [[ -n "${OLD_PID}" ]] && kill -0 "${OLD_PID}" 2>/dev/null; then
-    kill -TERM "${OLD_PID}" 2>/dev/null || true
-    sleep 0.4
-    kill -KILL "${OLD_PID}" 2>/dev/null || true
-  fi
-  rm -f "${PID_FILE}"
-fi
-
-# Drop stale lock if process is gone
-LOCK="${TMPDIR:-/tmp}/rhie-sync.service.lock"
-if [[ -f "${LOCK}" ]]; then
-  rm -f "${LOCK}" || true
-fi
-
 cd "${PROJECT_ROOT}"
-nohup "${PHP}" "${WORKER}" >> "${OUT_LOG}" 2>&1 &
-echo $! > "${PID_FILE}"
-sleep 0.5
-NEW_PID="$(tr -d '[:space:]' < "${PID_FILE}")"
-if kill -0 "${NEW_PID}" 2>/dev/null; then
-  echo "OK spawned sync_daemon pid ${NEW_PID}"
-  exit 0
-fi
-
-echo "FAIL sync_daemon did not stay up — see ${OUT_LOG}" >&2
-tail -n 40 "${OUT_LOG}" 2>/dev/null >&2 || true
-exit 1
+FAIL=0
+for svc in ${UNITS}; do
+  if ! spawn_one "${svc}" "${PHP}"; then
+    FAIL=1
+  fi
+done
+exit "${FAIL}"

@@ -433,7 +433,108 @@ final class UploadManagerModel
             'not_staged' => (int) ($row['not_staged'] ?? 0),
             'from' => $from,
             'to' => $to,
+            'why_not_staged' => $this->explainWhyNotStaged($from, $to),
         ];
+    }
+
+    /**
+     * Why EMR referrals in range are not FULL_E_TRANSFER yet (same gates as generate).
+     *
+     * @return array<string, int>
+     */
+    public function explainWhyNotStaged(string $from, string $to): array
+    {
+        $sql = "SELECT
+                    r.id AS referral_id,
+                    r.client_id,
+                    r.referral_reason_id,
+                    u.upid,
+                    ft.encount_id AS staged_id,
+                    (
+                      SELECT COUNT(*) FROM clientts c
+                      WHERE c.client_id = r.client_id AND DATE(c.date) = DATE(r.referral_date)
+                    ) AS has_clientts,
+                    (
+                      SELECT COUNT(*) FROM encounter_main ve
+                      WHERE ve.client_id = r.client_id
+                        AND ve.type = 'VISIT_ENCOUNTER'
+                        AND DATE(ve.date) = DATE(r.referral_date)
+                    ) AS has_visit,
+                    (
+                      SELECT COUNT(*) FROM diag_client dc
+                      WHERE dc.client_id = r.client_id AND DATE(dc.date) = DATE(r.referral_date)
+                    ) AS has_diag,
+                    (
+                      SELECT COUNT(*) FROM vital_sign vs
+                      WHERE vs.patient_id = r.client_id AND DATE(vs.date) = DATE(r.referral_date)
+                    ) AS has_vitals
+                FROM referral r
+                LEFT JOIN upid_patients u ON u.patient_id = r.client_id
+                LEFT JOIN (
+                    SELECT client_id, DATE(`date`) AS visit_date,
+                           SUBSTRING_INDEX(GROUP_CONCAT(encount_id ORDER BY rhie_status ASC, encount_id DESC), ',', 1) AS encount_id
+                    FROM encounter_main
+                    WHERE type = 'FULL_E_TRANSFER'
+                    GROUP BY client_id, DATE(`date`)
+                ) ft ON ft.client_id = r.client_id AND ft.visit_date = DATE(r.referral_date)
+                WHERE r.deleted = 0
+                  AND DATE(r.referral_date) BETWEEN :from_date AND :to_date";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':from_date' => $from, ':to_date' => $to]);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+        $counts = [
+            'already_staged' => 0,
+            'missing_upid' => 0,
+            'placeholder_upid' => 0,
+            'missing_referral_reason' => 0,
+            'no_same_day_visit' => 0,
+            'no_visit_encounter' => 0,
+            'no_same_day_diagnosis' => 0,
+            'no_same_day_vitals' => 0,
+            'ready_to_stage' => 0,
+        ];
+
+        foreach ($rows as $row) {
+            if (!empty($row['staged_id'])) {
+                $counts['already_staged']++;
+                continue;
+            }
+            $upid = trim((string) ($row['upid'] ?? ''));
+            if ($upid === '') {
+                $counts['missing_upid']++;
+                continue;
+            }
+            if (stripos($upid, 'UP') === 0) {
+                $counts['placeholder_upid']++;
+                continue;
+            }
+            $reason = trim((string) ($row['referral_reason_id'] ?? ''));
+            if ($reason === '') {
+                $counts['missing_referral_reason']++;
+                continue;
+            }
+            if ((int) ($row['has_clientts'] ?? 0) <= 0) {
+                $counts['no_same_day_visit']++;
+                continue;
+            }
+            if ((int) ($row['has_visit'] ?? 0) <= 0) {
+                $counts['no_visit_encounter']++;
+                continue;
+            }
+            if ((int) ($row['has_diag'] ?? 0) <= 0) {
+                $counts['no_same_day_diagnosis']++;
+                continue;
+            }
+            if ((int) ($row['has_vitals'] ?? 0) <= 0) {
+                $counts['no_same_day_vitals']++;
+                continue;
+            }
+            $counts['ready_to_stage']++;
+        }
+
+        return $counts;
     }
 
     private function columnExists(string $table, string $column): bool

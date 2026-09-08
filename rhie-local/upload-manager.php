@@ -66,15 +66,16 @@
       </div>
       <div class="um-toolbar">
         <button type="button" class="um-btn primary" id="btnCheckStatus">Check service status</button>
-        <button type="button" class="um-btn" id="btnRestart" title="Starts sync_daemon as the web user (no sudo)">Start / restart sync</button>
+        <button type="button" class="um-btn" id="btnRestart" title="Restarts sync + health + monitor + dashboard">Start / restart all services</button>
         <button type="button" class="um-btn" id="btnPause">Pause uploads</button>
         <button type="button" class="um-btn" id="btnResume">Resume uploads</button>
         <button type="button" class="um-btn" id="btnGenerate">Run generate now</button>
         <button type="button" class="um-btn primary" id="btnRunUpload" title="Upload pending FULL_E_TRANSFER now">Upload pending now</button>
         <button type="button" class="um-btn warn" id="btnResetErrors">Reset all errors → pending</button>
       </div>
-      <p class="um-hint">Queue defaults to <strong>today</strong>. For passwordless Start/Restart on HC (once per server): <code>cd rhie-local/deploy &amp;&amp; sudo ./allow-web-control.sh</code>. Or use <strong>Upload pending now</strong> for a one-shot upload.</p>
+      <p class="um-hint">Transfers need the <strong>full pipeline</strong> (patients → visits → generate → FULL_E_TRANSFER → clinical). Use <strong>Start / restart all services</strong>. One-time HC setup: <code>cd rhie-local/deploy &amp;&amp; sudo ./allow-web-control.sh</code>.</p>
       <div class="um-services" id="servicesList"></div>
+      <div id="gapReasons" class="um-gap-reasons hidden"></div>
       <pre class="um-console" id="toolConsole" hidden></pre>
     </section>
 
