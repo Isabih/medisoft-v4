@@ -79,6 +79,33 @@ body {
 .um-card.error strong { color: #f87171; }
 .um-card.dirty strong { color: #fb923c; }
 
+.um-cards-health {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  margin-bottom: 14px;
+}
+.um-card.health strong {
+  font-size: 0.95rem;
+  font-family: var(--mono);
+  font-weight: 600;
+  display: block;
+  margin-top: 2px;
+}
+.um-card-meta {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  word-break: break-word;
+}
+.um-card-age {
+  margin-top: 4px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.um-card.health.stale strong { color: #fbbf24; }
+.um-card.health.fresh strong { color: #4ade80; }
+.um-card.health.has-fail strong { color: #f87171; }
+
 .um-panel {
   background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 12px 14px; margin-bottom: 12px;

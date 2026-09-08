@@ -43,6 +43,7 @@ final class UploadManagerController
 
         return [
             'summary' => $this->model->getSummaryCounts($today, $today),
+            'upload_health' => $this->model->getUploadHealth(),
             'default_from' => $today,
             'default_to' => $today,
             'migration' => [
@@ -69,6 +70,7 @@ final class UploadManagerController
                 isset($filters['from']) ? (string) $filters['from'] : null,
                 isset($filters['to']) ? (string) $filters['to'] : null
             ),
+            'upload_health' => $this->model->getUploadHealth(),
             'filters' => [
                 'from' => $filters['from'] ?? '',
                 'to' => $filters['to'] ?? '',

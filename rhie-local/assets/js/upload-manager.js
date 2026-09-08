@@ -9,6 +9,14 @@
     cPending: document.getElementById('cPending'),
     cError: document.getElementById('cError'),
     cDirty: document.getElementById('cDirty'),
+    cLastOkAt: document.getElementById('cLastOkAt'),
+    cLastOkMeta: document.getElementById('cLastOkMeta'),
+    cLastOkAge: document.getElementById('cLastOkAge'),
+    cardLastOk: document.getElementById('cardLastOk'),
+    cLastFailAt: document.getElementById('cLastFailAt'),
+    cLastFailMeta: document.getElementById('cLastFailMeta'),
+    cLastFailAge: document.getElementById('cLastFailAge'),
+    cardLastFail: document.getElementById('cardLastFail'),
     pausePill: document.getElementById('pausePill'),
     servicesList: document.getElementById('servicesList'),
     toolConsole: document.getElementById('toolConsole'),
@@ -71,6 +79,81 @@
     els.cPending.textContent = s.pending ?? 0;
     els.cError.textContent = s.error ?? 0;
     els.cDirty.textContent = s.needs_resync ?? 0;
+  }
+
+  function formatWhen(iso) {
+    if (!iso) return '—';
+    const d = new Date(String(iso).replace(' ', 'T'));
+    if (Number.isNaN(d.getTime())) return String(iso);
+    return d.toLocaleString(undefined, {
+      year: 'numeric', month: 'short', day: '2-digit',
+      hour: '2-digit', minute: '2-digit',
+    });
+  }
+
+  function ageLabel(iso) {
+    if (!iso) return '';
+    const d = new Date(String(iso).replace(' ', 'T'));
+    if (Number.isNaN(d.getTime())) return '';
+    const sec = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+    if (sec < 60) return `${sec}s ago`;
+    if (sec < 3600) return `${Math.floor(sec / 60)}m ago`;
+    if (sec < 86400) return `${Math.floor(sec / 3600)}h ago`;
+    return `${Math.floor(sec / 86400)}d ago`;
+  }
+
+  function hoursSince(iso) {
+    if (!iso) return null;
+    const d = new Date(String(iso).replace(' ', 'T'));
+    if (Number.isNaN(d.getTime())) return null;
+    return (Date.now() - d.getTime()) / 3600000;
+  }
+
+  function renderUploadHealth(health) {
+    const ok = health && health.last_success ? health.last_success : null;
+    const fail = health && health.last_failure ? health.last_failure : null;
+
+    if (ok) {
+      els.cLastOkAt.textContent = formatWhen(ok.at);
+      const bits = [
+        ok.patient_name || null,
+        ok.transfer_id ? `transfer ${ok.transfer_id}` : null,
+        ok.visit_date ? `visit ${ok.visit_date}` : null,
+        ok.sync_action || null,
+      ].filter(Boolean);
+      els.cLastOkMeta.textContent = bits.join(' · ') || (ok.encount_id || '');
+      els.cLastOkAge.textContent = ageLabel(ok.at);
+      const hrs = hoursSince(ok.at);
+      els.cardLastOk.classList.toggle('fresh', hrs != null && hrs < 6);
+      els.cardLastOk.classList.toggle('stale', hrs != null && hrs >= 6);
+    } else {
+      els.cLastOkAt.textContent = 'Never';
+      els.cLastOkMeta.textContent = 'No successful FULL_E_TRANSFER upload yet';
+      els.cLastOkAge.textContent = '';
+      els.cardLastOk.classList.remove('fresh');
+      els.cardLastOk.classList.add('stale');
+    }
+
+    if (fail) {
+      els.cLastFailAt.textContent = formatWhen(fail.at);
+      const err = (fail.error || '').trim();
+      const short = err.length > 120 ? `${err.slice(0, 117)}…` : err;
+      const bits = [
+        fail.patient_name || null,
+        fail.transfer_id ? `transfer ${fail.transfer_id}` : null,
+        fail.http_status != null ? `HTTP ${fail.http_status}` : null,
+        fail.sync_action || null,
+        short || null,
+      ].filter(Boolean);
+      els.cLastFailMeta.textContent = bits.join(' · ') || 'Upload failed';
+      els.cLastFailAge.textContent = ageLabel(fail.at);
+      els.cardLastFail.classList.add('has-fail');
+    } else {
+      els.cLastFailAt.textContent = 'None';
+      els.cLastFailMeta.textContent = 'No failed create/update logged';
+      els.cLastFailAge.textContent = '';
+      els.cardLastFail.classList.remove('has-fail');
+    }
   }
 
   function renderServices(overview) {
@@ -165,6 +248,7 @@
   async function loadAll() {
     const overview = await api('overview');
     renderSummary(overview.summary || {});
+    renderUploadHealth(overview.upload_health || {});
     renderServices(overview);
 
     const list = await api('list', {
@@ -177,6 +261,7 @@
       },
     });
     renderSummary(list.summary || overview.summary || {});
+    renderUploadHealth(list.upload_health || overview.upload_health || {});
     renderQueue(list.items || []);
 
     const log = await api('sync_log', { params: { limit: 40 } });

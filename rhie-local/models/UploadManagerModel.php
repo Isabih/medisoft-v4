@@ -65,6 +65,124 @@ final class UploadManagerModel
     }
 
     /**
+     * Global last success / last failure (not limited by date filters).
+     * Helps see when HIE sending stopped working.
+     *
+     * @return array<string, mixed>
+     */
+    public function getUploadHealth(): array
+    {
+        $baseline = trim(RhieProcessingBaseline::onOrAfter('ft.date'));
+        $baselineSql = $baseline !== '' ? ' AND ' . ltrim($baseline, ' AND') : '';
+
+        $transferIdCol = $this->columnExists('referral', 'transfer_id')
+            ? 'r.transfer_id'
+            : "'' AS transfer_id";
+
+        $actionSelect = $this->hasSyncColumns() ? 'ft.rhie_last_sync_action' : 'NULL AS rhie_last_sync_action';
+
+        $lastOk = null;
+        $sqlOk = "SELECT
+                    ft.encount_id,
+                    ft.date AS visit_date,
+                    ft.rhie_uploaded_at,
+                    {$actionSelect},
+                    p.beneficiary AS patient_name,
+                    up.upid,
+                    {$transferIdCol}
+                  FROM encounter_main ft
+                  LEFT JOIN patients p ON p.patient_id = ft.client_id
+                  LEFT JOIN upid_patients up ON up.patient_id = ft.client_id
+                  LEFT JOIN referral r
+                    ON r.client_id = ft.client_id
+                   AND DATE(r.referral_date) = ft.date
+                   AND r.deleted = 0
+                  WHERE ft.type = 'FULL_E_TRANSFER'
+                    AND ft.rhie_status = " . RhieStatus::UPLOADED . "
+                    AND ft.rhie_uploaded_at IS NOT NULL
+                    {$baselineSql}
+                  ORDER BY ft.rhie_uploaded_at DESC
+                  LIMIT 1";
+        $stmt = $this->db->query($sqlOk);
+        $row = $stmt ? $stmt->fetch(PDO::FETCH_ASSOC) : false;
+        if (is_array($row)) {
+            $lastOk = [
+                'at' => $row['rhie_uploaded_at'],
+                'visit_date' => $row['visit_date'],
+                'patient_name' => $row['patient_name'] ?? null,
+                'upid' => $row['upid'] ?? null,
+                'transfer_id' => $row['transfer_id'] ?? null,
+                'encount_id' => $row['encount_id'],
+                'sync_action' => $row['rhie_last_sync_action'] ?? null,
+            ];
+        }
+
+        $lastFail = null;
+        if ($this->hasSyncLogTable()) {
+            $stmtFail = $this->db->query(
+                "SELECT created_at, encount_id, sync_action, http_status, error_message, transfer_id
+                 FROM rhie_upload_sync_log
+                 WHERE success = 0
+                   AND sync_action IN ('create', 'update')
+                 ORDER BY id DESC
+                 LIMIT 1"
+            );
+            $failRow = $stmtFail ? $stmtFail->fetch(PDO::FETCH_ASSOC) : false;
+            if (is_array($failRow)) {
+                $lastFail = [
+                    'at' => $failRow['created_at'],
+                    'encount_id' => $failRow['encount_id'],
+                    'sync_action' => $failRow['sync_action'],
+                    'http_status' => $failRow['http_status'],
+                    'error' => $failRow['error_message'],
+                    'transfer_id' => $failRow['transfer_id'],
+                ];
+            }
+        }
+
+        if ($lastFail === null && $this->hasSyncColumns()) {
+            $sqlFail = "SELECT
+                          ft.encount_id,
+                          ft.rhie_last_attempt_at,
+                          ft.rhie_last_error,
+                          ft.rhie_last_http_status,
+                          ft.rhie_last_sync_action,
+                          p.beneficiary AS patient_name,
+                          {$transferIdCol}
+                        FROM encounter_main ft
+                        LEFT JOIN patients p ON p.patient_id = ft.client_id
+                        LEFT JOIN referral r
+                          ON r.client_id = ft.client_id
+                         AND DATE(r.referral_date) = ft.date
+                         AND r.deleted = 0
+                        WHERE ft.type = 'FULL_E_TRANSFER'
+                          AND ft.rhie_status = " . RhieStatus::ERROR . "
+                          AND ft.rhie_last_attempt_at IS NOT NULL
+                          {$baselineSql}
+                        ORDER BY ft.rhie_last_attempt_at DESC
+                        LIMIT 1";
+            $stmt2 = $this->db->query($sqlFail);
+            $failRow2 = $stmt2 ? $stmt2->fetch(PDO::FETCH_ASSOC) : false;
+            if (is_array($failRow2)) {
+                $lastFail = [
+                    'at' => $failRow2['rhie_last_attempt_at'],
+                    'encount_id' => $failRow2['encount_id'],
+                    'sync_action' => $failRow2['rhie_last_sync_action'],
+                    'http_status' => $failRow2['rhie_last_http_status'],
+                    'error' => $failRow2['rhie_last_error'],
+                    'transfer_id' => $failRow2['transfer_id'] ?? null,
+                    'patient_name' => $failRow2['patient_name'] ?? null,
+                ];
+            }
+        }
+
+        return [
+            'last_success' => $lastOk,
+            'last_failure' => $lastFail,
+        ];
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
     public function listTransfers(array $filters = [], int $limit = 50, int $offset = 0): array

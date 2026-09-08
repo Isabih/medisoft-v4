@@ -39,6 +39,21 @@
       <div class="um-card dirty"><span class="um-card-label">Needs resync</span><strong id="cDirty">—</strong></div>
     </section>
 
+    <section class="um-cards um-cards-health" id="healthCards">
+      <div class="um-card health ok" id="cardLastOk">
+        <span class="um-card-label">Last successful upload</span>
+        <strong id="cLastOkAt">—</strong>
+        <div class="um-card-meta" id="cLastOkMeta">Not yet uploaded</div>
+        <div class="um-card-age" id="cLastOkAge"></div>
+      </div>
+      <div class="um-card health error" id="cardLastFail">
+        <span class="um-card-label">Last failed upload</span>
+        <strong id="cLastFailAt">—</strong>
+        <div class="um-card-meta" id="cLastFailMeta">No failures logged</div>
+        <div class="um-card-age" id="cLastFailAge"></div>
+      </div>
+    </section>
+
     <section class="um-panel">
       <div class="um-panel-head">
         <h2>Service &amp; tools</h2>
