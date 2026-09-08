@@ -306,7 +306,7 @@ function buildClientRow(c) {
         '<div class="ava">' + initials(c.name) + '</div>' +
         '<div class="info">' +
           '<div class="name">' + fpEsc(c.name) + '</div>' +
-          '<div class="id">' + fpEsc(c.id) + '</div>' +
+          '<div class="id">' + fpPidTag(c.patientId) + fpEsc(c.id) + '</div>' +
         '</div>' +
       '</div>' +
     '</td>' +

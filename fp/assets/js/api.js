@@ -36,31 +36,51 @@ var FP_API = {
     catch (e) { return fallback; }
   })(),
 
-  /* ---- transport ---- */
-  async _get(path) {
-    const res = await fetch(this.base + '/' + path);
+  /* ---- transport ----
+     Every verb funnels through _send/_unwrap so the 401 handling and the
+     envelope check exist once.
+
+     _unwrap reads the body as TEXT and parses it itself, rather than calling
+     res.json(). A PHP notice, warning or fatal is printed as HTML in front of
+     the JSON, and res.json() then throws "Unexpected token '<', "<br /> <b>"...
+     is not valid JSON" - which is what the nurse saw, and which says nothing
+     about what went wrong. Parsing here means the real message (or at least the
+     HTTP status and the first line of the failure) reaches the UI instead. */
+  async _unwrap(res, path) {
     if (res.status === 401) {
       if (typeof window.fpSessionExpired === 'function') fpSessionExpired();
       throw new Error('Medisoft session expired - sign in again');
     }
-    const body = await res.json();
-    if (!body.ok) throw new Error(body.error || 'API error');
-    return body.data;
-  },
-  async _post(path, payload) {
-    const res = await fetch(this.base + '/' + path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    if (res.status === 401) {
-      if (typeof window.fpSessionExpired === 'function') fpSessionExpired();
-      throw new Error('Medisoft session expired - sign in again');
+    const text = await res.text();
+    let body;
+    try {
+      body = JSON.parse(text);
+    } catch (e) {
+      /* Not JSON: surface what the server actually said, tags stripped and
+         trimmed to something a person can read and repeat back. */
+      const plain = text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+      const detail = plain ? plain.slice(0, 180) + (plain.length > 180 ? '...' : '')
+                           : 'empty response';
+      throw new Error('api/' + path.split('?')[0] + ' returned an error page (HTTP ' +
+                      res.status + '): ' + detail);
     }
-    const body = await res.json();
     if (!body.ok) throw new Error(body.error || 'API error');
     return body.data;
   },
+
+  async _send(path, method, payload) {
+    const opts = { method: method };
+    if (payload !== undefined) {
+      opts.headers = { 'Content-Type': 'application/json' };
+      opts.body = JSON.stringify(payload);
+    }
+    return this._unwrap(await fetch(this.base + '/' + path, opts), path);
+  },
+
+  async _get(path)           { return this._send(path, 'GET'); },
+  async _post(path, payload) { return this._send(path, 'POST', payload || {}); },
+  async _patch(path, payload){ return this._send(path, 'PATCH', payload || {}); },
+  async _delete(path)        { return this._send(path, 'DELETE'); },
 
   /* ---- reads (shapes identical to the static datasets) ---- */
   async getReference() {
@@ -112,9 +132,14 @@ var FP_API = {
     return this._get('clients.php?patient_id=' + encodeURIComponent(patientId));
   },
 
-  async getTriageVitals(patientId) {
+  /* `date` selects the DAY whose readings to return (vital_sign.date); the
+     endpoint defaults to today when it is omitted. The consultation passes the
+     date the nurse is working on, so a back-dated visit reads that day's
+     record rather than today's. */
+  async getTriageVitals(patientId, date) {
     if (this.mode === 'static') return { hasVitals: false };
-    return this._get('vitals.php?patient_id=' + encodeURIComponent(patientId));
+    return this._get('vitals.php?patient_id=' + encodeURIComponent(patientId) +
+                     (date ? '&date=' + encodeURIComponent(date) : ''));
   },
 
   /* ---- Vitals & Trends stage (api/vitals.php, api/vitals-trends.php) ----
@@ -224,6 +249,49 @@ var FP_API = {
   async createClient(client) {
     if (this.mode === 'static') return { id: Date.now(), upid: client.upid };
     return this._post('clients.php', client);
+  },
+
+  /* The client's standing details (education level, profession, marital status,
+     catchment). Until now these only reached fp_enrollments if the nurse
+     completed the whole consultation; filed here as soon as they are chosen so
+     an abandoned visit does not make the next one start blank again. Updates an
+     existing enrollment only - it never enrols anyone as a side effect. */
+  async updateClientDetails(patientId, details) {
+    if (this.mode === 'static') return { updated: 0 };
+    return this._patch('clients.php', Object.assign({ patientId: patientId }, details || {}));
+  },
+
+  /* ---- diagnoses (api/diagnoses.php -> Medisoft diags / diag_client) ---- */
+  async searchDiagnoses(q) {
+    if (this.mode === 'static') return { results: [] };
+    return this._get('diagnoses.php?q=' + encodeURIComponent(q));
+  },
+
+  async getDiagnoses(patientId, date) {
+    if (this.mode === 'static') return { rows: [] };
+    return this._get('diagnoses.php?patient_id=' + encodeURIComponent(patientId) +
+                     (date ? '&date=' + encodeURIComponent(date) : ''));
+  },
+
+  async recordDiagnosis(payload) {
+    if (this.mode === 'static') return { created: false, demo: true };
+    return this._post('diagnoses.php', payload);
+  },
+
+  async removeDiagnosis(id, patientId) {
+    if (this.mode === 'static') return { removed: 0 };
+    return this._delete('diagnoses.php?id=' + encodeURIComponent(id) +
+                        '&patient_id=' + encodeURIComponent(patientId));
+  },
+
+  /* Consultation history for one client, newest first. Each row carries both
+     the canonical family (chosenMethod: pill / iud / ...) and the exact matrix
+     choice with its product (matrixChosen + chosenLabel: "Copper IUD",
+     "Injectables - Depo-Provera"), so the Decision stage can show what was
+     actually decided and re-apply it without guessing which IUD was meant. */
+  async getConsultationHistory(patientId) {
+    if (this.mode === 'static') return [];
+    return this._get('consultations.php?patient_id=' + encodeURIComponent(patientId));
   },
 
   async saveConsultation(payload) {

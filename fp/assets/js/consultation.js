@@ -15,6 +15,7 @@
    ----------------------------------------------------------------------------- */
 
 function initConsultationForm() {
+  captureHiddenPristineValues();
   wireStepper();
   wireBranching();
   wireDischargeToggle();
@@ -38,6 +39,7 @@ function initConsultationForm() {
   wireAccompaniedToggle();
   populateMethodDecisionSelects();
   wireDecisionSection();
+  wireMethodOnFile();
   wireEligibilityPrefill();
   wireVitalFlags();
   if (window.FP_VITALS) FP_VITALS.wire();
@@ -46,6 +48,24 @@ function initConsultationForm() {
 
   /* Build the section subnav for the initially active stage */
   buildStageSubnav(activeStageKey());
+
+  /* Standing client details are filed as they are chosen, not only on
+     "Complete Consultation" - see persistConsultClientDetails(). */
+  wireConsultClientDetailsSave();
+  wireConsultMethodSave();
+  wireClientRecordCard();
+  if (window.FP_DIAGNOSES) FP_DIAGNOSES.wire();
+
+  /* populateSelects() has just rebuilt the four client-detail selects; if a
+     client is already loaded (deep link, resumed draft, or simply returning to
+     the page) re-apply what the register knows about her. */
+  if (window.FP_CURRENT_PATIENT_ID) {
+    /* Same client, re-entering the page: populateSelects() has just rebuilt the
+       options, so the selects are empty again - prefill, but do not treat this
+       as a client switch. */
+    CONSULT_DETAILS_FOR = null;
+    loadConsultAddress(window.FP_CURRENT_PATIENT_ID);
+  }
 }
 
 /* =============================================================================
@@ -570,16 +590,7 @@ function wireRepeaters() {
       const idx = tbody.children.length + 1;
 
       const tr = el('tr');
-      if (tpl === 'diagnosis') {
-        tr.innerHTML = `
-          <td>${idx}</td>
-          <td><input type="text" placeholder="ICD-11"></td>
-          <td><input type="text" placeholder="Title"></td>
-          <td><input type="text" placeholder="URI"></td>
-          <td><select><option>Active</option><option>Provisional</option><option>Resolved</option></select></td>
-          <td><select><option>Primary</option><option>Secondary</option></select></td>
-          <td><button class="rm-btn">✕</button></td>`;
-      } else if (tpl === 'drug') {
+      if (tpl === 'drug') {
         tr.innerHTML = `
           <td>${idx}</td>
           <td><input type="text" placeholder="Drug & presentation"></td>
@@ -933,10 +944,15 @@ function setConsultationClient(c) {
      now, so a switch can never leave one client's history under another's name.
      The stage re-fetches the moment it is opened. */
   if (window.FP_VITALS) FP_VITALS.reset();
+  if (window.FP_DIAGNOSES) FP_DIAGNOSES.reset();
   loadConsultAddress(window.FP_CURRENT_PATIENT_ID, c.residence);
+  if (typeof setMethodSaveStatus === 'function') setMethodSaveStatus('');
   window.FP_CURRENT_VISIT_CODE = c.visitCode || null;
   setConsultModalText('consult-client-upid', c.upid || c.id || '-');
   setConsultModalText('consult-client-name', c.name || '-');
+  /* The Medisoft id and the bar's colour both follow the client - update them
+     here rather than waiting for the next form change to notice. */
+  if (typeof syncConsultIdentityChips === 'function') syncConsultIdentityChips();
   setConsultModalText('consult-client-sex-age', `${todayVisitSexLabel(c.sex || 'F')} · ${c.age ?? '-'} yrs`);
   setConsultModalText('consult-client-phone', c.contact || c.phone || '-');
   const avatar = document.querySelector('#page-consultation .client-context-bar .ava-lg');
@@ -1199,16 +1215,38 @@ function openCompletionSummary() {
     fpConfirm({ title: 'Complete consultation', bodyHtml: body, confirmLabel: 'Complete consultation', tone: 'success' })
       .then(yes => {
         if (!yes) return;
+        if (!window.FP_API) return;
+
         /* Persist through the data-access layer: queued locally in static
-           mode, POSTed to api/consultations.php once the backend is live. */
-        if (window.FP_API) {
-          FP_API.saveConsultation(FP_API.collectConsultationPayload())
-            .catch(err => showConsultationToast('Save failed: ' + err.message, 'error'));
-        }
-        showConsultationToast('Consultation completed and recorded.', 'success');
-        document.querySelectorAll('#consult-stepper .stage').forEach(s => s.classList.add('completed'));
-        clearConsultDraft();
-        refreshConsultationCompletionState();
+           mode, POSTed to api/consultations.php once the backend is live.
+
+           Everything below used to run the moment the POST was FIRED, not when
+           it came back: a save that failed still told the nurse "completed and
+           recorded", marked the stepper done, and - worst of it - cleared the
+           local draft, so the consultation was gone from the browser as well as
+           missing from the register. The draft is now the safety net it was
+           meant to be: it survives until the server confirms the write. */
+        const btn = document.getElementById('consult-complete-btn');
+        if (btn) { btn.disabled = true; }
+        showConsultationToast('Saving consultation...', 'info');
+
+        FP_API.saveConsultation(FP_API.collectConsultationPayload())
+          .then(() => {
+            showConsultationToast('Consultation completed and recorded.', 'success');
+            document.querySelectorAll('#consult-stepper .stage').forEach(s => s.classList.add('completed'));
+            clearConsultDraft();
+            refreshConsultationCompletionState();
+            /* Show the row that was just written. The method decision is now a
+               fact in fp_consultations; "Method on file" is where it lives from
+               here on, and re-reading it is also the cheapest honest proof to
+               the nurse that the save landed. */
+            if (typeof loadMethodOnFile === 'function') loadMethodOnFile(true);
+          })
+          .catch(err => {
+            showConsultationToast('NOT saved: ' + (err && err.message ? err.message : 'the server rejected it') +
+              ' - your work is kept, try Complete consultation again.', 'error');
+          })
+          .then(() => { if (btn) btn.disabled = false; });
       });
   }
 }
@@ -1280,6 +1318,14 @@ function clearConsultFieldError(field) {
 }
 
 function refreshConsultationCompletionState() {
+  /* The context bar's date is bound to the input's `change` event, which never
+     fires for a value set by code - a reset, a draft restore, a prefill. That
+     let the bar and the field drift apart and show two different days at once,
+     which is worse than either being wrong on its own: the nurse trusts the
+     bar while the panels obey the field. This runs on every refresh, so the bar
+     can no longer sit stale for more than one interaction. */
+  if (typeof syncConsultContextDate === 'function') syncConsultContextDate();
+  if (typeof syncConsultIdentityChips === 'function') syncConsultIdentityChips();
   const missing = validateConsultationRequiredFields({ showErrors: false });
   const summary = document.getElementById('consult-validation-summary');
   const completeBtn = document.getElementById('consult-complete-btn');
@@ -1392,6 +1438,33 @@ function updateConsultationTabCompletion() {
   });
 }
 
+/* THE HIDDEN-INPUT RESET TRAP.
+   For <input type="hidden">, the `value` IDL attribute REFLECTS the content
+   attribute - unlike a text input, where .value is a separate property. So
+   `hidden.value = 'Yes'` rewrites the HTML attribute, defaultValue becomes
+   'Yes' too, and `control.value = control.defaultValue` - the line the reset
+   relies on - restores the value it was supposed to clear. A hidden input
+   could never be reset at all.
+
+   That is not cosmetic. #vasec-tubal is the consultation PATHWAY, and
+   #accompanied-by opens the partner block. After a client switch the new
+   client silently inherited the previous one's pathway: the "Yes - Permanent
+   method" card still ticked, the permanent-method blocks still open, and
+   `pathway: 'permanent'` on its way into HER fp_consultations row - while the
+   pathway question itself was hidden again (it only appears once a
+   consultation type is picked), so the nurse could not see it, let alone
+   correct it.
+
+   So record the real pristine value once, at load, before anything can touch
+   it, and reset to that. */
+function captureHiddenPristineValues() {
+  document.querySelectorAll('#page-consultation input[type="hidden"]').forEach(h => {
+    /* Once only: initConsultationForm() re-runs every time the page is opened,
+       and re-capturing would freeze whatever the nurse had just chosen. */
+    if (!('pristine' in h.dataset)) h.dataset.pristine = h.value || '';
+  });
+}
+
 function resetConsultationEditableFields() {
   const page = document.getElementById('page-consultation');
   if (!page) return;
@@ -1410,12 +1483,40 @@ function resetConsultationEditableFields() {
       control.checked = control.defaultChecked;
     } else if (control.tagName === 'SELECT') {
       control.selectedIndex = 0;
+    } else if (control.type === 'hidden') {
+      /* See captureHiddenPristineValues(): defaultValue is useless here. */
+      control.value = control.dataset.pristine || '';
+      /* These drive UI that nothing else re-reads - the Yes/No cards, the
+         partner block, the permanent-method path - and none of it listens for
+         anything but `change`. */
+      control.dispatchEvent(new Event('change', { bubbles: true }));
     } else {
-      /* Restore the pristine HTML default (e.g. consultation date, the
-         "children died = 0" default) rather than blanking everything. */
+      /* Restore the pristine HTML default rather than blanking everything.
+         NOTE: for the date fields that default is the PROTOTYPE'S frozen demo
+         date (2026-05-17), which is why applyLiveDateDefaults() has to run
+         again at the end of this function - see the comment there. */
       control.value = control.defaultValue || '';
     }
   });
+
+  /* THE RESET PUTS THE PROTOTYPE'S FROZEN DATE BACK.
+     `control.defaultValue` is the HTML attribute, and index.html ships
+     value="2026-05-17" on the consultation date (the demo copy is built around
+     that day). So every reset - and every client switch takes the "start fresh"
+     path through here - silently rewound the consultation to 17/05/2026 in a
+     live clinic.
+
+     That is not cosmetic. The consultation date keys the vitals read and write,
+     the diagnosis list, the labs and the saved consultation itself: a diagnosis
+     recorded today at 2026-09-07 sat in diag_client under today's date while the
+     form asked the database for 2026-05-17 and truthfully answered "nothing
+     recorded". Re-apply the live defaults, which replace exactly those two demo
+     dates with today and leave anything the nurse chose alone. */
+  if (typeof applyLiveDateDefaults === 'function') applyLiveDateDefaults();
+  /* The panels keyed by that date have to follow it. */
+  if (window.FP_VITALS && FP_VITALS.loadForDate) FP_VITALS.loadForDate(
+    document.getElementById('consult-date')?.value);
+  if (window.FP_DIAGNOSES) FP_DIAGNOSES.load(true);
 
   page.querySelectorAll('.field').forEach(clearConsultFieldError);
   document.querySelectorAll('#consult-stepper .stage').forEach(s => s.classList.remove('completed'));
@@ -1629,6 +1730,211 @@ function updateMethodChoiceFeedback() {
   refreshConsultationCompletionState();
 }
 
+/* =============================================================================
+   Method on file - the decision this client already carries
+   -----------------------------------------------------------------------------
+   The Decision stage asked "Chosen method by client" and "Method offered" with
+   two empty selects and nothing else on screen. For a returning client that is
+   the wrong question asked in a vacuum: she IS on something, the register knows
+   what and since when, and the nurse had to leave the consultation to find out.
+
+   Worse, the two selects are the only trace of the decision in the form, and
+   they are cleared by every reset - so a decision that had been saved to
+   fp_consultations looked, on the next visit, exactly like a decision never
+   made. The data was inserted; nothing read it back.
+
+   This reads it back. `fp_enrollments` gives the standing method (already
+   fetched for the "On file" card, so no extra request), and
+   api/consultations.php GET gives the decision made at each previous visit -
+   with the exact matrix choice and product out of form_data, not just the
+   canonical family, because "IUD" does not tell you copper from hormonal.
+
+   The previous decision is offered, never applied on its own. Choosing a
+   method is a clinical act at THIS visit; pre-selecting it would let a
+   continuation be recorded by doing nothing at all, which is precisely the
+   failure mode the rest of this module has been unpicking. One click applies
+   it, and then it is the nurse's choice on the record.
+   ============================================================================= */
+
+let CONSULT_METHOD_HISTORY = null;      /* null = not read yet, [] = read, none */
+let CONSULT_METHOD_HISTORY_FOR = null;  /* patient id the list belongs to */
+let CONSULT_METHOD_HISTORY_ERR = '';
+
+function methodOnFileLive() { return window.FP_API && FP_API.mode !== 'static'; }
+
+function methodLabelFor(key) {
+  const c = (window.METHOD_COLS || []).find(x => x.key === key);
+  return c ? c.full : '';
+}
+
+function renderMethodOnFile() {
+  const host = document.getElementById('method-onfile');
+  const head = document.getElementById('method-onfile-head');
+  if (!host) return;
+
+  /* The demo copy has no register behind it - say nothing rather than show an
+     empty panel that reads as "she has no history". */
+  if (!methodOnFileLive()) { host.innerHTML = ''; head?.classList.add('hidden'); return; }
+  head?.classList.remove('hidden');
+
+  if (!window.FP_CURRENT_PATIENT_ID) {
+    host.innerHTML = '<div class="mof-empty">Select a client to see the method she is already on.</div>';
+    return;
+  }
+
+  const rec = (typeof CONSULT_CLIENT_RECORD !== 'undefined' && CONSULT_CLIENT_RECORD) || null;
+  let html = '';
+
+  /* --- standing method, straight off the enrolment ---
+     The status chip is shown ONLY for a client who is actually enrolled.
+     fp_enrollments.status defaults to 'Active', and clients.php creates a
+     details-only row (enrolled_date NULL) as soon as a standing detail or a
+     method is picked - so an unenrolled client came back with status 'Active'
+     and the panel dutifully labelled her an active FP client. She is not one
+     until a completed consultation stamps enrolled_date; the chip now says so. */
+  const standing = rec && (rec.methodLabel || rec.method);
+  const enrolled = !!(rec && rec.enrolled);
+  html += '<div class="mof-current' + (standing ? '' : ' none') + '">' +
+    '<div class="mof-current-main">' +
+      '<span class="mof-k">Current method</span>' +
+      '<b>' + (standing ? fpRecEsc(standing) : '<i class="rec-none">None recorded</i>') + '</b>' +
+    '</div>' +
+    (enrolled
+      ? (rec.status ? '<span class="mof-chip">' + fpRecEsc(rec.status) + '</span>' : '') +
+        (rec.nextVisit ? '<span class="mof-chip">Next ' + fpRecEsc(fpRecDate(rec.nextVisit)) + '</span>' : '')
+      : '<span class="mof-chip warn">not yet enrolled</span>') +
+  '</div>';
+
+  /* --- the decision made at each previous visit --- */
+  if (CONSULT_METHOD_HISTORY === null) {
+    html += '<div class="mof-empty">Reading her previous consultations...</div>';
+    host.innerHTML = html;
+    return;
+  }
+  if (CONSULT_METHOD_HISTORY_ERR) {
+    html += '<div class="mof-empty bad">' + fpRecEsc(CONSULT_METHOD_HISTORY_ERR) + '</div>';
+    host.innerHTML = html;
+    return;
+  }
+
+  /* Every recorded consultation, not only the ones that ended in a method.
+     A "Counseling only" or "Side-effect review" visit decides no method and
+     would have been invisible here - yet its consultation type and pathway ARE
+     written to fp_consultations, and being able to see them is the only way to
+     tell a save that worked from a save that silently did not. */
+  const rows = CONSULT_METHOD_HISTORY;
+  const today = document.getElementById('consult-date')?.value || '';
+  /* "Continue" belongs on her most recent METHOD decision, which is not
+     necessarily her most recent visit: a counselling or side-effect visit in
+     between decides no method and must not hide the option. */
+  const continueIdx = rows.findIndex(r => r.matrixChosen);
+
+  if (!rows.length) {
+    html += '<div class="mof-empty">No consultation recorded for her yet - this one will be the first.</div>';
+    host.innerHTML = html;
+    return;
+  }
+
+  html += '<table class="mof-table"><thead><tr>' +
+      '<th>Visit</th><th>Type</th><th>Chosen by client</th><th>Offered</th><th>Started</th><th></th>' +
+    '</tr></thead><tbody>' +
+    rows.map((r, i) => {
+      const isToday = r.consultDate && r.consultDate === today;
+      const perm = String(r.pathway || '') === 'permanent';
+      return '<tr' + (isToday ? ' class="mof-today"' : '') + '>' +
+        '<td>' + fpRecEsc(fpRecDate(r.consultDate)) +
+          (isToday ? ' <span class="mof-flag">this visit</span>' : '') + '</td>' +
+        '<td>' + (r.consultType ? fpRecEsc(r.consultType) : '<span class="text-muted">-</span>') +
+          (r.pathway ? ' <span class="mof-path' + (perm ? ' perm' : '') + '">' +
+            (perm ? 'permanent' : 'reversible') + '</span>' : '') + '</td>' +
+        '<td>' + (r.chosenLabel ? fpRecEsc(r.chosenLabel) : '<span class="text-muted">-</span>') + '</td>' +
+        '<td>' + (r.offeredLabel ? fpRecEsc(r.offeredLabel) : '<span class="text-muted">-</span>') + '</td>' +
+        '<td>' + (r.methodInitDate ? fpRecEsc(fpRecDate(r.methodInitDate)) : '<span class="text-muted">-</span>') + '</td>' +
+        /* Only the most recent decision can be continued: re-applying an older
+           one would skip whatever replaced it. */
+        '<td>' + (i === continueIdx && !isToday
+          ? '<button class="mof-use" type="button" data-mof-use="' + i + '">Continue this method</button>'
+          : '') + '</td>' +
+      '</tr>';
+    }).join('') +
+    '</tbody></table>';
+
+  host.innerHTML = html;
+}
+
+function loadMethodOnFile(force) {
+  const pid = window.FP_CURRENT_PATIENT_ID || null;
+  if (!methodOnFileLive()) { renderMethodOnFile(); return Promise.resolve(); }
+
+  if (!pid) {
+    CONSULT_METHOD_HISTORY = null;
+    CONSULT_METHOD_HISTORY_FOR = null;
+    CONSULT_METHOD_HISTORY_ERR = '';
+    renderMethodOnFile();
+    return Promise.resolve();
+  }
+  if (!force && CONSULT_METHOD_HISTORY_FOR === pid && CONSULT_METHOD_HISTORY !== null) {
+    renderMethodOnFile();
+    return Promise.resolve();
+  }
+
+  CONSULT_METHOD_HISTORY_FOR = pid;
+  CONSULT_METHOD_HISTORY = null;
+  CONSULT_METHOD_HISTORY_ERR = '';
+  renderMethodOnFile();
+
+  return FP_API.getConsultationHistory(pid)
+    .then(rows => { CONSULT_METHOD_HISTORY = Array.isArray(rows) ? rows : []; })
+    .catch(err => {
+      CONSULT_METHOD_HISTORY = [];
+      CONSULT_METHOD_HISTORY_ERR = (err && err.message) || 'Could not read her previous consultations.';
+    })
+    .then(renderMethodOnFile);
+}
+window.loadMethodOnFile = loadMethodOnFile;
+window.renderMethodOnFile = renderMethodOnFile;
+
+/* Apply a previous decision to this visit's selects. Everything downstream -
+   the product select, the eligibility feedback, the completion counter - is
+   driven by `change`, so dispatch it rather than setting values silently. */
+function applyMethodFromHistory(row) {
+  if (!row) return;
+  const set = (id, key) => {
+    const sel = document.getElementById(id);
+    if (!sel || !key) return;
+    if (![...sel.options].some(o => o.value === key)) return;
+    sel.value = key;
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  set('chosen-method', row.matrixChosen);
+  set('method-offered', row.matrixOffered || row.matrixChosen);
+  /* syncMethodProduct rebuilds the options for the new family; pass the saved
+     product so a continuation keeps the same brand (Jadelle stays Jadelle). */
+  if (typeof syncMethodProduct === 'function') syncMethodProduct(row.product || '');
+  const period = document.getElementById('method-period');
+  if (period && !period.value && row.period) period.value = row.period;
+  if (typeof refreshConsultationCompletionState === 'function') refreshConsultationCompletionState();
+  if (typeof showConsultationToast === 'function') {
+    showConsultationToast('Continued ' + (row.chosenLabel || 'her previous method') +
+      ' - check the initiation date and the plan.', 'info');
+  }
+}
+
+function wireMethodOnFile() {
+  const host = document.getElementById('method-onfile');
+  if (!host || host.dataset.mofBound) return;
+  host.dataset.mofBound = '1';
+  host.addEventListener('click', e => {
+    const btn = e.target.closest('[data-mof-use]');
+    if (!btn) return;
+    applyMethodFromHistory((CONSULT_METHOD_HISTORY || [])[+btn.getAttribute('data-mof-use')]);
+  });
+  /* The "this visit" marker and the Continue button both depend on the
+     consultation date, so they have to follow it. */
+  document.getElementById('consult-date')?.addEventListener('change', renderMethodOnFile);
+  loadMethodOnFile(false);
+}
+
 /* ---- Eligibility auto-prefill from captured clinical data ---- */
 function wireEligibilityPrefill() {
   const ids = ['obs-gravidity', 'obs-last-delivery', 'obs-last-abortion', 'breastfeeding',
@@ -1737,27 +2043,195 @@ function applyConsultAddress(residence) {
   if (typeof refreshConsultationCompletionState === 'function') refreshConsultationCompletionState();
 }
 
-/* Catchment area is the FP register's own field (fp_enrollments.catchment_area)
-   but it holds the SAME zone codes the host keeps in patients.department_aff -
-   Z (Zone), HZ (Hors Zone), HD (Hors District), set at reception. So it is
-   pre-selected from whichever is known: the client's existing FP enrollment
-   first (a nurse may have corrected it), otherwise reception's value. A stored
-   value that is not one of the three - an old row from the prototype's list of
-   Kigali sector names - simply will not match an option, and the fallback
-   applies. The nurse can always change it; this only saves the typing. */
-function applyConsultCatchment(client) {
-  const sel = document.getElementById('catchment');
-  if (!sel || !client) return;
-  if (sel.value) return;                         /* never overwrite a choice */
-  const candidates = [client.catchment, client.departmentAff];
-  for (const raw of candidates) {
-    const code = String(raw || '').trim().toUpperCase();
-    if (!code) continue;
-    if ([...sel.options].some(o => o.value === code)) { sel.value = code; break; }
-  }
-  if (sel.value && typeof refreshConsultationCompletionState === 'function') {
+/* =============================================================================
+   Client details the register already knows
+   -----------------------------------------------------------------------------
+   Education level, profession, marital status and catchment do not change from
+   one visit to the next, and fp_enrollments already stores all four - the
+   consultation save writes them there (COALESCE'd, so a blank never erases a
+   known value). Yet every consultation opened with the four selects empty and
+   required, so a client on her fifth visit re-answered her own education level
+   to get past the form.
+
+   Catchment additionally falls back to the HOST's value: fp_enrollments holds
+   the same zone codes Medisoft keeps in patients.department_aff - Z (Zone),
+   HZ (Hors Zone), HD (Hors District), set at reception. A stored value outside
+   those three (a row from the prototype's Kigali sector list) matches no option
+   and the fallback applies.
+
+   Nothing here overwrites a choice the nurse has already made, and every field
+   stays editable - this only saves the typing.
+   ============================================================================= */
+const CONSULT_CLIENT_DETAILS = [
+  { id: 'edu-level',      keys: ['educationLevel'] },
+  { id: 'profession',     keys: ['profession'] },
+  { id: 'marital-status', keys: ['maritalStatus'] },
+  { id: 'catchment',      keys: ['catchment', 'departmentAff'], upper: true }
+];
+
+/* Which patient the four selects currently describe. Switching client has to
+   CLEAR them before prefilling: applyConsultClientDetails() never overwrites a
+   value, so without this the previous client's education level and profession
+   would sit under the new client's name and be saved as hers. */
+let CONSULT_DETAILS_FOR = null;
+
+function clearConsultClientDetails() {
+  CONSULT_CLIENT_DETAILS.forEach(spec => {
+    const sel = document.getElementById(spec.id);
+    if (sel) sel.value = '';
+  });
+}
+
+function applyConsultClientDetails(client) {
+  if (!client) return;
+  let filled = 0;
+  CONSULT_CLIENT_DETAILS.forEach(spec => {
+    const sel = document.getElementById(spec.id);
+    if (!sel || sel.value) return;               /* never overwrite a choice */
+    for (const key of spec.keys) {
+      let value = String(client[key] == null ? '' : client[key]).trim();
+      if (!value) continue;
+      if (spec.upper) value = value.toUpperCase();
+      /* Only select something the list actually offers: a stored value from an
+         older reference list would otherwise be silently dropped by the browser
+         and leave the field looking untouched. */
+      const match = [...sel.options].find(o => o.value === value)
+                 || [...sel.options].find(o => o.value.toLowerCase() === value.toLowerCase());
+      if (match) { sel.value = match.value; filled++; break; }
+    }
+  });
+  if (filled && typeof refreshConsultationCompletionState === 'function') {
     refreshConsultationCompletionState();
   }
+  return filled;
+}
+
+/* File the four as soon as the nurse chooses them, rather than waiting for
+   "Complete Consultation".
+
+   They DO reach fp_enrollments today - api/consultations.php upserts them at
+   the end of a completed save - but only then. A visit abandoned halfway, or
+   one held up by an unrelated required field, kept nothing, so the same client
+   came back to the same four empty selects. These are facts about the woman,
+   not about the visit; there is no reason to make them wait for the visit to
+   finish.
+
+   PATCH updates an existing enrollment and never inserts one: choosing an
+   education level must not enrol a client into the FP register as a side
+   effect. For a client not yet enrolled the endpoint answers enrolled:false and
+   the values still ride along with the consultation save. Failures are silent -
+   this is a convenience, and the completed save remains the authority. */
+let CONSULT_DETAILS_SAVE_TIMER = null;
+
+function persistConsultClientDetails() {
+  if (!window.FP_API || FP_API.mode === 'static') return;
+  const patientId = window.FP_CURRENT_PATIENT_ID;
+  if (!patientId) return;
+  const details = {};
+  CONSULT_CLIENT_DETAILS.forEach(spec => {
+    const sel = document.getElementById(spec.id);
+    const value = sel && String(sel.value || '').trim();
+    if (!value) return;
+    details[spec.id === 'edu-level' ? 'educationLevel'
+          : spec.id === 'marital-status' ? 'maritalStatus'
+          : spec.id] = value;
+  });
+  if (!Object.keys(details).length) return;
+  /* Re-read on success so the card stops flagging the values as "edited": they
+     are the saved record now. Failures stay silent - the completed save remains
+     the authority. */
+  FP_API.updateClientDetails(patientId, details)
+    .then(() => FP_API.getClient(patientId))
+    .then(c => setClientRecord(c))
+    .catch(() => {});
+}
+
+/* =============================================================================
+   The chosen method, filed the moment it is picked
+   -----------------------------------------------------------------------------
+   The method decision reached the database only when "Complete Consultation"
+   was pressed. A client could therefore sit with "Injectables / Depo-Provera"
+   on screen while the panel below it - reading the actual record - correctly
+   said "Current method: None recorded", and an interrupted consultation kept
+   none of it.
+
+   It now follows the same rule as vitals, diagnoses and the standing client
+   details: written as soon as it is chosen. The consultation still writes the
+   full decision (dates, offered method, justification) on completion; this is
+   the standing answer to "what is she on", which is what fp_enrollments holds.
+
+   Two safeguards, both server-side in api/clients.php:
+     - it UPDATEs, or creates a details-only row - it never stamps
+       enrolled_date, so filing a method cannot enrol anyone; and
+     - every register count now excludes rows with no enrolled_date, so a
+       method picked in an unfinished consultation cannot reach the dashboard
+       or the HMIS report. */
+function setMethodSaveStatus(text, tone) {
+  const el = document.getElementById('method-save-status');
+  if (!el) return;
+  el.textContent = text || '';
+  el.className = 'method-save-status' + (tone ? ' ' + tone : '') + (text ? '' : ' empty');
+}
+
+function persistConsultMethodChoice() {
+  if (!window.FP_API || FP_API.mode === 'static') return;
+  const patientId = window.FP_CURRENT_PATIENT_ID;
+  if (!patientId) { setMethodSaveStatus('Select a client before choosing a method.', 'warn'); return; }
+
+  const chosen = document.getElementById('chosen-method');
+  if (!chosen) return;
+  /* The product select is rebuilt per family; send it only when it belongs to
+     the method being sent, or a stale brand could travel with a new method. */
+  const prod = document.getElementById('method-product');
+  const product = (prod && prod.dataset.family === chosen.value) ? (prod.value || '') : '';
+  const cleared = !chosen.value;
+
+  setMethodSaveStatus(cleared ? 'Clearing the recorded method...' : 'Saving the method...');
+
+  FP_API.updateClientDetails(patientId, { methodKey: chosen.value || '', product: product })
+    .then(res => {
+      /* Report what the SERVER stored, not what the form holds: the two are the
+         same only if the write actually landed. */
+      const label = res && res.methodLabel;
+      setMethodSaveStatus(cleared
+        ? 'Method cleared from her record.'
+        : 'Saved to her record' + (label ? ': ' + label : '') + '.', 'ok');
+      return FP_API.getClient(patientId).then(c => setClientRecord(c));
+    })
+    .catch(err => {
+      /* Never silent. A save the nurse believes happened, and did not, is worse
+         than no autosave at all: the completed consultation would be the only
+         copy, and she would have no reason to check. */
+      setMethodSaveStatus('NOT saved: ' + ((err && err.message) || 'the server rejected it') +
+        ' - it will still be recorded when you complete the consultation.', 'bad');
+    });
+}
+
+function wireConsultMethodSave() {
+  ['chosen-method', 'method-product'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el || el.dataset.methodSaveBound) return;
+    el.dataset.methodSaveBound = '1';
+    el.addEventListener('change', () => {
+      window.clearTimeout(CONSULT_METHOD_SAVE_TIMER);
+      /* Debounced: picking a family and then its product is one decision. */
+      CONSULT_METHOD_SAVE_TIMER = window.setTimeout(persistConsultMethodChoice, 700);
+    });
+  });
+}
+let CONSULT_METHOD_SAVE_TIMER = null;
+
+function wireConsultClientDetailsSave() {
+  CONSULT_CLIENT_DETAILS.forEach(spec => {
+    const sel = document.getElementById(spec.id);
+    if (!sel || sel.dataset.detailsSaveBound) return;
+    sel.dataset.detailsSaveBound = '1';
+    sel.addEventListener('change', () => {
+      window.clearTimeout(CONSULT_DETAILS_SAVE_TIMER);
+      /* Debounced: a nurse setting all four in a row makes one request. */
+      CONSULT_DETAILS_SAVE_TIMER = window.setTimeout(persistConsultClientDetails, 700);
+    });
+  });
 }
 
 /** Fill the residence and catchment for the patient now in the context bar. */
@@ -1768,9 +2242,142 @@ function loadConsultAddress(patientId, known) {
      lingers while the request is in flight - then read the full row, which is
      also where the zone code comes from. */
   if (known) applyConsultAddress(known);
+  /* A different client: drop the previous one's answers before prefilling. */
+  if (CONSULT_DETAILS_FOR !== patientId) {
+    clearConsultClientDetails();
+    CONSULT_DETAILS_FOR = patientId;
+    setClientRecord(null);          /* never show one client's record under another's name */
+  }
   FP_API.getClient(patientId)
-    .then(c => { applyConsultAddress(c && c.residence); applyConsultCatchment(c); })
-    .catch(() => { if (!known) applyConsultAddress(null); });
+    .then(c => {
+      applyConsultAddress(c && c.residence);
+      applyConsultClientDetails(c);
+      setClientRecord(c);
+    })
+    .catch(() => {
+      if (!known) applyConsultAddress(null);
+      setClientRecord(null, 'The register could not be read just now.');
+    });
+}
+
+/* =============================================================================
+   "On file for this client" - the saved record, beside the form
+   -----------------------------------------------------------------------------
+   The Visit details row left half its width empty, and the four standing
+   details (education, profession, marital status, catchment) are now
+   pre-filled, which raises a fair question the form could not answer: is what I
+   am looking at what the register HOLDS, or what I just typed?
+
+   This card answers it. It shows fp_enrollments as it stands - never the form -
+   and marks a row "edited" when the control now differs from the stored value.
+   So "already on file" and "entered just now" are never the same thing on
+   screen, and the nurse can see at a glance what this visit is about to change.
+
+   It is read-only by design: everything here is editable in the form to its
+   left, and a second place to type the same fact is a second place for the two
+   to disagree.
+   ============================================================================= */
+let CONSULT_CLIENT_RECORD = null;      /* last row read from the register */
+
+function fpRecEsc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"]/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+}
+
+function fpRecDate(v) {
+  const d = String(v || '').trim();
+  if (!d || d.indexOf('1970-01-01') === 0 || d.indexOf('0000') === 0) return null;
+  return (typeof fmtDate === 'function') ? fmtDate(d) : d;
+}
+
+/* Register value vs what the control shows now. */
+function fpRecRow(label, stored, controlId, opts) {
+  const shown = controlId ? (document.getElementById(controlId)?.value || '').trim() : '';
+  const saved = String(stored == null ? '' : stored).trim();
+  const edited = !!controlId && shown !== '' && saved !== '' &&
+                 shown.toLowerCase() !== saved.toLowerCase();
+  const isNew  = !!controlId && shown !== '' && saved === '';
+  const value  = saved !== '' ? fpRecEsc(saved)
+               : '<i class="rec-none">' + ((opts && opts.empty) || 'Not recorded') + '</i>';
+  const flag = edited ? '<span class="rec-flag edit" title="Differs from the saved value - this visit will change it">edited</span>'
+             : isNew  ? '<span class="rec-flag new" title="Not on file yet - this visit will add it">new</span>'
+             : '';
+  return '<div class="rec-row"><span>' + fpRecEsc(label) + '</span><b>' + value + flag + '</b></div>';
+}
+
+function renderClientRecordCard() {
+  const host = document.getElementById('client-record-card');
+  if (!host) return;
+
+  if (!window.FP_API || FP_API.mode === 'static') { host.innerHTML = ''; return; }
+
+  if (!window.FP_CURRENT_PATIENT_ID) {
+    host.innerHTML = '<div class="rec-head"><b>On file</b></div>' +
+      '<div class="rec-empty">Select a client to see what the FP register already holds for her.</div>';
+    return;
+  }
+
+  const c = CONSULT_CLIENT_RECORD;
+  if (c === null) {
+    host.innerHTML = '<div class="rec-head"><b>On file</b></div><div class="rec-empty">Reading the register...</div>';
+    return;
+  }
+
+  /* `enrolled` is the enrolled_date, and it is what makes her a register entry.
+     The four standing details are saved before that - clients.php PATCH creates
+     a details-only row (enrolled_date NULL) the moment they are picked - so the
+     card shows saved values and "not yet enrolled" at the same time, which is
+     exactly the true state: her details are on file, her enrolment is not. */
+  const enrolled = !!c.enrolled;
+
+  let html = '<div class="rec-head"><b>On file</b>' +
+    (enrolled ? '<span class="rec-sub">FP register</span>'
+              : '<span class="rec-flag new">not yet enrolled</span>') + '</div>';
+
+  html += fpRecRow('Education level', c.educationLevel, 'edu-level');
+  html += fpRecRow('Profession',      c.profession,     'profession');
+  html += fpRecRow('Marital status',  c.maritalStatus,  'marital-status');
+  html += fpRecRow('Catchment',       c.catchment,      'catchment');
+
+  if (enrolled) {
+    html += '<div class="rec-sep"></div>';
+    html += fpRecRow('Current method', c.methodLabel || c.method, null, { empty: 'None recorded' });
+    html += fpRecRow('Status',         c.status,                  null, { empty: '-' });
+    html += fpRecRow('Enrolled',       fpRecDate(c.enrolled),     null, { empty: '-' });
+    html += fpRecRow('Last visit',     fpRecDate(c.lastVisit),    null, { empty: 'First visit' });
+    html += fpRecRow('Next appointment', fpRecDate(c.nextVisit),  null, { empty: 'None booked' });
+  } else {
+    const anyDetail = !!(c.educationLevel || c.profession || c.maritalStatus || c.catchment);
+    html += '<div class="rec-empty">' + (anyDetail
+      ? 'These details are saved. She joins the FP register when this consultation is completed.'
+      : 'Not in the FP register yet - completing this consultation enrols her.') + '</div>';
+  }
+
+  host.innerHTML = html;
+}
+
+function setClientRecord(client, message) {
+  CONSULT_CLIENT_RECORD = client || (message ? {} : null);
+  renderClientRecordCard();
+  /* The Decision stage shows the standing method from this same record, and
+     the client only just changed - re-read her consultation history with it. */
+  if (typeof loadMethodOnFile === 'function') loadMethodOnFile(true);
+  if (message) {
+    const host = document.getElementById('client-record-card');
+    if (host) host.innerHTML = '<div class="rec-head"><b>On file</b></div><div class="rec-empty">' + fpRecEsc(message) + '</div>';
+  }
+}
+
+/* The "edited" / "new" flags compare against the live controls, so re-render
+   whenever one of the four changes. */
+function wireClientRecordCard() {
+  CONSULT_CLIENT_DETAILS.forEach(spec => {
+    const sel = document.getElementById(spec.id);
+    if (!sel || sel.dataset.recordCardBound) return;
+    sel.dataset.recordCardBound = '1';
+    sel.addEventListener('change', renderClientRecordCard);
+  });
+  renderClientRecordCard();
 }
 
 function applyLiveClientDefaults() {
@@ -1778,6 +2385,7 @@ function applyLiveClientDefaults() {
   if (fpConsultHasRealClient()) return;
   setConsultModalText('consult-client-upid', '-');
   setConsultModalText('consult-client-name', 'No client selected');
+  if (typeof syncConsultIdentityChips === 'function') syncConsultIdentityChips();
   setConsultModalText('consult-client-sex-age', '-');
   setConsultModalText('consult-client-phone', '-');
   const avatar = document.querySelector('#page-consultation .client-context-bar .ava-lg');
@@ -1787,8 +2395,47 @@ function applyLiveClientDefaults() {
   /* No client yet: clear the prototype's village rather than leaving it as a
      plausible-looking address attached to nobody. */
   applyConsultAddress(null);
+  setClientRecord(null);
 }
 window.fpConsultHasRealClient = fpConsultHasRealClient;
+
+/* =============================================================================
+   Identity chips in the context bar
+   -----------------------------------------------------------------------------
+   Two jobs, both about not being misread.
+
+   1. Show Medisoft's own patients.patient_id. Every other table - vital_sign,
+      diag_client, fp_enrollments, fp_consultations - joins on it, so it is the
+      number you need in hand when checking the form against the database, and
+      it was the one identifier the form never showed. The UPID beside it is the
+      human-facing card number; they are not interchangeable, so they are
+      labelled apart rather than merged into one "Client" field.
+
+   2. Keep the colour honest. The bar is tinted per KIND of fact, and the tint
+      drains to grey whenever no real client is loaded - the prototype's
+      placeholder must never be dressed up in the same confident colour as a
+      patient actually pulled from the register.
+
+   Called from refreshConsultationCompletionState(), which runs on every change,
+   because - as the consultation date learnt the hard way - a mirror wired only
+   to the event that first set a value will sooner or later disagree with it. */
+function syncConsultIdentityChips() {
+  const bar = document.querySelector('#page-consultation .client-context-bar');
+  if (!bar) return;
+
+  const live = !!(window.FP_API && FP_API.mode !== 'static');
+  const pid  = window.FP_CURRENT_PATIENT_ID || null;
+  const real = (typeof fpConsultHasRealClient === 'function') ? fpConsultHasRealClient() : !!pid;
+
+  /* The demo copy has no Medisoft, so it has no patient_id to show - an empty
+     "Patient ID -" there would only look like a fault. */
+  document.getElementById('consult-pid-item')?.classList.toggle('hidden', !live);
+  const out = document.getElementById('consult-client-pid');
+  if (out) out.textContent = pid ? String(pid) : '-';
+
+  bar.classList.toggle('no-client', !real);
+}
+window.syncConsultIdentityChips = syncConsultIdentityChips;
 
 /* Context bar mirrors the consultation date field (dd/mm/yyyy) */
 function syncConsultContextDate() {
@@ -2040,6 +2687,24 @@ function applyConsultDraft(draft) {
     if (c.type === 'checkbox' || c.type === 'radio') c.checked = !!fields[key];
     else c.value = fields[key];
   });
+  /* A DRAFT CAN CARRY THE PROTOTYPE'S FROZEN DATE BACK INTO A LIVE FORM.
+     The loop above restores every saved field by assignment - no `change`
+     event - so a draft written while the consultation date was still the demo
+     value (2026-05-17) silently put that date back, and nothing that depends on
+     it was told. That is what makes the context bar read 07/09/2026 while the
+     diagnosis panel underneath it says "no diagnosis recorded on 17/05/2026":
+     the bar is the value set at start-up, the panel is the value the draft has
+     just restored.
+
+     applyLiveDateDefaults() replaces only an empty or demo date, so a date the
+     nurse actually chose for this visit still survives the restore. Then sync
+     the bar and reload the two panels that are keyed by the date. */
+  if (typeof applyLiveDateDefaults === 'function') applyLiveDateDefaults();
+  if (typeof syncConsultContextDate === 'function') syncConsultContextDate();
+  if (window.FP_VITALS && FP_VITALS.loadForDate) FP_VITALS.loadForDate(
+    document.getElementById('consult-date')?.value);
+  if (window.FP_DIAGNOSES) FP_DIAGNOSES.load(true);
+
   /* Re-run branching so conditional blocks reopen */
   ['cons-type', 'vasec-tubal', 'accompanied-by', 'prev-util', 'prev-util-2', 'pregnancy-status', 'breastfeeding', 'discharging-check']
     .forEach(id => document.getElementById(id)?.dispatchEvent(new Event('change', { bubbles: true })));

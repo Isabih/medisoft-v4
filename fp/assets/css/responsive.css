@@ -11,16 +11,16 @@
   .shell { flex-direction: column; }
   .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; padding: 6px 8px; }
   .sidebar .nav-section { display: none; }
-  .sidebar .nav-item { padding: 6px 10px; font-size: 12px; }
+  .sidebar .nav-item { padding: 6px 10px; font-size: 14px; }
   .sidebar-foot { display: none; }
   .content { padding: 14px; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .fp-kpi-grid { grid-template-columns: repeat(2, 1fr); }
-  .fp-form-tab { padding: 10px 12px; font-size: 12px; }
+  .fp-form-tab { padding: 10px 12px; font-size: 14px; }
 }
 
 @media (max-width: 600px) {
-  .page-title h1 { font-size: 18px; }
+  .page-title h1 { font-size: 20.5px; }
   .stats { grid-template-columns: 1fr; }
   .fp-kpi-grid { grid-template-columns: 1fr; }
 }

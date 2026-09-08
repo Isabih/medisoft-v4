@@ -225,6 +225,46 @@ const FP_METHOD_PRODUCTS = [
     'bar' => ['male' => 'Male condoms', 'female' => 'Female condoms'],
 ];
 
+/* The consultation's method selects use the eligibility-matrix columns
+   (pc, pp, inj, ...), while fp_methods - which fp_consultations.chosen_method,
+   .method_offered and fp_enrollments.current_method all reference by foreign
+   key - keys the 7 canonical families (pill, inject, ...). Both consultations.php
+   (on completion) and clients.php (the immediate method PATCH) have to make the
+   same translation, so the maps live here rather than in either of them: two
+   copies of this table drifting apart would put two different methods on the
+   same client's record. */
+const FP_MATRIX_TO_METHOD = [
+    'pc'  => 'pill',    'pp'   => 'pill',    'inj' => 'inject',
+    'imp' => 'implant', 'cu'   => 'iud',     'lng' => 'iud',
+    'mao' => 'natural', 'mama' => 'natural', 'col' => 'natural',
+    'bar' => 'condom',  'ccv'  => 'perm',
+];
+const FP_MATRIX_LABELS = [
+    'pc'   => 'Combined Pills',  'pp'  => 'Progestin-only Pills',
+    'inj'  => 'Injectables',     'imp' => 'Implants',
+    'cu'   => 'Copper IUD',      'lng' => 'Hormonal IUD (LNG)',
+    'mao'  => 'Observation method',
+    'mama' => 'Lactational Amenorrhea method (LAM)',
+    'col'  => 'CycleBeads / Standard Days Method',
+    'bar'  => 'Barrier methods', 'ccv' => 'Vasectomy / Tubal ligation',
+];
+
+/** Matrix key -> canonical fp_methods.method_key, or null if unknown. */
+function fp_canonical_method(?string $matrixKey): ?string {
+    $k = trim((string)$matrixKey);
+    return $k !== '' && isset(FP_MATRIX_TO_METHOD[$k]) ? FP_MATRIX_TO_METHOD[$k] : null;
+}
+
+/** Readable label for a matrix key, with the product appended when there is one. */
+function fp_method_label(?string $matrixKey, ?string $product = null): ?string {
+    $k = trim((string)$matrixKey);
+    if ($k === '' || !isset(FP_MATRIX_LABELS[$k])) return null;
+    $label = FP_MATRIX_LABELS[$k];
+    $p = trim((string)$product);
+    if ($p !== '' && isset(FP_METHOD_PRODUCTS[$k][$p])) $label .= ' - ' . FP_METHOD_PRODUCTS[$k][$p];
+    return $label;
+}
+
 /* ---- shared mappers ---- */
 
 /**

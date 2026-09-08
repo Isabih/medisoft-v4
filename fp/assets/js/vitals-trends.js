@@ -177,6 +177,7 @@ var FP_VITALS = (function () {
                     'vs-bp-sys', 'vs-bp-dia', 'vs-pulse', 'vs-rr'];
 
   let loadedFor = null;      /* patientId the pane currently reflects */
+  let loadedDate = null;     /* consultation date those readings belong to */
   let dirty = false;         /* typed since the last successful save */
 
   function el(id) { return document.getElementById(id); }
@@ -503,13 +504,55 @@ var FP_VITALS = (function () {
       return loadTrends(null);
     }
     setStatus('Ready');
-    /* Triage prefill is NOT repeated here. integration.js already wraps
+    /* Opening the stage shows what is already on file for the day being
+       worked on, so a revisited or back-dated consultation starts from the
+       record rather than from an empty form.
+       Triage prefill is NOT repeated here. integration.js already wraps
        openConsultationFor() and fills these same fields from today's
        vital_sign rows for every consultation that opens on a Medisoft
        patient; doing it again on stage entry would fetch twice and flash a
        status the nurse did not cause. The "Get latest vital signs" button is
        the deliberate, overwriting version of the same pull. */
-    return loadTrends(pid);
+    return Promise.all([loadTrends(pid), loadForDate(consultDate())]);
+  }
+
+  /* The consultation date is part of the vitals key: vital_sign rows are stored
+     per (patient, date), and api/vitals.php reads the day it is given. Changing
+     the date and leaving the fields showing another day's numbers would mean
+     saving one visit's readings onto another - so the date change re-reads.
+
+     Unsaved work is never discarded to do it. If the nurse has typed something
+     that is not filed yet, the numbers stay put and the chip says which date
+     they will be filed under; only a clean form is replaced. */
+  function loadForDate(date, opts) {
+    const pid = patientId();
+    if (!live() || !pid || !date) return Promise.resolve();
+    const announce = !!(opts && opts.announce);
+
+    if (dirty) {
+      setStatus('Not saved - these readings will be filed under ' + date, 'warn');
+      loadedDate = date;
+      return Promise.resolve();
+    }
+
+    return FP_API.getTriageVitals(pid, date)
+      .then(row => {
+        loadedDate = date;
+        if (row && row.hasVitals) {
+          applyRow(row, { overwrite: true });
+          markClean(announce ? 'Showing vitals recorded on ' + date : 'Ready', 'ok');
+        } else {
+          /* No record that day - clear rather than leave another day's numbers
+             sitting under the new date, which is how a reading gets filed to
+             the wrong visit. */
+          Object.keys(FIELDS).forEach(id => { const i = el(id); if (i) i.value = ''; });
+          if (typeof computeBmi === 'function') computeBmi();
+          if (typeof refreshVitalFlags === 'function') refreshVitalFlags();
+          clearMissingFlags();
+          markClean(announce ? 'No vitals recorded on ' + date : 'Ready');
+        }
+      })
+      .catch(() => { loadedDate = date; });
   }
 
   /** The consultation switched client: drop the old client's history and load
@@ -525,6 +568,7 @@ var FP_VITALS = (function () {
       never happen. */
   function reset() {
     loadedFor = null;
+    loadedDate = null;
     dirty = false;
     clearMissingFlags();
     setStatus('Ready');
@@ -563,6 +607,22 @@ var FP_VITALS = (function () {
       input.addEventListener('change', onEdit);
     });
 
+    /* The consultation date lives on another stage, so this listener is on the
+       date input itself rather than on this pane. */
+    const dateInput = el('consult-date');
+    if (dateInput && !dateInput.dataset.vitalsDateBound) {
+      dateInput.dataset.vitalsDateBound = '1';
+      /* Guarded by the date itself, not by event.isTrusted: any move to a
+         different day should show that day's record, however it was set. The
+         date defaults applied at init set .value without dispatching, so this
+         does not fire on load. */
+      dateInput.addEventListener('change', () => {
+        const d = consultDate();
+        if (!d || d === loadedDate) return;
+        loadForDate(d, { announce: true });
+      });
+    }
+
     syncSaveButton();
     emptyChart('fp-bp-chart', 'Select a client to see their trends');
     emptyChart('fp-bs-chart', 'Select a client to see their trends');
@@ -571,7 +631,7 @@ var FP_VITALS = (function () {
     refresh();
   }
 
-  return { wire, refresh, reset, save, isDirty, pullTriage, loadTrends, renderTrends };
+  return { wire, refresh, reset, save, isDirty, pullTriage, loadForDate, loadTrends, renderTrends };
 })();
 
 window.FP_VITALS = FP_VITALS;
