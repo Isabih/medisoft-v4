@@ -398,6 +398,44 @@ final class UploadManagerModel
         return 'Not tracked';
     }
 
+    /**
+     * Bridge EMR referrals (Transfers Dashboard) vs staged FULL_E_TRANSFER (this page).
+     *
+     * @return array{referrals:int,staged:int,not_staged:int,from:?string,to:?string}
+     */
+    public function getReferralBridgeStats(?string $from = null, ?string $to = null): array
+    {
+        $from = ($from !== null && $from !== '') ? $from : date('Y-m-d');
+        $to = ($to !== null && $to !== '') ? $to : date('Y-m-d');
+
+        $sql = "SELECT
+                    COUNT(*) AS referrals,
+                    SUM(CASE WHEN ft.encount_id IS NOT NULL THEN 1 ELSE 0 END) AS staged,
+                    SUM(CASE WHEN ft.encount_id IS NULL THEN 1 ELSE 0 END) AS not_staged
+                FROM referral r
+                LEFT JOIN (
+                    SELECT client_id, DATE(`date`) AS visit_date,
+                           SUBSTRING_INDEX(GROUP_CONCAT(encount_id ORDER BY rhie_status ASC, encount_id DESC), ',', 1) AS encount_id
+                    FROM encounter_main
+                    WHERE type = 'FULL_E_TRANSFER'
+                    GROUP BY client_id, DATE(`date`)
+                ) ft ON ft.client_id = r.client_id AND ft.visit_date = DATE(r.referral_date)
+                WHERE r.deleted = 0
+                  AND DATE(r.referral_date) BETWEEN :from_date AND :to_date";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':from_date' => $from, ':to_date' => $to]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+
+        return [
+            'referrals' => (int) ($row['referrals'] ?? 0),
+            'staged' => (int) ($row['staged'] ?? 0),
+            'not_staged' => (int) ($row['not_staged'] ?? 0),
+            'from' => $from,
+            'to' => $to,
+        ];
+    }
+
     private function columnExists(string $table, string $column): bool
     {
         $stmt = $this->db->prepare(

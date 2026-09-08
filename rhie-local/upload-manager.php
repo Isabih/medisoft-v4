@@ -31,8 +31,13 @@
       <code>db/migrations/2026_09_06_rhie_transfer_sync_tracking.sql</code>
     </div>
 
+    <div id="bridgeAlert" class="um-alert um-alert-info hidden"></div>
+
     <section class="um-cards" id="summaryCards">
-      <div class="um-card"><span class="um-card-label">Total</span><strong id="cTotal">—</strong></div>
+      <div class="um-card bridge"><span class="um-card-label">EMR referrals</span><strong id="cReferrals">—</strong></div>
+      <div class="um-card bridge staged"><span class="um-card-label">Staged for HIE</span><strong id="cStaged">—</strong></div>
+      <div class="um-card bridge gap"><span class="um-card-label">Not staged yet</span><strong id="cNotStaged">—</strong></div>
+      <div class="um-card"><span class="um-card-label">HIE queue</span><strong id="cTotal">—</strong></div>
       <div class="um-card ok"><span class="um-card-label">Uploaded</span><strong id="cUploaded">—</strong></div>
       <div class="um-card pending"><span class="um-card-label">Pending</span><strong id="cPending">—</strong></div>
       <div class="um-card error"><span class="um-card-label">Error</span><strong id="cError">—</strong></div>
@@ -79,6 +84,9 @@
         <div class="um-filters">
           <input type="date" id="filterFrom" title="From">
           <input type="date" id="filterTo" title="To">
+          <button type="button" class="um-btn sm" id="btnRangeToday" title="Same as Transfers Dashboard default">Today</button>
+          <button type="button" class="um-btn sm" id="btnRange30">Last 30 days</button>
+          <button type="button" class="um-btn sm" id="btnRangeAll" title="Show all staged FULL_E_TRANSFER">All staged</button>
           <select id="filterStatus">
             <option value="">All statuses</option>
             <option value="pending">Pending</option>

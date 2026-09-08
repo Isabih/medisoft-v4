@@ -9,6 +9,10 @@
     cPending: document.getElementById('cPending'),
     cError: document.getElementById('cError'),
     cDirty: document.getElementById('cDirty'),
+    cReferrals: document.getElementById('cReferrals'),
+    cStaged: document.getElementById('cStaged'),
+    cNotStaged: document.getElementById('cNotStaged'),
+    bridgeAlert: document.getElementById('bridgeAlert'),
     cLastOkAt: document.getElementById('cLastOkAt'),
     cLastOkMeta: document.getElementById('cLastOkMeta'),
     cLastOkAge: document.getElementById('cLastOkAge'),
@@ -79,6 +83,33 @@
     els.cPending.textContent = s.pending ?? 0;
     els.cError.textContent = s.error ?? 0;
     els.cDirty.textContent = s.needs_resync ?? 0;
+  }
+
+  function renderBridge(bridge) {
+    const b = bridge || {};
+    els.cReferrals.textContent = b.referrals ?? 0;
+    els.cStaged.textContent = b.staged ?? 0;
+    els.cNotStaged.textContent = b.not_staged ?? 0;
+
+    const referrals = Number(b.referrals || 0);
+    const notStaged = Number(b.not_staged || 0);
+    const staged = Number(b.staged || 0);
+
+    if (referrals > 0 && notStaged > 0) {
+      els.bridgeAlert.classList.remove('hidden');
+      els.bridgeAlert.innerHTML = esc(
+        `Transfers Dashboard has ${referrals} EMR referral(s) in this date range, but ${notStaged} are not staged as FULL_E_TRANSFER yet`
+      ) + '. Click <strong>Run generate now</strong>, then <strong>Upload pending now</strong>. '
+        + 'Needs same-day visit + diagnosis + vitals; otherwise generate skips them.';
+    } else if (referrals > 0 && staged > 0 && notStaged === 0) {
+      els.bridgeAlert.classList.remove('hidden');
+      els.bridgeAlert.textContent = `All ${referrals} EMR referral(s) in range are staged for HIE. Queue cards below are the upload status.`;
+    } else if (referrals === 0) {
+      els.bridgeAlert.classList.add('hidden');
+      els.bridgeAlert.textContent = '';
+    } else {
+      els.bridgeAlert.classList.add('hidden');
+    }
   }
 
   function formatWhen(iso) {
@@ -194,14 +225,19 @@
     return `${y}-${m}-${day}`;
   }
 
-  function renderQueue(items) {
+  function renderQueue(items, bridge) {
     if (!items.length) {
       const from = els.filterFrom.value;
       const to = els.filterTo.value;
       const today = todayYmd();
-      const msg = (from === today && to === today)
-        ? 'No FULL_E_TRANSFER transfers for today. Clear dates or widen the range to see older rows — HIE may still be fine.'
-        : 'No transfers match filters';
+      const referrals = Number((bridge && bridge.referrals) || 0);
+      const notStaged = Number((bridge && bridge.not_staged) || 0);
+      let msg = 'No transfers match filters';
+      if (referrals > 0 && notStaged > 0) {
+        msg = `${referrals} EMR referral(s) exist, but none are in the HIE queue yet. Use Run generate now (needs same-day visit + diagnosis + vitals).`;
+      } else if (from === today && to === today) {
+        msg = 'No FULL_E_TRANSFER rows for today. Try Last 30 days / All staged, or Run generate now if Transfers Dashboard shows referrals.';
+      }
       els.queueBody.innerHTML = `<tr><td colspan="7">${esc(msg)}</td></tr>`;
       return;
     }
@@ -248,6 +284,7 @@
   async function loadAll() {
     const overview = await api('overview');
     renderSummary(overview.summary || {});
+    renderBridge(overview.referral_bridge || {});
     renderUploadHealth(overview.upload_health || {});
     renderServices(overview);
 
@@ -261,8 +298,9 @@
       },
     });
     renderSummary(list.summary || overview.summary || {});
+    renderBridge(list.referral_bridge || overview.referral_bridge || {});
     renderUploadHealth(list.upload_health || overview.upload_health || {});
-    renderQueue(list.items || []);
+    renderQueue(list.items || [], list.referral_bridge || overview.referral_bridge || {});
 
     const log = await api('sync_log', { params: { limit: 40 } });
     renderLog(log || []);
@@ -350,6 +388,26 @@
 
   document.getElementById('btnRefresh').addEventListener('click', () => loadAll().catch((e) => showConsole(e.message)));
   document.getElementById('btnFilter').addEventListener('click', () => loadAll().catch((e) => showConsole(e.message)));
+  document.getElementById('btnRangeToday').addEventListener('click', () => {
+    const t = todayYmd();
+    els.filterFrom.value = t;
+    els.filterTo.value = t;
+    loadAll().catch((e) => showConsole(e.message));
+  });
+  document.getElementById('btnRange30').addEventListener('click', () => {
+    const to = new Date();
+    const from = new Date();
+    from.setDate(from.getDate() - 30);
+    const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    els.filterFrom.value = ymd(from);
+    els.filterTo.value = ymd(to);
+    loadAll().catch((e) => showConsole(e.message));
+  });
+  document.getElementById('btnRangeAll').addEventListener('click', () => {
+    els.filterFrom.value = '';
+    els.filterTo.value = '';
+    loadAll().catch((e) => showConsole(e.message));
+  });
   document.getElementById('btnCheckStatus').addEventListener('click', () => serviceAction('status').catch((e) => showConsole(e.message)));
   document.getElementById('btnRestart').addEventListener('click', () => {
     if (confirm('Start or restart RHIE sync (web user, no sudo)?')) {

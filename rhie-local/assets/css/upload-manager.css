@@ -63,6 +63,13 @@ body {
 }
 .um-alert.hidden { display: none; }
 .um-alert code { font-family: var(--mono); font-size: 0.78rem; }
+.um-alert-info {
+  background: rgba(59,130,246,.12); border: 1px solid rgba(59,130,246,.35);
+  color: #bfdbfe;
+}
+.um-card.bridge strong { color: #e2e8f0; }
+.um-card.bridge.staged strong { color: #4ade80; }
+.um-card.bridge.gap strong { color: #fbbf24; }
 
 .um-cards {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));

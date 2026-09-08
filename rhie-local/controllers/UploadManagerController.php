@@ -43,6 +43,7 @@ final class UploadManagerController
 
         return [
             'summary' => $this->model->getSummaryCounts($today, $today),
+            'referral_bridge' => $this->model->getReferralBridgeStats($today, $today),
             'upload_health' => $this->model->getUploadHealth(),
             'default_from' => $today,
             'default_to' => $today,
@@ -64,11 +65,15 @@ final class UploadManagerController
      */
     public function listQueue(array $filters, int $limit = 50, int $offset = 0): array
     {
+        $from = isset($filters['from']) ? (string) $filters['from'] : null;
+        $to = isset($filters['to']) ? (string) $filters['to'] : null;
+
         return [
             'items' => $this->model->listTransfers($filters, $limit, $offset),
-            'summary' => $this->model->getSummaryCounts(
-                isset($filters['from']) ? (string) $filters['from'] : null,
-                isset($filters['to']) ? (string) $filters['to'] : null
+            'summary' => $this->model->getSummaryCounts($from, $to),
+            'referral_bridge' => $this->model->getReferralBridgeStats(
+                ($from !== null && $from !== '') ? $from : date('Y-m-d'),
+                ($to !== null && $to !== '') ? $to : date('Y-m-d')
             ),
             'upload_health' => $this->model->getUploadHealth(),
             'filters' => [
