@@ -103,9 +103,23 @@
     }).join('') || '<div class="muted">No systemd status files yet</div>';
   }
 
+  function todayYmd() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
   function renderQueue(items) {
     if (!items.length) {
-      els.queueBody.innerHTML = '<tr><td colspan="7">No transfers match filters</td></tr>';
+      const from = els.filterFrom.value;
+      const to = els.filterTo.value;
+      const today = todayYmd();
+      const msg = (from === today && to === today)
+        ? 'No FULL_E_TRANSFER transfers for today. Clear dates or widen the range to see older rows — HIE may still be fine.'
+        : 'No transfers match filters';
+      els.queueBody.innerHTML = `<tr><td colspan="7">${esc(msg)}</td></tr>`;
       return;
     }
     els.queueBody.innerHTML = items.map((row) => {
@@ -222,10 +236,27 @@
     }
   });
 
+  function formatServiceResult(data) {
+    if (!data || typeof data !== 'object') return String(data);
+    if (data.message) {
+      const bits = [data.message];
+      if (data.pid) bits.push('pid ' + data.pid);
+      if (data.method && data.method !== 'web_spawn') bits.push('(' + data.method + ')');
+      return bits.join(' · ');
+    }
+    return JSON.stringify(data, null, 2);
+  }
+
   async function serviceAction(service_action) {
     showConsole(`Running ${service_action}…`);
     const data = await api('service', { method: 'POST', body: { service_action } });
-    showConsole(JSON.stringify(data, null, 2));
+    if (service_action === 'restart_sync' || service_action === 'start_sync') {
+      showConsole(formatServiceResult(data));
+    } else if (data.message && !data.tried) {
+      showConsole(formatServiceResult(data));
+    } else {
+      showConsole(JSON.stringify(data, null, 2));
+    }
     await loadAll();
   }
 
@@ -233,7 +264,9 @@
   document.getElementById('btnFilter').addEventListener('click', () => loadAll().catch((e) => showConsole(e.message)));
   document.getElementById('btnCheckStatus').addEventListener('click', () => serviceAction('status').catch((e) => showConsole(e.message)));
   document.getElementById('btnRestart').addEventListener('click', () => {
-    if (confirm('Restart RHIE sync service?')) serviceAction('restart_sync').catch((e) => showConsole(e.message));
+    if (confirm('Start or restart RHIE sync (web user, no sudo)?')) {
+      serviceAction('start_sync').catch((e) => showConsole(e.message));
+    }
   });
   document.getElementById('btnPause').addEventListener('click', () => serviceAction('pause').catch((e) => showConsole(e.message)));
   document.getElementById('btnResume').addEventListener('click', () => serviceAction('resume').catch((e) => showConsole(e.message)));
@@ -253,6 +286,9 @@
     els.previewModal.hidden = true;
   });
 
-  // Leave dates empty by default so the full queue is visible
+  // Default filters to today so HC operators see today's work first
+  const today = todayYmd();
+  els.filterFrom.value = today;
+  els.filterTo.value = today;
   loadAll().catch((e) => showConsole(e.message));
 })();

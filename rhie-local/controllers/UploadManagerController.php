@@ -39,8 +39,12 @@ final class UploadManagerController
         $serviceStatus = new RhieServiceStatus($this->servicesConfig);
         $live = new RhieLiveExecutionReader($this->servicesConfig);
 
+        $today = date('Y-m-d');
+
         return [
-            'summary' => $this->model->getSummaryCounts(),
+            'summary' => $this->model->getSummaryCounts($today, $today),
+            'default_from' => $today,
+            'default_to' => $today,
             'migration' => [
                 'sync_columns' => $this->model->hasSyncColumns(),
                 'sync_log' => $this->model->hasSyncLogTable(),
@@ -61,7 +65,16 @@ final class UploadManagerController
     {
         return [
             'items' => $this->model->listTransfers($filters, $limit, $offset),
-            'summary' => $this->model->getSummaryCounts(),
+            'summary' => $this->model->getSummaryCounts(
+                isset($filters['from']) ? (string) $filters['from'] : null,
+                isset($filters['to']) ? (string) $filters['to'] : null
+            ),
+            'filters' => [
+                'from' => $filters['from'] ?? '',
+                'to' => $filters['to'] ?? '',
+                'status' => $filters['status'] ?? '',
+                'q' => $filters['q'] ?? '',
+            ],
         ];
     }
 
@@ -172,7 +185,7 @@ final class UploadManagerController
             'status' => $this->getOverview(),
             'pause' => $this->setPause(true, 'Paused from Upload Manager @ ' . date('c')),
             'resume' => $this->setPause(false),
-            'restart_sync' => $this->restartSyncService(),
+            'restart_sync', 'start_sync' => $this->startOrRestartSyncService(),
             'run_generate' => $this->runBatchScript('rhie-local/batches/generate_encounters_batch.php', 'generate_encounters'),
             'run_upload' => $this->runBatchScript(
                 'rhie-local/batches/upload_full_transfer_encounters_batch.php',
@@ -218,89 +231,213 @@ final class UploadManagerController
     }
 
     /**
+     * Start/restart sync from the web UI without sudo.
+     * On HC, Apache cannot systemctl; if sync is already up, report success.
+     * If down, spawn sync_daemon as the web user.
+     *
      * @return array<string, mixed>
      */
-    private function restartSyncService(): array
+    private function startOrRestartSyncService(): array
     {
-        $script = dirname(__DIR__) . '/deploy/restart-services.sh';
-        $tried = [];
+        $status = new RhieServiceStatus($this->servicesConfig);
+        $current = $status->read('rhie-sync');
+        $pid = isset($current['pid']) ? (int) $current['pid'] : $this->readPidFile();
+        $alive = $pid > 0 && $this->pidAlive($pid);
 
-        // Prefer systemd if available (may require passwordless sudo)
-        if (is_executable('/bin/systemctl') || is_executable('/usr/bin/systemctl')) {
-            $cmd = 'sudo -n systemctl restart rhie-sync.service 2>&1';
-            $out = [];
-            $code = 0;
-            exec($cmd, $out, $code);
-            $tried[] = ['cmd' => $cmd, 'exit' => $code, 'output' => implode("\n", $out)];
-            if ($code === 0) {
+        if ($alive) {
+            // Try graceful restart only if we can signal the process (same user).
+            $stopped = $this->tryStopPid($pid);
+            if (!$stopped) {
                 return [
                     'success' => true,
-                    'message' => 'rhie-sync.service restarted',
-                    'method' => 'systemctl',
-                    'tried' => $tried,
-                ];
-            }
-        }
-
-        if (is_readable($script)) {
-            $cmd = 'sudo -n ' . escapeshellarg($script) . ' 2>&1';
-            $out = [];
-            $code = 0;
-            exec($cmd, $out, $code);
-            $tried[] = ['cmd' => $cmd, 'exit' => $code, 'output' => implode("\n", $out)];
-            if ($code === 0) {
-                return [
-                    'success' => true,
-                    'message' => 'RHIE services restarted via deploy script',
-                    'method' => 'restart-services.sh',
-                    'tried' => $tried,
-                ];
-            }
-        }
-
-        // Fallback for localhost / XAMPP (no passwordless sudo): start sync_daemon in background.
-        $worker = dirname(__DIR__) . '/workers/sync_daemon.php';
-        $php = $this->servicesConfig['php_binary'] ?? PHP_BINARY;
-        $logDir = $this->servicesConfig['log_dir'] ?? (dirname(__DIR__) . '/logs');
-        if (!is_dir($logDir)) {
-            @mkdir($logDir, 0755, true);
-        }
-        $outLog = rtrim($logDir, '/') . '/sync_spawn.log';
-
-        if (is_readable($worker)) {
-            $cmd = sprintf(
-                'nohup %s %s >> %s 2>&1 & echo $!',
-                escapeshellarg($php),
-                escapeshellarg($worker),
-                escapeshellarg($outLog)
-            );
-            $out = [];
-            exec($cmd, $out);
-            $pid = (int) ($out[0] ?? 0);
-            $tried[] = ['cmd' => 'spawn sync_daemon', 'pid' => $pid, 'log' => $outLog];
-            if ($pid > 0) {
-                return [
-                    'success' => true,
-                    'message' => 'Local/dev fallback: sync_daemon started (pid '
-                        . $pid . '). systemd restart needs sudo on the server. '
-                        . 'On this Mac/XAMPP host use “Upload pending now” or run: php rhie-local/workers/sync_daemon.php. '
-                        . 'Log: rhie-local/logs/sync_spawn.log',
-                    'method' => 'spawn',
+                    'message' => 'Sync service is already running (pid ' . $pid . ')',
+                    'method' => 'already_running',
                     'pid' => $pid,
-                    'log_file' => $outLog,
-                    'hint' => 'Production (HC): ssh then: cd rhie-local/deploy && sudo ./restart-services.sh',
-                    'tried' => $tried,
                 ];
             }
+            usleep(400000);
+        }
+
+        $started = $this->spawnSyncDaemon();
+        if (!empty($started['success'])) {
+            return [
+                'success' => true,
+                'message' => 'Sync service started (pid ' . ($started['pid'] ?? '?') . ')',
+                'method' => 'web_spawn',
+                'pid' => $started['pid'] ?? null,
+                'log_file' => $started['log_file'] ?? null,
+            ];
+        }
+
+        // Spawn failed — often because systemd lock still held by another instance
+        if ($this->pidAlive($pid)) {
+            return [
+                'success' => true,
+                'message' => 'Sync service is already running (pid ' . $pid . ')',
+                'method' => 'already_running',
+                'pid' => $pid,
+            ];
         }
 
         return [
             'success' => false,
-            'message' => 'Could not restart via systemd (sudo password required) and could not spawn sync_daemon. '
-                . 'On the HC server run: cd /opt/lampp/htdocs/hie/medisoft/rhie-local/deploy && sudo ./restart-services.sh. '
-                . 'On localhost run: php rhie-local/workers/sync_daemon.php  OR use “Upload pending now”.',
-            'tried' => $tried,
+            'message' => $started['message']
+                ?? 'Could not start sync_daemon. Check PHP CLI path and write access to rhie-local/logs/.',
         ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function spawnSyncDaemon(): array
+    {
+        $worker = dirname(__DIR__) . '/workers/sync_daemon.php';
+        $php = $this->servicesConfig['php_binary'] ?? PHP_BINARY;
+        $logDir = $this->servicesConfig['log_dir'] ?? (dirname(__DIR__) . '/logs');
+        $stateDir = $this->servicesConfig['state_dir'] ?? ($logDir . '/service_state');
+
+        if (!is_readable($worker)) {
+            return ['success' => false, 'message' => 'sync_daemon.php not found'];
+        }
+        if (!is_dir($logDir) && !@mkdir($logDir, 0755, true)) {
+            return ['success' => false, 'message' => 'Cannot create log dir: ' . $logDir];
+        }
+        if (!is_dir($stateDir) && !@mkdir($stateDir, 0755, true)) {
+            return ['success' => false, 'message' => 'Cannot create state dir: ' . $stateDir];
+        }
+
+        // Release stale lock from a dead previous process so boot() can acquire it
+        $lockPath = rtrim($this->servicesConfig['lock_dir'] ?? sys_get_temp_dir(), '/') . '/rhie-sync.service.lock';
+        if (is_file($lockPath)) {
+            $lockPidFile = rtrim($stateDir, '/') . '/rhie-sync.pid';
+            $oldPid = is_readable($lockPidFile) ? (int) trim((string) file_get_contents($lockPidFile)) : 0;
+            if ($oldPid <= 0 || !$this->pidAlive($oldPid)) {
+                @unlink($lockPath);
+                @unlink($lockPidFile);
+            }
+        }
+
+        $outLog = rtrim($logDir, '/') . '/sync_spawn.log';
+        $cmd = sprintf(
+            'nohup %s %s >> %s 2>&1 & echo $!',
+            escapeshellarg($php),
+            escapeshellarg($worker),
+            escapeshellarg($outLog)
+        );
+        $out = [];
+        exec($cmd, $out);
+        $pid = (int) ($out[0] ?? 0);
+
+        if ($pid <= 0) {
+            return [
+                'success' => false,
+                'message' => 'Failed to spawn sync_daemon. PHP binary: ' . $php,
+            ];
+        }
+
+        // Give boot() a moment to write status / exit on lock
+        usleep(400000);
+        if (!$this->pidAlive($pid)) {
+            $status = new RhieServiceStatus($this->servicesConfig);
+            $current = $status->read('rhie-sync');
+            $otherPid = isset($current['pid']) ? (int) $current['pid'] : $this->readPidFile();
+            if ($otherPid > 0 && $this->pidAlive($otherPid)) {
+                return [
+                    'success' => true,
+                    'pid' => $otherPid,
+                    'log_file' => $outLog,
+                    'message' => 'Sync service is already running (pid ' . $otherPid . ')',
+                ];
+            }
+            $tail = is_readable($outLog) ? trim((string) @file_get_contents($outLog)) : '';
+            $tail = $tail !== '' ? substr($tail, -400) : '';
+
+            return [
+                'success' => false,
+                'message' => 'sync_daemon exited immediately'
+                    . ($tail !== '' ? ': ' . $tail : '. Check ' . $outLog),
+                'log_file' => $outLog,
+            ];
+        }
+
+        $status = new RhieServiceStatus($this->servicesConfig);
+        $status->write('rhie-sync', [
+            'state' => 'running',
+            'pid' => $pid,
+            'started_at' => date('c'),
+            'message' => 'Started from Upload Manager',
+        ]);
+
+        return [
+            'success' => true,
+            'pid' => $pid,
+            'log_file' => $outLog,
+        ];
+    }
+
+    /**
+     * Stop a process only if this user can signal it (same UID as Apache).
+     * Returns false when the process is owned by another user (e.g. systemd).
+     */
+    private function tryStopPid(int $pid): bool
+    {
+        if ($pid <= 0 || !$this->pidAlive($pid)) {
+            return true;
+        }
+        if (function_exists('posix_kill')) {
+            if (!@posix_kill($pid, 15)) {
+                return false;
+            }
+            usleep(250000);
+            if ($this->pidAlive($pid)) {
+                @posix_kill($pid, 9);
+                usleep(150000);
+            }
+
+            return !$this->pidAlive($pid);
+        }
+        exec('kill -15 ' . $pid . ' 2>/dev/null', $o, $code);
+        if ($code !== 0) {
+            return false;
+        }
+        usleep(250000);
+        if ($this->pidAlive($pid)) {
+            exec('kill -9 ' . $pid . ' 2>/dev/null');
+            usleep(150000);
+        }
+
+        return !$this->pidAlive($pid);
+    }
+
+    private function readPidFile(): int
+    {
+        $path = rtrim((string) ($this->servicesConfig['state_dir'] ?? ''), '/') . '/rhie-sync.pid';
+        if ($path === '/rhie-sync.pid' || !is_readable($path)) {
+            return 0;
+        }
+
+        return (int) trim((string) file_get_contents($path));
+    }
+
+    private function pidAlive(int $pid): bool
+    {
+        if ($pid <= 0) {
+            return false;
+        }
+        if (function_exists('posix_kill')) {
+            return @posix_kill($pid, 0);
+        }
+
+        return is_dir('/proc/' . $pid);
+    }
+
+    /**
+     * @deprecated Use startOrRestartSyncService()
+     * @return array<string, mixed>
+     */
+    private function restartSyncService(): array
+    {
+        return $this->startOrRestartSyncService();
     }
 
     /**

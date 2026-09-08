@@ -16,7 +16,7 @@
     <header class="um-topbar">
       <div>
         <h1>HIE Transfer Upload Manager</h1>
-        <p class="um-sub">Track FULL_E_TRANSFER create/update · preview payloads · restart sync</p>
+        <p class="um-sub">Track FULL_E_TRANSFER create/update · today’s queue · start sync</p>
       </div>
       <div class="um-topbar-actions">
         <a class="um-link" href="ops-dashboard.php">Ops Dashboard</a>
@@ -46,14 +46,14 @@
       </div>
       <div class="um-toolbar">
         <button type="button" class="um-btn primary" id="btnCheckStatus">Check service status</button>
-        <button type="button" class="um-btn" id="btnRestart" title="Needs sudo on HC server; on localhost spawns sync_daemon">Restart sync service</button>
+        <button type="button" class="um-btn" id="btnRestart" title="Starts sync_daemon as the web user (no sudo)">Start / restart sync</button>
         <button type="button" class="um-btn" id="btnPause">Pause uploads</button>
         <button type="button" class="um-btn" id="btnResume">Resume uploads</button>
         <button type="button" class="um-btn" id="btnGenerate">Run generate now</button>
-        <button type="button" class="um-btn primary" id="btnRunUpload" title="Best option on localhost / XAMPP">Upload pending now</button>
+        <button type="button" class="um-btn primary" id="btnRunUpload" title="Upload pending FULL_E_TRANSFER now">Upload pending now</button>
         <button type="button" class="um-btn warn" id="btnResetErrors">Reset all errors → pending</button>
       </div>
-      <p class="um-hint">Localhost tip: use <strong>Upload pending now</strong> / <strong>Run generate now</strong>. “Restart sync” needs <code>sudo</code> on HC servers with systemd; here it only spawns a background daemon.</p>
+      <p class="um-hint">Queue defaults to <strong>today</strong>. Use <strong>Start / restart sync</strong> (no sudo) or <strong>Upload pending now</strong> for a one-shot upload. Full systemd restart still needs CLI: <code>sudo systemctl restart rhie-sync</code>.</p>
       <div class="um-services" id="servicesList"></div>
       <pre class="um-console" id="toolConsole" hidden></pre>
     </section>

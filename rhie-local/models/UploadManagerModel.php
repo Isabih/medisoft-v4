@@ -20,10 +20,23 @@ final class UploadManagerModel
     /**
      * @return array<string, int>
      */
-    public function getSummaryCounts(): array
+    public function getSummaryCounts(?string $from = null, ?string $to = null): array
     {
-        $base = "FROM encounter_main ft WHERE ft.type = 'FULL_E_TRANSFER'"
-            . RhieProcessingBaseline::onOrAfter('ft.date');
+        $where = ["ft.type = 'FULL_E_TRANSFER'"];
+        $params = [];
+
+        $baseline = trim(RhieProcessingBaseline::onOrAfter('ft.date'));
+        if ($baseline !== '') {
+            $where[] = ltrim($baseline, ' AND');
+        }
+        if ($from !== null && $from !== '') {
+            $where[] = 'ft.date >= :from';
+            $params[':from'] = $from;
+        }
+        if ($to !== null && $to !== '') {
+            $where[] = 'ft.date <= :to';
+            $params[':to'] = $to;
+        }
 
         $dirtyExpr = $this->hasSyncColumns()
             ? 'SUM(CASE WHEN ft.rhie_needs_resync = 1 THEN 1 ELSE 0 END)'
@@ -35,9 +48,12 @@ final class UploadManagerModel
                     SUM(CASE WHEN ft.rhie_status = " . RhieStatus::PENDING . " THEN 1 ELSE 0 END) AS pending,
                     SUM(CASE WHEN ft.rhie_status = " . RhieStatus::ERROR . " THEN 1 ELSE 0 END) AS error,
                     {$dirtyExpr} AS needs_resync
-                {$base}";
+                FROM encounter_main ft
+                WHERE " . implode(' AND ', $where);
 
-        $row = $this->db->query($sql)->fetch(PDO::FETCH_ASSOC) ?: [];
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
         return [
             'total' => (int) ($row['total'] ?? 0),
