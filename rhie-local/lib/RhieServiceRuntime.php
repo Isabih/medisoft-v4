@@ -132,6 +132,35 @@ final class RhieServiceRuntime
         return is_readable($this->config['hie_pause_flag']);
     }
 
+    private function isGenerateStep(array $step): bool
+    {
+        $name = (string) ($step['name'] ?? '');
+
+        return $name === 'generate_encounters'
+            || $name === 'generate_encounters_backfill'
+            || str_starts_with($name, 'generate_');
+    }
+
+    /**
+     * Extra CLI args from pipeline step config (e.g. --scope=hot).
+     */
+    private function stepExtraArgs(array $step): string
+    {
+        if (empty($step['args']) || !is_array($step['args'])) {
+            return '';
+        }
+
+        $out = '';
+        foreach ($step['args'] as $arg) {
+            $arg = trim((string) $arg);
+            if ($arg !== '') {
+                $out .= ' ' . escapeshellarg($arg);
+            }
+        }
+
+        return $out;
+    }
+
     public function sleepUntilNextCycle(int $seconds): void
     {
         $next = time() + $seconds;
@@ -173,7 +202,7 @@ final class RhieServiceRuntime
             return ['ok' => true, 'exit_code' => 0, 'duration' => 0, 'stdout' => '', 'stderr' => '', 'skipped' => true, 'no_work' => false];
         }
 
-        if ($this->isHiePaused() && ($step['name'] ?? '') !== 'generate_encounters') {
+        if ($this->isHiePaused() && !$this->isGenerateStep($step)) {
             $this->log('warn', 'HIE paused — skipping upload step: ' . $step['name']);
             $this->liveTracker?->completeBatchStep($step, true, false);
             return ['ok' => true, 'exit_code' => 0, 'duration' => 0, 'stdout' => '', 'stderr' => 'hie_paused', 'skipped' => true, 'no_work' => false];
@@ -193,13 +222,15 @@ final class RhieServiceRuntime
         $php = $this->config['php_binary'];
         $timeout = (int) $this->config['subprocess_timeout_seconds'];
         $limitArg = !empty($step['limit']) ? ' --limit=' . $limit : '';
+        $extraArgs = $this->stepExtraArgs($step);
         $cmd = sprintf(
-            'flock -n %s timeout %d %s %s%s 2>&1',
+            'flock -n %s timeout %d %s %s%s%s 2>&1',
             escapeshellarg($lockPath),
             $timeout,
             escapeshellarg($php),
             escapeshellarg($scriptPath),
-            $limitArg
+            $limitArg,
+            $extraArgs
         );
 
         $this->log('info', 'Running batch: ' . ($step['name'] ?? basename($scriptPath)));
@@ -362,7 +393,7 @@ final class RhieServiceRuntime
             return ['ok' => true, 'exit_code' => 0, 'duration' => 0, 'stdout' => '', 'stderr' => '', 'skipped' => true];
         }
 
-        if ($this->isHiePaused() && ($step['name'] ?? '') !== 'generate_encounters') {
+        if ($this->isHiePaused() && !$this->isGenerateStep($step)) {
             $this->log('warn', 'HIE paused — skipping upload step: ' . $step['name']);
             return ['ok' => true, 'exit_code' => 0, 'duration' => 0, 'stdout' => '', 'stderr' => 'hie_paused', 'skipped' => true];
         }
@@ -381,13 +412,15 @@ final class RhieServiceRuntime
         $timeout = (int) $this->config['subprocess_timeout_seconds'];
 
         $limitArg = !empty($step['limit']) ? ' --limit=' . $limit : '';
+        $extraArgs = $this->stepExtraArgs($step);
         $cmd = sprintf(
-            'flock -n %s timeout %d %s %s%s 2>&1',
+            'flock -n %s timeout %d %s %s%s%s 2>&1',
             escapeshellarg($lockPath),
             $timeout,
             escapeshellarg($php),
             escapeshellarg($scriptPath),
-            $limitArg
+            $limitArg,
+            $extraArgs
         );
 
         $this->log('info', 'Running batch: ' . ($step['name'] ?? basename($scriptPath)));

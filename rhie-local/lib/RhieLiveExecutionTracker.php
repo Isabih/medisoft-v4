@@ -284,16 +284,19 @@ final class RhieLiveExecutionTracker
     private function labelFor(string $name): string
     {
         return match ($name) {
-            'patient_registry' => 'Patient Registry',
-            'generate_encounters' => 'Generate Encounters',
+            'generate_encounters' => 'Generate Encounters (today)',
+            'generate_encounters_backfill' => 'Generate Encounters (backfill)',
+            'full_transfer_encounter' => 'Transfer Encounter',
             'visit_encounter' => 'Visit Encounter',
             'transfer_encounter' => 'Transfer Encounter',
+            'referral_summary' => 'Referral Clinical Summary',
             'complaint' => 'Complaint',
             'vital_signs' => 'Vital Signs',
             'diagnosis' => 'Diagnosis',
             'lab_request' => 'Laboratory Request',
             'lab_result' => 'Laboratory Result',
             'medication' => 'Medication',
+            'patient_registry' => 'Patient Registry',
             default => ucwords(str_replace('_', ' ', $name)),
         };
     }

@@ -4,6 +4,7 @@ require_once __DIR__ . '/../lib/RhieReferralScope.php';
 require_once __DIR__ . '/../lib/RhieProcessingBaseline.php';
 require_once __DIR__ . '/../lib/RhieStatus.php';
 require_once __DIR__ . '/../lib/RhieTransferParent.php';
+require_once __DIR__ . '/../lib/RhieSyncPriority.php';
 require_once __DIR__ . '/../config/upid_filter.php';
 
 /**
@@ -39,7 +40,7 @@ final class GetComplaintObservationModel
                   AND pl.plainte IS NOT NULL
                   AND TRIM(pl.plainte) != ''
                   " . RhieProcessingBaseline::onOrAfter('ep.date') . "
-                ORDER BY ep.date ASC, ep.client_id ASC";
+                " . RhieSyncPriority::sqlOrderByDate('ep.date', 'ep.client_id ASC');
 
         if ($limit > 0) {
             $sql .= ' LIMIT ' . (int) $limit;

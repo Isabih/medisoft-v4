@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../lib/RhieReferralScope.php';
 require_once __DIR__ . '/../lib/RhieProcessingBaseline.php';
 require_once __DIR__ . '/../lib/RhieStatus.php';
+require_once __DIR__ . '/../lib/RhieSyncPriority.php';
 require_once __DIR__ . '/../config/upid_filter.php';
 
 /**
@@ -35,7 +36,7 @@ final class GetTransferEncounterModel
                   AND up.upid NOT LIKE 'UP%'
                   AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
                   " . RhieProcessingBaseline::onOrAfter('et.date') . "
-                ORDER BY et.date ASC, et.client_id ASC";
+                " . RhieSyncPriority::sqlOrderByDate('et.date', 'et.client_id ASC');
 
         if ($limit > 0) {
             $sql .= ' LIMIT ' . (int) $limit;

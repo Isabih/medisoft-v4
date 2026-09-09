@@ -4,6 +4,7 @@ require_once __DIR__ . '/../lib/RhieReferralScope.php';
 require_once __DIR__ . '/../lib/RhieProcessingBaseline.php';
 require_once __DIR__ . '/../lib/RhieStatus.php';
 require_once __DIR__ . '/../lib/RhieVitalSignLoincMapper.php';
+require_once __DIR__ . '/../lib/RhieSyncPriority.php';
 require_once __DIR__ . '/../config/upid_filter.php';
 
 /**
@@ -52,12 +53,13 @@ final class GetFullTransferEncounterModel
                   AND up.upid NOT LIKE 'UP%'
                   AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
                   " . RhieProcessingBaseline::onOrAfter('ft.date') . "
-                ORDER BY
-                    CASE WHEN ft.rhie_status = " . RhieStatus::PENDING . " THEN 0
-                         WHEN ft.rhie_status = " . RhieStatus::ERROR . " THEN 1
-                         ELSE 2 END,
-                    ft.date ASC,
-                    ft.client_id ASC";
+                " . RhieSyncPriority::sqlOrderByStatusThenDate(
+                    'ft.rhie_status',
+                    RhieStatus::PENDING,
+                    RhieStatus::ERROR,
+                    'ft.date',
+                    'ft.client_id ASC'
+                );
 
         if ($limit > 0) {
             $sql .= ' LIMIT ' . (int) $limit;

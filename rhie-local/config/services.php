@@ -47,9 +47,11 @@ return [
     'dashboard_port' => max(1024, (int) (getenv('RHIE_DASHBOARD_PORT') ?: 8765)),
 
     // Sync pipeline — batch scripts relative to project root (invoked as separate CLI processes)
+    // Order matters: patients → generate(hot) → visit → transfer → clinical → generate(backfill).
+    // Transfer is never independent: getPendingFullTransfers requires VISIT_ENCOUNTER uploaded.
     'sync_pipeline' => [
         ['name' => 'patient_registry', 'label' => 'Patient Registry', 'resource_type' => 'Patient', 'script' => 'rhie-local/batches/client_registry_batch.php', 'lock' => 'client_registry_batch', 'limit' => true, 'jsonl' => 'patient_registry'],
-        ['name' => 'generate_encounters', 'label' => 'Generate Encounters', 'resource_type' => 'Encounter (staging)', 'script' => 'rhie-local/batches/generate_encounters_batch.php', 'lock' => 'generate_encounters_batch', 'limit' => false],
+        ['name' => 'generate_encounters', 'label' => 'Generate Encounters (today)', 'resource_type' => 'Encounter (staging)', 'script' => 'rhie-local/batches/generate_encounters_batch.php', 'lock' => 'generate_encounters_batch', 'limit' => false, 'args' => ['--scope=hot']],
         ['name' => 'visit_encounter', 'label' => 'Visit Encounter', 'resource_type' => 'Visit Encounter', 'script' => 'rhie-local/batches/upload_visit_encounters_batch.php', 'lock' => 'upload_visit_encounters_batch', 'limit' => true, 'jsonl' => 'visit_encounter'],
         ['name' => 'referral_summary', 'label' => 'Referral Clinical Summary', 'resource_type' => 'Referral Summary Observation', 'script' => 'rhie-local/batches/upload_referral_summary_observations_batch.php', 'lock' => 'upload_referral_summary_observations_batch', 'optional' => true, 'limit' => true, 'jsonl' => 'referral_summary_observation'],
         // ['name' => 'transfer_encounter', 'label' => 'Transfer Encounter', 'resource_type' => 'Transfer Encounter', 'script' => 'rhie-local/batches/upload_transfer_encounters_batch.php', 'lock' => 'upload_transfer_encounters_batch', 'optional' => true, 'limit' => true, 'jsonl' => 'transfer_encounter'],
@@ -60,8 +62,10 @@ return [
         ['name' => 'lab_request', 'label' => 'Laboratory Request', 'resource_type' => 'Lab ServiceRequest', 'script' => 'rhie-local/batches/upload_lab_service_requests_batch.php', 'lock' => 'upload_lab_service_requests_batch', 'limit' => true, 'jsonl' => 'lab_service_request'],
         ['name' => 'lab_result', 'label' => 'Laboratory Result', 'resource_type' => 'Lab Observation', 'script' => 'rhie-local/batches/upload_lab_result_observations_batch.php', 'lock' => 'upload_lab_result_observations_batch', 'limit' => true, 'jsonl' => 'lab_result_observation'],
         ['name' => 'medication', 'label' => 'Medication', 'resource_type' => 'MedicationRequest', 'script' => 'rhie-local/batches/upload_medications_batch.php', 'lock' => 'upload_medications_batch', 'limit' => true, 'jsonl' => 'medication'],
+        ['name' => 'generate_encounters_backfill', 'label' => 'Generate Encounters (backfill)', 'resource_type' => 'Encounter (staging)', 'script' => 'rhie-local/batches/generate_encounters_batch.php', 'lock' => 'generate_encounters_batch', 'limit' => false, 'args' => ['--scope=backfill']],
     ],
 
+    'hot_days' => max(1, min(30, (int) (getenv('RHIE_HOT_DAYS') ?: 1))),
     'enable_transfer_encounter' => filter_var(getenv('RHIE_ENABLE_TRANSFER_ENCOUNTER') ?: 'true', FILTER_VALIDATE_BOOLEAN),
     'subprocess_timeout_seconds' => max(60, (int) (getenv('RHIE_SUBPROCESS_TIMEOUT') ?: 600)),
     'restart_backoff_seconds' => max(5, (int) (getenv('RHIE_RESTART_BACKOFF') ?: 10)),

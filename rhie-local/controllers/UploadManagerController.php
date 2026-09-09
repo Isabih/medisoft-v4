@@ -653,7 +653,8 @@ final class UploadManagerController
     {
         $live = $this->readLiveSyncBrief();
         $phase = (string) ($live['phase'] ?? '');
-        if ($live['alive'] && (str_contains($phase, 'generate') || ($live['current_batch'] ?? '') === 'generate_encounters')) {
+        if ($live['alive'] && (str_contains($phase, 'generate')
+            || in_array(($live['current_batch'] ?? ''), ['generate_encounters', 'generate_encounters_backfill'], true))) {
             return [
                 'success' => true,
                 'message' => 'Generate already running via rhie-sync (' . ($live['display_status'] ?? $phase) . '). Wait 2–5 minutes, then Refresh.',
@@ -687,7 +688,7 @@ final class UploadManagerController
             'rhie-local/batches/generate_encounters_batch.php',
             'generate_encounters',
             'generate_ui.log',
-            []
+            ['--scope=hot']
         );
     }
 
