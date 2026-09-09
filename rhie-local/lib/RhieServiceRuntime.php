@@ -16,6 +16,8 @@ final class RhieServiceRuntime
     private ?RhieServiceStatus $status = null;
     private ?RhieLiveExecutionTracker $liveTracker = null;
 
+    private int $bootFailCode = 0;
+
     public function __construct(string $serviceName, string $logChannel, ?array $config = null)
     {
         $this->serviceName = $serviceName;
@@ -24,6 +26,12 @@ final class RhieServiceRuntime
         $this->startedAt = microtime(true);
         $this->ensureDirectories();
         $this->status = new RhieServiceStatus($this->config);
+    }
+
+    /** Exit code for failed boot(): 0 = duplicate instance, 1 = hard failure */
+    public function bootFailCode(): int
+    {
+        return $this->bootFailCode;
     }
 
     public function setLiveTracker(?RhieLiveExecutionTracker $tracker): void
@@ -43,8 +51,17 @@ final class RhieServiceRuntime
 
     public function boot(): bool
     {
-        if (!$this->acquireServiceLock()) {
+        $this->bootFailCode = 0;
+        $acquired = $this->acquireServiceLock();
+        if ($acquired === 'busy') {
+            $this->bootFailCode = 0;
             $this->log('error', 'Another instance is already running — exiting.');
+            return false;
+        }
+        if ($acquired !== true) {
+            $this->bootFailCode = 1;
+            $this->log('error', 'Cannot acquire service lock at ' . $this->lockPath()
+                . ' — check RHIE_LOCK_DIR permissions (logs/locks).');
             return false;
         }
 
@@ -439,17 +456,38 @@ final class RhieServiceRuntime
         }
     }
 
-    private function acquireServiceLock(): bool
+    /**
+     * @return true|string true on success, 'busy' if another live instance holds the lock, 'error' otherwise
+     */
+    private function acquireServiceLock()
     {
         $path = $this->lockPath();
-        $handle = fopen($path, 'c+');
+        $handle = @fopen($path, 'c+');
         if ($handle === false) {
-            return false;
+            return 'error';
         }
 
         if (!flock($handle, LOCK_EX | LOCK_NB)) {
+            // Stale lock? If recorded pid is dead, remove and retry once.
+            rewind($handle);
+            $raw = stream_get_contents($handle);
+            $meta = is_string($raw) ? json_decode($raw, true) : null;
+            $oldPid = is_array($meta) ? (int) ($meta['pid'] ?? 0) : 0;
             fclose($handle);
-            return false;
+
+            if ($oldPid > 0 && !$this->pidExists($oldPid)) {
+                @unlink($path);
+                $handle = @fopen($path, 'c+');
+                if ($handle === false) {
+                    return 'error';
+                }
+                if (!flock($handle, LOCK_EX | LOCK_NB)) {
+                    fclose($handle);
+                    return 'busy';
+                }
+            } else {
+                return 'busy';
+            }
         }
 
         ftruncate($handle, 0);
@@ -462,6 +500,21 @@ final class RhieServiceRuntime
 
         $this->lockHandle = $handle;
         return true;
+    }
+
+    private function pidExists(int $pid): bool
+    {
+        if ($pid <= 0) {
+            return false;
+        }
+        if (is_dir('/proc/' . $pid)) {
+            return true;
+        }
+        if (function_exists('posix_kill') && @posix_kill($pid, 0)) {
+            return true;
+        }
+
+        return false;
     }
 
     private function releaseServiceLock(): void

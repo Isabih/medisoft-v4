@@ -3,8 +3,8 @@
 # Called from Apache via: sudo -n /path/to/web-restart-sync.sh
 # Install once with: sudo ./allow-web-control.sh
 #
-# Transfer upload depends on the full pipeline (patients → visits → generate →
-# FULL_E_TRANSFER → clinical), so we restart sync + health + monitor + dashboard.
+# Always stops systemd units + kills orphan web-spawned daemons + clears locks
+# before starting again (orphans holding locks make systemd exit immediately).
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -12,9 +12,11 @@ RHIE_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 PROJECT_ROOT="$(cd "${RHIE_ROOT}/.." && pwd)"
 LOG_DIR="${RHIE_ROOT}/logs"
 STATE_DIR="${LOG_DIR}/service_state"
+LOCK_DIR="${LOG_DIR}/locks"
 PHP_BIN="${RHIE_PHP_BINARY:-}"
 
 UNITS="rhie-sync rhie-health rhie-monitor rhie-dashboard"
+WORKERS="sync_daemon.php health_daemon.php monitor_daemon.php dashboard_daemon.php"
 
 resolve_php() {
   if [[ -n "${PHP_BIN}" && -x "${PHP_BIN}" ]]; then
@@ -40,6 +42,34 @@ worker_for() {
   esac
 }
 
+clear_locks_and_pids() {
+  mkdir -p "${LOCK_DIR}" "${STATE_DIR}"
+  rm -f "${LOCK_DIR}"/*.lock "${LOCK_DIR}"/*.service.lock 2>/dev/null || true
+  rm -f "${STATE_DIR}"/*.pid 2>/dev/null || true
+  # Legacy /tmp locks from older RHIE_LOCK_DIR=/tmp
+  rm -f /tmp/rhie-*.service.lock /tmp/rhie_*.lock 2>/dev/null || true
+  rm -f "${TMPDIR:-/tmp}"/rhie-*.service.lock "${TMPDIR:-/tmp}"/rhie_*.lock 2>/dev/null || true
+}
+
+kill_orphan_workers() {
+  local w
+  for w in ${WORKERS}; do
+    # Match full worker path so we do not kill unrelated PHP
+    pkill -f "${RHIE_ROOT}/workers/${w}" 2>/dev/null || true
+  done
+  sleep 0.8
+  for w in ${WORKERS}; do
+    pkill -9 -f "${RHIE_ROOT}/workers/${w}" 2>/dev/null || true
+  done
+}
+
+stop_systemd_units() {
+  local u
+  for u in ${UNITS}; do
+    systemctl stop "${u}.service" 2>/dev/null || true
+  done
+}
+
 spawn_one() {
   local svc="$1"
   local worker
@@ -47,7 +77,6 @@ spawn_one() {
   local worker_path="${RHIE_ROOT}/workers/${worker}"
   local out_log="${LOG_DIR}/${svc}_spawn.log"
   local pid_file="${STATE_DIR}/${svc}.pid"
-  local lock="${TMPDIR:-/tmp}/${svc}.service.lock"
   local php="$2"
 
   if [[ -z "${worker}" || ! -r "${worker_path}" ]]; then
@@ -55,21 +84,9 @@ spawn_one() {
     return 1
   fi
 
-  if [[ -f "${pid_file}" ]]; then
-    local old_pid
-    old_pid="$(tr -d '[:space:]' < "${pid_file}" || true)"
-    if [[ -n "${old_pid}" ]] && kill -0 "${old_pid}" 2>/dev/null; then
-      kill -TERM "${old_pid}" 2>/dev/null || true
-      sleep 0.3
-      kill -KILL "${old_pid}" 2>/dev/null || true
-    fi
-    rm -f "${pid_file}"
-  fi
-  rm -f "${lock}" || true
-
   nohup "${php}" "${worker_path}" >> "${out_log}" 2>&1 &
   echo $! > "${pid_file}"
-  sleep 0.4
+  sleep 0.5
   local new_pid
   new_pid="$(tr -d '[:space:]' < "${pid_file}")"
   if kill -0 "${new_pid}" 2>/dev/null; then
@@ -77,29 +94,47 @@ spawn_one() {
     return 0
   fi
   echo "FAIL ${svc} did not stay up — see ${out_log}" >&2
-  tail -n 20 "${out_log}" 2>/dev/null >&2 || true
+  tail -n 30 "${out_log}" 2>/dev/null >&2 || true
   return 1
 }
 
-mkdir -p "${STATE_DIR}" "${LOG_DIR}/cache" "${LOG_DIR}/locks"
+mkdir -p "${STATE_DIR}" "${LOG_DIR}/cache" "${LOCK_DIR}"
 
+HAS_SYSTEMD=0
 if command -v systemctl >/dev/null 2>&1 && systemctl list-unit-files rhie-sync.service 2>/dev/null | grep -q rhie-sync; then
+  HAS_SYSTEMD=1
+fi
+
+echo "Stopping RHIE services and clearing stale locks…"
+if [[ "${HAS_SYSTEMD}" -eq 1 ]]; then
+  stop_systemd_units
+fi
+kill_orphan_workers
+clear_locks_and_pids
+sleep 0.5
+
+if [[ "${HAS_SYSTEMD}" -eq 1 ]]; then
   FAIL=0
   for u in ${UNITS}; do
-    if systemctl restart "${u}.service"; then
-      echo "OK systemctl ${u} restarted"
+    if systemctl start "${u}.service"; then
+      echo "OK systemctl ${u} started"
     else
-      echo "FAIL systemctl ${u}" >&2
+      echo "FAIL systemctl ${u} start" >&2
       FAIL=1
     fi
   done
-  sleep 1
+  # Give Type=simple daemons a moment past boot()/lock acquire
+  sleep 2
   for u in ${UNITS}; do
     if systemctl is-active --quiet "${u}.service"; then
       echo "OK ${u} active"
     else
       echo "FAIL ${u} not active" >&2
-      systemctl status "${u}.service" --no-pager -l 2>&1 | tail -n 8 >&2 || true
+      systemctl status "${u}.service" --no-pager -l 2>&1 | tail -n 12 >&2 || true
+      # Show last daemon log lines if present
+      if [[ -f "${LOG_DIR}/sync.log" && "${u}" == "rhie-sync" ]]; then
+        tail -n 15 "${LOG_DIR}/sync.log" 2>/dev/null >&2 || true
+      fi
       FAIL=1
     fi
   done
