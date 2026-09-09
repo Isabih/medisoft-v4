@@ -1245,6 +1245,172 @@ class EncounterController
     return ['ok' => true, 'created' => true, 'reason' => null];
   }
 
+  /**
+   * Stage FULL_E_TRANSFER for one client/date when same-day visit + diagnosis + vitals exist.
+   * Does not upload — caller must upload visit first, then transfer.
+   *
+   * @return array{ok:bool,created:bool,ready:bool,reason:?string,encount_id:?string}
+   */
+  public function ensureFullTransferEncounterForClient(int $clientId, string $date, ?int $referralId = null): array
+  {
+    $date = date('Y-m-d', strtotime($date));
+    $minDateSql = RhieReferralScope::andReferralDateOnOrAfterBound('r.referral_date', '?');
+    $minDate = RhieReferralScope::minReferralDate();
+
+    if ($referralId !== null && $referralId > 0) {
+      $sql = "SELECT u.upid, r.client_id, r.id AS referral_id, DATE(r.referral_date) AS clinical_date
+              FROM referral r
+              JOIN upid_patients u ON r.client_id = u.patient_id
+              WHERE r.id = ?
+                AND r.client_id = ?
+                AND r.deleted = 0
+                AND r.referral_reason_id IS NOT NULL
+                AND TRIM(r.referral_reason_id) != ''
+                {$minDateSql}
+                AND u.upid NOT LIKE 'UP%'
+              LIMIT 1";
+      $params = [$referralId, $clientId];
+      if ($minDate !== null) {
+        $params[] = $minDate;
+      }
+    } else {
+      $sql = "SELECT u.upid, r.client_id, r.id AS referral_id, DATE(r.referral_date) AS clinical_date
+              FROM referral r
+              JOIN upid_patients u ON r.client_id = u.patient_id
+              WHERE r.client_id = ?
+                AND DATE(r.referral_date) = ?
+                AND r.deleted = 0
+                AND r.referral_reason_id IS NOT NULL
+                AND TRIM(r.referral_reason_id) != ''
+                {$minDateSql}
+                AND u.upid NOT LIKE 'UP%'
+              ORDER BY r.id DESC
+              LIMIT 1";
+      $params = [$clientId, $date];
+      if ($minDate !== null) {
+        $params[] = $minDate;
+      }
+    }
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute($params);
+    $referral = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$referral) {
+      return [
+        'ok' => false,
+        'created' => false,
+        'ready' => false,
+        'reason' => 'No eligible referral for FULL_E_TRANSFER staging.',
+        'encount_id' => null,
+      ];
+    }
+
+    $upid = rhieSanitizeUpid($referral['upid']);
+    $clinicalDate = (string) $referral['clinical_date'];
+    $rid = (int) $referral['referral_id'];
+
+    if ($clinicalDate !== $date) {
+      return [
+        'ok' => false,
+        'created' => false,
+        'ready' => false,
+        'reason' => "Referral clinical date {$clinicalDate} ≠ requested {$date}.",
+        'encount_id' => null,
+      ];
+    }
+
+    $existing = $this->model->checkMainEncounterExists($upid, $clientId, $date, 'FULL_E_TRANSFER');
+    if ($existing) {
+      $encountId = $this->findMainEncounterId($clientId, $date, 'FULL_E_TRANSFER');
+      return [
+        'ok' => true,
+        'created' => false,
+        'ready' => true,
+        'reason' => null,
+        'encount_id' => $encountId,
+      ];
+    }
+
+    $clienttsDate = $this->resolveSameDayClienttsDate($clientId, $clinicalDate);
+    if ($clienttsDate === null || $clienttsDate !== $clinicalDate) {
+      return [
+        'ok' => false,
+        'created' => false,
+        'ready' => false,
+        'reason' => 'Same-day visit (clientts) required before transfer can go to HIE.',
+        'encount_id' => null,
+      ];
+    }
+
+    $visitEncounter = $this->resolveVisitEncounterOnDate($clientId, $clinicalDate);
+    if ($visitEncounter === null) {
+      return [
+        'ok' => false,
+        'created' => false,
+        'ready' => false,
+        'reason' => 'VISIT_ENCOUNTER missing — stage visit first.',
+        'encount_id' => null,
+      ];
+    }
+
+    if ($this->resolveSameDayDiagnosisDate($clientId, $clinicalDate) === null) {
+      return [
+        'ok' => false,
+        'created' => false,
+        'ready' => false,
+        'reason' => 'Same-day diagnosis required before transfer can go to HIE.',
+        'encount_id' => null,
+      ];
+    }
+
+    if ($this->resolveSameDayVitalDate($clientId, $clinicalDate) === null) {
+      return [
+        'ok' => false,
+        'created' => false,
+        'ready' => false,
+        'reason' => 'Same-day vital signs required before transfer can go to HIE.',
+        'encount_id' => null,
+      ];
+    }
+
+    $time = $this->resolveVisitTimeForClientDate($clientId, $date);
+    $this->model->insertMainEncounter([
+      $this->generateUuid(),
+      'FULL_E_TRANSFER',
+      $upid,
+      $clientId,
+      $date,
+      $time,
+      2,
+      date('Y-m-d H:i:s'),
+    ]);
+
+    $encountId = $this->findMainEncounterId($clientId, $date, 'FULL_E_TRANSFER');
+
+    return [
+      'ok' => true,
+      'created' => true,
+      'ready' => true,
+      'reason' => null,
+      'encount_id' => $encountId,
+      'referral_id' => $rid,
+    ];
+  }
+
+  private function findMainEncounterId(int $clientId, string $date, string $type): ?string
+  {
+    $stmt = $this->db->prepare(
+      'SELECT encount_id FROM encounter_main
+       WHERE client_id = ? AND date = ? AND type = ?
+       ORDER BY id DESC LIMIT 1'
+    );
+    $stmt->execute([$clientId, $date, $type]);
+    $id = $stmt->fetchColumn();
+
+    return $id === false ? null : (string) $id;
+  }
+
   private function clienttsHasDeletedColumn(): bool
   {
     $stmt = $this->db->prepare(

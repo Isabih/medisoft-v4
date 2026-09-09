@@ -284,9 +284,10 @@ final class RhieLiveExecutionTracker
     private function labelFor(string $name): string
     {
         return match ($name) {
+            'full_transfer_hot' => 'Transfer Encounter (today ASAP)',
+            'full_transfer_encounter' => 'Transfer Encounter (backfill)',
             'generate_encounters' => 'Generate Encounters (today)',
             'generate_encounters_backfill' => 'Generate Encounters (backfill)',
-            'full_transfer_encounter' => 'Transfer Encounter',
             'visit_encounter' => 'Visit Encounter',
             'transfer_encounter' => 'Transfer Encounter',
             'referral_summary' => 'Referral Clinical Summary',

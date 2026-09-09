@@ -27,11 +27,19 @@ final class GetFullTransferEncounterModel
      *
      * @return list<array<string, mixed>>
      */
-    public function getPendingFullTransfers(int $limit = 0): array
+    public function getPendingFullTransfers(int $limit = 0, ?string $onOrAfterDate = null): array
     {
         $dirtyClause = $this->hasSyncColumn('rhie_needs_resync')
             ? ' OR ft.rhie_needs_resync = 1'
             : '';
+
+        $dateFloor = '';
+        if ($onOrAfterDate !== null && $onOrAfterDate !== '') {
+            $safe = preg_replace('/[^0-9\-]/', '', $onOrAfterDate) ?: '';
+            if ($safe !== '') {
+                $dateFloor = " AND ft.date >= '" . $safe . "'";
+            }
+        }
 
         $sql = "SELECT ft.encount_id
                 FROM encounter_main ft
@@ -53,6 +61,7 @@ final class GetFullTransferEncounterModel
                   AND up.upid NOT LIKE 'UP%'
                   AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
                   " . RhieProcessingBaseline::onOrAfter('ft.date') . "
+                  {$dateFloor}
                 " . RhieSyncPriority::sqlOrderByStatusThenDate(
                     'ft.rhie_status',
                     RhieStatus::PENDING,
@@ -75,6 +84,53 @@ final class GetFullTransferEncounterModel
         }
 
         return $rows;
+    }
+
+    /**
+     * Ready-to-upload pending/error FULL_E_TRANSFER count (visit + UPID gates applied).
+     */
+    public function countPendingReady(?string $onOrAfterDate = null): int
+    {
+        $dateFloor = '';
+        if ($onOrAfterDate !== null && $onOrAfterDate !== '') {
+            $safe = preg_replace('/[^0-9\-]/', '', $onOrAfterDate) ?: '';
+            if ($safe !== '') {
+                $dateFloor = " AND ft.date >= '" . $safe . "'";
+            }
+        }
+
+        $sql = "SELECT COUNT(*)
+                FROM encounter_main ft
+                INNER JOIN encounter_main ve
+                    ON ve.client_id = ft.client_id
+                   AND ve.date = ft.date
+                   AND ve.type = 'VISIT_ENCOUNTER'
+                   AND ve.rhie_status = " . RhieStatus::UPLOADED . "
+                INNER JOIN upid_patients up
+                    ON up.patient_id = ft.client_id
+                   AND up.status = " . RhieStatus::UPID_UPLOADED . "
+                WHERE ft.type = 'FULL_E_TRANSFER'
+                  AND ft.rhie_status IN (" . RhieStatus::PENDING . ', ' . RhieStatus::ERROR . ')
+                  AND ' . RhieReferralScope::existsReferral('ft.client_id') . "
+                  AND up.upid NOT LIKE 'UP%'
+                  AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
+                  " . RhieProcessingBaseline::onOrAfter('ft.date') . "
+                  {$dateFloor}";
+
+        return (int) $this->db->query($sql)->fetchColumn();
+    }
+
+    public function getEncountIdByClientAndDate(int $clientId, string $date): ?string
+    {
+        $stmt = $this->db->prepare(
+            "SELECT encount_id FROM encounter_main
+             WHERE client_id = :client_id AND date = :date AND type = 'FULL_E_TRANSFER'
+             LIMIT 1"
+        );
+        $stmt->execute([':client_id' => $clientId, ':date' => $date]);
+        $id = $stmt->fetchColumn();
+
+        return $id === false ? null : (string) $id;
     }
 
     /**
