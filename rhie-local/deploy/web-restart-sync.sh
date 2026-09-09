@@ -100,6 +100,14 @@ spawn_one() {
 
 mkdir -p "${STATE_DIR}" "${LOG_DIR}/cache" "${LOCK_DIR}"
 
+# Ensure service account can write locks/logs (XAMPP=daemon, stock=www-data)
+SERVICE_USER="$(systemctl show -p User --value rhie-sync.service 2>/dev/null || true)"
+SERVICE_USER="${SERVICE_USER:-daemon}"
+if id "${SERVICE_USER}" >/dev/null 2>&1; then
+  chown -R "${SERVICE_USER}:${SERVICE_USER}" "${LOG_DIR}" 2>/dev/null || true
+  chmod -R ug+rwX "${LOG_DIR}" 2>/dev/null || true
+fi
+
 HAS_SYSTEMD=0
 if command -v systemctl >/dev/null 2>&1 && systemctl list-unit-files rhie-sync.service 2>/dev/null | grep -q rhie-sync; then
   HAS_SYSTEMD=1
@@ -111,6 +119,10 @@ if [[ "${HAS_SYSTEMD}" -eq 1 ]]; then
 fi
 kill_orphan_workers
 clear_locks_and_pids
+# Re-apply ownership after clearing (root-created dirs break daemon/www-data)
+if id "${SERVICE_USER}" >/dev/null 2>&1; then
+  chown -R "${SERVICE_USER}:${SERVICE_USER}" "${LOG_DIR}" 2>/dev/null || true
+fi
 sleep 0.5
 
 if [[ "${HAS_SYSTEMD}" -eq 1 ]]; then

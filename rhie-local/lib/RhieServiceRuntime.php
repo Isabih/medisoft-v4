@@ -60,8 +60,13 @@ final class RhieServiceRuntime
         }
         if ($acquired !== true) {
             $this->bootFailCode = 1;
-            $this->log('error', 'Cannot acquire service lock at ' . $this->lockPath()
-                . ' — check RHIE_LOCK_DIR permissions (logs/locks).');
+            $msg = 'Cannot acquire service lock at ' . $this->lockPath()
+                . ' — check RHIE_LOCK_DIR permissions (logs/locks). User='
+                . (function_exists('posix_getpwuid') && function_exists('posix_geteuid')
+                    ? ((posix_getpwuid(posix_geteuid())['name'] ?? '?'))
+                    : get_current_user());
+            $this->log('error', $msg);
+            fwrite(STDERR, $msg . PHP_EOL);
             return false;
         }
 
