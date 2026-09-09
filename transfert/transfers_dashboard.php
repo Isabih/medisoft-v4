@@ -112,15 +112,6 @@ $toDefault = date('Y-m-d');
                 </select>
             </div>
             <div>
-                <label for="filterStatus">Referral Status</label>
-                <select id="filterStatus" class="form-select form-select-sm">
-                    <option value="">All statuses</option>
-                    <option value="1">Pending</option>
-                    <option value="2">Completed</option>
-                    <option value="3">Cancelled</option>
-                </select>
-            </div>
-            <div>
                 <label for="filterRhieStatus">RHIE Status</label>
                 <select id="filterRhieStatus" class="form-select form-select-sm">
                     <option value="">All RHIE</option>
@@ -161,8 +152,7 @@ $toDefault = date('Y-m-d');
                         <th>Patient</th>
                         <th>UPID</th>
                         <th>Type</th>
-                        <th>Referral Status</th>
-                        <th>HIE Status</th>
+                        <th>RHIE Status</th>
                         <th>Destination</th>
                         <th>Provider</th>
                         <th class="no-print">Action</th>

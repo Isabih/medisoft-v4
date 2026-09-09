@@ -5,7 +5,6 @@
     from: document.getElementById("filterFrom"),
     to: document.getElementById("filterTo"),
     type: document.getElementById("filterType"),
-    status: document.getElementById("filterStatus"),
     rhieStatus: document.getElementById("filterRhieStatus"),
     upid: document.getElementById("filterUpid"),
     apply: document.getElementById("applyFiltersBtn"),
@@ -123,8 +122,6 @@
         "<td><small class='text-muted'>" + esc(row.upid || "—") + "</small></td>" +
         "<td><span class='td-badge " + badgeClass(row.rhie_transfer_type) + "'>" +
           esc(row.transfer_type_label) + "</span></td>" +
-        "<td><span class='td-badge " + statusClass(row.referral_status) + "'>" +
-          esc(row.status_label) + "</span></td>" +
         "<td><span class='td-badge " + rhieStatusClass(row.rhie_status) + "'>" +
           esc(row.rhie_status_label) + "</span></td>" +
         "<td>" + esc(row.destination_facility) + "</td>" +
@@ -195,7 +192,7 @@
           detailItem("Transfer ID", d.transfer_id) +
           detailItem("Date", d.referral_date_display) +
           detailItem("Type", d.transfer_type_label) +
-          detailItem("Status", d.status_label) +
+          detailItem("RHIE Status", d.rhie_status_label) +
           detailItem("Reason", d.referral_reason) +
           detailItem("QR Code", d.qr_code) +
           "</div>" +
@@ -295,7 +292,6 @@
       to: els.to?.value || "",
     });
     if (els.type?.value) params.set("type", els.type.value);
-    if (els.status?.value) params.set("status", els.status.value);
     if (els.rhieStatus?.value) params.set("rhie_status", els.rhieStatus.value);
     if (els.upid?.value.trim()) params.set("upid", els.upid.value.trim());
 
