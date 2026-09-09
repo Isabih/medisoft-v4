@@ -87,6 +87,7 @@
           <input type="date" id="filterTo" title="To">
           <button type="button" class="um-btn sm" id="btnRangeToday" title="Same as Transfers Dashboard default">Today</button>
           <button type="button" class="um-btn sm" id="btnRange30">Last 30 days</button>
+          <button type="button" class="um-btn sm" id="btnRangePending" title="All pending FULL_E_TRANSFER (any date)">All pending</button>
           <button type="button" class="um-btn sm" id="btnRangeAll" title="Show all staged FULL_E_TRANSFER">All staged</button>
           <select id="filterStatus">
             <option value="">All statuses</option>

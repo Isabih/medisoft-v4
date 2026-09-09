@@ -124,7 +124,12 @@ try {
                 break;
             }
             $result = $controller->serviceAction($svcAction);
-            echo json_encode(['ok' => !isset($result['success']) || $result['success'], 'data' => $result], JSON_UNESCAPED_SLASHES);
+            $ok = !isset($result['success']) || (bool) $result['success'];
+            echo json_encode([
+                'ok' => $ok,
+                'error' => $ok ? null : (string) ($result['message'] ?? $result['error'] ?? 'Request failed'),
+                'data' => $result,
+            ], JSON_UNESCAPED_SLASHES);
             break;
 
         default:

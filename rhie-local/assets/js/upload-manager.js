@@ -58,9 +58,28 @@
       init.headers['Content-Type'] = 'application/json';
       init.body = JSON.stringify({ action, ...(opts.body || {}) });
     }
-    const res = await fetch(url, init);
-    const data = await res.json();
-    if (!data.ok) throw new Error(data.error || 'Request failed');
+    let res;
+    try {
+      res = await fetch(url, init);
+    } catch (e) {
+      throw new Error('Network error: ' + (e && e.message ? e.message : e));
+    }
+    const text = await res.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch (e) {
+      const snip = (text || '').replace(/\s+/g, ' ').slice(0, 180);
+      throw new Error(
+        `Bad API response (HTTP ${res.status}). Often Apache timeout while generate runs — click Refresh; rhie-sync may already be generating. ${snip}`
+      );
+    }
+    if (!data.ok) {
+      const detail = data.error
+        || (data.data && (data.data.message || data.data.error))
+        || 'Request failed';
+      throw new Error(detail);
+    }
     return data.data;
   }
 
@@ -101,7 +120,7 @@
       els.bridgeAlert.classList.remove('hidden');
       els.bridgeAlert.innerHTML = esc(
         `Transfers Dashboard has ${referrals} EMR referral(s) in this date range, but ${notStaged} are not staged as FULL_E_TRANSFER yet`
-      ) + '. Click <strong>Start / restart all services</strong>, then <strong>Run generate now</strong>, then <strong>Upload pending now</strong>.';
+      ) + '. If services are running, wait for rhie-sync generate (or click <strong>Run generate now</strong>), then Refresh. Use <strong>All pending</strong> to see older queued transfers.';
     } else if (referrals > 0 && staged > 0 && notStaged === 0) {
       els.bridgeAlert.classList.remove('hidden');
       els.bridgeAlert.textContent = `All ${referrals} EMR referral(s) in range are staged for HIE. Queue cards below are the upload status.`;
@@ -318,6 +337,7 @@
     renderBridge(overview.referral_bridge || {});
     renderUploadHealth(overview.upload_health || {});
     renderServices(overview);
+    renderLiveAndLogs(overview);
 
     const list = await api('list', {
       params: {
@@ -335,6 +355,22 @@
 
     const log = await api('sync_log', { params: { limit: 40 } });
     renderLog(log || []);
+  }
+
+  function renderLiveAndLogs(overview) {
+    const live = overview.live_sync || {};
+    const all = overview.summary_all_pending || {};
+    const bits = [];
+    if (live.display_status || live.phase) {
+      bits.push(`Sync: ${live.display_status || live.phase}${live.alive ? '' : ' (stale?)'}`);
+    }
+    if (all.pending != null) {
+      bits.push(`All-time FULL_E_TRANSFER pending: ${all.pending} · uploaded: ${all.uploaded || 0}`);
+    }
+    if (bits.length) {
+      showConsole(bits.join('\n')
+        + (overview.sync_tail ? `\n\n--- sync.log (tail) ---\n${overview.sync_tail}` : ''));
+    }
   }
 
   async function openPreview(encountId) {
@@ -478,9 +514,16 @@
     els.filterTo.value = ymd(to);
     loadAll().catch((e) => showConsole(e.message));
   });
+  document.getElementById('btnRangePending').addEventListener('click', () => {
+    els.filterFrom.value = '';
+    els.filterTo.value = '';
+    els.filterStatus.value = 'pending';
+    loadAll().catch((e) => showConsole(e.message));
+  });
   document.getElementById('btnRangeAll').addEventListener('click', () => {
     els.filterFrom.value = '';
     els.filterTo.value = '';
+    els.filterStatus.value = '';
     loadAll().catch((e) => showConsole(e.message));
   });
   document.getElementById('btnCheckStatus').addEventListener('click', () => serviceAction('status').catch((e) => showConsole(e.message)));

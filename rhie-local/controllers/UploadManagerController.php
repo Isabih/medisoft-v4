@@ -43,8 +43,12 @@ final class UploadManagerController
 
         return [
             'summary' => $this->model->getSummaryCounts($today, $today),
+            'summary_all_pending' => $this->model->getSummaryCounts(null, null),
             'referral_bridge' => $this->model->getReferralBridgeStats($today, $today),
             'upload_health' => $this->model->getUploadHealth(),
+            'sync_tail' => $this->readLogTail('sync.log', 40),
+            'errors_tail' => $this->readLogTail('errors.log', 25),
+            'live_sync' => $this->readLiveSyncBrief(),
             'default_from' => $today,
             'default_to' => $today,
             'migration' => [
@@ -193,12 +197,8 @@ final class UploadManagerController
             'pause' => $this->setPause(true, 'Paused from Upload Manager @ ' . date('c')),
             'resume' => $this->setPause(false),
             'restart_sync', 'start_sync' => $this->startOrRestartSyncService(),
-            'run_generate' => $this->runBatchScript('rhie-local/batches/generate_encounters_batch.php', 'generate_encounters'),
-            'run_upload' => $this->runBatchScript(
-                'rhie-local/batches/upload_full_transfer_encounters_batch.php',
-                'upload_full_transfer',
-                ['--limit=15']
-            ),
+            'run_generate' => $this->triggerGenerateBackground(),
+            'run_upload' => $this->triggerUploadBackground(),
             default => ['success' => false, 'error' => 'Unknown action: ' . $action],
         };
     }
@@ -645,6 +645,188 @@ final class UploadManagerController
     }
 
     /**
+     * Run generate in background — Apache cannot wait 5–10 minutes for CLI generate.
+     *
+     * @return array<string, mixed>
+     */
+    private function triggerGenerateBackground(): array
+    {
+        $live = $this->readLiveSyncBrief();
+        $phase = (string) ($live['phase'] ?? '');
+        if ($live['alive'] && (str_contains($phase, 'generate') || ($live['current_batch'] ?? '') === 'generate_encounters')) {
+            return [
+                'success' => true,
+                'message' => 'Generate already running via rhie-sync (' . ($live['display_status'] ?? $phase) . '). Wait 2–5 minutes, then Refresh.',
+                'method' => 'already_running',
+                'live_sync' => $live,
+            ];
+        }
+
+        $lockDir = rtrim((string) ($this->servicesConfig['lock_dir'] ?? (dirname(__DIR__) . '/logs/locks')), '/');
+        $lockPath = $lockDir . '/rhie_generate_encounters_batch.lock';
+        if (!is_dir($lockDir)) {
+            @mkdir($lockDir, 0775, true);
+        }
+
+        $fh = @fopen($lockPath, 'c+');
+        if ($fh !== false) {
+            $got = flock($fh, LOCK_EX | LOCK_NB);
+            if (!$got) {
+                fclose($fh);
+                return [
+                    'success' => true,
+                    'message' => 'Generate lock is busy — sync is already generating. Wait, then Refresh. Do not click again.',
+                    'method' => 'lock_busy',
+                ];
+            }
+            flock($fh, LOCK_UN);
+            fclose($fh);
+        }
+
+        return $this->spawnBatchBackground(
+            'rhie-local/batches/generate_encounters_batch.php',
+            'generate_encounters',
+            'generate_ui.log',
+            []
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function triggerUploadBackground(): array
+    {
+        return $this->spawnBatchBackground(
+            'rhie-local/batches/upload_full_transfer_encounters_batch.php',
+            'upload_full_transfer',
+            'upload_ui.log',
+            ['--limit=25']
+        );
+    }
+
+    /**
+     * @param list<string> $extraArgs
+     * @return array<string, mixed>
+     */
+    private function spawnBatchBackground(string $relativeScript, string $label, string $logName, array $extraArgs = []): array
+    {
+        $root = $this->servicesConfig['project_root'] ?? dirname(__DIR__, 2);
+        $script = $root . '/' . ltrim($relativeScript, '/');
+        if (!is_readable($script)) {
+            return ['success' => false, 'message' => 'Script not found: ' . $relativeScript];
+        }
+
+        $php = $this->resolvePhpCli();
+        $logDir = $this->servicesConfig['log_dir'] ?? (dirname(__DIR__) . '/logs');
+        if (!is_dir($logDir) && !@mkdir($logDir, 0775, true)) {
+            return ['success' => false, 'message' => 'Cannot create log dir'];
+        }
+        $outLog = rtrim($logDir, '/') . '/' . $logName;
+
+        $args = '';
+        foreach ($extraArgs as $arg) {
+            $args .= ' ' . escapeshellarg($arg);
+        }
+
+        $cmd = sprintf(
+            'nohup %s %s%s >> %s 2>&1 & echo $!',
+            escapeshellarg($php),
+            escapeshellarg($script),
+            $args,
+            escapeshellarg($outLog)
+        );
+        $out = [];
+        @exec($cmd, $out);
+        $pid = (int) ($out[0] ?? 0);
+        if ($pid <= 0) {
+            return [
+                'success' => false,
+                'message' => 'Failed to start ' . $label . ' (PHP: ' . $php . '). Check exec permissions.',
+            ];
+        }
+
+        return [
+            'success' => true,
+            'message' => $label . ' started in background (pid ' . $pid . '). Refresh in 1–3 minutes. Log: rhie-local/logs/' . $logName,
+            'method' => 'background',
+            'pid' => $pid,
+            'log_file' => $outLog,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function readLiveSyncBrief(): array
+    {
+        $status = new RhieServiceStatus($this->servicesConfig);
+        $svc = $status->read('rhie-sync');
+        $svc = $this->enrichServiceAlive($svc);
+        $liveFile = $this->servicesConfig['live_execution_file'] ?? '';
+        $live = [];
+        if (is_readable($liveFile)) {
+            $decoded = json_decode((string) file_get_contents($liveFile), true);
+            $live = is_array($decoded) ? $decoded : [];
+        }
+
+        return [
+            'alive' => !empty($svc['process_alive']),
+            'pid' => $svc['pid'] ?? null,
+            'state' => $svc['state'] ?? null,
+            'phase' => $svc['phase'] ?? ($live['current_stage'] ?? null),
+            'display_status' => $live['display_status'] ?? ($svc['message'] ?? null),
+            'current_batch' => $live['current_batch'] ?? null,
+            'heartbeat_at' => $live['heartbeat_at'] ?? ($svc['last_heartbeat'] ?? null),
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $status
+     * @return array<string, mixed>
+     */
+    private function enrichServiceAlive(array $status): array
+    {
+        $pid = isset($status['pid']) ? (int) $status['pid'] : 0;
+        $alive = $pid > 0 && $this->pidAlive($pid);
+        if (!$alive) {
+            $hb = $status['last_heartbeat'] ?? $status['updated_at'] ?? null;
+            if (is_string($hb) && $hb !== '') {
+                $ts = strtotime($hb);
+                if ($ts !== false && (time() - $ts) <= 180) {
+                    $alive = true;
+                }
+            }
+        }
+        $status['process_alive'] = $alive;
+
+        return $status;
+    }
+
+    private function readLogTail(string $fileName, int $lines = 40): string
+    {
+        $path = rtrim((string) ($this->servicesConfig['log_dir'] ?? (dirname(__DIR__) . '/logs')), '/') . '/' . $fileName;
+        if (!is_readable($path)) {
+            return '(log not readable: ' . $fileName . ')';
+        }
+        $size = filesize($path);
+        if ($size === false || $size === 0) {
+            return '(empty)';
+        }
+        $fh = fopen($path, 'rb');
+        if ($fh === false) {
+            return '(cannot open)';
+        }
+        $read = (int) min($size, 24000);
+        fseek($fh, -$read, SEEK_END);
+        $chunk = stream_get_contents($fh) ?: '';
+        fclose($fh);
+        $parts = preg_split("/\r\n|\n|\r/", $chunk) ?: [];
+        $parts = array_values(array_filter($parts, static fn ($l) => $l !== ''));
+
+        return implode("\n", array_slice($parts, -$lines));
+    }
+
+    /**
      * @param list<string> $extraArgs
      * @return array<string, mixed>
      */
@@ -653,10 +835,10 @@ final class UploadManagerController
         $root = $this->servicesConfig['project_root'] ?? dirname(__DIR__, 2);
         $script = $root . '/' . ltrim($relativeScript, '/');
         if (!is_readable($script)) {
-            return ['success' => false, 'error' => 'Script not found: ' . $relativeScript];
+            return ['success' => false, 'message' => 'Script not found: ' . $relativeScript];
         }
 
-        $php = $this->servicesConfig['php_binary'] ?? PHP_BINARY;
+        $php = $this->resolvePhpCli();
         $args = '';
         foreach ($extraArgs as $arg) {
             $args .= ' ' . escapeshellarg($arg);
@@ -669,6 +851,7 @@ final class UploadManagerController
             $args
         );
 
+        @set_time_limit(120);
         $started = microtime(true);
         $output = [];
         $code = 0;
@@ -677,6 +860,7 @@ final class UploadManagerController
 
         return [
             'success' => $code === 0,
+            'message' => $label . ' exit=' . $code . ' in ' . $duration . 's',
             'label' => $label,
             'exit_code' => $code,
             'duration_seconds' => $duration,
