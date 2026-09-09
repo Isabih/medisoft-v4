@@ -131,6 +131,10 @@ $toDefault = date('Y-m-d');
                 </select>
             </div>
             <div>
+                <label for="filterUpid">Search UPID</label>
+                <input type="text" id="filterUpid" class="form-control form-control-sm" placeholder="e.g. 123456-1234-1234">
+            </div>
+            <div>
                 <button type="button" id="applyFiltersBtn" class="btn btn-primary btn-sm">
                     <i class="bi bi-funnel"></i> Apply
                 </button>
@@ -157,7 +161,8 @@ $toDefault = date('Y-m-d');
                         <th>Patient</th>
                         <th>UPID</th>
                         <th>Type</th>
-                        <th>Status</th>
+                        <th>Referral Status</th>
+                        <th>HIE Status</th>
                         <th>Destination</th>
                         <th>Provider</th>
                         <th class="no-print">Action</th>

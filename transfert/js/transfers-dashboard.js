@@ -7,6 +7,7 @@
     type: document.getElementById("filterType"),
     status: document.getElementById("filterStatus"),
     rhieStatus: document.getElementById("filterRhieStatus"),
+    upid: document.getElementById("filterUpid"),
     apply: document.getElementById("applyFiltersBtn"),
     collectAll: document.getElementById("collectAllMissingBtn"),
     missingCount: document.getElementById("missingIdCount"),
@@ -43,6 +44,13 @@
     if (statusId === 2) return "td-badge-completed";
     if (statusId === 3) return "td-badge-cancelled";
     return "td-badge-pending";
+  }
+
+  function rhieStatusClass(statusId) {
+    if (statusId === 1) return "td-badge-completed";
+    if (statusId === 3) return "td-badge-cancelled";
+    if (statusId === 2) return "td-badge-pending";
+    return "td-badge-queued";
   }
 
   function esc(s) {
@@ -117,6 +125,8 @@
           esc(row.transfer_type_label) + "</span></td>" +
         "<td><span class='td-badge " + statusClass(row.referral_status) + "'>" +
           esc(row.status_label) + "</span></td>" +
+        "<td><span class='td-badge " + rhieStatusClass(row.rhie_status) + "'>" +
+          esc(row.rhie_status_label) + "</span></td>" +
         "<td>" + esc(row.destination_facility) + "</td>" +
         "<td>" + esc(row.caregiver_name) + "</td>" +
         "<td><button type='button' class='" + actionClass + "' data-id='" +
@@ -287,6 +297,7 @@
     if (els.type?.value) params.set("type", els.type.value);
     if (els.status?.value) params.set("status", els.status.value);
     if (els.rhieStatus?.value) params.set("rhie_status", els.rhieStatus.value);
+    if (els.upid?.value.trim()) params.set("upid", els.upid.value.trim());
 
     els.loading?.classList.remove("d-none");
     fetch(BASE + "list_transfers.php?" + params.toString())
@@ -358,5 +369,8 @@
 
   els.apply?.addEventListener("click", loadTransfers);
   els.collectAll?.addEventListener("click", collectAllMissing);
+  els.upid?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") loadTransfers();
+  });
   document.addEventListener("DOMContentLoaded", loadTransfers);
 })();

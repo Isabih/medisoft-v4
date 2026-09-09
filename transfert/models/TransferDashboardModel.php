@@ -45,7 +45,14 @@ final class TransferDashboardModel
     /**
      * @return array<string, int|float>
      */
-    public function getSummary(string $from, string $to): array
+    public function getSummary(
+        string $from,
+        string $to,
+        ?int $type = null,
+        ?int $status = null,
+        ?int $rhieStatus = null,
+        ?string $upid = null
+    ): array
     {
         $missingIdSql = $this->tableHasColumn('referral', 'transfer_id')
             ? "SUM(CASE WHEN r.transfer_id IS NULL OR TRIM(r.transfer_id) = '' THEN 1 ELSE 0 END)"
@@ -71,8 +78,11 @@ final class TransferDashboardModel
                 WHERE r.deleted = 0
                   AND DATE(r.referral_date) BETWEEN :from_date AND :to_date";
 
+        $params = [':from_date' => $from, ':to_date' => $to];
+        $this->applyListFilters($sql, $params, $type, $status, $rhieStatus, $upid);
+
         $stmt = $this->conn->prepare($sql);
-        $stmt->execute([':from_date' => $from, ':to_date' => $to]);
+        $stmt->execute($params);
         $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
         return [
@@ -95,7 +105,14 @@ final class TransferDashboardModel
     /**
      * @return list<array<string, mixed>>
      */
-    public function listTransfers(string $from, string $to, ?int $type = null, ?int $status = null, ?int $rhieStatus = null): array
+    public function listTransfers(
+        string $from,
+        string $to,
+        ?int $type = null,
+        ?int $status = null,
+        ?int $rhieStatus = null,
+        ?string $upid = null
+    ): array
     {
         $transferIdCol = $this->tableHasColumn('referral', 'transfer_id')
             ? 'r.transfer_id'
@@ -142,22 +159,7 @@ final class TransferDashboardModel
 
         $params = [':from_date' => $from, ':to_date' => $to];
 
-        if ($type !== null && $type > 0) {
-            $sql .= ' AND COALESCE(r.rhie_transfer_type, 2) = :type';
-            $params[':type'] = $type;
-        }
-        if ($status !== null && $status > 0) {
-            $sql .= ' AND r.referral_status = :status';
-            $params[':status'] = $status;
-        }
-        if ($rhieStatus !== null) {
-            if ($rhieStatus === -1) {
-                $sql .= ' AND ft.encount_id IS NULL AND et.encount_id IS NULL';
-            } else {
-                $sql .= ' AND COALESCE(ft.rhie_status, et.rhie_status) = :rhie_status';
-                $params[':rhie_status'] = $rhieStatus;
-            }
-        }
+        $this->applyListFilters($sql, $params, $type, $status, $rhieStatus, $upid);
 
         $sql .= ' ORDER BY r.referral_date DESC, r.id DESC LIMIT 500';
 
@@ -525,5 +527,38 @@ final class TransferDashboardModel
             'ft_encount_id'            => $row['ft_encount_id'] ?? null,
             'et_encount_id'            => $row['et_encount_id'] ?? null,
         ];
+    }
+
+    /**
+     * @param array<string, mixed> $params
+     */
+    private function applyListFilters(
+        string &$sql,
+        array &$params,
+        ?int $type,
+        ?int $status,
+        ?int $rhieStatus,
+        ?string $upid
+    ): void {
+        if ($type !== null && $type > 0) {
+            $sql .= ' AND COALESCE(r.rhie_transfer_type, 2) = :type';
+            $params[':type'] = $type;
+        }
+        if ($status !== null && $status > 0) {
+            $sql .= ' AND r.referral_status = :status';
+            $params[':status'] = $status;
+        }
+        if ($rhieStatus !== null) {
+            if ($rhieStatus === -1) {
+                $sql .= ' AND ft.encount_id IS NULL AND et.encount_id IS NULL';
+            } else {
+                $sql .= ' AND COALESCE(ft.rhie_status, et.rhie_status) = :rhie_status';
+                $params[':rhie_status'] = $rhieStatus;
+            }
+        }
+        if ($upid !== null && trim($upid) !== '') {
+            $sql .= ' AND up.upid LIKE :upid';
+            $params[':upid'] = '%' . trim($upid) . '%';
+        }
     }
 }
