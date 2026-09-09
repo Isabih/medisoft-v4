@@ -316,8 +316,23 @@ final class RhieServiceRuntime
         $level = $ok ? 'info' : 'error';
         $this->log($level, sprintf('Batch %s finished exit=%d duration=%ss', $step['name'] ?? $lockName, $exitCode, $duration));
 
+        if (!$ok && $text === '') {
+            $text = sprintf(
+                'Batch %s exit=%d with no output (%.2ss). Often PHP fatal or DB connect failure. Check errors.log',
+                $step['name'] ?? $lockName,
+                $exitCode,
+                $duration
+            );
+            $this->log('error', $text);
+        }
+
         if (!$ok && $text !== '') {
             $this->appendErrorLog($step['name'] ?? $lockName, $text);
+            $this->status?->write($this->serviceName, [
+                'last_batch_error' => substr($text, 0, 500),
+                'last_batch_name' => $step['name'] ?? $lockName,
+                'last_batch_exit' => $exitCode,
+            ]);
         }
 
         return [
@@ -423,13 +438,15 @@ final class RhieServiceRuntime
 
         $line = sprintf('[%s] [%s] [%s] %s', date('Y-m-d H:i:s'), strtoupper($level), $this->serviceName, $message) . PHP_EOL;
         $file = $this->config['log_dir'] . '/' . $this->logChannel . '.log';
-        file_put_contents($file, $line, FILE_APPEND | LOCK_EX);
+        @file_put_contents($file, $line, FILE_APPEND | LOCK_EX);
 
         if ($level === 'error') {
-            file_put_contents($this->config['log_dir'] . '/errors.log', $line, FILE_APPEND | LOCK_EX);
+            @file_put_contents($this->config['log_dir'] . '/errors.log', $line, FILE_APPEND | LOCK_EX);
         }
 
-        if (PHP_SAPI === 'cli') {
+        // Under systemd, StandardOutput already appends to the same log file — avoid duplicates
+        $underSystemd = getenv('INVOCATION_ID') !== false && getenv('INVOCATION_ID') !== '';
+        if (PHP_SAPI === 'cli' && !$underSystemd) {
             echo $line;
         }
     }
