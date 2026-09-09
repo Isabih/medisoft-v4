@@ -81,7 +81,7 @@ spawn_one() {
   return 1
 }
 
-mkdir -p "${STATE_DIR}" "${LOG_DIR}/cache"
+mkdir -p "${STATE_DIR}" "${LOG_DIR}/cache" "${LOG_DIR}/locks"
 
 if command -v systemctl >/dev/null 2>&1 && systemctl list-unit-files rhie-sync.service 2>/dev/null | grep -q rhie-sync; then
   FAIL=0

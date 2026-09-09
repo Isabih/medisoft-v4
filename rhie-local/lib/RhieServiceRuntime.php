@@ -274,6 +274,15 @@ final class RhieServiceRuntime
             return ['ok' => true, 'exit_code' => 0, 'duration' => $duration, 'stdout' => $text, 'stderr' => '', 'skipped' => true, 'no_work' => false];
         }
 
+        // flock(1) uses sysexits EX_NOINPUT=66 when the lock file cannot be opened
+        if ($exitCode === 66) {
+            $hint = 'Cannot open lock file ' . $lockPath
+                . ' (exit 66). Fix: mkdir -p rhie-local/logs/locks && chown the web/service user;'
+                . ' set RHIE_LOCK_DIR to that path (not /tmp).';
+            $this->log('error', $hint);
+            $text = trim($text . "\n" . $hint);
+        }
+
         if (preg_match('/no pending|nothing to upload|no referred patients pending/i', $text)) {
             $noWork = true;
         }
@@ -359,6 +368,13 @@ final class RhieServiceRuntime
             return ['ok' => true, 'exit_code' => 0, 'duration' => $duration, 'stdout' => $text, 'stderr' => '', 'skipped' => true];
         }
 
+        if ($exitCode === 66) {
+            $hint = 'Cannot open lock file ' . $lockPath
+                . ' (exit 66). Fix ownership of rhie-local/logs/locks or RHIE_LOCK_DIR.';
+            $this->log('error', $hint);
+            $text = trim($text . "\n" . $hint);
+        }
+
         $ok = in_array($exitCode, [0, 124], true);
         $level = $ok ? 'info' : 'error';
         $this->log($level, sprintf('Batch %s finished exit=%d duration=%ss', $step['name'] ?? $lockName, $exitCode, $duration));
@@ -412,10 +428,13 @@ final class RhieServiceRuntime
 
     private function ensureDirectories(): void
     {
-        foreach (['log_dir', 'state_dir', 'cache_dir'] as $key) {
-            $dir = $this->config[$key];
+        foreach (['log_dir', 'state_dir', 'cache_dir', 'lock_dir'] as $key) {
+            $dir = $this->config[$key] ?? null;
+            if (!is_string($dir) || $dir === '') {
+                continue;
+            }
             if (!is_dir($dir)) {
-                mkdir($dir, 0755, true);
+                @mkdir($dir, 0775, true);
             }
         }
     }

@@ -56,7 +56,7 @@ echo "Script:    ${RESTART_SCRIPT}"
 chmod 755 "${SCRIPT_DIR}/allow-web-control.sh" "${RESTART_SCRIPT}"
 chmod +x "${RESTART_SCRIPT}"
 
-mkdir -p "${RHIE_ROOT}/logs/service_state" "${RHIE_ROOT}/logs/cache"
+mkdir -p "${RHIE_ROOT}/logs/service_state" "${RHIE_ROOT}/logs/cache" "${RHIE_ROOT}/logs/locks"
 chown -R "${WEB_USER}:${WEB_GROUP}" "${RHIE_ROOT}/logs" || true
 chmod -R u+rwX,g+rwX "${RHIE_ROOT}/logs" || true
 
@@ -82,12 +82,20 @@ echo "Installed ${SUDOERS_FILE}"
 mkdir -p /etc/rhie
 ENV_FILE="/etc/rhie/rhie.env"
 touch "${ENV_FILE}"
+LOCK_DIR="${RHIE_ROOT}/logs/locks"
 if ! grep -q '^RHIE_WEB_ALLOW_SYSTEMCTL=' "${ENV_FILE}" 2>/dev/null; then
   echo 'RHIE_WEB_ALLOW_SYSTEMCTL=true' >> "${ENV_FILE}"
 fi
 if ! grep -q '^RHIE_WEB_RESTART_SCRIPT=' "${ENV_FILE}" 2>/dev/null; then
   echo "RHIE_WEB_RESTART_SCRIPT=${RESTART_SCRIPT}" >> "${ENV_FILE}"
 fi
+# Force project lock dir — /tmp causes flock exit 66 when users clash
+if grep -q '^RHIE_LOCK_DIR=' "${ENV_FILE}" 2>/dev/null; then
+  sed -i.bak "s|^RHIE_LOCK_DIR=.*|RHIE_LOCK_DIR=${LOCK_DIR}|" "${ENV_FILE}"
+else
+  echo "RHIE_LOCK_DIR=${LOCK_DIR}" >> "${ENV_FILE}"
+fi
+echo "Lock dir: ${LOCK_DIR}"
 
 echo ""
 echo "Verifying passwordless restart as ${WEB_USER}…"

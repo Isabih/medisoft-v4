@@ -447,6 +447,12 @@
         if (fails.every((f) => f.includes('exit -1'))) {
           lines.push('Note: exit -1 was a status bug (fixed in latest code) — redeploy sync and restart services.');
         }
+        if (fails.some((f) => f.includes('exit 66'))) {
+          lines.push('exit 66 = flock cannot open lock file. On HC run:');
+          lines.push('  sudo mkdir -p rhie-local/logs/locks && sudo chown -R $(ps -o user= -C httpd | head -1) rhie-local/logs');
+          lines.push('  Set RHIE_LOCK_DIR=.../rhie-local/logs/locks in /etc/rhie/rhie.env (not /tmp)');
+          lines.push('  Then: sudo ./allow-web-control.sh && Start / restart all services');
+        }
       }
     }
     if (data.upload_health && data.upload_health.last_success) {
