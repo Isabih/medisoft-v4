@@ -201,6 +201,7 @@ final class RhieServiceRuntime
         $lastPublish = 0.0;
         $noWork = false;
 
+        $exitCode = -1;
         while (true) {
             if ($this->shouldShutdown()) {
                 proc_terminate($process, 15);
@@ -234,6 +235,8 @@ final class RhieServiceRuntime
 
             $status = proc_get_status($process);
             if (!$status['running']) {
+                // Must capture exitcode HERE — proc_close() returns -1 after proc_get_status saw exit
+                $exitCode = (int) $status['exitcode'];
                 break;
             }
 
@@ -258,7 +261,10 @@ final class RhieServiceRuntime
             fclose($pipe);
         }
 
-        $exitCode = proc_close($process);
+        $closeCode = proc_close($process);
+        if ($exitCode < 0) {
+            $exitCode = (int) $closeCode;
+        }
         $duration = round(microtime(true) - $started, 2);
         $text = trim($stdout . "\n" . $stderr);
 

@@ -73,10 +73,24 @@ final class RhieServiceStatus
     private function enrichWithProcessInfo(array $status): array
     {
         $pid = isset($status['pid']) ? (int) $status['pid'] : 0;
-        if ($pid > 0 && $this->pidAlive($pid)) {
+        $alive = $pid > 0 && $this->pidAlive($pid);
+        $via = $alive ? 'pid' : null;
+
+        // Apache often cannot see /proc for systemd workers — use fresh heartbeat.
+        if (!$alive) {
+            $hb = $status['last_heartbeat'] ?? $status['updated_at'] ?? null;
+            if (is_string($hb) && $hb !== '') {
+                $ts = strtotime($hb);
+                if ($ts !== false && (time() - $ts) <= 180) {
+                    $alive = true;
+                    $via = 'heartbeat';
+                }
+            }
+        }
+
+        if ($alive) {
             $status['process_alive'] = true;
-            // Do not downgrade a live process to "stopped" (common when Apache
-            // and systemd use different users — posix_kill(0) can return EPERM).
+            $status['alive_via'] = $via;
             if (($status['state'] ?? '') === 'stopped' || ($status['state'] ?? '') === '') {
                 $status['state'] = 'running';
             }
@@ -85,9 +99,12 @@ final class RhieServiceStatus
                 if ($started !== false) {
                     $status['uptime_seconds'] = time() - $started;
                 }
+            } elseif (!empty($status['last_heartbeat'])) {
+                // Keep existing uptime_seconds if daemon wrote it; else leave null
             }
         } else {
             $status['process_alive'] = false;
+            $status['alive_via'] = null;
             if (($status['state'] ?? '') === 'running') {
                 $status['state'] = 'stopped';
             }

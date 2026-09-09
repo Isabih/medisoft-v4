@@ -236,9 +236,10 @@
     els.servicesList.innerHTML = (services.map((svc) => {
       const alive = !!svc.process_alive;
       const cls = alive ? 'alive' : 'dead';
+      const via = svc.alive_via ? ` via ${esc(svc.alive_via)}` : '';
       return `<div class="um-svc ${cls}">
         <strong>${esc(svc.service)}</strong>
-        <span class="muted">${esc(svc.state || '—')} · ${alive ? 'running' : 'STOPPED'}
+        <span class="muted">${esc(svc.state || '—')} · ${alive ? 'running' : 'STOPPED'}${via}
         ${svc.pid ? ` · pid ${esc(svc.pid)}` : ''}
         ${svc.uptime_seconds != null ? ` · up ${esc(svc.uptime_seconds)}s` : ''}</span>
         <div class="muted">${esc(svc.message || '')}</div>
@@ -406,14 +407,52 @@
   async function serviceAction(service_action) {
     showConsole(`Running ${service_action}…`);
     const data = await api('service', { method: 'POST', body: { service_action } });
-    if (service_action === 'restart_sync' || service_action === 'start_sync') {
+    if (service_action === 'status') {
+      showConsole(formatStatusSummary(data));
+    } else if (service_action === 'restart_sync' || service_action === 'start_sync') {
       showConsole(formatServiceResult(data));
     } else if (data.message && !data.tried) {
       showConsole(formatServiceResult(data));
+    } else if (data.output) {
+      showConsole((data.label || service_action) + ' exit=' + data.exit_code + '\n' + data.output);
     } else {
       showConsole(JSON.stringify(data, null, 2));
     }
     await loadAll();
+  }
+
+  function formatStatusSummary(data) {
+    const lines = [];
+    const bridge = data.referral_bridge || {};
+    const why = bridge.why_not_staged || {};
+    const services = data.services || [];
+    const alive = services.filter((s) => s.process_alive).length;
+    const sync = services.find((s) => s.service === 'rhie-sync') || {};
+
+    lines.push(`HIE: ${(data.hie && data.hie.connection_status) || '?'} · ${alive}/${services.length} services alive`);
+    lines.push(`EMR referrals today: ${bridge.referrals ?? 0} · staged: ${bridge.staged ?? 0} · not staged: ${bridge.not_staged ?? 0}`);
+    if (Number(why.ready_to_stage || 0) > 0) {
+      lines.push(`→ ${why.ready_to_stage} ready to stage — click “Run generate now” then “Upload pending now”`);
+    }
+    ['no_visit_encounter', 'no_same_day_visit', 'no_same_day_diagnosis', 'no_same_day_vitals', 'placeholder_upid'].forEach((k) => {
+      if (Number(why[k] || 0) > 0) lines.push(`→ ${why[k]} blocked: ${k}`);
+    });
+    lines.push(`rhie-sync: ${sync.process_alive ? 'running' : 'STOPPED'} · ${sync.message || ''} · cycle ${sync.cycle || '?'}`);
+    if (sync.last_cycle_results) {
+      const fails = Object.entries(sync.last_cycle_results)
+        .filter(([, r]) => r && r.ok === false && !r.skipped)
+        .map(([name, r]) => `${name}(exit ${r.exit_code})`);
+      if (fails.length) {
+        lines.push('Last cycle failures: ' + fails.join(', '));
+        if (fails.every((f) => f.includes('exit -1'))) {
+          lines.push('Note: exit -1 was a status bug (fixed in latest code) — redeploy sync and restart services.');
+        }
+      }
+    }
+    if (data.upload_health && data.upload_health.last_success) {
+      lines.push(`Last FULL_E_TRANSFER upload: ${data.upload_health.last_success.at}`);
+    }
+    return lines.join('\n');
   }
 
   document.getElementById('btnRefresh').addEventListener('click', () => loadAll().catch((e) => showConsole(e.message)));

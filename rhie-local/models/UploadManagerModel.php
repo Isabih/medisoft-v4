@@ -462,11 +462,19 @@ final class UploadManagerModel
                     ) AS has_visit,
                     (
                       SELECT COUNT(*) FROM diag_client dc
-                      WHERE dc.client_id = r.client_id AND DATE(dc.date) = DATE(r.referral_date)
+                      INNER JOIN diags d ON d.id = dc.diag_id
+                      WHERE dc.client_id = r.client_id
+                        AND DATE(dc.date) = DATE(r.referral_date)
+                        AND dc.deleted = 0
+                        AND dc.reference_reason IS NULL
+                        AND d.english IS NOT NULL
+                        AND TRIM(d.english) != ''
                     ) AS has_diag,
                     (
                       SELECT COUNT(*) FROM vital_sign vs
-                      WHERE vs.patient_id = r.client_id AND DATE(vs.date) = DATE(r.referral_date)
+                      WHERE vs.patient_id = r.client_id
+                        AND DATE(vs.date) = DATE(r.referral_date)
+                        AND vs.vital_id IN (2, 3, 5, 11, 12, 20, 27, 29, 30)
                     ) AS has_vitals
                 FROM referral r
                 LEFT JOIN upid_patients u ON u.patient_id = r.client_id
