@@ -1087,6 +1087,7 @@ function wireConsultationSmartSkips() {
     pregnancyAlert.classList.toggle('hidden', !needsReview);
   };
 
+  wireAbortionToggle();
   wirePreviousUtilizationToggle('prev-util', 'prev-util-details');
   wirePreviousUtilizationToggle('prev-util-2', 'prev-util-details-2');
 
@@ -1101,6 +1102,38 @@ function wireConsultationSmartSkips() {
 
   applyPathHint();
   applyPregnancyAlert();
+}
+
+/* "Last abortion" used to be a bare date box, which cannot answer the question
+   it is asked: an empty box means BOTH "she has never had one" and "nobody
+   asked". The Yes/No answer is the clinical fact and is what gets stored; the
+   date is a detail that only exists when the answer is Yes.
+
+   Clearing on "No" is deliberate - a date left over from "Yes" would be filed
+   beside an answer that contradicts it. It does NOT clear while loadObstetric()
+   is prefilling: that dispatches a synthetic 'change' to drive the matrix and
+   the alerts, and it must never erase what is already on file. */
+function wireAbortionToggle() {
+  const sel  = document.getElementById('obs-had-abortion');
+  const wrap = document.getElementById('obs-last-abortion-field');
+  const date = document.getElementById('obs-last-abortion');
+  if (!sel || !wrap || !date) return;
+
+  const apply = (mayClear) => {
+    const show = sel.value === 'Yes';
+    wrap.classList.toggle('hidden', !show);
+    if (!show) {
+      date.classList.remove('obs-missing');
+      if (mayClear && date.value) {
+        date.value = '';
+        /* The on-file card's "unsaved" flags read the live fields. */
+        date.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+  };
+
+  sel.addEventListener('change', () => apply(!CONSULT_OBS_PREFILLING));
+  apply(false);
 }
 
 function wirePreviousUtilizationToggle(selectId, panelId) {
@@ -1533,6 +1566,7 @@ function resetConsultationEditableFields() {
   document.getElementById('cons-no-block')?.classList.add('hidden');
   document.getElementById('partner-block')?.classList.add('hidden');
   document.getElementById('discharge-fields')?.classList.add('hidden');
+  document.getElementById('obs-last-abortion-field')?.classList.add('hidden');
   document.getElementById('prev-util-details')?.classList.add('hidden');
   document.getElementById('prev-util-details-2')?.classList.add('hidden');
   document.getElementById('pregnancy-status-alert')?.classList.add('hidden');
@@ -2386,10 +2420,14 @@ const OBS_BLOCKS = {
       { title: 'Pregnancy history', ids: ['obs-gravidity', 'obs-parity', 'obs-children-alive',
           'obs-children-died', 'obs-desired-children', 'obs-complications'] },
       { title: 'Current status', ids: ['pregnancy-status', 'breastfeeding', 'obs-last-delivery',
-          'obs-last-abortion', 'obs-lmp', 'regularity'] },
+          'obs-had-abortion', 'obs-last-abortion', 'obs-lmp', 'regularity'] },
       { title: 'Intentions & sexual activity', ids: ['obs-birth-spacing', 'obs-birth-limitation',
           'obs-desired-method', 'obs-sexual-activity', 'obs-sexual-partners'] }
-    ]
+    ],
+    /* A detail that only exists when another field holds a given answer. The UI
+       hides it, but the guarantee belongs here: whatever the form did, the row
+       must never end up holding a date beside an answer that denies it. */
+    gatedBy: { 'obs-last-abortion': { field: 'obs-had-abortion', value: 'Yes' } }
   },
   prevfp: {
     /* This section exists TWICE - once in the permanent branch and once in the
@@ -2415,13 +2453,24 @@ const OBS_LABELS = {
   'obs-children-alive': 'Children in life', 'obs-children-died': 'Children died',
   'obs-desired-children': 'Desired children', 'obs-complications': 'Complications',
   'pregnancy-status': 'Pregnancy status', 'breastfeeding': 'Breastfeeding',
-  'obs-last-delivery': 'Last delivery', 'obs-last-abortion': 'Last abortion',
+  'obs-last-delivery': 'Last delivery',
+  'obs-had-abortion': 'Abortion history', 'obs-last-abortion': 'Last abortion',
   'obs-lmp': 'LMP', 'regularity': 'Cycle regularity',
   'obs-birth-spacing': 'Birth spacing', 'obs-birth-limitation': 'Birth limitation',
   'obs-desired-method': 'Desired method', 'obs-sexual-activity': 'Sexual activity',
   'obs-sexual-partners': 'Sexual partners',
   'prev-util': 'Used before', 'prev-method': 'Method', 'prev-used-by': 'Used by',
   'prev-duration': 'Duration', 'prev-stopped': 'Stopped', 'prev-reason': 'Reason'
+};
+
+/* A field whose column arrives in a LATER migration than the one that created
+   its block's table. The server answers `notReady` with FIELD ids, and they do
+   not all belong to the block that sent them - saying "run 008" when what is
+   missing is 010 sends the user chasing a migration that has already run. */
+const OBS_FIELD_MIGRATION = {
+  'obs-had-abortion': '010',
+  'prev-util': '009', 'prev-method': '009', 'prev-used-by': '009',
+  'prev-duration': '009', 'prev-stopped': '009', 'prev-reason': '009'
 };
 
 /** Every field id a block owns, in group order (canonical ids). */
@@ -2446,6 +2495,10 @@ function obsResolve(blk, id) {
 let CONSULT_OBS_STORED = null;    /* the whole row, as the server sends it back */
 let CONSULT_OBS_READY  = null;    /* migration 008 applied? null = unknown */
 let CONSULT_PREV_READY = null;    /* migration 009 applied? */
+/* True only while loadObstetric() is writing stored values into the form. The
+   conditional toggles listen for 'change' and must be able to tell a nurse's
+   answer from a prefill - one may clear a dependent field, the other may not. */
+let CONSULT_OBS_PREFILLING = false;
 
 function obsValue(id) {
   const el = document.getElementById(id);
@@ -2557,6 +2610,8 @@ function loadObstetric(patientId) {
       CONSULT_PREV_READY = (data && 'prevReady' in data) ? !!data.prevReady : CONSULT_OBS_READY;
       CONSULT_OBS_STORED = (data && data.fields) || {};
       /* Prefill only what the nurse has not already answered this visit. */
+      CONSULT_OBS_PREFILLING = true;
+      try {
       Object.keys(OBS_BLOCKS).forEach(k => {
         const blk = OBS_BLOCKS[k];
         obsIds(blk).forEach(id => {
@@ -2575,9 +2630,12 @@ function loadObstetric(patientId) {
           });
         });
       });
+      } finally { CONSULT_OBS_PREFILLING = false; }
       renderObstetricOnFile();
     })
-    .catch(() => { CONSULT_OBS_STORED = null; renderObstetricOnFile(); });
+    .catch(() => {
+      CONSULT_OBS_STORED = null; CONSULT_OBS_PREFILLING = false; renderObstetricOnFile();
+    });
 }
 
 function saveObsBlock(blk) {
@@ -2601,6 +2659,10 @@ function saveObsBlock(blk) {
      alone by the server. */
   const fields = {};
   obsIds(blk).forEach(id => { fields[id] = obsValue(obsResolve(blk, id)); });
+  Object.keys(blk.gatedBy || {}).forEach(id => {
+    const gate = blk.gatedBy[id];
+    if (obsValue(obsResolve(blk, gate.field)) !== gate.value) fields[id] = '';
+  });
 
   const btns = blk.ui.map(ui => document.getElementById(ui.btn)).filter(Boolean);
   btns.forEach(b => { b.disabled = true; });
@@ -2611,8 +2673,9 @@ function saveObsBlock(blk) {
     .then(res => {
       CONSULT_OBS_READY  = !!(res && res.ready);
       CONSULT_OBS_STORED = (res && res.fields) || {};
+      /* Only 009's fields prove anything about the previous-FP block. */
       const notReady = (res && res.notReady) || [];
-      if (notReady.length) CONSULT_PREV_READY = false;
+      if (notReady.some(id => OBS_FIELD_MIGRATION[id] === '009')) CONSULT_PREV_READY = false;
 
       /* The server returns what it STORED. A value it refused (a mistyped
          gravidity, a malformed date) must be reported, not quietly dropped. */
@@ -2622,8 +2685,10 @@ function saveObsBlock(blk) {
         obsSetStatus(blk, 'Saved, except ' + rejected.map(id => OBS_LABELS[id] || id).join(', ') +
           ' - check the value.', 'warn');
       } else if (notReady.length) {
-        obsSetStatus(blk, 'Not stored - run migration ' + blk.migration +
-          ' (db/migrate.php?action=up).', 'bad');
+        const migs = notReady.map(id => OBS_FIELD_MIGRATION[id] || blk.migration)
+                             .filter((m, i, a) => a.indexOf(m) === i).sort();
+        obsSetStatus(blk, 'Saved, except ' + notReady.map(id => OBS_LABELS[id] || id).join(', ') +
+          ' - run migration ' + migs.join(' and ') + ' (db/migrate.php?action=up).', 'bad');
       } else {
         obsSetStatus(blk, 'Saved to her record.', 'ok');
       }

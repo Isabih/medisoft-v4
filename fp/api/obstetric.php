@@ -29,6 +29,9 @@ const OBS_FIELDS = [
     'pregnancy-status'     => ['pregnancy_status', 'text'],
     'breastfeeding'        => ['breastfeeding',    'text'],
     'obs-last-delivery'    => ['last_delivery',    'date'],
+    /* The Yes/No answer is the fact; the date below is only meaningful when
+       it is 'Yes', and the form hides it otherwise (migration 010). */
+    'obs-had-abortion'     => ['had_abortion',     'text'],
     'obs-last-abortion'    => ['last_abortion',    'date'],
     'obs-lmp'              => ['lmp',              'date'],
     'regularity'           => ['cycle_regularity', 'text'],
