@@ -53,6 +53,11 @@ function initConsultationForm() {
      "Complete Consultation" - see persistConsultClientDetails(). */
   wireConsultClientDetailsSave();
   wireConsultMethodSave();
+  wireConsultPartnerSave();
+  wireConsultAccompaniedSave();
+  wireConsultPathwaySave();
+  wireObstetricSave();
+  wireConsultPermMethod();
   wireClientRecordCard();
   if (window.FP_DIAGNOSES) FP_DIAGNOSES.wire();
 
@@ -2221,6 +2226,812 @@ function wireConsultMethodSave() {
 }
 let CONSULT_METHOD_SAVE_TIMER = null;
 
+/* =============================================================================
+   Partner details - saved, and shown to be saved
+   -----------------------------------------------------------------------------
+   The three partner inputs were REQUIRED and stored NOWHERE. Two faults met:
+   they carried no `id`, so collectConsultationPayload() - which reads
+   `#page-consultation input[id]` - dropped them inside the browser before the
+   payload was even sent; and fp_enrollments had no column that could have held
+   them anyway. The nurse could not finish a consultation without typing a
+   partner's name, date of birth and phone number, and none of it was kept.
+
+   The ids are in index.html now, migration 005 adds the columns, and this files
+   them the moment they are entered - they are standing facts about the
+   household, the same man at the next visit, so they belong on the enrollment
+   beside marital status rather than being retyped every visit.
+
+   The panel beside the fields reads the record BACK after each save, so
+   "saved" is something the nurse can see rather than assume. That is the whole
+   point of it: everything else in this module that quietly failed to save
+   looked exactly like something that had saved.
+   ============================================================================= */
+let CONSULT_PARTNER_SAVE_TIMER = null;
+const CONSULT_PARTNER_FIELDS = [
+  { id: 'partner-name',  key: 'partnerName',  label: 'Name' },
+  { id: 'partner-dob',   key: 'partnerDob',   label: 'Date of birth', date: true },
+  { id: 'partner-phone', key: 'partnerPhone', label: 'Phone' }
+];
+
+/* =============================================================================
+   Permanent method planned - saved as it is chosen, and shown
+   -----------------------------------------------------------------------------
+   "Method offered" on the permanent branch is REQUIRED and shipped with no id,
+   so collectConsultationPayload() - which reads `select[id]` - dropped it
+   inside the browser. The nurse could not complete a consultation without
+   answering it, and the answer went nowhere at all: not to a column, not even
+   to form_data. Same fault as the partner fields.
+
+   It is one answer, so it autosaves (a button is for a block). It writes
+   fp_enrollments.current_method_label, because both answers map to the same
+   canonical family 'perm' and the label is where the distinction between a
+   tubal ligation and a vasectomy actually lives - and what the register, the FP
+   list and the appointment book display.
+   ============================================================================= */
+let CONSULT_PERM_SAVE_TIMER = null;
+
+function renderPermOnFile(state) {
+  const host = document.getElementById('perm-onfile');
+  if (!host) return;
+
+  if (!window.FP_API || FP_API.mode === 'static') { host.innerHTML = ''; return; }
+  if (!window.FP_CURRENT_PATIENT_ID) {
+    host.innerHTML = '<div class="pof-head">On file</div>' +
+      '<div class="pof-empty">Select a client first.</div>';
+    return;
+  }
+  if (state === 'saving') {
+    host.innerHTML = '<div class="pof-head">On file</div><div class="pof-empty">Saving...</div>';
+    return;
+  }
+
+  const rec = (typeof CONSULT_CLIENT_RECORD !== 'undefined' && CONSULT_CLIENT_RECORD) || null;
+  const family = rec ? (rec.method || '') : '';
+  const label  = rec ? (rec.methodLabel || '') : '';
+  /* Only a label that names a permanent method belongs on this card. A client
+     carrying an implant would otherwise have "Implants - Jadelle" shown under
+     "Permanent method planned", which is the opposite of true. */
+  const perm = (family === 'perm' && label) ? label : '';
+  const shown = document.getElementById('perm-method-offered')?.value || '';
+
+  const value = perm === ''
+    ? '<i class="rec-none">not saved</i>'
+    : '<span class="pof-yn no">' + fpRecEsc(perm) + '</span><span class="pof-tick">' +
+      (typeof fpIcon === 'function' ? fpIcon('check', 11) : '✓') + '</span>';
+  const flag = (shown !== '' && shown !== perm) ? '<span class="pof-flag">unsaved</span>' : '';
+
+  host.innerHTML = '<div class="pof-head">On file' +
+    (perm ? '<span class="pof-ok">saved</span>' : '') + '</div>' +
+    '<div class="pof-row"><span>Permanent method</span><b>' + value + flag + '</b></div>';
+}
+
+function persistConsultPermMethod() {
+  if (!window.FP_API || FP_API.mode === 'static') return;
+  const patientId = window.FP_CURRENT_PATIENT_ID;
+  if (!patientId) { renderPermOnFile(); return; }
+  const v = document.getElementById('perm-method-offered')?.value || '';
+  /* An empty value only comes from a reset - a client switch - and writing it
+     would blank the label of the client just left. */
+  if (v === '') { renderPermOnFile(); return; }
+
+  renderPermOnFile('saving');
+  FP_API.updateClientDetails(patientId, { permMethod: v })
+    .then(() => FP_API.getClient(patientId))
+    .then(c => setClientRecord(c))
+    .catch(err => {
+      const host = document.getElementById('perm-onfile');
+      if (host) host.innerHTML = '<div class="pof-head">On file</div>' +
+        '<div class="pof-empty bad">Not saved: ' +
+        fpRecEsc((err && err.message) || 'the server rejected it') + '</div>';
+    });
+}
+
+function wireConsultPermMethod() {
+  const el = document.getElementById('perm-method-offered');
+  if (!el || el.dataset.permBound) return;
+  el.dataset.permBound = '1';
+  el.addEventListener('change', () => {
+    if (typeof CONSULT_AUTOSAVE_SUSPENDED !== 'undefined' && CONSULT_AUTOSAVE_SUSPENDED) {
+      renderPermOnFile();
+      return;
+    }
+    renderPermOnFile();
+    window.clearTimeout(CONSULT_PERM_SAVE_TIMER);
+    CONSULT_PERM_SAVE_TIMER = window.setTimeout(persistConsultPermMethod, 350);
+  });
+  renderPermOnFile();
+}
+
+/** Put the stored permanent method back on the select when a client loads. */
+function applyConsultPermMethod() {
+  const rec = (typeof CONSULT_CLIENT_RECORD !== 'undefined' && CONSULT_CLIENT_RECORD) || null;
+  const el = document.getElementById('perm-method-offered');
+  if (el && rec && rec.method === 'perm' && rec.methodLabel && el.value === '' &&
+      [...el.options].some(o => o.value === rec.methodLabel || o.text === rec.methodLabel)) {
+    el.value = rec.methodLabel;
+  }
+  renderPermOnFile();
+}
+
+/* =============================================================================
+   Reproductive / obstetric context - saved by a button
+   -----------------------------------------------------------------------------
+   All seventeen fields carry ids, so they DO reach fp_consultations.form_data -
+   but only when "Complete Consultation" is pressed. Until then they lived in
+   the browser's local draft and nowhere else, and an interrupted visit lost the
+   lot. They are also what feeds the eligibility matrix, so re-typing them next
+   visit means re-deriving a clinical verdict from memory.
+
+   A BUTTON, not autosave, and deliberately so. Everything else on this page
+   that autosaves is a single answer: a method, a toggle, one standing detail.
+   This is a history taken as one act, and half of it landing as fact while the
+   nurse is still asking would be worse than not saving at all - the same
+   reasoning that put a Save button on vital signs.
+
+   The button is enabled at all times: a disabled button explains nothing, and
+   the nurse finds out what is missing by pressing it.
+   ============================================================================= */
+/* Two blocks on this form write to the same one-row-per-client table
+   (fp_obstetric_history), each with its own Save button and its own card:
+   the reproductive/obstetric context, and previous family planning use. They
+   are the same shape, so they share this code and differ only in a descriptor.
+   api/obstetric.php writes ONLY the keys a request sends, so one block's save
+   cannot erase the other's columns. */
+const OBS_BLOCKS = {
+  obstetric: {
+    ui: [{ btn: 'obstetric-save-btn', status: 'obstetric-status', card: 'obstetric-onfile' }],
+    required: ['obs-gravidity', 'obs-parity', 'obs-children-died'],
+    migration: '008',
+    groups: [
+      { title: 'Pregnancy history', ids: ['obs-gravidity', 'obs-parity', 'obs-children-alive',
+          'obs-children-died', 'obs-desired-children', 'obs-complications'] },
+      { title: 'Current status', ids: ['pregnancy-status', 'breastfeeding', 'obs-last-delivery',
+          'obs-last-abortion', 'obs-lmp', 'regularity'] },
+      { title: 'Intentions & sexual activity', ids: ['obs-birth-spacing', 'obs-birth-limitation',
+          'obs-desired-method', 'obs-sexual-activity', 'obs-sexual-partners'] }
+    ]
+  },
+  prevfp: {
+    /* This section exists TWICE - once in the permanent branch and once in the
+       reversible one, with `-2` ids - and only one is on screen at a time. Both
+       ask the same clinical question and write the same columns, so they share
+       one block with a save bar each; obsResolve() reads whichever is visible. */
+    ui: [{ btn: 'prevfp-save-btn',  status: 'prevfp-status',  card: 'prevfp-onfile' },
+         { btn: 'prevfp2-save-btn', status: 'prevfp2-status', card: 'prevfp2-onfile' }],
+    alt: { 'prev-util': 'prev-util-2', 'prev-method': 'prev-method-2',
+           'prev-used-by': 'prev-used-by-2', 'prev-duration': 'prev-duration-2',
+           'prev-stopped': 'prev-stopped-2', 'prev-reason': 'prev-reason-2' },
+    required: ['prev-util'],
+    migration: '009',
+    groups: [
+      { title: 'Previous use', ids: ['prev-util', 'prev-method', 'prev-used-by'] },
+      { title: 'Duration & stopping', ids: ['prev-duration', 'prev-stopped', 'prev-reason'] }
+    ]
+  }
+};
+
+const OBS_LABELS = {
+  'obs-gravidity': 'Gravidity', 'obs-parity': 'Parity',
+  'obs-children-alive': 'Children in life', 'obs-children-died': 'Children died',
+  'obs-desired-children': 'Desired children', 'obs-complications': 'Complications',
+  'pregnancy-status': 'Pregnancy status', 'breastfeeding': 'Breastfeeding',
+  'obs-last-delivery': 'Last delivery', 'obs-last-abortion': 'Last abortion',
+  'obs-lmp': 'LMP', 'regularity': 'Cycle regularity',
+  'obs-birth-spacing': 'Birth spacing', 'obs-birth-limitation': 'Birth limitation',
+  'obs-desired-method': 'Desired method', 'obs-sexual-activity': 'Sexual activity',
+  'obs-sexual-partners': 'Sexual partners',
+  'prev-util': 'Used before', 'prev-method': 'Method', 'prev-used-by': 'Used by',
+  'prev-duration': 'Duration', 'prev-stopped': 'Stopped', 'prev-reason': 'Reason'
+};
+
+/** Every field id a block owns, in group order (canonical ids). */
+function obsIds(blk) { return blk.groups.reduce((a, g) => a.concat(g.ids), []); }
+
+/* The canonical id, or its `-2` twin when that is the branch on screen. An
+   element with no offsetParent is in the hidden branch, so it is not what the
+   nurse just answered. */
+function obsResolve(blk, id) {
+  const alt = blk.alt && blk.alt[id];
+  if (!alt) return id;
+  const a = document.getElementById(alt);
+  if (a && a.offsetParent !== null) return alt;
+  const c = document.getElementById(id);
+  if (c && c.offsetParent !== null) return id;
+  /* Neither visible (the branch is not open): prefer whichever holds a value,
+     so a save from a collapsed section still sends what was entered. */
+  if (a && String(a.value || '').trim() !== '') return alt;
+  return id;
+}
+
+let CONSULT_OBS_STORED = null;    /* the whole row, as the server sends it back */
+let CONSULT_OBS_READY  = null;    /* migration 008 applied? null = unknown */
+let CONSULT_PREV_READY = null;    /* migration 009 applied? */
+
+function obsValue(id) {
+  const el = document.getElementById(id);
+  if (!el) return '';
+  const v = String(el.value || '').trim();
+  return (v === '-') ? '' : v;      /* the selects' placeholder is not an answer */
+}
+
+function obsSetStatus(blk, text, tone) {
+  /* Both copies of a duplicated section say the same thing - the nurse may
+     switch branch, and a stale message in the other one would be a lie. */
+  blk.ui.forEach(ui => {
+    const el = document.getElementById(ui.status);
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'obs-save-status' + (tone ? ' ' + tone : '');
+  });
+}
+
+/* Mark the fields the save is waiting on. The button always works; pressing it
+   is how the nurse finds out what is missing. */
+function obsFlagMissing(blk, ids) {
+  obsIds(blk).forEach(id => {
+    document.getElementById(id)?.classList.remove('obs-missing');
+    const alt = blk.alt && blk.alt[id];
+    if (alt) document.getElementById(alt)?.classList.remove('obs-missing');
+  });
+  (ids || []).forEach(id => {
+    document.getElementById(obsResolve(blk, id))?.classList.add('obs-missing');
+  });
+  if (ids && ids.length) document.getElementById(obsResolve(blk, ids[0]))?.focus();
+}
+
+function obsBlockReady(blk) {
+  return blk.migration === '009' ? CONSULT_PREV_READY !== false : CONSULT_OBS_READY !== false;
+}
+
+function renderObsCard(blk, state) {
+  blk.ui.forEach(ui => renderObsCardInto(blk, ui.card, state));
+}
+
+function renderObsCardInto(blk, cardId, state) {
+  const host = document.getElementById(cardId);
+  if (!host) return;
+
+  if (!window.FP_API || FP_API.mode === 'static') { host.innerHTML = ''; return; }
+  if (!window.FP_CURRENT_PATIENT_ID) {
+    host.innerHTML = '<div class="pof-head">On file</div>' +
+      '<div class="pof-empty">Select a client first.</div>';
+    return;
+  }
+  if (state === 'saving') {
+    host.innerHTML = '<div class="pof-head">On file</div><div class="pof-empty">Saving...</div>';
+    return;
+  }
+  if (!obsBlockReady(blk)) {
+    host.innerHTML = '<div class="pof-head">On file</div>' +
+      '<div class="pof-empty bad">Not storable yet - this database has not run migration ' +
+      blk.migration + '. The answers are still kept with the completed consultation.</div>';
+    return;
+  }
+
+  const stored = CONSULT_OBS_STORED || {};
+  const ids = obsIds(blk);
+  if (!ids.some(id => stored[id])) {
+    host.innerHTML = '<div class="pof-head">On file</div>' +
+      '<div class="pof-empty">Nothing saved for her yet.</div>';
+    return;
+  }
+
+  const cols = blk.groups.map(grp => {
+    const rows = grp.ids.map(id => {
+      const s = stored[id] || '';
+      const live = obsResolve(blk, id);
+      const shown = obsValue(live);
+      const isDate = /date/.test(document.getElementById(live)?.type || '');
+      /* A field with nothing stored still gets a row: "not recorded" is part of
+         the record, and a missing row would read as a field that does not exist. */
+      const value = s === '' ? '<i class="rec-none">-</i>'
+                             : fpRecEsc(isDate ? fpRecDate(s) : s);
+      const flag = (shown !== '' && shown !== s) ? '<span class="pof-flag">unsaved</span>' : '';
+      return '<div class="pof-row"><span>' + fpRecEsc(OBS_LABELS[id] || id) + '</span><b>' +
+             value + flag + '</b></div>';
+    }).join('');
+    return '<div class="pof-col"><div class="pof-grp">' + fpRecEsc(grp.title) + '</div>' + rows + '</div>';
+  }).join('');
+
+  const filled = ids.filter(id => stored[id]).length;
+  host.innerHTML = '<div class="pof-head">On file<span class="pof-ok">saved</span>' +
+    '<span class="pof-count">' + filled + ' of ' + ids.length + ' recorded</span></div>' +
+    '<div class="pof-cols">' + cols + '</div>';
+}
+
+function renderObstetricOnFile(state) {
+  renderObsCard(OBS_BLOCKS.obstetric, state);
+  renderObsCard(OBS_BLOCKS.prevfp, state);
+}
+
+/** Read the stored history for a client and paint it into empty fields. */
+function loadObstetric(patientId) {
+  if (!window.FP_API || FP_API.mode === 'static') return Promise.resolve();
+  if (!patientId) { CONSULT_OBS_STORED = null; renderObstetricOnFile(); return Promise.resolve(); }
+
+  return FP_API.getObstetric(patientId)
+    .then(data => {
+      CONSULT_OBS_READY  = !!(data && data.ready);
+      /* prevReady is absent on an older backend - treat that as "unknown", not
+         "missing", so the card does not accuse a working install. */
+      CONSULT_PREV_READY = (data && 'prevReady' in data) ? !!data.prevReady : CONSULT_OBS_READY;
+      CONSULT_OBS_STORED = (data && data.fields) || {};
+      /* Prefill only what the nurse has not already answered this visit. */
+      Object.keys(OBS_BLOCKS).forEach(k => {
+        const blk = OBS_BLOCKS[k];
+        obsIds(blk).forEach(id => {
+          const v = CONSULT_OBS_STORED[id];
+          if (v == null || v === '') return;
+          /* Fill BOTH copies of a duplicated field: the nurse may switch branch
+             later, and the other copy must not be empty when she gets there. */
+          const targets = [id].concat(blk.alt && blk.alt[id] ? [blk.alt[id]] : []);
+          targets.forEach(t => {
+            const el = document.getElementById(t);
+            if (!el || obsValue(t) !== '') return;
+            el.value = v;
+            /* The eligibility matrix, the pregnancy alert and the conditional
+               "previous method details" panel are all driven by these. */
+            el.dispatchEvent(new Event('change', { bubbles: true }));
+          });
+        });
+      });
+      renderObstetricOnFile();
+    })
+    .catch(() => { CONSULT_OBS_STORED = null; renderObstetricOnFile(); });
+}
+
+function saveObsBlock(blk) {
+  if (!window.FP_API || FP_API.mode === 'static') {
+    obsSetStatus(blk, 'The demo copy has no database behind it.', 'warn');
+    return;
+  }
+  const patientId = window.FP_CURRENT_PATIENT_ID;
+  if (!patientId) { obsSetStatus(blk, 'Select a client before saving.', 'warn'); return; }
+
+  const missing = blk.required.filter(id => obsValue(obsResolve(blk, id)) === '');
+  if (missing.length) {
+    obsFlagMissing(blk, missing);
+    obsSetStatus(blk, missing.map(id => OBS_LABELS[id]).join(', ') +
+      (missing.length === 1 ? ' is required.' : ' are required.'), 'bad');
+    return;
+  }
+  obsFlagMissing(blk, []);
+
+  /* Only this block's fields are sent, so the other block's columns are left
+     alone by the server. */
+  const fields = {};
+  obsIds(blk).forEach(id => { fields[id] = obsValue(obsResolve(blk, id)); });
+
+  const btns = blk.ui.map(ui => document.getElementById(ui.btn)).filter(Boolean);
+  btns.forEach(b => { b.disabled = true; });
+  obsSetStatus(blk, 'Saving...');
+  renderObsCard(blk, 'saving');
+
+  FP_API.saveObstetric(patientId, fields)
+    .then(res => {
+      CONSULT_OBS_READY  = !!(res && res.ready);
+      CONSULT_OBS_STORED = (res && res.fields) || {};
+      const notReady = (res && res.notReady) || [];
+      if (notReady.length) CONSULT_PREV_READY = false;
+
+      /* The server returns what it STORED. A value it refused (a mistyped
+         gravidity, a malformed date) must be reported, not quietly dropped. */
+      const rejected = (res && res.rejected) || [];
+      if (rejected.length) {
+        obsFlagMissing(blk, rejected);
+        obsSetStatus(blk, 'Saved, except ' + rejected.map(id => OBS_LABELS[id] || id).join(', ') +
+          ' - check the value.', 'warn');
+      } else if (notReady.length) {
+        obsSetStatus(blk, 'Not stored - run migration ' + blk.migration +
+          ' (db/migrate.php?action=up).', 'bad');
+      } else {
+        obsSetStatus(blk, 'Saved to her record.', 'ok');
+      }
+      renderObstetricOnFile();
+    })
+    .catch(err => {
+      obsSetStatus(blk, 'NOT saved: ' + ((err && err.message) || 'the server rejected it') +
+        ' - it will still be recorded when you complete the consultation.', 'bad');
+      renderObstetricOnFile();
+    })
+    .then(() => { btns.forEach(b => { b.disabled = false; }); });
+}
+
+function saveObstetric() { saveObsBlock(OBS_BLOCKS.obstetric); }
+function savePrevFp()    { saveObsBlock(OBS_BLOCKS.prevfp); }
+
+function wireObstetricSave() {
+  Object.keys(OBS_BLOCKS).forEach(key => {
+    const blk = OBS_BLOCKS[key];
+    blk.ui.forEach(ui => {
+      const btn = document.getElementById(ui.btn);
+      if (!btn || btn.dataset.obsBound) return;
+      btn.dataset.obsBound = '1';
+      btn.addEventListener('click', () => saveObsBlock(blk));
+    });
+    const every = obsIds(blk).reduce((a, id) =>
+      a.concat([id], blk.alt && blk.alt[id] ? [blk.alt[id]] : []), []);
+    every.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el || el.dataset.obsBound) return;
+      el.dataset.obsBound = '1';
+      /* Typing clears that field's "missing" mark and refreshes the "unsaved"
+         flags on the card - but never saves. */
+      const touch = () => {
+        el.classList.remove('obs-missing');
+        renderObstetricOnFile();
+      };
+      el.addEventListener('input', touch);
+      el.addEventListener('change', touch);
+    });
+  });
+  renderObstetricOnFile();
+}
+window.loadObstetric = loadObstetric;
+window.saveObstetric = saveObstetric;
+window.savePrevFp = savePrevFp;
+
+/* =============================================================================
+   Consultation type and pathway - saved as they are chosen, and shown
+   -----------------------------------------------------------------------------
+   These two open the rest of the form: the pathway decides which clinical
+   sections exist, and the type frames the visit. Both were required, and both
+   reached the database only on "Complete Consultation" - the pathway through a
+   hidden input, so there was nothing on screen that could show what had been
+   recorded even after it was.
+
+   Same treatment as the method, the standing details and the partner: written
+   as they are answered, into fp_enrollments (migration 007), and read straight
+   back so "saved" is visible rather than assumed. The completed consultation
+   still writes the authoritative per-visit row.
+   ============================================================================= */
+let CONSULT_PATHWAY_SAVE_TIMER = null;
+
+function pathwayLabel(v) {
+  return v === 'permanent' ? 'Permanent method'
+       : v === 'reversible' ? 'Reversible method' : '';
+}
+
+/* The form asks the question as Yes/No on a hidden input; the database stores
+   the clinical name. One translation, in one place. */
+function pathwayFromForm() {
+  const v = document.getElementById('vasec-tubal')?.value || '';
+  return v === 'Yes' ? 'permanent' : v === 'No' ? 'reversible' : '';
+}
+
+function renderPathwayOnFile(state) {
+  const host = document.getElementById('pathway-onfile');
+  if (!host) return;
+
+  if (!window.FP_API || FP_API.mode === 'static') { host.innerHTML = ''; return; }
+  if (!window.FP_CURRENT_PATIENT_ID) {
+    host.innerHTML = '<div class="pof-head">On file</div>' +
+      '<div class="pof-empty">Select a client first.</div>';
+    return;
+  }
+  if (state === 'saving') {
+    host.innerHTML = '<div class="pof-head">On file</div><div class="pof-empty">Saving...</div>';
+    return;
+  }
+
+  const rec = (typeof CONSULT_CLIENT_RECORD !== 'undefined' && CONSULT_CLIENT_RECORD) || null;
+  if (rec && rec.pathwayColumns === false) {
+    host.innerHTML = '<div class="pof-head">On file</div>' +
+      '<div class="pof-empty bad">Not storable yet - this database has not run migration 007. ' +
+      'Both answers are still kept with the completed consultation.</div>';
+    return;
+  }
+
+  const rows = [
+    /* "Type" rather than "Consultation type": the panel sits inside the
+       Consultation pathway section, and the longer label wrapped onto two lines
+       and pushed the value with it. */
+    { label: 'Type', stored: rec ? (rec.consultType || '') : '',
+      shown: document.getElementById('cons-type')?.value || '' },
+    { label: 'Pathway', stored: rec ? (rec.pathway || '') : '',
+      shown: pathwayFromForm(), pretty: true }
+  ].map(r => {
+    const storedTxt = r.pretty ? pathwayLabel(r.stored) : r.stored;
+    const value = r.stored !== ''
+      ? '<span class="pof-yn ' + (r.stored === 'permanent' ? 'no' : 'yes') + '">' +
+          fpRecEsc(storedTxt) + '</span>'
+      : '<i class="rec-none">not saved</i>';
+    const drift = r.shown !== '' && r.shown !== r.stored;
+    const flag = drift ? '<span class="pof-flag">unsaved</span>'
+               : (r.stored !== '' ? '<span class="pof-tick">' +
+                   (typeof fpIcon === 'function' ? fpIcon('check', 11) : '✓') + '</span>' : '');
+    return '<div class="pof-row"><span>' + r.label + '</span><b>' + value + flag + '</b></div>';
+  }).join('');
+
+  const anyStored = !!(rec && (rec.consultType || rec.pathway));
+  host.innerHTML = '<div class="pof-head">On file' +
+    (anyStored ? '<span class="pof-ok">saved</span>' : '') + '</div>' + rows;
+}
+
+function persistConsultPathway() {
+  if (!window.FP_API || FP_API.mode === 'static') return;
+  const patientId = window.FP_CURRENT_PATIENT_ID;
+  if (!patientId) return;
+
+  const type = document.getElementById('cons-type')?.value || '';
+  const path = pathwayFromForm();
+  /* Both empty means the form was reset - a client switch - and writing that
+     would blank the answers of the client just left. */
+  if (type === '' && path === '') { renderPathwayOnFile(); return; }
+
+  renderPathwayOnFile('saving');
+  FP_API.updateClientDetails(patientId, { consultType: type, pathway: path })
+    .then(() => FP_API.getClient(patientId))
+    .then(c => setClientRecord(c))
+    .catch(err => {
+      const host = document.getElementById('pathway-onfile');
+      if (host) host.innerHTML = '<div class="pof-head">On file</div>' +
+        '<div class="pof-empty bad">Not saved: ' +
+        fpRecEsc((err && err.message) || 'the server rejected it') + '</div>';
+    });
+}
+
+function wireConsultPathwaySave() {
+  ['cons-type', 'vasec-tubal'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el || el.dataset.pathwaySaveBound) return;
+    el.dataset.pathwaySaveBound = '1';
+    el.addEventListener('change', () => {
+      if (typeof CONSULT_AUTOSAVE_SUSPENDED !== 'undefined' && CONSULT_AUTOSAVE_SUSPENDED) {
+        renderPathwayOnFile();
+        return;
+      }
+      renderPathwayOnFile();
+      window.clearTimeout(CONSULT_PATHWAY_SAVE_TIMER);
+      /* Picking a type and then the path is one decision - debounced so it
+         travels as one request. */
+      CONSULT_PATHWAY_SAVE_TIMER = window.setTimeout(persistConsultPathway, 500);
+    });
+  });
+  renderPathwayOnFile();
+}
+
+/** Put the stored answers back on the form when a client is loaded. */
+function applyConsultPathway() {
+  const rec = (typeof CONSULT_CLIENT_RECORD !== 'undefined' && CONSULT_CLIENT_RECORD) || null;
+  if (rec) {
+    const sel = document.getElementById('cons-type');
+    if (sel && sel.value === '' && rec.consultType &&
+        [...sel.options].some(o => o.value === rec.consultType)) {
+      sel.value = rec.consultType;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    const hid = document.getElementById('vasec-tubal');
+    if (hid && hid.value === '' && rec.pathway) {
+      hid.value = rec.pathway === 'permanent' ? 'Yes' : 'No';
+      /* The path cards and the clinical sections both listen for `change`. */
+      hid.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+  renderPathwayOnFile();
+}
+
+/* ---- "Accompanied by partner", always shown -----------------------------
+   The Yes/No answer drives whether the Partner details section exists at all,
+   so a "No" removed every trace of itself from the screen: no partner block,
+   no on-file panel, nothing to distinguish "she came alone" from "nobody
+   asked". This line sits beside the toggle and stays put for both answers, and
+   for the third real state - not answered yet. It reports the STORED value, so
+   it also serves as the save confirmation for a control that has no text box
+   to look at. */
+function renderAccompaniedOnFile(state) {
+  const host = document.getElementById('accompanied-onfile');
+  if (!host) return;
+
+  if (!window.FP_API || FP_API.mode === 'static') { host.innerHTML = ''; return; }
+  if (!window.FP_CURRENT_PATIENT_ID) { host.innerHTML = ''; return; }
+  if (state === 'saving') {
+    host.innerHTML = '<span class="acc-k">On file</span><span class="acc-v saving">Saving...</span>';
+    return;
+  }
+
+  const rec = (typeof CONSULT_CLIENT_RECORD !== 'undefined' && CONSULT_CLIENT_RECORD) || null;
+  if (rec && rec.accompaniedColumn === false) {
+    host.innerHTML = '<span class="acc-k">On file</span>' +
+      '<span class="acc-v bad">needs migration 006</span>';
+    return;
+  }
+
+  const stored = rec ? (rec.accompaniedBy || '') : '';
+  const shown  = document.getElementById('accompanied-by')?.value || '';
+  const cls    = stored === 'Yes' ? 'yes' : stored === 'No' ? 'no' : 'none';
+  const text   = stored === '' ? 'not answered yet' : stored;
+  /* Typed-but-unwritten, same rule as the partner panel. */
+  const drift  = shown !== '' && stored !== '' && shown !== stored;
+
+  host.innerHTML = '<span class="acc-k">On file</span>' +
+    '<span class="acc-v ' + cls + '">' + fpRecEsc(text) + '</span>' +
+    (drift || (shown !== '' && stored === '')
+      ? '<span class="acc-flag">unsaved</span>' : '');
+}
+
+function persistConsultAccompanied() {
+  if (!window.FP_API || FP_API.mode === 'static') return;
+  const patientId = window.FP_CURRENT_PATIENT_ID;
+  if (!patientId) return;
+  const v = document.getElementById('accompanied-by')?.value || '';
+
+  /* An EMPTY value is never something the nurse can produce: the toggle offers
+     Yes and No and no way back to neither. Empty means the form was reset -
+     a client switch - and writing it would blank the answer of the client just
+     left, from a form that is no longer hers. */
+  if (v === '') { renderAccompaniedOnFile(); return; }
+
+  renderAccompaniedOnFile('saving');
+  FP_API.updateClientDetails(patientId, { accompaniedBy: v })
+    .then(() => FP_API.getClient(patientId))
+    .then(c => setClientRecord(c))
+    .catch(err => {
+      const host = document.getElementById('accompanied-onfile');
+      if (host) host.innerHTML = '<span class="acc-k">On file</span>' +
+        '<span class="acc-v bad">not saved: ' +
+        fpRecEsc((err && err.message) || 'server rejected it') + '</span>';
+    });
+}
+
+function wireConsultAccompaniedSave() {
+  const el = document.getElementById('accompanied-by');
+  if (!el || el.dataset.accSaveBound) return;
+  el.dataset.accSaveBound = '1';
+  /* wireYnButtons dispatches `change` on the hidden input when a card is
+     clicked; a reset dispatches it too, which is why the save is skipped while
+     the form is being wiped. */
+  el.addEventListener('change', () => {
+    if (typeof CONSULT_AUTOSAVE_SUSPENDED !== 'undefined' && CONSULT_AUTOSAVE_SUSPENDED) {
+      renderAccompaniedOnFile();
+      return;
+    }
+    renderAccompaniedOnFile();
+    renderPartnerOnFile();          /* the panel carries the answer too */
+    window.clearTimeout(CONSULT_ACC_SAVE_TIMER);
+    CONSULT_ACC_SAVE_TIMER = window.setTimeout(persistConsultAccompanied, 350);
+  });
+  renderAccompaniedOnFile();
+}
+let CONSULT_ACC_SAVE_TIMER = null;
+
+/** Put the stored answer back on the toggle when a client is loaded. */
+function applyConsultAccompanied() {
+  const rec = (typeof CONSULT_CLIENT_RECORD !== 'undefined' && CONSULT_CLIENT_RECORD) || null;
+  const el = document.getElementById('accompanied-by');
+  if (el && rec && rec.accompaniedBy && el.value === '') {
+    el.value = rec.accompaniedBy;
+    /* Drives the button highlight AND the partner block - both listen for
+       `change` and nothing else. */
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  renderAccompaniedOnFile();
+}
+
+function renderPartnerOnFile(state) {
+  const host = document.getElementById('partner-onfile');
+  if (!host) return;
+
+  if (!window.FP_API || FP_API.mode === 'static') { host.innerHTML = ''; return; }
+  if (!window.FP_CURRENT_PATIENT_ID) {
+    host.innerHTML = '<div class="pof-head">On file</div>' +
+      '<div class="pof-empty">Select a client first.</div>';
+    return;
+  }
+  if (state === 'saving') {
+    host.innerHTML = '<div class="pof-head">On file</div><div class="pof-empty">Saving...</div>';
+    return;
+  }
+
+  const rec = (typeof CONSULT_CLIENT_RECORD !== 'undefined' && CONSULT_CLIENT_RECORD) || null;
+
+  /* Migration 005 not run: say exactly that, rather than showing an empty
+     panel that reads as "nothing was entered". */
+  if (rec && rec.partnerColumns === false) {
+    host.innerHTML = '<div class="pof-head">On file</div>' +
+      '<div class="pof-empty bad">Partner details cannot be stored yet - this database ' +
+      'has not run migration 005. They will still be kept with the completed consultation.</div>';
+    return;
+  }
+
+  const rows = CONSULT_PARTNER_FIELDS.map(spec => {
+    const stored = rec ? (rec[spec.key] || '') : '';
+    const shown  = (document.getElementById(spec.id)?.value || '').trim();
+    const same   = stored !== '' && shown !== '' && String(stored) === shown;
+    const value  = stored !== ''
+      ? fpRecEsc(spec.date ? fpRecDate(stored) : stored)
+      : '<i class="rec-none">not saved</i>';
+    /* "unsaved" marks a field the nurse has typed that the record does not yet
+       carry - the honest state between typing and the debounce firing. */
+    const flag = (!same && shown !== '')
+      ? '<span class="pof-flag">unsaved</span>'
+      : (stored !== '' ? '<span class="pof-tick">' +
+          (typeof fpIcon === 'function' ? fpIcon('check', 11) : '✓') + '</span>' : '');
+    return '<div class="pof-row"><span>' + spec.label + '</span><b>' + value + flag + '</b></div>';
+  }).join('');
+
+  /* The answer that produced this panel belongs IN it. "Accompanied: Yes" is
+     the reason the partner section is on screen at all, and a file that lists a
+     partner without saying he attended is half a record. It leads the panel
+     because it is the question the other three answer. */
+  const acc = rec ? (rec.accompaniedBy || '') : '';
+  const accRow = '<div class="pof-row pof-acc"><span>Accompanied</span><b>' +
+    (acc === ''
+      ? '<i class="rec-none">not saved</i>'
+      : '<span class="pof-yn ' + (acc === 'Yes' ? 'yes' : 'no') + '">' + fpRecEsc(acc) + '</span>' +
+        '<span class="pof-tick">' +
+          (typeof fpIcon === 'function' ? fpIcon('check', 11) : '✓') + '</span>') +
+    '</b></div>';
+
+  const anyStored = acc !== '' || CONSULT_PARTNER_FIELDS.some(s => rec && rec[s.key]);
+  host.innerHTML = '<div class="pof-head">On file' +
+    (anyStored ? '<span class="pof-ok">saved</span>' : '') + '</div>' + accRow + rows;
+}
+
+function persistConsultPartnerDetails() {
+  if (!window.FP_API || FP_API.mode === 'static') return;
+  const patientId = window.FP_CURRENT_PATIENT_ID;
+  if (!patientId) return;
+
+  const payload = {};
+  let anyFilled = false;
+  CONSULT_PARTNER_FIELDS.forEach(spec => {
+    const v = (document.getElementById(spec.id)?.value || '').trim();
+    payload[spec.key] = v;
+    if (v) anyFilled = true;
+  });
+  /* Nothing typed and nothing to clear: do not send an empty PATCH on every
+     visit to the section. */
+  const rec = (typeof CONSULT_CLIENT_RECORD !== 'undefined' && CONSULT_CLIENT_RECORD) || null;
+  const anyStored = CONSULT_PARTNER_FIELDS.some(s => rec && rec[s.key]);
+  if (!anyFilled && !anyStored) { renderPartnerOnFile(); return; }
+
+  renderPartnerOnFile('saving');
+  FP_API.updateClientDetails(patientId, payload)
+    .then(() => FP_API.getClient(patientId))
+    .then(c => setClientRecord(c))       /* re-render happens from the record */
+    .catch(err => {
+      const host = document.getElementById('partner-onfile');
+      if (host) host.innerHTML = '<div class="pof-head">On file</div>' +
+        '<div class="pof-empty bad">Not saved: ' +
+        fpRecEsc((err && err.message) || 'the server rejected it') + '</div>';
+    });
+}
+
+function wireConsultPartnerSave() {
+  CONSULT_PARTNER_FIELDS.forEach(spec => {
+    const el = document.getElementById(spec.id);
+    if (!el || el.dataset.partnerSaveBound) return;
+    el.dataset.partnerSaveBound = '1';
+    /* `input` as well as `change`, so the panel's "unsaved" flag tracks typing
+       and the save still waits for the pause. */
+    el.addEventListener('input', () => {
+      renderPartnerOnFile();
+      window.clearTimeout(CONSULT_PARTNER_SAVE_TIMER);
+      CONSULT_PARTNER_SAVE_TIMER = window.setTimeout(persistConsultPartnerDetails, 900);
+    });
+    el.addEventListener('change', () => {
+      window.clearTimeout(CONSULT_PARTNER_SAVE_TIMER);
+      CONSULT_PARTNER_SAVE_TIMER = window.setTimeout(persistConsultPartnerDetails, 300);
+    });
+  });
+  renderPartnerOnFile();
+}
+
+/** Put the stored partner back into the form when a client is loaded. */
+function applyConsultPartnerDetails() {
+  const rec = (typeof CONSULT_CLIENT_RECORD !== 'undefined' && CONSULT_CLIENT_RECORD) || null;
+  if (!rec) { renderPartnerOnFile(); return; }
+  CONSULT_PARTNER_FIELDS.forEach(spec => {
+    const el = document.getElementById(spec.id);
+    if (!el) return;
+    /* Never overwrite something the nurse has already typed for this visit. */
+    if (el.value.trim() !== '') return;
+    if (rec[spec.key]) el.value = rec[spec.key];
+  });
+  renderPartnerOnFile();
+}
+
 function wireConsultClientDetailsSave() {
   CONSULT_CLIENT_DETAILS.forEach(spec => {
     const sel = document.getElementById(spec.id);
@@ -2359,6 +3170,15 @@ function renderClientRecordCard() {
 function setClientRecord(client, message) {
   CONSULT_CLIENT_RECORD = client || (message ? {} : null);
   renderClientRecordCard();
+  /* The partner panel reads this same record - refresh it, and prefill the
+     three fields for a client who already has a partner on file. */
+  if (typeof applyConsultPartnerDetails === 'function') applyConsultPartnerDetails();
+  if (typeof applyConsultAccompanied === 'function') applyConsultAccompanied();
+  if (typeof applyConsultPathway === 'function') applyConsultPathway();
+  /* The obstetric history lives in its own table, so it is fetched separately
+     rather than riding on the client record. */
+  if (typeof applyConsultPermMethod === 'function') applyConsultPermMethod();
+  if (typeof loadObstetric === 'function') loadObstetric(window.FP_CURRENT_PATIENT_ID);
   /* The Decision stage shows the standing method from this same record, and
      the client only just changed - re-read her consultation history with it. */
   if (typeof loadMethodOnFile === 'function') loadMethodOnFile(true);

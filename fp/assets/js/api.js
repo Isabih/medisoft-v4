@@ -294,6 +294,19 @@ var FP_API = {
     return this._get('consultations.php?patient_id=' + encodeURIComponent(patientId));
   },
 
+  /* ---- reproductive / obstetric context (api/obstetric.php) ----
+     Saved by a button, as a whole block, into fp_obstetric_history - one row
+     per client. `ready:false` means migration 008 has not run. */
+  async getObstetric(patientId) {
+    if (this.mode === 'static') return { ready: false, fields: {} };
+    return this._get('obstetric.php?patient_id=' + encodeURIComponent(patientId));
+  },
+
+  async saveObstetric(patientId, fields) {
+    if (this.mode === 'static') return { ready: false, fields: {} };
+    return this._post('obstetric.php', { patientId: patientId, fields: fields || {} });
+  },
+
   async saveConsultation(payload) {
     if (this.mode === 'static') {
       /* Offline/demo mode: queue locally so nothing is lost. The queue is
@@ -340,7 +353,14 @@ var FP_API = {
 
     /* Full form snapshot: every identified control on the page */
     const fields = {};
-    document.querySelectorAll('#page-consultation input[id], #page-consultation select[id], #page-consultation textarea[id]')
+    /* The follow-up modal is a sibling of the consultation page, not a child, so
+       its controls were outside this snapshot entirely - nine of them, including
+       a REQUIRED practitioner field, answered by the nurse and kept nowhere.
+       Its "Save" builds a summary row for the follow-ups table (nine columns);
+       everything it does not put in that row used to end with the modal. */
+    document.querySelectorAll(
+        '#page-consultation input[id], #page-consultation select[id], #page-consultation textarea[id],' +
+        '#followupRowModal input[id], #followupRowModal select[id], #followupRowModal textarea[id]')
       .forEach(c => {
         if (c.type === 'checkbox' || c.type === 'radio') { fields[c.id] = c.checked; return; }
         if (String(c.value).trim() !== '') fields[c.id] = c.value;

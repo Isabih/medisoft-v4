@@ -40,12 +40,14 @@ require __DIR__ . '/config.php';
    (fp_insurance_for_patient / FP_PRICE_COLUMN_MAP) so billing, labs, the
    overview drawer and the printed form can never drift apart. */
 
-/* Same matrix -> canonical map as consultations.php */
-const FP_MATRIX_TO_METHOD = [
-    'pc' => 'pill', 'pp' => 'pill', 'inj' => 'inject', 'imp' => 'implant',
-    'cu' => 'iud', 'lng' => 'iud', 'mao' => 'natural', 'mama' => 'natural',
-    'col' => 'natural', 'bar' => 'condom', 'ccv' => 'perm',
-];
+/* The matrix -> canonical map lives in config.php (required above), shared by
+   this file, consultations.php and clients.php. It used to be declared here as
+   well: once config.php gained the canonical copy, the second `const` raised
+   "Constant FP_MATRIX_TO_METHOD already defined" - a WARNING, printed before
+   the JSON, which turned every billing response into an unparseable body. That
+   is the whole reason the map was consolidated; keeping a private copy here
+   defeats it. Use fp_canonical_method() when a null-for-unknown answer is
+   wanted. */
 
 function fp_kind(mixed $k): string { return in_array($k, ['consumable', 'med'], true) ? $k : 'act'; }
 

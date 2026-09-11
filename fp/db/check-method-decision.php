@@ -79,13 +79,15 @@ foreach (['fp_enrollments', 'fp_consultations'] as $t) {
 
 /* ---- 1. what columns exist to hold this at all? -------------------------- */
 $cols = function (string $t) use ($dbh): array {
-    $st = $dbh->prepare("SELECT column_name, column_type, is_nullable
+    /* MySQL 8 returns information_schema column names in UPPERCASE, MariaDB in
+       lower - alias them so the fetch keys are the same on both. */
+    $st = $dbh->prepare("SELECT COLUMN_NAME AS col, COLUMN_TYPE AS typ, IS_NULLABLE AS nullable
                          FROM information_schema.columns
                          WHERE table_schema = DATABASE() AND table_name = ?
-                         ORDER BY ordinal_position");
+                         ORDER BY ORDINAL_POSITION");
     $st->execute([$t]);
     $out = [];
-    foreach ($st as $r) $out[$r['column_name']] = $r['column_type'] . ($r['is_nullable'] === 'NO' ? ' NOT NULL' : '');
+    foreach ($st as $r) $out[$r['col']] = $r['typ'] . ($r['nullable'] === 'NO' ? ' NOT NULL' : '');
     return $out;
 };
 $enrolCols = $cols('fp_enrollments');

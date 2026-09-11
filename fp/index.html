@@ -12,7 +12,7 @@
 <link href="assets/css/components.css?v=20260907i" rel="stylesheet"/>
 <link href="assets/css/pages.css?v=20260907i" rel="stylesheet"/>
 <link href="assets/css/modals.css?v=20260907i" rel="stylesheet"/>
-<link href="assets/css/vitals-trends.css?v=20260907i" rel="stylesheet"/>
+<link href="assets/css/vitals-trends.css?v=20260910a" rel="stylesheet"/>
 <link href="assets/css/responsive.css?v=20260907i" rel="stylesheet"/>
 </head>
 <body>
@@ -893,14 +893,24 @@
 <button data-val="No" type="button">No</button>
 </div>
 <input id="accompanied-by" type="hidden" value=""/>
+<!-- The answer as the DATABASE holds it, always on screen. Choosing "No" hides
+     the whole Partner details section and the on-file panel with it, so a "No"
+     used to be invisible everywhere - indistinguishable from never asked. -->
+<div aria-live="polite" class="acc-onfile" id="accompanied-onfile"></div>
 </div>
 </div>
 <div class="hidden" id="partner-block">
 <div class="form-section-title">Partner details</div>
+<!-- These three inputs shipped WITHOUT ids. FP_API.collectConsultationPayload()
+     collects `#page-consultation input[id]`, so they were dropped from the
+     payload inside the browser - required of the nurse, then discarded. The ids
+     are what make them saveable at all; #partner-onfile beside them reads the
+     stored record back so "saved" is something she can see rather than assume. -->
 <div class="visit-compact-row">
-<div class="field partner-name"><label class="req" title="Required field">Partner name</label><input placeholder="Full name" type="text"/></div>
-<div class="field"><label class="req" title="Required field">Partner date of birth</label><input type="date"/></div>
-<div class="field"><label class="req" title="Required field">Partner phone number</label><input placeholder="0788..." type="tel"/></div>
+<div class="field partner-name"><label class="req" title="Required field">Partner name</label><input id="partner-name" placeholder="Full name" type="text"/></div>
+<div class="field"><label class="req" title="Required field">Partner date of birth</label><input id="partner-dob" type="date"/></div>
+<div class="field"><label class="req" title="Required field">Partner phone number</label><input id="partner-phone" placeholder="0788..." type="tel"/></div>
+<div aria-live="polite" class="partner-onfile" id="partner-onfile"></div>
 </div>
 </div>
 </div>
@@ -927,6 +937,10 @@
 </div>
 <input id="vasec-tubal" type="hidden" value=""/>
 </div>
+<!-- What the register holds for these two answers. Both were written only by
+     "Complete Consultation", and the pathway is a hidden input, so nothing on
+     screen ever showed what had been recorded. -->
+<div aria-live="polite" class="onfile-card pathway-onfile" id="pathway-onfile"></div>
 </div>
 </div>
 <div class="clinical-path-hint" id="consult-path-hint">
@@ -936,28 +950,34 @@
 <!-- Branch: YES (permanent method) -->
 <div class="hidden" id="cons-yes-block">
 <div class="form-section-title">Permanent method planned</div>
+<!-- This select shipped with NO id and no empty placeholder value. Required of
+     the nurse, and dropped inside the browser: collectConsultationPayload()
+     collects `select[id]`, so the answer never left the page. -->
 <div class="form-grid smart-grid">
-<div class="field"><label class="req" title="Required field">Method offered (required)</label>
-<select>
-<option>- Select permanent method -</option>
+<div class="field field-wide"><label class="req" title="Required field">Method offered</label>
+<select id="perm-method-offered">
+<option value="">- Select permanent method -</option>
 <option>Tubal ligation</option>
 <option>Vasectomy</option>
 </select>
 </div>
+<div aria-live="polite" class="onfile-card perm-onfile" id="perm-onfile"></div>
 </div>
 <div class="form-section-title">Clinical risk screening</div><div class="section-helper">Use these flags to surface conditions that may affect counseling or method selection.</div>
 <div class="form-grid cols-3 smart-grid">
-<div class="field"><label>Heart diseases</label><select><option>-</option><option>Yes</option><option>No</option></select></div>
-<div class="field"><label>Liver / jaundice problems</label><select><option>-</option><option>Yes</option><option>No</option></select></div>
-<div class="field"><label>Cervical / Breast cancer</label><select><option>-</option><option>Yes</option><option>No</option></select></div>
-<div class="field"><label>Diabetes Mellitus</label><select><option>-</option><option>Yes</option><option>No</option></select></div>
-<div class="field"><label>Kidney / Renal disease</label><select><option>-</option><option>Yes</option><option>No</option></select></div>
-<div class="field"><label>Smoking</label><select><option>-</option><option>Yes</option><option>No</option></select></div>
-<div class="field"><label>Hypertension</label><select><option>-</option><option>Yes</option><option>No</option></select></div>
+<div class="field"><label>Heart diseases</label><select id="risk-heart"><option>-</option><option>Yes</option><option>No</option></select></div>
+<div class="field"><label>Liver / jaundice problems</label><select id="risk-liver"><option>-</option><option>Yes</option><option>No</option></select></div>
+<div class="field"><label>Cervical / Breast cancer</label><select id="risk-cancer"><option>-</option><option>Yes</option><option>No</option></select></div>
+<div class="field"><label>Diabetes Mellitus</label><select id="risk-diabetes"><option>-</option><option>Yes</option><option>No</option></select></div>
+<div class="field"><label>Kidney / Renal disease</label><select id="risk-kidney"><option>-</option><option>Yes</option><option>No</option></select></div>
+<div class="field"><label>Smoking</label><select id="risk-smoking"><option>-</option><option>Yes</option><option>No</option></select></div>
+<div class="field"><label>Hypertension</label><select id="risk-hypertension"><option>-</option><option>Yes</option><option>No</option></select></div>
 </div>
 <div class="form-section-title">Previous family planning use</div><div class="section-helper">Additional utilization details appear only when previous contraception is reported.</div>
 <div class="form-grid smart-grid">
-<div class="field"><label class="req" title="Required field">Previous utilization of contraception</label>
+<!-- field-wide: at the default width this label wrapped to two lines and left
+     the required asterisk stranded on a third, which reads as a separate field. -->
+<div class="field field-wide"><label class="req" title="Required field">Previous utilization of contraception</label>
 <select data-placeholder="-- Select --" id="prev-util"></select>
 </div>
 </div>
@@ -971,6 +991,16 @@
 <div class="field field-wide"><label>Reason for stopping or changing</label><input id="prev-reason" placeholder="Optional short reason" type="text"/></div>
 </div>
 </div>
+<!-- Saved by a button, like the obstetric block: the same one-row-per-client
+     table, and the same reasoning - a history is taken as one act. -->
+<div class="obs-save-bar">
+<div class="obs-onfile onfile-card" id="prevfp-onfile"></div>
+<div class="obs-save-actions">
+<span aria-live="polite" class="obs-save-status" id="prevfp-status"></span>
+<button class="btn btn-blue" id="prevfp-save-btn" type="button">
+<span class="icon" data-icon="check"></span> Save previous FP use</button>
+</div>
+</div>
 
 <div class="form-section-title">Counseling and referral details</div>
 <div class="form-grid smart-grid">
@@ -978,22 +1008,22 @@
 <div class="field"><label>How will the client return home?</label><select data-placeholder="-- Select --" id="mode-return"></select></div>
 <div class="field field-wide"><label>Reasons for not wanting more children</label><select data-placeholder="-- Select --" id="reasons-nomore"></select></div>
 <div class="field"><label>Did you have concerns before choosing this method?</label><select data-placeholder="-- Select --" id="concerns"></select></div>
-<div class="field field-wide"><label>Knowledge of other FP methods</label><input placeholder="Describe..." type="text"/></div>
+<div class="field field-wide"><label>Knowledge of other FP methods</label><input id="couns-knowledge" placeholder="Describe..." type="text"/></div>
 <div class="field"><label>Who informed you about this method?</label><select data-placeholder="-- Select --" id="informed-by"></select></div>
-<div class="field field-wide" style="grid-column: 1/-1;"><label>Rumors heard about FP / this method</label><textarea placeholder="Capture rumors so they can be addressed."></textarea></div>
-<div class="field field-wide"><label>Referring health facility</label><input placeholder="Facility name..." type="text"/></div>
+<div class="field field-wide" style="grid-column: 1/-1;"><label>Rumors heard about FP / this method</label><textarea id="couns-rumors" placeholder="Capture rumors so they can be addressed."></textarea></div>
+<div class="field field-wide"><label>Referring health facility</label><input id="couns-referring-facility" placeholder="Facility name..." type="text"/></div>
 </div>
 <div class="form-section-title">Relevant medical history</div>
 <div class="form-grid cols-3 smart-grid">
-<div class="field field-wide"><label>Drug allergies</label><input placeholder="None / list" type="text"/></div>
-<div class="field"><label>Respiratory illness</label><input type="text"/></div>
-<div class="field"><label>Diabetes</label><input type="text"/></div>
-<div class="field"><label>Anemia or bleeding disorders</label><input type="text"/></div>
-<div class="field"><label>Heart disease</label><input type="text"/></div>
-<div class="field"><label>Genital organ abnormalities</label><input type="text"/></div>
-<div class="field"><label>High blood pressure</label><input type="text"/></div>
-<div class="field field-wide"><label>Current medication use</label><input type="text"/></div>
-<div class="field field-wide" style="grid-column: 1/-1;"><label>Other observations</label><textarea></textarea></div>
+<div class="field field-wide"><label>Drug allergies</label><input id="mh-drug-allergies" placeholder="None / list" type="text"/></div>
+<div class="field"><label>Respiratory illness</label><input id="mh-respiratory" type="text"/></div>
+<div class="field"><label>Diabetes</label><input id="mh-diabetes" type="text"/></div>
+<div class="field"><label>Anemia or bleeding disorders</label><input id="mh-anemia" type="text"/></div>
+<div class="field"><label>Heart disease</label><input id="mh-heart" type="text"/></div>
+<div class="field"><label>Genital organ abnormalities</label><input id="mh-genital" type="text"/></div>
+<div class="field"><label>High blood pressure</label><input id="mh-hypertension" type="text"/></div>
+<div class="field field-wide"><label>Current medication use</label><input id="mh-medication" type="text"/></div>
+<div class="field field-wide" style="grid-column: 1/-1;"><label>Other observations</label><textarea id="mh-other"></textarea></div>
 </div>
 </div>
 <!-- Branch: NO (reversible methods) -->
@@ -1021,13 +1051,26 @@
 <div class="field"><label>Sexual activity</label><select id="obs-sexual-activity"><option>-</option><option>None</option><option>Occasional</option><option>Regular</option></select></div>
 <div class="field field-sm"><label>Sexual partners</label><input id="obs-sexual-partners" min="0" type="number"/></div>
 </div>
+<!-- Saved by a BUTTON, not autosave: seventeen fields answered together are
+     one clinical act, and a half-entered history should not be filed as fact.
+     Same reasoning as the vital-signs save bar. -->
+<div class="obs-save-bar">
+<div class="obs-onfile onfile-card" id="obstetric-onfile"></div>
+<div class="obs-save-actions">
+<span aria-live="polite" class="obs-save-status" id="obstetric-status"></span>
+<button class="btn btn-blue" id="obstetric-save-btn" type="button">
+<span class="icon" data-icon="check"></span> Save obstetric context</button>
+</div>
+</div>
 <div aria-live="polite" class="clinical-inline-alert hidden" id="pregnancy-status-alert" role="status">
 <b>Review required:</b> Pregnancy is marked as present or uncertain. Confirm the clinical pathway, investigations, and method decision before completion.
     </div>
 
 <div class="form-section-title" id="sec-prevfp">Previous family planning use</div><div class="section-helper">Additional utilization details appear only when previous contraception is reported.</div>
 <div class="form-grid smart-grid">
-<div class="field"><label class="req" title="Required field">Previous utilization of contraception</label>
+<!-- field-wide for the same reason as the other branch: the default width
+     wrapped this label and stranded the required asterisk on its own line. -->
+<div class="field field-wide"><label class="req" title="Required field">Previous utilization of contraception</label>
 <select id="prev-util-2"><option value="">-- Select --</option><option>Yes</option><option>No</option><option>Unknown</option></select>
 </div>
 </div>
@@ -1041,10 +1084,20 @@
 <div class="field field-wide"><label>Reason for stopping or changing</label><input id="prev-reason-2" placeholder="Optional short reason" type="text"/></div>
 </div>
 </div>
+<!-- The reversible branch's copy of the same save bar. Both write the same
+     columns; only one branch is ever on screen. -->
+<div class="obs-save-bar">
+<div class="obs-onfile onfile-card" id="prevfp2-onfile"></div>
+<div class="obs-save-actions">
+<span aria-live="polite" class="obs-save-status" id="prevfp2-status"></span>
+<button class="btn btn-blue" id="prevfp2-save-btn" type="button">
+<span class="icon" data-icon="check"></span> Save previous FP use</button>
+</div>
+</div>
 
 <div class="form-section-title" id="sec-exam">Clinical examination</div>
 <div class="form-grid cols-1 smart-grid">
-<div class="field field-wide"><label>General condition</label><textarea placeholder="Describe the client's overall state."></textarea></div>
+<div class="field field-wide"><label>General condition</label><textarea id="exam-general-condition" placeholder="Describe the client's overall state."></textarea></div>
 </div>
 <!-- Vital signs moved to the "Vitals & Trends" stage (pane data-tab="vitals").
      The fields kept their ids (vs-weight, vs-bp-sys, ...) so BMI, the vital
@@ -1052,11 +1105,11 @@
      read exactly the elements they always read. -->
 <div class="form-section-title">Focused observations</div>
 <div class="form-grid smart-grid">
-<div class="field"><label>Heart</label><select><option>-</option><option>Normal</option><option>Abnormal</option></select></div>
-<div class="field"><label>Abdomen</label><select><option>-</option><option>Normal</option><option>Abnormal</option></select></div>
-<div class="field"><label>Lungs</label><select><option>-</option><option>Normal</option><option>Abnormal</option></select></div>
-<div class="field"><label>Breast palpation</label><select><option>-</option><option>Normal</option><option>Abnormal</option></select></div>
-<div class="field field-wide" style="grid-column: 1/-1;"><label>Other observation</label><textarea></textarea></div>
+<div class="field"><label>Heart</label><select id="exam-heart"><option>-</option><option>Normal</option><option>Abnormal</option></select></div>
+<div class="field"><label>Abdomen</label><select id="exam-abdomen"><option>-</option><option>Normal</option><option>Abnormal</option></select></div>
+<div class="field"><label>Lungs</label><select id="exam-lungs"><option>-</option><option>Normal</option><option>Abnormal</option></select></div>
+<div class="field"><label>Breast palpation</label><select id="exam-breast"><option>-</option><option>Normal</option><option>Abnormal</option></select></div>
+<div class="field field-wide" style="grid-column: 1/-1;"><label>Other observation</label><textarea id="exam-other"></textarea></div>
 </div>
 </div>
 </div>
@@ -1093,9 +1146,9 @@
 <details class="lab-earlier" id="lab-earlier-wrap"><summary>Earlier results (90 days) <span id="lab-earlier-count"></span></summary><div id="lab-earlier"></div></details>
 </div>
 <div class="visit-compact-row">
-<div class="field"><label>Priority</label><select><option>Routine</option><option>Urgent</option><option>STAT</option></select></div>
-<div class="field"><label>Sample type</label><select><option>Blood</option><option>Urine</option><option>Swab</option><option>Mixed</option></select></div>
-<div class="field notes-lab"><label>Notes for lab</label><input placeholder="e.g. Recheck Hb if &lt;11 g/dL before initiating Depo-Provera." type="text"/></div>
+<div class="field"><label>Priority</label><select id="lab-priority"><option>Routine</option><option>Urgent</option><option>STAT</option></select></div>
+<div class="field"><label>Sample type</label><select id="lab-sample-type"><option>Blood</option><option>Urine</option><option>Swab</option><option>Mixed</option></select></div>
+<div class="field notes-lab"><label>Notes for lab</label><input id="lab-notes" placeholder="e.g. Recheck Hb if &lt;11 g/dL before initiating Depo-Provera." type="text"/></div>
 </div>
 <div class="form-section-title">Additional exam results</div><div class="section-helper">Record the date, requested exam, and result for any additional exams performed.</div>
 <table class="repeater-table">
@@ -1269,7 +1322,7 @@
 <div class="form-grid smart-grid">
 <div class="field field-md"><label class="req" title="Required field">Discharging status</label><select data-placeholder="-- Select --" id="discharge-status"></select></div>
 <div class="field field-md"><label class="req" title="Required field">Discharge date</label><input id="discharge-date" type="date" value="2026-05-17"/></div>
-<div class="field field-wide" style="grid-column: 1/-1;"><label>Observation and treatments</label><textarea placeholder="Final notes - e.g. method completed its full duration, client moved to another district..."></textarea></div>
+<div class="field field-wide" style="grid-column: 1/-1;"><label>Observation and treatments</label><textarea id="discharge-observations" placeholder="Final notes - e.g. method completed its full duration, client moved to another district..."></textarea></div>
 </div>
 </div>
 </div>
@@ -1365,9 +1418,9 @@
 <div class="form-section-title">Visit information</div>
 <div class="form-grid">
 <div class="field"><label class="req">Visiting date</label><input id="fu-visit-date" type="date" value="2026-05-17"/></div>
-<div class="field"><label>Consultation type</label><select><option>Follow-up</option><option>Side-effect review</option><option>Method switch</option></select></div>
-<div class="field"><label class="req">Practitioner</label><input placeholder="HLC-PRAC-..." type="text"/></div>
-<div class="field"><label>Chief complaints</label><textarea placeholder="Any complaints since last visit"></textarea></div>
+<div class="field"><label>Consultation type</label><select id="fua-visit-type"><option>Follow-up</option><option>Side-effect review</option><option>Method switch</option></select></div>
+<div class="field"><label class="req">Practitioner</label><input id="fua-practitioner" placeholder="HLC-PRAC-..." type="text"/></div>
+<div class="field"><label>Chief complaints</label><textarea id="fua-complaints" placeholder="Any complaints since last visit"></textarea></div>
 <div class="field"><label>Practitioner name</label><input id="fu-prac-name" placeholder="Name" type="text"/></div>
 <div class="field"><label>Next appointment</label><input id="fu-next-appt" type="date"/></div>
 <div class="field"><label>Patient</label><input id="fu-patient-upid" readonly="" type="text" value="HLC-PAT-2025-668644"/></div>
@@ -1376,11 +1429,11 @@
 <div class="form-section-title">General exam</div>
 <div class="form-grid cols-3">
 <div class="field"><label class="req">Weight</label><div class="with-unit"><input id="fu-weight" step="0.1" type="number"/><span class="unit">kg</span></div></div>
-<div class="field"><label>Liver</label><select><option>Normal</option><option>Abnormal</option></select></div>
-<div class="field"><label>Breasts</label><select><option>Normal</option><option>Abnormal</option></select></div>
+<div class="field"><label>Liver</label><select id="fua-liver"><option>Normal</option><option>Abnormal</option></select></div>
+<div class="field"><label>Breasts</label><select id="fua-breasts"><option>Normal</option><option>Abnormal</option></select></div>
 <div class="field"><label class="req">BP Systolic</label><input id="fu-bp-sys" type="number"/></div>
 <div class="field"><label class="req">BP Diastolic</label><input id="fu-bp-dia" type="number"/></div>
-<div class="field"><label>Legs</label><select><option>Normal</option><option>Abnormal</option></select></div>
+<div class="field"><label>Legs</label><select id="fua-legs"><option>Normal</option><option>Abnormal</option></select></div>
 </div>
 <div class="form-section-title">Gynecological exams (if required)</div>
 <div class="form-grid cols-3">
@@ -1395,10 +1448,10 @@
 </div>
 <div class="form-section-title">Conclusion</div>
 <div class="form-grid">
-<div class="field"><label>Conclusion</label><select><option>Continue same method</option><option>Method switch</option><option>Refer to physician</option><option>Discharge</option></select></div>
-<div class="field"><label>Previous method</label><input placeholder="Method used until this visit" type="text"/></div>
+<div class="field"><label>Conclusion</label><select id="fua-conclusion"><option>Continue same method</option><option>Method switch</option><option>Refer to physician</option><option>Discharge</option></select></div>
+<div class="field"><label>Previous method</label><input id="fua-prev-method" placeholder="Method used until this visit" type="text"/></div>
 <div class="field"><label class="req">Method provided</label><input id="fu-method-prov" placeholder="Method provided today" type="text"/></div>
-<div class="field"><label>The period the method will last</label><select><option>-</option><option>1 month</option><option>3 months</option><option>3 years</option><option>5 years</option><option>10 years</option></select></div>
+<div class="field"><label>The period the method will last</label><select id="fua-method-period"><option>-</option><option>1 month</option><option>3 months</option><option>3 years</option><option>5 years</option><option>10 years</option></select></div>
 </div>
 </div>
 </div>
@@ -1554,7 +1607,7 @@
 </div>
 </div>
 <script src="assets/js/data.js?v=20260906g"></script>
-<script src="assets/js/api.js?v=20260907f"></script>
+<script src="assets/js/api.js?v=20260910b"></script>
 <script src="assets/js/integration.js?v=20260907i"></script>
 <script src="assets/js/helpers.js?v=20260907h"></script>
 <script src="assets/js/navigation.js?v=20260901a"></script>
@@ -1566,7 +1619,7 @@
 <script src="assets/js/reports.js?v=20260905a"></script>
 <script src="assets/js/eligibility.js?v=20260901a"></script>
 <script src="assets/js/vitals-trends.js?v=20260906h"></script>
-<script src="assets/js/consultation.js?v=20260907g"></script>
+<script src="assets/js/consultation.js?v=20260910b"></script>
 <script src="assets/js/billing.js?v=20260903j"></script>
 <script src="assets/js/labs.js?v=20260903b"></script>
 <script src="assets/js/diagnoses.js?v=20260906q"></script>
