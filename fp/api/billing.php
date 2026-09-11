@@ -158,10 +158,18 @@ if ($method === 'GET') {
             }
         }
         if ($kind !== 'act') {
-            $st = $pdo->prepare("SELECT id, name_consommable, unit_price, qtty, insured, type FROM consommables WHERE name_consommable LIKE ? ORDER BY name_consommable ASC LIMIT 15");
-            $st->execute([$q]);
+            /* Also match `code`: the consultation form's column is literally
+               "Item code", every row in consommables has one (UNSPSC-style,
+               e.g. 42152508ICB001), and a nurse reading one off a box should be
+               able to type it. `full_desc` is deliberately NOT searched or
+               returned - on this database it holds the placeholder "no comment"
+               for all 36 rows, so it would be noise in the list and a lie in a
+               "UOM" box. */
+            $st = $pdo->prepare("SELECT id, name_consommable, code, unit_price, qtty, insured, type FROM consommables WHERE name_consommable LIKE ? OR code LIKE ? ORDER BY name_consommable ASC LIMIT 15");
+            $st->execute([$q, $q]);
             foreach ($st->fetchAll() as $c) {
                 $items[] = ['kind' => 'consumable', 'id' => (int)$c['id'], 'label' => (string)$c['name_consommable'], 'type' => 'consommable',
+                            'code' => (string)$c['code'], 'category' => (string)$c['type'],
                             'insured' => (int)$c['insured'], 'price' => (float)$c['unit_price'], 'stock' => (int)$c['qtty']];
             }
         }

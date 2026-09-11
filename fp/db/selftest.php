@@ -31,7 +31,14 @@ printf("Database: %s · %s\n\n", $dbh->query('SELECT DATABASE()')->fetchColumn()
 $TABLES = ['fp_methods','fp_enrollments','fp_consultations','fp_consultation_eligibility',
            'fp_consultation_rows','fp_appointments','fp_deliveries','fp_followups',
            'fp_followup_actions','fp_chw_assignments','fp_sms_queue','fp_stock_items','fp_stock_movements',
-           'fp_method_acts','fp_billed_acts'];
+           'fp_method_acts','fp_billed_acts',
+           /* One row per client, each behind its own endpoint. Both were absent
+              from this list until 2026-09-11, so losing either would not have
+              failed a single check - add every new table here. */
+           'fp_obstetric_history',   /* migration 008 + 009 + 010 */
+           'fp_clinical_screening',  /* migration 011 */
+           'fp_lab_requests',        /* migration 012 - one row per VISIT */
+           'fp_eligibility_working'  /* migration 013 - WHO MEC, autosaved */];
 $VIEWS  = ['fp_v_deliveries','fp_v_pp_uptake_monthly','fp_v_missed_monthly'];
 $missing = [];
 foreach (array_merge($TABLES, $VIEWS) as $t) {
@@ -39,7 +46,13 @@ foreach (array_merge($TABLES, $VIEWS) as $t) {
     $st->execute([$t]);
     if (!(int)$st->fetchColumn()) $missing[] = $t;
 }
-line($missing ? 'FAIL' : 'PASS', 'All 18 fp_ objects installed', $missing ? 'missing: ' . implode(', ', $missing) : '15 tables + 3 views');
+/* Counted, never written by hand: the old "All 18 ... 15 tables + 3 views" text
+   stayed at 18 while the module grew to 20, so it read as a pass for objects it
+   was no longer checking. */
+line($missing ? 'FAIL' : 'PASS',
+     'All ' . (count($TABLES) + count($VIEWS)) . ' fp_ objects installed',
+     $missing ? 'missing: ' . implode(', ', $missing)
+              : count($TABLES) . ' tables + ' . count($VIEWS) . ' views');
 
 /* ---- 1b. schema is at the version the pulled code expects ----
    Files arrive at each centre by git pull; the database does not follow on its
@@ -239,7 +252,13 @@ if (!$hasBilling) {
 }
 
 /* ---- 8c. overview / paper form endpoints + lab row type ---- */
-foreach (['overview.php?patient_id=1', 'paperform.php?patient_id=1', 'labs.php?view=catalog&patient_id=1'] as $ep) {
+foreach (['overview.php?patient_id=1', 'paperform.php?patient_id=1', 'labs.php?view=catalog&patient_id=1',
+          /* Reproductive history and medical history - the most sensitive data
+             the module holds, and the last two endpoints without this check. */
+          'obstetric.php?patient_id=1', 'clinical.php?patient_id=1',
+          'lab-request.php?patient_id=1&date=2026-01-01',
+          'eligibility.php?patient_id=1&date=2026-01-01',
+          'followup-visit.php?patient_id=1'] as $ep) {
     [$code, ] = probe("$base/$ep");
     line($code === 401 ? 'PASS' : 'FAIL', 'Anonymous request to ' . strtok($ep, '?') . ' is rejected', "HTTP $code");
 }

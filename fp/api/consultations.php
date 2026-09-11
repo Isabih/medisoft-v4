@@ -204,9 +204,27 @@ try {
         }
     }
 
-    /* Follow-up visit rows scheduled inside the consultation */
+    /* Follow-up visit rows scheduled inside the consultation.
+
+       Since 2026-09-11 each row is written to fp_followups the moment the nurse
+       presses "Save follow-up" (api/followup-visit.php) and carries its `id`
+       here. In that case the row already exists in full - all twenty-one fields,
+       not the nine that survived being flattened into table text - so this only
+       LINKS it to the consultation. Inserting again would give the client two
+       follow-up visits for one examination.
+
+       A row with no id is an older draft restored from the browser, and is
+       inserted the way it always was. */
     foreach ((array)($b['followups'] ?? []) as $fu) {
         if (!is_array($fu)) continue;
+        $fuId = (int)($fu['id'] ?? 0);
+        if ($fuId > 0) {
+            $pdo->prepare(
+                "UPDATE fp_followups SET consultation_id = ?
+                  WHERE id = ? AND patient_id = ? AND consultation_id IS NULL")
+                ->execute([$consId, $fuId, $patientId]);
+            continue;
+        }
         /* row cells from the Follow-ups table: [no, date, practitioner, weight, bp, gyn, observations, method, next] */
         $cell = fn($k, $i) => trim((string)($fu[$k] ?? ($fu[$i] ?? '')));
         $dash = fn(string $v) => ($v === '-' || $v === '') ? null : $v;

@@ -43,6 +43,8 @@ function initConsultationForm() {
   wireEligibilityPrefill();
   wireVitalFlags();
   if (window.FP_VITALS) FP_VITALS.wire();
+  if (window.FP_RX) FP_RX.wire();
+  if (window.FP_CONS) FP_CONS.wire();
   wireConsultAutosave();
   maybeOfferDraftResume();
 
@@ -527,6 +529,48 @@ function wireFollowupModal() {
   });
   closeBtn?.addEventListener('click', () => modal?.classList.remove('open'));
 
+  /* Every field the modal asks, by the id the server knows it by. The nine
+     ending in -period / -conclusion / -complaints etc. had no column until
+     migration 014 and were not even in the table row. */
+  const FU_MODAL_FIELDS = [
+    'fu-visit-date', 'fua-visit-type', 'fu-prac-name', 'fua-practitioner', 'fua-complaints',
+    'fu-weight', 'fu-bp-sys', 'fu-bp-dia', 'fua-liver', 'fua-breasts', 'fua-legs',
+    'fu-vulva', 'fu-cervical', 'fu-uterus', 'fu-gyn-others',
+    'fu-observations', 'fua-conclusion', 'fua-prev-method', 'fu-method-prov',
+    'fua-method-period', 'fu-next-appt'
+  ];
+
+  function readFollowupModal() {
+    const out = {};
+    FU_MODAL_FIELDS.forEach(id => {
+      const el = document.getElementById(id);
+      out[id] = el ? String(el.value || '').trim() : '';
+    });
+    return out;
+  }
+
+  function setFollowupStatus(text, tone) {
+    const el = document.getElementById('fu-save-status');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'obs-save-status' + (tone ? ' ' + tone : '');
+  }
+
+  /* The modal is ONE set of controls reused for every row, so it must be
+     emptied after a save - otherwise the next follow-up starts life holding the
+     last one's examination, and a nurse who only changes the date files the
+     previous visit's findings again. */
+  function resetFollowupModal() {
+    FU_MODAL_FIELDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (el.tagName === 'SELECT') el.selectedIndex = 0;
+      else el.value = '';
+    });
+    const d = document.getElementById('fu-visit-date');
+    if (d) d.value = document.getElementById('consult-date')?.value || '';
+  }
+
   saveBtn?.addEventListener('click', () => {
     const date    = document.getElementById('fu-visit-date')?.value || '-';
     const prac    = document.getElementById('fu-prac-name')?.value || '-';
@@ -576,9 +620,109 @@ function wireFollowupModal() {
       }
     });
     tbody.appendChild(tr);
+
+    /* The row is on screen; now make it a record. Until 2026-09-11 this is
+       where it stopped - the visit reached fp_followups only if the whole
+       consultation was later completed, and only as much of it as survived
+       being flattened into the text above. */
+    const fields = readFollowupModal();
+    tr.dataset.fu = JSON.stringify(fields);
+
+    const patientId = window.FP_CURRENT_PATIENT_ID;
+    if (!window.FP_API || FP_API.mode === 'static') {
+      setFollowupStatus('The demo copy has no database behind it.', 'warn');
+      modal.classList.remove('open');
+      return;
+    }
+    if (!patientId) {
+      setFollowupStatus('Select a client first - the visit is on screen but not saved.', 'bad');
+      modal.classList.remove('open');
+      return;
+    }
+
+    setFollowupStatus('Saving...');
+    FP_API.saveFollowupVisit(patientId, 0, fields)
+      .then(res => {
+        if (res && res.id) tr.dataset.fuId = String(res.id);
+        const rejected = (res && res.rejected) || [];
+        if (rejected.length) {
+          setFollowupStatus('Saved, except ' + rejected.join(', ') + ' - check those values.', 'warn');
+        } else {
+          setFollowupStatus('Follow-up visit saved to her record.', 'ok');
+        }
+        resetFollowupModal();
+        loadFollowupVisits();
+      })
+      .catch(err => {
+        /* The row stays on screen with its full field set, so completing the
+           consultation still files it - but say plainly that it is not filed
+           yet, because a nurse who closes the tab now would lose it. */
+        setFollowupStatus('NOT saved: ' + ((err && err.message) || 'the server rejected it') +
+          ' - it is still on the list and will be filed when you complete the consultation.', 'bad');
+        resetFollowupModal();
+      });
+
     modal.classList.remove('open');
   });
 }
+
+/* What fp_followups already holds for this client. The table above is this
+   visit's working list; this is the record. */
+function renderFollowupOnFile(visits, state) {
+  const host = document.getElementById('fu-onfile');
+  if (!host) return;
+  if (!window.FP_API || FP_API.mode === 'static') { host.innerHTML = ''; return; }
+  if (!window.FP_CURRENT_PATIENT_ID) {
+    host.innerHTML = '<div class="pof-head">On file</div>' +
+      '<div class="pof-empty">Select a client first.</div>';
+    return;
+  }
+  if (state === 'loading') {
+    host.innerHTML = '<div class="pof-head">On file</div><div class="pof-empty">Reading...</div>';
+    return;
+  }
+  if (state === 'notready') {
+    host.innerHTML = '<div class="pof-head">On file</div>' +
+      '<div class="pof-empty bad">Not storable yet - this database has not run migration 014. ' +
+      'The visit is still recorded when you complete the consultation.</div>';
+    return;
+  }
+  if (state === 'failed') {
+    host.innerHTML = '<div class="pof-head">On file</div>' +
+      '<div class="pof-empty bad">Could not read her follow-up visits. Nothing has been lost.</div>';
+    return;
+  }
+  if (!visits || !visits.length) {
+    host.innerHTML = '<div class="pof-head">On file</div>' +
+      '<div class="pof-empty">No follow-up visit recorded for her yet.</div>';
+    return;
+  }
+  const rows = visits.slice(0, 6).map(v => {
+    const f = v.fields || {};
+    const bits = [f['fu-method-prov'], f['fua-conclusion']].filter(Boolean).join(' \u00b7 ');
+    return '<div class="pof-row"><span>' + fpRecEsc(fpRecDate(f['fu-visit-date'] || '')) + '</span><b>' +
+           (bits ? fpRecEsc(bits) : '<i class="rec-none">recorded</i>') + '</b></div>';
+  }).join('');
+  host.innerHTML = '<div class="pof-head">On file<span class="pof-ok">saved</span>' +
+    '<span class="pof-count">' + visits.length + ' visit' + (visits.length === 1 ? '' : 's') +
+    '</span></div><div class="pof-cols" style="grid-template-columns:minmax(0,300px);">' +
+    '<div class="pof-col"><div class="pof-grp">Follow-up visits</div>' + rows + '</div></div>';
+}
+
+function loadFollowupVisits() {
+  if (!window.FP_API || FP_API.mode === 'static') { renderFollowupOnFile(null); return Promise.resolve(); }
+  const pid = window.FP_CURRENT_PATIENT_ID;
+  if (!pid) { renderFollowupOnFile(null); return Promise.resolve(); }
+  renderFollowupOnFile(null, 'loading');
+  return Promise.resolve()
+    .then(() => FP_API.getFollowupVisits(pid))
+    .then(res => {
+      if (!res || res.ready === false) { renderFollowupOnFile(null, 'notready'); return; }
+      renderFollowupOnFile((res && res.visits) || []);
+    })
+    .catch(() => renderFollowupOnFile(null, 'failed'));
+}
+window.loadFollowupVisits = loadFollowupVisits;
 
 /* ---- Repeater rows (diagnosis, drugs, consumables) ---- */
 function wireRepeaters() {
@@ -596,26 +740,16 @@ function wireRepeaters() {
 
       const tr = el('tr');
       if (tpl === 'drug') {
-        tr.innerHTML = `
-          <td>${idx}</td>
-          <td><input type="text" placeholder="Drug & presentation"></td>
-          <td><input type="text" placeholder="Frequency"></td>
-          <td><input type="text" placeholder="Duration"></td>
-          <td><select><option>Tablet</option><option>Capsule</option><option>Injection</option><option>Cream</option></select></td>
-          <td><input type="number" placeholder="0" min="0"></td>
-          <td><input type="number" placeholder="0" min="0"></td>
-          <td><input type="text" placeholder="UOM"></td>
-          <td><input type="text" placeholder="Comment"></td>
-          <td><button class="rm-btn">✕</button></td>`;
+        /* The drug row is owned by prescription.js: its "Drug & presentation"
+           cell searches the `products` table and binds a real prod_id, and the
+           row is billed into `orders` through api/billing.php. The old markup
+           here was free text that reached nothing. */
+        tr.innerHTML = (window.FP_RX ? FP_RX.rowHtml(idx) : '');
       } else if (tpl === 'consumable') {
-        tr.innerHTML = `
-          <td>${idx}</td>
-          <td><input type="text" placeholder="Item code"></td>
-          <td><input type="date"></td>
-          <td><input type="number" placeholder="Qty"></td>
-          <td><input type="text" placeholder="UOM"></td>
-          <td><input type="text" placeholder="Comment"></td>
-          <td><button class="rm-btn">✕</button></td>`;
+        /* Owned by prescription.js, like the drug row: "Item code" searches the
+           `consommables` table and the row is billed into `orders`, which is
+           what moves store stock. */
+        tr.innerHTML = (window.FP_CONS ? FP_CONS.rowHtml(idx) : '');
       } else if (tpl === 'examresult') {
         tr.innerHTML = `
           <td>${idx}</td>
@@ -631,6 +765,8 @@ function wireRepeaters() {
         }
       });
       tbody.appendChild(tr);
+      if (tpl === 'drug' && window.FP_RX) FP_RX.wireRow(tr);
+      if (tpl === 'consumable' && window.FP_CONS) FP_CONS.wireRow(tr);
     });
   });
 }
@@ -2445,8 +2581,94 @@ const OBS_BLOCKS = {
       { title: 'Previous use', ids: ['prev-util', 'prev-method', 'prev-used-by'] },
       { title: 'Duration & stopping', ids: ['prev-duration', 'prev-stopped', 'prev-reason'] }
     ]
+  },
+
+  /* ---------------------------------------------------------------------------
+     The five clinical-screening sections. They share one row in
+     fp_clinical_screening (`store: 'clinical'`, api/clinical.php), the way the
+     two blocks above share one row in fp_obstetric_history - a save from one
+     touches only the keys it sends, so they cannot erase each other.
+
+     None of these fields is marked required in the form, so `required` is
+     empty: the nurse decides what an examination needs, and a screening with
+     two answers is still worth filing. The Save button is what turns them from
+     a browser draft into a record.
+     --------------------------------------------------------------------------- */
+  exam: {
+    store: 'clinical', migration: '011', required: [],
+    ui: [{ btn: 'exam-save-btn', status: 'exam-status', card: 'exam-onfile' }],
+    groups: [
+      { title: 'Clinical examination', ids: ['exam-general-condition'] }
+    ]
+  },
+  focused: {
+    store: 'clinical', migration: '011', required: [],
+    ui: [{ btn: 'focused-save-btn', status: 'focused-status', card: 'focused-onfile' }],
+    groups: [
+      { title: 'Focused observations', ids: ['exam-heart', 'exam-abdomen', 'exam-lungs'] },
+      { title: 'Breast & other', ids: ['exam-breast', 'exam-other'] }
+    ]
+  },
+  risk: {
+    store: 'clinical', migration: '011', required: [],
+    ui: [{ btn: 'risk-save-btn', status: 'risk-status', card: 'risk-onfile' }],
+    groups: [
+      { title: 'Cardio-metabolic', ids: ['risk-heart', 'risk-hypertension', 'risk-diabetes'] },
+      { title: 'Organ & oncology', ids: ['risk-liver', 'risk-kidney', 'risk-cancer'] },
+      { title: 'Lifestyle', ids: ['risk-smoking'] }
+    ]
+  },
+  mhistory: {
+    store: 'clinical', migration: '011', required: [],
+    ui: [{ btn: 'mh-save-btn', status: 'mh-status', card: 'mh-onfile' }],
+    groups: [
+      { title: 'Allergies & medication', ids: ['mh-drug-allergies', 'mh-medication'] },
+      { title: 'Systems', ids: ['mh-respiratory', 'mh-heart', 'mh-hypertension', 'mh-diabetes'] },
+      { title: 'Other history', ids: ['mh-anemia', 'mh-genital', 'mh-other'] }
+    ]
+  },
+  /* Not a fact about the client - a fact about ONE request on ONE day, so its
+     store is keyed by date and the stored answer for that date is authoritative
+     (prefillOverwrites). See api/lab-request.php. */
+  labreq: {
+    store: 'labreq', migration: '012', required: [], prefillOverwrites: true,
+    ui: [{ btn: 'lab-req-save-btn', status: 'lab-req-status', card: 'lab-req-onfile' }],
+    groups: [
+      { title: 'Lab request', ids: ['lab-priority', 'lab-sample-type', 'lab-notes'] }
+    ]
+  },
+  counseling: {
+    store: 'clinical', migration: '011', required: [],
+    ui: [{ btn: 'couns-save-btn', status: 'couns-status', card: 'couns-onfile' }],
+    groups: [
+      { title: 'Journey', ids: ['mode-arrive', 'mode-return', 'couns-referring-facility'] },
+      { title: 'Counseling', ids: ['reasons-nomore', 'concerns', 'informed-by'] },
+      { title: 'Knowledge & rumors', ids: ['couns-knowledge', 'couns-rumors'] }
+    ]
   }
 };
+
+/* Where a block's row lives. Each store is one table behind one endpoint; a
+   block names the store it belongs to and everything else is shared. */
+const OBS_STORES = {
+  obstetric: { stored: null, ready: null, failed: false,
+               get:  (pid)    => FP_API.getObstetric(pid),
+               save: (pid, f) => FP_API.saveObstetric(pid, f) },
+  clinical:  { stored: null, ready: null, failed: false,
+               get:  (pid)    => FP_API.getClinical(pid),
+               save: (pid, f) => FP_API.saveClinical(pid, f) },
+  /* `dated` stores hold one row per visit, so they must be re-read whenever the
+     consultation date changes - see wireLabRequestDate(). */
+  labreq:    { stored: null, ready: null, failed: false, dated: true,
+               get:  (pid)    => FP_API.getLabRequest(pid, consultVisitDate()),
+               save: (pid, f) => FP_API.saveLabRequest(pid, consultVisitDate(), f) }
+};
+
+/** The consultation date these per-visit rows are filed under. */
+function consultVisitDate() {
+  return document.getElementById('consult-date')?.value || '';
+}
+function obsStore(blk) { return OBS_STORES[blk.store || 'obstetric']; }
 
 const OBS_LABELS = {
   'obs-gravidity': 'Gravidity', 'obs-parity': 'Parity',
@@ -2460,7 +2682,29 @@ const OBS_LABELS = {
   'obs-desired-method': 'Desired method', 'obs-sexual-activity': 'Sexual activity',
   'obs-sexual-partners': 'Sexual partners',
   'prev-util': 'Used before', 'prev-method': 'Method', 'prev-used-by': 'Used by',
-  'prev-duration': 'Duration', 'prev-stopped': 'Stopped', 'prev-reason': 'Reason'
+  'prev-duration': 'Duration', 'prev-stopped': 'Stopped', 'prev-reason': 'Reason',
+
+  'exam-general-condition': 'General condition',
+  'exam-heart': 'Heart', 'exam-abdomen': 'Abdomen', 'exam-lungs': 'Lungs',
+  'exam-breast': 'Breast palpation', 'exam-other': 'Other observation',
+
+  'risk-heart': 'Heart disease', 'risk-hypertension': 'Hypertension',
+  'risk-diabetes': 'Diabetes', 'risk-liver': 'Liver / jaundice',
+  'risk-kidney': 'Kidney / renal', 'risk-cancer': 'Cervical / breast cancer',
+  'risk-smoking': 'Smoking',
+
+  'mh-drug-allergies': 'Drug allergies', 'mh-medication': 'Current medication',
+  'mh-respiratory': 'Respiratory', 'mh-heart': 'Heart disease',
+  'mh-hypertension': 'High blood pressure', 'mh-diabetes': 'Diabetes',
+  'mh-anemia': 'Anemia / bleeding', 'mh-genital': 'Genital abnormalities',
+  'mh-other': 'Other observations',
+
+  'mode-arrive': 'Arrived by', 'mode-return': 'Returns by',
+  'couns-referring-facility': 'Referred by', 'reasons-nomore': 'Reasons for no more children',
+  'concerns': 'Concerns before choosing', 'informed-by': 'Informed by',
+  'couns-knowledge': 'Knows other methods', 'couns-rumors': 'Rumors heard',
+
+  'lab-priority': 'Priority', 'lab-sample-type': 'Sample type', 'lab-notes': 'Notes for lab'
 };
 
 /* A field whose column arrives in a LATER migration than the one that created
@@ -2492,9 +2736,11 @@ function obsResolve(blk, id) {
   return id;
 }
 
-let CONSULT_OBS_STORED = null;    /* the whole row, as the server sends it back */
-let CONSULT_OBS_READY  = null;    /* migration 008 applied? null = unknown */
-let CONSULT_PREV_READY = null;    /* migration 009 applied? */
+/* Each store now holds its own `stored` row and `ready` flag (see OBS_STORES).
+   CONSULT_PREV_READY stays separate because it is the one case where a block's
+   readiness differs from its table's: fp_obstetric_history exists from 008, but
+   the previous-FP columns on it only arrive with 009. */
+let CONSULT_PREV_READY = null;    /* migration 009 applied? null = unknown */
 /* True only while loadObstetric() is writing stored values into the form. The
    conditional toggles listen for 'change' and must be able to tell a nurse's
    answer from a prefill - one may clear a dependent field, the other may not. */
@@ -2533,7 +2779,8 @@ function obsFlagMissing(blk, ids) {
 }
 
 function obsBlockReady(blk) {
-  return blk.migration === '009' ? CONSULT_PREV_READY !== false : CONSULT_OBS_READY !== false;
+  if (blk.migration === '009') return CONSULT_PREV_READY !== false;
+  return obsStore(blk).ready !== false;
 }
 
 function renderObsCard(blk, state) {
@@ -2554,6 +2801,17 @@ function renderObsCardInto(blk, cardId, state) {
     host.innerHTML = '<div class="pof-head">On file</div><div class="pof-empty">Saving...</div>';
     return;
   }
+  if (obsStore(blk).dated && !consultVisitDate()) {
+    host.innerHTML = '<div class="pof-head">On file</div>' +
+      '<div class="pof-empty">Set the consultation date first - this is filed per visit.</div>';
+    return;
+  }
+  if (obsStore(blk).failed) {
+    host.innerHTML = '<div class="pof-head">On file</div>' +
+      '<div class="pof-empty bad">Could not read what is on file. Nothing has been lost - ' +
+      'reselect the client to try again.</div>';
+    return;
+  }
   if (!obsBlockReady(blk)) {
     host.innerHTML = '<div class="pof-head">On file</div>' +
       '<div class="pof-empty bad">Not storable yet - this database has not run migration ' +
@@ -2561,7 +2819,7 @@ function renderObsCardInto(blk, cardId, state) {
     return;
   }
 
-  const stored = CONSULT_OBS_STORED || {};
+  const stored = obsStore(blk).stored || {};
   const ids = obsIds(blk);
   if (!ids.some(id => stored[id])) {
     host.innerHTML = '<div class="pof-head">On file</div>' +
@@ -2569,6 +2827,11 @@ function renderObsCardInto(blk, cardId, state) {
     return;
   }
 
+  /* A free-text answer - an examination note, a list of allergies - does not
+     fit the label-left / value-right row the short answers use: at 258px it
+     wraps into a ragged right-aligned column that is hard to read. Rows holding
+     one get stacked and left-aligned instead, and the whole card widens. */
+  let anyNote = false;
   const cols = blk.groups.map(grp => {
     const rows = grp.ids.map(id => {
       const s = stored[id] || '';
@@ -2580,62 +2843,114 @@ function renderObsCardInto(blk, cardId, state) {
       const value = s === '' ? '<i class="rec-none">-</i>'
                              : fpRecEsc(isDate ? fpRecDate(s) : s);
       const flag = (shown !== '' && shown !== s) ? '<span class="pof-flag">unsaved</span>' : '';
-      return '<div class="pof-row"><span>' + fpRecEsc(OBS_LABELS[id] || id) + '</span><b>' +
-             value + flag + '</b></div>';
+      /* The CONTROL says whether this is a note, not the length of today's
+         answer: a textarea always holds prose, and "No palpable lymph nodes."
+         is as unreadable in a 140px column as a paragraph would be. A long
+         value from a single-line input gets the same treatment. */
+      const isNote = s !== '' &&
+        ((document.getElementById(live)?.tagName === 'TEXTAREA') || s.length > 42);
+      if (isNote) anyNote = true;
+      return '<div class="pof-row' + (isNote ? ' pof-row-long' : '') + '"><span>' +
+             fpRecEsc(OBS_LABELS[id] || id) + '</span><b>' + value + flag + '</b></div>';
     }).join('');
     return '<div class="pof-col"><div class="pof-grp">' + fpRecEsc(grp.title) + '</div>' + rows + '</div>';
   }).join('');
 
   const filled = ids.filter(id => stored[id]).length;
-  host.innerHTML = '<div class="pof-head">On file<span class="pof-ok">saved</span>' +
+  host.classList.toggle('pof-has-note', anyNote);
+  host.style.setProperty('--pof-n', String(Math.min(blk.groups.length, 3)));
+  /* A per-visit card must name its visit: the same client has a different one
+     for every consultation date, and an undated "On file" would look like a
+     standing record. */
+  const when = obsStore(blk).dated ? ' <span class="pof-when">' +
+                 fpRecEsc(fpRecDate(consultVisitDate())) + '</span>' : '';
+  host.innerHTML = '<div class="pof-head">On file' + when + '<span class="pof-ok">saved</span>' +
     '<span class="pof-count">' + filled + ' of ' + ids.length + ' recorded</span></div>' +
     '<div class="pof-cols">' + cols + '</div>';
 }
 
 function renderObstetricOnFile(state) {
-  renderObsCard(OBS_BLOCKS.obstetric, state);
-  renderObsCard(OBS_BLOCKS.prevfp, state);
+  Object.keys(OBS_BLOCKS).forEach(k => renderObsCard(OBS_BLOCKS[k], state));
 }
 
-/** Read the stored history for a client and paint it into empty fields. */
-function loadObstetric(patientId) {
-  if (!window.FP_API || FP_API.mode === 'static') return Promise.resolve();
-  if (!patientId) { CONSULT_OBS_STORED = null; renderObstetricOnFile(); return Promise.resolve(); }
-
-  return FP_API.getObstetric(patientId)
+/** Read one store's row for a client and paint it into that store's empty fields. */
+function obsLoadStore(name, patientId) {
+  const store = OBS_STORES[name];
+  /* Resolve() first so a missing FP_API method throws INTO the promise chain
+     rather than out of it - an older backend must not take the page down. */
+  return Promise.resolve()
+    .then(() => store.get(patientId))
     .then(data => {
-      CONSULT_OBS_READY  = !!(data && data.ready);
+      store.ready  = !!(data && data.ready);
+      store.stored = (data && data.fields) || {};
+      store.failed = false;
       /* prevReady is absent on an older backend - treat that as "unknown", not
          "missing", so the card does not accuse a working install. */
-      CONSULT_PREV_READY = (data && 'prevReady' in data) ? !!data.prevReady : CONSULT_OBS_READY;
-      CONSULT_OBS_STORED = (data && data.fields) || {};
+      if (name === 'obstetric') {
+        CONSULT_PREV_READY = (data && 'prevReady' in data) ? !!data.prevReady : store.ready;
+      }
+
+      /* With no consultation date there is no row to be authoritative, so a
+         dated block must not clear what the nurse has typed - the card says to
+         set a date, and the fields wait for it. */
+      if (store.dated && !consultVisitDate()) return;
+
       /* Prefill only what the nurse has not already answered this visit. */
       CONSULT_OBS_PREFILLING = true;
       try {
-      Object.keys(OBS_BLOCKS).forEach(k => {
-        const blk = OBS_BLOCKS[k];
-        obsIds(blk).forEach(id => {
-          const v = CONSULT_OBS_STORED[id];
-          if (v == null || v === '') return;
-          /* Fill BOTH copies of a duplicated field: the nurse may switch branch
-             later, and the other copy must not be empty when she gets there. */
-          const targets = [id].concat(blk.alt && blk.alt[id] ? [blk.alt[id]] : []);
-          targets.forEach(t => {
-            const el = document.getElementById(t);
-            if (!el || obsValue(t) !== '') return;
-            el.value = v;
-            /* The eligibility matrix, the pregnancy alert and the conditional
-               "previous method details" panel are all driven by these. */
-            el.dispatchEvent(new Event('change', { bubbles: true }));
+        Object.keys(OBS_BLOCKS).forEach(k => {
+          const blk = OBS_BLOCKS[k];
+          if ((blk.store || 'obstetric') !== name) return;
+          obsIds(blk).forEach(id => {
+            const v = store.stored[id];
+            const has = !(v == null || v === '');
+            /* A dated block is switching to a DIFFERENT visit's row, so a field
+               the new date has nothing for must be emptied, not left holding
+               the last visit's answer - otherwise the nurse saves yesterday's
+               framing under today's date without noticing. */
+            if (!has && !blk.prefillOverwrites) return;
+            /* Fill BOTH copies of a duplicated field: the nurse may switch
+               branch later, and the other copy must not be empty then. */
+            const targets = [id].concat(blk.alt && blk.alt[id] ? [blk.alt[id]] : []);
+            targets.forEach(t => {
+              const el = document.getElementById(t);
+              /* Normally the nurse's own answer wins over the stored one. A
+                 dated block is the exception: what is on screen belongs to the
+                 date we are leaving, and these selects always hold a value
+                 ("Routine", "Blood"), so waiting for an empty field would mean
+                 a saved "Urgent" never reappears. */
+              if (!el) return;
+              if (obsValue(t) !== '' && !blk.prefillOverwrites) return;
+              el.value = has ? v : '';
+              /* The eligibility matrix, the pregnancy alert and the conditional
+                 panels are all driven by these. */
+              el.dispatchEvent(new Event('change', { bubbles: true }));
+            });
           });
         });
-      });
       } finally { CONSULT_OBS_PREFILLING = false; }
-      renderObstetricOnFile();
     })
     .catch(() => {
-      CONSULT_OBS_STORED = null; CONSULT_OBS_PREFILLING = false; renderObstetricOnFile();
+      /* The read failed - the endpoint is unreachable, or this backend does not
+         have it. What is on file is UNKNOWN, which is not the same as empty:
+         "nothing saved for her yet" here would be a lie the nurse could act on. */
+      store.stored = null; store.failed = true; CONSULT_OBS_PREFILLING = false;
     });
+}
+
+/** Read every stored history for a client and paint it into empty fields. */
+function loadObstetric(patientId) {
+  if (!window.FP_API || FP_API.mode === 'static') return Promise.resolve();
+  const names = Object.keys(OBS_STORES);
+  if (!patientId) {
+    names.forEach(n => { OBS_STORES[n].stored = null; });
+    renderObstetricOnFile();
+    return Promise.resolve();
+  }
+  /* One request per table, in parallel: a slow or broken endpoint must not
+     hold up the card for a block that reads a different one. */
+  return Promise.all(names.map(n => obsLoadStore(n, patientId)))
+    .then(() => renderObstetricOnFile());
 }
 
 function saveObsBlock(blk) {
@@ -2646,6 +2961,10 @@ function saveObsBlock(blk) {
   const patientId = window.FP_CURRENT_PATIENT_ID;
   if (!patientId) { obsSetStatus(blk, 'Select a client before saving.', 'warn'); return; }
 
+  if (obsStore(blk).dated && !consultVisitDate()) {
+    obsSetStatus(blk, 'Set the consultation date on Client & Visit first - this is filed per visit.', 'warn');
+    return;
+  }
   const missing = blk.required.filter(id => obsValue(obsResolve(blk, id)) === '');
   if (missing.length) {
     obsFlagMissing(blk, missing);
@@ -2669,10 +2988,12 @@ function saveObsBlock(blk) {
   obsSetStatus(blk, 'Saving...');
   renderObsCard(blk, 'saving');
 
-  FP_API.saveObstetric(patientId, fields)
+  const store = obsStore(blk);
+  Promise.resolve().then(() => store.save(patientId, fields))
     .then(res => {
-      CONSULT_OBS_READY  = !!(res && res.ready);
-      CONSULT_OBS_STORED = (res && res.fields) || {};
+      store.ready  = !!(res && res.ready);
+      store.stored = (res && res.fields) || {};
+      store.failed = false;
       /* Only 009's fields prove anything about the previous-FP block. */
       const notReady = (res && res.notReady) || [];
       if (notReady.some(id => OBS_FIELD_MIGRATION[id] === '009')) CONSULT_PREV_READY = false;
@@ -2705,7 +3026,25 @@ function saveObsBlock(blk) {
 function saveObstetric() { saveObsBlock(OBS_BLOCKS.obstetric); }
 function savePrevFp()    { saveObsBlock(OBS_BLOCKS.prevfp); }
 
+/* A dated store holds one row per visit, so changing the consultation date
+   changes which row the section is about. Re-read, and let prefillOverwrites
+   put that visit's answers back on screen. */
+function wireLabRequestDate() {
+  const cd = document.getElementById('consult-date');
+  if (!cd || cd.dataset.labreqBound) return;
+  cd.dataset.labreqBound = '1';
+  cd.addEventListener('change', () => {
+    const pid = window.FP_CURRENT_PATIENT_ID;
+    const dated = Object.keys(OBS_STORES).filter(n => OBS_STORES[n].dated);
+    if (!pid) { renderObstetricOnFile(); return; }
+    Promise.all(dated.map(n => obsLoadStore(n, pid))).then(() => renderObstetricOnFile());
+    /* The eligibility assessment is filed per visit too. */
+    if (typeof loadEligAnswers === 'function') loadEligAnswers(pid, consultVisitDate());
+  });
+}
+
 function wireObstetricSave() {
+  wireLabRequestDate();
   Object.keys(OBS_BLOCKS).forEach(key => {
     const blk = OBS_BLOCKS[key];
     blk.ui.forEach(ui => {
@@ -3244,6 +3583,14 @@ function setClientRecord(client, message) {
      rather than riding on the client record. */
   if (typeof applyConsultPermMethod === 'function') applyConsultPermMethod();
   if (typeof loadObstetric === 'function') loadObstetric(window.FP_CURRENT_PATIENT_ID);
+  /* Today's prescription and consumables are per client per date too. */
+  if (window.FP_RX) FP_RX.loadOnFile();
+  if (window.FP_CONS) FP_CONS.loadOnFile();
+  if (typeof loadFollowupVisits === 'function') loadFollowupVisits();
+  /* The WHO MEC answers are per client per visit, like the lab request. */
+  if (typeof loadEligAnswers === 'function') {
+    loadEligAnswers(window.FP_CURRENT_PATIENT_ID, document.getElementById('consult-date')?.value);
+  }
   /* The Decision stage shows the standing method from this same record, and
      the client only just changed - re-read her consultation history with it. */
   if (typeof loadMethodOnFile === 'function') loadMethodOnFile(true);

@@ -307,6 +307,68 @@ var FP_API = {
     return this._post('obstetric.php', { patientId: patientId, fields: fields || {} });
   },
 
+  /* ---- clinical screening (api/clinical.php) ----
+     Examination, focused observations, risk screening, medical history and
+     counseling - five sections of the form, one row per client in
+     fp_clinical_screening. `ready:false` means migration 011 has not run. */
+  async getClinical(patientId) {
+    if (this.mode === 'static') return { ready: false, fields: {} };
+    return this._get('clinical.php?patient_id=' + encodeURIComponent(patientId));
+  },
+
+  async saveClinical(patientId, fields) {
+    if (this.mode === 'static') return { ready: false, fields: {} };
+    return this._post('clinical.php', { patientId: patientId, fields: fields || {} });
+  },
+
+  /* ---- this visit's lab request framing (api/lab-request.php) ----
+     Priority, sample type and notes, in fp_lab_requests - keyed by patient AND
+     DATE, because they describe one request rather than the client. */
+  /* ---- follow-up visits (api/followup-visit.php) ----
+     Saved when the nurse presses "Save follow-up", not when the consultation is
+     completed. Returns the row's id, which the completion payload carries so
+     the visit is LINKED rather than inserted a second time. */
+  async getFollowupVisits(patientId) {
+    if (this.mode === 'static') return { ready: false, visits: [] };
+    return this._get('followup-visit.php?patient_id=' + encodeURIComponent(patientId));
+  },
+
+  async saveFollowupVisit(patientId, id, fields) {
+    if (this.mode === 'static') return { ready: false, fields: {} };
+    return this._post('followup-visit.php',
+                      { patientId: patientId, id: id || 0, fields: fields || {} });
+  },
+
+  async getLabRequest(patientId, date) {
+    if (this.mode === 'static') return { ready: false, fields: {} };
+    if (!date) return { ready: true, fields: {} };
+    return this._get('lab-request.php?patient_id=' + encodeURIComponent(patientId) +
+                     '&date=' + encodeURIComponent(date));
+  },
+
+  /* ---- the WHO MEC matrix, autosaved (api/eligibility.php) ----
+     The working copy in fp_eligibility_working, keyed by patient AND date. The
+     WHOLE answer set is sent every time: an answer can be retracted, and a
+     dropped deletion would leave a phantom criterion in the record. */
+  async getEligibility(patientId, date) {
+    if (this.mode === 'static') return { ready: false, answers: {} };
+    if (!date) return { ready: true, answers: {} };
+    return this._get('eligibility.php?patient_id=' + encodeURIComponent(patientId) +
+                     '&date=' + encodeURIComponent(date));
+  },
+
+  async saveEligibility(patientId, date, answers) {
+    if (this.mode === 'static') return { ready: false, answers: {} };
+    return this._post('eligibility.php',
+                      { patientId: patientId, date: date, answers: answers || {} });
+  },
+
+  async saveLabRequest(patientId, date, fields) {
+    if (this.mode === 'static') return { ready: false, fields: {} };
+    return this._post('lab-request.php',
+                      { patientId: patientId, date: date, fields: fields || {} });
+  },
+
   async saveConsultation(payload) {
     if (this.mode === 'static') {
       /* Offline/demo mode: queue locally so nothing is lost. The queue is
@@ -410,9 +472,28 @@ var FP_API = {
         exam_result: readRows('exam-results-body'),
         lab:         (window.FP_LABS && typeof FP_LABS.snapshotRows === 'function') ? FP_LABS.snapshotRows() : []
       },
-      followups: [...document.querySelectorAll('#fu-list-body tr:not(.no-data)')].map(tr =>
-        [...tr.querySelectorAll('td')].slice(0, 9).map(td => td.textContent.trim())
-      ),
+      /* A follow-up row carries its saved record: `id` so consultations.php
+         LINKS the existing fp_followups row instead of inserting a second one,
+         and the named fields so nothing depends on re-parsing the display text
+         ("62 kg" back into a weight). A row with neither - an older draft - is
+         still sent as the nine text cells the server has always understood. */
+      followups: [...document.querySelectorAll('#fu-list-body tr:not(.no-data)')].map(tr => {
+        let saved = null;
+        try { saved = tr.dataset.fu ? JSON.parse(tr.dataset.fu) : null; } catch (e) { saved = null; }
+        const cells = [...tr.querySelectorAll('td')].slice(0, 9).map(td => td.textContent.trim());
+        if (!saved) return cells;
+        return {
+          id:           Number(tr.dataset.fuId || 0) || undefined,
+          visitDate:    saved['fu-visit-date'] || '',
+          practitioner: saved['fu-prac-name'] || '',
+          weight:       saved['fu-weight'] || '',
+          bp:           [saved['fu-bp-sys'], saved['fu-bp-dia']].filter(Boolean).join('/'),
+          gyn:          cells[5] || '',
+          observations: saved['fu-observations'] || '',
+          method:       saved['fu-method-prov'] || '',
+          next:         saved['fu-next-appt'] || ''
+        };
+      }),
       nextAppointment: val('first-appt-date') || null,
       savedAt: new Date().toISOString()
     };
