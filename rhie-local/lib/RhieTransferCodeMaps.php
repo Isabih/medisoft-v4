@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/RhieTransferIdHelper.php';
 require_once __DIR__ . '/RhieFullTransferFormatter.php';
+require_once __DIR__ . '/../config/date_helper.php';
 
 /**
  * RHIE transfer-details builder — aligned with HIE example.rw Encounter transfer sample (2026-09-02).
@@ -91,11 +92,24 @@ final class RhieTransferCodeMaps
     }
 
     /**
+     * Nested transfer-details — HIE 2026-09 sample order.
+     *
      * @param array<string, mixed> $config
      * @param array<string, mixed>|null $referral
      * @param array<string, mixed>|null $feedback
      * @param array<string, mixed>|null $parentTransfer
      * @param list<array<string, mixed>> $treatmentLines
+     * @param array{
+     *   patient?: ?array,
+     *   doctor?: ?array,
+     *   vitals_text?: string,
+     *   clinical_presentation_text?: string,
+     *   lab_results_text?: string,
+     *   others_notes?: string,
+     *   procedures_text?: string,
+     *   patient_address?: list<array<string,mixed>>,
+     *   patient_demographics?: list<array<string,mixed>>
+     * } $context
      * @return list<array<string, mixed>>
      */
     public static function buildTransferDetailsNested(
@@ -103,12 +117,14 @@ final class RhieTransferCodeMaps
         ?array $feedback,
         array $config,
         ?array $parentTransfer = null,
-        array $treatmentLines = []
+        array $treatmentLines = [],
+        array $context = []
     ): array {
         if ($referral === null) {
             return [];
         }
 
+        $urls = $config['extension_urls'] ?? [];
         $codeSystems = $config['code_systems'] ?? [];
         $nested = [];
 
@@ -134,6 +150,14 @@ final class RhieTransferCodeMaps
             $nested[] = ['url' => 'referral', 'extension' => $referralLink];
         }
 
+        $caregiverNested = self::buildCaregiverInfoNested($referral);
+        if ($caregiverNested !== []) {
+            $nested[] = [
+                'url'       => (string) ($urls['caregiver_info'] ?? 'http://example.org/fhir/StructureDefinition/caregiver-info'),
+                'extension' => $caregiverNested,
+            ];
+        }
+
         $feedbackNested = self::buildReferralFeedbackNested($feedback, $treatmentLines, $codeSystems);
         if ($feedbackNested !== []) {
             $nested[] = ['url' => 'referral-feedback', 'extension' => $feedbackNested];
@@ -144,12 +168,273 @@ final class RhieTransferCodeMaps
             $nested[] = ['url' => 'counter-referral', 'extension' => $counterNested];
         }
 
+        $vitalsText = trim((string) ($context['vitals_text'] ?? ''));
+        if ($vitalsText !== '') {
+            $nested[] = [
+                'url'         => (string) ($urls['vital_signs'] ?? 'http://example.org/fhir/StructureDefinition/vital-signs'),
+                'valueString' => $vitalsText,
+            ];
+        }
+
+        $clinicalText = trim((string) ($context['clinical_presentation_text'] ?? ''));
+        if ($clinicalText !== '') {
+            $nested[] = [
+                'url'         => (string) ($urls['clinical_presentation'] ?? 'http://example.org/fhir/StructureDefinition/clinical-presentation'),
+                'valueString' => $clinicalText,
+            ];
+        }
+
+        $labText = trim((string) ($context['lab_results_text'] ?? ''));
+        if ($labText !== '') {
+            $nested[] = [
+                'url'         => (string) ($urls['lab_results'] ?? 'http://example.org/fhir/StructureDefinition/lab-results'),
+                'valueString' => $labText,
+            ];
+        }
+
+        $othersNotes = trim((string) ($context['others_notes'] ?? ''));
+        if ($othersNotes !== '') {
+            $nested[] = [
+                'url'         => (string) ($urls['others_notes'] ?? 'http://example.org/fhir/StructureDefinition/others-notes'),
+                'valueString' => $othersNotes,
+            ];
+        }
+
+        $proceduresText = trim((string) ($context['procedures_text'] ?? ''));
+        if ($proceduresText !== '') {
+            $nested[] = [
+                'url'         => (string) ($urls['procedures_treatments'] ?? 'http://example.org/fhir/StructureDefinition/procedures-treatments'),
+                'valueString' => $proceduresText,
+            ];
+        }
+
+        $ambProvider = self::buildAmbulanceProviderFacilityNested($referral);
+        if ($ambProvider !== []) {
+            $nested[] = [
+                'url'       => (string) ($urls['ambulance_provider'] ?? 'http://example.org/fhir/StructureDefinition/ambulance-provider-facility'),
+                'extension' => $ambProvider,
+            ];
+        }
+
+        $demographics = $context['patient_demographics'] ?? [];
+        if (is_array($demographics) && $demographics !== []) {
+            $nested[] = [
+                'url'       => (string) ($urls['patient_demographics'] ?? 'http://example.org/fhir/StructureDefinition/patient-demographics'),
+                'extension' => $demographics,
+            ];
+        }
+
+        $receivingProvince = trim((string) ($referral['destination_province'] ?? ''));
+        if ($receivingProvince !== '') {
+            $nested[] = [
+                'url'         => (string) ($urls['receiving_province'] ?? 'http://example.org/fhir/StructureDefinition/receiving-province'),
+                'valueString' => $receivingProvince,
+            ];
+        }
+
+        $receivingDistrict = trim((string) ($referral['destination_district'] ?? ''));
+        if ($receivingDistrict !== '') {
+            $nested[] = [
+                'url'         => (string) ($urls['receiving_district'] ?? 'http://example.org/fhir/StructureDefinition/receiving-district'),
+                'valueString' => $receivingDistrict,
+            ];
+        }
+
+        $address = $context['patient_address'] ?? [];
+        if (is_array($address) && $address !== []) {
+            $nested[] = [
+                'url'       => (string) ($urls['patient_address'] ?? 'http://example.org/fhir/StructureDefinition/patient-address'),
+                'extension' => $address,
+            ];
+        }
+
+        $practitionerInfo = self::buildPractitionerInfoNested(
+            is_array($context['doctor'] ?? null) ? $context['doctor'] : null
+        );
+        if ($practitionerInfo !== []) {
+            $nested[] = [
+                'url'       => (string) ($urls['practitioner_info'] ?? 'http://example.org/fhir/StructureDefinition/practitioner-info'),
+                'extension' => $practitionerInfo,
+            ];
+        }
+
         $transportNested = self::buildTransportNested($referral, $config);
         if ($transportNested !== []) {
             $nested[] = ['url' => 'transport', 'extension' => $transportNested];
         }
 
         return $nested;
+    }
+
+    /**
+     * @param array<string, mixed>|null $referral
+     * @return list<array<string, mixed>>
+     */
+    private static function buildCaregiverInfoNested(?array $referral): array
+    {
+        if ($referral === null) {
+            return [];
+        }
+
+        $nested = [];
+        $name = trim((string) ($referral['caregiver_name'] ?? ''));
+        $phone = RhieTransferIdHelper::normalizePhone($referral['caregiver_contact'] ?? null);
+        if ($name !== '') {
+            $nested[] = ['url' => 'name', 'valueString' => $name];
+        }
+        if ($phone !== '') {
+            $nested[] = ['url' => 'phone', 'valueString' => $phone];
+        }
+
+        return $nested;
+    }
+
+    /**
+     * @param array<string, mixed>|null $referral
+     * @return list<array<string, mixed>>
+     */
+    private static function buildAmbulanceProviderFacilityNested(?array $referral): array
+    {
+        if ($referral === null) {
+            return [];
+        }
+
+        $name = trim((string) ($referral['provider_facility_name'] ?? ''));
+        $fosa = trim((string) ($referral['provider_facility_fosaid'] ?? ''));
+        if ($name === '' && $fosa === '') {
+            return [];
+        }
+
+        $nested = [];
+        if ($fosa !== '') {
+            $nested[] = ['url' => 'fosaId', 'valueString' => $fosa];
+        }
+        if ($name !== '') {
+            $nested[] = ['url' => 'name', 'valueString' => $name];
+        }
+
+        return $nested;
+    }
+
+    /**
+     * @param array<string, mixed>|null $doctor
+     * @return list<array<string, mixed>>
+     */
+    private static function buildPractitionerInfoNested(?array $doctor): array
+    {
+        if ($doctor === null) {
+            return [];
+        }
+
+        $nested = [];
+        $name = trim((string) ($doctor['name'] ?? ''));
+        $license = trim((string) ($doctor['license_number'] ?? ''));
+        $displayName = $name;
+        if ($name !== '' && $license !== '') {
+            $displayName = $name . ' (' . $license . ')';
+        }
+        if ($displayName !== '') {
+            $nested[] = ['url' => 'name', 'valueString' => $displayName];
+        }
+
+        $qual = trim((string) ($doctor['qualification_display'] ?? $doctor['qualification_code'] ?? ''));
+        if ($qual !== '') {
+            $nested[] = ['url' => 'qualification', 'valueString' => $qual];
+        }
+
+        $phone = RhieTransferIdHelper::normalizePhone($doctor['phone'] ?? null);
+        if ($phone !== '') {
+            $nested[] = ['url' => 'phone', 'valueString' => $phone];
+        }
+        if ($license !== '') {
+            $nested[] = ['url' => 'license-number', 'valueString' => $license];
+        }
+
+        return $nested;
+    }
+
+    /**
+     * Nested receiving-clinician-contact (top-level Encounter extension).
+     *
+     * @param array<string, mixed>|null $referral
+     * @return list<array<string, mixed>>
+     */
+    public static function buildReceivingClinicianContactNested(?array $referral): array
+    {
+        if ($referral === null) {
+            return [];
+        }
+
+        $nested = [];
+        $name = trim((string) ($referral['receiving_clinician_name'] ?? ''));
+        $phone = RhieTransferIdHelper::normalizePhone($referral['receiving_clinician_contact'] ?? null);
+        $calling = rhieFormatDateTime($referral['ambulance_call_time'] ?? null);
+
+        if ($name !== '') {
+            $nested[] = ['url' => 'name', 'valueString' => $name];
+        }
+        if ($phone !== '') {
+            $nested[] = ['url' => 'phone', 'valueString' => $phone];
+        }
+        if ($calling !== null) {
+            $nested[] = ['url' => 'calling-time', 'valueDateTime' => $calling];
+        }
+
+        return $nested;
+    }
+
+    /**
+     * Nested insurance-details extension.
+     *
+     * @param array<string, mixed>|null $insurance
+     * @param array<string, mixed> $config
+     * @return array<string, mixed>|null
+     */
+    public static function buildInsuranceDetailsExtension(?array $insurance, array $config): ?array
+    {
+        if ($insurance === null) {
+            return null;
+        }
+
+        $name = trim((string) ($insurance['insurance_name'] ?? ''));
+        $code = trim((string) ($insurance['insurance_code'] ?? ''));
+        if ($name === '' && $code === '') {
+            return null;
+        }
+
+        $urls = $config['extension_urls'] ?? [];
+        $codeSystems = $config['code_systems'] ?? [];
+        $nested = [];
+
+        if ($name !== '' || $code !== '') {
+            $nested[] = [
+                'url' => 'insurance-type',
+                'valueCoding' => [
+                    'system'  => (string) ($codeSystems['insurance_type_rw'] ?? 'http://example.rw/fhir/CodeSystem/insurance-type'),
+                    'code'    => $code !== '' ? strtoupper(str_replace('-', '_', $code)) : strtoupper(str_replace(' ', '_', $name)),
+                    'display' => $name !== '' ? $name : $code,
+                ],
+            ];
+        }
+
+        $insuranceId = trim((string) ($insurance['insurance_id'] ?? ''));
+        if ($insuranceId !== '') {
+            $nested[] = ['url' => 'insurance-id', 'valueString' => $insuranceId];
+        }
+
+        $nested[] = [
+            'url' => 'eligibility-status',
+            'valueCoding' => [
+                'system'  => (string) ($codeSystems['insurance_eligibility'] ?? 'http://example.rw/fhir/CodeSystem/insurance-eligibility-status'),
+                'code'    => 'ELIGIBLE',
+                'display' => 'Eligible',
+            ],
+        ];
+
+        return [
+            'url'       => (string) ($urls['insurance_details'] ?? 'http://example.rw/fhir/StructureDefinition/insurance-details'),
+            'extension' => $nested,
+        ];
     }
 
     /**

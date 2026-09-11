@@ -499,6 +499,48 @@ final class GetFullTransferEncounterModel
     }
 
     /**
+     * Optional destination province/district for receiving-* extensions.
+     */
+    private function destinationGeoSelect(): string
+    {
+        $province = 'NULL AS destination_province';
+        $district = 'NULL AS destination_district';
+
+        if ($this->columnExists('reference_hospital', 'province')) {
+            $province = 'rh.province AS destination_province';
+        } elseif ($this->columnExists('provinces', 'province')
+            && $this->columnExists('reference_hospital', 'province_id')) {
+            $province = 'dest_pr.province AS destination_province';
+        }
+
+        if ($this->columnExists('reference_hospital', 'district')) {
+            $district = 'rh.district AS destination_district';
+        } elseif ($this->columnExists('districts_client', 'district')
+            && $this->columnExists('reference_hospital', 'district_id')) {
+            $district = 'dest_d.district AS destination_district';
+        }
+
+        return $province . ', ' . $district;
+    }
+
+    private function destinationGeoJoin(): string
+    {
+        $joins = '';
+        if (!$this->columnExists('reference_hospital', 'province')
+            && $this->columnExists('reference_hospital', 'province_id')
+            && $this->columnExists('provinces', 'province')) {
+            $joins .= ' LEFT JOIN provinces dest_pr ON dest_pr.province_id = rh.province_id';
+        }
+        if (!$this->columnExists('reference_hospital', 'district')
+            && $this->columnExists('reference_hospital', 'district_id')
+            && $this->columnExists('districts_client', 'district')) {
+            $joins .= ' LEFT JOIN districts_client dest_d ON dest_d.district_id = rh.district_id';
+        }
+
+        return $joins;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function getFacility(): array
@@ -637,11 +679,13 @@ final class GetFullTransferEncounterModel
                     COALESCE(caregiver.fullname, 'System') AS caregiver_name,
                     rh.name AS destination_facility_name,
                     rh.ref_fosaid AS destination_location_fosaid,
-                    CAST(rh.id AS CHAR) AS destination_location_id
+                    CAST(rh.id AS CHAR) AS destination_location_id,
+                    {$this->destinationGeoSelect()}
                 FROM referral r
                 INNER JOIN reference_hospital rh ON rh.id = r.reference_hospital_id
                 INNER JOIN reference_reasons rr ON rr.id = r.referral_reason_id
                 {$providerJoin}
+                {$this->destinationGeoJoin()}
                 LEFT JOIN users caregiver ON caregiver.id = r.caregiver_id
                 LEFT JOIN clientts c
                     ON c.client_id = r.client_id
@@ -901,20 +945,31 @@ final class GetFullTransferEncounterModel
     }
 
     /**
-     * Resolve insurance name:
-     * patients.insurance_id → insurance_patients.id → insurance_patients.insu_id → insurances.insurance
-     * Fallback: referral.insurance_type → insurances.id (form stores insurance product id)
+     * Resolve insurance name + optional card/affiliate id.
      *
-     * @return array{insurance_name: string, insurance_code: string}|null
+     * @return array{insurance_name: string, insurance_code: string, insurance_id: string}|null
      */
     public function getInsurance(int $clientId, string $date): ?array
     {
+        $cardCol = $this->columnExists('insurance_patients', 'card_number')
+            ? 'ip.card_number'
+            : ($this->columnExists('insurance_patients', 'numero')
+                ? 'ip.numero'
+                : ($this->columnExists('insurance_patients', 'insurance_number')
+                    ? 'ip.insurance_number'
+                    : 'NULL'));
+        $docCol = $this->columnExists('upid_patients', 'document_number')
+            ? 'up.document_number'
+            : 'NULL';
+
         $sql = "SELECT
                     i.insurance AS insurance_name,
-                    LOWER(REPLACE(TRIM(i.insurance), ' ', '-')) AS insurance_code
+                    LOWER(REPLACE(TRIM(i.insurance), ' ', '-')) AS insurance_code,
+                    COALESCE({$cardCol}, {$docCol}, CAST(ip.id AS CHAR)) AS insurance_id
                 FROM patients p
                 INNER JOIN insurance_patients ip ON ip.id = p.insurance_id
                 INNER JOIN insurances i ON i.id = ip.insu_id
+                LEFT JOIN upid_patients up ON up.patient_id = p.patient_id
                 WHERE p.patient_id = :client_id
                   AND i.insurance IS NOT NULL
                   AND TRIM(i.insurance) != ''
@@ -925,13 +980,18 @@ final class GetFullTransferEncounterModel
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($row !== false) {
-            return $row;
+            return [
+                'insurance_name' => (string) ($row['insurance_name'] ?? ''),
+                'insurance_code' => (string) ($row['insurance_code'] ?? ''),
+                'insurance_id'   => trim((string) ($row['insurance_id'] ?? '')),
+            ];
         }
 
         // Fallback when patient.insurance_id is unset: resolve referral.insurance_type via insurances
         $fallback = "SELECT
                         i.insurance AS insurance_name,
-                        LOWER(REPLACE(TRIM(i.insurance), ' ', '-')) AS insurance_code
+                        LOWER(REPLACE(TRIM(i.insurance), ' ', '-')) AS insurance_code,
+                        CAST(i.id AS CHAR) AS insurance_id
                      FROM referral r
                      INNER JOIN insurances i ON i.id = r.insurance_type
                      WHERE r.client_id = :client_id
@@ -947,12 +1007,17 @@ final class GetFullTransferEncounterModel
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($row !== false) {
-            return $row;
+            return [
+                'insurance_name' => (string) ($row['insurance_name'] ?? ''),
+                'insurance_code' => (string) ($row['insurance_code'] ?? ''),
+                'insurance_id'   => trim((string) ($row['insurance_id'] ?? '')),
+            ];
         }
 
         $fallbackAny = "SELECT
                             i.insurance AS insurance_name,
-                            LOWER(REPLACE(TRIM(i.insurance), ' ', '-')) AS insurance_code
+                            LOWER(REPLACE(TRIM(i.insurance), ' ', '-')) AS insurance_code,
+                            CAST(i.id AS CHAR) AS insurance_id
                         FROM referral r
                         INNER JOIN insurances i ON i.id = r.insurance_type
                         WHERE r.client_id = :client_id
@@ -966,7 +1031,15 @@ final class GetFullTransferEncounterModel
         $stmt->execute([':client_id' => $clientId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        return $row ?: null;
+        if ($row === false) {
+            return null;
+        }
+
+        return [
+            'insurance_name' => (string) ($row['insurance_name'] ?? ''),
+            'insurance_code' => (string) ($row['insurance_code'] ?? ''),
+            'insurance_id'   => trim((string) ($row['insurance_id'] ?? '')),
+        ];
     }
 
     /**
