@@ -220,12 +220,22 @@ final class RhieFullTransferFormatter
         $nested = [];
         self::appendNested($nested, 'name', $patient['full_names'] ?? $patient['patient_name'] ?? null);
         self::appendNested($nested, 'gender', self::formatGender($patient['gender'] ?? null));
-        $age = self::formatAgeYears($patient['birthdate'] ?? null);
+
+        // patients.age may be YYYY-MM-DD (DOB) or a whole-year number.
+        $rawBirth = trim((string) ($patient['birthdate'] ?? ''));
+        $age = self::formatAgeYears($rawBirth);
+        if ($age === '' && preg_match('/^\d{1,3}$/', $rawBirth)) {
+            $age = $rawBirth;
+        }
+        $dob = self::formatBirthDate($rawBirth);
+        // Emit both when possible: HIE UI historically reads dob; newer sample reads age.
         if ($age !== '') {
             $nested[] = ['url' => 'age', 'valueString' => $age];
-        } else {
-            self::appendNested($nested, 'dob', self::formatBirthDate($patient['birthdate'] ?? null));
         }
+        if ($dob !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dob)) {
+            $nested[] = ['url' => 'dob', 'valueString' => $dob];
+        }
+
         self::appendNested($nested, 'phone', $patient['phone'] ?? null);
         self::appendNested($nested, 'serial-number', $patient['upid'] ?? null);
 

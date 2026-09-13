@@ -15,7 +15,8 @@ final class GetFullTransferEncounterModel
     private PDO $db;
 
     /** @var list<int> */
-    private const VITAL_IDS = [2, 3, 5, 11, 12, 20, 27, 29, 30];
+    // 2 height, 3 weight, 5 RR, 8/27 MUAC, 11 SBP, 12 DBP, 20 SpO2, 29 T, 30 Pulse
+    private const VITAL_IDS = [2, 3, 5, 8, 11, 12, 20, 27, 29, 30];
 
     public function __construct(PDO $db)
     {
@@ -861,30 +862,71 @@ final class GetFullTransferEncounterModel
      */
     public function getTreatments(int $clientId, string $date): array
     {
-        $sql = "SELECT
-                    CONCAT(
-                        COALESCE(pr.full_desc, 'Treatment'),
-                        ' || ',
-                        COALESCE(po.posologie, ''),
-                        ' || ',
-                        IF(po.duration IS NOT NULL, CONCAT(po.duration, ' days'), ''),
-                        ' || ',
-                        COALESCE(o.quantity, '')
-                    ) AS description
-                FROM orders o
-                LEFT JOIN posologies po ON po.order_id = o.order_id
-                LEFT JOIN products pr ON pr.prod_id = o.item
-                WHERE o.client_id = :client_id
-                  AND o.date = :date
-                  AND o.deleted = 0
-                  AND o.type IN ('med', 'laboratoire')
-                  AND pr.full_desc IS NOT NULL
-                ORDER BY o.order_id ASC";
+        // Imiti (med products) + acts/procedures (soins, consultation, hospitalisation, etc.)
+        $sql = "(
+                    SELECT
+                        CONCAT(
+                            COALESCE(pr.full_desc, pr.description, 'Treatment'),
+                            ' || ',
+                            COALESCE(po.posologie, ''),
+                            ' || ',
+                            IF(po.duration IS NOT NULL, CONCAT(po.duration, ' days'), ''),
+                            ' || ',
+                            COALESCE(o.quantity, '')
+                        ) AS description,
+                        o.order_id
+                    FROM orders o
+                    LEFT JOIN posologies po ON po.order_id = o.order_id
+                    LEFT JOIN products pr ON pr.prod_id = o.item
+                    WHERE o.client_id = :client_id_med
+                      AND o.date = :date_med
+                      AND o.deleted = 0
+                      AND o.type = 'med'
+                      AND COALESCE(pr.full_desc, pr.description) IS NOT NULL
+                )
+                UNION ALL
+                (
+                    SELECT
+                        CONCAT(
+                            COALESCE(a.act, 'Act'),
+                            IF(o.quantity IS NOT NULL AND o.quantity != '', CONCAT(' || qty ', o.quantity), '')
+                        ) AS description,
+                        o.order_id
+                    FROM orders o
+                    INNER JOIN acts a ON a.act_id = o.item
+                    WHERE o.client_id = :client_id_act
+                      AND o.date = :date_act
+                      AND o.deleted = 0
+                      AND o.type IN ('soins', 'consultation', 'hospitalisation', 'ambulance', 'acte', 'act')
+                      AND a.act IS NOT NULL
+                      AND TRIM(a.act) != ''
+                )
+                ORDER BY order_id ASC";
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute([':client_id' => $clientId, ':date' => $date]);
+        $stmt->execute([
+            ':client_id_med' => $clientId,
+            ':date_med'      => $date,
+            ':client_id_act' => $clientId,
+            ':date_act'      => $date,
+        ]);
 
-        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        $out = [];
+        foreach ($rows as $row) {
+            $desc = trim((string) ($row['description'] ?? ''));
+            if ($desc === '' || $desc === '||  ||  ||' || str_starts_with($desc, 'Treatment ||')) {
+                continue;
+            }
+            // Drop empty product placeholders like "Treatment ||  ||  || "
+            $compact = trim(preg_replace('/\s*\|\|\s*/', ' || ', $desc) ?? $desc, " |");
+            if ($compact === '' || $compact === 'Treatment') {
+                continue;
+            }
+            $out[] = ['description' => $desc];
+        }
+
+        return $out;
     }
 
     /**
