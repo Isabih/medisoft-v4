@@ -70,11 +70,16 @@ $dbh = null;
 $MEDISOFT_ERR = '';
 try {
     $dbh = new PDO("mysql:host=" . DB_HOST . ";dbname=" . DB_NAME, DB_USER, DB_PASS, $MEDISOFT_OPT);
+    /* Which route worked. Anything that needs a SECOND connection - the
+       streaming reader in fp/db/backup.php, for one - must follow this rather
+       than rebuild "host=127.0.0.1", which fails on a socket-only machine. */
+    define('MEDISOFT_DSN_BASE', 'mysql:host=' . DB_HOST);
 } catch (PDOException $e) {
     $MEDISOFT_ERR = 'TCP ' . DB_HOST . ': ' . $e->getMessage();
     if ($MEDISOFT_SOCKET) {
         try {
             $dbh = new PDO("mysql:unix_socket=" . $MEDISOFT_SOCKET . ";dbname=" . DB_NAME, DB_USER, DB_PASS, $MEDISOFT_OPT);
+            define('MEDISOFT_DSN_BASE', 'mysql:unix_socket=' . $MEDISOFT_SOCKET);
             $MEDISOFT_ERR = '';
         } catch (PDOException $e2) {
             $MEDISOFT_ERR .= ' | socket ' . $MEDISOFT_SOCKET . ': ' . $e2->getMessage();
