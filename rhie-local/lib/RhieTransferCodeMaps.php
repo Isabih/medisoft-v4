@@ -270,7 +270,13 @@ final class RhieTransferCodeMaps
      * @param array<string, mixed>|null $referral
      * @return list<array<string, mixed>>
      */
-    private static function buildCaregiverInfoNested(?array $referral): array
+    /**
+     * Caregiver name/phone nested items (also used as top-level caregiver-info for HIE UI).
+     *
+     * @param array<string, mixed>|null $referral
+     * @return list<array{url: string, valueString: string}>
+     */
+    public static function buildCaregiverInfoNested(?array $referral): array
     {
         if ($referral === null) {
             return [];
@@ -278,10 +284,11 @@ final class RhieTransferCodeMaps
 
         $nested = [];
         $name = trim((string) ($referral['caregiver_name'] ?? ''));
-        $phone = RhieTransferIdHelper::normalizePhone($referral['caregiver_contact'] ?? null);
-        if ($name !== '') {
+        // Skip placeholder when no real caregiver was linked.
+        if ($name !== '' && strcasecmp($name, 'System') !== 0) {
             $nested[] = ['url' => 'name', 'valueString' => $name];
         }
+        $phone = RhieTransferIdHelper::normalizePhone($referral['caregiver_contact'] ?? null);
         if ($phone !== '') {
             $nested[] = ['url' => 'phone', 'valueString' => $phone];
         }

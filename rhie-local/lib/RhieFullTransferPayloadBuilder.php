@@ -475,11 +475,77 @@ final class RhieFullTransferPayloadBuilder
             is_array($complaint) ? $complaint : null,
             is_array($referral) ? $referral : null
         );
+        $clinicalNested = RhieFullTransferFormatter::formatClinicalPresentationNested(
+            is_array($diagnosis) ? $diagnosis : null,
+            is_array($complaint) ? $complaint : null,
+            is_array($referral) ? $referral : null
+        );
         $labText = RhieFullTransferFormatter::formatLaboratory($aggregate['laboratory'] ?? []);
         $proceduresText = RhieFullTransferFormatter::formatTreatments($treatments);
         $othersNotes = trim((string) ($referral['transport_comments'] ?? ''));
         if ($othersNotes === '') {
             $othersNotes = trim((string) ($complaint['text'] ?? ''));
+        }
+        $patientAddress = RhieFullTransferFormatter::formatPatientAddressNested(
+            is_array($patient) ? $patient : null
+        );
+        $patientDemographics = RhieFullTransferFormatter::formatPatientDemographicsNested(
+            is_array($patient) ? $patient : null
+        );
+        $caregiverNested = RhieTransferCodeMaps::buildCaregiverInfoNested(
+            is_array($referral) ? $referral : null
+        );
+
+        // Top-level copies: HIE transfer UI still reads these at Encounter root
+        // (nested-only under transfer-details appears as "missing" on update screens).
+        if ($vitalsText !== '') {
+            $extensions[] = [
+                'url'         => $urls['vital_signs']
+                    ?? 'http://example.org/fhir/StructureDefinition/vital-signs',
+                'valueString' => $vitalsText,
+            ];
+        }
+        if ($clinicalNested !== []) {
+            $extensions[] = [
+                'url'       => $urls['clinical_presentation']
+                    ?? 'http://example.org/fhir/StructureDefinition/clinical-presentation',
+                'extension' => $clinicalNested,
+            ];
+        }
+        if ($labText !== '') {
+            $extensions[] = [
+                'url'         => $urls['lab_results']
+                    ?? 'http://example.org/fhir/StructureDefinition/lab-results',
+                'valueString' => $labText,
+            ];
+        }
+        if ($proceduresText !== '') {
+            $extensions[] = [
+                'url'         => $urls['procedures_treatments']
+                    ?? 'http://example.org/fhir/StructureDefinition/procedures-treatments',
+                'valueString' => $proceduresText,
+            ];
+        }
+        if ($patientAddress !== []) {
+            $extensions[] = [
+                'url'       => $urls['patient_address']
+                    ?? 'http://example.org/fhir/StructureDefinition/patient-address',
+                'extension' => $patientAddress,
+            ];
+        }
+        if ($patientDemographics !== []) {
+            $extensions[] = [
+                'url'       => $urls['patient_demographics']
+                    ?? 'http://example.org/fhir/StructureDefinition/patient-demographics',
+                'extension' => $patientDemographics,
+            ];
+        }
+        if ($caregiverNested !== []) {
+            $extensions[] = [
+                'url'       => $urls['caregiver_info']
+                    ?? 'http://example.org/fhir/StructureDefinition/caregiver-info',
+                'extension' => $caregiverNested,
+            ];
         }
 
         $transferDetailsNested = RhieTransferCodeMaps::buildTransferDetailsNested(
@@ -498,12 +564,8 @@ final class RhieFullTransferPayloadBuilder
                 'lab_results_text' => $labText,
                 'others_notes' => $othersNotes,
                 'procedures_text' => $proceduresText,
-                'patient_address' => RhieFullTransferFormatter::formatPatientAddressNested(
-                    is_array($patient) ? $patient : null
-                ),
-                'patient_demographics' => RhieFullTransferFormatter::formatPatientDemographicsNested(
-                    is_array($patient) ? $patient : null
-                ),
+                'patient_address' => $patientAddress,
+                'patient_demographics' => $patientDemographics,
             ]
         );
         if ($transferDetailsNested !== []) {
@@ -544,7 +606,10 @@ final class RhieFullTransferPayloadBuilder
             ];
         }
 
-        $departureTime = rhieFormatDateTime($referral['departure_time'] ?? null);
+        // Time of transfer: prefer departure_time, else referral_date, else admission.
+        $departureTime = rhieFormatDateTime($referral['departure_time'] ?? null)
+            ?? rhieFormatDateTime($referral['referral_date'] ?? null)
+            ?? $admissionDt;
         if ($departureTime !== null) {
             $extensions[] = [
                 'url'           => $urls['departure_time'],
