@@ -65,19 +65,37 @@ if ($method !== 'GET') json_error('Method not allowed', 405);
 
 $limit = min(200, max(1, (int)($_GET['limit'] ?? 100)));
 
+/* Two of the six are keyed by the visit they belong to. Their visit_date is the
+   REAL date of the abandoned consultation, which is what "continue" has to
+   reopen on - resuming a 7-day-old visit on today's date would file it under
+   the wrong day, put it in the wrong HMIS month, and show the nurse an empty
+   eligibility matrix because those answers are stored against the original
+   date. Where no dated row exists, the day the work was last touched is the
+   best evidence there is. */
+const UN_DATED = ['fp_eligibility_working', 'fp_lab_requests'];
+
 /* ---- 1. every scrap of started work, with when it was last touched -------- */
 $parts = [];    /* patient_id => [label => last_at] */
+$dated = [];    /* patient_id => [ ['vd' => visit_date, 'at' => updated_at], ... ] */
 $missing = [];
 foreach (UN_SOURCES as $table => [$label, $extra]) {
     if (!un_table_exists($table)) { $missing[] = $table; continue; }
-    $sql = "SELECT patient_id, MAX(updated_at) AS last_at FROM $table";
+    $isDated = in_array($table, UN_DATED, true);
+    $sql = $isDated
+        ? "SELECT patient_id, visit_date, MAX(updated_at) AS last_at FROM $table"
+        : "SELECT patient_id, MAX(updated_at) AS last_at FROM $table";
     if ($extra !== '') $sql .= " WHERE $extra";
-    $sql .= ' GROUP BY patient_id';
+    $sql .= $isDated ? ' GROUP BY patient_id, visit_date' : ' GROUP BY patient_id';
     try {
         foreach (db()->query($sql)->fetchAll() as $r) {
             $pid = (int)$r['patient_id'];
             if ($pid <= 0) continue;
-            $parts[$pid][$label] = (string)$r['last_at'];
+            $at = (string)$r['last_at'];
+            /* Several visit_dates collapse to one label - the latest wins. */
+            if (!isset($parts[$pid][$label]) || $at > $parts[$pid][$label]) {
+                $parts[$pid][$label] = $at;
+            }
+            if ($isDated) $dated[$pid][] = ['vd' => (string)$r['visit_date'], 'at' => $at];
         }
     } catch (Throwable $e) { $missing[] = $table; }
 }
@@ -112,7 +130,17 @@ foreach ($parts as $pid => $bits) {
     $since = $done[$pid] ?? '';
     $shown = [];
     foreach ($bits as $label => $at) if ($at > $since) $shown[] = $label;
-    $open[$pid] = ['last' => $last, 'parts' => $shown];
+
+    /* The date to reopen on: the newest visit_date among rows that are
+       themselves still open, or failing that the day the work was touched. */
+    $visitDate = null;
+    foreach ($dated[$pid] ?? [] as $d) {
+        if ($d['at'] <= $since) continue;
+        if ($visitDate === null || $d['vd'] > $visitDate) $visitDate = $d['vd'];
+    }
+    if ($visitDate === null) $visitDate = substr($last, 0, 10);
+
+    $open[$pid] = ['last' => $last, 'parts' => $shown, 'visitDate' => $visitDate];
 }
 
 if (!$open) {
@@ -145,6 +173,9 @@ foreach ($st->fetchAll() as $r) {
         'phone'        => $r['tel'],
         'parts'        => $o['parts'],
         'lastActivity' => $o['last'],
+        /* The day the abandoned consultation belongs to - "continue" reopens on
+           this date, not on today. */
+        'visitDate'    => $o['visitDate'],
     ];
 }
 

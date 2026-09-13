@@ -224,7 +224,10 @@ function renderUnfinished() {
         '<div class="id">' + fpPidTag(c.patientId) + fpEsc(c.id) + '</div></div></div></td>' +
       '<td>' + fplCell(c.age) + '</td>' +
       '<td><div class="unf-parts">' + (parts || '<span style="color:var(--muted);">&mdash;</span>') + '</div></td>' +
-      '<td>' + fpEsc(fplWhen(c.lastActivity)) + '</td>' +
+      '<td>' + fpEsc(fplWhen(c.lastActivity)) +
+        (c.visitDate ? '<div class="unf-visit">visit ' +
+           fpEsc(typeof fmtDate === 'function' ? fmtDate(c.visitDate) : c.visitDate) + '</div>' : '') +
+      '</td>' +
       '<td>' + fplCell(c.phone) + '</td>' +
       '<td><div class="row-actions-cell">' +
         '<button class="btn btn-sm btn-blue row-resume" type="button">Continue consultation</button>' +
@@ -232,7 +235,12 @@ function renderUnfinished() {
     tr.querySelector('.row-resume').addEventListener('click', function (e) {
       e.stopPropagation();
       if (typeof openConsultationFor === 'function') {
-        openConsultationFor({ upid: c.id, name: c.name, age: c.age, sex: c.sex, contact: c.phone });
+        /* consultDate reopens the visit on ITS day - the vitals, diagnoses,
+           lab request and the 33 eligibility answers are all stored against
+           that date, and today's form would show none of them. */
+        openConsultationFor({ patientId: c.patientId, upid: c.id, name: c.name,
+                              age: c.age, sex: c.sex, contact: c.phone,
+                              consultDate: c.visitDate || null });
       }
     });
     body.appendChild(tr);
@@ -454,7 +462,12 @@ function buildClientRow(c) {
   tr.querySelector('.row-start-consult').addEventListener('click', function(e){
     e.stopPropagation();
     if (typeof openConsultationFor === 'function') {
-      openConsultationFor({ upid: c.id, name: c.name, age: c.age, sex: c.sex, contact: c.phone });
+      /* patientId matters: FP_CURRENT_PATIENT_ID is what every autosave in the
+         consultation is keyed by, and what loads her record. Without it the
+         form opens looking normal and saves nothing. */
+      openConsultationFor({ patientId: c.patientId, upid: c.id, name: c.name,
+                            age: c.age, sex: c.sex, contact: c.phone,
+                            residence: c.residence || null });
     }
   });
   tr.addEventListener('click', function(e){

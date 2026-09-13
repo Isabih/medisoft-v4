@@ -36,18 +36,27 @@ $SOURCES = [
 echo '<h2>FP - consultations started and never completed</h2><pre>';
 
 echo "\n1. the six places started work can live\n";
+$DATED = ['fp_eligibility_working', 'fp_lab_requests'];
 $parts = [];
+$dated = [];
 foreach ($SOURCES as $table => [$label, $extra]) {
     if (!tbl($dbh, $table)) { printf("   %-24s TABLE MISSING\n", $table); continue; }
-    $sql = "SELECT patient_id, MAX(updated_at) AS last_at FROM $table";
+    $isDated = in_array($table, $DATED, true);
+    $sql = $isDated
+        ? "SELECT patient_id, visit_date, MAX(updated_at) AS last_at FROM $table"
+        : "SELECT patient_id, MAX(updated_at) AS last_at FROM $table";
     if ($extra !== '') $sql .= " WHERE $extra";
-    $sql .= ' GROUP BY patient_id';
+    $sql .= $isDated ? ' GROUP BY patient_id, visit_date' : ' GROUP BY patient_id';
     try {
         $rows = $dbh->query($sql)->fetchAll();
-        printf("   %-24s %-32s %d client(s) with open work\n", $table, $extra ?: '(all rows)', count($rows));
+        printf("   %-24s %-32s %d row group(s)%s\n", $table, $extra ?: '(all rows)',
+               count($rows), $isDated ? ' [dated]' : '');
         foreach ($rows as $r) {
             $pid = (int)$r['patient_id'];
-            if ($pid > 0) $parts[$pid][$label] = (string)$r['last_at'];
+            if ($pid <= 0) continue;
+            $at = (string)$r['last_at'];
+            if (!isset($parts[$pid][$label]) || $at > $parts[$pid][$label]) $parts[$pid][$label] = $at;
+            if ($isDated) $dated[$pid][] = ['vd' => (string)$r['visit_date'], 'at' => $at];
         }
     } catch (Throwable $e) {
         printf("   %-24s QUERY FAILED: %s\n", $table, $e->getMessage());
@@ -76,11 +85,19 @@ foreach ($parts as $pid => $bits) {
     if ($since !== '' && $since >= $last) continue;
     $shown = [];
     foreach ($bits as $label => $at) if ($at > $since) $shown[] = $label;
+    $visitDate = null;
+    foreach ($dated[$pid] ?? [] as $d) {
+        if ($d['at'] <= $since) continue;
+        if ($visitDate === null || $d['vd'] > $visitDate) $visitDate = $d['vd'];
+    }
+    $src = $visitDate !== null ? 'dated row' : 'day of last edit';
+    if ($visitDate === null) $visitDate = substr($last, 0, 10);
     $nm = $dbh->prepare("SELECT given_name, family_name, beneficiary FROM patients WHERE patient_id = ? LIMIT 1");
     $nm->execute([$pid]);
     $p = $nm->fetch() ?: [];
     $name = trim(($p['given_name'] ?? '') . ' ' . ($p['family_name'] ?? '')) ?: ($p['beneficiary'] ?? '?');
-    printf("   #%-6s %-30s last %s   %s\n", $pid, mb_substr($name, 0, 30), $last, implode(', ', $shown));
+    printf("   #%-6s %-28s reopen on %s (%-16s)  last %s\n      %s\n",
+           $pid, mb_substr($name, 0, 28), $visitDate, $src, $last, implode(', ', $shown));
     $open++;
 }
 printf("\n   %d unfinished consultation(s).\n", $open);

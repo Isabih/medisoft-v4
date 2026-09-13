@@ -1241,6 +1241,34 @@ function setConsultationClient(c) {
   if (phoneInput) phoneInput.value = c.contact || c.phone || '';
 }
 
+/* =============================================================================
+   Reopening an abandoned consultation on the day it belongs to
+   -----------------------------------------------------------------------------
+   "Continue consultation" on the Started-not-finished list must reopen the visit
+   on its OWN date, not today. The consultation date is not a label: it keys the
+   vitals read and write, the diagnosis list, the lab request, the eligibility
+   answers and the completed consultation itself. Resuming a visit from last
+   Tuesday on today's date would file it under the wrong day, count it in the
+   wrong HMIS month, and - worst - show the nurse an EMPTY eligibility matrix,
+   because those 33 answers are stored against the original date. She would
+   reasonably conclude the work was lost and do it again.
+   ============================================================================= */
+function applyResumeDate(iso) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ''))) return;
+  const el = document.getElementById('consult-date');
+  if (!el) return;
+  el.value = iso;
+  /* One dispatch drives everything bound to the date: the context bar, the
+     method history's "this visit" marker, the lab request card and the
+     eligibility answers. */
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+  if (typeof syncConsultContextDate === 'function') syncConsultContextDate();
+  /* These two read the date rather than listening for it. */
+  if (window.FP_VITALS && FP_VITALS.loadForDate) FP_VITALS.loadForDate(iso);
+  if (window.FP_DIAGNOSES) FP_DIAGNOSES.load(true);
+}
+window.applyResumeDate = applyResumeDate;
+
 function openConsultationFor(raw) {
   const c = {
     upid: raw.upid || raw.id || '-',
@@ -1250,17 +1278,25 @@ function openConsultationFor(raw) {
     contact: raw.contact || raw.phone || '',
     patientId: raw.patientId || null,   /* Medisoft patients.patient_id */
     visitCode: raw.visitCode || null,   /* clientts.visits code for today */
-    residence: raw.residence || null    /* province/district/sector/cell/village */
+    residence: raw.residence || null,   /* province/district/sector/cell/village */
+    /* Resuming an abandoned visit: the date it BELONGS to, not today. */
+    consultDate: raw.consultDate || null
   };
   const currentUpid = document.getElementById('consult-client-upid')?.textContent || '';
   const proceed = () => {
     setConsultationClient(c);
     if (typeof showFpPage === 'function') showFpPage('Consultation');
     if (typeof activateStage === 'function') activateStage('vitals');
+    /* AFTER the reset and the page switch: resetConsultationEditableFields()
+       re-applies applyLiveDateDefaults(), which would put today back. */
+    if (c.consultDate) applyResumeDate(c.consultDate);
   };
-  /* Same client already open -> just navigate, keep any in-progress work */
+  /* Same client already open -> just navigate, keep any in-progress work. The
+     resume date still has to be applied: she may be open on today's form while
+     the visit being resumed is last Tuesday's. */
   if (c.upid === currentUpid) {
     if (typeof showFpPage === 'function') showFpPage('Consultation');
+    if (c.consultDate) applyResumeDate(c.consultDate);
     return;
   }
   /* Different client: protect an unfinished draft that belongs to someone else */

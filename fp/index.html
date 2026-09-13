@@ -13,10 +13,10 @@
 <link href="assets/css/variables.css?v=20260907i" rel="stylesheet"/>
 <link href="assets/css/base.css?v=20260907i" rel="stylesheet"/>
 <link href="assets/css/layout.css?v=20260907i" rel="stylesheet"/>
-<link href="assets/css/components.css?v=20260907i" rel="stylesheet"/>
-<link href="assets/css/pages.css?v=20260913c" rel="stylesheet"/>
+<link href="assets/css/components.css?v=20260913b" rel="stylesheet"/>
+<link href="assets/css/pages.css?v=20260913d" rel="stylesheet"/>
 <link href="assets/css/modals.css?v=20260907i" rel="stylesheet"/>
-<link href="assets/css/vitals-trends.css?v=20260913b" rel="stylesheet"/>
+<link href="assets/css/vitals-trends.css?v=20260913d" rel="stylesheet"/>
 <link href="assets/css/responsive.css?v=20260907i" rel="stylesheet"/>
 </head>
 <body>
@@ -1210,7 +1210,18 @@ Open one to carry on where it stopped.
 </div>
 </div>
 <!-- 3. INVESTIGATION -->
-<div class="fp-form-pane" data-tab="investigation">
+<!-- Hidden 2026-09-13 at the centre's request: the class "hidden" below is
+     the whole change. It takes the section off the Clinical stage AND out
+     of the section chip bar, because buildStageSubnav() and
+     stageSectionPairs() both walk up from each section title and skip any
+     whose ancestor carries that class - so the counter reads 6 / 6, not
+     7 / 7. Nothing else was touched: the markup, the ids, labs.js, the
+     lab APIs and fp_lab_requests are all exactly as they were.
+     TO RESTORE: delete the word hidden from the class list on the next
+     line and bump the ?v= cache busters. That is all.
+     (Do not put a comment closing marker or an angle-bracket tag inside
+     this comment - see db/comment-audit.php.) -->
+<div class="fp-form-pane hidden" data-tab="investigation">
 <div class="form-section-title" id="sec-investigations">Requested investigations</div><div class="section-helper">Requests are billed and sent to the laboratory's pending list; results appear here as soon as the lab records them. Point-of-care tests can be resulted right here. <b>Priority, sample type and notes are kept in the FP record for this visit - Medisoft's lab list has no field for them, so tell the laboratory directly if a request is urgent.</b></div>
 <div class="check-grid" id="lab-demo-checklist">
 <label class="check-item"><input type="checkbox"/><span>Urine pregnancy test</span></label>
@@ -1786,16 +1797,16 @@ Open one to carry on where it stopped.
 <script src="assets/js/integration.js?v=20260907i"></script>
 <script src="assets/js/helpers.js?v=20260907h"></script>
 <script src="assets/js/navigation.js?v=20260901a"></script>
-<script src="assets/js/modals.js?v=20260903j"></script>
+<script src="assets/js/modals.js?v=20260913b"></script>
 <script src="assets/js/followup-actions.js?v=20260906h"></script>
 <script src="assets/js/worklist.js?v=20260907h"></script>
 <script src="assets/js/dashboard.js?v=20260907i"></script>
-<script src="assets/js/fp-list.js?v=20260913c"></script>
+<script src="assets/js/fp-list.js?v=20260913d"></script>
 <script src="assets/js/reports.js?v=20260905a"></script>
 <script src="assets/js/eligibility.js?v=20260911d"></script>
-<script src="assets/js/vitals-trends.js?v=20260906h"></script>
+<script src="assets/js/vitals-trends.js?v=20260913b"></script>
 <script src="assets/js/prescription.js?v=20260911i"></script>
-<script src="assets/js/consultation.js?v=20260913b"></script>
+<script src="assets/js/consultation.js?v=20260913h"></script>
 <script src="assets/js/billing.js?v=20260903j"></script>
 <script src="assets/js/labs.js?v=20260903b"></script>
 <script src="assets/js/diagnoses.js?v=20260906q"></script>
@@ -1803,6 +1814,6 @@ Open one to carry on where it stopped.
 <script src="assets/js/paper-form.js?v=20260903j"></script>
 <script src="assets/js/appointments.js?v=20260907h"></script>
 <script src="assets/js/app.js?v=20260901a"></script>
-<script src="assets/js/i18n.js"></script>
+<script src="assets/js/i18n.js?v=20260913b"></script>
 </body>
 </html>

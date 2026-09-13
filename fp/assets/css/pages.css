@@ -2164,6 +2164,7 @@ tr.elig-row-hidden { display: none; }
   padding: 8px 16px 0; font-size: 13.5px; color: var(--muted); line-height: 1.45;
 }
 .unf-parts { display: flex; flex-wrap: wrap; gap: 4px; }
+.unf-visit { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .unf-part {
   display: inline-flex; padding: 1px 8px; border-radius: 9px;
   background: var(--info-bg, #EFF6FF); color: var(--primary-dark, #1D4ED8);
