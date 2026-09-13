@@ -660,6 +660,23 @@ tbody tr:focus-visible { outline-offset: -2px; }
 .pd-list.compact li { padding: 6px 12px; }
 .pd-list li .pd-print { padding: 2px 6px; line-height: 1; }
 .pd-list li.pd-more { color: var(--muted); font-size: 14px; justify-content: center; }
+/* The laboratory's own comment, on its own line under the test. It carries the
+   real finding for every "See comment" result, so it has to wrap freely -
+   stool panels run to ~75 characters - while the row above it stays on one
+   line. Only rows that HAVE a comment wrap, so every other pd-list is
+   untouched. */
+.pd-list li.pd-has-note, .pd-list li.pd-wide-result { flex-wrap: wrap; }
+/* A long finding standing in for the result label - it cannot be a nowrap
+   right-aligned chip, so it drops to its own full-width line and keeps the
+   result colour. */
+.pd-list li.pd-wide-result > em {
+  flex: 0 0 100%; margin: 2px 0 0; white-space: normal; text-align: left;
+  font-weight: 600; font-size: 13.5px; line-height: 1.35; overflow-wrap: anywhere;
+}
+.pd-list li .pd-note {
+  flex: 0 0 100%; margin: 2px 0 0; font-size: 13px; line-height: 1.35;
+  color: var(--muted); white-space: normal; overflow-wrap: anywhere;
+}
 .pd-empty, .pd-loading { font-size: 15px; color: var(--muted); padding: 8px 0; }
 
 /* ---- FP List method chip strip ---- */

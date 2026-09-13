@@ -2133,6 +2133,44 @@ tr.elig-row-hidden { display: none; }
 .vital-flag.warn   { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
 .vital-flag.danger { background: #FEE2E2; color: #B91C1C; border: 1px solid #FECACA; }
 
+/* ---- Vitals read together (VITAL_COMBOS) --------------------------------
+   Sits below the grid, not beside a field, because none of these belongs to
+   one field. Empty and invisible until a rule fires. */
+.vs-summary:empty { display: none; }
+.vs-summary {
+  grid-column: 1 / -1;
+  margin: 6px 0 2px; padding: 8px 11px;
+  border-radius: 8px; border: 1px solid;
+  font-size: 13.5px; line-height: 1.45;
+}
+.vs-summary.warn   { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
+.vs-summary.danger { background: #FEF2F2; border-color: #FECACA; color: #B91C1C; }
+.vs-summary-head {
+  font-weight: 700; font-size: 12.5px; text-transform: uppercase;
+  letter-spacing: 0.3px; margin-bottom: 3px;
+}
+.vs-summary-row + .vs-summary-row { margin-top: 2px; }
+.vs-summary-row.danger { font-weight: 600; }
+
+/* ---- Started, not finished (FP List) ------------------------------------
+   The chip is set apart because it is not a method - it answers a different
+   question - and it is amber rather than red: an unfinished visit is a job to
+   pick up, not an error. */
+.mstrip-chip.mstrip-unfinished { border-color: #FDE68A; background: #FFFBEB; color: #92400E; }
+.mstrip-chip.mstrip-unfinished .mstrip-count { background: #FDE68A; color: #92400E; }
+.mstrip-chip.mstrip-unfinished.active { border-color: #D97706; box-shadow: 0 0 0 2px #FDE68A; }
+
+.unfinished-note {
+  padding: 8px 16px 0; font-size: 13.5px; color: var(--muted); line-height: 1.45;
+}
+.unf-parts { display: flex; flex-wrap: wrap; gap: 4px; }
+.unf-visit { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.unf-part {
+  display: inline-flex; padding: 1px 8px; border-radius: 9px;
+  background: var(--info-bg, #EFF6FF); color: var(--primary-dark, #1D4ED8);
+  border: 1px solid #BFDBFE; font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+
 /* =============================================================================
    ONE-SCREEN WORKLIST - everything visible without page scrolling.
    Panels scroll internally; page height locks to the viewport (>1180px wide).

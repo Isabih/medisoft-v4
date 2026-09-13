@@ -24,6 +24,86 @@ function residence_line(array $r): ?string {
 }
 
 /* Status is derived, never read raw - see fp_enrollment_status() in config.php. */
+/* The partner columns arrive with migration 005, so they cannot be part of
+   CLIENT_SELECT - a centre that has not run it yet would get "Unknown column"
+   and lose the whole client lookup over a field most clients do not use. They
+   are read separately, only when they exist, and merged in.
+
+   `partnerColumns:false` in the reply is how the UI knows to say "run
+   migration 005" instead of silently showing an empty partner panel. */
+const FP_PARTNER_COLUMNS = ['partner_name' => 'partnerName',
+                            'partner_dob'   => 'partnerDob',
+                            'partner_phone' => 'partnerPhone'];
+
+/* migration 006, checked SEPARATELY from the three above. A centre that has run
+   005 but not 006 must keep saving partner details - gating them on the same
+   flag would turn a partially-applied upgrade into a silent regression. */
+const FP_ACCOMPANIED_COLUMN = 'accompanied_by';
+
+/* migration 007 - the two answers that open the consultation. Checked as their
+   own group, for the same reason 006 is separate from 005: a half-applied
+   upgrade must never stop the parts that already work. */
+const FP_PATHWAY_COLUMNS = ['consult_type' => 'consultType',
+                            'pathway'      => 'pathway'];
+
+function fp_partner_columns_exist(): bool {
+    foreach (array_keys(FP_PARTNER_COLUMNS) as $c) {
+        if (!fp_table_has_column('fp_enrollments', $c)) return false;
+    }
+    return true;
+}
+
+function fp_accompanied_column_exists(): bool {
+    return fp_table_has_column('fp_enrollments', FP_ACCOMPANIED_COLUMN);
+}
+
+/* Migration 015 - the rest of the method decision. Keyed by payload name so
+   the read-back map and the write map are the same structure. */
+const FP_PLAN_COLUMNS = ['method_offered'       => 'methodOffered',
+                         'method_offered_label' => 'methodOfferedLabel',
+                         'method_init_date'     => 'methodInitDate',
+                         'method_period'        => 'methodPeriod',
+                         'caution_note'         => 'cautionNote',
+                         'eligible_methods'     => 'eligibleMethods'];
+
+function fp_plan_columns_exist(): bool {
+    foreach (array_keys(FP_PLAN_COLUMNS) as $c) {
+        if (!fp_table_has_column('fp_enrollments', $c)) return false;
+    }
+    return true;
+}
+
+function fp_pathway_columns_exist(): bool {
+    foreach (array_keys(FP_PATHWAY_COLUMNS) as $c) {
+        if (!fp_table_has_column('fp_enrollments', $c)) return false;
+    }
+    return true;
+}
+
+/** Merge the partner details into a client row, when the columns are there. */
+function with_partner(array $out, int $patientId): array {
+    $out['partnerColumns']    = fp_partner_columns_exist();
+    $out['accompaniedColumn'] = fp_accompanied_column_exists();
+    $out['pathwayColumns']    = fp_pathway_columns_exist();
+
+    $map = $out['partnerColumns'] ? FP_PARTNER_COLUMNS : [];
+    if ($out['accompaniedColumn']) $map[FP_ACCOMPANIED_COLUMN] = 'accompaniedBy';
+    if ($out['pathwayColumns'])    $map += FP_PATHWAY_COLUMNS;
+    $out['planColumns'] = fp_plan_columns_exist();
+    if ($out['planColumns'])       $map += FP_PLAN_COLUMNS;
+    if (!$map) return $out;
+
+    $st = db()->prepare('SELECT ' . implode(', ', array_keys($map)) .
+                        ' FROM fp_enrollments WHERE patient_id = ? LIMIT 1');
+    $st->execute([$patientId]);
+    $r = $st->fetch() ?: [];
+    foreach ($map as $col => $key) {
+        $v = trim((string)($r[$col] ?? ''));
+        $out[$key] = $v !== '' ? $v : null;
+    }
+    return $out;
+}
+
 function client_row(array $r): array {
     return [
         'patientId'   => (int)$r['patient_id'],
@@ -88,14 +168,16 @@ if ($method === 'GET') {
         $st = db()->prepare(sprintf(CLIENT_SELECT, 'LEFT') . " WHERE p.patient_id = ? LIMIT 1");
         $st->execute([(int)$_GET['patient_id']]);
         $row = $st->fetch();
-        $row ? json_ok(client_row($row)) : json_error('Patient not found', 404);
+        $row ? json_ok(with_partner(client_row($row), (int)$row['patient_id']))
+             : json_error('Patient not found', 404);
     }
 
     if (!empty($_GET['upid'])) {
         $st = db()->prepare(sprintf(CLIENT_SELECT, 'LEFT') . " WHERE up.upid = ? LIMIT 1");
         $st->execute([$_GET['upid']]);
         $row = $st->fetch();
-        $row ? json_ok(client_row($row)) : json_error('Patient not found', 404);
+        $row ? json_ok(with_partner(client_row($row), (int)$row['patient_id']))
+             : json_error('Patient not found', 404);
     }
 
     $any = ($_GET['any'] ?? '') === '1';
@@ -233,6 +315,27 @@ if ($method === 'PATCH') {
        An EMPTY methodKey is meaningful - the nurse cleared the select - and
        blanks the stored method, which is why it is not filtered out like the
        details above. */
+    /* ---- the permanent method planned --------------------------------------
+       "Method offered" on the permanent branch names WHICH permanent method -
+       tubal ligation or vasectomy. Both map to the canonical family 'perm', so
+       the family alone loses the distinction; the label column is exactly where
+       that distinction belongs, and it is what the register, the FP list and
+       the appointment book display.
+
+       Only the two answers the select offers are accepted: anything else would
+       be a value this form cannot have produced. */
+    if (array_key_exists('permMethod', $b)) {
+        $pm = trim((string)$b['permMethod']);
+        if ($pm === '') {
+            /* Cleared - drop back to the family with no refinement rather than
+               leaving a label that contradicts an empty select. */
+            $fields['current_method_label'] = null;
+        } elseif ($pm === 'Tubal ligation' || $pm === 'Vasectomy') {
+            $fields['current_method']       = 'perm';
+            $fields['current_method_label'] = $pm;
+        }
+    }
+
     if (array_key_exists('methodKey', $b)) {
         $raw   = trim((string)$b['methodKey']);
         $canon = fp_canonical_method($raw);
@@ -245,7 +348,114 @@ if ($method === 'PATCH') {
         }
     }
 
-    if (!$fields) json_error('No client details supplied', 422);
+    /* ---- partner details ---------------------------------------------------
+       Standing facts about the household - the same man at the next visit - so
+       they belong on the enrollment beside marital_status, not re-typed into
+       every consultation. Filed as soon as they are entered, like the four
+       standing details and the method.
+
+       Skipped entirely when migration 005 has not run: a centre without the
+       columns is still a working installation, and writing them blindly would
+       throw "Unknown column" and take education level and profession down with
+       it. `partnerColumns` in the reply tells the UI which of the two it is. */
+    $partnerReady     = fp_partner_columns_exist();
+    $accompaniedReady = fp_accompanied_column_exists();
+    $PARTNER_IN = [];
+    if ($partnerReady) {
+        $PARTNER_IN += ['partnerName'  => 'partner_name',
+                        'partnerDob'   => 'partner_dob',
+                        'partnerPhone' => 'partner_phone'];
+    }
+    if ($accompaniedReady) $PARTNER_IN['accompaniedBy'] = 'accompanied_by';
+    $pathwayReady = fp_pathway_columns_exist();
+    if ($pathwayReady) {
+        $PARTNER_IN += ['consultType' => 'consult_type', 'pathway' => 'pathway'];
+    }
+    /* The rest of the method plan (migration 015), plus the first appointment -
+       which needs no migration, because fp_enrollments.next_visit already IS
+       the client's next appointment and drives the worklist, the Overdue
+       status and the appointment book. This form simply never wrote it. */
+    $planReady = fp_plan_columns_exist();
+    if ($planReady) $PARTNER_IN += array_flip(FP_PLAN_COLUMNS);
+    $PARTNER_IN['nextVisit'] = 'next_visit';
+    {
+        foreach ($PARTNER_IN as $key => $col) {
+            if (!array_key_exists($key, $b)) continue;
+            $v = trim((string)$b[$key]);
+            if ($v === '') {
+                /* An empty field means "no partner recorded" / "not answered",
+                   not "leave what was there" - the client may have come alone
+                   this time. NULL is a real third state here. */
+                $fields[$col] = null;
+                /* The label is derived from the key, so it has to go with it -
+                   otherwise an empty select would sit beside a stored label. */
+                if ($col === 'method_offered') $fields['method_offered_label'] = null;
+            } elseif ($col === 'partner_dob') {
+                /* A DATE column: anything that is not Y-m-d is ignored rather
+                   than stored as 0000-00-00 by a lenient MySQL. */
+                if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $v)) $fields[$col] = $v;
+            } elseif ($col === 'accompanied_by') {
+                /* ENUM('Yes','No') - anything else would be silently coerced to
+                   '' by MySQL, which is neither answer. */
+                if ($v === 'Yes' || $v === 'No') $fields[$col] = $v;
+            } elseif ($col === 'pathway') {
+                /* ENUM('reversible','permanent'), the same two values
+                   consultations.php writes on completion. */
+                if ($v === 'reversible' || $v === 'permanent') $fields[$col] = $v;
+            } elseif ($col === 'method_init_date' || $col === 'next_visit') {
+                /* DATE columns - anything not Y-m-d is ignored rather than
+                   stored as 0000-00-00 by a lenient MySQL. */
+                if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $v)) $fields[$col] = $v;
+            } elseif ($col === 'method_offered') {
+                /* The matrix key, put through the same map consultations.php
+                   uses, so the two write paths can never disagree. The label is
+                   derived here rather than trusted from the browser. */
+                $canon = fp_canonical_method($v);
+                if ($canon !== null) {
+                    $fields['method_offered']       = $canon;
+                    $fields['method_offered_label'] = fp_method_label($v, null);
+                }
+            } elseif ($col === 'method_offered_label') {
+                /* Derived from method_offered above - never taken from the
+                   request, or the label could contradict the key. */
+                continue;
+            } else {
+                $fields[$col] = $v;
+            }
+        }
+    }
+
+    /* Nothing to write. Distinguish the two reasons, because they need
+       different things from the reader: a request that carried ONLY partner
+       fields on a database without the columns is not "no details supplied" -
+       it is a pending migration, and saying so is the difference between the
+       nurse re-typing hopelessly and someone running migrate.php. */
+    if (!$fields) {
+        $sentOnlyPartner =
+            (!$partnerReady && (array_key_exists('partnerName', $b) ||
+                                array_key_exists('partnerDob', $b) ||
+                                array_key_exists('partnerPhone', $b)))
+            || (!$accompaniedReady && array_key_exists('accompaniedBy', $b))
+            || (!$pathwayReady && (array_key_exists('consultType', $b) ||
+                                   array_key_exists('pathway', $b)))
+            || (!$planReady && (array_key_exists('methodOffered', $b) ||
+                                array_key_exists('methodInitDate', $b) ||
+                                array_key_exists('methodPeriod', $b) ||
+                                array_key_exists('cautionNote', $b) ||
+                                array_key_exists('eligibleMethods', $b)));
+        if ($sentOnlyPartner) {
+            /* Name the migration that is actually missing. "Run 005/006" sent
+               to someone whose gap is 015 is worse than no message. */
+            $need = [];
+            if (!$partnerReady || !$accompaniedReady) $need[] = '005/006';
+            if (!$pathwayReady) $need[] = '007';
+            if (!$planReady)    $need[] = '015';
+            json_error('Those details cannot be stored yet: this database has not run migration '
+                     . implode(' and ', $need) . ' (db/migrate.php?action=up). '
+                     . 'Nothing else was sent to save.', 422);
+        }
+        json_error('No client details supplied', 422);
+    }
 
     /* The client must exist in the host register - this endpoint stores details
        ABOUT a patient, it does not invent one. */
@@ -289,6 +499,9 @@ if ($method === 'PATCH') {
         'updated'     => count($fields),
         'fields'      => array_keys($fields),
         'methodLabel' => $fields['current_method_label'] ?? null,
+        'partnerColumns'    => $partnerReady,
+        'accompaniedColumn' => $accompaniedReady,
+        'pathwayColumns'    => $pathwayReady,
     ]);
 }
 
