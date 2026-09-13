@@ -892,6 +892,12 @@
 
 .rx-searching { font-style: italic; }
 
+/* The method decision, read back from the record. One column and wider than the
+   other on-file cards: "Justification for choosing a caution-flagged method" is
+   a sentence, and the whole point of showing it is that it can be read. */
+.method-plan-onfile { margin-left: auto; max-width: 460px; }
+.method-plan-onfile .pof-cols { grid-template-columns: minmax(0, 440px); }
+
 /* The item code, the price and the stock, under the name. The Consumables table
    has no price column and adding one would break its shape - but a nurse about
    to bill something is entitled to see what it costs. */

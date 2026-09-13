@@ -750,14 +750,19 @@ function wireRepeaters() {
            `consommables` table and the row is billed into `orders`, which is
            what moves store stock. */
         tr.innerHTML = (window.FP_CONS ? FP_CONS.rowHtml(idx) : '');
-      } else if (tpl === 'examresult') {
+      }
+      /* The 'examresult' template went with the "Additional exam results"
+         section on 2026-09-12 - see the commented block in index.html. Kept
+         here so the section comes back in one piece:
+
+      else if (tpl === 'examresult') {
         tr.innerHTML = `
           <td>${idx}</td>
           <td><input type="date"></td>
           <td><input type="text" placeholder="Type of requested exam"></td>
           <td><input type="text" placeholder="Result"></td>
-          <td><button class="rm-btn">✕</button></td>`;
-      }
+          <td><button class="rm-btn">X</button></td>`;
+      } */
       tr.querySelector('.rm-btn')?.addEventListener('click', () => {
         tr.remove();
         if (tbody.children.length === 0) {
@@ -773,22 +778,34 @@ function wireRepeaters() {
 
 /* ---- Vital-sign range flags: highlight abnormal values as they are typed.
         Adult, non-pregnant reference ranges; "warn" = review, "danger" = act. ---- */
+/* -----------------------------------------------------------------------------
+   Reference ranges are ADULT / ADOLESCENT and NON-PREGNANT unless a band says
+   otherwise. That is the right default for an FP register - its clients are
+   women from adolescence upwards - but it is an assumption, and a paediatric
+   client would be read against the wrong numbers. Anything outside these bands
+   is a PROMPT TO LOOK, never a diagnosis and never a block: the nurse decides.
+   -------------------------------------------------------------------------- */
 var VITAL_RANGES = [
   { id: 'vs-bmi',    band: v => v < 16   ? ['danger', 'Severely underweight'] :
                           v < 18.5 ? ['warn', 'Underweight'] :
                           v < 25   ? null :
                           v < 30   ? ['warn', 'Overweight'] :
                                      ['danger', 'Obese (BMI ≥ 30)'] },
+  /* ≥ 180 systolic or ≥ 120 diastolic is a hypertensive crisis and must not
+     read the same as "very high" - it is the one blood-pressure number that
+     changes what happens next, today. */
   { id: 'vs-bp-sys', band: v => v < 80  ? ['danger', 'Very low'] :
                           v < 90  ? ['warn', 'Low'] :
                           v < 140 ? null :
                           v < 160 ? ['warn', 'High (≥ 140)'] :
-                                    ['danger', 'Very high (≥ 160)'] },
+                          v < 180 ? ['danger', 'Very high (≥ 160)'] :
+                                    ['danger', 'Hypertensive crisis (≥ 180)'] },
   { id: 'vs-bp-dia', band: v => v < 50  ? ['danger', 'Very low'] :
                           v < 60  ? ['warn', 'Low'] :
                           v < 90  ? null :
                           v < 100 ? ['warn', 'High (≥ 90)'] :
-                                    ['danger', 'Very high (≥ 100)'] },
+                          v < 120 ? ['danger', 'Very high (≥ 100)'] :
+                                    ['danger', 'Hypertensive crisis (≥ 120)'] },
   { id: 'vs-temp',   band: v => v < 35   ? ['danger', 'Hypothermia'] :
                           v < 37.5 ? null :
                           v < 38.5 ? ['warn', 'Fever'] :
@@ -805,8 +822,115 @@ var VITAL_RANGES = [
                                      ['danger', 'Tachycardia (> 120)'] },
   { id: 'vs-spo2',   band: v => v < 90 ? ['danger', 'Critical (< 90%)'] :
                           v < 95 ? ['warn', 'Low (90-94%)'] :
-                                   null }
+                                   null },
+
+  /* MUAC - adult women. The one nutrition measure that stays valid in
+     pregnancy, when BMI does not, which is why it is on this form at all.
+     Cut-offs: < 19 severe, 19-20.9 moderate, 21-22.9 at risk, >= 23 normal. */
+  { id: 'vs-muac',   band: v => v < 19 ? ['danger', 'Severe acute malnutrition (< 19 cm)'] :
+                          v < 21 ? ['danger', 'Moderate acute malnutrition (< 21 cm)'] :
+                          v < 23 ? ['warn',   'At risk of malnutrition (< 23 cm)'] :
+                          v > 45 ? ['warn',   'Check the value'] :
+                                   null },
+
+  /* Pain is a rating, not a measurement - the bands are the usual mild /
+     moderate / severe reading of a 0-10 scale. */
+  { id: 'vs-pain',   band: v => v >= 7 ? ['danger', 'Severe pain (7-10)'] :
+                          v >= 4 ? ['warn',   'Moderate pain (4-6)'] :
+                                   null },
+
+  /* Height and weight carry no clinical band of their own - they are here to
+     catch the typo before it reaches BMI, the eligibility matrix and the
+     client's Medisoft file. 180 cm entered as 18, 65 kg as 650. */
+  { id: 'vs-height', band: v => (v < 120 || v > 210) ? ['warn', 'Unusual height - check the value'] : null },
+  { id: 'vs-weight', band: v => (v < 30  || v > 200) ? ['warn', 'Unusual weight - check the value'] : null }
 ];
+
+/* -----------------------------------------------------------------------------
+   Conditions no single field can see
+   -----------------------------------------------------------------------------
+   A reading can be in range on every row and still be wrong, or in range on
+   every row and still describe someone who is unwell. These rules read the
+   vitals TOGETHER, and each says what it saw rather than what to do.
+   -------------------------------------------------------------------------- */
+function vitalNum(id) {
+  const el = document.getElementById(id);
+  if (!el) return null;
+  const n = parseFloat(String(el.value).replace(',', '.'));
+  return isFinite(n) ? n : null;
+}
+
+var VITAL_COMBOS = [
+  /* The commonest data-entry error on this form, and it survives every
+     single-field check because both numbers are plausible on their own. */
+  { test: v => v.sys !== null && v.dia !== null && v.sys <= v.dia,
+    tone: 'danger',
+    text: v => 'Systolic (' + v.sys + ') is not above diastolic (' + v.dia +
+               ') - the two readings may have been entered the wrong way round.' },
+
+  { test: v => v.sys !== null && v.dia !== null && v.sys > v.dia && (v.sys - v.dia) < 20,
+    tone: 'danger',
+    text: v => 'Very narrow pulse pressure (' + (v.sys - v.dia) + ' mmHg).' },
+
+  { test: v => v.sys !== null && v.dia !== null && (v.sys - v.dia) > 100,
+    tone: 'warn',
+    text: v => 'Very wide pulse pressure (' + (v.sys - v.dia) + ' mmHg).' },
+
+  /* Shock index = pulse / systolic. It turns two readings that each look
+     survivable into the one number that does not. */
+  { test: v => v.pulse !== null && v.sys > 0 && (v.pulse / v.sys) >= 0.9,
+    tone: 'danger',
+    text: v => 'Shock index ' + (Math.round((v.pulse / v.sys) * 100) / 100) +
+               ' (pulse ' + v.pulse + ' / systolic ' + v.sys + ') - assess for shock.' },
+
+  { test: v => v.spo2 !== null && v.spo2 < 92 && v.rr !== null && v.rr > 24,
+    tone: 'danger',
+    text: () => 'Low oxygen saturation with a raised respiratory rate - respiratory distress.' },
+
+  { test: v => v.temp !== null && v.temp >= 38 && v.pulse !== null && v.pulse > 90 &&
+               v.rr !== null && v.rr > 20,
+    tone: 'warn',
+    text: () => 'Fever with tachycardia and tachypnoea - consider a systemic infection.' },
+
+  /* BMI measures body composition, and pregnancy changes it for reasons that
+     are not nutrition. Saying "obese" to a woman at 32 weeks is not a finding.
+     MUAC is the measure that still holds, which is why it is on this form. */
+  { test: v => v.pregnant && v.bmi !== null && (v.bmi < 18.5 || v.bmi >= 25),
+    tone: 'warn',
+    text: () => 'BMI is not a reliable nutrition measure in pregnancy - read MUAC instead.' }
+];
+
+function refreshVitalSummary() {
+  const host = document.getElementById('vs-clinical-summary');
+  if (!host) return;
+  const v = {
+    sys:   vitalNum('vs-bp-sys'),
+    dia:   vitalNum('vs-bp-dia'),
+    pulse: vitalNum('vs-pulse'),
+    rr:    vitalNum('vs-rr'),
+    temp:  vitalNum('vs-temp'),
+    spo2:  vitalNum('vs-spo2'),
+    bmi:   vitalNum('vs-bmi'),
+    muac:  vitalNum('vs-muac'),
+    pregnant: /pregnant/i.test(document.getElementById('pregnancy-status')?.value || '') &&
+              !/not pregnant/i.test(document.getElementById('pregnancy-status')?.value || '')
+  };
+
+  const hits = [];
+  VITAL_COMBOS.forEach(rule => {
+    let ok = false;
+    try { ok = !!rule.test(v); } catch (e) { ok = false; }
+    if (ok) hits.push({ tone: rule.tone, text: rule.text(v) });
+  });
+
+  if (!hits.length) { host.innerHTML = ''; host.className = 'vs-summary'; return; }
+  const worst = hits.some(h => h.tone === 'danger') ? 'danger' : 'warn';
+  host.className = 'vs-summary ' + worst;
+  host.innerHTML =
+    '<div class="vs-summary-head">' + (worst === 'danger' ? '\u26a0' : '\u25b2') +
+    ' Read together, these vitals need a look</div>' +
+    hits.map(h => '<div class="vs-summary-row ' + h.tone + '">' + fpRecEsc(h.text) + '</div>').join('');
+}
 
 function evalVitalFlag(cfg) {
   const input = document.getElementById(cfg.id);
@@ -831,6 +955,7 @@ function evalVitalFlag(cfg) {
 
 function refreshVitalFlags() {
   VITAL_RANGES.forEach(evalVitalFlag);
+  refreshVitalSummary();
 }
 
 function wireVitalFlags() {
@@ -847,7 +972,20 @@ function wireVitalFlags() {
     const el = document.getElementById(id);
     if (!el || el.dataset.vitalBmiBound) return;
     el.dataset.vitalBmiBound = '1';
-    el.addEventListener('input', () => setTimeout(() => evalVitalFlag(VITAL_RANGES[0]), 60));
+    el.addEventListener('input', () => setTimeout(() => {
+      evalVitalFlag(VITAL_RANGES[0]);
+      refreshVitalSummary();
+    }, 60));
+  });
+  /* The cross-field rules read fields that have no band of their own, and one
+     that is not a vital at all - pregnancy decides whether BMI means anything. */
+  ['vs-bp-sys', 'vs-bp-dia', 'vs-pulse', 'vs-rr', 'vs-temp', 'vs-spo2', 'vs-muac',
+   'pregnancy-status'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el || el.dataset.vitalSumBound) return;
+    el.dataset.vitalSumBound = '1';
+    el.addEventListener('input', refreshVitalSummary);
+    el.addEventListener('change', refreshVitalSummary);
   });
   refreshVitalFlags();
 }
@@ -2382,7 +2520,189 @@ function persistConsultMethodChoice() {
     });
 }
 
+/* =============================================================================
+   The rest of the method decision - filed as it is decided, and shown back
+   -----------------------------------------------------------------------------
+   The chosen method and its product were already saved the moment they were
+   picked. The other five answers of "Method decision and plan" were not:
+
+     Method offered              only on Complete Consultation
+     Method initiation date      only on Complete Consultation
+     First appointment date      only on Complete Consultation
+     The period the method lasts form_data only - no column anywhere
+     Caution justification       only on Complete Consultation
+
+   The last one is required whenever the matrix flags the chosen method with
+   caution, and it is the clinician's reason for going ahead anyway. It is the
+   sentence the next nurse reads to understand why this client is on this
+   method, and it survived only if the visit was completed.
+
+   First appointment needs no new column: fp_enrollments.next_visit already IS
+   her next appointment and drives the worklist, the Overdue status and the
+   appointment book. This form simply never wrote it - which is why a client
+   could be given a date on screen and still show up as having none booked.
+   ============================================================================= */
+const CONSULT_PLAN_FIELDS = {
+  'method-offered':      'methodOffered',
+  'method-init-date':    'methodInitDate',
+  'first-appt-date':     'nextVisit',
+  'method-period':       'methodPeriod',
+  'method-caution-note': 'cautionNote',
+  'eligible-methods-text': 'eligibleMethods'
+};
+
+let CONSULT_PLAN_SAVE_TIMER = null;
+let CONSULT_PLAN_LAST_SENT  = null;
+
+function collectMethodPlan() {
+  const out = {};
+  Object.keys(CONSULT_PLAN_FIELDS).forEach(id => {
+    const el = document.getElementById(id);
+    out[CONSULT_PLAN_FIELDS[id]] = el ? String(el.value || '').trim() : '';
+  });
+  return out;
+}
+
+function persistMethodPlan() {
+  if (!window.FP_API || FP_API.mode === 'static') return;
+  const patientId = window.FP_CURRENT_PATIENT_ID;
+  if (!patientId) return;
+  /* A reset dispatches change on every field; writing that would blank the plan
+     of the client just left, from a form that is no longer hers. */
+  if (typeof CONSULT_AUTOSAVE_SUSPENDED !== 'undefined' && CONSULT_AUTOSAVE_SUSPENDED) return;
+
+  const plan = collectMethodPlan();
+  const payload = JSON.stringify(plan);
+  if (payload === CONSULT_PLAN_LAST_SENT) return;      /* nothing changed */
+
+  setMethodSaveStatus('Saving the plan...');
+  FP_API.updateClientDetails(patientId, plan)
+    .then(() => {
+      CONSULT_PLAN_LAST_SENT = payload;
+      setMethodSaveStatus('Plan saved to her record.', 'ok');
+      return FP_API.getClient(patientId).then(c => setClientRecord(c));
+    })
+    .catch(err => {
+      /* Deliberately NOT recording payload as sent: the next change must try
+         again rather than believe this plan is already stored. */
+      setMethodSaveStatus('Plan NOT saved: ' + ((err && err.message) || 'the server rejected it') +
+        ' - it will still be recorded when you complete the consultation.', 'bad');
+    });
+}
+
+function wireMethodPlanSave() {
+  Object.keys(CONSULT_PLAN_FIELDS).forEach(id => {
+    const el = document.getElementById(id);
+    if (!el || el.dataset.planSaveBound) return;
+    el.dataset.planSaveBound = '1';
+    const touch = () => {
+      window.clearTimeout(CONSULT_PLAN_SAVE_TIMER);
+      /* Long enough that typing a justification is one save, not one per key. */
+      CONSULT_PLAN_SAVE_TIMER = window.setTimeout(persistMethodPlan, 900);
+    };
+    el.addEventListener('input', touch);
+    el.addEventListener('change', touch);
+  });
+}
+
+/* Every answer of this section, read back from the server rather than from the
+   form beside it - the card's whole job is to show what is ON FILE. */
+const CONSULT_PLAN_ROWS = [
+  ['Chosen method',      c => c.methodLabel || null],
+  ['Method offered',     c => c.methodOfferedLabel || c.methodOffered || null],
+  ['Initiation date',    c => c.methodInitDate ? fpRecDate(c.methodInitDate) : null],
+  ['First appointment',  c => c.nextVisit ? fpRecDate(c.nextVisit) : null],
+  ['Period it will last', c => c.methodPeriod || null],
+  ['Caution justification', c => c.cautionNote || null],
+  ['Eligible methods',   c => c.eligibleMethods || null]
+];
+
+function renderMethodPlanOnFile(state) {
+  const host = document.getElementById('method-plan-onfile');
+  if (!host) return;
+  if (!window.FP_API || FP_API.mode === 'static') { host.innerHTML = ''; return; }
+  if (!window.FP_CURRENT_PATIENT_ID) {
+    host.innerHTML = '<div class="pof-head">On file</div>' +
+      '<div class="pof-empty">Select a client first.</div>';
+    return;
+  }
+  const c = CONSULT_CLIENT_RECORD;
+  if (c === null) {
+    host.innerHTML = '<div class="pof-head">On file</div><div class="pof-empty">Reading...</div>';
+    return;
+  }
+  if (c.planColumns === false) {
+    host.innerHTML = '<div class="pof-head">On file</div>' +
+      '<div class="pof-empty bad">Not storable yet - this database has not run migration 015. ' +
+      'The answers are still recorded when you complete the consultation.</div>';
+    return;
+  }
+
+  const rows = CONSULT_PLAN_ROWS.map(([label, get]) => {
+    let stored = null;
+    try { stored = get(c); } catch (e) { stored = null; }
+    return { label: label, stored: stored };
+  });
+  const filled = rows.filter(r => r.stored).length;
+
+  if (!filled) {
+    host.innerHTML = '<div class="pof-head">On file</div>' +
+      '<div class="pof-empty">Nothing decided for her yet.</div>';
+    return;
+  }
+
+  const body = rows.map(r => {
+    const long = r.stored && String(r.stored).length > 42;
+    const value = r.stored ? fpRecEsc(String(r.stored)) : '<i class="rec-none">-</i>';
+    return '<div class="pof-row' + (long ? ' pof-row-long' : '') + '"><span>' +
+           fpRecEsc(r.label) + '</span><b>' + value + '</b></div>';
+  }).join('');
+
+  host.classList.toggle('pof-has-note', rows.some(r => r.stored && String(r.stored).length > 42));
+  host.style.setProperty('--pof-n', '1');
+  host.innerHTML = '<div class="pof-head">On file<span class="pof-ok">saved</span>' +
+    '<span class="pof-count">' + filled + ' of ' + rows.length + ' recorded</span></div>' +
+    '<div class="pof-cols"><div class="pof-col">' + body + '</div></div>';
+}
+
+/* Put the stored plan back on the form when a client is loaded, into fields the
+   nurse has not already answered - and seed LAST_SENT from what is on screen, so
+   the restore itself is never mistaken for a change worth saving. */
+function applyMethodPlan() {
+  const c = CONSULT_CLIENT_RECORD;
+  if (!c) return;
+  const from = {
+    'method-offered':        c.methodOffered || '',
+    'method-init-date':      c.methodInitDate || '',
+    'first-appt-date':       c.nextVisit || '',
+    'method-period':         c.methodPeriod || '',
+    'method-caution-note':   c.cautionNote || '',
+    'eligible-methods-text': c.eligibleMethods || ''
+  };
+  /* "Her answer wins" needs one exception. applyLiveDateDefaults() pre-fills
+     the initiation date with TODAY, and today's date sitting in that box is a
+     default, not an answer - without this, a client who started her method in
+     March would be shown today's date at every visit while her record said
+     otherwise. An empty field and a still-default one are both unanswered. */
+  const today = (typeof fpTodayISO === 'function') ? fpTodayISO() : '';
+  const unanswered = (el, id) => {
+    const v = String(el.value || '').trim();
+    if (v === '') return true;
+    return id === 'method-init-date' && v === today;
+  };
+
+  Object.keys(from).forEach(id => {
+    const el = document.getElementById(id);
+    if (!el || !from[id]) return;
+    if (!unanswered(el, id)) return;
+    el.value = from[id];
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  CONSULT_PLAN_LAST_SENT = JSON.stringify(collectMethodPlan());
+}
+
 function wireConsultMethodSave() {
+  wireMethodPlanSave();
   ['chosen-method', 'method-product'].forEach(id => {
     const el = document.getElementById(id);
     if (!el || el.dataset.methodSaveBound) return;
@@ -3582,6 +3902,8 @@ function setClientRecord(client, message) {
   /* The obstetric history lives in its own table, so it is fetched separately
      rather than riding on the client record. */
   if (typeof applyConsultPermMethod === 'function') applyConsultPermMethod();
+  if (typeof renderMethodPlanOnFile === 'function') renderMethodPlanOnFile();
+  if (typeof applyMethodPlan === 'function') applyMethodPlan();
   if (typeof loadObstetric === 'function') loadObstetric(window.FP_CURRENT_PATIENT_ID);
   /* Today's prescription and consumables are per client per date too. */
   if (window.FP_RX) FP_RX.loadOnFile();

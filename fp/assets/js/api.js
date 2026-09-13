@@ -328,6 +328,15 @@ var FP_API = {
      Saved when the nurse presses "Save follow-up", not when the consultation is
      completed. Returns the row's id, which the completion payload carries so
      the visit is LINKED rather than inserted a second time. */
+  /* ---- started but never completed (api/unfinished.php) ----
+     Clients with FP work saved against them and no completed consultation
+     since. They are deliberately absent from the register list, so they need
+     their own question asked. */
+  async getUnfinished() {
+    if (this.mode === 'static') return { clients: [], count: 0 };
+    return this._get('unfinished.php?limit=100');
+  },
+
   async getFollowupVisits(patientId) {
     if (this.mode === 'static') return { ready: false, visits: [] };
     return this._get('followup-visit.php?patient_id=' + encodeURIComponent(patientId));

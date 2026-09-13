@@ -258,7 +258,7 @@ foreach (['overview.php?patient_id=1', 'paperform.php?patient_id=1', 'labs.php?v
           'obstetric.php?patient_id=1', 'clinical.php?patient_id=1',
           'lab-request.php?patient_id=1&date=2026-01-01',
           'eligibility.php?patient_id=1&date=2026-01-01',
-          'followup-visit.php?patient_id=1'] as $ep) {
+          'followup-visit.php?patient_id=1', 'unfinished.php'] as $ep) {
     [$code, ] = probe("$base/$ep");
     line($code === 401 ? 'PASS' : 'FAIL', 'Anonymous request to ' . strtok($ep, '?') . ' is rejected', "HTTP $code");
 }

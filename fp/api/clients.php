@@ -57,6 +57,22 @@ function fp_accompanied_column_exists(): bool {
     return fp_table_has_column('fp_enrollments', FP_ACCOMPANIED_COLUMN);
 }
 
+/* Migration 015 - the rest of the method decision. Keyed by payload name so
+   the read-back map and the write map are the same structure. */
+const FP_PLAN_COLUMNS = ['method_offered'       => 'methodOffered',
+                         'method_offered_label' => 'methodOfferedLabel',
+                         'method_init_date'     => 'methodInitDate',
+                         'method_period'        => 'methodPeriod',
+                         'caution_note'         => 'cautionNote',
+                         'eligible_methods'     => 'eligibleMethods'];
+
+function fp_plan_columns_exist(): bool {
+    foreach (array_keys(FP_PLAN_COLUMNS) as $c) {
+        if (!fp_table_has_column('fp_enrollments', $c)) return false;
+    }
+    return true;
+}
+
 function fp_pathway_columns_exist(): bool {
     foreach (array_keys(FP_PATHWAY_COLUMNS) as $c) {
         if (!fp_table_has_column('fp_enrollments', $c)) return false;
@@ -73,6 +89,8 @@ function with_partner(array $out, int $patientId): array {
     $map = $out['partnerColumns'] ? FP_PARTNER_COLUMNS : [];
     if ($out['accompaniedColumn']) $map[FP_ACCOMPANIED_COLUMN] = 'accompaniedBy';
     if ($out['pathwayColumns'])    $map += FP_PATHWAY_COLUMNS;
+    $out['planColumns'] = fp_plan_columns_exist();
+    if ($out['planColumns'])       $map += FP_PLAN_COLUMNS;
     if (!$map) return $out;
 
     $st = db()->prepare('SELECT ' . implode(', ', array_keys($map)) .
@@ -353,6 +371,13 @@ if ($method === 'PATCH') {
     if ($pathwayReady) {
         $PARTNER_IN += ['consultType' => 'consult_type', 'pathway' => 'pathway'];
     }
+    /* The rest of the method plan (migration 015), plus the first appointment -
+       which needs no migration, because fp_enrollments.next_visit already IS
+       the client's next appointment and drives the worklist, the Overdue
+       status and the appointment book. This form simply never wrote it. */
+    $planReady = fp_plan_columns_exist();
+    if ($planReady) $PARTNER_IN += array_flip(FP_PLAN_COLUMNS);
+    $PARTNER_IN['nextVisit'] = 'next_visit';
     {
         foreach ($PARTNER_IN as $key => $col) {
             if (!array_key_exists($key, $b)) continue;
@@ -362,6 +387,9 @@ if ($method === 'PATCH') {
                    not "leave what was there" - the client may have come alone
                    this time. NULL is a real third state here. */
                 $fields[$col] = null;
+                /* The label is derived from the key, so it has to go with it -
+                   otherwise an empty select would sit beside a stored label. */
+                if ($col === 'method_offered') $fields['method_offered_label'] = null;
             } elseif ($col === 'partner_dob') {
                 /* A DATE column: anything that is not Y-m-d is ignored rather
                    than stored as 0000-00-00 by a lenient MySQL. */
@@ -374,6 +402,23 @@ if ($method === 'PATCH') {
                 /* ENUM('reversible','permanent'), the same two values
                    consultations.php writes on completion. */
                 if ($v === 'reversible' || $v === 'permanent') $fields[$col] = $v;
+            } elseif ($col === 'method_init_date' || $col === 'next_visit') {
+                /* DATE columns - anything not Y-m-d is ignored rather than
+                   stored as 0000-00-00 by a lenient MySQL. */
+                if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $v)) $fields[$col] = $v;
+            } elseif ($col === 'method_offered') {
+                /* The matrix key, put through the same map consultations.php
+                   uses, so the two write paths can never disagree. The label is
+                   derived here rather than trusted from the browser. */
+                $canon = fp_canonical_method($v);
+                if ($canon !== null) {
+                    $fields['method_offered']       = $canon;
+                    $fields['method_offered_label'] = fp_method_label($v, null);
+                }
+            } elseif ($col === 'method_offered_label') {
+                /* Derived from method_offered above - never taken from the
+                   request, or the label could contradict the key. */
+                continue;
             } else {
                 $fields[$col] = $v;
             }
@@ -392,10 +437,22 @@ if ($method === 'PATCH') {
                                 array_key_exists('partnerPhone', $b)))
             || (!$accompaniedReady && array_key_exists('accompaniedBy', $b))
             || (!$pathwayReady && (array_key_exists('consultType', $b) ||
-                                   array_key_exists('pathway', $b)));
+                                   array_key_exists('pathway', $b)))
+            || (!$planReady && (array_key_exists('methodOffered', $b) ||
+                                array_key_exists('methodInitDate', $b) ||
+                                array_key_exists('methodPeriod', $b) ||
+                                array_key_exists('cautionNote', $b) ||
+                                array_key_exists('eligibleMethods', $b)));
         if ($sentOnlyPartner) {
-            json_error('Partner details cannot be stored yet: this database has not run '
-                     . 'migrations 005/006 (db/migrate.php?action=up). Nothing else was sent to save.', 422);
+            /* Name the migration that is actually missing. "Run 005/006" sent
+               to someone whose gap is 015 is worse than no message. */
+            $need = [];
+            if (!$partnerReady || !$accompaniedReady) $need[] = '005/006';
+            if (!$pathwayReady) $need[] = '007';
+            if (!$planReady)    $need[] = '015';
+            json_error('Those details cannot be stored yet: this database has not run migration '
+                     . implode(' and ', $need) . ' (db/migrate.php?action=up). '
+                     . 'Nothing else was sent to save.', 422);
         }
         json_error('No client details supplied', 422);
     }
