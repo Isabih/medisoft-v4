@@ -60,26 +60,26 @@ $FP_DB = '../fp/db/';
 /* The five steps, in runbook order. 'confirm' => a page that CHANGES the
    database; the button asks first and is coloured to match. */
 $FP_RUNBOOK = [
-  ['n' => 1, 'url' => 'backup.php?run=yes',   'label' => 'Back up the database',
+  ['n' => 1, 'url' => 'backup.php?run=yes',   'key' => 'backup', 'label' => 'Back up the database',
    'hint' => 'Writes a full .sql dump to C:\\xampp\\backups. Do this first, every time.',
    'class' => 'btn-danger', 'icon' => 'fa-database',
    'confirm' => 'Take a full backup now? It can take a minute on a large database.'],
 
-  ['n' => 2, 'url' => '',                     'label' => 'Migration status',
+  ['n' => 2, 'url' => '',                     'key' => 'status', 'label' => 'Migration status',
    'hint' => 'Read-only. Says how many migrations are applied and how many are pending.',
    'class' => 'btn-primary', 'icon' => 'fa-list-ol', 'confirm' => ''],
 
-  ['n' => 3, 'url' => 'migrate.php?action=up','label' => 'Apply migrations',
+  ['n' => 3, 'url' => 'migrate.php?action=up','key' => 'migrate', 'label' => 'Apply migrations',
    'hint' => 'Runs every pending migration in order. Safe to re-run; stops at the first failure.',
    'class' => 'btn-danger', 'icon' => 'fa-play',
    'confirm' => 'Apply all pending migrations to the database? Make sure step 1 finished first.'],
 
-  ['n' => 4, 'url' => 'install-billing.php?action=install', 'label' => 'Seed billing rules',
+  ['n' => 4, 'url' => 'install-billing.php?action=install', 'key' => 'billing', 'label' => 'Seed billing rules',
    'hint' => 'Maps FP methods to THIS centre\'s acts. Run after adding any missing act in Tarification.',
    'class' => 'btn-warning', 'icon' => 'fa-money-bill',
    'confirm' => 'Re-seed the FP billing rules from this centre\'s tarification?'],
 
-  ['n' => 5, 'url' => 'selftest.php',         'label' => 'Health check',
+  ['n' => 5, 'url' => 'selftest.php',         'key' => 'health', 'label' => 'Health check',
    'hint' => 'Read-only. 36 checks. Must end HEALTHY before anyone uses the module.',
    'class' => 'btn-success', 'icon' => 'fa-heartbeat', 'confirm' => ''],
 ];
@@ -139,6 +139,29 @@ $FP_SETUP = [
         #fp-db-tools .btn small { white-space: normal; display: block; line-height: 1.25; }
         #fp-db-tools .btn-outline-success small { color: #6c757d !important; }
         #fp-db-tools .btn:hover small { color: inherit !important; }
+
+        /* Step state, filled in from fp/db/status.php. A finished step keeps its
+           own colour - red still means "this one writes to the database" - and
+           recedes instead, so the eye lands on whatever is still outstanding. */
+        #fp-db-tools .fp-step { position: relative; }
+        #fp-db-tools .fp-flag {
+          position: absolute; top: 6px; right: 6px; font-size: 11px; font-weight: 700;
+          padding: 1px 7px; border-radius: 10px; background: #fff; line-height: 1.4;
+        }
+        #fp-db-tools a.fp-done  { opacity: .68; }
+        #fp-db-tools a.fp-done:hover { opacity: 1; }
+        #fp-db-tools a.fp-done  .fp-flag { color: #1e7e34; }
+        #fp-db-tools a.fp-warn  .fp-flag { color: #b45309; }
+        #fp-db-tools a.fp-todo  .fp-flag { color: #c82333; }
+        /* outline, not box-shadow: Bootstrap's own .btn rules win the box-shadow
+           cascade and the ring silently never drew. outline also costs no layout. */
+        #fp-db-tools a.fp-todo { outline: 3px solid #c82333; outline-offset: -3px; }
+        #fp-db-tools a.fp-warn { outline: 3px solid #ffc107; outline-offset: -3px; }
+        #fp-db-tools .fp-detail { font-size: 12px; line-height: 1.3; margin-top: 6px; color: #6c757d; }
+        #fp-db-tools .fp-detail.done { color: #1e7e34; }
+        #fp-db-tools .fp-detail.warn { color: #b45309; font-weight: 600; }
+        #fp-db-tools .fp-detail.todo { color: #c82333; font-weight: 600; }
+        #fp-db-tools #fp-status-line { font-size: 12px; }
       </style>
 
       <div class="row" id="fp-db-tools">
@@ -149,19 +172,23 @@ $FP_SETUP = [
             <div class="card-header bg-primary text-white">
               <h3 class="mb-0"><i class="fas fa-notes-medical"></i> Family Planning &mdash; database</h3>
               <small>The five steps, in the order the runbook gives them. Red buttons change the database and ask first.</small>
+              <div id="fp-status-line" class="mt-1">Reading the current state&hellip;</div>
             </div>
             <div class="card-body">
               <div class="row">
                 <?php foreach ($FP_RUNBOOK as $b): ?>
-                  <div class="col-md-4 col-lg-2 mb-3 d-flex">
+                  <div class="col-md-4 col-lg-2 mb-3">
                     <a href="<?= $FP_DB . $b['url'] ?>" target="_blank" rel="noopener"
-                       class="btn <?= $b['class'] ?> w-100 d-flex flex-column justify-content-center p-3"
+                       class="btn <?= $b['class'] ?> w-100 fp-step d-flex flex-column justify-content-center p-3"
+                       data-step="<?= $b['key'] ?>"
                        title="<?= htmlspecialchars($b['hint']) ?>"
                        <?= $b['confirm'] ? 'onclick="return confirm(\'' . htmlspecialchars($b['confirm'], ENT_QUOTES) . '\')"' : '' ?>>
+                      <span class="fp-flag" data-flag="<?= $b['key'] ?>"></span>
                       <span class="badge badge-light mb-2 align-self-center">STEP <?= $b['n'] ?></span>
                       <i class="fas <?= $b['icon'] ?> fa-lg mb-2"></i>
                       <strong><?= $b['label'] ?></strong>
                     </a>
+                    <div class="fp-detail" data-detail="<?= $b['key'] ?>">checking&hellip;</div>
                   </div>
                 <?php endforeach; ?>
                 <div class="col-md-4 col-lg-2 mb-3 d-flex">
@@ -232,6 +259,49 @@ $FP_SETUP = [
 
         </div>
       </div>
+
+      <script>
+      /* Ask fp/db/status.php which steps are already done and mark them.
+         It is read-only and cheap - a few COUNTs and a look at the backup
+         folder - so it is safe to call on every page load and on Refresh.
+         If it cannot be reached the buttons simply stay as they are: a
+         dashboard that still works is better than one that shows a wrong tick. */
+      (function () {
+        var FLAG = { done: '\u2713 done', todo: '\u2192 to do', warn: '\u26A0 check', unknown: '' };
+        var line = document.getElementById('fp-status-line');
+
+        function paint(data) {
+          var steps = (data && data.steps) || {};
+          Object.keys(steps).forEach(function (key) {
+            var st = steps[key].state || 'unknown';
+            var a = document.querySelector('#fp-db-tools a[data-step="' + key + '"]');
+            var flag = document.querySelector('#fp-db-tools [data-flag="' + key + '"]');
+            var det = document.querySelector('#fp-db-tools [data-detail="' + key + '"]');
+            if (a) { a.classList.remove('fp-done', 'fp-todo', 'fp-warn'); a.classList.add('fp-' + st); }
+            if (flag) flag.textContent = FLAG[st] || '';
+            if (det) { det.textContent = steps[key].detail || ''; det.className = 'fp-detail ' + st; }
+          });
+          var when = new Date(data.generated || Date.now());
+          line.innerHTML = 'Database <strong>' + (data.database || '?') + '</strong> \u00B7 checked ' +
+            when.toLocaleTimeString() + ' \u00B7 <a href="#" id="fp-refresh" class="text-white"><u>refresh</u></a>';
+          document.getElementById('fp-refresh').addEventListener('click', function (e) { e.preventDefault(); load(); });
+        }
+
+        function fail(msg) {
+          line.textContent = 'Step status unavailable (' + msg + ') - the buttons still work.';
+          document.querySelectorAll('#fp-db-tools .fp-detail').forEach(function (d) { d.textContent = ''; });
+        }
+
+        function load() {
+          line.textContent = 'Reading the current state\u2026';
+          fetch('<?= $FP_DB ?>status.php', { cache: 'no-store' })
+            .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(function (d) { d.error ? fail(d.error) : paint(d); })
+            .catch(function (e) { fail(e.message); });
+        }
+        load();
+      })();
+      </script>
 
     </div>
   </div>
