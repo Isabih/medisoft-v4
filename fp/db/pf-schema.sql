@@ -3,7 +3,7 @@
 -- -----------------------------------------------------------------------------
 -- WHAT THIS IS
 --   The CURRENT end state of the PF schema: the 20 fp_ tables, the 3 fp_v_
---   views and the reference seeds, as migrations 001 through 015 add up to.
+--   views and the reference seeds, as migrations 001 through 016 add up to.
 --   Generated from the live schema of zaza_445 on 2026-09-13 and checked back
 --   against information_schema column by column (db/check-pf-schema.php).
 --
@@ -21,7 +21,7 @@
 --   1. mysql -u root DBNAME < pf-schema.sql
 --   2. Open db/migrate.php?action=adopt
 --      Every migration's verify() will find its state present and the ledger is
---      stamped 001..015, so the next `git pull` + ?action=up applies only what
+--      stamped 001..016, so the next `git pull` + ?action=up applies only what
 --      is genuinely new. SKIPPING STEP 2 IS THE ONE WAY TO GET THIS WRONG: an
 --      unstamped database makes the runner refuse to run at all, because it
 --      cannot tell an installed centre from an empty one.
@@ -530,7 +530,8 @@ CREATE TABLE IF NOT EXISTS `fp_billed_acts` (
   `insurance_id`    INT UNSIGNED DEFAULT NULL,
   `bill_date`       DATE         NOT NULL,
   `source`          ENUM('suggested','manual') NOT NULL DEFAULT 'suggested',
-  `outcome`         ENUM('created','updated','restored') NOT NULL DEFAULT 'created',
+  -- 'deleted' records a line taken back OFF the invoice (migration 016)
+  `outcome`         ENUM('created','updated','restored','deleted') NOT NULL DEFAULT 'created',
   `billed_by`       INT          DEFAULT NULL,
   `billed_at`       TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),

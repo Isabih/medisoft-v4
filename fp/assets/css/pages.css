@@ -2449,6 +2449,17 @@ tr.elig-row-hidden { display: none; }
 .billing-badge.free    { background: var(--info-bg); color: var(--primary-dark); }
 .billing-remove { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 15px; padding: 2px 4px; border-radius: 4px; }
 .billing-remove:hover { color: var(--danger); background: var(--danger-bg); }
+/* The billed-line delete. Deliberately louder than .billing-remove beside it:
+   that one drops a proposal nobody has acted on, this one changes the client's
+   invoice. Same column, different weight. */
+.billing-unbill {
+  border: 1px solid var(--danger); background: #fff; color: var(--danger);
+  cursor: pointer; font-size: 13px; line-height: 1; padding: 4px 6px; border-radius: 5px;
+}
+.billing-unbill:hover:not(:disabled) { background: var(--danger); color: #fff; }
+.billing-unbill:disabled { opacity: .55; cursor: default; }
+/* A line another service billed: shown, never actionable from here. */
+.billing-locked { color: var(--muted); font-size: 13px; padding: 2px 4px; cursor: help; }
 .billing-add { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .billing-select-all-wrap { flex: none; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
 .billing-search-wrap { position: relative; flex: 1; min-width: 0; }
@@ -2624,6 +2635,11 @@ tr.elig-row-hidden { display: none; }
 .billing-today-row:last-child { border-bottom: 0; }
 .billing-today-row .num { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
 .billing-today-row b { font-weight: 600; }
+/* The delete button made this a three-child flex row; without a growing first
+   child, space-between would strand the price in the middle of the row. */
+.billing-today-row > span:first-child { flex: 1; min-width: 0; }
+.billing-today-row .billing-unbill { font-size: 12px; padding: 2px 5px; }
+.billing-today-row .billing-locked { font-size: 12px; }
 .billing-search-results button.on-invoice { opacity: 0.55; }
 
 /* ---- HMIS report: live provenance, un-splittable rows, footnotes ---- */

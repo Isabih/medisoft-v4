@@ -239,6 +239,12 @@ var FP_API = {
     return this._post('billing.php', payload);
   },
 
+  /** Take one line back off today's invoice. Soft delete - see api/billing.php. */
+  async deleteBillingLine(payload) {
+    if (this.mode === 'static') return { removed: false, demo: true };
+    return this._post('billing.php', Object.assign({ action: 'delete' }, payload));
+  },
+
   async searchAllPatients(q) {
     /* Enroll flow: searches the WHOLE Medisoft register, not just FP */
     if (this.mode === 'static') return [];

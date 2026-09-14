@@ -113,10 +113,52 @@
         '<input type="number" min="1" max="' + (r.kind === 'med' ? 999 : 99) + '" class="billing-qty" data-i="' + i + '" value="' + r.quantity + '"' + (billed ? ' disabled' : '') + ' aria-label="Quantity">' +
         '<div class="num"><small>' + (r.quantity > 1 ? r.quantity + ' × ' + money(r.price) + ' = ' : '') + '</small><b>' + money(lineTotal) + '</b></div>' +
         badge +
-        (billed ? '<span></span>' : '<button type="button" class="billing-remove" data-i="' + i + '" title="Remove from the list" aria-label="Remove">✕</button>') +
+        /* Two different ✕. On a line that is NOT yet billed it drops the row
+           from the proposal - nothing has happened yet. On a billed line it
+           takes the line back OFF Medisoft's invoice, which is a real change,
+           so it is styled as a delete and asks first. A line billed by another
+           service shows no button at all: canDelete comes from the API, which
+           refuses those anyway - better not to offer what will be refused. */
+        (billed
+          ? (r.billed.canDelete
+              ? '<button type="button" class="billing-unbill" data-i="' + i + '" title="Remove this line from the invoice" aria-label="Remove ' + esc(r.label) + ' from the invoice">🗑</button>'
+              : '<span class="billing-locked" title="Billed by another service - remove it there">🔒</span>')
+          : '<button type="button" class="billing-remove" data-i="' + i + '" title="Remove from the list" aria-label="Remove">✕</button>') +
       '</div>';
     }).join('');
     updateTotal();
+  }
+
+  /* Take a billed line back off Medisoft's invoice. The row is NOT removed
+     from the list - it returns to "Not billed", which is the truth: the item
+     is still proposed, it is just no longer on the bill. Re-confirming it
+     restores the same order row rather than creating a second one. */
+  async function unbill(line, btn) {
+    const r = line;
+    if (!r || !r.orderId || r.canDelete === false) return;
+    const qty = r.quantity, unit = r.unitPrice;
+    const msg = 'Remove this line from the invoice?\n\n' + r.label +
+      '\n' + qty + ' × ' + money(unit) + ' = ' + money(qty * unit) +
+      ((r.kind === 'consumable' || r.kind === 'med') ? '\n\n' + qty + ' will go back into stock.' : '') +
+      '\n\nThe line is kept in the record, marked removed.';
+    if (!confirm(msg)) return;
+
+    const prev = btn.textContent;
+    btn.disabled = true; btn.textContent = '…';
+    try {
+      const ctx = currentContext();
+      const res = await FP_API.deleteBillingLine({
+        patient_id: ctx.patientId || '', upid: ctx.upid, date: ctx.date,
+        order_id: r.orderId
+      });
+      if (res && res.demo) { setNote('Demo mode - nothing was changed.', ''); btn.disabled = false; btn.textContent = prev; return; }
+      setNote('Removed from the invoice: ' + esc(r.label) +
+        (res && res.stockReturned ? ' · ' + res.stockReturned + ' back in stock' : ''), 'ok');
+      await refresh(true);
+    } catch (err) {
+      btn.disabled = false; btn.textContent = prev;
+      setNote('Could not remove the line: ' + esc(err.message), 'error');
+    }
   }
 
   function updateTotal() {
@@ -178,7 +220,9 @@
 
       const billedByKey = {};
       (data.billedToday || []).forEach(b => { billedByKey[b.kind + ':' + b.id] = b; });
-      const asBilled = b => b ? { orderId: b.orderId, quantity: b.quantity, unitPrice: b.unitPrice, posology: b.posology || '', duration: b.duration || '' } : null;
+      const asBilled = b => b ? { orderId: b.orderId, quantity: b.quantity, unitPrice: b.unitPrice,
+                                  posology: b.posology || '', duration: b.duration || '',
+                                  canDelete: b.canDelete !== false } : null;
 
       /* keep manual additions the nurse already made for this patient/date */
       const manual = ROWS.filter(r => r.source === 'manual');
@@ -214,9 +258,13 @@
   }
 
   /* ---- everything already on the invoice today (all services) ------------- */
+  let TODAY_LINES = {};        /* orderId -> line, for the delete handler */
+
   function renderBilledToday(lines) {
     const wrap = $('billing-today-wrap'), box = $('billing-today'), cnt = $('billing-today-count');
     if (!wrap || !box) return;
+    TODAY_LINES = {};
+    lines.forEach(b => { if (b.orderId) TODAY_LINES[b.orderId] = b; });
     const listed = new Set(ROWS.map(keyOf));
     const rest = lines.filter(b => !listed.has(b.kind + ':' + b.id));
     if (cnt) cnt.textContent = '(' + lines.length + ')';
@@ -224,8 +272,15 @@
     box.innerHTML = lines.map(b => {
       const tag = b.kind === 'consumable' ? 'consumable' : (b.kind === 'med' ? 'medication' : b.type);
       const poso = b.kind === 'med' && (b.posology || b.duration) ? ' · ' + [b.posology, b.duration ? b.duration + ' d' : ''].filter(Boolean).join(', ') : '';
+      /* Same rule as the proposal rows: FP may take back only its own lines,
+         so a line billed by another service is shown with a lock, not a bin. */
+      const act = b.canDelete === false
+        ? '<span class="billing-locked" title="Billed by another service - remove it there">🔒</span>'
+        : '<button type="button" class="billing-unbill" data-order="' + esc(b.orderId) +
+          '" title="Remove this line from the invoice" aria-label="Remove ' + esc(b.label) + ' from the invoice">🗑</button>';
       return '<div class="billing-today-row"><span><b>' + esc(b.label) + '</b> <span class="kind">' + esc(tag) + '</span>' + esc(poso) + '</span>' +
-        '<span class="num">' + (b.quantity > 1 ? b.quantity + ' × ' + money(b.unitPrice) + ' = ' : '') + money(b.quantity * b.unitPrice) + '</span></div>';
+        '<span class="num">' + (b.quantity > 1 ? b.quantity + ' × ' + money(b.unitPrice) + ' = ' : '') + money(b.quantity * b.unitPrice) + '</span>' +
+        act + '</div>';
     }).join('');
     /* keep it collapsed unless it is the only information on screen */
     if (!ROWS.length && lines.length) wrap.open = true;
@@ -353,6 +408,22 @@
       if (e.target.closest('#billing-choose-client')) { $('changeConsultClientBtn')?.click(); return; }
       const rm = e.target.closest('.billing-remove');
       if (rm) { ROWS.splice(+rm.dataset.i, 1); render(); return; }
+      const un = e.target.closest('.billing-unbill');
+      if (un) {
+        /* Two lists can raise this: the proposal rows (data-i into ROWS) and
+           the "Already on today's invoice" list (data-order, which is not in
+           ROWS at all - those are lines from any service). Both resolve to the
+           same descriptor so there is one delete path, not two. */
+        if (un.dataset.order) {
+          unbill(TODAY_LINES[un.dataset.order], un);
+        } else {
+          const r = ROWS[+un.dataset.i];
+          if (r && r.billed) unbill({ label: r.label, kind: r.kind, quantity: r.billed.quantity,
+                                      unitPrice: r.billed.unitPrice, orderId: r.billed.orderId,
+                                      canDelete: r.billed.canDelete }, un);
+        }
+        return;
+      }
       const kindBtn = e.target.closest('#billing-kind button');
       if (kindBtn) {
         SEARCH_KIND = kindBtn.dataset.kind || 'all';

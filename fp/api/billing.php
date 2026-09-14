@@ -19,6 +19,10 @@
            what is already on the bill for that date.
    GET  ?view=search&patient_id=..|upid=..&q=..&kind=act|consumable|all
         -> any item from the tarification, priced for this patient.
+   POST {patient_id|upid, date, action:'delete', order_id, dry?}
+        -> takes one line back off the invoice: orders.deleted = 1 (soft, as the
+           host does it), stock returned for consumables and drugs, logged in
+           fp_billed_acts with outcome 'deleted'. PF-service lines only.
    POST {patient_id|upid, date, items:[{kind, id, quantity, source}]}
         (legacy: acts:[{act_id, quantity, source}])
         -> one `orders` line per item. Dedupe per client + item + type + date:
@@ -108,19 +112,19 @@ function fp_item(PDO $pdo, string $kind, int $id, string $col): ?array {
 function fp_existing_lines(PDO $pdo, int $patientId, string $date): array {
     $out = [];
     $st = $pdo->prepare(
-        "SELECT o.order_id, o.item, o.quantity, o.unityp, o.type, a.act AS label
+        "SELECT o.order_id, o.item, o.quantity, o.unityp, o.type, o.service, a.act AS label
          FROM orders o JOIN acts a ON a.act_id = o.item AND a.type = o.type
          WHERE o.client_id = ? AND o.date = ? AND o.deleted = 0");
     $st->execute([$patientId, $date]);
     foreach ($st->fetchAll() as $r) $out['act:' . (int)$r['item']] = $r + ['kind' => 'act'];
     $st = $pdo->prepare(
-        "SELECT o.order_id, o.item, o.quantity, o.unityp, o.type, c.name_consommable AS label
+        "SELECT o.order_id, o.item, o.quantity, o.unityp, o.type, o.service, c.name_consommable AS label
          FROM orders o JOIN consommables c ON c.id = o.item
          WHERE o.client_id = ? AND o.date = ? AND o.type = 'consommable' AND o.deleted = 0");
     $st->execute([$patientId, $date]);
     foreach ($st->fetchAll() as $r) $out['consumable:' . (int)$r['item']] = $r + ['kind' => 'consumable'];
     $st = $pdo->prepare(
-        "SELECT o.order_id, o.item, o.quantity, o.unityp, o.type, p.description AS label, ps.posologie, ps.duration
+        "SELECT o.order_id, o.item, o.quantity, o.unityp, o.type, o.service, p.description AS label, ps.posologie, ps.duration
          FROM orders o JOIN products p ON p.prod_id = o.item
          LEFT JOIN posologies ps ON ps.order_id = o.order_id
          WHERE o.client_id = ? AND o.date = ? AND o.type = 'med' AND o.deleted = 0");
@@ -130,8 +134,14 @@ function fp_existing_lines(PDO $pdo, int $patientId, string $date): array {
 }
 
 function fp_line_out(array $e): array {
+    /* canDelete: FP may take back only what FP put there. A line billed by OPD
+       or antenatal care on the same day shows on this panel too - removing it
+       from here would be this module reaching into another department's
+       invoice, so the button is not offered for it. */
+    $service = isset($e['service']) ? (int)$e['service'] : 0;
     return ['orderId' => (int)$e['order_id'], 'kind' => $e['kind'], 'id' => (int)$e['item'], 'label' => (string)$e['label'],
             'type' => (string)$e['type'], 'quantity' => (int)$e['quantity'], 'unitPrice' => (float)$e['unityp'],
+            'service' => $service, 'canDelete' => $service === FP_SERVICE_ID,
             'posology' => (string)($e['posologie'] ?? ''), 'duration' => (string)($e['duration'] ?? '')];
 }
 
@@ -265,6 +275,83 @@ $patientId = fp_resolve_patient($pdo, $b['patient_id'] ?? 0, $b['upid'] ?? '');
 $date = (string)($b['date'] ?? date('Y-m-d'));
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) json_error('Bad date format, expected YYYY-MM-DD');
 $consultationId = !empty($b['consultation_id']) ? (int)$b['consultation_id'] : null;
+
+/* ---------------------------- DELETE A LINE -------------------------------
+   Takes a line back OFF today's invoice - the nurse billed something that was
+   not done, or billed it twice.
+
+   SOFT delete, exactly as the host does it (app/models/Orders.php): the row
+   stays, `deleted = 1` and `deleted_at = NOW()`. Nothing is destroyed, the
+   line simply stops counting, and billing the same item again RESTORES this
+   very row (the 'restored' branch below) instead of making a second one.
+
+   Stock is given back for consumables and drugs, because confirming took it
+   away. Acts have no stock.
+
+   Receipts and hospitals rows are deliberately NOT touched, mirroring the
+   host's own delete. A receipt is a record of money that changed hands; if
+   the patient paid, marking it deleted here would erase that. The restore
+   path un-deletes them defensively because the HOST may have deleted them,
+   which is not the same thing as FP deciding to.
+
+   Refused unless the line belongs to the PF service. FP writes only its own
+   lines and must not reach into another department's invoice.
+   ------------------------------------------------------------------------- */
+if (($b['action'] ?? '') === 'delete') {
+    $orderId = (int)($b['order_id'] ?? 0);
+    $dry = !empty($b['dry']);
+    if ($orderId <= 0) json_error('order_id is required');
+
+    $st = $pdo->prepare(
+        "SELECT o.order_id, o.client_id, o.item, o.type, o.quantity, o.unityp, o.service, o.date, o.deleted,
+                COALESCE(s.service, CONCAT('service #', o.service)) AS service_name
+         FROM orders o LEFT JOIN services s ON s.id = o.service
+         WHERE o.order_id = ? LIMIT 1");
+    $st->execute([$orderId]);
+    $line = $st->fetch();
+
+    if (!$line)                                   json_error('That invoice line no longer exists', 404);
+    if ((int)$line['client_id'] !== $patientId)   json_error('That line belongs to another client', 403);
+    if ((int)$line['deleted'] === 1)              json_error('That line is already off the invoice', 409);
+    if ((int)$line['service'] !== FP_SERVICE_ID)
+        json_error('That line was billed by ' . $line['service_name'] . ', not by Family Planning - remove it there', 403);
+
+    $kind = $line['type'] === 'consommable' ? 'consumable' : ($line['type'] === 'med' ? 'med' : 'act');
+    $qty  = (int)$line['quantity'];
+    $itemId = (int)$line['item'];
+    $label = fp_item($pdo, $kind, $itemId, fp_patient_insurance($pdo, $patientId)['priceColumn'])['label'] ?? ('#' . $itemId);
+
+    if ($dry) {
+        json_ok(['dryRun' => true, 'orderId' => $orderId, 'kind' => $kind, 'label' => $label,
+                 'quantity' => $qty, 'unitPrice' => (float)$line['unityp'], 'date' => (string)$line['date'],
+                 'wouldRestoreStock' => $kind !== 'act' ? $qty : 0,
+                 'note' => 'Nothing was written. Re-send without dry to remove the line.']);
+    }
+
+    $pdo->beginTransaction();
+    try {
+        $pdo->prepare("UPDATE orders SET deleted = 1, deleted_at = NOW() WHERE order_id = ? AND deleted = 0")
+            ->execute([$orderId]);
+        if ($kind === 'consumable') $pdo->prepare("UPDATE consommables SET qtty = qtty + ? WHERE id = ?")->execute([$qty, $itemId]);
+        if ($kind === 'med')        $pdo->prepare("UPDATE products     SET qtty = qtty + ? WHERE prod_id = ?")->execute([$qty, $itemId]);
+
+        $pdo->prepare(
+            "INSERT INTO fp_billed_acts
+               (patient_id, consultation_id, order_id, item_kind, act_id, act_label, quantity, unit_price,
+                price_column, insurance_id, bill_date, source, outcome, billed_by)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'deleted',?)"
+        )->execute([$patientId, $consultationId, $orderId, $kind, $itemId, $label, $qty, (float)$line['unityp'],
+                    '--', fp_patient_insurance($pdo, $patientId)['id'], (string)$line['date'], 'manual',
+                    current_provider_id()]);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        json_error('Could not remove the line - nothing was changed: ' . $e->getMessage(), 500);
+    }
+
+    json_ok(['removed' => true, 'orderId' => $orderId, 'kind' => $kind, 'label' => $label,
+             'quantity' => $qty, 'stockReturned' => $kind !== 'act' ? $qty : 0]);
+}
 
 $items = $b['items'] ?? null;
 if (!is_array($items)) {   /* legacy shape */
