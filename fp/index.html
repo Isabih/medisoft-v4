@@ -1406,7 +1406,28 @@ Open one to carry on where it stopped.
 </div>
 </div>
 <!-- 5. TREATMENT -->
-<div class="fp-form-pane" data-tab="treatment">
+<!-- Hidden 2026-09-14 at the centre's request: the class "hidden" below is the
+     whole change. It takes the section off the Care and Close stage AND out of
+     the section chip bar, because buildStageSubnav() and stageSectionPairs()
+     both walk up from each section title and skip any whose ancestor carries
+     that class - so the counter reads 2 / 2, not 4 / 4.
+
+     WHY IT IS SAFE TO HIDE: everything this section did is also done by the
+     Orders and billing modal, which bills acts, consumables AND medications
+     from one place, with the dosing calculation and the required-field check.
+     This was the second door onto the same tables.
+
+     WHAT GOES WITH IT: new consultations will save an empty drug list into
+     fp_consultation_rows, because the archive reads the table on this screen.
+     The INVOICE is unaffected - orders, posologies and stock are written by
+     the billing modal - and consultations already completed still print their
+     lines, because paper-form.js reads them from the stored consultation.
+
+     TO RESTORE: delete the word hidden from the class list on the next line
+     and bump the ?v= cache busters. That is all.
+     (Do not put a comment closing marker or an angle-bracket tag inside this
+     comment - see db/comment-audit.php.) -->
+<div class="fp-form-pane hidden" data-tab="treatment">
 <div class="form-section-title">Medication / prescription</div><div class="section-helper">Start typing a drug name and pick it from the list - medications come from Medisoft's tarification (<code>products</code>). <b>Prescribe &amp; bill</b> writes them to the client's invoice and prescription, and moves pharmacy stock.</div>
 <table class="repeater-table" id="rx-table">
 <thead><tr>
@@ -1438,7 +1459,28 @@ Open one to carry on where it stopped.
 </div>
 </div>
 <!-- 6. CONSUMABLES -->
-<div class="fp-form-pane" data-tab="consumables">
+<!-- Hidden 2026-09-14 at the centre's request: the class "hidden" below is the
+     whole change. It takes the section off the Care and Close stage AND out of
+     the section chip bar, because buildStageSubnav() and stageSectionPairs()
+     both walk up from each section title and skip any whose ancestor carries
+     that class - so the counter reads 2 / 2, not 4 / 4.
+
+     WHY IT IS SAFE TO HIDE: everything this section did is also done by the
+     Orders and billing modal, which bills acts, consumables AND medications
+     from one place, with the dosing calculation and the required-field check.
+     This was the second door onto the same tables.
+
+     WHAT GOES WITH IT: new consultations will save an empty consumable list into
+     fp_consultation_rows, because the archive reads the table on this screen.
+     The INVOICE is unaffected - orders, posologies and stock are written by
+     the billing modal - and consultations already completed still print their
+     lines, because paper-form.js reads them from the stored consultation.
+
+     TO RESTORE: delete the word hidden from the class list on the next line
+     and bump the ?v= cache busters. That is all.
+     (Do not put a comment closing marker or an angle-bracket tag inside this
+     comment - see db/comment-audit.php.) -->
+<div class="fp-form-pane hidden" data-tab="consumables">
 <div class="form-section-title">Consumables</div><div class="section-helper">Search by name or item code - consumables come from Medisoft's tarification (<code>consommables</code>). <b>Issue &amp; bill</b> adds them to the client's invoice and takes them off store stock.</div>
 <table class="repeater-table" id="cons-table">
 <thead><tr>
@@ -1807,7 +1849,7 @@ Open one to carry on where it stopped.
 <script src="assets/js/vitals-trends.js?v=20260913b"></script>
 <script src="assets/js/prescription.js?v=20260914b"></script>
 <script src="assets/js/consultation.js?v=20260913h"></script>
-<script src="assets/js/billing.js?v=20260914e"></script>
+<script src="assets/js/billing.js?v=20260914f"></script>
 <script src="assets/js/labs.js?v=20260903b"></script>
 <script src="assets/js/diagnoses.js?v=20260906q"></script>
 <script src="assets/js/orders-modal.js?v=20260903a"></script>
