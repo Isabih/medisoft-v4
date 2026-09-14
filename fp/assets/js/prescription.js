@@ -200,8 +200,15 @@
 
   /* The whole calculation for one row: what was read, and what it comes to. */
   function doseMath(tr) {
-    var freqText = tr.querySelector('.rx-freq').value;
-    var durText  = tr.querySelector('.rx-duration').value;
+    return doseFrom(tr.querySelector('.rx-freq').value, tr.querySelector('.rx-duration').value);
+  }
+
+  /* The arithmetic with no DOM around it, so the billing panel can ask the same
+     question of its own two boxes. ONE dosing brain, two screens: a second copy
+     would drift, and the copy that drifted would be the one moving stock. */
+  function doseFrom(freqText, durText) {
+    freqText = String(freqText == null ? '' : freqText);
+    durText  = String(durText  == null ? '' : durText);
     var freq = parseFrequency(freqText);
     if (!freq) return { ok: false, freqText: freqText, durText: durText };
 
@@ -962,6 +969,13 @@
   };
 
   window.FP_RX = {
+    /* Shared with billing.js - see doseFrom(). */
+    doseFrom: doseFrom,
+    highlight: highlight,
+    stockBadge: stockBadge,
+    freqProposals: function () { return FREQ_PROPOSALS.slice(); },
+    durationProposals: function () { return DURATION_PROPOSALS.slice(); },
+    ensureProposalLists: ensureProposalLists,
     rowHtml: rowHtml,
     wireRow: function (tr) { tr.dataset.rxWired = '1'; wireRow(tr); },
     loadOnFile: loadOnFile,

@@ -2433,9 +2433,15 @@ tr.elig-row-hidden { display: none; }
 .billing-row.billed { background: var(--success-bg); }
 .billing-row .billing-label { min-width: 0; display: flex; align-items: baseline; gap: 6px; }
 .billing-row .billing-label b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.billing-row .billing-label .kind {
+/* The chip, wherever it appears: the proposal rows, the invoice list and the
+   search dropdown all name the same five item types and must look identical
+   doing it. This used to be scoped to .billing-label alone, so the other two
+   lists showed the word with no chip around it at all. */
+.billing-row .billing-label .kind,
+.billing-today-row .kind,
+.billing-search-results .kind {
   flex: none; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; padding: 1px 5px; border-radius: 6px;
-  background: var(--gray-bg); color: var(--muted);
+  background: var(--gray-bg); color: var(--muted); white-space: nowrap;
 }
 .billing-row .billing-label .kind.consumable { background: var(--violet-bg); color: var(--violet); }
 .billing-row .billing-label .kind.manual { background: var(--info-bg); color: var(--primary-dark); }
@@ -2481,6 +2487,40 @@ tr.elig-row-hidden { display: none; }
 .billing-search-results button:disabled { opacity: 0.5; cursor: default; }
 .billing-search-results button small { color: var(--muted); font-size: 12px; margin-left: 5px; }
 .billing-search-results button b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.billing-search-results button small { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.billing-search-results .bs-note { font-style: normal; color: var(--muted); }
+/* The match, so the eye lands on WHY this row is in the list. */
+.billing-search-results mark.rx-hit { background: #FEF08A; color: inherit; padding: 0 1px; border-radius: 2px; }
+/* A 4px spine down the left of each result: the type is legible before any
+   word is read, which is the whole point of a list you scan. */
+.billing-search-results button { border-left: 4px solid transparent; }
+.billing-search-results button.bs-med          { border-left-color: var(--m-pill); }
+.billing-search-results button.bs-consumable   { border-left-color: var(--violet); }
+.billing-search-results button.bs-consultation { border-left-color: #0F766E; }
+.billing-search-results button.bs-soins        { border-left-color: #B45309; }
+.billing-search-results button.bs-lab          { border-left-color: #BE185D; }
+.billing-search-results button.bs-other        { border-left-color: var(--border); }
+
+/* ---- item-type chips, shared by all three lists in this panel ----------
+   consumable and medication already had a colour; the other three types were
+   grey words that could only be told apart by reading them. */
+.billing-row .kind.consultation, .billing-today-row .kind.consultation, .billing-search-results .kind.consultation { background: #CCFBF1; color: #0F766E; }
+.billing-row .kind.soins,        .billing-today-row .kind.soins,        .billing-search-results .kind.soins        { background: #FEF3C7; color: #B45309; }
+.billing-row .kind.lab,          .billing-today-row .kind.lab,          .billing-search-results .kind.lab          { background: #FCE7F3; color: #BE185D; }
+.billing-row .kind.other,        .billing-today-row .kind.other,        .billing-search-results .kind.other        { background: var(--gray-bg); color: var(--muted); }
+/* consumable and medication already had their colour on the proposal rows;
+   give the other two lists the same pair. */
+.billing-today-row .kind.consumable, .billing-search-results .kind.consumable { background: var(--violet-bg); color: var(--violet); }
+.billing-today-row .kind.med,        .billing-search-results .kind.med        { background: var(--m-pill-bg); color: var(--m-pill); }
+
+/* Same spine on the invoice list, so a row reads the same in both places. */
+.billing-today-row { border-left: 4px solid transparent; }
+.billing-today-row.t-med          { border-left-color: var(--m-pill); }
+.billing-today-row.t-consumable   { border-left-color: var(--violet); }
+.billing-today-row.t-consultation { border-left-color: #0F766E; }
+.billing-today-row.t-soins        { border-left-color: #B45309; }
+.billing-today-row.t-lab          { border-left-color: #BE185D; }
+.billing-today-row.t-other        { border-left-color: var(--border); }
 .billing-search-results .empty { padding: 8px 10px; font-size: 14px; color: var(--muted); }
 .billing-panel.demo .billing-add, .billing-panel.demo .billing-actions { opacity: 0.55; pointer-events: none; }
 @media (max-width: 760px) {
@@ -2555,9 +2595,36 @@ tr.elig-row-hidden { display: none; }
 .billing-row .billing-label .kind.med { background: var(--m-pill-bg); color: var(--m-pill); }
 .billing-row .billing-label { flex-wrap: wrap; row-gap: 3px; }
 .billing-poso { display: inline-flex; gap: 4px; flex: none; }
-#page-consultation .billing-poso input { min-height: 0; padding: 2px 6px; font-size: 13px; width: 140px; }
-#page-consultation .billing-poso .billing-duration { width: 62px; }
+.billing-poso input { min-height: 0; padding: 2px 6px; font-size: 13px; width: 140px; }
+.billing-poso .billing-duration { width: 76px; }
 .billing-poso-txt { font-size: 12.5px; color: var(--primary-dark); background: var(--info-bg); padding: 1px 6px; border-radius: 6px; }
+/* The dosing reading, under the two boxes. Same three states, and the same
+   colours, as .rx-calc in the prescription table - a nurse who has learnt one
+   should not have to learn the other:
+     plain  nothing to compute
+     blue   computed and unchallenged
+     amber  her number and the regimen disagree (said, never corrected)
+   The row wraps so this can have a line of its own without squeezing the
+   inputs beside it. */
+.billing-dose-read {
+  flex: 0 0 100%; margin: 1px 0 0; line-height: 1.3;
+  font-size: 11.5px; color: var(--muted);
+}
+.billing-dose-read:empty { display: none; }
+.billing-dose-read.proposed { color: #1d4ed8; }
+.billing-dose-read.disagrees { color: #b45309; font-weight: 600; }
+
+/* Required-but-empty, marked only when "Confirm & bill" was pressed - a
+   half-filled row is a normal state until the moment it is sent. The row gets
+   a tint so it can be found by scrolling, the field itself the outline so it
+   can be found by looking. */
+#page-consultation .billing-row.has-gap,
+.billing-row.has-gap { background: var(--danger-bg); }
+.billing-row .is-missing,
+.billing-search-results .is-missing {
+  outline: 2px solid var(--danger); outline-offset: -2px; border-radius: 4px;
+}
+.billing-row .is-missing::placeholder { color: var(--danger); opacity: .75; }
 
 /* ---- Orders & billing modal + inline summaries ---------------------------- */
 .orders-launch { position: relative; white-space: nowrap; }

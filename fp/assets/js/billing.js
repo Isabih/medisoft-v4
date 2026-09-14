@@ -96,14 +96,20 @@
         ? 'On the invoice (qty ' + r.billed.quantity + ' × ' + money(r.billed.unitPrice) + ')'
         : (r.reason || (r.source === 'manual' ? 'added by the nurse' : ''));
       const stock = ((r.kind === 'consumable' || r.kind === 'med') && r.stock !== null && r.stock !== undefined) ? ' · stock ' + Number(r.stock).toLocaleString() : '';
-      const kindTag = r.kind === 'consumable'
-        ? '<span class="kind consumable">consumable</span>'
-        : (r.kind === 'med' ? '<span class="kind med">medication</span>' : '<span class="kind">' + esc(r.type) + '</span>');
+      const kindTag = chipHtml(r.kind, r.type);
       const poso = r.kind === 'med'
         ? (billed
             ? '<span class="billing-poso-txt">' + esc([r.billed.posology, r.billed.duration ? r.billed.duration + ' d' : ''].filter(Boolean).join(' · ')) + '</span>'
-            : '<span class="billing-poso"><input type="text" class="billing-posology" data-i="' + i + '" placeholder="dose, e.g. 1x3/day" value="' + esc(r.posology || '') + '" aria-label="Posology">' +
-              '<input type="number" min="1" max="365" class="billing-duration" data-i="' + i + '" placeholder="days" value="' + esc(r.duration || '') + '" aria-label="Duration (days)"></span>')
+            : '<span class="billing-poso"><input type="text" class="billing-posology" data-i="' + i + '" list="rx-freq-list" placeholder="dose, e.g. 1x3/day" value="' + esc(r.posology || '') + '" aria-label="Posology">' +
+              /* text, not number, so "1 month" and "Continuous" can be proposed
+                 the same way they are in the prescription table. parseDuration
+                 still reads a bare number as days, so anything already typed
+                 keeps working. */
+              '<input type="text" class="billing-duration" data-i="' + i + '" list="rx-duration-list" placeholder="days" value="' + esc(r.duration || '') + '" aria-label="Duration"></span>' +
+              /* The reading is a sibling of the two boxes, not a third child of
+                 them: .billing-label already wraps, so it gets a line of its own
+                 without making the inputs wrap and stretch. */
+              '<span class="billing-dose-read" data-read="' + i + '"></span>')
         : '';
       return '<div class="billing-row' + (billed ? ' billed' : '') + '" data-i="' + i + '">' +
         '<input type="checkbox" class="billing-pick" data-i="' + i + '"' + (r.selected ? ' checked' : '') + (billed ? ' disabled' : '') + ' aria-label="Select ' + esc(r.label) + '">' +
@@ -127,6 +133,7 @@
       '</div>';
     }).join('');
     updateTotal();
+    refreshAllDoses();
   }
 
   /* Take a billed line back off Medisoft's invoice. The row is NOT removed
@@ -159,6 +166,96 @@
       btn.disabled = false; btn.textContent = prev;
       setNote('Could not remove the line: ' + esc(err.message), 'error');
     }
+  }
+
+  /* ---- dosing ------------------------------------------------------------
+     The same arithmetic the prescription table uses, asked of the two boxes on
+     a medication row here: FP_RX.doseFrom() is the single implementation. What
+     this adds is the BILLING consequence - the quantity it proposes is what
+     moves stock and charges the client, so the reading is printed next to it
+     rather than left implicit. A parser whose reading is invisible misreads
+     silently. -------------------------------------------------------------- */
+  /* The dose form only - products.full_desc is how the tarification writes it
+     ("Tablet, 100s", "Vial 150mg/ml"), so the first word of it counts in
+     tablets and vials rather than in "vial 150mg/mls". Same rule as
+     prescription.js; when the product carries no full_desc, fall back to
+     naming the form out of the label before giving up on "units". */
+  const DOSE_FORMS = ['tablet', 'capsule', 'syrup', 'suspension', 'vial', 'ampoule', 'injection',
+                      'suppository', 'sachet', 'cream', 'ointment', 'drop', 'patch', 'pessary', 'gel'];
+  /* ---- what kind of thing is this line? ----------------------------------
+     Five kinds share these lists and they are not interchangeable: a
+     consumable moves stock, a medication moves stock AND needs a regimen, a
+     lab test goes to the laboratory, an act is just billed. The word was
+     already there in grey; what was missing was being able to tell them apart
+     without reading it. The word itself stays in the host's vocabulary
+     ("soins", "laboratoire") - only the colour is new. */
+  function typeChip(kind, type) {
+    const t = String(type || '').toLowerCase();
+    if (kind === 'consumable') return { cls: 'consumable', text: 'consumable' };
+    if (kind === 'med')        return { cls: 'med', text: 'medication' };
+    if (t === 'consultation')  return { cls: 'consultation', text: type };
+    if (t === 'soins')         return { cls: 'soins', text: type };
+    if (t === 'laboratoire')   return { cls: 'lab', text: type };
+    return { cls: 'other', text: type || 'act' };
+  }
+  function chipHtml(kind, type) {
+    const c = typeChip(kind, type);
+    return '<span class="kind ' + c.cls + '">' + esc(c.text) + '</span>';
+  }
+
+  function unitWord(r, n) {
+    let w = String(r.detail || '').split(',')[0].trim().split(/\s+/)[0].toLowerCase();
+    if (!w) {
+      const hit = DOSE_FORMS.find(f => new RegExp('\\b' + f, 'i').test(String(r.label || '')));
+      w = hit || 'unit';
+    }
+    return n === 1 ? w : (/s$/.test(w) ? w : w + 's');
+  }
+
+  function refreshDose(i) {
+    const r = ROWS[i];
+    if (!r || r.kind !== 'med') return;
+    const note = document.querySelector('#billing-body [data-read="' + i + '"]');
+    const qtyInput = document.querySelector('#billing-body .billing-qty[data-i="' + i + '"]');
+    if (!note || !qtyInput || !window.FP_RX || typeof FP_RX.doseFrom !== 'function') return;
+
+    const short = n => (r.stock !== null && r.stock !== undefined && isFinite(Number(r.stock)) && n > Number(r.stock))
+      ? ' \u2014 only ' + Number(r.stock).toLocaleString() + ' in stock' : '';
+
+    const m = FP_RX.doseFrom(r.posology || '', r.duration || '');
+
+    if (!m.ok) {
+      /* Clear a number this module put there - a stale proposal from a regimen
+         that no longer says so would still be billed. Hers stays. */
+      if (!r.qtyTouched) { qtyInput.value = ''; r.quantity = 0; }
+      note.className = 'billing-dose-read';
+      note.textContent = String(m.freqText || '').trim() === '' ? ''
+        : (m.openEnded ? 'Open-ended - enter the quantity to supply now.'
+        : (m.haveFreq  ? 'Add a duration to work out the quantity.'
+                       : 'Quantity not calculated from this - enter it yourself.'));
+      updateTotal();
+      return;
+    }
+
+    if (!r.qtyTouched) {
+      qtyInput.value = String(m.qty);
+      r.quantity = m.qty;
+      note.className = 'billing-dose-read proposed';
+      note.textContent = m.how + ' = ' + m.qty + ' ' + unitWord(r, m.qty) +
+                         (m.rounded ? ' (rounded up)' : '') + short(m.qty);
+    } else {
+      const typed = Number(qtyInput.value || 0);
+      const agrees = typed === m.qty;
+      note.className = 'billing-dose-read ' + (agrees ? 'proposed' : 'disagrees');
+      note.textContent = m.how + ' = ' + m.qty + ' ' + unitWord(r, m.qty) +
+                         (agrees ? '' : ' - you entered ' + typed) + short(typed);
+    }
+    updateTotal();
+  }
+
+  function refreshAllDoses() {
+    if (window.FP_RX && typeof FP_RX.ensureProposalLists === 'function') FP_RX.ensureProposalLists();
+    ROWS.forEach((r, i) => { if (r.kind === 'med') refreshDose(i); });
   }
 
   function updateTotal() {
@@ -228,6 +325,7 @@
       const manual = ROWS.filter(r => r.source === 'manual');
       ROWS = (data.suggested || []).map(s => ({
         kind: s.kind, id: s.id, label: s.label, type: s.type, insured: s.insured, price: s.price, stock: s.stock,
+        detail: s.detail || '',
         quantity: s.quantity || 1, reason: s.reason, source: 'suggested',
         billed: s.billed || null, selected: !s.billed && !!s.autoSelect
       }));
@@ -270,7 +368,6 @@
     if (cnt) cnt.textContent = '(' + lines.length + ')';
     wrap.classList.toggle('hidden', !lines.length);
     box.innerHTML = lines.map(b => {
-      const tag = b.kind === 'consumable' ? 'consumable' : (b.kind === 'med' ? 'medication' : b.type);
       const poso = b.kind === 'med' && (b.posology || b.duration) ? ' · ' + [b.posology, b.duration ? b.duration + ' d' : ''].filter(Boolean).join(', ') : '';
       /* Same rule as the proposal rows: FP may take back only its own lines,
          so a line billed by another service is shown with a lock, not a bin. */
@@ -278,7 +375,7 @@
         ? '<span class="billing-locked" title="Billed by another service - remove it there">🔒</span>'
         : '<button type="button" class="billing-unbill" data-order="' + esc(b.orderId) +
           '" title="Remove this line from the invoice" aria-label="Remove ' + esc(b.label) + ' from the invoice">🗑</button>';
-      return '<div class="billing-today-row"><span><b>' + esc(b.label) + '</b> <span class="kind">' + esc(tag) + '</span>' + esc(poso) + '</span>' +
+      return '<div class="billing-today-row t-' + typeChip(b.kind, b.type).cls + '"><span><b>' + esc(b.label) + '</b> ' + chipHtml(b.kind, b.type) + esc(poso) + '</span>' +
         '<span class="num">' + (b.quantity > 1 ? b.quantity + ' × ' + money(b.unitPrice) + ' = ' : '') + money(b.quantity * b.unitPrice) + '</span>' +
         act + '</div>';
     }).join('');
@@ -306,10 +403,21 @@
         box.innerHTML = items.map((a, i) => {
           const have = ROWS.some(r => keyOf(r) === a.kind + ':' + a.id);
           const onInv = billedKeys.has(a.kind + ':' + a.id);
-          return '<button type="button" data-idx="' + i + '"' + (have ? ' disabled' : '') + (onInv ? ' class="on-invoice"' : '') + '>' +
-            '<span>' + esc(a.label) + '<small>' + esc(a.kind === 'consumable' ? 'consumable' : (a.kind === 'med' ? 'medication' + (a.detail ? ' · ' + a.detail : '') : a.type)) +
-            ((a.kind === 'consumable' || a.kind === 'med') && a.stock !== null ? ' · stock ' + Number(a.stock).toLocaleString() : '') +
-            (have ? ' · already listed' : (onInv ? ' · already on today\'s invoice' : '')) + '</small></span><b>' + money(a.price) + '</b></button>';
+          /* highlight() and stockBadge() are the prescription list's, exported
+             on FP_RX - the two dropdowns that search the same tarification
+             should not colour it two different ways. */
+          const hl = (window.FP_RX && FP_RX.highlight) ? FP_RX.highlight(a.label, q) : esc(a.label);
+          const stock = (a.kind === 'consumable' || a.kind === 'med') && window.FP_RX && FP_RX.stockBadge
+            ? FP_RX.stockBadge(a.stock) : '';
+          const cls = ['bs-' + typeChip(a.kind, a.type).cls];
+          if (onInv) cls.push('on-invoice');
+          return '<button type="button" data-idx="' + i + '"' + (have ? ' disabled' : '') +
+            ' class="' + cls.join(' ') + '">' +
+            '<span>' + hl + '<small>' + chipHtml(a.kind, a.type) +
+            (a.kind === 'med' && a.detail ? ' ' + esc(a.detail) : '') + stock +
+            (have ? ' <i class="bs-note">already listed</i>'
+                  : (onInv ? ' <i class="bs-note">already on today\'s invoice</i>' : '')) +
+            '</small></span><b>' + money(a.price) + '</b></button>';
         }).join('');
         box.dataset.items = JSON.stringify(items);
       }
@@ -325,6 +433,7 @@
     const billed = (CONTEXT?.billedToday || []).find(b => b.kind === a.kind && b.id === a.id);
     ROWS.push({
       kind: a.kind, id: a.id, label: a.label, type: a.type, insured: a.insured, price: a.price, stock: a.stock,
+      detail: a.detail || '',
       quantity: 1, reason: a.kind === 'med' ? (a.detail || 'added by the nurse') : 'added by the nurse', source: 'manual', posology: '', duration: '',
       billed: billed ? { orderId: billed.orderId, quantity: billed.quantity, unitPrice: billed.unitPrice, posology: billed.posology || '', duration: billed.duration || '' } : null,
       selected: !billed
@@ -336,10 +445,69 @@
   }
 
   /* ---- confirm ------------------------------------------------------------- */
+  /* ---- what a line needs before it can go on an invoice ------------------
+     A medication without a dose and a duration is not a prescription, and a
+     line without a quantity is not a charge - yet both used to reach
+     Medisoft, the quantity silently becoming 1. These are checked at
+     "Confirm & bill" rather than while typing, because a half-filled row is a
+     normal state until the moment it is sent.
+
+     Duration is NOT required for a single dose: "Single dose (STAT)" has no
+     duration, and demanding days for it would force a nonsense number into
+     the record. The parser already answers that question - a frequency that
+     computes with no duration at all is a single dose. --------------------- */
+  function rowGaps(r) {
+    const gaps = [];
+    if (r.kind === 'med') {
+      if (!String(r.posology || '').trim()) gaps.push({ field: 'posology', label: 'a dose' });
+      const singleDose = !!(window.FP_RX && FP_RX.doseFrom && FP_RX.doseFrom(r.posology || '', '').ok);
+      if (!singleDose && !String(r.duration || '').trim()) gaps.push({ field: 'duration', label: 'a duration' });
+    }
+    if (!(Number(r.quantity) > 0)) gaps.push({ field: 'qty', label: 'a quantity' });
+    return gaps;
+  }
+
+  function clearGapMarks() {
+    document.querySelectorAll('#billing-body .is-missing').forEach(el => el.classList.remove('is-missing'));
+    document.querySelectorAll('#billing-body .billing-row.has-gap').forEach(el => el.classList.remove('has-gap'));
+  }
+
+  /** true when everything selected is complete; otherwise marks and explains. */
+  function checkBeforeBilling(sel) {
+    clearGapMarks();
+    const bad = sel.map(r => ({ r, i: ROWS.indexOf(r), gaps: rowGaps(r) })).filter(x => x.gaps.length);
+    if (!bad.length) return true;
+
+    let firstEl = null;
+    bad.forEach(({ i, gaps }) => {
+      document.querySelector('#billing-body .billing-row[data-i="' + i + '"]')?.classList.add('has-gap');
+      gaps.forEach(g => {
+        const sel2 = g.field === 'qty' ? '.billing-qty' : (g.field === 'posology' ? '.billing-posology' : '.billing-duration');
+        const el = document.querySelector('#billing-body ' + sel2 + '[data-i="' + i + '"]');
+        if (el) { el.classList.add('is-missing'); if (!firstEl) firstEl = el; }
+      });
+    });
+
+    /* Name the row and what it needs - "fill in the required fields" would
+       leave her hunting for which of five rows. */
+    const list = ws => ws.length <= 1 ? (ws[0] || '')
+                 : ws.slice(0, -1).join(', ') + ' and ' + ws[ws.length - 1];
+    const say = bad.map(({ r, gaps }) =>
+      esc(r.label) + ' needs ' + list(gaps.map(g => g.label))).join('; ');
+    setNote('Nothing was billed - ' + say + '.', 'error');
+    if (typeof showToast === 'function') {
+      showToast(bad.length === 1 ? 'One line is incomplete' : bad.length + ' lines are incomplete', 'error');
+    }
+    firstEl?.focus();
+    firstEl?.scrollIntoView({ block: 'nearest' });
+    return false;
+  }
+
   async function confirmSelected() {
     const ctx = currentContext();
     const sel = ROWS.filter(r => r.selected && !r.billed);
     if (!sel.length || !hasClient(ctx)) return;
+    if (!checkBeforeBilling(sel)) return;
     const total = sel.reduce((s, r) => s + r.quantity * r.price, 0);
     const insu = CONTEXT?.insurance?.name || '-';
     const bodyHtml =
@@ -390,7 +558,19 @@
       const pick = e.target.closest('.billing-pick');
       if (pick) { const r = ROWS[+pick.dataset.i]; if (r) r.selected = pick.checked; updateTotal(); return; }
       const qty = e.target.closest('.billing-qty');
-      if (qty) { const r = ROWS[+qty.dataset.i]; if (r) { r.quantity = Math.max(1, Math.min(r.kind === 'med' ? 999 : 99, parseInt(qty.value, 10) || 1)); render(); } return; }
+      if (qty) {
+        const r = ROWS[+qty.dataset.i];
+        if (r) {
+          /* Same rule as the `input` handler above, and it has to be repeated
+             here: `change` fires after `input`, so coercing a blank box to 1
+             in this branch alone would undo the refusal a moment later. */
+          const raw = String(qty.value).trim();
+          r.qtyTouched = raw !== '';
+          r.quantity = raw === '' ? 0 : Math.max(1, Math.min(r.kind === 'med' ? 999 : 99, parseInt(raw, 10) || 1));
+          render();
+        }
+        return;
+      }
       if (e.target.id === 'billing-select-all') {
         ROWS.forEach(r => { if (!r.billed) r.selected = e.target.checked; });
         render();
@@ -398,11 +578,34 @@
     });
     panel.addEventListener('input', e => {
       const qty = e.target.closest('.billing-qty');
-      if (qty) { const r = ROWS[+qty.dataset.i]; if (r) { r.quantity = Math.max(1, Math.min(r.kind === 'med' ? 999 : 99, parseInt(qty.value, 10) || 1)); updateTotal(); } return; }
+      if (qty) {
+        const r = ROWS[+qty.dataset.i];
+        if (r) {
+          /* The moment she types here the box is hers: the calculation stops
+             writing and starts reporting. Clearing it hands it back. */
+          const raw = String(qty.value).trim();
+          r.qtyTouched = raw !== '';
+          /* A blank box means NO quantity, not one. It used to fall through as
+             1 - the same hole the prescription table had - so an empty field
+             quietly billed a unit and moved stock for it. 0 here is what the
+             confirm gate below refuses by name. */
+          r.quantity = raw === '' ? 0 : Math.max(1, Math.min(r.kind === 'med' ? 999 : 99, parseInt(raw, 10) || 1));
+          updateTotal();
+          if (r.kind === 'med') refreshDose(+qty.dataset.i);
+        }
+        return;
+      }
+      const marked = e.target.closest('.is-missing');
+      if (marked) {
+        marked.classList.remove('is-missing');
+        if (!marked.closest('.billing-row')?.querySelector('.is-missing')) {
+          marked.closest('.billing-row')?.classList.remove('has-gap');
+        }
+      }
       const po = e.target.closest('.billing-posology');
-      if (po) { const r = ROWS[+po.dataset.i]; if (r) r.posology = po.value; return; }
+      if (po) { const r = ROWS[+po.dataset.i]; if (r) { r.posology = po.value; refreshDose(+po.dataset.i); } return; }
       const du = e.target.closest('.billing-duration');
-      if (du) { const r = ROWS[+du.dataset.i]; if (r) r.duration = du.value; }
+      if (du) { const r = ROWS[+du.dataset.i]; if (r) { r.duration = du.value; refreshDose(+du.dataset.i); } }
     });
     panel.addEventListener('click', e => {
       if (e.target.closest('#billing-choose-client')) { $('changeConsultClientBtn')?.click(); return; }
