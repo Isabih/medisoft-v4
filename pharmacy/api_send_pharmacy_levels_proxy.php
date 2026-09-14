@@ -56,7 +56,7 @@ if (!$body) {
 }
 
 // Remote RMS endpoint
-$baseUrl = 'http://197.243.23.190:8089';
+$baseUrl = 'http://197.243.24.244:8086';
 $url = $baseUrl . '/api/v1/facility-consumption';
 
 $options = [

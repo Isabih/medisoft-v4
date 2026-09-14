@@ -247,23 +247,26 @@ $submittedBy = trim((string)($_POST['submitted_by'] ?? $RMS_SUBMITTED_BY));
                     items: currentItems
                 };
 
-                fetch('api_send_pharmacy_levels_proxy.php', {
+                t = JSON.parse(token);
+                fetch('api_send_pharmacy_levels_proxy.php ', {
                         method: 'POST',
                         credentials: 'same-origin',
                         headers: {
                             'Content-Type': 'application/json',
                             'Accept': 'application/json',
-                            'Authorization': 'Bearer ' + token
+                            'Authorization': 'Bearer ' + t.token
                         },
                         body: JSON.stringify(payload)
                     })
                     .then(async resp => {
                         if (resp.status === 401) {
+                            // console.log(t.token);
                             output.textContent =
                                 'Authentication required or token expired. Redirecting to login...';
                             // clear local token
                             localStorage.removeItem('jwt_token');
-                            localStorage.removeItem('jwt_token_expiry');
+                            localStorage.removeItem(
+                                'jwt_token_expiry');
                             setTimeout(redirectToLogin, 900);
                             return;
                         }
@@ -273,7 +276,8 @@ $submittedBy = trim((string)($_POST['submitted_by'] ?? $RMS_SUBMITTED_BY));
                             const json = JSON.parse(text);
                             output.textContent = JSON.stringify(json, null, 2);
                         } catch (err) {
-                            output.textContent = text || ('Unexpected response: ' + resp.status);
+                            output.textContent = text || ('Unexpected response: ' + resp
+                                .status);
                         }
                     })
                     .catch(err => {
