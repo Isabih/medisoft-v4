@@ -146,7 +146,8 @@ require __DIR__ . '/../register/manage_adress.php';
                     <!-- ================= CHEF HOUSEHOLD NAME ================= -->
                     <div class="col-md-4 musa-only d-none">
                         <label class="form-label">Chef of Household</label>
-                        <input type="text" id="chefHouseholdName" name="chefHouseholdName" class="form-control border border-secondary controlled" readonly disabled>
+                        <input type="text" id="chefHouseholdName" name="chefHouseholdName" class="form-control border border-secondary controlled" disabled>
+                        <div class="invalid-feedback">Chef of Household is required.</div>
                     </div>
 
                     <!-- ================= Zone ================= -->
@@ -227,7 +228,8 @@ require __DIR__ . '/../register/manage_adress.php';
                     <!-- ================= INSURANCE NUMBER ================= -->
                     <div class="col-md-4">
                         <label class="form-label">Insurance / Card Number</label>
-                        <input type="text" id="insuranceNumber" name="insuranceNumber" class="form-control border border-secondary controlled" disabled>
+                        <input type="text" id="insuranceNumber" name="insuranceNumber" class="form-control border border-secondary controlled" required disabled>
+                        <div class="invalid-feedback">Insurance / Card Number is required.</div>
                     </div>
 
                     <!-- ================= SERIE ================= -->
@@ -295,7 +297,7 @@ require __DIR__ . '/../register/manage_adress.php';
     </div>
 </div>
 
-<script src="app/views/js/registration.js"></script>
+<script src="app/views/js/registration.js?v=<?= @filemtime(__DIR__ . '/../js/registration.js') ?: '1' ?>"></script>
 <script>
     // Function to fetch services and populate the select dropdown
     window.onload = function() {

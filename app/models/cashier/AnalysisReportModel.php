@@ -96,6 +96,10 @@ final class AnalysisReportModel
 
         $items = [];
         $printed = 0;
+        // Tracked separately from $items so the user who handled a MUSA
+        // patient's (now-hidden) insured items can still be shown in the
+        // "User" column even when nothing else gets printed for them.
+        $coveredUsers = [];
 
         foreach ($orders as $o) {
 
@@ -106,6 +110,9 @@ final class AnalysisReportModel
 
             $name = $o['item_name'] ?: $o['item'];
             $user = strtoupper($o['fullname'] ?? '');
+            if ($user !== '') {
+                $coveredUsers[$user] = true;
+            }
 
             $amount = $qty * $unit;
 
@@ -160,8 +167,9 @@ final class AnalysisReportModel
                 $printed = 1;
             } else {
 
-                // Skip insured items for MUSA category 1
-                if ($insured == 1 && $insu === 'MUSA' && $cat == 1) {
+                // Skip insured items for MUSA (any category) - only the
+                // patient's own not-insured items should show in this report.
+                if ($insured == 1 && $insu === 'MUSA') {
                     continue;
                 }
 
@@ -211,10 +219,24 @@ final class AnalysisReportModel
 
         if ($printed == 0) {
 
-            if ((int)$cat === 1) {
-                $items[] = "This patient is from category 1";
+            if ($insu === 'MUSA') {
+                $message = "All items are covered by insurance";
+            } elseif ((int)$cat === 1) {
+                $message = "This patient is from category 1";
             } else {
-                $items[] = "Insurance covered (no extra payment)";
+                $message = "Insurance covered (no extra payment)";
+            }
+
+            // The front-end reads the user for the "User" column out of a
+            // trailing "(NAME)" on each item line, so append it here too -
+            // otherwise a fully-covered patient shows this message with no
+            // user at all.
+            if (!empty($coveredUsers)) {
+                foreach (array_keys($coveredUsers) as $u) {
+                    $items[] = $message . " (" . $u . ")";
+                }
+            } else {
+                $items[] = $message;
             }
         }
 

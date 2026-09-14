@@ -178,6 +178,18 @@ document.addEventListener("DOMContentLoaded", function () {
     controlled.forEach((el) => (el.disabled = !enable));
     saveBtn.disabled = !enable;
 
+    /* -----------------------------------------------------------------------
+     * ADDED: Chef of Household is mandatory, but only for MUSA insurance -
+     * its wrapper is musa-only/hidden for every other insurance type. The
+     * blanket `.controlled` loop above re-enables it for ANY insurance
+     * selected, so without this it would be enabled-but-hidden (and, once
+     * required, would block Save) for RSSB/RSSB-like/prive/etc. registrations.
+     * Reset to not-required/disabled here, then re-enable + require only in
+     * the MUSA branch below - same pattern already used for identifierInput.
+     * ---------------------------------------------------------------------- */
+    chefHouseholdName.required = false;
+    chefHouseholdName.disabled = true;
+
     document
       .querySelectorAll(".insurance-extra")
       .forEach((e) => e.classList.add("d-none"));
@@ -231,6 +243,10 @@ document.addEventListener("DOMContentLoaded", function () {
       identifierInput.placeholder = "Enter Head of Household Identifier";
       // identifierInput is required
       identifierInput.required = true;
+
+      // Chef of Household is required for MUSA (see reset above)
+      chefHouseholdName.disabled = false;
+      chefHouseholdName.required = true;
     }
 
     if (insurance.value === "rssb") {
@@ -748,8 +764,12 @@ document.addEventListener("DOMContentLoaded", function () {
             upid.value = upiValue;
             upid.disabled = false;
           } else {
+            // ADDED: UPID is mandatory (see required attribute in HTML) - if
+            // the registry lookup didn't return one, leave the field enabled
+            // (not disabled) so staff must type it in manually rather than
+            // it silently being left blank and exempt from validation.
             upid.value = "";
-            upid.disabled = true;
+            upid.disabled = false;
           }
 
           /* ---------- AGE (FHIR often missing DOB) ---------- */
@@ -786,7 +806,11 @@ document.addEventListener("DOMContentLoaded", function () {
           upid.disabled = false;
           upid.value = d.upi;
         } else {
-          upid.disabled = true;
+          // ADDED: same reasoning as the CLIENT_REGISTRY branch above - UPID
+          // is mandatory, so a lookup that returns none must still leave the
+          // field enabled for manual entry rather than disabled/exempt.
+          upid.value = "";
+          upid.disabled = false;
         }
 
         /* ---------- NAME ---------- */
@@ -935,7 +959,7 @@ document.addEventListener("DOMContentLoaded", function () {
                   <strong>${patient.patient_id} </strong> <br> ${patient.beneficiary}
                 </div>
                 <div class="col-md-1 col-lg-1 text-left p-1 rounded">
-                  <strong>Sex:</strong> ${patient.sex} <br> <strong>Age:</strong> ${patient.age}
+                  <strong>Sex:</strong> ${patient.sex} <br> <strong>Age:</strong> ${window.formatAgeDisplay ? window.formatAgeDisplay(patient.birth_date, patient.age) : patient.age}
                 </div>
                 <div class="col-md-2 col-lg-2 text-left p-1 rounded ">
                   <strong>NID:</strong> <br> ${patient.nida ?? "-"}

@@ -25,7 +25,7 @@ function createHeaderDash($icon, $heading, $sub_heading)
     <div class="header-title col-md-9 d-flex">
       <div class="col-md-2">
         <div style="position:absolute;height:78px;border-radius:0px 0px 30px 30px;opacity:0.95;background-repeat:no-repeat;width:200px;background-color:#FFF;box-shadow:0px 0px 5px 0px #000;">
-          <img src="img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
+          <img src="img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border-0 m-1 p-2 rounded" alt="Medisoft Logo">
         </div>
       </div>
       <div class="col-md-4 col-sm-6 col-xs-12">
@@ -67,7 +67,7 @@ function createHeaderHome($icon, $heading, $sub_heading)
 
     <div class="header-title col-md-12 d-flex bg-white p-2 rounded">
       <div class="col-md-2 col-sm-4 col-xs-12">
-        <img src="img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
+        <img src="img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border-0 m-1 p-2 rounded" alt="Medisoft Logo">
       </div>
       <div class="col-md-4 col-sm-6 col-xs-12">
         <div class="mt-4">
@@ -117,7 +117,7 @@ function createHeaderCashier($icon, $heading, $sub_heading)
 
     <div class="header-title col-md-12 d-flex bg-white px-2 rounded">
       <div class="col-md-2 col-sm-4 col-xs-12">
-        <img src="img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
+        <img src="img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border-0 m-1 p-2 rounded" alt="Medisoft Logo">
       </div>
 
       <div class="col-md-4 col-sm-6 col-xs-12">
@@ -164,7 +164,7 @@ function createHeaderTriage($icon, $heading, $sub_heading)
 
     <div class="header-title col-md-12 d-flex bg-white px-2 rounded">
       <div class="col-md-2 col-sm-4 col-xs-12">
-        <img src="../img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
+        <img src="../img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border-0 m-1 p-2 rounded" alt="Medisoft Logo">
       </div>
 
       <div class="col-md-4 col-sm-6 col-xs-12">
@@ -210,7 +210,7 @@ function createHeaderApp($icon, $heading, $sub_heading)
 
     <div class="header-title col-md-12 d-flex bg-white px-2 rounded">
       <div class="col-md-2 col-sm-4 col-xs-12">
-        <img src="img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
+        <img src="img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border-0 m-1 p-2 rounded" alt="Medisoft Logo">
       </div>
 
       <div class="col-md-4 col-sm-6 col-xs-12">
@@ -257,7 +257,7 @@ function createHeaderRMS($icon, $heading, $sub_heading)
 
     <div class="header-title col-md-12 d-flex bg-white px-2 rounded">
       <div class="col-md-2 col-sm-4 col-xs-12">
-        <img src="../img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
+        <img src="../img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border-0 m-1 p-2 rounded" alt="Medisoft Logo">
       </div>
 
       <div class="col-md-4 col-sm-6 col-xs-12">
@@ -303,7 +303,7 @@ function createHeaderDetails($icon, $heading, $sub_heading)
 
     <div class="header-title col-md-12 d-flex bg-light">
       <div class="col-md-2 col-sm-4 col-xs-12">
-        <img src="../img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
+        <img src="../img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border-0 m-1 p-2 rounded" alt="Medisoft Logo">
       </div>
       <div class="col-md-4 col-sm-6 col-xs-12">
         <div class="mt-4">
@@ -352,7 +352,7 @@ function createHeaderInsurances($icon, $heading, $sub_heading)
     <div class="header-title col-md-9 d-flex">
       <div class="col-md-2">
         <div style="position:absolute;height:78px;border-radius:0px 0px 30px 30px;opacity:0.95;background-repeat:no-repeat;width:200px;background-color:#FFF;box-shadow:0px 0px 5px 0px #000;">
-          <img src="../img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
+          <img src="../img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border-0 m-1 p-2 rounded" alt="Medisoft Logo">
         </div>
       </div>
       <div class="col-md-4 col-sm-6 col-xs-12">
@@ -399,7 +399,7 @@ function createHeaderPointage($icon, $heading, $sub_heading)
       <div class="col-2">
         <div
           style="position:absolute;height:78px;border-radius:0px 0px 30px 30px;opacity:0.95;background-repeat:no-repeat;width:200px;background-color:#FFF;box-shadow:0px 0px 5px 0px #000;">
-          <img src="../img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="Medisoft Logo">
+          <img src="../img/medisoft.jpeg" width="412" height="149" class="img-fluid img-responsive border-0 m-1 p-2 rounded" alt="Medisoft Logo">
         </div>
       </div>
       <div class="col-md-4 col-sm-6 col-xs-12">
@@ -477,7 +477,7 @@ function createHeaderReporting($icon, $heading, $sub_heading)
       <div class="col-md-6 float-left text-right mt-3 d-flex">
         <a href="#" class="btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;" role="button"
           onclick="openModal()">INSURANCE, CODE, NAME...</a>
-        <a href="../reporting/report.php" class="btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;"
+        <a href="../reporting/dashboard.php" class="btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;"
           role="button">REPORTS</a>
 
       </div>
@@ -565,7 +565,7 @@ function createHeaderlaboratory($icon, $heading, $sub_heading)
         </button> -->
         <a href="#" class="btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;" role="button"
           onclick="openModal()">INSURANCE, CODE, NAME...</a>
-        <a href="../laboratory/reporting/report.php" class="btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;"
+        <a href="../laboratory/reporting/dashboard.php" class="btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;"
           role="button">REPORTS</a>
 
       </div>

@@ -21,7 +21,7 @@ final class FacilityRepository
     public static function current(): array
     {
         if (self::$current === null) {
-            $code = (string) Config::get('facility_code', 'zaza_445');
+            $code = (string) Config::get('facility_code', 'KINYINYA');
             $row  = Database::one('SELECT * FROM anc_facilities WHERE code = :code', ['code' => $code]);
             if ($row === null) {
                 throw new RuntimeException(

@@ -1,34 +1,69 @@
 <?php
+/**
+ * "Was here N days ago" - the gap between the visit on screen and the one
+ * before it.
+ *
+ * FIXED: this used to read MAX(date) from clientts with no date filter, so it
+ * matched the very visit being consulted and the line always said
+ * "Was here 0 days ago". The previous visit has to be strictly earlier than
+ * the current one.
+ *
+ * The comparison point is the visit on screen (?date=), not CURDATE(), so
+ * opening an older consultation shows the gap as it was at the time rather
+ * than counting forward to today. It falls back to today when no date is
+ * given, which is the normal case and reads the same.
+ *
+ * Both values are bound, not interpolated - client_id comes straight off the
+ * query string.
+ */
 function was_here()
 {
 	global $link; // use the existing mysqli connection
+
 	$code = $_GET['client_id'] ?? null;
-
-	if ($code) {
-		// Get last visit date
-		$sql = "SELECT MAX(date) AS last_visit FROM clientts WHERE client_id = '$code'";
-		$result = mysqli_query($link, $sql);
-
-		if ($result && mysqli_num_rows($result) > 0) {
-			$row = mysqli_fetch_assoc($result);
-
-			if (!empty($row['last_visit'])) {
-				$last_visit = $row['last_visit'];
-
-				// Calculate days since last visit
-				$sql_days = "SELECT DATEDIFF(CURDATE(), '$last_visit') AS days_since";
-				$res_days = mysqli_query($link, $sql_days);
-				$days = ($res_days && $row_days = mysqli_fetch_assoc($res_days)) ? $row_days['days_since'] : 0;
-
-				echo "Was here $days days ago";
-			} else {
-				echo "Was here somedays ago";
-			}
-		} else {
-			echo "";
-		}
-	} else {
+	if (!$code) {
 		echo "";
+		return;
+	}
+
+	$reference = $_GET['date'] ?? null;
+	if (!$reference || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $reference)) {
+		$reference = date('Y-m-d');
+	}
+
+	$sql = "SELECT MAX(date) AS last_visit
+	        FROM clientts
+	        WHERE client_id = ?
+	          AND date < ?";
+
+	$stmt = mysqli_prepare($link, $sql);
+	if (!$stmt) {
+		echo "";
+		return;
+	}
+
+	mysqli_stmt_bind_param($stmt, 'ss', $code, $reference);
+	mysqli_stmt_execute($stmt);
+	$result = mysqli_stmt_get_result($stmt);
+	$row = $result ? mysqli_fetch_assoc($result) : null;
+	mysqli_stmt_close($stmt);
+
+	if (empty($row['last_visit'])) {
+		// No earlier visit on record - say so, rather than inventing a number.
+		echo "First visit";
+		return;
+	}
+
+	$last = new DateTime($row['last_visit']);
+	$ref  = new DateTime($reference);
+	$days = (int) $last->diff($ref)->days;
+
+	if ($days <= 0) {
+		echo "Was here earlier today";
+	} elseif ($days === 1) {
+		echo "Was here 1 day ago";
+	} else {
+		echo "Was here $days days ago";
 	}
 }
 

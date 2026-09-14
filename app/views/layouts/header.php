@@ -19,7 +19,12 @@
 	<link href="dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
 	<link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
 	<link rel="stylesheet" href="css/home.css">
-	<script src="app/views/js/list_patient.js"></script>
+	<!-- Shared age formatter: plain years from age 1, months under a year, days
+	     under a month. Loaded before list_patient.js and every page script so
+	     they can all call window.formatAgeDisplay(). Display only - the numeric
+	     age field it sits beside is what clinical checks still read. -->
+	<script src="app/views/js/age_display.js?v=<?= @filemtime(__DIR__ . '/../js/age_display.js') ?: '1' ?>"></script>
+	<script src="app/views/js/list_patient.js?v=<?= @filemtime(__DIR__ . '/../js/list_patient.js') ?: '1' ?>"></script>
 	<!-- <script src="app/views/js/get_eligible.js"></script> -->
 	<script type="text/javascript" src="script.js"></script>
 	<script type="text/javascript" src="scrape_login/suggestions.js"></script>

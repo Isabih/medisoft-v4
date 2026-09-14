@@ -97,6 +97,7 @@ session_start();
                     'PCIME KIDS'       => 'child',
                     'ARV'              => 'pills',
                     'PF'               => 'heart',
+                    'FAMILY PLANNING'  => 'venus',
                     'SURGERY'          => 'scalpel',
                     'DENTISTRY'        => 'tooth',
                     'NCDs'             => 'heartbeat',
@@ -104,7 +105,9 @@ session_start();
                     'EMERGENCY'        => 'truck-medical',
                     'ULTRA-SOUND'      => 'wave-square',
                     'PHYSIOTHERAPY'    => 'dumbbell',
-                    'INTER-TRANSFER'   => 'right-left'
+                    'INTER-TRANSFER'   => 'right-left',
+                    'TRANSFERS'        => 'exchange-alt',
+                    'HIE UPLOADS'      => 'cloud-upload-alt'
                 ];
 
                 return $icons[$title] ?? 'stethoscope';
@@ -120,6 +123,7 @@ session_start();
                     'PCIME KIDS'     => 'Pediatric care for children',
                     'ARV'            => 'Antiretroviral therapy',
                     'PF'             => 'Family planning services',
+                    'FAMILY PLANNING' => 'FP consultations, worklists and stock',
                     'SURGERY'        => 'Surgical procedures',
                     'DENTISTRY'      => 'Dental care services',
                     'NCDs'           => 'Non-communicable diseases',
@@ -127,7 +131,9 @@ session_start();
                     'EMERGENCY'      => 'Emergency medical care',
                     'ULTRA-SOUND'    => 'Ultrasound imaging',
                     'PHYSIOTHERAPY'  => 'Physical therapy services',
-                    'INTER-TRANSFER' => 'Internal patient transfers'
+                    'INTER-TRANSFER' => 'Internal patient transfers',
+                    'TRANSFERS'      => 'View and analyze RHIE transfers',
+                    'HIE UPLOADS'    => 'Track and manage RHIE transfer uploads'
                 ];
 
                 return $descriptions[$title] ?? 'Medical service';
@@ -169,7 +175,9 @@ session_start();
             modern_service_card('MATERNITY', 'img/maternity.jpg', 'vitals/triage-consult.php?service=5');
             modern_service_card('PCIME KIDS', 'img/opdd.png', 'vitals/triage-consult.php?service=7');
             modern_service_card('ARV', 'img/arv.jpg', 'vitals/triage-consult.php?service=6');
-            modern_service_card('PF', 'img/pf.png', 'vitals/triage-consult.php?service=4');
+            // PF triage card hidden 2026-09-05 — the FAMILY PLANNING tile below is the entry point.
+            // modern_service_card('PF', 'img/pf.png', 'vitals/triage-consult.php?service=4');
+            modern_service_card('FAMILY PLANNING', 'img/fp.png', 'fp/index.html');
             modern_service_card('SURGERY', 'img/surgery.jpg', 'vitals/triage-consult.php?service=8');
             modern_service_card('DENTISTRY', 'img/dent.png', 'vitals/triage-consult.php?service=9');
             modern_service_card('NCDs', 'img/ncds.png', 'vitals/triage-consult.php?service=10');
@@ -178,6 +186,8 @@ session_start();
             modern_service_card('ULTRA-SOUND', 'img/ultra.jpg', 'vitals/triage-consult.php?service=14');
             modern_service_card('PHYSIOTHERAPY', 'img/physiot.png', 'vitals/triage-consult.php?service=15');
             modern_service_card('INTER-TRANSFER', 'img/it.png', 'vitals/triage-consult.php?service=18');
+            modern_service_card('TRANSFERS', 'img/it.png', 'transfert/transfers_dashboard.php', 'View and analyze RHIE transfers');
+            modern_service_card('HIE UPLOADS', 'img/it.png', 'rhie-local/upload-manager.php', 'Track and manage RHIE transfer uploads');
             ?>
         </div>
     </div>

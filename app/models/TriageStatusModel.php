@@ -4,6 +4,14 @@ class TriageStatusModel
 {
     private $conn;
 
+    // Must mirror REQUIRED_FIELDS in app/views/triage.php: weight 3, height 2,
+    // temperature 29, systolic 11, diastolic 12, oxygen 20, MUAC 27, pain 28,
+    // heart rate 30, respiration rate 5. That form asks every patient for all
+    // ten, so a patient only counts as having vitals once every one of these
+    // is on record. Kept as a single constant so getTriageStatusByDateRange(),
+    // fetchVitalsForClients(), and hasCompletedVitals() can't drift apart.
+    private const REQUIRED_VITAL_IDS = [3, 2, 29, 20, 27, 28, 30, 5, 11, 12];
+
     public function __construct($db)
     {
         $this->conn = $db;
@@ -22,6 +30,7 @@ class TriageStatusModel
             s.service,
             p.beneficiary,
             p.age AS birth_date,
+            p.sex,
             up.upid,
             c.service_id
         FROM clientts c
@@ -47,15 +56,49 @@ class TriageStatusModel
         $stmt->setFetchMode(PDO::FETCH_ASSOC);
         $clients = $stmt->fetchAll();
 
-        // Add status: Pending / Completed
+        if (!$clients) {
+            return [];
+        }
+
+        // Compute ages first — needed to know each client's required-vitals set.
         foreach ($clients as &$client) {
             $client['age'] = $this->calculateAge($client['birth_date']);
-            $client['triage_status'] = $this->hasTriage($client['client_id'], $client['age']) ? "Completed" : "Pending";
         }
+        unset($client);
+
+        // Batch-fetch today's vitals for every listed client in a single
+        // query instead of calling hasTriage() once per row (was N+1 queries
+        // — same class of fix as the Triage Consultation list slowness).
+        $clientIds = array_values(array_unique(array_map(
+            fn($c) => (int) $c['client_id'],
+            $clients
+        )));
+        $vitalsByClient = $this->fetchVitalsForClients($clientIds, $fromDate, $toDate);
+
+        // Add status: Pending / Completed
+        foreach ($clients as &$client) {
+            $key = (int) $client['client_id'] . '|' . substr((string) $client['date'], 0, 10);
+            $present = $vitalsByClient[$key] ?? [];
+            $client['triage_status'] = count(array_diff(self::REQUIRED_VITAL_IDS, $present)) === 0 ? "Completed" : "Pending";
+        }
+        unset($client);
 
         return $clients;
     }
 
+    /**
+     * Whether one patient has every required vital on record for one visit
+     * date. Used to gate entry into OPD consultation from the "Search
+     * Patients" popup: a patient with no completed vitals for the selected
+     * date should be sent to triage first instead of straight into OPD.
+     */
+    public function hasCompletedVitals(int $clientId, string $date): bool
+    {
+        $vitalsByClient = $this->fetchVitalsForClients([$clientId], $date, $date);
+        $present = $vitalsByClient[$clientId . '|' . $date] ?? [];
+
+        return count(array_diff(self::REQUIRED_VITAL_IDS, $present)) === 0;
+    }
 
     private function calculateAge($birthDate)
     {
@@ -65,17 +108,44 @@ class TriageStatusModel
         return $age->y;
     }
 
-    private function hasTriage($client_id, $age)
+    /**
+     * Distinct vital_id set per patient per visit date, for every client_id in
+     * $clientIds, in one query. Only fetches the vital_ids that appear in a
+     * required-vitals set, the same scope hasTriage() checked one row at a time.
+     *
+     * Keyed by "patientId|date" rather than by patient alone: the queue is
+     * filtered by an arbitrary date range, so a visit from an earlier day has
+     * to be judged against that day's vitals. The old CURDATE() filter left
+     * every past-dated visit stuck on Pending.
+     *
+     * @return array<string, int[]> "patientId|date" => vital_ids recorded then
+     */
+    private function fetchVitalsForClients(array $clientIds, $fromDate, $toDate): array
     {
-        $required_vitals = $age >= 5 ? [3, 2, 29, 11, 12] : [3, 2, 29, 27]; // example
-        $placeholders = implode(',', array_fill(0, count($required_vitals), '?'));
+        if (empty($clientIds)) {
+            return [];
+        }
 
-        $sql = "SELECT COUNT(DISTINCT vital_id) FROM vital_sign 
-            WHERE patient_id = ? AND vital_id IN ($placeholders) AND date = CURDATE()";
+        $placeholders = implode(',', array_fill(0, count($clientIds), '?'));
+
+        $vitalPlaceholders = implode(',', array_fill(0, count(self::REQUIRED_VITAL_IDS), '?'));
+
+        $sql = "SELECT DISTINCT patient_id, DATE(date) AS vital_date, vital_id
+                FROM vital_sign
+                WHERE patient_id IN ($placeholders)
+                  AND vital_id IN ($vitalPlaceholders)
+                  AND date BETWEEN ? AND ?";
 
         $stmt = $this->conn->prepare($sql);
-        $stmt->execute(array_merge([$client_id], $required_vitals));
+        $stmt->execute(array_merge($clientIds, self::REQUIRED_VITAL_IDS, [$fromDate, $toDate]));
+        $stmt->setFetchMode(PDO::FETCH_ASSOC);
 
-        return $stmt->fetchColumn() == count($required_vitals);
+        $map = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $key = (int) $row['patient_id'] . '|' . $row['vital_date'];
+            $map[$key][] = (int) $row['vital_id'];
+        }
+
+        return $map;
     }
 }

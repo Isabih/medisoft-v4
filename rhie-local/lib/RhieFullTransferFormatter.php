@@ -29,8 +29,11 @@ final class RhieFullTransferFormatter
             11 => 'SBP',
             12 => 'DBP',
             20 => 'SpO2',
+            8  => 'MUAC',
+            27 => 'MUAC',
         ];
 
+        $byId = [];
         $parts = [];
         foreach ($vitals as $vital) {
             $vitalId = (int) ($vital['vital_id'] ?? 0);
@@ -38,9 +41,37 @@ final class RhieFullTransferFormatter
             if ($value === '') {
                 continue;
             }
+            if ($vitalId > 0) {
+                $byId[$vitalId] = $value;
+            }
+        }
+
+        // Prefer combined BP when both systolic/diastolic present (HIE sample style).
+        if (isset($byId[11], $byId[12])) {
+            $parts[] = 'BP: ' . $byId[11] . '/' . $byId[12];
+            unset($byId[11], $byId[12]);
+        }
+
+        foreach ($vitals as $vital) {
+            $vitalId = (int) ($vital['vital_id'] ?? 0);
+            $value = trim((string) ($vital['value'] ?? ''));
+            if ($value === '' || !isset($byId[$vitalId])) {
+                continue;
+            }
+            unset($byId[$vitalId]);
 
             if (isset($shortLabels[$vitalId])) {
-                $parts[] = $shortLabels[$vitalId] . ': ' . $value;
+                $unitSuffix = '';
+                if ($vitalId === 3) {
+                    $unitSuffix = ' kg';
+                } elseif ($vitalId === 2) {
+                    $unitSuffix = ' cm';
+                } elseif ($vitalId === 8 || $vitalId === 27) {
+                    $unitSuffix = ' cm';
+                } elseif ($vitalId === 20) {
+                    $unitSuffix = '%';
+                }
+                $parts[] = $shortLabels[$vitalId] . ': ' . $value . $unitSuffix;
                 continue;
             }
 
@@ -188,12 +219,77 @@ final class RhieFullTransferFormatter
 
         $nested = [];
         self::appendNested($nested, 'name', $patient['full_names'] ?? $patient['patient_name'] ?? null);
-        self::appendNested($nested, 'dob', self::formatBirthDate($patient['birthdate'] ?? null));
         self::appendNested($nested, 'gender', self::formatGender($patient['gender'] ?? null));
+
+        // patients.age may be YYYY-MM-DD (DOB) or a whole-year number.
+        $rawBirth = trim((string) ($patient['birthdate'] ?? ''));
+        $age = self::formatAgeYears($rawBirth);
+        if ($age === '' && preg_match('/^\d{1,3}$/', $rawBirth)) {
+            $age = $rawBirth;
+        }
+        $dob = self::formatBirthDate($rawBirth);
+        // Emit both when possible: HIE UI historically reads dob; newer sample reads age.
+        if ($age !== '') {
+            $nested[] = ['url' => 'age', 'valueString' => $age];
+        }
+        if ($dob !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dob)) {
+            $nested[] = ['url' => 'dob', 'valueString' => $dob];
+        }
+
         self::appendNested($nested, 'phone', $patient['phone'] ?? null);
         self::appendNested($nested, 'serial-number', $patient['upid'] ?? null);
 
         return $nested;
+    }
+
+    /**
+     * Flat clinical-presentation string for transfer-details (HIE sample style).
+     *
+     * @param array<string, mixed>|null $diagnosis
+     * @param array<string, mixed>|null $complaint
+     * @param array<string, mixed>|null $referral
+     */
+    public static function formatClinicalPresentationText(
+        ?array $diagnosis,
+        ?array $complaint,
+        ?array $referral
+    ): string {
+        $parts = [];
+        $complaintText = trim((string) ($complaint['text'] ?? ''));
+        if ($complaintText !== '') {
+            $parts[] = $complaintText;
+        }
+        $dx = trim((string) ($diagnosis['diagnosis_text'] ?? $diagnosis['display'] ?? ''));
+        if ($dx !== '') {
+            $parts[] = $dx;
+        }
+        if ($parts === []) {
+            $reason = self::resolvedReasonText($referral);
+            if ($reason !== '') {
+                $parts[] = $reason;
+            }
+        }
+
+        return implode('. ', $parts);
+    }
+
+    /**
+     * Age in whole years from birthdate (Y-m-d or datetime).
+     */
+    public static function formatAgeYears(mixed $birthdate): string
+    {
+        $raw = trim((string) ($birthdate ?? ''));
+        if ($raw === '' || !preg_match('/^(\d{4}-\d{2}-\d{2})/', $raw, $m)) {
+            return '';
+        }
+        try {
+            $dob = new DateTimeImmutable($m[1]);
+            $now = new DateTimeImmutable('today');
+            $years = (int) $dob->diff($now)->y;
+            return $years >= 0 ? (string) $years : '';
+        } catch (Throwable $e) {
+            return '';
+        }
     }
 
     /**
@@ -358,11 +454,22 @@ final class RhieFullTransferFormatter
      * @param array<string, mixed>|null $referral
      * @return array{code: string, display: string}
      */
-    public static function mapTransportType(array $config, ?array $referral): array
+    /**
+     * Legacy inference for rows without transport_type column/value.
+     *
+     * @param array<string, mixed> $config
+     * @param array<string, mixed>|null $referral
+     * @return array{code: string, display: string}
+     */
+    public static function mapTransportTypeLegacy(array $config, ?array $referral): array
     {
+        if ($referral === null) {
+            return ['code' => 'PRIVATE_VEHICLE', 'display' => 'Private vehicle'];
+        }
+
         $ambulanceTime = trim((string) ($referral['ambulance_call_time'] ?? ''));
         if ($ambulanceTime !== '' && $ambulanceTime !== '0000-00-00 00:00:00') {
-            return ['code' => 'ambulance', 'display' => 'Ambulance'];
+            return ['code' => 'AMBULANCE', 'display' => 'Ambulance'];
         }
 
         $typeCode = strtolower(trim((string) ($referral['transfer_type_code'] ?? '')));
@@ -370,10 +477,22 @@ final class RhieFullTransferFormatter
         $rawType = strtolower(trim((string) ($referral['referral_type'] ?? '')));
 
         if ($typeCode === 'emergency' || $typeDisplay === 'emergency' || $rawType === '1') {
-            return ['code' => 'ambulance', 'display' => 'Ambulance'];
+            return ['code' => 'AMBULANCE', 'display' => 'Ambulance'];
         }
 
-        return ['code' => 'private-vehicle', 'display' => 'Private Vehicle'];
+        return ['code' => 'PRIVATE_VEHICLE', 'display' => 'Private vehicle'];
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed>|null $referral
+     * @return array{code: string, display: string}
+     */
+    public static function mapTransportType(array $config, ?array $referral): array
+    {
+        require_once __DIR__ . '/RhieTransferCodeMaps.php';
+
+        return RhieTransferCodeMaps::transportType($referral, $config);
     }
 
     /**

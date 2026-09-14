@@ -177,7 +177,7 @@ function displayPatients(patients) {
       <td>${patient.beneficiary}</td>
       <td style="white-space: nowrap;">${patient.upid}</td>
       <td>${patient.chef}</td>
-      <td>${patient.age}</td>
+      <td>${window.formatAgeDisplay ? window.formatAgeDisplay(patient.birth_date, patient.age) : patient.age}</td>
       <td>${patient.sex}</td>
       <td>${patient.insurance}</td>
       <td><input type='date' class='form-control visit-date' value='${today}'></td>

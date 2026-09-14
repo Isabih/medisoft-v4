@@ -24,6 +24,10 @@ $cat = isset($_GET['categorie']) ? trim($_GET['categorie']) : 1;
 include __DIR__ . '/../link.php';
 include __DIR__ . '/../link_base_url.php';
 include_once(__DIR__ . '/../app/api/get_one_client_info.php');
+// Reuses opd-adult.php's own "last visit" lookup (was_here()) so this page
+// shows the exact same, already-fixed computation instead of a new one -
+// it reads $_GET['client_id']/$_GET['date'] and the global $link itself.
+require_once(__DIR__ . '/../opd/php/fun-opd.php');
 
 $client = getClientInfo($code);
 $service_name = htmlspecialchars($client['service']);
@@ -115,6 +119,7 @@ $service = $service1 ? $service1 : $service2;
 							}
 							// echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">' . strtoupper($service_list) . '</span>';
 							?>
+							<span class="p-2 h5 m-2 shadow-sm" style="background-color: #6be3e9; border-radius: 0px 10px 0px 10px;"><?php was_here(); ?></span>
 						</div>
 						<div class="col-md-8 d-flex align-items-center justify-content-end gap-3 rounded">
 							<!-- <div id="result" class="mt-1"></div> -->

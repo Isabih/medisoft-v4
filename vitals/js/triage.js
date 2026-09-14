@@ -6,7 +6,7 @@ function getConsultationRoute(serviceId) {
     1: "../opd/opd-adult.php",
     2: "../cpn/cpn.php",
     3: "../opd/opd-adult.php",
-    4: "../consultation/consultation.php",
+    4: "../fp/index.html",              /* PF: the Family Planning module (deep link ?client_id=) */
     5: "../maternity/maternity.php",
     6: "../consultation/consultation.php",
     7: "../pcmi/pcmi.php",
@@ -563,6 +563,7 @@ $(document).on("click", ".ok-btn", function () {
   // MODIFIED: pass the record date, so only that date's vitals are loaded
   // and the form stays blank when there are none.
   loadExistingVitals(patientId, recordDate);
+  loadVitalsHistoryTable(patientId);
   // $('#continue-consult-btn').hide();
 
   const service = parseInt(serviceId);
@@ -843,6 +844,107 @@ function muacCategoryFor(muac, ageYears) {
   return ["Normal", "bg-success"];
 }
 
+/* ===============================
+       PREVIOUS VITAL SIGNS TABLE
+   ===============================
+ * The same history the Triage tab shows (app/views/triage.php), rendered here
+ * under the action buttons.
+ *
+ * Every badge comes from the *CategoryFor() helpers above - the very same ones
+ * the live entry form uses - rather than a second copy of the thresholds. That
+ * is deliberate: a history row and the form must never disagree about what
+ * counts as High, Low or Normal for the same number.
+ */
+function historyBadge(value, category) {
+  if (value === null || value === undefined || value === "") return "-";
+  if (!category) return value;
+  const [label, colorClass] = category;
+  return (
+    '<span class="badge ' + colorClass + ' text-white" title="' + label + '">' +
+    value +
+    "</span>"
+  );
+}
+
+function loadVitalsHistoryTable(patientId) {
+  const $box = $("#previous-vitals-history");
+  if (!$box.length || !patientId) return;
+
+  $.ajax({
+    url: base_url + "../app/api/get_vitals_history.php",
+    type: "GET",
+    data: { client_id: patientId },
+    dataType: "json",
+    success: function (history) {
+      if (!Array.isArray(history) || !history.length) {
+        $box.empty();
+        return;
+      }
+
+      // MUAC cutoffs differ for under-5s, so the banding needs the age that
+      // was captured when this client was selected.
+      const ageYears = parseFloat($("#global-patient-age").val());
+      const num = (v) =>
+        v === null || v === undefined || v === "" ? NaN : parseFloat(v);
+
+      const rows = history
+        .map(function (v) {
+          const bmi = num(v.bmi);
+          const muac = num(v.muac);
+          const temp = num(v.temperature);
+          const sys = num(v.systolic);
+          const dia = num(v.diastolic);
+          const rr = num(v.respiration_rate);
+          const spo2 = num(v.oxygen);
+          const pain = num(v.pain_score);
+          const hr = num(v.heart_rate);
+          const tension =
+            v.systolic && v.diastolic ? v.systolic + "/" + v.diastolic : "";
+
+          return (
+            "<tr>" +
+            "<td>" + (v.date || "-") + "</td>" +
+            "<td>" + (v.poids || "-") + "</td>" +
+            "<td>" + (v.taille || "-") + "</td>" +
+            "<td>" + historyBadge(v.bmi, isNaN(bmi) ? null : bmiCategoryFor(bmi)) + "</td>" +
+            "<td>" + historyBadge(v.muac, isNaN(muac) ? null : muacCategoryFor(muac, ageYears)) + "</td>" +
+            "<td>" + historyBadge(v.temperature, isNaN(temp) ? null : tempCategoryFor(temp)) + "</td>" +
+            "<td>" + historyBadge(tension, bpCategoryFor(sys, dia)) + "</td>" +
+            "<td>" + historyBadge(v.respiration_rate, isNaN(rr) ? null : respirationCategoryFor(rr)) + "</td>" +
+            "<td>" + historyBadge(v.oxygen, isNaN(spo2) ? null : oxygenCategoryFor(spo2)) + "</td>" +
+            "<td>" + historyBadge(v.pain_score, isNaN(pain) ? null : painCategoryFor(pain)) + "</td>" +
+            "<td>" + historyBadge(v.heart_rate, isNaN(hr) ? null : heartRateCategoryFor(hr)) + "</td>" +
+            "</tr>"
+          );
+        })
+        .join("");
+
+      $box.html(
+        '<div class="card mt-4">' +
+          '<div class="card-header bg-secondary text-white">Previous Vital Signs</div>' +
+          '<div class="card-body p-0">' +
+            '<div class="table-responsive">' +
+              '<table class="table table-sm table-striped m-0 text-center align-middle">' +
+                "<thead><tr>" +
+                  "<th>Date</th><th>Poids</th><th>Taille</th><th>BMI</th>" +
+                  "<th>MUAC</th><th>Temp</th><th>Tension</th><th>Resp. Rate</th>" +
+                  "<th>Oxygen</th><th>Pain</th><th>Heart Rate</th>" +
+                "</tr></thead>" +
+                "<tbody>" + rows + "</tbody>" +
+              "</table>" +
+            "</div>" +
+          "</div>" +
+        "</div>"
+      );
+    },
+    error: function (xhr) {
+      console.error("Failed to load vital signs history:", xhr.responseText);
+      // Clear rather than leave the previous patient's history on screen.
+      $box.empty();
+    },
+  });
+}
+
 // Simple single-value fields: same shape as the Pain handler above.
 $("#vital-temp").on("input", function () {
   const v = parseFloat($(this).val());
@@ -1049,6 +1151,9 @@ $("#save-vitals-btn").on("click", function () {
         if (typeof window.refreshTriageSidebar === "function") {
           window.refreshTriageSidebar();
         }
+
+        // The set just saved belongs in the history table underneath.
+        loadVitalsHistoryTable($("#global-patient-id").val());
 
         // Enable continue button
         $("#continue-consult-btn")

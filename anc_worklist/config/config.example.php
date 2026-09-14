@@ -26,7 +26,7 @@ return [
 
     // Which health centre this installation serves. Must match a row in
     // `facilities`.`code`. Single-facility deployment by design.
-    'facility_code' => getenv('ANC_FACILITY') ?: 'zaza_445',
+    'facility_code' => getenv('ANC_FACILITY') ?: 'KINYINYA',
 
     // Until a login exists, every write is attributed to this user id
     // (see `users`). Replace with the session user when auth is added.

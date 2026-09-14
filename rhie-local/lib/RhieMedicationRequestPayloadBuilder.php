@@ -5,10 +5,16 @@ require_once __DIR__ . '/RhiePosologyParser.php';
 
 /**
  * Builds FHIR MedicationRequest payloads per docs/swagger.yaml MedicationRequest schema.
+ *
+ * 2026-08-26 — La Paix: RHIE requested patient-demographics extension on
+ * MedicationRequest (gender, dob, phone as valueCodeableConcept.coding).
  */
 final class RhieMedicationRequestPayloadBuilder
 {
     private const UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
+
+    /** RHIE StructureDefinition URL for patient demographics on MedicationRequest. */
+    private const PATIENT_DEMOGRAPHICS_URL = 'https://example.rw/fhir/StructureDefinition/patient-demographics';
 
     /**
      * @param array<string, mixed> $row From GetMedicationModel
@@ -63,6 +69,11 @@ final class RhieMedicationRequestPayloadBuilder
         $orderId = (int) ($row['order_id'] ?? 0);
         if ($orderId <= 0) {
             $errors[] = 'order_id is required for groupIdentifier';
+        }
+
+        $demographics = self::buildPatientDemographicsCoding($row);
+        if ($demographics === []) {
+            $errors[] = 'patient-demographics requires at least gender, dob, or phone';
         }
 
         if ($errors !== []) {
@@ -149,16 +160,117 @@ final class RhieMedicationRequestPayloadBuilder
                     ],
                 ]],
             ]],
-            'extension' => [[
-                'url' => 'http://hl7.org/fhir/StructureDefinition/location',
-                'valueReference' => [
-                    'reference' => 'Location/' . $locationId,
-                    'display'   => $facilityName,
+            'extension' => [
+                [
+                    'url' => 'http://hl7.org/fhir/StructureDefinition/location',
+                    'valueReference' => [
+                        'reference' => 'Location/' . $locationId,
+                        'display'   => $facilityName,
+                    ],
                 ],
-            ]],
+                // 2026-08-26 — La Paix: RHIE patient-demographics on MedicationRequest.
+                [
+                    'url' => self::PATIENT_DEMOGRAPHICS_URL,
+                    'valueCodeableConcept' => [
+                        'coding' => $demographics,
+                    ],
+                ],
+            ],
         ];
 
         return ['payload' => $payload, 'errors' => []];
+    }
+
+    /**
+     * Build gender/dob/phone coding entries for RHIE patient-demographics extension.
+     *
+     * @param array<string, mixed> $row
+     * @return list<array{code: string, display: string}>
+     */
+    private static function buildPatientDemographicsCoding(array $row): array
+    {
+        $coding = [];
+
+        $gender = self::mapGenderDisplay($row['patient_gender'] ?? null);
+        if ($gender !== null) {
+            $coding[] = ['code' => 'gender', 'display' => $gender];
+        }
+
+        $dob = self::normalizeDob($row['patient_dob'] ?? null);
+        if ($dob !== null) {
+            $coding[] = ['code' => 'dob', 'display' => $dob];
+        }
+
+        $phone = self::normalizePhone($row['patient_phone'] ?? null);
+        if ($phone !== null) {
+            $coding[] = ['code' => 'phone', 'display' => $phone];
+        }
+
+        return $coding;
+    }
+
+    private static function mapGenderDisplay($value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        $normalized = strtolower(trim((string) $value));
+
+        return match (true) {
+            in_array($normalized, ['1', 'm', 'male'], true)   => 'male',
+            in_array($normalized, ['2', 'f', 'female'], true) => 'female',
+            default => null,
+        };
+    }
+
+    private static function normalizeDob($value): ?string
+    {
+        if ($value === null || trim((string) $value) === '') {
+            return null;
+        }
+
+        $value = trim((string) $value);
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            return $value;
+        }
+
+        $ts = strtotime($value);
+        if ($ts === false) {
+            return null;
+        }
+
+        return date('Y-m-d', $ts);
+    }
+
+    private static function normalizePhone(?string $phone): ?string
+    {
+        if ($phone === null) {
+            return null;
+        }
+
+        $raw = trim($phone);
+        if ($raw === '') {
+            return null;
+        }
+
+        $digits = preg_replace('/\D+/', '', $raw);
+        if ($digits === '') {
+            return null;
+        }
+
+        if (str_starts_with($digits, '250') && strlen($digits) === 12) {
+            return '+' . $digits;
+        }
+        if (str_starts_with($digits, '0') && strlen($digits) === 10) {
+            return '+250' . substr($digits, 1);
+        }
+        if (strlen($digits) === 9) {
+            return '+250' . $digits;
+        }
+
+        // Keep original if already looks usable (RHIE accepts local or E.164).
+        return $raw;
     }
 
     private static function resolveAuthoredOn(array $row): ?string

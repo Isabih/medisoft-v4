@@ -75,7 +75,12 @@ class Client
       $searchTerm = "%$search%";
       $stmt->bindValue(':search1', $searchTerm, PDO::PARAM_STR);
       $stmt->bindValue(':search2', $searchTerm, PDO::PARAM_STR);
-      $stmt->bindValue(':search3', $searchTerm, PDO::PARAM_INT);
+      // FIXED: was bound as PDO::PARAM_INT, which coerces this "%...%"
+      // wildcard string to an integer (0) under native prepares (this
+      // connection sets PDO::ATTR_EMULATE_PREPARES => false), silently
+      // breaking "search by patient ID" - p.patient_id LIKE :search3 needs
+      // the same PARAM_STR type as the other two OR conditions.
+      $stmt->bindValue(':search3', $searchTerm, PDO::PARAM_STR);
     }
 
     $stmt->execute();
@@ -103,7 +108,14 @@ class Client
     WHERE s.id = :service AND lr.date = :date AND cl.token_end IS NULL";
 
   if (!empty($search)) {
-    $sql .= " AND (p.beneficiary LIKE :search OR p.nida LIKE :search OR p.patient_id LIKE :search)";
+    // FIXED: was ":search" reused 3x in one query with a single bindValue()
+    // call. This connection uses native prepares (PDO::ATTR_EMULATE_PREPARES
+    // => false in Databasee::getConnection()), which - unlike emulated mode
+    // - does NOT support binding one named placeholder to multiple positions
+    // in the same statement; execute() throws SQLSTATE[HY093] "Invalid
+    // parameter number" as soon as $search is non-empty. Use one placeholder
+    // per occurrence, same pattern already used in readNotComplete() above.
+    $sql .= " AND (p.beneficiary LIKE :search1 OR p.nida LIKE :search2 OR p.patient_id LIKE :search3)";
   }
 
   $sql .= " ORDER BY lr.date DESC LIMIT 50";
@@ -114,7 +126,9 @@ class Client
 
   if (!empty($search)) {
     $searchTerm = "%$search%";
-    $stmt->bindValue(':search', $searchTerm, PDO::PARAM_STR);
+    $stmt->bindValue(':search1', $searchTerm, PDO::PARAM_STR);
+    $stmt->bindValue(':search2', $searchTerm, PDO::PARAM_STR);
+    $stmt->bindValue(':search3', $searchTerm, PDO::PARAM_STR);
   }
 
   $stmt->execute();

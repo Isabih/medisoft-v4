@@ -1,6 +1,8 @@
 <?php
 
 require_once '../models/ReferralModel.php';
+require_once __DIR__ . '/../models/ReferralDiagnosticModel.php';
+require_once __DIR__ . '/../../app/models/plaintes/PlainteModel.php';
 require_once __DIR__ . '/../../config/hie_link.php';
 
 class ReferralController
@@ -37,9 +39,63 @@ class ReferralController
       'insurance_type'              => trim($_POST['insurance_type'] ?? ''),
       'caregiver_id'                => trim($_POST['caregiver_id'] ?? '') ?: null,
       'caregiver_contact'           => trim($_POST['caregiver_contact'] ?? ''),
-      'service_type'                => trim($_POST['service_type'] ?? '')
+      'service_type'                => trim($_POST['service_type'] ?? ''),
+      'visit_date'                  => trim($_POST['visit_date'] ?? ''),
+      'rhie_transfer_type'          => trim($_POST['rhie_transfer_type'] ?? '') ?: '2',
+      'transport_type'              => trim($_POST['transport_type'] ?? '') ?: null,
+      'ambulance_source'            => trim($_POST['ambulance_source'] ?? '') ?: null,
+      'provider_facility_id'        => trim($_POST['provider_facility_id'] ?? '') ?: null,
+      'private_provider_name'       => trim($_POST['private_provider_name'] ?? '') ?: null,
+      'provider_phone'              => trim($_POST['provider_phone'] ?? '') ?: null,
+      'parent_referral_id'          => trim($_POST['parent_referral_id'] ?? '') ?: null,
+      'transport_required'          => trim($_POST['transport_required'] ?? '') === '1' ? 1 : 0,
+      'ambulance_id'                => trim($_POST['ambulance_id'] ?? '') ?: null,
+      'vehicle_registration'        => trim($_POST['vehicle_registration'] ?? '') ?: null,
+      'transport_comments'          => trim($_POST['transport_comments'] ?? '') ?: null,
+      'recorded_by'                 => (int) ($_SESSION['user_id'] ?? 0) ?: null,
 
     ];
+
+    if (($data['caregiver_id'] === null || $data['caregiver_id'] === '')
+        && !empty($_SESSION['user_id'])) {
+      $data['caregiver_id'] = (string) $_SESSION['user_id'];
+    }
+
+    if (($data['transport_type'] ?? '') !== '' && in_array((string) $data['transport_type'], ['1', '3', '4'], true)) {
+      $data['transport_required'] = 1;
+    }
+
+    $plainteModel = new PlainteModel($this->model->getConnection());
+    $diagnosticModel = new ReferralDiagnosticModel($this->model->getConnection());
+    $visitDate = $data['visit_date'];
+    $clientId = (int) $data['client_id'];
+
+    if ($clientId <= 0 || !$plainteModel->isValidVisitDate($visitDate)) {
+      echo json_encode([
+        'status' => 'error',
+        'message' => 'Complaint is required before referral.',
+        'errors' => ['Complaint is required before referral.'],
+      ]);
+      exit;
+    }
+
+    if (!$plainteModel->hasComplaintVitalSign($clientId, $visitDate)) {
+      echo json_encode([
+        'status' => 'error',
+        'message' => 'Complaint is required before referral.',
+        'errors' => ['Complaint is required before referral.'],
+      ]);
+      exit;
+    }
+
+    if (!$diagnosticModel->hasActiveDiagnostic($clientId, $visitDate)) {
+      echo json_encode([
+        'status' => 'error',
+        'message' => 'Diagnostic is required before referral.',
+        'errors' => ['Diagnostic is required before referral.'],
+      ]);
+      exit;
+    }
 
 
     /*
@@ -239,10 +295,20 @@ class ReferralController
       exit;
     }
 
+    $this->model->updateUserRhieProfile((int) $userId, [
+      'contact'             => ReferralModel::normalizeContact($contact),
+      'license_number'      => trim($_POST['license_number'] ?? '') ?: null,
+      'qualification_code'  => trim($_POST['qualification_code'] ?? '') ?: null,
+      'specialty_code'      => trim($_POST['specialty_code'] ?? '') ?: null,
+    ]);
+
     echo json_encode([
       'status' => 'success',
       'message' => 'Phone number updated successfully',
       'contact' => ReferralModel::normalizeContact($contact),
+      'license_number' => trim($_POST['license_number'] ?? ''),
+      'qualification_code' => trim($_POST['qualification_code'] ?? ''),
+      'specialty_code' => trim($_POST['specialty_code'] ?? ''),
     ]);
     exit;
   }
@@ -313,6 +379,30 @@ class ReferralController
       }
     }
 
+    if ($data['transport_type'] === null || $data['transport_type'] === '') {
+      $errors[] = 'Transport type is required';
+    }
+
+    if ($data['transport_type'] === '1') {
+      if ($data['ambulance_source'] === null || $data['ambulance_source'] === '') {
+        $errors[] = 'Ambulance source is required when transport is ambulance';
+      }
+
+      if ($data['ambulance_source'] === '2' && ($data['provider_facility_id'] === null || $data['provider_facility_id'] === '')) {
+        $errors[] = 'Provider facility is required when ambulance is borrowed from another facility';
+      }
+
+      if ($data['ambulance_source'] === '3') {
+        if ($data['private_provider_name'] === null || trim((string) $data['private_provider_name']) === '') {
+          $errors[] = 'Private provider name is required for private ambulance transport';
+        }
+      }
+    }
+
+    if ($data['rhie_transfer_type'] === '3' && ($data['parent_referral_id'] === null || $data['parent_referral_id'] === '')) {
+      $errors[] = 'Original referral is required for counter-referral';
+    }
+
     if ($data['client_id'] !== '' && $data['referral_date'] !== '') {
       $referralTimestamp = strtotime($data['referral_date']);
       if ($referralTimestamp !== false) {
@@ -325,5 +415,4 @@ class ReferralController
 
     return $errors;
   }
-
 }

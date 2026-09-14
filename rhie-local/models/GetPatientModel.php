@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../lib/RhieReferralScope.php';
 require_once __DIR__ . '/../lib/RhieProcessingBaseline.php';
+require_once __DIR__ . '/../lib/RhieSyncPriority.php';
 require_once __DIR__ . '/../config/upid_filter.php';
 
 /**
@@ -35,7 +36,7 @@ final class GetPatientModel
                   AND p.age IS NOT NULL
                   AND p.age REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
                   " . RhieProcessingBaseline::andPatientHasBaselineActivity('up.patient_id') . "
-                ORDER BY up.patient_id ASC";
+                " . RhieSyncPriority::sqlOrderByRecentReferral('up.patient_id', 'up.patient_id ASC');
 
         if ($limit > 0) {
             $sql .= ' LIMIT ' . (int) $limit;
@@ -67,7 +68,7 @@ final class GetPatientModel
                   AND p.age IS NOT NULL
                   AND p.age REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
                   " . RhieProcessingBaseline::andPatientHasBaselineActivity('up.patient_id') . "
-                ORDER BY up.upid ASC";
+                " . RhieSyncPriority::sqlOrderByRecentReferral('up.patient_id', 'up.upid ASC');
 
         if ($limit > 0) {
             $sql .= ' LIMIT ' . (int) $limit;
@@ -130,6 +131,8 @@ final class GetPatientModel
             return null;
         }
 
+        // 2026-08-26 — La Paix: RHIE Patient.address needs province/sector/cell/village
+        // as labeled line[] entries (not a single concatenated string).
         $sql = "SELECT
                     up.upid,
                     up.patient_id,
@@ -144,10 +147,12 @@ final class GetPatientModel
                     p.tel AS phone,
                     p.age AS birthdate,
                     pr.province AS state,
+                    pr.province AS province,
                     pr.province_id AS state_id,
                     d.district,
                     s.sector,
                     ce.cell,
+                    v.village,
                     CONCAT(d.district, ', ', s.sector, ', ', ce.cell) AS line
                 FROM upid_patients up
                 " . RhieReferralScope::joinReferral('up.patient_id') . "
@@ -156,6 +161,7 @@ final class GetPatientModel
                 INNER JOIN provinces pr ON d.province_id = pr.province_id
                 INNER JOIN sectors_client s ON s.sector_id = p.sector AND s.district_id = d.district_id
                 INNER JOIN cells_client ce ON ce.cell_id = p.cellule AND ce.sector_id = s.sector_id
+                LEFT JOIN villages v ON v.village_id = p.village AND v.cell_id = ce.cell_id
                 WHERE up.upid = :upid
                   AND up.status IN (0, 1, 3)
                   AND up.upid NOT LIKE 'UP%'

@@ -1,7 +1,7 @@
 <section class="row">
 	<div class="header-title col-md-12 d-flex bg-light">
 		<div class="col-md-2 col-sm-4 col-xs-12 position-relative">
-			<img src="../img/logo.png" class="img-fluid img-responsive border border-light shadow-sm rounded" alt="" srcset="">
+			<img src="../img/logo.png" class="img-fluid img-responsive border-0 shadow-sm rounded" alt="" srcset="">
 		</div>
 		<div class="col-md-2 col-sm-6 col-xs-12">
 			<p class="h6 pt-4">
@@ -26,7 +26,7 @@
 			</button>
 			<button id="popupLaboTrigger" type="button" style="opacity: 0.8;" class="btn btn-secondary position-relative m-2" onclick="showPatientLabresult()">
 				Lab Results
-				<span class="position-absolute top-0 text-dark start-100 translate-middle badge rounded-pill bg-warning h4">
+				<span id="labResultsBadge" class="position-absolute top-0 text-dark start-100 translate-middle badge rounded-pill bg-warning h4">
 					<?php echo getLabResultsCount($link,$date, $service); ?>
 
 				</span>

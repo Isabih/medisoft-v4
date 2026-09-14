@@ -22,7 +22,7 @@ $liveTracker = new RhieLiveExecutionTracker($config);
 $runtime->setLiveTracker($liveTracker);
 
 if (!$runtime->boot()) {
-    exit(0);
+    exit($runtime->bootFailCode());
 }
 
 register_shutdown_function(static function () use ($runtime): void {
@@ -107,7 +107,27 @@ while (!$runtime->shouldShutdown()) {
         $runtime->log('info', "Sync cycle #{$cycleNumber} completed in {$duration}s — {$displayStatus}");
     }
 
-    $runtime->sleepUntilNextCycle((int) $config['sync_interval_seconds']);
+    $sleepSeconds = (int) $config['sync_interval_seconds'];
+    $hotSleep = (int) ($config['hot_sync_interval_seconds'] ?? 120);
+    try {
+        require_once __DIR__ . '/../lib/RhieSyncPriority.php';
+        require_once __DIR__ . '/../models/GetFullTransferEncounterModel.php';
+        require_once APP_ROOT . '/link2.php';
+        $pdo = (new Database())->connect();
+        $hotReady = (new GetFullTransferEncounterModel($pdo))
+            ->countPendingReady(RhieSyncPriority::hotSinceDate());
+        if ($hotReady > 0) {
+            $sleepSeconds = min($sleepSeconds, max(60, $hotSleep));
+            $runtime->log(
+                'info',
+                "Hot ASAP: {$hotReady} ready transfer(s) waiting — next cycle in {$sleepSeconds}s"
+            );
+        }
+    } catch (Throwable $e) {
+        $runtime->log('warn', 'Hot pending check failed: ' . $e->getMessage());
+    }
+
+    $runtime->sleepUntilNextCycle($sleepSeconds);
 }
 
 $runtime->shutdown('Sync daemon stopped');

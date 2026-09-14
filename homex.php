@@ -100,6 +100,44 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
   })();
 </script>
 
+<!-- Triage tab: count of patients still Pending.
+     Deliberately reuses app/api/triage_status.php and the same
+     "not Completed" rule the Triage queue itself applies, so the badge can
+     never drift from the table it summarises - the Pending/Completed decision
+     lives in TriageStatusModel and nowhere else.
+     Always reports TODAY, whatever date range the queue happens to be filtered
+     to; a number that silently changed meaning with the filter would mislead.
+     app/views/triage.php calls this again after a successful save. -->
+<script>
+  window.refreshTriagePendingBadge = function () {
+    var badge = document.getElementById("triage-pending-badge");
+    if (!badge || !window.jQuery || !window.base_url) return;
+
+    var today = new Date().toISOString().split("T")[0];
+
+    jQuery.get(window.base_url + "/app/api/triage_status.php", {
+        from: today,
+        to: today,
+        search: ""
+      })
+      .done(function (data) {
+        var n = Array.isArray(data) ? data.filter(function (c) {
+          return c.triage_status !== "Completed";
+        }).length : 0;
+        badge.textContent = n;
+        badge.classList.toggle("d-none", n === 0);
+      })
+      .fail(function () {
+        // Never show a stale or invented number - hide it instead.
+        badge.classList.add("d-none");
+      });
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    window.refreshTriagePendingBadge();
+  });
+</script>
+
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
@@ -263,6 +301,7 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
                    id="triage-tab" data-bs-toggle="tab"
                    href="#triage" role="tab" aria-controls="triage" aria-selected="false">
                   Triage
+                  <span id="triage-pending-badge" class="badge bg-warning text-dark ms-1 d-none">0</span>
                 </a>
               </li>
 
