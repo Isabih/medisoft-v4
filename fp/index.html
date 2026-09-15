@@ -16,7 +16,7 @@
 <link href="assets/css/components.css?v=20260913b" rel="stylesheet"/>
 <link href="assets/css/pages.css?v=20260914e" rel="stylesheet"/>
 <link href="assets/css/modals.css?v=20260907i" rel="stylesheet"/>
-<link href="assets/css/vitals-trends.css?v=20260913d" rel="stylesheet"/>
+<link href="assets/css/vitals-trends.css?v=20260915c" rel="stylesheet"/>
 <link href="assets/css/responsive.css?v=20260907i" rel="stylesheet"/>
 </head>
 <body>
@@ -1018,7 +1018,14 @@ Open one to carry on where it stopped.
 <div class="obs-onfile onfile-card" id="risk-onfile"></div>
 <div class="obs-save-actions">
 <span aria-live="polite" class="obs-save-status" id="risk-status"></span>
-<button class="btn btn-blue" id="risk-save-btn" type="button">
+<!-- Save button hidden: this block autosaves. The nurse fills the fields
+     and the block files itself 900ms after she stops typing, so a Save
+     button offers nothing except a chance to forget it. The status line
+     beside it still reports every write, and reports what is still
+     needed when a required field is blank. Kept in the DOM, not
+     deleted, so consultation.js can still disable it while a save is
+     in flight and so restoring it is a one-word change. -->
+<button class="btn btn-blue hidden" id="risk-save-btn" type="button">
 <span class="icon" data-icon="check"></span> Save risk screening</button>
 </div>
 </div>
@@ -1046,7 +1053,14 @@ Open one to carry on where it stopped.
 <div class="obs-onfile onfile-card" id="prevfp-onfile"></div>
 <div class="obs-save-actions">
 <span aria-live="polite" class="obs-save-status" id="prevfp-status"></span>
-<button class="btn btn-blue" id="prevfp-save-btn" type="button">
+<!-- Save button hidden: this block autosaves. The nurse fills the fields
+     and the block files itself 900ms after she stops typing, so a Save
+     button offers nothing except a chance to forget it. The status line
+     beside it still reports every write, and reports what is still
+     needed when a required field is blank. Kept in the DOM, not
+     deleted, so consultation.js can still disable it while a save is
+     in flight and so restoring it is a one-word change. -->
+<button class="btn btn-blue hidden" id="prevfp-save-btn" type="button">
 <span class="icon" data-icon="check"></span> Save previous FP use</button>
 </div>
 </div>
@@ -1069,7 +1083,14 @@ Open one to carry on where it stopped.
 <div class="obs-onfile onfile-card" id="couns-onfile"></div>
 <div class="obs-save-actions">
 <span aria-live="polite" class="obs-save-status" id="couns-status"></span>
-<button class="btn btn-blue" id="couns-save-btn" type="button">
+<!-- Save button hidden: this block autosaves. The nurse fills the fields
+     and the block files itself 900ms after she stops typing, so a Save
+     button offers nothing except a chance to forget it. The status line
+     beside it still reports every write, and reports what is still
+     needed when a required field is blank. Kept in the DOM, not
+     deleted, so consultation.js can still disable it while a save is
+     in flight and so restoring it is a one-word change. -->
+<button class="btn btn-blue hidden" id="couns-save-btn" type="button">
 <span class="icon" data-icon="check"></span> Save counseling details</button>
 </div>
 </div>
@@ -1092,7 +1113,14 @@ Open one to carry on where it stopped.
 <div class="obs-onfile onfile-card" id="mh-onfile"></div>
 <div class="obs-save-actions">
 <span aria-live="polite" class="obs-save-status" id="mh-status"></span>
-<button class="btn btn-blue" id="mh-save-btn" type="button">
+<!-- Save button hidden: this block autosaves. The nurse fills the fields
+     and the block files itself 900ms after she stops typing, so a Save
+     button offers nothing except a chance to forget it. The status line
+     beside it still reports every write, and reports what is still
+     needed when a required field is blank. Kept in the DOM, not
+     deleted, so consultation.js can still disable it while a save is
+     in flight and so restoring it is a one-word change. -->
+<button class="btn btn-blue hidden" id="mh-save-btn" type="button">
 <span class="icon" data-icon="check"></span> Save medical history</button>
 </div>
 </div>
@@ -1132,7 +1160,14 @@ Open one to carry on where it stopped.
 <div class="obs-onfile onfile-card" id="obstetric-onfile"></div>
 <div class="obs-save-actions">
 <span aria-live="polite" class="obs-save-status" id="obstetric-status"></span>
-<button class="btn btn-blue" id="obstetric-save-btn" type="button">
+<!-- Save button hidden: this block autosaves. The nurse fills the fields
+     and the block files itself 900ms after she stops typing, so a Save
+     button offers nothing except a chance to forget it. The status line
+     beside it still reports every write, and reports what is still
+     needed when a required field is blank. Kept in the DOM, not
+     deleted, so consultation.js can still disable it while a save is
+     in flight and so restoring it is a one-word change. -->
+<button class="btn btn-blue hidden" id="obstetric-save-btn" type="button">
 <span class="icon" data-icon="check"></span> Save obstetric context</button>
 </div>
 </div>
@@ -1164,7 +1199,14 @@ Open one to carry on where it stopped.
 <div class="obs-onfile onfile-card" id="prevfp2-onfile"></div>
 <div class="obs-save-actions">
 <span aria-live="polite" class="obs-save-status" id="prevfp2-status"></span>
-<button class="btn btn-blue" id="prevfp2-save-btn" type="button">
+<!-- Save button hidden: this block autosaves. The nurse fills the fields
+     and the block files itself 900ms after she stops typing, so a Save
+     button offers nothing except a chance to forget it. The status line
+     beside it still reports every write, and reports what is still
+     needed when a required field is blank. Kept in the DOM, not
+     deleted, so consultation.js can still disable it while a save is
+     in flight and so restoring it is a one-word change. -->
+<button class="btn btn-blue hidden" id="prevfp2-save-btn" type="button">
 <span class="icon" data-icon="check"></span> Save previous FP use</button>
 </div>
 </div>
@@ -1180,7 +1222,14 @@ Open one to carry on where it stopped.
 <div class="obs-onfile onfile-card" id="exam-onfile"></div>
 <div class="obs-save-actions">
 <span aria-live="polite" class="obs-save-status" id="exam-status"></span>
-<button class="btn btn-blue" id="exam-save-btn" type="button">
+<!-- Save button hidden: this block autosaves. The nurse fills the fields
+     and the block files itself 900ms after she stops typing, so a Save
+     button offers nothing except a chance to forget it. The status line
+     beside it still reports every write, and reports what is still
+     needed when a required field is blank. Kept in the DOM, not
+     deleted, so consultation.js can still disable it while a save is
+     in flight and so restoring it is a one-word change. -->
+<button class="btn btn-blue hidden" id="exam-save-btn" type="button">
 <span class="icon" data-icon="check"></span> Save examination</button>
 </div>
 </div>
@@ -1203,7 +1252,14 @@ Open one to carry on where it stopped.
 <div class="obs-onfile onfile-card" id="focused-onfile"></div>
 <div class="obs-save-actions">
 <span aria-live="polite" class="obs-save-status" id="focused-status"></span>
-<button class="btn btn-blue" id="focused-save-btn" type="button">
+<!-- Save button hidden: this block autosaves. The nurse fills the fields
+     and the block files itself 900ms after she stops typing, so a Save
+     button offers nothing except a chance to forget it. The status line
+     beside it still reports every write, and reports what is still
+     needed when a required field is blank. Kept in the DOM, not
+     deleted, so consultation.js can still disable it while a save is
+     in flight and so restoring it is a one-word change. -->
+<button class="btn btn-blue hidden" id="focused-save-btn" type="button">
 <span class="icon" data-icon="check"></span> Save observations</button>
 </div>
 </div>
@@ -1263,7 +1319,14 @@ Open one to carry on where it stopped.
 <div class="obs-onfile onfile-card" id="lab-req-onfile"></div>
 <div class="obs-save-actions">
 <span aria-live="polite" class="obs-save-status" id="lab-req-status"></span>
-<button class="btn btn-blue" id="lab-req-save-btn" type="button">
+<!-- Save button hidden: this block autosaves. The nurse fills the fields
+     and the block files itself 900ms after she stops typing, so a Save
+     button offers nothing except a chance to forget it. The status line
+     beside it still reports every write, and reports what is still
+     needed when a required field is blank. Kept in the DOM, not
+     deleted, so consultation.js can still disable it while a save is
+     in flight and so restoring it is a one-word change. -->
+<button class="btn btn-blue hidden" id="lab-req-save-btn" type="button">
 <span class="icon" data-icon="check"></span> Save lab request details</button>
 </div>
 </div>
@@ -1846,9 +1909,9 @@ Open one to carry on where it stopped.
 <script src="assets/js/fp-list.js?v=20260913d"></script>
 <script src="assets/js/reports.js?v=20260905a"></script>
 <script src="assets/js/eligibility.js?v=20260911d"></script>
-<script src="assets/js/vitals-trends.js?v=20260913b"></script>
+<script src="assets/js/vitals-trends.js?v=20260915b"></script>
 <script src="assets/js/prescription.js?v=20260914b"></script>
-<script src="assets/js/consultation.js?v=20260913h"></script>
+<script src="assets/js/consultation.js?v=20260915c"></script>
 <script src="assets/js/billing.js?v=20260914f"></script>
 <script src="assets/js/labs.js?v=20260903b"></script>
 <script src="assets/js/diagnoses.js?v=20260906q"></script>

@@ -315,7 +315,7 @@ var FP_VITALS = (function () {
     const missingFirst = missingRequired();
     if (missingFirst.length) { flagMissing(missingFirst); return Promise.resolve(); }
 
-    if (!live()) { setStatus('Demo mode - not saved', 'warn'); return Promise.resolve(); }
+    if (!live())      { setStatus('Demo mode - not saved', 'warn'); return Promise.resolve(); }
     if (!patientId()) { setStatus('No client selected', 'warn'); return Promise.resolve(); }
 
     const missing = missingRequired();

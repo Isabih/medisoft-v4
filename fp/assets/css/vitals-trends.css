@@ -759,6 +759,52 @@
    became a wide gap with the two ends of one fact at opposite sides of it. The
    card now shrinks to its content and hugs the right. */
 .obs-onfile { flex: 0 1 auto; min-width: 260px; max-width: 840px; margin-left: auto; order: 2; }
+
+/* -----------------------------------------------------------------------------
+   The card beside the question, not under it
+
+   A section whose form is one or two questions leaves a wide empty band above
+   the save bar, and the card lands at the bottom right of it looking detached
+   from what it describes. .sec-onfile-aside turns that section into two
+   columns - the questions on the left, "on file" as a column on the right.
+
+   Two children only: wireObstetricSave() gathers the questions into
+   .sec-onfile-main first, so the card's height cannot push a question down the
+   page. Only sections that ASK FOR IT get this (OBS_BLOCKS[key].aside): a card
+   with three groups needs 780px of its own, and taking that out of the form
+   would crush a three-column grid. Below 1101px the columns stack and this is
+   off entirely.
+   ----------------------------------------------------------------------------- */
+@media (min-width: 1101px) {
+  /* :not(.sec-collapsed) is load-bearing, not tidiness: this stylesheet loads
+     AFTER pages.css, where .section-body.sec-collapsed { display: none } sits at
+     the same specificity - a bare `display: grid` here would win on source order
+     and force every collapsed section of this kind open. */
+  .section-body.sec-onfile-aside:not(.sec-collapsed) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 400px);
+    column-gap: 24px;
+    align-items: start;
+  }
+  .section-body.sec-onfile-aside > .obs-save-bar { margin-top: 0; display: block; }
+  .section-body.sec-onfile-aside .obs-onfile {
+    min-width: 0; max-width: none; margin-left: 0;
+  }
+  /* One column of facts at this width, whatever the block's group count. */
+  .section-body.sec-onfile-aside .pof-cols,
+  .section-body.sec-onfile-aside .onfile-card.pof-has-note .pof-cols {
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+    gap: 1px 0;
+  }
+  .section-body.sec-onfile-aside .pof-col + .pof-col { margin-top: 8px; }
+  .section-body.sec-onfile-aside .obs-save-actions {
+    margin-top: 8px; justify-content: flex-end;
+  }
+  .section-body.sec-onfile-aside .obs-save-status { max-width: none; text-align: right; }
+}
+}
+
 .pof-cols {
   display: grid;
   /* --pof-n is the block's group count, set by renderObsCardInto(): a card

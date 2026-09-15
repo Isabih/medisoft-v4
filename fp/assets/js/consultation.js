@@ -2936,7 +2936,23 @@ const OBS_BLOCKS = {
     groups: [
       { title: 'Previous use', ids: ['prev-util', 'prev-method', 'prev-used-by'] },
       { title: 'Duration & stopping', ids: ['prev-duration', 'prev-stopped', 'prev-reason'] }
-    ]
+    ],
+    /* The details panel is on screen only while the answer is "Yes", so these
+       five must never reach the row behind a "No" or an "Unknown". The form
+       hides them; this is what makes the guarantee true of the DATA - answer
+       Yes, fill the method, change to No, and the method is cleared on the next
+       save instead of sitting in fp_obstetric_history contradicting the answer
+       above it. Same reasoning as obs-last-abortion in the block above. */
+    gatedBy: {
+      'prev-method':   { field: 'prev-util', value: 'Yes' },
+      'prev-used-by':  { field: 'prev-util', value: 'Yes' },
+      'prev-duration': { field: 'prev-util', value: 'Yes' },
+      'prev-stopped':  { field: 'prev-util', value: 'Yes' },
+      'prev-reason':   { field: 'prev-util', value: 'Yes' }
+    },
+    /* One question wide when the answer is No - the card belongs beside it,
+       not stranded under a band of empty space. See .sec-onfile-aside. */
+    aside: true
   },
 
   /* ---------------------------------------------------------------------------
@@ -3025,6 +3041,10 @@ function consultVisitDate() {
   return document.getElementById('consult-date')?.value || '';
 }
 function obsStore(blk) { return OBS_STORES[blk.store || 'obstetric']; }
+
+/* Each block knows its own name: the autosave keys its debounce timer and its
+   last-sent signature by it, and that has to work before wiring runs. */
+Object.keys(OBS_BLOCKS).forEach(k => { OBS_BLOCKS[k].key = k; });
 
 const OBS_LABELS = {
   'obs-gravidity': 'Gravidity', 'obs-parity': 'Parity',
@@ -3187,9 +3207,28 @@ function renderObsCardInto(blk, cardId, state) {
      fit the label-left / value-right row the short answers use: at 258px it
      wraps into a ragged right-aligned column that is hard to read. Rows holding
      one get stacked and left-aligned instead, and the whole card widens. */
+  /* A field the record itself rules out is NOT "not recorded" - it is not
+     applicable. Five blank rows behind a "Used before: No", or a last-abortion
+     date behind "never", make a complete history read as an unfinished one, and
+     the count in the header says so too: "1 of 6 recorded" for an answer that
+     needs exactly one. Those rows come out and stop being counted.
+     A value that IS stored always stays on screen, gate or no gate: a legacy
+     row written before this block was gated must be visible, not tidied away -
+     it is what the database actually holds until the next save clears it. */
+  const gates = blk.gatedBy || {};
+  const na = new Set(ids.filter(id => {
+    const g = gates[id];
+    if (!g) return false;
+    const answer = stored[g.field];
+    return answer !== undefined && answer !== '' && answer !== g.value && !stored[id];
+  }));
+  const counted = ids.filter(id => !na.has(id));
+
   let anyNote = false;
   const cols = blk.groups.map(grp => {
-    const rows = grp.ids.map(id => {
+    const shownIds = grp.ids.filter(id => !na.has(id));
+    if (!shownIds.length) return '';
+    const rows = shownIds.map(id => {
       const s = stored[id] || '';
       const live = obsResolve(blk, id);
       const shown = obsValue(live);
@@ -3212,17 +3251,29 @@ function renderObsCardInto(blk, cardId, state) {
     return '<div class="pof-col"><div class="pof-grp">' + fpRecEsc(grp.title) + '</div>' + rows + '</div>';
   }).join('');
 
-  const filled = ids.filter(id => stored[id]).length;
+  /* Say WHY they are absent, in the record's own words, so an empty-looking
+     card is never mistaken for a card that failed to load. */
+  const naByGate = {};
+  na.forEach(id => { const f = gates[id].field; (naByGate[f] = naByGate[f] || []).push(id); });
+  const naNote = Object.keys(naByGate).map(f => {
+    const list = naByGate[f].map(id => OBS_LABELS[id] || id).join(', ');
+    return fpRecEsc(list) + (naByGate[f].length === 1 ? ' does not apply' : ' do not apply') +
+           ' - ' + fpRecEsc(OBS_LABELS[f] || f) + ' is ' + fpRecEsc(stored[f]) + '.';
+  }).join(' ');
+
+  const filled = counted.filter(id => stored[id]).length;
+  const shownGroups = blk.groups.filter(grp => grp.ids.some(id => !na.has(id))).length;
   host.classList.toggle('pof-has-note', anyNote);
-  host.style.setProperty('--pof-n', String(Math.min(blk.groups.length, 3)));
+  host.style.setProperty('--pof-n', String(Math.min(shownGroups || 1, 3)));
   /* A per-visit card must name its visit: the same client has a different one
      for every consultation date, and an undated "On file" would look like a
      standing record. */
   const when = obsStore(blk).dated ? ' <span class="pof-when">' +
                  fpRecEsc(fpRecDate(consultVisitDate())) + '</span>' : '';
   host.innerHTML = '<div class="pof-head">On file' + when + '<span class="pof-ok">saved</span>' +
-    '<span class="pof-count">' + filled + ' of ' + ids.length + ' recorded</span></div>' +
-    '<div class="pof-cols">' + cols + '</div>';
+    '<span class="pof-count">' + filled + ' of ' + counted.length + ' recorded</span></div>' +
+    '<div class="pof-cols">' + cols + '</div>' +
+    (naNote ? '<div class="pof-more">' + naNote + '</div>' : '');
 }
 
 function renderObstetricOnFile(state) {
@@ -3306,42 +3357,90 @@ function loadObstetric(patientId) {
   /* One request per table, in parallel: a slow or broken endpoint must not
      hold up the card for a block that reads a different one. */
   return Promise.all(names.map(n => obsLoadStore(n, patientId)))
-    .then(() => renderObstetricOnFile());
+    .then(() => {
+      /* What the form now shows came FROM the database, so record it as
+         already sent. Without this, opening a client would look like an edit
+         to every block and fire eight pointless saves. */
+      Object.keys(OBS_BLOCKS).forEach(k => obsMarkSent(OBS_BLOCKS[k]));
+      renderObstetricOnFile();
+    });
 }
 
-function saveObsBlock(blk) {
-  if (!window.FP_API || FP_API.mode === 'static') {
-    obsSetStatus(blk, 'The demo copy has no database behind it.', 'warn');
-    return;
-  }
-  const patientId = window.FP_CURRENT_PATIENT_ID;
-  if (!patientId) { obsSetStatus(blk, 'Select a client before saving.', 'warn'); return; }
-
-  if (obsStore(blk).dated && !consultVisitDate()) {
-    obsSetStatus(blk, 'Set the consultation date on Client & Visit first - this is filed per visit.', 'warn');
-    return;
-  }
-  const missing = blk.required.filter(id => obsValue(obsResolve(blk, id)) === '');
-  if (missing.length) {
-    obsFlagMissing(blk, missing);
-    obsSetStatus(blk, missing.map(id => OBS_LABELS[id]).join(', ') +
-      (missing.length === 1 ? ' is required.' : ' are required.'), 'bad');
-    return;
-  }
-  obsFlagMissing(blk, []);
-
-  /* Only this block's fields are sent, so the other block's columns are left
-     alone by the server. */
+/* Only this block's fields are sent, so the other blocks' columns are left
+   alone by the server. */
+function obsFieldsOf(blk) {
   const fields = {};
   obsIds(blk).forEach(id => { fields[id] = obsValue(obsResolve(blk, id)); });
   Object.keys(blk.gatedBy || {}).forEach(id => {
     const gate = blk.gatedBy[id];
     if (obsValue(obsResolve(blk, gate.field)) !== gate.value) fields[id] = '';
   });
+  return fields;
+}
 
+/* What was last written, per block, so an autosave can tell a real edit from a
+   re-render. Also set after a prefill, so loading a client does not look like
+   eight edits. */
+const OBS_LAST_SENT = {};
+const OBS_AUTOSAVE_TIMERS = {};
+
+function obsMarkSent(blk) { OBS_LAST_SENT[blk.key] = JSON.stringify(obsFieldsOf(blk)); }
+
+/**
+ * saveObsBlock(blk, { auto: true }) is the same save, minus the shouting.
+ * Pressing Save is a question the nurse asked and deserves an answer - which
+ * field is missing, that no client is selected. An autosave firing while she is
+ * still half way through the section must not answer a question nobody asked,
+ * so every one of those cases simply waits instead.
+ */
+function saveObsBlock(blk, opts) {
+  const auto = !!(opts && opts.auto);
+  if (!window.FP_API || FP_API.mode === 'static') {
+    if (auto) return;
+    obsSetStatus(blk, 'The demo copy has no database behind it.', 'warn');
+    return;
+  }
+  const patientId = window.FP_CURRENT_PATIENT_ID;
+  if (!patientId) {
+    if (auto) return;
+    obsSetStatus(blk, 'Select a client before saving.', 'warn'); return;
+  }
+
+  if (obsStore(blk).dated && !consultVisitDate()) {
+    if (auto) return;
+    obsSetStatus(blk, 'Set the consultation date on Client & Visit first - this is filed per visit.', 'warn');
+    return;
+  }
+  const missing = blk.required.filter(id => obsValue(obsResolve(blk, id)) === '');
+  if (missing.length) {
+    const names = missing.map(id => OBS_LABELS[id]).join(', ');
+    /* A required field she has not reached yet is not an error - so no red
+       here. But silence is worse: with the Save button hidden, a block that
+       refuses to file looks exactly like one that filed. Say what is still
+       needed, in the status line the button used to sit beside. */
+    if (auto) {
+      obsSetStatus(blk, 'Not filed yet - ' + names +
+        (missing.length === 1 ? ' is still needed.' : ' are still needed.'), 'warn');
+      return;
+    }
+    obsFlagMissing(blk, missing);
+    obsSetStatus(blk, names +
+      (missing.length === 1 ? ' is required.' : ' are required.'), 'bad');
+    return;
+  }
+  if (!auto) obsFlagMissing(blk, []);
+
+  const fields = obsFieldsOf(blk);
+  /* Nothing has changed since the last successful save - an autosave triggered
+     by a focus, a re-render or a value set back to what it already was should
+     not cost a request. */
+  const sig = JSON.stringify(fields);
+  if (auto && OBS_LAST_SENT[blk.key] === sig) return;
+
+  OBS_LAST_SENT[blk.key] = sig;
   const btns = blk.ui.map(ui => document.getElementById(ui.btn)).filter(Boolean);
   btns.forEach(b => { b.disabled = true; });
-  obsSetStatus(blk, 'Saving...');
+  obsSetStatus(blk, auto ? 'Saving...' : 'Saving...');
   renderObsCard(blk, 'saving');
 
   const store = obsStore(blk);
@@ -3367,11 +3466,14 @@ function saveObsBlock(blk) {
         obsSetStatus(blk, 'Saved, except ' + notReady.map(id => OBS_LABELS[id] || id).join(', ') +
           ' - run migration ' + migs.join(' and ') + ' (db/migrate.php?action=up).', 'bad');
       } else {
-        obsSetStatus(blk, 'Saved to her record.', 'ok');
+        obsSetStatus(blk, 'Saved to her record' + (auto ? ' - ' + obsClock() + '.' : '.'), 'ok');
       }
       renderObstetricOnFile();
     })
     .catch(err => {
+      /* A failed autosave must not leave its signature behind, or the next
+         edit would look unchanged and never retry. */
+      delete OBS_LAST_SENT[blk.key];
       obsSetStatus(blk, 'NOT saved: ' + ((err && err.message) || 'the server rejected it') +
         ' - it will still be recorded when you complete the consultation.', 'bad');
       renderObstetricOnFile();
@@ -3399,10 +3501,52 @@ function wireLabRequestDate() {
   });
 }
 
+function obsClock() {
+  const d = new Date();
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+
+/* One debounce per block. 900 ms is long enough to carry a whole typed answer
+   and a select changed straight after it as ONE request, and short enough that
+   walking away from the desk mid-section still leaves the answer filed. */
+function scheduleObsAutosave(blk) {
+  if (typeof CONSULT_AUTOSAVE_SUSPENDED !== 'undefined' && CONSULT_AUTOSAVE_SUSPENDED) return;
+  if (CONSULT_OBS_PREFILLING) return;    /* putting stored answers back is not an edit */
+  window.clearTimeout(OBS_AUTOSAVE_TIMERS[blk.key]);
+  OBS_AUTOSAVE_TIMERS[blk.key] = window.setTimeout(() => saveObsBlock(blk, { auto: true }), 900);
+}
+
 function wireObstetricSave() {
   wireLabRequestDate();
   Object.keys(OBS_BLOCKS).forEach(key => {
     const blk = OBS_BLOCKS[key];
+    blk.key = key;
+    /* A block whose card is narrow enough to live beside its question says so.
+       wireCollapsibleSections() has already wrapped each section in a
+       .section-body; this makes that wrapper two columns - the questions on the
+       left, "on file" on the right.
+
+       The questions are gathered into one element first. Left as flat siblings
+       they become separate grid ROWS, and a card taller than all of them pushes
+       the last question down the page, away from its own label - the card's
+       height would be dictating where the nurse's question sits. One left-hand
+       child, one right-hand child, and each side keeps its own height.
+
+       Safe because nothing selects a direct child of .section-body: the section
+       machinery reads it with querySelectorAll, which sees through the wrapper.
+       Idempotent - initConsultationForm() re-runs on every visit to the page. */
+    if (blk.aside) blk.ui.forEach(ui => {
+      const bar = document.getElementById(ui.card)?.closest('.obs-save-bar');
+      const body = bar?.parentElement;
+      if (!body || !body.classList.contains('section-body')) return;
+      if (!body.querySelector(':scope > .sec-onfile-main')) {
+        const main = document.createElement('div');
+        main.className = 'sec-onfile-main';
+        body.insertBefore(main, body.firstChild);
+        [...body.children].forEach(ch => { if (ch !== main && ch !== bar) main.appendChild(ch); });
+      }
+      body.classList.add('sec-onfile-aside');
+    });
     blk.ui.forEach(ui => {
       const btn = document.getElementById(ui.btn);
       if (!btn || btn.dataset.obsBound) return;
@@ -3415,11 +3559,12 @@ function wireObstetricSave() {
       const el = document.getElementById(id);
       if (!el || el.dataset.obsBound) return;
       el.dataset.obsBound = '1';
-      /* Typing clears that field's "missing" mark and refreshes the "unsaved"
-         flags on the card - but never saves. */
+      /* Typing clears that field's "missing" mark, refreshes the card, and
+         schedules the block's autosave. */
       const touch = () => {
         el.classList.remove('obs-missing');
         renderObstetricOnFile();
+        scheduleObsAutosave(blk);
       };
       el.addEventListener('input', touch);
       el.addEventListener('change', touch);
