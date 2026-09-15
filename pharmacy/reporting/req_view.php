@@ -116,7 +116,7 @@
 
   ?>
 
-  <em><strong>Existing Requisitions</strong></em>
+  <strong style="font-size:26px !important;">Existing Requisitions</strong><br><br>
 
   <table style="font-size:13px; border-collapse: collapse;" width="100%" border="0" cellspacing="0" cellpadding="0">
 
@@ -124,7 +124,7 @@
       <td colspan="7"></td>
 
     </tr>
-    <tr bgcolor="#CCCCCC">
+    <tr style="font-size:18px !important; background-color:#CCCCCC;">
       <td><b>No</b></td>
       <td><b>REQUEST CODE</b></td>
       <td><b>DATE</b></td>
@@ -147,9 +147,9 @@
       //echo $rowper['req_number'];
       $i++;
       if ($i % 2 == 0)
-        echo '<tr bgcolor="#D9FFD9">';
+        echo '<tr style="font-size:16px; background-color: #D9FFD9;">';
       else
-        echo '<tr>';
+        echo '<tr style="font-size:16px;">';
 
       echo '<td width="35">' . $i . '</td>';
       echo '<td width="200">' . $rowper['req_number'] . '</td>';
