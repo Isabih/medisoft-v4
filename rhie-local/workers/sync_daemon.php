@@ -114,6 +114,9 @@ while (!$runtime->shouldShutdown()) {
         require_once __DIR__ . '/../models/GetFullTransferEncounterModel.php';
         require_once APP_ROOT . '/link2.php';
         $pdo = (new Database())->connect();
+        if (!$pdo instanceof PDO) {
+            throw new RuntimeException('Database::connect() returned null (MySQL unreachable for PDO)');
+        }
         $hotReady = (new GetFullTransferEncounterModel($pdo))
             ->countPendingReady(RhieSyncPriority::hotSinceDate());
         if ($hotReady > 0) {

@@ -862,11 +862,18 @@ final class GetFullTransferEncounterModel
      */
     public function getTreatments(int $clientId, string $date): array
     {
-        // Imiti (med products) + acts/procedures (soins, consultation, hospitalisation, etc.)
-        $sql = "(
-                    SELECT
+        try {
+            $productName = $this->columnExists('products', 'full_desc')
+                ? ($this->columnExists('products', 'description')
+                    ? 'COALESCE(pr.full_desc, pr.description)'
+                    : 'pr.full_desc')
+                : ($this->columnExists('products', 'description')
+                    ? 'pr.description'
+                    : 'NULL');
+
+            $medSql = "SELECT
                         CONCAT(
-                            COALESCE(pr.full_desc, pr.description, 'Treatment'),
+                            COALESCE({$productName}, 'Treatment'),
                             ' || ',
                             COALESCE(po.posologie, ''),
                             ' || ',
@@ -878,55 +885,59 @@ final class GetFullTransferEncounterModel
                     FROM orders o
                     LEFT JOIN posologies po ON po.order_id = o.order_id
                     LEFT JOIN products pr ON pr.prod_id = o.item
-                    WHERE o.client_id = :client_id_med
-                      AND o.date = :date_med
+                    WHERE o.client_id = :client_id
+                      AND o.date = :date
                       AND o.deleted = 0
                       AND o.type = 'med'
-                      AND COALESCE(pr.full_desc, pr.description) IS NOT NULL
-                )
-                UNION ALL
-                (
-                    SELECT
-                        CONCAT(
-                            COALESCE(a.act, 'Act'),
-                            IF(o.quantity IS NOT NULL AND o.quantity != '', CONCAT(' || qty ', o.quantity), '')
-                        ) AS description,
-                        o.order_id
-                    FROM orders o
-                    INNER JOIN acts a ON a.act_id = o.item
-                    WHERE o.client_id = :client_id_act
-                      AND o.date = :date_act
-                      AND o.deleted = 0
-                      AND o.type IN ('soins', 'consultation', 'hospitalisation', 'ambulance', 'acte', 'act')
-                      AND a.act IS NOT NULL
-                      AND TRIM(a.act) != ''
-                )
-                ORDER BY order_id ASC";
+                      AND {$productName} IS NOT NULL
+                    ORDER BY o.order_id ASC";
 
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute([
-            ':client_id_med' => $clientId,
-            ':date_med'      => $date,
-            ':client_id_act' => $clientId,
-            ':date_act'      => $date,
-        ]);
+            $stmt = $this->db->prepare($medSql);
+            $stmt->execute([':client_id' => $clientId, ':date' => $date]);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-        $out = [];
-        foreach ($rows as $row) {
-            $desc = trim((string) ($row['description'] ?? ''));
-            if ($desc === '' || $desc === '||  ||  ||' || str_starts_with($desc, 'Treatment ||')) {
-                continue;
+            // Acts / procedures (soins, consultation, …) — optional; never fail the transfer.
+            try {
+                $actSql = "SELECT
+                            CONCAT(
+                                COALESCE(a.act, 'Act'),
+                                IF(o.quantity IS NOT NULL AND o.quantity != '', CONCAT(' || qty ', o.quantity), '')
+                            ) AS description,
+                            o.order_id
+                        FROM orders o
+                        INNER JOIN acts a ON a.act_id = o.item
+                        WHERE o.client_id = :client_id
+                          AND o.date = :date
+                          AND o.deleted = 0
+                          AND o.type IN ('soins', 'consultation', 'hospitalisation', 'ambulance', 'acte', 'act')
+                          AND a.act IS NOT NULL
+                          AND TRIM(a.act) != ''
+                        ORDER BY o.order_id ASC";
+                $actStmt = $this->db->prepare($actSql);
+                $actStmt->execute([':client_id' => $clientId, ':date' => $date]);
+                $rows = array_merge($rows, $actStmt->fetchAll(PDO::FETCH_ASSOC) ?: []);
+            } catch (Throwable $ignored) {
+                // Schema/type differences across HCs — meds alone are enough.
             }
-            // Drop empty product placeholders like "Treatment ||  ||  || "
-            $compact = trim(preg_replace('/\s*\|\|\s*/', ' || ', $desc) ?? $desc, " |");
-            if ($compact === '' || $compact === 'Treatment') {
-                continue;
+
+            $out = [];
+            foreach ($rows as $row) {
+                $desc = trim((string) ($row['description'] ?? ''));
+                if ($desc === '' || str_starts_with($desc, 'Treatment ||')) {
+                    continue;
+                }
+                $compact = trim(preg_replace('/\s*\|\|\s*/', ' || ', $desc) ?? $desc, " |");
+                if ($compact === '' || $compact === 'Treatment') {
+                    continue;
+                }
+                $out[] = ['description' => $desc];
             }
-            $out[] = ['description' => $desc];
+
+            return $out;
+        } catch (Throwable $e) {
+            error_log('GetFullTransferEncounterModel::getTreatments failed: ' . $e->getMessage());
+            return [];
         }
-
-        return $out;
     }
 
     /**
