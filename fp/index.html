@@ -1360,6 +1360,28 @@ Open one to carry on where it stopped.
 </div>
 <!-- 4. FINAL CONCLUSION -->
 <div class="fp-form-pane" data-tab="conclusion">
+<div class="form-section-title" id="sec-complaint">Chief complaint</div><div class="section-helper">Search or type what the client came in for. What you pick or add is recorded against the client straight away, in her Medisoft file - the same "plainte" every other service records. The list below shows this consultation date only - change the date on Client &amp; Visit to see another day.</div>
+<div class="form-grid cols-1 smart-grid">
+<div class="field field-wide">
+<label>Search or add a complaint</label>
+<div class="billing-search-wrap">
+<input autocomplete="off" id="complaint-search" placeholder="Type a complaint in English or French, then press Enter to add it..." type="text"/>
+<div class="billing-search-results hidden" id="complaint-search-results"></div>
+</div>
+<div class="diag-status" id="complaint-status"></div>
+</div>
+</div>
+<!-- Deliberately NOT a .form-section-title, same reasoning as the diagnosis
+     list right below: focus mode pages one section at a time, and the list
+     belongs on the same page as the search that fills it. -->
+<div class="diag-subhead" id="complaint-subhead">Recorded complaints</div>
+<table class="repeater-table" id="complaint-table">
+<thead><tr><th style="width:36px;">No.</th><th>Complaint</th><th style="width:44px;"></th></tr></thead>
+<!-- Rows come from vital_sign (vital_id 9) joined to plaintes - see
+     api/complaints.php - exactly how OPD's own chief-complaint widget and the
+     referral workflow already record one. -->
+<tbody id="complaint-body"><tr class="no-data"><td class="no-data" colspan="3">Select a client to see her complaints.</td></tr></tbody>
+</table>
 <div class="form-section-title" id="sec-diagnosis">Diagnosis lookup</div><div class="section-helper">Search Medisoft's diagnosis list. What you pick is recorded against the client straight away, in her Medisoft file. The list below shows this consultation date only - change the date on Client &amp; Visit to see another day.</div>
 <div class="form-grid cols-1 smart-grid">
 <div class="field field-wide">
@@ -1915,6 +1937,7 @@ Open one to carry on where it stopped.
 <script src="assets/js/billing.js?v=20260914f"></script>
 <script src="assets/js/labs.js?v=20260903b"></script>
 <script src="assets/js/diagnoses.js?v=20260906q"></script>
+<script src="assets/js/complaints.js?v=20260920a"></script>
 <script src="assets/js/orders-modal.js?v=20260903a"></script>
 <script src="assets/js/paper-form.js?v=20260903j"></script>
 <script src="assets/js/appointments.js?v=20260907h"></script>

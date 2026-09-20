@@ -62,6 +62,7 @@ function initConsultationForm() {
   wireConsultPermMethod();
   wireClientRecordCard();
   if (window.FP_DIAGNOSES) FP_DIAGNOSES.wire();
+  if (window.FP_COMPLAINTS) FP_COMPLAINTS.wire();
 
   /* populateSelects() has just rebuilt the four client-detail selects; if a
      client is already loaded (deep link, resumed draft, or simply returning to
@@ -1224,6 +1225,7 @@ function setConsultationClient(c) {
      The stage re-fetches the moment it is opened. */
   if (window.FP_VITALS) FP_VITALS.reset();
   if (window.FP_DIAGNOSES) FP_DIAGNOSES.reset();
+  if (window.FP_COMPLAINTS) FP_COMPLAINTS.reset();
   loadConsultAddress(window.FP_CURRENT_PATIENT_ID, c.residence);
   if (typeof setMethodSaveStatus === 'function') setMethodSaveStatus('');
   window.FP_CURRENT_VISIT_CODE = c.visitCode || null;
@@ -1266,6 +1268,7 @@ function applyResumeDate(iso) {
   /* These two read the date rather than listening for it. */
   if (window.FP_VITALS && FP_VITALS.loadForDate) FP_VITALS.loadForDate(iso);
   if (window.FP_DIAGNOSES) FP_DIAGNOSES.load(true);
+  if (window.FP_COMPLAINTS) FP_COMPLAINTS.load(true);
 }
 window.applyResumeDate = applyResumeDate;
 
@@ -1865,6 +1868,7 @@ function resetConsultationEditableFields() {
   if (window.FP_VITALS && FP_VITALS.loadForDate) FP_VITALS.loadForDate(
     document.getElementById('consult-date')?.value);
   if (window.FP_DIAGNOSES) FP_DIAGNOSES.load(true);
+  if (window.FP_COMPLAINTS) FP_COMPLAINTS.load(true);
 
   page.querySelectorAll('.field').forEach(clearConsultFieldError);
   document.querySelectorAll('#consult-stepper .stage').forEach(s => s.classList.remove('completed'));
@@ -4439,6 +4443,7 @@ function applyConsultDraft(draft) {
   if (window.FP_VITALS && FP_VITALS.loadForDate) FP_VITALS.loadForDate(
     document.getElementById('consult-date')?.value);
   if (window.FP_DIAGNOSES) FP_DIAGNOSES.load(true);
+  if (window.FP_COMPLAINTS) FP_COMPLAINTS.load(true);
 
   /* Re-run branching so conditional blocks reopen */
   ['cons-type', 'vasec-tubal', 'accompanied-by', 'prev-util', 'prev-util-2', 'pregnancy-status', 'breastfeeding', 'discharging-check']

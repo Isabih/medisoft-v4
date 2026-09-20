@@ -290,6 +290,29 @@ var FP_API = {
                         '&patient_id=' + encodeURIComponent(patientId));
   },
 
+  /* ---- chief complaint (api/complaints.php -> Medisoft plaintes / vital_sign, vital_id 9) ---- */
+  async searchComplaints(q) {
+    if (this.mode === 'static') return { results: [] };
+    return this._get('complaints.php?q=' + encodeURIComponent(q));
+  },
+
+  async getComplaints(patientId, date) {
+    if (this.mode === 'static') return { rows: [] };
+    return this._get('complaints.php?patient_id=' + encodeURIComponent(patientId) +
+                     (date ? '&date=' + encodeURIComponent(date) : ''));
+  },
+
+  async recordComplaint(payload) {
+    if (this.mode === 'static') return { created: false, demo: true };
+    return this._post('complaints.php', payload);
+  },
+
+  async removeComplaint(id, patientId) {
+    if (this.mode === 'static') return { removed: 0 };
+    return this._delete('complaints.php?id=' + encodeURIComponent(id) +
+                        '&patient_id=' + encodeURIComponent(patientId));
+  },
+
   /* Consultation history for one client, newest first. Each row carries both
      the canonical family (chosenMethod: pill / iud / ...) and the exact matrix
      choice with its product (matrixChosen + chosenLabel: "Copper IUD",
