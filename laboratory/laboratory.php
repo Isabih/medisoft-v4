@@ -233,9 +233,15 @@ include __DIR__ . '/../link_base_url.php';
                 return;
             }
             if (xhr.readyState == 4 && xhr.status == 200) {
-                // Display the response from the server
-                // document.getElementById("status").innerHTML = xhr.responseText; 
-                // alert(xhr.responseText);
+                // process.php echoes plain text; a save that actually failed
+                // starts with "Error" (or, for the NCDS side-insert, "Prepare
+                // for ncds failed"). Previously any HTTP 200 was treated as
+                // success and this was never checked, so a failed save looked
+                // identical to a working one - warn the nurse instead.
+                var resp = xhr.responseText || '';
+                if (resp.indexOf('Error') === 0 || resp.indexOf('Prepare for ncds failed') === 0) {
+                    alert('This result was NOT saved. Please try again.\n\n' + resp.replace(/<br\s*\/?>/gi, '\n'));
+                }
                 refreshInputData(inputId, inputDate, inputAct, i, 'comment_result');
                 refreshSmsresult(inputId, inputDate, inputAct, i, 'msg_result');
             }

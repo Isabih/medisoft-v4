@@ -72,7 +72,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
       }
     }
   } else {
-    $checkQuery = "SELECT * FROM lab_results, orders WHERE lab_results.client_id = orders.client_id AND exam_id = '$act' AND lab_results.client_id = $id AND lab_results.date = '$date' AND lab_results.date = orders.date AND orders.client_id = $id";
+    // Was: joined to `orders` and required lab_results.date = orders.date to
+    // find an existing row. That join could miss an already-saved result
+    // (e.g. order date vs. result date drift), pushing a re-save into the
+    // INSERT branch below against a row that already exists - the update
+    // would then silently fail, since the front end never checks the
+    // response body. Use the same, simpler existence check already used
+    // above for the "Others" (dataResult == 2) case.
+    $checkQuery = "SELECT * FROM lab_results WHERE exam_id = '$act' AND client_id=$id AND date='$date'";
     $result = $link->query($checkQuery);
 
     if ($result->num_rows > 0) {
@@ -83,8 +90,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
       if ($updateQuery === TRUE) {
         echo "Record updated successfully";
-        $fetch = mysqli_fetch_assoc($result);
-        $oid = $fetch['order_id'];
       } else {
         echo "Error updating record: " . $link->error;
       }
