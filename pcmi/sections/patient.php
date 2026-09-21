@@ -13,10 +13,8 @@ function fetchAPIOPDNew($url)
 if ($code):
   $response = fetchAPIOPDNew(BASE_URL . "../app/api/all_patients.php?code=" . $code);
   $data = json_decode($response, true);
-  // echo $response;
-  // Check if the response contains an error
   if (isset($data['error']) && $data['error'] === "Client not found"):
-    echo '<font size=+2 color=salmon>Client not found! Please check the patient come from reception.</font>';
+    echo '<div class="hz-patient-name">Client not found</div><div class="hz-patient-meta">Please check the patient came from reception.</div>';
     // exit; // Stop further execution
     $district = 'none';
     $sector = 'none';
@@ -55,45 +53,57 @@ if ($code):
     $name = htmlspecialchars($data['beneficiary']);
     ?>
 
-    <div class="p-2 bd-highlight" style=""><b><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b></div>
-    <div class="p-2 bd-highlight d-none d-md-block">- <?= htmlspecialchars($data['nida']); ?></div>
-    <div class="p-2 bd-highlight"><b>DATE:</b><?= $date; ?></div>
-    <div class="p-2 bd-highlight"><b>AGE:</b>
-      <font color=salmon size=+1>
-        <?php
-        if ($years < 1 && $mons < 1) {
-          echo $days . ' days';
-        } elseif ($years < 1) {
-          echo $mons . ' mons';
-        } elseif ($years < 5) {
-          $totalMonths = ($years * 12) + $mons;
-          echo $totalMonths . ' mons';
-        } else {
-          echo $years . ' yrs';
-        }
-
-        echo ' </font>(' . $day . ' ' . $mon . ' ' . $year . ')';
-        ?>&nbsp;
+    <?php
+    // ---- age label (same rules as before) ----
+    if ($years < 1 && $mons < 1) {
+      $hz_age = $days . ' days';
+    } elseif ($years < 1) {
+      $hz_age = $mons . ' mons';
+    } elseif ($years < 5) {
+      $hz_age = (($years * 12) + $mons) . ' mons';
+    } else {
+      $hz_age = $years . ' yrs';
+    }
+    $hz_name  = strtoupper(htmlspecialchars($data['beneficiary']));
+    $hz_parts = preg_split('/\s+/', trim($data['beneficiary']));
+    $hz_ini   = strtoupper(substr($hz_parts[0] ?? '', 0, 1) . substr($hz_parts[1] ?? '', 0, 1));
+    ?>
+    <div class="hz-patient-top">
+      <span class="hz-avatar"><?= htmlspecialchars($hz_ini) ?></span>
+      <div>
+        <div class="hz-patient-name">
+          <?= $hz_name ?>
+          <span class="hz-badge hz-badge-light"><i class="far fa-calendar"></i> <?= $date ?></span>
+          <?php if (!empty($client['age_group'])): ?>
+            <span class="hz-badge hz-badge-light"><?= htmlspecialchars($client['age_group']) ?></span>
+          <?php endif; ?>
+        </div>
+        <div class="hz-patient-meta">
+          <span>Code <b><?= htmlspecialchars($data['client_id']); ?></b></span>
+          <span><?= $hz_age ?> (<?= $day . ' ' . $mon . ' ' . $year ?>)</span>
+          <span><?= $gender ?></span>
+          <?php if (!empty($data['nida'])): ?><span>NIDA <?= htmlspecialchars($data['nida']); ?></span><?php endif; ?>
+          <span>Tel <?= htmlspecialchars($data['tel']); ?></span>
+        </div>
+        <div class="hz-patient-meta">
+          <span>UPID
+            <?php if (!$upid) { echo '<b style="color:#FFD7B5;">No UPID</b>'; } else { echo '<b>' . htmlspecialchars($data['upid']) . '</b>'; } ?>
+          </span>
+          <span>Insurance <b><?= htmlspecialchars($data['insurance']) ?></b> &middot; <?= htmlspecialchars($data['insurance_code']) ?></span>
+        </div>
+      </div>
+      <div class="hz-patient-side">
+        <button type="button" class="hz-btn hz-btn-ghost" onclick="openPopup()"><i class="fas fa-history"></i> Patient History (RHIE)</button>
+      </div>
     </div>
-
-    <div class="p-2 bd-highlight d-none d-md-block"><strong>Gender:</strong> <?= $gender ?>&nbsp;</div>
-    <div class="p-2 bd-highlight"><strong>CODE:</strong><b
-        style="color: salmon;"><?= htmlspecialchars($data['client_id']); ?></b></div>
-    <div class="p-2 bd-highlight d-none d-md-block"><strong>Insurance:</strong>
-      (<?= htmlspecialchars($data['insurance']) . ' : ' . htmlspecialchars($data['insurance_code']) ?>)&nbsp;</div>
-    <div class="p-2 bd-highlight d-none d-md-block"><strong>Tel:</strong> <?= htmlspecialchars($data['tel']); ?>&nbsp;</div>
-    <div class="p-2 bd-highlight d-none d-md-block">
-      <strong>Prisoner:</strong><?= htmlspecialchars($data['prisoner']) ?>&nbsp;</div>
-    <div class="p-2 bd-highlight d-none d-md-block"><strong>Disability:</strong>
-      <?= htmlspecialchars($data['disability']) ?>&nbsp;</div>
-    <div class="p-2 bd-highlight d-none d-md-block"><strong>UPID:</strong>
-      <?php
-      if (!$upid) {
-        echo '<span style="color:salmon;">No UPID</span>';
-      } else {
-        echo htmlspecialchars($data['upid']);
-      }
-      ?>&nbsp;
+    <div class="hz-patient-strip">
+      <div class="hz-kv"><div class="hz-k">Age</div><div class="hz-v"><?= $hz_age ?></div></div>
+      <div class="hz-kv"><div class="hz-k">Sex</div><div class="hz-v"><?= $gender ?></div></div>
+      <div class="hz-kv"><div class="hz-k">Insurance</div><div class="hz-v"><?= htmlspecialchars($data['insurance']) ?></div></div>
+      <div class="hz-kv"><div class="hz-k">Service</div><div class="hz-v"><?= htmlspecialchars($service_name) ?></div></div>
+      <div class="hz-kv"><div class="hz-k">Prisoner</div><div class="hz-v <?= $data['prisoner'] === 'Yes' ? 'is-danger' : '' ?>"><?= htmlspecialchars($data['prisoner']) ?></div></div>
+      <div class="hz-kv"><div class="hz-k">Disability</div><div class="hz-v <?= $data['disability'] === 'Yes' ? 'is-danger' : '' ?>"><?= htmlspecialchars($data['disability']) ?></div></div>
+      <div class="hz-kv" style="flex:1 1 auto;"><div class="hz-k">Address</div><div class="hz-v"><?= htmlspecialchars("$district / $sector / $cell / $vill") ?></div></div>
     </div>
     <?php
   endif;
@@ -102,6 +112,6 @@ else:
   $sector = 'none';
   $cell = 'none';
   $vill = 'none';
-  echo '<font color=salmon size=+3>Select Patient Please ..!!</font>';
+  echo '<div class="hz-patient-name">No patient selected</div><div class="hz-patient-meta">Use Search patient or the Not completed list.</div>';
 endif;
 ?>

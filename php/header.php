@@ -523,7 +523,7 @@ function createHeaderPharmacy($icon, $heading, $sub_heading)
         &emsp;&emsp;&emsp;<small class="font-weight-bold h6"><?= $sub_heading ?></small>
       </div>
       <div class="col-md-6 float-left text-right mt-3 d-flex">
-        <a href="../pointage.php" class="btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;" role="button">POINTAGE DE
+        <a href="../dispense/index.php" class="btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;" role="button">POINTAGE DE
           DISTRUBITION</a>
       </div>
     </div>

@@ -199,11 +199,9 @@
         'clients_service': 'app/views/reports/clientpcmi_report_frontend.php',
         'pcme_opd': 'app/views/reports/global_reports_copy.php',
         'hmis': 'hmis/hmis_period.php',
-        'hospital': 'app/views/reports/hospital_report_frontend.php',
-        // 'hospital': 'hospitalisation_report.php',
+        'hospital': 'hospitalisation_report.php',
         'diag': 'hmis/hmis_report.php',
-         'lab': 'app/views/reports/lab_report_frontend.php',
-        //'lab': 'examin/exrep.php',
+        'lab': 'examin/exrep.php',
         'ncds': 'client_services_pcmi_nc.php',
         'secondD': 'second_diagnostic.php'
       };

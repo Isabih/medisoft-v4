@@ -1,6 +1,6 @@
 <?php
+require __DIR__ . '/../../api_auth_guard.php';
 // CORS headers for ANC API
-header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
 

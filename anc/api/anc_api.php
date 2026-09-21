@@ -1,4 +1,5 @@
 <?php
+require __DIR__ . '/../../api_auth_guard.php';
 // Generic CRUD API for ANC resources
 // URL: /anc/api/anc_api.php?action=list&resource=anc_consultation&patient_id=123
 // POST JSON for save: {resource, data:{...}} with optional primary key to update
@@ -6,7 +7,6 @@ ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
 // CORS headers for cross-origin requests
-header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
 header('Access-Control-Allow-Credentials: true');

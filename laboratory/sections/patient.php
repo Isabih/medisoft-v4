@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../php/lab_view_helpers.php';
+
 function fetchAPIOPDNew($url)
 {
   $ch = curl_init();
@@ -13,16 +15,22 @@ function fetchAPIOPDNew($url)
 if ($code):
   $response = fetchAPIOPDNew(BASE_URL . "../app/api/all_patients.php?code=" . $code);
   $data = json_decode($response, true);
-  // echo $response;
   // Check if the response contains an error
   if (isset($data['error']) && $data['error'] === "Client not found") :
-    echo '<font size=+2 color=salmon>Client not found! Please check the patient come from reception.</font>';
-    // exit; // Stop further execution
     $district = 'none';
     $sector = 'none';
     $cell = 'none';
     $vill = 'none';
     $service_name = 'none';
+?>
+    <div class="lab-patient is-error">
+      <div class="ava-lg">?</div>
+      <div class="hd-body">
+        <div class="pat-name">Client not found</div>
+        <div class="pat-sub">Code <?= lab_h($code) ?> has no reception record for today. Please check that the patient came through reception.</div>
+      </div>
+    </div>
+<?php
   else:
 
     $dobDateTime = new DateTime(htmlspecialchars($data['age']));
@@ -55,64 +63,36 @@ if ($code):
     $use_id = htmlspecialchars($data['user_id']);
     $categorie = 0;
     $name = htmlspecialchars($data['beneficiary']);
-?>
-    <div class="row mx-3">
-      <div class="col-md-4 col-lg-11 text-sm bg-light mb-3 border border-light rounded bg-name">
-        <div class="row">
-          <div class="col-md-4 border border-warning rounded m-1" style="font-size:12px;">
-            <div class="p-1 bd-highlight">
-              &nbsp;<b>NAME</b>&nbsp;:&nbsp;<b><?= strtoupper($name); ?></b>
-            </div>
-            <div class="p-1 bd-highlight d-none d-md-block">
-              &nbsp;<b>(<?= $data['insurance']; ?></b>:&nbsp;- <?= $data['famille']; ?>&nbsp;)
-            </div>
-            <div class="p-1 bd-highlight">
-              &nbsp;<b>Chef de Famille</b>&nbsp;:&nbsp;<?= strtoupper($data['chef']); ?>
-            </div>
-            <div class="p-1 bd-highlight">
-              &nbsp;<b>AGE</b>&nbsp;:&nbsp;
-              <font color=salmon size=+1>
-                <?php
-                if ($years < 1 && $mons < 1) {
-                  echo $days . ' days';
-                } else if ($years < 1) {
-                  echo $mons . ' mons';
-                } else {
-                  echo $years . ' yrs';
-                }
-                echo ' </font>(' . '' . $day . ' ' . $mon . ' ' . $year . ')'
-                ?>&nbsp;
-            </div>
-          </div>
-          <div class="col-md-3 border border-warning rounded mx-4 my-1" style="font-size:12px;">
-            <div class="p-1 bd-highlight">
-              &nbsp;<b>District</b>&nbsp;:&nbsp;<?= strtoupper($data['district']); ?>
-            </div>
-            <div class="p-1 bd-highlight">
-              &nbsp;<b>Sector</b>&nbsp;:&nbsp;<?= strtoupper($data['sector']); ?>
-            </div>
-            <div class="p-1 bd-highlight">
-              &nbsp;<b>Cell</b>&nbsp;:&nbsp;<?= strtoupper($data['cell']); ?>
-            </div>
-            <div class="p-1 bd-highlight">
-              &nbsp;<b>Village</b>&nbsp;:&nbsp;<?= strtoupper($data['village']); ?>
-            </div>
 
-          </div>
-          <div class="col-md-3 border border-warning rounded m-1" style="font-size:10px;">
-            <div class="p-1 bd-highlight">
-              <b>CODE</b>:&nbsp;<font color="salmon" size=+2><?= $data['client_id']; ?></font>
-            </div>
-            <div class="p-1 bd-highlight">
-              &nbsp;<b>DATE</b>&nbsp;:&nbsp;<?= $date; ?>
-            </div>
-            <div class="p-1 bd-highlight">
-              &nbsp;<b>PHONE</b>&nbsp;:&nbsp;<?= strtoupper($data['tel']); ?>
-            </div>
-            <div class="p-1 bd-highlight d-none d-md-block">
-              <b>CATEGORY</b>:&nbsp;<font color="salmon" size=+2><?= $data['categorie'] ?? ''; ?></font>
-            </div>
-          </div>
+    if ($years < 1 && $mons < 1) {
+      $ageText = $days . ' days';
+    } else if ($years < 1) {
+      $ageText = $mons . ' months';
+    } else {
+      $ageText = $years . ' yrs';
+    }
+    $genderText = ($gender === 'M' || strtoupper($gender) === 'MALE') ? 'Male' : (($gender === 'F' || strtoupper($gender) === 'FEMALE') ? 'Female' : $gender);
+    $locked = !empty($GLOBALS['laboratory_answers_locked']);
+?>
+    <div class="lab-patient">
+      <div class="ava-lg"><?= lab_h(lab_initials($data['beneficiary'])) ?></div>
+      <div class="hd-body">
+        <div class="pat-name-row">
+          <div class="pat-name"><?= strtoupper($name) ?></div>
+          <span class="care-visit-date">#<?= lab_h($data['client_id']) ?></span>
+          <?php if ($locked): ?><span class="care-visit-date is-locked"><span class="h-icon" data-icon="lock"></span> Not paid</span><?php endif; ?>
+        </div>
+        <div class="pat-sub">
+          <?= lab_h($genderText) ?> · <?= lab_h($ageText) ?> (<?= $day . ' ' . $mon . ' ' . $year ?>)
+          <?php if (!empty($data['insurance'])): ?> · <?= lab_h($data['insurance']) ?><?php if (!empty($data['famille'])): ?> / <?= lab_h($data['famille']) ?><?php endif; ?><?php endif; ?>
+        </div>
+        <div class="header-meta">
+          <div class="mt"><span>Visit date</span><b><?= lab_h($date) ?></b></div>
+          <div class="mt"><span>Service</span><b><?= lab_h($service_name ?: '-') ?></b></div>
+          <div class="mt"><span>Category</span><b><?= lab_h($data['categorie'] ?? '-') ?></b></div>
+          <div class="mt"><span>Chef de famille</span><b><?= strtoupper(lab_h($data['chef'] ?? '-')) ?></b></div>
+          <div class="mt"><span>Phone</span><b><?= lab_h($data['tel'] ?: '-') ?></b></div>
+          <div class="mt"><span>Address</span><b><?= strtoupper(lab_h(implode(' · ', array_filter([$data['district'] ?? '', $data['sector'] ?? '', $data['cell'] ?? '', $data['village'] ?? ''])))) ?></b></div>
         </div>
       </div>
     </div>
@@ -123,6 +103,5 @@ else:
   $sector = 'none';
   $cell = 'none';
   $vill = 'none';
-  echo '<font color=salmon size=+3>Select Patient Please ..!!</font>';
 endif;
 ?>

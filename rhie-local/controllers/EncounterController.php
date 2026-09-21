@@ -5,7 +5,6 @@ require_once __DIR__ . '/../config/upid_filter.php';
 require_once __DIR__ . '/../lib/RhieReferralScope.php';
 require_once __DIR__ . '/../lib/RhieReferralValidity.php';
 require_once __DIR__ . '/../lib/RhieReferralVisitMatcher.php';
-require_once __DIR__ . '/../lib/RhieSyncPriority.php';
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
 class EncounterController
@@ -37,25 +36,6 @@ class EncounterController
   }
 
   /**
-   * Inclusive [from, to] for generate queries. $endDate null = today.
-   *
-   * @return array{0: string, 1: string}
-   */
-  private function resolveGenerateBounds($startDate, $endDate = null): array
-  {
-    $from = RhieReferralScope::clampStartDate((string) $startDate);
-    $to = ($endDate !== null && $endDate !== '')
-      ? (string) $endDate
-      : RhieSyncPriority::today();
-
-    if ($from > $to) {
-      return [$to, $to];
-    }
-
-    return [$from, $to];
-  }
-
-  /**
    * Stage one VISIT_ENCOUNTER per referral when a same-day clientts visit exists.
    *
    * Business rule: DATE(clientts.date) = DATE(referral.referral_date).
@@ -70,12 +50,11 @@ class EncounterController
    *   skipped:list<array{referral_id:int, client_id:int, reason:string, detail?:string}>
    * }
    */
-  public function generateEncountersVisit($startDate, $endDate = null)
+  public function generateEncountersVisit($startDate)
   {
-    [$effectiveStart, $effectiveEnd] = $this->resolveGenerateBounds($startDate, $endDate);
+    $effectiveStart = RhieReferralScope::clampStartDate((string) $startDate);
     $minDateSql = RhieReferralScope::andReferralDateOnOrAfterBound('r.referral_date', '?');
     $deletedFilter = $this->clienttsHasDeletedColumn() ? ' AND c.deleted = 0' : '';
-    $orderBy = RhieSyncPriority::sqlOrderByDate('DATE(r.referral_date)', 'r.client_id ASC', 'r.id ASC', 'c.mouvement_id ASC');
 
     $sql = "SELECT
               r.id AS referral_id,
@@ -94,13 +73,13 @@ class EncounterController
             WHERE r.deleted = 0
               AND r.referral_reason_id IS NOT NULL
               AND TRIM(r.referral_reason_id) != ''
-              AND DATE(r.referral_date) BETWEEN ? AND ?
+              AND DATE(r.referral_date) BETWEEN ? AND CURRENT_DATE()
               {$minDateSql}
               AND u.upid NOT LIKE 'UP%'
-            {$orderBy}";
+            ORDER BY r.referral_date, r.client_id, r.id, c.mouvement_id ASC";
 
     $stmt = $this->db->prepare($sql);
-    $params = [$effectiveStart, $effectiveEnd];
+    $params = [$effectiveStart];
     $minReferralDate = RhieReferralScope::minReferralDate();
     if ($minReferralDate !== null) {
       $params[] = $minReferralDate;
@@ -255,11 +234,10 @@ class EncounterController
    *   skipped:list<array{referral_id:int, client_id:int, reason:string, detail?:string}>
    * }
    */
-  public function generateEncountersFullTransfer($startDate, $endDate = null)
+  public function generateEncountersFullTransfer($startDate)
   {
-    [$effectiveStart, $effectiveEnd] = $this->resolveGenerateBounds($startDate, $endDate);
+    $effectiveStart = RhieReferralScope::clampStartDate((string) $startDate);
     $minDateSql = RhieReferralScope::andReferralDateOnOrAfterBound('r.referral_date', '?');
-    $orderBy = RhieSyncPriority::sqlOrderByDate('DATE(r.referral_date)', 'r.client_id ASC', 'r.id ASC');
 
     $sql = "SELECT
               u.upid,
@@ -272,13 +250,13 @@ class EncounterController
             WHERE r.deleted = 0
               AND r.referral_reason_id IS NOT NULL
               AND TRIM(r.referral_reason_id) != ''
-              AND DATE(r.referral_date) BETWEEN ? AND ?
+              AND DATE(r.referral_date) BETWEEN ? AND CURRENT_DATE()
               {$minDateSql}
               AND u.upid NOT LIKE 'UP%'
-            {$orderBy}";
+            ORDER BY r.referral_date, r.client_id, r.id";
 
     $stmt = $this->db->prepare($sql);
-    $params = [$effectiveStart, $effectiveEnd];
+    $params = [$effectiveStart];
     $minReferralDate = RhieReferralScope::minReferralDate();
     if ($minReferralDate !== null) {
       $params[] = $minReferralDate;
@@ -545,9 +523,8 @@ class EncounterController
     return $d !== false && $d !== null && $d !== '' ? (string) $d : null;
   }
 
-  public function generateComplaintEncounters($startDate, $endDate = null)
+  public function generateComplaintEncounters($startDate)
   {
-    [$effectiveStart, $effectiveEnd] = $this->resolveGenerateBounds($startDate, $endDate);
     $referralJoin = RhieReferralScope::joinReferral('vs.patient_id');
     $sql = "SELECT 
           upid,
@@ -572,7 +549,7 @@ class EncounterController
         {$referralJoin}
         WHERE vs.vital_id = 9
         AND vs.rhie_status = 0
-        AND vs.date BETWEEN ? AND ?
+        AND vs.date BETWEEN ? AND CURRENT_DATE()
         AND u.upid NOT LIKE 'UP%'
 
     ) AS filtered
@@ -580,7 +557,7 @@ class EncounterController
     WHERE rn = 1
     ";
     $stmt = $this->db->prepare($sql);
-    $stmt->execute([$effectiveStart, $effectiveEnd]);
+    $stmt->execute([$startDate]);
     $plaintes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     $grouped = [];
@@ -619,19 +596,18 @@ class EncounterController
   }
 
 
-  public function generateVitalSignEncounters($startDate, $endDate = null)
+  public function generateVitalSignEncounters($startDate)
   {
-    [$effectiveStart, $effectiveEnd] = $this->resolveGenerateBounds($startDate, $endDate);
     $referralJoin = RhieReferralScope::joinReferral('vs.patient_id');
     $sql = "SELECT u.upid, vs.patient_id, vs.vital_sign_id AS source_id, vs.date AS source_date
     FROM vital_sign vs 
     JOIN upid_patients u ON vs.patient_id = u.patient_id 
     {$referralJoin}
-    WHERE vs.vital_id IN (1,2,3,8,9,11,12,20,27,28,29,30) AND vs.rhie_status = 0 AND vs.date BETWEEN ? AND ?
+    WHERE vs.vital_id IN (1,2,3,8,9,11,12,20,27,28,29,30) AND vs.rhie_status = 0 AND vs.date BETWEEN ? AND CURRENT_DATE()
     AND u.upid NOT LIKE 'UP%'
     ";
     $stmt = $this->db->prepare($sql);
-    $stmt->execute([$effectiveStart, $effectiveEnd]);
+    $stmt->execute([$startDate]);
     $vital_signs = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     $grouped = [];
@@ -682,9 +658,8 @@ class EncounterController
     }
   }
 
-  public function generateDiagEncounters($startDate, $endDate = null)
+  public function generateDiagEncounters($startDate)
   {
-    [$effectiveStart, $effectiveEnd] = $this->resolveGenerateBounds($startDate, $endDate);
     $sql = "WITH ranked_diags AS ( 
     SELECT 
       u.upid, 
@@ -701,7 +676,7 @@ class EncounterController
     JOIN upid_patients u ON dc.client_id = u.patient_id 
     INNER JOIN diags d ON dc.diag_id = d.id 
     " . RhieReferralScope::joinReferral('dc.client_id') . "
-    WHERE dc.rhie_status = 0 AND reference_reason IS NULL AND dc.date BETWEEN ? AND ?
+    WHERE dc.rhie_status = 0 AND reference_reason IS NULL AND dc.date BETWEEN ? AND CURRENT_DATE()
     AND u.upid NOT LIKE 'UP%'
     ) 
     SELECT upid, client_id, source_id, source_date, diagnosis
@@ -709,7 +684,7 @@ class EncounterController
     WHERE rn = 1;
     ";
     $stmt = $this->db->prepare($sql);
-    $stmt->execute([$effectiveStart, $effectiveEnd]);
+    $stmt->execute([$startDate]);
     $diags = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     $grouped = [];
@@ -760,21 +735,19 @@ class EncounterController
     }
   }
 
-  public function generateLabRequestEncounters($startDate, $endDate = null)
+  public function generateLabRequestEncounters($startDate)
   {
-    [$effectiveStart, $effectiveEnd] = $this->resolveGenerateBounds($startDate, $endDate);
     $referralJoin = RhieReferralScope::joinReferral('o.client_id');
-    $orderBy = RhieSyncPriority::sqlOrderByDate('o.date', 'o.client_id ASC', 'o.time ASC');
     $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid, a.act
             FROM orders o
             INNER JOIN acts a ON o.item = a.act_id
             JOIN upid_patients u ON o.client_id = u.patient_id
             {$referralJoin}
-            WHERE o.rhie_status = 0 AND o.date BETWEEN ? AND ? AND o.deleted = 0 AND o.type = 'laboratoire'
+            WHERE o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE() AND o.deleted = 0 AND o.type = 'laboratoire'
             AND u.upid NOT LIKE 'UP%'
-            {$orderBy}";
+            ORDER BY o.date, o.client_id, o.time";
     $stmt = $this->db->prepare($sql);
-    $stmt->execute([$effectiveStart, $effectiveEnd]);
+    $stmt->execute([$startDate]);
     $lab_requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     $grouped = [];
@@ -812,20 +785,18 @@ class EncounterController
     }
   }
 
-  public function generateLabEncounters($startDate, $endDate = null)
+  public function generateLabEncounters($startDate)
   {
-    [$effectiveStart, $effectiveEnd] = $this->resolveGenerateBounds($startDate, $endDate);
     $referralJoin = RhieReferralScope::joinReferral('l.client_id');
-    $orderBy = RhieSyncPriority::sqlOrderByDate('l.date', 'l.client_id ASC', 'l.time ASC');
     $sql = "SELECT l.test_id, l.date, l.time, l.client_id, u.upid
             FROM lab_results l
             JOIN upid_patients u ON l.client_id = u.patient_id
             {$referralJoin}
-            WHERE l.rhie_status = 0 AND l.date BETWEEN ? AND ?
+            WHERE l.rhie_status = 0 AND l.date BETWEEN ? AND CURRENT_DATE()
             AND u.upid NOT LIKE 'UP%'
-            {$orderBy}";
+            ORDER BY l.date, l.client_id, l.time";
     $stmt = $this->db->prepare($sql);
-    $stmt->execute([$effectiveStart, $effectiveEnd]);
+    $stmt->execute([$startDate]);
     $labs = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     $grouped = [];
@@ -863,20 +834,18 @@ class EncounterController
     }
   }
 
-  public function generateEncountersFromOrders($startDate, $type, $type_display, $endDate = null)
+  public function generateEncountersFromOrders($startDate, $type, $type_display)
   {
-    [$effectiveStart, $effectiveEnd] = $this->resolveGenerateBounds($startDate, $endDate);
     $referralJoin = RhieReferralScope::joinReferral('o.client_id');
-    $orderBy = RhieSyncPriority::sqlOrderByDate('o.date', 'o.client_id ASC', 'o.time ASC');
     $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid
             FROM orders o
-            JOIN upid_patients u ON o.client_id = u.patient_id
+            JOIN upid_patients u ON o.client_id = u.client_id
             {$referralJoin}
-            WHERE o.type = ? AND o.rhie_status = 0 AND o.date BETWEEN ? AND ? AND o.deleted = 0
+            WHERE o.type = ? AND o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE() AND o.deleted = 0
             AND u.upid NOT LIKE 'UP%'
-            {$orderBy}";
+            ORDER BY o.date, o.client_id, o.time";
     $stmt = $this->db->prepare($sql);
-    $stmt->execute([$type, $effectiveStart, $effectiveEnd]);
+    $stmt->execute([$type, $startDate]);
     $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     $grouped = [];
@@ -1094,12 +1063,11 @@ class EncounterController
     }
   }
 
-  public function generateReferralEncounters($startDate, $endDate = null)
+  public function generateReferralEncounters($startDate)
   {
     $referralJoin = RhieReferralScope::joinReferral('dc.client_id');
-    [$effectiveStart, $effectiveEnd] = $this->resolveGenerateBounds($startDate, $endDate);
+    $effectiveStart = RhieReferralScope::clampStartDate((string) $startDate);
     $minDateSql = RhieReferralScope::andReferralDateOnOrAfterBound('dc.referral_date', '?');
-    $orderBy = RhieSyncPriority::sqlOrderByDate('DATE(dc.referral_date)', 'dc.client_id ASC', 'dc.id ASC');
     $sql = "SELECT 
       u.upid, 
       dc.client_id, 
@@ -1109,13 +1077,13 @@ class EncounterController
     JOIN upid_patients u ON dc.client_id = u.patient_id
     {$referralJoin}
     WHERE dc.rhie_status = 0 AND dc.referral_reason_id IS NOT NULL
-      AND DATE(dc.referral_date) BETWEEN ? AND ?
+      AND DATE(dc.referral_date) BETWEEN ? AND CURRENT_DATE()
       AND dc.deleted = 0
       {$minDateSql}
     AND u.upid NOT LIKE 'UP%'
-    {$orderBy}";
+    ORDER BY dc.referral_date, dc.client_id, dc.id";
     $stmt = $this->db->prepare($sql);
-    $params = [$effectiveStart, $effectiveEnd];
+    $params = [$effectiveStart];
     $minReferralDate = RhieReferralScope::minReferralDate();
     if ($minReferralDate !== null) {
       $params[] = $minReferralDate;
@@ -1243,172 +1211,6 @@ class EncounterController
     $this->model->markVisitAsUploaded($clientId, $date);
 
     return ['ok' => true, 'created' => true, 'reason' => null];
-  }
-
-  /**
-   * Stage FULL_E_TRANSFER for one client/date when same-day visit + diagnosis + vitals exist.
-   * Does not upload — caller must upload visit first, then transfer.
-   *
-   * @return array{ok:bool,created:bool,ready:bool,reason:?string,encount_id:?string}
-   */
-  public function ensureFullTransferEncounterForClient(int $clientId, string $date, ?int $referralId = null): array
-  {
-    $date = date('Y-m-d', strtotime($date));
-    $minDateSql = RhieReferralScope::andReferralDateOnOrAfterBound('r.referral_date', '?');
-    $minDate = RhieReferralScope::minReferralDate();
-
-    if ($referralId !== null && $referralId > 0) {
-      $sql = "SELECT u.upid, r.client_id, r.id AS referral_id, DATE(r.referral_date) AS clinical_date
-              FROM referral r
-              JOIN upid_patients u ON r.client_id = u.patient_id
-              WHERE r.id = ?
-                AND r.client_id = ?
-                AND r.deleted = 0
-                AND r.referral_reason_id IS NOT NULL
-                AND TRIM(r.referral_reason_id) != ''
-                {$minDateSql}
-                AND u.upid NOT LIKE 'UP%'
-              LIMIT 1";
-      $params = [$referralId, $clientId];
-      if ($minDate !== null) {
-        $params[] = $minDate;
-      }
-    } else {
-      $sql = "SELECT u.upid, r.client_id, r.id AS referral_id, DATE(r.referral_date) AS clinical_date
-              FROM referral r
-              JOIN upid_patients u ON r.client_id = u.patient_id
-              WHERE r.client_id = ?
-                AND DATE(r.referral_date) = ?
-                AND r.deleted = 0
-                AND r.referral_reason_id IS NOT NULL
-                AND TRIM(r.referral_reason_id) != ''
-                {$minDateSql}
-                AND u.upid NOT LIKE 'UP%'
-              ORDER BY r.id DESC
-              LIMIT 1";
-      $params = [$clientId, $date];
-      if ($minDate !== null) {
-        $params[] = $minDate;
-      }
-    }
-
-    $stmt = $this->db->prepare($sql);
-    $stmt->execute($params);
-    $referral = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    if (!$referral) {
-      return [
-        'ok' => false,
-        'created' => false,
-        'ready' => false,
-        'reason' => 'No eligible referral for FULL_E_TRANSFER staging.',
-        'encount_id' => null,
-      ];
-    }
-
-    $upid = rhieSanitizeUpid($referral['upid']);
-    $clinicalDate = (string) $referral['clinical_date'];
-    $rid = (int) $referral['referral_id'];
-
-    if ($clinicalDate !== $date) {
-      return [
-        'ok' => false,
-        'created' => false,
-        'ready' => false,
-        'reason' => "Referral clinical date {$clinicalDate} ≠ requested {$date}.",
-        'encount_id' => null,
-      ];
-    }
-
-    $existing = $this->model->checkMainEncounterExists($upid, $clientId, $date, 'FULL_E_TRANSFER');
-    if ($existing) {
-      $encountId = $this->findMainEncounterId($clientId, $date, 'FULL_E_TRANSFER');
-      return [
-        'ok' => true,
-        'created' => false,
-        'ready' => true,
-        'reason' => null,
-        'encount_id' => $encountId,
-      ];
-    }
-
-    $clienttsDate = $this->resolveSameDayClienttsDate($clientId, $clinicalDate);
-    if ($clienttsDate === null || $clienttsDate !== $clinicalDate) {
-      return [
-        'ok' => false,
-        'created' => false,
-        'ready' => false,
-        'reason' => 'Same-day visit (clientts) required before transfer can go to HIE.',
-        'encount_id' => null,
-      ];
-    }
-
-    $visitEncounter = $this->resolveVisitEncounterOnDate($clientId, $clinicalDate);
-    if ($visitEncounter === null) {
-      return [
-        'ok' => false,
-        'created' => false,
-        'ready' => false,
-        'reason' => 'VISIT_ENCOUNTER missing — stage visit first.',
-        'encount_id' => null,
-      ];
-    }
-
-    if ($this->resolveSameDayDiagnosisDate($clientId, $clinicalDate) === null) {
-      return [
-        'ok' => false,
-        'created' => false,
-        'ready' => false,
-        'reason' => 'Same-day diagnosis required before transfer can go to HIE.',
-        'encount_id' => null,
-      ];
-    }
-
-    if ($this->resolveSameDayVitalDate($clientId, $clinicalDate) === null) {
-      return [
-        'ok' => false,
-        'created' => false,
-        'ready' => false,
-        'reason' => 'Same-day vital signs required before transfer can go to HIE.',
-        'encount_id' => null,
-      ];
-    }
-
-    $time = $this->resolveVisitTimeForClientDate($clientId, $date);
-    $this->model->insertMainEncounter([
-      $this->generateUuid(),
-      'FULL_E_TRANSFER',
-      $upid,
-      $clientId,
-      $date,
-      $time,
-      2,
-      date('Y-m-d H:i:s'),
-    ]);
-
-    $encountId = $this->findMainEncounterId($clientId, $date, 'FULL_E_TRANSFER');
-
-    return [
-      'ok' => true,
-      'created' => true,
-      'ready' => true,
-      'reason' => null,
-      'encount_id' => $encountId,
-      'referral_id' => $rid,
-    ];
-  }
-
-  private function findMainEncounterId(int $clientId, string $date, string $type): ?string
-  {
-    $stmt = $this->db->prepare(
-      'SELECT encount_id FROM encounter_main
-       WHERE client_id = ? AND date = ? AND type = ?
-       ORDER BY id DESC LIMIT 1'
-    );
-    $stmt->execute([$clientId, $date, $type]);
-    $id = $stmt->fetchColumn();
-
-    return $id === false ? null : (string) $id;
   }
 
   private function clienttsHasDeletedColumn(): bool

@@ -99,8 +99,6 @@ final class ReferralFeedbackModel
             $this->replaceTreatments($feedbackId, $treatments);
             $this->conn->commit();
 
-            $this->markFullETransferDirtyForReferral($referralId);
-
             return ['success' => true, 'feedback_id' => $feedbackId];
         } catch (Throwable $e) {
             if ($this->conn->inTransaction()) {
@@ -108,31 +106,6 @@ final class ReferralFeedbackModel
             }
 
             return ['success' => false, 'message' => $e->getMessage()];
-        }
-    }
-
-    private function markFullETransferDirtyForReferral(int $referralId): void
-    {
-        try {
-            $stmt = $this->conn->prepare(
-                'SELECT client_id, DATE(referral_date) AS referral_date
-                 FROM referral WHERE id = :id AND deleted = 0 LIMIT 1'
-            );
-            $stmt->execute([':id' => $referralId]);
-            $row = $stmt->fetch(PDO::FETCH_ASSOC);
-            if ($row === false) {
-                return;
-            }
-
-            require_once __DIR__ . '/../../rhie-local/models/FullTransferEncounterUploadModel.php';
-            $uploadModel = new FullTransferEncounterUploadModel($this->conn);
-            $uploadModel->markDirtyForClientDate(
-                (int) $row['client_id'],
-                (string) $row['referral_date'],
-                'referral_feedback_updated'
-            );
-        } catch (Throwable $e) {
-            // Non-fatal — feedback already saved
         }
     }
 

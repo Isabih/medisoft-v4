@@ -4,7 +4,6 @@ require_once __DIR__ . '/../lib/RhieReferralScope.php';
 require_once __DIR__ . '/../lib/RhieProcessingBaseline.php';
 require_once __DIR__ . '/../lib/RhieStatus.php';
 require_once __DIR__ . '/../lib/RhieVitalSignLoincMapper.php';
-require_once __DIR__ . '/../lib/RhieSyncPriority.php';
 require_once __DIR__ . '/../config/upid_filter.php';
 
 /**
@@ -15,8 +14,7 @@ final class GetFullTransferEncounterModel
     private PDO $db;
 
     /** @var list<int> */
-    // 2 height, 3 weight, 5 RR, 8/27 MUAC, 11 SBP, 12 DBP, 20 SpO2, 29 T, 30 Pulse
-    private const VITAL_IDS = [2, 3, 5, 8, 11, 12, 20, 27, 29, 30];
+    private const VITAL_IDS = [2, 3, 5, 11, 12, 20, 27, 29, 30];
 
     public function __construct(PDO $db)
     {
@@ -24,24 +22,10 @@ final class GetFullTransferEncounterModel
     }
 
     /**
-     * Pending, error, or dirty FULL_E_TRANSFER rows ready for create/update sync.
-     *
      * @return list<array<string, mixed>>
      */
-    public function getPendingFullTransfers(int $limit = 0, ?string $onOrAfterDate = null): array
+    public function getPendingFullTransfers(int $limit = 0): array
     {
-        $dirtyClause = $this->hasSyncColumn('rhie_needs_resync')
-            ? ' OR ft.rhie_needs_resync = 1'
-            : '';
-
-        $dateFloor = '';
-        if ($onOrAfterDate !== null && $onOrAfterDate !== '') {
-            $safe = preg_replace('/[^0-9\-]/', '', $onOrAfterDate) ?: '';
-            if ($safe !== '') {
-                $dateFloor = " AND ft.date >= '" . $safe . "'";
-            }
-        }
-
         $sql = "SELECT ft.encount_id
                 FROM encounter_main ft
                 INNER JOIN encounter_main ve
@@ -53,23 +37,12 @@ final class GetFullTransferEncounterModel
                     ON up.patient_id = ft.client_id
                    AND up.status = " . RhieStatus::UPID_UPLOADED . "
                 WHERE ft.type = 'FULL_E_TRANSFER'
-                  AND (
-                        ft.rhie_status = " . RhieStatus::PENDING . "
-                     OR ft.rhie_status = " . RhieStatus::ERROR . "
-                     {$dirtyClause}
-                  )
+                  AND ft.rhie_status = " . RhieStatus::PENDING . "
                   AND " . RhieReferralScope::existsReferral('ft.client_id') . "
                   AND up.upid NOT LIKE 'UP%'
                   AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
                   " . RhieProcessingBaseline::onOrAfter('ft.date') . "
-                  {$dateFloor}
-                " . RhieSyncPriority::sqlOrderByStatusThenDate(
-                    'ft.rhie_status',
-                    RhieStatus::PENDING,
-                    RhieStatus::ERROR,
-                    'ft.date',
-                    'ft.client_id ASC'
-                );
+                ORDER BY ft.date ASC, ft.client_id ASC";
 
         if ($limit > 0) {
             $sql .= ' LIMIT ' . (int) $limit;
@@ -85,53 +58,6 @@ final class GetFullTransferEncounterModel
         }
 
         return $rows;
-    }
-
-    /**
-     * Ready-to-upload pending/error FULL_E_TRANSFER count (visit + UPID gates applied).
-     */
-    public function countPendingReady(?string $onOrAfterDate = null): int
-    {
-        $dateFloor = '';
-        if ($onOrAfterDate !== null && $onOrAfterDate !== '') {
-            $safe = preg_replace('/[^0-9\-]/', '', $onOrAfterDate) ?: '';
-            if ($safe !== '') {
-                $dateFloor = " AND ft.date >= '" . $safe . "'";
-            }
-        }
-
-        $sql = "SELECT COUNT(*)
-                FROM encounter_main ft
-                INNER JOIN encounter_main ve
-                    ON ve.client_id = ft.client_id
-                   AND ve.date = ft.date
-                   AND ve.type = 'VISIT_ENCOUNTER'
-                   AND ve.rhie_status = " . RhieStatus::UPLOADED . "
-                INNER JOIN upid_patients up
-                    ON up.patient_id = ft.client_id
-                   AND up.status = " . RhieStatus::UPID_UPLOADED . "
-                WHERE ft.type = 'FULL_E_TRANSFER'
-                  AND ft.rhie_status IN (" . RhieStatus::PENDING . ', ' . RhieStatus::ERROR . ')
-                  AND ' . RhieReferralScope::existsReferral('ft.client_id') . "
-                  AND up.upid NOT LIKE 'UP%'
-                  AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
-                  " . RhieProcessingBaseline::onOrAfter('ft.date') . "
-                  {$dateFloor}";
-
-        return (int) $this->db->query($sql)->fetchColumn();
-    }
-
-    public function getEncountIdByClientAndDate(int $clientId, string $date): ?string
-    {
-        $stmt = $this->db->prepare(
-            "SELECT encount_id FROM encounter_main
-             WHERE client_id = :client_id AND date = :date AND type = 'FULL_E_TRANSFER'
-             LIMIT 1"
-        );
-        $stmt->execute([':client_id' => $clientId, ':date' => $date]);
-        $id = $stmt->fetchColumn();
-
-        return $id === false ? null : (string) $id;
     }
 
     /**
@@ -188,8 +114,6 @@ final class GetFullTransferEncounterModel
      */
     public function getTransfer(string $encountId): ?array
     {
-        // Any rhie_status — Preview/Upload/Resync must work on uploaded rows too.
-        // Pending-queue filters stay in getPendingFullTransfers().
         $sql = "SELECT
                     ft.encount_id,
                     ft.client_id,
@@ -200,14 +124,18 @@ final class GetFullTransferEncounterModel
                     c.time AS visit_time,
                     ft.rhie_status
                 FROM encounter_main ft
-                LEFT JOIN upid_patients up
+                INNER JOIN upid_patients up
                     ON up.patient_id = ft.client_id
-                LEFT JOIN clientts c
+                   AND up.status = " . RhieStatus::UPID_UPLOADED . "
+                INNER JOIN clientts c
                     ON c.client_id = ft.client_id
                    AND c.date = ft.date
                    AND c.deleted = 0
                 WHERE ft.encount_id = :encount_id
                   AND ft.type = 'FULL_E_TRANSFER'
+                  AND ft.rhie_status = " . RhieStatus::PENDING . "
+                  AND " . RhieReferralScope::existsReferral('ft.client_id') . "
+                  " . RhieProcessingBaseline::onOrAfter('ft.date') . "
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);
@@ -260,15 +188,12 @@ final class GetFullTransferEncounterModel
      */
     public function getVisitEncounter(int $clientId, string $date): ?array
     {
-        // Prefer uploaded visit; still return non-uploaded so Preview can explain blockers.
         $sql = "SELECT encount_id, rhie_status AS visit_rhie_status
                 FROM encounter_main
                 WHERE client_id = :client_id
                   AND date = :date
                   AND type = 'VISIT_ENCOUNTER'
-                ORDER BY
-                    CASE WHEN rhie_status = " . RhieStatus::UPLOADED . " THEN 0 ELSE 1 END,
-                    rhie_uploaded_at DESC
+                  AND rhie_status = " . RhieStatus::UPLOADED . "
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);
@@ -485,11 +410,6 @@ final class GetFullTransferEncounterModel
         return (int) $stmt->fetchColumn() > 0;
     }
 
-    private function hasSyncColumn(string $column): bool
-    {
-        return $this->columnExists('encounter_main', $column);
-    }
-
     private function referralCol(string $column, string $default = 'NULL'): string
     {
         if ($this->columnExists('referral', $column)) {
@@ -497,48 +417,6 @@ final class GetFullTransferEncounterModel
         }
 
         return $default . ' AS ' . $column;
-    }
-
-    /**
-     * Optional destination province/district for receiving-* extensions.
-     */
-    private function destinationGeoSelect(): string
-    {
-        $province = 'NULL AS destination_province';
-        $district = 'NULL AS destination_district';
-
-        if ($this->columnExists('reference_hospital', 'province')) {
-            $province = 'rh.province AS destination_province';
-        } elseif ($this->columnExists('provinces', 'province')
-            && $this->columnExists('reference_hospital', 'province_id')) {
-            $province = 'dest_pr.province AS destination_province';
-        }
-
-        if ($this->columnExists('reference_hospital', 'district')) {
-            $district = 'rh.district AS destination_district';
-        } elseif ($this->columnExists('districts_client', 'district')
-            && $this->columnExists('reference_hospital', 'district_id')) {
-            $district = 'dest_d.district AS destination_district';
-        }
-
-        return $province . ', ' . $district;
-    }
-
-    private function destinationGeoJoin(): string
-    {
-        $joins = '';
-        if (!$this->columnExists('reference_hospital', 'province')
-            && $this->columnExists('reference_hospital', 'province_id')
-            && $this->columnExists('provinces', 'province')) {
-            $joins .= ' LEFT JOIN provinces dest_pr ON dest_pr.province_id = rh.province_id';
-        }
-        if (!$this->columnExists('reference_hospital', 'district')
-            && $this->columnExists('reference_hospital', 'district_id')
-            && $this->columnExists('districts_client', 'district')) {
-            $joins .= ' LEFT JOIN districts_client dest_d ON dest_d.district_id = rh.district_id';
-        }
-
-        return $joins;
     }
 
     /**
@@ -680,13 +558,11 @@ final class GetFullTransferEncounterModel
                     COALESCE(caregiver.fullname, 'System') AS caregiver_name,
                     rh.name AS destination_facility_name,
                     rh.ref_fosaid AS destination_location_fosaid,
-                    CAST(rh.id AS CHAR) AS destination_location_id,
-                    {$this->destinationGeoSelect()}
+                    CAST(rh.id AS CHAR) AS destination_location_id
                 FROM referral r
                 INNER JOIN reference_hospital rh ON rh.id = r.reference_hospital_id
                 INNER JOIN reference_reasons rr ON rr.id = r.referral_reason_id
                 {$providerJoin}
-                {$this->destinationGeoJoin()}
                 LEFT JOIN users caregiver ON caregiver.id = r.caregiver_id
                 LEFT JOIN clientts c
                     ON c.client_id = r.client_id
@@ -862,71 +738,30 @@ final class GetFullTransferEncounterModel
      */
     public function getTreatments(int $clientId, string $date): array
     {
-        // Imiti (med products) + acts/procedures (soins, consultation, hospitalisation, etc.)
-        $sql = "(
-                    SELECT
-                        CONCAT(
-                            COALESCE(pr.full_desc, pr.description, 'Treatment'),
-                            ' || ',
-                            COALESCE(po.posologie, ''),
-                            ' || ',
-                            IF(po.duration IS NOT NULL, CONCAT(po.duration, ' days'), ''),
-                            ' || ',
-                            COALESCE(o.quantity, '')
-                        ) AS description,
-                        o.order_id
-                    FROM orders o
-                    LEFT JOIN posologies po ON po.order_id = o.order_id
-                    LEFT JOIN products pr ON pr.prod_id = o.item
-                    WHERE o.client_id = :client_id_med
-                      AND o.date = :date_med
-                      AND o.deleted = 0
-                      AND o.type = 'med'
-                      AND COALESCE(pr.full_desc, pr.description) IS NOT NULL
-                )
-                UNION ALL
-                (
-                    SELECT
-                        CONCAT(
-                            COALESCE(a.act, 'Act'),
-                            IF(o.quantity IS NOT NULL AND o.quantity != '', CONCAT(' || qty ', o.quantity), '')
-                        ) AS description,
-                        o.order_id
-                    FROM orders o
-                    INNER JOIN acts a ON a.act_id = o.item
-                    WHERE o.client_id = :client_id_act
-                      AND o.date = :date_act
-                      AND o.deleted = 0
-                      AND o.type IN ('soins', 'consultation', 'hospitalisation', 'ambulance', 'acte', 'act')
-                      AND a.act IS NOT NULL
-                      AND TRIM(a.act) != ''
-                )
-                ORDER BY order_id ASC";
+        $sql = "SELECT
+                    CONCAT(
+                        COALESCE(pr.full_desc, 'Treatment'),
+                        ' || ',
+                        COALESCE(po.posologie, ''),
+                        ' || ',
+                        IF(po.duration IS NOT NULL, CONCAT(po.duration, ' days'), ''),
+                        ' || ',
+                        COALESCE(o.quantity, '')
+                    ) AS description
+                FROM orders o
+                LEFT JOIN posologies po ON po.order_id = o.order_id
+                LEFT JOIN products pr ON pr.prod_id = o.item
+                WHERE o.client_id = :client_id
+                  AND o.date = :date
+                  AND o.deleted = 0
+                  AND o.type IN ('med', 'laboratoire')
+                  AND pr.full_desc IS NOT NULL
+                ORDER BY o.order_id ASC";
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute([
-            ':client_id_med' => $clientId,
-            ':date_med'      => $date,
-            ':client_id_act' => $clientId,
-            ':date_act'      => $date,
-        ]);
+        $stmt->execute([':client_id' => $clientId, ':date' => $date]);
 
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-        $out = [];
-        foreach ($rows as $row) {
-            $desc = trim((string) ($row['description'] ?? ''));
-            if ($desc === '' || $desc === '||  ||  ||' || str_starts_with($desc, 'Treatment ||')) {
-                continue;
-            }
-            // Drop empty product placeholders like "Treatment ||  ||  || "
-            $compact = trim(preg_replace('/\s*\|\|\s*/', ' || ', $desc) ?? $desc, " |");
-            if ($compact === '' || $compact === 'Treatment') {
-                continue;
-            }
-            $out[] = ['description' => $desc];
-        }
-
-        return $out;
+        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
     }
 
     /**
@@ -934,24 +769,21 @@ final class GetFullTransferEncounterModel
      */
     public function getDiagnosis(int $clientId, string $date): ?array
     {
-        // Prefer clinical diagnosis not tied to referral reason; fall back to any same-day diagnosis.
         $sql = "SELECT
                     ep.encount_id,
                     d.english AS diagnosis_text,
                     d.english AS display,
-                    dc.diag_id,
-                    dc.reference_reason
+                    dc.diag_id
                 FROM encounter_patients ep
                 INNER JOIN diag_client dc ON dc.id = ep.source_id
                 INNER JOIN diags d ON d.id = dc.diag_id
                 WHERE ep.client_id = :client_id
                   AND ep.date = :date
                   AND ep.type = 'diagnostic'
+                  AND dc.reference_reason IS NULL
                   AND d.english IS NOT NULL
                   AND TRIM(d.english) != ''
-                ORDER BY
-                    CASE WHEN dc.reference_reason IS NULL THEN 0 ELSE 1 END,
-                    LENGTH(d.english) DESC
+                ORDER BY LENGTH(d.english) DESC
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);
@@ -966,17 +798,15 @@ final class GetFullTransferEncounterModel
                     NULL AS encount_id,
                     d.english AS diagnosis_text,
                     d.english AS display,
-                    dc.diag_id,
-                    dc.reference_reason
+                    dc.diag_id
                 FROM diag_client dc
                 INNER JOIN diags d ON d.id = dc.diag_id
                 WHERE dc.client_id = :client_id
                   AND dc.date = :date
+                  AND dc.reference_reason IS NULL
                   AND d.english IS NOT NULL
                   AND TRIM(d.english) != ''
-                ORDER BY
-                    CASE WHEN dc.reference_reason IS NULL THEN 0 ELSE 1 END,
-                    LENGTH(d.english) DESC
+                ORDER BY LENGTH(d.english) DESC
                 LIMIT 1";
 
         $stmt = $this->db->prepare($fallback);
@@ -987,31 +817,20 @@ final class GetFullTransferEncounterModel
     }
 
     /**
-     * Resolve insurance name + optional card/affiliate id.
+     * Resolve insurance name:
+     * patients.insurance_id → insurance_patients.id → insurance_patients.insu_id → insurances.insurance
+     * Fallback: referral.insurance_type → insurances.id (form stores insurance product id)
      *
-     * @return array{insurance_name: string, insurance_code: string, insurance_id: string}|null
+     * @return array{insurance_name: string, insurance_code: string}|null
      */
     public function getInsurance(int $clientId, string $date): ?array
     {
-        $cardCol = $this->columnExists('insurance_patients', 'card_number')
-            ? 'ip.card_number'
-            : ($this->columnExists('insurance_patients', 'numero')
-                ? 'ip.numero'
-                : ($this->columnExists('insurance_patients', 'insurance_number')
-                    ? 'ip.insurance_number'
-                    : 'NULL'));
-        $docCol = $this->columnExists('upid_patients', 'document_number')
-            ? 'up.document_number'
-            : 'NULL';
-
         $sql = "SELECT
                     i.insurance AS insurance_name,
-                    LOWER(REPLACE(TRIM(i.insurance), ' ', '-')) AS insurance_code,
-                    COALESCE({$cardCol}, {$docCol}, CAST(ip.id AS CHAR)) AS insurance_id
+                    LOWER(REPLACE(TRIM(i.insurance), ' ', '-')) AS insurance_code
                 FROM patients p
                 INNER JOIN insurance_patients ip ON ip.id = p.insurance_id
                 INNER JOIN insurances i ON i.id = ip.insu_id
-                LEFT JOIN upid_patients up ON up.patient_id = p.patient_id
                 WHERE p.patient_id = :client_id
                   AND i.insurance IS NOT NULL
                   AND TRIM(i.insurance) != ''
@@ -1022,18 +841,13 @@ final class GetFullTransferEncounterModel
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($row !== false) {
-            return [
-                'insurance_name' => (string) ($row['insurance_name'] ?? ''),
-                'insurance_code' => (string) ($row['insurance_code'] ?? ''),
-                'insurance_id'   => trim((string) ($row['insurance_id'] ?? '')),
-            ];
+            return $row;
         }
 
         // Fallback when patient.insurance_id is unset: resolve referral.insurance_type via insurances
         $fallback = "SELECT
                         i.insurance AS insurance_name,
-                        LOWER(REPLACE(TRIM(i.insurance), ' ', '-')) AS insurance_code,
-                        CAST(i.id AS CHAR) AS insurance_id
+                        LOWER(REPLACE(TRIM(i.insurance), ' ', '-')) AS insurance_code
                      FROM referral r
                      INNER JOIN insurances i ON i.id = r.insurance_type
                      WHERE r.client_id = :client_id
@@ -1049,17 +863,12 @@ final class GetFullTransferEncounterModel
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($row !== false) {
-            return [
-                'insurance_name' => (string) ($row['insurance_name'] ?? ''),
-                'insurance_code' => (string) ($row['insurance_code'] ?? ''),
-                'insurance_id'   => trim((string) ($row['insurance_id'] ?? '')),
-            ];
+            return $row;
         }
 
         $fallbackAny = "SELECT
                             i.insurance AS insurance_name,
-                            LOWER(REPLACE(TRIM(i.insurance), ' ', '-')) AS insurance_code,
-                            CAST(i.id AS CHAR) AS insurance_id
+                            LOWER(REPLACE(TRIM(i.insurance), ' ', '-')) AS insurance_code
                         FROM referral r
                         INNER JOIN insurances i ON i.id = r.insurance_type
                         WHERE r.client_id = :client_id
@@ -1073,15 +882,7 @@ final class GetFullTransferEncounterModel
         $stmt->execute([':client_id' => $clientId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if ($row === false) {
-            return null;
-        }
-
-        return [
-            'insurance_name' => (string) ($row['insurance_name'] ?? ''),
-            'insurance_code' => (string) ($row['insurance_code'] ?? ''),
-            'insurance_id'   => trim((string) ($row['insurance_id'] ?? '')),
-        ];
+        return $row ?: null;
     }
 
     /**

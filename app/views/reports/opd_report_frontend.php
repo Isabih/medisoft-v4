@@ -90,8 +90,8 @@
         }
 
         .header-card {
-            background: linear-gradient(135deg, #0E9EA8 0%, #3ED9DF 100%);
-            box-shadow: 0 10px 25px rgba(246, 247, 248, 0.18);
+            background: linear-gradient(135deg, #1f6feb 0%, #0d5bd7 100%);
+            box-shadow: 0 10px 25px rgba(13, 91, 215, 0.18);
         }
 
         .filter-card {
@@ -147,7 +147,7 @@
 
                     <div class="d-flex flex-wrap gap-2">
                         <button class="btn btn-light fw-semibold px-3" onclick="window.print()">Print</button>
-                        <button class="btn btn-danger text-white fw-semibold px-3" id="downloadPdfBtn">Download PDF</button>
+                        <button class="btn btn-info text-white fw-semibold px-3" id="downloadPdfBtn">Download PDF</button>
                         <button class="btn btn-success fw-semibold px-3" id="downloadExcelBtn">Download Excel</button>
                         <button class="btn btn-warning fw-semibold px-3" id="reloadBtn">Reload</button>
                     </div>
@@ -323,13 +323,14 @@
             return arr.map((item, index) => formatter ? formatter(item, index) : escapeHtml(item)).join('<br>');
         }
 
-       function renderPatientCell(row) {
-    return `
-        ${showValue(row.patient_name)}
-        <hr class="my-1">
-        ${showValue(row.services)}
-    `;
-}
+        function renderPatientCell(row) {
+            const serviceLabel = row.services === '1' ? '(OPD)' : '';
+            return `
+                ${showValue(row.patient_name)}
+                <hr class="my-1">
+                <strong>${serviceLabel}</strong>
+            `;
+        }
 
         function renderAddress1(row) {
             return `

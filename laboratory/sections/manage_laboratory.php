@@ -1,39 +1,43 @@
 <?php
+require_once __DIR__ . '/../php/lab_status.php';
+
+require_once __DIR__ . '/../php/lab_view_helpers.php';
 
 if (isset($_POST['laboratory_id'])) {
-  $labo_name = $_POST['act_name'];
-  $labo_id = $_POST['laboratory_id'];
-  $code = $_POST['code'];
-  $date = $_POST['date'];
-  if($labo_id!=234){
-    mysqli_query($link, "DELETE FROM `lab_results` WHERE `act`='$labo_name' AND client_id=$code AND date='$date'");
-  }else
-  {
-    mysqli_query($link, "DELETE FROM `lab_results` WHERE `act` IN ('234','286', '277', '276', '274', '269', '270', '315', '317', '316', '283', '278', '271') AND client_id=$code AND date='$date'");
+  $labo_name = (string) ($_POST['act_name'] ?? '');
+  $labo_id = (int) $_POST['laboratory_id'];
+  $code = (int) ($_POST['code'] ?? 0);
+  $date = lab_date($_POST['date'] ?? '', '');
+  if ($code > 0 && $date !== '') {
+    if ($labo_id != 234) {
+      $stmt = $link->prepare("DELETE FROM `lab_results` WHERE `act` = ? AND client_id = ? AND date = ?");
+      $stmt->bind_param('sis', $labo_name, $code, $date);
+      $stmt->execute();
+    } else {
+      $stmt = $link->prepare("DELETE FROM `lab_results` WHERE `act` IN ('234','286', '277', '276', '274', '269', '270', '315', '317', '316', '283', '278', '271') AND client_id = ? AND date = ?");
+      $stmt->bind_param('is', $code, $date);
+      $stmt->execute();
+    }
   }
 }
-?>
-<script src="./laboratory/js/manage_laboratory.js"></script>
-<script src="js/manage_laboratory.js"></script>
-<?php
 
+/* ---------------------------------------------------------------------------
+   Exam search box (typeahead). Behaviour lives in assets/js/lab.js, which
+   reads the data-* context and calls search/labsearch.php + addLaboratory.php
+   exactly as before.
+   --------------------------------------------------------------------------- */
 function text_input($col, $placeholder, $label, $flex, $footer, $type, $insu, $code, $date, $service)
 {
 ?>
-  <div class="col-md-<?= $col; ?> my-2" style="display: <?= $flex; ?>;">
-    <input type="text" class="form-control border border-success p-2" id="search-box-<?= $type; ?>" oninput="get<?= $type; ?>(this.value,'<?= $type; ?>',<?= $code; ?>,'<?= $insu; ?>','<?= $date; ?>',<?= $service; ?>)" name="<?= $type; ?>" placeholder="<?= $placeholder; ?>" required />   
-    &nbsp;<label for="name" class="mt-2"><?= $label; ?></label>
-    <input type="hidden" value="<?= $code; ?>" name="code" />
-    <input type="hidden" value="<?= $insu; ?>" name="insu" />
-    <input type="hidden" value="<?= $date; ?>" name="date" />
-    <input type="hidden" value="<?= $service; ?>" name="service" />
-  </div>
-  <?php if ($footer == "footer") { ?>
-    <div class="col-md-1 mt-2">
-      <button type="submit" class="btn btn-primary">OK</button>
+  <div class="lab-search typeahead">
+    <div class="field with-icon">
+      <span class="h-icon" data-icon="plus"></span>
+      <input type="text" id="search-box-<?= lab_h($type); ?>" name="<?= lab_h($type); ?>" placeholder="<?= lab_h($placeholder); ?>: type to search the catalogue" autocomplete="off"
+        data-type="<?= lab_h($type); ?>" data-code="<?= lab_h($code); ?>" data-insu="<?= lab_h($insu); ?>" data-date="<?= lab_h($date); ?>" data-service="<?= lab_h($service); ?>" />
     </div>
-  <?php } ?>
-  &nbsp;<div id="suggesstion-box-<?= $type; ?>"></div>
+    <div id="suggesstion-box-<?= lab_h($type); ?>" class="ta-results" role="listbox"></div>
+    <?php if ($footer == "footer") { ?><button type="submit" class="btn btn-primary">OK</button><?php } ?>
+  </div>
 <?php
 }
 
@@ -163,7 +167,6 @@ function nfs_details($i, $code, $date)
         } else {
           echo "<div class=\"col-md-3 rounded bg-light m-1 p-2\" style='text-align: left;display:flex;'>";
           echo '-' . $rowpx['act'] . '(<font color="#0033FF">' . $result . '</font>) ' . $lb;
-          // . $lu . ' - ' . $lg . ' ' 
           echo '<form action="" method="post">
           <input type="hidden" value="' . $code . '" name="code" />
           <input type="hidden" value="' . date('Y-m-d') . '" name="date" />
@@ -184,83 +187,74 @@ function nfs_details($i, $code, $date)
         echo '-' . $rowpx['act'];
         echo "</div>";
       }
-      //   }
     }
   }
 }
 
+/* ---------------------------------------------------------------------------
+   Result-entry card: payment lock banner OR (search box + requested exams).
+   The hidden dataId / dataDate / dataService fields are emitted ONCE here
+   (they used to be repeated per row with duplicate ids).
+   --------------------------------------------------------------------------- */
 function card_laboratory($link, $insu, $code, $date, $service)
 {
   $locked = isset($GLOBALS['laboratory_answers_locked'])
     ? (bool) $GLOBALS['laboratory_answers_locked']
     : false;
 ?>
-  <div class="card-body">
-    <?php if ($locked): ?>
-      <div
-        class="mx-3 my-4 p-4 text-center border border-warning rounded"
-        style="background:#fff3cd;color:#664d03;min-height:220px;display:flex;align-items:center;justify-content:center;"
-      >
-        <div>
-          <div style="font-size:42px;line-height:1;margin-bottom:14px;">&#9888;</div>
-          <h4 style="font-weight:700;margin-bottom:12px;">Payment Required</h4>
-          <p style="font-size:16px;margin-bottom:8px;">
-            This is a private patient and the laboratory services have not been paid.
-          </p>
-          <p style="font-size:15px;margin:0;">
-            Please send the patient to the cashier. Requested examinations and result fields will become available after payment is confirmed.
-          </p>
-        </div>
+  <?php if ($locked): ?>
+    <div class="protocol-banner warn lab-lock">
+      <span class="h-icon" data-icon="lock"></span>
+      <div>
+        <b>Payment required before results can be entered</b>
+        <span>This is a private patient and the laboratory services have not been paid. Send the patient to the cashier. The requested examinations and result fields unlock as soon as payment is confirmed.</span>
       </div>
-    <?php else: ?>
-      <form method="post" action="">
-        <div class="row" id="laboratory_entry" style="font-size:12px;">
-          <?php
-          echo '<div class="col-md-11">';
-          text_input(11, 'Examens de Labo', '', 'flex', '', 'consum', $insu, $code, $date, $service);
-          echo '</div>';
-
-          echo '<div class="col-md-11 border border-secondary rounded bg-light" id="laboratory_res">';
-          examin($link, $code, $date, $service);
-          echo '</div>';
-          ?>
-        </div>
+      <form method="post" action="laboratory.php?code=<?= lab_h($code) ?>&service=<?= lab_h($service) ?>&pending=0&insu=<?= urlencode((string)$insu) ?>&date=<?= urlencode((string)$date) ?>">
+        <button class="btn small" type="submit" name="submit"><span class="h-icon" data-icon="refresh"></span> Check again</button>
       </form>
-    <?php endif; ?>
-  </div>
+    </div>
+  <?php else: ?>
+    <div id="laboratory_entry" class="lab-entry">
+      <input type="hidden" id="dataId" name="dataId" value="<?= lab_h($code) ?>">
+      <input type="hidden" id="dataDate" name="dataDate" value="<?= lab_h($date) ?>">
+      <input type="hidden" id="dataService" name="dataService" value="<?= lab_h($service) ?>">
+      <?php text_input(11, 'Examens de Labo', '', 'flex', '', 'consum', $insu, $code, $date, $service); ?>
+
+      <div class="lab-list-head">
+        <div class="section-title" style="margin:0"><span>Requested examinations</span><span class="lab-count badge b-neutral">0</span></div>
+        <span class="muted small">Results save automatically as you enter them.</span>
+      </div>
+      <div id="laboratory_res" class="lab-list">
+        <?php examin($link, $code, $date, $service); ?>
+      </div>
+    </div>
+  <?php endif; ?>
 <?php
 }
 
-function pos_neg($i, $locked = false)
+function pos_neg($i, $locked = false, $selected = '')
 {
+  $opts = ['' => 'Select result', '1' => 'Positif', '3' => 'Negatif', '2' => 'Others', '4' => 'Not done'];
 ?>
-  <select class="form-control rounded border border-primary" id="dataResult<?= $i; ?>" name="dataResult"
-    oninput="insertData(<?= $i; ?>)"
-    <?= $locked ? 'disabled style="opacity:0.55;cursor:not-allowed;background:#e9ecef;" title="Payment required before entering results"' : 'required' ?>>
-    <option value=""></option>
-    <option value="1">Positif</option>
-    <option value="3">Negatif</option>
-    <option value="2">Others</option>
-    <option value="4">Not Done</option>
+  <select class="lab-select" id="dataResult<?= $i; ?>" name="dataResult" data-lab-result="<?= $i; ?>" data-v="<?= lab_h($selected) ?>" aria-label="Result"
+    <?= $locked ? 'disabled title="Payment required before entering results"' : '' ?>>
+    <?php foreach ($opts as $v => $label): ?>
+      <option value="<?= $v ?>"<?= ((string)$selected === (string)$v && $v !== '') ? ' selected' : '' ?>><?= $label ?></option>
+    <?php endforeach; ?>
   </select>
 <?php
 }
 
-function groupe($i, $locked = false)
+function groupe($i, $locked = false, $selected = '')
 {
+  $groups = ['A-', 'A+', 'B-', 'B+', 'AB-', 'AB+', 'O-', 'O+'];
 ?>
-  <select class="form-control rounded border border-primary" id="dataResult<?= $i; ?>" name="dataResult"
-    oninput="insertData(<?= $i; ?>)"
-    <?= $locked ? 'disabled style="opacity:0.55;cursor:not-allowed;background:#e9ecef;" title="Payment required before entering results"' : 'required' ?>>
-    <option value=""></option>
-    <option value="A-">A-</option>
-    <option value="A+">A+</option>
-    <option value="B-">B-</option>
-    <option value="B+">B+</option>
-    <option value="AB-">AB-</option>
-    <option value="AB+">AB+</option>
-    <option value="O-">O-</option>
-    <option value="O+">O+</option>
+  <select class="lab-select" id="dataResult<?= $i; ?>" name="dataResult" data-lab-result="<?= $i; ?>" data-v="<?= $selected !== '' ? 'group' : '' ?>" aria-label="Blood group"
+    <?= $locked ? 'disabled title="Payment required before entering results"' : '' ?>>
+    <option value="">Blood group</option>
+    <?php foreach ($groups as $g): ?>
+      <option value="<?= $g ?>"<?= ((string)$selected === $g) ? ' selected' : '' ?>><?= $g ?></option>
+    <?php endforeach; ?>
   </select>
 <?php
 }
@@ -293,6 +287,11 @@ function result_blood_group($result)
   }
 }
 
+/* ---------------------------------------------------------------------------
+   One requested examination = one .lab-row
+   Element ids kept for the save contract: dataResult{i}, dataComment{i},
+   dataAct{i}, cmt_result{i}. dataUser is now per row (dataUser{i}).
+   --------------------------------------------------------------------------- */
 function normal_input($row, $bg, $id, $date, $service, $nurse, $i, $item)
 {
   $lb = ($row['unit_label'] == '0.0-0.0 unit') ? '' : $row['unit_label'];
@@ -301,118 +300,117 @@ function normal_input($row, $bg, $id, $date, $service, $nurse, $i, $item)
   global $link;
   $locked = isset($GLOBALS['laboratory_answers_locked']) ? (bool) $GLOBALS['laboratory_answers_locked'] : false;
 
+  $isPanelValue = in_array((string) $item, ['500','501','502','503','504','505','506','507','508','509','510','511','512','513','514','515','516','517','518','519','520','521','522','523','524'], true);
+  $isBloodGroup = ($item == '14' || $item == '241');
+
+  $saved = lab_result_row($link, $id, $date, $item);
+  $savedResult = $saved ? (string) $saved['pos_neg_result'] : '';
+  $savedComment = $saved ? (string) $saved['comment'] : '';
+  $range = ($lu !== '' || $lg !== '') ? trim($lu . ' - ' . $lg, ' -') : '';
+
+  /* Workflow: no entry before the visit is received; none on a rejected test. */
+  $visit = lab_status_of($link, (int) $id, (string) $date);
+  $gated = !$visit['received'];
+  $rej = $visit['rejected'][(int) $item] ?? null;
+  $dis = $locked ? ' disabled title="Payment required before entering results"'
+       : ($rej ? ' disabled title="This examination was rejected"'
+       : ($gated ? ' disabled title="Receive the patient and collect the samples first"' : ''));
+  $rowCls = ($saved ? ' has-result' : '') . ($rej ? ' is-rejected' : ($gated ? ' is-gated' : ''));
   ?>
-    <div class="row"  style="font-size:12px;">
-      <div class="col m-1 d-inline-flex" style="background-color: <?= $bg; ?>;">
-        <div class="col-md-5 pt-2">
-          <label for="exampleInput" class="form-label" style="text-align:center;"><?= $row['act'] ?></label>
-        </div>
-        <!-- <div class="col-md-3 m-1"> -->
-        <?php
-          if ($item == '500'||$item == '501' || $item == '502' || $item == '503' || $item == '504' || $item == '505' 
-          || $item == '506' || $item == '507' || $item == '508' || $item == '509' || $item == '510' || $item == '511' 
-          || $item == '512' || $item == '513' || $item == '514' || $item == '515' || $item == '516' || $item == '517' 
-          || $item == '518' || $item == '519' || $item == '520' || $item == '521' || $item == '522' || $item == '523' || $item == '524') {
-            echo'<div class="col-md-2 m-1">';
-            // groupe($i, $locked);
-            ?>
-            <input type="hidden" value="2"  id="dataResult<?= $i; ?>" name="dataResult" oninput="insertData(<?= $i; ?>)">
-
-            <input value="" height="145" type="text" class="form-control rounded border border-primary" id="dataComment<?= $i; ?>" name="dataComment" placeholder="0.0-0.0 unit nn" oninput="insertData(<?= $i; ?>)" <?= $locked ? 'disabled readonly style="opacity:0.55;cursor:not-allowed;background:#e9ecef;" title="Payment required before entering results"' : '' ?>>
-            </div>
-            <div class="col-md-2 m-1">
-            </div>
-
-            <?php
-          } elseif ($item == '14' || $item == '241') {
-            echo'<div class="col-md-2 m-1">';
-            groupe($i, $locked);
-            ?>
-            <input value="" height="145" type="hidden" class="form-control rounded border border-primary" id="dataComment<?= $i; ?>" name="dataComment" placeholder="Comment" oninput="insertData(<?= $i; ?>)" <?= $locked ? 'disabled readonly style="opacity:0.55;cursor:not-allowed;background:#e9ecef;" title="Payment required before entering results"' : '' ?>>
-            </div>
-            <div class="col-md-2 m-1">
-            </div>
-
-            <?php
-          } else {
-            echo'<div class="col-md-2 m-1">';
-            pos_neg($i, $locked);
-            ?>
-            </div>
-            
-            <div class="col-md-2 m-1">
-            <input value="" height="145" type="text" class="form-control rounded border border-primary" id="dataComment<?= $i; ?>" name="dataComment" placeholder="Comment" oninput="insertData(<?= $i; ?>)" <?= $locked ? 'disabled readonly style="opacity:0.55;cursor:not-allowed;background:#e9ecef;" title="Payment required before entering results"' : '' ?>>
-            </div>
-          <?php } ?>
-          <input type="hidden" id="dataId" name="dataId" value="<?= $id ?>" oninput="insertData()">
-          <input type="hidden" id="dataDate" name="dataDate" value="<?= $date ?>" oninput="insertData()">
-          <input type="hidden" id="dataAct<?= $i; ?>" name="dataAct" value="<?= $item ?>" oninput="insertData()">
-          <input type="hidden" id="dataService" name="dataService" value="<?= $service ?>" oninput="insertData()">
-          <input type="hidden" id="dataUser" name="dataUser" value="<?= $nurse ?>" oninput="insertData()">
-
-        <div class="col-md-2 bg-black mx-3 pt-2" id="cmt_result<?= $i; ?>">
-          <?php 
-          result($link,$id,$date,$item); 
-          echo '&nbsp;('.$lu . ' - ' . $lg.')' ;
-          ?>
-        </div>
-        <!-- <div class="col-md-3 bg-black mr-3 pt-2"> -->
-          <?//=  $item;//$lu . ' - ' . $lg . ' ' . ?>
-        <!-- </div> -->
+  <div class="lab-row<?= $rowCls ?>" data-i="<?= $i; ?>" data-item="<?= lab_h($item) ?>"
+       data-kind="<?= $isPanelValue ? 'value' : ($isBloodGroup ? 'group' : 'std') ?>" data-rhic="<?= lab_h($row['rhic'] ?? '') ?>" data-name="<?= lab_h($row['act']) ?>"
+       data-unit="<?= lab_h($lb) ?>" data-low="<?= lab_h($lu) ?>" data-high="<?= lab_h($lg) ?>">
+    <div class="lab-row-exam">
+      <div class="lab-exam-name"><?= lab_h($row['act']) ?></div>
+      <div class="lab-exam-meta">
+        <?php if (!empty($row['rhic'])): ?><span class="mono"><?= lab_h($row['rhic']) ?></span><?php endif; ?>
+        <?php if (!empty($nurse)): ?><span>requested by <?= lab_h($nurse) ?></span><?php endif; ?>
       </div>
     </div>
+
+    <div class="lab-row-input">
+      <?php if ($isPanelValue): ?>
+        <input type="hidden" value="2" id="dataResult<?= $i; ?>" name="dataResult">
+        <div class="units">
+          <input type="text" id="dataComment<?= $i; ?>" name="dataComment" data-lab-comment="<?= $i; ?>" value="<?= lab_h($savedComment) ?>" placeholder="Value" inputmode="decimal" autocomplete="off"<?= $dis ?>>
+          <span class="unit"><?= lab_h($lb !== '' ? $lb : '-') ?></span>
+        </div>
+      <?php elseif ($isBloodGroup): ?>
+        <?php groupe($i, $locked, $savedComment); ?>
+        <input type="hidden" id="dataComment<?= $i; ?>" name="dataComment" value="">
+      <?php else: ?>
+        <?php pos_neg($i, $locked, $savedResult); ?>
+        <input type="text" class="lab-comment" id="dataComment<?= $i; ?>" name="dataComment" data-lab-comment="<?= $i; ?>" value="<?= lab_h($savedComment) ?>" placeholder="Value / comment" autocomplete="off"<?= $dis ?>>
+      <?php endif; ?>
+    </div>
+
+    <div class="lab-row-ref">
+      <?php if ($range !== ''): ?><span class="lab-range" title="Reference range"><?= lab_h($range) ?></span><?php endif; ?>
+    </div>
+
+    <div class="lab-row-saved" id="cmt_result<?= $i; ?>"><?php if ($rej): ?>
+      <span class="badge b-danger" title="<?= lab_h(($rej['note'] ?? '') !== '' ? $rej['note'] : '') ?>"><span class="dot"></span>Rejected</span>
+      <span class="lab-rej-why"><?= lab_h(lab_reject_reasons()[$rej['reason']] ?? '') ?><?= ($rej['note'] ?? '') !== '' ? ': ' . lab_h($rej['note']) : '' ?></span>
+    <?php else: result($link, $id, $date, $item); endif; ?></div>
+
+    <div class="lab-row-act">
+      <?php if ($rej): ?>
+        <button type="button" class="btn small" data-test-reopen="<?= lab_h($item) ?>" title="Reopen this examination">Reopen</button>
+      <?php elseif (!$locked && $visit['status'] !== 'completed'): ?>
+        <button type="button" class="icon-btn ghost lab-reject-btn" data-test-reject="<?= lab_h($item) ?>" data-test-name="<?= lab_h($row['act']) ?>" title="Reject this examination" aria-label="Reject this examination"><span class="h-icon" data-icon="close"></span></button>
+      <?php endif; ?>
+    </div>
+
+    <input type="hidden" id="dataAct<?= $i; ?>" name="dataAct" value="<?= lab_h($item) ?>">
+    <input type="hidden" id="dataUser<?= $i; ?>" name="dataUser" value="<?= lab_h($nurse) ?>">
+    <div class="lab-panel" hidden></div>
+  </div>
   <?php
 }
 
 function diag_nurse($link,$code)
 {
   if ($code == 0) {
-    echo '<div class="col-md-2 col-lg-5 bd-highlight mb-3 border border-body rounded bg-name">
-    <h5>...</h5>
-    </div>';
-  } else {
-    ?>
-    <div class="col-md-6 col-lg-4  bg-light m-2 border border-info rounded bg-name">
-      <?php
-      global $link;$today=date('Y-m-d');
-      $client_identity = mysqli_query($link, "SELECT DISTINCT *  FROM diag_client,diags,users WHERE client_id='$code' AND date='$today' AND diag_client.diag_id=diags.id AND diag_client.user=users.id");
-      if(mysqli_num_rows($client_identity)!=0){
-        // $nurse=mysqli_fetch_array($client_identity, MYSQLI_ASSOC);
-        while ($rowlast = mysqli_fetch_array($client_identity, MYSQLI_ASSOC)) {
-          $nurse=$rowlast['fullname'];
-          ?>
-          <!-- <div class="p-2 bd-highlight d-none d-md-block">Diagnostic :&nbsp;(<font color=salmon size=+2><?php //$rowlast['french']; ?></font>)</div> -->
-          <?php }?>
-          <div class="p-2 bd-highlight">&nbsp;<b>Treated by</b>&nbsp;:&nbsp;<b><?= substr(strtoupper($nurse),0,25); ?></b></div>
-
-          <?php
-      }else{
-        echo'<font color=salmon size=+2> No Diagnostic</font>';
-      }
-      ?>
-    </div>     
-    <?php
+    return;
+  }
+  global $link;$today=date('Y-m-d');
+  $client_identity = mysqli_query($link, "SELECT DISTINCT *  FROM diag_client,diags,users WHERE client_id='$code' AND date='$today' AND diag_client.diag_id=diags.id AND diag_client.user=users.id");
+  if($client_identity && mysqli_num_rows($client_identity)!=0){
+    $nurse = '';
+    while ($rowlast = mysqli_fetch_array($client_identity, MYSQLI_ASSOC)) {
+      $nurse=$rowlast['fullname'];
+    }
+    echo '<div class="lab-foot-item"><span class="h-icon" data-icon="stethoscope"></span><div><span class="lbl">Treated by</span><b>' . lab_h(substr(strtoupper($nurse),0,25)) . '</b></div></div>';
+  }else{
+    echo '<div class="lab-foot-item is-muted"><span class="h-icon" data-icon="info"></span><div><span class="lbl">Diagnostic</span><b>None recorded</b></div></div>';
   }
 }
 
+/* Saved-result cell - same query as before, rendered as a status badge. */
 function result($link,$code,$date,$item)
 {
   $result = mysqli_query($link, "SELECT comment,pos_neg_result,exam_id FROM lab_results WHERE client_id='$code' AND date='$date' AND exam_id=$item");
-  while ($rowres = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
-    // if($rowres['pos_neg_result']!=1 || $rowres['pos_neg_result']!=3)
-    if($rowres['pos_neg_result']==3 || $rowres['pos_neg_result']==1){
-      if($rowres['pos_neg_result'] == 3)
-      echo '<font size=+1 color=#006600>Negatif</font>';
-      elseif($rowres['pos_neg_result'] == 1)
-      echo '<font size=+1 color=#FF0000>Positif</font>';
-    }else{
-      if($rowres['exam_id'] == 14 || $rowres['exam_id'] == 241)
-      echo '<font size=+1 color=#FF00FF>'.$rowres['comment'].'</font>';
-      elseif($rowres['pos_neg_result'] == 4)
-      echo '<font size=+1 color=#0033FF>Not Done</font>';
-      else
-      echo '<font size=+1 color=#0033FF>'.$rowres['comment'].'</font>';
+  $shown = false;
+  if ($result) {
+    while ($rowres = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
+      $shown = true;
+      if($rowres['pos_neg_result']==3 || $rowres['pos_neg_result']==1){
+        if($rowres['pos_neg_result'] == 3)
+          echo '<span class="badge b-neutral"><span class="dot"></span>Negatif</span>';
+        elseif($rowres['pos_neg_result'] == 1)
+          echo '<span class="badge b-danger"><span class="dot"></span>Positif</span>';
+      }else{
+        if($rowres['exam_id'] == 14 || $rowres['exam_id'] == 241)
+          echo '<span class="badge b-neutral">' . lab_h($rowres['comment']) . '</span>';
+        elseif($rowres['pos_neg_result'] == 4)
+          echo '<span class="badge b-neutral">Not done</span>';
+        else
+          echo '<span class="lab-val">' . lab_h($rowres['comment']) . '</span>';
+      }
     }
+  }
+  if (!$shown) {
+    echo '<span class="badge b-outline">Pending</span>';
   }
 }
 
@@ -429,63 +427,69 @@ function sending_sms($link,$id, $date){
     }
     $defper = "SELECT * FROM patients where patient_id = '$code'";
     $retvalper = mysqli_query($link,$defper);
-    if(! $retvalper ){ die('Could not get data: ' . mysqli_error($link)); }                     
+    if(! $retvalper ){ die('Could not get data: ' . mysqli_error($link)); }
     $data = mysqli_fetch_array($retvalper, MYSQLI_ASSOC);
-     $phone = "+25".$data['tel']; 
+     $phone = "+25".$data['tel'];
     $sender = "Remera HC";
     $name= $data['beneficiary'];
     $message = $name.", Ibisubizo byawe byabonetse wabisanga kwa muganga wakwakiriye. Murakoze!....."; //ASCII UTF-8
-    include("../include/sms.php"); 
+    include("../include/sms.php");
     $defper = "INSERT INTO sms (client_id,phone,date) VALUES ($code,$phone,'$date')";
     $retvalper = mysqli_query($link,$defper);
-    if( !$retvalper ){ die('Could not get data:6 ' . mysqli_error($link)); }  
+    if( !$retvalper ){ die('Could not get data:6 ' . mysqli_error($link)); }
   }
   echo'<input type="hidden" name="sms">';
   echo'<input type="hidden" value="'.$id.'" name="code">';
   $defpera = "SELECT * FROM lab_results,patients where lab_results.client_id=patients.patient_id AND lab_results.client_id = '$id' AND lab_results.date='$date'";
   $retvalpera = mysqli_query($link,$defpera);
-  if(! $retvalpera ){ die('Could not get data: ' . mysqli_error($link)); }  
+  if(! $retvalpera ){ die('Could not get data: ' . mysqli_error($link)); }
   $dat = mysqli_fetch_array($retvalpera, MYSQLI_ASSOC);
+  $pho = '';
   if(!empty($dat['exam_id']))
   $pho=$dat['tel'];
   if(mysqli_num_rows($retvalpera)>0){
     if(!$sock=@fsockopen('www.google.com',80)){
-      echo '<button class="btn btn-danger m-1" type="submit"><del>no internet</del></button>';
+      echo '<button class="btn" type="button" disabled title="No internet connection"><span class="h-icon" data-icon="message"></span> SMS unavailable</button>';
     }else{
       if(strlen($pho)==10){
         $defp = "SELECT * FROM sms where client_id = '$id' AND date='$date'";
         $retvalp = mysqli_query($link,$defp);
-        if(! $retvalp ){ die('Could not get data: ' . mysqli_error($link)); }  
+        if(! $retvalp ){ die('Could not get data: ' . mysqli_error($link)); }
         if(mysqli_num_rows($retvalp)>0){
-          echo '<span class="btn btn-light text-info"><b>Message sent!</b></span>';
+          echo '<span class="badge b-neutral"><span class="h-icon" data-icon="check"></span> SMS sent</span>';
         }else{
-          echo'<button class="btn btn-secondary m-1" name="submit" type="submit">SEND SMS</button>';
+          echo '<button class="btn" name="submit" type="submit"><span class="h-icon" data-icon="message"></span> Send SMS</button>';
         }
       }else{
-        echo '<span class="btn btn-light text-danger"><u>'.$pho.'</u> incorrect phone.</span>';
+        echo '<span class="badge b-danger" title="'.lab_h($pho).'">Phone number incorrect</span>';
       }
     }
-  } 
+  }
 }
 
 function discharge($link,$id, $date){
   $locked = isset($GLOBALS['laboratory_answers_locked']) ? (bool) $GLOBALS['laboratory_answers_locked'] : false;
   if(isset($_POST['discharge'])){
     if ($locked) {
-      echo '<div class="alert alert-danger py-1 px-2">Payment is required before completing laboratory results.</div>';
+      echo '<span class="badge b-danger">Payment is required before completing laboratory results.</span>';
     } else {
       $code = (int) $_POST['code'];
       $safeDate = mysqli_real_escape_string($link, (string) $_POST['date']);
       $sql="UPDATE orders SET discharge=2 where date='$safeDate' and client_id=$code";
       if ($link->query($sql) !== TRUE) {
         echo "Error updating record: " . $link->error;
+      } else {
+        if (function_exists('lab_status_log') && lab_status_ensure($link)) {
+          lab_status_log($link, $code, (string) $_POST['date'], 'completed', '', '', (int) ($_SESSION['user_id'] ?? 0));
+        }
+        echo '<span class="badge b-neutral"><span class="h-icon" data-icon="check"></span> Visit completed</span>';
       }
     }
   }
 ?>
   <input type="hidden" value="<?=$id?>" name="code">
   <input type="hidden" value="<?=htmlspecialchars((string)$date, ENT_QUOTES, 'UTF-8')?>" name="date">
-  <button class="btn btn-warning m-1" name="discharge" type="submit"
-    <?= $locked ? 'disabled style="opacity:0.6;cursor:not-allowed;" title="Payment required before completing laboratory results"' : '' ?>>Complete</button>
+  <button class="btn btn-primary" name="discharge" type="submit" data-lab-complete
+    <?= $locked ? 'disabled title="Payment required before completing laboratory results"' : '' ?>><span class="h-icon" data-icon="check"></span> Complete visit</button>
 <?php
 }

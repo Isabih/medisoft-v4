@@ -15,7 +15,7 @@
         </div>
         <?php
         if ($_SESSION['phar'] == 'pharmacist' || $_SESSION['post'] == 'nurse' || $_SESSION['post'] == 'accountant' || $_SESSION['post'] == 'titulaire' || $_SESSION['post'] == 'admin' || $_SESSION['post'] == 'Verification' || $_SESSION['manager'] == 'manager') {
-          echo '<form action="pharmacy/pointage.php" method="post">';
+          echo '<form action="pharmacy/dispense/index.php" method="post">';   // new dispensing screen (old one: pharmacy/pointage.php)
           echo '<button class="buttondist" style="position: absolute; color: white; left: 350px; top: 20px;" ><span>POINTAGE DE DISTRIBUTION</span></button>';
           echo '</form>';
         }

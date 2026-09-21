@@ -1,4 +1,5 @@
 <?php
+require __DIR__ . '/../api_auth_guard.php';
 require __DIR__ . '/../link2.php';
 
 $client_id = $_GET['client_id'] ?? '';

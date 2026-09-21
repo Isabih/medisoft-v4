@@ -60,17 +60,43 @@ include(__DIR__ . '/../link.php');
 </head>
 
 <body>
+  <?php
+  // $med1 = "SELECT *  FROM address ";
+  //                         $retvalmed1 = mysqli_query($link,$med1);
+  //                         if(! $retvalmed1 )
+  //                                {
+  //                                   die('Could not get data: ' . mysqli_error($link));
+  //                                }    
+  //                               while($rowmed1 = mysqli_fetch_array($retvalmed1, MYSQLI_ASSOC))
+  //                                       {
+  // 					                     $ds=$rowmed1['district'];
+  // 										 $hc=$rowmed1['hc'];
+  // 				                       }
+  ?>
 
-
-
-<!-- <?php echo strtoupper($ds); ?>  DISTRICT<br />
-<?php echo strtoupper($hc); ?>  HC<br />  -->
+  <!-- REPUBLIC OF RWANDA <br />
+<img src="../img/header.JPG" /><br />
+MINISTRY OF HEALTH<br />
+<?php echo strtoupper($ds); ?>  DISTRICT<br />
+<?php echo strtoupper($hc); ?>  HC<br /> -->
   <h3> EXAM REPORTS</h3>
   <table width="0" bgcolor="#CCCCCC" border="0" style="font-size:15px; border-collapse: collapse;" cellspacing="0" cellpadding="0">
     <form action="exrep2.php" method="post" target="_blank">
       <tr>
         <td>
-
+          <!-- <select style="width:300px;" name="item">
+			<option  value=""></option>
+			<option  value="biochimie">Biochimie</option>
+			<!--<option  value="cd4">CD4</option>--
+			<option  value="cpn">CPN</option>
+			<option  value="ecbu">ECBU</option>
+			<option  value="nfs">FBC/NFS</option>
+			<option  value="GE">G.E</option>
+			<option  value="hepatitis">Hepatitis</option>
+            <option  value="hiv">H.I.V</option>
+			<option  value="Selles/Stool">Selles/Stool</option>
+   			<option  value="rpr">RPR</option>
+			<option  value="vl">V.L(Viral Load)</option></select> -->
           <?php
           $products = "SELECT DISTINCT act,act_id FROM acts,lab_results WHERE acts.act_id=lab_results.exam_id AND acts.type='laboratoire' ORDER BY act ASC  ";
           echo '<select style="width:300px;" name="item_id">

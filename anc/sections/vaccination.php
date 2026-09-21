@@ -9,7 +9,7 @@ if (session_status() === PHP_SESSION_NONE) {
 $db = new Database();
 $pdo = $db->connect();
 ?>
-<link rel="stylesheet" href="../anc/assets/css/anc.css">
+<link rel="stylesheet" href="../anc/assets/css/anc.css?v=2">
 <script src="../anc/assets/js/anc.js"></script>
 
 <div class="anc-guard-container"></div>
@@ -58,7 +58,7 @@ $address = $add->fetch(PDO::FETCH_ASSOC);
 		<form id="form-vax" class="mt-2">
 			<input type="hidden" name="consultation_id">
 			<input type="hidden" name="anc_vaccination_id">
-			<div class="row">
+			<div class="anc-grid">
 
 				<div class="col-md-6">
 					<label class="form-label">Date Taken&nbsp;<font color=red>*</font></label>

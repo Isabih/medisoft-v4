@@ -23,15 +23,7 @@ var FP_REF = {
   yesNoUnk:          ['Yes','No','Unknown'],
   posNeg:            ['Positive','Negative','Not done'],
   dischargeStatuses: ['Phase out','Lost of support','Transferred Out'],
-  catchmentAreas:    [
-    /* Medisoft's own zone codes, as the reception form sets them
-       (app/views/register_patient.php -> PatientController.php ->
-       patients.department_aff, default 'Z'). The prototype shipped a list of
-       Kigali sector names here, which meant nothing at a centre in Ngoma. */
-    { value: 'Z',  label: 'Z - Zone' },
-    { value: 'HZ', label: 'HZ - Hors Zone' },
-    { value: 'HD', label: 'HD - Hors District' }
-  ],
+  catchmentAreas:    ['Kinyinya','Kimironko','Bumbogo','Gatsata','Nduba','Remera','Jali','Ndera','Muhima','Kacyiru','Kanombe','Niboye'],
   fpReasonsNoMoreChildren: ['Completed desired family size','Health reasons','Economic reasons','Spacing between births','Spouse agreement','Personal choice'],
   fpInformationSources:    ['Health worker','Community health worker','Radio','TV','Friend / family','School','Internet / social media','Other'],
   /* Product per method family, for the HMIS product-level rows (form XVIII

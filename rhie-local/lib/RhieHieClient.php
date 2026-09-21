@@ -109,20 +109,6 @@ final class RhieHieClient
     }
 
     /**
-     * PUT FULL_E_TRANSFER Encounter when the same Encounter UUID already exists on HIE.
-     *
-     * @return array<string, mixed>
-     */
-    public function putFullTransferEncounter(string $encounterId, array $payload): array
-    {
-        $config = require __DIR__ . '/../config/full_transfer.php';
-        $template = (string) ($config['update_endpoint_template'] ?? '/shr/Encounter/{id}');
-        $path = str_replace('{id}', rawurlencode($encounterId), $template);
-
-        return $this->request('PUT', $path, $payload);
-    }
-
-    /**
      * POST Consultation Observation (chief complaint) to SHR.
      *
      * @return array<string, mixed>

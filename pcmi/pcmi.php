@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <?php
-// ini_set('display_errors', 1);
-// ini_set('display_startup_errors', 1);
 error_reporting(1 | 0);
 session_start();
 
@@ -42,7 +40,6 @@ if ($client['age_group'] == 'Adult') {
     exit;
 }
 
-
 $service_name = htmlspecialchars($client['service']);
 $service = $client['service_id'];
 include __DIR__ . '/php/fun-pcmi.php';
@@ -65,75 +62,75 @@ $use_id = getNurseByDiagnosticID($client_id);
     <script src="../app/views/js/manage_consult.js"></script>
     <script src="js/pcmi.js"></script>
     <link rel="stylesheet" href="../css/consultation.css">
+    <link rel="stylesheet" href="../care/css/hearts.css?v=106">
 
     <script src="../transfert/js/referral.js"></script>
     <title>Medisoft PCMI<?= $client['age_group'] ?></title>
-    <style>
-    body {
-        margin: 0;
-        padding: 0;
-        background-image: url('../img/31.jpg');
-        background-size: cover;
-        background-attachment: fixed;
-        font-family: 'Arial', sans-serif;
-    }
-
-    .input_vitals {
-        width: 55px;
-        padding: 2px;
-        border-radius: 5px;
-        border: 1px solid #92f;
-    }
-    </style>
     <script>
     const base_url = "<?= BASE_URL ?>";
     </script>
+    <script>
+    
+    if (window.jQuery) {
+        jQuery.ajaxPrefilter(function (options) {
+            if (!options.url || options.url.indexOf('order_seconddiagnostic.php') === -1) return;
+            if ((options.type || 'GET').toUpperCase() !== 'GET') return;
+            options.dataFilter = function (raw) {
+                try {
+                    var rows = JSON.parse(raw);
+                    if (!Array.isArray(rows)) return raw;
+                    return JSON.stringify(rows.filter(function (r) { return Number(r.deleted) !== 1; }));
+                } catch (e) { return raw; }
+            };
+        });
+    }
+    </script>
 </head>
 
-<body>
-    <div class="container-fluid">
-        <div class="card-body" style="background-color: #EFEFEF;">
-            <?php
-            require_once __DIR__ . '/sections/navbar.php';
-            ?>
-            <div class="row">
-                <div class="col-md-12 rounded" style="background-color: #6be3e9;">
-                    <div class="row h5 bg-light m-2 border border-light p-2 rounded">
-                        <!-- <div class="bg-white m-2 d-flex"> -->
-                        <?php
-                        require_once __DIR__ . '/sections/patient.php';
-                        $date_opd = $date;
+<body class="hz-body">
+    <div class="hz-app">
+        <?php $hz_shell = '../care/'; require_once __DIR__ . '/../care/sections/sidebar.php'; ?>
+        <div class="hz-main">
+            <?php require_once __DIR__ . '/../care/sections/navbar.php'; ?>
+            <div class="hz-content">
 
-                        echo ', <div class="mt-1">Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )</div>';
+                <!-- ===== Patient header ===== -->
+                <div class="hz-patient">
+                    <?php
+                    require_once __DIR__ . '/sections/patient.php';
+                    $date_opd = $date;
 
-                        // Display transfer info if service is 18
-                        if (!empty($code)) {
-                            $db = new Database();
-                            $pdo = $db->connect();
-                            if ($pdo) {
-                                $transfer_query = "SELECT it.transfer_reason, s.service as from_service 
+                    // Transfer info (internal orientation) - unchanged query
+                    if (!empty($code)) {
+                        $db = new Database();
+                        $pdo = $db->connect();
+                        if ($pdo) {
+                            $transfer_query = "SELECT it.transfer_reason, s.service as from_service 
 												FROM internal_transfers it 
 												LEFT JOIN services s ON it.from_service_id = s.id 
 												WHERE it.client_id = ?  
 												ORDER BY it.created_at DESC LIMIT 1";
-                                $stmt = $pdo->prepare($transfer_query);
-                                $stmt->execute([$code]);
-                                $transfer_row = $stmt->fetch(PDO::FETCH_ASSOC);
+                            $stmt = $pdo->prepare($transfer_query);
+                            $stmt->execute([$code]);
+                            $transfer_row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-                                if ($transfer_row) {
-                                    echo '<div class="mt-2 p-2 bg-warning rounded">';
-                                    echo '<strong>Transfer Information:</strong><br>';
-                                    echo 'From Service: ' . htmlspecialchars($transfer_row['from_service'] ?? 'Unknown') . '<br>';
-                                    echo 'To Service: ' . htmlspecialchars($service_name) . '<br>';
-                                    echo 'Reason: ' . htmlspecialchars($transfer_row['transfer_reason']);
-                                    echo '</div>';
-                                }
+                            if ($transfer_row) {
+                                echo '<div class="hz-patient-alert">';
+                                echo '<strong>Transfer information:</strong> ';
+                                echo 'From: ' . htmlspecialchars($transfer_row['from_service'] ?? 'Unknown');
+                                echo ' &rarr; To: ' . htmlspecialchars($service_name);
+                                echo ' &middot; Reason: ' . htmlspecialchars($transfer_row['transfer_reason']);
+                                echo '</div>';
                             }
                         }
-                        ?>
-                    </div>
-                    <div class="col-md-12 rounded" style="background-color: #6be3e9;">
-                        <div class="row my-1 h6 bg-light border border-light p-2 rounded">
+                    }
+                    ?>
+                </div>
+
+                <!-- ===== Triage strip: zone / complaints / NC-AC / CHW ===== -->
+                <div class="hz-triage">
+                        <div class="row">
+
                             <?php include 'zone.php';
                             if (!empty($client)) {
                                 include __DIR__ . '/./plaintes.php';
@@ -141,6 +138,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                 echo "";
                             ?>
                             <div class="col-md-1 py-2 pl-4">
+                                <span class="hz-field-label">Case</span>
                                 NC:
                                 <input type="radio" name="nac_selection" id="pcm2"
                                     onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
@@ -151,7 +149,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                 // Function to update NAC selection via API.
                                 function updateNACSelection(selectedValue, date, client, service) {
                                     $.ajax({
-                                        url: base_url + "APIs/opd/updateNACSelection.php",
+                                        url: base_url + "../APIs/opd/updateNACSelection.php",
                                         type: "GET",
                                         data: "value=" + selectedValue +
                                             "&date=" + date +
@@ -162,15 +160,14 @@ $use_id = getNurseByDiagnosticID($client_id);
                                             console.log("NAC selection updated: " + response.message);
                                         },
                                         error: function(jXHR, textStatus, errorThrown) {
-                                            alert("Error updating NAC selection: " + errorThrown);
+                                            console.error("NAC selection not saved:", errorThrown);
                                         }
                                     });
                                 }
 
-                                // On page load, retrieve the existing NAC selection and pre-check the radio button.
                                 $(document).ready(function() {
                                     $.ajax({
-                                        url: base_url + "APIs/opd/updateNACSelection.php",
+                                        url: base_url + "../APIs/opd/updateNACSelection.php",
                                         type: "GET",
                                         data: "action=get" +
                                             "&date=" + "<?= $date_opd ?>" +
@@ -191,15 +188,13 @@ $use_id = getNurseByDiagnosticID($client_id);
                                 });
                                 </script>
                             </div>
-                            <?php // include 'input_vitals.php'; 
-                            ?>
                             <div class="col-md-2 py-2 pl-4">
-                                Transferée par CHW:
+                                <span class="hz-field-label">Transférée par CHW</span>
                                 Oui
                                 <input type="checkbox" id="chwCheckbox" onchange="updateChwTransfer(this.checked)" />
                                 <script>
                                 function updateChwTransfer(checked) {
-                                    $.get(base_url + `APIs/pcm/updateChwTransfer.php`, {
+                                    $.get(base_url + `../APIs/pcm/updateChwTransfer.php`, {
                                         value: checked ? 1 : 0,
                                         client: clientId,
                                         service: serviceId,
@@ -210,7 +205,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                 }
 
                                 function fetchChwTransfer() {
-                                    $.get(base_url + `APIs/pcm/updateChwTransfer.php`, {
+                                    $.get(base_url + `../APIs/pcm/updateChwTransfer.php`, {
                                         action: 'get',
                                         client: clientId,
                                         service: serviceId,
@@ -230,8 +225,6 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                             </div>
                         </div>
-                    </div>
-
                 </div>
                 <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel"
                     aria-hidden="true">
@@ -288,35 +281,26 @@ $use_id = getNurseByDiagnosticID($client_id);
                         </div>
                     </div>
                 </div>
-                <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
-                    <div class="row">
-                        <div class="col-md-2">
-                            <?php
-                            echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
-                            if ($client['service_id'] == $_GET['service']) {
-                                echo $service_name;
-                            } else {
-                                echo '<font size=2 color=white>Should be in </font>' . $service_name;
-                            }
-                            echo '</span>';
-                            ?>
-                        </div>
-                        <div class="col-md-9 d-flex justify-content-end flex-wrap">
-                            <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History
-                                (RHIE)</button>
-                            <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
-                                class="btn btn-secondary position-relative m-2">
-                                Fiche MUSA
-                            </a>
-                            <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank"
-                                class="btn btn-secondary position-relative m-2">
-                                Fiche du Patient
-                            </a>
-                            <button class="btn btn-info position-relative m-2" data-bs-toggle="modal"
-                                data-bs-target="#drsNoteModal">Dr's Note</button>
-                            <button class="btn btn-info position-relative m-2">Edit</button>
-                            <button class="btn btn-warning position-relative m-2"
-                                onclick="openInternalOrientation()">Internal Orientation</button>
+                <!-- ===== Action bar ===== -->
+                <div class="hz-actions">
+                    <span class="hz-service">
+                        <span class="hz-avatar hz-avatar-sm"><?= isset($hz_ini) ? htmlspecialchars($hz_ini) : '' ?></span>
+                        <span class="hz-service-name"><?= isset($hz_name) ? $hz_name : '' ?></span>
+                        <span class="hz-service-sep">&middot;</span>
+                        <i class="fas fa-child"></i>
+                        <?php
+                        if ($client['service_id'] == $_GET['service']) {
+                            echo $service_name;
+                        } else {
+                            echo '<small>Should be in</small> ' . $service_name;
+                        }
+                        ?>
+                        <span class="hz-since"><i class="far fa-clock"></i> <?php was_here(); ?></span>
+                    </span>
+                    <button type="button" class="hz-btn hz-btn-primary" onclick="hzOpenCare()"><i class="fas fa-stethoscope"></i> Open care</button>
+                    <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="hz-btn"><i class="fas fa-print"></i> Fiche MUSA</a>
+                    <button type="button" class="hz-btn" data-bs-toggle="modal" data-bs-target="#drsNoteModal"><i class="far fa-sticky-note"></i> Dr's Note</button>
+                    <button type="button" class="hz-btn hz-btn-warning" onclick="openInternalOrientation()"><i class="fas fa-random"></i> Internal Orientation</button>
 
                             <form action="../app/views/complete_token.php" method="post" onsubmit="turnGreen(this)">
                                 <input type="hidden" name="client_id" value="<?= $code ?>">
@@ -356,133 +340,71 @@ $use_id = getNurseByDiagnosticID($client_id);
                             }
 
                             function turnGreen(form) {
-                                // Do nothing visually here — only change after successful PHP redirect
+                                // Do nothing visually here - only change after successful PHP redirect
                             }
                             </script>
-                        </div>
-
-                    </div>
                 </div>
-                <div class="col-md-12 mt-1 mx-1">
-                    <div class="d-flex align-items-start">
+
+                <!-- ===== Stepper (was: vertical pills) ===== -->
+                <div class="hz-stepper-wrap">
                         <div class="nav flex-column nav-pills me-3 bg-white p-3 rounded" id="v-pills-tab" role="tablist"
-                            aria-orientation="vertical" style="width: 20%;">
-                            <div class="nav-link mb-1"><?php was_here(); ?></div>
+                            aria-orientation="horizontal">
                             <button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home"
-                                aria-selected="true">Consultation (drugs,acts,diag,..)</button>
+                                aria-selected="true"><span class="hz-step">1</span> Consultation (drugs,acts,diag,..)</button>
                             <button class="nav-link mb-1" id="v-pills-profile-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-pills-profile" type="button" role="tab"
-                                aria-controls="v-pills-profile" aria-selected="false">Signes Generaux de
+                                aria-controls="v-pills-profile" aria-selected="false"><span class="hz-step">2</span> Signes Generaux de
                                 danger,Toux, Diarrhée</button>
                             <button class="nav-link mb-1" id="v-pills-GroupName2Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-pills-GroupName2Div" type="button" role="tab"
-                                aria-controls="v-pills-GroupName2Div" aria-selected="false">Fievre, Problemes
+                                aria-controls="v-pills-GroupName2Div" aria-selected="false"><span class="hz-step">3</span> Fievre, Problemes
                                 d'oreille</button>
                             <button class="nav-link mb-1" id="v-pills-GroupName3Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-pills-GroupName3Div" type="button" role="tab"
-                                aria-controls="v-pills-GroupName3Div" aria-selected="false">Anemie, Etat
+                                aria-controls="v-pills-GroupName3Div" aria-selected="false"><span class="hz-step">4</span> Anemie, Etat
                                 Nutritionnel,Infection à VIH</button>
                             <button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName4Div" type="button" role="tab"
-                                aria-controls="v-GroupName4Div" aria-selected="false">Risque de TB, Etat vaccinal,
+                                aria-controls="v-GroupName4Div" aria-selected="false"><span class="hz-step">5</span> Risque de TB, Etat vaccinal,
                                 Vitamine A et Déparasitage</button>
                             <button class="nav-link mb-1" id="v-GroupName5Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName5Div" type="button" role="tab"
-                                aria-controls="v-GroupName5Div" aria-selected="false">Evaluer l'alimentation, Autres
+                                aria-controls="v-GroupName5Div" aria-selected="false"><span class="hz-step">6</span> Evaluer l'alimentation, Autres
                                 problemes</button>
                             <button class="nav-link mb-1" id="v-GroupName6Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName6Div" type="button" role="tab"
-                                aria-controls="v-GroupName6Div" aria-selected="false">Conseils à la mère, Quand
+                                aria-controls="v-GroupName6Div" aria-selected="false"><span class="hz-step">7</span> Conseils à la mère, Quand
                                 revenir immédiatement</button>
                             <button class="nav-link mb-1" id="v-GroupName7Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName7Div" type="button" role="tab"
-                                aria-controls="v-GroupName7Div" aria-selected="false">SUIVI, Nom, Prenom et
+                                aria-controls="v-GroupName7Div" aria-selected="false"><span class="hz-step">8</span> SUIVI, Nom, Prenom et
                                 Signature</button>
                             <!-- <div class="nav-link mb-1">dddddddddddddd</div> -->
                             <button class="nav-link mb-1" id="v-pills-settings-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-pills-settings" type="button" role="tab"
-                                aria-controls="v-pills-settings" aria-selected="false">
+                                aria-controls="v-pills-settings" aria-selected="false"><span class="hz-step">9</span> 
                                 Statut d'enregistrement,Etat Gravidique <br>
                                 Resultat Ex Parasitologique (TDR ou GE)
                             </button>
-                            <div class="nav-link mb-1">
-                                <label>
-                                    Résultats outcome[<br>
-
-                                    A <input type="checkbox" id="outcome_404"
-                                        onchange="updateOutcome(404, this.checked ? 1 : 0)">
-
-                                    H <input type="checkbox" id="outcome_405"
-                                        onchange="updateOutcome(405, this.checked ? 1 : 0)">
-
-                                    R <input type="checkbox" id="outcome_406"
-                                        onchange="updateOutcome(406, this.checked ? 1 : 0)">
-
-                                    C <input type="checkbox" id="outcome_407"
-                                        onchange="updateOutcome(407, this.checked ? 1 : 0)">
-
-                                    D <input type="checkbox" id="outcome_408"
-                                        onchange="updateOutcome(408, this.checked ? 1 : 0)"> ]
-                                </label>
-                                <script>
-                                function updateOutcome(pcmid, value) {
-                                    $.get(base_url + "../APIs/pcm/updateOutcome.php", {
-                                        pcmid: pcmid,
-                                        value: value,
-                                        comment: '',
-                                        client: clientId,
-                                        service: serviceId,
-                                        date: date
-                                    }, function(res) {
-                                        console.log("Outcome update:", res);
-                                    }).fail(function(xhr) {
-                                        console.error("ERROR:", xhr.responseText);
-                                    });
-                                }
-
-                                function fetchOutcome() {
-                                    $.get(base_url + "../APIs/pcm/updateOutcome.php", {
-                                            action: 'get',
-                                            client: clientId,
-                                            service: serviceId,
-                                            date: date
-                                        },
-                                        function(res) {
-
-                                            // console.log("FETCH:", res); 
-
-                                            if (res.status === "success") {
-                                                const data = res.data;
-
-                                                for (let pcmid in data) {
-                                                    const value = data[pcmid];
-
-                                                    const checkbox = document.getElementById("outcome_" + pcmid);
-
-                                                    if (checkbox) {
-                                                        checkbox.checked = (value == 1);
-                                                    }
-                                                }
-                                            }
-                                        });
-                                }
-
-                                $(document).ready(function() {
-                                    fetchOutcome();
-                                });
-                                </script>
-                            </div>
-                            <a href="../new.php?client_id=<?= $code ?>" target="_blank" class="btn btn-success mb-1">
-                                Historique
-                            </a>
                         </div>
-                        <div class="tab-content ml-5 bg-white p-3 rounded" id="v-pills-tabContent" style="width: 80%;">
+                </div>
+<div class="tab-content" id="v-pills-tabContent">
                             <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel"
                                 aria-labelledby="v-pills-home-tab">
+                                
+                                <div class="hz-launch">
+                                    <div>
+                                        <div class="hz-launch-title">Consultation &amp; orders</div>
+                                        <div class="hz-launch-sub">Vitals, consultation act, exams, diagnosis, medication, consumables, acts, hospitalisation, referral: step by step, like HEARTS360.</div>
+                                    </div>
+                                    <button type="button" class="hz-btn hz-btn-primary" onclick="hzOpenCare()"><i class="fas fa-stethoscope"></i> Open care</button>
+                                </div>
+                                <div id="hzCareSource">
                                 <?php
                                 require_once __DIR__ . '/../app/views/manage_consult.php';
                                 ?>
+                                </div>
                             </div>
                             <div class="tab-pane fade" id="v-pills-profile" role="tabpanel"
                                 aria-labelledby="v-pills-profile-tab">
@@ -490,7 +412,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                     <div class="row">
                                         <div class="col-md-4">
 
-                                            <details class="w-30 float-start">
+                                            <details open class="w-30 float-start">
                                                 <summary class="fw-bold">Signes Generaux de danger</summary>
                                                 <table class="table table-bordered table-sm mt-3">
                                                     <tr>
@@ -603,7 +525,7 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                                         </div>
                                         <div class="col-md-4">
-                                            <details class="w-35 float-start">
+                                            <details open class="w-35 float-start">
                                                 <summary class="fw-bold">Toux et/ou Difficultés Respiratoires</summary>
                                                 <table class="table table-bordered table-sm mt-3">
                                                     <tr>
@@ -732,14 +654,13 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                 });
                                             }
 
-
                                             $(document).ready(function() {
                                                 fetchRespiratoire();
                                             });
                                             </script>
                                         </div>
                                         <div class="col-md-4">
-                                            <details class="w-35 float-start">
+                                            <details open class="w-35 float-start">
                                                 <summary class="fw-bold">Diarrhée</summary>
                                                 <div class="p-3 border rounded bg-light">
                                                     <table class="table table-bordered table-sm text-start">
@@ -866,7 +787,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                 <section class="questions">
                                     <div class="row">
                                         <div class="col-md-7">
-                                            <details>
+                                            <details open>
                                                 <summary>Fievre</summary>
                                                 <table style="font-size:13px; margin:15px;" width="94%" border="1"
                                                     cellspacing="0" cellpadding="0">
@@ -1237,7 +1158,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                             </details>
                                         </div>
                                         <div class="col-md-4">
-                                            <details>
+                                            <details open>
                                                 <summary class="fw-bold">Problèmes d'oreille</summary>
                                                 <table class="table table-bordered table-sm mt-3"
                                                     style="font-size:13px;">
@@ -1348,7 +1269,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                 <section class="questions">
                                     <div class="row">
                                         <div class="col-md-4">
-                                            <details>
+                                            <details open>
                                                 <summary>Risque de TB</summary>
                                                 <table style="font-size:13px; margin:15px;" width="94%" border="1"
                                                     cellspacing="0" cellpadding="0">
@@ -1625,7 +1546,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                             </details>
                                         </div>
                                         <div class="col-md-3">
-                                            <details>
+                                            <details open>
                                                 <summary>Etat vaccinal</summary>
                                                 <table style="font-size:13px; margin:15px;" width="94%" border="1"
                                                     cellspacing="0" cellpadding="0">
@@ -1800,7 +1721,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                             </details>
                                         </div>
                                         <div class="col-md-4">
-                                            <details>
+                                            <details open>
                                                 <summary>Vitamine A et Déparasitage</summary>
                                                 <table style="font-size:13px; margin:15px;" width="94%" border="1"
                                                     cellspacing="0" cellpadding="0">
@@ -1983,7 +1904,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                 <section class="questions">
                                     <div class="row">
                                         <div class="col-md-6">
-                                            <details>
+                                            <details open>
                                                 <summary>Evaluer l'alimentation</summary>
                                                 <table style="font-size:13px; margin:15px;" width="94%" border="1"
                                                     cellspacing="0" cellpadding="0">
@@ -2138,7 +2059,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                             </script>
                                         </div>
                                         <div class="col-md-6">
-                                            <details>
+                                            <details open>
                                                 <summary class="fw-bold">Autres problèmes</summary>
                                                 <div class="p-3">
                                                     <?php
@@ -2230,7 +2151,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                 <section class="questions">
                                     <div class="row">
                                         <div class="col-md-6">
-                                            <details>
+                                            <details open>
                                                 <summary class="fw-bold">Conseils à la mère ou tuteur</summary>
                                                 <table style="font-size:13px; margin:15px;" width="94%" border="1"
                                                     cellspacing="0" cellpadding="0">
@@ -2322,7 +2243,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                         </div>
 
                                         <div class="col-md-6">
-                                            <details>
+                                            <details open>
                                                 <summary class="fw-bold">Quand revenir immédiatement</summary>
                                                 <table class="table table-bordered text-sm mt-3 w-100">
                                                     <tr>
@@ -2394,7 +2315,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                 <section class="questions">
                                     <div class="row">
                                         <div class="col-md-6">
-                                            <details>
+                                            <details open>
                                                 <summary class="fw-bold">SUIVI</summary>
                                                 <table class="table table-bordered text-sm mt-3 w-100">
                                                     <tr>
@@ -2482,7 +2403,7 @@ $use_id = getNurseByDiagnosticID($client_id);
 
                                         </div>
                                         <div class="col-md-6">
-                                            <details>
+                                            <details open>
                                                 <summary>Nom, Prenom et Signature du Prestataire</summary>
                                                 <table width="94%" border="1" cellspacing="0" cellpadding="0">
                                                     <tr bgcolor="#FFF">
@@ -2495,17 +2416,6 @@ $use_id = getNurseByDiagnosticID($client_id);
                                                     <tr bgcolor="#FEFEFE">
                                                         <center>
                                                             <?php
-                                                            // $clt = json_decode(file_get_contents('../../database/users.json'));
-                                                            // foreach($clt as $user){
-                                                            //     if($user->fullname==$fullname){
-                                                            //         $sign = $user->signature;
-                                                            //         $z = explode('=', $sign);
-                                                            //         $y = $z[1];
-                                                            //         $w = explode('&', $y);
-                                                            //         $t = $w[0];
-                                                            //         echo '<img style="width:150px; height:49px;border:0px solid #f00; background-color:#fff;" src="' . $t . '"/>';
-                                                            //     }
-                                                            // }
                                                             $sig = "SELECT * FROM signatures WHERE client_id='$use_id'";
                                                             $retval = mysqli_query($link, $sig);
                                                             if (!$retval) {
@@ -2534,7 +2444,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                 <section class="questions">
                                     <div class="row">
                                         <div class="col-md-4">
-                                            <details>
+                                            <details open>
                                                 <summary class="fw-bold">Anémie</summary>
                                                 <table class="table table-bordered small mt-2">
                                                     <tr>
@@ -2607,7 +2517,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                             </script>
                                         </div>
                                         <div class="col-md-4">
-                                            <details>
+                                            <details open>
                                                 <summary class="fw-bold">État Nutritionnel</summary>
                                                 <div class="mt-4 space-y-4">
 
@@ -2773,7 +2683,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                                             </script>
                                         </div>
                                         <div class="col-md-4">
-                                            <details>
+                                            <details open>
                                                 <summary>Infection à VIH</summary>
                                                 <table style="font-size:13px; margin:5px;" width="98%" border="1"
                                                     cellspacing="0" cellpadding="0">
@@ -2993,21 +2903,128 @@ $use_id = getNurseByDiagnosticID($client_id);
                                     </div>
                                 </section>
                             </div>
+                            
                             <div class="tab-pane fade" id="v-pills-settings" role="tabpanel"
                                 aria-labelledby="v-pills-settings-tab">...</div>
-                            <div class="tab-pane fade" id="v-pills-settings" role="tabpanel"
-                                aria-labelledby="v-pills-settings-tab">...</div>
-                            <div class="border border-danger mt-5 shadow rounded">
-                                <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
-                            </div>
+                        </div>
+
+                <div class="hz-outcome">
+                    <span class="hz-outcome-label">Résultat / outcome</span>
+                        <label class="hz-outcome-opt"><b>A</b> Ambulatoire <input type="checkbox" id="outcome_404"
+                                        onchange="updateOutcome(404, this.checked ? 1 : 0)"></label>
+                        <label class="hz-outcome-opt"><b>H</b> Hospitalisé <input type="checkbox" id="outcome_405"
+                                        onchange="updateOutcome(405, this.checked ? 1 : 0)"></label>
+                        <label class="hz-outcome-opt"><b>R</b> Référé <input type="checkbox" id="outcome_406"
+                                        onchange="updateOutcome(406, this.checked ? 1 : 0)"></label>
+                        <label class="hz-outcome-opt"><b>C</b> Contre-référé <input type="checkbox" id="outcome_407"
+                                        onchange="updateOutcome(407, this.checked ? 1 : 0)"></label>
+                        <label class="hz-outcome-opt"><b>D</b> Décédé <input type="checkbox" id="outcome_408"
+                                        onchange="updateOutcome(408, this.checked ? 1 : 0)"></label>
+                    <script>
+                    function updateOutcome(pcmid, value) {
+                        $.get(base_url + "../APIs/pcm/updateOutcome.php", {
+                            pcmid: pcmid,
+                            value: value,
+                            comment: '',
+                            client: clientId,
+                            service: serviceId,
+                            date: date
+                        }, function(res) {
+                            console.log("Outcome update:", res);
+                        }).fail(function(xhr) {
+                            console.error("ERROR:", xhr.responseText);
+                        });
+                    }
+
+                    function fetchOutcome() {
+                        $.get(base_url + "../APIs/pcm/updateOutcome.php", {
+                                action: 'get',
+                                client: clientId,
+                                service: serviceId,
+                                date: date
+                            },
+                            function(res) {
+
+                                // console.log("FETCH:", res); 
+
+                                if (res.status === "success") {
+                                    const data = res.data;
+
+                                    for (let pcmid in data) {
+                                        const value = data[pcmid];
+
+                                        const checkbox = document.getElementById("outcome_" + pcmid);
+
+                                        if (checkbox) {
+                                            checkbox.checked = (value == 1);
+                                        }
+                                    }
+                                }
+                            });
+                    }
+
+                    $(document).ready(function() {
+                        fetchOutcome();
+                    });
+                    </script>
+                </div>
+
+                <!-- ===== Orders / invoice ===== -->
+                <div class="hz-invoice">
+                    <div class="border border-danger mt-5 shadow rounded">
+                        <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
+                    </div>
+                </div>
+
+                <!-- ===== Care modal ===== -->
+                <div class="hz-care" id="hzCare" hidden>
+                    <div class="hz-care-dialog" role="dialog" aria-modal="true" aria-labelledby="hzCareTitle">
+                        <div class="hz-care-head" id="hzCareHead">
+                            <button type="button" class="hz-care-close" onclick="hzCloseCare()" aria-label="Close">&times;</button>
+                        </div>
+                        <div class="hz-care-stepper" id="hzCareStepper"></div>
+                        <div class="hz-care-body" id="hzCareBody"></div>
+                        <div class="hz-care-foot">
+                            <span class="hz-care-foot-note">Every OK saves immediately. Closing this window loses nothing.</span>
+                            <button type="button" class="hz-btn" onclick="hzCloseCare()">Cancel</button>
+                            <button type="button" class="hz-btn hz-btn-primary" onclick="hzCloseEncounter(this)"><i class="fas fa-check"></i> Close encounter</button>
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
+                <?php
+                
+                $hz_care = [
+                    'clientId'    => (int) $code,
+                    'service'     => (int) $service,
+                    'serviceName' => $service_name,
+                    'date'        => $date,
+                    'insurance'   => $insu ?? '',
+                    'ageYears'    => isset($years) ? (int) $years : null,
+                    'ageMonths'   => isset($years, $mons) ? (int) $years * 12 + (int) $mons : null,
+                    'patientName' => $hz_name ?? '',   // sections/patient.php sets this to the child's name
+                    'band'        => 'white',
+                    'ageDays'     => isset($diff) ? (int) $diff->days : null,
+                    'autoOpen'    => !empty($code),
+                    'imciFirst'   => 'v-pills-profile',
+                    'imciSections' => [
+                        'v-pills-profile-tab'       => ['Danger signs, cough, diarrhoea', "Signes g\u{e9}n\u{e9}raux de danger \u{b7} Toux \u{b7} Diarrh\u{e9}e"],
+                        'v-pills-GroupName2Div-tab' => ['Fever & ear', "Fi\u{e8}vre \u{b7} Rougeole \u{b7} Paludisme \u{b7} Probl\u{e8}mes d\u{2019}oreille"],
+                        'v-pills-GroupName3Div-tab' => ['Anaemia, nutrition, HIV', "An\u{e9}mie \u{b7} \u{c9}tat nutritionnel \u{b7} Infection \u{e0} VIH"],
+                        'v-GroupName4Div-tab'       => ['TB, vaccines, vitamin A', "Risque de TB \u{b7} \u{c9}tat vaccinal \u{b7} Vitamine A & d\u{e9}parasitage"],
+                        'v-GroupName5Div-tab'       => ['Feeding & other problems', "\u{c9}valuer l\u{2019}alimentation \u{b7} Autres probl\u{e8}mes"],
+                        'v-GroupName6Div-tab'       => ['Counselling', "Conseils \u{e0} la m\u{e8}re \u{b7} Quand revenir imm\u{e9}diatement"],
+                        'v-GroupName7Div-tab'       => ['Follow-up & signature', "SUIVI \u{b7} Nom, pr\u{e9}nom et signature"],
+                        
+                        'v-pills-settings-tab'      => ['Registration status', 'Not captured in this form yet'],
+                    ],
+                ];
+                ?>
+                <script>window.HZ_CARE = <?= json_encode($hz_care, JSON_UNESCAPED_UNICODE) ?>;</script>
+                <script src="../care/js/care-modal.js?v=22"></script>
+            </div><!-- /.hz-content -->
+        </div><!-- /.hz-main -->
+    </div><!-- /.hz-app -->
 </body>
-<script src="js/navbar.js"></script>
 <script src="js/consultation.js"></script>
 <script src="../app/views/js/manage_orders.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
@@ -3043,7 +3060,6 @@ function submitTransferReason() {
             if (response.status === 'success') {
                 alert('Patient transferred successfully!');
                 $('#internalOrientationModal').modal('hide');
-                // window.location.href = '../opd/internal-transfer.php?client_id=<?= $code ?>&date=<?= $date ?>';
                 location.reload();
             } else {
                 alert('Transfer failed: ' + response.message);

@@ -9,7 +9,7 @@
     <div class="card-body two-col">
 
         <!-- Woman's Medication Table -->
-        <h6 class="form-section-title">Woman's Medications <?= $patient_id; ?></h6>
+        <h6 class="form-section-title">Woman's medications</h6>
         <div class="table-responsive">
             <table class="table table-sm table-striped">
                 <thead>
@@ -29,7 +29,7 @@
         </div>
 
         <!-- Partner's Medication Table -->
-        <h6 class="form-section-title">Partner's Medications <?= $partner_id; ?></h6>
+        <h6 class="form-section-title">Partner's medications</h6>
         <div class="table-responsive">
             <table class="table table-sm table-striped">
                 <thead>
@@ -52,6 +52,9 @@
 </div>
 
 <script>
+// HZ fix: these globals were never defined on the host page (treatment/consumables never auto-loaded).
+window.patientId = window.patientId || (typeof ancGetPatientId === 'function' ? ancGetPatientId() : null);
+window.partnerId = window.partnerId || (document.getElementById('partner_id') ? (document.getElementById('partner_id').value || null) : null);
 $(function() {
     ancGuardPatientDetails(() => {});
     $('input[name=consultation_id]').val(ancGetConsultationId() || '');
@@ -84,8 +87,8 @@ function loadMedAdmin(id, who) {
     if (!id) return;
 
     const apiUrl = who === 'woman' ?
-        base_url + "app/api/anc/get_med_woman.php" :
-        base_url + "app/api/anc/get_med_partner.php";
+        base_url + "../app/api/anc/get_med_woman.php" :
+        base_url + "../app/api/anc/get_med_partner.php";
 
     const dataParam = who === 'woman' ? {
         patient_id: id,

@@ -330,7 +330,7 @@ class ReferralModel
       ]);
     }
 
-    // Reset FULL_E_TRANSFER so the batch can re-send (same Encounter UUID → PUT update on HIE).
+    // Reset FULL_E_TRANSFER rhie_status so the batch can re-send with the corrected transfer-id.
     $encountStmt = $this->conn->prepare(
       'SELECT encount_id, rhie_status
        FROM encounter_main
@@ -351,22 +351,15 @@ class ReferralModel
       $before = (int) ($encountRow['rhie_status'] ?? 0);
 
       if ($encountId !== '') {
-        require_once __DIR__ . '/../../rhie-local/models/FullTransferEncounterUploadModel.php';
-        $uploadModel = new FullTransferEncounterUploadModel($this->conn);
-        $uploadModel->markPendingForResync(
-          $encountId,
-          $needCollect ? 'transfer_id_collected' : 'transfer_identity_refresh'
+        $updEncounter = $this->conn->prepare(
+          'UPDATE encounter_main
+           SET rhie_status = :status, rhie_uploaded_at = NULL
+           WHERE encount_id = :encount_id AND type = \'FULL_E_TRANSFER\''
         );
-        $uploadModel->logSyncAttempt(
-          $encountId,
-          'reset',
-          true,
-          null,
-          null,
-          $needCollect ? 'transfer_id_collected' : 'transfer_identity_refresh',
-          $clientId,
-          $newTransferId !== '' ? $newTransferId : null
-        );
+        $updEncounter->execute([
+          ':status' => RhieStatus::PENDING,
+          ':encount_id' => $encountId,
+        ]);
 
         $afterStmt = $this->conn->prepare(
           'SELECT rhie_status FROM encounter_main WHERE encount_id = :encount_id LIMIT 1'

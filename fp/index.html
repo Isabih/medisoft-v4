@@ -5,19 +5,14 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Medisoft - Family Planning Module</title>
-<!-- The Medisoft mark, shared with the rest of the suite rather than copied
-     into this module: hie/medisoft/img/icon.jpg. It replaces `data:,` - an
-     empty icon that had been set deliberately to stop a 404 during the
-     prototype, and which is why the tab showed a blank globe. -->
-<link href="../img/icon.jpg" rel="icon" type="image/jpeg"/>
-<link href="assets/css/variables.css?v=20260907i" rel="stylesheet"/>
-<link href="assets/css/base.css?v=20260907i" rel="stylesheet"/>
-<link href="assets/css/layout.css?v=20260907i" rel="stylesheet"/>
-<link href="assets/css/components.css?v=20260913b" rel="stylesheet"/>
-<link href="assets/css/pages.css?v=20260914e" rel="stylesheet"/>
-<link href="assets/css/modals.css?v=20260907i" rel="stylesheet"/>
-<link href="assets/css/vitals-trends.css?v=20260915c" rel="stylesheet"/>
-<link href="assets/css/responsive.css?v=20260907i" rel="stylesheet"/>
+<link href="data:," rel="icon"/>
+<link href="assets/css/variables.css?v=20260901a" rel="stylesheet"/>
+<link href="assets/css/base.css?v=20260901a" rel="stylesheet"/>
+<link href="assets/css/layout.css?v=20260901a" rel="stylesheet"/>
+<link href="assets/css/components.css?v=20260903g" rel="stylesheet"/>
+<link href="assets/css/pages.css?v=20260903k" rel="stylesheet"/>
+<link href="assets/css/modals.css?v=20260903g" rel="stylesheet"/>
+<link href="assets/css/responsive.css?v=20260901a" rel="stylesheet"/>
 </head>
 <body>
 <!-- ===== Topbar ===== -->
@@ -38,8 +33,8 @@
 <div class="user-chip">
 <div class="avatar">MA</div>
 <div>
-<div style="font-size:14px; font-weight:600;">Mizero Annick</div>
-<div style="font-size:11.5px; color: var(--muted);">Nurse · FP Clinic</div>
+<div style="font-size:12px; font-weight:600;">Mizero Annick</div>
+<div style="font-size:10px; color: var(--muted);">Nurse · FP Clinic</div>
 </div>
 </div>
 </div>
@@ -85,7 +80,7 @@
 <div class="fp-dash-header">
 <div>
 <h1 class="fp-main-title">Family Planning Program</h1>
-<p class="text-muted" style="font-size:15px;margin-top:2px;">Method uptake, continuation, and stewardship of contraceptive supplies across catchment areas.</p>
+<p class="text-muted" style="font-size:13px;margin-top:2px;">Method uptake, continuation, and stewardship of contraceptive supplies across catchment areas.</p>
 </div>
 <div class="fp-updated" id="dash-updated">Data last updated: 17/05/2026</div>
 </div>
@@ -392,37 +387,7 @@
 </div>
 <!-- Clickable method summary cards -->
 <div class="method-chip-strip" id="fpl-cards"></div>
-<!-- Consultations that were started and never completed. A separate panel, and
-     a separate endpoint: the registry below is the FP REGISTER, and these
-     clients are deliberately excluded from it (an fp_enrollments row with no
-     enrolled_date is not an enrolment). Answering both questions from one list
-     is how that leak would come back. -->
-<div class="panel hidden" id="fpl-unfinished-panel">
-<div class="panel-header">
-<h2>Started, not finished</h2>
-<span class="panel-chip" id="fpl-unfinished-summary">-</span>
-</div>
-<div class="unfinished-note">
-Work already saved for these clients - the consultation was never completed.
-Open one to carry on where it stopped.
-</div>
-<div class="table-scroll">
-<table>
-<thead>
-<tr>
-<th>Client</th>
-<th>Age</th>
-<th>What was started</th>
-<th>Last activity</th>
-<th>Phone</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody id="fpl-unfinished-body"></tbody>
-</table>
-</div>
-</div>
-<div class="panel" id="fpl-registry-panel">
+<div class="panel">
 <div class="panel-header">
 <h2>Client registry</h2>
 <span class="panel-chip" id="fpl-summary">-</span>
@@ -775,19 +740,12 @@ Open one to carry on where it stopped.
 <div class="fp-form-shell">
 <div class="client-context-bar">
 <div class="ava-lg">MA</div>
-<!-- Each item carries data-k so the bar can be colour-coded by WHAT the value
-     is, not by what it says: the same hue always means the same kind of fact.
-     Patient ID is Medisoft's own patients.patient_id - the key every other
-     table joins on, and the one thing that was missing when cross-checking the
-     form against the database. It is hidden in the demo copy, which has no
-     Medisoft behind it and so has no such id to show. -->
 <div class="meta">
-<div class="item hidden" data-k="pid" id="consult-pid-item"><span>Patient ID</span><b id="consult-client-pid">-</b></div>
-<div class="item" data-k="upid"><span>Client</span><b id="consult-client-upid">HLC-PAT-2025-668644</b></div>
-<div class="item" data-k="name"><span>Name</span><b id="consult-client-name">Mukamana Annick</b></div>
-<div class="item" data-k="sexage"><span>Sex / Age</span><b id="consult-client-sex-age">Female · 27 yrs</b></div>
-<div class="item" data-k="phone"><span>Phone</span><b id="consult-client-phone">0788 765 434</b></div>
-<div class="item" data-k="date"><span>Visit date</span><b id="consult-context-date">17/05/2026</b></div>
+<div class="item"><span>Client</span><b id="consult-client-upid">HLC-PAT-2025-668644</b></div>
+<div class="item"><span>Full name</span><b id="consult-client-name">Mukamana Annick</b></div>
+<div class="item"><span>Sex / Age</span><b id="consult-client-sex-age">Female · 27 yrs</b></div>
+<div class="item"><span>Phone</span><b id="consult-client-phone">0788 765 434</b></div>
+<div class="item"><span>Consultation date</span><b id="consult-context-date">17/05/2026</b></div>
 </div>
 <span class="autosave-chip" id="consult-autosave" title="Everything you type is saved automatically on this computer"><span id="consult-autosave-text">Autosave on</span></span>
 <button class="btn btn-sm btn-blue orders-launch" id="openOrdersModal" type="button"><span class="icon" data-icon="clipboard"></span> Orders &amp; billing <span class="orders-badge hidden" id="orders-badge"></span></button>
@@ -795,131 +753,48 @@ Open one to carry on where it stopped.
 <button class="btn btn-sm" id="changeConsultClientBtn" type="button">Change client</button>
 </div>
 <div class="consult-stepper" id="consult-stepper" role="tablist" aria-label="Consultation stages">
-<button class="stage active" data-stage="vitals" role="tab" type="button">
+<button class="stage active" data-stage="client" role="tab" type="button">
 <span class="stage-num">1</span>
-<span class="stage-info"><b>Vitals &amp; Trends</b><span class="stage-sub">Measure &amp; review history</span></span>
-<span class="stage-state" data-stage-state="vitals"></span>
-</button>
-<span class="stage-connector"></span>
-<button class="stage" data-stage="client" role="tab" type="button">
-<span class="stage-num">2</span>
 <span class="stage-info"><b>Client &amp; Visit</b><span class="stage-sub">Identity &amp; context</span></span>
 <span class="stage-state" data-stage-state="client"></span>
 </button>
 <span class="stage-connector"></span>
 <button class="stage" data-stage="clinical" role="tab" type="button">
-<span class="stage-num">3</span>
+<span class="stage-num">2</span>
 <span class="stage-info"><b>Clinical</b><span class="stage-sub">Screening &amp; investigations</span></span>
 <span class="stage-state" data-stage-state="clinical"></span>
 </button>
 <span class="stage-connector"></span>
 <button class="stage" data-stage="decision" role="tab" type="button">
-<span class="stage-num">4</span>
+<span class="stage-num">3</span>
 <span class="stage-info"><b>Decision</b><span class="stage-sub">Eligibility &amp; method</span></span>
 <span class="stage-state" data-stage-state="decision"></span>
 </button>
 <span class="stage-connector"></span>
 <button class="stage" data-stage="care" role="tab" type="button">
-<span class="stage-num">5</span>
+<span class="stage-num">4</span>
 <span class="stage-info"><b>Care &amp; Close</b><span class="stage-sub">Treatment · Follow-up · Discharge</span></span>
 <span class="stage-state" data-stage-state="care"></span>
 </button>
 </div>
 <div class="clinical-subnav hidden" id="clinical-subnav"></div>
 <div class="fp-form-body">
-<!-- 1. VITALS & TRENDS -->
-<div class="fp-form-pane active" data-tab="vitals">
-<div class="form-section-title" id="sec-vitals">Vitals &amp; Trends</div><div class="section-helper">Record today's vitals while checking this client's blood-pressure and blood-sugar history. BMI is computed automatically and feeds the eligibility matrix, together with blood pressure.</div>
-<div class="fp-vitals-head">
-<span class="vitals-context-chip" id="vitals-last-recorded">No previous vitals</span>
-<span class="spacer"></span>
-<button class="btn btn-sm" id="vitals-pull-btn" type="button" title="Copy today's triage reading into these fields">Get latest vital signs</button>
-</div>
-<div class="fp-vitals-layout">
-<div class="fp-vitals-entry">
-<!-- Field set and order mirror Medisoft's triage "Vital Signs" tab -->
-<div class="form-grid cols-3 smart-grid fp-vitals-grid">
-<div class="field field-sm"><label class="req" title="Required field">Height (cm)</label><div class="with-unit"><input id="vs-height" min="50" max="250" step="1" type="number"/><span class="unit">cm</span></div></div>
-<div class="field field-sm"><label class="req" title="Required field">Weight (kg)</label><div class="with-unit"><input id="vs-weight" min="2" max="300" step="0.1" type="number"/><span class="unit">kg</span></div></div>
-<div class="field field-sm"><label>BMI (auto)</label><input id="vs-bmi" placeholder="-" readonly="" type="text"/></div>
-<div class="field field-sm"><label>MUAC (cm)</label><div class="with-unit"><input id="vs-muac" min="5" max="60" step="0.1" type="number"/><span class="unit">cm</span></div></div>
-<div class="field field-sm"><label>Pain (0-10)</label><div class="with-unit"><input id="vs-pain" min="0" max="10" step="1" type="number"/><span class="unit">/10</span></div></div>
-<div class="field field-sm"><label class="req" title="Required field">Temperature</label><div class="with-unit"><input id="vs-temp" min="25" max="45" step="0.1" type="number"/><span class="unit">°C</span></div></div>
-<div class="field field-sm"><label class="req" title="Required field">Oxygen / SpO₂</label><div class="with-unit"><input id="vs-spo2" min="50" max="100" step="1" type="number"/><span class="unit">%</span></div></div>
-<div class="field field-sm"><label class="req" title="Required field">Systolic</label><div class="with-unit"><input id="vs-bp-sys" min="40" max="300" step="1" type="number"/><span class="unit">mmHg</span></div></div>
-<div class="field field-sm"><label class="req" title="Required field">Diastolic</label><div class="with-unit"><input id="vs-bp-dia" min="20" max="200" step="1" type="number"/><span class="unit">mmHg</span></div></div>
-<div class="field field-sm"><label class="req" title="Required field">Heart rate</label><div class="with-unit"><input id="vs-pulse" min="20" max="250" step="1" type="number"/><span class="unit">bpm</span></div></div>
-<div class="field field-sm"><label class="req" title="Required field">Respiration rate</label><div class="with-unit"><input id="vs-rr" min="4" max="80" step="1" type="number"/><span class="unit">/min</span></div></div>
-<!-- Conditions no single field can see: a transposed blood pressure, a narrow
-     pulse pressure, a shock index, BMI read in pregnancy. Empty until one of
-     them fires - see VITAL_COMBOS in assets/js/consultation.js. -->
-<div aria-live="polite" class="vs-summary" id="vs-clinical-summary"></div>
-<div class="fp-vitals-actions">
-<span class="vitals-status" id="vitals-save-status">Ready</span>
-<span class="spacer"></span>
-<button class="btn btn-blue" id="vitals-save-btn" type="button" title="Save these vital signs to the client's Medisoft file"><span class="icon" data-icon="check"></span> Save vital signs</button>
-</div>
-</div>
-</div>
-<div class="fp-vitals-trends">
-<div class="fp-trends-panel">
-<div class="fp-trends-head">
-<div>
-<div class="fp-trends-title">Clinical trends</div>
-<div class="fp-trends-sub">Blood pressure: 12 months · Blood sugar: 6 months</div>
-</div>
-</div>
-<section class="fp-trend-card">
-<div class="fp-trend-card-head">
-<div class="fp-trend-card-title"><b>Blood pressure</b><span>Last 12 months · systolic / diastolic</span></div>
-<div class="fp-trend-stat" id="fp-bp-stat"></div>
-</div>
-<div class="fp-trend-legend">
-<span><i class="swatch" style="background:#E63946"></i>Systolic</span>
-<span><i class="swatch" style="background:#2C7BE5"></i>Diastolic</span>
-<span><i class="swatch" style="background:#28A745"></i>Target &lt; 140/90</span>
-</div>
-<svg class="fp-trend-svg" id="fp-bp-chart" height="170" viewBox="0 0 760 170" width="100%" preserveAspectRatio="none" aria-label="Blood pressure trend"></svg>
-</section>
-<section class="fp-trend-card">
-<div class="fp-trend-card-head">
-<div class="fp-trend-card-title"><b>Blood sugar</b><span>Last 6 months · glucose</span></div>
-<div class="fp-trend-stat" id="fp-bs-stat"></div>
-</div>
-<div class="fp-trend-legend">
-<span><i class="swatch" style="background:#7C3AED"></i>Glucose</span>
-<span><i class="swatch" style="background:#28A745"></i>Target &lt; 126 mg/dL</span>
-</div>
-<svg class="fp-trend-svg" id="fp-bs-chart" height="150" viewBox="0 0 760 150" width="100%" preserveAspectRatio="none" aria-label="Blood sugar trend"></svg>
-</section>
-</div>
-</div>
-</div>
-</div>
 <!-- 1. GENERAL INFORMATION -->
-<div class="fp-form-pane" data-tab="general">
+<div class="fp-form-pane active" data-tab="general">
 <div class="form-section-title">1. Visit details</div><div class="section-helper">Client identity is shown in the bar above - complete the visit details below.</div>
-<div class="visit-details-split">
 <div class="visit-compact-row">
 <div class="field"><label class="req" title="Required field">Consultation date</label><input id="consult-date" type="date" value="2026-05-17"/></div>
 <div class="field"><label class="req" title="Required field">Education level</label><select data-placeholder="-- Select --" id="edu-level"></select></div>
 <div class="field"><label class="req" title="Required field">Profession</label><select data-placeholder="-- Select --" id="profession"></select></div>
 <div class="field"><label>Phone number</label><input id="visit-phone" type="tel" value="0788 765 434"/></div>
 </div>
-<!-- What the FP register already holds for this client. Read-only: it is the
-     saved record, shown beside the form so "already on file" and "entered just
-     now" are never the same thing on screen. Rendered by
-     renderClientRecordCard() in consultation.js. -->
-<aside class="client-record-card" id="client-record-card" aria-live="polite"></aside>
-</div>
-<div class="form-section-title">Address and contact</div><div class="section-helper">Residence is read from the client's Medisoft record - it is maintained at reception, not here. Catchment area is the FP register's own field.</div>
-<div class="address-source-note hidden" id="consult-address-note"></div>
+<div class="form-section-title">Address and contact</div><div class="section-helper">Keep address fields compact while preserving enough detail for follow-up and catchment reporting.</div>
 <div class="visit-compact-row">
-<div class="field"><label>Province</label><input id="addr-province" type="text" value="Northern Province"/></div>
-<div class="field"><label>District</label><input id="addr-district" type="text" value="Gicumbi"/></div>
-<div class="field"><label>Sector</label><input id="addr-sector" type="text" value="Giti"/></div>
-<div class="field"><label>Cell</label><input id="addr-cell" type="text" value="Tanda"/></div>
-<div class="field"><label>Village</label><input id="addr-village" type="text" value="Nganwa"/></div>
+<div class="field"><label>Province</label><input type="text" value="Northern Province"/></div>
+<div class="field"><label>District</label><input type="text" value="Gicumbi"/></div>
+<div class="field"><label>Sector</label><input type="text" value="Giti"/></div>
+<div class="field"><label>Cell</label><input type="text" value="Tanda"/></div>
+<div class="field"><label>Village</label><input type="text" value="Nganwa"/></div>
 <div class="field"><label class="req" title="Required field">Catchment area</label><select data-placeholder="-- Select --" id="catchment"></select></div>
 </div>
 <div class="form-section-title">Household and partner context</div><div class="section-helper">Partner details appear only when the client is accompanied.</div>
@@ -931,24 +806,14 @@ Open one to carry on where it stopped.
 <button data-val="No" type="button">No</button>
 </div>
 <input id="accompanied-by" type="hidden" value=""/>
-<!-- The answer as the DATABASE holds it, always on screen. Choosing "No" hides
-     the whole Partner details section and the on-file panel with it, so a "No"
-     used to be invisible everywhere - indistinguishable from never asked. -->
-<div aria-live="polite" class="acc-onfile" id="accompanied-onfile"></div>
 </div>
 </div>
 <div class="hidden" id="partner-block">
 <div class="form-section-title">Partner details</div>
-<!-- These three inputs shipped WITHOUT ids. FP_API.collectConsultationPayload()
-     collects `#page-consultation input[id]`, so they were dropped from the
-     payload inside the browser - required of the nurse, then discarded. The ids
-     are what make them saveable at all; #partner-onfile beside them reads the
-     stored record back so "saved" is something she can see rather than assume. -->
 <div class="visit-compact-row">
-<div class="field partner-name"><label class="req" title="Required field">Partner name</label><input id="partner-name" placeholder="Full name" type="text"/></div>
-<div class="field"><label class="req" title="Required field">Partner date of birth</label><input id="partner-dob" type="date"/></div>
-<div class="field"><label class="req" title="Required field">Partner phone number</label><input id="partner-phone" placeholder="0788..." type="tel"/></div>
-<div aria-live="polite" class="partner-onfile" id="partner-onfile"></div>
+<div class="field partner-name"><label class="req" title="Required field">Partner name</label><input placeholder="Full name" type="text"/></div>
+<div class="field"><label class="req" title="Required field">Partner date of birth</label><input type="date"/></div>
+<div class="field"><label class="req" title="Required field">Partner phone number</label><input placeholder="0788..." type="tel"/></div>
 </div>
 </div>
 </div>
@@ -975,10 +840,6 @@ Open one to carry on where it stopped.
 </div>
 <input id="vasec-tubal" type="hidden" value=""/>
 </div>
-<!-- What the register holds for these two answers. Both were written only by
-     "Complete Consultation", and the pathway is a hidden input, so nothing on
-     screen ever showed what had been recorded. -->
-<div aria-live="polite" class="onfile-card pathway-onfile" id="pathway-onfile"></div>
 </div>
 </div>
 <div class="clinical-path-hint" id="consult-path-hint">
@@ -988,52 +849,28 @@ Open one to carry on where it stopped.
 <!-- Branch: YES (permanent method) -->
 <div class="hidden" id="cons-yes-block">
 <div class="form-section-title">Permanent method planned</div>
-<!-- This select shipped with NO id and no empty placeholder value. Required of
-     the nurse, and dropped inside the browser: collectConsultationPayload()
-     collects `select[id]`, so the answer never left the page. -->
 <div class="form-grid smart-grid">
-<div class="field field-wide"><label class="req" title="Required field">Method offered</label>
-<select id="perm-method-offered">
-<option value="">- Select permanent method -</option>
+<div class="field"><label class="req" title="Required field">Method offered (required)</label>
+<select>
+<option>- Select permanent method -</option>
 <option>Tubal ligation</option>
 <option>Vasectomy</option>
 </select>
 </div>
-<div aria-live="polite" class="onfile-card perm-onfile" id="perm-onfile"></div>
 </div>
 <div class="form-section-title">Clinical risk screening</div><div class="section-helper">Use these flags to surface conditions that may affect counseling or method selection.</div>
 <div class="form-grid cols-3 smart-grid">
-<div class="field"><label>Heart diseases</label><select id="risk-heart"><option>-</option><option>Yes</option><option>No</option></select></div>
-<div class="field"><label>Liver / jaundice problems</label><select id="risk-liver"><option>-</option><option>Yes</option><option>No</option></select></div>
-<div class="field"><label>Cervical / Breast cancer</label><select id="risk-cancer"><option>-</option><option>Yes</option><option>No</option></select></div>
-<div class="field"><label>Diabetes Mellitus</label><select id="risk-diabetes"><option>-</option><option>Yes</option><option>No</option></select></div>
-<div class="field"><label>Kidney / Renal disease</label><select id="risk-kidney"><option>-</option><option>Yes</option><option>No</option></select></div>
-<div class="field"><label>Smoking</label><select id="risk-smoking"><option>-</option><option>Yes</option><option>No</option></select></div>
-<div class="field"><label>Hypertension</label><select id="risk-hypertension"><option>-</option><option>Yes</option><option>No</option></select></div>
-</div>
-<!-- Saved by a BUTTON, not autosave, like the obstetric block: the answers
-     in one section are a single clinical act, and a screening half-entered
-     must not be filed as fact. The card on the left shows what is on file. -->
-<div class="obs-save-bar">
-<div class="obs-onfile onfile-card" id="risk-onfile"></div>
-<div class="obs-save-actions">
-<span aria-live="polite" class="obs-save-status" id="risk-status"></span>
-<!-- Save button hidden: this block autosaves. The nurse fills the fields
-     and the block files itself 900ms after she stops typing, so a Save
-     button offers nothing except a chance to forget it. The status line
-     beside it still reports every write, and reports what is still
-     needed when a required field is blank. Kept in the DOM, not
-     deleted, so consultation.js can still disable it while a save is
-     in flight and so restoring it is a one-word change. -->
-<button class="btn btn-blue hidden" id="risk-save-btn" type="button">
-<span class="icon" data-icon="check"></span> Save risk screening</button>
-</div>
+<div class="field"><label>Heart diseases</label><select><option>-</option><option>Yes</option><option>No</option></select></div>
+<div class="field"><label>Liver / jaundice problems</label><select><option>-</option><option>Yes</option><option>No</option></select></div>
+<div class="field"><label>Cervical / Breast cancer</label><select><option>-</option><option>Yes</option><option>No</option></select></div>
+<div class="field"><label>Diabetes Mellitus</label><select><option>-</option><option>Yes</option><option>No</option></select></div>
+<div class="field"><label>Kidney / Renal disease</label><select><option>-</option><option>Yes</option><option>No</option></select></div>
+<div class="field"><label>Smoking</label><select><option>-</option><option>Yes</option><option>No</option></select></div>
+<div class="field"><label>Hypertension</label><select><option>-</option><option>Yes</option><option>No</option></select></div>
 </div>
 <div class="form-section-title">Previous family planning use</div><div class="section-helper">Additional utilization details appear only when previous contraception is reported.</div>
 <div class="form-grid smart-grid">
-<!-- field-wide: at the default width this label wrapped to two lines and left
-     the required asterisk stranded on a third, which reads as a separate field. -->
-<div class="field field-wide"><label class="req" title="Required field">Previous utilization of contraception</label>
+<div class="field"><label class="req" title="Required field">Previous utilization of contraception</label>
 <select data-placeholder="-- Select --" id="prev-util"></select>
 </div>
 </div>
@@ -1047,23 +884,6 @@ Open one to carry on where it stopped.
 <div class="field field-wide"><label>Reason for stopping or changing</label><input id="prev-reason" placeholder="Optional short reason" type="text"/></div>
 </div>
 </div>
-<!-- Saved by a button, like the obstetric block: the same one-row-per-client
-     table, and the same reasoning - a history is taken as one act. -->
-<div class="obs-save-bar">
-<div class="obs-onfile onfile-card" id="prevfp-onfile"></div>
-<div class="obs-save-actions">
-<span aria-live="polite" class="obs-save-status" id="prevfp-status"></span>
-<!-- Save button hidden: this block autosaves. The nurse fills the fields
-     and the block files itself 900ms after she stops typing, so a Save
-     button offers nothing except a chance to forget it. The status line
-     beside it still reports every write, and reports what is still
-     needed when a required field is blank. Kept in the DOM, not
-     deleted, so consultation.js can still disable it while a save is
-     in flight and so restoring it is a one-word change. -->
-<button class="btn btn-blue hidden" id="prevfp-save-btn" type="button">
-<span class="icon" data-icon="check"></span> Save previous FP use</button>
-</div>
-</div>
 
 <div class="form-section-title">Counseling and referral details</div>
 <div class="form-grid smart-grid">
@@ -1071,58 +891,22 @@ Open one to carry on where it stopped.
 <div class="field"><label>How will the client return home?</label><select data-placeholder="-- Select --" id="mode-return"></select></div>
 <div class="field field-wide"><label>Reasons for not wanting more children</label><select data-placeholder="-- Select --" id="reasons-nomore"></select></div>
 <div class="field"><label>Did you have concerns before choosing this method?</label><select data-placeholder="-- Select --" id="concerns"></select></div>
-<div class="field field-wide"><label>Knowledge of other FP methods</label><input id="couns-knowledge" maxlength="200" placeholder="Describe..." type="text"/></div>
+<div class="field field-wide"><label>Knowledge of other FP methods</label><input placeholder="Describe..." type="text"/></div>
 <div class="field"><label>Who informed you about this method?</label><select data-placeholder="-- Select --" id="informed-by"></select></div>
-<div class="field field-wide" style="grid-column: 1/-1;"><label>Rumors heard about FP / this method</label><textarea id="couns-rumors" placeholder="Capture rumors so they can be addressed."></textarea></div>
-<div class="field field-wide"><label>Referring health facility</label><input id="couns-referring-facility" maxlength="200" placeholder="Facility name..." type="text"/></div>
-</div>
-<!-- Saved by a BUTTON, not autosave, like the obstetric block: the answers
-     in one section are a single clinical act, and a screening half-entered
-     must not be filed as fact. The card on the left shows what is on file. -->
-<div class="obs-save-bar">
-<div class="obs-onfile onfile-card" id="couns-onfile"></div>
-<div class="obs-save-actions">
-<span aria-live="polite" class="obs-save-status" id="couns-status"></span>
-<!-- Save button hidden: this block autosaves. The nurse fills the fields
-     and the block files itself 900ms after she stops typing, so a Save
-     button offers nothing except a chance to forget it. The status line
-     beside it still reports every write, and reports what is still
-     needed when a required field is blank. Kept in the DOM, not
-     deleted, so consultation.js can still disable it while a save is
-     in flight and so restoring it is a one-word change. -->
-<button class="btn btn-blue hidden" id="couns-save-btn" type="button">
-<span class="icon" data-icon="check"></span> Save counseling details</button>
-</div>
+<div class="field field-wide" style="grid-column: 1/-1;"><label>Rumors heard about FP / this method</label><textarea placeholder="Capture rumors so they can be addressed."></textarea></div>
+<div class="field field-wide"><label>Referring health facility</label><input placeholder="Facility name..." type="text"/></div>
 </div>
 <div class="form-section-title">Relevant medical history</div>
 <div class="form-grid cols-3 smart-grid">
-<div class="field field-wide"><label>Drug allergies</label><input id="mh-drug-allergies" maxlength="200" placeholder="None / list" type="text"/></div>
-<div class="field"><label>Respiratory illness</label><input id="mh-respiratory" maxlength="200" type="text"/></div>
-<div class="field"><label>Diabetes</label><input id="mh-diabetes" maxlength="200" type="text"/></div>
-<div class="field"><label>Anemia or bleeding disorders</label><input id="mh-anemia" maxlength="200" type="text"/></div>
-<div class="field"><label>Heart disease</label><input id="mh-heart" maxlength="200" type="text"/></div>
-<div class="field"><label>Genital organ abnormalities</label><input id="mh-genital" maxlength="200" type="text"/></div>
-<div class="field"><label>High blood pressure</label><input id="mh-hypertension" maxlength="200" type="text"/></div>
-<div class="field field-wide"><label>Current medication use</label><input id="mh-medication" maxlength="200" type="text"/></div>
-<div class="field field-wide" style="grid-column: 1/-1;"><label>Other observations</label><textarea id="mh-other" maxlength="2000"></textarea></div>
-</div>
-<!-- Saved by a BUTTON, not autosave, like the obstetric block: the answers
-     in one section are a single clinical act, and a screening half-entered
-     must not be filed as fact. The card on the left shows what is on file. -->
-<div class="obs-save-bar">
-<div class="obs-onfile onfile-card" id="mh-onfile"></div>
-<div class="obs-save-actions">
-<span aria-live="polite" class="obs-save-status" id="mh-status"></span>
-<!-- Save button hidden: this block autosaves. The nurse fills the fields
-     and the block files itself 900ms after she stops typing, so a Save
-     button offers nothing except a chance to forget it. The status line
-     beside it still reports every write, and reports what is still
-     needed when a required field is blank. Kept in the DOM, not
-     deleted, so consultation.js can still disable it while a save is
-     in flight and so restoring it is a one-word change. -->
-<button class="btn btn-blue hidden" id="mh-save-btn" type="button">
-<span class="icon" data-icon="check"></span> Save medical history</button>
-</div>
+<div class="field field-wide"><label>Drug allergies</label><input placeholder="None / list" type="text"/></div>
+<div class="field"><label>Respiratory illness</label><input type="text"/></div>
+<div class="field"><label>Diabetes</label><input type="text"/></div>
+<div class="field"><label>Anemia or bleeding disorders</label><input type="text"/></div>
+<div class="field"><label>Heart disease</label><input type="text"/></div>
+<div class="field"><label>Genital organ abnormalities</label><input type="text"/></div>
+<div class="field"><label>High blood pressure</label><input type="text"/></div>
+<div class="field field-wide"><label>Current medication use</label><input type="text"/></div>
+<div class="field field-wide" style="grid-column: 1/-1;"><label>Other observations</label><textarea></textarea></div>
 </div>
 </div>
 <!-- Branch: NO (reversible methods) -->
@@ -1133,17 +917,14 @@ Open one to carry on where it stopped.
 <div class="field field-sm"><label class="req" title="Required field">Gravidity</label><input id="obs-gravidity" min="0" placeholder="0" type="number"/></div>
 <div class="field field-sm"><label class="req" title="Required field">Parity</label><input id="obs-parity" min="0" placeholder="0" type="number"/></div>
 <div class="field field-sm"><label>Children in life</label><input id="obs-children-alive" min="0" type="number"/></div>
-<div class="field field-sm"><label class="req" title="Required field">Children died</label><input id="obs-children-died" min="0" placeholder="0" type="number"/></div>
+<div class="field field-sm"><label class="req" title="Required field">Children died</label><input id="obs-children-died" min="0" type="number" value="0"/></div>
 <div class="field field-sm"><label>Desired children</label><input id="obs-desired-children" min="0" type="number"/></div>
 <div class="field"><label>Pregnancy complications</label><select id="obs-complications"><option>-</option><option>None</option><option>HTN</option><option>Diabetes</option><option>Other</option></select></div>
 <div class="mini-group">Current status</div>
 <div class="field field-md"><label>Pregnancy status</label><select id="pregnancy-status"><option>-</option><option>Not pregnant</option><option>Pregnant</option><option>Unknown</option></select></div>
 <div class="field field-md"><label>Breastfeeding</label><select data-placeholder="-- Select --" id="breastfeeding"></select></div>
 <div class="field field-md"><label>Last delivery</label><input id="obs-last-delivery" type="date"/></div>
-<div class="field field-md"><label>Abortion history</label><select id="obs-had-abortion"><option value="">-- Select --</option><option>Yes</option><option>No</option></select></div>
-<!-- The date only exists when the answer is Yes: an empty date box cannot
-     tell "no abortion" apart from "not asked". -->
-<div class="field field-md hidden" id="obs-last-abortion-field"><label>Last abortion</label><input id="obs-last-abortion" type="date"/></div>
+<div class="field field-md"><label>Last abortion</label><input id="obs-last-abortion" type="date"/></div>
 <div class="field field-md"><label>Last menstrual period (LMP)</label><input id="obs-lmp" type="date"/></div>
 <div class="field field-md"><label>Cycle regularity</label><select data-placeholder="-- Select --" id="regularity"></select></div>
 <div class="mini-group">Intentions &amp; sexual activity</div>
@@ -1153,33 +934,13 @@ Open one to carry on where it stopped.
 <div class="field"><label>Sexual activity</label><select id="obs-sexual-activity"><option>-</option><option>None</option><option>Occasional</option><option>Regular</option></select></div>
 <div class="field field-sm"><label>Sexual partners</label><input id="obs-sexual-partners" min="0" type="number"/></div>
 </div>
-<!-- Saved by a BUTTON, not autosave: seventeen fields answered together are
-     one clinical act, and a half-entered history should not be filed as fact.
-     Same reasoning as the vital-signs save bar. -->
-<div class="obs-save-bar">
-<div class="obs-onfile onfile-card" id="obstetric-onfile"></div>
-<div class="obs-save-actions">
-<span aria-live="polite" class="obs-save-status" id="obstetric-status"></span>
-<!-- Save button hidden: this block autosaves. The nurse fills the fields
-     and the block files itself 900ms after she stops typing, so a Save
-     button offers nothing except a chance to forget it. The status line
-     beside it still reports every write, and reports what is still
-     needed when a required field is blank. Kept in the DOM, not
-     deleted, so consultation.js can still disable it while a save is
-     in flight and so restoring it is a one-word change. -->
-<button class="btn btn-blue hidden" id="obstetric-save-btn" type="button">
-<span class="icon" data-icon="check"></span> Save obstetric context</button>
-</div>
-</div>
 <div aria-live="polite" class="clinical-inline-alert hidden" id="pregnancy-status-alert" role="status">
 <b>Review required:</b> Pregnancy is marked as present or uncertain. Confirm the clinical pathway, investigations, and method decision before completion.
     </div>
 
 <div class="form-section-title" id="sec-prevfp">Previous family planning use</div><div class="section-helper">Additional utilization details appear only when previous contraception is reported.</div>
 <div class="form-grid smart-grid">
-<!-- field-wide for the same reason as the other branch: the default width
-     wrapped this label and stranded the required asterisk on its own line. -->
-<div class="field field-wide"><label class="req" title="Required field">Previous utilization of contraception</label>
+<div class="field"><label class="req" title="Required field">Previous utilization of contraception</label>
 <select id="prev-util-2"><option value="">-- Select --</option><option>Yes</option><option>No</option><option>Unknown</option></select>
 </div>
 </div>
@@ -1193,92 +954,37 @@ Open one to carry on where it stopped.
 <div class="field field-wide"><label>Reason for stopping or changing</label><input id="prev-reason-2" placeholder="Optional short reason" type="text"/></div>
 </div>
 </div>
-<!-- The reversible branch's copy of the same save bar. Both write the same
-     columns; only one branch is ever on screen. -->
-<div class="obs-save-bar">
-<div class="obs-onfile onfile-card" id="prevfp2-onfile"></div>
-<div class="obs-save-actions">
-<span aria-live="polite" class="obs-save-status" id="prevfp2-status"></span>
-<!-- Save button hidden: this block autosaves. The nurse fills the fields
-     and the block files itself 900ms after she stops typing, so a Save
-     button offers nothing except a chance to forget it. The status line
-     beside it still reports every write, and reports what is still
-     needed when a required field is blank. Kept in the DOM, not
-     deleted, so consultation.js can still disable it while a save is
-     in flight and so restoring it is a one-word change. -->
-<button class="btn btn-blue hidden" id="prevfp2-save-btn" type="button">
-<span class="icon" data-icon="check"></span> Save previous FP use</button>
-</div>
-</div>
 
 <div class="form-section-title" id="sec-exam">Clinical examination</div>
 <div class="form-grid cols-1 smart-grid">
-<div class="field field-wide"><label>General condition</label><textarea id="exam-general-condition" maxlength="2000" placeholder="Describe the client's overall state."></textarea></div>
+<div class="field field-wide"><label>General condition</label><textarea placeholder="Describe the client's overall state."></textarea></div>
 </div>
-<!-- Saved by a BUTTON, not autosave, like the obstetric block: the answers
-     in one section are a single clinical act, and a screening half-entered
-     must not be filed as fact. The card on the left shows what is on file. -->
-<div class="obs-save-bar">
-<div class="obs-onfile onfile-card" id="exam-onfile"></div>
-<div class="obs-save-actions">
-<span aria-live="polite" class="obs-save-status" id="exam-status"></span>
-<!-- Save button hidden: this block autosaves. The nurse fills the fields
-     and the block files itself 900ms after she stops typing, so a Save
-     button offers nothing except a chance to forget it. The status line
-     beside it still reports every write, and reports what is still
-     needed when a required field is blank. Kept in the DOM, not
-     deleted, so consultation.js can still disable it while a save is
-     in flight and so restoring it is a one-word change. -->
-<button class="btn btn-blue hidden" id="exam-save-btn" type="button">
-<span class="icon" data-icon="check"></span> Save examination</button>
+<button class="btn btn-sm" style="margin-bottom:14px;">Get latest vital signs</button>
+<div class="form-section-title" id="sec-vitals">Vital signs</div><div class="section-helper">BMI is computed automatically and feeds the eligibility matrix, together with blood pressure.</div>
+<div class="form-grid cols-3 smart-grid">
+<div class="field field-sm"><label>Weight (kg)</label><div class="with-unit"><input id="vs-weight" step="0.1" type="number"/><span class="unit">kg</span></div></div>
+<div class="field field-sm"><label>Height (cm)</label><div class="with-unit"><input id="vs-height" type="number"/><span class="unit">cm</span></div></div>
+<div class="field field-sm"><label>BMI (auto)</label><input id="vs-bmi" placeholder="-" readonly="" type="text"/></div>
+<div class="field field-sm"><label>BP systolic</label><div class="with-unit"><input id="vs-bp-sys" type="number"/><span class="unit">mmHg</span></div></div>
+<div class="field field-sm"><label>BP diastolic</label><div class="with-unit"><input id="vs-bp-dia" type="number"/><span class="unit">mmHg</span></div></div>
+<div class="field field-sm"><label>Temperature</label><div class="with-unit"><input id="vs-temp" step="0.1" type="number"/><span class="unit">°C</span></div></div>
+<div class="field field-sm"><label>Respiratory rate (RR)</label><div class="with-unit"><input id="vs-rr" type="number"/><span class="unit">/min</span></div></div>
+<div class="field field-sm"><label>Pulse</label><div class="with-unit"><input id="vs-pulse" type="number"/><span class="unit">bpm</span></div></div>
+<div class="field field-sm"><label>SpO₂</label><div class="with-unit"><input id="vs-spo2" type="number"/><span class="unit">%</span></div></div>
 </div>
-</div>
-<!-- Vital signs moved to the "Vitals & Trends" stage (pane data-tab="vitals").
-     The fields kept their ids (vs-weight, vs-bp-sys, ...) so BMI, the vital
-     range flags, the eligibility prefill and the printed MoH form all still
-     read exactly the elements they always read. -->
 <div class="form-section-title">Focused observations</div>
 <div class="form-grid smart-grid">
-<div class="field"><label>Heart</label><select id="exam-heart"><option>-</option><option>Normal</option><option>Abnormal</option></select></div>
-<div class="field"><label>Abdomen</label><select id="exam-abdomen"><option>-</option><option>Normal</option><option>Abnormal</option></select></div>
-<div class="field"><label>Lungs</label><select id="exam-lungs"><option>-</option><option>Normal</option><option>Abnormal</option></select></div>
-<div class="field"><label>Breast palpation</label><select id="exam-breast"><option>-</option><option>Normal</option><option>Abnormal</option></select></div>
-<div class="field field-wide" style="grid-column: 1/-1;"><label>Other observation</label><textarea id="exam-other" maxlength="2000"></textarea></div>
-</div>
-<!-- Saved by a BUTTON, not autosave, like the obstetric block: the answers
-     in one section are a single clinical act, and a screening half-entered
-     must not be filed as fact. The card on the left shows what is on file. -->
-<div class="obs-save-bar">
-<div class="obs-onfile onfile-card" id="focused-onfile"></div>
-<div class="obs-save-actions">
-<span aria-live="polite" class="obs-save-status" id="focused-status"></span>
-<!-- Save button hidden: this block autosaves. The nurse fills the fields
-     and the block files itself 900ms after she stops typing, so a Save
-     button offers nothing except a chance to forget it. The status line
-     beside it still reports every write, and reports what is still
-     needed when a required field is blank. Kept in the DOM, not
-     deleted, so consultation.js can still disable it while a save is
-     in flight and so restoring it is a one-word change. -->
-<button class="btn btn-blue hidden" id="focused-save-btn" type="button">
-<span class="icon" data-icon="check"></span> Save observations</button>
-</div>
+<div class="field"><label>Heart</label><select><option>-</option><option>Normal</option><option>Abnormal</option></select></div>
+<div class="field"><label>Abdomen</label><select><option>-</option><option>Normal</option><option>Abnormal</option></select></div>
+<div class="field"><label>Lungs</label><select><option>-</option><option>Normal</option><option>Abnormal</option></select></div>
+<div class="field"><label>Breast palpation</label><select><option>-</option><option>Normal</option><option>Abnormal</option></select></div>
+<div class="field field-wide" style="grid-column: 1/-1;"><label>Other observation</label><textarea></textarea></div>
 </div>
 </div>
 </div>
 <!-- 3. INVESTIGATION -->
-<!-- Hidden 2026-09-13 at the centre's request: the class "hidden" below is
-     the whole change. It takes the section off the Clinical stage AND out
-     of the section chip bar, because buildStageSubnav() and
-     stageSectionPairs() both walk up from each section title and skip any
-     whose ancestor carries that class - so the counter reads 6 / 6, not
-     7 / 7. Nothing else was touched: the markup, the ids, labs.js, the
-     lab APIs and fp_lab_requests are all exactly as they were.
-     TO RESTORE: delete the word hidden from the class list on the next
-     line and bump the ?v= cache busters. That is all.
-     (Do not put a comment closing marker or an angle-bracket tag inside
-     this comment - see db/comment-audit.php.) -->
-<div class="fp-form-pane hidden" data-tab="investigation">
-<div class="form-section-title" id="sec-investigations">Requested investigations</div><div class="section-helper">Requests are billed and sent to the laboratory's pending list; results appear here as soon as the lab records them. Point-of-care tests can be resulted right here. <b>Priority, sample type and notes are kept in the FP record for this visit - Medisoft's lab list has no field for them, so tell the laboratory directly if a request is urgent.</b></div>
+<div class="fp-form-pane" data-tab="investigation">
+<div class="form-section-title" id="sec-investigations">Requested investigations</div><div class="section-helper">Requests are billed and sent to the laboratory's pending list; results appear here as soon as the lab records them. Point-of-care tests can be resulted right here.</div>
 <div class="check-grid" id="lab-demo-checklist">
 <label class="check-item"><input type="checkbox"/><span>Urine pregnancy test</span></label>
 <label class="check-item"><input checked="" type="checkbox"/><span>Hemoglobin (Hb)</span></label>
@@ -1309,102 +1015,33 @@ Open one to carry on where it stopped.
 <details class="lab-earlier" id="lab-earlier-wrap"><summary>Earlier results (90 days) <span id="lab-earlier-count"></span></summary><div id="lab-earlier"></div></details>
 </div>
 <div class="visit-compact-row">
-<div class="field"><label>Priority</label><select id="lab-priority"><option value="">-- Select --</option><option>Routine</option><option>Urgent</option><option>STAT</option></select></div>
-<div class="field"><label>Sample type</label><select id="lab-sample-type"><option value="">-- Select --</option><option>Blood</option><option>Urine</option><option>Swab</option><option>Mixed</option></select></div>
-<div class="field notes-lab"><label>Notes for lab</label><input id="lab-notes" maxlength="255" placeholder="e.g. Recheck Hb if &lt;11 g/dL before initiating Depo-Provera." type="text"/></div>
+<div class="field"><label>Priority</label><select><option>Routine</option><option>Urgent</option><option>STAT</option></select></div>
+<div class="field"><label>Sample type</label><select><option>Blood</option><option>Urine</option><option>Swab</option><option>Mixed</option></select></div>
+<div class="field notes-lab"><label>Notes for lab</label><input placeholder="e.g. Recheck Hb if &lt;11 g/dL before initiating Depo-Provera." type="text"/></div>
 </div>
-<!-- Filed per VISIT, not per client: "Routine, urine" is true of one request on
-     one day. The card names the consultation date it is showing. -->
-<div class="obs-save-bar">
-<div class="obs-onfile onfile-card" id="lab-req-onfile"></div>
-<div class="obs-save-actions">
-<span aria-live="polite" class="obs-save-status" id="lab-req-status"></span>
-<!-- Save button hidden: this block autosaves. The nurse fills the fields
-     and the block files itself 900ms after she stops typing, so a Save
-     button offers nothing except a chance to forget it. The status line
-     beside it still reports every write, and reports what is still
-     needed when a required field is blank. Kept in the DOM, not
-     deleted, so consultation.js can still disable it while a save is
-     in flight and so restoring it is a one-word change. -->
-<button class="btn btn-blue hidden" id="lab-req-save-btn" type="button">
-<span class="icon" data-icon="check"></span> Save lab request details</button>
-</div>
-</div>
-<!-- ===========================================================================
-     "Additional exam results" removed 2026-09-12 at the centre's request.
-     COMMENTED OUT, not deleted - uncomment this block and the `examresult`
-     branch in assets/js/consultation.js (wireRepeaters) to bring it back.
-
-     It was the last free-text repeater in the module, and the only one that
-     named nothing in the tarification: three boxes for the date, name and
-     result of an exam done somewhere else. Requested investigations already
-     carries anything ordered here - the lab writes the result back into it -
-     so this duplicated that for outside exams and reached only
-     fp_consultation_rows as JSON at completion.
-
-     NOTHING ELSE NEEDS CHANGING. Every reader queries the tbody rather than
-     assuming it exists, so each one now simply finds no rows:
-       * assets/js/api.js        readRows('exam-results-body')  -> []
-       * assets/js/paper-form.js the live #exam-results-body walk -> no rows
-     paper-form.js ALSO reads rows.exam_result out of a STORED consultation,
-     and that is left alone on purpose: consultations already completed with
-     exam results must still print them.
-
 <div class="form-section-title">Additional exam results</div><div class="section-helper">Record the date, requested exam, and result for any additional exams performed.</div>
 <table class="repeater-table">
 <thead><tr><th style="width:36px;">No.</th><th>Date</th><th>Type of requested exam</th><th>Result</th><th></th></tr></thead>
 <tbody id="exam-results-body"><tr class="no-data"><td class="no-data" colspan="5">No Data - click "Add Row" to record an exam result.</td></tr></tbody>
 </table>
-<button class="repeater-add" data-repeater-add="exam-results-body" data-template="examresult">+ Add row</button>
-     =========================================================================== -->
+<button class="repeater-add" data-repeater-add="exam-results-body" data-template="examresult">＋ Add row</button>
 </div>
 <!-- 4. FINAL CONCLUSION -->
 <div class="fp-form-pane" data-tab="conclusion">
-<div class="form-section-title" id="sec-complaint">Chief complaint</div><div class="section-helper">Search or type what the client came in for. What you pick or add is recorded against the client straight away, in her Medisoft file - the same "plainte" every other service records. The list below shows this consultation date only - change the date on Client &amp; Visit to see another day.</div>
+<div class="form-section-title">Diagnosis lookup</div>
 <div class="form-grid cols-1 smart-grid">
-<div class="field field-wide">
-<label>Search or add a complaint</label>
-<div class="billing-search-wrap">
-<input autocomplete="off" id="complaint-search" placeholder="Type a complaint in English or French, then press Enter to add it..." type="text"/>
-<div class="billing-search-results hidden" id="complaint-search-results"></div>
-</div>
-<div class="diag-status" id="complaint-status"></div>
-</div>
-</div>
-<!-- Deliberately NOT a .form-section-title, same reasoning as the diagnosis
-     list right below: focus mode pages one section at a time, and the list
-     belongs on the same page as the search that fills it. -->
-<div class="diag-subhead" id="complaint-subhead">Recorded complaints</div>
-<table class="repeater-table" id="complaint-table">
-<thead><tr><th style="width:36px;">No.</th><th>Complaint</th><th style="width:44px;"></th></tr></thead>
-<!-- Rows come from vital_sign (vital_id 9) joined to plaintes - see
-     api/complaints.php - exactly how OPD's own chief-complaint widget and the
-     referral workflow already record one. -->
-<tbody id="complaint-body"><tr class="no-data"><td class="no-data" colspan="3">Select a client to see her complaints.</td></tr></tbody>
-</table>
-<div class="form-section-title" id="sec-diagnosis">Diagnosis lookup</div><div class="section-helper">Search Medisoft's diagnosis list. What you pick is recorded against the client straight away, in her Medisoft file. The list below shows this consultation date only - change the date on Client &amp; Visit to see another day.</div>
-<div class="form-grid cols-1 smart-grid">
-<div class="field field-wide">
+<div class="field icd11-search field-wide">
 <label>Search diagnosis</label>
-<div class="billing-search-wrap">
-<input autocomplete="off" id="diag-search" placeholder="Type a condition in English or French (e.g. family planning, grossesse)..." type="text"/>
-<div class="billing-search-results hidden" id="diag-search-results"></div>
-</div>
-<div class="diag-status" id="diag-status"></div>
+<input placeholder="Type code or condition (e.g. QA21 contraceptive counseling)" type="text"/>
+<div class="icd11-status">Tip: ICD-11 codes most used for FP - QA21, QA20.0, QA21.0</div>
 </div>
 </div>
-<!-- Deliberately NOT a .form-section-title. The consultation runs in focus
-     mode, which pages ONE section at a time: as its own section this table sat
-     on page 2 of 5, so a nurse picking a diagnosis on page 1 was told it was
-     recorded and shown nothing. A plain sub-heading keeps the list in the same
-     section as the search that fills it. -->
-<div class="diag-subhead" id="diag-subhead">Recorded diagnoses</div>
+<div class="form-section-title">Recorded diagnoses</div>
 <table class="repeater-table" id="diagnosis-table">
-<thead><tr><th style="width:36px;">No.</th><th>Diagnosis</th><th>French</th><th>Recorded</th><th style="width:44px;"></th></tr></thead>
-<!-- Rows come from diag_client (see api/diagnoses.php); the old free-text
-     ICD-11 repeater was never wired to anything and never saved. -->
-<tbody id="diagnosis-body"><tr class="no-data"><td class="no-data" colspan="5">Select a client to see her diagnoses.</td></tr></tbody>
+<thead><tr><th style="width:36px;">No.</th><th>Code</th><th>Title</th><th>URI</th><th>Case status</th><th>Diagnosis type</th><th></th></tr></thead>
+<tbody id="diagnosis-body"><tr class="no-data"><td class="no-data" colspan="7">No Data - click "Add Row" to add an entry.</td></tr></tbody>
 </table>
+<button class="repeater-add" data-repeater-add="diagnosis-body" data-template="diagnosis">＋ Add row</button>
 <div class="form-section-title">Eligibility review</div><div class="section-helper">Review the matrix before confirming the method offered.</div>
 <div class="elig-inline-summary">
 <div class="verdict-panel" id="elig-inline-verdict"><span class="text-muted">No criteria answered yet - many rows answer themselves from the clinical form.</span></div>
@@ -1437,26 +1074,11 @@ Open one to carry on where it stopped.
 <div class="field field-wide"><label>The period the method will last</label><input id="method-period" placeholder="3 months / 5 years / 12 years..." type="text"/></div>
 <div class="field"></div>
 </div>
-<!-- Autosave feedback for the method. The method is written to the client's
-     record as soon as it is chosen, and a save that happens invisibly is a save
-     the nurse cannot trust - or notice failing. -->
-<div aria-live="polite" class="method-save-status" id="method-save-status"></div>
-<!-- Every answer of this section as the SERVER holds it, not as the form
-     beside it holds them. The five that used to wait for "Complete
-     Consultation" are autosaved now - see CONSULT_PLAN_FIELDS. -->
-<div class="obs-onfile onfile-card method-plan-onfile" id="method-plan-onfile"></div>
 <div aria-live="polite" class="method-choice-note hidden" id="method-choice-note"></div>
 <div class="form-grid cols-1 smart-grid hidden" id="method-caution-wrap">
 <div class="field field-wide"><label class="req" title="Required when a caution method is chosen">Justification for choosing a caution-flagged method</label>
 <input id="method-caution-note" placeholder="Short clinical justification..." type="text"/></div>
 </div>
-<!-- What the register already holds for this client, read back from
-     fp_enrollments and fp_consultations. Deliberately a .diag-subhead and NOT
-     a .form-section-title: focus mode pages the stage on section titles, and a
-     title here would push the history onto a page of its own, away from the
-     selects it exists to inform. -->
-<div class="diag-subhead" id="method-onfile-head">Consultations on file</div>
-<div class="method-onfile" id="method-onfile"></div>
 <!-- Billing is its own step of the Decision stage, not a footnote under the
      method fields: it is a distinct decision (what the client is charged for)
      and it was being missed at the bottom of the plan section. The subnav
@@ -1491,30 +1113,9 @@ Open one to carry on where it stopped.
 </div>
 </div>
 <!-- 5. TREATMENT -->
-<!-- Hidden 2026-09-14 at the centre's request: the class "hidden" below is the
-     whole change. It takes the section off the Care and Close stage AND out of
-     the section chip bar, because buildStageSubnav() and stageSectionPairs()
-     both walk up from each section title and skip any whose ancestor carries
-     that class - so the counter reads 2 / 2, not 4 / 4.
-
-     WHY IT IS SAFE TO HIDE: everything this section did is also done by the
-     Orders and billing modal, which bills acts, consumables AND medications
-     from one place, with the dosing calculation and the required-field check.
-     This was the second door onto the same tables.
-
-     WHAT GOES WITH IT: new consultations will save an empty drug list into
-     fp_consultation_rows, because the archive reads the table on this screen.
-     The INVOICE is unaffected - orders, posologies and stock are written by
-     the billing modal - and consultations already completed still print their
-     lines, because paper-form.js reads them from the stored consultation.
-
-     TO RESTORE: delete the word hidden from the class list on the next line
-     and bump the ?v= cache busters. That is all.
-     (Do not put a comment closing marker or an angle-bracket tag inside this
-     comment - see db/comment-audit.php.) -->
-<div class="fp-form-pane hidden" data-tab="treatment">
-<div class="form-section-title">Medication / prescription</div><div class="section-helper">Start typing a drug name and pick it from the list - medications come from Medisoft's tarification (<code>products</code>). <b>Prescribe &amp; bill</b> writes them to the client's invoice and prescription, and moves pharmacy stock.</div>
-<table class="repeater-table" id="rx-table">
+<div class="fp-form-pane" data-tab="treatment">
+<div class="form-section-title">Medication / prescription</div>
+<table class="repeater-table">
 <thead><tr>
 <th style="width:36px;">No.</th>
 <th>Drug &amp; presentation</th>
@@ -1530,73 +1131,17 @@ Open one to carry on where it stopped.
 <tbody id="drug-body"><tr class="no-data"><td class="no-data" colspan="10">No Data - click "Add Row" to add an entry.</td></tr></tbody>
 </table>
 <button class="repeater-add" data-repeater-add="drug-body" data-template="drug">＋ Add row</button>
-<!-- A BUTTON, not autosave: this one takes money from the client and stock from
-     the shelf, so a half-typed drug name must never bill anything. Drugs come
-     from the `products` table and are written to `orders` through
-     api/billing.php - see assets/js/prescription.js. -->
-<div class="obs-save-bar">
-<div class="obs-onfile onfile-card" id="rx-onfile"></div>
-<div class="obs-save-actions">
-<span aria-live="polite" class="obs-save-status" id="rx-status"></span>
-<button class="btn btn-blue" id="rx-save-btn" type="button">
-<span class="icon" data-icon="check"></span> Prescribe &amp; bill</button>
-</div>
-</div>
 </div>
 <!-- 6. CONSUMABLES -->
-<!-- Hidden 2026-09-14 at the centre's request: the class "hidden" below is the
-     whole change. It takes the section off the Care and Close stage AND out of
-     the section chip bar, because buildStageSubnav() and stageSectionPairs()
-     both walk up from each section title and skip any whose ancestor carries
-     that class - so the counter reads 2 / 2, not 4 / 4.
-
-     WHY IT IS SAFE TO HIDE: everything this section did is also done by the
-     Orders and billing modal, which bills acts, consumables AND medications
-     from one place, with the dosing calculation and the required-field check.
-     This was the second door onto the same tables.
-
-     WHAT GOES WITH IT: new consultations will save an empty consumable list into
-     fp_consultation_rows, because the archive reads the table on this screen.
-     The INVOICE is unaffected - orders, posologies and stock are written by
-     the billing modal - and consultations already completed still print their
-     lines, because paper-form.js reads them from the stored consultation.
-
-     TO RESTORE: delete the word hidden from the class list on the next line
-     and bump the ?v= cache busters. That is all.
-     (Do not put a comment closing marker or an angle-bracket tag inside this
-     comment - see db/comment-audit.php.) -->
-<div class="fp-form-pane hidden" data-tab="consumables">
-<div class="form-section-title">Consumables</div><div class="section-helper">Search by name or item code - consumables come from Medisoft's tarification (<code>consommables</code>). <b>Issue &amp; bill</b> adds them to the client's invoice and takes them off store stock.</div>
-<table class="repeater-table" id="cons-table">
+<div class="fp-form-pane" data-tab="consumables">
+<div class="form-section-title">Consumables</div>
+<table class="repeater-table">
 <thead><tr>
-<!-- Date, UOM and Comment removed 2026-09-11 at the centre's request.
-     COMMENTED OUT, not deleted, so they can come back by uncommenting these
-     two lines and the matching cells in assets/js/prescription.js
-     (consRowHtml). The code still reads .cons-date when it is present, so
-     restoring the column restores per-date invoicing with no JS change.
-       * Date    - every row was the consultation date anyway; it is the
-                   invoice's date, and billing.php files by it.
-       * UOM     - consommables.full_desc is the placeholder "no comment" on
-                   all 36 rows, so there was nothing to fill it from.
-       * Comment - never reached the store or the invoice; the consultation's
-                   own notes carry anything that needs saying.
-<th>Date</th> <th>UOM</th> <th>Comment</th>
--->
-<th style="width:36px;">No.</th><th>Item code</th><th>Quantity</th><th></th>
+<th style="width:36px;">No.</th><th>Item code</th><th>Date</th><th>Quantity</th><th>UOM</th><th>Comment</th><th></th>
 </tr></thead>
-<tbody id="consumable-body"><tr class="no-data"><td class="no-data" colspan="4">No Data - click "Add Row" to add an entry.</td></tr></tbody>
+<tbody id="consumable-body"><tr class="no-data"><td class="no-data" colspan="7">No Data - click "Add Row" to add an entry.</td></tr></tbody>
 </table>
 <button class="repeater-add" data-repeater-add="consumable-body" data-template="consumable">＋ Add row</button>
-<!-- A BUTTON, like the prescription: this bills the client and moves store
-     stock, so a half-typed item name must never issue anything. -->
-<div class="obs-save-bar">
-<div class="obs-onfile onfile-card" id="cons-onfile"></div>
-<div class="obs-save-actions">
-<span aria-live="polite" class="obs-save-status" id="cons-status"></span>
-<button class="btn btn-blue" id="cons-save-btn" type="button">
-<span class="icon" data-icon="check"></span> Issue &amp; bill</button>
-</div>
-</div>
 </div>
 <!-- 7. FOLLOW-UPS -->
 <div class="fp-form-pane" data-tab="followups">
@@ -1608,15 +1153,6 @@ Open one to carry on where it stopped.
 <tbody id="fu-list-body"><tr class="no-data"><td class="no-data" colspan="10">No Data - click "Add Row" to schedule a follow-up.</td></tr></tbody>
 </table>
 <button class="repeater-add" id="fu-add-row-btn">＋ Add row</button>
-<!-- A follow-up visit is saved to fp_followups when "Save follow-up" is pressed
-     (api/followup-visit.php), not when the consultation is completed - so the
-     nurse needs to see that it landed. -->
-<div class="obs-save-bar">
-<div class="obs-onfile onfile-card" id="fu-onfile"></div>
-<div class="obs-save-actions">
-<span aria-live="polite" class="obs-save-status" id="fu-save-status"></span>
-</div>
-</div>
 </div>
 <!-- 8. DISCHARGE -->
 <div class="fp-form-pane" data-tab="discharge">
@@ -1635,7 +1171,7 @@ Open one to carry on where it stopped.
 <div class="form-grid smart-grid">
 <div class="field field-md"><label class="req" title="Required field">Discharging status</label><select data-placeholder="-- Select --" id="discharge-status"></select></div>
 <div class="field field-md"><label class="req" title="Required field">Discharge date</label><input id="discharge-date" type="date" value="2026-05-17"/></div>
-<div class="field field-wide" style="grid-column: 1/-1;"><label>Observation and treatments</label><textarea id="discharge-observations" placeholder="Final notes - e.g. method completed its full duration, client moved to another district..."></textarea></div>
+<div class="field field-wide" style="grid-column: 1/-1;"><label>Observation and treatments</label><textarea placeholder="Final notes - e.g. method completed its full duration, client moved to another district..."></textarea></div>
 </div>
 </div>
 </div>
@@ -1731,9 +1267,9 @@ Open one to carry on where it stopped.
 <div class="form-section-title">Visit information</div>
 <div class="form-grid">
 <div class="field"><label class="req">Visiting date</label><input id="fu-visit-date" type="date" value="2026-05-17"/></div>
-<div class="field"><label>Consultation type</label><select id="fua-visit-type"><option>Follow-up</option><option>Side-effect review</option><option>Method switch</option></select></div>
-<div class="field"><label class="req">Practitioner</label><input id="fua-practitioner" placeholder="HLC-PRAC-..." type="text"/></div>
-<div class="field"><label>Chief complaints</label><textarea id="fua-complaints" placeholder="Any complaints since last visit"></textarea></div>
+<div class="field"><label>Consultation type</label><select><option>Follow-up</option><option>Side-effect review</option><option>Method switch</option></select></div>
+<div class="field"><label class="req">Practitioner</label><input placeholder="HLC-PRAC-..." type="text"/></div>
+<div class="field"><label>Chief complaints</label><textarea placeholder="Any complaints since last visit"></textarea></div>
 <div class="field"><label>Practitioner name</label><input id="fu-prac-name" placeholder="Name" type="text"/></div>
 <div class="field"><label>Next appointment</label><input id="fu-next-appt" type="date"/></div>
 <div class="field"><label>Patient</label><input id="fu-patient-upid" readonly="" type="text" value="HLC-PAT-2025-668644"/></div>
@@ -1742,11 +1278,11 @@ Open one to carry on where it stopped.
 <div class="form-section-title">General exam</div>
 <div class="form-grid cols-3">
 <div class="field"><label class="req">Weight</label><div class="with-unit"><input id="fu-weight" step="0.1" type="number"/><span class="unit">kg</span></div></div>
-<div class="field"><label>Liver</label><select id="fua-liver"><option>Normal</option><option>Abnormal</option></select></div>
-<div class="field"><label>Breasts</label><select id="fua-breasts"><option>Normal</option><option>Abnormal</option></select></div>
+<div class="field"><label>Liver</label><select><option>Normal</option><option>Abnormal</option></select></div>
+<div class="field"><label>Breasts</label><select><option>Normal</option><option>Abnormal</option></select></div>
 <div class="field"><label class="req">BP Systolic</label><input id="fu-bp-sys" type="number"/></div>
 <div class="field"><label class="req">BP Diastolic</label><input id="fu-bp-dia" type="number"/></div>
-<div class="field"><label>Legs</label><select id="fua-legs"><option>Normal</option><option>Abnormal</option></select></div>
+<div class="field"><label>Legs</label><select><option>Normal</option><option>Abnormal</option></select></div>
 </div>
 <div class="form-section-title">Gynecological exams (if required)</div>
 <div class="form-grid cols-3">
@@ -1761,10 +1297,10 @@ Open one to carry on where it stopped.
 </div>
 <div class="form-section-title">Conclusion</div>
 <div class="form-grid">
-<div class="field"><label>Conclusion</label><select id="fua-conclusion"><option>Continue same method</option><option>Method switch</option><option>Refer to physician</option><option>Discharge</option></select></div>
-<div class="field"><label>Previous method</label><input id="fua-prev-method" placeholder="Method used until this visit" type="text"/></div>
+<div class="field"><label>Conclusion</label><select><option>Continue same method</option><option>Method switch</option><option>Refer to physician</option><option>Discharge</option></select></div>
+<div class="field"><label>Previous method</label><input placeholder="Method used until this visit" type="text"/></div>
 <div class="field"><label class="req">Method provided</label><input id="fu-method-prov" placeholder="Method provided today" type="text"/></div>
-<div class="field"><label>The period the method will last</label><select id="fua-method-period"><option>-</option><option>1 month</option><option>3 months</option><option>3 years</option><option>5 years</option><option>10 years</option></select></div>
+<div class="field"><label>The period the method will last</label><select><option>-</option><option>1 month</option><option>3 months</option><option>3 years</option><option>5 years</option><option>10 years</option></select></div>
 </div>
 </div>
 </div>
@@ -1919,29 +1455,25 @@ Open one to carry on where it stopped.
 </div>
 </div>
 </div>
-<script src="assets/js/data.js?v=20260906g"></script>
-<script src="assets/js/api.js?v=20260914a"></script>
-<script src="assets/js/integration.js?v=20260907i"></script>
-<script src="assets/js/helpers.js?v=20260907h"></script>
+<script src="assets/js/data.js?v=20260904b"></script>
+<script src="assets/js/api.js?v=20260904b"></script>
+<script src="assets/js/integration.js?v=20260903k"></script>
+<script src="assets/js/helpers.js?v=20260903d"></script>
 <script src="assets/js/navigation.js?v=20260901a"></script>
-<script src="assets/js/modals.js?v=20260913b"></script>
-<script src="assets/js/followup-actions.js?v=20260906h"></script>
-<script src="assets/js/worklist.js?v=20260907h"></script>
-<script src="assets/js/dashboard.js?v=20260907i"></script>
-<script src="assets/js/fp-list.js?v=20260913d"></script>
+<script src="assets/js/modals.js?v=20260903j"></script>
+<script src="assets/js/followup-actions.js?v=20260901g"></script>
+<script src="assets/js/worklist.js?v=20260901f"></script>
+<script src="assets/js/dashboard.js?v=20260903b"></script>
+<script src="assets/js/fp-list.js?v=20260901f"></script>
 <script src="assets/js/reports.js?v=20260905a"></script>
-<script src="assets/js/eligibility.js?v=20260911d"></script>
-<script src="assets/js/vitals-trends.js?v=20260915b"></script>
-<script src="assets/js/prescription.js?v=20260914b"></script>
-<script src="assets/js/consultation.js?v=20260915c"></script>
-<script src="assets/js/billing.js?v=20260914f"></script>
+<script src="assets/js/eligibility.js?v=20260901a"></script>
+<script src="assets/js/consultation.js?v=20260904b"></script>
+<script src="assets/js/billing.js?v=20260903j"></script>
 <script src="assets/js/labs.js?v=20260903b"></script>
-<script src="assets/js/diagnoses.js?v=20260906q"></script>
-<script src="assets/js/complaints.js?v=20260920a"></script>
 <script src="assets/js/orders-modal.js?v=20260903a"></script>
 <script src="assets/js/paper-form.js?v=20260903j"></script>
-<script src="assets/js/appointments.js?v=20260907h"></script>
+<script src="assets/js/appointments.js?v=20260904a"></script>
 <script src="assets/js/app.js?v=20260901a"></script>
-<script src="assets/js/i18n.js?v=20260913b"></script>
+<script src="assets/js/i18n.js"></script>
 </body>
 </html>

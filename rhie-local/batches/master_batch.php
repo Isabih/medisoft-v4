@@ -28,11 +28,8 @@ $batches = [
 ];
 
 if (!empty($config['enable_transfer_batch'])) {
-    $batches[] = __DIR__ . '/upload_visit_ref_encounters_batch.php'; // Phase 4: legacy E_TRANSFER
+    $batches[] = __DIR__ . '/upload_visit_ref_encounters_batch.php'; // Phase 4: Transfer
 }
-
-// Phase 10: complete referral package (create if new id, update if same Encounter UUID)
-$batches[] = __DIR__ . '/upload_full_transfer_encounters_batch.php';
 
 $batches[] = __DIR__ . '/upload_observations_batch.php'; // Phases 5–9: Observations
 

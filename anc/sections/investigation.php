@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/_common.php';
 ?>
-<link rel="stylesheet" href="../anc/assets/css/anc.css">
+<link rel="stylesheet" href="../anc/assets/css/anc.css?v=2">
 <script src="../anc/assets/js/anc.js"></script>
 
 <div class="anc-guard-container"></div>
@@ -12,7 +12,7 @@ require_once __DIR__ . '/_common.php';
 	</div>
 	<div class="card-body">
 
-		<h6 class="form-section-title">Woman's Lab Tests (table) <?= $patient_id ?></h6>
+		<h6 class="form-section-title">Woman's lab tests</h6>
 
 		<div class="table-responsive">
 			<table class="table table-sm table-striped">
@@ -32,7 +32,7 @@ require_once __DIR__ . '/_common.php';
 
 		<hr />
 
-		<h6 class="form-section-title">Partner's Rapid Tests (table) <?= $partner_id ?></h6>
+		<h6 class="form-section-title">Partner's rapid tests</h6>
 
 		<div class="table-responsive">
 			<table class="table table-sm table-striped">

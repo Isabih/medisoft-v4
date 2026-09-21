@@ -1,127 +1,85 @@
 <?php
 session_start();
 include(__DIR__ . '/../../link.php');
+if (!$_SESSION['valid_user']) {
+  header("Location: ../../login.php");
+  exit;
+}
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
 error_reporting(E_ERROR | E_PARSE);
+require_once __DIR__ . '/../sections/lab_shell.php';
+include "php/manage_other_exam.php";
+
+$choice = isset($_POST['item_id']) && $_POST['item_id'] !== '' ? (string) (int) $_POST['item_id'] : '';
+$date1  = lab_date($_POST['date1'] ?? '');
+$date2  = lab_date($_POST['date2'] ?? '');
+$ran    = isset($_POST['item_id']) && !empty($choice) && !empty($date1) && !empty($date2);
+
+lab_shell_head([
+  'title'    => 'Report by exam',
+  'subtitle' => 'Line listing of one examination with the patient\'s diagnostic and complaint, for programme reports.',
+  'active'   => 'byexam',
+  'base'     => '../',
+  'actions'  => '<button class="btn" type="button" data-action="print"><span class="h-icon" data-icon="print"></span> Print</button>',
+]);
 ?>
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
-
-<head>
-  <meta charset="utf-8">
-  <title>Laboratory - Home</title>
-  <link rel="stylesheet" href="../../bootstrap/css/bootstrap.min.css">
-  <script src="../../bootstrap/js/jquery.min.js"></script>
-  <script src="../../bootstrap/js/bootstrap.min.js"></script>
-  <link href="../../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
-  <link href="../../dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
-  <link href="../../dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
-  <link rel="shortcut icon" href="../../img/favicon.ico" type="image/x-icon" />
-  <link rel="stylesheet" href="../../css/sidenav-home.css">
-  <link rel="stylesheet" href="../../css/home-sidenav.css">
-
-  <style>
-    body {
-      margin: 0;
-      padding: 0;
-      background-image: url('../../img/31.jpg');
-      background-size: cover;
-      background-attachment: fixed;
-      font-family: 'Arial', sans-serif;
-    }
-  </style>
-</head>
-
-<body>
-  <?php
-  include "../sections/sidenav-reporting.html";
-  include "php/manage_other_exam.php";
-  ?>
-  <div class="container-fluid">
-    <div class="container" style="height: 95vh; overflow: auto;">
-      <!-- header section -->
-      <?php
-      require "../../php/header.php";
-      createHeaderReporting('home', $_SESSION['name'], $_SESSION['post']);
-      ?>
-      <!-- header section end -->
-
-      <!-- form content -->
-      <div class="row bg-info">
-        <div class="card border-info m-2 rounded" style="max-width:100%;">
-          <form action="" method="post">
-            <div class="card-header">
-              <div class="row">
-                <div class="col-md-4">
-                  <?php
-                  $products = mysqli_query($link, "SELECT DISTINCT act,act_id 
-                  FROM lab_results lr 
-                  INNER JOIN acts a ON lr.exam_id = a.act_id 
+      <div class="panel lab-report">
+        <div class="toolbar">
+          <form action="" method="post" class="lab-filter">
+            <div class="field sm lab-exam-pick">
+              <?php
+              $products = mysqli_query($link, "SELECT DISTINCT act,act_id
+                  FROM lab_results lr
+                  INNER JOIN acts a ON lr.exam_id = a.act_id
                   WHERE a.type='laboratoire' ORDER BY act ASC");
-                  // WHERE acts.act_id=lab_results.exam_id AND acts.type='laboratoire' ORDER BY act ASC  ");
-                  echo '<select class="form-control" name="item_id">';
-                  echo '<option  value="" selected> Select the exam</option>';
-                  if (!$products) {
-                    die('Could not get data: ' . mysqli_error($link));
-                  }
-                  while ($row = mysqli_fetch_array($products, MYSQLI_ASSOC)) {
-                    echo '<option  value="' . $row['act_id'] . '">' . $row['act'] . '</option>';
-                  }
-                  echo '</select>';
-                  ?>
-                </div>
-                <div class="col-md-3 d-flex">
-                  <input type="date" class="form-control" value="<?php echo date('Y-m-d') ?>" name="date1">
-                  &nbsp;&nbsp;To&nbsp;&nbsp;
-                  <input type="date" class="form-control" value="<?php echo date('Y-m-d') ?>" name="date2">
-                </div>
-                <div class="col-md-2"><button class="btn btn-primary"><span>OK</span></button></div>
-              </div>
-
-            </div>
-        </div>
-        </form>
-      </div>
-      <div class="row">
-        <div class="col-xs-12 col-sm-6 col-md-6 col-lg-4" style="padding: 10px">
-          <input type="text" class="form-control mx-4 border border-warning" size="7" placeholder="Searching" id="searchInput">
-        </div>
-        <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
-          <table class="table table-sm table-light border border-dark">
-            <?php
-            if (isset($_POST['item_id'])) {
-              $choice = $_POST['item_id'];
-              $date1 = $_POST['date1'];
-              $date2 = $_POST['date2'];
-              echo '<tr class="table-primary"><th colspan="17">';
-              if (empty($choice))
-                echo '<font color=salmon size=+1>Select exam first...</font>';
-              else
-                heading($link, $choice, $date1, $date2);
-              echo '</th></tr>';
-            }
-            title();
-
-            echo '<tbody id="tableBody">';
-            if (isset($_POST['item_id'])) {
-              $choice = $_POST['item_id'];
-              if (!empty($choice) && !empty($date1) && !empty($date2))
-              exrep4($link, $choice, $date1, $date2);
-              else {
-                echo '<tr><td colspan="17" style="text-align:center;"><font color=salmon size=+1>Select exam first...</font></td></tr>';
+              echo '<select name="item_id" id="item_id" aria-label="Examination">';
+              echo '<option value="" selected>Select the examination</option>';
+              if (!$products) {
+                die('Could not get data: ' . mysqli_error($link));
               }
-            }
-            ?>
+              while ($row = mysqli_fetch_array($products, MYSQLI_ASSOC)) {
+                echo '<option value="' . lab_h($row['act_id']) . '"' . ((string) $row['act_id'] === (string) $choice ? ' selected' : '') . '>' . lab_h($row['act']) . '</option>';
+              }
+              echo '</select>';
+              ?>
+            </div>
+            <div class="date-wrap<?= ($date1 !== date('Y-m-d') || $date2 !== date('Y-m-d')) ? ' is-on' : '' ?>">
+              <span class="date-label">Period</span>
+              <input type="date" name="date1" value="<?= lab_h($date1) ?>" aria-label="From">
+              <span class="muted">to</span>
+              <input type="date" name="date2" value="<?= lab_h($date2) ?>" aria-label="To">
+            </div>
+            <button class="btn btn-primary" type="submit">Show</button>
+          </form>
+          <div class="search ml-auto">
+            <span class="h-icon" data-icon="search"></span>
+            <input id="searchInput" placeholder="Filter lines" autocomplete="off">
+            <button class="clear" type="button" aria-label="Clear">×</button>
+          </div>
+        </div>
+
+        <?php if (isset($_POST['item_id']) && !$ran): ?>
+          <div class="panel-body"><div class="alert-box warn"><span class="h-icon" data-icon="alert"></span><div><b>Select an examination first</b>The report needs one examination and a period.</div></div></div>
+        <?php endif; ?>
+
+        <?php if ($ran): ?>
+          <div class="lab-report-title"><?php heading($link, $choice, $date1, $date2); ?></div>
+        <?php endif; ?>
+
+        <div class="table-wrap">
+          <table class="tbl compact lab-lines">
+            <thead><?php title(); ?></thead>
+            <tbody id="tableBody">
+              <?php
+              if ($ran) {
+                exrep4($link, $choice, $date1, $date2);
+              } else {
+                echo '<tr><td colspan="16"><div class="table-empty"><span class="h-icon" data-icon="activity"></span><span>Choose an examination and a period, then press Show.</span></div></td></tr>';
+              }
+              ?>
             </tbody>
           </table>
         </div>
       </div>
-    </div>
-  </div>
-  </div>
-  <script src="../js/mange_search.js"></script>
-
-</body>
-
-</html>
+<?php lab_shell_foot(['base' => '../']); ?>

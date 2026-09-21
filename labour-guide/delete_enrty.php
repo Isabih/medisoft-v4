@@ -1,6 +1,6 @@
 <?php
 // delete_entry.php
-session_start();
+require __DIR__ . '/../api_auth_guard.php';
 require __DIR__ . '/../link2.php';
 
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
