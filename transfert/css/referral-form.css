@@ -1,0 +1,142 @@
+.referral-form-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 1rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: #495057;
+  background-color: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 0.25rem;
+}
+
+.referral-form-legend .referral-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.referral-field-label {
+  margin-bottom: 0.35rem;
+}
+
+.referral-required {
+  color: #dc3545;
+  margin-left: 0.15rem;
+  font-weight: 600;
+}
+
+.referral-optional {
+  color: #6c757d;
+  font-size: 0.875em;
+  font-weight: 400;
+  margin-left: 0.25rem;
+}
+
+.referral-readonly-input {
+  background-color: #e9ecef;
+  cursor: not-allowed;
+}
+
+.referral-readonly-input.is-invalid {
+  background-color: #f8d7da;
+}
+
+.referral-phone-input {
+  background-color: #fff;
+  cursor: text;
+}
+
+#caregiverPhoneModal.modal.show {
+  z-index: 1065 !important;
+}
+
+#caregiverPhoneModal .modal-content {
+  pointer-events: auto;
+}
+
+.referral-plainte-gate {
+  margin-bottom: 1rem;
+}
+
+.referral-plainte-search-wrap {
+  position: relative;
+}
+
+.referral-plainte-results {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: 100%;
+  max-height: 240px;
+  overflow-y: auto;
+  margin-top: 2px;
+  padding: 0.25rem 0;
+  background: #fff;
+  border: 1px solid #ced4da;
+  border-radius: 0.25rem;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+}
+
+.referral-plainte-item {
+  display: block;
+  width: 100%;
+  padding: 0.45rem 0.75rem;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.referral-plainte-item:hover,
+.referral-plainte-item:focus {
+  background-color: #e9f2ff;
+}
+
+.referral-plainte-item.is-create {
+  border-top: 1px solid #dee2e6;
+  font-weight: 600;
+}
+
+.referral-diagnostic-gate {
+  margin-bottom: 1rem;
+}
+
+.referral-plainte-item .referral-diag-code {
+  color: #6c757d;
+  font-weight: 600;
+  margin-right: 0.25rem;
+}
+
+#referralModal.referral-modal--requirements .modal-content {
+  height: 540px;
+}
+
+.referral-requirement-block {
+  margin-bottom: 0.85rem;
+}
+
+.referral-requirement-label {
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.referral-requirement-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  background-color: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 0.25rem;
+}
+
+.referral-requirement-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}

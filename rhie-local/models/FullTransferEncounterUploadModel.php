@@ -1,0 +1,234 @@
+<?php
+
+require_once __DIR__ . '/../lib/RhieStatus.php';
+
+/**
+ * Phase 10 — FULL_E_TRANSFER write model (status, hash, dirty flag, audit log).
+ */
+final class FullTransferEncounterUploadModel
+{
+    private PDO $db;
+    private ?bool $hasSyncColumns = null;
+    private ?bool $hasSyncLog = null;
+
+    public function __construct(PDO $db)
+    {
+        $this->db = $db;
+    }
+
+    public function markUploaded(string $encountId, ?string $contentHash = null, string $syncAction = 'create', ?int $httpStatus = null): void
+    {
+        if ($this->hasSyncColumns()) {
+            $sql = "UPDATE encounter_main
+                    SET rhie_status = :status,
+                        rhie_uploaded_at = NOW(),
+                        rhie_content_hash = :hash,
+                        rhie_needs_resync = 0,
+                        rhie_last_error = NULL,
+                        rhie_last_http_status = :http_status,
+                        rhie_last_sync_action = :sync_action,
+                        rhie_last_attempt_at = NOW()
+                    WHERE encount_id = :encount_id AND type = 'FULL_E_TRANSFER'";
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([
+                ':status'      => RhieStatus::UPLOADED,
+                ':hash'        => $contentHash,
+                ':http_status' => $httpStatus,
+                ':sync_action' => $syncAction,
+                ':encount_id'  => $encountId,
+            ]);
+            return;
+        }
+
+        $sql = "UPDATE encounter_main
+                SET rhie_status = :status, rhie_uploaded_at = NOW()
+                WHERE encount_id = :encount_id AND type = 'FULL_E_TRANSFER'";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':status'     => RhieStatus::UPLOADED,
+            ':encount_id' => $encountId,
+        ]);
+    }
+
+    public function markError(string $encountId, ?string $errorMessage = null, ?int $httpStatus = null, ?string $syncAction = null): void
+    {
+        if ($this->hasSyncColumns()) {
+            $sql = "UPDATE encounter_main
+                    SET rhie_status = :status,
+                        rhie_uploaded_at = NULL,
+                        rhie_last_error = :error,
+                        rhie_last_http_status = :http_status,
+                        rhie_last_sync_action = COALESCE(:sync_action, rhie_last_sync_action),
+                        rhie_last_attempt_at = NOW()
+                    WHERE encount_id = :encount_id AND type = 'FULL_E_TRANSFER'";
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([
+                ':status'      => RhieStatus::ERROR,
+                ':error'       => $errorMessage !== null ? mb_substr($errorMessage, 0, 2000) : null,
+                ':http_status' => $httpStatus,
+                ':sync_action' => $syncAction,
+                ':encount_id'  => $encountId,
+            ]);
+            return;
+        }
+
+        $sql = "UPDATE encounter_main
+                SET rhie_status = :status, rhie_uploaded_at = NULL
+                WHERE encount_id = :encount_id AND type = 'FULL_E_TRANSFER'";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':status'     => RhieStatus::ERROR,
+            ':encount_id' => $encountId,
+        ]);
+    }
+
+    /**
+     * Reset to PENDING so create/update batch will resend (same Encounter UUID → update on HIE).
+     */
+    public function markPendingForResync(string $encountId, string $reason = 'manual_resync'): void
+    {
+        if ($this->hasSyncColumns()) {
+            $sql = "UPDATE encounter_main
+                    SET rhie_status = :status,
+                        rhie_uploaded_at = NULL,
+                        rhie_needs_resync = 1,
+                        rhie_content_hash = NULL,
+                        rhie_last_error = :reason,
+                        rhie_last_attempt_at = NOW()
+                    WHERE encount_id = :encount_id AND type = 'FULL_E_TRANSFER'";
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([
+                ':status'     => RhieStatus::PENDING,
+                ':reason'     => mb_substr($reason, 0, 2000),
+                ':encount_id' => $encountId,
+            ]);
+            return;
+        }
+
+        $sql = "UPDATE encounter_main
+                SET rhie_status = :status, rhie_uploaded_at = NULL
+                WHERE encount_id = :encount_id AND type = 'FULL_E_TRANSFER'";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':status'     => RhieStatus::PENDING,
+            ':encount_id' => $encountId,
+        ]);
+    }
+
+    /**
+     * Mark FULL_E_TRANSFER for a patient/day dirty after local referral/clinical update.
+     */
+    public function markDirtyForClientDate(int $clientId, string $date, string $reason = 'local_update'): int
+    {
+        if ($this->hasSyncColumns()) {
+            $sql = "UPDATE encounter_main
+                    SET rhie_status = :status,
+                        rhie_uploaded_at = NULL,
+                        rhie_needs_resync = 1,
+                        rhie_content_hash = NULL,
+                        rhie_last_error = :reason,
+                        rhie_last_attempt_at = NOW()
+                    WHERE client_id = :client_id
+                      AND date = :date
+                      AND type = 'FULL_E_TRANSFER'";
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([
+                ':status'    => RhieStatus::PENDING,
+                ':reason'    => mb_substr($reason, 0, 2000),
+                ':client_id' => $clientId,
+                ':date'      => $date,
+            ]);
+
+            return $stmt->rowCount();
+        }
+
+        $sql = "UPDATE encounter_main
+                SET rhie_status = :status, rhie_uploaded_at = NULL
+                WHERE client_id = :client_id
+                  AND date = :date
+                  AND type = 'FULL_E_TRANSFER'";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':status'    => RhieStatus::PENDING,
+            ':client_id' => $clientId,
+            ':date'      => $date,
+        ]);
+
+        return $stmt->rowCount();
+    }
+
+    /**
+     * @param array<string, mixed> $meta
+     */
+    public function logSyncAttempt(
+        string $encountId,
+        string $syncAction,
+        bool $success,
+        ?int $httpStatus = null,
+        ?string $contentHash = null,
+        ?string $errorMessage = null,
+        ?int $clientId = null,
+        ?string $transferId = null,
+        ?array $payloadSummary = null
+    ): void {
+        if (!$this->hasSyncLogTable()) {
+            return;
+        }
+
+        $sql = "INSERT INTO rhie_upload_sync_log
+                (encount_id, resource_type, sync_action, http_status, success, content_hash,
+                 error_message, client_id, transfer_id, payload_summary)
+                VALUES
+                (:encount_id, 'FULL_E_TRANSFER', :sync_action, :http_status, :success, :content_hash,
+                 :error_message, :client_id, :transfer_id, :payload_summary)";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':encount_id'      => $encountId,
+            ':sync_action'     => $syncAction,
+            ':http_status'     => $httpStatus,
+            ':success'         => $success ? 1 : 0,
+            ':content_hash'    => $contentHash,
+            ':error_message'   => $errorMessage !== null ? mb_substr($errorMessage, 0, 2000) : null,
+            ':client_id'       => $clientId,
+            ':transfer_id'     => $transferId,
+            ':payload_summary' => $payloadSummary !== null
+                ? json_encode($payloadSummary, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+                : null,
+        ]);
+    }
+
+    public function hasSyncColumns(): bool
+    {
+        if ($this->hasSyncColumns !== null) {
+            return $this->hasSyncColumns;
+        }
+
+        $stmt = $this->db->prepare(
+            "SELECT COUNT(*) FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE()
+               AND TABLE_NAME = 'encounter_main'
+               AND COLUMN_NAME = 'rhie_content_hash'"
+        );
+        $stmt->execute();
+        $this->hasSyncColumns = ((int) $stmt->fetchColumn()) > 0;
+
+        return $this->hasSyncColumns;
+    }
+
+    private function hasSyncLogTable(): bool
+    {
+        if ($this->hasSyncLog !== null) {
+            return $this->hasSyncLog;
+        }
+
+        $stmt = $this->db->prepare(
+            "SELECT COUNT(*) FROM information_schema.TABLES
+             WHERE TABLE_SCHEMA = DATABASE()
+               AND TABLE_NAME = 'rhie_upload_sync_log'"
+        );
+        $stmt->execute();
+        $this->hasSyncLog = ((int) $stmt->fetchColumn()) > 0;
+
+        return $this->hasSyncLog;
+    }
+}

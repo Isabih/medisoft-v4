@@ -1,0 +1,29 @@
+[Unit]
+Description=RHIE Sync Service — HC to HIE synchronization pipeline
+Documentation=file:///opt/lampp/htdocs/hie/medisoft/rhie-local/docs/SYSTEMD_SERVICES.md
+After=network-online.target mysql.service mariadb.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/lampp/htdocs/hie/medisoft
+EnvironmentFile=-/etc/rhie/rhie.env
+ExecStart=/usr/bin/php /opt/lampp/htdocs/hie/medisoft/rhie-local/workers/sync_daemon.php
+ExecStop=/bin/kill -TERM $MAINPID
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=15
+TimeoutStopSec=30
+KillMode=mixed
+KillSignal=SIGTERM
+
+StandardOutput=append:/opt/lampp/htdocs/hie/medisoft/rhie-local/logs/sync.log
+StandardError=append:/opt/lampp/htdocs/hie/medisoft/rhie-local/logs/errors.log
+
+NoNewPrivileges=true
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,64 @@
+/* =============================================================================
+   base.css - Reset and base typography for the FP module
+   ----------------------------------------------------------------------------- */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+/* ---- Page visibility ---- */
+.page         { display: block; }
+.page.hidden  { display: none; }
+.hidden       { display: none !important; }
+
+/* ---- Logo fallback (text wordmark) ---- */
+.logo-fallback         { font-weight: 700; font-size: 18.5px; }
+.logo-fallback-tagline { color: var(--muted); font-weight: 500; font-size: 11.5px; letter-spacing: 1px; }
+
+/* ---- Forms - shared base look across panels and modals ---- */
+input[type="text"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="email"],
+input[type="tel"],
+select,
+textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 15px;
+  background: var(--surface);
+  color: var(--text);
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-light);
+}
+textarea { min-height: 76px; resize: vertical; }
+
+label { font-size: 14px; color: var(--muted); display: block; margin-bottom: 4px; font-weight: 500; }
+
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---- Required field marker ---- */
+.req::after { content: " *"; color: var(--danger); font-weight: 600; }
+
+/* ---- Small visual helpers ---- */
+.text-muted  { color: var(--muted); }
+.text-danger { color: var(--danger); }
+.text-success{ color: var(--success); }
+.text-warning{ color: var(--warning); }
+
+.right { text-align: right; }
+.center { text-align: center; }

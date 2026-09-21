@@ -1,0 +1,7 @@
+# FP module - always revalidate the shell and the maintenance pages so a new
+# deployment is picked up on the next load (assets are version-stamped).
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|php)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>

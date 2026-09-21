@@ -1,0 +1,60 @@
+<?php
+require_once __DIR__ . '/../models/GetEncounterModel.php';
+
+class EncounterController
+{
+  private $model;
+
+  public function __construct()
+  {
+    $this->model = new EncounterModel();
+  }
+
+  public function fetchEncounterDetails($date, $client_id)
+  {
+    $data = $this->model->getEncounterData($date, $client_id);
+    return $data;
+  }
+
+  public function fetchDiagEncounterDetails($date, $client_id)
+  {
+    $data = $this->model->getDiagEncounterData($date, $client_id);
+    return $data;
+  }
+
+  public function fetchPlaintEncounterDetails($date, $client_id)
+  {
+    $data = $this->model->getPlaintEncounterData($date, $client_id);
+    return $data;
+  }
+
+  public function fetchVitalEncounterDetails($date, $client_id)
+  {
+    $data = $this->model->getVitalEncounterData($date, $client_id);
+    return $data;
+  }
+
+  public function fetchLaboEncounterDetails($date, $client_id)
+  {
+    $data = $this->model->getLaboEncounterData($date, $client_id);
+    return $data;
+  }
+
+  public function fetchNCDsVitalEncounterData($date, $client_id)
+  {
+    $data = $this->model->getNCDsVitalEncounterData($date, $client_id);
+    return $data;
+  }
+
+  public function fetchNCDsPlaintEncounterData($date, $client_id)
+  {
+    $data = $this->model->getNCDsPlaintEncounterData($date, $client_id);
+    return $data;
+  }
+
+  public function fetchNCDsDiagEncounterData($date, $client_id)
+  {
+    $data = $this->model->getNCDsDiagEncounterData($date, $client_id);
+    return $data;
+  }
+}

@@ -1,0 +1,3146 @@
+{
+	"info": {
+		"_postman_id": "25f154da-b6df-4f4a-a43b-33ab9cffb884",
+		"name": "RHIE FHIR SERVER Copy",
+		"description": "Postman collection for HAPI FHIR Server v4.1.0 (FHIR v4.0.0)\n\nBase URL: http://10.10.69.42:9096/shr/",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "3154537"
+	},
+	"item": [
+		{
+			"name": "AllergyIntolerance",
+			"item": [
+				{
+					"name": "Create AllergyIntolerance",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/fhir+json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"resourceType\": \"AllergyIntolerance\",\n    \"id\": \"9c3cd6b6-1e07-4dd8-94ad-2edb41d0f1bc\",\n    \"clinicalStatus\": {\n        \"coding\": [\n            {\n                \"system\": \"http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical\",\n                \"code\": \"active\"\n            }\n        ]\n    },\n    \"verificationStatus\": {\n        \"coding\": [\n            {\n                \"system\": \"http://terminology.hl7.org/CodeSystem/allergyintolerance-verification\",\n                \"code\": \"confirmed\"\n            }\n        ]\n    },\n    \"patient\": {\n        \"reference\": \"Patient/{{patientId}}\"\n    },\n    \"encounter\": {\n        \"reference\": \"Encounter/9a8e5398-64ee-4111-84a0-9e1e6e0a0121\"\n    },\n    \"code\": {\n        \"coding\": [\n            {\n                \"system\": \"http://npc.rw/npc\",\n                \"code\": \"227493005\",\n                \"display\": \"Penicillin\"\n            }\n        ]\n    },\n    \"onsetDateTime\":\"2025-11-18T10:18:07+00:00\",\n    \"recordedDate\":\"2025-11-18\",\n    \"extension\": [\n        {\n            \"url\": \"http://example.org/fhir/StructureDefinition/location\",\n            \"valueReference\": {\n                \"reference\": \"Location/12345\"\n            }\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/AllergyIntolerance",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"AllergyIntolerance"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Read AllergyIntolerance",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/AllergyIntolerance/{{resourceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"AllergyIntolerance",
+								"{{resourceId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search AllergyIntolerance by Patient",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/AllergyIntolerance?patient={{patientId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"AllergyIntolerance"
+							],
+							"query": [
+								{
+									"key": "patient",
+									"value": "{{patientId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Allergies (Operation)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/AllergyIntolerance/$list-allergies?patient={{patientId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"AllergyIntolerance",
+								"$list-allergies"
+							],
+							"query": [
+								{
+									"key": "patient",
+									"value": "{{patientId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Condition",
+			"item": [
+				{
+					"name": "Create Condition",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/fhir+json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"resourceType\": \"Condition\",\n    \"id\": \"a3fbd599-5ae9-4043-a9ba-27795822a393\",\n    \"clinicalStatus\": {\n        \"coding\": [\n            {\n                \"system\": \"http://terminology.hl7.org/CodeSystem/condition-clinical\",\n                \"code\": \"active\"\n            }\n        ]\n    },\n    \"verificationStatus\": {\n        \"coding\": [\n            {\n                \"system\": \"http://terminology.hl7.org/CodeSystem/condition-ver-status\",\n                \"code\": \"confirmed\"\n            }\n        ]\n    },\n    \"code\": {\n        \"coding\": [\n            {\n                \"system\": \"https://icd.who.int\",\n                \"code\": \"1F42\",\n                \"display\": \"Malaria due to Plasmodium malariae\"\n            }\n        ]\n    },\n    \"subject\": {\n        \"reference\": \"Patient/251119-0001-4106\"\n    },\n    \"encounter\": {\n        \"reference\": \"Encounter/9a8e5398-64ee-4111-84a0-9e1e6e0a0121\"\n    },\n    \"onsetDateTime\": \"2025-11-18T10:18:07+00:00\",\n    \"asserter\": {\n        \"reference\": \"Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653\",\n        \"display\":\"Dr. Aziz Muhammed\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/Condition",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Condition"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Read Condition",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/Condition/{{resourceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Condition",
+								"{{resourceId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Condition by Patient",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/Condition?patient={{patientId}}&page=1&size=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Condition"
+							],
+							"query": [
+								{
+									"key": "patient",
+									"value": "{{patientId}}"
+								},
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "size",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Conditions (Operation)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/Condition/$list-conditions?patient={{patientId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Condition",
+								"$list-conditions"
+							],
+							"query": [
+								{
+									"key": "patient",
+									"value": "{{patientId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Consent",
+			"item": [
+				{
+					"name": "Create Consent",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/fhir+json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"resourceType\": \"Consent\",\n  \"status\": \"active\",\n  \"scope\": {\n    \"coding\": [{\n      \"system\": \"http://terminology.hl7.org/CodeSystem/consentscope\",\n      \"code\": \"patient-privacy\",\n      \"display\":\"Privacy Consent\"\n\n    }]\n  },\n  \"category\": [{\n    \"coding\": [{\n      \"system\": \"http://terminology.hl7.org/CodeSystem/v3-ActCode\",\n      \"code\": \"INFA\",\n      \"display\":\"information access\"\n    }]\n  }],\n  \"patient\": {\n    \"reference\": \"Patient/{{patientId}}\"\n  },\n  \"dateTime\":\"2025-11-18T10:18:07+00:00\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/Consent",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Consent"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Read Consent",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/Consent/{{resourceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Consent",
+								"{{resourceId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Consent by Patient",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/Consent?patient={{patientId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Consent"
+							],
+							"query": [
+								{
+									"key": "patient",
+									"value": "{{patientId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Consents (Operation)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/Consent/$list-consents?patient={{patientId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Consent",
+								"$list-consents"
+							],
+							"query": [
+								{
+									"key": "patient",
+									"value": "{{patientId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "DiagnosticReport",
+			"item": [
+				{
+					"name": "Create DiagnosticReport",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/fhir+json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"resourceType\": \"DiagnosticReport\",\n  \"status\": \"final\",\n  \"code\": {\n    \"coding\": [{\n      \"system\": \"http://loinc.org\",\n      \"code\": \"58410-2\",\n      \"display\": \"Complete blood count\"\n    }]\n  },\n  \"subject\": {\n    \"reference\": \"Patient/{{patientId}}\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/DiagnosticReport",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"DiagnosticReport"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Read DiagnosticReport",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "YWRtaW5QYXNzMTIzNA==",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "rhiesEMR",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/DiagnosticReport/{{resourceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"DiagnosticReport",
+								"{{resourceId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search DiagnosticReport by Subject",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "YWRtaW5QYXNzMTIzNA==",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "rhiesEMR",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/DiagnosticReport?subject={{patientId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"DiagnosticReport"
+							],
+							"query": [
+								{
+									"key": "subject",
+									"value": "{{patientId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List DiagnosticReports (Operation)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "YWRtaW5QYXNzMTIzNA==",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "rhiesEMR",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/DiagnosticReport/$list-diagnosticreports?subject={{patientId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"DiagnosticReport",
+								"$list-diagnosticreports"
+							],
+							"query": [
+								{
+									"key": "subject",
+									"value": "{{patientId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Visit/Consultation Encounter",
+			"item": [
+				{
+					"name": "Create VISIT Encounter",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/fhir+json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"resourceType\": \"Encounter\",\n  \"id\": \"9a8e5398-64ee-4111-84a0-9e1e6e0a0121\",\n  \"meta\": {\n    \"tag\": [\n      {\n        \"system\": \"http://fhir.openmrs.org/ext/encounter-tag\",\n        \"code\": \"encounter\",\n        \"display\": \"Encounter\"\n      }\n    ]\n  },\n  \"status\": \"finished\",\n  \"class\": {\n    \"system\": \"http://terminology.hl7.org/CodeSystem/v3-ActCode\",\n    \"code\": \"AMB\",\n    \"display\": \"Ambulatory\"\n  },\n  \"type\": [\n    {\n      \"coding\": [\n        {\n          \"display\": \"VISIT_ENCOUNTER\"\n        }\n      ]\n    }\n  ],\n  \"serviceType\": {\n    \"coding\": [\n      {\n        \"system\": \"http://terminology.hl7.org/CodeSystem/service-type\",\n        \"display\": \"Outpatients\"\n      }\n    ]\n  },\n  \"subject\": {\n    \"reference\": \"Patient/251119-0001-4106\",\n    \"type\": \"Patient\",\n    \"identifier\": {\n      \"type\": {\n        \"coding\": [\n          {\n            \"code\": \"UPID\",\n            \"display\": \"UPID\"\n          }\n        ]\n      },\n      \"value\": \"251119-0001-4106\"\n    },\n    \"display\": \"BENON MUGISHA\"\n  },\n  \"participant\": [\n    {\n      \"individual\": {\n        \"reference\": \"Practitioner/HLC-PRAC-2025-00005\",\n        \"type\": \"Practitioner\",\n        \"identifier\": {\n          \"value\": \"HLC-PRAC-2025-00005\"\n        },\n        \"display\": \"MUTIMUKEYE Clarisse\"\n      }\n    }\n  ],\n  \"period\": {\n    \"start\": \"2025-11-19T13:35:35+02:00\"\n  },\n  \"location\": [\n    {\n      \"location\": {\n        \"reference\": \"Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f\",\n        \"type\": \"Location\",\n        \"identifier\": {\n          \"value\": \"Kibagabaga Level Two Teaching Hospital\"\n        },\n        \"display\": \"Kibagabaga Level Two Teaching Hospital\"\n      }\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/Encounter",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Encounter"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Consultation Encounter",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/fhir+json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"resourceType\": \"Encounter\",\n    \"id\": \"0c9036b7-5b25-4465-8c77-a4bb1cbeda95\",\n    \"meta\": {\n        \"tag\": [\n            {\n                \"system\": \"http://fhir.openmrs.org/ext/encounter-tag\",\n                \"code\": \"encounter\",\n                \"display\": \"Encounter\"\n            }\n        ]\n    },\n    \"status\": \"finished\",\n    \"class\": {\n        \"system\": \"http://terminology.hl7.org/CodeSystem/v3-ActCode\",\n        \"code\": \"AMB\",\n        \"display\": \"Ambulatory\"\n    },\n    \"type\": [\n        {\n            \"coding\": [\n                {\n                    \"display\": \"CONSULTATION_ENCOUNTER\"\n                }\n            ]\n        }\n    ],\n    \"serviceType\": {\n        \"coding\": [\n            {\n                \"system\": \"http://terminology.hl7.org/CodeSystem/service-type\",\n                \"display\": \"Outpatients\"\n            }\n        ]\n    },\n    \"subject\": {\n        \"reference\": \"Patient/251119-0001-4106\",\n        \"type\": \"Patient\",\n        \"identifier\": {\n            \"type\": {\n                \"coding\": [\n                    {\n                        \"code\": \"UPID\",\n                        \"display\": \"UPID\"\n                    }\n                ]\n            },\n            \"value\": \"251119-0001-4106\"\n        },\n        \"display\": \"BENON MUGISHA\"\n    },\n    \"participant\": [\n        {\n            \"individual\": {\n                \"reference\": \"Practitioner/HLC-PRAC-2025-00005\",\n                \"type\": \"Practitioner\",\n                \"identifier\": {\n                    \"value\": \"HLC-PRAC-2025-00005\"\n                },\n                \"display\": \"MUTIMUKEYE Clarisse\"\n            }\n        }\n    ],\n    \"period\": {\n        \"start\": \"2025-11-19T13:35:35+02:00\"\n    },\n    \"location\": [\n        {\n            \"location\": {\n                \"reference\": \"Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f\",\n                \"type\": \"Location\",\n                \"identifier\": {\n                    \"value\": \"Kibagabaga Level Two Teaching Hospital\"\n                },\n                \"display\": \"Kibagabaga Level Two Teaching Hospital\"\n            }\n        }\n    ],\n    \"partOf\": {\n        \"reference\": \"Encounter/9a8e5398-64ee-4111-84a0-9e1e6e0a0121\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/Encounter",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Encounter"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Read Encounter",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/Encounter/{{resourceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Encounter",
+								"{{resourceId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Encounter",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/Encounter?fromDate=2025-01-01&toDate=2025-12-31&page=1&size=20&searchSet=ALL&value=251218-0022-4872",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Encounter"
+							],
+							"query": [
+								{
+									"key": "fromDate",
+									"value": "2025-01-01"
+								},
+								{
+									"key": "toDate",
+									"value": "2025-12-31"
+								},
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "size",
+									"value": "20"
+								},
+								{
+									"key": "searchSet",
+									"value": "ALL"
+								},
+								{
+									"key": "value",
+									"value": "251218-0022-4872"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Encounters (Operation)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/Encounter/$list-encounters?patient={{patientId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Encounter",
+								"$list-encounters"
+							],
+							"query": [
+								{
+									"key": "patient",
+									"value": "{{patientId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Transfer Encounter",
+			"item": [
+				{
+					"name": "Create Transfer Encounter",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/fhir+json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"resourceType\": \"Encounter\",\n    \"id\": \"6370fc4a-4f77-4a53-93e4-6cced7325474\",\n    \"meta\": {\n        \"tag\": [\n            {\n                \"system\": \"http://fhir.openmrs.org/ext/encounter-tag\",\n                \"code\": \"encounter\",\n                \"display\": \"Encounter\"\n            }\n        ]\n    },\n    \"status\": \"finished\",\n    \"class\": {\n        \"system\": \"http://terminology.hl7.org/CodeSystem/v3-ActCode\",\n        \"code\": \"AMB\",\n        \"display\": \"Ambulatory\"\n    },\n    \"type\": [\n        {\n            \"coding\": [\n                {\n                    \"display\": \"TRANSFER_ENCOUNTER\"\n                }\n            ]\n        }\n    ],\n    \"serviceType\": {\n        \"coding\": [\n            {\n                \"system\": \"http://terminology.hl7.org/CodeSystem/service-type\",\n                \"display\": \"Outpatients\"\n            }\n        ]\n    },\n    \"subject\": {\n        \"reference\": \"Patient/251119-0001-4106\",\n        \"type\": \"Patient\",\n        \"identifier\": {\n            \"type\": {\n                \"coding\": [\n                    {\n                        \"code\": \"UPID\",\n                        \"display\": \"UPID\"\n                    }\n                ]\n            },\n            \"value\": \"251119-0001-4106\"\n        },\n        \"display\": \"BENON MUGISHA\"\n    },\n    \"participant\": [\n        {\n            \"individual\": {\n                \"reference\": \"Practitioner/HLC-PRAC-2025-00005\",\n                \"type\": \"Practitioner\",\n                \"identifier\": {\n                    \"value\": \"HLC-PRAC-2025-00005\"\n                },\n                \"display\": \"MUTIMUKEYE Clarisse\"\n            }\n        }\n    ],\n    \"period\": {\n        \"start\": \"2025-11-19T13:35:35+02:00\"\n    },\n    \"hospitalization\": {\n        \"origin\": {\n            \"reference\": \"Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f\",\n            \"identifier\": {\n                \"value\": \"0001\"\n            },\n            \"display\": \"Kicukiro Health Center\"\n        },\n        \"destination\": {\n            \"reference\": \"Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f\",\n            \"identifier\": {\n                \"value\": \"0002\"\n            },\n            \"display\": \"Kibagabaga Hospital\"\n        }\n    },\n    \"location\": [\n        {\n            \"location\": {\n                \"reference\": \"Location/1163f2b9-08b0-4333-8e60-6a6fadc91f4f\",\n                \"type\": \"Location\",\n                \"identifier\": {\n                    \"value\": \"Kibagabaga Level Two Teaching Hospital\"\n                },\n                \"display\": \"Kibagabaga Level Two Teaching Hospital\"\n            }\n        }\n    ],\n    \"partOf\": {\n        \"reference\": \"Encounter/9a8e5398-64ee-4111-84a0-9e1e6e0a0121\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/Encounter",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Encounter"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Read Encounter",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/Encounter/{{resourceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Encounter",
+								"{{resourceId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Encounter",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/Encounter?fromDate=2025-01-01&toDate=2025-05-31&page=1&size=20&searchSet=ALL&value=251119-0001-4106",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Encounter"
+							],
+							"query": [
+								{
+									"key": "fromDate",
+									"value": "2025-01-01"
+								},
+								{
+									"key": "toDate",
+									"value": "2025-05-31"
+								},
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "size",
+									"value": "20"
+								},
+								{
+									"key": "searchSet",
+									"value": "ALL"
+								},
+								{
+									"key": "value",
+									"value": "251119-0001-4106"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Transfers (Operation)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/Encounter/$list-transfers?patient={{patientId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Encounter",
+								"$list-transfers"
+							],
+							"query": [
+								{
+									"key": "patient",
+									"value": "{{patientId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "ImagingStudy",
+			"item": [
+				{
+					"name": "Create ImagingStudy",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/fhir+json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"resourceType\": \"ImagingStudy\",\n    \"id\": \"f6991e61-26cd-4f97-b652-25738e7c8b89\",\n    \"status\": \"available\",\n    \"modality\": {\n        \"system\": \"https://dicom.nema.org/\",\n        \"code\": \"XA\",\n        \"display\": \"X-Ray Angiography\"\n    },\n    \"subject\": {\n        \"reference\": \"Patient/251119-0001-4106\"\n    },\n    \"encounter\": {\n        \"reference\": \"Encounter/9a8e5398-64ee-4111-84a0-9e1e6e0a0121\"\n    },\n    \"started\": \"2025-11-19T14:30:00+02:00\",\n    \"procedureCode\": [\n        {\n            \"coding\": [\n                {\n                    \"system\": \"http://www.ichi.org/\",\n                    \"code\": \"71250\",\n                    \"display\": \"X-ray of right shoulder\"\n                }\n            ]\n        }\n    ],\n    \"reasonCode\": [\n        {\n            \"coding\": [\n                {\n                    \"system\": \"http://hl7.org/fhir/sid/icd-10\",\n                    \"code\": \"R05.1\",\n                    \"display\": \"Acute Pain\"\n                }\n            ],\n            \"text\": \"Acute Pain\"\n        }\n    ],\n    \"description\": \"X-ray of right shoulder\",\n    \"conclusion\": \"No evidence of pulmonary embolism. Mild ground-glass opacities in the right lower lobe suggestive of atypical pneumonia or inflammatory changes. No pleural effusion. No lymphadenopathy.\",\n    \"conclusionCode\": [\n        {\n            \"coding\": [\n                {\n                    \"system\": \"http://snomed.info/sct\",\n                    \"code\": \"42989003\",\n                    \"display\": \"Ground-glass opacity\"\n                },\n                {\n                    \"system\": \"http://hl7.org/fhir/sid/icd-10\",\n                    \"code\": \"R91.1\",\n                    \"display\": \"Solitary pulmonary nodule\"\n                }\n            ]\n        }\n    ],\n    \"note\": [\n        {\n            \"text\": \"Clinical correlation recommended. Follow-up CT in 3 months may be considered if symptoms persist.\"\n        }\n    ],\n    \"series\": [\n        {\n            \"uid\": \"1.2.3.4.5.6.7.8.1\",\n            \"number\": 1,\n            \"description\": \"X-ray of right shoulder\",\n            \"bodySite\": {\n                \"code\": {\n                    \"coding\": [\n                        {\n                            \"system\": \"http://snomed.info/sct\",\n                            \"code\": \"39607008\",\n                            \"display\": \"Right Shoulder\"\n                        }\n                    ]\n                }\n            },\n            \"instance\": [\n                {\n                    \"uid\": \"1.2.3.4.5.6.7.8.1.1\",\n                    \"sopClass\": {\n                        \"system\": \"urn:ietf:rfc:3986\",\n                        \"code\": \"1.2.840.10008.5.1.4.1.1.2\"\n                    },\n                    \"number\": 1,\n                    \"title\": \"XRAY Image Instance\"\n                }\n            ]\n        }]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/ImagingStudy",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ImagingStudy"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Read ImagingStudy",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/ImagingStudy/{{resourceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ImagingStudy",
+								"{{resourceId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search ImagingStudy by Subject",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/ImagingStudy?subject={{patientId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ImagingStudy"
+							],
+							"query": [
+								{
+									"key": "subject",
+									"value": "{{patientId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Immunization",
+			"item": [
+				{
+					"name": "Create Immunization",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/fhir+json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"resourceType\": \"Immunization\",\n    \"id\": \"3d178818-a99c-442d-9694-c88525e0ee26\",\n    \"status\": \"completed\",\n    \"vaccineCode\": {\n        \"coding\": [\n            {\n                \"system\": \"http://npc.rw\",\n                \"code\": \"333598008\",\n                \"display\": \"Influenza vaccine\"\n            }\n        ]\n    },\n    \"patient\": {\n        \"reference\": \"Patient/251119-0001-4106\"\n    },\n    \"encounter\": {\n        \"reference\": \"Encounter/9a8e5398-64ee-4111-84a0-9e1e6e0a0121\"\n    },\n    \"occurrenceDateTime\": \"2024-11-18T10:18:10+00:00\",\n    \"location\": {\n        \"reference\": \"Location/e7fafc08-6a99-4dae-bf13-a9a7d8b0df8d\",\n        \"display\": \"Kibagabaga Hospital\"\n    },\n    \"performer\": [\n        {\n            \"function\": {\n                \"coding\": [\n                    {\n                        \"system\": \"http://terminology.hl7.org/CodeSystem/v2-0443\",\n                        \"code\": \"AP\",\n                        \"display\": \"Administering Provider\"\n                    }\n                ]\n            },\n            \"actor\": {\n                \"reference\": \"Practitioner/cd65ae81-e6d5-4e3c-a8e9-dd9b3d5b28af\",\n                \"display\": \"Dr Aziz Muhammed\"\n            }\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/Immunization",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Immunization"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Read Immunization",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/Immunization/{{resourceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Immunization",
+								"{{resourceId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Immunization by Patient",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/Immunization?patient={{patientId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Immunization"
+							],
+							"query": [
+								{
+									"key": "patient",
+									"value": "{{patientId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Immunization",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/Immunization/{{resourceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Immunization",
+								"{{resourceId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Immunizations (Operation)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/Immunization/$list-immunizations?patient={{patientId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Immunization",
+								"$list-immunizations"
+							],
+							"query": [
+								{
+									"key": "patient",
+									"value": "{{patientId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "MedicationAdministration",
+			"item": [
+				{
+					"name": "Create MedicationAdministration",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/fhir+json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"resourceType\": \"MedicationAdministration\",\n    \"id\": \"9d99df65-d61d-4c7a-b3e5-9b9d18ba88d5\",\n    \"status\": \"completed\",\n    \"medicationCodeableConcept\": {\n        \"coding\": [\n            {\n                \"system\": \"http://snomed.info/sct\",\n                \"code\": \"372756006\",\n                \"display\": \"Amoxicillin\"\n            }\n        ]\n    },\n    \"subject\": {\n        \"reference\": \"Patient/251119-0001-4106\"\n    },\n    \"context\": {\n        \"reference\": \"Encounter/9a8e5398-64ee-4111-84a0-9e1e6e0a0121\"\n    },\n    \"supportingInformation\": [\n        {\n            \"reference\": \"MedicationRequest/6d7c9160-c48f-4dc4-ab9f-d518c7d0e695\"\n        }\n    ],\n    \"effectiveDateTime\": \"2025-11-18T10:15:00+02:00\",\n    \"performer\": [\n        {\n            \"function\": {\n                \"coding\": [\n                    {\n                        \"system\": \"http://terminology.hl7.org/CodeSystem/medication-admin-performer-function\",\n                        \"code\": \"performer\",\n                        \"display\": \"Performer\"\n                    }\n                ]\n            },\n            \"actor\": {\n                \"reference\": \"Practitioner/nurse-12345\",\n                \"display\": \"Nurse Uwase Marie\"\n            }\n        }\n    ],\n    \"reasonReference\": [\n        {\n            \"display\": \"Bacterial respiratory infection\"\n        }\n    ],\n    \"request\": {\n        \"reference\": \"MedicationRequest/6d7c9160-c48f-4dc4-ab9f-d518c7d0e695\"\n    },\n    \"dosage\": {\n        \"text\": \"Injection IV\",\n        \"route\": {\n            \"coding\": [\n                {\n                    \"system\": \"http://snomed.info/sct\",\n                    \"code\": \"26643006\",\n                    \"display\": \"Intravenous route\"\n                }\n            ]\n        },\n        \"method\": {\n            \"coding\": [\n                {\n                    \"system\": \"http://snomed.info/sct\",\n                    \"code\": \"738995006\",\n                    \"display\": \"Injection\"\n                }\n            ]\n        },\n        \"dose\": {\n            \"value\": 100,\n            \"unit\": \"mg\",\n            \"system\": \"http://unitsofmeasure.org\",\n            \"code\": \"mg\"\n        }\n    },\n    \"note\": [\n        {\n            \"text\": \"First dose administered under observation at hospital. Patient tolerated medication well with no immediate adverse reactions.\"\n        }\n    ],\n    \"extension\": [\n        {\n            \"url\": \"http://hl7.org/fhir/StructureDefinition/medicationadministration-location\",\n            \"valueReference\": {\n                \"reference\": \"Location/87654321-abcd-efgh-ijkl-1234567890ab\",\n                \"display\": \"KIBAGABAGA District Hospital\"\n            }\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/MedicationAdministration",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"MedicationAdministration"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Read MedicationAdministration",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/MedicationAdministration/{{resourceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"MedicationAdministration",
+								"{{resourceId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search MedicationAdministration by Subject",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/MedicationAdministration?subject={{patientId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"MedicationAdministration"
+							],
+							"query": [
+								{
+									"key": "subject",
+									"value": "{{patientId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List MedicationAdministrations (Operation)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/MedicationAdministration/$list-medicationadministrations?subject={{patientId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"MedicationAdministration",
+								"$list-medicationadministrations"
+							],
+							"query": [
+								{
+									"key": "subject",
+									"value": "{{patientId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "MedicationDispense",
+			"item": [
+				{
+					"name": "Create MedicationDispense",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/fhir+json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"resourceType\": \"MedicationDispense\",\n  \"id\": \"d64229f8-af5b-4818-9e0d-8072d2b0c05a\",\n  \"status\": \"completed\",\n  \"medicationCodeableConcept\": {\n    \"coding\": [\n      {\n        \"system\": \"http://snomed.info/sct\",\n        \"code\": \"387517004\",\n        \"display\": \"Paracetamol\"\n      }\n    ]\n  },\n  \"subject\": {\n    \"reference\": \"Patient/251119-0001-4106\"\n  },\n  \"encounter\": {\n    \"reference\": \"Encounter/9a8e5398-64ee-4111-84a0-9e1e6e0a0121\"\n  },\n  \"authorizingPrescription\": [\n    {\n      \"reference\": \"MedicationRequest/6d7c9160-c48f-4dc4-ab9f-d518c7d0e695\"\n    }\n  ],\n  \"performer\": [\n    {\n      \"actor\": {\n        \"reference\": \"Practitioner/ba98f017-80b0-4af3-8819-b3bdef862aca\",\n        \"display\": \"Dr. Johnson Bill\"\n      }\n    }\n  ],\n  \"destination\": {\n    \"reference\": \"Location/87654321-abcd-efgh-ijkl-1234567890ab\",\n    \"display\": \"KIBAGABAGA Hospital\"\n  },\n  \"whenHandedOver\": \"2025-11-18T02:00:00+00:00\",\n  \"quantity\": {\n    \"value\": 500,\n    \"unit\": \"mg\",\n    \"system\": \"http://unitsofmeasure.org\"\n  },\n  \"dosageInstruction\": [\n    {\n      \"timing\": {\n        \"repeat\": {\n          \"frequency\": 2,\n          \"period\": 1,\n          \"periodUnit\": \"d\"\n        }\n      },\n      \"route\": {\n        \"coding\": [\n          {\n            \"system\": \"http://snomed.info/sct\",\n            \"code\": \"26643006\",\n            \"display\": \"Oral route\"\n          }\n        ]\n      },\n      \"doseAndRate\": [\n        {\n          \"doseQuantity\": {\n            \"value\": 500,\n            \"unit\": \"mg\",\n            \"system\": \"http://unitsofmeasure.org\"\n          }\n        }\n      ]\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/MedicationDispense",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"MedicationDispense"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Read MedicationDispense",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/MedicationDispense/{{resourceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"MedicationDispense",
+								"{{resourceId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search MedicationDispense by Subject",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/MedicationDispense?subject={{patientId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"MedicationDispense"
+							],
+							"query": [
+								{
+									"key": "subject",
+									"value": "{{patientId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List MedicationDispenses (Operation)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/MedicationDispense/$list-medicationdispenses?subject={{patientId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"MedicationDispense",
+								"$list-medicationdispenses"
+							],
+							"query": [
+								{
+									"key": "subject",
+									"value": "{{patientId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "MedicationRequest",
+			"item": [
+				{
+					"name": "Create MedicationRequest",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/fhir+json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"resourceType\": \"MedicationRequest\",\n    \"id\": \"6d7c9160-c48f-4dc4-ab9f-d518c7d0e695\",\n    \"status\": \"active\",\n    \"intent\": \"order\",\n    \"medicationCodeableConcept\": {\n      \"coding\": [\n        {\n          \"system\": \"http://snomed.info/sct\",\n          \"code\": \"372756006\",\n          \"display\": \"Amoxicillin\"\n        }\n      ]\n    },\n    \"subject\": {\n      \"reference\": \"Patient/251119-0001-4106\"\n    },\n    \"encounter\": {\n      \"reference\": \"Encounter/9a8e5398-64ee-4111-84a0-9e1e6e0a0121\"\n    },\n    \"authoredOn\": \"2025-11-18T09:30:00+02:00\",\n    \"requester\": {\n      \"reference\": \"Practitioner/dr-mutesi-jane\",\n      \"display\": \"Dr. Jane Mutesi\",\n      \"extension\": [\n        {\n          \"url\": \"http://hl7.org/fhir/StructureDefinition/practitioner-license\",\n          \"valueIdentifier\": {\n            \"system\": \"http://moh.gov.rw/practitioner-license\",\n            \"value\": \"RW-MD-2018-04567\"\n          }\n        },\n        {\n          \"url\": \"http://hl7.org/fhir/StructureDefinition/contactpoint\",\n          \"valueContactPoint\": {\n            \"system\": \"phone\",\n            \"value\": \"+250788123456\",\n            \"use\": \"work\"\n          }\n        }\n      ]\n    },\n    \"groupIdentifier\": {\n      \"system\": \"http://moh.gov.rw/prescription-code\",\n      \"value\": \"PR-2025-11-20-001\"\n    },\n    \"insurance\": [\n      {\n        \"reference\": \"Coverage/cov-mituelle-230321\",\n        \"display\": \"Mituelle de Santé - Community Based Health Insurance\"\n      }\n    ],\n    \"dosageInstruction\": [\n      {\n        \"text\": \"Take 2 tablets by mouth three times daily for 7 days\",\n        \"timing\": {\n          \"repeat\": {\n            \"frequency\": 3,\n            \"period\": 1,\n            \"periodUnit\": \"d\"\n          }\n        },\n        \"route\": {\n          \"coding\": [\n            {\n              \"system\": \"http://snomed.info/sct\",\n              \"code\": \"26643006\",\n              \"display\": \"Oral route\"\n            }\n          ]\n        },\n        \"method\": {\n          \"coding\": [\n            {\n              \"system\": \"http://snomed.info/sct\",\n              \"code\": \"738995006\",\n              \"display\": \"Swallow\"\n            }\n          ]\n        },\n        \"doseAndRate\": [\n          {\n            \"type\": {\n              \"coding\": [\n                {\n                  \"system\": \"http://terminology.hl7.org/CodeSystem/dose-rate-type\",\n                  \"code\": \"ordered\",\n                  \"display\": \"Ordered\"\n                }\n              ]\n            },\n            \"doseQuantity\": {\n              \"value\": 50,\n              \"unit\": \"mg\",\n              \"system\": \"http://terminology.hl7.org/CodeSystem/v3-orderableDrugForm\",\n              \"code\": \"Mg\"\n            }\n          }\n        ]\n      }\n    ],\n    \"extension\": [\n      {\n        \"url\": \"http://hl7.org/fhir/StructureDefinition/location\",\n        \"valueReference\": {\n          \"reference\": \"Location/87654321-abcd-efgh-ijkl-1234567890ab\",\n          \"display\": \"KIBAGABAGA District Hospital\"\n        }\n      }\n    ]\n  }"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/MedicationRequest",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"MedicationRequest"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Read MedicationRequest",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/MedicationRequest/{{resourceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"MedicationRequest",
+								"{{resourceId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search MedicationRequest",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/MedicationRequest?page=1&size=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"MedicationRequest"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "size",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List MedicationRequests (Operation)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/MedicationRequest/$list-medicationrequests?patient={{patientId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"MedicationRequest",
+								"$list-medicationrequests"
+							],
+							"query": [
+								{
+									"key": "patient",
+									"value": "{{patientId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "MedicationStatement",
+			"item": [
+				{
+					"name": "Create MedicationStatement",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/fhir+json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"resourceType\": \"MedicationStatement\",\n  \"status\": \"active\",\n  \"medicationCodeableConcept\": {\n    \"coding\": [{\n      \"system\": \"http://www.nlm.nih.gov/research/umls/rxnorm\",\n      \"code\": \"314076\",\n      \"display\": \"Lisinopril 10 MG Oral Tablet\"\n    }]\n  },\n  \"subject\": {\n    \"reference\": \"Patient/{{patientId}}\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/MedicationStatement",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"MedicationStatement"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Read MedicationStatement",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "YWRtaW5QYXNzMTIzNA==",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "rhiesEMR",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/MedicationStatement/{{resourceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"MedicationStatement",
+								"{{resourceId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update MedicationStatement",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/fhir+json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"resourceType\": \"MedicationStatement\",\n  \"id\": \"{{resourceId}}\",\n  \"status\": \"stopped\",\n  \"medicationCodeableConcept\": {\n    \"coding\": [{\n      \"system\": \"http://www.nlm.nih.gov/research/umls/rxnorm\",\n      \"code\": \"314076\",\n      \"display\": \"Lisinopril 10 MG Oral Tablet\"\n    }]\n  },\n  \"subject\": {\n    \"reference\": \"Patient/{{patientId}}\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/MedicationStatement/{{resourceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"MedicationStatement",
+								"{{resourceId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List MedicationStatements (Operation)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "YWRtaW5QYXNzMTIzNA==",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "rhiesEMR",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/MedicationStatement/$list-medicationstatements?patient={{patientId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"MedicationStatement",
+								"$list-medicationstatements"
+							],
+							"query": [
+								{
+									"key": "patient",
+									"value": "{{patientId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Observation",
+			"item": [
+				{
+					"name": "Create VITALSIGNS Observation",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/fhir+json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"resourceType\": \"Observation\",\n  \"id\": \"9a89ba8a-ca93-4449-9d89-71aeb6b4352a\",\n  \"status\": \"final\",\n  \"code\": {\n    \"coding\": [\n      {\n        \"system\": \"http://loinc.org\",\n        \"code\": \"8480-6\",\n        \"display\": \"Systolic blood pressure\"\n      }\n    ]\n  },\n  \"category\": [\n    {\n      \"coding\": [\n        {\n          \"system\": \"http://terminology.hl7.org/CodeSystem/observation-category\",\n          \"code\": \"vital-signs\",\n          \"display\": \"Vital Signs\"\n        }\n      ]\n    }\n  ],\n  \"subject\": {\n    \"reference\": \"Patient/251119-0001-4106\"\n  },\n  \"encounter\": {\n    \"reference\": \"Encounter/9a8e5398-64ee-4111-84a0-9e1e6e0a0121\"\n  },\n  \"performer\": [\n    {\n      \"reference\": \"Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653\",\n      \"display\":\"Salman Muhammed\"\n    }\n  ],\n  \"valueQuantity\": {\n    \"value\": 160,\n    \"unit\": \"mmHg\",\n    \"system\": \"http://unitsofmeasure.org\"\n  },\n  \"effectiveDateTime\": \"2025-11-18T06:18:07+00:00\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/Observation",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Observation"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create LabResults Observation",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/fhir+json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"resourceType\": \"Observation\",\n  \"id\": \"304c4536-3773-4f62-83c4-a1b23ab9dfb1\",\n  \"status\": \"final\",\n  \"code\": {\n    \"coding\": [\n      {\n        \"system\": \"http://loinc.org\",\n        \"code\": \"33747-0\",\n        \"display\": \"Full Blood Count\"\n      }\n    ]\n  },\n  \"category\": [\n    {\n      \"coding\": [\n        {\n          \"system\": \"http://terminology.hl7.org/CodeSystem/observation-category\",\n          \"code\": \"laboratory\",\n          \"display\": \"Laboratory\"\n        }\n      ]\n    }\n  ],\n  \"subject\": {\n    \"reference\": \"Patient/251119-0001-4106\"\n  },\n  \"encounter\": {\n    \"reference\": \"Encounter/9a8e5398-64ee-4111-84a0-9e1e6e0a0121\"\n  },\n  \"performer\": [\n    {\n      \"reference\": \"Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653\",\n      \"display\":\"Salman Muhammed\"\n    }\n  ],\n  \"valueQuantity\": {\n    \"value\": 160,\n    \"unit\": \"mmHg\",\n    \"system\": \"http://unitsofmeasure.org\"\n  },\n  \"effectiveDateTime\": \"2025-11-18T06:18:07+00:00\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/Observation",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Observation"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Consultation Observation",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/fhir+json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"resourceType\": \"Observation\",\n  \"id\": \"404c4536-3773-4f62-83c4-a1b23ab9dfb2\",\n  \"status\": \"final\",\n  \"code\": {\n    \"coding\": [\n      {\n        \"system\": \"http://loinc.org\",\n        \"code\": \"33747-0\",\n        \"display\": \"Chief Complaints\"\n      }\n    ]\n  },\n  \"category\": [\n    {\n      \"coding\": [\n        {\n          \"system\": \"http://terminology.hl7.org/CodeSystem/observation-category\",\n          \"code\": \"survey\",\n          \"display\": \"Survey\"\n        }\n      ]\n    }\n  ],\n  \"subject\": {\n    \"reference\": \"Patient/251119-0001-4106\"\n  },\n  \"encounter\": {\n    \"reference\": \"Encounter/9a8e5398-64ee-4111-84a0-9e1e6e0a0121\"\n  },\n  \"performer\": [\n    {\n      \"reference\": \"Practitioner/f830114a-bc0b-410e-b8c7-79e61c0df653\",\n      \"display\":\"Salman Muhammed\"\n    }\n  ],\n  \"valueString\": \"Headache since 2 days\",\n  \"effectiveDateTime\": \"2025-11-18T06:18:07+00:00\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/Observation",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Observation"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Read Observation",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/Observation/{{resourceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Observation",
+								"{{resourceId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Observation",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/Observation?page=1&size=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Observation"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "size",
+									"value": "20"
+								},
+								{
+									"key": "searchSet",
+									"value": "UPI",
+									"disabled": true
+								},
+								{
+									"key": "value",
+									"value": "251119-0001-4106",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Observations (Operation)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/Observation/$list-observations?patient={{patientId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Observation",
+								"$list-observations"
+							],
+							"query": [
+								{
+									"key": "patient",
+									"value": "{{patientId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Procedure",
+			"item": [
+				{
+					"name": "Create Procedure",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/fhir+json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"resourceType\": \"Procedure\",\n  \"id\": \"288b63e3-3ad1-4ee2-b431-4fd394655fa6\",\n  \"status\": \"completed\",\n  \"code\": {\n    \"coding\": [\n      {\n        \"system\": \"ICHI\",\n        \"code\": \"18629005\",\n        \"display\": \"Administration of vaccine\"\n      }\n    ]\n  },\n  \"subject\": {\n    \"reference\": \"Patient/251119-0001-4106\"\n  },\n  \"encounter\": {\n    \"reference\": \"Encounter/9a8e5398-64ee-4111-84a0-9e1e6e0a0121\"\n  },\n  \"performedDateTime\": \"2025-11-19T19:17:57+00:00\",\n  \"performer\": [\n    {\n      \"function\": {\n        \"coding\": [\n          {\n            \"system\": \"http://terminology.hl7.org/CodeSystem/v3-ParticipationType\",\n            \"code\": \"PRF\",\n            \"display\": \"Performer\"\n          }\n        ]\n      },\n      \"actor\": {\n        \"reference\": \"Practitioner/818565f8-b6f2-41ad-9218-b7075738985b\",\n        \"display\":\"Dr. Aziz Muhammed\"\n      }\n    }\n  ],\n  \"location\": {\n    \"reference\": \"Location/745c17bb-a41b-494c-9955-48491f7de5bb\",\n    \"display\": \"Kibagabaga Hospital\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/Procedure",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Procedure"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Read Procedure",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/Procedure/{{resourceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Procedure",
+								"{{resourceId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Procedure by Patient ID",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/Procedure?subject={{patientId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Procedure"
+							],
+							"query": [
+								{
+									"key": "subject",
+									"value": "{{patientId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Procedures (Operation)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/Procedure/$list-procedures?subject={{patientId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Procedure",
+								"$list-procedures"
+							],
+							"query": [
+								{
+									"key": "subject",
+									"value": "{{patientId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "ServiceRequest",
+			"item": [
+				{
+					"name": "Create Lab ServiceRequest",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/fhir+json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"resourceType\": \"ServiceRequest\",\n  \"id\": \"a430a35a-978b-4a0c-a564-efc6d639bcd3\",\n  \"status\": \"active\",\n  \"intent\": \"order\",\n  \"category\":{\n    \"coding\":{\n        \"system\":\"http://snomed.info/sct\",\n        \"code\":\"108252007\",\n        \"display\":\"Laboratory procedure\"\n    }\n  },\n  \"code\": {\n    \"coding\": [\n      {\n        \"system\": \"http://snomed.info/sct\",\n        \"code\": \"15220000\",\n        \"display\": \"Full Blood Count\"\n      }\n    ]\n  },\n  \"subject\": {\n    \"reference\": \"Patient/251119-0001-4106\"\n  },\n  \"encounter\": {\n    \"reference\": \"Encounter/9a8e5398-64ee-4111-84a0-9e1e6e0a0121\"\n  },\n  \"occurrenceDateTime\": \"2025-11-18T09:18:09+00:00\",\n  \"requester\": {\n    \"reference\": \"Practitioner/cd65ae81-e6d5-4e3c-a8e9-dd9b3d5b28af\",\n    \"display\": \"Dr Aziz Muhammed\"\n  },\n  \"performer\": {\n    \"reference\": \"Practitioner/cd65ae81-e6d5-4e3c-a8e9-dd9b3d5b28af\",\n    \"display\": \"Dr Aziz Muhammed\"\n  },\n  \"locationReference\": {\n    \"reference\": \"Location/12345\",\n    \"display\": \"Dr Aziz Muhammed\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/ServiceRequest",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ServiceRequest"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Imaging ServiceRequest",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/fhir+json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"resourceType\": \"ServiceRequest\",\n  \"id\": \"f0555ea8-6ccd-4ba1-8b9b-50df60f399bc\",\n  \"status\": \"completed\",\n  \"intent\": \"order\",\n  \"category\":{\n    \"coding\":{\n        \"system\":\"http://snomed.info/sct\",\n        \"code\":\"363679005\",\n        \"display\":\"Imaging\"\n    }\n  },\n  \"code\": {\n    \"coding\": [\n      {\n        \"system\": \"http://snomed.info/sct\",\n        \"code\": \"15220000\",\n        \"display\": \"X-ray of right shoulder\"\n      }\n    ]\n  },\n  \"subject\": {\n    \"reference\": \"Patient/251119-0001-4106\"\n  },\n  \"encounter\": {\n    \"reference\": \"Encounter/9a8e5398-64ee-4111-84a0-9e1e6e0a0121\"\n  },\n  \"occurrenceDateTime\": \"2025-11-18T09:28:09+00:00\",\n  \"requester\": {\n    \"reference\": \"Practitioner/cd65ae81-e6d5-4e3c-a8e9-dd9b3d5b28af\",\n    \"display\": \"Dr Aziz Muhammed\"\n  },\n  \"performer\": {\n    \"reference\": \"Practitioner/cd65ae81-e6d5-4e3c-a8e9-dd9b3d5b28af\",\n    \"display\": \"Dr Aziz Muhammed\"\n  },\n  \"locationReference\": {\n    \"reference\": \"Location/12345\",\n    \"display\": \"Dr Aziz Muhammed\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/ServiceRequest",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ServiceRequest"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Read ServiceRequest",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/ServiceRequest/{{resourceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ServiceRequest",
+								"{{resourceId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search ServiceRequest",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/ServiceRequest?page=1&size=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ServiceRequest"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "size",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List ServiceRequests (Operation)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/ServiceRequest/$list-servicerequests?patient={{patientId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ServiceRequest",
+								"$list-servicerequests"
+							],
+							"query": [
+								{
+									"key": "patient",
+									"value": "{{patientId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Bundle Operations",
+			"item": [
+				{
+					"name": "Get IPS (International Patient Summary)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/Bundle/$ips?patient={{patientId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"Bundle",
+								"$ips"
+							],
+							"query": [
+								{
+									"key": "patient",
+									"value": "{{patientId}}"
+								}
+							]
+						},
+						"description": "Generate an International Patient Summary (IPS) document for a patient"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Metadata",
+			"item": [
+				{
+					"name": "Get CapabilityStatement",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/metadata",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"metadata"
+							]
+						},
+						"description": "Retrieve the server's capability statement"
+					},
+					"response": []
+				},
+				{
+					"name": "Read OperationDefinition",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/OperationDefinition/{{resourceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"OperationDefinition",
+								"{{resourceId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Read StructureDefinition",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/StructureDefinition/{{resourceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"StructureDefinition",
+								"{{resourceId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search StructureDefinition",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/fhir+json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/StructureDefinition",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"StructureDefinition"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Patient",
+			"item": [
+				{
+					"name": "GET UPID",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"fosaid\": \"0000\",\n  \"documentType\": \"NID\",\n  \"documentNumber\": \"1192770004625090\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://197.243.24.138:5001/api/v1/citizens/getCitizen",
+							"protocol": "http",
+							"host": [
+								"197",
+								"243",
+								"24",
+								"138"
+							],
+							"port": "5001",
+							"path": [
+								"api",
+								"v1",
+								"citizens",
+								"getCitizen"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET Patient",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://197.243.24.138:5001/clientregistry/Patient?identifier=221010-2858-2736",
+							"protocol": "http",
+							"host": [
+								"197",
+								"243",
+								"24",
+								"138"
+							],
+							"port": "5001",
+							"path": [
+								"clientregistry",
+								"Patient"
+							],
+							"query": [
+								{
+									"key": "given",
+									"value": "Ruberandinda",
+									"disabled": true
+								},
+								{
+									"key": "family",
+									"value": "patience",
+									"disabled": true
+								},
+								{
+									"key": "birthdate",
+									"value": "1975-01-01",
+									"disabled": true
+								},
+								{
+									"key": "identifier",
+									"value": "221010-2858-2736"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "POST Patient",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Ubuzima1.",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "MRS_TEST",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"resourceType\": \"Patient\",\n    \"id\": \"251119-0001-4106\",\n    \"identifier\": [\n        {\n            \"system\": \"NID\",\n            \"value\": \"1192880005226000\"\n        },\n        {\n            \"system\": \"UPI\",\n            \"value\": \"251119-0001-4106\"\n        },\n        {\n            \"system\": \"NIN\",\n            \"value\": \"\"\n        },\n        {\n            \"system\": \"NID_APPLICATION_NUMBER\",\n            \"value\": \"\"\n        },\n        {\n            \"system\": \"PASSPORT\",\n            \"value\": \"\"\n        }\n    ],\n    \"active\": true,\n    \"name\": [\n        {\n            \"family\": \"MUGISHA\",\n            \"given\": [\n                \"BENON\"\n            ]\n        }\n    ],\n    \"gender\": \"female\",\n    \"birthDate\": \"1928-01-01\",\n    \"extension\": [\n        {\n            \"url\": \"http://hl7.org/fhir/StructureDefinition/patient-nationality\",\n            \"valueCodeableConcept\": {\n                \"coding\": [\n                    {\n                        \"system\": \"NATIONALITY\",\n                        \"code\": \"Rwanda\"\n                    },\n                    {\n                        \"system\": \"EDUCATIONAL_LEVEL\",\n                        \"code\": \"HIGH SCHOOL\"\n                    },\n                    {\n                        \"system\": \"PROFESSION\",\n                        \"code\": \"Farmer\"\n                    },\n                    {\n                        \"system\": \"RELIGION\",\n                        \"code\": \"N/A\"\n                    }\n                ]\n            }\n        }\n    ],\n    \"telecom\": [\n        {\n            \"system\": \"phone\",\n            \"value\": \"+250796000075\",\n            \"use\": \"mobile\"\n        }\n    ],\n    \"address\": [\n        {\n            \"country\": \"\",\n            \"state\": \"1#Umujyi wa Kigali (Kigali City)\",\n            \"district\": \"1#Nyarugenge\",\n            \"line\": \"1#Gihanga\",\n            \"city\": \"1#Umujyi wa Kigali (Kigali City)\",\n            \"text\": \"\",\n            \"postalCode\": \"\",\n            \"type\": \"physical\"\n        },\n        {\n            \"country\": \"\",\n            \"state\": \"1#Umujyi wa Kigali (Kigali City)\",\n            \"district\": \"1#Nyarugenge\",\n            \"line\": \"1#Gihanga\",\n            \"city\": \"1#Umujyi wa Kigali (Kigali City)\",\n            \"text\": \"\",\n            \"postalCode\": \"\",\n            \"type\": \"physical\"\n        }\n    ],\n    \"maritalStatus\": {\n        \"coding\": [\n            {\n                \"system\": \"http://terminology.hl7.org/CodeSystem/v3-MaritalStatus\",\n                \"code\": \"S\",\n                \"display\": \"SINGLE\"\n            }\n        ]\n    },\n    \"deceasedBoolean\": false\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://197.243.24.138:5001/clientregistry/Patient",
+							"protocol": "http",
+							"host": [
+								"197",
+								"243",
+								"24",
+								"138"
+							],
+							"port": "5001",
+							"path": [
+								"clientregistry",
+								"Patient"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://10.10.69.42:9096/shr"
+		},
+		{
+			"key": "patientId",
+			"value": "example-patient-id"
+		},
+		{
+			"key": "resourceId",
+			"value": "example-resource-id"
+		},
+		{
+			"key": "FR_URL",
+			"value": ""
+		}
+	]
+}
