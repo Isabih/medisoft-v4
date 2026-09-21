@@ -75,7 +75,7 @@ if ($username != NULL && $password != NULL) {
 		}
 		if ($_SESSION['post'] == 'pharmacist') {
 			$_SESSION['phar'] = 'pharmacist';
-			header("Location: pharmacy/pointage.php"); // Modify to go to the page you would like
+			header("Location: pharmacy/dispense/index.php"); // new dispensing screen (old one: pharmacy/pointage.php)
 			exit;
 		}
 		if ($_SESSION['post'] == 'laboratin') {

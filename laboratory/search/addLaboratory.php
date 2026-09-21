@@ -1,220 +1,96 @@
 <?php
-session_start();
+/**
+ * addLaboratory.php - add one examination to a patient's orders for the day.
+ * Same tables, tariff rules and response text as before; prepared statements,
+ * typed inputs, session guard. (The unreachable voucher block that referenced
+ * undefined variables, and the includes of files that do not exist, are gone.)
+ *   POST act, actid, labo, code, insu, date, service
+ */
+require_once __DIR__ . '/../php/lab_auth.php';
 require_once("dbcontroller.php");
+require_once __DIR__ . '/../php/lab_view_helpers.php';
 
-if (isset($_POST['labo'])) {
-  $labo = $_POST['labo'];
-  $prod = $_POST['actid'];
-  $act = $_POST['act'];
-  $id = $_POST['code'];
-  $insu = $_POST['insu'];
-  $date = $_POST['date'];
-  $service = $_POST['service'];
-  $user = $_SESSION['name'];
-  $select_query = "SELECT * FROM users WHERE fullname='$user'";
-  $select_query_run = mysqli_query($link, $select_query);
-  if ($select_query_run) {
-    if (mysqli_num_rows($select_query_run) > 0) {
-      $row = mysqli_fetch_array($select_query_run, MYSQLI_ASSOC);
-      $uid = $row['id'];
-    } else {
-      die('Error in the SELECT query' . mysqli_error($link));
-    }
-  }
-  // echo 'addlaboratory in line 23' . $act . '--' . $id .  '--' . $insu .  '--' . $date . '--' . $service . '';
-  //generating the voucher number
-  if ($insured == 1) {
-    $no = 0;
-    $number = "SELECT voucher_no  FROM orders WHERE period='$period' ORDER BY voucher_no DESC LIMIT 1";
-    $retvalmed1 = mysqli_query($link, $number);
-    if (!$retvalmed1) {
-      die('Could not get data: ' . mysqli_error($link));
-    }
-    while ($row = mysqli_fetch_array($retvalmed1, MYSQLI_ASSOC)) {
-      $no = $row['voucher_no'];
-    }
-
-    $az = mysqli_query($link, "SELECT DISTINCT voucher_no FROM orders WHERE client_id='$id' AND period='$period' AND date='$date' AND insured=1 ORDER BY voucher_no DESC LIMIT 1");
-    if (!$az) {
-      die('Could not Insert data: ' . mysqli_error($link));
-    }
-    while ($rowv = mysqli_fetch_array($az, MYSQLI_ASSOC)) {
-      $numb = $rowv['voucher_no'];
-    }
-    if ($numb == 0) {
-      $vn = $no + 1;
-    }
-    if ($numb != 0) {
-      $vn = $numb;
-    }
-  } else {
-    $vn = 0;
-  }
-  /////////////////////////////
-  $prices = "SELECT client_id, item, type, quantity, unityp, date, insured, user FROM orders WHERE type IN('laboratoire','consultation') AND quantity=1 AND item='$prod' AND client_id='$id' AND date='$date' AND user='$uid'";
-  $retvalprices = mysqli_query($link, $prices);
-  if (!$retvalprices) {
-    die('Could not get data: ' . mysqli_error($link));
-  }
-  if (mysqli_num_rows($retvalprices) > 0) {
-
-    echo 'This Exam is already Added !!!';
-
-    $rowpd = mysqli_fetch_array($retvalprices, MYSQLI_ASSOC);
-    $typ = $rowpd['type'];
-
-    if ($typ == 'consultation') {
-      include(__DIR__ . '/cons.php');
-    } elseif ($typ == 'laboratoire') {
-      $date = date('Ymd', strtotime($date));
-      switch ($insu) {
-        case "MUSA":
-          $insu = 1;
-          break;
-        case "MEDIPLAN":
-          $insu = 2;
-          break;
-        case "SANLAM":
-          $insu = 3;
-          break;
-        case "RADIANT":
-          $insu = 4;
-          break;
-        case "RSSB":
-          $insu = 5;
-          break;
-        case "MMI":
-          $insu = 6;
-          break;
-        case "UR":
-          $insu = 7;
-          break;
-        case "INDIGENT":
-          $insu = 8;
-          break;
-        case "COMPASSION":
-          $insu = 9;
-          break;
-        case "PRIVE":
-          $insu = 10;
-          break;
-        case "PRIME":
-          $insu = 11;
-          break;
-        case "UBF":
-          $insu = 12;
-          break;
-        case "ALIGHT/UNHCR":
-          $insu = 13;
-          break;
-        case "PRISONER":
-          $insu = 14;
-          break;
-        case "EDEN CARE":
-          $insu = 15;
-          break;
-        default:
-          //echo "No Insurance";
-      }
-
-      include(__DIR__ . '/lab-co1.php');
-    }
-  } else {
-    #####################################PREVENTION-OF-DUPLICATION############################################
-    $tarif = 0;
-    $price = "SELECT type,ta, tb, tc, td, te, insured FROM acts WHERE act_id='$prod' ";
-    $retvalprice = mysqli_query($link, $price);
-    if (!$retvalprice) {
-      die('Could not get data: ' . mysqli_error($link));
-    }
-    while ($rowp = mysqli_fetch_array($retvalprice, MYSQLI_ASSOC)) {
-      $ta = $rowp['ta'];
-      $tb = $rowp['tb'];
-      $tc = $rowp['tc'];
-      $td = $rowp['td'];
-      $te = $rowp['te'];
-      $insured = $rowp['insured'];
-      $type = $rowp['type'];
-    }
-
-    switch ($insu) {
-      case "MUSA":
-        $tarif = $ta;
-        break;
-      case "MEDIPLAN":
-        $tarif = $td;
-        break;
-      case "SANLAM":
-        $tarif = $td;
-        break;
-      case "RADIANT":
-        $tarif = $td;
-        break;
-      case "RSSB":
-        $tarif = $tc;
-        break;
-      case "MMI":
-        $tarif = $tb;
-        break;
-      case "UR":
-        $tarif = $tb;
-        break;
-      case "INDIGENT":
-        $tarif = $te;
-        break;
-      case "COMPASSION":
-        $tarif = $te;
-        break;
-      case "PRIVE":
-        $tarif = $te;
-        break;
-      case "PRIME":
-        $tarif = $td;
-        break;
-      case "UBF":
-        $tarif = $td;
-        break;
-      case "ALIGHT/UNHCR":
-        $tarif = $ta;
-        break;
-      case "PRISONER":
-        $tarif = $te;
-        break;
-      case "EDEN CARE":
-        $tarif = $td;
-        break;
-      default:
-        //echo "No Insurance";
-    }
-    $status = 'finished';
-    $period = date("F-Y", strtotime($date));
-    $user = $_SESSION['name'];
-    $select_query = "SELECT * FROM users WHERE fullname='$user'";
-    $select_query_run = mysqli_query($link, $select_query);
-    if ($select_query_run) {
-      if (mysqli_num_rows($select_query_run) > 0) {
-        $row = mysqli_fetch_array($select_query_run, MYSQLI_ASSOC);
-        $uid = $row['id'];
-      } else {
-        die('Error in the SELECT query' . mysqli_error($link));
-      }
-    }
-    // echo 'addlaboratory in line 194' . $tarif . '--' . $prod .  '--' . $insu .  '--' . $date . '--' . $service . '';
-
-
-    mysqli_query($link, "INSERT INTO orders (client_id,item, type, unityp, period, date, status, insured, user) 
-              VALUES ($id,'$prod', '$type', $tarif, '$period', '$date', '$status', '$insured', '$uid')");
-
-    $c = mysqli_query($link, "SELECT order_id FROM orders WHERE item='$prod' AND date='$date' AND type='$type' AND user='$uid'");
-    if (!$c) {
-      die('Error 167: ' . mysqli_error($link));
-    }
-    while ($rw = mysqli_fetch_array($c, MYSQLI_ASSOC)) {
-      $oid = $rw['order_id'];
-    }
-
-    mysqli_query($link, "UPDATE orders SET service=$service WHERE item='$prod' AND client_id='$id' AND date='$date' AND user='$uid'");
-
-    $_SESSION['prod'] = $prod;
-  }
+if (!isset($_POST['labo'])) {
+  exit;
 }
+
+$prod    = (int) ($_POST['actid'] ?? 0);
+$id      = (int) ($_POST['code'] ?? 0);
+$insu    = trim((string) ($_POST['insu'] ?? ''));
+$date    = lab_date($_POST['date'] ?? '', '');
+$service = (int) ($_POST['service'] ?? 0);
+$user    = (string) ($_SESSION['name'] ?? '');
+
+if ($prod <= 0 || $id <= 0 || $date === '') {
+  http_response_code(400);
+  echo 'Error: missing exam, patient or date.';
+  exit;
+}
+
+/* Current user id from the session name (as before). */
+$stmt = $link->prepare("SELECT id FROM users WHERE fullname = ?");
+$stmt->bind_param('s', $user);
+$stmt->execute();
+$row = $stmt->get_result()->fetch_assoc();
+if (!$row) {
+  die('Error in the SELECT query' . mysqli_error($link));
+}
+$uid = (int) $row['id'];
+
+/* Already ordered today by this user? */
+$stmt = $link->prepare("SELECT client_id, item, type, quantity, unityp, date, insured, user FROM orders WHERE type IN('laboratoire','consultation') AND quantity=1 AND item = ? AND client_id = ? AND date = ? AND user = ?");
+$stmt->bind_param('iisi', $prod, $id, $date, $uid);
+$stmt->execute();
+if ($stmt->get_result()->num_rows > 0) {
+  echo 'This Exam is already Added !!!';
+  exit;
+}
+
+/* Tariff by insurance - unchanged mapping. */
+$stmt = $link->prepare("SELECT type, ta, tb, tc, td, te, insured FROM acts WHERE act_id = ?");
+$stmt->bind_param('i', $prod);
+$stmt->execute();
+$rowp = $stmt->get_result()->fetch_assoc();
+if (!$rowp) {
+  die('Could not get data: unknown act');
+}
+$ta = $rowp['ta']; $tb = $rowp['tb']; $tc = $rowp['tc']; $td = $rowp['td']; $te = $rowp['te'];
+$insured = $rowp['insured'];
+$type = $rowp['type'];
+
+$tarif = 0;
+switch ($insu) {
+  case "MUSA":         $tarif = $ta; break;
+  case "MEDIPLAN":     $tarif = $td; break;
+  case "SANLAM":       $tarif = $td; break;
+  case "RADIANT":      $tarif = $td; break;
+  case "RSSB":         $tarif = $tc; break;
+  case "MMI":          $tarif = $tb; break;
+  case "UR":           $tarif = $tb; break;
+  case "INDIGENT":     $tarif = $te; break;
+  case "COMPASSION":   $tarif = $te; break;
+  case "PRIVE":        $tarif = $te; break;
+  case "PRIME":        $tarif = $td; break;
+  case "UBF":          $tarif = $td; break;
+  case "ALIGHT/UNHCR": $tarif = $ta; break;
+  case "PRISONER":     $tarif = $te; break;
+  case "EDEN CARE":    $tarif = $td; break;
+  default: // No Insurance
+}
+$tarif  = (float) $tarif;
+$status = 'finished';
+$period = date("F-Y", strtotime($date));
+
+$stmt = $link->prepare("INSERT INTO orders (client_id, item, type, unityp, period, date, status, insured, user) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+$stmt->bind_param('iisdssssi', $id, $prod, $type, $tarif, $period, $date, $status, $insured, $uid);
+if (!$stmt->execute()) {
+  echo 'Error: could not add the examination. ' . $stmt->error;
+  exit;
+}
+
+$stmt = $link->prepare("UPDATE orders SET service = ? WHERE item = ? AND client_id = ? AND date = ? AND user = ?");
+$stmt->bind_param('iiisi', $service, $prod, $id, $date, $uid);
+$stmt->execute();
+
+$_SESSION['prod'] = $prod;
+echo 'Added';

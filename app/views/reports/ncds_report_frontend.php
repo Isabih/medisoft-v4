@@ -53,7 +53,7 @@
             position: sticky;
             top: 0;
             z-index: 5;
-            background: #3D767A !important;
+            background: #0d6efd !important;
             color: #fff !important;
             text-align: center;
             vertical-align: middle !important;
@@ -164,10 +164,17 @@
 
                     <div class="col-md-3">
                         <div class="d-flex flex-wrap gap-2 toolbar">
-                            <button id="loadBtn" class="btn btn-primary"><i class="bi bi-search me-1"></i> Load Report</button>
-                            <button class="btn btn-light fw-semibold" onclick="window.print()">Print</button>
-                <button class="btn btn-danger fw-semibold text-white" id="downloadPdfBtn">Download PDF</button>
-                <button class="btn btn-success fw-semibold" id="downloadExcelBtn">Download Excel</button>
+                            <button id="loadBtn" class="btn btn-primary">
+                                <i class="bi bi-search me-1"></i> Load Report
+                            </button>
+                            <button id="excelBtn" class="btn btn-success" disabled>
+                                <i class="bi bi-file-earmark-excel me-1"></i> Excel
+                            </button>
+                            <button id="pdfBtn" class="btn btn-danger" disabled>
+                                <i class="bi bi-file-earmark-pdf me-1"></i> PDF
+                            </button>
+                            <button id="printBtn" class="btn btn-dark" disabled>
+                                <i class="bi bi-printer me-1"></i> Print
                             </button>
                         </div>
                     </div>

@@ -145,7 +145,10 @@ ini_set('display_errors', 1);
 			right: -20px;
 			transition: 0.5s;
 		}
-	
+
+		.button:hover span {
+			/* padding-right: 25px; */
+		}
 
 		.button:hover span:after {
 			opacity: 1;
@@ -310,22 +313,22 @@ ini_set('display_errors', 1);
 				}
 				echo '</td>';
 				echo '<td style="padding-left:5px;">';
-				$retv = mysqli_query($link, "SELECT english FROM diags,diag_client WHERE diags.id=diag_client.diag_id AND client_id=$code AND date='$date'");
+				$retv = mysqli_query($link, "SELECT diagnostic FROM diag_client,diagnostic WHERE diagnostic.id=diag_client.diag_id AND client_id=$code AND date='$date'");
 				if (!$retv) {
 					die('Could not get data: ' . mysqli_error($con));
 				}
 				while ($ro = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
-					$diag = $ro['english'];
+					$diag = $ro['diagnostic'];
 					echo $diag;
 				}
 				echo '</td>';
 				echo '<td>';
-				$retv = mysqli_query($link, "SELECT rhic FROM acts,orders WHERE orders.item=acts.act_id AND orders.date='$date' AND client_id=$code AND orders.type='ambulance'");
+				$retv = mysqli_query($link, "SELECT act FROM acts,orders WHERE acts.act_id=orders.item AND orders.date='$date' AND client_id=$code AND orders.type='ambulance'");
 				if (!$retv) {
 					die('Could not get data: ' . mysqli_error($con));
 				}
 				while ($ro = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
-					$amb = $ro['rhic'];
+					$amb = $ro['act'];
 					echo $amb;
 				}
 				echo '</td>';

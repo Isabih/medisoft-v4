@@ -1,5 +1,5 @@
 <?php require_once __DIR__ . '/_common.php'; ?>
-<link rel="stylesheet" href="../anc/assets/css/anc.css">
+<link rel="stylesheet" href="../anc/assets/css/anc.css?v=2">
 <script src="../anc/assets/js/anc.js"></script>
 <?php
 // Get patient ID
@@ -71,12 +71,12 @@ foreach ($vitals as $row) {
             $weight = $row['value'];
             break;
 
-        case 11: // Diastolic BP
-            $diastolic = $row['value'];
+        case 11: // Systolic BP (host vital id 11 = systolic; was swapped, fixed 13 Sep 2026)
+            $systolic = $row['value'];
             break;
 
-        case 12: // Systolic BP
-            $systolic = $row['value'];
+        case 12: // Diastolic BP (host vital id 12 = diastolic)
+            $diastolic = $row['value'];
             break;
         case 30: // Systolic BP
             $heart_rate = $row['value'];
@@ -207,7 +207,7 @@ $riskFactorsJson = json_encode($riskFactors);
             <input type="hidden" name="anc_lab_panel_id">
             <input type="hidden" name="anc_prevention_education_id">
             <div class="form-section-title">Follow-up</div>
-            <div class="row">
+            <div class="anc-grid">
                 <div class="col-md-6">
                     <label class="form-label">Visit Type&nbsp;<font color=red>*</font></label>
                     <select name="visit_type" id="visit_type" class="form-control"  <?php if ($discharged === true) echo 'disabled'; ?> required>
@@ -221,7 +221,6 @@ $riskFactorsJson = json_encode($riskFactors);
                 <div class="col-md-6" id="visit_div" style="display:none;">
                     <label class="form-label">Visit&nbsp;<font color=red>*</font></label>
                     <select name="visit_label" id="visit_label" class="form-control"    <?php if ($discharged === true) echo 'disabled'; ?>>
-                        <option value="">-- Select Visit --</option>
                         <option value="">-- Select Visit --</option>
                         <option value="12">First Visit</option>
                         <option value="20">Second Visit</option>
@@ -245,7 +244,8 @@ $riskFactorsJson = json_encode($riskFactors);
                         value="<?php echo date('Y-m-d'); ?>">
                 </div>
                 <div class="col-md-6"><label class="form-label">Rendezvous&nbsp;<font color=red>*</font></label><input
-                        type="datetime-local" name="rendezvous" id="rendezvous" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required></div>
+                        type="datetime-local" name="rendezvous" id="rendezvous" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
+                    <div class="anc-field-note" id="rendezvous-note"></div></div>
                 <!-- <div class="col-md-6"><label class="form-label">Practitioner</label><input name="practitioner" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div> -->
                 <div class="col-md-6">
                     <label class="form-label">Practitioner Name</label>
@@ -266,7 +266,7 @@ $riskFactorsJson = json_encode($riskFactors);
                     </select>
                 </div>
                 <?php if ($isRiskyFromConsultation === 'Yes' && !empty($riskFactors)): ?>
-                <div class="col-md-12">
+                <div class="col-md-12 anc-span-all">
                     <div class="alert alert-warning mt-3">
                         <strong><i class="fas fa-exclamation-triangle"></i> HIGH-RISK pregnancy detected from
                             consultation. Risk factors:</strong>
@@ -286,9 +286,9 @@ $riskFactorsJson = json_encode($riskFactors);
         <div class="col-md-6"><label class="form-label">EDD</label><input type="date" name="us_edd" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div>
         <div class="col-md-6"><label class="form-label">Pregnancy Week(s)</label><input name="us_pregnancy_weeks" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div>
         <div class="col-md-6"><label class="form-label">Ultrasound</label><select name="us_ultrasound" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>><option value="">-- Select --</option><option>Yes</option><option>No</option></select></div>
-        <div class="col-md-12"><label class="form-label">Ultrasound Results</label><textarea name="us_ultrasound_results" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> rows="3"></textarea></div>
+        <div class="col-md-12 anc-span-all"><label class="form-label">Ultrasound Results</label><textarea name="us_ultrasound_results" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> rows="3"></textarea></div>
       </div> -->
-            <div class="row">
+            <div class="anc-grid">
                 <!-- LMP Date -->
                 <div class="col-md-6">
                     <label class="form-label">LMP Date</label>
@@ -316,13 +316,14 @@ $riskFactorsJson = json_encode($riskFactors);
                         <option value="Yes">Yes</option>
                         <option value="No">No</option>
                     </select>
+                    <div class="anc-field-note">"Yes" bills the obstetric ultrasound act (891 Frw) on this visit's invoice at once; "No" removes it.</div>
                 </div>
             </div>
 
             <!-- Ultrasound Details Section -->
             <div id="ultrasound-section" style="display: none;">
                 <div class="row mt-3">
-                    <div class="col-md-12">
+                    <div class="col-md-12 anc-span-all">
                         <label class="form-label">Ultrasound Results</label>
                         <textarea name="us_ultrasound_results" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> rows="3"></textarea>
                     </div>
@@ -347,7 +348,7 @@ $riskFactorsJson = json_encode($riskFactors);
                     </div>
 
                     <!-- FHR Value (hidden by default) -->
-                    <div class="col-md-12" id="fhr-value-section" style="display: none;">
+                    <div class="col-md-12 anc-span-all" id="fhr-value-section" style="display: none;">
                         <label class="form-label">If Yes, specify FHR</label>
                         <input name="us_fhr_value" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> placeholder="e.g., 140 bpm">
                     </div>
@@ -408,7 +409,7 @@ $riskFactorsJson = json_encode($riskFactors);
                 </div>
             </div>
             <div class="form-section-title mt-3">Vitals</div>
-            <div class="row">
+            <div class="anc-grid">
                 <div class="col-md-4">
                     <label class="form-label">Temperature&nbsp;<font color=red>*</font></label>
                     <input type="number" step="0.1" name="vt_temperature" value="<?= $temperature ?>"
@@ -471,7 +472,7 @@ $riskFactorsJson = json_encode($riskFactors);
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Fetal Presentation&nbsp;<font color=red>*</font></label>
-                    <select name="vt_fetal_presentation" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
+                    <select name="vt_fetal_presentation" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                         <option></option>
                         <option>Unknown</option>
                         <option>Cephalic</option>
@@ -498,7 +499,7 @@ $riskFactorsJson = json_encode($riskFactors);
 
             <div class="form-section-title mt-3">Lab Panel</div>
 
-            <div class="row">
+            <div class="anc-grid">
                 <?php
                 // Show only the expected ANC panel exams if they were taken on this date/service.
                 // Mapping: Canonical Label => one or more lab exam names to match
@@ -646,7 +647,7 @@ $riskFactorsJson = json_encode($riskFactors);
                 }
             }
             ?>
-            <div class="row">
+            <div class="anc-grid">
                 <?php
                 $yn_fields = [
                     'iron_folic' => $hasIronFolic ? 'Yes' : 'No',
@@ -678,7 +679,7 @@ $riskFactorsJson = json_encode($riskFactors);
                     </select></div>
             </div>
             <div class="form-section-title mt-3">Health Education (check all that apply)</div>
-            <div class="row mx-2">
+            <div class="anc-grid mx-2">
                 <?php
                 $edus = [
                     'edu_family_planning' => 'Family planning',
@@ -724,7 +725,7 @@ $riskFactorsJson = json_encode($riskFactors);
         <form id="form-ultrasound">
             <input type="hidden" name="consultation_id">
 
-            <div class="row">
+            <div class="anc-grid">
                 <!-- LMP Date -->
                 <div class="col-md-6">
                     <label class="form-label">LMP Date</label>
@@ -758,7 +759,7 @@ $riskFactorsJson = json_encode($riskFactors);
             <!-- Ultrasound Details Section (hidden by default) -->
             <div id="ultrasound-section" style="display: none;">
                 <div class="row mt-3">
-                    <div class="col-md-12">
+                    <div class="col-md-12 anc-span-all">
                         <label class="form-label">Ultrasound Results</label>
                         <textarea name="ultrasound_results" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> rows="3"></textarea>
                     </div>
@@ -783,7 +784,7 @@ $riskFactorsJson = json_encode($riskFactors);
                     </div>
 
                     <!-- FHR Value (hidden by default) -->
-                    <div class="col-md-12" id="fhr-value-section" style="display: none;">
+                    <div class="col-md-12 anc-span-all" id="fhr-value-section" style="display: none;">
                         <label class="form-label">If Yes, specify FHR</label>
                         <input name="fhr_value" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> placeholder="e.g., 140 bpm">
                     </div>
@@ -855,7 +856,7 @@ $riskFactorsJson = json_encode($riskFactors);
         <form id="form-vitals">
             <input type="hidden" name="consultation_id">
 
-            <div class="row">
+            <div class="anc-grid">
                 <div class="col-md-4">
                     <label class="form-label">Temperature&nbsp;<font color=red>*</font></label>
                     <input type="number" step="0.1" name="temperature" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
@@ -940,7 +941,7 @@ $riskFactorsJson = json_encode($riskFactors);
 
                 <div class="col-md-4">
                     <label class="form-label">Fetal Presentation&nbsp;<font color=red>*</font></label>
-                    <select name="fetal_presentation" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
+                    <select name="fetal_presentation" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
                         <option></option>
                         <option>Cephalic</option>
                         <option>Breech</option>
@@ -971,7 +972,7 @@ $riskFactorsJson = json_encode($riskFactors);
     <div class="card-body two-col">
         <form id="form-lab-panel">
             <input type="hidden" name="consultation_id">
-            <div class="row">
+            <div class="anc-grid">
                 <?php
                 $cols = [
                     'glucosuria',
@@ -995,7 +996,7 @@ $riskFactorsJson = json_encode($riskFactors);
                     echo '<div class="col-md-6"><label class="form-label">' . ucwords(str_replace('_', ' ', $c)) . '</label><input name="' . $c . '" class="form-control"></div>';
                 }
                 ?>
-                <div class="col-md-12"><label class="form-label">Additional Information</label><textarea
+                <div class="col-md-12 anc-span-all"><label class="form-label">Additional Information</label><textarea
                         name="additional_info" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></textarea></div>
             </div>
             <button class="btn btn-primary mt-2" type="submit">Save Lab Panel</button>
@@ -1009,7 +1010,7 @@ $riskFactorsJson = json_encode($riskFactors);
     <div class="card-body two-col">
         <form id="form-prevent-edu">
             <input type="hidden" name="consultation_id">
-            <div class="row">
+            <div class="anc-grid">
                 <?php
                 $yesno = '<option>No</option><option>Yes</option>';
                 $yn_fields = ['iron_folic', 'mebendazole', 'uti_treatment', 'mms', 'calcium', 'mosquito_net'];
@@ -1028,7 +1029,7 @@ $riskFactorsJson = json_encode($riskFactors);
             </div>
 
             <div class="form-section-title">Health Education (check all that apply)</div>
-            <div class="row">
+            <div class="anc-grid">
                 <?php
                 $edus = [
                     'edu_family_planning' => 'Family planning',
@@ -1205,4 +1206,4 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 </script>
-<script src="../anc/js/followup.js"></script>
+<script src="../anc/js/followup.js?v=2"></script>

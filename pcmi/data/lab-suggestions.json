@@ -1,0 +1,538 @@
+{
+  "version": "0.3.1",
+  "generated_at": "2026-09-12",
+  "facility": "ZAZA, Ngoma — written against this site's products table, diags table and laboratory/php/lab_panels.php ranges",
+  "review_mode": true,
+  "$defs_note": "READ-ONLY. Nothing in this file is an input to anything. The panel prints text and reference links beside the laboratory result; the clinician reads it and then enters their own diagnosis and their own prescription in the host's own controls. There is no accept button, no prefill and no pre-selection anywhere, by design: the system prompts, it does not decide, and it is not answerable for the decision. diag_id and prod_id are here so a printed line can be checked against this site's catalogue and audited afterwards — they are never written. REVIEW MODE: while review_mode is true, the panel also shows rules that are still draft, every one of them stamped \"DRAFT — not approved\" on a hatched card, so the named reviewer can see each rule in place on real visits before signing it. It is true during the build and must be set to false before this installation carries real clinics, after which only approved rules are ever shown. This switch lives here, in the file, and not in a browser setting or a query string: both of those got lost between one patient and the next, which is how three review sessions found a blank page.",
+  "sources": [
+    {
+      "key": "facility-ranges",
+      "title": "This facility's own laboratory reference ranges",
+      "publisher": "Medisoft laboratory module, laboratory/php/lab_panels.php",
+      "year": 2026,
+      "held_as": "In the installation. A rule that cites this reads the laboratory's own H/L flag instead of repeating a number, so normal is defined in one place and the biomedical staff own it."
+    },
+    {
+      "key": "facility-stock",
+      "title": "This facility's medicine catalogue",
+      "publisher": "Medisoft products table",
+      "year": 2026,
+      "held_as": "In the installation. Cited only for which pack exists and what weight band its label carries — never for a regimen."
+    },
+    {
+      "key": "rw-malaria-2024",
+      "title": "Rwanda Integrated Malaria Control Guidelines",
+      "publisher": "Rwanda Biomedical Centre / Ministry of Health",
+      "year": 2024,
+      "url": "https://www.rbc.gov.rw/fileadmin/user_upload/guidelines2024/Integrated_Malaria_Control_Guidelines_2024-1-1.pdf",
+      "held_as": "Online only so far. The published file is over 30 MB, which is not something to open over this health centre's connection in front of a patient — a local copy belongs in pcmi/data/refs/ before any malaria rule is approved. NOT YET READ page by page: listed here so the clinician can open it, not as the source of any wording in this file."
+    },
+    {
+      "key": "rw-mft-2025",
+      "title": "Rwanda Multiple First-Line Therapies (MFT) Strategy Implementation Guide",
+      "publisher": "Rwanda Biomedical Centre / Ministry of Health",
+      "year": 2025,
+      "url": "https://rbc.gov.rw/fileadmin/user_upload/strategy/Rwanda_-_Malaria_Multiple_First_Line_Therapies__MFT__Strategy_Implementation_Guide.pdf",
+      "held_as": "Online. This is the document that decides which ACT is first line HERE THIS YEAR — see the note on the malaria pack rule. A local copy belongs in pcmi/data/refs/."
+    },
+    {
+      "key": "rw-stg-2022",
+      "title": "Rwanda Standard Treatment Guidelines",
+      "publisher": "Ministry of Health, Rwanda",
+      "year": 2022,
+      "held_as": "NOT IN THE INSTALLATION YET. The Ministry serves it behind an expiring download link, so it has to be saved as a file and placed in pcmi/data/refs/ by hand. Until it is there, the rules that name it stay draft."
+    },
+    {
+      "key": "to-be-sourced",
+      "title": "NOT YET SOURCED — replace before approval",
+      "publisher": "—",
+      "year": 2026,
+      "held_as": "Nothing. A rule citing this key must not be approved: the validator refuses it. It marks a rule whose clinical content still has to be taken from the printed guideline, page in hand."
+    }
+  ],
+  "rules": [
+    {
+      "id": "malaria-film-positive",
+      "status": "draft",
+      "kind": "consider",
+      "severity": "warn",
+      "title": "Positive malaria test — consider recording malaria",
+      "detail": "A positive blood film or RDT is the diagnostic criterion. Which malaria diagnosis to record depends on pregnancy and on whether there are danger signs; the clinician reads the guideline and decides.",
+      "when": {
+        "result": {
+          "test": {
+            "panel": "film",
+            "act_id_any": [
+              148
+            ]
+          },
+          "overall": "positive"
+        }
+      },
+      "suggests": [
+        {
+          "diag_id": 443,
+          "label": "Simple malaria",
+          "confidence": "confirmatory"
+        },
+        {
+          "diag_id": 438,
+          "label": "Severe malaria",
+          "confidence": "possible"
+        }
+      ],
+      "references": [
+        {
+          "title": "Rwanda Integrated Malaria Control Guidelines 2024",
+          "source_key": "rw-malaria-2024",
+          "doc": "rwanda-integrated-malaria-control-guidelines-2024.pdf",
+          "page": "Case management — severity criteria"
+        }
+      ],
+      "source": "to-be-sourced",
+      "source_detail": "National malaria guideline, current edition — needed for the severe-versus-simple criteria."
+    },
+    {
+      "id": "malaria-film-positive-pregnant",
+      "status": "draft",
+      "kind": "consider",
+      "severity": "warn",
+      "title": "Positive malaria test in pregnancy",
+      "detail": "Malaria in pregnancy is a different diagnosis and a different treatment choice, particularly in the first trimester.",
+      "when": {
+        "result": {
+          "test": {
+            "panel": "film",
+            "act_id_any": [
+              148
+            ]
+          },
+          "overall": "positive"
+        },
+        "pregnant": true
+      },
+      "suggests": [
+        {
+          "diag_id": 342,
+          "label": "Simple malaria in pregnancy",
+          "confidence": "confirmatory"
+        },
+        {
+          "diag_id": 338,
+          "label": "Severe malaria in pregnancy",
+          "confidence": "possible"
+        }
+      ],
+      "references": [
+        {
+          "title": "Rwanda Integrated Malaria Control Guidelines 2024",
+          "source_key": "rw-malaria-2024",
+          "doc": "rwanda-integrated-malaria-control-guidelines-2024.pdf",
+          "page": "Malaria in pregnancy — treatment by trimester"
+        }
+      ],
+      "source": "to-be-sourced",
+      "source_detail": "National malaria guideline — treatment by trimester."
+    },
+    {
+      "id": "malaria-act-pack-by-weight",
+      "status": "draft",
+      "kind": "note",
+      "title": "Which ACT is first line here this year is not fixed — check before prescribing",
+      "detail": "Rwanda runs multiple first-line therapies: the country is split into three blocks and each block's first-line ACT rotates every year, which is why this pharmacy holds artemether–lumefantrine and artesunate–pyronaridine side by side. So no rule in this file may name a first-line drug. This one shows only which weight-banded pack is on the shelf, and points at the document that says which drug applies in Ngoma this year.",
+      "when": {
+        "result": {
+          "test": {
+            "panel": "film",
+            "act_id_any": [
+              148
+            ]
+          },
+          "overall": "positive"
+        },
+        "weight_kg": {
+          "min": 35
+        }
+      },
+      "treatment": [
+        {
+          "prod_id": 42,
+          "label": "coartem 20mg/120mg tablet from 35kg and plus b/24",
+          "dose_text": "Pack held here for 35 kg and above (24 tablets). REGIMEN AND CHOICE OF ACT TO BE COMPLETED FROM THE CURRENT NATIONAL GUIDELINE AT REVIEW — this line states what is in stock, not what to give.",
+          "weight_band_kg": {
+            "min": 35
+          },
+          "source": "facility-stock",
+          "not_if": [
+            "pregnant"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "MFT Implementation Guide — which ACT applies in this district this year",
+          "source_key": "rw-mft-2025",
+          "doc": "rwanda-mft-implementation-guide-2025.pdf",
+          "page": "Block assignment and rotation table"
+        },
+        {
+          "title": "MFT Implementation Guide (rbc.gov.rw) — if the local copy is not installed",
+          "source_key": "rw-mft-2025",
+          "url": "https://rbc.gov.rw/fileadmin/user_upload/strategy/Rwanda_-_Malaria_Multiple_First_Line_Therapies__MFT__Strategy_Implementation_Guide.pdf",
+          "opens": "tab"
+        }
+      ],
+      "source": "to-be-sourced",
+      "source_detail": "MFT guide for this district and year, plus the national malaria guideline for the schedule. Both must be read before this rule is approved."
+    },
+    {
+      "id": "urine-uti-pattern",
+      "status": "draft",
+      "kind": "consider",
+      "title": "Urine suggests infection — consider a urinary tract infection",
+      "detail": "Nitrite positive, or leukocytes on dipstick, or pus cells above this laboratory's own upper limit. Whether the picture and the symptoms fit is the clinician's call.",
+      "when": {
+        "result": {
+          "test": {
+            "panel": "urine",
+            "act_id_any": [
+              138
+            ]
+          },
+          "analyte": {
+            "key": "Nit",
+            "in": [
+              "Pos"
+            ]
+          }
+        }
+      },
+      "suggests": [
+        {
+          "diag_id": 384,
+          "label": "Urinary tract infection",
+          "confidence": "possible"
+        },
+        {
+          "diag_id": 551,
+          "label": "Urinary tract infection / infection urinaire",
+          "confidence": "possible"
+        }
+      ],
+      "references": [
+        {
+          "title": "Rwanda Standard Treatment Guidelines — urinary tract infection",
+          "source_key": "rw-stg-2022",
+          "doc": "rwanda-standard-treatment-guidelines-2022.pdf",
+          "page": "Genito-urinary infections"
+        }
+      ],
+      "source": "facility-ranges",
+      "source_detail": "Dipstick nitrite as configured in lab_panels.php ('urine' panel). No antibiotic is named here: that belongs to the guideline the clinician opens."
+    },
+    {
+      "id": "urine-pus-high",
+      "status": "draft",
+      "kind": "consider",
+      "title": "Pus cells above this laboratory's range",
+      "detail": "Fires on the laboratory's own flag rather than a number repeated here, so the range stays maintained in one place.",
+      "when": {
+        "result": {
+          "test": {
+            "panel": "urine"
+          },
+          "analyte": {
+            "key": "Pus",
+            "flagged": "H"
+          }
+        }
+      },
+      "suggests": [
+        {
+          "diag_id": 384,
+          "label": "Urinary tract infection",
+          "confidence": "possible"
+        }
+      ],
+      "references": [
+        {
+          "title": "Rwanda Standard Treatment Guidelines — urinary tract infection",
+          "source_key": "rw-stg-2022",
+          "doc": "rwanda-standard-treatment-guidelines-2022.pdf",
+          "page": "Genito-urinary infections"
+        }
+      ],
+      "source": "facility-ranges",
+      "source_detail": "'urine' panel, field Pus, high limit as configured."
+    },
+    {
+      "id": "uti-antibiotic-not-in-pregnancy",
+      "status": "draft",
+      "kind": "avoid",
+      "severity": "urgent",
+      "title": "Pregnant — check this antibiotic before it is dispensed",
+      "detail": "Ciprofloxacin or doxycycline is already on this visit and the visit is marked pregnant. This is a prompt to re-check the choice against the guideline, not an instruction and not a block: nothing is changed or removed, and the clinician decides.",
+      "when": {
+        "result": {
+          "test": {
+            "panel": "urine"
+          }
+        },
+        "pregnant": true,
+        "already_on_visit": {
+          "prod_id_any": [
+            15,
+            19,
+            86
+          ]
+        }
+      },
+      "references": [
+        {
+          "title": "Rwanda Standard Treatment Guidelines — medicines in pregnancy",
+          "source_key": "rw-stg-2022",
+          "doc": "rwanda-standard-treatment-guidelines-2022.pdf",
+          "page": "Use of medicines in pregnancy"
+        }
+      ],
+      "source": "to-be-sourced",
+      "source_detail": "Antibiotic use in pregnancy — Rwanda standard treatment guidelines / national formulary."
+    },
+    {
+      "id": "stool-helminth-named",
+      "status": "draft",
+      "kind": "consider",
+      "title": "A helminth is named in the stool result",
+      "detail": "The laboratory named a worm or its eggs in the stool result. Intestinal parasites is also an HMIS priority row.",
+      "when": {
+        "result": {
+          "test": {
+            "panel": "stool",
+            "act_id_any": [
+              159
+            ]
+          },
+          "text_contains_any": [
+            "ascaris",
+            "ankylostom",
+            "hookworm",
+            "trichuris",
+            "taenia",
+            "schistosoma"
+          ]
+        }
+      },
+      "suggests": [
+        {
+          "diag_id": 218,
+          "label": "Intestinal parasites",
+          "confidence": "likely"
+        }
+      ],
+      "references": [
+        {
+          "title": "Rwanda Standard Treatment Guidelines — intestinal parasites",
+          "source_key": "rw-stg-2022",
+          "doc": "rwanda-standard-treatment-guidelines-2022.pdf",
+          "page": "Parasitic infections"
+        }
+      ],
+      "source": "facility-ranges",
+      "source_detail": "Free text written by the laboratory in the 'stool' panel. NOTE FOR THE REVIEWER (not shown on screen): this list still carries 'trichuris' (whipworm), which this laboratory has never written; what it does write is 'Trich.intestinalis' -- Trichomonas intestinalis, a different organism. Do not add it as a spelling variant."
+    },
+    {
+      "id": "stool-protozoa-named",
+      "status": "draft",
+      "kind": "consider",
+      "title": "Entamoeba or Giardia is named in the stool result",
+      "when": {
+        "result": {
+          "test": {
+            "panel": "stool",
+            "act_id_any": [
+              159
+            ]
+          },
+          "text_contains_any": [
+            "entamoeba",
+            "amoeba",
+            "amibe",
+            "giardi"
+          ]
+        }
+      },
+      "suggests": [
+        {
+          "diag_id": 183,
+          "label": "Giardiasis",
+          "confidence": "likely"
+        },
+        {
+          "diag_id": 218,
+          "label": "Intestinal parasites",
+          "confidence": "possible"
+        }
+      ],
+      "references": [
+        {
+          "title": "Rwanda Standard Treatment Guidelines — intestinal parasites",
+          "source_key": "rw-stg-2022",
+          "doc": "rwanda-standard-treatment-guidelines-2022.pdf",
+          "page": "Parasitic infections"
+        }
+      ],
+      "source": "facility-ranges",
+      "source_detail": "Free text written by the laboratory in the 'stool' panel. NOTE FOR THE REVIEWER (not shown on screen): this laboratory's own shorthand for its commonest finding is 'KE HIST' -- 585 results since April -- which is NOT matched here and must not be until a clinician says what it stands for and whether it warrants a prompt. 'KE COLI' appears 74 times and is a non-pathogenic commensal, so the two must never be treated alike. 'giardi' is matched rather than 'giardia' because the laboratory also writes 'giardi lamblia'.",
+      "detail": "The laboratory named a protozoan in the stool result."
+    },
+    {
+      "id": "creatinine-high-on-metformin",
+      "status": "draft",
+      "kind": "avoid",
+      "severity": "urgent",
+      "title": "Creatinine above range and metformin on this visit",
+      "detail": "The laboratory flagged the creatinine high and metformin is already prescribed today. Worth a second look before it is dispensed. This is the kind of prompt that earns its keep: it needs no diagnosis, only two facts already on the visit.",
+      "when": {
+        "result": {
+          "test": {
+            "panel": "renal"
+          },
+          "analyte": {
+            "key": "Creat",
+            "flagged": "H"
+          }
+        },
+        "already_on_visit": {
+          "prod_id_any": [
+            66,
+            136
+          ]
+        }
+      },
+      "references": [
+        {
+          "title": "Rwanda Standard Treatment Guidelines — diabetes, metformin and renal function",
+          "source_key": "rw-stg-2022",
+          "doc": "rwanda-standard-treatment-guidelines-2022.pdf",
+          "page": "Endocrine — diabetes mellitus"
+        }
+      ],
+      "source": "to-be-sourced",
+      "source_detail": "Metformin and renal function — national NCD guideline; the exact cut-off must come from it."
+    },
+    {
+      "id": "hb-low-flagged",
+      "status": "draft",
+      "kind": "consider",
+      "title": "Haemoglobin below this laboratory's range",
+      "detail": "Anaemia thresholds differ by age, sex and pregnancy. This rule only repeats the laboratory's own flag and shows no severity, because the range configured here is a single adult range for every patient — see the note in the project document. No severity may be shown until that is fixed.",
+      "when": {
+        "result": {
+          "test": {
+            "panel": "fbc"
+          },
+          "analyte": {
+            "key": "Hb",
+            "flagged": "L"
+          }
+        }
+      },
+      "suggests": [
+        {
+          "diag_id": 30,
+          "label": "Anemia",
+          "confidence": "possible"
+        }
+      ],
+      "source": "facility-ranges",
+      "source_detail": "'fbc' panel, field Hb, low limit as configured (currently one adult range for every patient). The age- and sex-specific cut-offs still have to be taken from the WHO haemoglobin guideline; two attempts at the source returned a table of contents and a 403, so no reference is listed here rather than a link I have not opened."
+    },
+    {
+      "id": "glucose-extreme",
+      "status": "draft",
+      "kind": "check",
+      "severity": "urgent",
+      "title": "Blood sugar outside this laboratory's range — act on it during this visit",
+      "detail": "Fires on the laboratory's own flag, high or low. Both directions need something done today, which is why this is 'urgent' rather than a diagnosis prompt.",
+      "when": {
+        "result": {
+          "test": {
+            "panel": "glucose",
+            "act_id_any": [
+              60,
+              143
+            ]
+          },
+          "analyte": {
+            "key": "Glu",
+            "flagged": "any"
+          }
+        }
+      },
+      "suggests": [
+        {
+          "diag_id": 206,
+          "label": "Hyperglycemia",
+          "confidence": "possible"
+        },
+        {
+          "diag_id": 208,
+          "label": "Hypoglycemia",
+          "confidence": "possible"
+        }
+      ],
+      "references": [
+        {
+          "title": "Rwanda Standard Treatment Guidelines — hyperglycaemia and hypoglycaemia",
+          "source_key": "rw-stg-2022",
+          "doc": "rwanda-standard-treatment-guidelines-2022.pdf",
+          "page": "Endocrine — emergencies"
+        }
+      ],
+      "source": "to-be-sourced",
+      "source_detail": "Diagnostic and action thresholds — national NCD guideline. The rule fires on the configured range only until those are in."
+    },
+    {
+      "id": "pregnancy-positive-drug-check",
+      "status": "draft",
+      "kind": "avoid",
+      "severity": "urgent",
+      "title": "Pregnancy test positive and a medicine on this visit needs re-checking",
+      "detail": "A positive pregnancy test changes what can be given. Fires on doxycycline or ciprofloxacin already ordered today. Nothing is removed from the order — the clinician re-checks it.",
+      "when": {
+        "result": {
+          "test": {
+            "act_id_any": [
+              157
+            ]
+          },
+          "overall": "positive"
+        },
+        "already_on_visit": {
+          "prod_id_any": [
+            15,
+            19,
+            86
+          ]
+        }
+      },
+      "suggests": [
+        {
+          "diag_id": 306,
+          "label": "Pregnancy confirmed",
+          "confidence": "confirmatory"
+        }
+      ],
+      "references": [
+        {
+          "title": "Rwanda Standard Treatment Guidelines — medicines in pregnancy",
+          "source_key": "rw-stg-2022",
+          "doc": "rwanda-standard-treatment-guidelines-2022.pdf",
+          "page": "Use of medicines in pregnancy"
+        }
+      ],
+      "source": "to-be-sourced",
+      "source_detail": "Medicines in pregnancy — national formulary."
+    }
+  ]
+}

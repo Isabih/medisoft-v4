@@ -233,27 +233,8 @@ function fpApplyOverview(ov, rowData) {
   var l = ov.labs || {};
   var labRows = [];
   (l.pending || []).forEach(function (t) { labRows.push('<li><span>' + fpPeekEsc(t) + '</span><em class="warn">Pending in lab</em></li>'); });
-  /* x.result is the lab's own finding whenever the code says nothing by
-     itself - api/overview.php has already put the comment there in place of
-     "See comment". x.comment is only the leftover detail on a result that
-     does speak for itself (a note under a Negative), and goes on its own line.
-
-     Findings are usually short ("PH+++", "1.014") and sit on the right like
-     any other result. A stool or urine panel runs to ~75 characters, though,
-     and right-aligning that against the test name is unreadable - so past 28
-     characters the row wraps and the finding takes a full line of its own,
-     keeping its colour. 7,750 of the ~8,900 findings here are 20 chars or
-     fewer, so the one-line form is the common case. */
-  var labNote = function (x) { return x.comment ? '<div class="pd-note">' + fpPeekEsc(x.comment) + '</div>' : ''; };
-  var labLi = function (x, head) {
-    var cls = [];
-    if (x.comment) cls.push('pd-has-note');
-    if (String(x.result || '').length > 28) cls.push('pd-wide-result');
-    return '<li' + (cls.length ? ' class="' + cls.join(' ') + '"' : '') + '><span>' + head + '</span>' +
-           '<em class="' + x.tone + '">' + fpPeekEsc(x.result) + '</em>' + labNote(x) + '</li>';
-  };
-  (l.resulted || []).forEach(function (x) { labRows.push(labLi(x, fpPeekEsc(x.test))); });
-  (l.earlier || []).forEach(function (x) { labRows.push(labLi(x, fpPeekEsc(x.test) + ' <small>' + fpPeekEsc(fd(x.date)) + '</small>')); });
+  (l.resulted || []).forEach(function (x) { labRows.push('<li><span>' + fpPeekEsc(x.test) + '</span><em class="' + x.tone + '">' + fpPeekEsc(x.result) + '</em></li>'); });
+  (l.earlier || []).forEach(function (x) { labRows.push('<li><span>' + fpPeekEsc(x.test) + ' <small>' + fpPeekEsc(fd(x.date)) + '</small></span><em class="' + x.tone + '">' + fpPeekEsc(x.result) + '</em></li>'); });
   if (labRows.length) html += sec('Laboratory', '<ul class="pd-list compact">' + labRows.join('') + '</ul>');
 
   var prof = [];

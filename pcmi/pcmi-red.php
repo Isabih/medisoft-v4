@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <?php
-// ini_set('display_errors', 1);
-// ini_set('display_startup_errors', 1);
 error_reporting(1 | 0);
 session_start();
 
@@ -39,12 +37,6 @@ if ($client['age_group'] == 'Adult') {
 } elseif ($client['age_group'] === 'White') {
     redirectIfNotSame("../pcmi/pcmi.php?service=7&client_id=$code&date=$date&groupe=$groupe", $currentFile);
 }
-// elseif ($client['age_group'] == 'Red') {
-//     $service = $client['service_id'];
-//     header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
-//     exit;
-// }
-
 
 $service_name = htmlspecialchars($client['service']);
 $service = $client['service_id'];
@@ -58,7 +50,8 @@ function red_input_box($date, $code, $pcmid)
 {
 
     if (isset($code)) {
-        include(__DIR__ . '/../link.php');
+        global $link;                            // and printed four warnings into every section pane,
+                                                 // and opened a fresh DB connection per checkbox.
         echo ' <input type="text" style="width:45px;padding:2px;border-radius:5px;border:0px;" size="1" id="pcm' . $pcmid . '" name="' . $pcmid . '" 
                     onchange="checkthis(this.type,' . date('Ymd', strtotime($date)) . ' ,this.value,this.name,' . $code . ',false)"';
         $select = "SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=$pcmid";
@@ -75,7 +68,8 @@ function red_input_box($date, $code, $pcmid)
 function red_check_box($date, $code, $checked, $disabled)
 {
     if (isset($code)) {
-        include(__DIR__ . '/../link.php');
+        global $link;                            // and printed four warnings into every section pane,
+                                                 // and opened a fresh DB connection per checkbox.
         echo '<input type="checkbox" id="pcm' . $checked . '" name="pcmi' . $checked . '" value="' . $checked . '" 
                     onclick="checkthis(this.type,' . date('Ymd', strtotime($date)) . ',this.value,this.name,' . $code . ',false)"';
         $select = "SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=$checked";
@@ -99,49 +93,77 @@ function red_check_box($date, $code, $checked, $disabled)
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="../css/consultation.css">
+    <link rel="stylesheet" href="css/accordion.css">
+    <link rel="stylesheet" href="../care/css/hearts.css?v=106">
     <script src="../transfert/js/referral.js"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="../app/views/js/manage_consult.js"></script>
     <title>Medisoft PCMI [<?= $client['age_group'] ?>]</title>
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            background-image: url('../img/31.jpg');
-            background-size: cover;
-            background-attachment: fixed;
-            font-family: 'Arial', sans-serif;
-        }
-
-        .input_vitals {
-            width: 55px;
-            padding: 2px;
-            border-radius: 5px;
-            border: 1px solid #92f;
-        }
-    </style>
     <script>
         const base_url = "<?= BASE_URL ?>";
     </script>
+    <script>
+    
+    if (window.jQuery) {
+        jQuery.ajaxPrefilter(function (options) {
+            if (!options.url || options.url.indexOf('order_seconddiagnostic.php') === -1) return;
+            if ((options.type || 'GET').toUpperCase() !== 'GET') return;
+            options.dataFilter = function (raw) {
+                try {
+                    var rows = JSON.parse(raw);
+                    if (!Array.isArray(rows)) return raw;
+                    return JSON.stringify(rows.filter(function (r) { return Number(r.deleted) !== 1; }));
+                } catch (e) { return raw; }
+            };
+        });
+    }
+    </script>
 </head>
 
-<body>
-    <div class="container-fluid">
-        <div class="card-body" style="background-color: #EFEFEF;">
-            <?php
-            require_once __DIR__ . '/sections/navbar.php';
-            ?>
+<body class="hz-body">
+    <div class="hz-app">
+        <?php $hz_shell = '../care/'; require_once __DIR__ . '/../care/sections/sidebar.php'; ?>
+        <div class="hz-main">
+            <?php require_once __DIR__ . '/../care/sections/navbar.php'; ?>
+            <div class="hz-content">
+
+                <div class="hz-patient">
+                    <?php
+                    require_once __DIR__ . '/sections/patient.php';
+                    $date_opd = $date;
+
+                    if (!empty($code)) {
+                        try {
+                            $hz_tq = $dbh->prepare("SELECT it.transfer_reason, s.service AS from_service
+                                                    FROM internal_transfers it
+                                                    LEFT JOIN services s ON it.from_service_id = s.id
+                                                    WHERE it.client_id = ?
+                                                    ORDER BY it.created_at DESC LIMIT 1");
+                            $hz_tq->execute([$code]);
+                            $transfer_row = $hz_tq->fetch(PDO::FETCH_ASSOC);
+                            if ($transfer_row) {
+                                echo '<div class="hz-patient-alert">';
+                                echo '<strong>Transfer information:</strong> ';
+                                echo 'From: ' . htmlspecialchars($transfer_row['from_service'] ?? 'Unknown');
+                                echo ' &rarr; To: ' . htmlspecialchars($service_name);
+                                echo ' &middot; Reason: ' . htmlspecialchars($transfer_row['transfer_reason']);
+                                echo '</div>';
+                            }
+                        } catch (Exception $e) { /* the alert is optional */ }
+                    }
+                    ?>
+                </div>
+
             <div class="row">
                 <div class="col-md-12 rounded" style="background-color: #6be3e9;">
-                    <div class="row h5 bg-light m-2 border border-light p-2 rounded">
-                        <!-- <div class="bg-white m-2 d-flex"> -->
-                        <?php
-                        require_once __DIR__ . '/sections/patient.php';
-                        $date_opd = $date;
-                        ?>
-                    </div>
-                    <div class="col-md-12 rounded" style="background-color: #6be3e9;">
+                    <script>
+                    
+                    const clientId = <?= json_encode($code) ?>;
+                    const serviceId = <?= json_encode($service) ?>;
+                    const date = <?= json_encode($date) ?>;
+                    </script>
+                    <div class="hz-triage">
                         <div class="row my-1 h6 bg-light border border-light p-2 rounded">
                             <?php include 'zone.php'; ?>
                             <div class="col-md-1 py-2 pl-4">
@@ -155,7 +177,7 @@ function red_check_box($date, $code, $checked, $disabled)
                                     // Function to update NAC selection via API.
                                     function updateNACSelection(selectedValue, date, client, service) {
                                         $.ajax({
-                                            url: base_url + "APIs/opd/updateNACSelection.php",
+                                            url: base_url + "../APIs/opd/updateNACSelection.php",
                                             type: "GET",
                                             data: "value=" + selectedValue +
                                                 "&date=" + date +
@@ -166,15 +188,14 @@ function red_check_box($date, $code, $checked, $disabled)
                                                 console.log("NAC selection updated: " + response.message);
                                             },
                                             error: function(jXHR, textStatus, errorThrown) {
-                                                alert("Error updating NAC selection: " + errorThrown);
+                                                console.error("Error updating NAC selection: " + errorThrown);
                                             }
                                         });
                                     }
 
-                                    // On page load, retrieve the existing NAC selection and pre-check the radio button.
                                     $(document).ready(function() {
                                         $.ajax({
-                                            url: base_url + "APIs/opd/updateNACSelection.php",
+                                            url: base_url + "../APIs/opd/updateNACSelection.php",
                                             type: "GET",
                                             data: "action=get" +
                                                 "&date=" + "<?= $date_opd ?>" +
@@ -195,14 +216,13 @@ function red_check_box($date, $code, $checked, $disabled)
                                     });
                                 </script>
                             </div>
-                            <?php include 'input_vitals.php'; ?>
                             <div class="col-md-2 py-2 pl-4">
                                 Transferée par CHW:
                                 Oui
                                 <input type="checkbox" id="chwCheckbox" onchange="updateChwTransfer(this.checked)" />
                                 <script>
                                     function updateChwTransfer(checked) {
-                                        $.get(base_url + "/APIs/pcm/updateChwTransfer.php", {
+                                        $.get(base_url + "../APIs/pcm/updateChwTransfer.php", {
                                             value: checked ? 1 : 0,
                                             client: clientId,
                                             service: serviceId,
@@ -213,7 +233,7 @@ function red_check_box($date, $code, $checked, $disabled)
                                     }
 
                                     function fetchChwTransfer() {
-                                        $.get(base_url + "/APIs/pcm/updateChwTransfer.php", {
+                                        $.get(base_url + "../APIs/pcm/updateChwTransfer.php", {
                                             action: 'get',
                                             client: clientId,
                                             service: serviceId,
@@ -232,12 +252,15 @@ function red_check_box($date, $code, $checked, $disabled)
                                 </script>
                             </div>
                         </div>
-                    </div>
-                    <div class="row m-2 d-flex justify-content-between align-items-center rounded">
-                        <?php if (!empty($client)) {
-                            include __DIR__ . '/./plaintes.php';
-                        } else echo ""; ?>
-                        <div class="col-md-5 p-2 rounded text-center">
+                        <div class="row m-2 d-flex justify-content-between align-items-center rounded">
+                            <?php if (!empty($client)) {
+                                include __DIR__ . '/./plaintes.php';
+                            } else echo ""; ?>
+                        </div>
+                    </div><!-- /.hz-triage -->
+                    
+                    <div class="row m-2">
+                        <div class="col-md-5 p-2 rounded">
                             <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
                         </div>
                     </div>
@@ -252,33 +275,35 @@ function red_check_box($date, $code, $checked, $disabled)
                 <?php
                 require_once __DIR__ . '/../app/rhie/history_popup.php';
                 ?>
-                <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
-                    <div class="row">
-                        <div class="col-md-2">
-                            <?php
-                            echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">' . strtoupper($service_name) . '</span>';
-                            ?>
-                        </div>
-                        <div class="col-md-9 d-flex justify-content-end flex-wrap">
-                            <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History
+                <!-- ===== Action bar ===== -->
+                <div class="hz-actions">
+                    <span class="hz-service">
+                        <span class="hz-avatar hz-avatar-sm"><?= isset($hz_ini) ? htmlspecialchars($hz_ini) : '' ?></span>
+                        <span class="hz-service-name"><?= isset($hz_name) ? $hz_name : '' ?></span>
+                        <span class="hz-service-sep">&middot;</span>
+                        <i class="fas fa-child"></i>
+                        <?= strtoupper($service_name) ?>
+                    </span>
+                    <button type="button" class="hz-btn hz-btn-primary" onclick="hzOpenCare()"><i class="fas fa-stethoscope"></i> Open care</button>
+                            <button class="hz-btn" onclick="openPopup()">Patient History
                                 (RHIE)</button>
                             <a href="../app/views/forms/form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>"
-                                target="_blank" class="btn btn-secondary position-relative m-2">
+                                target="_blank" class="hz-btn">
                                 Fiche MUSA
                             </a>
                             <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank"
-                                class="btn btn-secondary position-relative m-2">
+                                class="hz-btn">
                                 Fiche du Patient
                             </a>
-                            <button class="btn btn-info position-relative m-2" data-bs-toggle="modal"
+                            <button class="hz-btn" data-bs-toggle="modal"
                                 data-bs-target="#drsNoteModal">Dr's Note</button>
-                            <button class="btn btn-info position-relative m-2">Edit</button>
+                            
                             <form action="../app/views/complete_token.php" method="post" onsubmit="turnGreen(this)">
                                 <input type="hidden" name="client_id" value="<?= $code ?>">
                                 <input type="hidden" name="date" value="<?= $date ?>">
                                 <input type="hidden" name="service" value="<?= $service ?>">
 
-                                <button type="submit" name="completed" class="btn btn-warning position-relative m-2"
+                                <button type="submit" name="completed" class="hz-btn hz-btn-warning"
                                     id="completeBtn_<?= $code ?>_<?= $date ?>_<?= $service ?>">
                                     Complete
                                 </button>
@@ -311,16 +336,13 @@ function red_check_box($date, $code, $checked, $disabled)
                                 }
 
                                 function turnGreen(form) {
-                                    // Do nothing visually here — only change after successful PHP redirect
+                                    // Do nothing visually here - only change after successful PHP redirect
                                 }
                             </script>
-                        </div>
-
-                    </div>
-                </div>
+                </div><!-- /.hz-actions -->
                 <div class="col-md-12 mt-1 mx-1 bg-white shadow-sm">
                     <div class="d-flex align-items-start">
-                        <div class="nav flex-column nav-pills p-4 bg-danger me-3 rounded" id="v-pills-tab"
+                        <div class="nav flex-column nav-pills p-4 me-3 rounded hz-stepper-wrap" id="v-pills-tab"
                             role="tablist" aria-orientation="vertical">
                             <div class="nav-link mb-1">dddddddddddddd</div>
                             <button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill"
@@ -356,7 +378,7 @@ function red_check_box($date, $code, $checked, $disabled)
 
                             <div class="nav-link mb-1">dddddddddddddd</div>
 
-                            <button class="nav-link mb-1 bg-success" id="GroupName7Div-tab" data-bs-toggle="pill"
+                            <button hidden class="nav-link mb-1" id="GroupName7Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#GroupName7Div" type="button" role="tab" aria-controls="GroupName7Div"
                                 aria-selected="false">Historique</button>
                         </div>
@@ -369,20 +391,31 @@ function red_check_box($date, $code, $checked, $disabled)
                             </div>
                             <div class="tab-pane fade" id="GroupName1Div" role="tabpanel"
                                 aria-labelledby="GroupName1Div-tab">
-                                <section class="col-md-12 questions">
+                                <section class="questions">
                                     <div class="row">
                                         <div class="col-md-6" style="width: 70vh !important;">
-                                            <details class="border rounded shadow-sm p-3 mb-4 bg-white">
-                                                <summary class="fw-bold text-primary fs-5">Possibilité d'infection
+                                            <details open>
+                                                <summary class="fw-bold">Possibilité d'infection
                                                     Bactérienne ou maladie grave</summary>
 
                                                 <div class="row mt-3 g-3">
                                                     <div class="col-md-6">
                                                         <?php
+                                                        
+                                                        $hz_rr = null;
+                                                        try {
+                                                            $hz_q = $dbh->prepare("SELECT `value` FROM vital_sign WHERE patient_id = ? AND `date` = ? AND vital_id = 5 ORDER BY created_at DESC LIMIT 1");
+                                                            $hz_q->execute([(int) $code, $date]);
+                                                            $hz_v = $hz_q->fetchColumn();
+                                                            if ($hz_v !== false && is_numeric($hz_v)) $hz_rr = (float) $hz_v;
+                                                        } catch (Exception $e) { /* shown as not recorded */ }
+                                                        $hz_rr_box = $hz_rr === null
+                                                            ? '<input type="text" class="form-control form-control-sm d-inline-block" style="width:110px" readonly placeholder="not at triage" title="Not recorded at triage">'
+                                                            : '<input type="text" class="form-control form-control-sm d-inline-block" style="width:70px" readonly value="' . htmlspecialchars((string) $hz_rr) . '" title="Recorded at triage">';
                                                         $indicatorsCol1 = [
                                                             223 => "Incapacité de se nourrir",
                                                             224 => "Convulsion",
-                                                            225 => "Fréquence respiratoire: " . red_input_box($date, $code, 225) . " /Minute",
+                                                            225 => "Fréquence respiratoire: " . $hz_rr_box . " /Minute",
                                                             226 => "Respiration rapide",
                                                             228 => "Tirage sous-costal grave",
                                                             229 => "Battements des ailes du nez",
@@ -437,7 +470,7 @@ function red_check_box($date, $code, $checked, $disabled)
                                                 <script>
                                                     function toggleBactCheckbox(indicatorId, date, client, service,
                                                         isChecked) {
-                                                        $.get(base_url + "APIs/pcm/updateBact.php", {
+                                                        $.get(base_url + "../APIs/pcm/updateBact.php", {
                                                             value: indicatorId,
                                                             date: date,
                                                             client: client,
@@ -450,7 +483,7 @@ function red_check_box($date, $code, $checked, $disabled)
                                                     }
 
                                                     $(document).ready(function() {
-                                                        $.get(base_url + "APIs/pcm/updateBact.php", {
+                                                        $.get(base_url + "../APIs/pcm/updateBact.php", {
                                                             action: "get",
                                                             date: "<?= $date ?>",
                                                             client: "<?= $code ?>"
@@ -468,8 +501,8 @@ function red_check_box($date, $code, $checked, $disabled)
                                             </details>
                                         </div>
                                         <div class="col-md-6" style="width: 70vh !important;">
-                                            <details class="border rounded shadow-sm p-3 mb-4 bg-white">
-                                                <summary class="fw-bold text-info fs-5">Diarrhée</summary>
+                                            <details open>
+                                                <summary class="fw-bold">Diarrhée</summary>
 
                                                 <div class="row mt-3 g-4">
                                                     <div class="col-md-6">
@@ -497,8 +530,10 @@ function red_check_box($date, $code, $checked, $disabled)
                                                         </div>
 
                                                         <div class="form-check mt-3">
-                                                            <?= red_input_box($date, $code, 242) ?>
-                                                            <label for="Signes2" class="form-check-label ms-2">Diarrhée
+                                                            <input type="checkbox" class="form-check-input"
+                                                                id="pcm242" name="pcm242" value="242"
+                                                                onchange="toggleDiarrheeCheckbox(242, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)">
+                                                            <label class="form-check-label" for="pcm242">Diarrhée
                                                                 durant 14 jours ou plus</label>
                                                         </div>
 
@@ -550,7 +585,7 @@ function red_check_box($date, $code, $checked, $disabled)
                                                 <script>
                                                     function updateDiarrheeOuiNo(option, days) {
                                                         const daysVal = option === 'no' ? days : '';
-                                                        $.get(base_url + "APIs/pcm-red/updateDiarrhee.php", {
+                                                        $.get(base_url + "../APIs/pcm-red/updateDiarrhee.php", {
                                                             value: 240,
                                                             date: "<?= $date ?>",
                                                             client: "<?= $code ?>",
@@ -563,7 +598,7 @@ function red_check_box($date, $code, $checked, $disabled)
                                                     }
 
                                                     function toggleDiarrheeCheckbox(id, date, client, service, isChecked) {
-                                                        $.get(base_url + "APIs/pcm-red/updateDiarrhee.php", {
+                                                        $.get(base_url + "../APIs/pcm-red/updateDiarrhee.php", {
                                                             value: id,
                                                             date: date,
                                                             client: client,
@@ -575,7 +610,7 @@ function red_check_box($date, $code, $checked, $disabled)
                                                     }
 
                                                     $(document).ready(function() {
-                                                        $.get(base_url + "APIs/pcm-red/updateDiarrhee.php", {
+                                                        $.get(base_url + "../APIs/pcm-red/updateDiarrhee.php", {
                                                             action: "get",
                                                             date: "<?= $date ?>",
                                                             client: "<?= $code ?>"
@@ -606,15 +641,14 @@ function red_check_box($date, $code, $checked, $disabled)
                                         </div>
                                     </div>
                                 </section>
-                                <br><br>
                             </div>
                             <div class="tab-pane fade" id="GroupName2Div" role="tabpanel"
                                 aria-labelledby="GroupName2Div-tab">
                                 <section class="questions">
                                     <div class="row">
                                         <div class="col-md-6" style="width: 70vh !important;">
-                                            <details class="border rounded shadow-sm p-4 bg-white mb-4">
-                                                <summary class="fw-bold text-primary fs-5">Problème d'alimentation et
+                                            <details open>
+                                                <summary class="fw-bold">Problème d'alimentation et
                                                     d'insuffisance pondérale</summary>
                                                 <div class="row mt-3 g-4">
                                                     <div class="col-md-6">
@@ -719,7 +753,7 @@ function red_check_box($date, $code, $checked, $disabled)
                                                             params.checked = data ? "true" : "false";
                                                         }
                                                         $.ajax({
-                                                            url: base_url + "APIs/pcm-red/updateAlim.php",
+                                                            url: base_url + "../APIs/pcm-red/updateAlim.php",
                                                             type: "GET",
                                                             data: params,
                                                             success: function(response) {
@@ -727,16 +761,15 @@ function red_check_box($date, $code, $checked, $disabled)
                                                                     " update: " + response.message);
                                                             },
                                                             error: function(jXHR, textStatus, errorThrown) {
-                                                                alert("Error updating indicator " +
+                                                                console.error("Error updating indicator " +
                                                                     indicatorId + ": " + errorThrown);
                                                             }
                                                         });
                                                     }
 
-                                                    // On page load, retrieve all saved alimentation records and pre-populate the controls.
                                                     $(document).ready(function() {
                                                         $.ajax({
-                                                            url: base_url + "APIs/pcm-red/updateAlim.php",
+                                                            url: base_url + "../APIs/pcm-red/updateAlim.php",
                                                             type: "GET",
                                                             data: {
                                                                 action: "get",
@@ -778,9 +811,8 @@ function red_check_box($date, $code, $checked, $disabled)
                                             </details>
                                         </div>
                                         <div class="col-md-6" style="width: 70vh !important;">
-                                            <details class="border rounded shadow-sm p-4 bg-white mb-4"
-                                                style="width: 100%;">
-                                                <summary class="fw-bold text-danger fs-5">VIH / SIDA</summary>
+                                            <details open>
+                                                <summary class="fw-bold">VIH / SIDA</summary>
                                                 <div class="row mt-3 g-4">
                                                     <div class="col-md-6">
                                                         <?php $vihtop = [273 => "PCR de confirmation positive", 274 => "Sérologie VIH de la mere et/ou du pere positive", 275 => "PCR ou Serologie du nourrison positive", 276 => "Sérologie des parents inconnue", 277 => "Serologie VIH de la mere et du père negative pendant la grossesse ou l'allaitement"]; ?>
@@ -815,7 +847,7 @@ function red_check_box($date, $code, $checked, $disabled)
                                                     function toggleVIHSidaCheckbox(indicatorId, date, client, service,
                                                         isChecked) {
                                                         $.ajax({
-                                                            url: base_url + "APIs/pcm-red/updateVIHSida.php",
+                                                            url: base_url + "../APIs/pcm-red/updateVIHSida.php",
                                                             type: "GET",
                                                             data: {
                                                                 value: indicatorId,
@@ -831,7 +863,7 @@ function red_check_box($date, $code, $checked, $disabled)
                                                                     .message);
                                                             },
                                                             error: function(jXHR, textStatus, errorThrown) {
-                                                                alert("Error updating VIH/SIDA indicator " +
+                                                                console.error("Error updating VIH/SIDA indicator " +
                                                                     indicatorId + ": " + errorThrown);
                                                             }
                                                         });
@@ -872,15 +904,14 @@ function red_check_box($date, $code, $checked, $disabled)
                                         </div>
                                     </div>
                                 </section>
-                                <br>
                             </div>
                             <div class="tab-pane fade" id="GroupName3Div" role="tabpanel"
                                 aria-labelledby="GroupName3Div-tab">
                                 <section class="questions">
                                     <div class="row">
                                         <div class="col-md-6" style="width: 70vh !important;">
-                                            <details class="border rounded shadow-sm p-4 bg-white mb-4">
-                                                <summary class="fw-bold text-success fs-5">État vaccinal à jour
+                                            <details open>
+                                                <summary class="fw-bold">État vaccinal à jour
                                                 </summary>
                                                 <div class="row mt-3 g-4">
                                                     <div class="col-12">
@@ -913,7 +944,7 @@ function red_check_box($date, $code, $checked, $disabled)
                                                     function toggleVaccStatusCheckbox(indicatorId, date, client, service,
                                                         isChecked) {
                                                         $.ajax({
-                                                            url: base_url + "APIs/pcm-red/updateVaccStatus.php",
+                                                            url: base_url + "../APIs/pcm-red/updateVaccStatus.php",
                                                             type: "GET",
                                                             data: {
                                                                 value: indicatorId,
@@ -929,7 +960,7 @@ function red_check_box($date, $code, $checked, $disabled)
                                                                     .message);
                                                             },
                                                             error: function(jXHR, textStatus, errorThrown) {
-                                                                alert("Error updating vaccination indicator " +
+                                                                console.error("Error updating vaccination indicator " +
                                                                     indicatorId + ": " + errorThrown);
                                                             }
                                                         });
@@ -968,9 +999,8 @@ function red_check_box($date, $code, $checked, $disabled)
                                             </details>
                                         </div>
                                         <div class="col-md-6" style="width: 70vh !important;">
-                                            <details class="border rounded shadow-sm p-4 bg-light mb-4"
-                                                style="width: 100%; max-width: 480px;">
-                                                <summary class="fw-bold text-dark fs-5">Autres problèmes</summary>
+                                            <details open>
+                                                <summary class="fw-bold">Autres problèmes</summary>
                                                 <div class="mt-3">
                                                     <label for="pcm289" class="form-label">Précisez d'autres problèmes
                                                         de santé:</label>
@@ -1001,13 +1031,12 @@ function red_check_box($date, $code, $checked, $disabled)
                                                                     response.message);
                                                             },
                                                             error: function(jXHR, textStatus, errorThrown) {
-                                                                alert("Error updating Autres problèmes: " +
+                                                                console.error("Error updating Autres problèmes: " +
                                                                     errorThrown);
                                                             }
                                                         });
                                                     }
 
-                                                    // On page load, retrieve the saved "Autres problèmes" record and populate the input box.
                                                     $(document).ready(function() {
                                                         $.ajax({
                                                             url: base_url +
@@ -1044,8 +1073,8 @@ function red_check_box($date, $code, $checked, $disabled)
                                 <section class="questions">
                                     <div class="row">
                                         <div class="col-md-6" style="width: 70vh !important;">
-                                            <details class="border rounded shadow-sm p-4 bg-white mb-4">
-                                                <summary class="fw-bold text-primary fs-5">Conseiller la mère</summary>
+                                            <details open>
+                                                <summary class="fw-bold">Conseiller la mère</summary>
                                                 <div class="row mt-3 g-3">
                                                     <?php
                                                     $conseilMereIndicators = [
@@ -1070,7 +1099,7 @@ function red_check_box($date, $code, $checked, $disabled)
                                                     function toggleConseilMereCheckbox(indicatorId, date, client, service,
                                                         isChecked) {
                                                         $.ajax({
-                                                            url: base_url + "APIs/pcm-red/updateConseilMere.php",
+                                                            url: base_url + "../APIs/pcm-red/updateConseilMere.php",
                                                             type: "GET",
                                                             data: {
                                                                 value: indicatorId,
@@ -1086,7 +1115,7 @@ function red_check_box($date, $code, $checked, $disabled)
                                                                     .message);
                                                             },
                                                             error: function(jXHR, textStatus, errorThrown) {
-                                                                alert("Error updating indicator " +
+                                                                console.error("Error updating indicator " +
                                                                     indicatorId + ": " + errorThrown);
                                                             }
                                                         });
@@ -1125,8 +1154,8 @@ function red_check_box($date, $code, $checked, $disabled)
                                             </details>
                                         </div>
                                         <div class="col-md-6" style="width: 70vh !important;">
-                                            <details class="border rounded shadow-sm p-4 bg-light mb-4">
-                                                <summary class="fw-bold text-primary fs-5">Quand revenir Immédiatement
+                                            <details open>
+                                                <summary class="fw-bold">Quand revenir Immédiatement
                                                 </summary>
                                                 <div class="row mt-3">
                                                     <div class="col-12">
@@ -1221,9 +1250,8 @@ function red_check_box($date, $code, $checked, $disabled)
                                 <section class="questions">
                                     <div class="row">
                                         <div class="col-md-4" style="width: 40vh !important;">
-                                            <details class="border rounded shadow-sm p-3 mb-4 bg-white"
-                                                style="width: 100%; max-width: 400px;">
-                                                <summary class="fw-bold text-primary fs-5">Réfère à</summary>
+                                            <details open>
+                                                <summary class="fw-bold">Réfère à</summary>
 
                                                 <div class="mt-3">
                                                     <label for="pcm299" class="form-label">Entrez la structure ou
@@ -1237,7 +1265,7 @@ function red_check_box($date, $code, $checked, $disabled)
                                                 <script>
                                                     function updateRefer(date, client, service, value) {
                                                         $.ajax({
-                                                            url: base_url + "APIs/pcm-red/updateRefer.php",
+                                                            url: base_url + "../APIs/pcm-red/updateRefer.php",
                                                             type: "GET",
                                                             data: {
                                                                 value: 299,
@@ -1252,7 +1280,7 @@ function red_check_box($date, $code, $checked, $disabled)
                                                                     .message);
                                                             },
                                                             error: function(jXHR, textStatus, errorThrown) {
-                                                                alert("Error updating Réfère à: " +
+                                                                console.error("Error updating Réfère à: " +
                                                                     errorThrown);
                                                             }
                                                         });
@@ -1260,7 +1288,7 @@ function red_check_box($date, $code, $checked, $disabled)
 
                                                     $(document).ready(function() {
                                                         $.ajax({
-                                                            url: base_url + "APIs/pcm-red/updateRefer.php",
+                                                            url: base_url + "../APIs/pcm-red/updateRefer.php",
                                                             type: "GET",
                                                             data: {
                                                                 action: "get",
@@ -1285,8 +1313,8 @@ function red_check_box($date, $code, $checked, $disabled)
                                             </details>
                                         </div>
                                         <div class="col-md-4" style="width: 40vh !important;">
-                                            <details class="border rounded shadow-sm p-3 bg-light w-100 mb-4">
-                                                <summary class="fw-bold text-primary fs-6">Visite de suivi (date)
+                                            <details open>
+                                                <summary class="fw-bold">Visite de suivi (date)
                                                 </summary>
 
                                                 <div class="mt-3">
@@ -1299,7 +1327,7 @@ function red_check_box($date, $code, $checked, $disabled)
                                                 <script>
                                                     function updateVisite(indicatorId, date, client, service, data) {
                                                         $.ajax({
-                                                            url: base_url + "APIs/pcm-red/updateVisite.php",
+                                                            url: base_url + "../APIs/pcm-red/updateVisite.php",
                                                             type: "GET",
                                                             data: {
                                                                 value: indicatorId,
@@ -1314,7 +1342,7 @@ function red_check_box($date, $code, $checked, $disabled)
                                                                     .message);
                                                             },
                                                             error: function(jXHR, textStatus, errorThrown) {
-                                                                alert("Error updating Visite de suivi: " +
+                                                                console.error("Error updating Visite de suivi: " +
                                                                     errorThrown);
                                                             }
                                                         });
@@ -1322,7 +1350,7 @@ function red_check_box($date, $code, $checked, $disabled)
 
                                                     $(document).ready(function() {
                                                         $.ajax({
-                                                            url: base_url + "APIs/pcm-red/updateVisite.php",
+                                                            url: base_url + "../APIs/pcm-red/updateVisite.php",
                                                             type: "GET",
                                                             data: {
                                                                 action: "get",
@@ -1348,9 +1376,8 @@ function red_check_box($date, $code, $checked, $disabled)
                                             </details>
                                         </div>
                                         <div class="col-md-4" style="width: 40vh !important;">
-                                            <details class="card shadow-sm border rounded mb-4 p-3"
-                                                style="width: 100%; float: left;">
-                                                <summary class="fw-bold d-flex align-items-center gap-2">
+                                            <details open>
+                                                <summary class="fw-bold">
                                                     Fait le (date):
                                                     <input type="checkbox" id="pcm301" name="pcm301" value="301"
                                                         onchange="toggleFaitLeCheckbox(301, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
@@ -1388,7 +1415,7 @@ function red_check_box($date, $code, $checked, $disabled)
                                                     function toggleFaitLeCheckbox(indicatorId, date, client, service,
                                                         isChecked) {
                                                         $.ajax({
-                                                            url: base_url + "APIs/pcm-red/updateFaitLe.php",
+                                                            url: base_url + "../APIs/pcm-red/updateFaitLe.php",
                                                             type: "GET",
                                                             data: {
                                                                 value: indicatorId,
@@ -1403,7 +1430,7 @@ function red_check_box($date, $code, $checked, $disabled)
                                                                     " updated:", response.message);
                                                             },
                                                             error: function(xhr, status, error) {
-                                                                alert("Error updating indicator " +
+                                                                console.error("Error updating indicator " +
                                                                     indicatorId + ": " + error);
                                                             }
                                                         });
@@ -1411,7 +1438,7 @@ function red_check_box($date, $code, $checked, $disabled)
 
                                                     $(document).ready(function() {
                                                         $.ajax({
-                                                            url: base_url + "APIs/pcm-red/updateFaitLe.php",
+                                                            url: base_url + "../APIs/pcm-red/updateFaitLe.php",
                                                             type: "GET",
                                                             data: {
                                                                 action: "get",
@@ -1455,21 +1482,132 @@ function red_check_box($date, $code, $checked, $disabled)
                                     </div>
                                 </section>
                             </div>
-                            <div class="tab-pane fade" id="GroupName7Div" role="tabpanel"
+                            <div hidden class="tab-pane fade" id="GroupName7Div" role="tabpanel"
                                 aria-labelledby="GroupName7Div-tab">
                                 Historique
-                            </div>
-                            <div class="border border-danger mt-1 shadow rounded">
-                                <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
                             </div>
                         </div>
                     </div>
                 </div>
+
+                <!-- ===== Orders / invoice ===== -->
+                
+                <div class="hz-invoice">
+                    <div class="border border-danger mt-1 shadow rounded">
+                        <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
+                    </div>
+                </div>
             </div>
-        </div>
-    </div>
+
+                <div class="hz-outcome">
+                    <span class="hz-outcome-label">Résultat / outcome</span>
+                        <label class="hz-outcome-opt"><b>A</b> Ambulatoire <input type="checkbox" id="outcome_404"
+                                        onchange="updateOutcome(404, this.checked ? 1 : 0)"></label>
+                        <label class="hz-outcome-opt"><b>H</b> Hospitalisé <input type="checkbox" id="outcome_405"
+                                        onchange="updateOutcome(405, this.checked ? 1 : 0)"></label>
+                        <label class="hz-outcome-opt"><b>R</b> Référé <input type="checkbox" id="outcome_406"
+                                        onchange="updateOutcome(406, this.checked ? 1 : 0)"></label>
+                        <label class="hz-outcome-opt"><b>C</b> Contre-référé <input type="checkbox" id="outcome_407"
+                                        onchange="updateOutcome(407, this.checked ? 1 : 0)"></label>
+                        <label class="hz-outcome-opt"><b>D</b> Décédé <input type="checkbox" id="outcome_408"
+                                        onchange="updateOutcome(408, this.checked ? 1 : 0)"></label>
+                    <script>
+                    function updateOutcome(pcmid, value) {
+                        $.get(base_url + "../APIs/pcm/updateOutcome.php", {
+                            pcmid: pcmid,
+                            value: value,
+                            comment: '',
+                            client: clientId,
+                            service: serviceId,
+                            date: date
+                        }, function(res) {
+                            console.log("Outcome update:", res);
+                        }).fail(function(xhr) {
+                            console.error("ERROR:", xhr.responseText);
+                        });
+                    }
+
+                    function fetchOutcome() {
+                        $.get(base_url + "../APIs/pcm/updateOutcome.php", {
+                                action: 'get',
+                                client: clientId,
+                                service: serviceId,
+                                date: date
+                            },
+                            function(res) {
+
+                                // console.log("FETCH:", res); 
+
+                                if (res.status === "success") {
+                                    const data = res.data;
+
+                                    for (let pcmid in data) {
+                                        const value = data[pcmid];
+
+                                        const checkbox = document.getElementById("outcome_" + pcmid);
+
+                                        if (checkbox) {
+                                            checkbox.checked = (value == 1);
+                                        }
+                                    }
+                                }
+                            });
+                    }
+
+                    $(document).ready(function() {
+                        fetchOutcome();
+                    });
+                    </script>
+                </div>
+
+                <!-- ===== Care modal ===== -->
+                <div class="hz-care" id="hzCare" hidden>
+                    <div class="hz-care-dialog" role="dialog" aria-modal="true" aria-labelledby="hzCareTitle">
+                        <div class="hz-care-head" id="hzCareHead">
+                            <button type="button" class="hz-care-close" onclick="hzCloseCare()" aria-label="Close">&times;</button>
+                        </div>
+                        <div class="hz-care-stepper" id="hzCareStepper"></div>
+                        <div class="hz-care-body" id="hzCareBody"></div>
+                        <div class="hz-care-foot">
+                            <span class="hz-care-foot-note">Every OK saves immediately. Closing this window loses nothing.</span>
+                            <button type="button" class="hz-btn" onclick="hzCloseCare()">Cancel</button>
+                            <button type="button" class="hz-btn hz-btn-primary" onclick="hzCloseEncounter(this)"><i class="fas fa-check"></i> Close encounter</button>
+                        </div>
+                    </div>
+                </div>
+                <?php
+                
+                $hz_care = [
+                    'clientId'    => (int) $code,
+                    'service'     => (int) $service,
+                    'serviceName' => $service_name,
+                    'date'        => $date,
+                    'insurance'   => $insu ?? '',
+                    'ageYears'    => isset($years) ? (int) $years : null,
+                    'ageMonths'   => isset($years, $mons) ? (int) $years * 12 + (int) $mons : null,
+                    'patientName' => $hz_name ?? '',
+                    'band'        => 'red',
+                    'ageDays'     => isset($diff) ? (int) $diff->days : null,
+                    'autoOpen'    => !empty($code),
+                    'imciFirst'   => 'GroupName1Div',
+                    'imciSections' => [
+                        'GroupName1Div-tab' => ['Bacterial infection, diarrhoea', "Possibilit\u{e9} d'infection bact\u{e9}rienne \u{b7} Diarrh\u{e9}e"],
+                        'GroupName2Div-tab' => ['Feeding problem, HIV', "Probl\u{e8}me d'alimentation \u{b7} VIH/SIDA"],
+                        'GroupName3Div-tab' => ['Vaccines, other problems', "Etat vaccinal \u{e0} jour \u{b7} Autres probl\u{e8}mes"],
+                        'GroupName4Div-tab' => ['Counselling', "Conseiller la m\u{e8}re \u{b7} Quand revenir imm\u{e9}diatement"],
+                        'GroupName5Div-tab' => ['Referral & follow-up', "R\u{e9}f\u{e8}re \u{e0} \u{b7} Visite de suivi \u{b7} R\u{e9}sultats"],
+                        'GroupName6Div-tab' => ['Signature', "Nom, pr\u{e9}nom et signature du prestataire"],
+                        
+                    ],
+                ];
+                ?>
+                <script>window.HZ_CARE = <?= json_encode($hz_care, JSON_UNESCAPED_UNICODE) ?>;</script>
+                <script src="../care/js/care-modal.js?v=22"></script>
+
+            </div><!-- /.hz-content -->
+        </div><!-- /.hz-main -->
+    </div><!-- /.hz-app -->
 </body>
-<script src="js/navbar.js"></script>
 <script src="js/consultation.js"></script>
 <script src="../app/views/js/manage_orders.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

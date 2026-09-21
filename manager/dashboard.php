@@ -240,7 +240,7 @@ $apiServiceMetricsUrl = $base_url . '/serviceMetrics.php';
         if (serviceData.services && Array.isArray(serviceData.services)) {
             const serviceMap = {};
             serviceData.services.forEach(s => {
-                if (s.service) serviceMap[s.service.toUpperCase()] = s; 
+                if (s.service) serviceMap[s.service.toUpperCase()] = s; // <-- FIXED
             });
 
             Object.entries(serviceKeyMap).forEach(([apiKey, elementId]) => {
@@ -249,7 +249,9 @@ $apiServiceMetricsUrl = $base_url . '/serviceMetrics.php';
                 setText(elementId + '_today', service?.total_patients_today ?? 0);
             });
 
-
+            // Sales invoices default to 0
+            // setText('sales_invoices', 0);
+            // setText('sales_invoices_today', 0);
         }
     }
 

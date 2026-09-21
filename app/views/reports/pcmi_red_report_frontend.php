@@ -16,7 +16,7 @@
         }
 
         .page-header {
-            background: linear-gradient(135deg, #0E9EA8 0%, #3ED9DF 100%);
+            background: linear-gradient(135deg, #0d6efd, #0b5ed7);
             color: #fff;
             border-radius: 18px;
             padding: 24px;
@@ -44,7 +44,7 @@
             position: sticky;
             top: 0;
             z-index: 5;
-            background: #536D6B !important;
+            background: #0d6efd !important;
             color: #fff !important;
             text-align: center;
             vertical-align: middle;
@@ -61,7 +61,7 @@
 
         .section-title {
             font-weight: 700;
-            /* color: #41CAE2; */
+            color: #0d6efd;
             margin-bottom: 6px;
         }
 
@@ -119,7 +119,7 @@
             </div>
             <div class="d-flex flex-wrap gap-2 no-print">
                 <button class="btn btn-light fw-semibold" onclick="window.print()">Print</button>
-                <button class="btn btn-danger fw-semibold text-white" id="downloadPdfBtn">Download PDF</button>
+                <button class="btn btn-info fw-semibold text-white" id="downloadPdfBtn">Download PDF</button>
                 <button class="btn btn-success fw-semibold" id="downloadExcelBtn">Download Excel</button>
                 <button class="btn btn-warning fw-semibold" id="reloadBtn">Reload</button>
             </div>

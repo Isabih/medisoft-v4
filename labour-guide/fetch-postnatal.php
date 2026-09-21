@@ -1,5 +1,5 @@
 <?php
-session_start();
+require __DIR__ . '/../api_auth_guard.php';
 header('Content-Type: application/json');
 require __DIR__ . '/../link2.php';
 

@@ -29,9 +29,6 @@ $toDefault = date('Y-m-d');
                 <a href="../applications1x.php" class="btn btn-outline-secondary btn-sm">
                     <i class="bi bi-grid"></i> Services
                 </a>
-                <a href="../rhie-local/upload-manager.php" class="btn btn-outline-primary btn-sm">
-                    <i class="bi bi-cloud-upload"></i> HIE Upload Manager
-                </a>
                 <a href="transfer_metrics.php" class="btn btn-primary btn-sm">
                     <i class="bi bi-bar-chart-line"></i> View Metrics
                 </a>
@@ -112,6 +109,15 @@ $toDefault = date('Y-m-d');
                 </select>
             </div>
             <div>
+                <label for="filterStatus">Referral Status</label>
+                <select id="filterStatus" class="form-select form-select-sm">
+                    <option value="">All statuses</option>
+                    <option value="1">Pending</option>
+                    <option value="2">Completed</option>
+                    <option value="3">Cancelled</option>
+                </select>
+            </div>
+            <div>
                 <label for="filterRhieStatus">RHIE Status</label>
                 <select id="filterRhieStatus" class="form-select form-select-sm">
                     <option value="">All RHIE</option>
@@ -120,10 +126,6 @@ $toDefault = date('Y-m-d');
                     <option value="3">Error</option>
                     <option value="-1">Not queued</option>
                 </select>
-            </div>
-            <div>
-                <label for="filterUpid">Search UPID</label>
-                <input type="text" id="filterUpid" class="form-control form-control-sm" placeholder="e.g. 123456-1234-1234">
             </div>
             <div>
                 <button type="button" id="applyFiltersBtn" class="btn btn-primary btn-sm">
@@ -152,7 +154,7 @@ $toDefault = date('Y-m-d');
                         <th>Patient</th>
                         <th>UPID</th>
                         <th>Type</th>
-                        <th>RHIE Status</th>
+                        <th>Status</th>
                         <th>Destination</th>
                         <th>Provider</th>
                         <th class="no-print">Action</th>

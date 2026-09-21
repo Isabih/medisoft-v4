@@ -132,37 +132,6 @@ body {
             </div>
         </div>
 
-<<<<<<< HEAD
-        <div class="option">
-            <div class="mb-2">ARV</div>
-            <div class="circle" onclick="openReport('pcmi_green_report_frontend.php')">
-                <div class="inner green">
-                    <i class="fa-solid fa-pills"></i>
-                </div>
-            </div>
-        </div>
-
-         
-
-        <div class="option">
-            <div class="mb-2">SURGERY</div>
-            <div class="circle" onclick="openReport('surgery_report_frontend.php')">
-                <div class="inner blue">
-                    <i class="fa-solid fa-scissors"></i>
-                </div>  
-            </div>
-        </div>
-
-        <div class="option">
-            <div class="mb-2">INTER-TRANSFER</div>
-            <div class="circle" onclick="openReport('pcmi_green_report_frontend.php')">
-                <div class="inner orange">
-                    <i class="fa-duotone fa-solid fa-hospital"></i>
-                    <!-- <i class="fa-solid fa-truck-medical"></i> -->
-                </div>  
-            </div>
-=======
->>>>>>> main
     </div>
 
 </div>

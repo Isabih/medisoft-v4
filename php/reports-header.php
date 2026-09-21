@@ -60,6 +60,7 @@ function createHeaderDash($icon, $heading, $sub_heading)
             </a>
 
     </div>
+
 </section>
 <hr style="border-top: 2px solid #09f;">
 <?php
