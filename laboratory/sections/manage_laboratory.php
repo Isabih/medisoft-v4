@@ -232,7 +232,6 @@ function card_laboratory($link, $insu, $code, $date, $service)
 <?php
 }
 
-<<<<<<< HEAD
 function pos_neg($i, $locked = false, $selected = '')
 {
   $opts = ['' => 'Select result', '1' => 'Positif', '3' => 'Negatif', '2' => 'Others', '4' => 'Not done'];
@@ -242,28 +241,10 @@ function pos_neg($i, $locked = false, $selected = '')
     <?php foreach ($opts as $v => $label): ?>
       <option value="<?= $v ?>"<?= ((string)$selected === (string)$v && $v !== '') ? ' selected' : '' ?>><?= $label ?></option>
     <?php endforeach; ?>
-=======
-function pos_neg($i, $locked = false, $selected = null)
-{
-  // Reflect a previously saved lab_results.pos_neg_result value, the same way
-  // result() below already reads it - otherwise this select always looks blank
-  // on reload even when a result was successfully saved.
-  $selected = ($selected === null || $selected === '') ? '' : (string) $selected;
-?>
-  <select class="form-control rounded border border-primary" id="dataResult<?= $i; ?>" name="dataResult"
-    oninput="insertData(<?= $i; ?>)"
-    <?= $locked ? 'disabled style="opacity:0.55;cursor:not-allowed;background:#e9ecef;" title="Payment required before entering results"' : 'required' ?>>
-    <option value=""></option>
-    <option value="1" <?= $selected === '1' ? 'selected' : '' ?>>Positif</option>
-    <option value="3" <?= $selected === '3' ? 'selected' : '' ?>>Negatif</option>
-    <option value="2" <?= $selected === '2' ? 'selected' : '' ?>>Others</option>
-    <option value="4" <?= $selected === '4' ? 'selected' : '' ?>>Not Done</option>
->>>>>>> b848c9a56435597b59b8201d8ade80bcdc6959b8
   </select>
 <?php
 }
 
-<<<<<<< HEAD
 function groupe($i, $locked = false, $selected = '')
 {
   $groups = ['A-', 'A+', 'B-', 'B+', 'AB-', 'AB+', 'O-', 'O+'];
@@ -274,27 +255,6 @@ function groupe($i, $locked = false, $selected = '')
     <?php foreach ($groups as $g): ?>
       <option value="<?= $g ?>"<?= ((string)$selected === $g) ? ' selected' : '' ?>><?= $g ?></option>
     <?php endforeach; ?>
-=======
-function groupe($i, $locked = false, $selected = null)
-{
-  // Same fix as pos_neg(): for exam_id 14/241, process.php stores the picked
-  // blood group in both comment and pos_neg_result, so $selected (passed as
-  // the saved pos_neg_result) is the group code itself, e.g. "A-".
-  $selected = ($selected === null) ? '' : (string) $selected;
-?>
-  <select class="form-control rounded border border-primary" id="dataResult<?= $i; ?>" name="dataResult"
-    oninput="insertData(<?= $i; ?>)"
-    <?= $locked ? 'disabled style="opacity:0.55;cursor:not-allowed;background:#e9ecef;" title="Payment required before entering results"' : 'required' ?>>
-    <option value=""></option>
-    <option value="A-" <?= $selected === 'A-' ? 'selected' : '' ?>>A-</option>
-    <option value="A+" <?= $selected === 'A+' ? 'selected' : '' ?>>A+</option>
-    <option value="B-" <?= $selected === 'B-' ? 'selected' : '' ?>>B-</option>
-    <option value="B+" <?= $selected === 'B+' ? 'selected' : '' ?>>B+</option>
-    <option value="AB-" <?= $selected === 'AB-' ? 'selected' : '' ?>>AB-</option>
-    <option value="AB+" <?= $selected === 'AB+' ? 'selected' : '' ?>>AB+</option>
-    <option value="O-" <?= $selected === 'O-' ? 'selected' : '' ?>>O-</option>
-    <option value="O+" <?= $selected === 'O+' ? 'selected' : '' ?>>O+</option>
->>>>>>> b848c9a56435597b59b8201d8ade80bcdc6959b8
   </select>
 <?php
 }
@@ -340,7 +300,6 @@ function normal_input($row, $bg, $id, $date, $service, $nurse, $i, $item)
   global $link;
   $locked = isset($GLOBALS['laboratory_answers_locked']) ? (bool) $GLOBALS['laboratory_answers_locked'] : false;
 
-<<<<<<< HEAD
   $isPanelValue = in_array((string) $item, ['500','501','502','503','504','505','506','507','508','509','510','511','512','513','514','515','516','517','518','519','520','521','522','523','524'], true);
   $isBloodGroup = ($item == '14' || $item == '241');
 
@@ -366,76 +325,6 @@ function normal_input($row, $bg, $id, $date, $service, $nurse, $i, $item)
       <div class="lab-exam-meta">
         <?php if (!empty($row['rhic'])): ?><span class="mono"><?= lab_h($row['rhic']) ?></span><?php endif; ?>
         <?php if (!empty($nurse)): ?><span>requested by <?= lab_h($nurse) ?></span><?php endif; ?>
-=======
-  // Look up any already-saved result for this exact client/date/exam so the
-  // select and comment box below can reflect it instead of always starting blank.
-  $existingResult = null;
-  $existingComment = null;
-  $existingRes = mysqli_query($link, "SELECT pos_neg_result, comment FROM lab_results WHERE client_id='$id' AND date='$date' AND exam_id=$item");
-  if ($existingRes && ($existingRowData = mysqli_fetch_array($existingRes, MYSQLI_ASSOC))) {
-    $existingResult = $existingRowData['pos_neg_result'];
-    $existingComment = $existingRowData['comment'];
-  }
-
-  ?>
-    <div class="row"  style="font-size:12px;">
-      <div class="col m-1 d-inline-flex" style="background-color: <?= $bg; ?>;">
-        <div class="col-md-5 pt-2">
-          <label for="exampleInput" class="form-label" style="text-align:center;"><?= $row['act'] ?></label>
-        </div>
-        <!-- <div class="col-md-3 m-1"> -->
-        <?php
-          if ($item == '500'||$item == '501' || $item == '502' || $item == '503' || $item == '504' || $item == '505' 
-          || $item == '506' || $item == '507' || $item == '508' || $item == '509' || $item == '510' || $item == '511' 
-          || $item == '512' || $item == '513' || $item == '514' || $item == '515' || $item == '516' || $item == '517' 
-          || $item == '518' || $item == '519' || $item == '520' || $item == '521' || $item == '522' || $item == '523' || $item == '524') {
-            echo'<div class="col-md-2 m-1">';
-            // groupe($i, $locked);
-            ?>
-            <input type="hidden" value="2"  id="dataResult<?= $i; ?>" name="dataResult" oninput="insertData(<?= $i; ?>)">
-
-            <input value="" height="145" type="text" class="form-control rounded border border-primary" id="dataComment<?= $i; ?>" name="dataComment" placeholder="0.0-0.0 unit nn" oninput="insertData(<?= $i; ?>)" <?= $locked ? 'disabled readonly style="opacity:0.55;cursor:not-allowed;background:#e9ecef;" title="Payment required before entering results"' : '' ?>>
-            </div>
-            <div class="col-md-2 m-1">
-            </div>
-
-            <?php
-          } elseif ($item == '14' || $item == '241') {
-            echo'<div class="col-md-2 m-1">';
-            groupe($i, $locked, $existingResult);
-            ?>
-            <input value="<?= htmlspecialchars((string) ($existingComment ?? '')) ?>" height="145" type="hidden" class="form-control rounded border border-primary" id="dataComment<?= $i; ?>" name="dataComment" placeholder="Comment" oninput="insertData(<?= $i; ?>)" <?= $locked ? 'disabled readonly style="opacity:0.55;cursor:not-allowed;background:#e9ecef;" title="Payment required before entering results"' : '' ?>>
-            </div>
-            <div class="col-md-2 m-1">
-            </div>
-
-            <?php
-          } else {
-            echo'<div class="col-md-2 m-1">';
-            pos_neg($i, $locked, $existingResult);
-            ?>
-            </div>
-
-            <div class="col-md-2 m-1">
-            <input value="<?= htmlspecialchars((string) ($existingComment ?? '')) ?>" height="145" type="text" class="form-control rounded border border-primary" id="dataComment<?= $i; ?>" name="dataComment" placeholder="Comment" oninput="insertData(<?= $i; ?>)" <?= $locked ? 'disabled readonly style="opacity:0.55;cursor:not-allowed;background:#e9ecef;" title="Payment required before entering results"' : '' ?>>
-            </div>
-          <?php } ?>
-          <input type="hidden" id="dataId" name="dataId" value="<?= $id ?>" oninput="insertData()">
-          <input type="hidden" id="dataDate" name="dataDate" value="<?= $date ?>" oninput="insertData()">
-          <input type="hidden" id="dataAct<?= $i; ?>" name="dataAct" value="<?= $item ?>" oninput="insertData()">
-          <input type="hidden" id="dataService" name="dataService" value="<?= $service ?>" oninput="insertData()">
-          <input type="hidden" id="dataUser" name="dataUser" value="<?= $nurse ?>" oninput="insertData()">
-
-        <div class="col-md-2 bg-black mx-3 pt-2" id="cmt_result<?= $i; ?>">
-          <?php 
-          result($link,$id,$date,$item); 
-          echo '&nbsp;('.$lu . ' - ' . $lg.')' ;
-          ?>
-        </div>
-        <!-- <div class="col-md-3 bg-black mr-3 pt-2"> -->
-          <?//=  $item;//$lu . ' - ' . $lg . ' ' . ?>
-        <!-- </div> -->
->>>>>>> b848c9a56435597b59b8201d8ade80bcdc6959b8
       </div>
     </div>
 
