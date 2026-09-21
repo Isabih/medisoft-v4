@@ -5,178 +5,117 @@ if (!$_SESSION['valid_user']) {
   header("Location: ../../login.php");
   exit;
 }
+require_once __DIR__ . '/../sections/lab_shell.php';
+
+/* Period: posted, otherwise today. */
+$p1 = lab_date($_POST['p1'] ?? '');
+$p2 = lab_date($_POST['p2'] ?? '');
+$isToday = ($p1 === date('Y-m-d') && $p2 === date('Y-m-d'));
+
+lab_shell_head([
+  'title'    => 'Results report',
+  'subtitle' => 'Results recorded in the period, per examination: positive, negative and other.',
+  'active'   => 'testreport',
+  'base'     => '../',
+  'actions'  => '<button class="btn" type="button" data-action="print"><span class="h-icon" data-icon="print"></span> Print</button>',
+]);
 ?>
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
-
-<head>
-  <meta charset="utf-8">
-  <title>Laboratory - Print Previews</title>
-  <link rel="stylesheet" href="../../bootstrap/css/bootstrap.min.css">
-  <script src="../../bootstrap/js/jquery.min.js"></script>
-  <script src="../../bootstrap/js/bootstrap.min.js"></script>
-  <link href="../../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
-  <link href="../../dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
-  <link href="../../dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
-  <link rel="shortcut icon" href="../../img/favicon.ico" type="image/x-icon" />
-  <link rel="stylesheet" href="../../css/sidenav-home.css">
-  <link rel="stylesheet" href="../../css/home-sidenav.css">
-
-  <style>
-        body {
-            margin: 0;
-            padding: 0;
-            background-image: url('../../img/31.jpg');
-            background-size: cover;
-            background-attachment: fixed;
-            font-family: 'Arial', sans-serif;
-        }
-
-        .form-heading {
-            background-color: #007bff;
-            color: #fff;
-            padding: 10px;
-            margin-bottom: 20px;
-        }
-
-        .form-container {
-            background-color: #f8f9fa;
-            padding: 20px;
-            border-radius: 5px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-        }
-    </style>
-</head>
-
-<body>
-  <?php
-  include "../sections/sidenav-reporting.html";
-  // include "php/manage_edit.php";
-  ?>
-  <div class="container-fluid">
-    <div class="container" style="height: 95vh; overflow: auto;">
-      <!-- header section -->
-      <?php
-      require "../../php/header.php";
-      createHeaderReporting('home', $_SESSION['name'], $_SESSION['post']);
-      ?>
-      <!-- header section end -->
-
-      <!-- form content -->
-      <div class="container mt-5">
-    <div class="card">
-        <div class="card-header text-center">
-            <h3 class="mb-0">EXAM'S RESULT REPORTS</h3>
+      <div class="panel lab-report">
+        <div class="panel-header">
+          <h2>Results by examination</h2>
+          <span class="sub"><?= $isToday ? 'Today' : lab_h($p1) . ' to ' . lab_h($p2) ?></span>
         </div>
-        <div class="card-body">
-            <form action="manage_test_report.php" method="post">
-                <div class="form-row align-items-center">
-                    <div class="col-auto">
-                        <label class="sr-only" for="fromDate">From</label>
-                        <input type="date" class="form-control mb-2" id="fromDate" name="p1" value="<?php echo date('Y-m-d'); ?>" required>
-                    </div>
-                    <div class="col-auto">
-                        <label class="sr-only" for="toDate">To</label>
-                        <input type="date" class="form-control mb-2" id="toDate" name="p2" value="<?php echo date('Y-m-d'); ?>" required>
-                    </div>
-                    <div class="col-auto">
-                        <button type="submit" class="btn btn-primary mb-2">OK</button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <div class="mt-4">
-        <div class="card">
-            <div class="card-body">
-                <table class="table table-bordered">
-                    <thead>
-                        <tr>
-                            <?php 
-                            $totp = 0;
-                            $totn = 0;
-                            $toto = 0;
-                            $gt = 0;
-
-                            if (isset($_POST['p1']) && isset($_POST['p2'])) { 
-                                $p1 = $_POST['p1'];
-                                $p2 = $_POST['p2'];
-                                echo '<th colspan="6" class="text-center">From <u>'.$p1.'</u> To <u>'.$p2.'</u></th>';
-                            }
-                            ?> 
-                        </tr>
-                        <tr>
-                            <th>No</th>
-                            <th>LAB EXAMS</th>
-                            <th>POSITIVE</th>
-                            <th>NEGATIVE</th>
-                            <th>OTHERS</th>
-                            <th>TOTAL</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php 
-                        
-
-                        if (isset($p1) && isset($p2)) {
-                            $med = "SELECT DISTINCT exam_id, act FROM lab_results, acts WHERE lab_results.exam_id = acts.act_id AND lab_results.date BETWEEN '$p1' AND '$p2' ORDER BY act";
-                            $retvalmed = mysqli_query($link, $med);
-                            
-                            if (!$retvalmed) {
-                                die('Could not get data: ' . mysqli_error($link));
-                            }
-                            
-                            $i = 0;
-                            while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
-                                $i++;
-                                $itm = $rowmed['act'];
-                                $med_id = $rowmed['exam_id'];        
-                                
-                                echo '<tr>';
-                                echo '<td>'.$i.'</td>';
-                                echo '<td>'.$itm.'</td>';
-                                
-                                $me = "SELECT COUNT(pos_neg_result) AS cnt FROM lab_results WHERE exam_id = '$med_id' AND pos_neg_result IN ('1','A+','A-','B+','B-','AB+','AB-','O+','O-') AND date BETWEEN '$p1' AND '$p2'";
-                                $retvalme = mysqli_query($link, $me);
-                                $resp = mysqli_fetch_array($retvalme, MYSQLI_ASSOC)['cnt'];
-                                $totp += $resp;
-                                echo '<td>'.$resp.'</td>';
-
-                                $me = "SELECT COUNT(pos_neg_result) AS cnt FROM lab_results WHERE exam_id = '$med_id' AND pos_neg_result='3' AND date BETWEEN '$p1' AND '$p2'";
-                                $retvalme = mysqli_query($link, $me);
-                                $resn = mysqli_fetch_array($retvalme, MYSQLI_ASSOC)['cnt'];
-                                $totn += $resn;
-                                echo '<td>'.$resn.'</td>';
-
-                                $me = "SELECT COUNT(pos_neg_result) AS cnt FROM lab_results WHERE exam_id = '$med_id' AND pos_neg_result='2' AND date BETWEEN '$p1' AND '$p2'";
-                                $retvalme = mysqli_query($link, $me);
-                                $reso = mysqli_fetch_array($retvalme, MYSQLI_ASSOC)['cnt'];
-                                $toto += $reso;
-                                echo '<td>'.$reso.'</td>';
-                                
-                                $total = $resp + $resn + $reso;
-                                echo '<td>'.$total.'</td>';
-                                echo '</tr>';
-                                $gt += $total;
-                            }
-                        }
-                        ?>
-                        <tr class="table-secondary">
-                            <th colspan="2">TOTAL</th>
-                            <th><?php echo $totp; ?></th>
-                            <th><?php echo $totn; ?></th>
-                            <th><?php echo $toto; ?></th>
-                            <th><?php echo $gt; ?></th>
-                        </tr>
-                    </tbody>
-                </table>
+        <div class="toolbar">
+          <form action="manage_test_report.php" method="post" class="lab-filter">
+            <div class="date-wrap<?= $isToday ? '' : ' is-on' ?>">
+              <span class="date-label">Period</span>
+              <input type="date" id="fromDate" name="p1" value="<?= lab_h($p1) ?>" required aria-label="From">
+              <span class="muted">to</span>
+              <input type="date" id="toDate" name="p2" value="<?= lab_h($p2) ?>" required aria-label="To">
             </div>
+            <button class="btn btn-primary" type="submit">Show</button>
+          </form>
+          <div class="search ml-auto">
+            <span class="h-icon" data-icon="search"></span>
+            <input id="searchInput" placeholder="Filter by examination" autocomplete="off">
+            <button class="clear" type="button" aria-label="Clear">×</button>
+          </div>
         </div>
-    </div>
-</div>
-  <script src="../js/manage_search.js"></script>
-</body>
+        <div class="print-header print-only"><h1>Laboratory results report</h1><div class="meta">Period <?= lab_h($p1) ?> to <?= lab_h($p2) ?> · Printed by <?= lab_h($_SESSION['name'] ?? '') ?></div></div>
+        <div class="table-wrap">
+          <table class="tbl compact">
+            <thead>
+              <tr><th>#</th><th>Lab exam</th><th class="num">Positive</th><th class="num">Negative</th><th class="num">Others</th><th class="num">Total</th><th class="num">Positivity</th></tr>
+            </thead>
+            <tbody id="tableBody">
+<?php
+$totp = 0;
+$totn = 0;
+$toto = 0;
+$gt = 0;
 
-</html>
+$med = "SELECT DISTINCT exam_id, act FROM lab_results, acts WHERE lab_results.exam_id = acts.act_id AND lab_results.date BETWEEN '$p1' AND '$p2' ORDER BY act";
+$retvalmed = mysqli_query($link, $med);
 
+if (!$retvalmed) {
+  die('Could not get data: ' . mysqli_error($link));
+}
+
+$i = 0;
+while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
+  $i++;
+  $itm = $rowmed['act'];
+  $med_id = $rowmed['exam_id'];
+
+  $me = "SELECT COUNT(pos_neg_result) AS cnt FROM lab_results WHERE exam_id = '$med_id' AND pos_neg_result IN ('1','A+','A-','B+','B-','AB+','AB-','O+','O-') AND date BETWEEN '$p1' AND '$p2'";
+  $retvalme = mysqli_query($link, $me);
+  $resp = mysqli_fetch_array($retvalme, MYSQLI_ASSOC)['cnt'];
+  $totp += $resp;
+
+  $me = "SELECT COUNT(pos_neg_result) AS cnt FROM lab_results WHERE exam_id = '$med_id' AND pos_neg_result='3' AND date BETWEEN '$p1' AND '$p2'";
+  $retvalme = mysqli_query($link, $me);
+  $resn = mysqli_fetch_array($retvalme, MYSQLI_ASSOC)['cnt'];
+  $totn += $resn;
+
+  $me = "SELECT COUNT(pos_neg_result) AS cnt FROM lab_results WHERE exam_id = '$med_id' AND pos_neg_result='2' AND date BETWEEN '$p1' AND '$p2'";
+  $retvalme = mysqli_query($link, $me);
+  $reso = mysqli_fetch_array($retvalme, MYSQLI_ASSOC)['cnt'];
+  $toto += $reso;
+
+  $total = $resp + $resn + $reso;
+  $gt += $total;
+  $conclusive = $resp + $resn;
+  $rate = $conclusive ? round($resp / $conclusive * 100) : null;
+  $rateCls = $rate === null ? '' : ($rate >= 50 ? 'bad' : ($rate >= 20 ? 'warn' : 'good'));
+
+  echo '<tr>';
+  echo '<td class="muted tnum">' . $i . '</td>';
+  echo '<td class="bold">' . lab_h($itm) . '</td>';
+  echo '<td class="num">' . ($resp ? '<span class="vital high">' . (int) $resp . '</span>' : '<span class="muted">0</span>') . '</td>';
+  echo '<td class="num">' . ($resn ? '<span class="vital ok">' . (int) $resn . '</span>' : '<span class="muted">0</span>') . '</td>';
+  echo '<td class="num">' . (int) $reso . '</td>';
+  echo '<td class="num bold">' . (int) $total . '</td>';
+  echo '<td class="num">' . ($rate === null ? '<span class="muted">-</span>' : '<span class="rate-pill ' . $rateCls . '">' . $rate . '%</span>') . '</td>';
+  echo '</tr>';
+}
+if ($i === 0) {
+  echo '<tr><td colspan="7"><div class="table-empty"><span class="h-icon" data-icon="inbox"></span><span>No results recorded in this period.</span></div></td></tr>';
+}
+$gRate = ($totp + $totn) ? round($totp / ($totp + $totn) * 100) : null;
+?>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Total</td>
+                <td class="num"><?= (int) $totp ?></td>
+                <td class="num"><?= (int) $totn ?></td>
+                <td class="num"><?= (int) $toto ?></td>
+                <td class="num"><?= (int) $gt ?></td>
+                <td class="num"><?= $gRate === null ? '-' : $gRate . '%' ?></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <div class="panel-footer"><span class="muted small">Positivity = positive ÷ (positive + negative). Blood-group results count as positive in this report, as before.</span></div>
+      </div>
+<?php lab_shell_foot(['base' => '../']); ?>

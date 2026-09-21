@@ -1,26 +1,27 @@
 <?php
+/* Exam catalogue typeahead - session guard + prepared statement. */
+require_once __DIR__ . '/../php/lab_auth.php';
 require_once("dbcontroller.php");
-$db_handle = new DBController();
+require_once(__DIR__ . '/../php/lab_view_helpers.php');
 
-$type = $_REQUEST["type"];
-$service = $_REQUEST["service"];
-$id = $_REQUEST["code"];
-$insu = $_REQUEST["insu"];
-$date = $_REQUEST["date"];
+$keyword = trim((string) ($_REQUEST["keyword"] ?? ''));
+if ($keyword === '') {
+    exit;
+}
 
-if(!empty($_REQUEST["keyword"])) {
-    $query ="SELECT * FROM acts WHERE act like '%" . $_REQUEST["keyword"] . "%' AND type='laboratoire' ORDER BY act ";
-    $result = $db_handle->runQuery($query);
-    if(!empty($result)) {
-    ?>
-<ul class="list-group" id="country-list">
-<?php
-foreach($result as $country) {
-?>
+$like = '%' . $keyword . '%';
+$stmt = $link->prepare("SELECT act_id, act, rhic FROM acts WHERE act LIKE ? AND type='laboratoire' ORDER BY act");
+$stmt->bind_param('s', $like);
+$stmt->execute();
+$res = $stmt->get_result();
 
-<li class="list-group-item list-group-item-action" onClick="selectLaboratoryAct('<?= $country["act"]; ?>','<?= $country["act_id"]; ?>','<?= $type; ?>','<?= $id; ?>','<?= $insu; ?>','<?= $date; ?>','<?= $service; ?>');"><?= $country["act"]; ?></li>
-<?php } }}?>
-</ul>
-
-
-
+$n = 0;
+while ($country = $res->fetch_assoc()) {
+    $n++;
+    echo '<div class="ta-item" role="option" data-act="' . lab_h($country["act"]) . '" data-actid="' . lab_h($country["act_id"]) . '">'
+       . (!empty($country["rhic"]) ? '<span class="code">' . lab_h($country["rhic"]) . '</span>' : '')
+       . '<span>' . lab_h($country["act"]) . '</span></div>';
+}
+if ($n === 0) {
+    echo '<div class="ta-status">No examination matches "' . lab_h($keyword) . '"</div>';
+}

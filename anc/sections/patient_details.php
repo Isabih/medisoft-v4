@@ -6,7 +6,7 @@ $db = new Database();
 $pdo = $db->connect();
 $patient_id = get_patient_id();
 ?>
-<link rel="stylesheet" href="../anc/assets/css/anc.css">
+<link rel="stylesheet" href="../anc/assets/css/anc.css?v=2">
 <script src="../anc/assets/js/anc.js"></script>
 
 <div class="card anc-card">
@@ -22,135 +22,169 @@ $patient_id = get_patient_id();
             <strong>No patient selected.</strong> Please select a patient to start ANC.
         </div>
         <?php return;
-		}
-		?>
-        <?php
-		if ($patient_id) {
-			// Fetch patient base info (read-only display)
-			$stmt = $pdo->prepare("SELECT patient_id, client_id,age, sex, tel,beneficiary FROM patients WHERE patient_id = ?");
-			$stmt->execute([$patient_id]);
-			$p = $stmt->fetch();
-			if (!$p) {
-				echo '<div class="alert alert-danger">Patient not found in base table.</div>';
-			} else {
-				// Try fetch UPID from upid_patients
-				$upid = '';
-				try {
-					$stmtU = $pdo->prepare("SELECT upid FROM upid_patients WHERE patient_id = ? LIMIT 1");
-					$stmtU->execute([$patient_id]);
-					$rowU = $stmtU->fetch();
-					if ($rowU && !empty($rowU['upid'])) {
-						$upid = $rowU['upid'];
-					}
-				} catch (Exception $e) {
-					// silently ignore if table not available
-				}
+        }
+        // Patient identity is already shown in the consultation header above, so the
+        // read-only identity block is not repeated here -- only a guard remains.
+        if ($patient_id) {
+            $stmt = $pdo->prepare("SELECT patient_id FROM patients WHERE patient_id = ?");
+            $stmt->execute([$patient_id]);
+            if (!$stmt->fetch()) {
+                echo '<div class="alert alert-danger">Patient not found in base table.</div>';
+            }
+        }
+        ?>
 
-				$name = trim(($p['beneficiary'] ?? ''));
-				$name = $name !== '' ? $name : 'Not set';
-				$tel = ($p['tel'] ?? '') !== '' ? $p['tel'] : 'Not set';
-				$upidVal = $upid !== '' ? $upid : 'Not set';
-
-				echo '<div class="row">';
-				echo '<div class="col-md-6"><div class="form-section-title">Core Identifiers</div>';
-				echo '<div class="mb-2"><label class="form-label">Patient ID</label><input class="form-control" value="' . h($p['patient_id']) . '" readonly></div>';
-				echo '<div class="mb-2"><label class="form-label">Client ID</label><input class="form-control" value="' . h($p['client_id']) . '" readonly></div>';
-				echo '<div class="mb-2"><label class="form-label">UPID</label><input class="form-control" value="' . h($upidVal) . '" readonly></div>';
-				echo '</div>';
-
-				echo '<div class="col-md-6"><div class="form-section-title">Demographics</div>';
-				echo '<div class="mb-2"><label class="form-label">Patient Name</label><input class="form-control" value="' . h($name) . '" readonly></div>';
-				echo '<div class="mb-2"><label class="form-label">Age</label><input class="form-control" value="' . h($p['age'] ?? 'Not set') . '" readonly></div>';
-				echo '<div class="mb-2"><label class="form-label">Phone (patients.tel)</label><input class="form-control" value="' . h($tel) . '" readonly></div>';
-				echo '</div>';
-				echo '</div>';
-			}
-		}
-		?>
-
-        <div id="anc-pd-form-wrap" class="mt-3" style="display:block;">
-            <div class="form-section-title">Add / Edit Patient Details</div>
+        <div id="anc-pd-form-wrap" class="mt-1" style="display:block;">
             <form id="form-anc-patient-details" class="two-col">
                 <input type="hidden" name="anc_patient_details_id" value="">
                 <input type="hidden" name="patient_id" value="<?= (int)$patient_id ?>">
-                <div class="row">
-                    <!-- <div class="col-md-6">
-            <label class="form-label">UPID</label>
-            <input type="text" name="upid" class="form-control">
-          </div> -->
-                    <div class="col-md-6">
-                        <label class="form-label">Religion</label>
-                        <select name="religion_select" id="religion_select" class="form-control"
-                            <?php if ($discharged === true) echo 'disabled'; ?>>
-                            <option value="">-- Select --</option>
-                            <option value="Catholic">Catholic</option>
-                            <option value="Adventist">Adventist</option>
-                            <option value="Pentecost">Pentecost</option>
-                            <option value="Protestant">Protestant</option>
-                            <option value="Islam">Islam</option>
-                            <option value="Other">Other</option>
-                        </select>
-                        <input type="text" name="religion_other" id="religion_other" class="form-control mt-2"
-                            placeholder="Please specify" style="display:none;" disabled>
-                        <input type="hidden" name="religion" id="religion_final" value="">
+
+                <!-- ===== Group: Visit & pregnancy (the core ANC fields) ===== -->
+                <div class="anc-grp">
+                    <div class="anc-grp-h">Visit &amp; pregnancy</div>
+                    <div class="anc-grid">
+                        <div class="anc-f">
+                            <label class="form-label">Visit date</label>
+                            <input type="date" value="<?= date('Y-m-d') ?>" name="visit_date" class="form-control"
+                                <?php if ($discharged === true) echo 'disabled'; ?> required>
+                        </div>
+                        <div class="anc-f">
+                            <label class="form-label">Gravida (G)&nbsp;<font color="red">*</font></label>
+                            <input type="number" name="gravida" id="gravida" class="form-control" min="0"
+                                <?php if ($discharged === true) echo 'disabled'; ?> required>
+                        </div>
+                        <div class="anc-f">
+                            <label class="form-label">LMP date</label>
+                            <input type="date" name="lmp_date" id="lmp_date" class="form-control"
+                                <?php if ($discharged === true) echo 'disabled'; ?> required>
+                        </div>
+                        <div class="anc-f anc-auto">
+                            <label class="form-label">Pregnancy week(s)</label>
+                            <input type="number" name="pregnancy_weeks" id="pregnancy_weeks" class="form-control" readonly>
+                        </div>
+                        <div class="anc-f anc-auto">
+                            <label class="form-label">EDD date</label>
+                            <input type="date" name="edd_date" id="edd_date" class="form-control" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== Conditional: obstetric history (shown when Gravida > 1) ===== -->
+                <div id="previousPregnancySection" class="row anc-branch" style="display:none;">
+                    <div class="anc-grp-h full">Obstetric history
+                        <span class="anc-grp-hint">for a repeat pregnancy (Gravida more than 1)</span>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Age of last born (years)&nbsp;<font color="red">*</font></label>
+                        <input type="number" name="age_of_last_born" id="age_last_born" class="form-control"
+                            <?php if ($discharged === true) echo 'disabled'; ?> required>
+                    </div>
+                    <div class="col-md-4 anc-auto">
+                        <label class="form-label">Months since last born&nbsp;<font color="red">*</font></label>
+                        <input type="number" name="months_since_last_born" id="months_last_born"
+                            class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Term deliveries&nbsp;<font color="red">*</font></label>
+                        <input type="number" name="term_deliveries" id="term_deliveries" class="form-control"
+                            <?php if ($discharged === true) echo 'disabled'; ?> required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Premature deliveries&nbsp;<font color="red">*</font></label>
+                        <input type="number" name="premature_deliveries" id="premature_deliveries"
+                            class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Alive children&nbsp;<font color="red">*</font></label>
+                        <input type="number" name="alive_children" id="alive_children" class="form-control"
+                            <?php if ($discharged === true) echo 'disabled'; ?> required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Number of abortions&nbsp;<font color="red">*</font></label>
+                        <input type="number" name="abortions" id="abortions" class="form-control"
+                            <?php if ($discharged === true) echo 'disabled'; ?> required>
+                    </div>
+                    <div class="col-md-4 anc-auto">
+                        <label class="form-label">Parity with alive births</label>
+                        <input type="number" id="parity_with_alive_births" name="parity_with_alive_births"
+                            class="form-control" readonly>
+                    </div>
+                </div>
+
+                <!-- ===== Group: Woman ===== -->
+                <div class="anc-grp">
+                    <div class="anc-grp-h">Woman</div>
+                    <div class="anc-grid">
+                        <div class="anc-f">
+                            <label class="form-label">Religion</label>
+                            <select name="religion_select" id="religion_select" class="form-control"
+                                <?php if ($discharged === true) echo 'disabled'; ?>>
+                                <option value="">-- Select --</option>
+                                <option value="Catholic">Catholic</option>
+                                <option value="Adventist">Adventist</option>
+                                <option value="Pentecost">Pentecost</option>
+                                <option value="Protestant">Protestant</option>
+                                <option value="Islam">Islam</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <input type="text" name="religion_other" id="religion_other" class="form-control mt-2"
+                                placeholder="Please specify" style="display:none;" disabled>
+                            <input type="hidden" name="religion" id="religion_final" value="">
+                        </div>
+                        <div class="anc-f">
+                            <label class="form-label">Marital status</label>
+                            <select name="marital_status" class="form-control"
+                                <?php if ($discharged === true) echo 'disabled'; ?>>
+                                <option value="">-- Select --</option>
+                                <option>Single</option>
+                                <option>Married</option>
+                                <option>Separated</option>
+                                <option>Divorced</option>
+                                <option>Cohabitant</option>
+                            </select>
+                        </div>
+                        <div class="anc-f">
+                            <label class="form-label">Blood group</label>
+                            <select name="blood_group" class="form-control"
+                                <?php if ($discharged === true) echo 'disabled'; ?>>
+                                <option value="">-- Select --</option>
+                                <option>A+</option>
+                                <option>A-</option>
+                                <option>B+</option>
+                                <option>B-</option>
+                                <option>AB+</option>
+                                <option>AB-</option>
+                                <option>O+</option>
+                                <option>O-</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== Group: Partner ===== -->
+                <div class="anc-grp">
+                    <div class="anc-grp-h">Partner</div>
+                    <div class="anc-grid">
+                        <div class="anc-f">
+                            <label class="form-label">Accompanied by partner</label>
+                            <select name="accompanied_by_partner" id="accompanied_by_partner" class="form-control" required>
+                                <option value="">-- Select --</option>
+                                <option value="1">Yes</option>
+                                <option value="0">No</option>
+                            </select>
+                        </div>
                     </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label">Marital Status</label>
-                        <select name="marital_status" class="form-control"
-                            <?php if ($discharged === true) echo 'disabled'; ?>>
-                            <option value="">-- Select --</option>
-                            <option>Single</option>
-                            <option>Married</option>
-                            <option>Separated</option>
-                            <option>Divorced</option>
-                            <option>Cohabitant</option>
-                        </select>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Blood Group</label>
-                        <select name="blood_group" class="form-control"
-                            <?php if ($discharged === true) echo 'disabled'; ?>>
-                            <option value="">-- Select --</option>
-                            <option>A+</option>
-                            <option>A-</option>
-                            <option>B+</option>
-                            <option>B-</option>
-                            <option>AB+</option>
-                            <option>AB-</option>
-                            <option>O+</option>
-                            <option>O-</option>
-                        </select>
-                    </div>
-
-                    <!-- <div class="col-md-6">
-            <label class="form-label">Phone Number (ANC)</label>
-            <input type="text" name="phone_number" class="form-control">
-          </div> -->
-
-                    <!-- Accompanied by partner -->
-                    <div class="col-md-6">
-                        <label class="form-label">Accompanied by partner</label>
-                        <select name="accompanied_by_partner" id="accompanied_by_partner" class="form-control" required>
-                            <option value="">-- Select --</option>
-                            <option value="1">Yes</option>
-                            <option value="0">No</option>
-                        </select>
-                    </div>
-
-                    <!-- Partner Section -->
-                    <div id="partnerSection" class="row mt-3" style="display:none;">
-
-                        <!-- Partner -->
+                    <!-- Partner details (shown when accompanied = Yes) -->
+                    <div id="partnerSection" class="row anc-branch" style="display:none;">
                         <div class="col-md-6">
                             <label id="partner_label" class="form-label">Partner's Name</label>
-                            <input type="text" name="partner_id" id="partner_name" class="form-control">
-                            <input type="hidden" name="partner_name" id="partner_id" value="<?= $partner_id ?>">
+                            <!-- name/id were swapped (the typed name posted as partner_id, which is not a column); fixed 13 Sep 2026 -->
+                            <input type="text" name="partner_name" id="partner_name" class="form-control">
+                            <input type="hidden" name="partner_id" id="partner_id" value="<?= $partner_id ?>">
                         </div>
-
-                        <!-- Partner HIV -->
                         <div class="col-md-6">
-                            <label class="form-label">Partner HIV Status</label>
+                            <label class="form-label">Partner HIV status</label>
                             <select name="partner_hiv_status" id="partner_hiv_status" class="form-control">
                                 <option value="">-- Select --</option>
                                 <option value="Negative">Negative</option>
@@ -159,19 +193,17 @@ $patient_id = get_patient_id();
                             </select>
                         </div>
 
-                        <!-- Partner Positive Section -->
-                        <div id="partnerPositiveSection" class="row mt-3" style="display:none;">
-
-                            <div class="col-md-6">
-                                <label class="form-label">Partner HIV Status Type</label>
+                        <!-- Partner HIV positive details -->
+                        <div id="partnerPositiveSection" class="row mt-2" style="display:none;">
+                            <div class="col-md-4">
+                                <label class="form-label">Partner HIV status type</label>
                                 <select name="partner_hiv_type" class="form-control">
                                     <option value="">-- Select --</option>
                                     <option value="known">Known</option>
                                     <option value="new">New</option>
                                 </select>
                             </div>
-
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <label class="form-label">Partner on ART?</label>
                                 <select name="partner_on_art" id="partner_on_art" class="form-control">
                                     <option value="">-- Select --</option>
@@ -179,99 +211,11 @@ $patient_id = get_patient_id();
                                     <option value="0">No</option>
                                 </select>
                             </div>
-
-                            <div id="partnerArtDateSection" class="col-md-6 mt-3" style="display:none;">
-                                <label class="form-label">Partner ART Start Date</label>
+                            <div id="partnerArtDateSection" class="col-md-4" style="display:none;">
+                                <label class="form-label">Partner ART start date</label>
                                 <input type="date" name="partner_art_start_date" class="form-control">
                             </div>
-
                         </div>
-
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label">Date</label>
-                        <input type="date" value="<?= date('Y-m-d') ?>" name="visit_date" class="form-control"
-                            <?php if ($discharged === true) echo 'disabled'; ?> required>
-                    </div>
-
-                    <!-- <div class="col-md-6">
-            <label class="form-label">Invoiced</label>
-            <select name="invoiced" class="form-control">
-              <option value="0">No</option>
-              <option value="1">Yes</option>
-            </select>
-          </div> -->
-                    <!-- <div class="row g-3"> -->
-                    <div class="col-md-6">
-                        <label class="form-label">Gravida (G)&nbsp;<font color=red>*</font></label>
-                        <input type="number" name="gravida" id="gravida" class="form-control"
-                            <?php if ($discharged === true) echo 'disabled'; ?> required>
-                    </div>
-                    <!-- </div> -->
-
-                    <!-- Hidden section: show only if gravida > 1 -->
-                    <div id="previousPregnancySection" class="row px-3" style="display:none;">
-                        <div class="col-md-6">
-                            <label class="form-label">Age of Last Born (years)&nbsp;<font color=red>*</font></label>
-                            <input type="number" name="age_of_last_born" id="age_last_born" class="form-control"
-                                <?php if ($discharged === true) echo 'disabled'; ?> required>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label">Months Since Last Born&nbsp;<font color=red>*</font></label>
-                            <input type="number" name="months_since_last_born" id="months_last_born"
-                                class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label">Term Deliveries&nbsp;<font color=red>*</font></label>
-                            <input type="number" name="term_deliveries" id="term_deliveries" class="form-control"
-                                <?php if ($discharged === true) echo 'disabled'; ?> required>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label">Premature Deliveries&nbsp;<font color=red>*</font></label>
-                            <input type="number" name="premature_deliveries" id="premature_deliveries"
-                                class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label">Alive Children&nbsp;<font color=red>*</font></label>
-                            <input type="number" name="alive_children" id="alive_children" class="form-control"
-                                <?php if ($discharged === true) echo 'disabled'; ?> required>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label">Number of Abortions&nbsp;<font color=red>*</font></label>
-                            <input type="number" name="abortions" id="abortions" class="form-control"
-                                <?php if ($discharged === true) echo 'disabled'; ?> required>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label">Parity with Alive Births (calculated)</label>
-                            <input type="number" id="parity_with_alive_births" name="parity_with_alive_births"
-                                class="form-control" readonly>
-                        </div>
-                    </div>
-
-                    <!-- LMP Date -->
-                    <div class="col-md-6">
-                        <label class="form-label">LMP Date</label>
-                        <input type="date" name="lmp_date" id="lmp_date" class="form-control"
-                            <?php if ($discharged === true) echo 'disabled'; ?> required>
-                    </div>
-
-                    <!-- Pregnancy Weeks -->
-                    <div class="col-md-6">
-                        <label class="form-label">Pregnancy Week(s)</label>
-                        <input type="number" name="pregnancy_weeks" id="pregnancy_weeks" class="form-control" readonly>
-                    </div>
-
-                    <!-- EDD Date -->
-                    <div class="col-md-6">
-                        <label class="form-label">EDD Date</label>
-                        <input type="date" name="edd_date" id="edd_date" class="form-control" readonly>
                     </div>
                 </div>
 
@@ -281,6 +225,7 @@ $patient_id = get_patient_id();
                 </div>
             </form>
         </div>
+
         <hr />
         <div class="mt-2">
             <button class="btn btn-outline-primary" type="button" onclick="showAncPdForm('add')">ADD New Visit</button>
@@ -308,29 +253,20 @@ $patient_id = get_patient_id();
         <div class="modal fade" id="ancDetailsModal" tabindex="-1">
             <div class="modal-dialog modal-lg modal-dialog-scrollable">
                 <div class="modal-content shadow-lg border-0">
-
                     <div class="modal-header bg-primary text-white">
                         <h5 class="modal-title">ANC Patient Details</h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                     </div>
-
                     <div class="modal-body">
-
-                        <!-- Section: Overview -->
                         <h6 class="text-primary mb-3">Visit Summary</h6>
                         <div id="anc-details-body"></div>
-
                     </div>
-
                     <div class="modal-footer bg-light">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                     </div>
-
                 </div>
             </div>
         </div>
-
-
 
     </div>
 </div>
@@ -633,16 +569,16 @@ function fillAncPdForm(r) {
     $f.find('[name=blood_group]').val(r.blood_group || '');
     $f.find('[name=phone_number]').val(r.phone_number || '');
     $f.find('[name=accompanied_by_partner]').val(String(r.accompanied_by_partner ?? '0'));
-    $f.find('[name=partner_id]').val(r.partner_id || '');
+    $f.find('[name=partner_name]').val(r.partner_name || '');
     $f.find('[name=visit_date]').val(r.visit_date || '');
     $f.find('[name=invoiced]').val(String(r.invoiced ?? '0'));
-    $f.find('[name=term_deliveries]').val(r.term_deliveries || '');
-    $f.find('[name=alive_children]').val(r.alive_children || '');
-    $f.find('[name=premature_deliveries]').val(r.premature_deliveries || '');
-    $f.find('[name=parity_with_alive_births]').val(r.parity_with_alive_births || '');
-    $f.find('[name=months_since_last_born]').val(r.months_since_last_born || '');
-    $f.find('[name=number_of_abortions]').val(r.number_of_abortions || '');
-    $f.find('[name=age_of_last_born]').val(r.age_of_last_born || '');
+    $f.find('[name=term_deliveries]').val(r.term_deliveries ?? '');
+    $f.find('[name=alive_children]').val(r.alive_children ?? '');
+    $f.find('[name=premature_deliveries]').val(r.premature_deliveries ?? '');
+    $f.find('[name=parity_with_alive_births]').val(r.parity_with_alive_births ?? '');
+    $f.find('[name=months_since_last_born]').val(r.months_since_last_born ?? '');
+    $f.find('[name=number_of_abortions]').val(r.number_of_abortions ?? '');
+    $f.find('[name=age_of_last_born]').val(r.age_of_last_born ?? '');
 
     $f.find('[name=gravida]').val(r.gravida || '');
     $f.find('[name=abortions]').val(r.abortions || '0');
@@ -650,6 +586,13 @@ function fillAncPdForm(r) {
     $f.find('[name=edd_date]').val(r.edd_date || '');
     $f.find('[name=pregnancy_weeks]').val(r.pregnancy_weeks || '');
     document.getElementById('gravida').dispatchEvent(new Event('input'));
+    /* partner fields: prefill then re-run the show/hide + name lookup (13 Sep 2026) */
+    $f.find('[name=partner_hiv_status]').val(r.partner_hiv_status || '');
+    $f.find('[name=partner_hiv_type]').val(r.partner_hiv_type || '');
+    $f.find('[name=partner_on_art]').val(r.partner_on_art != null ? String(r.partner_on_art) : '');
+    $f.find('[name=partner_art_start_date]').val(r.partner_art_start_date || '');
+    var accEl = document.getElementById('accompanied_by_partner');
+    if (accEl) accEl.dispatchEvent(new Event('change', { bubbles: true }));
 
 }
 

@@ -1,0 +1,26 @@
+/* =============================================================================
+   print.css - Printable reports & registers
+   -----------------------------------------------------------------------------
+   Link with media="print". Anything with .no-print disappears; anything with
+   .print-only appears. Use <div class="print-header"> at the top of a report
+   page for facility / period / printed-by lines.
+   ----------------------------------------------------------------------------- */
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  body { background: #fff; color: #000; font-size: 11px; }
+  .topbar, .sidebar, .page-actions, .toolbar, .pagination, .no-print, .toast-stack, .demo-badge,
+  .modal-overlay, .drawer-overlay, #appProgressBar, #pageLoadOverlay, .subnav, .status-tabs, .seg-tabs, .disease-tabs { display: none !important; }
+  .print-only { display: block !important; }
+  .shell { display: block; }
+  .content { padding: 0; overflow: visible; }
+  .panel, .dash-card, .stat, .kpi-card, .care-card { border: 1px solid #999; box-shadow: none; break-inside: avoid; }
+  table { page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  thead { display: table-header-group; }
+  .tbl tbody tr:hover { background: transparent; }
+  a { color: inherit; text-decoration: none; }
+  .print-header { display: flex; justify-content: space-between; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 10px; }
+  .print-header h1 { font-size: 16px; }
+  .print-header .meta { font-size: 10px; text-align: right; }
+  .print-footer { position: fixed; bottom: 0; left: 0; right: 0; font-size: 9px; color: #555; border-top: 1px solid #999; padding-top: 4px; display: flex; justify-content: space-between; }
+}

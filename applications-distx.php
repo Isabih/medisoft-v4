@@ -28,7 +28,7 @@
             </div></a>
           </div>
           <div class="col-lg-3 col-sm-3">
-            <a href="pharmacy/pointage.php">
+            <a href="pharmacy/dispense/index.php">
               <div class="card bg-default text-center pb-lg-4 pt-lg-4 pb-sm-4 pt-sm-4 card-hover">
                 <div class="card-body">
                   <i class="fas fa-pills h1"></i>

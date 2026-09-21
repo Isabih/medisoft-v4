@@ -160,7 +160,7 @@ LIMIT $start_record, $records_per_page
         </td>
         <td>" . substr($service_name, 0, 5) . "</td>
         <td>
-            <form action='../pharmacy/pointage.php?code=$code&pending=$pending&date=$visit_date&insu=$insurance&service=$service_id' method='post'>
+            <form action='../pharmacy/dispense/index.php?code=$code&pending=$pending&date=$visit_date&insu=$insurance&service=$service_id' method='post'>
                 <input type='hidden' name='code' value='$code'>
                 <input type='hidden' name='date' value='$visit_date'>
                 <input type='hidden' name='loss' value='1'>

@@ -1,21 +1,6 @@
 <?php
-$response = file_get_contents(BASE_URL . "../medisoft-API/APIs/all_patients.php?code=2181");
-
-// Check if response is valid before decoding
-if ($response === FALSE) {
-    die("Error fetching API data.");
-}
-
-// Decode JSON response
-$data = json_decode($response, true);
-
-// Check if decoding was successful
-if (!is_array($data)) {
-    die("Invalid JSON format received.");
-}
-
-// Debugging: Print the decoded array
-echo "<pre>";
-print_r($data);
-echo "</pre>";
-exit;
+// Retired file. Kept only as an inert stub because this session cannot delete
+// files on the server; it is safe to delete from disk.
+http_response_code(410);
+header('Content-Type: text/plain; charset=utf-8');
+echo "Gone. This file was removed from the PCIME module and can be deleted from disk.";

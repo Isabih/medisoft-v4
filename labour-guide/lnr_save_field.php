@@ -1,4 +1,5 @@
 <?php
+require __DIR__ . '/../api_auth_guard.php';
 // lnr_save_field.php
 ini_set('display_errors', 0);
 header('Content-Type: application/json');

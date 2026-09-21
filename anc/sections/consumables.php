@@ -1,5 +1,5 @@
 <?php require_once __DIR__ . '/_common.php'; ?>
-<link rel="stylesheet" href="../anc/assets/css/anc.css">
+<link rel="stylesheet" href="../anc/assets/css/anc.css?v=2">
 <script src="../anc/assets/js/anc.js"></script>
 
 <div class="anc-guard-container"></div>
@@ -14,7 +14,7 @@
     </div>
     <div class="card-body two-col">
 
-        <h6 class="form-section-title">Woman's Consumables (table) <?= $patient_id; ?></h6>
+        <h6 class="form-section-title">Woman's consumables</h6>
         <div class="table-responsive">
             <table class="table table-sm table-striped">
                 <thead>
@@ -37,7 +37,7 @@
         </div> -->
         <form id="form-cons-woman" class="mt-2" style="display:none;">
             <input type="hidden" name="consultation_id"><input type="hidden" name="who" value="Woman">
-            <div class="row">
+            <div class="anc-grid">
                 <div class="col-md-6"><label class="form-label">Item Code&nbsp;<font color=red>*</font></label><input
                         name="item_code" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required></div>
                 <div class="col-md-6"><label class="form-label">Stock Quantity</label><input type="number"
@@ -64,7 +64,7 @@
                         class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div>
                 <div class="col-md-6"><label class="form-label">Company</label><input name="company"
                         class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div>
-                <div class="col-md-12"><label class="form-label">Comment</label><textarea name="comment"
+                <div class="col-md-12 anc-span-all"><label class="form-label">Comment</label><textarea name="comment"
                         class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></textarea></div>
             </div>
             <div class="mt-2 d-flex gap-2">
@@ -76,7 +76,7 @@
 
         <hr />
 
-        <h6 class="form-section-title">Partner's Consumables (table) <?= $partner_id; ?></h6>
+        <h6 class="form-section-title">Partner's consumables</h6>
         <div class="table-responsive">
             <table class="table table-sm table-striped">
                 <thead>
@@ -99,7 +99,7 @@
         </div> -->
         <form id="form-cons-partner" class="mt-2" style="display:none;">
             <input type="hidden" name="consultation_id"><input type="hidden" name="who" value="Partner">
-            <div class="row">
+            <div class="anc-grid">
                 <div class="col-md-6"><label class="form-label">Item Code&nbsp;<font color=red>*</font></label><input
                         name="item_code" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required></div>
                 <div class="col-md-6"><label class="form-label">Stock Quantity</label><input type="number"
@@ -126,7 +126,7 @@
                         class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div>
                 <div class="col-md-6"><label class="form-label">Company</label><input name="company"
                         class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></div>
-                <div class="col-md-12"><label class="form-label">Comment</label><textarea name="comment"
+                <div class="col-md-12 anc-span-all"><label class="form-label">Comment</label><textarea name="comment"
                         class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>></textarea></div>
             </div>
             <div class="mt-2 d-flex gap-2">
@@ -139,6 +139,9 @@
     </div>
 </div>
 <script>
+// HZ fix: these globals were never defined on the host page (treatment/consumables never auto-loaded).
+window.patientId = window.patientId || (typeof ancGetPatientId === 'function' ? ancGetPatientId() : null);
+window.partnerId = window.partnerId || (document.getElementById('partner_id') ? (document.getElementById('partner_id').value || null) : null);
 $(function() {
     ancGuardPatientDetails(() => {});
     $('input[name=consultation_id]').val(ancGetConsultationId() || '');
@@ -172,8 +175,8 @@ function loadConsommables(id, who) {
     if (!id) return;
 
     const apiUrl = who === 'woman' ?
-        base_url + "app/api/anc/get_woman_consommables.php" :
-        base_url + "app/api/anc/get_partner_consommables.php";
+        base_url + "../app/api/anc/get_woman_consommables.php" :
+        base_url + "../app/api/anc/get_partner_consommables.php";
 
     const dataParam = who === 'woman' ? {
         patient_id: id
@@ -206,7 +209,7 @@ function loadConsommables(id, who) {
                         <td>${row.item || ""}</td>
                         <td>${row.name_consommable || ""}</td>
                         <td>${row.quantity || ""}</td>
-                        <td>${row.service || ""}</td>
+                        <td>${row.uom || row.unit || "–"}</td>
                         <td>${dateStr}</td>
                         <td class="text-end">
                         </td>

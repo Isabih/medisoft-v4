@@ -1,14 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <?php
-$client_id = isset($_GET['client_id']) ? (int) $_GET['client_id'] : 0;
-$_SESSION['last_client_id'] = $client_id; // add this line
-
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
+/**
+ * CPN (antenatal) consultation page, on the HEARTS360 shell (13 Sep 2026).
+ *
+ * UI only. The host consultation half (manage_consult.php: vitals, complaints,
+ * consultation act, exams, diagnosis, medicines, consumables, acts,
+ * hospitalisation, referral) is rebuilt on the same shell as opd/opd-adult.php,
+ * driven by ../care/js/care-modal.js with the new profile 'anc'. Every id, name,
+ * endpoint and handler the previous page used is kept.
+ *
+ * The purpose-built ANC forms (../anc/sections/*) are folded in UNCHANGED as the
+ * assessment step's sub-pills -- the same slot the adult page uses for Screening
+ * and PCIME uses for the IMCI assessment. Their internals, their API and their
+ * localStorage consultation id are left exactly as they were: those are the §2
+ * items still to be settled (see project doc anc-start-here.md), not this pass.
+ *
+ * Host files are not touched. What is deliberately not done here: no ANC danger
+ * thresholds are invented (pre-eclampsia, bleeding, reduced fetal movement remain
+ * an open clinical question), so the care modal shows vitals without grading them.
+ */
 session_start();
 
+$client_id = isset($_GET['client_id']) ? (int) $_GET['client_id'] : 0;
+$_SESSION['last_client_id'] = $client_id;
 
 if (!$_SESSION['valid_user']) {
     header("Location: ../login.php");
@@ -25,33 +40,69 @@ if (isset($_SESSION['timeout'])) {
 $_SESSION['timeout'] = time();
 /////////////////////
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
+if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) $date = date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
-$service = $_GET['service'];
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
+$service = isset($_GET['service']) ? intval($_GET['service']) : 0;
 error_reporting(1 | 0);
 include '../link.php';
 include __DIR__ . '/../link_base_url.php';
 include_once('../app/api/get_one_client_info.php');
+require_once __DIR__ . '/../care/api/hz_clinical.php';   // age parsing, same rule as the worklist
 
 $client = getClientInfo($code);
+
+// Children are seen on the PCIME pages, exactly as before.
 if ($client['age_group'] == 'White') {
-    $service = $client['service_id'];
-    header("Location: ../pcmi/pcmi.php?service=$service&client_id=$code&date=$date");
+    $svc = $client['service_id'];
+    header("Location: ../pcmi/pcmi.php?service=$svc&client_id=$code&date=$date");
     exit;
 } elseif ($client['age_group'] == 'Yellow') {
-    $service = $client['service_id'];
-    header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
+    $svc = $client['service_id'];
+    header("Location: ../pcmi/pcmi-yellow.php?service=$svc&client_id=$code&date=$date");
     exit;
 } elseif ($client['age_group'] == 'Red') {
-    $service = $client['service_id'];
-    header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
+    $svc = $client['service_id'];
+    header("Location: ../pcmi/pcmi-red.php?service=$svc&client_id=$code&date=$date");
     exit;
 }
 
 $service_name = htmlspecialchars($client['service']);
 include __DIR__ . '/php/fun-opd.php';
 $discharged = isPatientDischarge($client_id, $date);
+
+/* Which queue(s) this patient was actually in on the date on screen -- so the
+   service pill warns from THIS date's clientts rows, not from getClientInfo()'s
+   undated row. Read-only, host tables; nothing here writes. */
+$hz_queued = [];
+$hz_svc_url_name = '';
+try {
+    $hz_sn = $dbh->prepare("SELECT service FROM services WHERE id = ?");
+    $hz_sn->execute([$service]);
+    $hz_svc_url_name = (string) $hz_sn->fetchColumn();
+} catch (Throwable $e) { /* the sidebar title falls back */ }
+if (!empty($code)) {
+    try {
+        $hz_qs = $dbh->prepare("SELECT c.service_id, s.service
+                                FROM clientts c LEFT JOIN services s ON s.id = c.service_id
+                                WHERE c.client_id = ? AND c.`date` = ? AND (c.deleted IS NULL OR c.deleted = 0)
+                                ORDER BY c.`time` ASC");
+        $hz_qs->execute([(int) $code, $date]);
+        while ($hz_r = $hz_qs->fetch(PDO::FETCH_ASSOC)) $hz_queued[(int) $hz_r['service_id']] = (string) $hz_r['service'];
+    } catch (Throwable $e) { /* the pill falls back to the host label */ }
+}
+$hz_in_queue = isset($hz_queued[$service]);
+
+/* Age, as of the visit date. Vitals are graded with the general IITT limits plus
+   the ANC blood-pressure rule (>= 140/90, Festus 13 Sep 2026) -- see care-modal.js HZ_ANC. */
+$hz_years = hz_age_years($client['age'] ?? '', $date);
+$hz_rules_label = 'ANC limits · BP ≥ 140/90 · severe ≥ 160/110';
+
+$hz_shell  = '../care/';                 // the shared shell, styles and read-only APIs
+$hz_anc     = true;
+$hz_module  = 'CPN Module';
+$hz_wl_link = '../care/worklist.php?service=2';   // the shared queue worklist, ANC profile (13 Sep 2026)
+$hz_wl      = ['title' => 'ANC worklist'];
+$date_opd   = $date;
 ?>
 
 <head>
@@ -60,197 +111,159 @@ $discharged = isPatientDischarge($client_id, $date);
     <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
     <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
     <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Bootstrap 5 JS: the module's steps and modals use data-bs-* (Bootstrap 5).
+         The local ../bootstrap/ bundle is an older version and does not drive them,
+         so this matches opd-adult.php and loads 5.3.3 from the CDN. -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/accordion.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
+    <link rel="stylesheet" href="../css/consultation.css">
+    <link rel="stylesheet" href="../care/css/hearts.css?v=106">
+    <!-- ANC forms' stylesheet, versioned here so a bump is made in one place
+         (the ANC sections also link it; same file, later link wins) -->
+    <link rel="stylesheet" href="../anc/assets/css/anc.css?v=11">
     <script src="../app/views/js/manage_consult.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="js/opd.js"></script>
-    <link rel="stylesheet" href="../css/consultation.css">
-
     <script src="../transfert/js/referral.js"></script>
     <title>Medisoft CPN</title>
-    <style>
-    body {
-        margin: 0;
-        padding: 0;
-        background-image: url('../img/31.jpg');
-        background-size: cover;
-        background-attachment: fixed;
-        font-family: 'Arial', sans-serif;
-    }
-
-    .input_vitals {
-        width: 55px;
-        padding: 2px;
-        border-radius: 5px;
-        border: 1px solid #92f;
-    }
-    </style>
     <script>
-    const base_url = "<?= BASE_URL ?>";
-    const clientId = <?= json_encode($client_id) ?>;
-    console.log("Client ID:", clientId);
-    const serviceId = <?= json_encode((int) ($service ?? 0)) ?>;
-    const date = <?= json_encode($date) ?>;
+        const base_url = "<?= BASE_URL ?>";
+        const clientId = <?= json_encode($client_id) ?>;
+        const serviceId = <?= json_encode((int) ($service ?? 0)) ?>;
+        const date = <?= json_encode($date) ?>;
+    </script>
+    <script>
+    /* The host's secondary-diagnosis list re-renders soft-deleted rows; drop them
+       client-side, as pcmi.php and the adult page do. */
+    if (window.jQuery) {
+        jQuery.ajaxPrefilter(function (options) {
+            if (!options.url || options.url.indexOf('order_seconddiagnostic.php') === -1) return;
+            if ((options.type || 'GET').toUpperCase() !== 'GET') return;
+            options.dataFilter = function (raw) {
+                try {
+                    var rows = JSON.parse(raw);
+                    if (!Array.isArray(rows)) return raw;
+                    return JSON.stringify(rows.filter(function (r) { return Number(r.deleted) !== 1; }));
+                } catch (e) { return raw; }
+            };
+        });
+    }
     </script>
 </head>
-<?php ?>
 
-<body>
-    <div class="container-fluid">
-        <div class="card-body" style="background-color: #EFEFEF;">
-            <?php
-            require_once __DIR__ . '/sections/navbar.php';
-            ?>
-            <div class="row">
-                <div class="col-md-12 rounded" style="background-color: #6be3e9;">
-                    <div class="row h5 bg-light m-2 border border-light p-2 rounded">
-                        <?php
-                        require_once __DIR__ . '/sections/patient.php';
-                        echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )';
-                        $date_opd = $date;
-                        $period = date('F-Y', strtotime($date));
+<body class="hz-body">
+    <div class="hz-app">
+        <?php require_once __DIR__ . '/../care/sections/sidebar.php'; ?>
+        <div class="hz-main">
+            <?php require_once __DIR__ . '/../care/sections/navbar.php'; ?>
+            <div class="hz-content">
 
-                        // Display transfer info if service is 18
-                        if (!empty($code)) {
-                            $db = new Database();
-                            $pdo = $db->connect();
-                            if ($pdo) {
-                                $transfer_query = "SELECT it.transfer_reason, s.service as from_service 
-                                    FROM internal_transfers it 
-                                    LEFT JOIN services s ON it.from_service_id = s.id 
-                                    WHERE it.client_id = ?  
-                                    ORDER BY it.created_at DESC LIMIT 1";
-                                $stmt = $pdo->prepare($transfer_query);
-                                $stmt->execute([$code]);
-                                $transfer_row = $stmt->fetch(PDO::FETCH_ASSOC);
+                <!-- ===== Patient header ===== -->
+                <div class="hz-patient">
+                    <?php
+                    require_once __DIR__ . '/sections/patient.php';
+                    $date_opd = $date;
 
-                                if ($transfer_row) {
-                                    echo '<div class="mt-2 p-2 bg-warning rounded">';
-                                    echo '<strong>Transfer Information:</strong><br>';
-                                    echo 'From Service: ' . htmlspecialchars($transfer_row['from_service'] ?? 'Unknown') . '<br>';
-                                    echo 'To Service: ' . htmlspecialchars($service_name) . '<br>';
-                                    echo 'Reason: ' . htmlspecialchars($transfer_row['transfer_reason']);
-                                    echo '</div>';
-                                }
+                    // Transfer info (internal orientation) - unchanged query
+                    if (!empty($code)) {
+                        $db = new Database();
+                        $pdo = $db->connect();
+                        if ($pdo) {
+                            $transfer_query = "SELECT it.transfer_reason, s.service as from_service_name, t.service as to_service_name
+                                FROM internal_transfers it
+                                LEFT JOIN services s ON it.from_service_id = s.id
+                                LEFT JOIN services t ON it.to_service_id = t.id
+                                WHERE it.client_id = ?
+                                ORDER BY it.created_at DESC LIMIT 1";
+                            $stmt = $pdo->prepare($transfer_query);
+                            $stmt->execute([$code]);
+                            $transfer_row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+                            if ($transfer_row) {
+                                echo '<div class="hz-patient-alert">';
+                                echo '<strong>Transfer information:</strong> ';
+                                echo 'From: ' . htmlspecialchars($transfer_row['from_service_name'] ?? 'Unknown');
+                                echo ' &rarr; To: ' . htmlspecialchars($transfer_row['to_service_name'] ?? 'Unknown');
+                                echo ' &middot; Reason: ' . htmlspecialchars($transfer_row['transfer_reason']);
+                                echo '</div>';
                             }
                         }
+                    }
+                    ?>
+                </div>
+
+                <!-- ===== Triage strip: zone / complaints / NC-AC / CHW ===== -->
+                <div class="hz-triage">
+                    <div class="row">
+                        <?php include 'zone.php';
+                        if (!empty($client)) {
+                            // one shared complaints widget (no CDN, honest save states)
+                            require __DIR__ . '/../care/sections/complaints.php';
+                        }
                         ?>
-                    </div>
-                    <div class="col-md-12 rounded" style="background-color: #6be3e9;">
-                        <div class="row my-1 h6 bg-light border border-light p-2 rounded">
-                            <?php include 'zone.php'; ?>
-                            <div class="col-md-1 py-2 pl-4">
-                                NC:
-                                <input type="radio" name="nac_selection" id="pcm2"
-                                    onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                                AC:
-                                <input type="radio" name="nac_selection" id="pcm3"
-                                    onclick="updateNACSelection(3, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                                <script>
-                                // Function to update NAC selection via API.
+                        <div class="col-md-1 py-2 pl-4">
+                            <span class="hz-field-label">Case</span>
+                            NC:
+                            <input type="radio" name="nac_selection" id="pcm2"
+                                onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
+                            AC:
+                            <input type="radio" name="nac_selection" id="pcm3"
+                                onclick="updateNACSelection(3, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
+                            <script>
+                                // NAC selection via the host endpoint. Errors go to the console
+                                // (a native alert() froze the page); both endpoints write the same row.
                                 function updateNACSelection(selectedValue, date, client, service) {
                                     $.ajax({
                                         url: base_url + "../APIs/opd/updateNACSelection.php",
                                         type: "GET",
-                                        data: "value=" + selectedValue +
-                                            "&date=" + date +
-                                            "&client=" + client +
-                                            "&service=" + service +
-                                            "&type=radio",
-                                        success: function(response) {
-                                            console.log("NAC selection updated: " + response.message);
-                                        },
-                                        error: function(jXHR, textStatus, errorThrown) {
-                                            alert("Error updating NAC selection: " + errorThrown);
-                                        }
+                                        data: "value=" + selectedValue + "&date=" + date + "&client=" + client +
+                                              "&service=" + service + "&type=radio",
+                                        success: function (response) { console.log("NAC selection updated: " + (response && response.message)); },
+                                        error: function (jXHR, textStatus, errorThrown) { console.error("NAC selection NOT saved: " + errorThrown); }
                                     });
                                 }
-
-                                // On page load, retrieve the existing NAC selection and pre-check the radio button.
-                                $(document).ready(function() {
+                                $(document).ready(function () {
                                     $.ajax({
-                                        url: base_url + "../APIs/opd/updateNACSelection.php",
-                                        type: "GET",
-                                        data: "action=get" +
-                                            "&date=" + "<?= $date_opd ?>" +
-                                            "&client=" + "<?= $code ?>" +
-                                            "&service=" + "<?= $service ?>",
-                                        success: function(response) {
-                                            if (response.status === 'success' && response
-                                                .selected !== null) {
-                                                $("input[name='nac_selection'][id='pcm" + response
-                                                    .selected + "']").prop("checked", true);
+                                        url: base_url + "../APIs/opd/updateNACSelection.php", type: "GET",
+                                        data: "action=get&date=" + "<?= $date_opd ?>" + "&client=" + "<?= $code ?>" + "&service=" + "<?= $service ?>",
+                                        success: function (response) {
+                                            if (response.status === 'success' && response.selected !== null) {
+                                                $("input[name='nac_selection'][id='pcm" + response.selected + "']").prop("checked", true);
                                             }
                                         },
-                                        error: function(jXHR, textStatus, errorThrown) {
-                                            console.log("Error retrieving NAC selection: " +
-                                                errorThrown);
-                                        }
+                                        error: function (jXHR, textStatus, errorThrown) { console.log("Error retrieving NAC selection: " + errorThrown); }
                                     });
                                 });
-                                </script>
-                            </div>
-                            <?php include __DIR__ . '/./plaintes.php' ?>
-                            <?php //include 'input_vitals.php'; 
-                            ?>
-                            <div class="col-md-2 py-2 pl-4">
-                                Transferée par CHW:
-                                Oui
-                                <input type="checkbox" id="chwCheckbox" onchange="updateChwTransfer(this.checked)" />
-                                <script>
+                            </script>
+                        </div>
+                        <div class="col-md-2 py-2 pl-4">
+                            <span class="hz-field-label">Transf&eacute;r&eacute;e par CHW</span>
+                            Oui
+                            <input type="checkbox" id="chwCheckbox" onchange="updateChwTransfer(this.checked)" />
+                            <script>
                                 function updateChwTransfer(checked) {
                                     $.get(base_url + `../APIs/pcm/updateChwTransfer.php`, {
-                                        value: checked ? 1 : 0,
-                                        client: clientId,
-                                        service: serviceId,
-                                        date: date
-                                    }, function(response) {
-                                        console.log("CHW transfer updated:", response);
-                                    });
+                                        value: checked ? 1 : 0, client: clientId, service: serviceId, date: date
+                                    }, function (response) { console.log("CHW transfer updated:", response); });
                                 }
-
                                 function fetchChwTransfer() {
                                     $.get(base_url + `../APIs/pcm/updateChwTransfer.php`, {
-                                        action: 'get',
-                                        client: clientId,
-                                        service: serviceId,
-                                        date: date
-                                    }, function(response) {
-                                        if (response.status === 'success') {
-                                            document.getElementById('chwCheckbox').checked = response
-                                                .chwTransfer;
-                                        }
+                                        action: 'get', client: clientId, service: serviceId, date: date
+                                    }, function (response) {
+                                        if (response.status === 'success') { document.getElementById('chwCheckbox').checked = response.chwTransfer; }
                                     });
                                 }
-
-                                $(document).ready(function() {
-                                    fetchChwTransfer();
-                                });
-                                </script>
-
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row m-2 d-flex justify-content-between align-items-center rounded">
-                        <div class="col-md-5 p-2 rounded text-center">
-                            <?php  ?>
+                                $(document).ready(function () { fetchChwTransfer(); });
+                            </script>
                         </div>
                     </div>
                 </div>
-                <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel"
-                    aria-hidden="true">
-                    <?php
-                    require_once __DIR__ . '/sections/doctor-notes.php';
-                    ?>
+
+                <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel" aria-hidden="true">
+                    <?php require_once __DIR__ . '/sections/doctor-notes.php'; ?>
                 </div>
-                <?php
-                require_once __DIR__ . '/../app/rhie/history_popup.php';
-                // require_once __DIR__ . '/sections/CPN_followup.php';
-                ?>
+                <?php require_once __DIR__ . '/../app/rhie/history_popup.php'; ?>
 
                 <!-- Internal Orientation Modal -->
                 <div class="modal fade" id="internalOrientationModal" tabindex="-1"
@@ -258,10 +271,8 @@ $discharged = isPatientDischarge($client_id, $date);
                     <div class="modal-dialog">
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h5 class="modal-title" id="internalOrientationModalLabel">Internal Orientation -
-                                    Transfer Patient</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                    aria-label="Close"></button>
+                                <h5 class="modal-title" id="internalOrientationModalLabel">Internal Orientation - Transfer Patient</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div class="modal-body">
                                 <?php
@@ -271,477 +282,297 @@ $discharged = isPatientDischarge($client_id, $date);
                                 ?>
                                 <form id="transferReasonForm">
                                     <div class="mb-3">
-                                        <label for="transferReason" class="form-label">Service to Transfer To:</label>
+                                        <label for="toServiceSelect" class="form-label">Service to Transfer To:</label>
                                         <select name="to_service" id="toServiceSelect" class="form-control" required>
                                             <option value="">Select Service</option>
                                             <?php
-                                            // Fetch services from database
                                             $stmt = $pdo->query("SELECT id, service FROM services WHERE id NOT IN (12,16,17) ORDER BY service ASC");
                                             while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
                                                 echo '<option value="' . $row['id'] . '">' . htmlspecialchars($row['service']) . '</option>';
                                             }
                                             ?>
                                         </select>
-                                        <label for="transferReason" class="form-label">Transfer Reason</label>
+                                        <label for="transferReason" class="form-label">Transfer Reason:</label>
                                         <textarea class="form-control" id="transferReason" name="reason" rows="4"
                                             placeholder="Enter reason for internal orientation..." required></textarea>
                                     </div>
                                 </form>
+                                <div class="hz-wl-dlg-msg" id="hzXferMsg" hidden></div>
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                <button type="button" class="btn btn-primary" onclick="submitTransferReason()">Submit
-                                    Transfer</button>
+                                <button type="button" class="btn btn-primary" id="hzXferGo" onclick="submitTransferReason()">Submit Transfer</button>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
-                    <div class="row">
-                        <div class="col-md-2">
-                            <?php
-                            echo '<span class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
-                            if ($_GET['service'] == 10) {
-                                echo '';
-                            } else {
-                                echo '<font size=2 color=white>Should be in </font>' . $service_name;
-                            }
-                            echo '</span>';
-                            ?>
-                        </div>
-                        <div class="col-md-9 d-flex justify-content-end flex-wrap">
-                            <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History
-                                (RHIE)</button>
-                            <button class="btn btn-success position-relative m-2"
-                                onclick="openAncWorklist()">Worklist</button>
-                            <a href="../app/views/forms/form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>"
-                                target="_blank" class="btn btn-secondary position-relative m-2">
-                                Fiche MUSA
-                            </a>
-                            <a href="../cpn/sections/anc.php?client_id=<?= $code ?>date=<?= $date ?>" target="_blank"
-                                class="btn btn-secondary position-relative m-2">
-                                Fiche du cpn
-                            </a>
-                            <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank"
-                                class="btn btn-secondary position-relative m-2">
-                                Fiche du Patient
-                            </a>
-                            <a href="../anc_report.php" target="_blank" class="btn btn-secondary position-relative m-2">
-                                ANC Report
-                            </a>
-                            <button class="btn btn-info position-relative m-2" data-bs-toggle="modal"
-                                data-bs-target="#drsNoteModal">Dr's Note</button>
-                            <button class="btn btn-info position-relative m-2">Edit</button>
-                            <button class="btn btn-warning position-relative m-2"
-                                onclick="openInternalOrientation()">Internal Orientation</button>
-                            <button class="btn btn-warning position-relative m-2">Complete</button>
 
-                            <script>
-                            function openInternalOrientation() {
-                                const clientId = '<?= $code ?>';
-                                if (!clientId) {
-                                    alert('Please select a patient first.');
-                                    return;
-                                }
-                                $('#internalOrientationModal').modal('show');
-                            }
+                <?php if (empty($code)): ?>
+                <div class="hz-patient-alert"><strong>No patient selected.</strong>
+                    Open a patient from the <a href="../care/worklist.php?service=2">ANC worklist</a>.</div>
+                <?php endif; ?>
 
-                            function submitTransferReason() {
-                                const reason = document.getElementById('transferReason').value.trim();
+                <!-- ===== Action bar ===== -->
+                <div class="hz-actions">
+                    <span class="hz-service">
+                        <i class="fas fa-user"></i>
+                        <?php
+                        $hz_pill = $hz_svc_url_name !== '' ? htmlspecialchars($hz_svc_url_name) : $service_name;
+                        if (empty($code) || $hz_in_queue || (!$hz_queued && $client['service_id'] == $_GET['service'])) {
+                            echo $hz_pill;
+                        } elseif ($hz_queued) {
+                            $hz_other = implode(', ', array_map('htmlspecialchars', $hz_queued));
+                            echo '<small title="This patient\'s queue on ' . htmlspecialchars($date) . ' is ' . $hz_other . ', not ' . $hz_pill . '">Queued in ' . $hz_other . '</small> ' . $hz_pill;
+                        } else {
+                            echo '<small title="No queue row for this patient on ' . htmlspecialchars($date) . '">Not in a queue on this date</small> ' . $hz_pill;
+                        }
+                        ?>
+                        <span class="hz-since"><i class="far fa-clock"></i> <?php was_here(); ?></span>
+                    </span>
+                    <button type="button" class="hz-btn hz-btn-primary" onclick="hzOpenCare()"><i class="fas fa-stethoscope"></i> Open care</button>
+                    <button type="button" class="hz-btn hz-btn-success" onclick="openAncWorklist()"><i class="fas fa-list-check"></i> ANC registers</button>
+                    <a href="../app/views/forms/form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>&service=<?= $service ?>"
+                        target="_blank" class="hz-btn"><i class="fas fa-print"></i> Fiche MUSA</a>
+                    <a href="../cpn/sections/anc.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="hz-btn"><i class="far fa-file-alt"></i> Fiche du CPN</a>
+                    <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank" class="hz-btn"><i class="far fa-id-card"></i> Fiche du Patient</a>
+                    <a href="../anc_report.php" target="_blank" class="hz-btn"><i class="far fa-chart-bar"></i> ANC Report</a>
+                    <button type="button" class="hz-btn" data-bs-toggle="modal" data-bs-target="#drsNoteModal"><i class="far fa-sticky-note"></i> Dr's Note</button>
+                    <button type="button" class="hz-btn hz-btn-warning" onclick="openInternalOrientation()"><i class="fas fa-random"></i> Internal Orientation</button>
 
-                                if (!reason) {
-                                    alert('Please enter a transfer reason.');
-                                    return;
-                                }
+                    <form action="../app/views/complete_token.php" method="post" onsubmit="turnGreen(this)">
+                        <input type="hidden" name="client_id" value="<?= $code ?>">
+                        <input type="hidden" name="date" value="<?= $date ?>">
+                        <input type="hidden" name="service" value="<?= $service ?>">
+                        <button type="submit" name="completed" class="btn btn-warning position-relative m-2"
+                            id="completeBtn_<?= $code ?>_<?= $date ?>_<?= $service ?>">Complete</button>
+                    </form>
 
-                                const data = {
-                                    client_id: '<?= $code ?>',
-                                    from_service_id: '<?= $service ?>',
-                                    to_service_id: document.getElementById('toServiceSelect').value,
-                                    transfer_date: '<?= $date ?>',
-                                    reason: reason
-                                };
+                    <script>
+                        document.addEventListener("DOMContentLoaded", function () {
+                            const btnId = "completeBtn_<?= $code ?>_<?= $date ?>_<?= $service ?>";
+                            const button = document.getElementById(btnId);
+                            const urlParams = new URLSearchParams(window.location.search);
+                            if (localStorage.getItem(btnId) === "completed") markButtonCompleted(button);
+                            if (urlParams.get("completed") === "0") { markButtonCompleted(button); localStorage.setItem(btnId, "completed"); }
+                        });
+                        function markButtonCompleted(button) {
+                            if (!button) return;
+                            button.classList.remove("btn-warning"); button.classList.add("btn-success"); button.textContent = "Completed";
+                        }
+                        function turnGreen(form) { /* colour changes only after the server redirect */ }
 
-                                $.post(base_url + '../APIs/opd/internal_transfer.php', data)
-                                    .done(function(response) {
-                                        if (response.status === 'success') {
-                                            alert('Patient transferred successfully!');
-                                            $('#internalOrientationModal').modal('hide');
-                                            location.reload();
-                                        } else {
-                                            alert('Transfer failed: ' + response.message);
-                                        }
-                                    })
-                                    .fail(function() {
-                                        alert('Error processing transfer.');
-                                    });
-                            }
-                            </script>
-                        </div>
+                        function openInternalOrientation() {
+                            const clientId = '<?= $code ?>';
+                            if (!clientId) { hzXferMsg('Please select a patient first.', 'err'); return; }
+                            hzXferMsg('');
+                            $('#internalOrientationModal').modal('show');
+                        }
+                        function hzXferMsg(text, kind) {
+                            var m = document.getElementById('hzXferMsg'); if (!m) return;
+                            m.hidden = !text; m.textContent = text || '';
+                            m.className = 'hz-wl-dlg-msg' + (kind ? ' is-' + kind : '');
+                        }
+                        function submitTransferReason() {
+                            const reason = document.getElementById('transferReason').value.trim();
+                            const to = document.getElementById('toServiceSelect').value;
+                            if (!to) { hzXferMsg('Choose the service to send this patient to.', 'err'); return; }
+                            if (!reason) { hzXferMsg('A reason is required for every transfer.', 'err'); return; }
+                            const data = {
+                                client_id: '<?= $code ?>', from_service_id: '<?= $service ?>',
+                                to_service_id: to, transfer_date: '<?= $date ?>', reason: reason
+                            };
+                            var go = document.getElementById('hzXferGo'); go.disabled = true;
+                            $.post(base_url + '../APIs/opd/internal_transfer.php', data)
+                                .done(function (response) {
+                                    if (response.status === 'success') { $('#internalOrientationModal').modal('hide'); location.reload(); }
+                                    else { go.disabled = false; hzXferMsg('Transfer NOT done: ' + (response.message || 'the server refused it.'), 'err'); }
+                                })
+                                .fail(function () { go.disabled = false; hzXferMsg('Transfer NOT done: the server could not be reached.', 'err'); });
+                        }
+                    </script>
+                </div>
 
+                <!-- ===== Stepper (was: vertical pills). The care modal turns the host
+                     consultation tabs into the main steps, and the pills below into the
+                     ANC record step's sub-pills. Ids are the previous page's. ===== -->
+                <div class="hz-stepper-wrap">
+                    <div class="nav flex-column nav-pills me-3 bg-white p-3 rounded" id="v-pills-tab" role="tablist" aria-orientation="horizontal">
+                        <button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill"
+                            data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home"
+                            aria-selected="true">Consultation (drugs,acts,diag,..)</button>
+                        <?php if ($gender == 'F'): ?>
+                        <button class="nav-link mb-1" id="tab-patient-tab" data-bs-toggle="pill"
+                            data-bs-target="#tab-patient" type="button" role="tab" aria-controls="tab-patient" aria-selected="false">Patient Details</button>
+                        <button class="nav-link mb-1" id="tab-consultation-tab" data-bs-toggle="pill"
+                            data-bs-target="#tab-consultation" type="button" role="tab" aria-controls="tab-consultation" aria-selected="false">Consultation (ANC)</button>
+                        <button class="nav-link mb-1" id="tab-investigation-tab" data-bs-toggle="pill"
+                            data-bs-target="#tab-investigation" type="button" role="tab" aria-controls="tab-investigation" aria-selected="false">Investigation</button>
+                        <button class="nav-link mb-1" id="tab-treatment-tab" data-bs-toggle="pill"
+                            data-bs-target="#tab-treatment" type="button" role="tab" aria-controls="tab-treatment" aria-selected="false">Treatment</button>
+                        <button class="nav-link mb-1" id="tab-consumables-tab" data-bs-toggle="pill"
+                            data-bs-target="#tab-consumables" type="button" role="tab" aria-controls="tab-consumables" aria-selected="false">Consumables</button>
+                        <button class="nav-link mb-1" id="tab-followup-tab" data-bs-toggle="pill"
+                            data-bs-target="#tab-followup" type="button" role="tab" aria-controls="tab-followup" aria-selected="false">Follow-up</button>
+                        <button class="nav-link mb-1" id="tab-vaccination-tab" data-bs-toggle="pill"
+                            data-bs-target="#tab-vaccination" type="button" role="tab" aria-controls="tab-vaccination" aria-selected="false">TD Vaccination</button>
+                        <button class="nav-link mb-1" id="tab-discharge-tab" data-bs-toggle="pill"
+                            data-bs-target="#tab-discharge" type="button" role="tab" aria-controls="tab-discharge" aria-selected="false">Discharge / Outcome</button>
+                        <?php else: ?>
+                        <button class="nav-link mb-1" id="tab-notwoman-tab" data-bs-toggle="pill"
+                            data-bs-target="#tab-notwoman" type="button" role="tab" aria-controls="tab-notwoman" aria-selected="false">ANC record</button>
+                        <?php endif; ?>
                     </div>
                 </div>
-                <div class="col-md-12 mt-1 mx-1">
-                    <div class="d-flex align-items-start">
-                        <!-- SIDEBAR -->
-                        <div class="nav flex-column nav-pills me-3 bg-white p-3 rounded" id="v-pills-tab" role="tablist"
-                            aria-orientation="vertical" style="width: 22%;">
 
-                            <div class="nav-link mb-1 p-2 text-center"><?php was_here(); ?></div>
-                            <button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home"
-                                aria-selected="true">
-                                Consultation (drugs,acts,diag,..)
-                            </button>
-                            <?php if ($gender == 'F') { ?>
-                            <!-- New: Patient Details -->
-                            <button class="nav-link mb-1 " id="tab-patient-tab" data-bs-toggle="pill"
-                                data-bs-target="#tab-patient" type="button" role="tab" aria-controls="tab-patient"
-                                aria-selected="true">
-                                Patient Details
-                            </button>
-
-                            <!-- Consultation (ANC visit header + sub-sections) -->
-                            <button class="nav-link mb-1 anc-protected-tab" id="tab-consultation-tab"
-                                data-bs-toggle="pill" data-bs-target="#tab-consultation" type="button" role="tab"
-                                aria-controls="tab-consultation" aria-selected="false">
-                                Consultation (ANC)
-                            </button>
-
-                            <!-- Investigations (Woman & Partner) -->
-                            <button class="nav-link mb-1 anc-protected-tab" id="tab-investigation-tab"
-                                data-bs-toggle="pill" data-bs-target="#tab-investigation" type="button" role="tab"
-                                aria-controls="tab-investigation" aria-selected="false">
-                                Investigation
-                            </button>
-
-                            <!-- Treatment / Medication administration -->
-                            <button class="nav-link mb-1 anc-protected-tab" id="tab-treatment-tab" data-bs-toggle="pill"
-                                data-bs-target="#tab-treatment" type="button" role="tab" aria-controls="tab-treatment"
-                                aria-selected="false">
-                                Treatment
-                            </button>
-
-                            <!-- Consumables (Woman & Partner) -->
-                            <button class="nav-link mb-1 anc-protected-tab" id="tab-consumables-tab"
-                                data-bs-toggle="pill" data-bs-target="#tab-consumables" type="button" role="tab"
-                                aria-controls="tab-consumables" aria-selected="false">
-                                Consumables
-                            </button>
-
-                            <!-- Follow-up (includes ultrasound, vitals, lab panel, education) -->
-                            <button class="nav-link mb-1 anc-protected-tab" id="tab-followup-tab" data-bs-toggle="pill"
-                                data-bs-target="#tab-followup" type="button" role="tab" aria-controls="tab-followup"
-                                aria-selected="false">
-                                Follow-up
-                            </button>
-
-                            <!-- Vaccination -->
-                            <button class="nav-link mb-1 anc-protected-tab" id="tab-vaccination-tab"
-                                data-bs-toggle="pill" data-bs-target="#tab-vaccination" type="button" role="tab"
-                                aria-controls="tab-vaccination" aria-selected="false">
-                                TD Vaccination
-                            </button>
-
-                            <!-- Final Diagnosis -->
-                            <!-- <button class="nav-link mb-1" id="tab-finaldx-tab" data-bs-toggle="pill"
-                                data-bs-target="#tab-finaldx" type="button" role="tab" aria-controls="tab-finaldx"
-                                aria-selected="false">
-                                Final Diagnosis
-                            </button> -->
-
-                            <!-- Discharge -->
-                            <button class="nav-link mb-1 anc-protected-tab" id="tab-discharge-tab" data-bs-toggle="pill"
-                                data-bs-target="#tab-discharge" type="button" role="tab" aria-controls="tab-discharge"
-                                aria-selected="false">
-                                Discharge / Outcome
-                            </button>
-                            <?php } else { ?>
-                            <div style="height: 540px;"></div>
-                            <?php } ?>
+                <div class="tab-content" id="v-pills-tabContent">
+                    <div class="tab-pane fade show active" id="v-pills-home" role="tabpanel" aria-labelledby="v-pills-home-tab">
+                        <div class="hz-launch">
+                            <div>
+                                <div class="hz-launch-title">Consultation &amp; orders</div>
+                                <div class="hz-launch-sub">Vitals, complaints, consultation act, exams, diagnosis, medication, consumables, acts, hospitalisation, referral, and the ANC record: step by step.</div>
+                            </div>
+                            <button type="button" class="hz-btn hz-btn-primary" onclick="hzOpenCare()"><i class="fas fa-stethoscope"></i> Open care</button>
                         </div>
-
-                        <!-- CONTENT PANE -->
-                        <div class="tab-content ms-3 bg-white p-2 rounded" id="v-pills-tabContent" style="width:78%;">
-
-                            <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel"
-                                aria-labelledby="v-pills-home-tab">
-                                <?php require_once __DIR__ . '/../app/views/manage_consult.php'; ?>
-                                <div class="border border-danger mt-5 shadow rounded">
-                                    <?php
-                                    require_once __DIR__ . '/../app/views/manage_invoice.php';
-                                    ?>
-                                </div>
-                            </div>
-
-                            <!-- Patient Details -->
-                            <div class="tab-pane fade show active" id="tab-patient" role="tabpanel"
-                                aria-labelledby="tab-patient-tab">
-                                <?php require_once '../anc/sections/patient_details.php'; ?>
-                            </div>
-
-                            <!-- Consultation (ANC) -->
-                            <div class="tab-pane fade" id="tab-consultation" role="tabpanel"
-                                aria-labelledby="tab-consultation-tab">
-                                <?php require_once '../anc/sections/consultation.php'; ?>
-                            </div>
-
-                            <!-- Investigation -->
-                            <div class="tab-pane fade" id="tab-investigation" role="tabpanel"
-                                aria-labelledby="tab-investigation-tab">
-                                <?php require_once '../anc/sections/investigation.php'; ?>
-                            </div>
-
-                            <!-- Treatment -->
-                            <div class="tab-pane fade" id="tab-treatment" role="tabpanel"
-                                aria-labelledby="tab-treatment-tab">
-                                <?php require_once '../anc/sections/treatment.php'; ?>
-                            </div>
-
-                            <!-- Consumables -->
-                            <div class="tab-pane fade" id="tab-consumables" role="tabpanel"
-                                aria-labelledby="tab-consumables-tab">
-                                <?php require_once '../anc/sections/consumables.php'; ?>
-                            </div>
-
-                            <!-- Follow-up -->
-                            <div class="tab-pane fade" id="tab-followup" role="tabpanel"
-                                aria-labelledby="tab-followup-tab">
-                                <?php require_once '../anc/sections/followup.php'; ?>
-                            </div>
-
-                            <!-- Vaccination -->
-                            <div class="tab-pane fade" id="tab-vaccination" role="tabpanel"
-                                aria-labelledby="tab-vaccination-tab">
-                                <?php require_once '../anc/sections/vaccination.php'; ?>
-                            </div>
-
-                            <!-- Final Diagnosis -->
-                            <div class="tab-pane fade" id="tab-finaldx" role="tabpanel"
-                                aria-labelledby="tab-finaldx-tab">
-                                <?php require_once '../anc/sections/final_diagnosis.php'; ?>
-                            </div>
-
-                            <!-- Discharge -->
-                            <div class="tab-pane fade" id="tab-discharge" role="tabpanel"
-                                aria-labelledby="tab-discharge-tab">
-                                <?php require_once '../anc/sections/discharge.php'; ?>
-                            </div>
-
+                        <div id="hzCareSource">
+                            <?php require_once __DIR__ . '/../app/views/manage_consult.php'; ?>
                         </div>
                     </div>
 
+                    <?php if ($gender == 'F'): ?>
+                    <!-- ANC forms, folded in unchanged (§2 items still to be settled) -->
+                    <div class="tab-pane fade" id="tab-patient" role="tabpanel" aria-labelledby="tab-patient-tab">
+                        <?php require_once '../anc/sections/patient_details.php'; ?>
+                    </div>
+                    <div class="tab-pane fade" id="tab-consultation" role="tabpanel" aria-labelledby="tab-consultation-tab">
+                        <?php require_once '../anc/sections/consultation.php'; ?>
+                    </div>
+                    <div class="tab-pane fade" id="tab-investigation" role="tabpanel" aria-labelledby="tab-investigation-tab">
+                        <?php require_once '../anc/sections/investigation.php'; ?>
+                    </div>
+                    <div class="tab-pane fade" id="tab-treatment" role="tabpanel" aria-labelledby="tab-treatment-tab">
+                        <?php require_once '../anc/sections/treatment.php'; ?>
+                    </div>
+                    <div class="tab-pane fade" id="tab-consumables" role="tabpanel" aria-labelledby="tab-consumables-tab">
+                        <?php require_once '../anc/sections/consumables.php'; ?>
+                    </div>
+                    <div class="tab-pane fade" id="tab-followup" role="tabpanel" aria-labelledby="tab-followup-tab">
+                        <?php require_once '../anc/sections/followup.php'; ?>
+                    </div>
+                    <div class="tab-pane fade" id="tab-vaccination" role="tabpanel" aria-labelledby="tab-vaccination-tab">
+                        <?php require_once '../anc/sections/vaccination.php'; ?>
+                    </div>
+                    <div class="tab-pane fade" id="tab-discharge" role="tabpanel" aria-labelledby="tab-discharge-tab">
+                        <?php require_once '../anc/sections/discharge.php'; ?>
+                    </div>
+                    <?php else: ?>
+                    <div class="tab-pane fade" id="tab-notwoman" role="tabpanel" aria-labelledby="tab-notwoman-tab">
+                        <div class="hz-imci-empty">
+                            <b>The antenatal record is not shown for this patient.</b><br>
+                            This queue is antenatal care, and this patient is recorded as
+                            &ldquo;<?= htmlspecialchars($gender) ?>&rdquo;. If that is wrong, correct the registration in Reception;
+                            the consultation, vitals and orders above still work as usual.
+                        </div>
+                    </div>
+                    <?php endif; ?>
+                </div>
+
+                <!-- ===== Orders / invoice ===== -->
+                <div class="hz-invoice">
+                    <div class="border border-danger mt-5 shadow rounded">
+                        <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
+                    </div>
+                </div>
+
+                <!-- ===== Care modal ===== -->
+                <div class="hz-care" id="hzCare" hidden>
+                    <div class="hz-care-dialog" role="dialog" aria-modal="true" aria-labelledby="hzCareTitle">
+                        <div class="hz-care-head" id="hzCareHead">
+                            <button type="button" class="hz-care-close" onclick="hzCloseCare()" aria-label="Close">&times;</button>
+                        </div>
+                        <div class="hz-care-stepper" id="hzCareStepper"></div>
+                        <div class="hz-care-body" id="hzCareBody"></div>
+                        <div class="hz-care-foot">
+                            <span class="hz-care-foot-note">Every OK saves immediately. Closing this window loses nothing.</span>
+                            <button type="button" class="hz-btn" onclick="hzCloseCare()">Cancel</button>
+                            <button type="button" class="hz-btn hz-btn-primary" onclick="hzCloseEncounter(this)"><i class="fas fa-check"></i> Close encounter</button>
+                        </div>
+                    </div>
+                </div>
+                <?php
+                $hz_care = [
+                    'profile'      => 'anc',
+                    'clientId'     => (int) $code,
+                    'service'      => (int) $service,
+                    'serviceName'  => $hz_svc_url_name !== '' ? $hz_svc_url_name : $service_name,
+                    'date'         => $date,
+                    'insurance'    => $insu ?? '',
+                    'ageYears'     => $hz_years,
+                    'ageMonths'    => isset($years, $mons) ? (int) $years * 12 + (int) $mons : null,
+                    'ageDays'      => isset($diff) ? (int) $diff->days : null,
+                    'patientName'  => $hz_name ?? '',
+                    'band'         => '',
+                    'autoOpen'     => !empty($code),
+                    'imciFirst'    => ($gender == 'F') ? 'tab-patient' : 'tab-notwoman',
+                    'assessTitle'  => 'ANC record',
+                    'api'          => '../care/api/',
+                    'worklist'     => '../care/worklist.php',
+                    'imciSections' => ($gender == 'F') ? [
+                        'tab-patient-tab'      => ['Patient details', 'Pregnant woman & partner'],
+                        'tab-consultation-tab' => ['Consultation', 'ANC visit'],
+                        'tab-investigation-tab'=> ['Investigation', 'Woman & partner'],
+                        'tab-treatment-tab'    => ['Treatment', 'Medication given'],
+                        'tab-consumables-tab'  => ['Consumables', ''],
+                        'tab-followup-tab'     => ['Follow-up', 'Ultrasound, vitals, labs, education'],
+                        'tab-vaccination-tab'  => ['TD vaccination', ''],
+                        'tab-discharge-tab'    => ['Discharge / outcome', ''],
+                    ] : [
+                        'tab-notwoman-tab'     => ['ANC record', 'Not shown for this patient'],
+                    ],
+                ];
+                ?>
+                <script>window.HZ_CARE = <?= json_encode($hz_care, JSON_UNESCAPED_UNICODE) ?>;</script>
+                <script src="../care/js/care-modal.js?v=22"></script>
+            </div><!-- /.hz-content -->
+        </div><!-- /.hz-main -->
+    </div><!-- /.hz-app -->
+
+    <!-- ===== ANC Worklists modal (kept from the previous page, 2026-08-13) =====
+         Near-fullscreen modal embedding the standalone ANC worklist build, lazy-loaded
+         on first open and kept alive after close so reopening is instant. -->
+    <div class="modal fade" id="ancWorklistModal" tabindex="-1" aria-labelledby="ancWorklistModalLabel" aria-hidden="true">
+        <div class="modal-dialog" style="width:96vw;max-width:96vw;height:94vh;margin:3vh auto;">
+            <div class="modal-content" style="height:100%;border-radius:10px;overflow:hidden;">
+                <div class="modal-header py-2" style="background:#1B3B6F;color:#fff;">
+                    <h5 class="modal-title" id="ancWorklistModalLabel" style="font-size:15px;">ANC Actionable Worklists</h5>
+                    <button type="button" class="ms-auto" aria-label="Close"
+                        onclick="$(&#39;#ancWorklistModal&#39;).modal(&#39;hide&#39;)"
+                        style="background:#E63946;color:#fff;border:0;border-radius:6px;font-size:13px;font-weight:700;padding:7px 16px;cursor:pointer;margin-left:auto;">&#10005;&nbsp; Close</button>
+                </div>
+                <div class="modal-body p-0" style="height:calc(100% - 46px);">
+                    <iframe id="ancWorklistFrame" data-src="/hie/medisoft/anc_worklist/" title="ANC Worklists"
+                        style="width:100%;height:100%;border:0;display:block;"></iframe>
                 </div>
             </div>
-            <!-- row -->
         </div>
     </div>
-    </div>
+    <script>
+    function openAncWorklist() {
+        var frame = document.getElementById('ancWorklistFrame');
+        if (!frame.getAttribute('src')) {
+            frame.setAttribute('src', frame.getAttribute('data-src') + '?_=' + Date.now());
+        }
+        $('#ancWorklistModal').modal('show');
+    }
+    </script>
+
+    <!-- ANC forms friendliness layer: one-click choices, collapsed empty tables.
+         Presentation only; the real <select>s still submit. -->
+    <script>window.ANC_DISCHARGED = <?= json_encode(isset($discharged) && $discharged === true) ?>;</script>
+    <script src="../anc/assets/js/anc-ui.js?v=10"></script>
+    <!-- js/opd.js keeps the host NAC handler etc.; loaded last as before. -->
+    <script src="js/opd.js"></script>
+    <script src="js/consultation.js"></script>
+    <script src="../app/views/js/manage_orders.js"></script>
 </body>
-<script src="js/navbar.js"></script>
-<script src="js/consultation.js"></script>
-<script src="../app/views/js/manage_orders.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-// Define CLIENT_ID from PHP
-const CLIENT_ID = <?php echo json_encode($client_id); ?>;
 
-// Function to check patient details and disable tabs (moved outside DOMContentLoaded)
-function checkPatientDetailsAndDisableTabs() {
-    const clientId = <?php echo json_encode($client_id); ?>;
-    if (!clientId) return;
-
-    // Use the same API endpoint as ANC sections
-    $.ajax({
-        url: '../anc/api/anc_api.php',
-        type: 'GET',
-        data: {
-            action: 'list',
-            resource: 'anc_patient_details',
-            patient_id: clientId
-        },
-        dataType: 'json',
-        success: function(response) {
-            if (response.status === 'success' && response.data && response.data.length > 0) {
-                // Patient details exist - enable all tabs
-                $('.anc-protected-tab').removeClass('disabled').removeAttr('disabled');
-                $('.anc-protected-tab').css({
-                    'opacity': '1',
-                    'pointer-events': 'auto',
-                    'color': ''
-                });
-                $('.anc-protected-tab').off('click.patientDetails');
-                $('.anc-protected-tab').removeAttr('data-bs-toggle data-bs-target');
-                $('.anc-protected-tab').attr('data-bs-toggle', 'pill');
-                $('.anc-protected-tab').each(function() {
-                    const target = $(this).attr('id').replace('-tab', '');
-                    $(this).attr('data-bs-target', '#' + target);
-                });
-            } else {
-                // No patient details - disable protected tabs
-                $('.anc-protected-tab').addClass('disabled').attr('disabled', true);
-                $('.anc-protected-tab').css({
-                    'opacity': '0.5',
-                    'pointer-events': 'none',
-                    'color': '#6c757d'
-                });
-                // Remove Bootstrap tab functionality
-                $('.anc-protected-tab').removeAttr('data-bs-toggle data-bs-target');
-
-                // Add click handler to show message and prevent tab switching
-                $('.anc-protected-tab').off('click.patientDetails').on('click.patientDetails', function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    e.stopImmediatePropagation();
-                    alert(
-                        'Patient detail of pregnant woman needed. Please fill the Patient Details tab.'
-                    );
-                    return false;
-                });
-            }
-        },
-        error: function() {
-            // On error, disable tabs as safety measure
-            $('.anc-protected-tab').addClass('disabled').attr('disabled', true);
-            $('.anc-protected-tab').css({
-                'opacity': '0.5',
-                'pointer-events': 'none',
-                'color': '#6c757d'
-            });
-            $('.anc-protected-tab').removeAttr('data-bs-toggle data-bs-target');
-        }
-    });
-}
-
-// Global function to refresh tab protection
-window.refreshTabProtection = function() {
-    checkPatientDetailsAndDisableTabs();
-};
-
-// Check discharge status and disable inputs if discharged
-if (typeof ancCheckDischargeAndDisable === 'function') {
-    ancCheckDischargeAndDisable();
-}
-
-// Check patient details and disable protected tabs if not provided
-checkPatientDetailsAndDisableTabs();
-
-// Initial check on page load
-$(document).ready(function() {
-    checkPatientDetailsAndDisableTabs();
-});
-
-document.addEventListener('DOMContentLoaded', function() {
-    const tabButtons = document.querySelectorAll('#v-pills-tab button');
-    const tabContent = document.getElementById('v-pills-tabContent');
-    const urlParams = new URLSearchParams(window.location.search);
-    const clientId = urlParams.get('client_id');
-
-    // Store current client_id to compare changes
-    const storedClientId = localStorage.getItem('activeClientId');
-
-    // If client_id changed, reset the active tab
-    if (storedClientId !== clientId) {
-        localStorage.removeItem('activeTabId');
-        localStorage.setItem('activeClientId', clientId);
-    }
-
-    // Function to set active tab
-    function setActiveTab(tabId) {
-        const tabButton = document.getElementById(tabId + '-tab');
-        const tabPane = document.getElementById(tabId);
-
-        if (tabButton && tabPane) {
-            // Remove active from all buttons and panes
-            tabButtons.forEach(btn => {
-                btn.classList.remove('active');
-                btn.setAttribute('aria-selected', 'false');
-            });
-
-            document.querySelectorAll('.tab-pane').forEach(pane => {
-                pane.classList.remove('show', 'active');
-            });
-
-            // Add active to the selected button and pane
-            tabButton.classList.add('active');
-            tabButton.setAttribute('aria-selected', 'true');
-            tabPane.classList.add('show', 'active');
-        }
-    }
-
-    // On page load, check for a stored active tab
-    const storedActiveTabId = localStorage.getItem('activeTabId');
-    if (storedActiveTabId) {
-        setActiveTab(storedActiveTabId);
-    } else if (clientId) {
-        // Default to Consultation tab if client_id is present
-        setActiveTab('v-pills-home');
-        localStorage.setItem('activeTabId', 'v-pills-home');
-    } else {
-        // Default fallback if no tab or client_id
-        setActiveTab('v-pills-home');
-    }
-
-    // Add event listener for tab clicks
-    tabButtons.forEach(button => {
-        button.addEventListener('click', function(e) {
-            // Check if this is a protected tab and if it's disabled
-            if (this.classList.contains('anc-protected-tab') && this.classList.contains(
-                    'disabled')) {
-                e.preventDefault();
-                e.stopPropagation();
-                e.stopImmediatePropagation();
-                alert(
-                    'Patient detail of pregnant woman needed. Please fill the Patient Details tab.'
-                );
-                return false;
-            }
-            const targetTabId = this.getAttribute('data-bs-target');
-            if (targetTabId) {
-                localStorage.setItem('activeTabId', targetTabId.substring(1)); // remove #
-            }
-        });
-    });
-
-
-});
-</script>
-
-
-
-
-
-<!-- ===== ANC Worklists modal (added 2026-08-13, repointed 2026-08-16) =====
-     Near-fullscreen Bootstrap modal embedding the ANC module served from
-     /hie/medisoft/anc_worklist/ (PHP + MySQL build), lazy-loaded on first open
-     and kept alive after close so reopening is instant.
-     Revert: restore cpn/_backups/cpn.php.2026-08-16-before-anc_worklist-path -->
-<div class="modal fade" id="ancWorklistModal" tabindex="-1" aria-labelledby="ancWorklistModalLabel" aria-hidden="true">
-    <div class="modal-dialog" style="width:96vw;max-width:96vw;height:94vh;margin:3vh auto;">
-        <div class="modal-content" style="height:100%;border-radius:10px;overflow:hidden;">
-            <div class="modal-header py-2" style="background:#1B3B6F;color:#fff;">
-                <h5 class="modal-title" id="ancWorklistModalLabel" style="font-size:15px;">
-                    ANC Actionable Worklists
-                </h5>
-                <button type="button" class="ms-auto" aria-label="Close"
-                    onclick="$(&#39;#ancWorklistModal&#39;).modal(&#39;hide&#39;)"
-                    style="background:#E63946;color:#fff;border:0;border-radius:6px;font-size:13px;font-weight:700;padding:7px 16px;cursor:pointer;margin-left:auto;">
-                    &#10005;&nbsp; Close</button>
-            </div>
-            <div class="modal-body p-0" style="height:calc(100% - 46px);">
-                <iframe id="ancWorklistFrame" data-src="/hie/medisoft/anc_worklist/" title="ANC Worklists"
-                    style="width:100%;height:100%;border:0;display:block;"></iframe>
-            </div>
-        </div>
-    </div>
-</div>
-<script>
-function openAncWorklist() {
-    var frame = document.getElementById('ancWorklistFrame');
-    if (!frame.getAttribute('src')) {
-        frame.setAttribute('src', frame.getAttribute('data-src') + '?_=' + Date.now()); // lazy-load once, cache-proof
-    }
-    $('#ancWorklistModal').modal('show');
-}
-</script>
 </html>

@@ -1,4 +1,5 @@
 <?php
+require __DIR__ . '/../api_auth_guard.php';
 // save_field_maternity.php
 header('Content-Type: application/json');
 require __DIR__ . '/../link2.php';

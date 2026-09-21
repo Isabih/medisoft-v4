@@ -7,288 +7,116 @@ if (empty($_SESSION['name'])) {
   header("Location: ../../login.php");
   exit;
 }
-?>
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
+require_once __DIR__ . '/../sections/lab_shell.php';
 
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Laboratory Dashboard - Medisoft HIS</title>
-  <link rel="stylesheet" href="../../bootstrap/css/bootstrap.min.css">
-  <script src="../../bootstrap/js/jquery.min.js"></script>
-  <script src="../../bootstrap/js/bootstrap.min.js"></script>
-  <link href="../../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
-  <link rel="shortcut icon" href="../../img/favicon.ico" type="image/x-icon" />
-  <link rel="stylesheet" href="../../css/sidenav-home.css">
-  <link rel="stylesheet" href="../../css/home-sidenav.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
-
-  <style>
-    /* Colour roles, not raw hex, so the whole board re-themes from one block.
-       Series steps are the validated categorical slots 1 and 2 (blue/orange):
-       worst-pair CVD deltaE 24.7, normal-vision 33.6 on this white surface.
-       Status steps are reserved for result polarity and never used as a series
-       colour - and they always ship next to a text label, because red/green is
-       the one pair a deuteranope cannot separate. */
+lab_shell_head([
+  'title'    => 'Laboratory dashboard',
+  'crumb'    => 'Dashboard',
+  'subtitle' => 'Exam requests, results and workload for the selected period.',
+  'active'   => 'dashboard',
+  'base'     => '../',
+  'actions'  => '<div class="date-wrap" id="dashPeriod"><span class="date-label">Period</span>'
+              . '<input type="date" id="p1" aria-label="From"><span class="muted">to</span><input type="date" id="p2" aria-label="To">'
+              . '<button type="button" id="refresh" class="btn btn-primary small" style="height:30px">Refresh</button></div>'
+              . '<button class="btn" type="button" data-action="print"><span class="h-icon" data-icon="print"></span> Print</button>',
+  'head'     => '<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>'
+              . '<style>
+    /* Colour roles for the charts, read by the JS below. Series colours are the
+       module accent + the kit accent (violet / orange): distinct for every
+       common colour-vision deficiency. Status colours carry result polarity and
+       always ship next to a text label. */
     .viz-root {
-      --surface-1: #ffffff;
-      --text-primary: #2d3748;
-      --text-secondary: #52514e;
-      --text-muted: #8a8f98;
-      --grid: #eceff3;
-      --series-1: #2a78d6;
-      --series-2: #eb6834;
-      --status-good: #0ca30c;
-      --status-critical: #d03b3b;
-      --status-neutral: #9aa1ab;
-      --accent-1: #FF6B6B;
-      --accent-2: #4ECDC4;
+      --surface-1: var(--surface);
+      --text-primary: var(--text);
+      --text-secondary: var(--muted);
+      --text-muted: var(--muted-2);
+      --grid: var(--border);
+      --series-1: #2C7BE5;
+      --series-2: #F39200;
+      --status-good: #16A34A;
+      --status-critical: #E63946;
+      --status-neutral: #9AA4B2;
     }
-
-    body {
-      margin: 0;
-      padding: 0;
-      background-image: url('../../img/31.jpg');
-      background-size: cover;
-      background-attachment: fixed;
-      font-family: 'Arial', sans-serif;
+    /* One-screen layout: stat strip + two chart rows that share the remaining height. */
+    .dash-fit { display: grid; grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr); gap: 12px; min-height: 480px; }
+    .dash-row { display: grid; gap: 12px; min-height: 0; }
+    .dash-row-1 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+    .dash-row-2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .dash-fit .dash-card { display: flex; flex-direction: column; min-height: 0; padding: 12px 14px; overflow: auto; }
+    .dash-fit .dash-card-head { margin-bottom: 6px; }
+    .dash-fit .dash-card-head h3 { font-size: 13px; }
+    .dash-fit .dash-card-head p { font-size: 11px; }
+    .chart-wrap { position: relative; flex: 1 1 auto; min-height: 120px; }
+    .chart-wrap.short { flex: 0 0 auto; height: 64px; min-height: 0; }
+    .dash-stats { margin-bottom: 0; }
+    .dash-stats .stat { padding: 9px 12px; }
+    .dash-stats .stat .label { font-size: 11px; }
+    .dash-stats .stat .value { font-size: 21px; margin-top: 2px; }
+    .dash-stats .stat .stat-sub { font-size: 10px; }
+    .dash-stats .stat .icon-pill { width: 26px; height: 26px; top: 8px; right: 8px; }
+    .dash-stats .stat .icon-pill .h-icon { width: 14px; height: 14px; }
+    .page-header { margin-bottom: 12px; }
+    .shell { min-height: 0; }   /* the topbar is 3px taller than --topbar-h; the board sets its own height */
+    .legend-inline { display: flex; flex-wrap: wrap; gap: 10px 14px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .legend-inline span.key { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+    .legend-inline strong { color: var(--text); }
+    details.table-view { margin-top: 8px; font-size: 12px; color: var(--muted); }
+    details.table-view summary { cursor: pointer; }
+    details.table-view table { width: 100%; margin-top: 6px; border-collapse: collapse; }
+    details.table-view th, details.table-view td { border-bottom: 1px solid var(--border); padding: 3px 6px; text-align: right; font-variant-numeric: tabular-nums; }
+    details.table-view th:first-child, details.table-view td:first-child { text-align: left; }
+    .empty-note { color: var(--muted-2); font-size: 13px; padding: 28px 0; text-align: center; }
+    @media (max-width: 1100px) {
+      .dash-fit { height: auto !important; grid-template-rows: auto; }
+      .dash-row-1, .dash-row-2 { grid-template-columns: 1fr; }
+      .chart-wrap { height: 240px; }
     }
-
-    .lab-board {
-      background: rgba(255, 255, 255, 0.97);
-      border-radius: 16px;
-      padding: 1.25rem;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-      margin-bottom: 1.25rem;
-    }
-
-    .board-title {
-      display: flex;
-      align-items: center;
-      gap: .6rem;
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      margin: 0;
-    }
-
-    .board-sub {
-      color: var(--text-muted);
-      font-size: .82rem;
-      margin: .15rem 0 0;
-    }
-
-    .kpi-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: .75rem;
-    }
-
-    .kpi {
-      background: var(--surface-1);
-      border: 1px solid var(--grid);
-      border-left: 4px solid var(--series-1);
-      border-radius: 12px;
-      padding: .8rem .9rem;
-    }
-
-    .kpi:nth-child(2) { border-left-color: var(--series-2); }
-    .kpi:nth-child(3) { border-left-color: var(--status-critical); }
-    .kpi:nth-child(4) { border-left-color: var(--accent-2); }
-    .kpi:nth-child(5) { border-left-color: var(--status-good); }
-
-    .kpi-label {
-      font-size: .68rem;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-
-    /* Hero number: the tile IS the chart, so it carries the weight. */
-    .kpi-value {
-      font-size: 1.9rem;
-      line-height: 1.15;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .kpi-note {
-      font-size: .72rem;
-      color: var(--text-secondary);
-    }
-
-    .chart-wrap { position: relative; height: 280px; }
-    .chart-wrap.short { height: 96px; }
-    .chart-wrap.tall { height: 320px; }
-
-    .legend-inline {
-      display: flex;
-      flex-wrap: wrap;
-      gap: .9rem;
-      font-size: .8rem;
-      color: var(--text-secondary);
-      margin-top: .5rem;
-    }
-
-    .legend-inline span.key {
-      display: inline-block;
-      width: 11px;
-      height: 11px;
-      border-radius: 3px;
-      margin-right: .35rem;
-      vertical-align: -1px;
-    }
-
-    details.table-view {
-      margin-top: .6rem;
-      font-size: .8rem;
-      color: var(--text-secondary);
-    }
-
-    details.table-view summary {
-      cursor: pointer;
-      color: var(--text-muted);
-    }
-
-    details.table-view table {
-      width: 100%;
-      margin-top: .5rem;
-      border-collapse: collapse;
-    }
-
-    details.table-view th,
-    details.table-view td {
-      border-bottom: 1px solid var(--grid);
-      padding: .25rem .4rem;
-      text-align: right;
-    }
-
-    details.table-view th:first-child,
-    details.table-view td:first-child { text-align: left; }
-
-    .empty-note {
-      color: var(--text-muted);
-      font-size: .85rem;
-      padding: 1.5rem 0;
-      text-align: center;
-    }
-  </style>
-</head>
-
-<body>
-  <?php include "../sections/sidenav-reporting.html"; ?>
-
-  <div class="container-fluid viz-root">
-    <div class="container" style="height: 95vh; overflow: auto;">
-      <?php
-      require "../../php/header.php";
-      createHeaderReporting('home', $_SESSION['name'], $_SESSION['post']);
-      ?>
-
-      <!-- Filters: one row, above the charts -->
-      <div class="lab-board">
-        <div class="d-flex flex-wrap align-items-end" style="gap:.75rem;">
-          <div>
-            <h4 class="board-title"><i class="fas fa-flask" style="color:var(--accent-1);"></i> Laboratory Dashboard</h4>
-            <p class="board-sub">Exam requests, results and workload for the selected period</p>
-          </div>
-          <div class="ms-auto d-flex align-items-end" style="gap:.5rem;">
-            <div>
-              <label class="kpi-label" for="p1">From</label>
-              <input type="date" id="p1" class="form-control form-control-sm">
-            </div>
-            <div>
-              <label class="kpi-label" for="p2">To</label>
-              <input type="date" id="p2" class="form-control form-control-sm">
-            </div>
-            <button id="refresh" class="btn btn-sm text-white" style="background:var(--accent-1);">
-              <i class="fas fa-sync"></i> Refresh
-            </button>
-          </div>
+  </style>',
+]);
+?>
+      <div class="viz-root dash-fit" id="dashFit">
+        <div class="stats cols-5 dash-stats">
+          <div class="stat s1"><div class="icon-pill"><span class="h-icon" data-icon="clipboard"></span></div><div class="label">Exams ordered</div><div class="value" id="kpi-ordered">-</div><div class="stat-sub">lab requests placed</div></div>
+          <div class="stat s4"><div class="icon-pill"><span class="h-icon" data-icon="flask"></span></div><div class="label">Results recorded</div><div class="value" id="kpi-resulted">-</div><div class="stat-sub">results entered</div></div>
+          <div class="stat s3"><div class="icon-pill"><span class="h-icon" data-icon="clock"></span></div><div class="label">Still pending</div><div class="value" id="kpi-pending">-</div><div class="stat-sub">ordered, not yet done</div></div>
+          <div class="stat s5"><div class="icon-pill"><span class="h-icon" data-icon="users"></span></div><div class="label">Patients tested</div><div class="value" id="kpi-patients">-</div><div class="stat-sub">distinct clients</div></div>
+          <div class="stat s6"><div class="icon-pill"><span class="h-icon" data-icon="activity"></span></div><div class="label">Positivity rate</div><div class="value" id="kpi-positivity">-</div><div class="stat-sub">of conclusive results</div></div>
         </div>
 
-        <div class="kpi-row mt-3">
-          <div class="kpi">
-            <div class="kpi-label">Exams ordered</div>
-            <div class="kpi-value" id="kpi-ordered">-</div>
-            <div class="kpi-note">lab requests placed</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">Results recorded</div>
-            <div class="kpi-value" id="kpi-resulted">-</div>
-            <div class="kpi-note">results entered</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">Still pending</div>
-            <div class="kpi-value" id="kpi-pending">-</div>
-            <div class="kpi-note">ordered, not yet done</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">Patients tested</div>
-            <div class="kpi-value" id="kpi-patients">-</div>
-            <div class="kpi-note">distinct clients</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">Positivity rate</div>
-            <div class="kpi-value" id="kpi-positivity">-</div>
-            <div class="kpi-note">of conclusive results</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="row g-3">
-        <div class="col-lg-8">
-          <div class="lab-board">
-            <h6 class="board-title" style="font-size:.98rem;">Ordered vs resulted, by day</h6>
+        <div class="dash-row dash-row-1">
+          <div class="dash-card">
+            <div class="dash-card-head"><div><h3>Ordered vs resulted, by day</h3><p>Requests placed and results entered</p></div></div>
             <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
-            <details class="table-view">
-              <summary>View data as table</summary>
-              <table id="trendTable"></table>
-            </details>
+            <details class="table-view"><summary>View data as table</summary><table id="trendTable"></table></details>
           </div>
-        </div>
-
-        <div class="col-lg-4">
-          <div class="lab-board">
-            <h6 class="board-title" style="font-size:.98rem;">Result outcome</h6>
+          <div class="dash-card">
+            <div class="dash-card-head"><div><h3>Result outcome</h3><p>Share of positive, negative and other</p></div></div>
             <div class="chart-wrap short"><canvas id="outcomeChart"></canvas></div>
             <!-- Colour is never the only channel here: every segment is named
                  and counted in this legend, and again in the table below. -->
             <div class="legend-inline" id="outcomeLegend"></div>
-            <details class="table-view">
-              <summary>View data as table</summary>
-              <table id="outcomeTable"></table>
-            </details>
+            <details class="table-view"><summary>View data as table</summary><table id="outcomeTable"></table></details>
           </div>
         </div>
 
-        <div class="col-lg-6">
-          <div class="lab-board">
-            <h6 class="board-title" style="font-size:.98rem;">Most requested exams</h6>
-            <div class="chart-wrap tall"><canvas id="examsChart"></canvas></div>
+        <div class="dash-row dash-row-2">
+          <div class="dash-card">
+            <div class="dash-card-head"><div><h3>Most requested exams</h3><p>Top 8 in the period</p></div></div>
+            <div class="chart-wrap"><canvas id="examsChart"></canvas></div>
           </div>
-        </div>
-
-        <div class="col-lg-6">
-          <div class="lab-board">
-            <h6 class="board-title" style="font-size:.98rem;">Results entered by lab technician</h6>
-            <div class="chart-wrap tall"><canvas id="techChart"></canvas></div>
+          <div class="dash-card">
+            <div class="dash-card-head"><div><h3>Results by lab technician</h3><p>Top 8 · workload</p></div></div>
+            <div class="chart-wrap"><canvas id="techChart"></canvas></div>
           </div>
-        </div>
-
-        <div class="col-lg-12">
-          <div class="lab-board">
-            <h6 class="board-title" style="font-size:.98rem;">Requesting clinicians</h6>
+          <div class="dash-card">
+            <div class="dash-card-head"><div><h3>Requesting clinicians</h3><p>Top 8 · who orders examinations</p></div></div>
             <div class="chart-wrap"><canvas id="clinicianChart"></canvas></div>
           </div>
         </div>
       </div>
-
-    </div>
-  </div>
-
+<?php
+ob_start();
+?>
   <script>
     const API_URL = 'php/dashboard_api.php';
 
@@ -299,7 +127,7 @@ if (empty($_SESSION['name'])) {
     const MUTED = C('--text-muted');
     const GRID = C('--grid');
 
-    Chart.defaults.font.family = 'Arial, sans-serif';
+    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
     Chart.defaults.color = INK;
 
     const charts = {};
@@ -319,6 +147,7 @@ if (empty($_SESSION['name'])) {
 
     function horizontalBar(canvasId, key, rows, labelField, colour) {
       destroy(key);
+      rows = rows.slice(0, 8);   // one screen: the long tail is in the line listing
       const el = document.getElementById(canvasId);
       if (!rows.length) {
         el.parentElement.innerHTML = '<div class="empty-note">No data in this period</div>';
@@ -372,7 +201,7 @@ if (empty($_SESSION['name'])) {
               label: 'Ordered',
               data: rows.map(r => r.ordered),
               borderColor: C('--series-1'),
-              backgroundColor: 'rgba(42,120,214,0.10)',
+              backgroundColor: 'rgba(109,40,217,0.10)',
               borderWidth: 2,
               pointRadius: 4,
               pointHoverRadius: 6,
@@ -383,7 +212,7 @@ if (empty($_SESSION['name'])) {
               label: 'Resulted',
               data: rows.map(r => r.resulted),
               borderColor: C('--series-2'),
-              backgroundColor: 'rgba(235,104,52,0.10)',
+              backgroundColor: 'rgba(243,146,0,0.10)',
               borderWidth: 2,
               pointRadius: 4,
               pointHoverRadius: 6,
@@ -479,6 +308,8 @@ if (empty($_SESSION['name'])) {
     function load() {
       const p1 = document.getElementById('p1').value;
       const p2 = document.getElementById('p2').value;
+      const btn = document.getElementById('refresh');
+      btn.classList.add('loading');
 
       fetch(`${API_URL}?p1=${encodeURIComponent(p1)}&p2=${encodeURIComponent(p2)}`)
         .then(r => r.json())
@@ -500,21 +331,31 @@ if (empty($_SESSION['name'])) {
           horizontalBar('techChart', 'tech', d.by_lab_tech || [], 'person', C('--series-1'));
           horizontalBar('clinicianChart', 'clinician', d.by_clinician || [], 'person', C('--series-2'));
         })
-        .catch(err => console.error('Laboratory dashboard failed to load:', err));
+        .catch(err => console.error('Laboratory dashboard failed to load:', err))
+        .finally(() => btn.classList.remove('loading'));
     }
 
-    (function init() {
-      const today = new Date();
-      const from = new Date();
-      from.setDate(today.getDate() - 29);
-      const fmt = dt => dt.toISOString().split('T')[0];
+    // Fit the board to the viewport so nothing scrolls on a desktop screen.
+    function fitBoard() {
+      const el = document.getElementById('dashFit');
+      if (window.innerWidth <= 1100) { el.style.height = ''; return; }
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      el.style.height = Math.max(480, window.innerHeight - top - 28) + 'px';
+    }
+    window.addEventListener('resize', fitBoard);
+    fitBoard();
 
-      document.getElementById('p2').value = fmt(today);
-      document.getElementById('p1').value = fmt(from);
+    (function init() {
+      // Today by default; local date, not UTC, so the day does not shift in the evening.
+      const n = new Date();
+      const today = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+      document.getElementById('p2').value = today;
+      document.getElementById('p1').value = today;
       document.getElementById('refresh').addEventListener('click', load);
       load();
     })();
   </script>
-</body>
-
-</html>
+<?php
+$dashScripts = ob_get_clean();
+lab_shell_foot(['base' => '../', 'scripts' => $dashScripts]);
+?>

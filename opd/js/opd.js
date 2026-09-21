@@ -1,3 +1,7 @@
+/* OPD page helpers. 11 Sep 2026: the mouse-move validators were removed (they
+   painted a red border whenever the pointer crossed an unanswered box) and
+   native alert() calls now log to the console instead -- an alert freezes the
+   page. Every endpoint, parameter and behaviour is otherwise unchanged. */
 function getVote(int, id, date, service) {
   if (window.XMLHttpRequest) {
     // code for IE7+, Firefox, Chrome, Opera, Safari
@@ -64,7 +68,7 @@ function autoRefresh(service) {
       console.log(data);
     },
     error: function (jXHR, textStatus, errorThrown) {
-      alert(errorThrown);
+      console.error(errorThrown);
     },
   }); // AJAX Get Jquery statment
 }
@@ -98,7 +102,7 @@ function updateZoneSelection(selectedValue, date, client, service) {
       console.log("Server response: " + data);
     },
     error: function (jXHR, textStatus, errorThrown) {
-      alert("Error: " + errorThrown);
+      console.error("NOT saved: " + errorThrown);
     },
   });
 }
@@ -124,7 +128,7 @@ function updateNACSelection(selectedValue, date, client, service) {
       console.log("Server response: " + data);
     },
     error: function (jXHR, textStatus, errorThrown) {
-      alert("Error: " + errorThrown);
+      console.error("NOT saved: " + errorThrown);
     },
   });
 }
@@ -150,7 +154,7 @@ function updateTBSelection(selectedValue, date, client, service) {
       console.log("Server response: " + data);
     },
     error: function (jXHR, textStatus, errorThrown) {
-      alert("Error: " + errorThrown);
+      console.error("NOT saved: " + errorThrown);
     },
   });
 }
@@ -204,7 +208,7 @@ function checkthis(type, date, value, name, client, comment, service) {
       }
     },
     error: function (jXHR, textStatus, errorThrown) {
-      alert("Error: " + errorThrown);
+      console.error("NOT saved: " + errorThrown);
     },
   });
 }
@@ -228,7 +232,7 @@ function updateFeverHistorySelection(selectedValue, date, client, service) {
       clearFeverError();
     },
     error: function (jXHR, textStatus, errorThrown) {
-      alert("Error updating fever history: " + errorThrown);
+      console.error("Fever history NOT saved: " + errorThrown);
     },
   });
 }
@@ -263,11 +267,6 @@ $(document).ready(function () {
           .prop("checked", true);
       }
     },
-  });
-
-  // Mouse move validation
-  $("#fever_history_container").on("mousemove", function () {
-    validateFeverHistory();
   });
 
   // Clear error on selection
@@ -324,7 +323,7 @@ function updateOutcomeSelection(selectedValue, date, client, service) {
       clearOutcomeError();
     },
     error: function (jXHR, textStatus, errorThrown) {
-      alert("Error updating outcome selection: " + errorThrown);
+      console.error("Outcome NOT saved: " + errorThrown);
     },
   });
 }
@@ -357,13 +356,6 @@ $(document).ready(function () {
           .prop("checked", true);
       }
     },
-  });
-
-  // ==========================================
-  // VALIDATION ON MOUSE MOVE
-  // ==========================================
-  $("#outcome_container").on("mousemove", function () {
-    validateOutcome();
   });
 
   // ==========================================

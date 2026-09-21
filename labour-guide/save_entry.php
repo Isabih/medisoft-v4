@@ -1,6 +1,6 @@
 <?php
 // save_entry.php
-session_start();
+require __DIR__ . '/../api_auth_guard.php';
 require __DIR__ . '/../link2.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

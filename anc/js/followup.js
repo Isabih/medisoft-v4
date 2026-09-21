@@ -774,32 +774,43 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 });
-// calculate rendezvous date based on followup date + visit's interval days
+// Rendezvous = the date of the NEXT scheduled ANC contact.
+// The visit options carry the gestational week of each WHO contact (12, 20, 26,
+// 30, 34, 36, 38, 40). The old code added that number of weeks to today's date,
+// which put a "second visit" (20) five months out and past the EDD. Now: find the
+// next contact week after the one chosen and date it from the LMP (or, without an
+// LMP, from today's gestational age). If that date is already past, the field is
+// left for the midwife to set by hand. (Fixed 13 Sep 2026.)
 document.getElementById("visit_label").addEventListener("change", function () {
-  const weeks = parseInt(this.value); // get the number of weeks
+  const thisWeek = parseInt(this.value, 10);
   const followupInput = document.getElementById("followup_date");
   const rendezvousInput = document.getElementById("rendezvous");
+  const note = document.getElementById("rendezvous-note");
+  const say = function (t) { if (note) note.textContent = t || ""; };
 
-  if (!weeks || !followupInput.value) {
+  if (!thisWeek || !followupInput.value) { rendezvousInput.value = ""; say(""); return; }
+
+  const weeks = Array.from(this.options).map(function (o) { return parseInt(o.value, 10); }).filter(function (w) { return w > 0; });
+  const nextWeek = weeks.filter(function (w) { return w > thisWeek; })[0];
+  if (!nextWeek) { rendezvousInput.value = ""; say("Last scheduled contact: set the next date by hand."); return; }
+
+  const followupDate = new Date(followupInput.value + "T09:00:00");
+  let target;
+  const lmpEl = document.querySelector('#form-followup-package [name="us_lmp"]');
+  const lmp = lmpEl && lmpEl.value ? new Date(lmpEl.value + "T09:00:00") : null;
+  if (lmp && !isNaN(lmp)) {
+    target = new Date(lmp); target.setDate(target.getDate() + nextWeek * 7);
+  } else {
+    target = new Date(followupDate); target.setDate(target.getDate() + (nextWeek - thisWeek) * 7);
+  }
+  if (target <= followupDate) {
     rendezvousInput.value = "";
+    say("Contact at week " + nextWeek + " is already due: set the next date by hand.");
     return;
   }
-
-  // Convert selected follow-up date to a Date object
-  const followupDate = new Date(followupInput.value);
-
-  // Add the selected number of weeks
-  const daysToAdd = weeks * 7;
-  followupDate.setDate(followupDate.getDate() + daysToAdd);
-
-  // Format date to yyyy-MM-ddTHH:mm for datetime-local
-  const yyyy = followupDate.getFullYear();
-  const mm = String(followupDate.getMonth() + 1).padStart(2, "0");
-  const dd = String(followupDate.getDate()).padStart(2, "0");
-  const hh = "09"; // default hour, can be changed
-  const min = "00";
-
-  const formattedDateTime = `${yyyy}-${mm}-${dd}T${hh}:${min}`;
-
-  rendezvousInput.value = formattedDateTime;
+  const yyyy = target.getFullYear();
+  const mm = String(target.getMonth() + 1).padStart(2, "0");
+  const dd = String(target.getDate()).padStart(2, "0");
+  rendezvousInput.value = `${yyyy}-${mm}-${dd}T09:00`;
+  say("Next contact: week " + nextWeek + (lmp ? " from the LMP" : " from today") + " — adjust if needed.");
 });

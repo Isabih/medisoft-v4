@@ -34,7 +34,7 @@
 		include(__DIR__ . '/hepatitis.php');
 	elseif ($choice == 'hiv')
 		include(__DIR__ . '/hiv.php');
-	elseif ($choice == 'Selles/Stool')
+	elseif ($choice == 'Selles/Stool' || $choice == '159')
 		include(__DIR__ . '/selle.php');
 	else
 		include(__DIR__ . '/ge.php');
