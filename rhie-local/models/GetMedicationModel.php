@@ -3,12 +3,16 @@
 require_once __DIR__ . '/../lib/RhieReferralScope.php';
 require_once __DIR__ . '/../lib/RhieProcessingBaseline.php';
 require_once __DIR__ . '/../lib/RhieStatus.php';
+require_once __DIR__ . '/../lib/RhieTransferParent.php';
 require_once __DIR__ . '/../lib/RhieMedicationSnomedMapper.php';
 require_once __DIR__ . '/../lib/RhiePosologyParser.php';
+require_once __DIR__ . '/../lib/RhieSyncPriority.php';
 require_once __DIR__ . '/../config/upid_filter.php';
 
 /**
  * Phase 9 — Medication read model.
+ *
+ * Requires parent FULL_E_TRANSFER or legacy E_TRANSFER uploaded.
  *
  * 2026-08-26 — La Paix: select patient sex/DOB/phone for RHIE
  * MedicationRequest patient-demographics extension.
@@ -36,7 +40,7 @@ final class GetMedicationModel
                   AND o.deleted = 0
                   AND o.type = 'med'
                   " . RhieProcessingBaseline::onOrAfter('ep.date') . "
-                ORDER BY ep.date ASC, ep.client_id ASC";
+                " . RhieSyncPriority::sqlOrderByDate('ep.date', 'ep.client_id ASC');
 
         if ($limit > 0) {
             $sql .= ' LIMIT ' . (int) $limit;
@@ -131,7 +135,7 @@ final class GetMedicationModel
             'excluded_missing_posologie'     => $missingPosologie,
             'excluded_unmapped_prod_id'      => max(0, $unmapped),
             'excluded_missing_visit'         => $this->countMissingParent('VISIT_ENCOUNTER'),
-            'excluded_missing_transfer'      => $this->countMissingParent('E_TRANSFER'),
+            'excluded_missing_transfer'      => $this->countMissingTransfer(),
             'excluded_patient_not_registered' => $this->countMissingPatient(),
             'duplicate_uuids'                => $this->countDuplicateUuids(),
             'duplicate_source_rows'          => $this->countDuplicateSources(),
@@ -191,9 +195,7 @@ final class GetMedicationModel
                 INNER JOIN encounter_main ve
                     ON ve.client_id = ep.client_id AND ve.date = ep.date
                    AND ve.type = 'VISIT_ENCOUNTER' AND ve.rhie_status = " . RhieStatus::UPLOADED . "
-                INNER JOIN encounter_main te
-                    ON te.client_id = ep.client_id AND te.date = ep.date
-                   AND te.type = 'E_TRANSFER' AND te.rhie_status = " . RhieStatus::UPLOADED . "
+                " . RhieTransferParent::joinUploaded('ep.client_id', 'ep.date', 'te') . "
                 INNER JOIN upid_patients up
                     ON up.patient_id = ep.client_id AND up.status = " . RhieStatus::UPID_UPLOADED . "
                 INNER JOIN clientts c
@@ -211,6 +213,15 @@ final class GetMedicationModel
               AND em.type = '{$mainType}' AND em.rhie_status = " . RhieStatus::UPLOADED . "
              WHERE ep.type = 'MEDICINE_ENCOUNTER' AND ep.rhie_status = " . RhieStatus::PENDING . "
              AND em.encount_id IS NULL"
+        )->fetchColumn();
+    }
+
+    private function countMissingTransfer(): int
+    {
+        return (int) $this->db->query(
+            "SELECT COUNT(*) FROM encounter_patients ep
+             WHERE ep.type = 'MEDICINE_ENCOUNTER' AND ep.rhie_status = " . RhieStatus::PENDING . "
+             AND NOT " . RhieTransferParent::existsUploaded('ep.client_id', 'ep.date')
         )->fetchColumn();
     }
 

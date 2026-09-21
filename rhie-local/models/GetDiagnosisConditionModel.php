@@ -3,11 +3,15 @@
 require_once __DIR__ . '/../lib/RhieReferralScope.php';
 require_once __DIR__ . '/../lib/RhieProcessingBaseline.php';
 require_once __DIR__ . '/../lib/RhieStatus.php';
+require_once __DIR__ . '/../lib/RhieTransferParent.php';
 require_once __DIR__ . '/../lib/RhieDiagnosisIcd11Mapper.php';
+require_once __DIR__ . '/../lib/RhieSyncPriority.php';
 require_once __DIR__ . '/../config/upid_filter.php';
 
 /**
  * Phase 7 — Diagnosis Condition read model.
+ *
+ * Requires parent FULL_E_TRANSFER or legacy E_TRANSFER uploaded.
  */
 final class GetDiagnosisConditionModel
 {
@@ -33,7 +37,7 @@ final class GetDiagnosisConditionModel
                   AND d.english IS NOT NULL
                   AND TRIM(d.english) != ''
                   " . RhieProcessingBaseline::onOrAfter('ep.date') . "
-                ORDER BY ep.date ASC, ep.client_id ASC";
+                " . RhieSyncPriority::sqlOrderByDate('ep.date', 'ep.client_id ASC');
 
         if ($limit > 0) {
             $sql .= ' LIMIT ' . (int) $limit;
@@ -127,10 +131,8 @@ final class GetDiagnosisConditionModel
 
         $missingTransfer = (int) $this->db->query(
             "SELECT COUNT(*) FROM encounter_patients ep
-             LEFT JOIN encounter_main te ON te.client_id = ep.client_id AND te.date = ep.date
-              AND te.type = 'E_TRANSFER' AND te.rhie_status = " . RhieStatus::UPLOADED . "
              WHERE ep.type = 'diagnostic' AND ep.rhie_status = " . RhieStatus::PENDING . "
-             AND te.encount_id IS NULL"
+             AND NOT " . RhieTransferParent::existsUploaded('ep.client_id', 'ep.date')
         )->fetchColumn();
 
         $missingPatient = (int) $this->db->query(
@@ -197,9 +199,7 @@ final class GetDiagnosisConditionModel
                 INNER JOIN encounter_main ve
                     ON ve.client_id = ep.client_id AND ve.date = ep.date
                    AND ve.type = 'VISIT_ENCOUNTER' AND ve.rhie_status = " . RhieStatus::UPLOADED . "
-                INNER JOIN encounter_main te
-                    ON te.client_id = ep.client_id AND te.date = ep.date
-                   AND te.type = 'E_TRANSFER' AND te.rhie_status = " . RhieStatus::UPLOADED . "
+                " . RhieTransferParent::joinUploaded('ep.client_id', 'ep.date', 'te') . "
                 INNER JOIN upid_patients up
                     ON up.patient_id = ep.client_id AND up.status = " . RhieStatus::UPID_UPLOADED . "
                 INNER JOIN clientts c

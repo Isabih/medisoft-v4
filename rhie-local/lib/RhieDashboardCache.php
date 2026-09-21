@@ -26,6 +26,9 @@ final class RhieDashboardCache
             require_once $this->config['project_root'] . '/link2.php';
             $db = (new Database())->connect();
         }
+        if (!$db instanceof PDO) {
+            throw new RuntimeException('Database::connect() returned null (MySQL unreachable for PDO)');
+        }
         if ($hieConfig === null) {
             $hieConfig = require dirname(__DIR__) . '/config/hie_client.php';
         }

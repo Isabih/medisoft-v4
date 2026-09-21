@@ -87,9 +87,33 @@ if ($dataResult == 2) {
     $upd = lab_run($link, "UPDATE lab_results SET pos_neg_result = ?, comment = ? WHERE exam_id = ? AND date = ? AND client_id = ?", 'ssisi', [$dataResult, $commentToStore, $act, $date, $id]);
     echo $upd ? "Record updated successfully" : "Error updating record: " . $link->error;
   } else {
+<<<<<<< HEAD
     $ins = lab_run($link, "INSERT INTO lab_results (client_id, exam_id, pos_neg_result, comment, date, exam, service, lab_tech) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", 'iissssis', [$id, $act, $dataResult, $commentToStore, $date, $user1, $service, $user]);
     if ($ins) {
       echo $service == 10 ? "<script>console.log('Service is 10 - NCDS insert expected');</script>" : "<script>console.log('Service is not 10');</script>";
+=======
+    // Was: joined to `orders` and required lab_results.date = orders.date to
+    // find an existing row. That join could miss an already-saved result
+    // (e.g. order date vs. result date drift), pushing a re-save into the
+    // INSERT branch below against a row that already exists - the update
+    // would then silently fail, since the front end never checks the
+    // response body. Use the same, simpler existence check already used
+    // above for the "Others" (dataResult == 2) case.
+    $checkQuery = "SELECT * FROM lab_results WHERE exam_id = '$act' AND client_id=$id AND date='$date'";
+    $result = $link->query($checkQuery);
+
+    if ($result->num_rows > 0) {
+      if ($act == 14 || $act == 241)
+        $updateQuery = mysqli_query($link, "UPDATE lab_results SET comment = '$dataResult', pos_neg_result = '$dataResult' WHERE exam_id = '$act' AND date = '$date' AND client_id = $id");
+      else
+        $updateQuery = mysqli_query($link, "UPDATE lab_results SET comment = '$dataComment', pos_neg_result = '$dataResult' WHERE exam_id = '$act' AND date = '$date' AND client_id = $id");
+
+      if ($updateQuery === TRUE) {
+        echo "Record updated successfully";
+      } else {
+        echo "Error updating record: " . $link->error;
+      }
+>>>>>>> b848c9a56435597b59b8201d8ade80bcdc6959b8
     } else {
       echo "Error: insert failed<br>" . $link->error;
     }

@@ -354,3 +354,26 @@ function fpEsc(value) {
   });
 }
 window.fpEsc = fpEsc;
+
+
+/* =============================================================================
+   Medisoft's patients.patient_id, shown wherever a client is listed.
+   -----------------------------------------------------------------------------
+   The lists identified clients by UPID - the card number a client carries -
+   which is the right thing to READ OUT, and the wrong thing to look up with:
+   every FP and Medisoft table (vital_sign, diag_client, fp_enrollments,
+   fp_consultations, fp_appointments) joins on patient_id, and it appeared
+   nowhere in the interface. Checking a screen against the database meant
+   translating an identifier by hand first.
+
+   Rendered as a tag rather than another dotted field so it reads as an
+   internal reference and is never mistaken for the client's own number. The
+   value is parsed to an integer, so it is safe to interpolate; a row that
+   carries no id renders nothing at all rather than "#undefined".
+   ============================================================================= */
+function fpPidTag(patientId) {
+  var n = parseInt(patientId, 10);
+  if (!isFinite(n) || n <= 0) return '';
+  return '<span class="pid-tag" title="Medisoft patient ID">#' + n + '</span> ';
+}
+window.fpPidTag = fpPidTag;

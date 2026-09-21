@@ -67,6 +67,7 @@ function get_waiting_patients_count(?int $serviceId): int
     return (int) $stmt->fetchColumn();
 }
 
+<<<<<<< HEAD
 /**
  * Service icons, as inline SVG.
  *
@@ -104,6 +105,30 @@ function hzl_service_icon(string $title): string
     $d = $paths[$title] ?? 'M10 3.6v12.8M3.6 10h12.8';   // generic medical mark
     return '<svg class="hzl-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="' . $d . '"/></svg>';
 }
+=======
+            function get_service_icon_class(string $title): string
+            {
+                $icons = [
+                    'OPD ADULTS'       => 'user-doctor',
+                    'OPHTHALMOLOGY'    => 'eye',
+                    'CPN'              => 'baby',
+                    'MATERNITY'        => 'person-pregnant',
+                    'PCIME KIDS'       => 'child',
+                    'ARV'              => 'pills',
+                    'PF'               => 'heart',
+                    'FAMILY PLANNING'  => 'venus',
+                    'SURGERY'          => 'scalpel',
+                    'DENTISTRY'        => 'tooth',
+                    'NCDs'             => 'heartbeat',
+                    'MENTAL HEALTH'    => 'brain',
+                    'EMERGENCY'        => 'truck-medical',
+                    'ULTRA-SOUND'      => 'wave-square',
+                    'PHYSIOTHERAPY'    => 'dumbbell',
+                    'INTER-TRANSFER'   => 'right-left',
+                    'TRANSFERS'        => 'exchange-alt',
+                    'HIE UPLOADS'      => 'cloud-upload-alt'
+                ];
+>>>>>>> b848c9a56435597b59b8201d8ade80bcdc6959b8
 
 function hzl_service_description(string $title): string
 {
@@ -127,8 +152,33 @@ function hzl_service_description(string $title): string
         'TRANSFERS'       => 'View and analyse RHIE transfers',
     ];
 
+<<<<<<< HEAD
     return $descriptions[$title] ?? 'Medical service';
 }
+=======
+            function get_service_description(string $title): string
+            {
+                $descriptions = [
+                    'OPD ADULTS'     => 'Outpatient services for adults',
+                    'OPHTHALMOLOGY'  => 'Eye care and vision services',
+                    'CPN'            => 'Prenatal care services',
+                    'MATERNITY'      => 'Maternity and delivery care',
+                    'PCIME KIDS'     => 'Pediatric care for children',
+                    'ARV'            => 'Antiretroviral therapy',
+                    'PF'             => 'Family planning services',
+                    'FAMILY PLANNING' => 'FP consultations, worklists and stock',
+                    'SURGERY'        => 'Surgical procedures',
+                    'DENTISTRY'      => 'Dental care services',
+                    'NCDs'           => 'Non-communicable diseases',
+                    'MENTAL HEALTH'  => 'Mental health services',
+                    'EMERGENCY'      => 'Emergency medical care',
+                    'ULTRA-SOUND'    => 'Ultrasound imaging',
+                    'PHYSIOTHERAPY'  => 'Physical therapy services',
+                    'INTER-TRANSFER' => 'Internal patient transfers',
+                    'TRANSFERS'      => 'View and analyze RHIE transfers',
+                    'HIE UPLOADS'    => 'Track and manage RHIE transfer uploads'
+                ];
+>>>>>>> b848c9a56435597b59b8201d8ade80bcdc6959b8
 
 /**
  * A colour per service, grouped by clinical domain rather than assigned at
@@ -261,6 +311,7 @@ $hzl_groups = [
     'other'  => ['Diagnostics, therapy and transfers', ''],
 ];
 
+<<<<<<< HEAD
 $hzl_user = isset($_SESSION['name']) ? $_SESSION['name'] : '';
 $hzl_post = isset($_SESSION['post']) ? $_SESSION['post'] : '';
 $hzl_initials = $hzl_user !== '' ? strtoupper(substr(trim($hzl_user), 0, 1)) : '?';
@@ -274,6 +325,34 @@ if (preg_match('/\s([A-Za-z])/', trim($hzl_user), $hzl_m)) $hzl_initials .= strt
     <div class="hzl-head-text">
         <h1>Clinical Services</h1>
         <p><?= date('l, j F Y') ?></p>
+=======
+            /**
+             * ==========================
+             * SERVICE CARDS
+             * ==========================
+             */
+            modern_service_card('OPD ADULTS', 'img/opdd.png', 'vitals/triage-consult.php?service=1');
+            modern_service_card('OPHTHALMOLOGY', 'img/eyes.jpg', 'vitals/triage-consult.php?service=3');
+            modern_service_card('CPN', 'img/cpn.jpg', 'vitals/triage-consult.php?service=2');
+            modern_service_card('MATERNITY', 'img/maternity.jpg', 'vitals/triage-consult.php?service=5');
+            modern_service_card('PCIME KIDS', 'img/opdd.png', 'vitals/triage-consult.php?service=7');
+            modern_service_card('ARV', 'img/arv.jpg', 'vitals/triage-consult.php?service=6');
+            // PF triage card hidden 2026-09-05 — the FAMILY PLANNING tile below is the entry point.
+            // modern_service_card('PF', 'img/pf.png', 'vitals/triage-consult.php?service=4');
+            modern_service_card('FAMILY PLANNING', 'img/fp.png', 'fp/index.html');
+            modern_service_card('SURGERY', 'img/surgery.jpg', 'vitals/triage-consult.php?service=8');
+            modern_service_card('DENTISTRY', 'img/dent.png', 'vitals/triage-consult.php?service=9');
+            modern_service_card('NCDs', 'img/ncds.png', 'vitals/triage-consult.php?service=10');
+            modern_service_card('MENTAL HEALTH', 'img/mh.jpg', 'vitals/triage-consult.php?service=11');
+            modern_service_card('EMERGENCY', 'img/emergency.jpg', 'vitals/triage-consult.php?service=13');
+            modern_service_card('ULTRA-SOUND', 'img/ultra.jpg', 'vitals/triage-consult.php?service=14');
+            modern_service_card('PHYSIOTHERAPY', 'img/physiot.png', 'vitals/triage-consult.php?service=15');
+            modern_service_card('INTER-TRANSFER', 'img/it.png', 'vitals/triage-consult.php?service=18');
+            modern_service_card('TRANSFERS', 'img/it.png', 'transfert/transfers_dashboard.php', 'View and analyze RHIE transfers');
+            modern_service_card('HIE UPLOADS', 'img/it.png', 'rhie-local/upload-manager.php', 'Track and manage RHIE transfer uploads');
+            ?>
+        </div>
+>>>>>>> b848c9a56435597b59b8201d8ade80bcdc6959b8
     </div>
     <span class="hzl-spacer"></span>
     <a href="kwivuza.php" target="_blank" rel="noopener" class="hzl-btn">Kwivuza</a>

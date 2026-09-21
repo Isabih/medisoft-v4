@@ -1,9 +1,126 @@
 # RHIE Transfer Encounter — Implementation & Site Deployment Guide
 
 **Author:** La Paix  
-**Date:** 2026-09-02 (updated from 2026-09-01)  
+**Date:** 2026-09-06 (was 2026-09-02)  
 **Scope:** `transfert/`, `rhie-local/`, database migrations  
 **Reference:** HIE team Encounter transfer JSON (`example.rw` namespace, nested `transfer-details`)
+
+---
+
+## Sync status & Upload Manager (2026-09-06)
+
+### Behaviour
+
+| Situation | What happens |
+|-----------|----------------|
+| Encounter UUID **not** on HIE | **POST** create (`/shr/Encounter/transfer`) |
+| Same Encounter UUID **already** on HIE | **PUT** update (`/shr/Encounter/{id}`) |
+| HTTP **409** on create | GET then **PUT** (never mark uploaded without refreshing content) |
+| Local transfer ID collect / referral feedback | Mark **dirty** → `rhie_status = PENDING`, `rhie_needs_resync = 1` |
+| Diagnosis | Prefer clinical diag; **fallback** to referral-linked `diag_client` so diagnosis is not dropped |
+
+### Migration (required on every site)
+
+```bash
+mysql -u root -p your_facility_db < db/migrations/2026_09_06_rhie_transfer_sync_tracking.sql
+```
+
+Adds on `encounter_main`:
+
+| Column | Purpose |
+|--------|---------|
+| `rhie_content_hash` | SHA-256 of last successfully uploaded payload |
+| `rhie_needs_resync` | `1` = local data changed; must create/update again |
+| `rhie_last_error` | Last failure / reset reason |
+| `rhie_last_http_status` | Last HIE HTTP status |
+| `rhie_last_sync_action` | `create` / `update` / `reset` |
+| `rhie_last_attempt_at` | Last attempt timestamp |
+
+Also creates audit table **`rhie_upload_sync_log`**.
+
+### Upload Manager UI
+
+| Entry | Path |
+|-------|------|
+| Applications card | **HIE UPLOADS** → `rhie-local/upload-manager.php` |
+| Transfers Dashboard | button **HIE Upload Manager** |
+| Ops | link from Upload Manager → `ops-dashboard.php` |
+
+Typography is compact (base **13px**) in `rhie-local/assets/css/upload-manager.css`. After deploy, hard-refresh the browser so the CSS updates.
+
+**Tools on the page:**
+
+- Summary cards: total / uploaded / pending / error / needs resync  
+- **Preview** — dry-run FHIR JSON (diagnosis, extensions, hash) before send  
+- **Upload** — create or update one transfer now  
+- **Resync** — reset to PENDING + dirty (same UUID → PUT on next upload)  
+- **Verify HIE** — GET Encounter by UUID  
+- Check service status · Pause / Resume uploads · Restart sync service  
+- Run generate now · Upload pending now · Reset all errors → pending  
+- Recent sync log (`rhie_upload_sync_log`)
+
+**API:** `rhie-local/api/upload_manager_api.php`  
+Actions: `overview`, `list`, `preview`, `upload`, `reset`, `reset_errors`, `verify`, `sync_log`, `service`.
+
+### Pipeline (must run FULL_E_TRANSFER)
+
+1. Patient registry  
+2. Generate encounters (stages `FULL_E_TRANSFER`)  
+3. Visit upload  
+4. **`upload_full_transfer_encounters_batch.php`** (create/update) — in **`master_batch.php`** and sync daemon (`services.php`, required step)  
+5. Observations / conditions / labs / medications  
+
+Clinical batches (complaint, vitals, diagnosis, lab, medication) require an uploaded parent transfer. They accept **`FULL_E_TRANSFER` or legacy `E_TRANSFER`** via `RhieTransferParent` (FULL preferred). Controllers still check `transfer_rhie_status = UPLOADED` on that joined parent.
+
+```bash
+# Manual
+php rhie-local/batches/generate_encounters_batch.php
+php rhie-local/batches/upload_full_transfer_encounters_batch.php --limit=15
+php rhie-local/batches/upload_full_transfer_encounters_batch.php --dry-run --limit=5
+```
+
+### Why hospital may see name but not diagnosis
+
+1. Patient Registry uploaded, but FULL_E_TRANSFER never ran or failed.  
+2. First upload was thin; later “success” was **409 without update** (fixed — use Resync + Upload).  
+3. Diagnosis was only on referral-linked `diag_client` (fixed with fallback).  
+4. Hospital UI may not render Encounter extensions — confirm payload via **Preview**.
+
+### Site deploy checklist (sync release)
+
+```bash
+# 1. Migration
+mysql -u root -p your_facility_db < db/migrations/2026_09_06_rhie_transfer_sync_tracking.sql
+
+# 2. Code (git pull / copy)
+# db/migrations/2026_09_06_rhie_transfer_sync_tracking.sql
+# rhie-local/upload-manager.php
+# rhie-local/api/upload_manager_api.php
+# rhie-local/controllers/UploadManagerController.php
+# rhie-local/controllers/UploadFullTransferEncounterController.php
+# rhie-local/models/UploadManagerModel.php
+# rhie-local/models/FullTransferEncounterUploadModel.php
+# rhie-local/models/GetFullTransferEncounterModel.php
+# rhie-local/lib/RhieHieClient.php
+# rhie-local/config/full_transfer.php
+# rhie-local/config/services.php
+# rhie-local/batches/master_batch.php
+# rhie-local/batches/upload_full_transfer_encounters_batch.php
+# rhie-local/assets/css/upload-manager.css
+# rhie-local/assets/js/upload-manager.js
+# transfert/models/ReferralModel.php
+# transfert/models/ReferralFeedbackModel.php
+# transfert/transfers_dashboard.php
+# applications1x.php
+# docs/RHIE_TRANSFER_WORKFLOW.md
+
+# 3. Restart sync
+cd rhie-local/deploy && sudo ./restart-services.sh
+# or: sudo systemctl restart rhie-sync
+
+# 4. Open manager and upload pending / resync thin records
+# https://your-host/.../rhie-local/upload-manager.php
+```
 
 ---
 
@@ -16,6 +133,7 @@ Alignment with the **official HIE transfer Encounter sample**:
 - Top-level extensions: `patient-phone`, `doctor-details`
 - Encounter fields: `serviceProvider`, `participant` (ATND), UPI identifier, `diagnosis.rank`, FOSA id system
 - Full data capture in UI + DB for transport, feedback, counter-referral
+- Create/update sync + Upload Manager for tracking and payload preview
 
 ---
 
@@ -34,9 +152,10 @@ mysql -u root -p your_facility_db < db/migrations/2026_09_01_referral_rhie_trans
 mysql -u root -p your_facility_db < db/migrations/2026_09_02_referral_hie_transfer_v2.sql
 mysql -u root -p your_facility_db < db/migrations/2026_09_02_users_rhie_profile.sql
 mysql -u root -p your_facility_db < db/migrations/2026_09_02_referral_recorded_by.sql
+mysql -u root -p your_facility_db < db/migrations/2026_09_06_rhie_transfer_sync_tracking.sql
 ```
 
-All four scripts are **idempotent** — safe to re-run after a partial failure.
+All scripts are **idempotent** — safe to re-run after a partial failure.
 
 **Site note (strict MySQL):** Older `referral` rows often store `ambulance_call_time = '0000-00-00 00:00:00'`. Migration 1 now relaxes session `sql_mode` briefly, creates `referral_feedback` before data backfill, and converts zero datetimes to `NULL`. Migration 2 also creates `referral_feedback` if it is missing.
 
@@ -53,21 +172,36 @@ transfert/js/referral.js
 transfert/controllers/ReferralController.php
 transfert/models/ReferralModel.php
 transfert/models/ReferralFeedbackModel.php
+transfert/transfers_dashboard.php
 transfert/api/save_referral_feedback.php
 transfert/api/get_referral_for_feedback.php
+transfert/api/collect_transfer_id.php
+transfert/api/collect_all_transfer_ids.php
 rhie-local/config/full_transfer.php
+rhie-local/config/services.php
 rhie-local/lib/RhieTransferCodeMaps.php
 rhie-local/lib/RhieTransferIdHelper.php
 rhie-local/lib/RhieFullTransferPayloadBuilder.php
 rhie-local/lib/RhieFullTransferFormatter.php
+rhie-local/lib/RhieHieClient.php
 rhie-local/models/GetFullTransferEncounterModel.php
+rhie-local/models/FullTransferEncounterUploadModel.php
+rhie-local/models/UploadManagerModel.php
+rhie-local/controllers/UploadFullTransferEncounterController.php
+rhie-local/controllers/UploadManagerController.php
+rhie-local/batches/master_batch.php
+rhie-local/batches/upload_full_transfer_encounters_batch.php
+rhie-local/upload-manager.php
+rhie-local/api/upload_manager_api.php
+rhie-local/assets/css/upload-manager.css
+rhie-local/assets/js/upload-manager.js
 rhie-local/scripts/test_transfer_details_payload.php
 rhie-local/scripts/audit_full_transfer_business_values.php
+applications1x.php
 docs/RHIE_TRANSFER_WORKFLOW.md
 docs/USER_RHIE_MANAGEMENT.md
 usercontrolx.php
 users/
-db/migrations/2026_09_02_users_rhie_profile.sql
 ```
 
 ### 4. Verify
@@ -78,6 +212,8 @@ php rhie-local/scripts/audit_full_transfer_business_values.php
 ```
 
 Expected test output: all checks `true` including `has_counter_referral`, `uses_valueCoding`.
+
+Open **Upload Manager** → Preview one pending transfer → confirm diagnosis + extensions → Upload pending now.
 
 ---
 
@@ -125,6 +261,8 @@ Staff RHIE fields live on **`users`**. Manage them in **User Control** (`usercon
 | `follow_up_date` | `counter-referral.follow-up-date` |
 | `referred_back_facility_id` | `counter-referral.referred-back-to` |
 
+Saving feedback marks the day’s `FULL_E_TRANSFER` dirty so HIE is updated with the new content.
+
 ### `referral_feedback_treatment`
 
 Line items under `referral-feedback.treatment-given.treatment`:
@@ -148,6 +286,10 @@ Line items under `referral-feedback.treatment-given.treatment`:
 
 Manage via **User Control** (`usercontrolx.php`) or **Update Phone Number** on the referral form. Full guide: [USER_RHIE_MANAGEMENT.md](./USER_RHIE_MANAGEMENT.md).
 
+### `encounter_main` (FULL_E_TRANSFER sync columns)
+
+See **Sync status & Upload Manager** above. Status codes: `UPLOADED=1`, `PENDING=2`, `ERROR=3`.
+
 ---
 
 ## Clinical workflows
@@ -158,16 +300,17 @@ Manage via **User Control** (`usercontrolx.php`) or **Update Phone Number** on t
 2. Open **Referral** modal — logged-in provider is pre-selected when listed as clinician.
 3. Confirm **RHIE provider profile** (license + phone); use **Update Phone Number** if incomplete.
 4. Set **RHIE Transfer Type**: Referral or Normal Transfer.
-4. Fill **Transport Type** and conditional ambulance fields.
-5. Optional: ambulance ID, vehicle registration, transport comments.
-6. Save → system assigns `transfer_id` + `qr_code`, stages/uploads `FULL_E_TRANSFER`.
+5. Fill **Transport Type** and conditional ambulance fields.
+6. Optional: ambulance ID, vehicle registration, transport comments.
+7. Save → system assigns `transfer_id` + `qr_code`.
+8. Sync pipeline stages/uploads `FULL_E_TRANSFER` (or use Upload Manager).
 
 ### B. Referral feedback (receiving facility)
 
 1. After treatment, click **Referral Feedback** (or open modal after save).
 2. Enter outcome, treatment summary (required), optional treatment lines.
 3. Add comments, counter-referral recommendation, follow-up date, refer-back facility.
-4. Save → `transfert/api/save_referral_feedback.php`.
+4. Save → `transfert/api/save_referral_feedback.php` → marks FULL_E_TRANSFER for **resync**.
 
 ### C. Counter-referral (Facility B → A)
 
@@ -178,6 +321,12 @@ Manage via **User Control** (`usercontrolx.php`) or **Update Phone Number** on t
 5. Payload includes:
    - `transfer-details.referral.previous-encounter` (from parent `FULL_E_TRANSFER`)
    - `transfer-details.counter-referral.*`
+
+### D. Missing transfer ID / thin hospital record
+
+1. Transfers Dashboard → **Collect ID** (or Collect all missing IDs).  
+2. Open Upload Manager → **Resync** (if already uploaded) → **Preview** → **Upload**.  
+3. Or **Upload pending now** after generate has staged rows.
 
 ---
 
@@ -225,9 +374,12 @@ Extension URLs use **`http://example.rw/fhir/...`** per HIE sample.
 | Endpoint | Method | Purpose |
 |----------|--------|---------|
 | `transfert/api/insert_referral.php` | POST | Save outbound/counter referral |
-| `transfert/api/save_referral_feedback.php` | POST | Save feedback + treatment lines |
+| `transfert/api/save_referral_feedback.php` | POST | Save feedback + treatment lines (marks dirty) |
 | `transfert/api/get_referral_for_feedback.php` | GET | `client_id`, `date` → `referral_id` |
 | `transfert/api/update_caregiver_contact.php` | POST | Phone + license/qualification/specialty |
+| `transfert/api/collect_transfer_id.php` | POST | Backfill transfer_id/QR + reset FULL_E_TRANSFER to PENDING |
+| `transfert/api/collect_all_transfer_ids.php` | POST | Bulk collect missing IDs |
+| `rhie-local/api/upload_manager_api.php` | GET/POST | Queue, preview, upload, resync, service control |
 
 ---
 
@@ -248,11 +400,15 @@ Extension URLs use **`http://example.rw/fhir/...`** per HIE sample.
 
 | Issue | Fix |
 |-------|-----|
-| SQL error on referral save | Run both migrations |
+| SQL error on referral save | Run referral migrations (2026-09-01 … 09-02) |
+| Upload Manager warns about sync columns | Run `2026_09_06_rhie_transfer_sync_tracking.sql` |
 | Missing `transfer-details` in payload | Redeploy `RhieTransferCodeMaps.php` + builder |
 | `previous-encounter` empty | Parent referral must have uploaded `FULL_E_TRANSFER`; set `parent_referral_id` |
-| Feedback not in payload | Save feedback via modal/API before batch upload |
+| Feedback not in payload | Save feedback then Resync + Upload |
 | Doctor-details empty | Set license/qualification in provider phone modal |
+| Hospital sees name only | Preview payload; Resync + Upload (PUT); confirm FULL_E_TRANSFER in pipeline |
+| Missing transfer_id | Collect ID on Transfers Dashboard before upload |
+| Restart sync from UI fails | `sudo rhie-local/deploy/restart-services.sh` (needs passwordless sudo or run on server) |
 
 ---
 
@@ -270,6 +426,13 @@ ALTER TABLE referral_feedback
   DROP COLUMN comments, DROP COLUMN follow_up_date, DROP COLUMN referred_back_facility_id;
 DROP TABLE IF EXISTS referral_feedback_treatment;
 ALTER TABLE users DROP COLUMN license_number, DROP COLUMN qualification_code, DROP COLUMN specialty_code;
+
+-- Sync tracking (2026-09-06) — only if you must fully undo:
+-- ALTER TABLE encounter_main
+--   DROP COLUMN rhie_content_hash, DROP COLUMN rhie_needs_resync,
+--   DROP COLUMN rhie_last_error, DROP COLUMN rhie_last_http_status,
+--   DROP COLUMN rhie_last_sync_action, DROP COLUMN rhie_last_attempt_at;
+-- DROP TABLE IF EXISTS rhie_upload_sync_log;
 ```
 
 ---
@@ -281,7 +444,13 @@ ALTER TABLE users DROP COLUMN license_number, DROP COLUMN qualification_code, DR
 | `RhieTransferCodeMaps.php` | HIE nested `transfer-details` builder |
 | `RhieTransferIdHelper.php` | TRF id + QR generation |
 | `RhieFullTransferPayloadBuilder.php` | Encounter root + extensions |
-| `GetFullTransferEncounterModel.php` | Doctor, parent encounter, treatments |
-| `ReferralModel.php` | Persist all fields + assign transfer id |
-| `ReferralFeedbackModel.php` | Feedback + structured treatments |
+| `GetFullTransferEncounterModel.php` | Doctor, parent encounter, treatments, diagnosis fallback |
+| `FullTransferEncounterUploadModel.php` | Status, hash, dirty, sync log writes |
+| `UploadFullTransferEncounterController.php` | POST create / PUT update / 409→PUT |
+| `UploadManagerController.php` / `UploadManagerModel.php` | Manager API + queue |
+| `upload-manager.php` + assets | Tracking UI + payload preview |
+| `RhieHieClient.php` | `putFullTransferEncounter` |
+| `master_batch.php` / `services.php` | FULL_E_TRANSFER in pipeline |
+| `ReferralModel.php` | Persist fields + assign transfer id + resync on collect |
+| `ReferralFeedbackModel.php` | Feedback + dirty mark on save |
 | `transfert/referral.php` | Full UI capture |

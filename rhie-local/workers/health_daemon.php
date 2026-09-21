@@ -22,7 +22,7 @@ $config = $runtime->config();
 $liveTracker = new RhieLiveExecutionTracker($config);
 
 if (!$runtime->boot()) {
-    exit(0);
+    exit($runtime->bootFailCode());
 }
 
 register_shutdown_function(static function () use ($runtime): void {

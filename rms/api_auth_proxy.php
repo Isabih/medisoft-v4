@@ -1,6 +1,8 @@
 <?php
 header('Content-Type: application/json');
 
+session_start();
+
 $input = json_decode(file_get_contents('php://input'), true);
 
 if (!isset($input['username']) || !isset($input['password'])) {
@@ -9,8 +11,8 @@ if (!isset($input['username']) || !isset($input['password'])) {
     exit;
 }
 
-// $baseUrl = 'http://197.243.23.190:8089'; //testing
-$baseUrl = 'http://197.243.23.190:9099'; //production
+// $baseUrl = 'http://197.243.23.190:8089'; // testing
+$baseUrl = 'http://197.243.23.190:9099'; // production
 $url = $baseUrl . '/api/authenticate';
 
 $options = [
@@ -47,6 +49,15 @@ if (!empty($http_response_header)) {
                 $statusCode = (int)$matches[1];
             }
         }
+    }
+}
+
+if ($statusCode >= 200 && $statusCode < 300) {
+    $decoded = json_decode($response, true);
+    if (is_array($decoded) && isset($decoded['token'])) {
+        $_SESSION['rms_auth_token'] = $decoded['token'];
+        $_SESSION['rms_auth_raw'] = $decoded;
+        $_SESSION['rms_auth_ts'] = time();
     }
 }
 
