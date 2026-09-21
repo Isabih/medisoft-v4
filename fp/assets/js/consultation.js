@@ -1272,6 +1272,68 @@ function applyResumeDate(iso) {
 }
 window.applyResumeDate = applyResumeDate;
 
+/* =============================================================================
+   Pick the date a FRESH visit's data should be recorded under
+   -----------------------------------------------------------------------------
+   "Start consultation" used to always open on today, silently. A visit
+   entered late - exactly what the client list's "Overdue" rows describe -
+   needs its own date: the consultation date keys the vitals read and write,
+   the chief complaint, the diagnosis list, the lab request, the eligibility
+   answers, the method decision and billing, and the completed consultation
+   itself (see applyResumeDate above). Asking once, up front, is what makes
+   every tab agree with the visit it actually belongs to, instead of a nurse
+   discovering afterwards that half of it saved under today by default.
+
+   Resuming an already-dated draft (row-resume: "Continue consultation") is
+   NEVER routed through this - the caller already knows the date, and asking
+   again there would only relitigate a decision already made.
+   ============================================================================= */
+function promptConsultDate(clientName) {
+  return new Promise(resolve => {
+    const today = new Date().toISOString().slice(0, 10);
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay open fp-confirm-overlay';
+    overlay.innerHTML =
+      '<div aria-label="Visit date" aria-modal="true" class="modal fp-confirm" role="dialog">' +
+        '<div class="modal-header">' +
+          '<div><div class="pat-name">Which date is this visit for?</div></div>' +
+          '<button class="close-btn" data-consult-date="cancel" type="button">✕</button>' +
+        '</div>' +
+        '<div class="modal-body"><div class="modal-content fp-confirm-body">' +
+          (clientName
+            ? '<p>Everything recorded for <b>' + escapeConsultHtml(clientName) +
+              '</b> in this consultation - vitals, chief complaint, diagnoses, labs, eligibility, the method decision and billing - is filed under this date.</p>'
+            : '') +
+          '<div class="field"><label for="consult-date-prompt-input">Visit date</label>' +
+          '<input id="consult-date-prompt-input" max="' + today + '" type="date" value="' + today + '"></div>' +
+        '</div></div>' +
+        '<div class="modal-footer">' +
+          '<button class="btn" data-consult-date="cancel" type="button">Cancel</button>' +
+          '<button class="btn btn-blue" data-consult-date="ok" type="button">Continue</button>' +
+        '</div>' +
+      '</div>';
+    function close(value) {
+      overlay.remove();
+      document.removeEventListener('keydown', onKey);
+      resolve(value);
+    }
+    function onKey(e) { if (e.key === 'Escape') close(null); }
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) { close(null); return; }
+      const b = e.target.closest('[data-consult-date]');
+      if (!b) return;
+      if (b.dataset.consultDate === 'cancel') { close(null); return; }
+      const input = overlay.querySelector('#consult-date-prompt-input');
+      const val = input && /^\d{4}-\d{2}-\d{2}$/.test(input.value) ? input.value : today;
+      close(val);
+    });
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(overlay);
+    overlay.querySelector('#consult-date-prompt-input')?.focus();
+  });
+}
+window.promptConsultDate = promptConsultDate;
+
 function openConsultationFor(raw) {
   const c = {
     upid: raw.upid || raw.id || '-',
@@ -1306,10 +1368,25 @@ function openConsultationFor(raw) {
   let draft = null;
   try { draft = JSON.parse(localStorage.getItem(CONSULT_DRAFT_KEY) || 'null'); } catch (e) {}
   const startFresh = () => {
-    resetConsultationEditableFields();
-    clearConsultDraft();
-    if (typeof clearAllEligAnswers === 'function') clearAllEligAnswers();
-    proceed();
+    const begin = () => {
+      resetConsultationEditableFields();
+      clearConsultDraft();
+      if (typeof clearAllEligAnswers === 'function') clearAllEligAnswers();
+      proceed();
+    };
+    /* A fresh visit with no date already decided (i.e. not a resumed draft -
+       those always arrive with c.consultDate set and skip this): ask once,
+       up front. Cancelling leaves c.consultDate unset, so the form falls back
+       to its own default (today), exactly as it did before this prompt
+       existed - the prompt only ever adds a choice, never blocks one. */
+    if (!c.consultDate) {
+      promptConsultDate(c.name).then(picked => {
+        if (picked) c.consultDate = picked;
+        begin();
+      });
+      return;
+    }
+    begin();
   };
   /* a draft that belongs to nobody (no client loaded, or the prototype
      placeholder) never blocks opening a real client */
