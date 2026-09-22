@@ -259,6 +259,14 @@ try {
             if (m < 24) return m + ' month' + (m === 1 ? '' : 's');
             return Math.floor(days / 365.25) + ' yr';
         }
+        /* Patient code line: the facility's own client_id ("Code 1234") is always
+           shown, since that's what staff use on paper charts and other screens;
+           the national UPID is appended after it when the patient has one. */
+        function codeLine(r) {
+            /* colorize: the facility code gets its own tinted span so it stands
+               out from the UPID/sex/insurance that follow it, still muted gray */
+            return '<span class="hz-wl-code">Code ' + esc(r.client_id) + '</span>' + (r.upid ? ' · ' + esc(r.upid) : '');
+        }
 
         var wlPaths = {
             all:       'M3.5 5.5h13M3.5 10h13M3.5 14.5h13',
@@ -521,7 +529,7 @@ try {
                     return band + '<tr class="hz-wl-r' + (r.severity ? ' is-' + r.severity : '') + (r.completed ? ' is-done' : '') + '">' +
                         '<td class="hz-wl-tok">' + queueCell(r) + '</td>' +
                         '<td class="hz-wl-p"><b>' + esc(r.name) + '</b>' +
-                            '<em>' + esc(r.upid || ('Code ' + r.client_id)) + (r.sex ? ' · ' + esc(r.sex) : '') +
+                            '<em>' + codeLine(r) + (r.sex ? ' · ' + esc(r.sex) : '') +
                             (r.insurance ? ' · ' + esc(r.insurance) : '') + '</em></td>' +
                         '<td class="hz-wl-agec">' + ageLabel(r.age_days) +
                             '<span class="hz-wl-grp is-' + esc(r.group).toLowerCase() + '">' + esc(bandLabel(r.group)) + '</span></td>' +
@@ -690,7 +698,7 @@ try {
             return '<tr class="hz-wl-r">' +
                 '<td class="hz-wl-tok">' + dash + '</td>' +
                 '<td class="hz-wl-p"><b>' + esc(r.name) + '</b><em>' +
-                    esc(r.upid || ('Code ' + r.client_id)) + (r.sex ? ' · ' + esc(r.sex) : '') + '</em></td>' +
+                    codeLine(r) + (r.sex ? ' · ' + esc(r.sex) : '') + '</em></td>' +
                 '<td class="hz-wl-agec">' + ageLabel(r.age_days) +
                     '<span class="hz-wl-grp is-' + esc(r.group).toLowerCase() + '">' + esc(bandLabel(r.group)) + '</span></td>' +
                 '<td class="hz-wl-lastseen" colspan="3">' + when + '</td>' +
@@ -761,7 +769,7 @@ try {
             return null;
         }
         function who(r) {
-            return esc(r.name) + ' · ' + esc(r.upid || ('Code ' + r.client_id)) + ' · ' + ageLabel(r.age_days);
+            return esc(r.name) + ' · ' + codeLine(r) + ' · ' + ageLabel(r.age_days);
         }
         function mIco(d) { return '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="' + d + '"/></svg>'; }
 

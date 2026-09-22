@@ -1378,6 +1378,7 @@ body.hz-wl-dlg-open { overflow: hidden; }
 .hz-wl-toksrc { display: block; margin-top: 2px; font-style: normal; font-size: 12.5px; color: #b6bdc8; } /* accessibility: bumped from 10px */
 .hz-wl-p b { display: block; color: var(--hz-text); font-weight: 700; line-height: 1.25; }
 .hz-wl-p em { font-style: normal; font-size: 13px; color: #98a1ae; } /* accessibility: bumped from 10.5px, patient sub-line (id/sex/insurance) */
+.hz-wl-code { color: var(--hz-primary-dark); font-weight: 700; } /* colorize: the facility "Code 1234" stands out in blue from the UPID/sex/insurance that follow it */
 .hz-wl-none { color: #ccd2dc; }
 
 /* age and category read as one fact */
