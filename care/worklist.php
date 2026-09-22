@@ -101,11 +101,7 @@ try {
     <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<<<<<<< HEAD
     <link rel="stylesheet" href="css/hearts.css?v=109"> <!-- colorize: bumped cache-buster after adding semantic colors to the status filter chips and age-band badge in hearts.css -->
-=======
-    <link rel="stylesheet" href="css/hearts.css?v=106">
->>>>>>> 7fa9b4e475a56c2ba3e606260621ebd994dab51f
 
     <title><?= htmlspecialchars($hz_wl['title']) ?></title>
     <script>
