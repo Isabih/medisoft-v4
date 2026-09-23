@@ -176,7 +176,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
 	<link rel="stylesheet" href="css/accordion.css">
 	<link rel="stylesheet" href="../css/consultation.css">
-	<link rel="stylesheet" href="../care/css/hearts.css?v=106">
+	<link rel="stylesheet" href="../care/css/hearts.css?v=112"> <!-- was pinned at v=106, six versions behind care/worklist.php and care/reports.php; bumped 2026-09-23 so this page finally picks up every hearts.css fix made today (accessibility, colorize, clinical trends, the red delete-button fix), not just the Outcome result change -->
 	<script src="../app/views/js/manage_consult.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 	<script src="../transfert/js/referral.js"></script>
@@ -528,24 +528,33 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 						<button class="nav-link mb-1" id="v-GroupName0Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName0Div" type="button" role="tab" aria-controls="v-GroupName0Div"
 							aria-selected="false"><span class="hz-step">2</span> History of fever within 48 hours</button>
+						<!-- Outcome result: 2026-09-23, moved up from its old standalone spot below the
+						     tab-content (after the last screening tab, before Orders/invoice) into its
+						     own screening tab, second - right after Fever - per request. Same radios,
+						     same ids (pcm21-25) and the same updateOutcomeSelection() calls as before;
+						     only where it lives in the stepper changed. See imciSections below, which is
+						     what turns this into an entry in the care modal's "Screening" list. -->
+						<button class="nav-link mb-1" id="v-GroupNameOutcomeDiv-tab" data-bs-toggle="pill"
+							data-bs-target="#v-GroupNameOutcomeDiv" type="button" role="tab" aria-controls="v-GroupNameOutcomeDiv"
+							aria-selected="false"><span class="hz-step">3</span> Outcome result</button>
 						<button class="nav-link mb-1" id="v-GroupName1Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName1Div" type="button" role="tab" aria-controls="v-GroupName1Div"
-							aria-selected="false"><span class="hz-step">3</span> Dépistage TB, TB Screening</button>
+							aria-selected="false"><span class="hz-step">4</span> Dépistage TB, TB Screening</button>
 						<button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName2Div" type="button" role="tab" aria-controls="v-GroupName2Div"
-							aria-selected="false"><span class="hz-step">4</span> Dépistage VIH /HIV Screening</button>
+							aria-selected="false"><span class="hz-step">5</span> Dépistage VIH /HIV Screening</button>
 						<button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName3Div" type="button" role="tab" aria-controls="v-GroupName3Div"
-							aria-selected="false"><span class="hz-step">5</span> Dépistage OEIL /EYE Screening</button>
+							aria-selected="false"><span class="hz-step">6</span> Dépistage OEIL /EYE Screening</button>
 						<button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName4Div" type="button" role="tab" aria-controls="v-GroupName4Div"
-							aria-selected="false"><span class="hz-step">6</span> Dépistage IST, Nutrition</button>
+							aria-selected="false"><span class="hz-step">7</span> Dépistage IST, Nutrition</button>
 						<button class="nav-link mb-1" id="v-GroupName5Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName5Div" type="button" role="tab" aria-controls="v-GroupName5Div"
-							aria-selected="false"><span class="hz-step">7</span> Depistage NCDs/Screening NCDs</button>
+							aria-selected="false"><span class="hz-step">8</span> Depistage NCDs/Screening NCDs</button>
 						<button class="nav-link mb-1" id="v-GroupName6Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName6Div" type="button" role="tab" aria-controls="v-GroupName6Div"
-							aria-selected="false"><span class="hz-step">8</span> Statut d'enregistrement, Etat Gravidique, Ex Parasitologique</button>
+							aria-selected="false"><span class="hz-step">9</span> Statut d'enregistrement, Etat Gravidique, Ex Parasitologique</button>
 					</div>
 				</div>
 				<script>
@@ -578,6 +587,29 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 								[35, 'O = Oui', 'Fever in the last 48 h: yes'],
 								[36, 'N = Non', 'Fever in the last 48 h: no'],
 							]); ?>
+						</div></div></section>
+					</div>
+
+					<!-- Outcome result: moved here 2026-09-23 (was a standalone block after the
+					     tab-content, below all the screening tabs). Same markup, same radios
+					     (pcm21-25 / outcome_selection), same updateOutcomeSelection() calls as
+					     before - only wrapped in the same section/row/col-md-4 shell every other
+					     screening tab uses, so it reads consistently with the rest of the stepper. -->
+					<div class="tab-pane fade" id="v-GroupNameOutcomeDiv" role="tabpanel" aria-labelledby="v-GroupNameOutcomeDiv-tab">
+						<section class="questions"><div class="row"><div class="col-md-4">
+							<div class="hz-outcome">
+								<span class="hz-outcome-label">Résultat / outcome <small class="hz-req">required</small></span>
+								<label class="hz-outcome-opt"><b>A</b> Ambulatoire <input type="radio" name="outcome_selection" id="pcm21"
+									onclick="updateOutcomeSelection(21, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')"></label>
+								<label class="hz-outcome-opt"><b>H</b> Hospitalisé <input type="radio" name="outcome_selection" id="pcm22"
+									onclick="updateOutcomeSelection(22, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')"></label>
+								<label class="hz-outcome-opt"><b>R</b> Référé <input type="radio" name="outcome_selection" id="pcm23"
+									onclick="updateOutcomeSelection(23, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')"></label>
+								<label class="hz-outcome-opt"><b>C</b> Contre-référé <input type="radio" name="outcome_selection" id="pcm24"
+									onclick="updateOutcomeSelection(24, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')"></label>
+								<label class="hz-outcome-opt"><b>D</b> Décédé <input type="radio" name="outcome_selection" id="pcm25"
+									onclick="updateOutcomeSelection(25, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')"></label>
+							</div>
 						</div></div></section>
 					</div>
 
@@ -726,21 +758,14 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				})();
 				</script>
 
-				<!-- ===== Outcome (A/H/R/C/D). Radios, ids pcm21-25, saved through
-				     updateOutcomeSelection() in js/opd.js as before; required. ===== -->
-				<div class="hz-outcome">
-					<span class="hz-outcome-label">Résultat / outcome <small class="hz-req">required</small></span>
-					<label class="hz-outcome-opt"><b>A</b> Ambulatoire <input type="radio" name="outcome_selection" id="pcm21"
-						onclick="updateOutcomeSelection(21, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')"></label>
-					<label class="hz-outcome-opt"><b>H</b> Hospitalisé <input type="radio" name="outcome_selection" id="pcm22"
-						onclick="updateOutcomeSelection(22, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')"></label>
-					<label class="hz-outcome-opt"><b>R</b> Référé <input type="radio" name="outcome_selection" id="pcm23"
-						onclick="updateOutcomeSelection(23, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')"></label>
-					<label class="hz-outcome-opt"><b>C</b> Contre-référé <input type="radio" name="outcome_selection" id="pcm24"
-						onclick="updateOutcomeSelection(24, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')"></label>
-					<label class="hz-outcome-opt"><b>D</b> Décédé <input type="radio" name="outcome_selection" id="pcm25"
-						onclick="updateOutcomeSelection(25, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')"></label>
-				</div>
+				<!-- Outcome result (A/H/R/C/D) used to live here as its own standalone block,
+				     right after the last screening tab and before Orders/invoice. Moved
+				     2026-09-23 into the screening stepper itself, as the "Outcome result" tab
+				     right after "History of fever within 48 hours" - see v-GroupNameOutcomeDiv
+				     above and the imciSections entry below. Nothing about the field itself
+				     changed (same ids, same updateOutcomeSelection() calls); only where it's
+				     shown moved, so it now also appears as its own entry in the care modal's
+				     "Screening" list instead of being invisible to it. -->
 
 				<!-- ===== Orders / invoice ===== -->
 				<div class="hz-invoice">
@@ -823,6 +848,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 					'worklist'    => '../care/worklist.php',
 					'imciSections' => [
 						'v-GroupName0Div-tab' => ['Fever in the last 48 h', 'Required'],
+						'v-GroupNameOutcomeDiv-tab' => ['Outcome result', 'Required'],
 						'v-GroupName1Div-tab' => ['TB', 'Dépistage TB'],
 						'v-GroupName2Div-tab' => ['HIV', 'Dépistage VIH'],
 						'v-GroupName3Div-tab' => ['Eye', 'Dépistage œil'],
@@ -833,7 +859,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				];
 				?>
 				<script>window.HZ_CARE = <?= json_encode($hz_care, JSON_UNESCAPED_UNICODE) ?>;</script>
-				<script src="../care/js/care-modal.js?v=19"></script>
+				<script src="../care/js/care-modal.js?v=20"></script>   <!-- v20 2026-09-23: removed the top-level "Outcome" step (12) in care-modal.js; Outcome result now lives only in the Screening stepper -->
 			</div><!-- /.hz-content -->
 		</div><!-- /.hz-main -->
 	</div><!-- /.hz-app -->

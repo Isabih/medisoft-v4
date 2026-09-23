@@ -297,8 +297,9 @@
         'nav-hospital-tab':   'Hospitalisation',
         'nav-sec-diag-tab':   '2nd diagnosis',
         'nav-notes-tab':      'Clinical notes',
-        'nav-outcome-tab':    'Outcome',
-        'nav-invoice-tab':    'Invoice'
+        'nav-invoice-tab':    'Invoice'   /* nav-outcome-tab removed 2026-09-23: the separate top-level
+           "Outcome" step (step 12) is gone - Outcome result now lives inside the
+           Screening stepper (see opd-adult.php's v-GroupNameOutcomeDiv / imciSections). */
     };
     
     var stepPaths = {
@@ -313,7 +314,6 @@
         'Hospitalisation': '<path d="M2.5 20.5V10"/><path d="M2.5 14.5h15a3.5 3.5 0 0 1 3.5 3.5v2.5"/><path d="M2.5 20.5h18.5"/><circle cx="7.6" cy="9.6" r="2.1"/>',
         'Referral':        '<path d="M20 12.5V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6.5"/><path d="M15 3h6v6"/><path d="M11 13L20.4 3.6"/>',
         'Clinical notes':  '<path d="M4 20.2h4L18.4 9.8a2.7 2.7 0 0 0-3.8-3.8L4 16.4z"/><path d="M13.6 6.6l3.8 3.8"/>',
-        'Outcome':         '<path d="M5 21V4"/><path d="M5 5.2h12.6l-2.3 3.7 2.3 3.7H5"/>',
         'Invoice':         '<path d="M5.5 21V4.2a1 1 0 0 1 1.5-.9l2 1.2 2.5-1.3a1 1 0 0 1 1 0l2.5 1.3 2-1.2a1 1 0 0 1 1.5.9V21l-2.4-1.3a1 1 0 0 0-1 0L13 21l-2.6-1.3a1 1 0 0 0-1 0z"/><path d="M9.5 9.5h5M9.5 13.5h5"/>',
         'Medication':      '<path d="M10.6 20.4a5 5 0 0 1-7-7l6.8-6.8a5 5 0 0 1 7 7z"/><path d="M6.9 10.2l6.9 6.9"/>',
         'Acts':            '<path d="M14 6l4 4"/><path d="M20.5 7.5l-4-4"/><path d="M18.5 5.5L8 16v3.5H4.5"/><path d="M11.5 8.5l2 2M9 11l2 2"/>',
@@ -450,25 +450,25 @@
             pane.appendChild(card);
         });
         hzNotesStep(nav, content);
-        // last step: outcome (A/H/R/C/D) moved from the page + referral list
-        var outcome = document.querySelector('.hz-outcome');
-        var oBtn = document.createElement('button');
-        oBtn.type = 'button'; oBtn.id = 'nav-outcome-tab'; oBtn.className = 'nav-link border border-info mr-1';
-        oBtn.setAttribute('data-bs-toggle', 'tab'); oBtn.setAttribute('data-bs-target', '#nav-outcome');
-        oBtn.setAttribute('role', 'tab');
-        nav.appendChild(oBtn);
-        var oPane = document.createElement('div');
-        oPane.id = 'nav-outcome'; oPane.className = 'tab-pane fade'; oPane.setAttribute('role', 'tabpanel');
-        if (outcome) oPane.appendChild(outcome);
+        // Outcome (A/H/R/C/D) - 2026-09-23: this used to be a standalone top-level
+        // "Outcome" step (step 12) built here by grabbing whatever single element had
+        // the .hz-outcome class and moving it into a new nav-outcome pane. That step is
+        // now removed per request: the outcome field already lives inside the Screening
+        // stepper's "Outcome result" pane (opd-adult.php places the .hz-outcome markup
+        // there directly, so there's nothing left to relocate). All that's left to move
+        // here is the "Referrals this visit" order list, which used to sit alongside the
+        // outcome radios in that same removed step - it now joins them in the Screening
+        // pane instead, so nothing is lost. On pages that don't have that Screening pane
+        // (only opd-adult.php does today), the referral list is simply left where it is.
         var refer = document.getElementById('ordersreferTable');
-        if (refer) {
+        var outcomePane = document.getElementById('v-GroupNameOutcomeDiv');
+        if (refer && outcomePane) {
             var rc = document.createElement('div');
             rc.className = 'hz-orders hz-orders-refer';
             rc.innerHTML = '<div class="hz-orders-title">Referrals this visit</div>';
             rc.appendChild(refer);
-            oPane.appendChild(rc);
+            outcomePane.appendChild(rc);
         }
-        content.appendChild(oPane);
         // Diagnosis + 2nd diagnosis merged into one step (two columns)
         var diagPane = document.getElementById('nav-diag'), secPane = document.getElementById('nav-sec-diag');
         var secBtn = document.getElementById('nav-sec-diag-tab');
@@ -1193,7 +1193,10 @@
             var grand = known.length ? known.reduce(function (a, b) { return a + b; }, 0) : null;
             var dx = listOf('diag-data', 'ordersDiagTable'), dx2 = listOf('secdiag-data', 'ordersSecDiagTable');
             var notes = document.querySelectorAll('#nav-notes tbody tr').length;
-            var outcome = [].slice.call(document.querySelectorAll('#nav-outcome input[type=checkbox]:checked, #nav-outcome input[type=radio]:checked'))
+            // nav-outcome no longer exists (step 12 removed 2026-09-23); the outcome
+            // radios now live under the Screening tab, so check by field name instead of
+            // by the old container id - works regardless of where the field sits.
+            var outcome = [].slice.call(document.querySelectorAll('input[name="outcome_selection"]:checked'))
                 .map(function (c) { var l = c.closest('label'); return l ? l.textContent.replace(/\s+/g, ' ').trim() : ''; });
 
             var flags = [];
@@ -1216,7 +1219,7 @@
             if (!anyVital) todo.push(['Vital signs not recorded', 'nav-vital-sign-tab']);
             if (comps !== null && !comps.length) todo.push(['No complaint recorded', 'nav-triage-tab']);
             if (dx.n === 0) todo.push(['No principal diagnosis, so medication cannot be prescribed', 'nav-diag-tab']);
-            if (!outcome.length) todo.push(['No outcome chosen', 'nav-outcome-tab']);
+            if (!outcome.length) todo.push(['No outcome chosen', 'nav-imci-tab']);   // jumps to Screening (nav-outcome-tab removed 2026-09-23)
             P.todo(todo);
 
             var esc2 = esc;
