@@ -329,57 +329,50 @@ class Orders
   }
 
   // update drugs
+  /**
+   * Soft-delete a drug order and put its quantity back in stock.
+   * Returns an array (status / message / code); the API decides the HTTP
+   * response. It used to echo JSON itself and return nothing, so the API
+   * always answered 500 -- even when the delete had worked.
+   */
   public function updateMed($data)
   {
     if (empty($data['order_id'])) {
-      http_response_code(400);
-      echo json_encode(["message" => "order_id is required"]);
-      return;
+      return ['status' => 'error', 'code' => 400, 'message' => 'order_id is required'];
     }
 
-    $this->db->beginTransaction();
-
     try {
-      $fetchSql = "SELECT item, quantity FROM orders WHERE order_id = :order_id AND type = 'med' AND deleted = 0 LIMIT 15";
-      $fetchStmt = $this->db->prepare($fetchSql);
+      $this->db->beginTransaction();
+
+      $fetchStmt = $this->db->prepare("SELECT item, quantity FROM orders WHERE order_id = :order_id AND type = 'med' AND deleted = 0 LIMIT 1");
       $fetchStmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
       $fetchStmt->execute();
       $order = $fetchStmt->fetch(PDO::FETCH_ASSOC);
 
       if (!$order) {
-        http_response_code(404);
-        echo json_encode(["message" => "Order not found or already updated"]);
-        return;
+        $this->db->rollBack();
+        return ['status' => 'error', 'code' => 404, 'message' => 'Order not found or already deleted'];
       }
 
       $itemId = $order['item'];
       $quantity = (int) $order['quantity'];
 
-      $updateStockSql = "UPDATE products SET qtty = qtty + :qty WHERE prod_id = :item";
-      $updateStockStmt = $this->db->prepare($updateStockSql);
+      $updateStockStmt = $this->db->prepare("UPDATE products SET qtty = qtty + :qty WHERE prod_id = :item");
       $updateStockStmt->bindParam(':qty', $quantity, PDO::PARAM_INT);
       $updateStockStmt->bindParam(':item', $itemId, PDO::PARAM_INT);
       $updateStockStmt->execute();
 
-      $deleteSql = "UPDATE orders SET deleted = 1, deleted_at = NOW() WHERE order_id = :order_id AND type = 'med'";
-      $deleteStmt = $this->db->prepare($deleteSql);
+      $deleteStmt = $this->db->prepare("UPDATE orders SET deleted = 1, deleted_at = NOW() WHERE order_id = :order_id AND type = 'med'");
       $deleteStmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
       $deleteStmt->execute();
 
       $this->db->commit();
-      http_response_code(200);
-      echo json_encode([
-        'status' => 'success',
-        'message' => 'Medicine deleted and stock updated.'
-      ]);
-      return;
-
-      // return ['status' => 'success', 'message' => 'Medicine deleted and stock updated.'];
+      return ['status' => 'success', 'code' => 200, 'message' => 'Medicine deleted and stock updated.'];
     } catch (Exception $e) {
-      $this->db->rollBack();
-      http_response_code(500);
-      echo json_encode(["message" => "Error: " . $e->getMessage()]);
-      return;
+      if ($this->db->inTransaction()) {
+        $this->db->rollBack();
+      }
+      return ['status' => 'error', 'code' => 500, 'message' => 'Error: ' . $e->getMessage()];
     }
   }
 
@@ -836,66 +829,36 @@ class Orders
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
-  // update hosp
+  // update hosp -- soft delete; returns an array, the API sends the response
   public function updateHosp($data)
   {
     if (empty($data['order_id'])) {
-      http_response_code(400);
-      echo json_encode(["message" => "order_id is required"]);
-      return;
+      return ['status' => 'error', 'code' => 400, 'message' => 'order_id is required'];
     }
 
     try {
       $this->db->beginTransaction();
 
-      $sqlCheck = "SELECT order_id FROM orders 
-                     WHERE order_id = :order_id 
-                     AND type = 'hospitalisation' 
-                     AND deleted = 0 
-                     LIMIT 1";
-
-      $stmtCheck = $this->db->prepare($sqlCheck);
+      $stmtCheck = $this->db->prepare("SELECT order_id FROM orders WHERE order_id = :order_id AND type = 'hospitalisation' AND deleted = 0 LIMIT 1");
       $stmtCheck->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
       $stmtCheck->execute();
 
       if ($stmtCheck->rowCount() == 0) {
         $this->db->rollBack();
-        http_response_code(404);
-        echo json_encode(["message" => "Order not found or already deleted"]);
-        return;
+        return ['status' => 'error', 'code' => 404, 'message' => 'Order not found or already deleted'];
       }
 
-      $sql = "UPDATE orders 
-                SET deleted = 1, deleted_at = NOW() 
-                WHERE order_id = :order_id 
-                AND type = 'hospitalisation'";
-
-      $stmt = $this->db->prepare($sql);
+      $stmt = $this->db->prepare("UPDATE orders SET deleted = 1, deleted_at = NOW() WHERE order_id = :order_id AND type = 'hospitalisation'");
       $stmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
-      $result = $stmt->execute();
-
-      if (!$result) {
-        $error = $stmt->errorInfo();
-        $this->db->rollBack();
-        http_response_code(500);
-        echo json_encode([
-          "message" => "Failed to update order",
-          "sql_error" => $error
-        ]);
-        return;
-      }
-
+      $stmt->execute();
 
       $this->db->commit();
-      echo json_encode(["status" => "success", "message" => "Hosp updated successfully"]);
-      return;
+      return ['status' => 'success', 'code' => 200, 'message' => 'Hosp updated successfully'];
     } catch (Exception $e) {
       if ($this->db->inTransaction()) {
         $this->db->rollBack();
       }
-      http_response_code(500);
-      echo json_encode(["message" => "Error: " . $e->getMessage()]);
-      return;
+      return ['status' => 'error', 'code' => 500, 'message' => 'Error: ' . $e->getMessage()];
     }
   }
 

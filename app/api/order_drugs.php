@@ -143,16 +143,12 @@ class OrdersAPI
     // Call the model method to perform the soft delete
     $result = $this->ordersModel->updateMed($medData);
 
-    if (is_array($result) && isset($result['status']) && $result['status'] === 'success') {
-      http_response_code(200);
-      echo json_encode($result);
-    } else {
-      http_response_code(500);
-      echo json_encode([
-        "status" => "error",
-        "message" => $result['message'] ?? "Failed to update med"
-      ]);
+    if (!is_array($result)) {
+      $result = ["status" => "error", "code" => 500, "message" => "Failed to update med"];
     }
+    http_response_code($result['code'] ?? ($result['status'] === 'success' ? 200 : 500));
+    unset($result['code']);
+    echo json_encode($result);
   }
 
 
