@@ -1,4 +1,7 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 header('Content-Type: application/json');
 
 include(__DIR__ . '/../link.php');
@@ -97,8 +100,21 @@ if ($statusCode === 200) {
         ]);
         exit;
     }
+
+    // The delivery is already confirmed with RMS and recorded locally at this point - a
+    // problem applying it to the stock ledger is reported inside `localStock`, never as a
+    // request failure, since the confirmation itself must not be undone by a stock hiccup.
+    try {
+        $stockResult = applyDeliveryToStock($link, $saveResult['confirmationId'], $input);
+    } catch (Exception $e) {
+        $stockResult = ['applied' => [], 'skipped' => [], 'alreadyApplied' => false, 'error' => $e->getMessage()];
+    }
+
+    $out = is_array($decodedResponse) ? $decodedResponse : ['raw' => $response];
+    $out['localStock'] = $stockResult;
+
     http_response_code(200);
-    echo $response;
+    echo json_encode($out);
     exit;
 }
 
