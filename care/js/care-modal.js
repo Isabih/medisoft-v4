@@ -616,11 +616,33 @@
         acts.appendChild(saveBtn);
         wrap.appendChild(left); wrap.appendChild(right);
         if (!P.growth) wrap.classList.add('hz-vitals-nogrowth');
+        /* clinical-trends: adult/general patients used to see a plain "Readings
+           this visit" table here. Replaced with a "Clinical trends" card - a
+           Blood pressure mini-chart (systolic/diastolic dots against a dashed
+           140/90 target line, last 12 months) plus a Blood sugar card - so the
+           trend is visible without leaving the tab. Blood pressure reuses the
+           systolic/diastolic already returned by growth.php (the same feed
+           "Previous Vital Signs" reads), so every patient with BP taken at
+           triage gets a real chart. Blood sugar has no source in the regular
+           triage vitals - it only exists in the NCD module's own `ncds` table
+           (see ncds/line-chart-bg.php, vitael_id 13), entered during NCD
+           follow-up - so it always shows the empty state below rather than a
+           chart wired to data most patients won't have. The raw per-vital
+           "Readings this visit" table is kept, just tucked into the same
+           collapsible <details> the Growth trends side already uses, so
+           nothing is lost. */
         right.innerHTML = !P.growth ?
-            '<div class="hz-vitals-side-head"><div class="hz-vitals-title">Readings this visit</div>' +
-            '<div class="hz-vitals-sub">As recorded at triage. View All shows earlier visits.</div></div>' +
+            '<div class="hz-vitals-side-head"><div class="hz-vitals-title">Clinical trends</div>' +
+            '<div class="hz-vitals-sub">BP: 12 months · Sugar: 6 months</div></div>' +
+            '<div class="hz-chart" id="hzChartBP"><div class="hz-chart-head"><b>Blood pressure</b><span class="hz-muted">Last 12 months · systolic/diastolic</span><span class="hz-chart-last" id="hzBPLast"></span></div>' +
+            '<div class="hz-ctrends-legend"><i class="hz-ctrends-dot hz-ctd-sys"></i>Systolic<i class="hz-ctrends-dot hz-ctd-dia"></i>Diastolic<i class="hz-ctrends-dot hz-ctd-target"></i>Target</div>' +
+            '<div class="hz-chart-body hz-muted" id="hzBPChart">Loading&hellip;</div></div>' +
+            '<div class="hz-chart" id="hzChartBG"><div class="hz-chart-head"><b>Blood sugar</b><span class="hz-muted">Last 6 months · fasting glucose</span></div>' +
+            '<div class="hz-ctrends-legend"><i class="hz-ctrends-dot hz-ctd-glucose"></i>Glucose</div>' +
+            '<div class="hz-chart-body hz-chart-empty">No records in the last 6 months</div></div>' +
+            '<details class="hz-readings"><summary>Readings this visit</summary>' +
             '<table class="hz-vtable"><thead><tr><th>Vital</th><th>Value</th><th>Time</th></tr></thead>' +
-            '<tbody id="hzVitRows"><tr><td colspan="3" class="hz-muted">Loading&hellip;</td></tr></tbody></table>' :
+            '<tbody id="hzVitRows"><tr><td colspan="3" class="hz-muted">Loading&hellip;</td></tr></tbody></table></details>' :
             '<div class="hz-vitals-side-head"><div class="hz-vitals-title">Growth trends</div>' +
             '<div class="hz-vitals-sub">Weight and height across visits, this visit highlighted</div></div>' +
             '<div class="hz-chart" id="hzChartWeight"><div class="hz-chart-head"><b>Weight</b><span class="hz-muted">kg</span><span class="hz-chart-last" id="hzWLast"></span></div><div class="hz-chart-body hz-muted">Loading&hellip;</div></div>' +
@@ -628,7 +650,7 @@
             '<details class="hz-readings"><summary>Readings this visit</summary>' +
             '<table class="hz-vtable"><thead><tr><th>Vital</th><th>Value</th><th>Time</th></tr></thead>' +
             '<tbody id="hzVitRows"><tr><td colspan="3" class="hz-muted">Loading&hellip;</td></tr></tbody></table></details>';
-        if (P.growth) hzGrowthCharts();
+        if (P.growth) hzGrowthCharts(); else hzClinicalTrends();
         var names = {1:'BMI',2:'Height (cm)',3:'Weight (kg)',27:'MUAC (cm)',28:'Pain',29:'Temp (\u00b0C)',20:'SpO2 (%)',11:'Systolic',12:'Diastolic',30:'Heart rate',5:'Resp. rate'};
         
         var limits = { 1:[5,80], 2:[30,300], 3:[1,500], 27:[5,60], 28:[0,10], 29:[25,45],
@@ -796,6 +818,14 @@
             document.getElementById('hzVitLast').textContent = 'Vitals not loaded';
             document.getElementById('hzVitRows').innerHTML = '<tr><td colspan="3" class="hz-muted">\u2013</td></tr>';
         });
+        /* inline-history: #hzVsumInline is static markup from manage_consult.php,
+           sitting right under the Edit/View Vitals buttons (moved into `left`
+           along with the rest of the form, a few lines above). Fill it now
+           instead of waiting for the "View All Vitals" popup to be opened.
+           hzVitalsSummary() also writes to #hzVsum once that popup exists, and
+           re-uses hzHistCache so this doesn't cost a second network round trip
+           when it does. */
+        hzVitalsSummary();
     }
 
     function hzTreatmentStep(nav, content) {
@@ -2336,10 +2366,20 @@
         return '<span class="hz-vb ' + (cls || 'hz-vb-plain') + '">' + val + '</span>';
     }
     function hzVitalsSummary() {
-        var box = document.getElementById('hzVsum'); if (!box) return;
-        box.innerHTML = '<div class="hz-muted">Loading&hellip;</div>';
+        /* colorize/inline-history: this used to fill only the "View All Vitals"
+           popup (#hzVsum). It now also fills #hzVsumInline, a copy of the same
+           box sitting right under the Edit/View Vitals buttons in the vitals
+           tab itself, so the history is visible without opening the popup.
+           setHtml() writes to every box that currently exists on the page -
+           #hzVsumInline is built at panel load, #hzVsum only once the popup
+           has been opened once - so this quietly no-ops for whichever isn't
+           there yet instead of erroring. */
+        var boxes = Array.prototype.slice.call(document.querySelectorAll('#hzVsum, #hzVsumInline'));
+        if (!boxes.length) return;
+        var setHtml = function (html) { boxes.forEach(function (b) { b.innerHTML = html; }); };
+        setHtml('<div class="hz-muted">Loading&hellip;</div>');
         var render = function (data) {
-            if (!data.length) { box.innerHTML = '<div class="hz-vsum-empty">No visits with vital signs yet</div>'; return; }
+            if (!data.length) { setHtml('<div class="hz-vsum-empty">No visits with vital signs yet</div>'); return; }
             var today = '' + HZ.date + '';
             var am = ageMonthsGlobal;
             var rows = data.slice().reverse().map(function (r) {
@@ -2369,20 +2409,21 @@
                     '<td>' + (r.weight === null ? '\u2013' : r.weight) + '</td><td>' + (r.height === null ? '\u2013' : r.height) + '</td>' +
                     '<td>' + hzBadge(r.bmi) + '</td><td>' + muac + '</td><td>' + temp + '</td><td>' + bp + '</td><td>' + resp + '</td><td>' + spo2 + '</td><td>' + pain + '</td><td>' + hr + '</td></tr>';
             }).join('');
-            box.innerHTML =
+            setHtml(
                 '<div class="hz-vh"><div class="hz-vh-title">Previous Vital Signs <span>' + data.length + ' visit' + (data.length > 1 ? 's' : '') + '</span></div>' +
                 '<div class="hz-vh-scroll"><table class="hz-vh-table"><thead><tr><th>Date</th><th>Poids</th><th>Taille</th><th>BMI</th><th>MUAC</th><th>Temp</th><th>Tension</th><th>Resp. Rate</th><th>Oxygen</th><th>Pain</th><th>Heart Rate</th></tr></thead>' +
                 '<tbody>' + rows + '</tbody></table></div>' +
                 '<div class="hz-vh-legend"><span class="hz-vb hz-vb-ok">normal</span><span class="hz-vb hz-vb-warn">watch</span><span class="hz-vb hz-vb-bad">abnormal</span>' +
                 '<span class="hz-muted">' + (am !== null && am >= 144
                     ? 'Temp \u2265 37.5 / 38.5 \u00b7 SpO2 &lt; 95 / 90 \u00b7 RR \u2265 30 / 40 \u00b7 HR outside 60\u2013100 / 50\u2013130 \u00b7 BP \u2265 140/90 watch, \u2265 180/110 or systolic &lt; 90 abnormal \u00b7 pain &gt; 3 / 6 \u00b7 MUAC and BMI not graded here'
-                    : 'Temp \u2265 37.5 / 38.5 \u00b7 SpO2 &lt; 95 / 90 \u00b7 RR by age (\u2265 50 &lt; 12 m, \u2265 40 1\u20135 y) \u00b7 MUAC &lt; 12.5 / 11.5 cm (&lt; 5 y) \u00b7 pain &gt; 3 / 6 \u00b7 BP and BMI not graded for children') + '</span></div></div>';
+                    : 'Temp \u2265 37.5 / 38.5 \u00b7 SpO2 &lt; 95 / 90 \u00b7 RR by age (\u2265 50 &lt; 12 m, \u2265 40 1\u20135 y) \u00b7 MUAC &lt; 12.5 / 11.5 cm (&lt; 5 y) \u00b7 pain &gt; 3 / 6 \u00b7 BP and BMI not graded for children') + '</span></div></div>'
+            );
         };
         if (hzHistCache) { render(hzHistCache); return; }
         fetch(HZ.api + 'growth.php?patient_id=' + encodeURIComponent(HZ.clientId)).then(function (r) { return r.json(); }).then(function (res) {
             hzHistCache = (res && res.status === 'success' && Array.isArray(res.data)) ? res.data : [];
             render(hzHistCache);
-        }).catch(function () { box.innerHTML = '<div class="hz-vsum-empty">Could not load vital signs</div>'; });
+        }).catch(function () { setHtml('<div class="hz-vsum-empty">Could not load vital signs</div>'); });
     }
     var ageMonthsGlobal = HZ.ageMonths;
     /* growth charts: inline SVG, no library (works offline) */
@@ -2428,6 +2469,61 @@
         }).catch(function () {
             ['hzChartWeight', 'hzChartHeight'].forEach(function (id) { var b = document.getElementById(id).querySelector('.hz-chart-body'); b.className = 'hz-chart-body hz-chart-empty'; b.textContent = 'Could not load trend'; });
         });
+    }
+    /* clinical-trends: the adult-side counterpart to hzGrowthCharts() above -
+       fetches the same growth.php history (systolic/diastolic are already in
+       that payload) and draws the Blood pressure mini-chart. Blood sugar has
+       no data source wired up here (see the comment on the !P.growth branch
+       in hzVitalsPanel), so there is nothing to fetch or draw for it. */
+    function hzClinicalTrends() {
+        fetch(HZ.api + 'growth.php?patient_id=' + encodeURIComponent(HZ.clientId)).then(function (r) { return r.json(); }).then(function (res) {
+            var data = (res && res.status === 'success' && Array.isArray(res.data)) ? res.data : [];
+            hzHistCache = data;
+            hzBPTrend(data);
+        }).catch(function () {
+            var box = document.getElementById('hzChartBP');
+            if (box) { var b = box.querySelector('.hz-chart-body'); b.className = 'hz-chart-body hz-chart-empty'; b.textContent = 'Could not load trend'; }
+        });
+    }
+    /* Draws the Blood pressure card: colored systolic/diastolic dots (inline
+       SVG, same technique as hzLine()) plus a dashed reference line at the
+       standard 140/90 hypertension threshold (the same threshold
+       hzVitalsSummary()'s BP badge already grades against), restricted to
+       readings from the last 12 months as the card's subtitle promises. */
+    function hzBPTrend(data) {
+        var box = document.getElementById('hzBPChart'); if (!box) return;
+        var cutoff = new Date(); cutoff.setMonth(cutoff.getMonth() - 12);
+        var pts = data.filter(function (p) {
+            return p.systolic !== null && p.diastolic !== null && new Date(p.date) >= cutoff;
+        });
+        if (!pts.length) { box.className = 'hz-chart-body hz-chart-empty'; box.textContent = 'No BP readings in the last 12 months'; return; }
+        var TARGET_SYS = 140, TARGET_DIA = 90;
+        var last = pts[pts.length - 1];
+        var lastEl = document.getElementById('hzBPLast');
+        if (lastEl) lastEl.innerHTML = '<b>' + last.systolic + '/' + last.diastolic + '</b> mmHg';
+        var W = 420, H = 150, padL = 40, padR = 14, padT = 16, padB = 24;
+        var vals = [TARGET_SYS];
+        pts.forEach(function (p) { vals.push(p.systolic, p.diastolic); });
+        var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+        if (max === min) { max += 10; min = Math.max(0, min - 10); }
+        var span = max - min; min -= span * .15; max += span * .15;
+        var xs = function (i) { return pts.length === 1 ? W / 2 : padL + (W - padL - padR) * i / (pts.length - 1); };
+        var ys = function (v) { return padT + (H - padT - padB) * (1 - (v - min) / (max - min)); };
+        var targetY = ys(TARGET_SYS);
+        var today = '' + HZ.date + '';
+        var dots = pts.map(function (p, i) {
+            var x = xs(i), isNow = p.date === today;
+            var lbl = (i === 0 || i === pts.length - 1 || isNow)
+                ? '<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="#6B7280">' +
+                  new Date(p.date + 'T00:00:00').toLocaleDateString('en', { month: 'short' }) + '</text>' : '';
+            return '<circle cx="' + x.toFixed(1) + '" cy="' + ys(p.systolic).toFixed(1) + '" r="' + (isNow ? 5 : 4) + '" fill="#E63946" stroke="#fff" stroke-width="1.5"><title>' + p.date + ': systolic ' + p.systolic + ' mmHg</title></circle>' +
+                   '<circle cx="' + x.toFixed(1) + '" cy="' + ys(p.diastolic).toFixed(1) + '" r="' + (isNow ? 5 : 4) + '" fill="#2C7BE5" stroke="#fff" stroke-width="1.5"><title>' + p.date + ': diastolic ' + p.diastolic + ' mmHg</title></circle>' + lbl;
+        }).join('');
+        box.className = 'hz-chart-body';
+        box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" role="img" aria-label="Blood pressure trend, last 12 months">' +
+            '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + targetY.toFixed(1) + '" y2="' + targetY.toFixed(1) + '" stroke="#28A745" stroke-width="1.5" stroke-dasharray="4 4"/>' +
+            '<text x="' + padL + '" y="' + (targetY - 5).toFixed(1) + '" font-size="10" fill="#28A745">Target ' + TARGET_SYS + '/' + TARGET_DIA + '</text>' +
+            dots + '</svg>';
     }
     window.hzOpenCare = function () {
         var m = document.getElementById('hzCare');
