@@ -2016,7 +2016,7 @@
         if (!pane || !form || pane.querySelector('.hz-rx')) return;
         var card = document.createElement('div'); card.className = 'hz-rx';
         card.innerHTML = '<div class="hz-cs-head"><div><div class="hz-cs-title">Prescription</div>' +
-            '<div class="hz-cs-sub">Search the medicine, enter quantity, posology and duration, then <b>Prescribe &amp; bill</b>. Stock is decremented and the line is billed at once. A principal diagnosis must exist first.</div></div>' +
+            '<div class="hz-cs-sub">Search the medicine, choose the posology and duration - quantity is filled in automatically (you can still type your own) - then <b>Prescribe &amp; bill</b>. Stock is decremented and the line is billed at once. A principal diagnosis must exist first.</div></div>' +
             '<span class="hz-badge hz-badge-info">Prices are flat (not insurance-dependent)</span></div>' +
             '<div class="hz-cs-pick" id="hzRxPick" hidden><span class="hz-cs-pick-l">Selected</span><b></b><span class="hz-cs-pick-p"></span><span class="hz-rx-stock" id="hzRxStock"></span></div>';
         pane.insertBefore(card, form); card.appendChild(form);
@@ -2026,16 +2026,25 @@
             ok = form.querySelector('button[type=submit]');
         var grid = document.createElement('div'); grid.className = 'hz-rx-grid';
         var field = function (label, el, cls) { var d = document.createElement('div'); d.className = 'hz-rx-f ' + (cls || ''); d.innerHTML = '<label>' + label + '</label>'; d.appendChild(el); return d; };
+        // 2026-09-23: reordered per request - posology, then duration, then quantity
+        // (quantity is auto-calculated from posology+duration in recompute() below, but
+        // stays freely typeable; see the .hz-rx-grid column-width comment in hearts.css,
+        // which was reordered to match).
         grid.appendChild(field('Medicine', search, 'hz-rx-search'));
-        grid.appendChild(field('Quantity', qty, ''));
         grid.appendChild(field('Posology <small>e.g. 1-0-1</small>', poso, ''));
         grid.appendChild(field('Duration <small>days</small>', dur, ''));
+        grid.appendChild(field('Quantity', qty, ''));
         var tot = document.createElement('div'); tot.className = 'hz-rx-total'; tot.innerHTML = '<label>Line total</label><b id="hzRxTotal">\u2013</b>';
         grid.appendChild(tot);
         var act = document.createElement('div'); act.className = 'hz-rx-f hz-rx-act'; act.innerHTML = '<label>&nbsp;</label>'; act.appendChild(ok); grid.appendChild(act);
         flex.parentNode.insertBefore(grid, flex); flex.remove();
         // suggestions box follows the search field
-        var box = form.querySelector('#searchResultsDrugs'); if (box) { grid.querySelector('.hz-rx-search').appendChild(box); box.classList.add('suggestions-box'); }
+        // 2026-09-23: the raw markup's #searchResultsDrugs carries Bootstrap 4's
+        // "col-5 ml-1" (max-width: 41.666667%, confirmed against bootstrap/css/bootstrap.css)
+        // - stripped here the same way [search, qty, poso, dur] below already strip their own
+        // stray col-N classes, so the dropdown uses the Medicine field's full width instead of
+        // being capped to ~42% of it (also backed up by max-width: none !important in hearts.css).
+        var box = form.querySelector('#searchResultsDrugs'); if (box) { grid.querySelector('.hz-rx-search').appendChild(box); box.classList.add('suggestions-box'); box.className = box.className.replace(/\bcol-\d+\b|\bml-\d+\b/g, '').trim(); }
         search.placeholder = 'Search medicine\u2026'; qty.placeholder = '0'; poso.placeholder = '1-0-1'; dur.placeholder = '5';
         ok.innerHTML = '<i class="fas fa-notes-medical"></i> Prescribe &amp; bill';
         var total = function () { var q = parseFloat(qty.value), p = parseFloat(form.querySelector('#pricedrug').value); var el = document.getElementById('hzRxTotal'); el.textContent = (q > 0 && p >= 0) ? hzFr(q * p) + ' Frw' : '\u2013'; };
@@ -2049,7 +2058,7 @@
                 pk.querySelector('.hz-cs-pick-p').textContent = hzFr(d.unit_price) + ' Frw / unit';
                 var st = document.getElementById('hzRxStock'); var q = parseInt(d.qtty || 0, 10);
                 st.textContent = q > 0 ? 'Stock: ' + q : 'Stock out'; st.className = 'hz-rx-stock ' + (q > 0 ? (q < 20 ? 'is-low' : 'is-ok') : 'is-out');
-                pk.hidden = false; total(); qty.focus();
+                pk.hidden = false; total(); sel.focus();   /* posology is now first; sel is defined below but already exists by the time a pick happens */
             };
         }
         form.addEventListener('submit', function () { setTimeout(function () { document.getElementById('hzRxPick').hidden = true; document.getElementById('hzRxTotal').textContent = '\u2013'; }, 300); });
@@ -2081,27 +2090,54 @@
         poso.parentNode.insertBefore(sel, poso); poso.hidden = true; poso.placeholder = 'e.g. 5ml-0-5ml';
         sel.addEventListener('change', function () {
             if (sel.value === '__custom') { poso.hidden = false; poso.value = ''; poso.focus(); }
-            else { poso.hidden = true; poso.value = sel.value; poso.dispatchEvent(new Event('input', { bubbles: true })); if (sel.value) (qty.value ? dur : qty).focus(); }
+            // 2026-09-23: focus Duration next (not Quantity) - Duration is now the field
+            // that drives Quantity's auto-calculation, so it's the natural next stop
+            // after picking a posology preset, regardless of whether Quantity already
+            // holds a value from an earlier auto-calc or manual edit.
+            else { poso.hidden = true; poso.value = sel.value; poso.dispatchEvent(new Event('input', { bubbles: true })); if (sel.value) dur.focus(); }
             recompute('poso');
         });
         var perDay = function () { return (poso.value.match(/\d+(?:\.\d+)?/g) || []).reduce(function (a, b) { return a + parseFloat(b); }, 0); };
-        var typed = { qty: false, dur: false };
         var hint = document.createElement('div'); hint.className = 'hz-rx-auto'; hint.id = 'hzRxAuto';
         grid.parentNode.insertBefore(hint, grid.nextSibling);
+        // 2026-09-23: Duration now always drives Quantity (Quantity = per-day dose x
+        // duration), never the other way around - typing into Quantity only overrides
+        // that computed value for this one prescription, it never writes back into
+        // Duration. This replaced the earlier bidirectional "whichever field was
+        // typed last wins" scheme per the user's explicit "enter duration, quantity
+        // calculates automatically, but let me still change the quantity" request.
         function recompute(src) {
-            var per = perDay(), q = parseFloat(qty.value), d = parseFloat(dur.value);
+            var per = perDay(), d = parseFloat(dur.value);
             if (!(per > 0)) { hint.textContent = ''; return; }
-            if (src === 'qty' || (src !== 'dur' && typed.qty && !typed.dur)) {
-                if (q > 0) { dur.value = Math.ceil(q / per); hint.innerHTML = 'Duration <b>' + dur.value + ' day' + (dur.value > 1 ? 's' : '') + '</b> = ' + q + ' \u00f7 ' + per + ' per day'; }
-            } else if (src === 'dur' || typed.dur) {
-                if (d > 0) { qty.value = Math.ceil(per * d); silent = true; qty.dispatchEvent(new Event('input', { bubbles: true })); silent = false; hint.innerHTML = 'Quantity <b>' + qty.value + '</b> = ' + per + ' per day \u00d7 ' + d + ' days'; }
-            } else if (q > 0) { dur.value = Math.ceil(q / per); hint.innerHTML = 'Duration <b>' + dur.value + '</b> = ' + q + ' \u00f7 ' + per + ' per day'; }
-            else if (d > 0) { qty.value = Math.ceil(per * d); silent = true; qty.dispatchEvent(new Event('input', { bubbles: true })); silent = false; hint.innerHTML = 'Quantity <b>' + qty.value + '</b> = ' + per + ' \u00d7 ' + d; }
-            else hint.textContent = per + ' unit' + (per > 1 ? 's' : '') + ' per day. Enter quantity or duration';
+            if (src === 'qty') {
+                hint.textContent = per + ' unit' + (per > 1 ? 's' : '') + ' per day' + (d > 0 ? ' x ' + d + ' day' + (d > 1 ? 's' : '') : '') + ' - quantity set manually';
+                return;
+            }
+            if (d > 0) {
+                qty.value = Math.ceil(per * d);
+                silent = true; qty.dispatchEvent(new Event('input', { bubbles: true })); silent = false;
+                hint.innerHTML = 'Quantity <b>' + qty.value + '</b> = ' + per + ' per day x ' + d + ' day' + (d > 1 ? 's' : '');
+            } else {
+                hint.textContent = per + ' unit' + (per > 1 ? 's' : '') + ' per day. Enter the duration.';
+            }
         }
         var silent = false;   /* set while this code writes into the fields itself */
-        qty.addEventListener('input', function () { if (silent) return; typed.qty = true; typed.dur = false; recompute('qty'); });
-        dur.addEventListener('input', function () { if (silent) return; typed.dur = true; typed.qty = false; recompute('dur'); });
+        // 2026-09-23: Duration is always a whole number of days - only digits should end
+        // up in this field, since a plain type="number" input still lets the browser
+        // accept "e"/"+"/"-"/"." keystrokes (valid exponential-number syntax) even though
+        // nothing in this card ever wants those.
+        // 2026-09-23 (revised): this used to also block non-digit keys on 'keydown' by
+        // checking e.key against /^[0-9]$/, but that check is keyboard-layout-dependent -
+        // on an AZERTY (French) layout the unshifted number-row keys report e.key as
+        // symbols ('&', 'e' with accent, '"', "'", etc.), not digits, so the filter was
+        // silently blocking normal digit entry for those users ("duration blocked after
+        // entering posology"). Removed the keydown blocker; the 'input' sanitizer below
+        // is layout-agnostic (it reads the browser's already-resolved value) and is now
+        // the sole digits-only enforcement for this field.
+        dur.min = '0'; dur.step = '1';
+        dur.addEventListener('input', function () { var clean = dur.value.replace(/[^0-9]/g, ''); if (clean !== dur.value) dur.value = clean; });
+        qty.addEventListener('input', function () { if (silent) return; recompute('qty'); });
+        dur.addEventListener('input', function () { if (silent) return; recompute('dur'); });
         poso.addEventListener('input', function () { recompute('poso'); });
         search.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var f = box && box.querySelector('.list-group-item'); if (f && box.style.display !== 'none') { e.preventDefault(); f.click(); } } });
         var gate = document.createElement('div'); gate.className = 'hz-rx-gate'; gate.hidden = true;
@@ -2120,7 +2156,7 @@
         var checkGate = function () { gate.hidden = !!(dxList && dxList.children.length); };
         if (dxList) { new MutationObserver(checkGate).observe(dxList, { childList: true }); }
         checkGate(); setTimeout(checkGate, 1500); setTimeout(checkGate, 4000);
-        form.addEventListener('submit', function () { setTimeout(function () { typed.qty = typed.dur = false; sel.value = ''; poso.hidden = true; document.getElementById('hzRxAuto').textContent = ''; search.focus(); }, 600); });
+        form.addEventListener('submit', function () { setTimeout(function () { sel.value = ''; poso.hidden = true; document.getElementById('hzRxAuto').textContent = ''; search.focus(); }, 600); });
     }
     
     function hzConsumPolish() {

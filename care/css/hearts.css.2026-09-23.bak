@@ -876,7 +876,7 @@ body > #vitalsModal .modal-body.border-bottom { border: 0 !important; padding: 8
 /* ---------- Medication step ---------- */
 .hz-rx { background: #fff; border: 1px solid var(--hz-border); border-radius: var(--hz-radius); box-shadow: var(--hz-shadow); padding: 16px 18px; }
 .hz-rx > form { border: 0 !important; padding: 0 !important; box-shadow: none !important; background: transparent !important; }
-.hz-rx-grid { display: grid; grid-template-columns: minmax(260px, 2.2fr) .8fr 1fr .8fr 1fr auto; gap: 12px; align-items: end; }
+.hz-rx-grid { display: grid; grid-template-columns: minmax(260px, 2.2fr) 1fr .8fr .8fr 1fr auto; gap: 12px; align-items: end; }   /* 2026-09-23: columns reordered to match the field order in care-modal.js's hzMedPolish() - Medicine, Posology, Duration, Quantity, Total, Action (was Medicine, Quantity, Posology, Duration, Total, Action) */
 .hz-rx-f { position: relative; }
 .hz-rx-f label, .hz-rx-total label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--hz-muted); margin-bottom: 5px; }
 .hz-rx-f label small { text-transform: none; font-weight: 500; letter-spacing: 0; }
@@ -885,7 +885,7 @@ body > #vitalsModal .modal-body.border-bottom { border: 0 !important; padding: 8
 .hz-rx-total b { display: flex; align-items: center; height: 44px; padding: 0 12px; background: var(--hz-primary-light); color: var(--hz-navy); border-radius: 10px; font-size: 15px; white-space: nowrap; }
 .hz-rx-act button { height: 44px; border-radius: 10px; padding: 0 16px; margin: 0 !important; white-space: nowrap; background: var(--hz-primary); border-color: var(--hz-primary); }
 .hz-rx-act button:disabled { opacity: .5; }
-.hz-rx-search .suggestions-box { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; width: auto !important; margin: 4px 0 0 !important; }
+.hz-rx-search .suggestions-box { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; width: auto !important; max-width: none !important; margin: 4px 0 0 !important; }   /* 2026-09-23: the box still carried Bootstrap 4's "col-5" class (max-width: 41.666667%, vendored in bootstrap/css/bootstrap.css) which this rule never reset - only width was, so the dropdown was capped to ~42% of the Medicine field no matter how wide that field was. See also the classList fix in care-modal.js's hzMedPolish(), which now strips col-N/ml-N off the box directly so this cannot recur even if the CSS override is ever dropped. */
 .hz-rx-search .list-group-item { border: 0; border-bottom: 1px solid var(--hz-border); padding: 7px 10px; display: flex; align-items: center; }
 .hz-rx-stock { font-weight: 700; border-radius: 999px; padding: 2px 9px; font-size: 12px; }
 .hz-rx-stock.is-ok { background: var(--hz-success-bg); color: #1e7d38; }
@@ -909,7 +909,7 @@ body > #vitalsModal .modal-body.border-bottom { border: 0 !important; padding: 8
 .hz-rx-gate { display: flex; align-items: center; gap: 10px; background: var(--hz-warning-bg); border: 1px solid #f5d9a8; border-left: 4px solid var(--hz-warning); color: #7c3d00; border-radius: 8px; padding: 9px 12px; margin-bottom: 12px; font-size: 13px; }
 .hz-rx-gate .hz-btn { margin-left: auto; }
 /* medication: wider fields, posology select */
-.hz-rx-grid { grid-template-columns: minmax(280px, 2fr) minmax(110px, .7fr) minmax(230px, 1.4fr) minmax(110px, .7fr) minmax(130px, .9fr) auto; }
+.hz-rx-grid { grid-template-columns: minmax(280px, 2fr) minmax(230px, 1.4fr) minmax(110px, .7fr) minmax(110px, .7fr) minmax(130px, .9fr) auto; }   /* 2026-09-23: this rule wins over the earlier .hz-rx-grid above (same specificity, later in file) - reordered the same way: Medicine, Posology (wide, holds the preset select), Duration, Quantity, Total, Action */
 .hz-rx-f .form-control, .hz-rx-f select.form-control { width: 100% !important; min-width: 0; flex: none !important; max-width: none !important; }
 .hz-rx-f select.hz-rx-posel { height: 44px; border-radius: 10px; font-size: 14px; padding: 0 10px; }
 .hz-rx-f input[name="posologie"]:not([hidden]) { margin-top: 6px !important; }

@@ -176,7 +176,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
 	<link rel="stylesheet" href="css/accordion.css">
 	<link rel="stylesheet" href="../css/consultation.css">
-	<link rel="stylesheet" href="../care/css/hearts.css?v=112"> <!-- was pinned at v=106, six versions behind care/worklist.php and care/reports.php; bumped 2026-09-23 so this page finally picks up every hearts.css fix made today (accessibility, colorize, clinical trends, the red delete-button fix), not just the Outcome result change -->
+	<link rel="stylesheet" href="../care/css/hearts.css?v=114"> <!-- v114 2026-09-23: .hz-rx-grid columns reordered (Medicine, Posology, Duration, Quantity) to match the Prescription card field order -->
 	<script src="../app/views/js/manage_consult.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 	<script src="../transfert/js/referral.js"></script>
@@ -859,7 +859,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				];
 				?>
 				<script>window.HZ_CARE = <?= json_encode($hz_care, JSON_UNESCAPED_UNICODE) ?>;</script>
-				<script src="../care/js/care-modal.js?v=22"></script>   <!-- v22 2026-09-23: Consultation act, Diagnostic principal and Diagnostic secondaire searches now add on click too (auto-insert), same pattern as Laboratory exam -->
+				<script src="../care/js/care-modal.js?v=27"></script>   <!-- v27 2026-09-23: Prescription card - removed the keydown-based digit blocker on Duration (it read e.key, which is keyboard-layout-dependent and blocked digit entry on AZERTY layouts); digits-only is now enforced solely by the layout-safe input-value sanitizer -->
 			</div><!-- /.hz-content -->
 		</div><!-- /.hz-main -->
 	</div><!-- /.hz-app -->
