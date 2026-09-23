@@ -859,7 +859,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				];
 				?>
 				<script>window.HZ_CARE = <?= json_encode($hz_care, JSON_UNESCAPED_UNICODE) ?>;</script>
-				<script src="../care/js/care-modal.js?v=20"></script>   <!-- v20 2026-09-23: removed the top-level "Outcome" step (12) in care-modal.js; Outcome result now lives only in the Screening stepper -->
+				<script src="../care/js/care-modal.js?v=22"></script>   <!-- v22 2026-09-23: Consultation act, Diagnostic principal and Diagnostic secondaire searches now add on click too (auto-insert), same pattern as Laboratory exam -->
 			</div><!-- /.hz-content -->
 		</div><!-- /.hz-main -->
 	</div><!-- /.hz-app -->

@@ -1421,13 +1421,16 @@
         var card = document.createElement('div'); card.className = 'hz-cs';
         card.innerHTML =
             '<div class="hz-cs-head"><div><div class="hz-cs-title">Consultation act</div>' +
-            '<div class="hz-cs-sub">Search the consultation act, pick it from the list, then press <b>Add &amp; bill</b>. One line per act; adding the same act twice updates the existing line.</div></div>' +
+            '<div class="hz-cs-sub">Search the consultation act and click it in the list \u2014 it is added and billed right away, no extra click needed. One line per act; adding the same act twice updates the existing line.</div></div>' +
             '<span class="hz-badge hz-badge-info" title="Tariff column used for this patient">Tariff: ' + hzEsc(HZ.insurance) + '</span></div>' +
-            '<div class="hz-cs-pick" id="hzCsPick" hidden><span class="hz-cs-pick-l">Selected</span><b id="hzCsName"></b><span class="hz-cs-pick-p" id="hzCsPrice"></span><span class="hz-muted">press Add &amp; bill to record it</span></div>';
+            '<div class="hz-cs-pick" id="hzCsPick" hidden><span class="hz-cs-pick-l">Selected</span><b id="hzCsName"></b><span class="hz-cs-pick-p" id="hzCsPrice"></span></div>';
         pane.insertBefore(card, form);
         card.appendChild(form);
         var inp = form.querySelector('#searchConsult'); if (inp) { inp.placeholder = 'Search consultation act\u2026 (e.g. consultation by nurse)'; inp.setAttribute('autofocus', ''); }
-        var ok = form.querySelector('#okConsult'); if (ok) ok.innerHTML = '<i class="fas fa-plus"></i> Add &amp; bill';
+        // 2026-09-23: click-to-order (see hzLabPolish's Laboratory exam change, same day,
+        // for the full rationale). The "Add & bill" button is redundant once a click
+        // fires the order itself, so it is hidden here rather than removed.
+        var ok = form.querySelector('#okConsult'); if (ok) { ok.innerHTML = '<i class="fas fa-plus"></i> Add &amp; bill'; ok.hidden = true; }
         if (typeof window.insertValueConsult === 'function') {
             var orig = window.insertValueConsult;
             window.insertValueConsult = function (c) {
@@ -1436,6 +1439,10 @@
                 document.getElementById('hzCsName').textContent = c.act;
                 document.getElementById('hzCsPrice').textContent = hzFr(c.price) + ' Frw' + (String(c.insured) === '1' ? ' \u00b7 insured' : ' \u00b7 not insured');
                 pk.hidden = false;
+                // fires the SAME submit event the (now-hidden) "Add & bill" button always
+                // fired - manage_orders.js's #orderConsultForm submit handler (the AJAX
+                // call to order_consults.php) runs exactly as before.
+                if (typeof jQuery !== 'undefined') jQuery(form).trigger('submit');
             };
         }
         form.addEventListener('submit', function () { var pk = document.getElementById('hzCsPick'); if (pk) setTimeout(function () { pk.hidden = true; }, 300); });
@@ -1459,12 +1466,25 @@
             var lg = form.querySelector('legend'); if (lg) lg.hidden = true;
             var fs = form.querySelector('fieldset'); if (fs) { fs.style.border = 0; fs.style.padding = 0; fs.style.margin = 0; }
             var ok = form.querySelector('button[type=submit]'); if (ok) ok.innerHTML = '<i class="fas fa-plus"></i> Order';
+            return ok;   // 2026-09-23: caller may hide it once its search auto-orders on click
         };
-        mk(fExam, 'Laboratory exam', 'Search the exam and press <b>Order</b>. It goes to the laboratory queue; the result comes back on this page. The same exam cannot be ordered twice on one visit.', 'hzLabPickExam');
+        // Laboratory exam - 2026-09-23: clicking a result in the search list now orders it
+        // immediately (see wrapPick's autoSubmit below), the same one-click pattern the
+        // Complaints/Plaintes search already uses elsewhere in this modal. This only changes
+        // WHEN the existing #orderExamForm submit fires - manage_orders.js's submit handler
+        // (the actual AJAX call to order_exams.php, its duplicate-exam check, its success/
+        // error handling) is completely untouched. The manual "Order" button becomes
+        // redundant for this form, so it's hidden here rather than removed - the markup and
+        // the submit path it used to trigger both stay intact, just no longer needed.
+        var okExam = mk(fExam, 'Laboratory exam', 'Search the exam and click it in the list \u2014 it orders right away, no extra click needed. It goes to the laboratory queue; the result comes back on this page. The same exam cannot be ordered twice on one visit.', 'hzLabPickExam');
+        if (okExam) okExam.hidden = true;
+        // Rapid test keeps its manual "Order" button: a result (Positive/Negative/...) still
+        // has to be picked from the dropdown next to it AFTER choosing the test, so there is
+        // no single click that could safely auto-order this one.
         mk(fRapid, 'Rapid test (point of care)', 'For tests done here and now: search the test, enter the result, then <b>Order</b>.', 'hzLabPickRapid');
         var si = fExam.querySelector('#searchExams'); if (si) si.placeholder = 'Search laboratory exam\u2026';
         var sr = fRapid.querySelector('#searchRapidExams'); if (sr) sr.placeholder = 'Search rapid test\u2026';
-        var wrapPick = function (fnName, pickId) {
+        var wrapPick = function (fnName, pickId, autoSubmit, form) {
             if (typeof window[fnName] !== 'function') return;
             var orig = window[fnName];
             window[fnName] = function (x) {
@@ -1473,10 +1493,14 @@
                 pk.querySelector('b').textContent = x.act;
                 pk.querySelector('.hz-cs-pick-p').textContent = hzFr(x.price) + ' Frw' + (String(x.insured) === '1' ? ' \u00b7 insured' : ' \u00b7 not insured');
                 pk.hidden = false;
+                // 2026-09-23: fires the SAME submit event the (now-hidden) "Order" button
+                // always fired - manage_orders.js's existing #orderExamForm submit handler
+                // runs exactly as before; only what triggers it changed.
+                if (autoSubmit && form && typeof jQuery !== 'undefined') jQuery(form).trigger('submit');
             };
         };
-        wrapPick('insertValueExam', 'hzLabPickExam');
-        wrapPick('insertValueRapidExam', 'hzLabPickRapid');
+        wrapPick('insertValueExam', 'hzLabPickExam', true, fExam);
+        wrapPick('insertValueRapidExam', 'hzLabPickRapid', false, fRapid);
         [fExam, fRapid].forEach(function (f) { f.addEventListener('submit', function () { setTimeout(function () { f.parentNode.querySelectorAll('.hz-cs-pick').forEach(function (p) { p.hidden = true; }); }, 300); }); });
         hzPrettySuggestions(document.getElementById('searchResultsExams'));
         hzPrettySuggestions(document.getElementById('searchResultsRapidExams'));
@@ -1655,14 +1679,22 @@
             if (form) {
                 form.parentNode.insertBefore(pk, form);
                 var inp = form.querySelector('#' + searchId); if (inp) inp.placeholder = 'Search by name (English or French) or code\u2026';
-                var ok = form.querySelector('button[type=submit], button[type=" submit"]'); if (ok) ok.innerHTML = '<i class="fas fa-plus"></i> ' + btnLabel;
+                // 2026-09-23: click-to-add, matching Laboratory exam / Consultation the
+                // same day - the button is redundant once a click adds the diagnosis
+                // itself, so it is hidden here rather than removed.
+                var ok = form.querySelector('button[type=submit], button[type=" submit"]'); if (ok) { ok.innerHTML = '<i class="fas fa-plus"></i> ' + btnLabel; ok.hidden = true; }
                 form.addEventListener('submit', function () { setTimeout(function () { pk.hidden = true; }, 300); });
             } else {
                 var al = col.querySelector('.alert'); if (al) { al.classList.add('hz-dx-blocked'); hzDxBlocked(al); }
             }
             if (typeof window[fnName] === 'function') {
                 var orig = window[fnName];
-                window[fnName] = function (x) { orig(x); var n = nameOf(x); pk.querySelector('b').textContent = n[0]; pk.querySelector('.hz-cs-pick-p').textContent = n[1]; pk.hidden = false; };
+                window[fnName] = function (x) {
+                    orig(x); var n = nameOf(x); pk.querySelector('b').textContent = n[0]; pk.querySelector('.hz-cs-pick-p').textContent = n[1]; pk.hidden = false;
+                    // fires the SAME submit event the (now-hidden) button always fired -
+                    // manage_orders.js's existing submit handler for this form is untouched.
+                    if (form && typeof jQuery !== 'undefined') jQuery(form).trigger('submit');
+                };
             }
             var box = document.getElementById(boxId);
             if (box) {
@@ -1679,10 +1711,10 @@
             }
             var od = col.querySelector('.hz-orders-title'); if (od) od.textContent = 'Recorded this visit';
         };
-        setup(cols[0], 'The main condition treated today. Search the diagnosis list (English or French), pick it, then <b>Add diagnosis</b>. Medication can only be prescribed once a principal diagnosis exists.',
+        setup(cols[0], 'The main condition treated today. Search the diagnosis list (English or French) and click it in the list \u2014 it is added right away, no extra click needed. Medication can only be prescribed once a principal diagnosis exists.',
               'orderDiagForm', 'searchDiag', 'hzDxPick1', 'searchResultsDiag', 'insertValueDiag',
               function (d) { return [d.english || d.french || '', (d.french && d.english && d.french.trim().toLowerCase() !== d.english.trim().toLowerCase() ? d.french + ' \u00b7 ' : '') + 'code ' + d.id]; }, 'Add diagnosis');
-        setup(cols[1], 'Optional. A second condition found during the assessment, from the secondary list.',
+        setup(cols[1], 'Optional. A second condition found during the assessment, from the secondary list \u2014 click it in the list to add it right away.',
               'orderSecondDiagForm', 'searchSecondDiag', 'hzDxPick2', 'searchResultsSecondDiag', 'insertValueSecondDiag',
               function (d) { return [d.diagnostic || '', 'code ' + d.id]; }, 'Add secondary');
     }
