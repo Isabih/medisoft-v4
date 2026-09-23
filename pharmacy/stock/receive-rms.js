@@ -1294,6 +1294,26 @@
     el('dvOrder').focus();
   }
 
+  /* Turns the server's {applied:[...], skipped:[...], alreadyApplied} into the one line shown
+     next to "Delivery confirmed" - the confirmation itself always went through by this point,
+     this is only reporting what happened to the stock ledger, good or incomplete. */
+  function stockApplyMessage(ls) {
+    if (!ls) return ' Record the accepted stock under Manual entry.';
+    if (ls.alreadyApplied) return ' Stock for this delivery was already applied earlier - nothing more to do.';
+    var applied = ls.applied || [], skipped = ls.skipped || [];
+    if (applied.length && !skipped.length) {
+      return ' Stock updated automatically for ' + applied.length + ' item(s) - no manual entry needed.';
+    }
+    if (applied.length && skipped.length) {
+      var codes = skipped.map(function (s) { return s.npc_code; }).slice(0, 3).join(', ') + (skipped.length > 3 ? ', ...' : '');
+      return ' Stock updated automatically for ' + applied.length + ' item(s); ' + skipped.length + ' still need manual entry (' + codes + ').';
+    }
+    if (skipped.length) {
+      return ' Nothing was applied automatically - enter all ' + skipped.length + ' accepted item(s) under Manual entry (' + (skipped[0].reason || '') + (skipped.length > 1 ? ', among other reasons' : '') + ').';
+    }
+    return ' Record the accepted stock under Manual entry.';
+  }
+
   function submitDelivery() {
     if (!dvBuilt) return;
     var orderNo = el('dvOrder').value, deliveryId = el('dvDeliveryId').value.trim(), customer = el('dvCustomer').value.trim(), date = el('dvDate').value;
@@ -1333,12 +1353,14 @@
         .then(function (r) {
           btn.classList.remove('loading');
           if (r.status === 200) {
+            var parsed = null; try { parsed = JSON.parse(r.body); } catch (e) { parsed = null; }
+            var stockMsg = stockApplyMessage(parsed && parsed.localStock);
             RMS.fetch('update_po_status.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order_number: orderNo, status: 'delivered' }) })
               .then(function (x) { return x.json(); }).catch(function () { return null; })
               .then(function (po) {
                 ordLoaded = false;
                 el('dvDoneTitle').textContent = 'Delivery ' + (deliveryId || '') + ' confirmed';
-                el('dvDoneText').textContent = ' ' + orderNo + ' · ' + fmt(accepted) + ' accepted' + (rejected ? ', ' + fmt(rejected) + ' rejected' : '') + (po && po.success ? ' · order marked delivered.' : ' · sent to RMS (status update pending).') + ' Record the accepted stock under Manual entry.';
+                el('dvDoneText').textContent = ' ' + orderNo + ' · ' + fmt(accepted) + ' accepted' + (rejected ? ', ' + fmt(rejected) + ' rejected' : '') + (po && po.success ? ' · order marked delivered.' : ' · sent to RMS (status update pending).') + stockMsg;
                 el('dvDone').classList.remove('hidden');
                 dvOrder = null; el('dvOrder').value = ''; el('dvDeliveryId').value = ''; el('dvNotes').value = ''; el('dvOrderInfo').classList.add('hidden');
                 clearDvLines(); loadDeliveryPOs();

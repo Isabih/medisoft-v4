@@ -1,40 +1,50 @@
 <?php
 /**
- * Physical stock count (initial-stock checklist).
+ * Physical stock count (initial-stock checklist) - store side.
  *
  * The checklist is built from rms_products (the national RMS catalogue) inner-joined
  * to rms_product_map (the same mapping table the RMS consumption reporting already
  * uses), so only RMS items already linked to a local product show up here. An RMS
- * item with no local prod_id yet is left off the list entirely — there is nowhere to
- * write a count for it, and prod_id is not auto-increment, so one can't be safely
- * invented here. Link it first from RMS > Consumption mapping, and it will appear
- * on the next refresh.
+ * item with no local prod_id yet is left off the list entirely - link it first from
+ * RMS > Consumption mapping, and it will appear on the next refresh.
+ *
+ * A medicine can have more than one batch physically on the shelf at once (older stock
+ * next to a newer delivery, say), so counting is per BATCH, not just per product: each
+ * batch gets its own line (batchno, expdate, counted_qty). Re-entering the same batch
+ * number for a product edits that one line (UNIQUE(session_id, prod_id, batchno) in
+ * ensure_stock_count_tables()); a different batch number is a new line, never a
+ * duplicate of an existing one. A product's displayed "counted qty" is the sum of all
+ * its batch lines in the session.
  *
  * Counting is staged in stock_count_sessions / stock_count_lines and never touches
- * products/stock directly — that keeps a count that runs over hours or days, done
+ * products/stock directly - that keeps a count that runs over hours or days, done
  * by more than one person, from ever leaving the live store balance (which
  * dispensing and billing read from) half-updated. Only `action=finalize` writes to
- * the real `stock` ledger, and only a store manager (level 3) can do it.
+ * the real `stock` ledger (one row per batch line, so batch/expiry make it into the
+ * ledger correctly), and only a store manager (level 3) can do it.
  *
- * A product can only ever have one row per session (UNIQUE(session_id, prod_id) in
- * the migration) — re-entering it is an upsert, so it edits that row instead of
- * recording it twice.
+ *   GET  stock_count.php                        -> checklist (every mapped rms_products row,
+ *                                                   each with its batch lines counted so far in
+ *                                                   this session) + progress
+ *   POST stock_count.php?action=save             -> body {prod_id, batchno, expdate, counted_qty}
+ *                                                   (any logged-in user) - adds or edits one batch line
+ *   POST stock_count.php?action=remove_line      -> body {line_id} - removes one not-yet-applied
+ *                                                   batch line (any logged-in user; mis-entries only)
+ *   POST stock_count.php?action=finalize          -> writes every counted batch line into the live
+ *                                                   stock ledger (level 3 only)
  *
- *   GET  stock_count.php                       → checklist (every mapped rms_products row + this session's counts) + progress
- *   POST stock_count.php?action=save            → body {prod_id, counted_qty}   (any logged-in user)
- *   POST stock_count.php?action=finalize         → writes counted lines into the live stock ledger (level 3 only)
- *
- * GET also returns `migrated`: true once this facility has ever finalized a full
- * count (i.e. a stock_count_sessions row has gone to status='closed'). The UI uses
- * this to flash the "pending" nav badge only for the one-time initial-stock
- * migration — after that first count is done, a later routine recount's pending
- * items stay a calm, non-urgent badge instead of nagging forever.
+ * GET also returns `migrated`: true once this facility has ever finalized a full count (i.e. a
+ * stock_count_sessions row has gone to status='closed'). The UI uses this to flash the "pending"
+ * nav badge only for the one-time initial-stock migration - after that first count is done, a
+ * later routine recount's pending items stay a calm, non-urgent badge instead of nagging forever.
  */
 require __DIR__ . '/_bootstrap.php';
 require __DIR__ . '/_rms_tables.php';
 require __DIR__ . '/_rms_sync_lib.php';
+require __DIR__ . '/_stock_count_tables.php';
 ensure_rms_tables($pdo);
 rms_cons_tables($pdo);
+ensure_stock_count_tables($pdo);
 
 $action = (string) param('action', '');
 $latestSql = 'SELECT s.prod_id, s.balance
@@ -50,24 +60,64 @@ function open_session(PDO $pdo)
     return $st->fetch() ?: null;
 }
 
-function shape_count_row(array $p)
+/* One flat DB row per (product, batch line); null batch fields when the product has no lines
+   yet in this session. Grouped in PHP (not SQL) into one checklist entry per product, each
+   carrying a `batches` array - simpler and safer than aggregating a variable-length list in SQL. */
+function group_count_rows(array $flatRows)
 {
-    $store    = $p['store_balance'] === null ? null : (int) $p['store_balance'];
-    $counted  = $p['counted_qty'] === null ? null : (int) $p['counted_qty'];
-    $applied  = $p['applied_at'] !== null;
-    $variance = $counted === null ? null : $counted - (int) $p['system_balance_at_count'];
-    return [
-        'prod_id'       => (int) $p['prod_id'],
-        'description'   => $p['material_description'],
-        'code'          => $p['npc_code'],
-        'program'       => $p['program'],
-        'store_balance' => $store,
-        'counted_qty'   => $counted,
-        'variance'      => $variance,
-        'counted_by'    => $p['counted_by_name'],
-        'counted_at'    => $p['counted_at'],
-        'applied'       => $applied,
-    ];
+    $out = [];
+    foreach ($flatRows as $p) {
+        $prodId = (int) $p['prod_id'];
+        if (!isset($out[$prodId])) {
+            $out[$prodId] = [
+                'prod_id'       => $prodId,
+                'description'   => $p['material_description'],
+                'rssb_npc_code' => $p['rssb_npc_code'],
+                'rms_npc_code'  => $p['npc_code'],
+                'program'       => $p['program'],
+                'store_balance' => $p['store_balance'] === null ? null : (int) $p['store_balance'],
+                'batches'       => [],
+            ];
+        }
+        if ($p['line_id'] !== null) {
+            $out[$prodId]['batches'][] = [
+                'id'          => (int) $p['line_id'],
+                'batchno'     => $p['batchno'],
+                'expdate'     => $p['expdate'],
+                'counted_qty' => (int) $p['counted_qty'],
+                'counted_by'  => $p['counted_by_name'],
+                'counted_at'  => $p['counted_at'],
+                'applied'     => $p['applied_at'] !== null,
+            ];
+        }
+    }
+
+    return array_values(array_map(function (array $row) {
+        $batches = $row['batches'];
+        if (!$batches) {
+            $row['counted_qty'] = null;
+            $row['variance']    = null;
+            $row['counted_by']  = null;
+            $row['counted_at']  = null;
+            $row['applied']     = false;
+            return $row;
+        }
+        /* the most recently touched batch line stands in for "the system balance around when
+           this product was counted" - used for the variance shown here, and mirrored by
+           finalize()'s own conflict check below. */
+        $reference = $batches[0];
+        foreach ($batches as $b) { if ($b['counted_at'] > $reference['counted_at']) $reference = $b; }
+
+        $total = 0; $allApplied = true;
+        foreach ($batches as $b) { $total += $b['counted_qty']; if (!$b['applied']) $allApplied = false; }
+
+        $row['counted_qty'] = $total;
+        $row['counted_by']  = $reference['counted_by'];
+        $row['counted_at']  = $reference['counted_at'];
+        $row['applied']     = $allApplied;
+        $row['variance']    = null;   // filled in by the caller, which knows system_balance_at_count per batch
+        return $row;
+    }, $out));
 }
 
 /* --------------------------------------------------------------------- GET */
@@ -75,17 +125,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $sess = open_session($pdo);
     $sessionId = $sess ? (int) $sess['id'] : 0;
 
-    $st = $pdo->prepare("SELECT r.npc_code, r.material_description, r.program, m.prod_id, ls.balance AS store_balance,
-                                 l.counted_qty, l.system_balance_at_count, l.counted_at, l.applied_at,
-                                 u.fullname AS counted_by_name
+    $st = $pdo->prepare("SELECT r.npc_code, m.rssb_npc_code, r.material_description, r.program, m.prod_id, ls.balance AS store_balance,
+                                 l.id AS line_id, l.batchno, l.expdate, l.counted_qty, l.system_balance_at_count,
+                                 l.counted_at, l.applied_at, u.fullname AS counted_by_name
                           FROM rms_products r
-                          INNER JOIN rms_product_map m ON m.npc_code = r.npc_code
+                          INNER JOIN rms_product_map m ON m.rms_npc_code = r.npc_code
                           LEFT JOIN ($latestSql) ls ON ls.prod_id = m.prod_id
                           LEFT JOIN stock_count_lines l ON l.prod_id = m.prod_id AND l.session_id = ?
                           LEFT JOIN users u ON u.id = l.counted_by
-                          ORDER BY r.material_description ASC");
+                          ORDER BY r.material_description ASC, l.id ASC");
     $st->execute([$sessionId]);
-    $rows = array_map('shape_count_row', $st->fetchAll());
+    $flat = $st->fetchAll();
+
+    /* variance needs each batch's own system_balance_at_count, kept alongside (not exposed
+       per-batch to the client - only the aggregate matters there). */
+    $snapshotByProd = [];
+    foreach ($flat as $p) {
+        if ($p['line_id'] === null) continue;
+        $prodId = (int) $p['prod_id'];
+        $snap = (int) $p['system_balance_at_count'];
+        if (!isset($snapshotByProd[$prodId]) || $p['counted_at'] > $snapshotByProd[$prodId]['at']) {
+            $snapshotByProd[$prodId] = ['at' => $p['counted_at'], 'snap' => $snap];
+        }
+    }
+
+    $rows = group_count_rows($flat);
+    foreach ($rows as &$r) {
+        if ($r['counted_qty'] !== null && isset($snapshotByProd[$r['prod_id']])) {
+            $r['variance'] = $r['counted_qty'] - $snapshotByProd[$r['prod_id']]['snap'];
+        }
+    }
+    unset($r);
 
     $counted = 0;
     foreach ($rows as $r) { if ($r['counted_qty'] !== null) $counted++; }
@@ -101,10 +171,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 
 /* ------------------------------------------------------------------ save */
 if ($action === 'save') {
-    $prod = (int) param('prod_id', 0);
+    $prod       = (int) param('prod_id', 0);
+    $batchno    = trim((string) param('batchno', ''));
+    $expdate    = trim((string) param('expdate', ''));
     $countedRaw = param('counted_qty', null);
 
     if ($prod <= 0) fail('Choose a product');
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $expdate)) fail('Enter the expiry date');
     if ($countedRaw === null || $countedRaw === '' || !is_numeric($countedRaw) || (int) $countedRaw < 0 || (string) (int) $countedRaw !== trim((string) $countedRaw)) {
         fail('Enter a whole number, 0 or more');
     }
@@ -126,22 +199,23 @@ if ($action === 'save') {
             $sessionId = (int) $pdo->lastInsertId();
         }
 
-        $exSt = $pdo->prepare('SELECT applied_at FROM stock_count_lines WHERE session_id = ? AND prod_id = ?');
-        $exSt->execute([$sessionId, $prod]);
+        $exSt = $pdo->prepare('SELECT applied_at FROM stock_count_lines WHERE session_id = ? AND prod_id = ? AND batchno = ?');
+        $exSt->execute([$sessionId, $prod, $batchno]);
         $ex = $exSt->fetch();
         if ($ex && $ex['applied_at'] !== null) {
             $pdo->rollBack();
-            fail('This product was already finalized in this count — start a new count to change it');
+            fail('This batch was already finalized in this count - start a new count to change it');
         }
 
         $last = last_stock_row($pdo, $prod);
         $liveBalance = $last ? (int) $last['balance'] : 0;
 
-        $up = $pdo->prepare('INSERT INTO stock_count_lines (session_id, prod_id, counted_qty, system_balance_at_count, counted_by, counted_at)
-                              VALUES (?, ?, ?, ?, ?, NOW())
-                              ON DUPLICATE KEY UPDATE counted_qty = VALUES(counted_qty), system_balance_at_count = VALUES(system_balance_at_count),
+        $up = $pdo->prepare('INSERT INTO stock_count_lines (session_id, prod_id, batchno, expdate, counted_qty, system_balance_at_count, counted_by, counted_at)
+                              VALUES (?, ?, ?, ?, ?, ?, ?, NOW())
+                              ON DUPLICATE KEY UPDATE expdate = VALUES(expdate), counted_qty = VALUES(counted_qty), system_balance_at_count = VALUES(system_balance_at_count),
                                                        counted_by = VALUES(counted_by), counted_at = NOW()');
-        $up->execute([$sessionId, $prod, $counted, $liveBalance, $ME['id']]);
+        $up->execute([$sessionId, $prod, $batchno, $expdate, $counted, $liveBalance, $ME['id']]);
+        $lineId = (int) ($pdo->lastInsertId() ?: 0);
 
         $pdo->commit();
     } catch (Exception $e) {
@@ -150,13 +224,31 @@ if ($action === 'save') {
     }
 
     ok([
-        'prod_id'       => $prod,
-        'counted_qty'   => $counted,
-        'store_balance' => $liveBalance,
-        'variance'      => $counted - $liveBalance,
-        'counted_by'    => $ME['name'],
-        'session_id'    => $sessionId,
+        'prod_id'     => $prod,
+        'batchno'     => $batchno,
+        'expdate'     => $expdate,
+        'counted_qty' => $counted,
+        'counted_by'  => $ME['name'],
+        'session_id'  => $sessionId,
     ], ['message' => 'Saved']);
+}
+
+/* -------------------------------------------------------------- remove_line */
+if ($action === 'remove_line') {
+    $lineId = (int) param('line_id', 0);
+    if ($lineId <= 0) fail('Choose a batch line');
+
+    $sess = open_session($pdo);
+    if (!$sess) fail('No stock count is in progress');
+
+    $chk = $pdo->prepare('SELECT applied_at FROM stock_count_lines WHERE id = ? AND session_id = ?');
+    $chk->execute([$lineId, (int) $sess['id']]);
+    $row = $chk->fetch();
+    if (!$row) fail('Batch line not found', 404);
+    if ($row['applied_at'] !== null) fail('This batch was already finalized - it cannot be removed');
+
+    $pdo->prepare('DELETE FROM stock_count_lines WHERE id = ?')->execute([$lineId]);
+    ok(['line_id' => $lineId], ['message' => 'Removed']);
 }
 
 /* -------------------------------------------------------------- finalize */
@@ -170,38 +262,51 @@ if ($action === 'finalize') {
         if (!$sess) { $pdo->rollBack(); fail('No stock count is in progress'); }
         $sessionId = (int) $sess['id'];
 
-        $linesSt = $pdo->prepare('SELECT * FROM stock_count_lines WHERE session_id = ? AND applied_at IS NULL');
+        $linesSt = $pdo->prepare('SELECT * FROM stock_count_lines WHERE session_id = ? AND applied_at IS NULL ORDER BY prod_id, id');
         $linesSt->execute([$sessionId]);
         $lines = $linesSt->fetchAll();
+
+        $byProd = [];
+        foreach ($lines as $l) { $byProd[(int) $l['prod_id']][] = $l; }
 
         $applied = 0;
         $conflicts = [];
         $today = date('Y-m-d');
 
-        foreach ($lines as $l) {
-            $prodId = (int) $l['prod_id'];
+        foreach ($byProd as $prodId => $prodLines) {
             $last = last_stock_row($pdo, $prodId);
             $liveBalance = $last ? (int) $last['balance'] : 0;
-            $expected = (int) $l['system_balance_at_count'];
+
+            /* the most recently saved batch line for this product stands in for "what the system
+               said right before we finished counting it" - if anything moved the live balance since
+               then (a delivery landed mid-count, say), skip the whole product rather than guess. */
+            $reference = $prodLines[0];
+            foreach ($prodLines as $l) { if ($l['counted_at'] > $reference['counted_at']) $reference = $l; }
+            $expected = (int) $reference['system_balance_at_count'];
 
             if ($liveBalance !== $expected) {
-                /* Something else (a delivery, another adjustment) touched this product's balance since it
-                   was counted — do not blindly overwrite it. Leave the line unapplied so it stays visible
-                   as "needs a recount" and gets picked up by the next save + finalize. */
                 $conflicts[] = ['prod_id' => $prodId, 'description' => null];
                 continue;
             }
 
-            $counted = (int) $l['counted_qty'];
-            $received = $counted - $liveBalance;
+            /* One stock row per batch line, so batch/expiry land correctly in the ledger. Together
+               they reconcile the product to exactly what was counted: the first row absorbs the
+               difference from the old live balance, each further row just adds its own batch on
+               top, and the last row's balance is the new true total (sum of every batch counted). */
+            $running = 0;
+            foreach ($prodLines as $i => $l) {
+                $counted = (int) $l['counted_qty'];
+                $running += $counted;
+                $received = ($i === 0) ? ($counted - $liveBalance) : $counted;
 
-            $insStock = $pdo->prepare('INSERT INTO stock (prod_id, date, from_to, batchno, expdate, received, balance, user) VALUES (?,?,?,?,?,?,?,?)');
-            $insStock->execute([$prodId, $today, 'Stock count', null, null, $received, $counted, $ME['id']]);
+                $insStock = $pdo->prepare('INSERT INTO stock (prod_id, date, from_to, batchno, expdate, received, balance, user) VALUES (?,?,?,?,?,?,?,?)');
+                $insStock->execute([$prodId, $today, 'Stock count', $l['batchno'], $l['expdate'], $received, $running, $ME['id']]);
 
-            $upLine = $pdo->prepare('UPDATE stock_count_lines SET applied_at = NOW() WHERE id = ?');
-            $upLine->execute([$l['id']]);
+                $upLine = $pdo->prepare('UPDATE stock_count_lines SET applied_at = NOW() WHERE id = ?');
+                $upLine->execute([$l['id']]);
 
-            $applied++;
+                $applied++;
+            }
         }
 
         $leftSt = $pdo->prepare('SELECT COUNT(*) AS c FROM stock_count_lines WHERE session_id = ? AND applied_at IS NULL');
@@ -222,7 +327,7 @@ if ($action === 'finalize') {
     cache_clear();   /* the dashboard figures changed */
     ok(
         ['applied' => $applied, 'conflicts' => $conflicts, 'session_closed' => $left === 0],
-        ['message' => $applied . ' product(s) updated' . ($left ? ', ' . $left . ' changed since counting and need a recount' : '')]
+        ['message' => $applied . ' batch line(s) updated' . ($left ? ', ' . $left . ' need a recount (changed while counting)' : '')]
     );
 }
 

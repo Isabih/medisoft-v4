@@ -3,13 +3,43 @@
 function rms_cons_tables(PDO $pdo)
 {
     $pdo->exec("CREATE TABLE IF NOT EXISTS rms_settings (k VARCHAR(64) NOT NULL PRIMARY KEY, v TEXT NULL, updated_at DATETIME NULL, updated_by VARCHAR(120) NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    /* rssb_npc_code = the local facility's own code for this product (products.code - the RSSB-
+       issued code), rms_npc_code = the code of the rms_products row it was matched to. Kept as two
+       separate columns (rather than the single npc_code this table originally had) because they can
+       legitimately differ - rssb_npc_code documents what the facility's own catalogue called this
+       medicine at the time it was mapped, rms_npc_code is what actually drives the join back to
+       rms_products everywhere else in this codebase. */
     $pdo->exec('CREATE TABLE IF NOT EXISTS rms_product_map (
         prod_id INT NOT NULL PRIMARY KEY,
-        npc_code VARCHAR(20) NOT NULL,
+        rssb_npc_code VARCHAR(50) NULL,
+        rms_npc_code VARCHAR(20) NOT NULL,
         mapped_by INT NULL,
         mapped_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        KEY idx_npc (npc_code)
+        KEY idx_rms_npc (rms_npc_code)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+
+    /* Self-healing upgrade for an install that already has the original single-column shape:
+       add the two new columns, backfill them from the old npc_code column and from products.code,
+       then drop the superseded npc_code column (and its index) once the backfill is done. */
+    $mapCols = $pdo->query("SELECT COLUMN_NAME FROM information_schema.COLUMNS
+                             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'rms_product_map'")->fetchAll(PDO::FETCH_COLUMN);
+    if (!in_array('rms_npc_code', $mapCols, true)) {
+        $pdo->exec("ALTER TABLE rms_product_map ADD COLUMN rms_npc_code VARCHAR(20) NULL AFTER prod_id");
+        if (in_array('npc_code', $mapCols, true)) $pdo->exec("UPDATE rms_product_map SET rms_npc_code = npc_code");
+        $pdo->exec("ALTER TABLE rms_product_map MODIFY rms_npc_code VARCHAR(20) NOT NULL");
+        $pdo->exec("ALTER TABLE rms_product_map ADD KEY idx_rms_npc (rms_npc_code)");
+    }
+    if (!in_array('rssb_npc_code', $mapCols, true)) {
+        $pdo->exec("ALTER TABLE rms_product_map ADD COLUMN rssb_npc_code VARCHAR(50) NULL AFTER rms_npc_code");
+        $pdo->exec("UPDATE rms_product_map m JOIN products p ON p.prod_id = m.prod_id SET m.rssb_npc_code = p.code");
+    }
+    if (in_array('npc_code', $mapCols, true)) {
+        $oldIdx = $pdo->query("SELECT DISTINCT INDEX_NAME FROM information_schema.STATISTICS
+                                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'rms_product_map'
+                                  AND COLUMN_NAME = 'npc_code' AND INDEX_NAME <> 'PRIMARY'")->fetchAll(PDO::FETCH_COLUMN);
+        foreach ($oldIdx as $iname) $pdo->exec("ALTER TABLE rms_product_map DROP INDEX `$iname`");
+        $pdo->exec("ALTER TABLE rms_product_map DROP COLUMN npc_code");
+    }
     $pdo->exec('CREATE TABLE IF NOT EXISTS rms_consumption_log (
         id INT AUTO_INCREMENT PRIMARY KEY,
         submission_id VARCHAR(80) NOT NULL,
@@ -76,7 +106,7 @@ function period_rows(PDO $pdo, $from, $to)
     $storeOpen = $balAt($dayBefore); $storeClose = $balAt($to);
     $latest = $pdo->query('SELECT s.prod_id, s.batchno, s.expdate FROM stock s JOIN (SELECT prod_id, MAX(stock_id) AS mx FROM stock GROUP BY prod_id) l ON l.mx = s.stock_id')->fetchAll();
     $batch = []; foreach ($latest as $r) $batch[(int) $r['prod_id']] = $r;
-    $maps = $byProd($pdo->query('SELECT prod_id, npc_code AS n FROM rms_product_map')->fetchAll());
+    $maps = $byProd($pdo->query('SELECT prod_id, rms_npc_code AS n FROM rms_product_map')->fetchAll());
     $npcNames = []; if ($maps) { $in = implode(',', array_fill(0, count($maps), '?')); $st = $pdo->prepare("SELECT npc_code, material_description FROM rms_products WHERE npc_code IN ($in)"); $st->execute(array_values($maps)); foreach ($st->fetchAll() as $r) $npcNames[$r['npc_code']] = $r['material_description']; }
 
     $out = [];
