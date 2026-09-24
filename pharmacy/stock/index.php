@@ -7,6 +7,13 @@ if (empty($_SESSION['valid_user'])) {
     header('Location: ../../login.php');
     exit;
 }
+// Pharmacy-wide schema self-heal: creates any missing pharmacy tables (and seeds a few
+// catalogue tables on a first-ever run) so a fresh install doesn't need the reference SQL
+// dump imported by hand. See pharmacy/setup_verification.php for exact scope. Independent
+// of, and redundant-safe alongside, the RMS/stock-count/dist-count bootstraps in api/*.php.
+require_once __DIR__ . '/../setup_verification.php';
+require_once __DIR__ . '/../../link.php';
+ensure_pharmacy_tables($dbh);
 $canManage = isset($_SESSION['levels']) && (string) $_SESSION['levels'] === '3';
 $v = '20260923-dist3';
 ?>

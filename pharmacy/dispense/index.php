@@ -12,6 +12,13 @@
  */
 if (session_status() === PHP_SESSION_NONE) session_start();
 if (empty($_SESSION['valid_user'])) { header('Location: ../../login.php'); exit; }
+// Pharmacy-wide schema self-heal: creates any missing pharmacy tables (and seeds a few
+// catalogue tables on a first-ever run) so a fresh install doesn't need the reference SQL
+// dump imported by hand. See pharmacy/setup_verification.php for exact scope. Independent
+// of, and redundant-safe alongside, the RMS/stock-count/dist-count bootstraps in api/*.php.
+require_once __DIR__ . '/../setup_verification.php';
+require_once __DIR__ . '/../../link.php';
+ensure_pharmacy_tables($dbh);
 $role = isset($_SESSION['post']) ? trim((string) $_SESSION['post']) : '';
 $canDispense = in_array($role, ['pharmacist', 'nurse', 'accountant', 'titulaire', 'admin', 'Verification', 'manager'], true);
 $canOverride = in_array($role, ['admin', 'titulaire'], true);

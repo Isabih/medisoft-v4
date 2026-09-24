@@ -16,11 +16,15 @@
  * counter's own live quantity (products.qtty), never summed or combined with the store count.
  * See claude/pharmacy-initial-stock-count-design.md, "Phase 2", for the design discussion.
  *
- * A medicine can have more than one batch physically at the counter at once, so counting is per
- * BATCH, exactly like the store count: each batch gets its own line (batchno, expdate,
- * counted_qty); re-entering the same batch number edits that one line
- * (UNIQUE(session_id, prod_id, batchno) in ensure_dist_count_tables()); a different batch number
- * is a new line. A product's displayed "counted qty" is the sum of its batch lines.
+ * Changed 2026-09-24 (Shema's request): this copy's UI no longer collects a batch number or
+ * expiry date for the initial distribution count - just one quantity per product. Every save
+ * from that UI uses a constant blank batchno (''), so the UNIQUE(session_id, prod_id, batchno)
+ * key in ensure_dist_count_tables() naturally keeps it to one line per product - no schema
+ * change needed. expdate is optional here (stored NULL when blank) rather than required. The
+ * underlying per-batch model (this table can still hold several distinct batchno lines per
+ * product) is untouched and still used by the store-side copy
+ * (pharmacy/stock/api/dist_count.php), which still requires expdate - only this file's own
+ * validation was relaxed.
  *
  * Finalize writes straight to products (qtty = the new counted total, plus batchno/expdate from
  * whichever counted batch expires soonest). There is no distribution ledger to insert into - the
@@ -176,11 +180,15 @@ if ($action === 'save') {
     $countedRaw = param('counted_qty', null);
 
     if ($prod <= 0) fail('Choose a product');
-    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $expdate)) fail('Enter the expiry date');
+    // Batch number and expiry date aren't collected for this initial distribution count (2026-09-24
+    // - reverted from the batch-entry modal back to a single quantity per product); expdate is
+    // optional again, stored as NULL when blank, rather than required like the store count's.
+    if ($expdate !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $expdate)) fail('Enter a valid expiry date');
     if ($countedRaw === null || $countedRaw === '' || !is_numeric($countedRaw) || (int) $countedRaw < 0 || (string) (int) $countedRaw !== trim((string) $countedRaw)) {
         fail('Enter a whole number, 0 or more');
     }
     $counted = (int) $countedRaw;
+    $expdateForDb = $expdate !== '' ? $expdate : null;
 
     $chk = $pdo->prepare('SELECT qtty FROM products WHERE prod_id = ?');
     $chk->execute([$prod]);
@@ -213,7 +221,7 @@ if ($action === 'save') {
                               VALUES (?, ?, ?, ?, ?, ?, ?, NOW())
                               ON DUPLICATE KEY UPDATE expdate = VALUES(expdate), counted_qty = VALUES(counted_qty), system_qty_at_count = VALUES(system_qty_at_count),
                                                        counted_by = VALUES(counted_by), counted_at = NOW()');
-        $up->execute([$sessionId, $prod, $batchno, $expdate, $counted, $liveQty, $ME['id']]);
+        $up->execute([$sessionId, $prod, $batchno, $expdateForDb, $counted, $liveQty, $ME['id']]);
 
         $pdo->commit();
     } catch (Exception $e) {
@@ -224,7 +232,7 @@ if ($action === 'save') {
     ok([
         'prod_id'     => $prod,
         'batchno'     => $batchno,
-        'expdate'     => $expdate,
+        'expdate'     => $expdateForDb,
         'counted_qty' => $counted,
         'counted_by'  => $ME['name'],
         'session_id'  => $sessionId,

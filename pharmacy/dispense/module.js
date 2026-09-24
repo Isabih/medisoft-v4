@@ -510,11 +510,18 @@
      A separate, independent count from the store-side one above: staged in its own
      dist_count_sessions / dist_count_lines tables, counted against the counter's own live
      quantity (products.qtty) instead of a stock-ledger balance, and never summed or combined
-     with the store count - they answer different questions. Same batch-per-line model, same
-     autosave-per-batch UX, same one-time-migration nav alert convention, all independent of the
-     store count's own session/lifecycle/alert. */
+     with the store count - they answer different questions. Same one-time-migration nav alert
+     convention, independent of the store count's own session/lifecycle/alert.
+
+     Changed 2026-09-24 (Shema's request): reverted from the batch-entry modal back to a single
+     inline "Counted qty" input per row - batch numbers and expiry dates aren't needed for this
+     initial distribution count for now. Every save is written with a constant blank batchno
+     ('', matching the store side's own "batch optional" precedent), so the
+     UNIQUE(session_id, prod_id, batchno) upsert in dist_count.php naturally collapses every save
+     for a product onto one line - no schema change needed. `dist_count.php`'s save action was
+     relaxed at the same time so expdate is optional again (still saved as NULL rather than
+     required). */
   var dcntRows = [], dcntTable = null, dcntFilter = 'pending', dcntSession = null, dcntMigrated = false;
-  var dcntModalProdId = null;
   Nav.register('DistCount', loadDistCount);
 
   function dcntStatusBadge(p) {
@@ -568,9 +575,7 @@
             { key: 'rms_npc_code', cls: 'mono muted', render: function (p) { return p.rms_npc_code ? esc(p.rms_npc_code) : '<span class="muted">-</span>'; } },
             { key: 'dist_qty', cls: 'num tnum', render: function (p) { return fmt(p.dist_qty); } },
             { key: 'counted_qty', cls: 'num', render: function (p) {
-                if (p.counted_qty === null) return '<button type="button" class="btn small dcnt-open">Count</button>';
-                var n = (p.batches || []).length, label = fmt(p.counted_qty) + (n > 1 ? ' <span class="muted small">(' + n + ' batches)</span>' : '');
-                return '<button type="button" class="btn small dcnt-open">' + label + '</button>';
+                return '<input type="number" class="dcnt-qty-input" data-prod="' + p.prod_id + '" min="0" inputmode="numeric" placeholder="0" style="width:90px" value="' + (p.counted_qty === null ? '' : fmt(p.counted_qty)) + '">';
               } },
             { key: 'variance', cls: 'num tnum col-variance', render: dcntVarianceCell },
             { key: 'counted_by', cls: 'muted col-countedby', render: function (p) { return p.counted_qty === null ? '<span class="muted">-</span>' : esc(p.counted_by || '-'); } },
@@ -579,17 +584,12 @@
         });
         document.getElementById('dcntSearch').addEventListener('input', H.debounce(function (e) { dcntTable.search(e.target.value); }, 200));
         document.getElementById('dcntTabs').addEventListener('tab:change', function (e) { dcntFilter = e.detail.value; applyDcntFilter(); });
-        document.getElementById('dcntTable').addEventListener('click', function (e) {
-          var btn = e.target.closest('.dcnt-open'); if (!btn) return;
-          var tr = btn.closest('tr[data-prod]'); if (!tr || !tr.dataset.prod) return;
-          openDistCountModal(+tr.dataset.prod);
+        document.getElementById('dcntTable').addEventListener('change', function (e) {
+          var input = e.target.closest('.dcnt-qty-input'); if (!input) return;
+          saveDistCountQty(+input.dataset.prod, input);
         });
       }
       applyDcntFilter();
-      if (dcntModalProdId) {
-        var cur = dcntRows.filter(function (r) { return r.prod_id === dcntModalProdId; })[0];
-        if (cur) renderDistCountModal(cur);
-      }
     });
   }
 
@@ -604,48 +604,14 @@
     document.getElementById('dcntTable').classList.toggle('hide-pending-cols', dcntFilter === 'pending');
   }
 
-  function openDistCountModal(prodId) {
-    var p = dcntRows.filter(function (r) { return r.prod_id === prodId; })[0];
-    if (!p) return;
-    dcntModalProdId = prodId;
-    renderDistCountModal(p);
-    UI.openModal('#dcntModal');
-  }
-
-  function renderDistCountModal(p) {
-    document.getElementById('dcntmTitle').textContent = p.description;
-    document.getElementById('dcntmSub').textContent = p.code + (p.program ? ' · ' + p.program : '');
-    document.getElementById('dcntmSystem').textContent = fmt(p.dist_qty);
-    document.getElementById('dcntmTotal').textContent = p.counted_qty === null ? '-' : fmt(p.counted_qty);
-    var batches = p.batches || [];
-    document.querySelector('#dcntmTable tbody').innerHTML = batches.length ? batches.map(function (b) {
-      return '<tr data-line="' + b.id + '"><td>' + (b.batchno ? esc(b.batchno) : '<span class="muted">-</span>') + '</td>' +
-        '<td>' + (b.expdate ? esc(H.fmtDate(b.expdate)) : '<span class="muted">-</span>') + '</td>' +
-        '<td class="num">' + fmt(b.counted_qty) + '</td>' +
-        '<td class="muted">' + esc(b.counted_by || '-') + '</td>' +
-        '<td class="no-print">' + (b.applied ? '<span class="badge b-done">Applied</span>' : '<button type="button" class="btn small danger dcntm-remove" data-line="' + b.id + '">Remove</button>') + '</td></tr>';
-    }).join('') : '<tr><td colspan="5"><div class="table-empty">' + Icons.svg('inbox') + '<span>No batches counted yet</span></div></td></tr>';
-    document.getElementById('dcntmAddForm').reset();
-  }
-
-  function saveDistBatchLine(form) {
-    if (!dcntModalProdId) return;
-    if (!UI.validate(form)) return;
-    var d = UI.serialize(form);
-    var qty = d.counted_qty.trim();
-    if (!/^\d+$/.test(qty)) { UI.toast('Enter a whole number, 0 or more', '', { type: 'warning' }); return; }
-    var btn = form.querySelector('button[type="submit"]'); btn.classList.add('loading'); btn.disabled = true;
-    Api.post('dist_count', { prod_id: dcntModalProdId, batchno: d.batchno.trim(), expdate: d.expdate, counted_qty: +qty }, { action: 'save' }).then(function (r) {
-      btn.classList.remove('loading'); btn.disabled = false;
+  function saveDistCountQty(prodId, input) {
+    var qty = input.value.trim();
+    if (!/^\d+$/.test(qty)) { UI.toast('Enter a whole number, 0 or more', '', { type: 'warning' }); input.focus(); return; }
+    input.disabled = true;
+    Api.post('dist_count', { prod_id: prodId, batchno: '', expdate: '', counted_qty: +qty }, { action: 'save' }).then(function (r) {
+      input.disabled = false;
       if (!r.ok) return fail(r, 'Not saved');
-      UI.toast('Batch saved', '', { type: 'success', ms: 1500 });
-      loadDistCount();
-    });
-  }
-
-  function removeDistBatchLine(lineId) {
-    Api.post('dist_count', { line_id: lineId }, { action: 'remove_line' }).then(function (r) {
-      if (!r.ok) return fail(r, 'Not removed');
+      UI.toast('Count saved', '', { type: 'success', ms: 1500 });
       loadDistCount();
     });
   }
@@ -668,15 +634,6 @@
       });
     });
   }
-
-  document.addEventListener('DOMContentLoaded', function () {
-    document.getElementById('dcntmAddForm').addEventListener('submit', function (e) { e.preventDefault(); saveDistBatchLine(e.target); });
-    document.getElementById('dcntmTable').addEventListener('click', function (e) {
-      var b = e.target.closest('.dcntm-remove'); if (!b) return;
-      removeDistBatchLine(+b.dataset.line);
-    });
-    document.getElementById('dcntModal').addEventListener('modal:close', function () { dcntModalProdId = null; });
-  });
 
   /* ============================================================ Reports */
   var rMonth = H.today().slice(0, 7), rTab = 'overview', rFrom = H.today().slice(0, 8) + '01', rTo = H.today();
