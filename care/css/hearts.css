@@ -118,8 +118,35 @@ html, body.hz-body {
   display: inline-flex; align-items: center; justify-content: center; color: var(--hz-muted); background: #fff;
 }
 .hz-topbar .hz-icon-btn:hover { color: var(--hz-primary); border-color: var(--hz-primary); }
+/* 2026-09-25: the user badge is now a link to My Account (care/myaccount.php,
+   sections/navbar.php) - keep its text colors as they were (the global
+   ".hz-app a" rule further up would otherwise tint the name/role blue like any
+   other link) and add a subtle hover so it still reads as clickable. */
+.hz-topbar a.hz-user { color: inherit; border-radius: 8px; padding: 4px 6px; margin: -4px -6px; }
+.hz-topbar a.hz-user:hover, .hz-topbar a.hz-user:hover .hz-user-name, .hz-topbar a.hz-user:hover .hz-user-role { background: var(--hz-gray-bg); color: inherit; }
 
 .hz-content { padding: 20px 24px 40px; }
+
+/* ---------- My Account (care/myaccount.php) ---------- */
+.hz-acct-wrap { max-width: 680px; }
+.hz-acct-card {
+  background: #fff; border: 1px solid var(--hz-border); border-radius: var(--hz-radius);
+  box-shadow: var(--hz-shadow); padding: 20px 22px; margin-bottom: 16px;
+}
+.hz-acct-card h2 { font-size: 15px; margin: 0 0 4px; }
+.hz-acct-sub { font-size: 12.5px; color: var(--hz-muted); margin: 0 0 16px; }
+.hz-acct-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+.hz-acct-f label {
+  display: block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .4px; color: var(--hz-muted); margin-bottom: 5px;
+}
+.hz-acct-f .form-control { height: 42px; border-radius: 10px !important; font-size: 14px; }
+.hz-acct-f .form-control:disabled { background: var(--hz-gray-bg); color: var(--hz-muted); }
+.hz-acct-foot { margin-top: 4px; }
+.hz-acct-msg { border-radius: 8px; padding: 9px 12px; font-size: 13px; margin-bottom: 16px; }
+.hz-acct-msg.is-ok { background: var(--hz-success-bg); color: #1e7d38; }
+.hz-acct-msg.is-err { background: var(--hz-danger-bg); color: var(--hz-danger); }
+@media (max-width: 640px) { .hz-acct-grid { grid-template-columns: 1fr; } }
 
 /* ---------- buttons ---------- */
 .hz-btn {
@@ -1826,6 +1853,57 @@ body.hz-apps-open { overflow: hidden; }
   .hz-apps { padding: 10px; }
   .hz-apps-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   .hz-apps-note { width: 100%; margin: 0 0 6px; }
+}
+
+/* ===== My Account modal (topbar user badge) ===============================
+   2026-09-25: "Display the profile in pop up" - the account badge now opens
+   this instead of navigating away. The body is an <iframe> (myaccount.php /
+   change-password.php, both with ?embed=1) rather than markup fetched and
+   spliced in the way the services modal above works - see the comments in
+   js/account-modal.js and in navbar.php for why. Structure/naming mirrors
+   .hz-apps-* above for visual consistency between the two popups. */
+.hz-acctmodal {
+  position: fixed; inset: 0; z-index: 1080;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: rgba(16, 28, 48, .55);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+}
+.hz-acctmodal[hidden] { display: none !important; }
+body.hz-acctmodal-open { overflow: hidden; }
+
+.hz-acctmodal-box {
+  width: min(760px, 100%); height: min(88vh, 720px);
+  display: flex; flex-direction: column;
+  background: var(--hz-bg); border-radius: 14px; overflow: hidden;
+  box-shadow: 0 24px 60px rgba(16, 28, 48, .34);
+}
+.hz-acctmodal-head {
+  display: flex; align-items: flex-start; gap: 16px;
+  padding: 16px 20px; background: var(--hz-navy); color: #fff;
+}
+.hz-acctmodal-head h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: .2px; }
+.hz-acctmodal-sub { margin: 3px 0 0; font-size: 12.5px; color: rgba(255,255,255,.72); }
+.hz-acctmodal-x {
+  margin-left: auto; width: 30px; height: 30px; flex: 0 0 30px;
+  border: 0; border-radius: 50%; font-size: 20px; line-height: 1; cursor: pointer;
+  background: rgba(255,255,255,.16); color: #fff;
+}
+.hz-acctmodal-x:hover { background: rgba(255,255,255,.3); }
+
+.hz-acctmodal-body { flex: 1; position: relative; background: #fff; }
+.hz-acctmodal-body iframe { width: 100%; height: 100%; border: 0; display: block; }
+.hz-acctmodal-msg {
+  position: absolute; inset: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 20px; text-align: center; font-size: 13.5px; color: var(--hz-muted);
+  background: #fff;
+}
+.hz-acctmodal-msg.is-err { color: var(--hz-danger); font-weight: 600; }
+.hz-acctmodal-msg[hidden] { display: none !important; }
+
+@media (max-width: 640px) {
+  .hz-acctmodal { padding: 10px; }
+  .hz-acctmodal-box { height: min(92vh, 100%); }
 }
 
 /* ===== OPD Adults page (11 Sep 2026) ===== */

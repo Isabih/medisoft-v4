@@ -119,7 +119,7 @@ $date_opd   = $date;
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/accordion.css">
     <link rel="stylesheet" href="../css/consultation.css">
-    <link rel="stylesheet" href="../care/css/hearts.css?v=106">
+    <link rel="stylesheet" href="../care/css/hearts.css?v=114"> <!-- v114 2026-09-25: adds the .hz-acctmodal-* popup classes - the user badge now opens My Account in a modal (care/js/account-modal.js) instead of navigating away -->
     <!-- ANC forms' stylesheet, versioned here so a bump is made in one place
          (the ANC sections also link it; same file, later link wins) -->
     <link rel="stylesheet" href="../anc/assets/css/anc.css?v=11">

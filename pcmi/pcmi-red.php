@@ -94,7 +94,7 @@ function red_check_box($date, $code, $checked, $disabled)
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="../css/consultation.css">
     <link rel="stylesheet" href="css/accordion.css">
-    <link rel="stylesheet" href="../care/css/hearts.css?v=106">
+    <link rel="stylesheet" href="../care/css/hearts.css?v=114"> <!-- v114 2026-09-25: adds the .hz-acctmodal-* popup classes - the user badge now opens My Account in a modal (care/js/account-modal.js) instead of navigating away -->
     <script src="../transfert/js/referral.js"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>

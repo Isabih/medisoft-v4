@@ -101,7 +101,7 @@ try {
     <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <link rel="stylesheet" href="css/hearts.css?v=112"> <!-- accessibility/colorize: restored after this file was reverted to its original v=106 state; see conversation history. v=112: .hz-cmp-x (remove-complaint) is red at rest, not just on hover, 2026-09-23 -->
+    <link rel="stylesheet" href="css/hearts.css?v=114"> <!-- v114 2026-09-25: adds the .hz-acctmodal-* popup classes - the user badge now opens My Account in a modal (js/account-modal.js) instead of navigating away -->
 
     <title><?= htmlspecialchars($hz_wl['title']) ?></title>
     <script>

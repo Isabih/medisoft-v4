@@ -176,7 +176,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
 	<link rel="stylesheet" href="css/accordion.css">
 	<link rel="stylesheet" href="../css/consultation.css">
-	<link rel="stylesheet" href="../care/css/hearts.css?v=114"> <!-- v114 2026-09-23: .hz-rx-grid columns reordered (Medicine, Posology, Duration, Quantity) to match the Prescription card field order -->
+	<link rel="stylesheet" href="../care/css/hearts.css?v=116"> <!-- v116 2026-09-25: adds the .hz-acctmodal-* popup classes - the user badge now opens My Account in a modal (js/account-modal.js) instead of navigating away -->
 	<script src="../app/views/js/manage_consult.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 	<script src="../transfert/js/referral.js"></script>
