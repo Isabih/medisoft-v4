@@ -256,7 +256,7 @@ hzl_service_card('ARV',              'vitals/triage-consult.php?service=6',   'c
 hzl_service_card('FAMILY PLANNING',  'fp/index.html',                         'clinic');
 hzl_service_card('SURGERY',          'vitals/triage-consult.php?service=8',   'clinic');
 hzl_service_card('DENTISTRY',        'care/worklist.php?service=9',           'clinic');
-hzl_service_card('NCDs',             'vitals/triage-consult.php?service=10',  'clinic');
+hzl_service_card('NCDs',             'hearts360/sso_bridge.php?service=10',  'clinic');
 hzl_service_card('MENTAL HEALTH',    'care/worklist.php?service=11',          'clinic');
 hzl_service_card('EMERGENCY',        'care/worklist.php?service=13',          'clinic');
 hzl_service_card('ULTRA-SOUND',      'vitals/triage-consult.php?service=14',  'other');

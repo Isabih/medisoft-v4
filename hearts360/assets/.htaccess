@@ -1,0 +1,7 @@
+# Dev convenience: prevent the browser from serving stale JS/CSS while iterating.
+# Remove (or set long max-age) when you move to production for better caching.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>
