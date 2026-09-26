@@ -631,15 +631,20 @@
            "Readings this visit" table is kept, just tucked into the same
            collapsible <details> the Growth trends side already uses, so
            nothing is lost. */
+        /* 2026-09-26: "Comment Clinical trends and move Previous Vital Signs in
+           place of clinical trends" - the Clinical trends card above (the BP
+           and blood sugar mini-charts) is disabled for the adult/general
+           (!P.growth) side: its markup is left out of right.innerHTML below
+           and hzClinicalTrends()/hzBPTrend() are no longer called for this
+           path (both stay defined, in case this is ever wanted back). In its
+           place, #hzVsumInline - the inline "Previous Vital Signs" history,
+           static markup from manage_consult.php that normally sits in `left`
+           under the Edit/View Vitals buttons (see the inline-history comment
+           above hzVitalsSummary()) - is moved into `right` instead, so it now
+           occupies the space Clinical trends used to. The pediatric Growth
+           trends side (P.growth) is unchanged; only the !P.growth branch is
+           affected. */
         right.innerHTML = !P.growth ?
-            '<div class="hz-vitals-side-head"><div class="hz-vitals-title">Clinical trends</div>' +
-            '<div class="hz-vitals-sub">BP: 12 months · Sugar: 6 months</div></div>' +
-            '<div class="hz-chart" id="hzChartBP"><div class="hz-chart-head"><b>Blood pressure</b><span class="hz-muted">Last 12 months · systolic/diastolic</span><span class="hz-chart-last" id="hzBPLast"></span></div>' +
-            '<div class="hz-ctrends-legend"><i class="hz-ctrends-dot hz-ctd-sys"></i>Systolic<i class="hz-ctrends-dot hz-ctd-dia"></i>Diastolic<i class="hz-ctrends-dot hz-ctd-target"></i>Target</div>' +
-            '<div class="hz-chart-body hz-muted" id="hzBPChart">Loading&hellip;</div></div>' +
-            '<div class="hz-chart" id="hzChartBG"><div class="hz-chart-head"><b>Blood sugar</b><span class="hz-muted">Last 6 months · fasting glucose</span></div>' +
-            '<div class="hz-ctrends-legend"><i class="hz-ctrends-dot hz-ctd-glucose"></i>Glucose</div>' +
-            '<div class="hz-chart-body hz-chart-empty">No records in the last 6 months</div></div>' +
             '<details class="hz-readings"><summary>Readings this visit</summary>' +
             '<table class="hz-vtable"><thead><tr><th>Vital</th><th>Value</th><th>Time</th></tr></thead>' +
             '<tbody id="hzVitRows"><tr><td colspan="3" class="hz-muted">Loading&hellip;</td></tr></tbody></table></details>' :
@@ -650,7 +655,18 @@
             '<details class="hz-readings"><summary>Readings this visit</summary>' +
             '<table class="hz-vtable"><thead><tr><th>Vital</th><th>Value</th><th>Time</th></tr></thead>' +
             '<tbody id="hzVitRows"><tr><td colspan="3" class="hz-muted">Loading&hellip;</td></tr></tbody></table></details>';
-        if (P.growth) hzGrowthCharts(); else hzClinicalTrends();
+        if (P.growth) {
+            hzGrowthCharts();
+        } else {
+            /* Clinical trends disabled (see comment above) - move the inline
+               Previous Vital Signs box from `left` into `right`, ahead of the
+               "Readings this visit" details, so it fills the space Clinical
+               trends used to occupy. hzVitalsSummary() (called later in
+               hzVitalsPanel()) still finds #hzVsumInline wherever it now sits
+               and fills it exactly as before - only its position moved. */
+            var vsumInline = left.querySelector('#hzVsumInline');
+            if (vsumInline) right.insertBefore(vsumInline, right.firstChild);
+        }
         var names = {1:'BMI',2:'Height (cm)',3:'Weight (kg)',27:'MUAC (cm)',28:'Pain',29:'Temp (\u00b0C)',20:'SpO2 (%)',11:'Systolic',12:'Diastolic',30:'Heart rate',5:'Resp. rate'};
         
         var limits = { 1:[5,80], 2:[30,300], 3:[1,500], 27:[5,60], 28:[0,10], 29:[25,45],
@@ -743,6 +759,15 @@
                     if (tb) tb.innerHTML = vals.map(function (x) {
                         return '<tr><td>' + (names[x.vital_id] || ('Vital ' + x.vital_id)) + '</td><td><b>' + x.value + '</b></td><td class="hz-muted">just now</td></tr>';
                     }).join('');
+                    /* 2026-09-26: "Display on the list immediately after saving" -
+                       Previous Vital Signs (#hzVsumInline / #hzVsum) was filled once
+                       at panel load and cached (hzHistCache), so a nurse who just
+                       saved today's vitals would not see today's row there until the
+                       tab was left and reopened. Clear the cache and re-run
+                       hzVitalsSummary(): growth.php reads `vital_sign` live, so the
+                       fresh fetch already reflects the save that just succeeded. */
+                    hzHistCache = null;
+                    hzVitalsSummary();
                 } else {
                     setState('Not saved', 'is-bad');
                     paintPanel([(res && res.message) ? res.message : 'The server did not confirm the save.'], []);
