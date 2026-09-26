@@ -1,9 +1,18 @@
 <?php
     /**
-     * config/db.php
+     * cashier/config/db.php
      *
-     * Loads environment variables from .env (without any external dependency),
-     * validates BASE_URL, then configures the PDO connection.
+     * DATABASE: shared with the main Medisoft application via
+     * config/database_config.php — the exact same file link.php reads for
+     * the main app's own connection, and the same file config/save_database.php
+     * rewrites when an admin repoints this installation to a different
+     * facility database (config/database_selector.php). Cashier reads that
+     * file directly instead of keeping its own copy of DB_HOST/DB_NAME/
+     * DB_USER/DB_PASS, so there is only one place that ever needs to change
+     * when this installation is repointed to another facility.
+     *
+     * BASE_URL: still cashier-specific (the module's own URL root), so that
+     * still comes from cashier/.env.
      *
      * @package MedisoftV2
      */
@@ -35,15 +44,28 @@
         }
     }
 
-    // 1) load .env from project root
-    loadDotEnv(__DIR__ . '/../.env');
+    // 1) Load the MAIN app's authoritative, per-installation DB config —
+    // the same file link.php uses (and config/save_database.php rewrites).
+    $mainDbConfigFile = __DIR__ . '/../../config/database_config.php';
 
-    // 2) fetch our config values
-    $dbhost   = getenv('DB_HOST');
-    $dbname   = getenv('DB_NAME');
-    $dbuser   = getenv('DB_USER');
-    $dbpass   = getenv('DB_PASS');
-    $baseUrl  = getenv('BASE_URL');
+    if (! file_exists($mainDbConfigFile)) {
+        die("Main database config file not found: {$mainDbConfigFile}");
+    }
+
+    $mainDbConfig = include $mainDbConfigFile;
+
+    $dbhost = $mainDbConfig['host'] ?? '';
+    $dbname = $mainDbConfig['current_database'] ?? '';
+    $dbuser = $mainDbConfig['username'] ?? '';
+    $dbpass = $mainDbConfig['password'] ?? '';
+
+    if (empty($dbname)) {
+        die("Current database is empty.");
+    }
+
+    // 2) Load cashier's own .env — module-specific config only (BASE_URL).
+    loadDotEnv(__DIR__ . '/../.env');
+    $baseUrl = getenv('BASE_URL');
 
     // 3) Validate BASE_URL
     define('BASE_URL', $baseUrl);
@@ -59,7 +81,8 @@
     }
     validateBaseUrl(BASE_URL);
 
-    // 4) Create PDO
+    // 4) Create PDO — using the main app's DB config, so cashier always
+    // follows whichever database the rest of the app is currently pointed at.
     $dsn = "mysql:host={$dbhost};dbname={$dbname};charset=utf8";
     $options = [
         PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
