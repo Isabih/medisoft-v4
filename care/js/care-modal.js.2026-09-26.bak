@@ -759,6 +759,15 @@
                     if (tb) tb.innerHTML = vals.map(function (x) {
                         return '<tr><td>' + (names[x.vital_id] || ('Vital ' + x.vital_id)) + '</td><td><b>' + x.value + '</b></td><td class="hz-muted">just now</td></tr>';
                     }).join('');
+                    /* 2026-09-26: "Display on the list immediately after saving" -
+                       Previous Vital Signs (#hzVsumInline / #hzVsum) was filled once
+                       at panel load and cached (hzHistCache), so a nurse who just
+                       saved today's vitals would not see today's row there until the
+                       tab was left and reopened. Clear the cache and re-run
+                       hzVitalsSummary(): growth.php reads `vital_sign` live, so the
+                       fresh fetch already reflects the save that just succeeded. */
+                    hzHistCache = null;
+                    hzVitalsSummary();
                 } else {
                     setState('Not saved', 'is-bad');
                     paintPanel([(res && res.message) ? res.message : 'The server did not confirm the save.'], []);

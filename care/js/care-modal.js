@@ -2106,6 +2106,35 @@
 
         /* ---- UX helpers ---- */
         [search, qty, poso, dur].forEach(function (el) { el.className = el.className.replace(/\bcol-\d+\b|\bmx-2\b/g, '').trim(); });
+        /* 2026-09-26: "why duration is blocked and open automatedly after
+           entering quantity" - traced (not guessed) to legacy raw markup in
+           manage_consult.php: quantity/posologie/duration each still carry an
+           oninput="checkQuantity()" attribute wired to app/views/js/manage_consult.js,
+           predating this card entirely. checkQuantity() DISABLES posologie and
+           duration whenever quantity is 0 - i.e. before Duration has had any
+           chance to auto-calculate Quantity - and only re-enables them once a
+           quantity is typed in directly. That is the exact opposite of this
+           card's design (type Duration, Quantity fills itself): choosing a
+           posology preset or typing into Duration still fires checkQuantity()
+           via that still-attached oninput, quantity is still 0 at that point,
+           and Duration gets disabled out from under the user - "blocked" -
+           until they type a quantity by hand, at which point checkQuantity()
+           sees quantity > 0 and re-enables everything ("opens automatedly
+           after entering quantity"). Every earlier attempt at this bug (the
+           AZERTY keydown fix, the bidirectional-to-Duration-drives-Quantity
+           change) only ever touched recompute()/this function and never
+           noticed this separate, still-wired legacy handler - hence "worked
+           on it several times, no result". hzGuardOrderForm() above already
+           re-implements checkQuantity()'s real job (blocking submission with
+           a message when the form is incomplete), so disabling fields here is
+           now pure conflict, not a needed safeguard. Stripped for good: the
+           oninput attribute is removed from all three fields so
+           checkQuantity() can never fire for this card again, and any
+           disabled state it may already have set is cleared - including the
+           submit button, in case checkQuantity() fired once before this code
+           ran. */
+        [qty, poso, dur].forEach(function (el) { el.removeAttribute('oninput'); el.disabled = false; });
+        if (ok) ok.disabled = false;
         var sel = document.createElement('select'); sel.className = 'form-control hz-rx-posel'; sel.id = 'hzRxPosoSel';
         var schemes = [['', 'Choose\u2026'], ['1-0-0', '1-0-0 \u00b7 once, morning'], ['0-0-1', '0-0-1 \u00b7 once, evening'], ['1-0-1', '1-0-1 \u00b7 twice a day'],
                        ['1-1-1', '1-1-1 \u00b7 three times a day'], ['1-1-1-1', '1-1-1-1 \u00b7 four times a day'], ['2-0-2', '2-0-2 \u00b7 two, twice a day'],
