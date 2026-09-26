@@ -166,7 +166,7 @@
     </div>
 
     <script>
-        const API_URL = "/hie/medisoft/app/api/hmis/hmis_indicator_api.php";
+        const API_URL = "../app/api/hmis/hmis_indicator_api.php";
 
         const reportDate = document.getElementById("reportDate");
         const reportDateTo = document.getElementById("reportDateTo");

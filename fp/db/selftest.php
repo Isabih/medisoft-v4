@@ -191,7 +191,10 @@ function probe(string $url): array {
     foreach ($http_response_header ?? [] as $h) { if (preg_match('#^HTTP/\S+\s+(\d+)#', $h, $m)) $code = (int)$m[1]; }
     return [$code, (string)$body];
 }
-$base = 'http://127.0.0.1/hie/medisoft/fp/api';
+// App root derived from the request instead of hardcoded, so this loopback
+// probe still resolves after the app is moved to a different directory.
+$fpRoot = rtrim(dirname(dirname($_SERVER['SCRIPT_NAME'])), '/');
+$base = 'http://127.0.0.1' . $fpRoot . '/api';
 [$code, $body] = probe("$base/worklist.php?view=today");
 line($code === 401 && strpos($body, '"auth"') !== false ? 'PASS' : 'FAIL',
      'Anonymous request to worklist.php is rejected', "HTTP $code");

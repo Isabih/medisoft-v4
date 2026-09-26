@@ -2,6 +2,11 @@ const fs = require('fs');
 const puppeteer = require('puppeteer');
 require('dotenv').config({path:'.env_rssb'});
 
+// The Medisoft install's base URL — configurable via MEDISOFT_BASE_URL in
+// .env_rssb, defaulting to the previous hardcoded value so existing
+// deployments keep working unchanged.
+const MEDISOFT_BASE_URL = (process.env.MEDISOFT_BASE_URL || 'http://localhost/hie/medisoft').replace(/\/+$/, '');
+
 async function run(cid,id,age,name,telephone,nurse,date,diag,consu,conso,lab,med,ref,hosp,amb,act){
     // console.log(typeof(lab))
     // console.log(lab.length)
@@ -618,7 +623,7 @@ async function run(cid,id,age,name,telephone,nurse,date,diag,consu,conso,lab,med
       console.log('Voucher saved !');
     });
             ///      
-            const url = `http://localhost/hie/medisoft/scrape_login/sendingtest.php?client_id=${cid}&id=${id}&age=${age}&name=${encodeURIComponent(name)}&telephone=${encodeURIComponent(telephone)}&date=${date}&nurse=${encodeURIComponent(JSON.stringify(nurse))}&med=${encodeURIComponent(JSON.stringify(med))}&diag=${encodeURIComponent(JSON.stringify(diag))}&consu=${encodeURIComponent(JSON.stringify(consu))}&lab=${encodeURIComponent(JSON.stringify(lab))}&act=${encodeURIComponent(JSON.stringify(act))}&conso=${encodeURIComponent(JSON.stringify(conso))}&ref=${encodeURIComponent(JSON.stringify(ref))}&hosp=${encodeURIComponent(JSON.stringify(hosp))}&amb=${encodeURIComponent(JSON.stringify(amb))}&voucher=${voucher}`;      
+            const url = `${MEDISOFT_BASE_URL}/scrape_login/sendingtest.php?client_id=${cid}&id=${id}&age=${age}&name=${encodeURIComponent(name)}&telephone=${encodeURIComponent(telephone)}&date=${date}&nurse=${encodeURIComponent(JSON.stringify(nurse))}&med=${encodeURIComponent(JSON.stringify(med))}&diag=${encodeURIComponent(JSON.stringify(diag))}&consu=${encodeURIComponent(JSON.stringify(consu))}&lab=${encodeURIComponent(JSON.stringify(lab))}&act=${encodeURIComponent(JSON.stringify(act))}&conso=${encodeURIComponent(JSON.stringify(conso))}&ref=${encodeURIComponent(JSON.stringify(ref))}&hosp=${encodeURIComponent(JSON.stringify(hosp))}&amb=${encodeURIComponent(JSON.stringify(amb))}&voucher=${voucher}`;
 
             try {
               const response = await fetch(url);

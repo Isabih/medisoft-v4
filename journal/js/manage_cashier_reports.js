@@ -172,9 +172,18 @@ function renderIncomeDetails(rows, musaTotal, totalEnCaisse) {
 // ===== BUILD EXTERNAL PAGE URL =====
 
 function buildDetailsUrl(from, to) {
+  // Derive the app root from the current page's own path (this file is
+  // always loaded from a page under ".../journal/") instead of hardcoding
+  // the install directory, so it still works after the app is moved.
+  const journalMarker = "/journal/";
+  const path = window.location.pathname;
+  const markerIndex = path.indexOf(journalMarker);
+  const appRoot = markerIndex !== -1 ? path.substring(0, markerIndex) : "";
+
   const basePath =
     window.location.origin +
-    "/hie/medisoft/app/views/journal/income_details.php";
+    appRoot +
+    "/app/views/journal/income_details.php";
 
   return `${basePath}?p1=${from}&p2=${to}`;
 }

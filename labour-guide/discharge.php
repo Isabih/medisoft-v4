@@ -141,7 +141,7 @@ $services = $stmt->fetchAll(PDO::FETCH_ASSOC);
             return;
         }
 
-        fetch(base_url + "app/api/maternity/discharge_update.php", {
+        fetch("../app/api/maternity/discharge_update.php", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/x-www-form-urlencoded"
@@ -151,7 +151,7 @@ $services = $stmt->fetchAll(PDO::FETCH_ASSOC);
             .then(r => r.json())
             .then(res => {
                 if (res.status === "success") {
-                    window.location.href = "hie/medisoft/maternity/maternity.php?service=5";
+                    window.location.href = "../maternity/maternity.php?service=5";
                 } else {
                     alert("Failed to discharge: " + res.message);
                 }

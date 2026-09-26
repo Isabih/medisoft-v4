@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     try {
         // ---------- Fetch - Fixed API path --------------------------------------------------
-        const res = await fetch(`/hie/medisoft/invoices/api/musa/getReportDetails.php?period=${encodeURIComponent(period)}`);
+        const res = await fetch(`api/musa/getReportDetails.php?period=${encodeURIComponent(period)}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         const json = await res.json();

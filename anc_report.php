@@ -105,7 +105,10 @@
 
     $apiBaseUrl = $isHttps . '://' . $serverName;
 
-    $apiRoot = $apiBaseUrl . '/hie/medisoft/app/api/';
+    // App root derived from the request instead of hardcoded (this file is
+    // at the install root), so it still resolves after a move.
+    $appRoot = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
+    $apiRoot = $apiBaseUrl . $appRoot . '/app/api/';
     $ancReportBase = $apiRoot . 'anc/';
 
     $ancreporturl = $ancReportBase . 'anc_report_api.php';

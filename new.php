@@ -11,7 +11,9 @@ if (empty($_SESSION['valid_user']) || empty($_SESSION['name'])) {
 }
 
 $usr = $_SESSION['name'];
-$base_url = $apiBaseUrl . '/hie/medisoft/app/api/historic/';
+// App root derived from the request instead of hardcoded, so this still
+// resolves after the app is moved to a different vhost/directory.
+$base_url = $apiBaseUrl . rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') . '/app/api/historic/';
 
 /* CLIENT ID */
 $code = $_GET['client_id'] ?? null;

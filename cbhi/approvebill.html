@@ -1110,7 +1110,14 @@
         function openFicheMUSA() {
             els.musaModal.classList.add("open");
             els.musaModal.setAttribute("aria-hidden", "false");
-            els.musaModalContent.innerHTML = `<iframe src="/hie/medisoft/app/views/forms/form_copy_nurse.php?client_id=${encodeURIComponent(state.clientId)}&date=${encodeURIComponent(state.visitDate)}&service=1"></iframe>`;
+            // This is a static .html file (no PHP), so the app root is derived
+            // from the current page's own path (this page always lives under
+            // ".../cbhi/") instead of a hardcoded install directory.
+            const cbhiMarker = "/cbhi/";
+            const path = window.location.pathname;
+            const markerIndex = path.indexOf(cbhiMarker);
+            const appRoot = markerIndex !== -1 ? path.substring(0, markerIndex) : "";
+            els.musaModalContent.innerHTML = `<iframe src="${appRoot}/app/views/forms/form_copy_nurse.php?client_id=${encodeURIComponent(state.clientId)}&date=${encodeURIComponent(state.visitDate)}&service=1"></iframe>`;
         }
 
         function closeFicheMUSA() {
