@@ -531,6 +531,16 @@ body.hz-care-open { overflow: hidden; }
 .hz-care-stepper #nav-tab .nav-link:hover .hz-ico { opacity: 1; }
 .hz-care-stepper #nav-tab .nav-link.active .hz-ico { color: var(--hz-primary); opacity: 1; }
 .hz-care-stepper #nav-tab .nav-link .hz-step-l { white-space: nowrap; }
+/* "tab 3 to 10 can't be open before entering vital sign" (care-modal.js's
+   applyVitalsGate(), added 2026-09-27): a locked step is a plain disabled
+   button (native disabled - Bootstrap's own tab/modal click handling never
+   even sees the click), styled dim with a not-allowed cursor and its step
+   number/icon further muted, so it visibly reads as "not yet available"
+   rather than merely unstyled. Its title attribute carries the reason as a
+   native tooltip. */
+.hz-care-stepper #nav-tab .nav-link.hz-tab-gate:disabled { opacity: .45; cursor: not-allowed; }
+.hz-care-stepper #nav-tab .nav-link.hz-tab-gate:disabled .hz-step { background: var(--hz-gray-bg); color: var(--hz-muted); }
+.hz-care-stepper #nav-tab .nav-link.hz-tab-gate:disabled .hz-ico { opacity: .5; }
 .hz-care-body { flex: 1; overflow-y: auto; padding: 18px 20px; background: var(--hz-bg); }
 .hz-care-body #nav-tabContent {
   background: transparent !important; border: 0 !important; padding: 0 !important; min-height: 0;

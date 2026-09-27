@@ -857,12 +857,23 @@
                     input.readOnly = true;
                 }
             });
+            /* 2026-09-27 (later): vitals recorded BEFORE this page load (at triage,
+               or on an earlier visit to this same encounter) only reach the
+               vital-<name> fields here, asynchronously, well after build() already
+               ran applyVitalsGate() once against fields that were still empty --
+               so a patient who plainly has vitals on file (this "Recorded at
+               triage" state) still had steps 3-10 locked, with nothing to unlock
+               them short of re-saving vitals. applyVitalsGate() re-reads the DOM
+               live and is cheap, so call it here too, and again from restore()
+               below in case the retry loop is what actually lands the values. */
+            applyVitalsGate();
             var restore = function () {
                 Object.keys(latest).forEach(function (id) {
                     var input = form.querySelector('[data-vital-id="' + id + '"]');
                     if (input && input.value === '') { input.value = latest[id].value; input.readOnly = true; }
                 });
                 if (typeof jQuery !== 'undefined') jQuery('#vital-height, #vital-weight').trigger('input');
+                applyVitalsGate();
             };
             var ticks = 0, tm = setInterval(function () { restore(); if (++ticks > 16) clearInterval(tm); }, 500);
             var bmiI = form.querySelector('#vital-bmi');

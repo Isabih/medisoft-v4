@@ -1034,6 +1034,12 @@ body > #referralModal.hz-ref .btn-close.btn-close-white { background: rgba(255,2
 .hz-care-body .hz-notes .card-body { padding: 16px 18px; }
 .hz-care-body .hz-notes .hz-cs-sub { margin-bottom: 12px; }
 .hz-care-body .hz-notes .mb-3 { margin-bottom: 12px !important; }
+/* "Client ID:" / "Doctor:" on one line (2026-09-27) - care-modal.js's
+   hzNotesStep() wraps those two existing .mb-3 rows in this container;
+   the rows themselves keep their own classes, so this only overrides the
+   spacing/layout, not the fields or values inside them. */
+.hz-care-body .hz-notes .hz-note-meta { display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: baseline; }
+.hz-care-body .hz-notes .hz-note-meta > .mb-3 { margin-bottom: 0 !important; flex: 0 0 auto; }
 .hz-care-body .hz-notes label.fw-bold { font-size: 11px; font-weight: 700 !important; text-transform: uppercase; letter-spacing: .4px; color: var(--hz-muted); display: block; margin-bottom: 5px; }
 .hz-care-body .hz-notes .text-primary { color: var(--hz-text) !important; font-weight: 600; }
 .hz-care-body .hz-notes textarea { width: 100%; border: 1px solid var(--hz-border) !important; border-radius: 10px !important; padding: 10px 12px !important; font-size: 13.5px; }

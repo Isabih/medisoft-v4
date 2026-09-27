@@ -1446,7 +1446,29 @@
         pane.querySelectorAll('p.text-danger').forEach(function (el) { if (el.textContent.trim() === 'Choose Client First') el.remove(); });
         var cards = src.querySelectorAll(':scope > .card');
         var addCard = cards[0], listCard = cards[1];
-        if (addCard) { addCard.classList.add('hz-note-add'); var h = addCard.querySelector('.card-title'); if (h) { h.outerHTML = '<div class="hz-cs-title">Add a clinical note</div><div class="hz-cs-sub">Free-text clinical note for this patient. Saved against today\u2019s consultation and signed with your name.</div>'; } }
+        if (addCard) {
+            addCard.classList.add('hz-note-add');
+            var h = addCard.querySelector('.card-title');
+            if (h) { h.outerHTML = '<div class="hz-cs-title">Add a clinical note</div><div class="hz-cs-sub">Free-text clinical note for this patient. Saved against today\u2019s consultation and signed with your name.</div>'; }
+            /* opd/sections/doctor-notes.php (this module's own copy of a file
+               several other modules also have their own copy of) prints "Client
+               ID:" and "Doctor:" as two full-width stacked rows. Put them on one
+               line instead - same two fields, same values, just laid out side by
+               side rather than one under the other. Found by label text rather
+               than position so this survives if the form ever gains a field
+               between them. */
+            var idRow = null, drRow = null;
+            addCard.querySelectorAll('form > .mb-3').forEach(function (row) {
+                var lab = row.querySelector('label'); if (!lab) return;
+                var t = lab.textContent.trim();
+                if (t === 'Client ID:') idRow = row; else if (t === 'Doctor:') drRow = row;
+            });
+            if (idRow && drRow) {
+                var line = document.createElement('div'); line.className = 'hz-note-meta mb-3';
+                idRow.parentNode.insertBefore(line, idRow);
+                line.appendChild(idRow); line.appendChild(drRow);
+            }
+        }
         if (listCard) { listCard.classList.add('hz-note-list'); var h2 = listCard.querySelector('.card-title'); if (h2) { h2.outerHTML = '<div class="hz-cs-title">Previous clinical notes</div>'; } }
         var ta = pane.querySelector('textarea[name="note"]');
         if (ta) { ta.rows = 5; ta.placeholder = 'Write the note\u2026'; }
