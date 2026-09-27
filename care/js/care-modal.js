@@ -324,6 +324,33 @@
         return '<svg class="hz-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" ' +
                'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + d + '</svg>';
     };
+    /* "make vital sign mandatory and tab 3 to 10 can't be open before entering
+       vital sign on a selected date" (added 2026-09-27). Same field ids and
+       same any-one-counts threshold as hzOverviewStep's own "Vital signs not
+       recorded" todo-item check further down - kept as its own small function
+       rather than shared, so a future change to one doesn't silently change
+       the other; if that list ever changes, mirror it here too. */
+    function hzVitalsRecorded() {
+        return ['height', 'weight', 'bmi', 'muac', 'pain', 'temp', 'oxygen', 'systolic', 'diastolic', 'heart', 'resp']
+            .some(function (k) { var el = document.getElementById('vital-' + k); return el && String(el.value).trim() !== ''; });
+    }
+    /* Disables every nav-link marked .hz-tab-gate (steps 3-10, see the
+       renumbering loop in build() below) until hzVitalsRecorded() is true,
+       then enables them. Looks up #nav-tab itself rather than taking it as a
+       parameter, so it can be called both from build()'s own scope and from
+       hzVitalsPanel()'s save-success handler, which has no `nav` in scope. A
+       disabled button never fires a click at all (native browser behaviour),
+       so this alone stops both a data-bs-toggle="tab" step and the Referral
+       button, which opens its own modal instead of a tab pane - no separate
+       click-interception needed for either case. */
+    function applyVitalsGate() {
+        var nav = document.getElementById('nav-tab'); if (!nav) return;
+        var unlocked = hzVitalsRecorded();
+        nav.querySelectorAll('.nav-link.hz-tab-gate').forEach(function (b) {
+            b.disabled = !unlocked;
+            b.title = unlocked ? '' : 'Record vital signs for this visit first';
+        });
+    }
     var orderMap = {   /* order-list cell  ->  step pane */
         'ordersConsultTable':    'nav-consult',
         'ordersExamTable':       'nav-exam',
@@ -506,7 +533,16 @@
             n++;
             var label = stepLabels[b.id] || (b.getAttribute('data-bs-target') === '#referralModal' ? 'Referral' : b.textContent.trim());
             b.innerHTML = '<span class="hz-step">' + n + '</span>' + stepIcon(label) + '<span class="hz-step-l">' + label + '</span>';
+            /* "tab 3 to 10 can't be open before entering vital sign" (2026-09-27):
+               gate by on-screen position, not by id - the exact set of steps and
+               their order already varies per service/profile (P.growth,
+               imciFirst, etc.), and "3 to 10" is what the user sees on screen,
+               so this stays correct automatically if the step count ever
+               changes. Steps 1-2 (Overview, Vital signs) and 11+ (Clinical
+               notes, Invoice) are deliberately left open. */
+            if (n >= 3 && n <= 10) b.classList.add('hz-tab-gate');
         });
+        applyVitalsGate();
         nav.querySelectorAll('.nav-link').forEach(function (b) { if (b.__hzCount) b.__hzCount(); });
         document.querySelectorAll('#hzCare .modal').forEach(function (m) { document.body.appendChild(m); });
         var vf = document.getElementById('vitals-filter-date');
@@ -753,6 +789,7 @@
                     vitalInputs().forEach(function (i) { if (String(i.value).trim() !== '') i.readOnly = true; });
                     var lc = document.getElementById('hzVitLast'); if (lc) lc.textContent = 'Last: just now';
                     recheck();
+                    applyVitalsGate();   /* unlock steps 3-10 now that vitals are recorded (2026-09-27) */
                     /* the "Readings this visit" table was filled at load, when there was
                        nothing to show; list what was just saved rather than leaving a dash */
                     var tb = document.getElementById('hzVitRows');
@@ -820,12 +857,23 @@
                     input.readOnly = true;
                 }
             });
+            /* 2026-09-27 (later): vitals recorded BEFORE this page load (at triage,
+               or on an earlier visit to this same encounter) only reach the
+               vital-<name> fields here, asynchronously, well after build() already
+               ran applyVitalsGate() once against fields that were still empty --
+               so a patient who plainly has vitals on file (this "Recorded at
+               triage" state) still had steps 3-10 locked, with nothing to unlock
+               them short of re-saving vitals. applyVitalsGate() re-reads the DOM
+               live and is cheap, so call it here too, and again from restore()
+               below in case the retry loop is what actually lands the values. */
+            applyVitalsGate();
             var restore = function () {
                 Object.keys(latest).forEach(function (id) {
                     var input = form.querySelector('[data-vital-id="' + id + '"]');
                     if (input && input.value === '') { input.value = latest[id].value; input.readOnly = true; }
                 });
                 if (typeof jQuery !== 'undefined') jQuery('#vital-height, #vital-weight').trigger('input');
+                applyVitalsGate();
             };
             var ticks = 0, tm = setInterval(function () { restore(); if (++ticks > 16) clearInterval(tm); }, 500);
             var bmiI = form.querySelector('#vital-bmi');
@@ -1699,6 +1747,16 @@
             var t = col.querySelector('.hz-diag-title');
             if (t) t.insertAdjacentHTML('afterend', '<div class="hz-cs-sub">' + sub + '</div>');
             var form = document.getElementById(formId);
+            // manage_consult.php prints <form id="orderDiagForm"> (and the secondary
+            // diagnosis form) UNCONDITIONALLY -- only what is INSIDE it depends on
+            // getClientPlaint(): the real form, or this alert. So `form` above is
+            // truthy either way, and the old `if (form) {...} else { blocked }`
+            // below never reached the blocked branch on this host page (it only
+            // worked on a page whose form tag itself is conditional). Check for the
+            // alert directly, before anything else, so a blocked column is caught
+            // regardless of whether its <form> tag exists.
+            var blocked = col.querySelector('.alert-danger');
+            if (blocked) { blocked.classList.add('hz-dx-blocked'); hzDxBlocked(blocked); return; }
             var pk = document.createElement('div'); pk.className = 'hz-cs-pick'; pk.id = pickId; pk.hidden = true;
             pk.innerHTML = '<span class="hz-cs-pick-l">Selected</span><b></b><span class="hz-cs-pick-p"></span>';
             if (form) {
@@ -1709,8 +1767,6 @@
                 // itself, so it is hidden here rather than removed.
                 var ok = form.querySelector('button[type=submit], button[type=" submit"]'); if (ok) { ok.innerHTML = '<i class="fas fa-plus"></i> ' + btnLabel; ok.hidden = true; }
                 form.addEventListener('submit', function () { setTimeout(function () { pk.hidden = true; }, 300); });
-            } else {
-                var al = col.querySelector('.alert'); if (al) { al.classList.add('hz-dx-blocked'); hzDxBlocked(al); }
             }
             if (typeof window[fnName] === 'function') {
                 var orig = window[fnName];
