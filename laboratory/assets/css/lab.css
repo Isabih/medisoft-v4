@@ -78,6 +78,11 @@ a.nav-item, a.nav-item:hover { text-decoration: none; }
 .lab-patient .care-visit-date .h-icon { width: 12px; height: 12px; }
 .lab-patient .header-meta { margin-top: 10px; gap: 14px 22px; }
 .lab-patient .header-meta .mt b { font-weight: 600; }
+/* Address, moved onto the name row (2026-09-27) - a little breathing room
+   after the pills, and let it wrap if the row runs out of width rather than
+   forcing the whole row wider. */
+.lab-patient .pat-name-row .mt-address { margin-left: 4px; }
+.lab-patient .pat-name-row .mt-address b { font-weight: 600; white-space: normal; }
 .lab-patient.is-error { background: var(--danger-bg); color: var(--danger); }
 .lab-patient.is-error .ava-lg { background: var(--danger); color: #fff; }
 .lab-patient.is-error .pat-sub { color: var(--danger); opacity: .85; }
