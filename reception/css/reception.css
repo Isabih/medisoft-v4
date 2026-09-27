@@ -45,23 +45,28 @@
 .hz-modal {
   position: fixed; inset: 0; z-index: 1080;
   display: flex; align-items: center; justify-content: center;
-  padding: 20px; background: rgba(16, 28, 48, .55);
+  background: rgba(16, 28, 48, .55);
   -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
 }
 .hz-modal[hidden] { display: none !important; }
 body.hz-modal-open { overflow: hidden; }
 
+/* Every Reception popup uses this same large, full-screen-style layout:
+   a fixed 5% margin on all four sides (so the box is exactly 90vw x 90vh),
+   not a small centered dialog. .hz-modal has no padding of its own, so
+   centering a 90vw/90vh box inside the full-viewport backdrop places its
+   edges at exactly 5% from each edge of the viewport. Content taller than
+   90vh scrolls inside .hz-modal-body (below); the header/close button stay
+   fixed. Uniform across every Reception modal - no per-modal size variants. */
 .hz-modal-box {
-  width: min(600px, 92vw);
-  max-height: 90vh;
+  width: 90vw;
+  height: 90vh;
   display: flex; flex-direction: column;
   background: var(--hz-bg);
   border-radius: 14px;
   overflow: hidden;
   box-shadow: 0 24px 60px rgba(16, 28, 48, .34);
 }
-.hz-modal-box.is-lg { width: min(900px, 94vw); }
-.hz-modal-box.is-xl { width: min(1100px, 96vw); }
 
 .hz-modal-head {
   display: flex; align-items: center; gap: 16px; flex: 0 0 auto;
@@ -83,8 +88,14 @@ body.hz-modal-open { overflow: hidden; }
 }
 
 @media (max-width: 640px) {
+  /* A literal 12%-per-side margin leaves very little usable width on a
+     phone (76vw of ~375px is ~285px); expand closer to the full viewport
+     here, same adaptation hearts.css's own .hz-acctmodal makes at this
+     breakpoint - the 12%/76vw×76vh spec is the desktop-oriented "large
+     popup, not a small centered dialog" requirement this section exists
+     to satisfy. */
   .hz-modal { padding: 10px; }
-  .hz-modal-box, .hz-modal-box.is-lg, .hz-modal-box.is-xl { width: 100%; max-height: 94vh; }
+  .hz-modal-box { width: 100%; height: min(94vh, 100%); }
 }
 
 /* ---------- content panels ----------

@@ -460,7 +460,7 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
        only its container changed. Its own Save button/JS (registration.js)
        is untouched. -->
   <div class="hz-modal" id="addPatientModal" hidden role="dialog" aria-modal="true" aria-labelledby="addPatientModalLabel">
-    <div class="hz-modal-box is-xl">
+    <div class="hz-modal-box">
       <div class="hz-modal-head">
         <h2 id="addPatientModalLabel">Add New Patient</h2>
         <button type="button" class="hz-modal-x" data-modal-close aria-label="Close">&times;</button>
@@ -479,7 +479,7 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
        join table ($hz_insurance_counts, computed above). No providers or
        numbers are invented; a count shows "—" if it isn't available. -->
   <div class="hz-modal" id="insuranceCardsModal" hidden role="dialog" aria-modal="true" aria-labelledby="insuranceCardsModalLabel">
-    <div class="hz-modal-box is-lg">
+    <div class="hz-modal-box">
       <div class="hz-modal-head">
         <h2 id="insuranceCardsModalLabel">Insurance</h2>
         <button type="button" class="hz-modal-x" data-modal-close aria-label="Close">&times;</button>
@@ -523,7 +523,7 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
        container changed. No business logic, markup, or JS inside these
        includes was touched. -->
   <div class="hz-modal" id="newServiceModal" hidden role="dialog" aria-modal="true" aria-labelledby="newServiceModalLabel">
-    <div class="hz-modal-box is-xl">
+    <div class="hz-modal-box">
       <div class="hz-modal-head">
         <h2 id="newServiceModalLabel">Get New Service</h2>
         <button type="button" class="hz-modal-x" data-modal-close aria-label="Close">&times;</button>
@@ -537,7 +537,7 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
   </div>
 
   <div class="hz-modal" id="ncdsModal" hidden role="dialog" aria-modal="true" aria-labelledby="ncdsModalLabel">
-    <div class="hz-modal-box is-xl">
+    <div class="hz-modal-box">
       <div class="hz-modal-head">
         <h2 id="ncdsModalLabel">NCDS Patients</h2>
         <button type="button" class="hz-modal-x" data-modal-close aria-label="Close">&times;</button>
@@ -551,7 +551,7 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
   </div>
 
   <div class="hz-modal" id="ancModal" hidden role="dialog" aria-modal="true" aria-labelledby="ancModalLabel">
-    <div class="hz-modal-box is-xl">
+    <div class="hz-modal-box">
       <div class="hz-modal-head">
         <h2 id="ancModalLabel">ANC Patients</h2>
         <button type="button" class="hz-modal-x" data-modal-close aria-label="Close">&times;</button>
@@ -565,7 +565,7 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
   </div>
 
   <div class="hz-modal" id="triageModal" hidden role="dialog" aria-modal="true" aria-labelledby="triageModalLabel">
-    <div class="hz-modal-box is-xl">
+    <div class="hz-modal-box">
       <div class="hz-modal-head">
         <h2 id="triageModalLabel">Triage</h2>
         <button type="button" class="hz-modal-x" data-modal-close aria-label="Close">&times;</button>
@@ -579,7 +579,7 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
   </div>
 
   <div class="hz-modal" id="upidModal" hidden role="dialog" aria-modal="true" aria-labelledby="upidModalLabel">
-    <div class="hz-modal-box is-xl">
+    <div class="hz-modal-box">
       <div class="hz-modal-head">
         <h2 id="upidModalLabel">Update UPID for TP-NIDA Patients</h2>
         <button type="button" class="hz-modal-x" data-modal-close aria-label="Close">&times;</button>
