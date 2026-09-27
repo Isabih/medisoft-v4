@@ -17,7 +17,7 @@ if ($hz_init === '') { $hz_init = '--'; }
 $hz_facility = $section['fosaid'] ?? '';
 ?>
 <header class="hz-topbar">
-  <div class="hz-title">Reception <b id="hzReceptionCrumb">Add New Patient</b></div>
+  <div class="hz-title">Reception <b id="hzReceptionCrumb">Worklist</b></div>
 
   <?php if ($hz_facility !== ''): ?>
     <span class="hz-chip"><i class="fas fa-hospital"></i> <?= htmlspecialchars($hz_facility) ?></span>
@@ -26,7 +26,7 @@ $hz_facility = $section['fosaid'] ?? '';
   <div class="hz-spacer"></div>
 
   <a href="cbhi/cbhi_dash.php" class="hz-icon-btn" title="CBHI Claims"><i class="fas fa-chart-line"></i></a>
-  <a href="kwivuza.php" target="_blank" class="hz-icon-btn" title="Kwivuza"><i class="fas fa-arrow-up-right-from-square"></i></a>
+  <a href="kwivuza.php" target="_blank" class="hz-icon-btn" title="Kwivuza"><i class="fas fa-external-link-alt"></i></a>
   <a href="applicationsx.php" class="hz-icon-btn" title="Applications"><i class="fas fa-qrcode"></i></a>
 
   <div class="hz-user">

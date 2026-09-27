@@ -82,6 +82,23 @@ $user       = $_SESSION['user_id'] ?? '';
 $offline    = getOffline();
 $online     = (int)($offline['offline'] ?? 0);
 
+/* Real, existing data for the Worklist > Insurance cards: how many patients
+   are already linked to each insurance, via the same insurance_patients
+   join table app/api/get_insurances.php already reads. This is a literal
+   COUNT on an existing relation, not a computed/derived business rule -
+   if it fails for any reason the cards below just show "—" instead. */
+$hz_insurance_counts = [];
+try {
+  $hz_ic_res = $link->query("SELECT insu_id, COUNT(*) AS cnt FROM insurance_patients GROUP BY insu_id");
+  if ($hz_ic_res) {
+    while ($hz_ic_row = $hz_ic_res->fetch_assoc()) {
+      $hz_insurance_counts[(int) $hz_ic_row['insu_id']] = (int) $hz_ic_row['cnt'];
+    }
+  }
+} catch (Throwable $e) {
+  $hz_insurance_counts = [];
+}
+
 /* include insurance components (functions) */
 include __DIR__ . '/../app/views/components/insurance_component.php';
 include __DIR__ . '/../app/views/components/insurance_modals_component.php';
@@ -148,6 +165,11 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
        reference implementation), then Reception's own theming layer on top -->
   <link rel="stylesheet" href="care/css/hearts.css">
   <link rel="stylesheet" href="reception/css/reception.css">
+  <!-- Reception's own modal controller (.hz-modal) - independent of the two
+       conflicting Bootstrap JS versions loaded below; see reception-modals.js
+       for why. Only attaches document-level delegated listeners, so load
+       order relative to the modal markup itself doesn't matter. -->
+  <script src="reception/js/reception-modals.js"></script>
 
   <!-- Shared age formatter + patient-list script (unchanged dependency of
        the "Existing" tab) -->
@@ -308,73 +330,119 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
       <?php include __DIR__ . '/sections/topbar.php'; ?>
 
       <div class="hz-content">
-        <div class="tab-content" id="patientTabContent">
+        <div class="tab-content" id="receptionSectionsContent">
 
-          <!-- Add New Patient -->
-          <div class="tab-pane fade show active" id="addPatient" role="tabpanel" aria-labelledby="add-patient-tab">
-            <div class="hz-recp-head"><h1>Add New Patient</h1></div>
-            <div id="addPatientForm">
-              <?php include __DIR__ . '/../app/views/forms/registration.php'; ?>
+          <!-- ===================== WORKLIST ===================== -->
+          <div class="tab-pane fade show active" id="worklistPane" role="tabpanel" aria-labelledby="worklist-tab">
+            <div class="hz-recp-head"><h1>Worklist</h1></div>
+
+            <!-- Action toolbar: each button opens the EXISTING corresponding
+                 Reception feature in a modal. None of these files were
+                 edited - only their container changed from an inline tab
+                 pane to a modal body. -->
+            <div class="hz-recp-toolbar">
+              <button type="button" class="hz-btn hz-btn-primary" data-modal-open="#addPatientModal">
+                <i class="fas fa-plus"></i> Add New Patient
+              </button>
+              <button type="button" class="hz-btn" data-modal-open="#newServiceModal">
+                <i class="fas fa-clipboard-list"></i> Get New Service
+              </button>
+              <button type="button" class="hz-btn" data-modal-open="#ncdsModal">
+                <i class="fas fa-heartbeat"></i> NCDS Patients
+              </button>
+              <button type="button" class="hz-btn" data-modal-open="#ancModal">
+                <i class="fas fa-child"></i> ANC Patients
+              </button>
+              <button type="button" class="hz-btn" data-modal-open="#triageModal">
+                <i class="fas fa-stethoscope"></i> Triage
+                <span id="triage-pending-badge" class="hz-badge hz-badge-danger d-none">0</span>
+              </button>
+              <button type="button" class="hz-btn" data-modal-open="#upidModal">
+                <i class="fas fa-id-card"></i> Update UPID
+              </button>
+            </div>
+
+            <!-- Patient status/navigation: Existing Patients, Paid and Not
+                 Paid switch the card below; Insurance opens a modal instead
+                 (it isn't a view of the same list, so it never gets the
+                 .active highlight - same convention as any other modal
+                 trigger in this page). -->
+            <nav class="hz-rp-tabs" id="worklistStatusTabs" role="tablist" style="margin-bottom:14px;">
+              <button type="button" class="active" id="existing-tab" data-bs-toggle="tab" data-bs-target="#existing"
+                      role="tab" aria-controls="existing" aria-selected="true">
+                <i class="fas fa-users"></i> Existing Patients
+              </button>
+              <button type="button" id="paid-tab" data-bs-toggle="tab" data-bs-target="#paid"
+                      role="tab" aria-controls="paid" aria-selected="false">
+                <i class="fas fa-check-circle"></i> Paid
+                <span class="hz-badge hz-badge-info">—</span>
+              </button>
+              <button type="button" id="notpaid-tab" data-bs-toggle="tab" data-bs-target="#notpaid"
+                      role="tab" aria-controls="notpaid" aria-selected="false">
+                <i class="fas fa-exclamation-circle"></i> Not Paid
+                <span class="hz-badge hz-badge-danger">—</span>
+              </button>
+              <button type="button" id="insurance-cards-trigger" data-modal-open="#insuranceCardsModal">
+                <i class="fas fa-shield-alt"></i> Insurance
+              </button>
+            </nav>
+
+            <div class="tab-content" id="worklistStatusContent">
+              <!-- Existing Patients: the primary/default card -->
+              <div class="tab-pane fade show active" id="existing" role="tabpanel" aria-labelledby="existing-tab">
+                <div class="col-12" id="existingPatientList">
+                  <?php include __DIR__ . '/../app/views/list_patients.php'; ?>
+                </div>
+              </div>
+
+              <!-- Paid — UI-only placeholder: no reception-wide "paid" logic
+                   exists yet (app/api/payment_status.php is scoped to a
+                   single day on Get New Service; app/api/ncds_payment_status.php
+                   is scoped to NCDS only - neither answers "all paid
+                   patients" in general, so nothing is wired up here rather
+                   than guessing). -->
+              <div class="tab-pane fade" id="paid" role="tabpanel" aria-labelledby="paid-tab">
+                <div class="hz-rp-state is-idle">
+                  <i class="fas fa-info-circle"></i>
+                  <b>Not connected yet</b>
+                  <span>Reception doesn't have a single, reception-wide definition of "paid" yet. Per-day payment
+                    status already exists behind the <b>Get New Service</b> and <b>NCDS Patients</b> actions — once a
+                    general rule is confirmed, this view will list the patients it applies to.</span>
+                </div>
+              </div>
+
+              <!-- Not Paid — same placeholder rationale as Paid above. -->
+              <div class="tab-pane fade" id="notpaid" role="tabpanel" aria-labelledby="notpaid-tab">
+                <div class="hz-rp-state is-idle">
+                  <i class="fas fa-info-circle"></i>
+                  <b>Not connected yet</b>
+                  <span>Same as Paid: no reception-wide "not paid" rule is defined yet. Nothing is invented here
+                    until one is confirmed.</span>
+                </div>
+              </div>
             </div>
           </div>
 
-          <!-- Existing Patients -->
-          <div class="tab-pane fade" id="existing" role="tabpanel" aria-labelledby="existing-tab">
-            <div class="hz-recp-head"><h1>Existing</h1></div>
-            <div class="col-12" id="existingPatientList">
-              <?php include __DIR__ . '/../app/views/list_patients.php'; ?>
-            </div>
-          </div>
+          <!-- ===================== BILLING ===================== -->
+          <div class="tab-pane fade" id="billingPane" role="tabpanel" aria-labelledby="billing-tab">
+            <div class="hz-recp-head"><h1>Billing</h1></div>
 
-          <!-- New Service -->
-          <div class="tab-pane fade" id="newService" role="tabpanel" aria-labelledby="new-service-tab">
-            <div class="hz-recp-head"><h1>Get New Service</h1></div>
-            <div class="col-12" id="newServicePatientList">
-              <?php include __DIR__ . '/../app/views/new_service.php'; ?>
-            </div>
-          </div>
-
-          <!-- Insurance -->
-          <div class="tab-pane fade" id="insuranceTab" role="tabpanel" aria-labelledby="insurance-tab">
-            <div class="hz-recp-head"><h1>Insurance</h1></div>
-            <?php
-            if (function_exists('renderInsuranceTab')) {
-              renderInsuranceTab($section);
-            } else {
-              echo '<div class="hz-recp-error">Insurance component not loaded.</div>';
-            }
-            ?>
-          </div>
-
-          <!-- NCDS Patients -->
-          <div class="tab-pane fade" id="ncds" role="tabpanel" aria-labelledby="ncds-tab">
-            <div class="hz-recp-head"><h1>NCDS Patients</h1></div>
-            <div class="col-12" id="ncdsPatientList">
-              <?php include __DIR__ . '/../app/views/ncds_patients.php'; ?>
-            </div>
-          </div>
-
-          <!-- ANC Patients -->
-          <div class="tab-pane fade" id="anc" role="tabpanel" aria-labelledby="anc-tab">
-            <div class="hz-recp-head"><h1>ANC Patients</h1></div>
-            <div class="col-12" id="ancPatientList">
-              <?php include __DIR__ . '/../app/views/anc_patients.php'; ?>
-            </div>
-          </div>
-
-          <!-- Triage -->
-          <div class="tab-pane fade" id="triage" role="tabpanel" aria-labelledby="triage-tab">
-            <div class="hz-recp-head"><h1>Triage</h1></div>
-            <div class="col-12" id="triageContent">
-              <?php include __DIR__ . '/../app/views/triage.php'; ?>
-            </div>
-          </div>
-
-          <!-- Update UPID -->
-          <div class="tab-pane fade" id="tpNida" role="tabpanel" aria-labelledby="tp-nida-tab">
-            <div class="hz-recp-head"><h1>Update UPID for TP-NIDA Patients</h1></div>
-            <div class="col-12" id="tpNidaContent">
-              <?php include __DIR__ . '/../kosora/update-existing_patient.php'; ?>
+            <!-- Insurance Eligibility - this is the ORIGINAL homex.php
+                 "Insurance Tab" (renderInsuranceTab: RSSB/RAMA/CBHI/MMI
+                 eligibility checks), unchanged. Distinct from the Worklist's
+                 own "Insurance" cards modal above - see index.php's own
+                 top-of-file note and docs/CARE_DESIGN_SYSTEM.md for why. -->
+            <div class="hz-recp-billing-panel">
+              <div class="hz-recp-head" style="margin-bottom:10px;">
+                <h1 style="font-size:15px;">Insurance Eligibility</h1>
+              </div>
+              <?php
+              if (function_exists('renderInsuranceTab')) {
+                renderInsuranceTab($section);
+              } else {
+                echo '<div class="hz-recp-error">Insurance component not loaded.</div>';
+              }
+              ?>
             </div>
           </div>
 
@@ -387,6 +455,143 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
     </div>
   </div>
 
+  <!-- Add New Patient modal - wraps the EXISTING registration form
+       (app/views/forms/registration.php) exactly as it rendered before;
+       only its container changed. Its own Save button/JS (registration.js)
+       is untouched. -->
+  <div class="hz-modal" id="addPatientModal" hidden role="dialog" aria-modal="true" aria-labelledby="addPatientModalLabel">
+    <div class="hz-modal-box is-xl">
+      <div class="hz-modal-head">
+        <h2 id="addPatientModalLabel">Add New Patient</h2>
+        <button type="button" class="hz-modal-x" data-modal-close aria-label="Close">&times;</button>
+      </div>
+      <div class="hz-modal-body">
+        <div id="addPatientForm">
+          <?php include __DIR__ . '/../app/views/forms/registration.php'; ?>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Insurance cards modal - real insurance names from the existing
+       "insurances" table (already queried above as $insurances) and real
+       per-insurance patient counts from the existing insurance_patients
+       join table ($hz_insurance_counts, computed above). No providers or
+       numbers are invented; a count shows "—" if it isn't available. -->
+  <div class="hz-modal" id="insuranceCardsModal" hidden role="dialog" aria-modal="true" aria-labelledby="insuranceCardsModalLabel">
+    <div class="hz-modal-box is-lg">
+      <div class="hz-modal-head">
+        <h2 id="insuranceCardsModalLabel">Insurance</h2>
+        <button type="button" class="hz-modal-x" data-modal-close aria-label="Close">&times;</button>
+      </div>
+      <div class="hz-modal-body">
+        <?php
+        $hz_insurance_rows = [];
+        if ($insurances) {
+          while ($hz_ins_row = $insurances->fetch_assoc()) {
+            $hz_insurance_rows[] = $hz_ins_row;
+          }
+        }
+        ?>
+        <?php if (empty($hz_insurance_rows)): ?>
+          <div class="hz-rp-state is-idle">
+            <i class="fas fa-info-circle"></i>
+            <b>No insurance providers found</b>
+            <span>The "insurances" table has no rows yet.</span>
+          </div>
+        <?php else: ?>
+          <div class="hz-recp-ins-grid">
+            <?php foreach ($hz_insurance_rows as $hz_ins_row): ?>
+              <?php $hz_ins_id = (int) ($hz_ins_row['id'] ?? 0); ?>
+              <div class="hz-recp-ins-card">
+                <div class="hz-recp-ins-icon"><i class="fas fa-shield-alt"></i></div>
+                <div class="hz-recp-ins-name"><?= htmlspecialchars($hz_ins_row['insurance'] ?? '') ?></div>
+                <div class="hz-recp-ins-count">
+                  Patients:
+                  <b><?= isset($hz_insurance_counts[$hz_ins_id]) ? number_format($hz_insurance_counts[$hz_ins_id]) : '—' ?></b>
+                </div>
+              </div>
+            <?php endforeach; ?>
+          </div>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
+
+  <!-- Get New Service / NCDS / ANC / Triage / Update UPID modals - each
+       wraps the EXACT SAME include homex.php always used; only the
+       container changed. No business logic, markup, or JS inside these
+       includes was touched. -->
+  <div class="hz-modal" id="newServiceModal" hidden role="dialog" aria-modal="true" aria-labelledby="newServiceModalLabel">
+    <div class="hz-modal-box is-xl">
+      <div class="hz-modal-head">
+        <h2 id="newServiceModalLabel">Get New Service</h2>
+        <button type="button" class="hz-modal-x" data-modal-close aria-label="Close">&times;</button>
+      </div>
+      <div class="hz-modal-body">
+        <div class="col-12" id="newServicePatientList">
+          <?php include __DIR__ . '/../app/views/new_service.php'; ?>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hz-modal" id="ncdsModal" hidden role="dialog" aria-modal="true" aria-labelledby="ncdsModalLabel">
+    <div class="hz-modal-box is-xl">
+      <div class="hz-modal-head">
+        <h2 id="ncdsModalLabel">NCDS Patients</h2>
+        <button type="button" class="hz-modal-x" data-modal-close aria-label="Close">&times;</button>
+      </div>
+      <div class="hz-modal-body">
+        <div class="col-12" id="ncdsPatientList">
+          <?php include __DIR__ . '/../app/views/ncds_patients.php'; ?>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hz-modal" id="ancModal" hidden role="dialog" aria-modal="true" aria-labelledby="ancModalLabel">
+    <div class="hz-modal-box is-xl">
+      <div class="hz-modal-head">
+        <h2 id="ancModalLabel">ANC Patients</h2>
+        <button type="button" class="hz-modal-x" data-modal-close aria-label="Close">&times;</button>
+      </div>
+      <div class="hz-modal-body">
+        <div class="col-12" id="ancPatientList">
+          <?php include __DIR__ . '/../app/views/anc_patients.php'; ?>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hz-modal" id="triageModal" hidden role="dialog" aria-modal="true" aria-labelledby="triageModalLabel">
+    <div class="hz-modal-box is-xl">
+      <div class="hz-modal-head">
+        <h2 id="triageModalLabel">Triage</h2>
+        <button type="button" class="hz-modal-x" data-modal-close aria-label="Close">&times;</button>
+      </div>
+      <div class="hz-modal-body">
+        <div class="col-12" id="triageContent">
+          <?php include __DIR__ . '/../app/views/triage.php'; ?>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hz-modal" id="upidModal" hidden role="dialog" aria-modal="true" aria-labelledby="upidModalLabel">
+    <div class="hz-modal-box is-xl">
+      <div class="hz-modal-head">
+        <h2 id="upidModalLabel">Update UPID for TP-NIDA Patients</h2>
+        <button type="button" class="hz-modal-x" data-modal-close aria-label="Close">&times;</button>
+      </div>
+      <div class="hz-modal-body">
+        <div class="col-12" id="tpNidaContent">
+          <?php include __DIR__ . '/../kosora/update-existing_patient.php'; ?>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- render modals + JS OUTSIDE the shell (component) -->
   <?php
   if (function_exists('renderInsuranceOverlaysAndScripts')) {
@@ -394,7 +599,13 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
   }
   ?>
 
-  <!-- MOVE MODALS TO BODY (prevents right-side pushing) -->
+  <!-- MOVE MODALS TO BODY (prevents right-side pushing) - unchanged from
+       homex.php, still only for the three modals insurance_modals_component.php
+       and the kosora tab render (patientUpdateModal). Reception's own
+       .hz-modal overlays (addPatientModal, insuranceCardsModal,
+       newServiceModal, ncdsModal, ancModal, triageModal, upidModal) are
+       already declared as direct children of <body> above and don't use
+       Bootstrap's modal mechanism, so they don't need this. -->
   <script>
     window.addEventListener("load", function () {
       ["insuranceEligibilityModal", "mmiOtpModal", "patientUpdateModal"].forEach(function (id) {
@@ -412,12 +623,13 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
   <!-- Presentation only: keeps the topbar crumb text in sync with whichever
-       sidebar section is active. Does not affect which pane is shown -
-       Bootstrap's own tab.js (loaded above) still owns that. -->
+       sidebar section (Worklist/Billing) is active. Does not affect which
+       pane is shown - Bootstrap's own tab.js (loaded above) still owns
+       that. -->
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       var crumb = document.getElementById('hzReceptionCrumb');
-      var tabs = document.getElementById('patientTabs');
+      var tabs = document.getElementById('receptionSections');
       if (!crumb || !tabs) return;
       tabs.querySelectorAll('[data-bs-toggle="tab"]').forEach(function (link) {
         link.addEventListener('shown.bs.tab', function (e) {
