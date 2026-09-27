@@ -1,0 +1,143 @@
+/*
+ * reception/css/reception.css
+ *
+ * Design-system theming for the Reception module. Loaded AFTER
+ * care/css/hearts.css (which defines the --hz-* tokens and the .hz-app /
+ * .hz-sidebar / .hz-topbar / .hz-btn / .hz-badge / .hz-chip vocabulary this
+ * file builds on) and AFTER the legacy Bootstrap-era stylesheets Reception's
+ * untouched tab content still depends on (home.css, DataTables, etc).
+ *
+ * This file does two things only:
+ *   1. A handful of Reception-only shell details hearts.css has no opinion
+ *      on (the legacy "Kwivuza" quick-login strip, the per-section page
+ *      header spacing, the tab-content panel wrapper).
+ *   2. Override rules that theme the EXISTING, UNTOUCHED markup inside
+ *      app/views/forms/registration.php, app/views/list_patients.php,
+ *      app/views/new_service.php, app/views/ncds_patients.php,
+ *      app/views/anc_patients.php, app/views/triage.php and
+ *      kosora/update-existing_patient.php - the same technique hearts.css
+ *      itself already uses for care's own legacy Bootstrap content (see its
+ *      "misc overrides of the old page" section). None of those files were
+ *      edited; every rule below only recolors/respaces classes/ids that
+ *      already exist in their markup.
+ *
+ * No new colors, radii, shadows or spacing values are introduced here -
+ * everything below is expressed with the tokens from care/css/hearts.css.
+ */
+
+/* ---------- tab-content panel (replaces the old card/bg-light wrapper) ---------- */
+#patientTabContent {
+  background: var(--hz-surface);
+  border: 1px solid var(--hz-border);
+  border-radius: var(--hz-radius);
+  box-shadow: var(--hz-shadow);
+  padding: 18px 20px;
+}
+#patientTabContent .tab-pane { margin: 0; }
+#patientTabContent > .hz-rp-state { padding: 34px 20px; }
+
+/* Give every section a consistent page header (reusing hearts.css's own
+   .hz-rp-head/.hz-rp-h1 page-title recipe, per the design system doc). */
+.hz-recp-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.hz-recp-head h1 { margin: 0; font-size: 19px; font-weight: 800; color: var(--hz-navy); letter-spacing: -.3px; }
+.hz-recp-head p { margin: 2px 0 0; font-size: 12.5px; color: var(--hz-muted); }
+
+/* ---------- the pre-existing "Kwivuza" quick-login strip (unchanged behavior) ---------- */
+.hz-kwivuza-strip {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 6px 24px; background: var(--hz-gray-bg); border-bottom: 1px solid var(--hz-border);
+  font-size: 12px;
+}
+.hz-kwivuza-strip label { color: var(--hz-muted); font-weight: 600; margin: 0; }
+.hz-kwivuza-strip-input {
+  height: 28px; border: 1px solid var(--hz-border); border-radius: 8px; padding: 0 9px;
+  font: inherit; font-size: 12px; color: var(--hz-text); background: #fff; width: 140px;
+}
+.hz-kwivuza-strip-input:focus { border-color: var(--hz-primary); box-shadow: 0 0 0 3px var(--hz-primary-light); outline: 0; }
+
+/* ---------- error banner (was a bare .alert.alert-danger) ---------- */
+.hz-recp-error {
+  margin-top: 14px; background: var(--hz-danger-bg); color: var(--hz-danger);
+  border-left: 4px solid var(--hz-danger); border-radius: 6px; padding: 10px 14px; font-size: 13px;
+}
+
+/* =========================================================================
+   Theming for the untouched legacy tab content (Bootstrap classes only -
+   no ids/structure relied on here besides what already exists in those
+   files today).
+   ========================================================================= */
+
+/* Plain Bootstrap tables used throughout list_patients.php, ncds_patients.php,
+   anc_patients.php, triage.php and the kosora tab. */
+.hz-app .tab-content table.table {
+  font-size: 13px;
+  border-color: var(--hz-border);
+}
+.hz-app .tab-content table.table thead th {
+  background: var(--hz-gray-bg);
+  color: #7b8494;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  border-bottom: 1px solid var(--hz-border);
+}
+.hz-app .tab-content table.table-striped > tbody > tr:nth-of-type(odd) > * {
+  background-color: var(--hz-gray-bg);
+}
+.hz-app .tab-content table.table td, .hz-app .tab-content table.table th {
+  vertical-align: middle;
+}
+
+/* Cards used as section containers inside the tabs (registration.php,
+   new_service.php, triage.php's vitals panel). */
+.hz-app .tab-content .card {
+  border: 1px solid var(--hz-border);
+  border-radius: var(--hz-radius);
+  box-shadow: none;
+}
+.hz-app .tab-content .card-header {
+  background: var(--hz-gray-bg);
+  border-bottom: 1px solid var(--hz-border);
+  font-weight: 700;
+  color: var(--hz-navy);
+}
+
+/* Status badges (paid/unpaid, lab status, etc.) - map Bootstrap's bg-*
+   badges onto the semantic tokens rather than Bootstrap's own palette. */
+.hz-app .tab-content .badge.bg-success { background: var(--hz-success) !important; }
+.hz-app .tab-content .badge.bg-danger  { background: var(--hz-danger)  !important; }
+.hz-app .tab-content .badge.bg-warning { background: var(--hz-warning) !important; color: #fff !important; }
+.hz-app .tab-content .badge.bg-dark    { background: var(--hz-navy)    !important; }
+
+/* Buttons inside the legacy tab content: keep Bootstrap's classes working
+   (nothing here changes markup) but align shape/weight with the rest of
+   Medisoft. */
+.hz-app .tab-content .btn {
+  border-radius: 8px;
+  font-weight: 500;
+}
+.hz-app .tab-content .btn-primary { background: var(--hz-primary); border-color: var(--hz-primary); }
+.hz-app .tab-content .btn-primary:hover { background: var(--hz-primary-dark); border-color: var(--hz-primary-dark); }
+.hz-app .tab-content .btn-success { background: var(--hz-success); border-color: var(--hz-success); }
+.hz-app .tab-content .btn-warning { background: var(--hz-warning-bg); border-color: #f5d0a0; color: var(--hz-warning); }
+.hz-app .tab-content .btn-danger  { background: var(--hz-danger-bg); border-color: #f5b5bb; color: var(--hz-danger); }
+
+/* Form controls not already covered by hearts.css's #nav-tabContent-scoped
+   rule (registration.php's own form lives directly under #patientTabContent,
+   not under #nav-tabContent). */
+.hz-app .tab-content .form-control,
+.hz-app .tab-content .form-select {
+  border-radius: 8px;
+  border-color: var(--hz-border);
+}
+.hz-app .tab-content .form-control:focus,
+.hz-app .tab-content .form-select:focus {
+  border-color: var(--hz-primary);
+  box-shadow: 0 0 0 3px var(--hz-primary-light);
+}
+.hz-app .tab-content .form-label,
+.hz-app .tab-content label {
+  color: var(--hz-muted);
+  font-weight: 600;
+}

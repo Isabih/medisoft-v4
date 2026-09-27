@@ -1,0 +1,99 @@
+/*
+ * care-design-tokens.css
+ *
+ * Reference extraction of the design tokens already defined in :root inside
+ * hearts.css (see hearts.css lines 5-31). This file is NOT linked from any
+ * page and changes no rendered output — it exists purely as a
+ * directory-name-independent, standalone reference so other Medisoft
+ * modules can copy these values (or eventually @import/<link> this file)
+ * without having to load the rest of hearts.css's ~2,200 lines of
+ * page-specific component rules.
+ *
+ * Source of truth remains hearts.css. If the values below and hearts.css
+ * ever disagree, hearts.css wins — update this file to match, not the
+ * other way around.
+ *
+ * See /opt/lampp/htdocs/hie/medisoft/docs/CARE_DESIGN_SYSTEM.md for the full
+ * reverse-engineered specification (components, page patterns, do/don't
+ * rules, known inconsistencies).
+ */
+
+:root {
+  /* ---------- color ---------- */
+  --hz-primary:       #2C7BE5;
+  --hz-primary-dark:  #1B5DB8;
+  --hz-primary-light: #E1ECF9;
+  --hz-navy:          #1B3B6F;
+  --hz-navy-dark:     #122C56;
+  --hz-accent:        #F39200; /* priority / IMCI yellow-band emphasis */
+
+  --hz-bg:            #F5F7FA; /* page background */
+  --hz-surface:       #FFFFFF; /* card/panel surfaces */
+  --hz-gray-bg:       #F1F3F6; /* neutral fill: muted badges, table bands */
+  --hz-border:        #E4E7EC;
+  --hz-text:          #1F2A37;
+  --hz-muted:         #6B7280;
+
+  --hz-success:       #28A745;
+  --hz-success-bg:    #E6F5EB;
+  --hz-danger:        #E63946;
+  --hz-danger-bg:     #FDECEC;
+  --hz-warning:       #D97706;
+  --hz-warning-bg:    #FEF3E2;
+
+  /* NOTE: identical to --hz-primary / --hz-primary-light in the source file.
+     Kept as-is for fidelity; decide intentionally before diverging them. */
+  --hz-info:          #2C7BE5;
+  --hz-info-bg:       #E1ECF9;
+
+  /* Added for a clinical-trends chart series (glucose) - a data-series
+     color, not a semantic status color. Don't reuse it for status/badges. */
+  --hz-purple:        #8B5CF6;
+
+  /* ---------- radius ---------- */
+  --hz-radius:    10px; /* cards, panels, surfaces, inputs */
+  --hz-radius-sm: 8px;  /* buttons, small controls (de facto - not in hearts.css as a var) */
+  --hz-radius-pill: 999px; /* badges, chips, search box (de facto - not in hearts.css as a var) */
+
+  /* ---------- elevation ---------- */
+  --hz-shadow:    0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
+  --hz-shadow-lg: 0 10px 30px rgba(16, 24, 40, .12);
+
+  /* ---------- layout dimensions ---------- */
+  --hz-sidebar-w: 220px;
+  --hz-topbar-h:  64px;
+
+  /* ---------- typography ---------- */
+  /* hearts.css applies this with !important directly on html/body.hz-body
+     to override inherited legacy fonts; do the same in any new context. */
+  --hz-font-sans: "Segoe UI", system-ui, -apple-system, "Inter", Roboto, sans-serif;
+  --hz-font-mono: ui-monospace, Consolas, monospace;
+  --hz-font-size-base: 14px;
+  --hz-line-height-base: 1.45;
+
+  /* ---------- spacing (de facto scale, not tokenized in hearts.css) ----------
+     Sampled from real padding/margin usage across components. Card padding
+     gravitates to 12-16px vertical / 14-20px horizontal. Treat these as the
+     working scale for new work rather than picking an arbitrary value. */
+  --hz-space-1: 4px;
+  --hz-space-2: 8px;
+  --hz-space-3: 12px;
+  --hz-space-4: 16px;
+  --hz-space-5: 20px;
+  --hz-space-6: 24px;
+
+  /* ---------- motion ----------
+     Hover/focus transitions across the app consistently use short
+     durations in this range; .12s-.14s is the most common. */
+  --hz-transition-fast: .12s;
+  --hz-transition-med:  .18s;
+
+  /* ---------- breakpoints (documentation only - CSS cannot use custom
+     properties inside @media; recorded here so new code reuses one of
+     these values instead of picking a 13th one-off breakpoint) ----------
+     Global layout breakpoint (sidebar collapse): 992px
+     Component-local breakpoints in use: 640, 760, 900, 1000, 1050, 1100,
+     1180, 1200, 1250, 1300, 1400px
+     NOTE: below 992px the sidebar simply disappears with no replacement
+     (no hamburger/bottom nav) - a known gap, not a pattern to copy. */
+}
