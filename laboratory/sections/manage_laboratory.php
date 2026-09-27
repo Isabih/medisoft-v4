@@ -404,7 +404,18 @@ function result($link,$code,$date,$item)
           echo '<span class="badge b-neutral">' . lab_h($rowres['comment']) . '</span>';
         elseif($rowres['pos_neg_result'] == 4)
           echo '<span class="badge b-neutral">Not done</span>';
-        else
+        elseif (preg_match('/^Result (Negatif|Positif)(?:;\s*(.*))?$/s', (string) $rowres['comment'], $m)) {
+          /* A structured panel (php/lab_panels.php) whose first field is named
+             'Result' with Negatif/Positif options - e.g. the Blood thin smear /
+             malaria panel, added 2026-09-26 - always saves with pos_neg_result
+             forced to 2 (Others) since the real value lives in the composed
+             comment string. Without this, a panel-recorded Negatif/Positif
+             showed as plain unstyled text instead of the same colored pill the
+             plain pos_neg() exams get above. Any detail entered in the panel's
+             other fields (Species, Density, ...) still shows alongside, muted. */
+          echo '<span class="badge ' . ($m[1] === 'Negatif' ? 'b-neutral' : 'b-danger') . '"><span class="dot"></span>' . $m[1] . '</span>';
+          if (!empty($m[2])) echo '<span class="lab-val" style="margin-left:6px">' . lab_h($m[2]) . '</span>';
+        }else
           echo '<span class="lab-val">' . lab_h($rowres['comment']) . '</span>';
       }
     }

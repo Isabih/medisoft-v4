@@ -91,11 +91,37 @@ return [
     'rhic'  => ['RLTC-HEMA-010'],
     'match' => '/thin smear|thick smear|blood film|malaria|goutte|\bge\b|frottis/i',
     'fields' => [
+      /* Added so a negative smear can be recorded in one field, without also
+         having to fill in Species/Density/etc. Leave 'Result' blank and just
+         fill the fields below for a positive smear that needs the detail.
+         'blocksOthersWhen' (read generically by lab.js's openPanel(), not
+         special-cased to this panel) disables and clears every other field
+         the moment Result is set to that value, since a negative smear has
+         nothing else to record - re-enabled, still blank, if Result changes
+         away again. */
+      ['key' => 'Result',  'label' => 'Result',         'type' => 'select', 'options' => ['Negatif', 'Positif'], 'blocksOthersWhen' => 'Negatif'],
       ['key' => 'Species', 'label' => 'Parasite',       'type' => 'select', 'options' => ['None seen', 'P. falciparum', 'P. vivax', 'P. ovale', 'P. malariae', 'Mixed']],
       ['key' => 'Dens',    'label' => 'Density',        'type' => 'select', 'options' => ['', '+', '++', '+++', '++++']],
       ['key' => 'Par/µL',  'label' => 'Parasites/µL',   'unit' => '/µL', 'type' => 'number'],
       ['key' => 'Gam',     'label' => 'Gametocytes',    'type' => 'select', 'options' => ['Absent', 'Present']],
       ['key' => 'Morph',   'label' => 'Cell morphology','type' => 'text', 'placeholder' => 'e.g. microcytic hypochromic'],
+    ],
+  ],
+
+  'bloodgroup' => [
+    /* Added 2026-09-26: this exam previously fell through to the generic
+       pos_neg() Positif/Negatif/Others select (the "std" default in
+       manage_laboratory.php's normal_input()), which makes no sense for a
+       blood type. The older groupe()/$isBloodGroup path in that same file
+       (item_id 14/241 only) is left untouched - it may serve a different,
+       older blood-group act elsewhere and its save behaviour was not
+       re-verified here. This panel reaches the ABO/Rh exam purely by its
+       own rhic code, independent of that legacy path. */
+    'label' => 'ABO / Rh blood group',
+    'rhic'  => ['RLTC-HEMA-009'],
+    'match' => '/abo.*rh|rh.*abo|blood group|groupe sanguin|blood typ/i',
+    'fields' => [
+      ['key' => 'Group', 'label' => 'Blood group', 'type' => 'select', 'options' => ['A-', 'A+', 'B-', 'B+', 'AB-', 'AB+', 'O-', 'O+']],
     ],
   ],
 

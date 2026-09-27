@@ -182,6 +182,13 @@ a.nav-item, a.nav-item:hover { text-decoration: none; }
 .lp-field.lp-high .lp-flag { background: var(--danger); }
 .lp-field.lp-low { border-color: var(--warning); background: var(--warning-bg); }
 .lp-field.lp-low .lp-flag { background: var(--warning); }
+/* A field blocked by another field's 'blocksOthersWhen' (lab.js's
+   applyFieldGuards(), added 2026-09-26 alongside the film panel's Result
+   field) - dimmed and struck through the label so it reads as "not
+   applicable here", not just empty. */
+.lp-field.lp-blocked { background: var(--gray-bg); opacity: .6; cursor: not-allowed; }
+.lp-field.lp-blocked .lp-lbl { text-decoration: line-through; }
+.lp-field.lp-blocked select, .lp-field.lp-blocked input { cursor: not-allowed; }
 .lp-in { display: flex; align-items: baseline; gap: 5px; }
 .lp-in input, .lp-in select { border: 0; outline: none; background: transparent; width: 100%; min-width: 0; font-size: 16px; font-weight: 600; color: var(--text); padding: 0; }
 .lp-in select { font-size: 13px; appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 14px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5 12 15l6-5.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0 center; background-size: 12px; }
