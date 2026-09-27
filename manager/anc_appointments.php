@@ -9,7 +9,7 @@ include "../link2.php";
   <title>ANC Appointments Management</title>
   <!-- Bootstrap CSS -->
   <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
-  <script src="../medisoft/js/jquery-3.6.0.min.js"></script>
+  <script src="../js/jquery-3.6.0.min.js"></script>
   <script src="../bootstrap/js/bootstrap.min.js"></script>
   <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
   <link href="../dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">

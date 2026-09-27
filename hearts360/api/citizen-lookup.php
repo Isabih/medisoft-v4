@@ -30,8 +30,7 @@ safe_endpoint(function (): void {
     // Local override first, then the sibling Medisoft install.
     $hieConfigs = [
         __DIR__ . '/../config/hie.php',
-        __DIR__ . '/../../config/hie.php',            // module inside medisoft/: medisoft/config/hie.php
-        __DIR__ . '/../../medisoft/config/hie.php',   // legacy sibling layout
+        __DIR__ . '/../../config/hie.php',            // module inside the Medisoft install, whatever it's named
     ];
     $hie_url = $hie_username = $hie_password = null;
     $loaded = false;
