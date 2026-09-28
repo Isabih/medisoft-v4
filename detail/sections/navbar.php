@@ -1,45 +1,24 @@
-<section class="row">
-	<div class="header-title col-md-12 d-flex bg-light">
-		<div class="col-md-2 col-sm-4 col-xs-12 position-relative">
-			<img src="../img/logo.png" class="img-fluid img-responsive border-0 shadow-sm rounded" alt="" srcset="">
-		</div>
-		<div class="col-md-2 col-sm-6 col-xs-12">
-			<p class="h6 pt-4">
-				&emsp;<?php
-							if (isset($_SESSION['name'])) {
-								echo substr($_SESSION['name'], 0, 28);
-							} else {
-								echo "login again please.";
-							}
-							?>
-			</p>
-		</div>
-		<div class="col-md-4 col-sm-6 col-xs-12 d-flex align-items-center justify-content-center gap-3 p-2 rounded">
-			<button class="btn btn-secondary position-relative m-2" style="opacity: 0.8;" role="button" onclick="showSearchPatient()">Search Patient & Add New Service</button>
-			<button id="viewStatusBtn" class="btn btn-info position-relative m-2 px-4 py-2 shadow-sm" style="opacity: 0.8;" role="button" onclick="showPatientNotcomplete()">
-				Not Completed
-				<!-- <span class="position-absolute top-0 start-100 translate-middle mx-3 p-2 badge rounded-pill bg-warning text-dark h4">
-					700
-				</span> -->
-			</button>
-		</div>
-		<div class="col-md-3 col-lg-4 ms-auto d-flex align-items-center justify-content-end gap-3 p-2 rounded">
-			<a href="../kwivuza.php" class="nav-link text-light" target="_blank">
-				<span class="py-2 px-3 rounded shadow" style="background-color: darkblue;">Kwivuza</span>
-			</a>
-			<a href="../homex.php" class="nav-link text-light">
-				<i class="fas fa-home bg-dark p-3 rounded shadow"></i>
-			</a>
-			<a href="../applicationsx.php" class="nav-link text-light">
-				<i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
-			</a>
-			<a href="../logout.php" class="nav-link text-light">
-				<i class="fas fa-power-off bg-dark p-3 rounded shadow"></i>
-			</a>
-		</div>
-	</div>
-</section>
-
+<?php
+/**
+ * detail/sections/navbar.php
+ *
+ * The decorative header bar this file used to render (logo, user name,
+ * Kwivuza/Home/Applications/Logout links) was removed here and replaced by
+ * medisoft/billing/sections/topbar.php's design-system topbar - this file
+ * is exclusive to detail/details.php (confirmed, nothing else includes it),
+ * so trimming its presentation is safe. The "Search Patient & Add New
+ * Service" / "Not Completed" trigger buttons moved into
+ * medisoft/billing/details.php's own page header (same onclick handlers,
+ * same global functions from detail/js/navbar.js, unchanged).
+ *
+ * Everything below (the two modals and their exact ids) is UNCHANGED -
+ * detail/js/navbar.js's showSearchPatient()/showPatientNotcomplete()/
+ * closeSearchPatient()/closePatientNotcomplete() and all its DOM queries
+ * (#search, #results-search, #selected-date-label, #search-container,
+ * #payment-summary, #payment-status-body, #viewStatusBtn) still target
+ * this exact markup.
+ */
+?>
 <div id="searchPatient" class="modal" style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
 	<div class="modal-content" style="background-color: #fff; margin: 2% auto; padding: 20px; border: 1px solid #888; width: 70%; border-radius: 10px; overflow-y: auto; max-height: 90vh;">
 		<div class="modal-content" style="background-color:rgb(239, 249, 250);">

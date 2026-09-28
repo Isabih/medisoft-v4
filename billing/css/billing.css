@@ -1,0 +1,131 @@
+/*
+ * billing/css/billing.css
+ *
+ * Design-system theming for the Billing module. Loaded AFTER
+ * care/css/hearts.css (tokens + .hz-app/.hz-sidebar/.hz-topbar/.hz-btn/
+ * .hz-badge vocabulary) and AFTER the legacy Bootstrap-era stylesheets the
+ * untouched Rapid Entry content still depends on (detail/css/style.css,
+ * detail/css/bill.css).
+ *
+ * Exactly like reception/css/reception.css, this file only:
+ *   1. Adds a couple of Billing-only shell details hearts.css has no
+ *      opinion on (the panel wrapper around the untouched legacy content).
+ *   2. Themes the EXISTING, UNTOUCHED markup inside
+ *      app/views/manage_reception.php (shared with the legacy reception.php
+ *      prototype - not restructured), app/views/manage_invoice_details.php,
+ *      detail/sections/receipt_on_right.php and detail/sections/patient.php
+ *      - the same technique hearts.css itself already uses for care's own
+ *      legacy Bootstrap content. None of those files were edited.
+ *
+ * No new colors, radii, shadows or spacing values are introduced here -
+ * everything below is expressed with the tokens from care/css/hearts.css.
+ */
+
+/* ---------- panel wrapper around the untouched legacy billing content ---------- */
+.hz-billing-panel {
+  background: var(--hz-surface);
+  border: 1px solid var(--hz-border);
+  border-radius: var(--hz-radius);
+  box-shadow: var(--hz-shadow);
+  padding: 18px 20px;
+}
+
+.hz-billing-error {
+  margin-top: 14px; background: var(--hz-danger-bg); color: var(--hz-danger);
+  border-left: 4px solid var(--hz-danger); border-radius: 6px; padding: 10px 14px; font-size: 13px;
+}
+
+/* Debt banner (was inline style="background-color:<?= $dette_color ?>") */
+.hz-billing-debt {
+  border-radius: var(--hz-radius);
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+.hz-billing-debt.is-clear { background: var(--hz-success-bg); color: #1e7d38; }
+.hz-billing-debt.is-owing { background: var(--hz-danger-bg); color: var(--hz-danger); font-weight: 600; }
+
+/* Service/visit badges + insurance action row (was inline salmon/cyan chips) */
+.hz-billing-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--hz-primary-light); color: var(--hz-primary-dark);
+  border-radius: 999px; padding: 5px 12px; margin: 0 8px 8px 0;
+  font-size: 12.5px; font-weight: 700;
+}
+.hz-billing-chip.is-muted { background: var(--hz-gray-bg); color: var(--hz-muted); }
+
+/* ---------- theming for the untouched legacy content (Bootstrap classes
+   only - no ids/structure relied on here besides what already exists) ---------- */
+.hz-billing-panel table.table {
+  font-size: 13px;
+  border-color: var(--hz-border);
+}
+.hz-billing-panel table.table thead th {
+  background: var(--hz-gray-bg);
+  color: #7b8494;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  border-bottom: 1px solid var(--hz-border);
+}
+.hz-billing-panel table.table-striped > tbody > tr:nth-of-type(odd) > * {
+  background-color: var(--hz-gray-bg);
+}
+.hz-billing-panel table.table td, .hz-billing-panel table.table th {
+  vertical-align: middle;
+}
+
+.hz-billing-panel .card {
+  border: 1px solid var(--hz-border);
+  border-radius: var(--hz-radius);
+  box-shadow: none;
+}
+.hz-billing-panel .card-header {
+  background: var(--hz-gray-bg);
+  border-bottom: 1px solid var(--hz-border);
+  font-weight: 700;
+  color: var(--hz-navy);
+}
+
+.hz-billing-panel .nav-tabs .nav-link {
+  border-radius: 8px 8px 0 0;
+  font-size: 13px;
+  color: var(--hz-muted);
+}
+.hz-billing-panel .nav-tabs .nav-link.active {
+  color: var(--hz-primary);
+  border-color: var(--hz-border) var(--hz-border) #fff;
+  font-weight: 600;
+}
+
+.hz-billing-panel .btn {
+  border-radius: 8px;
+  font-weight: 500;
+}
+.hz-billing-panel .btn-primary { background: var(--hz-primary); border-color: var(--hz-primary); }
+.hz-billing-panel .btn-primary:hover { background: var(--hz-primary-dark); border-color: var(--hz-primary-dark); }
+.hz-billing-panel .btn-success { background: var(--hz-success); border-color: var(--hz-success); }
+.hz-billing-panel .btn-warning { background: var(--hz-warning-bg); border-color: #f5d0a0; color: var(--hz-warning); }
+.hz-billing-panel .btn-danger  { background: var(--hz-danger-bg); border-color: #f5b5bb; color: var(--hz-danger); }
+.hz-billing-panel .btn-info    { background: var(--hz-primary-light); border-color: var(--hz-primary-light); color: var(--hz-primary-dark); }
+
+.hz-billing-panel .form-control,
+.hz-billing-panel .form-select {
+  border-radius: 8px;
+  border-color: var(--hz-border);
+}
+.hz-billing-panel .form-control:focus,
+.hz-billing-panel .form-select:focus {
+  border-color: var(--hz-primary);
+  box-shadow: 0 0 0 3px var(--hz-primary-light);
+}
+
+/* Totals boxes in manage_invoice_details.php (#total_insured/#assurance/#tm/#to_be_paid) */
+.hz-billing-panel .invoice-total-box,
+.hz-billing-panel [id$="_insured"],
+.hz-billing-panel #assurance,
+.hz-billing-panel #tm,
+.hz-billing-panel #to_be_paid {
+  font-variant-numeric: tabular-nums;
+}

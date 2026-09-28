@@ -10,11 +10,16 @@
  * major areas, exactly like care's sidebar only switches between Worklist/
  * Reports/Links, not between every action within them.
  *
- * These two links are Bootstrap tab triggers (data-bs-toggle="tab"): both
- * panes render in reception/index.php's single request, and Bootstrap's own
- * tab.js (already loaded) shows/hides them and toggles the .active class -
- * which hearts.css's .hz-sidebar .hz-nav .active rule also uses, so the
- * current area highlights with no extra JS.
+ * "Worklist" is a Bootstrap tab trigger (data-bs-toggle="tab") - its pane
+ * renders in this same page, and Bootstrap's own tab.js (already loaded)
+ * shows/hides it and toggles the .active class, which hearts.css's
+ * .hz-sidebar .hz-nav .active rule also uses.
+ *
+ * "Billing" is a REAL navigation link to the separate medisoft/billing/
+ * module (its own shell/sidebar, shared with care/reception.php - see
+ * MEDISOFT_DESIGN_SYSTEM.md), not an in-page tab: selecting it takes the
+ * user out of Reception entirely, the same way clicking between two
+ * different care pages does.
  */
 ?>
 <aside class="hz-sidebar">
@@ -32,8 +37,7 @@
       </a>
     </li>
     <li>
-      <a id="billing-tab" data-label="Billing" data-bs-toggle="tab" href="#billingPane" role="tab"
-         aria-controls="billingPane" aria-selected="false">
+      <a href="../billing/">
         <i class="fas fa-money-bill-alt"></i> Billing
       </a>
     </li>

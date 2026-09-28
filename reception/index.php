@@ -99,10 +99,6 @@ try {
   $hz_insurance_counts = [];
 }
 
-/* include insurance components (functions) */
-include __DIR__ . '/../app/views/components/insurance_component.php';
-include __DIR__ . '/../app/views/components/insurance_modals_component.php';
-
 /* ===== robust BASE URL — anchored to the Medisoft application ROOT
    (one level up from this file), not to reception/'s own directory, so
    every included tab's "base_url + 'app/api/...'" call and the <base href>
@@ -212,7 +208,6 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
         nidaLookup1: ROOT + 'app/api/nida_lookup.php',
         nidaLookup2: ROOT + 'app/api/get_one_client_info.php',
         nidaLookup3: ROOT + 'app/api/nida_by_nid.php',
-        insuranceEligibility: ROOT + 'app/api/insurance_eligibility.php',
         ROOT,
         rhipOrigin: <?= json_encode($RHIP_ORIGIN) ?>
       };
@@ -261,10 +256,11 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
   <!-- SweetAlert2 -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-  <!-- Modal centering fix (unchanged from homex.php) -->
+  <!-- Modal centering fix (unchanged from homex.php) - only patientUpdateModal
+       is still rendered on this page; insuranceEligibilityModal/mmiOtpModal
+       moved to billing/insurance-eligibility.php along with the Insurance
+       Eligibility content that renders them. -->
   <style id="force-modal-center-homex">
-    #insuranceEligibilityModal,
-    #mmiOtpModal,
     #patientUpdateModal {
       position: fixed !important;
       inset: 0 !important;
@@ -275,49 +271,26 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
       z-index: 20000 !important;
     }
 
-    #insuranceEligibilityModal.modal.show,
-    #mmiOtpModal.modal.show,
     #patientUpdateModal.modal.show {
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
     }
 
-    #insuranceEligibilityModal .modal-dialog,
-    #mmiOtpModal .modal-dialog,
     #patientUpdateModal .modal-dialog {
       margin: 0 !important;
       width: min(95vw, 900px) !important;
       max-width: 900px !important;
     }
 
-    #mmiOtpModal .modal-dialog {
-      width: min(95vw, 520px) !important;
-      max-width: 520px !important;
-    }
-
-    #insuranceEligibilityModal .modal-content,
-    #mmiOtpModal .modal-content,
     #patientUpdateModal .modal-content {
       max-height: 90vh !important;
-    }
-
-    #insuranceEligibilityModal .modal-body {
-      max-height: 70vh !important;
-      overflow: auto !important;
     }
 
     .modal-backdrop {
       position: fixed !important;
       inset: 0 !important;
       z-index: 19999 !important;
-    }
-
-    @media (max-width: 576px) {
-      #insuranceEligibilityModal,
-      #mmiOtpModal {
-        padding: 0.75rem !important;
-      }
     }
   </style>
 </head>
@@ -420,29 +393,6 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
                     until one is confirmed.</span>
                 </div>
               </div>
-            </div>
-          </div>
-
-          <!-- ===================== BILLING ===================== -->
-          <div class="tab-pane fade" id="billingPane" role="tabpanel" aria-labelledby="billing-tab">
-            <div class="hz-recp-head"><h1>Billing</h1></div>
-
-            <!-- Insurance Eligibility - this is the ORIGINAL homex.php
-                 "Insurance Tab" (renderInsuranceTab: RSSB/RAMA/CBHI/MMI
-                 eligibility checks), unchanged. Distinct from the Worklist's
-                 own "Insurance" cards modal above - see index.php's own
-                 top-of-file note and docs/CARE_DESIGN_SYSTEM.md for why. -->
-            <div class="hz-recp-billing-panel">
-              <div class="hz-recp-head" style="margin-bottom:10px;">
-                <h1 style="font-size:15px;">Insurance Eligibility</h1>
-              </div>
-              <?php
-              if (function_exists('renderInsuranceTab')) {
-                renderInsuranceTab($section);
-              } else {
-                echo '<div class="hz-recp-error">Insurance component not loaded.</div>';
-              }
-              ?>
             </div>
           </div>
 
