@@ -129,3 +129,140 @@
 .hz-billing-panel #to_be_paid {
   font-variant-numeric: tabular-nums;
 }
+
+/* =====================================================================
+ * v2 (2026-09-29) - Rapid Entry follows the OPD Adults worklist
+ * (care/worklist.php, .hz-wl-* in care/css/hearts.css).
+ *
+ * billing/details.php and its two dialogs (detail/sections/navbar.php,
+ * rows drawn by detail/js/navbar.js) now use the worklist's own classes
+ * directly - .hz-wl-head / .hz-wl-h1 / .hz-wl-sub / .hz-wl-tools,
+ * .hz-wl-bar + .hz-wl-fg chips, .hz-wl-panel + .hz-wl-listhead,
+ * .hz-wl-search, .hz-wl-t / .hz-wl-r / .hz-wl-p, .hz-wl-foot pager,
+ * .hz-wl-dlg-box, .hz-badge. What follows is only what those classes need
+ * to sit in Billing's context (a wide dialog instead of the page, legacy
+ * content inside the panels). Everything is scoped to .hz-bl-* so the
+ * rules above - which Insurance Eligibility shares - are unchanged.
+ * ===================================================================== */
+
+/* ---------- panels ---------- */
+.hz-bl-patient, .hz-bl-open { margin-bottom: 14px; }
+/* .hz-wl-panel clips its overflow (the worklist has nothing that escapes);
+   Rapid Entry's legacy typeahead boxes and tabs must not be cut off */
+.hz-wl-panel.hz-bl-open { overflow: visible; padding: 0; }
+.hz-bl-pad { padding: 14px 16px; }
+.hz-bl-split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(220px, 1fr); gap: 14px; margin-bottom: 14px; }
+.hz-bl-split > .hz-wl-panel { margin-bottom: 0; min-width: 0; }
+.hz-bl-receipt { max-height: 580px; overflow-x: hidden; overflow-y: auto; }
+
+/* ---------- the patient, as one worklist row ---------- */
+.hz-bl-svc { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.hz-bl-svc .hz-wl-grp { margin-left: 0; }
+.hz-wl-grp.is-muted { background: var(--hz-gray-bg); color: var(--hz-muted); text-transform: none; letter-spacing: 0; }
+.hz-wl-grp.is-muted:empty { display: none; }
+
+/* detail/sections/patient.php prints one <div class="p-2 bd-highlight"> per
+   fact; laid out here like the worklist's .hz-wl-p cell - the name bold on
+   its own line, the rest as the muted "Code · UPID · sex · insurance" line */
+.hz-bl-prow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0;
+  padding: 12px 16px; font-size: 13px; color: #98a1ae; }
+.hz-bl-prow > div { padding: 0 !important; }
+/* the 2nd fact (NIDA) already starts with its own "- " */
+.hz-bl-prow > div + div:not(:nth-child(2))::before { content: "·"; margin: 0 7px; color: #c2c8d2; }
+.hz-bl-prow > div:first-child { flex: 1 0 100%; margin-bottom: 3px; font-size: 16px; color: var(--hz-text); }
+.hz-bl-prow > div:first-child b { font-weight: 700; }
+.hz-bl-prow b, .hz-bl-prow strong { color: #55606f; font-weight: 600; }
+.hz-bl-prow font { font-size: inherit !important; color: var(--hz-text) !important; font-weight: 700; }
+/* the CODE value: the worklist's blue .hz-wl-code instead of inline salmon */
+.hz-bl-prow b[style] { color: var(--hz-primary-dark) !important; font-weight: 700; }
+.hz-bl-prow span[style] { color: var(--hz-warning) !important; font-weight: 600; }
+/* "Client not found" / "Select Patient Please" messages patient.php prints */
+.hz-bl-prow > font:only-child { flex: 1 0 100%; font-size: 15px !important; color: var(--hz-muted) !important; font-weight: 600; }
+
+/* owing: the worklist's inset status bar on the row (not a full background) */
+.hz-bl-patient.is-owing .hz-bl-prow { box-shadow: inset 3px 0 0 var(--hz-danger); }
+.hz-bl-debt { margin: 0 16px 12px; padding: 9px 12px; border-left: 4px solid var(--hz-danger); border-radius: 6px;
+  background: var(--hz-danger-bg); color: var(--hz-danger); font-size: 13px; }
+.hz-bl-debt strong { font-weight: 700; }
+
+/* row actions, in the panel foot (.hz-wl-foot) */
+.hz-bl-actions { justify-content: flex-end; }
+.hz-bl-actions-a { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.hz-bl-actions-a form { display: inline; margin: 0; }
+.hz-bl-actions-a #resultDiv:empty { display: none; }
+.hz-btn:disabled, .hz-btn[disabled] { opacity: .45; box-shadow: none; cursor: default; }
+
+/* ---------- legacy content inside the panels, in worklist table metrics ---------- */
+.hz-bl-open table.table { font-size: 14px; color: var(--hz-text); border-color: var(--hz-border); }
+.hz-bl-open table.table thead th,
+.hz-bl-open table.table thead tr[bgcolor] th {
+  background: #fff; color: #98a1ae; font-size: 12px; font-weight: 800; letter-spacing: .6px;
+  text-transform: uppercase; padding: 10px 10px; border-bottom: 1px solid var(--hz-border); }
+.hz-bl-open table.table td { padding: 10px; border-color: #eef0f4; background: #fff; }
+.hz-bl-open table.table td.bg-light { background: #fff !important; }
+.hz-bl-open table.table > tbody > tr:hover > td { background: #fafbfd; }
+.hz-bl-open .card.shadow-sm { box-shadow: none !important; background: var(--hz-gray-bg); border: 0; border-radius: 9px; }
+.hz-bl-open .card h5 { margin: 0; font-size: 13px; font-weight: 600; color: var(--hz-muted); }
+/* the tab strip: legacy .border-info outlines back to the panel border */
+.hz-bl-open .nav-tabs .nav-link.border-info { border-color: var(--hz-border) !important; }
+.hz-bl-open .nav-tabs .nav-link.border-info.active { border-bottom-color: #fff !important; }
+.hz-bl-open .card h5 span { font-size: 19px; font-weight: 800; color: var(--hz-navy) !important; font-variant-numeric: tabular-nums; }
+
+/* ---------- the two dialogs (Search patients, Payment status) ----------
+   Shown/hidden by detail/js/navbar.js through style.display = "block", so
+   the root is a scrolling block backdrop and the box centres by margin. */
+.hz-bl-dlg { position: fixed; inset: 0; z-index: 1300; overflow-y: auto; padding: 4vh 20px;
+  background: rgba(16, 24, 40, .45); }
+.hz-bl-dlg-box { max-width: 1100px; margin: 0 auto; }
+.hz-bl-dlg .hz-wl-dlg-head { align-items: flex-start; }
+.hz-bl-dlg-titles { flex: 1; min-width: 0; }
+.hz-bl-dlg-titles h2 { margin: 0; font-size: 15px; font-weight: 700; color: var(--hz-navy); }
+.hz-bl-dlg-titles .hz-wl-sub { font-size: 13px; }
+.hz-bl-dlg .hz-wl-dlg-body { padding: 14px 18px 18px; }
+.hz-bl-dlg .hz-wl-panel { box-shadow: none; }
+.hz-bl-dlg .hz-wl-listhead { flex-wrap: wrap; }
+.hz-bl-dlg .hz-wl-searchwrap { width: 360px; }
+.hz-bl-dlg .hz-wl-search { padding-right: 40px; }
+.hz-bl-scroll { max-height: 62vh; overflow: auto; }
+/* inside a dialog the sticky header sticks to the scroll box, not under the topbar */
+.hz-bl-dlg .hz-wl-t thead th { top: 0; }
+.hz-bl-t td.hz-wl-msg { padding: 34px 20px; border: 0; }
+.hz-bl-t .hz-wl-p b { font-size: 15px; }
+.hz-bl-t .hz-badge { font-size: 12.5px; padding: 3px 10px; }
+.hz-bl-nida { font-size: 13px; color: #55606f; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* the row's own date + service controls (detail/css/style.css sets a
+   global 17px-high, 30px-padded input/select - undone here) */
+.hz-bl-t .form-control { height: 32px; padding: 4px 9px; font-size: 13px; border: 1px solid var(--hz-border);
+  border-radius: 8px; min-width: 140px; }
+.hz-bl-t .form-control:focus { border-color: var(--hz-primary); box-shadow: 0 0 0 3px var(--hz-primary-light); }
+
+/* Payment-status chips: same semantic coloring the OPD chips use */
+.hz-wl-fg button[data-v="unpaid"] { color: var(--hz-danger); }
+.hz-wl-fg button[data-v="unpaid"].is-on { background: var(--hz-danger-bg); color: var(--hz-danger); box-shadow: inset 0 0 0 1px rgba(230,57,70,.3); }
+.hz-wl-fg button[data-v="paid"] { color: var(--hz-success); }
+.hz-wl-fg button[data-v="paid"].is-on { background: var(--hz-success-bg); color: var(--hz-success); box-shadow: inset 0 0 0 1px rgba(40,167,69,.3); }
+
+/* ---------- responsive: the worklist's own approach (drop the least
+   essential columns rather than scroll sideways, then stack) ---------- */
+@media (max-width: 1250px) { .hz-bl-t-status th:nth-child(4), .hz-bl-t-status td:nth-child(4) { display: none; } }
+@media (max-width: 1050px) {
+  .hz-bl-t-status th:nth-child(3), .hz-bl-t-status td:nth-child(3),
+  .hz-bl-t-search th:nth-child(2), .hz-bl-t-search td:nth-child(2) { display: none; }
+}
+@media (max-width: 1100px) {
+  .hz-bl-split { grid-template-columns: 1fr; }
+  .hz-bl-receipt { max-height: 360px; }
+}
+/* patient.php hides NIDA below Bootstrap's md: the next fact then opens the line */
+@media (max-width: 767.98px) { .hz-bl-prow > div + div:nth-child(3)::before { content: none; } }
+@media (max-width: 760px) {
+  /* the invoice grid is a fixed 7-column layout: scroll it inside its panel
+     (the same answer hearts.css gives .hz-form) rather than the whole page */
+  .hz-bl-invoice { overflow-x: auto; }
+  .hz-bl-dlg { padding: 10px; }
+  .hz-bl-dlg .hz-wl-searchwrap { width: 100%; max-width: none; }
+  .hz-bl-svc { justify-content: flex-start; }
+  .hz-bl-actions-a { justify-content: stretch; }
+  .hz-bl-actions-a > .hz-btn, .hz-bl-actions-a form { flex: 1 1 auto; }
+  .hz-bl-actions-a form .hz-btn { width: 100%; justify-content: center; }
+}

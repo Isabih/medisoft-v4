@@ -19,71 +19,89 @@
  * this exact markup.
  */
 ?>
-<div id="searchPatient" class="modal" style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
-	<div class="modal-content" style="background-color: #fff; margin: 2% auto; padding: 20px; border: 1px solid #888; width: 70%; border-radius: 10px; overflow-y: auto; max-height: 90vh;">
-		<div class="modal-content" style="background-color:rgb(239, 249, 250);">
-			<div class="modal-header">
-				<h5 class="modal-title">Search Patients </h5>
-				<button type="button" class="close" onclick="closeSearchPatient()">
-					<span aria-hidden="true" style="color: red; float: right; font-size: 28px; font-weight: bold; cursor: pointer;">&times;</span>
-				</button>
-			</div>
-			<div class="modal-body">
-				<input type="text" id="search" class="form-control"
-					placeholder="Search by Beneficiary Name or Client ID...">
-				<table class="table mt-3">
-					<thead>
-						<tr>
-							<th>Code</th>
-							<th>Name</th>
-							<th>UPID</th>
-							<th>NIDA</th>
-							<th>Sex</th>
-							<th>Date</th>
-							<th>Select New Service</th>
-							<th>Action</th>
-						</tr>
-					</thead>
-					<tbody id="results-search">
-						<tr>
-							<td colspan="7" class="text-center">Start typing to search...</td>
-						</tr>
-					</tbody>
-				</table>
+<?php
+/* 2026-09-29: both dialogs re-dressed in care/worklist.php's worklist
+   vocabulary (.hz-wl-dlg-box / .hz-wl-head / .hz-wl-bar / .hz-wl-panel /
+   .hz-wl-search / .hz-wl-t) - presentation only. Every id listed above is
+   still here and still the one detail/js/navbar.js reads/writes; the roots
+   are still shown/hidden through style.display by the same four functions. */
+?>
+<div id="searchPatient" class="hz-bl-dlg" style="display: none;">
+	<div class="hz-wl-dlg-box hz-bl-dlg-box" role="dialog" aria-modal="true" aria-labelledby="hzBlSearchTitle">
+		<div class="hz-wl-dlg-head">
+			<h2 id="hzBlSearchTitle">Search patients</h2>
+			<button type="button" class="hz-wl-dlg-x" onclick="closeSearchPatient()" aria-label="Close">&times;</button>
+		</div>
+		<div class="hz-wl-dlg-body">
+			<div class="hz-wl-panel">
+				<div class="hz-wl-listhead">
+					<span>Find the patient, pick the visit date and the new service, then <b>Go</b></span>
+					<div class="hz-wl-searchwrap">
+						<svg class="hz-wl-searchico" viewBox="0 0 20 20" aria-hidden="true">
+							<circle cx="8.8" cy="8.8" r="5.4"/><path d="m12.8 12.8 4 4"/>
+						</svg>
+						<input type="search" id="search" class="hz-wl-search" autocomplete="off" spellcheck="false"
+							placeholder="Search by Beneficiary Name or Client ID...">
+					</div>
+				</div>
+				<div class="hz-bl-scroll">
+					<table class="hz-wl-t hz-bl-t hz-bl-t-search">
+						<thead>
+							<tr>
+								<th>Patient</th>
+								<th>NIDA</th>
+								<th>Visit date</th>
+								<th>Select new service</th>
+								<th></th>
+							</tr>
+						</thead>
+						<tbody id="results-search">
+							<tr>
+								<td colspan="5" class="hz-wl-msg">Start typing to search...</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
 			</div>
 		</div>
 	</div>
 </div>
-<div id="patientNotcomplete" class="modal" style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
-	<div class="modal-content" style="background-color: #fff; margin: 2% auto; padding: 20px; border: 1px solid #888; width: 65%; border-radius: 10px; overflow-y: auto; max-height: 90vh;">
-		<div class="modal-content" style="background-color:rgb(239, 249, 250);">
-			<div class="modal-header">
-				<h5 class="modal-title">Payment Status for <span id="selected-date-label"></span></h5>
-				<button type="button" class="btn-close" onclick="closePatientNotcomplete()" data-bs-dismiss="modal" aria-label="Close"></button>
+<div id="patientNotcomplete" class="hz-bl-dlg" style="display: none;">
+	<div class="hz-wl-dlg-box hz-bl-dlg-box" role="dialog" aria-modal="true" aria-labelledby="hzBlStatusTitle">
+		<div class="hz-wl-dlg-head">
+			<div class="hz-bl-dlg-titles">
+				<h2 id="hzBlStatusTitle">Payment status</h2>
+				<div class="hz-wl-sub">Billing &middot; <span id="selected-date-label"></span><span id="hzBlStatusMeta"></span></div>
 			</div>
-			<div class="modal-body">
-				<div id="search-container"></div>
+			<button type="button" class="hz-wl-dlg-x" onclick="closePatientNotcomplete()" aria-label="Close">&times;</button>
+		</div>
+		<div class="hz-wl-dlg-body">
+			<div id="payment-summary" class="hz-wl-bar"></div>
 
-				<div id="payment-summary" class="mb-3"></div>
-
-				<table class="table table-bordered table-striped">
-					<thead>
-						<tr>
-							<th>#</th>
-							<th>CODE</th>
-							<th>Beneficiary</th>
-							<th>UPID</th>
-							<th>insurance</th>
-							<th>Orientation</th>
-							<th>Served At</th>
-							<th>Status</th>
-							<th>Action</th>
-						</tr>
-					</thead>
-					<tbody id="payment-status-body">
-						<!-- dynamic rows here -->
-					</tbody>
-				</table>
+			<div class="hz-wl-panel">
+				<div class="hz-wl-listhead">
+					<span id="hzBlStatusCaption">Loading&hellip;</span>
+					<div id="search-container"></div>
+				</div>
+				<div class="hz-bl-scroll">
+					<table class="hz-wl-t hz-bl-t hz-bl-t-status">
+						<thead>
+							<tr>
+								<th class="hz-wl-tok">#</th>
+								<th>Patient</th>
+								<th>Insurance</th>
+								<th>Orientation</th>
+								<th class="hz-wl-waitc">Served at</th>
+								<th>Status</th>
+								<th></th>
+							</tr>
+						</thead>
+						<tbody id="payment-status-body">
+							<tr><td colspan="7" class="hz-wl-msg">Loading the list&hellip;</td></tr>
+						</tbody>
+					</table>
+				</div>
+				<div class="hz-wl-foot" id="hzBlStatusFoot" hidden></div>
 			</div>
 		</div>
 	</div>

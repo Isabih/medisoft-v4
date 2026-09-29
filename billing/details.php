@@ -116,8 +116,8 @@ $hz_billing_page = 'rapid-entry';
 
 	<!-- Medisoft design system: tokens + reusable components (care is the
 	     reference implementation), then Billing's own theming layer on top -->
-	<link rel="stylesheet" href="../care/css/hearts.css">
-	<link rel="stylesheet" href="../billing/css/billing.css">
+	<link rel="stylesheet" href="../care/css/hearts.css?v=114">
+	<link rel="stylesheet" href="../billing/css/billing.css?v=2"> <!-- v2 2026-09-29: Rapid Entry + its two dialogs follow care/worklist.php (.hz-wl-*) -->
 
 	<title>Medisoft Billing &middot; Rapid Entry</title>
 
@@ -134,13 +134,23 @@ $hz_billing_page = 'rapid-entry';
 			<?php include __DIR__ . '/sections/topbar.php'; ?>
 
 			<div class="hz-content">
-				<div class="hz-rp-head">
-					<h1>Rapid Entry</h1>
-					<div class="hz-rp-head-a">
-						<button class="hz-btn" role="button" onclick="showSearchPatient()">
+				<?php
+				/* Page head: care/worklist.php's .hz-wl-head (title + "module ·
+				   long date" sub-line, tools on the right). Display-only:
+				   $hz_b_when only formats $date for reading, nothing uses it. */
+				$hz_b_ts   = strtotime((string) $date);
+				$hz_b_when = $hz_b_ts ? date('l j F Y', $hz_b_ts) : (string) $date;
+				?>
+				<div class="hz-wl-head">
+					<div>
+						<h1 class="hz-wl-h1">Rapid Entry</h1>
+						<div class="hz-wl-sub">Billing &middot; <?= htmlspecialchars($hz_b_when) ?></div>
+					</div>
+					<div class="hz-wl-tools">
+						<button type="button" class="hz-btn" onclick="showSearchPatient()">
 							<i class="fas fa-search"></i> Search Patient &amp; Add New Service
 						</button>
-						<button id="viewStatusBtn" class="hz-btn" role="button" onclick="showPatientNotcomplete()">
+						<button type="button" id="viewStatusBtn" class="hz-btn hz-btn-primary" onclick="showPatientNotcomplete()">
 							<i class="fas fa-tasks"></i> Not Completed
 						</button>
 					</div>
@@ -152,32 +162,40 @@ $hz_billing_page = 'rapid-entry';
 				$dette = patient_dette($date, $code);
 				?>
 
-				<div class="hz-billing-debt <?= $dette > 0 ? 'is-owing' : 'is-clear' ?>">
-					<?php
-					require_once __DIR__ . '/../detail/sections/patient.php';
-					$period = date('F-Y', strtotime($date));
-					include_once(__DIR__ . '/../app/logics/check_if_paid.php');
-					if ($dette > 0) {
-						echo '<div class="mt-2"><strong>This patient has debt not paid: ' . $dette . ' Frw</strong></div>';
-					}
-					?>
-				</div>
-
-				<div class="hz-billing-panel" style="margin-bottom:14px;">
-					<div class="d-flex flex-wrap align-items-center">
-						<div style="flex:1 1 auto;">
+				<!-- The patient, presented as one care/worklist.php row: a panel with
+				     the list-head strip (caption + today's services), the patient
+				     line, and the row's actions in the panel foot. -->
+				<div class="hz-wl-panel hz-bl-patient <?= $dette > 0 ? 'is-owing' : 'is-clear' ?>">
+					<div class="hz-wl-listhead">
+						<span>Patient</span>
+						<div class="hz-bl-svc">
 							<?php
 							if (isset($services['error'])) {
 								echo '<span class="error">' . $services['error'] . '</span>';
 							} else {
 								foreach ($services as $serviceRow) {
-									echo '<span class="hz-billing-chip">' . strtoupper(htmlspecialchars($serviceRow['service'])) . '</span>';
+									echo '<span class="hz-wl-grp">' . strtoupper(htmlspecialchars($serviceRow['service'])) . '</span>';
 								}
 							}
 							?>
-							<span class="hz-billing-chip is-muted"><?php was_here(); ?></span>
+							<span class="hz-wl-grp is-muted"><?php was_here(); ?></span>
 						</div>
-						<div class="d-flex align-items-center flex-wrap gap-2">
+					</div>
+					<div class="hz-bl-prow">
+					<?php
+					require_once __DIR__ . '/../detail/sections/patient.php';
+					$period = date('F-Y', strtotime($date));
+					include_once(__DIR__ . '/../app/logics/check_if_paid.php');
+					?>
+					</div>
+					<?php
+					if ($dette > 0) {
+						echo '<div class="hz-bl-debt"><strong>This patient has debt not paid: ' . $dette . ' Frw</strong></div>';
+					}
+					?>
+
+					<div class="hz-wl-foot hz-bl-actions">
+						<div class="hz-bl-actions-a">
 							<?php if ($insu == "MUSA"): ?>
 
 								<input type="text" name="code" value="<?= $code ?>" id="clientId" hidden>
@@ -261,14 +279,18 @@ $hz_billing_page = 'rapid-entry';
 					</div>
 				</div>
 
-				<div class="hz-billing-panel" style="margin-bottom:14px;">
-					<div class="d-flex">
-						<div class="me-2" style="width: 80%;">
+				<div class="hz-bl-split">
+					<div class="hz-wl-panel hz-billing-panel hz-bl-open">
+						<div class="hz-wl-listhead"><span><b>Add items</b> &middot; consumables, acts, ambulance, invoice</span></div>
+						<div class="hz-bl-pad">
 							<?php
 							require_once __DIR__ . '/../app/views/manage_reception.php';
 							?>
 						</div>
-						<div class="ms-2" style="width: 20%; overflow-x:hidden; overflow-y: auto; max-height: 310px;">
+					</div>
+					<div class="hz-wl-panel hz-billing-panel hz-bl-open">
+						<div class="hz-wl-listhead"><span><b>Receipt</b></span></div>
+						<div class="hz-bl-pad hz-bl-receipt">
 							<?php
 							require_once __DIR__ . '/../detail/sections/receipt_on_right.php';
 							?>
@@ -276,10 +298,13 @@ $hz_billing_page = 'rapid-entry';
 					</div>
 				</div>
 
-				<div class="hz-billing-panel">
-					<?php
-					require_once __DIR__ . '/../app/views/manage_invoice_details.php';
-					?>
+				<div class="hz-wl-panel hz-billing-panel hz-bl-open">
+					<div class="hz-wl-listhead"><span><b>Invoice</b> &middot; orders and totals for this visit</span></div>
+					<div class="hz-bl-pad hz-bl-invoice">
+						<?php
+						require_once __DIR__ . '/../app/views/manage_invoice_details.php';
+						?>
+					</div>
 				</div>
 			</div>
 		</div>
