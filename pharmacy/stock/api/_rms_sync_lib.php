@@ -336,3 +336,19 @@ function rms_auto_run(PDO $pdo, array $CFG, $trigger = 'scheduler', $force = fal
     rms_setting_put($pdo, 'auto_last_run', date('Y-m-d H:i:s'), $trigger);
     return ['run_id' => $runId, 'sent' => $sent, 'errors' => $errors, 'summary' => $summary, 'actions' => $actions];
 }
+
+/* Lazy, page-load trigger for the daily catch-up (2026-09-28): any logged-in page can call this
+   once on load - see receive-rms.js's autoTick() (Stock) and dispense/api/rms_auto_tick.php
+   (Dispensing) - without needing a Windows Task Scheduler entry running rms_sync_run.php. Safe to
+   call on every page load: it no-ops immediately unless automatic sync is switched on and at least
+   an hour has passed since the last attempt (rms_auto_run()'s own 10-minute lock also guards
+   against two page loads racing each other into a real run at the same moment). */
+function rms_auto_tick(PDO $pdo, array $CFG, $trigger = 'page')
+{
+    $last = rms_setting_get($pdo, 'auto_last_run');
+    $enabled = rms_setting_get($pdo, 'auto_sync_enabled'); $enabled = $enabled === null || $enabled === '1';
+    if (!$enabled) return ['ran' => false, 'reason' => 'disabled'];
+    if ($last && time() - strtotime($last) < 3600) return ['ran' => false, 'reason' => 'recent', 'last_run' => $last];
+    $r = rms_auto_run($pdo, $CFG, $trigger);
+    return array_merge(['ran' => !isset($r['skipped'])], $r);
+}

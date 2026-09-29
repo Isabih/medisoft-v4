@@ -1948,6 +1948,7 @@
   function loadSyncHistory() {
     Api.get('rms_consumption', { action: 'history' }, { silent: true }).then(function (r) {
       if (!r.ok) return;
+      if (!el('syLastCons')) return;   // panel not built yet - e.g. called from the background autoTick() on page load
       hiRows = r.data || []; syLast = r.last || {};
       if (hiTable) hiTable.setRows(hiRows);
       el('syLastCons').innerHTML = '<div class="section-title">Last accepted</div>' + lastLine(syLast.consumption, 'Consumption');
@@ -2089,6 +2090,11 @@
     wireTabs();
     wireConn();
     renderConn();
+    /* 2026-09-28: run the daily RMS catch-up check once per page load, regardless of which tab is
+       open - previously this only fired when someone opened Receive > RMS > Sync, so a day nobody
+       visited that specific tab meant no automatic sync at all. auto_tick is self-throttled server
+       side (see rms_auto_tick() in _rms_sync_lib.php), so calling it unconditionally here is safe. */
+    autoTick();
   }
 
   var restored = false;

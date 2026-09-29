@@ -31,6 +31,16 @@
     document.querySelectorAll('[data-need-dispense]').forEach(function (b) { b.disabled = true; b.title = 'Your role can look but not dispense'; });
   }
 
+  /* 2026-09-28: lazy trigger for the daily RMS auto-sync catch-up (consumption + stock levels).
+     Pharmacists log in straight into Dispensing and may rarely open Stock's own RMS > Sync panel,
+     which used to be the only place this ever fired from - see receive-rms.js's autoTick() for the
+     Stock-side twin. Fires once per page load; self-throttled server side
+     (rms_auto_tick() in _rms_sync_lib.php only actually runs a sync once an hour, and only when
+     automatic sync is switched on), so this is safe and cheap to call unconditionally. */
+  Api.get('rms_auto_tick', {}, { silent: true }).then(function (r) {
+    if (r.ok && r.data && r.data.ran) UI.toast('RMS sync ran', r.data.summary || '', { type: r.data.errors ? 'warning' : 'success' });
+  }).catch(function () {});
+
   /* ============================================================== Queue */
   var qTable = null, qRows = [], qFilter = 'waiting', qDate = H.today(), qTimer = null;
   Nav.register('Queue', loadQueue);

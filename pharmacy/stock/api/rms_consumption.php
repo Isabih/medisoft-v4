@@ -63,14 +63,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         ok(rms_auto_status($pdo));
     }
     if ($action === 'auto_tick') {
-
-        $last = rms_setting_get($pdo, 'auto_last_run');
-        $enabled = rms_setting_get($pdo, 'auto_sync_enabled'); $enabled = $enabled === null || $enabled === '1';
-        if (!$enabled) ok(['ran' => false, 'reason' => 'disabled']);
-        if ($last && time() - strtotime($last) < 3600) ok(['ran' => false, 'reason' => 'recent', 'last_run' => $last]);
         ignore_user_abort(true); set_time_limit(300);
-        $r = rms_auto_run($pdo, $CFG, 'page');
-        ok(array_merge(['ran' => !isset($r['skipped'])], $r));
+        ok(rms_auto_tick($pdo, $CFG, 'page'));
     }
     if ($action === 'result') {
         $st = $pdo->prepare('SELECT * FROM rms_consumption_log WHERE id = ?'); $st->execute([(int) param('id', 0)]); $r = $st->fetch();
