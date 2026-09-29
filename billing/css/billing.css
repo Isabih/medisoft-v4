@@ -321,3 +321,13 @@
  * Billing keeps only what is Billing's: the Paid / Not Paid chip colours and
  * its own column set (both above).
  * ===================================================================== */
+
+/* ---------- stacking: Billing's two dialogs are standard popups ----------
+   care/css/hearts.css:419 targets care's own dialogs of the same ids
+   (".hz-app #searchPatient, .hz-app #patientNotcomplete { z-index: 1060
+   !important; background: … !important }"), which also caught these two -
+   leaving Not Completed below the standard popup level and the signature
+   backdrop. Put them back on the shared ladder in reception/css/modal.css
+   (popup 1080) with the backdrop colour each one was built with. */
+.hz-app #patientNotcomplete.hz-modal { z-index: 1080 !important; background: rgba(16, 28, 48, .55) !important; }
+.hz-app #searchPatient.hz-bl-dlg { z-index: 1080 !important; background: rgba(16, 24, 40, .45) !important; }

@@ -82,6 +82,14 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' && e.key !== 'Esc') return;
+    // A Bootstrap dialog (e.g. the client signature) open on top of a popup
+    // takes this Escape itself; closing the popup underneath too would drop
+    // both layers at once. Bootstrap handles the key on the dialog and drops
+    // .show before it bubbles here, so also check the key came from inside a
+    // dialog and body.modal-open (kept until Bootstrap finishes hiding).
+    if ((e.target && e.target.closest && e.target.closest('.modal')) ||
+        document.body.classList.contains('modal-open') ||
+        document.querySelector('.modal.show')) return;
     var open = document.querySelector('.hz-modal:not([hidden])');
     if (open) closeModal(open);
   });

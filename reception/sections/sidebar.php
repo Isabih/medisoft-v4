@@ -37,7 +37,8 @@
       </a>
     </li>
     <li>
-      <a href="../billing/">
+      <?php /* relative to the page's <base> (the Medisoft root) - "../billing/" pointed one level above the app */ ?>
+      <a href="billing/">
         <i class="fas fa-money-bill-alt"></i> Billing
       </a>
     </li>

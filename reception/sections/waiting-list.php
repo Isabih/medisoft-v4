@@ -12,6 +12,11 @@
  * decides who is waiting; its search is that endpoint's own `search`
  * parameter (name or client id).
  *
+ * The Worklist button's count (#hzWaitCount, reception/index.php) is the
+ * same queue: distinct patients (client_id) in TODAY's feed with no search -
+ * exactly what this list shows when it opens. It is read from responses
+ * that are already made (see setCount() below), never a separate query.
+ *
  * The Billing action is a plain link to the existing Billing Details route
  * in exactly the form Reception already builds it (app/views/new_service.php,
  * app/views/ncds_patients.php, app/views/js/list_patient.js):
@@ -240,14 +245,46 @@
         });
         st.rows.forEach(function (r, i) { r.n = i + 1; });
         st.page = 1;
+        if (d === today() && !st.q) setCount(st.ok ? data : null);   // this IS today's queue: keep the button in step
         draw();
       })
       .catch(function () {
         if (seq !== st.seq) return;
+        if (d === today() && !st.q) setCount(null);
         st.ok = false; st.rows = [];
         draw();
       });
   }
+
+  /* ---- the Worklist button's count (#hzWaitCount) ----
+     Distinct patients in today's unfiltered feed - the number this list's
+     "All" chip shows when the popup opens on today with no search. Fed by:
+       1. the page-load request reception/index.php already makes for the
+          Triage badge (same endpoint, today, search "") - fromTodayFeed();
+       2. this list's own reloads, but only when they ARE that feed (today's
+          date, no search): a searched or other-day list is not the queue. */
+  var countEl = $('hzWaitCount');
+  function setCount(rows) {
+    if (!countEl) return;
+    if (!Array.isArray(rows)) {                             // never show a stale or invented number
+      countEl.textContent = '\u2013';
+      countEl.title = 'The waiting list could not be loaded';
+      return;
+    }
+    var n = patients(rows);
+    countEl.textContent = n;
+    countEl.title = n + ' ' + many(n) + ' waiting today';
+  }
+  window.hzWaitingList = {
+    fromTodayFeed: function (data, date) {
+      /* reception/index.php dates that request in UTC; only a feed for this
+         list's (local) today is the same queue - otherwise ask for it once */
+      if (date === today()) { setCount(data); return; }
+      fetch(base_url + 'app/api/triage_status.php?from=' + today() + '&to=' + today() + '&search=', { credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(setCount, function () { setCount(null); });
+    }
+  };
 
   var timer = null;
   search.addEventListener('input', function () {
@@ -275,7 +312,14 @@
   });
   /* fresh list every time the popup is opened (reception-modals.js opens it) */
   document.addEventListener('click', function (e) {
-    if (e.target.closest('[data-modal-open="#waitingListModal"]')) load();
+    if (!e.target.closest('[data-modal-open="#waitingListModal"]')) return;
+    load();
+    /* if the list reopens on another date or a search, that reload is not
+       today's queue - refresh the count through the page's existing
+       today-feed request instead (it also keeps the Triage badge current) */
+    if ((dateEl.value !== today() || st.q) && typeof window.refreshTriagePendingBadge === 'function') {
+      window.refreshTriagePendingBadge();
+    }
   });
 })();
 </script>

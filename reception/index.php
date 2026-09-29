@@ -165,7 +165,7 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
        conflicting Bootstrap JS versions loaded below; see reception-modals.js
        for why. Only attaches document-level delegated listeners, so load
        order relative to the modal markup itself doesn't matter. -->
-  <script src="reception/js/reception-modals.js"></script>
+  <script src="reception/js/reception-modals.js?v=<?= @filemtime(__DIR__ . '/js/reception-modals.js') ?: '1' ?>"></script>
 
   <!-- Shared age formatter + patient-list script (unchanged dependency of
        the "Existing" tab) -->
@@ -241,10 +241,14 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
           }).length : 0;
           badge.textContent = n;
           badge.classList.toggle("d-none", n === 0);
+          // same response, same queue: the Waiting List button's count
+          // (reception/sections/waiting-list.php) reads it instead of a second request
+          if (window.hzWaitingList) window.hzWaitingList.fromTodayFeed(data, today);
         })
         .fail(function () {
           // Never show a stale or invented number - hide it instead.
           badge.classList.add("d-none");
+          if (window.hzWaitingList) window.hzWaitingList.fromTodayFeed(null, today);
         });
     };
 
@@ -309,33 +313,58 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
           <div class="tab-pane fade show active" id="worklistPane" role="tabpanel" aria-labelledby="worklist-tab">
             <div class="hz-recp-head"><h1>Worklist</h1></div>
 
-            <!-- Action toolbar: each button opens the EXISTING corresponding
-                 Reception feature in a modal. None of these files were
-                 edited - only their container changed from an inline tab
-                 pane to a modal body. -->
-            <div class="hz-recp-toolbar">
-              <button type="button" class="hz-btn hz-btn-primary" data-modal-open="#addPatientModal">
-                <i class="fas fa-plus"></i> Add New Patient
-              </button>
-              <button type="button" class="hz-btn" data-modal-open="#newServiceModal">
-                <i class="fas fa-clipboard-list"></i> Get New Service
-              </button>
-              <button type="button" class="hz-btn" data-modal-open="#ncdsModal">
-                <i class="fas fa-heartbeat"></i> NCDS Patients
-              </button>
-              <button type="button" class="hz-btn" data-modal-open="#ancModal">
-                <i class="fas fa-child"></i> ANC Patients
-              </button>
-              <button type="button" class="hz-btn" data-modal-open="#triageModal">
-                <i class="fas fa-stethoscope"></i> Triage
-                <span id="triage-pending-badge" class="hz-badge hz-badge-danger d-none">0</span>
-              </button>
-              <button type="button" class="hz-btn" data-modal-open="#upidModal">
-                <i class="fas fa-id-card"></i> Update UPID
-              </button>
-              <button type="button" class="hz-btn" data-modal-open="#waitingListModal">
-                <i class="fas fa-hourglass-half"></i> Waiting List
-              </button>
+            <!-- Actions, in two labelled groups. Every button opens the
+                 EXISTING corresponding feature; none of the included files
+                 were edited - only their container changed from an inline
+                 tab pane to a modal body.
+                   WORKLIST - Reception's own actions.
+                   BILLING  - where a patient goes next: Waiting List (the
+                              open-token queue, each row -> that patient's
+                              existing Billing Details), and the Billing
+                              module's two pages (the same links its own
+                              sidebar, billing/sections/sidebar.php, uses). -->
+            <div class="hz-recp-actions">
+              <div class="hz-recp-group" role="group" aria-labelledby="hzRecpGrpWorklist">
+                <span class="hz-pwl-lbl" id="hzRecpGrpWorklist">Worklist</span>
+                <div class="hz-recp-toolbar">
+                  <button type="button" class="hz-btn hz-btn-primary" data-modal-open="#addPatientModal">
+                    <i class="fas fa-plus"></i> Add New Patient
+                  </button>
+                  <button type="button" class="hz-btn" data-modal-open="#newServiceModal">
+                    <i class="fas fa-clipboard-list"></i> Get New Service
+                  </button>
+                  <button type="button" class="hz-btn" data-modal-open="#ncdsModal">
+                    <i class="fas fa-heartbeat"></i> NCDS Patients
+                  </button>
+                  <button type="button" class="hz-btn" data-modal-open="#ancModal">
+                    <i class="fas fa-child"></i> ANC Patients
+                  </button>
+                  <button type="button" class="hz-btn" data-modal-open="#triageModal">
+                    <i class="fas fa-stethoscope"></i> Triage
+                    <span id="triage-pending-badge" class="hz-badge hz-badge-danger d-none">0</span>
+                  </button>
+                  <button type="button" class="hz-btn" data-modal-open="#upidModal">
+                    <i class="fas fa-id-card"></i> Update UPID
+                  </button>
+                </div>
+              </div>
+
+              <div class="hz-recp-group" role="group" aria-labelledby="hzRecpGrpBilling">
+                <span class="hz-pwl-lbl" id="hzRecpGrpBilling">Billing</span>
+                <div class="hz-recp-toolbar">
+                  <button type="button" class="hz-btn" data-modal-open="#waitingListModal" aria-describedby="hzWaitCount">
+                    <i class="fas fa-hourglass-half"></i> Waiting List
+                    <!-- today's waiting patients; filled by reception/sections/waiting-list.php -->
+                    <span id="hzWaitCount" class="hz-badge hz-badge-info" title="Loading today's waiting list" aria-live="polite">&hellip;</span>
+                  </button>
+                  <a class="hz-btn" href="billing/details.php">
+                    <i class="fas fa-bolt"></i> Rapid Entry
+                  </a>
+                  <a class="hz-btn" href="billing/insurance-eligibility.php">
+                    <i class="fas fa-notes-medical"></i> Insurance Eligibility
+                  </a>
+                </div>
+              </div>
             </div>
 
             <!-- Patient status/navigation: Existing Patients, Paid and Not

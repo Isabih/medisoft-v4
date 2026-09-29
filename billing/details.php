@@ -117,9 +117,9 @@ $hz_billing_page = 'rapid-entry';
 	<!-- Medisoft design system: tokens + reusable components (care is the
 	     reference implementation), then Billing's own theming layer on top -->
 	<link rel="stylesheet" href="../care/css/hearts.css?v=114">
-	<link rel="stylesheet" href="../reception/css/modal.css?v=3"> <!-- the shared .hz-modal popup (Facture / Irembo / Not Completed) -->
+	<link rel="stylesheet" href="../reception/css/modal.css?v=4"> <!-- the shared .hz-modal popup (Facture / Irembo / Not Completed) -->
 	<link rel="stylesheet" href="../reception/css/popup-worklist.css?v=1"> <!-- the worklist inside a popup, shared with Reception -> Waiting List (Not Completed) -->
-	<link rel="stylesheet" href="../billing/css/billing.css?v=6"> <!-- v6: Not Completed uses the Waiting List component; v5: Not Completed back to the standard 5% popup; v4: Not Completed service chips; v3: Facture / Irembo popups; v2 2026-09-29: Rapid Entry + its two dialogs follow care/worklist.php (.hz-wl-*) -->
+	<link rel="stylesheet" href="../billing/css/billing.css?v=7"> <!-- v7: Billing dialogs back on the popup stacking level; v6: Not Completed uses the Waiting List component; v5: Not Completed back to the standard 5% popup; v4: Not Completed service chips; v3: Facture / Irembo popups; v2 2026-09-29: Rapid Entry + its two dialogs follow care/worklist.php (.hz-wl-*) -->
 
 	<title>Medisoft Billing &middot; Rapid Entry</title>
 
@@ -344,7 +344,7 @@ $hz_billing_page = 'rapid-entry';
 <script src="../app/views/js/manage_tot_insurance.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="js/detail_btns.js"></script>
-<script src="../reception/js/reception-modals.js"></script>
+<script src="../reception/js/reception-modals.js?v=2"></script>
 <script src="../billing/js/rapid-entry-popups.js"></script>
 
 </html>
