@@ -1,0 +1,175 @@
+<?php
+/* =============================================================================
+   transfert/deploy/summary.php - READ-ONLY one-screen summary for
+   settings/etransfer_deployment.php (E-transfer Deployment), added 2026-09-25.
+   Same idea as hearts360/db/summary.php and fp/db/summary.php.
+   -----------------------------------------------------------------------------
+   Follows docs/RHIE_TRANSFER_WORKFLOW.md:
+     - the five migrations under db/migrations/ (2026_09_01 ... 2026_09_06):
+       every column / table each one adds is read FROM THE SQL FILE ITSELF and
+       checked in this database, so a changed migration needs no change here;
+     - the code files the guide lists for a site deploy;
+     - data readiness: referrals without a transfer_id, clinical staff without
+       an RHIE licence, FULL_E_TRANSFER encounters uploaded / pending / error;
+     - the systemd units and /etc/rhie/rhie.env on Linux.
+   ONE state for the page:
+     ready    every migration is in place
+     migrate  something a migration adds is missing -> migrate.php (automatic)
+     blocked  a base table (referral, users, encounter_main) is missing
+   Changes nothing.
+   Access: this machine, or a Medisoft session whose post is admin / titulaire.
+   ============================================================================= */
+error_reporting(E_ALL);
+ini_set('display_errors', '0');
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+
+if (session_status() === PHP_SESSION_NONE) { @session_start(); }
+$isLocal = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
+$isAdmin = in_array(strtolower((string) ($_SESSION['post'] ?? '')), ['admin', 'titulaire'], true);
+if (!$isLocal && !$isAdmin) { http_response_code(403); exit('{"ok":false,"error":"Local access or an admin session is required."}'); }
+session_write_close();
+
+$ROOT = realpath(__DIR__ . '/../..');
+
+/** Every column / table a migration file adds, read from its SQL. */
+function et_migration_objects(string $file): array
+{
+    $sql = (string) file_get_contents($file);
+    $cols = []; $tables = [];
+    if (preg_match_all("/table_name\s*=\s*'(\w+)'\s+AND\s+column_name\s*=\s*'(\w+)'/i", $sql, $m, PREG_SET_ORDER)) {
+        foreach ($m as $x) { $cols[$x[1] . '.' . $x[2]] = [$x[1], $x[2]]; }
+    }
+    if (preg_match_all('/CREATE\s+TABLE\s+IF\s+NOT\s+EXISTS\s+`?(\w+)`?/i', $sql, $m)) {
+        foreach ($m[1] as $t) { $tables[$t] = true; }
+    }
+    return ['columns' => array_values($cols), 'tables' => array_keys($tables)];
+}
+
+try {
+    require_once $ROOT . '/link.php';          /* DB_NAME + $dbh (PDO) */
+    $dbh->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $dbh->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+
+    /* what is in the database */
+    $tablesHere = array_flip($dbh->query('SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()')->fetchAll(PDO::FETCH_COLUMN));
+    $colsHere = [];
+    foreach ($dbh->query("SELECT table_name t, column_name c FROM information_schema.columns
+                           WHERE table_schema = DATABASE() AND table_name IN ('referral','referral_feedback','referral_feedback_treatment','users','encounter_main','rhie_upload_sync_log')")->fetchAll(PDO::FETCH_NUM) as [$t, $c]) {
+        $colsHere[$t . '.' . $c] = true;
+    }
+
+    /* the migrations, in file order */
+    $migs = []; $missCols = []; $missTables = []; $expTables = [];
+    foreach (glob($ROOT . '/db/migrations/2026_09_*.sql') ?: [] as $f) {
+        $o = et_migration_objects($f);
+        $mc = array_values(array_filter($o['columns'], fn($x) => !isset($colsHere[$x[0] . '.' . $x[1]])));
+        $mt = array_values(array_filter($o['tables'], fn($t) => !isset($tablesHere[$t])));
+        $migs[] = ['file' => basename($f), 'columns' => count($o['columns']), 'tables' => $o['tables'],
+                   'missing' => array_merge(array_map(fn($x) => $x[0] . '.' . $x[1], $mc), $mt), 'done' => !$mc && !$mt];
+        foreach ($mc as $x) { $missCols[$x[0] . '.' . $x[1]] = true; }
+        foreach ($mt as $t) { $missTables[$t] = true; }
+        foreach ($o['tables'] as $t) { $expTables[$t] = true; }
+    }
+
+    /* base tables the migrations alter */
+    $base = ['referral', 'users', 'encounter_main', 'upid_patients'];
+    $missingBase = array_values(array_filter($base, fn($t) => !isset($tablesHere[$t])));
+
+    /* code files the guide lists for a site deploy */
+    $files = [
+        'transfert/referral.php', 'transfert/js/referral.js', 'transfert/controllers/ReferralController.php',
+        'transfert/models/ReferralModel.php', 'transfert/models/ReferralFeedbackModel.php', 'transfert/transfers_dashboard.php',
+        'transfert/api/save_referral_feedback.php', 'transfert/api/get_referral_for_feedback.php',
+        'transfert/api/collect_transfer_id.php', 'transfert/api/collect_all_transfer_ids.php',
+        'rhie-local/config/full_transfer.php', 'rhie-local/config/services.php',
+        'rhie-local/lib/RhieTransferCodeMaps.php', 'rhie-local/lib/RhieTransferIdHelper.php',
+        'rhie-local/lib/RhieFullTransferPayloadBuilder.php', 'rhie-local/lib/RhieFullTransferFormatter.php', 'rhie-local/lib/RhieHieClient.php',
+        'rhie-local/models/GetFullTransferEncounterModel.php', 'rhie-local/models/FullTransferEncounterUploadModel.php', 'rhie-local/models/UploadManagerModel.php',
+        'rhie-local/controllers/UploadFullTransferEncounterController.php', 'rhie-local/controllers/UploadManagerController.php',
+        'rhie-local/batches/master_batch.php', 'rhie-local/batches/upload_full_transfer_encounters_batch.php',
+        'rhie-local/upload-manager.php', 'rhie-local/api/upload_manager_api.php',
+        'rhie-local/assets/css/upload-manager.css', 'rhie-local/assets/js/upload-manager.js',
+        'rhie-local/scripts/test_transfer_details_payload.php', 'rhie-local/scripts/audit_full_transfer_business_values.php',
+        'usercontrolx.php', 'applications1x.php',
+    ];
+    $missingFiles = array_values(array_filter($files, fn($f) => !is_file($ROOT . '/' . $f)));
+    $appSrc = is_file($ROOT . '/applications1x.php') ? (string) file_get_contents($ROOT . '/applications1x.php') : '';
+
+    /* data readiness */
+    $data = [];
+    $q = function (string $sql) use ($dbh) { try { return (int) $dbh->query($sql)->fetchColumn(); } catch (Throwable $e) { return null; } };
+    if (isset($tablesHere['referral'])) {
+        $del = isset($colsHere['referral.deleted']) ? ' WHERE deleted = 0' : '';
+        $data['referrals'] = $q("SELECT COUNT(*) FROM referral$del");
+        if (isset($colsHere['referral.transfer_id'])) {
+            $data['no_transfer_id'] = $q("SELECT COUNT(*) FROM referral WHERE (transfer_id IS NULL OR transfer_id = '')" . ($del ? ' AND deleted = 0' : ''));
+        }
+        if (isset($colsHere['referral.rhie_transfer_type'])) {
+            $data['counter_referrals'] = $q("SELECT COUNT(*) FROM referral WHERE rhie_transfer_type = 3" . ($del ? ' AND deleted = 0' : ''));
+        }
+    }
+    if (isset($tablesHere['referral_feedback'])) { $data['feedback'] = $q('SELECT COUNT(*) FROM referral_feedback'); }
+    if (isset($colsHere['users.license_number'])) {
+        $data['clinicians'] = $q("SELECT COUNT(*) FROM users WHERE LOWER(post) IN ('doctor','nurse','midwife','dentist')");
+        $data['clinicians_no_licence'] = $q("SELECT COUNT(*) FROM users WHERE LOWER(post) IN ('doctor','nurse','midwife','dentist')
+                                              AND (license_number IS NULL OR TRIM(license_number) = '')");
+    }
+    if (isset($tablesHere['encounter_main'])) {
+        foreach ($dbh->query("SELECT rhie_status s, COUNT(*) n FROM encounter_main WHERE type = 'FULL_E_TRANSFER' GROUP BY rhie_status")->fetchAll() as $r) {
+            $k = ['1' => 'uploaded', '2' => 'pending', '3' => 'error'][(string) $r['s']] ?? 'other';
+            $data['hie'][$k] = ($data['hie'][$k] ?? 0) + (int) $r['n'];
+        }
+        $data['hie'] = ($data['hie'] ?? []) + ['uploaded' => 0, 'pending' => 0, 'error' => 0];
+        if (isset($colsHere['encounter_main.rhie_needs_resync'])) {
+            $data['hie']['needs_resync'] = $q("SELECT COUNT(*) FROM encounter_main WHERE type = 'FULL_E_TRANSFER' AND rhie_needs_resync = 1");
+        }
+    }
+
+    /* Linux service install */
+    $server = ['os' => PHP_OS_FAMILY];
+    if (PHP_OS_FAMILY !== 'Windows') {
+        foreach (['rhie-sync', 'rhie-health', 'rhie-monitor', 'rhie-dashboard'] as $u) {
+            $server['units'][$u] = is_file("/etc/systemd/system/$u.service") || is_file("/lib/systemd/system/$u.service");
+        }
+        $server['env'] = is_file('/etc/rhie/rhie.env');
+        /* the units write to rhie-local/logs/*.log (StandardOutput=append:...): when that
+           folder is missing - a fresh git clone does not carry it - systemd cannot start them */
+        $server['logs_dir'] = is_dir($ROOT . '/rhie-local/logs');
+        $server['logs_writable'] = $server['logs_dir'] && is_writable($ROOT . '/rhie-local/logs');
+        /* what the sync daemon said about its last cycle (rhie-local/logs/service_state/rhie-sync.json) */
+        $st = @json_decode((string) @file_get_contents($ROOT . '/rhie-local/logs/service_state/rhie-sync.json'), true);
+        if (is_array($st)) {
+            $failed = array_keys(array_filter((array) ($st['last_cycle_results'] ?? []), fn($r) => is_array($r) && empty($r['ok']) && empty($r['skipped']) && empty($r['no_work'])));
+            $server['sync'] = ['state' => $st['state'] ?? null, 'message' => $st['message'] ?? null, 'last_execution' => $st['last_execution'] ?? null,
+                               'failed_steps' => $failed, 'last_error' => $st['last_batch_error'] ?? null,
+                               'lock_problem' => stripos((string) ($st['last_batch_error'] ?? ''), 'lock file') !== false];
+        }
+    }
+
+    if ($missingBase)                          { $state = 'blocked'; }
+    elseif ($missCols || $missTables)          { $state = 'migrate'; }
+    else                                       { $state = 'ready'; }
+
+    $allCols = []; foreach (glob($ROOT . '/db/migrations/2026_09_*.sql') ?: [] as $f) { foreach (et_migration_objects($f)['columns'] as $x) { $allCols[$x[0] . '.' . $x[1]] = true; } }
+
+    echo json_encode([
+        'ok'         => true,
+        'database'   => DB_NAME,
+        'mysql'      => (string) $dbh->query('SELECT VERSION()')->fetchColumn(),
+        'local'      => $isLocal,
+        'state'      => $state,
+        'columns'    => ['expected' => count($allCols), 'present' => count($allCols) - count($missCols), 'missing' => array_keys($missCols)],
+        'tables'     => ['expected' => count($expTables), 'present' => count($expTables) - count($missTables), 'missing' => array_keys($missTables)],
+        'migrations' => $migs,
+        'missing_base' => $missingBase,
+        'files'      => ['expected' => count($files), 'missing' => $missingFiles],
+        'tile'       => ['hie_uploads' => strpos($appSrc, 'rhie-local/upload-manager.php') !== false,
+                         'transfers'   => strpos($appSrc, 'transfert/transfers_dashboard.php') !== false],
+        'data'       => $data,
+        'server'     => $server,
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+} catch (Throwable $e) {
+    http_response_code(500);
+    echo json_encode(['ok' => false, 'error' => $e->getMessage()]);
+}

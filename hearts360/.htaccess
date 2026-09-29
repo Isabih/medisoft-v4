@@ -1,0 +1,24 @@
+# Dev convenience: prevent the browser from serving a stale index.html while
+# iterating, so inline-script changes take effect on a normal reload.
+# Tighten (or remove) for production.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|js|css)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+  </FilesMatch>
+</IfModule>
+
+# Security: never serve raw database dumps, backups, or secrets over HTTP.
+# These files (e.g. kinyinya_25_new.sql, hearts360_v2_*_backup_*.sql) contain
+# patient PHI and are only ever read by the CLI / PHP — never by the browser.
+# Blocks download while leaving the files in place on disk.
+<FilesMatch "\.(sql|bak|dump|err|gz|tgz|zip|env)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>

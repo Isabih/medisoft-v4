@@ -15,8 +15,11 @@
 
     $apiBaseUrl = $isHttps . '://' . $serverName;
 
-    // Base API root
-    $apiRoot = $apiBaseUrl . '/hie/medisoft/app/api/';
+    // Base API root — derived from the request instead of hardcoded
+    // (cashier/analysis/ is two levels under the install root), so it still
+    // resolves after a move.
+    $appRoot = rtrim(dirname(dirname(dirname($_SERVER['SCRIPT_NAME']))), '/');
+    $apiRoot = $apiBaseUrl . $appRoot . '/app/api/';
 
     // Cashier Analysis Base
     $cashierAnalysisBase = $apiRoot . 'cashier/analysis/';

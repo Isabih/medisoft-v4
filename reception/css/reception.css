@@ -1,0 +1,228 @@
+/*
+ * reception/css/reception.css
+ *
+ * Design-system theming for the Reception module. Loaded AFTER
+ * care/css/hearts.css (which defines the --hz-* tokens and the .hz-app /
+ * .hz-sidebar / .hz-topbar / .hz-btn / .hz-badge / .hz-chip vocabulary this
+ * file builds on) and AFTER the legacy Bootstrap-era stylesheets Reception's
+ * untouched tab content still depends on (home.css, DataTables, etc).
+ *
+ * This file does two things only:
+ *   1. A handful of Reception-only shell details hearts.css has no opinion
+ *      on (the legacy "Kwivuza" quick-login strip, the per-section page
+ *      header spacing, the tab-content panel wrapper).
+ *   2. Override rules that theme the EXISTING, UNTOUCHED markup inside
+ *      app/views/forms/registration.php, app/views/list_patients.php,
+ *      app/views/new_service.php, app/views/ncds_patients.php,
+ *      app/views/anc_patients.php, app/views/triage.php and
+ *      kosora/update-existing_patient.php - the same technique hearts.css
+ *      itself already uses for care's own legacy Bootstrap content (see its
+ *      "misc overrides of the old page" section). None of those files were
+ *      edited; every rule below only recolors/respaces classes/ids that
+ *      already exist in their markup.
+ *
+ * No new colors, radii, shadows or spacing values are introduced here -
+ * everything below is expressed with the tokens from care/css/hearts.css.
+ */
+
+
+/* The .hz-modal overlay now lives in modal.css (shared with Billing -> Rapid
+   Entry). Imported first so the cascade is exactly what it was when the
+   rules sat here. */
+@import url("modal.css?v=2");
+/* the worklist-inside-a-popup rules (the shared Waiting List) */
+@import url("popup-worklist.css");
+/* the shared Waiting List's own column rules (also linked by Billing) */
+@import url("waiting-list.css");
+
+/* ---------- content panels ----------
+   #receptionSectionsContent is just the Worklist/Billing switcher (no panel
+   look of its own - it holds the toolbar + segmented control, which sit
+   directly on the page background, matching the requested layout). The
+   panel/card look applies one level in: to the Existing/Paid/Not-Paid
+   switcher inside Worklist, and to Billing's own content. */
+#receptionSectionsContent > .tab-pane { margin: 0; }
+
+#worklistStatusContent,
+.hz-recp-billing-panel {
+  background: var(--hz-surface);
+  border: 1px solid var(--hz-border);
+  border-radius: var(--hz-radius);
+  box-shadow: var(--hz-shadow);
+  padding: 18px 20px;
+}
+#worklistStatusContent .tab-pane { margin: 0; }
+#worklistStatusContent > .tab-pane > .hz-rp-state { padding: 34px 20px; }
+
+/* ---------- action groups (Worklist page) ----------
+   Two labelled groups of toolbar buttons, WORKLIST and BILLING
+   (reception/index.php). Side by side while they fit, stacked when they
+   don't; the label is popup-worklist.css's .hz-pwl-lbl, the same small
+   uppercase label the Waiting List's "Service" filter uses. */
+.hz-recp-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 28px; margin-bottom: 14px; }
+.hz-recp-group { min-width: 0; max-width: 100%; }
+.hz-recp-group > .hz-recp-toolbar { margin-bottom: 0; }
+
+/* ---------- action toolbar (Worklist) ---------- */
+.hz-recp-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+/* .hz-rp-tabs is hearts.css's segmented-pill tab switcher; it keys its
+   "current" look off .is-on (set by care/reports.php's own bespoke JS).
+   Bootstrap's tab.js instead toggles .active - this mirrors hearts.css's
+   .is-on rule for .active so the same component works with Bootstrap's
+   native tab plugin, without changing hearts.css itself. */
+.hz-rp-tabs button.active {
+  background: #fff;
+  color: var(--hz-navy);
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .12);
+}
+
+/* Give every section a consistent page header (reusing hearts.css's own
+   .hz-rp-head/.hz-rp-h1 page-title recipe, per the design system doc). */
+.hz-recp-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.hz-recp-head h1 { margin: 0; font-size: 19px; font-weight: 800; color: var(--hz-navy); letter-spacing: -.3px; }
+.hz-recp-head p { margin: 2px 0 0; font-size: 12.5px; color: var(--hz-muted); }
+
+/* ---------- Insurance cards (Worklist > Insurance modal) ---------- */
+.hz-recp-ins-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
+}
+.hz-recp-ins-card {
+  background: var(--hz-surface);
+  border: 1px solid var(--hz-border);
+  border-radius: var(--hz-radius);
+  box-shadow: var(--hz-shadow);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hz-recp-ins-icon {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--hz-primary-light); color: var(--hz-primary-dark);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; margin-bottom: 4px;
+}
+.hz-recp-ins-name { font-size: 14px; font-weight: 700; color: var(--hz-text); }
+.hz-recp-ins-count { font-size: 12.5px; color: var(--hz-muted); }
+.hz-recp-ins-count b { color: var(--hz-navy); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 640px) {
+  .hz-recp-ins-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---------- the pre-existing "Kwivuza" quick-login strip (unchanged behavior) ---------- */
+.hz-kwivuza-strip {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 6px 24px; background: var(--hz-gray-bg); border-bottom: 1px solid var(--hz-border);
+  font-size: 12px;
+}
+.hz-kwivuza-strip label { color: var(--hz-muted); font-weight: 600; margin: 0; }
+.hz-kwivuza-strip-input {
+  height: 28px; border: 1px solid var(--hz-border); border-radius: 8px; padding: 0 9px;
+  font: inherit; font-size: 12px; color: var(--hz-text); background: #fff; width: 140px;
+}
+.hz-kwivuza-strip-input:focus { border-color: var(--hz-primary); box-shadow: 0 0 0 3px var(--hz-primary-light); outline: 0; }
+
+/* ---------- error banner (was a bare .alert.alert-danger) ---------- */
+.hz-recp-error {
+  margin-top: 14px; background: var(--hz-danger-bg); color: var(--hz-danger);
+  border-left: 4px solid var(--hz-danger); border-radius: 6px; padding: 10px 14px; font-size: 13px;
+}
+
+/* =========================================================================
+   Theming for the untouched legacy tab content (Bootstrap classes only -
+   no ids/structure relied on here besides what already exists in those
+   files today).
+   ========================================================================= */
+
+/* Plain Bootstrap tables used throughout list_patients.php, ncds_patients.php,
+   anc_patients.php, triage.php and the kosora tab - now split between
+   #worklistStatusContent (Existing Patients) and the five action modals. */
+.hz-app .tab-content table.table,
+.hz-app .modal-body table.table {
+  font-size: 13px;
+  border-color: var(--hz-border);
+}
+.hz-app .tab-content table.table thead th,
+.hz-app .modal-body table.table thead th {
+  background: var(--hz-gray-bg);
+  color: #7b8494;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  border-bottom: 1px solid var(--hz-border);
+}
+.hz-app .tab-content table.table-striped > tbody > tr:nth-of-type(odd) > *,
+.hz-app .modal-body table.table-striped > tbody > tr:nth-of-type(odd) > * {
+  background-color: var(--hz-gray-bg);
+}
+.hz-app .tab-content table.table td, .hz-app .tab-content table.table th,
+.hz-app .modal-body table.table td, .hz-app .modal-body table.table th {
+  vertical-align: middle;
+}
+
+/* Cards used as section containers inside the tabs (registration.php,
+   new_service.php, triage.php's vitals panel). */
+.hz-app .tab-content .card,
+.hz-app .modal-body .card {
+  border: 1px solid var(--hz-border);
+  border-radius: var(--hz-radius);
+  box-shadow: none;
+}
+.hz-app .tab-content .card-header,
+.hz-app .modal-body .card-header {
+  background: var(--hz-gray-bg);
+  border-bottom: 1px solid var(--hz-border);
+  font-weight: 700;
+  color: var(--hz-navy);
+}
+
+/* Status badges (paid/unpaid, lab status, etc.) - map Bootstrap's bg-*
+   badges onto the semantic tokens rather than Bootstrap's own palette. */
+.hz-app .tab-content .badge.bg-success, .hz-app .modal-body .badge.bg-success { background: var(--hz-success) !important; }
+.hz-app .tab-content .badge.bg-danger,  .hz-app .modal-body .badge.bg-danger  { background: var(--hz-danger)  !important; }
+.hz-app .tab-content .badge.bg-warning, .hz-app .modal-body .badge.bg-warning { background: var(--hz-warning) !important; color: #fff !important; }
+.hz-app .tab-content .badge.bg-dark,    .hz-app .modal-body .badge.bg-dark    { background: var(--hz-navy)    !important; }
+
+/* Buttons inside the legacy tab/modal content: keep Bootstrap's classes
+   working (nothing here changes markup) but align shape/weight with the
+   rest of Medisoft. */
+.hz-app .tab-content .btn,
+.hz-app .modal-body .btn {
+  border-radius: 8px;
+  font-weight: 500;
+}
+.hz-app .tab-content .btn-primary, .hz-app .modal-body .btn-primary { background: var(--hz-primary); border-color: var(--hz-primary); }
+.hz-app .tab-content .btn-primary:hover, .hz-app .modal-body .btn-primary:hover { background: var(--hz-primary-dark); border-color: var(--hz-primary-dark); }
+.hz-app .tab-content .btn-success, .hz-app .modal-body .btn-success { background: var(--hz-success); border-color: var(--hz-success); }
+.hz-app .tab-content .btn-warning, .hz-app .modal-body .btn-warning { background: var(--hz-warning-bg); border-color: #f5d0a0; color: var(--hz-warning); }
+.hz-app .tab-content .btn-danger,  .hz-app .modal-body .btn-danger  { background: var(--hz-danger-bg); border-color: #f5b5bb; color: var(--hz-danger); }
+
+/* Form controls not already covered by hearts.css's #nav-tabContent-scoped
+   rule (registration.php's own form lives directly inside a modal body,
+   not under #nav-tabContent). */
+.hz-app .tab-content .form-control, .hz-app .modal-body .form-control,
+.hz-app .tab-content .form-select,  .hz-app .modal-body .form-select {
+  border-radius: 8px;
+  border-color: var(--hz-border);
+}
+.hz-app .tab-content .form-control:focus, .hz-app .modal-body .form-control:focus,
+.hz-app .tab-content .form-select:focus,  .hz-app .modal-body .form-select:focus {
+  border-color: var(--hz-primary);
+  box-shadow: 0 0 0 3px var(--hz-primary-light);
+}
+.hz-app .tab-content .form-label, .hz-app .modal-body .form-label,
+.hz-app .tab-content label,       .hz-app .modal-body label {
+  color: var(--hz-muted);
+  font-weight: 600;
+}

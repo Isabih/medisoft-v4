@@ -14,6 +14,26 @@ session_start();
     <link href="dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
     <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="css/hearts-launcher.css?v=14">
+    <link rel="stylesheet" href="care/css/hearts.css?v=114"> <!-- 2026-09-25: only for .hz-acctmodal-* (the My Account popup) - this page keeps its own hearts-launcher.css for everything else -->
+    <style>
+        /* 2026-09-26: "display it to this page too" - the same
+           profile-completeness nudge added to applicationsx.php's topbar
+           (MEDISOFT_CODEBASE_SKILL.md §19), in the same empty .hzl-spacer
+           gap. Kept local to this page rather than added to
+           css/hearts-launcher.css, same reasoning as applicationsx.php:
+           only these two pages have this element so far, and they're
+           already on different cache-buster versions of that shared file
+           (?v=14 here vs ?v=15 there - §15). */
+        .hzl-profile-nudge {
+            display: inline-flex; align-items: center; gap: 8px;
+            height: 34px; padding: 0 14px; border-radius: 999px;
+            font-size: 12.5px; font-weight: 600; text-decoration: none;
+            color: #3a2a06; background: #ffd76a; border: 1px solid rgba(0,0,0,.08);
+            max-width: 420px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .hzl-profile-nudge:hover { background: #ffcc3d; color: #3a2a06; }
+        .hzl-profile-nudge i { font-size: 12px; }
+    </style>
 </head>
 
 <body class="hzl-body">
@@ -236,7 +256,7 @@ hzl_service_card('ARV',              'vitals/triage-consult.php?service=6',   'c
 hzl_service_card('FAMILY PLANNING',  'fp/index.html',                         'clinic');
 hzl_service_card('SURGERY',          'vitals/triage-consult.php?service=8',   'clinic');
 hzl_service_card('DENTISTRY',        'care/worklist.php?service=9',           'clinic');
-hzl_service_card('NCDs',             'vitals/triage-consult.php?service=10',  'clinic');
+hzl_service_card('NCDs',             'hearts360/sso_bridge.php?service=10',  'clinic');
 hzl_service_card('MENTAL HEALTH',    'care/worklist.php?service=11',          'clinic');
 hzl_service_card('EMERGENCY',        'care/worklist.php?service=13',          'clinic');
 hzl_service_card('ULTRA-SOUND',      'vitals/triage-consult.php?service=14',  'other');
@@ -265,6 +285,72 @@ $hzl_user = isset($_SESSION['name']) ? $_SESSION['name'] : '';
 $hzl_post = isset($_SESSION['post']) ? $_SESSION['post'] : '';
 $hzl_initials = $hzl_user !== '' ? strtoupper(substr(trim($hzl_user), 0, 1)) : '?';
 if (preg_match('/\s([A-Za-z])/', trim($hzl_user), $hzl_m)) $hzl_initials .= strtoupper($hzl_m[1]);
+
+/* 2026-09-26: "display it to this page too" - same profile-completeness
+ * nudge as applicationsx.php's topbar (§19): tells the CURRENTLY LOGGED IN
+ * user which of Phone/Email/Gender/License number/Qualification are still
+ * blank on their own account (not Name/Role - both required, NOT NULL, at
+ * account creation, so can't actually be blank for a session that exists).
+ * A column that doesn't exist on this facility's DB (§15) counts as missing
+ * exactly like one that's merely blank - the bug applicationsx.php's own
+ * nudge hit and was fixed for (§19), carried over here from the start
+ * rather than re-discovered. $hzl_missing stays empty (nudge hidden)
+ * whenever nothing is missing OR the check itself fails.
+ */
+$hzl_missing = [];
+if (!empty($_SESSION['user_id'])) {
+    try {
+        require_once __DIR__ . '/link2.php';
+        $hzl_prof_pdo = (new Database())->connect();
+
+        // contact (phone) is treated as always-present on this table, same
+        // as UserRhieModel/myaccount.php already assume (§15) - the other
+        // four are optional per-facility columns, so existence is checked
+        // before use.
+        $hzl_prof_labels = [
+            'contact'            => 'Phone',
+            'email'              => 'Email',
+            'gender'             => 'Gender',
+            'license_number'     => 'License number',
+            'qualification_code' => 'Qualification',
+        ];
+        $hzl_prof_existing = [];
+        foreach ($hzl_prof_labels as $hzl_col => $hzl_label) {
+            if ($hzl_col === 'contact') {
+                $hzl_prof_existing[$hzl_col] = true;
+                continue;
+            }
+            $hzl_chk = $hzl_prof_pdo->prepare(
+                'SELECT COUNT(*) FROM information_schema.columns
+                 WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?'
+            );
+            $hzl_chk->execute(['users', $hzl_col]);
+            $hzl_prof_existing[$hzl_col] = (int) $hzl_chk->fetchColumn() > 0;
+        }
+
+        $hzl_prof_present_cols = array_keys(array_filter($hzl_prof_existing));
+        $hzl_me = [];
+        if ($hzl_prof_present_cols) {
+            $hzl_prof_select = implode(', ', $hzl_prof_present_cols);
+            $hzl_prof_row = $hzl_prof_pdo->prepare("SELECT {$hzl_prof_select} FROM users WHERE id = ?");
+            $hzl_prof_row->execute([(int) $_SESSION['user_id']]);
+            $hzl_me = $hzl_prof_row->fetch(PDO::FETCH_ASSOC) ?: [];
+        }
+
+        foreach ($hzl_prof_labels as $hzl_col => $hzl_label) {
+            if (!$hzl_prof_existing[$hzl_col]) {
+                $hzl_missing[] = $hzl_label; // column doesn't exist on this facility's DB
+                continue;
+            }
+            $hzl_v = $hzl_me[$hzl_col] ?? null;
+            if ($hzl_v === null || trim((string) $hzl_v) === '') {
+                $hzl_missing[] = $hzl_label; // column exists but is blank
+            }
+        }
+    } catch (Throwable $e) {
+        $hzl_missing = []; // unknown - say nothing rather than guess
+    }
+}
 ?>
 
 <header class="hzl-topbar">
@@ -275,12 +361,36 @@ if (preg_match('/\s([A-Za-z])/', trim($hzl_user), $hzl_m)) $hzl_initials .= strt
         <h1>Clinical Services</h1>
         <p><?= date('l, j F Y') ?></p>
     </div>
-    <span class="hzl-spacer"></span>
+    <div class="hzl-spacer d-flex align-items-center justify-content-center">
+    <?php if ($hzl_missing): ?>
+        <!-- id="hzAcctNudge": clicking this opens the same My Account popup
+             as the badge on the right (id="hzAcctBtn") - wired up in the
+             small script right after account-modal.js loads, near the end
+             of <body>, rather than duplicating account-modal.js's own
+             click-handling logic here. -->
+        <a href="care/myaccount.php" id="hzAcctNudge" class="hzl-profile-nudge" title="Click to view your account">
+            <i class="fas fa-exclamation-triangle"></i>
+            Your profile is missing: <?= htmlspecialchars(implode(', ', $hzl_missing)) ?>
+        </a>
+    <?php endif; ?>
+    </div>
     <a href="kwivuza.php" target="_blank" rel="noopener" class="hzl-btn">Kwivuza</a>
     <a href="homex.php" class="hzl-icon-btn" title="Reception"><i class="fas fa-home"></i></a>
     <a href="applicationsx.php" class="hzl-icon-btn" title="All applications"><i class="fas fa-qrcode"></i></a>
     <?php if ($hzl_user !== ''): ?>
-    <a class="hzl-user" href="userprofile.php?user=<?= urlencode($hzl_user) ?>">
+    <!-- 2026-09-25: was a link to the legacy userprofile.php?user=... page (a live
+         IDOR - see MEDISOFT_CODEBASE_SKILL.md §15 - any logged-in user could view or
+         rewrite any OTHER user's account just by editing that query string, since
+         the target page never checks it against the session). Now opens the same
+         safe, session-scoped "My Account" popup every other HEARTS-shell page uses
+         instead: href points at care/myaccount.php (the real navigation target for
+         a middle-click/ctrl-click/JS-less browser), and care/js/account-modal.js
+         (loaded near the end of <body>) intercepts a plain click to open it in the
+         hzAcctModal popup instead (an <iframe> at this same href, plus ?embed=1).
+         Same fix already applied to applicationsx.php's identical-looking but
+         separate badge - see §19. -->
+    <a class="hzl-user" id="hzAcctBtn" href="care/myaccount.php" title="My account"
+       aria-haspopup="dialog" aria-controls="hzAcctModal">
         <span class="hzl-avatar"><?= htmlspecialchars($hzl_initials) ?></span>
         <span>
             <b><?= htmlspecialchars(substr($hzl_user, 0, 28)) ?></b>
@@ -426,6 +536,49 @@ $hzl_direct = array_map(
         e.preventDefault();
         find.focus();
         find.select();
+    });
+})();
+</script>
+
+<!-- 2026-09-25: "My Account" popup, added to this page's own separate topbar
+     (.hzl-*, independent from the shared HEARTS shell in care/sections/navbar.php)
+     so its user badge (above) opens the same safe profile page instead of the
+     vulnerable userprofile.php link it used before - see the badge comment above
+     and MEDISOFT_CODEBASE_SKILL.md §15/§19. Reuses the exact same
+     account-modal.js/.hz-acctmodal-* pair every other page's badge uses; nothing
+     here is page-specific except the markup being inlined directly, since this
+     page has no navbar.php include to hang it on. -->
+<div class="hz-acctmodal" id="hzAcctModal" hidden>
+    <div class="hz-acctmodal-box" role="dialog" aria-modal="true" aria-labelledby="hzAcctModalTitle">
+        <div class="hz-acctmodal-head">
+            <div>
+                <h2 id="hzAcctModalTitle">My Account</h2>
+                <p class="hz-acctmodal-sub">Profile, password and security questions.</p>
+            </div>
+            <button type="button" class="hz-acctmodal-x" data-acct-close aria-label="Close">&times;</button>
+        </div>
+        <div class="hz-acctmodal-body">
+            <div class="hz-acctmodal-msg" id="hzAcctMsg">Loading your account&hellip;</div>
+            <iframe id="hzAcctFrame" title="My Account" src="about:blank"></iframe>
+        </div>
+    </div>
+</div>
+<script src="care/js/account-modal.js?v=1"></script>
+<script>
+// 2026-09-26: makes the "Your profile is missing: ..." nudge (id=hzAcctNudge,
+// in the topbar's .hzl-spacer gap) open the exact same My Account popup as
+// the account badge, instead of duplicating account-modal.js's open/close
+// logic here - it just forwards a click to the badge account-modal.js
+// already listens on. Same script as applicationsx.php's own copy (§19).
+(function () {
+    'use strict';
+    var nudge = document.getElementById('hzAcctNudge');
+    var btn = document.getElementById('hzAcctBtn');
+    if (!nudge || !btn) return;
+    nudge.addEventListener('click', function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        btn.click();
     });
 })();
 </script>

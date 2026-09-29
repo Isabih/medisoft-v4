@@ -457,6 +457,36 @@
     m.addEventListener('modal:close', function () { modalRow = null; modalPanel = null; });
     return m;
   }
+  /* A field can carry 'blocksOthersWhen': <value> (see php/lab_panels.php's
+     film panel for the first use, added 2026-09-26). The moment that field's
+     control equals that value, every OTHER field in the same panel is
+     disabled and cleared - a negative blood film has nothing else to record,
+     and a disabled control's stale value must not silently ride along into
+     the saved comment. Re-enabled (still blank) if the gating value changes
+     away again. Read generically off panel.fields so any future panel gets
+     the same behaviour just by adding the property - no other file needs to
+     change, same as every other panel property. */
+  function applyFieldGuards(m, panel) {
+    panel.fields.forEach(function (f, idx) {
+      if (!f.blocksOthersWhen) return;
+      var gate = m.querySelector('#lp_' + idx); if (!gate) return;
+      var run = function () {
+        var blocked = gate.value === f.blocksOthersWhen;
+        panel.fields.forEach(function (of, oidx) {
+          if (oidx === idx) return;
+          var el = m.querySelector('#lp_' + oidx); if (!el) return;
+          var wrap = el.closest('.lp-field');
+          if (blocked) el.value = '';
+          el.disabled = blocked;
+          if (wrap) wrap.classList.toggle('lp-blocked', blocked);
+          flagField(el);
+        });
+        composePanel();
+      };
+      gate.addEventListener('change', run);
+      run();
+    });
+  }
   function openPanel(row) {
     var panel = row._panel || panelFor(row); if (!panel) return;
     if (global.LABORATORY_ANSWERS_LOCKED === true) { toast('Payment required', LOCK_MSG, { type: 'warning' }); return; }
@@ -478,6 +508,7 @@
     m.querySelector('#lpGrid').classList.toggle('single', panel.fields.length === 1);
     m.querySelector('#lpNote').value = parsed.__note || '';
     m.querySelectorAll('[data-lp]').forEach(flagField);
+    applyFieldGuards(m, panel);
     composePanel();
     UI.openModal(m);
   }

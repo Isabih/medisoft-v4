@@ -74,14 +74,32 @@ function cbhi_is_officer_page_allowed($page = null)
     return in_array($page, cbhi_officer_allowed_pages(), true);
 }
 
-function cbhi_module_url($page = 'cbhi_dash.php')
+/**
+ * The app's URL base path (e.g. "/hie/medisoft"), derived from where this
+ * file actually sits relative to the web server's document root — so it
+ * still resolves correctly after the app is moved to a different directory
+ * or vhost. Returns '' if that can't be determined (e.g. DOCUMENT_ROOT
+ * unset), in which case callers should fall back to a relative URL.
+ */
+function cbhi_app_root_url()
 {
     $documentRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
     $appRoot = realpath(dirname(__DIR__));
 
     if ($documentRoot && $appRoot && strpos($appRoot, $documentRoot) === 0) {
         $base = str_replace(DIRECTORY_SEPARATOR, '/', substr($appRoot, strlen($documentRoot)));
-        return rtrim($base, '/') . '/cbhi/' . ltrim($page, '/');
+        return rtrim($base, '/');
+    }
+
+    return '';
+}
+
+function cbhi_module_url($page = 'cbhi_dash.php')
+{
+    $base = cbhi_app_root_url();
+
+    if ($base !== '') {
+        return $base . '/cbhi/' . ltrim($page, '/');
     }
 
     return 'cbhi/' . ltrim($page, '/');

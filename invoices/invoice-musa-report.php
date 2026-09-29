@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchInput = document.getElementById('searchInput');
 
     // Fetch the MUSA report data - Fixed API path
-    fetch(`/hie/medisoft/invoices/api/musa/getReport.php?period=${encodeURIComponent(period)}`)
+    fetch(`api/musa/getReport.php?period=${encodeURIComponent(period)}`)
         .then(response => response.json())
         .then(json => {
             if (json.status !== 'success') {

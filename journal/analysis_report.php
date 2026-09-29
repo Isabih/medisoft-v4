@@ -18,7 +18,11 @@
 
     $apiBaseUrl = $isHttps . '://' . $serverName;
 
-    $apiRoot = $apiBaseUrl . '/hie/medisoft/app/api/';
+    // App root = one directory above this script (journal/ is a direct child
+    // of the install root), derived from the request instead of hardcoded so
+    // this keeps working after a move to a different vhost/directory.
+    $appRoot = rtrim(dirname(dirname($_SERVER['SCRIPT_NAME'])), '/');
+    $apiRoot = $apiBaseUrl . $appRoot . '/app/api/';
     $cashierAnalysisBase = $apiRoot . 'cashier/analysis/';
 
     $analysisreporturl = $cashierAnalysisBase . 'analysis_report_api.php';

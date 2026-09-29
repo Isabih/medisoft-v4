@@ -6,7 +6,12 @@ $service   = $_GET["service"] ?? null;
 $date      = $_GET["date"] ?? date('Y-m-d');
 $user_id   = $_SESSION["user_id"] ?? null;
 
-$API = "/hie/medisoft/app/api/plaintes/plaintes_api.php";
+// curl_init() needs a full URL (protocol + host), not a bare path, so this
+// builds one from the request instead of a hardcoded install path.
+$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+$appRoot = rtrim(dirname(dirname($_SERVER['SCRIPT_NAME'])), '/');
+$API = "{$isHttps}://{$host}{$appRoot}/app/api/plaintes/plaintes_api.php";
 
 /* ---- Load initial saved items with CURL ---- */
 $initial_url = $API . "?mode=initial&client_id={$client_id}&date={$date}";

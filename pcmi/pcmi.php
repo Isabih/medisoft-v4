@@ -62,7 +62,7 @@ $use_id = getNurseByDiagnosticID($client_id);
     <script src="../app/views/js/manage_consult.js"></script>
     <script src="js/pcmi.js"></script>
     <link rel="stylesheet" href="../css/consultation.css">
-    <link rel="stylesheet" href="../care/css/hearts.css?v=106">
+    <link rel="stylesheet" href="../care/css/hearts.css?v=114"> <!-- v114 2026-09-25: adds the .hz-acctmodal-* popup classes - the user badge now opens My Account in a modal (care/js/account-modal.js) instead of navigating away -->
 
     <script src="../transfert/js/referral.js"></script>
     <title>Medisoft PCMI<?= $client['age_group'] ?></title>

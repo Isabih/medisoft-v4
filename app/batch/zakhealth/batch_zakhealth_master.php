@@ -17,8 +17,8 @@ echo " Time: " . date('Y-m-d H:i:s') . "\n";
 echo "====================================\n";
 
 // Paths
-$php = '/usr/bin/php';
-$base = '/opt/lampp/htdocs/hie/medisoft/app/batch/zakhealth';
+$php = PHP_BINARY ?: '/usr/bin/php';
+$base = __DIR__;
 
 $ancBatch   = "$php $base/upload_anc_patients.php";
 $vitalBatch = "$php $base/sync_vital_sign_online.php";

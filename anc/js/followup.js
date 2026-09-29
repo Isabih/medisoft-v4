@@ -1,3 +1,16 @@
+// App root derived from this script's own URL (captured while it's still
+// the currently-executing script) instead of a hardcoded install path, so
+// requests below still resolve after the app is moved to a different
+// vhost/directory.
+const _followupAppRoot = (() => {
+  const src = document.currentScript && document.currentScript.src;
+  if (!src) return "";
+  const path = new URL(src).pathname;
+  const marker = "/anc/js/followup.js";
+  const idx = path.indexOf(marker);
+  return idx !== -1 ? path.substring(0, idx) : "";
+})();
+
 const visitType = document.getElementById("visit_type");
 const visitDiv = document.getElementById("visit_div");
 const healthConcernDiv = document.getElementById("health_concern_div");
@@ -734,7 +747,7 @@ document.addEventListener("DOMContentLoaded", function () {
       const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
       const period = monthNames[date.getMonth()] + '-' + date.getFullYear();
       
-      $.post('/hie/medisoft/anc/api/insert_order.php', {
+      $.post(_followupAppRoot + '/anc/api/insert_order.php', {
         client_id: pid,
         item: 37,
         type: 'soins',
@@ -752,7 +765,7 @@ document.addEventListener("DOMContentLoaded", function () {
     } else {
       ultrasoundSection.style.display = "none";
       if (this.value === "No") {
-        $.post('/hie/medisoft/anc/api/delete_order.php', {
+        $.post(_followupAppRoot + '/anc/api/delete_order.php', {
           client_id: pid,
           item: 37,
           date: followupDate
