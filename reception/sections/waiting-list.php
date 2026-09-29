@@ -1,36 +1,61 @@
 <?php
 /**
- * reception/sections/waiting-list.php — body of Reception's "Waiting List"
- * popup (#waitingListModal in reception/index.php).
+ * reception/sections/waiting-list.php — THE Waiting List.
  *
- * Presentation only. The data is the EXISTING queue feed
- * app/api/triage_status.php (TriageStatusModel::getTriageStatusByDateRange):
- * every clientts token for the date that has not been closed yet
- * (token_end IS NULL), with the patient, UPID, service and the triage
- * status that model already computes - the same feed Reception's Triage
- * popup and its pending badge read. Nothing here queries the database or
- * decides who is waiting; its search is that endpoint's own `search`
- * parameter (name or client id).
+ * One shared component, included by every page that offers it:
+ *   - Reception -> BILLING -> Waiting List   (reception/index.php)
+ *   - Billing   -> Waiting List              (billing/details.php)
+ * It renders the whole popup (#waitingListModal, the shared .hz-modal opened
+ * by reception/js/reception-modals.js) and runs it. Its button, with the live
+ * count, is reception/sections/waiting-list-button.php; its column rules are
+ * reception/css/waiting-list.css. Nothing about it is copied per page.
  *
- * The Worklist button's count (#hzWaitCount, reception/index.php) is the
- * same queue: distinct patients (client_id) in TODAY's feed with no search -
- * exactly what this list shows when it opens. It is read from responses
- * that are already made (see setCount() below), never a separate query.
+ * Data: the EXISTING queue feed app/api/triage_status.php
+ * (TriageStatusModel::getTriageStatusByDateRange) - every clientts token for
+ * the date not yet closed (token_end IS NULL), with patient, UPID, service
+ * and triage status. Nothing here queries the database or decides who is
+ * waiting; search is that endpoint's own `search` parameter.
+ *
+ * Count (#hzWaitCount): distinct patients (client_id) in TODAY's feed with
+ * no search - what this list's "All" chip shows when it opens. On Reception
+ * it is read from the request the Triage badge already makes; on a page
+ * without that request (Billing) the component asks for the same feed once.
  *
  * The Billing action is a plain link to the existing Billing Details route
- * in exactly the form Reception already builds it (app/views/new_service.php,
+ * exactly as Reception already builds it (app/views/new_service.php,
  * app/views/ncds_patients.php, app/views/js/list_patient.js):
  *   detail/details.php?client_id=…&service=…&date=…
- * which forwards, query string intact, to billing/details.php.
+ * (forwarded, query string intact, to billing/details.php). URLs are made
+ * absolute from the Medisoft root below, because the including pages set
+ * different <base> hrefs (Reception: the root; Billing: detail/).
  *
- * Layout is care/worklist.php's worklist (.hz-wl-head/-tools/-date,
- * .hz-wl-bar chips, .hz-wl-panel, .hz-wl-search, .hz-wl-t/-r/-p, .hz-wl-foot
- * pager) in the shared popup-worklist component (.hz-pwl,
- * reception/css/popup-worklist.css) - Billing -> Not Completed is the other
- * instance of it. All ids are prefixed hzWait so they cannot clash with the
- * other includes on this page.
+ * Layout: care/worklist.php's worklist (.hz-wl-*) in the shared
+ * popup-worklist component (.hz-pwl, reception/css/popup-worklist.css).
+ * All ids are prefixed hzWait.
  */
+
+/* Medisoft root as a URL path ("/hie/medisoft/"), computed the same
+   directory-independent way reception/index.php computes its <base>. */
+$hz_wl_doc  = !empty($_SERVER['DOCUMENT_ROOT']) ? realpath($_SERVER['DOCUMENT_ROOT']) : false;
+$hz_wl_dir  = realpath(__DIR__ . '/../..');
+if ($hz_wl_doc && $hz_wl_dir && strpos($hz_wl_dir, $hz_wl_doc) === 0) {
+  $hz_wl_root = rtrim(str_replace(DIRECTORY_SEPARATOR, '/', substr($hz_wl_dir, strlen($hz_wl_doc))), '/') . '/';
+  if ($hz_wl_root === '//' || $hz_wl_root === '') $hz_wl_root = '/';
+} else {
+  /* both including pages (reception/index.php, billing/details.php) sit one
+     folder below the root - the same fallback reception/index.php uses */
+  $hz_wl_up   = rtrim(str_replace('\\', '/', dirname(dirname($_SERVER['SCRIPT_NAME'] ?? ''))), '/');
+  $hz_wl_root = ($hz_wl_up === '' || $hz_wl_up === '.') ? '/' : $hz_wl_up . '/';
+}
+if ($hz_wl_root[0] !== '/') $hz_wl_root = '/' . $hz_wl_root;
 ?>
+<div class="hz-modal" id="waitingListModal" hidden role="dialog" aria-modal="true" aria-labelledby="waitingListModalLabel">
+  <div class="hz-modal-box">
+    <div class="hz-modal-head">
+      <h2 id="waitingListModalLabel">Waiting List</h2>
+      <button type="button" class="hz-modal-x" data-modal-close aria-label="Close">&times;</button>
+    </div>
+    <div class="hz-modal-body hz-pwl-body">
 <div class="hz-wait hz-pwl">
   <div class="hz-wl-head">
     <div>
@@ -82,11 +107,15 @@
     <div class="hz-wl-foot" id="hzWaitFoot" hidden></div>
   </div>
 </div>
+    </div>
+  </div>
+</div>
 
 <script>
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
+  var ROOT = <?= json_encode($hz_wl_root) ?>;              // Medisoft root, whatever the page's <base>
   var dateEl = $('hzWaitDate'), search = $('hzWaitSearch'), body = $('hzWaitBody');
   var st = { rows: [], ok: true, svc: '', page: 1, per: 10, q: '', seq: 0 };
   var DASH = '<span class="hz-wl-none">&ndash;</span>';
@@ -161,7 +190,7 @@
     var sex = sexOf(r.sex);
     var date = String(r.date).slice(0, 10);
     /* the existing Billing Details route, exactly as new_service.php builds it */
-    var href = 'detail/details.php?client_id=' + encodeURIComponent(r.client_id) +
+    var href = ROOT + 'detail/details.php?client_id=' + encodeURIComponent(r.client_id) +
                '&service=' + encodeURIComponent(r.service_id == null ? '' : r.service_id) +
                '&date=' + encodeURIComponent(date);
     return '<tr class="hz-wl-r">' +
@@ -231,7 +260,7 @@
     body.innerHTML = '<tr><td colspan="7" class="hz-wl-msg">Loading the waiting list&hellip;</td></tr>';
     $('hzWaitCaption').textContent = 'Loading…';
     $('hzWaitFoot').hidden = true;
-    var url = base_url + 'app/api/triage_status.php?from=' + encodeURIComponent(d) + '&to=' + encodeURIComponent(d) +
+    var url = ROOT + 'app/api/triage_status.php?from=' + encodeURIComponent(d) + '&to=' + encodeURIComponent(d) +
               '&search=' + encodeURIComponent(st.q);
     fetch(url, { credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
@@ -275,16 +304,27 @@
     countEl.textContent = n;
     countEl.title = n + ' ' + many(n) + ' waiting today';
   }
+  function fetchTodayCount() {
+    fetch(ROOT + 'app/api/triage_status.php?from=' + today() + '&to=' + today() + '&search=', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(setCount, function () { setCount(null); });
+  }
+  /* Reception's Triage badge already requests today's feed (reception/index.php);
+     anywhere else the component asks for it itself */
+  function refreshCount() {
+    if (typeof window.refreshTriagePendingBadge === 'function') window.refreshTriagePendingBadge();
+    else fetchTodayCount();
+  }
   window.hzWaitingList = {
     fromTodayFeed: function (data, date) {
       /* reception/index.php dates that request in UTC; only a feed for this
          list's (local) today is the same queue - otherwise ask for it once */
-      if (date === today()) { setCount(data); return; }
-      fetch(base_url + 'app/api/triage_status.php?from=' + today() + '&to=' + today() + '&search=', { credentials: 'same-origin' })
-        .then(function (r) { return r.json(); })
-        .then(setCount, function () { setCount(null); });
+      if (date === today()) setCount(data); else fetchTodayCount();
     }
   };
+  document.addEventListener('DOMContentLoaded', function () {
+    if (typeof window.refreshTriagePendingBadge !== 'function') fetchTodayCount();
+  });
 
   var timer = null;
   search.addEventListener('input', function () {
@@ -315,11 +355,8 @@
     if (!e.target.closest('[data-modal-open="#waitingListModal"]')) return;
     load();
     /* if the list reopens on another date or a search, that reload is not
-       today's queue - refresh the count through the page's existing
-       today-feed request instead (it also keeps the Triage badge current) */
-    if ((dateEl.value !== today() || st.q) && typeof window.refreshTriagePendingBadge === 'function') {
-      window.refreshTriagePendingBadge();
-    }
+       today's queue - refresh the count from today's feed instead */
+    if (dateEl.value !== today() || st.q) refreshCount();
   });
 })();
 </script>

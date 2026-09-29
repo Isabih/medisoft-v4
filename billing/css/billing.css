@@ -233,36 +233,15 @@
   border-radius: 8px; min-width: 140px; }
 .hz-bl-t .form-control:focus { border-color: var(--hz-primary); box-shadow: 0 0 0 3px var(--hz-primary-light); }
 
-/* Payment-status chips: same semantic coloring the OPD chips use */
-.hz-wl-fg button[data-v="unpaid"] { color: var(--hz-danger); }
-.hz-wl-fg button[data-v="unpaid"].is-on { background: var(--hz-danger-bg); color: var(--hz-danger); box-shadow: inset 0 0 0 1px rgba(230,57,70,.3); }
-.hz-wl-fg button[data-v="paid"] { color: var(--hz-success); }
-.hz-wl-fg button[data-v="paid"].is-on { background: var(--hz-success-bg); color: var(--hz-success); box-shadow: inset 0 0 0 1px rgba(40,167,69,.3); }
-
 /* ---------- responsive: the worklist's own approach (drop the least
    essential columns rather than scroll sideways, then stack) ---------- */
 /* hearts.css hides the OPD table's 4th column at 1250px and its 6th at
-   1050px on EVERY .hz-wl-t - on Billing's tables those are Service / Status
-   (Not Completed) and the new-service select (Search Patients), which must
-   stay. Each Billing column is therefore shown/hidden explicitly here, one
-   specificity step above those rules. Status (Paid / Not Paid), the patient
-   and the action are never dropped. */
-.hz-wl-t.hz-bl-t-status thead th:nth-child(n), .hz-bl-t-status .hz-wl-r td:nth-child(n),
+   1050px on EVERY .hz-wl-t - on Search Patients the 4th is the new-service
+   select, which must stay. Its columns are therefore shown/hidden
+   explicitly here, one specificity step above those rules. */
 .hz-wl-t.hz-bl-t-search thead th:nth-child(n), .hz-bl-t-search .hz-wl-r td:nth-child(n) { display: table-cell; }
-/* Not Completed columns: 1 # · 2 Patient · 3 Insurance · 4 Service ·
-   5 Served at · 6 Payment · 7 Go - dropped at the same widths, in the same
-   slots, as Reception -> Waiting List's (reception/css/reception.css):
-   3 at 1250px; 4 and 5 on phones. */
-@media (max-width: 1250px) {
-  .hz-wl-t.hz-bl-t-status thead th:nth-child(3), .hz-bl-t-status .hz-wl-r td:nth-child(3) { display: none; }
-}
 @media (max-width: 1050px) {
   .hz-wl-t.hz-bl-t-search thead th:nth-child(2), .hz-bl-t-search .hz-wl-r td:nth-child(2) { display: none; }
-}
-@media (max-width: 760px) {
-  /* phones: the service chips above already say which service is shown */
-  .hz-wl-t.hz-bl-t-status thead th:nth-child(4), .hz-bl-t-status .hz-wl-r td:nth-child(4),
-  .hz-wl-t.hz-bl-t-status thead th:nth-child(5), .hz-bl-t-status .hz-wl-r td:nth-child(5) { display: none; }
 }
 @media (max-width: 1100px) {
   .hz-bl-split { grid-template-columns: 1fr; }
@@ -312,22 +291,15 @@
 .hz-bl-open .nav-tabs .hz-bl-popup-tab:hover { color: var(--hz-primary); }
 
 /* =====================================================================
- * v6 (2026-09-29) - Not Completed = the same popup worklist as
- * Reception -> Waiting List
- *
- * #patientNotcomplete is the standard .hz-modal (reception/css/modal.css)
- * holding the shared .hz-pwl component (reception/css/popup-worklist.css),
- * exactly like #waitingListModal. Its layout rules live in that shared file;
- * Billing keeps only what is Billing's: the Paid / Not Paid chip colours and
- * its own column set (both above).
+ * v8 (2026-09-29) - Billing's own "Not Completed" list is gone: Rapid Entry
+ * opens the shared Waiting List (reception/sections/waiting-list.php +
+ * reception/css/popup-worklist.css + reception/css/waiting-list.css), the
+ * same component Reception opens - no Billing copy of its styles here.
  * ===================================================================== */
 
-/* ---------- stacking: Billing's two dialogs are standard popups ----------
-   care/css/hearts.css:419 targets care's own dialogs of the same ids
-   (".hz-app #searchPatient, .hz-app #patientNotcomplete { z-index: 1060
-   !important; background: … !important }"), which also caught these two -
-   leaving Not Completed below the standard popup level and the signature
-   backdrop. Put them back on the shared ladder in reception/css/modal.css
-   (popup 1080) with the backdrop colour each one was built with. */
-.hz-app #patientNotcomplete.hz-modal { z-index: 1080 !important; background: rgba(16, 28, 48, .55) !important; }
+/* ---------- stacking: Search Patients is a standard popup ----------
+   care/css/hearts.css:419 targets care's own dialogs of the same id
+   (".hz-app #searchPatient { z-index: 1060 !important; background: …
+   !important }"), which also caught Billing's. Put it back on the shared
+   ladder in reception/css/modal.css (popup 1080) with its own backdrop. */
 .hz-app #searchPatient.hz-bl-dlg { z-index: 1080 !important; background: rgba(16, 24, 40, .45) !important; }

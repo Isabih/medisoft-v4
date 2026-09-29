@@ -5,7 +5,7 @@
  * Logout links) with the Medisoft design-system topbar (care/sections/navbar.php
  * convention). Every destination link below is the exact same destination
  * the old navbar.php pointed at; only the visual chrome changed. The
- * "Search Patient" / "Not Completed" triggers are NOT here - they're
+ * "Search Patient" / "Waiting List" triggers are NOT here - they're
  * Rapid-Entry-specific, so they stay in billing/details.php's own page
  * header rather than this shared topbar (Insurance Eligibility has no use
  * for them).

@@ -16,7 +16,7 @@
  * that points at detail/details.php keeps working unchanged.
  *
  * NOT MOVED, deliberately: detail/sections/navbar.php (trimmed to just its
- * two modals - see that file's own header comment), detail/sections/patient.php,
+ * Search Patients modal - see that file's own header comment), detail/sections/patient.php,
  * detail/sections/receipt_on_right.php, detail/css/style.css,
  * detail/css/bill.css, detail/js/navbar.js, detail/js/detail_btns.js all
  * stay exactly where they are and are included/loaded from there. Two of
@@ -117,9 +117,10 @@ $hz_billing_page = 'rapid-entry';
 	<!-- Medisoft design system: tokens + reusable components (care is the
 	     reference implementation), then Billing's own theming layer on top -->
 	<link rel="stylesheet" href="../care/css/hearts.css?v=114">
-	<link rel="stylesheet" href="../reception/css/modal.css?v=4"> <!-- the shared .hz-modal popup (Facture / Irembo / Not Completed) -->
-	<link rel="stylesheet" href="../reception/css/popup-worklist.css?v=1"> <!-- the worklist inside a popup, shared with Reception -> Waiting List (Not Completed) -->
-	<link rel="stylesheet" href="../billing/css/billing.css?v=7"> <!-- v7: Billing dialogs back on the popup stacking level; v6: Not Completed uses the Waiting List component; v5: Not Completed back to the standard 5% popup; v4: Not Completed service chips; v3: Facture / Irembo popups; v2 2026-09-29: Rapid Entry + its two dialogs follow care/worklist.php (.hz-wl-*) -->
+	<link rel="stylesheet" href="../reception/css/modal.css?v=4"> <!-- the shared .hz-modal popup (Facture / Irembo / Waiting List) -->
+	<link rel="stylesheet" href="../reception/css/popup-worklist.css?v=2"> <!-- the shared Waiting List: worklist-in-a-popup layout -->
+	<link rel="stylesheet" href="../reception/css/waiting-list.css?v=1"> <!-- the shared Waiting List: its columns -->
+	<link rel="stylesheet" href="../billing/css/billing.css?v=8"> <!-- v8: Not Completed removed (Billing opens the shared Waiting List); v7: Billing dialogs back on the popup stacking level; v6: Not Completed uses the Waiting List component; v5: Not Completed back to the standard 5% popup; v4: Not Completed service chips; v3: Facture / Irembo popups; v2 2026-09-29: Rapid Entry + its two dialogs follow care/worklist.php (.hz-wl-*) -->
 
 	<title>Medisoft Billing &middot; Rapid Entry</title>
 
@@ -152,9 +153,12 @@ $hz_billing_page = 'rapid-entry';
 						<button type="button" class="hz-btn" onclick="showSearchPatient()">
 							<i class="fas fa-search"></i> Search Patient &amp; Add New Service
 						</button>
-						<button type="button" id="viewStatusBtn" class="hz-btn hz-btn-primary" data-modal-open="#patientNotcomplete" aria-haspopup="dialog">
-							<i class="fas fa-tasks"></i> Not Completed
-						</button>
+						<?php
+						/* the one shared Waiting List (same button, count and popup as
+						   Reception -> BILLING); it replaced Billing's own "Not Completed" list */
+						$hz_wl_btn_class = 'hz-btn hz-btn-primary';
+						include __DIR__ . '/../reception/sections/waiting-list-button.php';
+						?>
 					</div>
 				</div>
 
@@ -338,6 +342,10 @@ $hz_billing_page = 'rapid-entry';
 			</div>
 		</div>
 	</div>
+
+	<!-- Waiting List popup: the shared component, a direct child of <body>
+	     exactly as on Reception (reception/sections/waiting-list.php) -->
+	<?php include __DIR__ . '/../reception/sections/waiting-list.php'; ?>
 </body>
 <script src="js/navbar.js"></script>
 <script src="../app/views/js/manage_orders_details.js"></script>

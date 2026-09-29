@@ -352,11 +352,7 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
               <div class="hz-recp-group" role="group" aria-labelledby="hzRecpGrpBilling">
                 <span class="hz-pwl-lbl" id="hzRecpGrpBilling">Billing</span>
                 <div class="hz-recp-toolbar">
-                  <button type="button" class="hz-btn" data-modal-open="#waitingListModal" aria-describedby="hzWaitCount">
-                    <i class="fas fa-hourglass-half"></i> Waiting List
-                    <!-- today's waiting patients; filled by reception/sections/waiting-list.php -->
-                    <span id="hzWaitCount" class="hz-badge hz-badge-info" title="Loading today's waiting list" aria-live="polite">&hellip;</span>
-                  </button>
+                  <?php $hz_wl_btn_class = 'hz-btn'; include __DIR__ . '/sections/waiting-list-button.php'; ?>
                   <a class="hz-btn" href="billing/details.php">
                     <i class="fas fa-bolt"></i> Rapid Entry
                   </a>
@@ -574,21 +570,9 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
     </div>
   </div>
 
-  <!-- Waiting List - the same .hz-modal popup as every other Worklist
-       action; its body (reception/sections/waiting-list.php) lists the
-       EXISTING open-token queue from app/api/triage_status.php and links
-       each patient to the existing Billing Details route. -->
-  <div class="hz-modal" id="waitingListModal" hidden role="dialog" aria-modal="true" aria-labelledby="waitingListModalLabel">
-    <div class="hz-modal-box">
-      <div class="hz-modal-head">
-        <h2 id="waitingListModalLabel">Waiting List</h2>
-        <button type="button" class="hz-modal-x" data-modal-close aria-label="Close">&times;</button>
-      </div>
-      <div class="hz-modal-body hz-pwl-body">
-        <?php include __DIR__ . '/sections/waiting-list.php'; ?>
-      </div>
-    </div>
-  </div>
+  <!-- Waiting List - the shared component (popup + list + count), the same
+       one Billing includes: reception/sections/waiting-list.php. -->
+  <?php include __DIR__ . '/sections/waiting-list.php'; ?>
 
   <!-- render modals + JS OUTSIDE the shell (component) -->
   <?php

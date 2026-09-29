@@ -2,14 +2,11 @@
  * reception/css/popup-worklist.css
  *
  * A care/worklist.php worklist (.hz-wl-* from care/css/hearts.css) placed
- * inside the shared .hz-modal popup (modal.css). Used by:
- *   - Reception -> Waiting List   (reception/sections/waiting-list.php,
- *     via the @import at the top of reception/css/reception.css)
- *   - Billing -> Not Completed    (detail/sections/navbar.php, linked from
- *     billing/details.php)
- * so the two lists are one component with two data sources. The rules were
- * moved here from reception.css's former ".hz-wait" block with the same
- * values; only the class became generic.
+ * inside the shared .hz-modal popup (modal.css). Used by the shared Waiting
+ * List (reception/sections/waiting-list.php), which Reception (via the
+ * @import at the top of reception/css/reception.css) and Billing
+ * (billing/details.php) both include. The rules were moved here from
+ * reception.css's former ".hz-wait" block with the same values.
  *
  * Markup contract:
  *   <div class="hz-modal-body hz-pwl-body">
