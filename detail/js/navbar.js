@@ -300,7 +300,7 @@ $("#viewStatusBtn").on("click", function () {
       let searchInput = `
         <div class="hz-wl-searchwrap" id="hzBlStatusSearchWrap">
           <svg class="hz-wl-searchico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.4"/><path d="m12.8 12.8 4 4"/></svg>
-          <input type="search" id="searchInput" class="hz-wl-search" autocomplete="off" spellcheck="false" placeholder="Search client...">
+          <input type="search" id="searchInput" class="hz-wl-search" autocomplete="off" spellcheck="false" placeholder="Search by name, client code or UPID">
           <button type="button" class="hz-wl-clear" id="hzBlStatusClear" hidden aria-label="Clear search">&times;</button>
         </div>
       `;
@@ -462,7 +462,8 @@ var hzBlStatus = (function () {
       '<td class="hz-wl-waitc">' + served + "</td>" +
       "<td>" + badge + "</td>" +
       '<td class="hz-wl-go"><input type="hidden" class="visit-date" value="' + hzBlEsc(st.date) + '">' +
-      '<a href="#" class="hz-btn hz-btn-sm hz-btn-primary go-btn-complete" data-id="' + hzBlEsc(c.client_id) + '">Go</a></td>' +
+      '<a href="#" class="hz-btn hz-btn-sm hz-btn-primary go-btn-complete" data-id="' + hzBlEsc(c.client_id) + '"' +
+        ' aria-label="Go to billing for ' + hzBlEsc(c.beneficiary) + '"><i class="fas fa-file-invoice-dollar"></i> Go</a></td>' +
       "</tr>";
   }
 
@@ -497,18 +498,22 @@ var hzBlStatus = (function () {
     drawBar();
     drawSvc();
     var body = $id("payment-status-body"), foot = $id("hzBlStatusFoot"), cap = $id("hzBlStatusCaption");
+    /* sub-line and caption worded like Reception -> Waiting List's
+       (reception/sections/waiting-list.php): "<long date> · N patients",
+       "<b>N</b> patients · M visits" - same component, Billing's numbers */
     var meta = $id("hzBlStatusMeta"), np = patients(st.rows);
-    if (meta) meta.textContent = st.ok ? " \u00b7 " + (np ? np + " " + many(np) : "no patients") : "";
+    var dp = String(st.date || "").split("-");
+    var when = dp.length === 3
+      ? new Date(+dp[0], +dp[1] - 1, +dp[2]).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+      : st.date;
+    if (meta) meta.textContent = "Rapid Entry \u00b7 " + when + (st.ok ? " \u00b7 " + (np ? np + " " + many(np) : "no patients") : "");
     var all = st.rows.filter(match), total = all.length, pShown = patients(all);
     /* rows are visits (a patient seen by two services is on two rows), so
        the caption says so whenever the two numbers differ */
-    var what = function (rows, pts) { return rows === pts ? many(pts) : "rows \u00b7 " + pts + " " + many(pts); };
-    cap.innerHTML = !st.ok ? "" : total === st.rows.length
-      ? "<b>" + total + "</b> " + what(total, pShown)
-      : "<b>" + total + "</b> of " + st.rows.length + " shown \u00b7 " + pShown + " " + many(pShown);
+    cap.innerHTML = !st.ok ? "" : "<b>" + pShown + "</b> " + many(pShown) + (total !== pShown ? " \u00b7 " + total + " visits" : "");
     var empty = !st.ok ? "No data found"
       : !st.rows.length ? "No patients were queued on this date."
-      : !total ? (st.q ? "Nothing in this list matches “" + hzBlEsc(st.q) + "”." : "Nothing matches this filter.")
+      : !total ? (st.q ? "Nothing in this list matches \u201c" + hzBlEsc(st.q) + "\u201d." : "Nothing matches this filter.")
       : "";
     if (empty) {
       foot.hidden = true; foot.innerHTML = "";

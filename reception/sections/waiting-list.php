@@ -20,11 +20,13 @@
  *
  * Layout is care/worklist.php's worklist (.hz-wl-head/-tools/-date,
  * .hz-wl-bar chips, .hz-wl-panel, .hz-wl-search, .hz-wl-t/-r/-p, .hz-wl-foot
- * pager). All ids are prefixed hzWait so they cannot clash with the other
- * includes on this page.
+ * pager) in the shared popup-worklist component (.hz-pwl,
+ * reception/css/popup-worklist.css) - Billing -> Not Completed is the other
+ * instance of it. All ids are prefixed hzWait so they cannot clash with the
+ * other includes on this page.
  */
 ?>
-<div class="hz-wait">
+<div class="hz-wait hz-pwl">
   <div class="hz-wl-head">
     <div>
       <div class="hz-wl-sub" id="hzWaitMeta">Patients whose visit is still open</div>
@@ -39,7 +41,10 @@
     </div>
   </div>
 
-  <div class="hz-wl-bar" id="hzWaitSvcBar" role="group" aria-label="Service"></div>
+  <div class="hz-pwl-filter">
+    <span class="hz-pwl-lbl" id="hzWaitSvcLbl">Service</span>
+    <div class="hz-wl-bar hz-pwl-svcbar" id="hzWaitSvcBar" role="group" aria-labelledby="hzWaitSvcLbl"></div>
+  </div>
 
   <div class="hz-wl-panel">
     <div class="hz-wl-listhead">
@@ -51,7 +56,7 @@
         <button type="button" class="hz-wl-clear" id="hzWaitClear" hidden aria-label="Clear search">&times;</button>
       </div>
     </div>
-    <div class="hz-wait-scroll">
+    <div class="hz-pwl-scroll">
       <table class="hz-wl-t hz-wait-t">
         <thead>
           <tr>

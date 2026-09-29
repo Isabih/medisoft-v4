@@ -249,17 +249,20 @@
    and the action are never dropped. */
 .hz-wl-t.hz-bl-t-status thead th:nth-child(n), .hz-bl-t-status .hz-wl-r td:nth-child(n),
 .hz-wl-t.hz-bl-t-search thead th:nth-child(n), .hz-bl-t-search .hz-wl-r td:nth-child(n) { display: table-cell; }
+/* Not Completed columns: 1 # · 2 Patient · 3 Insurance · 4 Service ·
+   5 Served at · 6 Payment · 7 Go - dropped at the same widths, in the same
+   slots, as Reception -> Waiting List's (reception/css/reception.css):
+   3 at 1250px; 4 and 5 on phones. */
 @media (max-width: 1250px) {
-  /* Not Completed: Insurance goes first */
   .hz-wl-t.hz-bl-t-status thead th:nth-child(3), .hz-bl-t-status .hz-wl-r td:nth-child(3) { display: none; }
 }
 @media (max-width: 1050px) {
-  .hz-wl-t.hz-bl-t-status thead th:nth-child(5), .hz-bl-t-status .hz-wl-r td:nth-child(5),
   .hz-wl-t.hz-bl-t-search thead th:nth-child(2), .hz-bl-t-search .hz-wl-r td:nth-child(2) { display: none; }
 }
 @media (max-width: 760px) {
   /* phones: the service chips above already say which service is shown */
-  .hz-wl-t.hz-bl-t-status thead th:nth-child(4), .hz-bl-t-status .hz-wl-r td:nth-child(4) { display: none; }
+  .hz-wl-t.hz-bl-t-status thead th:nth-child(4), .hz-bl-t-status .hz-wl-r td:nth-child(4),
+  .hz-wl-t.hz-bl-t-status thead th:nth-child(5), .hz-bl-t-status .hz-wl-r td:nth-child(5) { display: none; }
 }
 @media (max-width: 1100px) {
   .hz-bl-split { grid-template-columns: 1fr; }
@@ -309,35 +312,12 @@
 .hz-bl-open .nav-tabs .hz-bl-popup-tab:hover { color: var(--hz-primary); }
 
 /* =====================================================================
- * v4 (2026-09-29) - Not Completed as a worklist workspace
+ * v6 (2026-09-29) - Not Completed = the same popup worklist as
+ * Reception -> Waiting List
  *
- * #patientNotcomplete is the shared .hz-modal - the standard 90vw x 90vh
- * popup, 5% from every edge, like Facture / Irembo / Reception's popups
- * (reception/css/modal.css) - the size/overlay rules live there.
- * These rules lay out what is inside it, as care/worklist.php lays out
- * its page: title + sub-line, chip bars, then the list panel.
+ * #patientNotcomplete is the standard .hz-modal (reception/css/modal.css)
+ * holding the shared .hz-pwl component (reception/css/popup-worklist.css),
+ * exactly like #waitingListModal. Its layout rules live in that shared file;
+ * Billing keeps only what is Billing's: the Paid / Not Paid chip colours and
+ * its own column set (both above).
  * ===================================================================== */
-.hz-bl-ws-titles { flex: 1; min-width: 0; }
-.hz-bl-ws-titles h2 span { font-weight: 500; color: rgba(255,255,255,.75); }
-.hz-bl-ws-sub { margin-top: 2px; font-size: 13px; color: rgba(255,255,255,.75); }
-/* the page's own .hz-content spacing, so it reads like the OPD page */
-.hz-modal-body.hz-bl-ws-body { padding: 20px 24px 40px; }
-/* in the workspace the body scrolls (not a 62vh inner box): the table header
-   sticks to the top of the body like the worklist's does under the topbar */
-.hz-bl-ws-body .hz-bl-scroll { max-height: none; overflow: visible; }
-.hz-bl-ws-body .hz-wl-panel { box-shadow: var(--hz-shadow); }
-
-/* service chips: one .hz-wl-fg group, wrapping on wide screens */
-.hz-bl-svcbar .hz-wl-fg { flex-wrap: wrap; }
-.hz-bl-svcbar .hz-wl-fg button[aria-pressed="true"] { color: var(--hz-navy); }
-
-@media (max-width: 992px) { .hz-modal-body.hz-bl-ws-body { padding: 14px; } }
-@media (max-width: 760px) {
-  /* phones: the service chips scroll sideways in one row instead of being
-     squeezed or wrapped into a tall block */
-  .hz-bl-svcbar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
-    margin-left: -14px; margin-right: -14px; padding: 0 14px 2px; scrollbar-width: thin; }
-  .hz-bl-svcbar .hz-wl-fg { flex-wrap: nowrap; flex: 0 0 auto; }
-  .hz-bl-ws-body .hz-bl-scroll { overflow-x: auto; }
-  .hz-bl-ws-titles h2 span { display: block; font-size: 13px; }
-}

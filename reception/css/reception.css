@@ -30,6 +30,9 @@
    Entry). Imported first so the cascade is exactly what it was when the
    rules sat here. */
 @import url("modal.css");
+/* the worklist-inside-a-popup rules (Waiting List; shared with Billing ->
+   Not Completed) */
+@import url("popup-worklist.css");
 
 /* ---------- content panels ----------
    #receptionSectionsContent is just the Worklist/Billing switcher (no panel
@@ -217,20 +220,10 @@
 /* =========================================================================
    Waiting List popup (#waitingListModal, reception/sections/waiting-list.php)
    -------------------------------------------------------------------------
-   The popup is the standard .hz-modal (modal.css); inside it is
-   care/worklist.php's worklist vocabulary from hearts.css (.hz-wl-*). These
-   rules only fit that worklist into a popup body.
+   The popup is the standard .hz-modal (modal.css); the worklist inside it is
+   the shared .hz-pwl component (popup-worklist.css) built from hearts.css's
+   .hz-wl-* classes. Only this list's own columns are decided here.
    ========================================================================= */
-.hz-wait .hz-wl-head { align-items: center; }
-.hz-wait .hz-wl-sub { margin-top: 0; }
-.hz-wait .hz-wl-listhead { flex-wrap: wrap; }
-.hz-wait .hz-wl-searchwrap { width: 360px; }
-.hz-wait .hz-wl-search { padding-right: 40px; }
-/* the header sticks to the top of the popup's scrolling body, not under the page topbar */
-.hz-wait .hz-wl-t thead th { top: 0; }
-.hz-wait-t td.hz-wl-msg { padding: 34px 20px; border: 0; }
-.hz-wait-t .hz-badge { font-size: 12.5px; padding: 3px 10px; }
-.hz-wait-t .hz-wl-go .hz-btn i { font-size: 11px; }
 
 /* Columns: 1 # · 2 Patient · 3 Age · 4 Service · 5 Triage · 6 Waiting · 7 Billing.
    hearts.css hides every .hz-wl-t's 4th column at 1250px and 6th at 1050px
@@ -244,16 +237,4 @@
 @media (max-width: 760px) {
   .hz-wl-t.hz-wait-t thead th:nth-child(4), .hz-wait-t .hz-wl-r td:nth-child(4),
   .hz-wl-t.hz-wait-t thead th:nth-child(6), .hz-wait-t .hz-wl-r td:nth-child(6) { display: none; }
-  .hz-wait .hz-wl-searchwrap { width: 100%; max-width: none; }
-  .hz-wait .hz-wl-tools { width: 100%; }
-  /* the service chips scroll sideways in one row on a phone */
-  #hzWaitSvcBar { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
-  #hzWaitSvcBar .hz-wl-fg { flex: 0 0 auto; }
-  .hz-wait-scroll { overflow-x: auto; }
-  /* keep # · Patient · Triage · Billing inside a phone-width popup, so the
-     Billing action is never pushed behind a sideways scroll */
-  #waitingListModal .hz-modal-body { padding: 12px; }
-  .hz-wait-t thead th, .hz-wait-t .hz-wl-r td { padding-left: 6px; padding-right: 6px; }
-  .hz-wait-t .hz-wl-tok { width: 34px; }
-  .hz-wait-t .hz-wl-go .hz-btn i { display: none; }
 }

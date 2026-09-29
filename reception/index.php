@@ -555,7 +555,7 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
         <h2 id="waitingListModalLabel">Waiting List</h2>
         <button type="button" class="hz-modal-x" data-modal-close aria-label="Close">&times;</button>
       </div>
-      <div class="hz-modal-body">
+      <div class="hz-modal-body hz-pwl-body">
         <?php include __DIR__ . '/sections/waiting-list.php'; ?>
       </div>
     </div>

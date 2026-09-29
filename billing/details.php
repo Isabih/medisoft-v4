@@ -118,7 +118,8 @@ $hz_billing_page = 'rapid-entry';
 	     reference implementation), then Billing's own theming layer on top -->
 	<link rel="stylesheet" href="../care/css/hearts.css?v=114">
 	<link rel="stylesheet" href="../reception/css/modal.css?v=3"> <!-- the shared .hz-modal popup (Facture / Irembo / Not Completed) -->
-	<link rel="stylesheet" href="../billing/css/billing.css?v=5"> <!-- v5: Not Completed back to the standard 5% popup; v4: Not Completed service chips; v3: Facture / Irembo popups; v2 2026-09-29: Rapid Entry + its two dialogs follow care/worklist.php (.hz-wl-*) -->
+	<link rel="stylesheet" href="../reception/css/popup-worklist.css?v=1"> <!-- the worklist inside a popup, shared with Reception -> Waiting List (Not Completed) -->
+	<link rel="stylesheet" href="../billing/css/billing.css?v=6"> <!-- v6: Not Completed uses the Waiting List component; v5: Not Completed back to the standard 5% popup; v4: Not Completed service chips; v3: Facture / Irembo popups; v2 2026-09-29: Rapid Entry + its two dialogs follow care/worklist.php (.hz-wl-*) -->
 
 	<title>Medisoft Billing &middot; Rapid Entry</title>
 

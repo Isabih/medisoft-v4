@@ -66,47 +66,65 @@
 		</div>
 	</div>
 </div>
-<!-- Not Completed: a workspace on the shared .hz-modal - the standard
-     90vw x 90vh popup (reception/css/modal.css + reception/js/reception-modals.js),
-     opened by billing/details.php's #viewStatusBtn data-modal-open). -->
-<div id="patientNotcomplete" class="hz-modal hz-bl-wl" hidden role="dialog" aria-modal="true" aria-labelledby="hzBlStatusTitle">
+<!-- Not Completed: the same popup worklist as Reception -> Waiting List -
+     the standard .hz-modal (reception/css/modal.css + reception/js/reception-modals.js,
+     opened by billing/details.php's #viewStatusBtn data-modal-open) holding the
+     shared .hz-pwl component (reception/css/popup-worklist.css). The DATA is
+     still Billing's own: detail/js/navbar.js fills it from
+     app/api/payment_status.php, as before. Ids read/written by navbar.js are
+     unchanged (#selected-date-label, #payment-summary, #search-container,
+     #payment-status-body). -->
+<div id="patientNotcomplete" class="hz-modal" hidden role="dialog" aria-modal="true" aria-labelledby="hzBlStatusTitle">
 	<div class="hz-modal-box">
 		<div class="hz-modal-head">
-			<div class="hz-bl-ws-titles">
-				<h2 id="hzBlStatusTitle">Rapid Entry <span>/ Not Completed</span></h2>
-				<div class="hz-bl-ws-sub">Billing &middot; <span id="selected-date-label"></span><span id="hzBlStatusMeta"></span></div>
-			</div>
+			<h2 id="hzBlStatusTitle">Not Completed</h2>
 			<button type="button" class="hz-modal-x" data-modal-close aria-label="Close">&times;</button>
 		</div>
-		<div class="hz-modal-body hz-bl-ws-body">
-			<!-- service chips: drawn from the same payment-status rows as the list -->
-			<div id="hzBlSvcBar" class="hz-wl-bar hz-bl-svcbar" role="group" aria-label="Service"></div>
-			<div id="payment-summary" class="hz-wl-bar"></div>
+		<div class="hz-modal-body hz-pwl-body">
+			<div class="hz-pwl">
+				<div class="hz-wl-head">
+					<div>
+						<!-- navbar.js writes the raw date into #selected-date-label; the
+						     readable line next to it is drawn from that same date -->
+						<div class="hz-wl-sub"><span id="selected-date-label" hidden></span><span id="hzBlStatusMeta">Rapid Entry</span></div>
+					</div>
+				</div>
 
-			<div class="hz-wl-panel">
-				<div class="hz-wl-listhead">
-					<span id="hzBlStatusCaption">Loading&hellip;</span>
-					<div id="search-container"></div>
+				<!-- service chips: drawn from the same payment-status rows as the list -->
+				<div class="hz-pwl-filter">
+					<span class="hz-pwl-lbl" id="hzBlSvcLbl">Service</span>
+					<div id="hzBlSvcBar" class="hz-wl-bar hz-pwl-svcbar" role="group" aria-labelledby="hzBlSvcLbl"></div>
 				</div>
-				<div class="hz-bl-scroll">
-					<table class="hz-wl-t hz-bl-t hz-bl-t-status">
-						<thead>
-							<tr>
-								<th class="hz-wl-tok">#</th>
-								<th>Patient</th>
-								<th>Insurance</th>
-								<th>Service</th>
-								<th class="hz-wl-waitc">Served at</th>
-								<th>Status</th>
-								<th></th>
-							</tr>
-						</thead>
-						<tbody id="payment-status-body">
-							<tr><td colspan="7" class="hz-wl-msg">Loading the list&hellip;</td></tr>
-						</tbody>
-					</table>
+				<div class="hz-pwl-filter">
+					<span class="hz-pwl-lbl" id="hzBlPayLbl">Payment status</span>
+					<div id="payment-summary" class="hz-wl-bar" role="group" aria-labelledby="hzBlPayLbl"></div>
 				</div>
-				<div class="hz-wl-foot" id="hzBlStatusFoot" hidden></div>
+
+				<div class="hz-wl-panel">
+					<div class="hz-wl-listhead">
+						<span id="hzBlStatusCaption">Loading&hellip;</span>
+						<div id="search-container"></div>
+					</div>
+					<div class="hz-pwl-scroll">
+						<table class="hz-wl-t hz-bl-t-status">
+							<thead>
+								<tr>
+									<th class="hz-wl-tok">#</th>
+									<th>Patient</th>
+									<th>Insurance</th>
+									<th>Service</th>
+									<th class="hz-wl-waitc">Served at</th>
+									<th>Payment</th>
+									<th></th>
+								</tr>
+							</thead>
+							<tbody id="payment-status-body">
+								<tr><td colspan="7" class="hz-wl-msg">Loading the list&hellip;</td></tr>
+							</tbody>
+						</table>
+					</div>
+					<div class="hz-wl-foot" id="hzBlStatusFoot" hidden></div>
+				</div>
 			</div>
 		</div>
 	</div>
