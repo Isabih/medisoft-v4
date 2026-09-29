@@ -117,8 +117,8 @@ $hz_billing_page = 'rapid-entry';
 	<!-- Medisoft design system: tokens + reusable components (care is the
 	     reference implementation), then Billing's own theming layer on top -->
 	<link rel="stylesheet" href="../care/css/hearts.css?v=114">
-	<link rel="stylesheet" href="../reception/css/modal.css"> <!-- the shared .hz-modal popup (Facture / Irembo) -->
-	<link rel="stylesheet" href="../billing/css/billing.css?v=3"> <!-- v3: Facture / Irembo popups; v2 2026-09-29: Rapid Entry + its two dialogs follow care/worklist.php (.hz-wl-*) -->
+	<link rel="stylesheet" href="../reception/css/modal.css?v=3"> <!-- the shared .hz-modal popup (Facture / Irembo / Not Completed) -->
+	<link rel="stylesheet" href="../billing/css/billing.css?v=5"> <!-- v5: Not Completed back to the standard 5% popup; v4: Not Completed service chips; v3: Facture / Irembo popups; v2 2026-09-29: Rapid Entry + its two dialogs follow care/worklist.php (.hz-wl-*) -->
 
 	<title>Medisoft Billing &middot; Rapid Entry</title>
 
@@ -151,7 +151,7 @@ $hz_billing_page = 'rapid-entry';
 						<button type="button" class="hz-btn" onclick="showSearchPatient()">
 							<i class="fas fa-search"></i> Search Patient &amp; Add New Service
 						</button>
-						<button type="button" id="viewStatusBtn" class="hz-btn hz-btn-primary" onclick="showPatientNotcomplete()">
+						<button type="button" id="viewStatusBtn" class="hz-btn hz-btn-primary" data-modal-open="#patientNotcomplete" aria-haspopup="dialog">
 							<i class="fas fa-tasks"></i> Not Completed
 						</button>
 					</div>

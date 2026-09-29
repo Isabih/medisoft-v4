@@ -160,7 +160,7 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
   <!-- Medisoft design system: tokens + reusable components (care is the
        reference implementation), then Reception's own theming layer on top -->
   <link rel="stylesheet" href="care/css/hearts.css">
-  <link rel="stylesheet" href="reception/css/reception.css">
+  <link rel="stylesheet" href="reception/css/reception.css?v=<?= @filemtime(__DIR__ . '/css/reception.css') ?: '1' ?>">
   <!-- Reception's own modal controller (.hz-modal) - independent of the two
        conflicting Bootstrap JS versions loaded below; see reception-modals.js
        for why. Only attaches document-level delegated listeners, so load
@@ -332,6 +332,9 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
               </button>
               <button type="button" class="hz-btn" data-modal-open="#upidModal">
                 <i class="fas fa-id-card"></i> Update UPID
+              </button>
+              <button type="button" class="hz-btn" data-modal-open="#waitingListModal">
+                <i class="fas fa-hourglass-half"></i> Waiting List
               </button>
             </div>
 
@@ -538,6 +541,22 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
         <div class="col-12" id="tpNidaContent">
           <?php include __DIR__ . '/../kosora/update-existing_patient.php'; ?>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Waiting List - the same .hz-modal popup as every other Worklist
+       action; its body (reception/sections/waiting-list.php) lists the
+       EXISTING open-token queue from app/api/triage_status.php and links
+       each patient to the existing Billing Details route. -->
+  <div class="hz-modal" id="waitingListModal" hidden role="dialog" aria-modal="true" aria-labelledby="waitingListModalLabel">
+    <div class="hz-modal-box">
+      <div class="hz-modal-head">
+        <h2 id="waitingListModalLabel">Waiting List</h2>
+        <button type="button" class="hz-modal-x" data-modal-close aria-label="Close">&times;</button>
+      </div>
+      <div class="hz-modal-body">
+        <?php include __DIR__ . '/sections/waiting-list.php'; ?>
       </div>
     </div>
   </div>

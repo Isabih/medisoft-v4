@@ -26,7 +26,7 @@
    still here and still the one detail/js/navbar.js reads/writes; the roots
    are still shown/hidden through style.display by the same four functions. */
 ?>
-<div id="searchPatient" class="hz-bl-dlg" style="display: none;">
+<div id="searchPatient" class="hz-bl-dlg hz-bl-wl" style="display: none;">
 	<div class="hz-wl-dlg-box hz-bl-dlg-box" role="dialog" aria-modal="true" aria-labelledby="hzBlSearchTitle">
 		<div class="hz-wl-dlg-head">
 			<h2 id="hzBlSearchTitle">Search patients</h2>
@@ -66,16 +66,21 @@
 		</div>
 	</div>
 </div>
-<div id="patientNotcomplete" class="hz-bl-dlg" style="display: none;">
-	<div class="hz-wl-dlg-box hz-bl-dlg-box" role="dialog" aria-modal="true" aria-labelledby="hzBlStatusTitle">
-		<div class="hz-wl-dlg-head">
-			<div class="hz-bl-dlg-titles">
-				<h2 id="hzBlStatusTitle">Payment status</h2>
-				<div class="hz-wl-sub">Billing &middot; <span id="selected-date-label"></span><span id="hzBlStatusMeta"></span></div>
+<!-- Not Completed: a workspace on the shared .hz-modal - the standard
+     90vw x 90vh popup (reception/css/modal.css + reception/js/reception-modals.js),
+     opened by billing/details.php's #viewStatusBtn data-modal-open). -->
+<div id="patientNotcomplete" class="hz-modal hz-bl-wl" hidden role="dialog" aria-modal="true" aria-labelledby="hzBlStatusTitle">
+	<div class="hz-modal-box">
+		<div class="hz-modal-head">
+			<div class="hz-bl-ws-titles">
+				<h2 id="hzBlStatusTitle">Rapid Entry <span>/ Not Completed</span></h2>
+				<div class="hz-bl-ws-sub">Billing &middot; <span id="selected-date-label"></span><span id="hzBlStatusMeta"></span></div>
 			</div>
-			<button type="button" class="hz-wl-dlg-x" onclick="closePatientNotcomplete()" aria-label="Close">&times;</button>
+			<button type="button" class="hz-modal-x" data-modal-close aria-label="Close">&times;</button>
 		</div>
-		<div class="hz-wl-dlg-body">
+		<div class="hz-modal-body hz-bl-ws-body">
+			<!-- service chips: drawn from the same payment-status rows as the list -->
+			<div id="hzBlSvcBar" class="hz-wl-bar hz-bl-svcbar" role="group" aria-label="Service"></div>
 			<div id="payment-summary" class="hz-wl-bar"></div>
 
 			<div class="hz-wl-panel">
@@ -90,7 +95,7 @@
 								<th class="hz-wl-tok">#</th>
 								<th>Patient</th>
 								<th>Insurance</th>
-								<th>Orientation</th>
+								<th>Service</th>
 								<th class="hz-wl-waitc">Served at</th>
 								<th>Status</th>
 								<th></th>

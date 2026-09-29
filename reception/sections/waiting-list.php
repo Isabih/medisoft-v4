@@ -1,0 +1,276 @@
+<?php
+/**
+ * reception/sections/waiting-list.php — body of Reception's "Waiting List"
+ * popup (#waitingListModal in reception/index.php).
+ *
+ * Presentation only. The data is the EXISTING queue feed
+ * app/api/triage_status.php (TriageStatusModel::getTriageStatusByDateRange):
+ * every clientts token for the date that has not been closed yet
+ * (token_end IS NULL), with the patient, UPID, service and the triage
+ * status that model already computes - the same feed Reception's Triage
+ * popup and its pending badge read. Nothing here queries the database or
+ * decides who is waiting; its search is that endpoint's own `search`
+ * parameter (name or client id).
+ *
+ * The Billing action is a plain link to the existing Billing Details route
+ * in exactly the form Reception already builds it (app/views/new_service.php,
+ * app/views/ncds_patients.php, app/views/js/list_patient.js):
+ *   detail/details.php?client_id=…&service=…&date=…
+ * which forwards, query string intact, to billing/details.php.
+ *
+ * Layout is care/worklist.php's worklist (.hz-wl-head/-tools/-date,
+ * .hz-wl-bar chips, .hz-wl-panel, .hz-wl-search, .hz-wl-t/-r/-p, .hz-wl-foot
+ * pager). All ids are prefixed hzWait so they cannot clash with the other
+ * includes on this page.
+ */
+?>
+<div class="hz-wait">
+  <div class="hz-wl-head">
+    <div>
+      <div class="hz-wl-sub" id="hzWaitMeta">Patients whose visit is still open</div>
+    </div>
+    <div class="hz-wl-tools">
+      <label class="hz-wl-date">
+        <span>Date</span>
+        <input type="date" id="hzWaitDate" value="<?= htmlspecialchars(date('Y-m-d')) ?>">
+      </label>
+      <button type="button" class="hz-btn" id="hzWaitToday">Today</button>
+      <button type="button" class="hz-btn hz-btn-primary" id="hzWaitRefresh"><i class="fas fa-sync-alt"></i> Refresh</button>
+    </div>
+  </div>
+
+  <div class="hz-wl-bar" id="hzWaitSvcBar" role="group" aria-label="Service"></div>
+
+  <div class="hz-wl-panel">
+    <div class="hz-wl-listhead">
+      <span id="hzWaitCaption">Loading&hellip;</span>
+      <div class="hz-wl-searchwrap" id="hzWaitSearchWrap">
+        <svg class="hz-wl-searchico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.4"/><path d="m12.8 12.8 4 4"/></svg>
+        <input type="search" id="hzWaitSearch" class="hz-wl-search" autocomplete="off" spellcheck="false"
+               placeholder="Search by name or client code">
+        <button type="button" class="hz-wl-clear" id="hzWaitClear" hidden aria-label="Clear search">&times;</button>
+      </div>
+    </div>
+    <div class="hz-wait-scroll">
+      <table class="hz-wl-t hz-wait-t">
+        <thead>
+          <tr>
+            <th class="hz-wl-tok" title="Arrival order for this date">#</th>
+            <th>Patient</th>
+            <th class="hz-wl-agec">Age</th>
+            <th>Service</th>
+            <th>Triage</th>
+            <th class="hz-wl-waitc">Waiting</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="hzWaitBody">
+          <tr><td colspan="7" class="hz-wl-msg">Loading the waiting list&hellip;</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="hz-wl-foot" id="hzWaitFoot" hidden></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var dateEl = $('hzWaitDate'), search = $('hzWaitSearch'), body = $('hzWaitBody');
+  var st = { rows: [], ok: true, svc: '', page: 1, per: 10, q: '', seq: 0 };
+  var DASH = '<span class="hz-wl-none">&ndash;</span>';
+
+  function esc(t) {
+    return String(t === null || t === undefined ? '' : t).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function today() {
+    var n = new Date();
+    return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+  }
+  function many(n) { return n === 1 ? 'patient' : 'patients'; }
+  function patients(list) {
+    var seen = {}, n = 0;
+    list.forEach(function (r) { var k = String(r.client_id); if (!seen[k]) { seen[k] = 1; n++; } });
+    return n;
+  }
+  /* same display rule TriageStatusModel's sibling ClientController uses: 1 = M */
+  function sexOf(s) {
+    if (s === null || s === undefined || s === '') return '';
+    if (/^[MF]$/i.test(String(s))) return String(s).toUpperCase();
+    return String(s) === '1' ? 'M' : 'F';
+  }
+  /* token_start may be a full datetime or a bare time: read either */
+  function startedAt(r) {
+    var t = r.token_start ? String(r.token_start) : '';
+    if (!t) return null;
+    if (/^\d{2}:\d{2}/.test(t)) t = String(r.date).slice(0, 10) + 'T' + t;
+    var d = new Date(t.replace(' ', 'T'));
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function svcKey(r) {
+    return r.service_id !== null && r.service_id !== undefined && r.service_id !== '' ? 'id:' + r.service_id : 'name:' + (r.service || '');
+  }
+
+  /* ---- service chips: from the rows the endpoint returned, patients counted once ---- */
+  function drawSvc() {
+    var bar = $('hzWaitSvcBar');
+    if (!st.ok || !st.rows.length) { bar.innerHTML = ''; return; }
+    var by = {}, order = [];
+    st.rows.forEach(function (r) {
+      var k = svcKey(r);
+      if (!by[k]) { by[k] = { k: k, label: r.service || 'No service', rows: [] }; order.push(k); }
+      by[k].rows.push(r);
+    });
+    var list = order.map(function (k) { by[k].n = patients(by[k].rows); return by[k]; })
+      .sort(function (a, b) { return b.n - a.n || a.label.localeCompare(b.label); });
+    if (st.svc && !by[st.svc]) st.svc = '';
+    bar.innerHTML = '<div class="hz-wl-fg" data-g="service">' +
+      [{ k: '', label: 'All', n: patients(st.rows) }].concat(list).map(function (x) {
+        return '<button type="button" data-svc="' + esc(x.k) + '"' + (st.svc === x.k ? ' class="is-on" aria-pressed="true"' : ' aria-pressed="false"') + '>' +
+          (x.k ? '' : '<svg class="hz-wl-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13"/></svg>') +
+          '<span>' + esc(x.label) + '</span><b>' + x.n + '</b></button>';
+      }).join('') + '</div>';
+  }
+
+  function waitCell(r) {
+    var at = startedAt(r);
+    var clock = at ? String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0') : '';
+    if (!at) return DASH;
+    if (String(r.date).slice(0, 10) !== today()) return '<span class="hz-wl-time">' + clock + '</span>';
+    var mins = Math.floor((Date.now() - at.getTime()) / 60000);
+    if (mins < 0) return '<span class="hz-wl-time">' + clock + '</span>';
+    var txt = mins < 60 ? mins + 'm' : Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm';
+    return '<span class="hz-wl-wait' + (mins >= 120 ? ' is-long' : '') + '">' + txt + '</span><em class="hz-wl-time">' + clock + '</em>';
+  }
+
+  function row(r) {
+    var done = r.triage_status === 'Completed';
+    var sex = sexOf(r.sex);
+    var date = String(r.date).slice(0, 10);
+    /* the existing Billing Details route, exactly as new_service.php builds it */
+    var href = 'detail/details.php?client_id=' + encodeURIComponent(r.client_id) +
+               '&service=' + encodeURIComponent(r.service_id == null ? '' : r.service_id) +
+               '&date=' + encodeURIComponent(date);
+    return '<tr class="hz-wl-r">' +
+      '<td class="hz-wl-tok"><span class="hz-wl-qn">' + r.n + '</span></td>' +
+      '<td class="hz-wl-p"><b>' + esc(r.beneficiary) + '</b><em><span class="hz-wl-code">Code ' + esc(r.client_id) + '</span>' +
+        (r.upid ? ' · ' + esc(r.upid) : '') + (sex ? ' · ' + sex : '') + '</em></td>' +
+      '<td class="hz-wl-agec">' + (r.age === null || r.age === undefined || r.age === '' ? DASH : esc(r.age) + ' yr') + '</td>' +
+      '<td>' + (r.service ? esc(r.service) : DASH) + '</td>' +
+      '<td>' + (done ? '<span class="hz-badge hz-badge-success">Completed</span>' : '<span class="hz-badge hz-badge-warning">Pending</span>') + '</td>' +
+      '<td class="hz-wl-waitc">' + waitCell(r) + '</td>' +
+      '<td class="hz-wl-go"><a class="hz-btn hz-btn-sm hz-btn-primary" href="' + esc(href) + '"' +
+        ' aria-label="Billing for ' + esc(r.beneficiary) + '"><i class="fas fa-file-invoice-dollar"></i> Billing</a></td>' +
+      '</tr>';
+  }
+
+  function drawPager(total, from, to, pages) {
+    var foot = $('hzWaitFoot');
+    foot.hidden = false;
+    var multi = pages > 1 && st.per !== 0;
+    var btn = function (p, label, dis, on) {
+      return '<button type="button" class="hz-wl-pg' + (on ? ' is-on' : '') + '" data-p="' + p + '"' + (dis ? ' disabled' : '') + '>' + label + '</button>';
+    };
+    var nums = '', last = 0;
+    if (multi) {
+      for (var i = 1; i <= pages; i++) {
+        if (!(i === 1 || i === pages || Math.abs(i - st.page) <= 1)) continue;
+        if (last && i - last > 1) nums += '<span class="hz-wl-gap">…</span>';
+        nums += btn(i, i, false, i === st.page);
+        last = i;
+      }
+    }
+    foot.innerHTML = '<div class="hz-wl-showing">Showing <b>' + from + '–' + to + '</b> of <b>' + total + '</b></div>' +
+      '<div class="hz-wl-pages">' + (multi ? btn(st.page - 1, '← Prev', st.page <= 1) + nums + btn(st.page + 1, 'Next →', st.page >= pages) : '') + '</div>' +
+      '<label class="hz-wl-per">Rows <select id="hzWaitPer">' +
+      [10, 25, 50, 100].map(function (n) { return '<option value="' + n + '"' + (st.per === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') +
+      '<option value="0"' + (st.per === 0 ? ' selected' : '') + '>All</option></select></label>';
+  }
+
+  function draw() {
+    drawSvc();
+    var foot = $('hzWaitFoot'), cap = $('hzWaitCaption'), meta = $('hzWaitMeta');
+    var np = patients(st.rows);
+    var p = dateEl.value.split('-');
+    var when = p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : dateEl.value;
+    meta.textContent = when + (st.ok ? ' · ' + (np ? np + ' ' + many(np) + ' waiting' : 'nobody waiting') : '');
+    var all = st.rows.filter(function (r) { return !st.svc || svcKey(r) === st.svc; });
+    var total = all.length, pShown = patients(all);
+    cap.innerHTML = !st.ok ? '' : '<b>' + pShown + '</b> ' + many(pShown) + (total !== pShown ? ' · ' + total + ' visits' : '');
+    var empty = !st.ok ? 'The waiting list could not be loaded. Check the connection and refresh. Do not assume nobody is waiting.'
+      : !st.rows.length ? (st.q ? 'Nobody waiting matches “' + esc(st.q) + '”.' : 'Nobody is waiting on this date.')
+      : !total ? 'Nobody waiting for this service.' : '';
+    if (empty) {
+      foot.hidden = true; foot.innerHTML = '';
+      body.innerHTML = '<tr><td colspan="7" class="hz-wl-msg' + (st.ok ? '' : ' is-err') + '">' + empty + '</td></tr>';
+      return;
+    }
+    var pages = st.per === 0 ? 1 : Math.max(1, Math.ceil(total / st.per));
+    st.page = Math.min(Math.max(1, st.page), pages);
+    var start = st.per === 0 ? 0 : (st.page - 1) * st.per;
+    var shown = st.per === 0 ? all : all.slice(start, start + st.per);
+    body.innerHTML = shown.map(row).join('');
+    drawPager(total, start + 1, start + shown.length, pages);
+  }
+
+  function load() {
+    var seq = ++st.seq, d = dateEl.value || today();
+    body.innerHTML = '<tr><td colspan="7" class="hz-wl-msg">Loading the waiting list&hellip;</td></tr>';
+    $('hzWaitCaption').textContent = 'Loading…';
+    $('hzWaitFoot').hidden = true;
+    var url = base_url + 'app/api/triage_status.php?from=' + encodeURIComponent(d) + '&to=' + encodeURIComponent(d) +
+              '&search=' + encodeURIComponent(st.q);
+    fetch(url, { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (seq !== st.seq) return;                          // a newer request is on its way
+        st.ok = Array.isArray(data);
+        /* arrival order: first token first (the endpoint sorts by date only) */
+        st.rows = (st.ok ? data : []).slice().sort(function (a, b) {
+          var x = startedAt(a), y = startedAt(b);
+          return (x ? x.getTime() : 9e15) - (y ? y.getTime() : 9e15);
+        });
+        st.rows.forEach(function (r, i) { r.n = i + 1; });
+        st.page = 1;
+        draw();
+      })
+      .catch(function () {
+        if (seq !== st.seq) return;
+        st.ok = false; st.rows = [];
+        draw();
+      });
+  }
+
+  var timer = null;
+  search.addEventListener('input', function () {
+    st.q = search.value.trim();
+    $('hzWaitClear').hidden = !st.q;
+    $('hzWaitSearchWrap').classList.toggle('is-live', !!st.q);
+    clearTimeout(timer);
+    timer = setTimeout(load, 300);                         // same debounce as the Triage list
+  });
+  $('hzWaitClear').addEventListener('click', function () { search.value = ''; search.dispatchEvent(new Event('input')); search.focus(); });
+  dateEl.addEventListener('change', load);
+  $('hzWaitRefresh').addEventListener('click', load);
+  $('hzWaitToday').addEventListener('click', function () { dateEl.value = today(); load(); });
+  $('hzWaitSvcBar').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-svc]'); if (!b) return;
+    st.svc = b.dataset.svc; st.page = 1; draw();
+  });
+  $('hzWaitFoot').addEventListener('click', function (e) {
+    var b = e.target.closest('.hz-wl-pg'); if (!b || b.disabled) return;
+    st.page = parseInt(b.dataset.p, 10) || 1; draw();
+  });
+  $('hzWaitFoot').addEventListener('change', function (e) {
+    if (e.target.id !== 'hzWaitPer') return;
+    st.per = parseInt(e.target.value, 10); st.page = 1; draw();
+  });
+  /* fresh list every time the popup is opened (reception-modals.js opens it) */
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-modal-open="#waitingListModal"]')) load();
+  });
+})();
+</script>

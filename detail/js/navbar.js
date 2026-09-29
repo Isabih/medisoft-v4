@@ -20,10 +20,14 @@ function showSearchPatient() {
   }
 }
 
+/* #patientNotcomplete is now the shared .hz-modal (full-screen), opened and
+   closed by reception/js/reception-modals.js; these two keep their names
+   and go through that controller instead of setting style.display. */
 function showPatientNotcomplete() {
   const popup = document.getElementById("patientNotcomplete");
   if (popup) {
-    popup.style.display = "block"; // Show the modal
+    // same as clicking Not Completed: opens the workspace and (re)loads the list
+    if (popup.hidden) document.getElementById("viewStatusBtn").click();
   } else {
     alert("Not complete popup is not found. Please check your modal setup.");
   }
@@ -38,8 +42,8 @@ function closeSearchPatient() {
 
 function closePatientNotcomplete() {
   const popup = document.getElementById("patientNotcomplete");
-  if (popup) {
-    popup.style.display = "none"; // Hide the modal
+  if (popup && !popup.hidden) {
+    popup.querySelector("[data-modal-close]").click(); // Hide the modal
   }
 }
 
@@ -359,7 +363,7 @@ $("#viewStatusBtn").on("click", function () {
    they look: OPD's status chips (.hz-wl-fg), patient cell (.hz-wl-p),
    badges, search matching and pager (.hz-wl-foot), all client-side. */
 var hzBlStatus = (function () {
-  var st = { rows: [], paid: 0, unpaid: 0, ok: true, date: "", filter: "all", q: "", terms: [], page: 1, per: 10 };
+  var st = { rows: [], paid: 0, unpaid: 0, ok: true, date: "", filter: "all", svc: "", q: "", terms: [], page: 1, per: 10 };
   var ICO = {
     all: "M3.5 5.5h13M3.5 10h13M3.5 14.5h13",
     unpaid: "M10 3.2a6.8 6.8 0 1 0 0 13.6 6.8 6.8 0 0 0 0-13.6ZM10 6.4V10l2.4 1.6",
@@ -371,11 +375,54 @@ var hzBlStatus = (function () {
   }
   /* same matching as the OPD worklist: accent-stripped, every word must appear */
   function norm(t) {
-    return String(t == null ? "" : t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    return String(t == null ? "" : t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   }
   function many(n) { return n === 1 ? "patient" : "patients"; }
 
+  /* ---- service chips ----
+     Everything comes from the rows payment_status.php already returned for
+     the list (service_id + service, the token's service for that day) - no
+     other query, no fixed service list. A service is keyed by its id (the
+     name only when a row has no id, e.g. the model's "General" fallback).
+     Counts are PATIENTS, not rows: distinct client_id, so a patient who
+     appears on two rows for the same service counts once. */
+  function svcKey(c) {
+    return c.service_id !== null && c.service_id !== undefined && c.service_id !== ""
+      ? "id:" + c.service_id : "name:" + (c.service || "");
+  }
+  /* the service's own name, as the Service column shows it (title-casing
+     would turn acronyms such as PCIME / CPN into "Pcime" / "Cpn") */
+  function svcLabel(name) { return String(name || "") || "No service"; }
+  function patients(list) {
+    var seen = {}, n = 0;
+    list.forEach(function (r) { var k = String(r.client.client_id); if (!seen[k]) { seen[k] = 1; n++; } });
+    return n;
+  }
+  function services() {
+    var by = {}, order = [];
+    st.rows.forEach(function (r) {
+      var k = svcKey(r.client);
+      if (!by[k]) { by[k] = { k: k, label: svcLabel(r.client.service), rows: [] }; order.push(k); }
+      by[k].rows.push(r);
+    });
+    return order.map(function (k) { by[k].n = patients(by[k].rows); return by[k]; })
+      .sort(function (a, b) { return b.n - a.n || a.label.localeCompare(b.label); });
+  }
+  function drawSvc() {
+    var bar = $id("hzBlSvcBar");
+    if (!bar) return;
+    if (!st.ok || !st.rows.length) { bar.innerHTML = ""; return; }
+    var list = services();
+    if (st.svc && !list.some(function (x) { return x.k === st.svc; })) st.svc = "";
+    bar.innerHTML = '<div class="hz-wl-fg" data-g="service">' +
+      [{ k: "", label: "All", n: patients(st.rows) }].concat(list).map(function (x) {
+        return '<button type="button" data-svc="' + hzBlEsc(x.k) + '"' + (st.svc === x.k ? ' class="is-on" aria-pressed="true"' : ' aria-pressed="false"') + ">" +
+          (x.k ? "" : ico("all")) + "<span>" + hzBlEsc(x.label) + "</span><b>" + x.n + "</b></button>";
+      }).join("") + "</div>";
+  }
+
   function match(r) {
+    if (st.svc && svcKey(r.client) !== st.svc) return false;
     if (st.filter === "paid" && !r.isPaid) return false;
     if (st.filter === "unpaid" && r.isPaid) return false;
     if (st.terms.length) {
@@ -391,7 +438,7 @@ var hzBlStatus = (function () {
     if (!bar) return;
     if (!st.ok) { bar.innerHTML = ""; return; }
     var items = [
-      { v: "all", label: "All", n: st.rows.length },
+      { v: "all", label: "Any status", n: st.rows.length },
       { v: "unpaid", label: "Not Paid", n: st.unpaid, tone: st.unpaid > 0 ? "danger" : "" },
       { v: "paid", label: "Paid", n: st.paid },
     ];
@@ -448,13 +495,17 @@ var hzBlStatus = (function () {
 
   function draw() {
     drawBar();
+    drawSvc();
     var body = $id("payment-status-body"), foot = $id("hzBlStatusFoot"), cap = $id("hzBlStatusCaption");
-    var meta = $id("hzBlStatusMeta");
-    if (meta) meta.textContent = st.ok ? " · " + (st.rows.length ? st.rows.length + " " + many(st.rows.length) : "no patients") : "";
-    var all = st.rows.filter(match), total = all.length;
+    var meta = $id("hzBlStatusMeta"), np = patients(st.rows);
+    if (meta) meta.textContent = st.ok ? " \u00b7 " + (np ? np + " " + many(np) : "no patients") : "";
+    var all = st.rows.filter(match), total = all.length, pShown = patients(all);
+    /* rows are visits (a patient seen by two services is on two rows), so
+       the caption says so whenever the two numbers differ */
+    var what = function (rows, pts) { return rows === pts ? many(pts) : "rows \u00b7 " + pts + " " + many(pts); };
     cap.innerHTML = !st.ok ? "" : total === st.rows.length
-      ? "<b>" + total + "</b> " + many(total)
-      : "<b>" + total + "</b> of " + st.rows.length + " shown";
+      ? "<b>" + total + "</b> " + what(total, pShown)
+      : "<b>" + total + "</b> of " + st.rows.length + " shown \u00b7 " + pShown + " " + many(pShown);
     var empty = !st.ok ? "No data found"
       : !st.rows.length ? "No patients were queued on this date."
       : !total ? (st.q ? "Nothing in this list matches “" + hzBlEsc(st.q) + "”." : "Nothing matches this filter.")
@@ -477,13 +528,14 @@ var hzBlStatus = (function () {
     if (!body) return;
     body.innerHTML = '<tr><td colspan="7" class="hz-wl-msg">Loading the list&hellip;</td></tr>';
     $id("payment-summary").innerHTML = "";
+    $id("hzBlSvcBar").innerHTML = "";
     $id("hzBlStatusCaption").textContent = "Loading…";
     $id("hzBlStatusFoot").hidden = true;
   }
 
   function load(rows, paid, unpaid, date, ok) {
     st.rows = rows; st.paid = paid; st.unpaid = unpaid; st.date = date; st.ok = ok;
-    st.filter = "all"; st.q = ""; st.terms = []; st.page = 1;
+    st.filter = "all"; st.svc = ""; st.q = ""; st.terms = []; st.page = 1;
     draw();
   }
 
@@ -502,6 +554,8 @@ var hzBlStatus = (function () {
     if (!dlg || !dlg.contains(e.target)) return;
     var chip = e.target.closest("#payment-summary button[data-v]");
     if (chip) { st.filter = chip.dataset.v; st.page = 1; draw(); return; }
+    var svc = e.target.closest("#hzBlSvcBar button[data-svc]");
+    if (svc) { st.svc = svc.dataset.svc; st.page = 1; draw(); return; }
     var pg = e.target.closest("#hzBlStatusFoot .hz-wl-pg");
     if (pg && !pg.disabled) { st.page = parseInt(pg.dataset.p, 10) || 1; draw(); return; }
     if (e.target.closest("#hzBlStatusClear")) {
@@ -519,14 +573,13 @@ var hzBlStatus = (function () {
   return { load: load, loading: loading, search: search };
 })();
 
-/* Both dialogs also close the way care/worklist.php's do: Escape, or a click
-   on the backdrop - through the same close functions as the x button. */
+/* Search Patients also closes the way care/worklist.php's dialogs do: Escape,
+   or a click on the backdrop. (Not Completed is a .hz-modal: its x, Escape
+   and focus handling come from reception/js/reception-modals.js.) */
 document.addEventListener("keydown", function (e) {
   if (e.key !== "Escape") return;
   closeSearchPatient();
-  closePatientNotcomplete();
 });
 document.addEventListener("click", function (e) {
   if (e.target.id === "searchPatient") closeSearchPatient();
-  else if (e.target.id === "patientNotcomplete") closePatientNotcomplete();
 });
