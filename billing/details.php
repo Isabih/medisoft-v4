@@ -117,7 +117,8 @@ $hz_billing_page = 'rapid-entry';
 	<!-- Medisoft design system: tokens + reusable components (care is the
 	     reference implementation), then Billing's own theming layer on top -->
 	<link rel="stylesheet" href="../care/css/hearts.css?v=114">
-	<link rel="stylesheet" href="../billing/css/billing.css?v=2"> <!-- v2 2026-09-29: Rapid Entry + its two dialogs follow care/worklist.php (.hz-wl-*) -->
+	<link rel="stylesheet" href="../reception/css/modal.css"> <!-- the shared .hz-modal popup (Facture / Irembo) -->
+	<link rel="stylesheet" href="../billing/css/billing.css?v=3"> <!-- v3: Facture / Irembo popups; v2 2026-09-29: Rapid Entry + its two dialogs follow care/worklist.php (.hz-wl-*) -->
 
 	<title>Medisoft Billing &middot; Rapid Entry</title>
 
@@ -306,6 +307,33 @@ $hz_billing_page = 'rapid-entry';
 						?>
 					</div>
 				</div>
+
+				<!-- Facture / Irembo popups: Reception's own .hz-modal
+				     (reception/css/modal.css + reception/js/reception-modals.js),
+				     not a second modal system. The bodies start empty -
+				     billing/js/rapid-entry-popups.js moves the EXISTING
+				     #nav-facture / #nav-irembo iframes from
+				     app/views/manage_reception.php into them, so Facture and
+				     Irembo are still exactly detail/sections/bill.php and
+				     detail/sections/irembo.php, loaded from the same URLs. -->
+				<div class="hz-modal hz-bl-popup" id="hzBlFactureModal" hidden role="dialog" aria-modal="true" aria-labelledby="hzBlFactureTitle">
+					<div class="hz-modal-box">
+						<div class="hz-modal-head">
+							<h2 id="hzBlFactureTitle">Facture<?php if (!empty($name)): ?> <span>&middot; <?= $name ?></span><?php endif; ?></h2>
+							<button type="button" class="hz-modal-x" data-modal-close aria-label="Close">&times;</button>
+						</div>
+						<div class="hz-modal-body hz-bl-popup-body" data-hz-frame="nav-facture"></div>
+					</div>
+				</div>
+				<div class="hz-modal hz-bl-popup" id="hzBlIremboModal" hidden role="dialog" aria-modal="true" aria-labelledby="hzBlIremboTitle">
+					<div class="hz-modal-box">
+						<div class="hz-modal-head">
+							<h2 id="hzBlIremboTitle">Irembo<?php if (!empty($name)): ?> <span>&middot; <?= $name ?></span><?php endif; ?></h2>
+							<button type="button" class="hz-modal-x" data-modal-close aria-label="Close">&times;</button>
+						</div>
+						<div class="hz-modal-body hz-bl-popup-body" data-hz-frame="nav-irembo"></div>
+					</div>
+				</div>
 			</div>
 		</div>
 	</div>
@@ -315,5 +343,7 @@ $hz_billing_page = 'rapid-entry';
 <script src="../app/views/js/manage_tot_insurance.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="js/detail_btns.js"></script>
+<script src="../reception/js/reception-modals.js"></script>
+<script src="../billing/js/rapid-entry-popups.js"></script>
 
 </html>

@@ -266,3 +266,32 @@
   .hz-bl-actions-a > .hz-btn, .hz-bl-actions-a form { flex: 1 1 auto; }
   .hz-bl-actions-a form .hz-btn { width: 100%; justify-content: center; }
 }
+
+/* =====================================================================
+ * v3 (2026-09-29) - Facture / Irembo popups
+ *
+ * The popup itself is Reception's .hz-modal (reception/css/modal.css:
+ * 90vw x 90vh, 5% from every edge, navy head, x close) - nothing here
+ * resizes or restyles it. These rules only make the moved iframe fill the
+ * popup body, and mark the two tab-strip buttons as popup openers.
+ * ===================================================================== */
+.hz-bl-popup .hz-modal-head h2 span { font-weight: 500; color: rgba(255,255,255,.75); }
+/* the existing page (bill.php / irembo.php) is the whole body: no inner
+   padding, the iframe takes all of it and scrolls itself */
+.hz-modal-body.hz-bl-popup-body { padding: 0; overflow: hidden; display: flex; background: #fff; }
+.hz-bl-popup-body > iframe {
+  flex: 1 1 auto; display: block; width: 100% !important; height: 100% !important;
+  margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: #fff;
+  position: static !important; opacity: 1 !important;
+}
+
+/* FACTURE / IREMBO in the tab strip: same tab look, plus the "opens in a
+   window" glyph so they don't read as tabs that switch the panel below */
+.hz-bl-open .nav-tabs .hz-bl-popup-tab { display: inline-flex; align-items: center; gap: 6px; }
+.hz-bl-open .nav-tabs .hz-bl-popup-tab::after {
+  content: ""; width: 12px; height: 12px; flex: 0 0 12px; opacity: .7;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 3.5h5.5V9M16.5 3.5 9 11M14 12v3.4a1.1 1.1 0 0 1-1.1 1.1H4.6a1.1 1.1 0 0 1-1.1-1.1V7.1A1.1 1.1 0 0 1 4.6 6H8'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 3.5h5.5V9M16.5 3.5 9 11M14 12v3.4a1.1 1.1 0 0 1-1.1 1.1H4.6a1.1 1.1 0 0 1-1.1-1.1V7.1A1.1 1.1 0 0 1 4.6 6H8'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.hz-bl-open .nav-tabs .hz-bl-popup-tab:hover { color: var(--hz-primary); }
