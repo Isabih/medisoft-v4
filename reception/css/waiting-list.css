@@ -1,0 +1,21 @@
+/*
+ * reception/css/waiting-list.css — the shared Waiting List's own rules
+ * (reception/sections/waiting-list.php). Loaded by Reception (via the
+ * @import in reception/css/reception.css) and by Billing
+ * (billing/details.php). Moved here verbatim from reception.css so both
+ * pages use one copy.
+ */
+
+/* Columns: 1 # · 2 Patient · 3 Age · 4 Service · 5 Triage · 6 Waiting · 7 Billing.
+   hearts.css hides every .hz-wl-t's 4th column at 1250px and 6th at 1050px
+   (the OPD table's layout); here those are Service and Waiting, so each
+   column is set explicitly one specificity step above. Patient, Triage and
+   the Billing action are never dropped. */
+.hz-wl-t.hz-wait-t thead th:nth-child(n), .hz-wait-t .hz-wl-r td:nth-child(n) { display: table-cell; }
+@media (max-width: 1250px) {
+  .hz-wl-t.hz-wait-t thead th:nth-child(3), .hz-wait-t .hz-wl-r td:nth-child(3) { display: none; }
+}
+@media (max-width: 760px) {
+  .hz-wl-t.hz-wait-t thead th:nth-child(4), .hz-wait-t .hz-wl-r td:nth-child(4),
+  .hz-wl-t.hz-wait-t thead th:nth-child(6), .hz-wait-t .hz-wl-r td:nth-child(6) { display: none; }
+}

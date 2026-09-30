@@ -1,5 +1,14 @@
 <?php
-$pdo = new PDO("mysql:host=127.0.0.1;dbname=remera", "root", "raymond1");
+// DB connection sourced from the main app's authoritative, per-installation
+// config (config/database_config.php — the same file link.php and
+// cashier/config/db.php use), instead of a hardcoded "remera" database that
+// no longer exists on this installation.
+$mainDbConfig = include __DIR__ . '/../config/database_config.php';
+$pdo = new PDO(
+    "mysql:host={$mainDbConfig['host']};dbname={$mainDbConfig['current_database']}",
+    $mainDbConfig['username'],
+    $mainDbConfig['password']
+);
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 try {

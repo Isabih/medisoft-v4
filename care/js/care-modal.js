@@ -324,33 +324,6 @@
         return '<svg class="hz-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" ' +
                'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + d + '</svg>';
     };
-    /* "make vital sign mandatory and tab 3 to 10 can't be open before entering
-       vital sign on a selected date" (added 2026-09-27). Same field ids and
-       same any-one-counts threshold as hzOverviewStep's own "Vital signs not
-       recorded" todo-item check further down - kept as its own small function
-       rather than shared, so a future change to one doesn't silently change
-       the other; if that list ever changes, mirror it here too. */
-    function hzVitalsRecorded() {
-        return ['height', 'weight', 'bmi', 'muac', 'pain', 'temp', 'oxygen', 'systolic', 'diastolic', 'heart', 'resp']
-            .some(function (k) { var el = document.getElementById('vital-' + k); return el && String(el.value).trim() !== ''; });
-    }
-    /* Disables every nav-link marked .hz-tab-gate (steps 3-10, see the
-       renumbering loop in build() below) until hzVitalsRecorded() is true,
-       then enables them. Looks up #nav-tab itself rather than taking it as a
-       parameter, so it can be called both from build()'s own scope and from
-       hzVitalsPanel()'s save-success handler, which has no `nav` in scope. A
-       disabled button never fires a click at all (native browser behaviour),
-       so this alone stops both a data-bs-toggle="tab" step and the Referral
-       button, which opens its own modal instead of a tab pane - no separate
-       click-interception needed for either case. */
-    function applyVitalsGate() {
-        var nav = document.getElementById('nav-tab'); if (!nav) return;
-        var unlocked = hzVitalsRecorded();
-        nav.querySelectorAll('.nav-link.hz-tab-gate').forEach(function (b) {
-            b.disabled = !unlocked;
-            b.title = unlocked ? '' : 'Record vital signs for this visit first';
-        });
-    }
     var orderMap = {   /* order-list cell  ->  step pane */
         'ordersConsultTable':    'nav-consult',
         'ordersExamTable':       'nav-exam',
@@ -533,16 +506,7 @@
             n++;
             var label = stepLabels[b.id] || (b.getAttribute('data-bs-target') === '#referralModal' ? 'Referral' : b.textContent.trim());
             b.innerHTML = '<span class="hz-step">' + n + '</span>' + stepIcon(label) + '<span class="hz-step-l">' + label + '</span>';
-            /* "tab 3 to 10 can't be open before entering vital sign" (2026-09-27):
-               gate by on-screen position, not by id - the exact set of steps and
-               their order already varies per service/profile (P.growth,
-               imciFirst, etc.), and "3 to 10" is what the user sees on screen,
-               so this stays correct automatically if the step count ever
-               changes. Steps 1-2 (Overview, Vital signs) and 11+ (Clinical
-               notes, Invoice) are deliberately left open. */
-            if (n >= 3 && n <= 10) b.classList.add('hz-tab-gate');
         });
-        applyVitalsGate();
         nav.querySelectorAll('.nav-link').forEach(function (b) { if (b.__hzCount) b.__hzCount(); });
         document.querySelectorAll('#hzCare .modal').forEach(function (m) { document.body.appendChild(m); });
         var vf = document.getElementById('vitals-filter-date');
@@ -667,20 +631,15 @@
            "Readings this visit" table is kept, just tucked into the same
            collapsible <details> the Growth trends side already uses, so
            nothing is lost. */
-        /* 2026-09-26: "Comment Clinical trends and move Previous Vital Signs in
-           place of clinical trends" - the Clinical trends card above (the BP
-           and blood sugar mini-charts) is disabled for the adult/general
-           (!P.growth) side: its markup is left out of right.innerHTML below
-           and hzClinicalTrends()/hzBPTrend() are no longer called for this
-           path (both stay defined, in case this is ever wanted back). In its
-           place, #hzVsumInline - the inline "Previous Vital Signs" history,
-           static markup from manage_consult.php that normally sits in `left`
-           under the Edit/View Vitals buttons (see the inline-history comment
-           above hzVitalsSummary()) - is moved into `right` instead, so it now
-           occupies the space Clinical trends used to. The pediatric Growth
-           trends side (P.growth) is unchanged; only the !P.growth branch is
-           affected. */
         right.innerHTML = !P.growth ?
+            '<div class="hz-vitals-side-head"><div class="hz-vitals-title">Clinical trends</div>' +
+            '<div class="hz-vitals-sub">BP: 12 months · Sugar: 6 months</div></div>' +
+            '<div class="hz-chart" id="hzChartBP"><div class="hz-chart-head"><b>Blood pressure</b><span class="hz-muted">Last 12 months · systolic/diastolic</span><span class="hz-chart-last" id="hzBPLast"></span></div>' +
+            '<div class="hz-ctrends-legend"><i class="hz-ctrends-dot hz-ctd-sys"></i>Systolic<i class="hz-ctrends-dot hz-ctd-dia"></i>Diastolic<i class="hz-ctrends-dot hz-ctd-target"></i>Target</div>' +
+            '<div class="hz-chart-body hz-muted" id="hzBPChart">Loading&hellip;</div></div>' +
+            '<div class="hz-chart" id="hzChartBG"><div class="hz-chart-head"><b>Blood sugar</b><span class="hz-muted">Last 6 months · fasting glucose</span></div>' +
+            '<div class="hz-ctrends-legend"><i class="hz-ctrends-dot hz-ctd-glucose"></i>Glucose</div>' +
+            '<div class="hz-chart-body hz-chart-empty">No records in the last 6 months</div></div>' +
             '<details class="hz-readings"><summary>Readings this visit</summary>' +
             '<table class="hz-vtable"><thead><tr><th>Vital</th><th>Value</th><th>Time</th></tr></thead>' +
             '<tbody id="hzVitRows"><tr><td colspan="3" class="hz-muted">Loading&hellip;</td></tr></tbody></table></details>' :
@@ -691,18 +650,7 @@
             '<details class="hz-readings"><summary>Readings this visit</summary>' +
             '<table class="hz-vtable"><thead><tr><th>Vital</th><th>Value</th><th>Time</th></tr></thead>' +
             '<tbody id="hzVitRows"><tr><td colspan="3" class="hz-muted">Loading&hellip;</td></tr></tbody></table></details>';
-        if (P.growth) {
-            hzGrowthCharts();
-        } else {
-            /* Clinical trends disabled (see comment above) - move the inline
-               Previous Vital Signs box from `left` into `right`, ahead of the
-               "Readings this visit" details, so it fills the space Clinical
-               trends used to occupy. hzVitalsSummary() (called later in
-               hzVitalsPanel()) still finds #hzVsumInline wherever it now sits
-               and fills it exactly as before - only its position moved. */
-            var vsumInline = left.querySelector('#hzVsumInline');
-            if (vsumInline) right.insertBefore(vsumInline, right.firstChild);
-        }
+        if (P.growth) hzGrowthCharts(); else hzClinicalTrends();
         var names = {1:'BMI',2:'Height (cm)',3:'Weight (kg)',27:'MUAC (cm)',28:'Pain',29:'Temp (\u00b0C)',20:'SpO2 (%)',11:'Systolic',12:'Diastolic',30:'Heart rate',5:'Resp. rate'};
         
         var limits = { 1:[5,80], 2:[30,300], 3:[1,500], 27:[5,60], 28:[0,10], 29:[25,45],
@@ -789,22 +737,12 @@
                     vitalInputs().forEach(function (i) { if (String(i.value).trim() !== '') i.readOnly = true; });
                     var lc = document.getElementById('hzVitLast'); if (lc) lc.textContent = 'Last: just now';
                     recheck();
-                    applyVitalsGate();   /* unlock steps 3-10 now that vitals are recorded (2026-09-27) */
                     /* the "Readings this visit" table was filled at load, when there was
                        nothing to show; list what was just saved rather than leaving a dash */
                     var tb = document.getElementById('hzVitRows');
                     if (tb) tb.innerHTML = vals.map(function (x) {
                         return '<tr><td>' + (names[x.vital_id] || ('Vital ' + x.vital_id)) + '</td><td><b>' + x.value + '</b></td><td class="hz-muted">just now</td></tr>';
                     }).join('');
-                    /* 2026-09-26: "Display on the list immediately after saving" -
-                       Previous Vital Signs (#hzVsumInline / #hzVsum) was filled once
-                       at panel load and cached (hzHistCache), so a nurse who just
-                       saved today's vitals would not see today's row there until the
-                       tab was left and reopened. Clear the cache and re-run
-                       hzVitalsSummary(): growth.php reads `vital_sign` live, so the
-                       fresh fetch already reflects the save that just succeeded. */
-                    hzHistCache = null;
-                    hzVitalsSummary();
                 } else {
                     setState('Not saved', 'is-bad');
                     paintPanel([(res && res.message) ? res.message : 'The server did not confirm the save.'], []);
@@ -857,23 +795,12 @@
                     input.readOnly = true;
                 }
             });
-            /* 2026-09-27 (later): vitals recorded BEFORE this page load (at triage,
-               or on an earlier visit to this same encounter) only reach the
-               vital-<name> fields here, asynchronously, well after build() already
-               ran applyVitalsGate() once against fields that were still empty --
-               so a patient who plainly has vitals on file (this "Recorded at
-               triage" state) still had steps 3-10 locked, with nothing to unlock
-               them short of re-saving vitals. applyVitalsGate() re-reads the DOM
-               live and is cheap, so call it here too, and again from restore()
-               below in case the retry loop is what actually lands the values. */
-            applyVitalsGate();
             var restore = function () {
                 Object.keys(latest).forEach(function (id) {
                     var input = form.querySelector('[data-vital-id="' + id + '"]');
                     if (input && input.value === '') { input.value = latest[id].value; input.readOnly = true; }
                 });
                 if (typeof jQuery !== 'undefined') jQuery('#vital-height, #vital-weight').trigger('input');
-                applyVitalsGate();
             };
             var ticks = 0, tm = setInterval(function () { restore(); if (++ticks > 16) clearInterval(tm); }, 500);
             var bmiI = form.querySelector('#vital-bmi');
@@ -1446,29 +1373,7 @@
         pane.querySelectorAll('p.text-danger').forEach(function (el) { if (el.textContent.trim() === 'Choose Client First') el.remove(); });
         var cards = src.querySelectorAll(':scope > .card');
         var addCard = cards[0], listCard = cards[1];
-        if (addCard) {
-            addCard.classList.add('hz-note-add');
-            var h = addCard.querySelector('.card-title');
-            if (h) { h.outerHTML = '<div class="hz-cs-title">Add a clinical note</div><div class="hz-cs-sub">Free-text clinical note for this patient. Saved against today\u2019s consultation and signed with your name.</div>'; }
-            /* opd/sections/doctor-notes.php (this module's own copy of a file
-               several other modules also have their own copy of) prints "Client
-               ID:" and "Doctor:" as two full-width stacked rows. Put them on one
-               line instead - same two fields, same values, just laid out side by
-               side rather than one under the other. Found by label text rather
-               than position so this survives if the form ever gains a field
-               between them. */
-            var idRow = null, drRow = null;
-            addCard.querySelectorAll('form > .mb-3').forEach(function (row) {
-                var lab = row.querySelector('label'); if (!lab) return;
-                var t = lab.textContent.trim();
-                if (t === 'Client ID:') idRow = row; else if (t === 'Doctor:') drRow = row;
-            });
-            if (idRow && drRow) {
-                var line = document.createElement('div'); line.className = 'hz-note-meta mb-3';
-                idRow.parentNode.insertBefore(line, idRow);
-                line.appendChild(idRow); line.appendChild(drRow);
-            }
-        }
+        if (addCard) { addCard.classList.add('hz-note-add'); var h = addCard.querySelector('.card-title'); if (h) { h.outerHTML = '<div class="hz-cs-title">Add a clinical note</div><div class="hz-cs-sub">Free-text clinical note for this patient. Saved against today\u2019s consultation and signed with your name.</div>'; } }
         if (listCard) { listCard.classList.add('hz-note-list'); var h2 = listCard.querySelector('.card-title'); if (h2) { h2.outerHTML = '<div class="hz-cs-title">Previous clinical notes</div>'; } }
         var ta = pane.querySelector('textarea[name="note"]');
         if (ta) { ta.rows = 5; ta.placeholder = 'Write the note\u2026'; }
@@ -1769,16 +1674,6 @@
             var t = col.querySelector('.hz-diag-title');
             if (t) t.insertAdjacentHTML('afterend', '<div class="hz-cs-sub">' + sub + '</div>');
             var form = document.getElementById(formId);
-            // manage_consult.php prints <form id="orderDiagForm"> (and the secondary
-            // diagnosis form) UNCONDITIONALLY -- only what is INSIDE it depends on
-            // getClientPlaint(): the real form, or this alert. So `form` above is
-            // truthy either way, and the old `if (form) {...} else { blocked }`
-            // below never reached the blocked branch on this host page (it only
-            // worked on a page whose form tag itself is conditional). Check for the
-            // alert directly, before anything else, so a blocked column is caught
-            // regardless of whether its <form> tag exists.
-            var blocked = col.querySelector('.alert-danger');
-            if (blocked) { blocked.classList.add('hz-dx-blocked'); hzDxBlocked(blocked); return; }
             var pk = document.createElement('div'); pk.className = 'hz-cs-pick'; pk.id = pickId; pk.hidden = true;
             pk.innerHTML = '<span class="hz-cs-pick-l">Selected</span><b></b><span class="hz-cs-pick-p"></span>';
             if (form) {
@@ -1789,6 +1684,8 @@
                 // itself, so it is hidden here rather than removed.
                 var ok = form.querySelector('button[type=submit], button[type=" submit"]'); if (ok) { ok.innerHTML = '<i class="fas fa-plus"></i> ' + btnLabel; ok.hidden = true; }
                 form.addEventListener('submit', function () { setTimeout(function () { pk.hidden = true; }, 300); });
+            } else {
+                var al = col.querySelector('.alert'); if (al) { al.classList.add('hz-dx-blocked'); hzDxBlocked(al); }
             }
             if (typeof window[fnName] === 'function') {
                 var orig = window[fnName];
@@ -2184,35 +2081,6 @@
 
         /* ---- UX helpers ---- */
         [search, qty, poso, dur].forEach(function (el) { el.className = el.className.replace(/\bcol-\d+\b|\bmx-2\b/g, '').trim(); });
-        /* 2026-09-26: "why duration is blocked and open automatedly after
-           entering quantity" - traced (not guessed) to legacy raw markup in
-           manage_consult.php: quantity/posologie/duration each still carry an
-           oninput="checkQuantity()" attribute wired to app/views/js/manage_consult.js,
-           predating this card entirely. checkQuantity() DISABLES posologie and
-           duration whenever quantity is 0 - i.e. before Duration has had any
-           chance to auto-calculate Quantity - and only re-enables them once a
-           quantity is typed in directly. That is the exact opposite of this
-           card's design (type Duration, Quantity fills itself): choosing a
-           posology preset or typing into Duration still fires checkQuantity()
-           via that still-attached oninput, quantity is still 0 at that point,
-           and Duration gets disabled out from under the user - "blocked" -
-           until they type a quantity by hand, at which point checkQuantity()
-           sees quantity > 0 and re-enables everything ("opens automatedly
-           after entering quantity"). Every earlier attempt at this bug (the
-           AZERTY keydown fix, the bidirectional-to-Duration-drives-Quantity
-           change) only ever touched recompute()/this function and never
-           noticed this separate, still-wired legacy handler - hence "worked
-           on it several times, no result". hzGuardOrderForm() above already
-           re-implements checkQuantity()'s real job (blocking submission with
-           a message when the form is incomplete), so disabling fields here is
-           now pure conflict, not a needed safeguard. Stripped for good: the
-           oninput attribute is removed from all three fields so
-           checkQuantity() can never fire for this card again, and any
-           disabled state it may already have set is cleared - including the
-           submit button, in case checkQuantity() fired once before this code
-           ran. */
-        [qty, poso, dur].forEach(function (el) { el.removeAttribute('oninput'); el.disabled = false; });
-        if (ok) ok.disabled = false;
         var sel = document.createElement('select'); sel.className = 'form-control hz-rx-posel'; sel.id = 'hzRxPosoSel';
         var schemes = [['', 'Choose\u2026'], ['1-0-0', '1-0-0 \u00b7 once, morning'], ['0-0-1', '0-0-1 \u00b7 once, evening'], ['1-0-1', '1-0-1 \u00b7 twice a day'],
                        ['1-1-1', '1-1-1 \u00b7 three times a day'], ['1-1-1-1', '1-1-1-1 \u00b7 four times a day'], ['2-0-2', '2-0-2 \u00b7 two, twice a day'],

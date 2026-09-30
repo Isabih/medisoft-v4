@@ -1,0 +1,305 @@
+/*
+ * billing/css/billing.css
+ *
+ * Design-system theming for the Billing module. Loaded AFTER
+ * care/css/hearts.css (tokens + .hz-app/.hz-sidebar/.hz-topbar/.hz-btn/
+ * .hz-badge vocabulary) and AFTER the legacy Bootstrap-era stylesheets the
+ * untouched Rapid Entry content still depends on (detail/css/style.css,
+ * detail/css/bill.css).
+ *
+ * Exactly like reception/css/reception.css, this file only:
+ *   1. Adds a couple of Billing-only shell details hearts.css has no
+ *      opinion on (the panel wrapper around the untouched legacy content).
+ *   2. Themes the EXISTING, UNTOUCHED markup inside
+ *      app/views/manage_reception.php (shared with the legacy reception.php
+ *      prototype - not restructured), app/views/manage_invoice_details.php,
+ *      detail/sections/receipt_on_right.php and detail/sections/patient.php
+ *      - the same technique hearts.css itself already uses for care's own
+ *      legacy Bootstrap content. None of those files were edited.
+ *
+ * No new colors, radii, shadows or spacing values are introduced here -
+ * everything below is expressed with the tokens from care/css/hearts.css.
+ */
+
+/* ---------- panel wrapper around the untouched legacy billing content ---------- */
+.hz-billing-panel {
+  background: var(--hz-surface);
+  border: 1px solid var(--hz-border);
+  border-radius: var(--hz-radius);
+  box-shadow: var(--hz-shadow);
+  padding: 18px 20px;
+}
+
+.hz-billing-error {
+  margin-top: 14px; background: var(--hz-danger-bg); color: var(--hz-danger);
+  border-left: 4px solid var(--hz-danger); border-radius: 6px; padding: 10px 14px; font-size: 13px;
+}
+
+/* Debt banner (was inline style="background-color:<?= $dette_color ?>") */
+.hz-billing-debt {
+  border-radius: var(--hz-radius);
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+.hz-billing-debt.is-clear { background: var(--hz-success-bg); color: #1e7d38; }
+.hz-billing-debt.is-owing { background: var(--hz-danger-bg); color: var(--hz-danger); font-weight: 600; }
+
+/* Service/visit badges + insurance action row (was inline salmon/cyan chips) */
+.hz-billing-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--hz-primary-light); color: var(--hz-primary-dark);
+  border-radius: 999px; padding: 5px 12px; margin: 0 8px 8px 0;
+  font-size: 12.5px; font-weight: 700;
+}
+.hz-billing-chip.is-muted { background: var(--hz-gray-bg); color: var(--hz-muted); }
+
+/* ---------- theming for the untouched legacy content (Bootstrap classes
+   only - no ids/structure relied on here besides what already exists) ---------- */
+.hz-billing-panel table.table {
+  font-size: 13px;
+  border-color: var(--hz-border);
+}
+.hz-billing-panel table.table thead th {
+  background: var(--hz-gray-bg);
+  color: #7b8494;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  border-bottom: 1px solid var(--hz-border);
+}
+.hz-billing-panel table.table-striped > tbody > tr:nth-of-type(odd) > * {
+  background-color: var(--hz-gray-bg);
+}
+.hz-billing-panel table.table td, .hz-billing-panel table.table th {
+  vertical-align: middle;
+}
+
+.hz-billing-panel .card {
+  border: 1px solid var(--hz-border);
+  border-radius: var(--hz-radius);
+  box-shadow: none;
+}
+.hz-billing-panel .card-header {
+  background: var(--hz-gray-bg);
+  border-bottom: 1px solid var(--hz-border);
+  font-weight: 700;
+  color: var(--hz-navy);
+}
+
+.hz-billing-panel .nav-tabs .nav-link {
+  border-radius: 8px 8px 0 0;
+  font-size: 13px;
+  color: var(--hz-muted);
+}
+.hz-billing-panel .nav-tabs .nav-link.active {
+  color: var(--hz-primary);
+  border-color: var(--hz-border) var(--hz-border) #fff;
+  font-weight: 600;
+}
+
+.hz-billing-panel .btn {
+  border-radius: 8px;
+  font-weight: 500;
+}
+.hz-billing-panel .btn-primary { background: var(--hz-primary); border-color: var(--hz-primary); }
+.hz-billing-panel .btn-primary:hover { background: var(--hz-primary-dark); border-color: var(--hz-primary-dark); }
+.hz-billing-panel .btn-success { background: var(--hz-success); border-color: var(--hz-success); }
+.hz-billing-panel .btn-warning { background: var(--hz-warning-bg); border-color: #f5d0a0; color: var(--hz-warning); }
+.hz-billing-panel .btn-danger  { background: var(--hz-danger-bg); border-color: #f5b5bb; color: var(--hz-danger); }
+.hz-billing-panel .btn-info    { background: var(--hz-primary-light); border-color: var(--hz-primary-light); color: var(--hz-primary-dark); }
+
+.hz-billing-panel .form-control,
+.hz-billing-panel .form-select {
+  border-radius: 8px;
+  border-color: var(--hz-border);
+}
+.hz-billing-panel .form-control:focus,
+.hz-billing-panel .form-select:focus {
+  border-color: var(--hz-primary);
+  box-shadow: 0 0 0 3px var(--hz-primary-light);
+}
+
+/* Totals boxes in manage_invoice_details.php (#total_insured/#assurance/#tm/#to_be_paid) */
+.hz-billing-panel .invoice-total-box,
+.hz-billing-panel [id$="_insured"],
+.hz-billing-panel #assurance,
+.hz-billing-panel #tm,
+.hz-billing-panel #to_be_paid {
+  font-variant-numeric: tabular-nums;
+}
+
+/* =====================================================================
+ * v2 (2026-09-29) - Rapid Entry follows the OPD Adults worklist
+ * (care/worklist.php, .hz-wl-* in care/css/hearts.css).
+ *
+ * billing/details.php and its two dialogs (detail/sections/navbar.php,
+ * rows drawn by detail/js/navbar.js) now use the worklist's own classes
+ * directly - .hz-wl-head / .hz-wl-h1 / .hz-wl-sub / .hz-wl-tools,
+ * .hz-wl-bar + .hz-wl-fg chips, .hz-wl-panel + .hz-wl-listhead,
+ * .hz-wl-search, .hz-wl-t / .hz-wl-r / .hz-wl-p, .hz-wl-foot pager,
+ * .hz-wl-dlg-box, .hz-badge. What follows is only what those classes need
+ * to sit in Billing's context (a wide dialog instead of the page, legacy
+ * content inside the panels). Everything is scoped to .hz-bl-* so the
+ * rules above - which Insurance Eligibility shares - are unchanged.
+ * ===================================================================== */
+
+/* ---------- panels ---------- */
+.hz-bl-patient, .hz-bl-open { margin-bottom: 14px; }
+/* .hz-wl-panel clips its overflow (the worklist has nothing that escapes);
+   Rapid Entry's legacy typeahead boxes and tabs must not be cut off */
+.hz-wl-panel.hz-bl-open { overflow: visible; padding: 0; }
+.hz-bl-pad { padding: 14px 16px; }
+.hz-bl-split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(220px, 1fr); gap: 14px; margin-bottom: 14px; }
+.hz-bl-split > .hz-wl-panel { margin-bottom: 0; min-width: 0; }
+.hz-bl-receipt { max-height: 580px; overflow-x: hidden; overflow-y: auto; }
+
+/* ---------- the patient, as one worklist row ---------- */
+.hz-bl-svc { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.hz-bl-svc .hz-wl-grp { margin-left: 0; }
+.hz-wl-grp.is-muted { background: var(--hz-gray-bg); color: var(--hz-muted); text-transform: none; letter-spacing: 0; }
+.hz-wl-grp.is-muted:empty { display: none; }
+
+/* detail/sections/patient.php prints one <div class="p-2 bd-highlight"> per
+   fact; laid out here like the worklist's .hz-wl-p cell - the name bold on
+   its own line, the rest as the muted "Code · UPID · sex · insurance" line */
+.hz-bl-prow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0;
+  padding: 12px 16px; font-size: 13px; color: #98a1ae; }
+.hz-bl-prow > div { padding: 0 !important; }
+/* the 2nd fact (NIDA) already starts with its own "- " */
+.hz-bl-prow > div + div:not(:nth-child(2))::before { content: "·"; margin: 0 7px; color: #c2c8d2; }
+.hz-bl-prow > div:first-child { flex: 1 0 100%; margin-bottom: 3px; font-size: 16px; color: var(--hz-text); }
+.hz-bl-prow > div:first-child b { font-weight: 700; }
+.hz-bl-prow b, .hz-bl-prow strong { color: #55606f; font-weight: 600; }
+.hz-bl-prow font { font-size: inherit !important; color: var(--hz-text) !important; font-weight: 700; }
+/* the CODE value: the worklist's blue .hz-wl-code instead of inline salmon */
+.hz-bl-prow b[style] { color: var(--hz-primary-dark) !important; font-weight: 700; }
+.hz-bl-prow span[style] { color: var(--hz-warning) !important; font-weight: 600; }
+/* "Client not found" / "Select Patient Please" messages patient.php prints */
+.hz-bl-prow > font:only-child { flex: 1 0 100%; font-size: 15px !important; color: var(--hz-muted) !important; font-weight: 600; }
+
+/* owing: the worklist's inset status bar on the row (not a full background) */
+.hz-bl-patient.is-owing .hz-bl-prow { box-shadow: inset 3px 0 0 var(--hz-danger); }
+.hz-bl-debt { margin: 0 16px 12px; padding: 9px 12px; border-left: 4px solid var(--hz-danger); border-radius: 6px;
+  background: var(--hz-danger-bg); color: var(--hz-danger); font-size: 13px; }
+.hz-bl-debt strong { font-weight: 700; }
+
+/* row actions, in the panel foot (.hz-wl-foot) */
+.hz-bl-actions { justify-content: flex-end; }
+.hz-bl-actions-a { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.hz-bl-actions-a form { display: inline; margin: 0; }
+.hz-bl-actions-a #resultDiv:empty { display: none; }
+.hz-btn:disabled, .hz-btn[disabled] { opacity: .45; box-shadow: none; cursor: default; }
+
+/* ---------- legacy content inside the panels, in worklist table metrics ---------- */
+.hz-bl-open table.table { font-size: 14px; color: var(--hz-text); border-color: var(--hz-border); }
+.hz-bl-open table.table thead th,
+.hz-bl-open table.table thead tr[bgcolor] th {
+  background: #fff; color: #98a1ae; font-size: 12px; font-weight: 800; letter-spacing: .6px;
+  text-transform: uppercase; padding: 10px 10px; border-bottom: 1px solid var(--hz-border); }
+.hz-bl-open table.table td { padding: 10px; border-color: #eef0f4; background: #fff; }
+.hz-bl-open table.table td.bg-light { background: #fff !important; }
+.hz-bl-open table.table > tbody > tr:hover > td { background: #fafbfd; }
+.hz-bl-open .card.shadow-sm { box-shadow: none !important; background: var(--hz-gray-bg); border: 0; border-radius: 9px; }
+.hz-bl-open .card h5 { margin: 0; font-size: 13px; font-weight: 600; color: var(--hz-muted); }
+/* the tab strip: legacy .border-info outlines back to the panel border */
+.hz-bl-open .nav-tabs .nav-link.border-info { border-color: var(--hz-border) !important; }
+.hz-bl-open .nav-tabs .nav-link.border-info.active { border-bottom-color: #fff !important; }
+.hz-bl-open .card h5 span { font-size: 19px; font-weight: 800; color: var(--hz-navy) !important; font-variant-numeric: tabular-nums; }
+
+/* ---------- the two dialogs (Search patients, Payment status) ----------
+   Shown/hidden by detail/js/navbar.js through style.display = "block", so
+   the root is a scrolling block backdrop and the box centres by margin. */
+.hz-bl-dlg { position: fixed; inset: 0; z-index: 1300; overflow-y: auto; padding: 4vh 20px;
+  background: rgba(16, 24, 40, .45); }
+.hz-bl-dlg-box { max-width: 1100px; margin: 0 auto; }
+.hz-bl-dlg .hz-wl-dlg-head { align-items: flex-start; }
+.hz-bl-dlg .hz-wl-dlg-body { padding: 14px 18px 18px; }
+.hz-bl-wl .hz-wl-panel { box-shadow: none; }
+.hz-bl-wl .hz-wl-listhead { flex-wrap: wrap; }
+.hz-bl-wl .hz-wl-searchwrap { width: 360px; }
+.hz-bl-wl .hz-wl-search { padding-right: 40px; }
+.hz-bl-scroll { max-height: 62vh; overflow: auto; }
+/* inside a dialog / the workspace the sticky header sticks to the scroll box, not under the topbar */
+.hz-bl-wl .hz-wl-t thead th { top: 0; }
+.hz-bl-t td.hz-wl-msg { padding: 34px 20px; border: 0; }
+.hz-bl-t .hz-wl-p b { font-size: 15px; }
+.hz-bl-t .hz-badge { font-size: 12.5px; padding: 3px 10px; }
+.hz-bl-nida { font-size: 13px; color: #55606f; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* the row's own date + service controls (detail/css/style.css sets a
+   global 17px-high, 30px-padded input/select - undone here) */
+.hz-bl-t .form-control { height: 32px; padding: 4px 9px; font-size: 13px; border: 1px solid var(--hz-border);
+  border-radius: 8px; min-width: 140px; }
+.hz-bl-t .form-control:focus { border-color: var(--hz-primary); box-shadow: 0 0 0 3px var(--hz-primary-light); }
+
+/* ---------- responsive: the worklist's own approach (drop the least
+   essential columns rather than scroll sideways, then stack) ---------- */
+/* hearts.css hides the OPD table's 4th column at 1250px and its 6th at
+   1050px on EVERY .hz-wl-t - on Search Patients the 4th is the new-service
+   select, which must stay. Its columns are therefore shown/hidden
+   explicitly here, one specificity step above those rules. */
+.hz-wl-t.hz-bl-t-search thead th:nth-child(n), .hz-bl-t-search .hz-wl-r td:nth-child(n) { display: table-cell; }
+@media (max-width: 1050px) {
+  .hz-wl-t.hz-bl-t-search thead th:nth-child(2), .hz-bl-t-search .hz-wl-r td:nth-child(2) { display: none; }
+}
+@media (max-width: 1100px) {
+  .hz-bl-split { grid-template-columns: 1fr; }
+  .hz-bl-receipt { max-height: 360px; }
+}
+/* patient.php hides NIDA below Bootstrap's md: the next fact then opens the line */
+@media (max-width: 767.98px) { .hz-bl-prow > div + div:nth-child(3)::before { content: none; } }
+@media (max-width: 760px) {
+  /* the invoice grid is a fixed 7-column layout: scroll it inside its panel
+     (the same answer hearts.css gives .hz-form) rather than the whole page */
+  .hz-bl-invoice { overflow-x: auto; }
+  .hz-bl-dlg { padding: 10px; }
+  .hz-bl-wl .hz-wl-searchwrap { width: 100%; max-width: none; }
+  .hz-bl-svc { justify-content: flex-start; }
+  .hz-bl-actions-a { justify-content: stretch; }
+  .hz-bl-actions-a > .hz-btn, .hz-bl-actions-a form { flex: 1 1 auto; }
+  .hz-bl-actions-a form .hz-btn { width: 100%; justify-content: center; }
+}
+
+/* =====================================================================
+ * v3 (2026-09-29) - Facture / Irembo popups
+ *
+ * The popup itself is Reception's .hz-modal (reception/css/modal.css:
+ * 90vw x 90vh, 5% from every edge, navy head, x close) - nothing here
+ * resizes or restyles it. These rules only make the moved iframe fill the
+ * popup body, and mark the two tab-strip buttons as popup openers.
+ * ===================================================================== */
+.hz-bl-popup .hz-modal-head h2 span { font-weight: 500; color: rgba(255,255,255,.75); }
+/* the existing page (bill.php / irembo.php) is the whole body: no inner
+   padding, the iframe takes all of it and scrolls itself */
+.hz-modal-body.hz-bl-popup-body { padding: 0; overflow: hidden; display: flex; background: #fff; }
+.hz-bl-popup-body > iframe {
+  flex: 1 1 auto; display: block; width: 100% !important; height: 100% !important;
+  margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: #fff;
+  position: static !important; opacity: 1 !important;
+}
+
+/* FACTURE / IREMBO in the tab strip: same tab look, plus the "opens in a
+   window" glyph so they don't read as tabs that switch the panel below */
+.hz-bl-open .nav-tabs .hz-bl-popup-tab { display: inline-flex; align-items: center; gap: 6px; }
+.hz-bl-open .nav-tabs .hz-bl-popup-tab::after {
+  content: ""; width: 12px; height: 12px; flex: 0 0 12px; opacity: .7;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 3.5h5.5V9M16.5 3.5 9 11M14 12v3.4a1.1 1.1 0 0 1-1.1 1.1H4.6a1.1 1.1 0 0 1-1.1-1.1V7.1A1.1 1.1 0 0 1 4.6 6H8'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 3.5h5.5V9M16.5 3.5 9 11M14 12v3.4a1.1 1.1 0 0 1-1.1 1.1H4.6a1.1 1.1 0 0 1-1.1-1.1V7.1A1.1 1.1 0 0 1 4.6 6H8'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.hz-bl-open .nav-tabs .hz-bl-popup-tab:hover { color: var(--hz-primary); }
+
+/* =====================================================================
+ * v8 (2026-09-29) - Billing's own "Not Completed" list is gone: Rapid Entry
+ * opens the shared Waiting List (reception/sections/waiting-list.php +
+ * reception/css/popup-worklist.css + reception/css/waiting-list.css), the
+ * same component Reception opens - no Billing copy of its styles here.
+ * ===================================================================== */
+
+/* ---------- stacking: Search Patients is a standard popup ----------
+   care/css/hearts.css:419 targets care's own dialogs of the same id
+   (".hz-app #searchPatient { z-index: 1060 !important; background: …
+   !important }"), which also caught Billing's. Put it back on the shared
+   ladder in reception/css/modal.css (popup 1080) with its own backdrop. */
+.hz-app #searchPatient.hz-bl-dlg { z-index: 1080 !important; background: rgba(16, 24, 40, .45) !important; }

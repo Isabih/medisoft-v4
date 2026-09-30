@@ -48,37 +48,13 @@
         </h1>
       </div>
       <!-- logo class -->
-      <!-- PF deployment start (dashboard.php) -->
+      <!-- dashboard start -->
       <div class="main-menu-item">
-        <a href="dashboard.php" data-page="dashboard.php" class=" btn btn-info px-4 w-100">
-          <i class="fa fa-dashboard"></i><span>PF Deployment</span>
+        <a href="#" class=" btn btn-secondary px-4 w-100 text-light">
+          <i class="fa fa-dashboard"></i><span>Dashboard</span>
         </a>
       </div>
-      <!-- PF deployment end -->
-
-      <!-- NCDs deployment start (HEARTS360, added 2026-09-22) -->
-      <div class="main-menu-item">
-        <a href="ncd_deployment.php" data-page="ncd_deployment.php" class=" btn btn-info px-4 w-100">
-          <i class="fa fa-heartbeat"></i><span>NCDs Deployment</span>
-        </a>
-      </div>
-      <!-- NCDs deployment end -->
-
-      <!-- E-transfer deployment start (RHIE transfers, added 2026-09-25) -->
-      <div class="main-menu-item">
-        <a href="etransfer_deployment.php" data-page="etransfer_deployment.php" class=" btn btn-info px-4 w-100">
-          <i class="fa fa-ambulance"></i><span>E-transfer Deployment</span>
-        </a>
-      </div>
-      <!-- E-transfer deployment end -->
-      <script>
-        /* Grey = the page you are on (dashboard.php is also the folder's default page). */
-        (function () {
-          var here = location.pathname.split('/').pop() || 'dashboard.php';
-          var a = document.querySelector('.sidenav a[data-page="' + here + '"]');
-          if (a) { a.classList.remove('btn-info'); a.classList.add('btn-secondary', 'text-light'); }
-        })();
-      </script>
+      <!-- dashboard end -->
        
       <!-- ADD New setting start -->
       <div id="fourth" class="main-menu-item" onclick="showhide(this.id);">

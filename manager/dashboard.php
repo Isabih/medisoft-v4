@@ -51,7 +51,10 @@ $metricsData = [
 $serverName = $_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? 'localhost';
 $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
 $apiBaseUrl = $isHttps . '://' . $serverName;
-$base_url = $apiBaseUrl . '/hie/medisoft/app/api/patients/';
+// App root derived from the request instead of hardcoded (manager/ is a
+// direct child of the install root), so it still resolves after a move.
+$appRoot = rtrim(dirname(dirname($_SERVER['SCRIPT_NAME'])), '/');
+$base_url = $apiBaseUrl . $appRoot . '/app/api/patients/';
 $apiPatientMetricsUrl =  $base_url . '/patientMetrics.php';
 $apiServiceMetricsUrl = $base_url . '/serviceMetrics.php';
 ?>

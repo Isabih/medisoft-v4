@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="utf-8">
-  <title>PF Deployment - Settings</title>
+  <title>Dashboard - Home</title>
   <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
   <script src="../bootstrap/js/jquery.min.js"></script>
   <script src="../bootstrap/js/bootstrap.min.js"></script>
@@ -30,440 +30,275 @@
   <?php $d=1; include "sections/sidenav.html"; ?>
   <div class="container-fluid">
     <div class="container">
+      <!-- header section -->
       <?php
       require "../php/reports-header.php";
-      createHeaderDash('home', 'PF Deployment', 'Family Planning');
+      createHeaderDash('home', 'Dashboard', 'Underconstraction');
       ?>
+      <!-- header section end -->
+
+      <!-- form content -->
 <?php
 /* =============================================================================
-   Family Planning (PF) deployment - one-screen summary.
-   Rewritten 2026-09-24 on the model of settings/ncd_deployment.php
-   (Ubuntu / XAMPP-for-Linux ready, simplified for the end user).
+   Family Planning database tools - buttons for the pages under fp/db/.
+   Added 2026-09-13 so nobody has to type a URL to run a migration.
 
-   What the page does:
-     1. PHP below reads FILES only (module folder, the FP tile, backup folder).
-     2. The script asks fp/db/summary.php (read-only) what is in the database:
-        FP tables and views, migrations, billing rules, health, maternity link.
-     3. Automatic, once per page load:
-          - no FP tables at all        -> creates every table and view
-                                          (fp/db/migrate.php?action=up)
-          - a migration is pending     -> backs up, then applies it
-          - an FP table / view is gone -> re-creates ONLY what is missing
-                                          (fp/db/heal.php - never touches an existing table)
-        A database that has FP tables but no ledger is never "fixed" by itself:
-        the page asks a person to Adopt (that is what the runbook says).
-   Same backend pages as before; they still answer only on this machine.
+   The order of $FP_RUNBOOK is the order of fp/db/MIGRATION-QUICKSTART.md. Do not
+   reorder it: backing up BEFORE applying migrations is the whole point, and the
+   numbers on the buttons are what the runbook refers to.
+
+   Every page linked here refuses any request that is not from this machine
+   (REMOTE_ADDR 127.0.0.1), so these buttons only work on the server itself.
+   That is deliberate - it is why they can be reached without a login.
+
    NOT ON THIS PAGE, ON PURPOSE: fp/db/install.php?action=schema&force=1, which
-   DROPS every fp_ table. It is a last resort in fp/db/RUNBOOK.md.
+   DROPS every fp_ table. It is a documented last resort in the runbook, not a
+   button somebody can hit by accident. If you truly need it, type it.
    ============================================================================= */
-$FP     = realpath(__DIR__ . '/../fp');
-$FP_DB  = '../fp/db/';
-$IS_WIN = PHP_OS_FAMILY === 'Windows';
-$e      = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES);
+$FP_DB = '../fp/db/';
 
-/* The user Apache runs as (XAMPP for Linux: daemon; Ubuntu apache2: www-data). */
-$WEB_USER = 'www-data';
-if (!$IS_WIN && function_exists('posix_geteuid') && function_exists('posix_getpwuid')) {
-    $pw = @posix_getpwuid(posix_geteuid());
-    if (!empty($pw['name']) && $pw['name'] !== 'root') { $WEB_USER = $pw['name']; }
-} elseif (!$IS_WIN && strpos(__DIR__, '/opt/lampp/') === 0) { $WEB_USER = 'daemon'; }
+/* The five steps, in runbook order. 'confirm' => a page that CHANGES the
+   database; the button asks first and is coloured to match. */
+$FP_RUNBOOK = [
+  ['n' => 1, 'url' => 'backup.php?run=yes',   'key' => 'backup', 'label' => 'Back up the database',
+   'hint' => 'Writes a full .sql dump to C:\\xampp\\backups. Do this first, every time.',
+   'class' => 'btn-danger', 'icon' => 'fa-database',
+   'confirm' => 'Take a full backup now? It can take a minute on a large database.'],
 
-function fp_row(string $state, string $label, string $detail, string $fix = ''): array
-{
-    return ['state' => $state, 'label' => $label, 'detail' => $detail, 'fix' => $fix];
-}
-$CHECKS = [];
+  ['n' => 2, 'url' => '',                     'key' => 'status', 'label' => 'Migration status',
+   'hint' => 'Read-only. Says how many migrations are applied and how many are pending.',
+   'class' => 'btn-primary', 'icon' => 'fa-list-ol', 'confirm' => ''],
 
-/* ---------- module files ---------- */
-if (!$FP || !is_dir($FP)) {
-    $CHECKS[] = fp_row('todo', 'Module files', 'The fp folder is not inside Medisoft.', 'Copy the fp folder into ' . dirname(__DIR__) . DIRECTORY_SEPARATOR . 'fp');
-} else {
-    $need = ['index.html', 'api', 'db/migrate.php', 'db/summary.php', 'db/heal.php', 'db/pf-schema.sql', 'db/backup.php', 'api/site-constants.php'];
-    $missing = array_values(array_filter($need, fn($f) => !file_exists($FP . '/' . $f)));
-    $CHECKS[] = $missing
-        ? fp_row('todo', 'Module files', 'Missing: ' . implode(', ', $missing), 'Copy the missing file(s) from a working fp folder (git pull).')
-        : fp_row('done', 'Module files', 'All in place');
-}
+  ['n' => 3, 'url' => 'migrate.php?action=up','key' => 'migrate', 'label' => 'Apply migrations',
+   'hint' => 'Runs every pending migration in order. Safe to re-run; stops at the first failure.',
+   'class' => 'btn-danger', 'icon' => 'fa-play',
+   'confirm' => 'Apply all pending migrations to the database? Make sure step 1 finished first.'],
 
-/* ---------- PHP ---------- */
-$CHECKS[] = version_compare(PHP_VERSION, '8.0.0', '>=')
-    ? fp_row('done', 'PHP', 'PHP ' . PHP_VERSION . ' (' . PHP_OS_FAMILY . ')')
-    : fp_row('todo', 'PHP', 'PHP ' . PHP_VERSION . ' is too old', 'The module needs PHP 8 or newer.');
+  ['n' => 4, 'url' => 'install-billing.php?action=install', 'key' => 'billing', 'label' => 'Seed billing rules',
+   'hint' => 'Maps FP methods to THIS centre\'s acts. Run after adding any missing act in Tarification.',
+   'class' => 'btn-warning', 'icon' => 'fa-money-bill',
+   'confirm' => 'Re-seed the FP billing rules from this centre\'s tarification?'],
 
-/* ---------- FAMILY PLANNING tile on Clinical Services ---------- */
-$appSrc = is_file(__DIR__ . '/../applications1x.php') ? (string) file_get_contents(__DIR__ . '/../applications1x.php') : '';
-if ($appSrc === '') {
-    $CHECKS[] = fp_row('warn', 'FAMILY PLANNING button', 'applications1x.php not found');
-} elseif (strpos($appSrc, 'fp/index.html') !== false) {
-    $CHECKS[] = fp_row('done', 'FAMILY PLANNING button', 'Clinical Services &rarr; FAMILY PLANNING opens the module');
-} else {
-    $CHECKS[] = fp_row('todo', 'FAMILY PLANNING button', 'Clinical Services does not open the FP module yet', "In applications1x.php add: modern_service_card('FAMILY PLANNING', 'img/fp.png', 'fp/index.html');");
-}
-
-/* ---------- backup folder (same candidates as fp/db/backup.php) ---------- */
-$webroot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '') ?: '';
-$dirCandidates = $IS_WIN
-    ? ['C:\\xampp\\backups', 'C:\\medisoft-backups']
-    : ['/opt/lampp/backups', '/var/backups/medisoft', '/var/tmp/medisoft-backups', rtrim(sys_get_temp_dir(), '/') . '/medisoft-backups'];
-$bkDir = null;
-foreach ($dirCandidates as $c) {
-    if ($webroot !== '' && stripos(str_replace('\\', '/', $c) . '/', str_replace('\\', '/', $webroot) . '/') === 0) { continue; }
-    if (is_dir($c) ? is_writable($c) : is_writable(dirname($c))) { $bkDir = $c; break; }
-}
-if ($bkDir === null) {
-    $CHECKS[] = fp_row('todo', 'Backup folder', 'No folder the web server can write backups to',
-        $IS_WIN ? 'Create C:\\xampp\\backups' : 'sudo mkdir -p /opt/lampp/backups && sudo chown ' . $WEB_USER . ' /opt/lampp/backups && sudo chmod 750 /opt/lampp/backups');
-} elseif (!$IS_WIN && (strpos($bkDir, '/var/tmp/') === 0 || strpos($bkDir, rtrim(sys_get_temp_dir(), '/') . '/') === 0)) {
-    $CHECKS[] = fp_row('warn', 'Backup folder', 'Backups go to ' . $e($bkDir) . ' - a temporary folder the system may empty',
-        'sudo mkdir -p /opt/lampp/backups && sudo chown ' . $WEB_USER . ' /opt/lampp/backups && sudo chmod 750 /opt/lampp/backups');
-} else {
-    $CHECKS[] = fp_row('done', 'Backup folder', $e($bkDir) . ' (outside the web root)');
-}
-
-$ICON  = ['done' => 'fa-check-circle text-success', 'warn' => 'fa-exclamation-triangle text-warning', 'todo' => 'fa-times-circle text-danger', 'info' => 'fa-info-circle text-secondary'];
-$FIXES = array_values(array_filter($CHECKS, fn($r) => $r['state'] === 'todo' || $r['state'] === 'warn'));
-
-/* Advanced tools - the same pages as before, grouped, for technicians. */
-$FP_CHECKS = [
-  ['check-pf-schema.php', 'Schema in step'], ['dump-fp-schema.php', 'Dump schema'], ['migrate-selftest.php', 'Test the runner'],
-  ['diagnose.php', 'Diagnose'], ['comment-audit.php', 'Comment audit'], ['check-lab-results.php', 'Lab results'],
-  ['check-lab-request.php', 'Lab requests'], ['check-method-decision.php', 'Method decision'], ['check-enrollment-fields.php', 'Enrollment fields'],
-  ['check-consumables.php', 'Consumables'], ['check-followups.php', 'Follow-up visits'], ['check-unfinished.php', 'Unfinished consultations'],
+  ['n' => 5, 'url' => 'selftest.php',         'key' => 'health', 'label' => 'Health check',
+   'hint' => 'Read-only. 36 checks. Must end HEALTHY before anyone uses the module.',
+   'class' => 'btn-success', 'icon' => 'fa-heartbeat', 'confirm' => ''],
 ];
-$FP_CHANGE = [
-  ['migrate.php?action=up', 'Apply migrations', 'Apply all pending migrations to the database?'],
-  ['install-billing.php?action=install', 'Seed billing rules', 'Re-seed the FP billing rules from this centre\'s tarification?'],
-  ['maternity-link.php?run=yes', 'Link maternity deliveries', 'Rebuild fp_v_deliveries over this centre\'s maternity records?'],
-  ['maternity-link.php?rollback=yes', 'Unlink maternity', 'Put fp_v_deliveries back to manual-only?'],
-  ['migrate.php?action=adopt', 'Adopt existing tables', 'Record the migrations this database already satisfies?'],
+$FP_RUNBOOK[1]['url'] = 'migrate.php';
+
+/* Read-only. None of these writes anything, so none of them asks first. */
+$FP_CHECKS = [
+  ['url' => 'check-pf-schema.php',       'label' => 'Schema in step',
+   'hint' => 'Compares db/pf-schema.sql to the real schema, column by column.'],
+  ['url' => 'dump-fp-schema.php',        'label' => 'Dump schema',
+   'hint' => 'SHOW CREATE for every fp_ table and view, plus the migration ledger.'],
+  ['url' => 'migrate-selftest.php',      'label' => 'Test the runner',
+   'hint' => 'Checks the migration runner itself.'],
+  ['url' => 'diagnose.php',              'label' => 'Diagnose',
+   'hint' => 'General FP install diagnosis.'],
+  ['url' => 'comment-audit.php',         'label' => 'Comment audit',
+   'hint' => 'Catches an HTML comment leaking onto the consultation screen.'],
+  ['url' => 'check-lab-results.php',     'label' => 'Lab results',
+   'hint' => 'Where results come from, and which exams were selected in FP.'],
+  ['url' => 'check-lab-request.php',     'label' => 'Lab requests',
+   'hint' => 'Whether priority / sample type / notes reach the laboratory.'],
+  ['url' => 'check-method-decision.php', 'label' => 'Method decision',
+   'hint' => 'Whether the method and plan answers are saved.'],
+  ['url' => 'check-enrollment-fields.php','label' => 'Enrollment fields',
+   'hint' => 'Which client fields reach fp_enrollments.'],
+  ['url' => 'check-consumables.php',     'label' => 'Consumables',
+   'hint' => 'Whether consumables come from the consommables table.'],
+  ['url' => 'check-followups.php',       'label' => 'Follow-up visits',
+   'hint' => 'Whether follow-up visits are being written.'],
+  ['url' => 'check-unfinished.php',      'label' => 'Unfinished consultations',
+   'hint' => 'Consultations started but never completed.'],
+];
+
+/* One-off, and only when the situation calls for it. */
+$FP_SETUP = [
+  ['url' => 'migrate.php?action=adopt', 'label' => 'Adopt existing tables', 'class' => 'btn-warning',
+   'hint' => 'For a centre that had FP tables before the runner existed, or a database installed from pf-schema.sql. Records what is already there; creates nothing.',
+   'confirm' => 'Record the migrations this database already satisfies?'],
+  ['url' => 'maternity-link.php?run=yes', 'label' => 'Link maternity deliveries', 'class' => 'btn-warning',
+   'hint' => 'Points the postpartum view at this centre\'s maternity tables. Without it the PPFP figures read zero.',
+   'confirm' => 'Rebuild fp_v_deliveries over this centre\'s maternity records?'],
+  ['url' => 'maternity-link.php?rollback=yes', 'label' => 'Unlink maternity', 'class' => 'btn-outline-secondary',
+   'hint' => 'Puts the postpartum view back to the manual fp_deliveries table only.',
+   'confirm' => 'Put fp_v_deliveries back to manual-only?'],
+  ['url' => 'pf-schema.sql', 'label' => 'pf-schema.sql', 'class' => 'btn-outline-primary',
+   'hint' => 'All 20 FP tables, 3 views and the reference seeds in one file - for installing a new centre.',
+   'confirm' => ''],
 ];
 ?>
       <style>
-        #fp .card { height: auto; background-color: #fff; border-radius: .35rem; }
-        #fp .tile { border: 1px solid #e5e7eb; border-radius: .35rem; padding: .75rem .9rem; background: #fff; height: 100%; }
-        #fp .tile .lbl { font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: .03em; }
-        #fp .tile .val { font-size: 24px; font-weight: 700; line-height: 1.2; margin-top: 2px; }
-        #fp .tile .sub { font-size: 12px; color: #6b7280; }
-        #fp .tile.ok  { border-left: 4px solid #16a34a; }
-        #fp .tile.bad { border-left: 4px solid #dc2626; }
-        #fp .tile.mid { border-left: 4px solid #d97706; }
-        #fp .tile.wait { border-left: 4px solid #9ca3af; }
-        #fp .checks td { vertical-align: top; padding: .45rem .6rem; font-size: 14px; }
-        #fp .checks td:first-child { white-space: nowrap; width: 1%; font-weight: 600; }
-        #fp .fix { font-size: 13px; margin-top: 3px; }
-        #fp code.cmd { display: inline-block; background: #f3f4f6; color: #111827; padding: 2px 6px; border-radius: 4px; user-select: all; word-break: break-all; }
-        #fp #fp-banner { font-size: 16px; }
-        #fp #fp-log { white-space: pre-wrap; max-height: 320px; overflow: auto; font-size: 12px; }
-        #fp .adv .btn { margin: 0 .35rem .4rem 0; }
-        #fp summary { cursor: pointer; font-weight: 600; }
-        #fp .done { color: #15803d; } #fp .warn { color: #b45309; } #fp .todo { color: #b91c1c; }
+        /* sidenav-home.css sets `.card { width:100%; height:100% }` for the
+           sidebar's own card, and it applies to EVERY card on the page: ours
+           stretched to the full container height, leaving ~800px of empty grey
+           under the buttons. Scoped to this panel so the global rule, and every
+           other page that depends on it, is left exactly as it is. */
+        #fp-db-tools .card { height: auto; background-color: #fff; border-radius: .25rem; }
+        #fp-db-tools .btn small { white-space: normal; display: block; line-height: 1.25; }
+        #fp-db-tools .btn-outline-success small { color: #6c757d !important; }
+        #fp-db-tools .btn:hover small { color: inherit !important; }
+
+        /* Step state, filled in from fp/db/status.php. A finished step keeps its
+           own colour - red still means "this one writes to the database" - and
+           recedes instead, so the eye lands on whatever is still outstanding. */
+        #fp-db-tools .fp-step { position: relative; }
+        #fp-db-tools .fp-flag {
+          position: absolute; top: 6px; right: 6px; font-size: 11px; font-weight: 700;
+          padding: 1px 7px; border-radius: 10px; background: #fff; line-height: 1.4;
+        }
+        #fp-db-tools a.fp-done  { opacity: .68; }
+        #fp-db-tools a.fp-done:hover { opacity: 1; }
+        #fp-db-tools a.fp-done  .fp-flag { color: #1e7e34; }
+        #fp-db-tools a.fp-warn  .fp-flag { color: #b45309; }
+        #fp-db-tools a.fp-todo  .fp-flag { color: #c82333; }
+        /* outline, not box-shadow: Bootstrap's own .btn rules win the box-shadow
+           cascade and the ring silently never drew. outline also costs no layout. */
+        #fp-db-tools a.fp-todo { outline: 3px solid #c82333; outline-offset: -3px; }
+        #fp-db-tools a.fp-warn { outline: 3px solid #ffc107; outline-offset: -3px; }
+        #fp-db-tools .fp-detail { font-size: 12px; line-height: 1.3; margin-top: 6px; color: #6c757d; }
+        #fp-db-tools .fp-detail.done { color: #1e7e34; }
+        #fp-db-tools .fp-detail.warn { color: #b45309; font-weight: 600; }
+        #fp-db-tools .fp-detail.todo { color: #c82333; font-weight: 600; }
+        #fp-db-tools #fp-status-line { font-size: 12px; }
       </style>
 
-      <div id="fp" class="pb-4">
+      <div class="row" id="fp-db-tools">
+        <div class="col-12 px-0">
 
-        <!-- ============ status ============ -->
-        <div class="card shadow mb-3">
-          <div class="card-body">
-            <div class="d-flex flex-wrap align-items-center justify-content-between">
-              <h4 class="mb-2 mr-3"><i class="fas fa-notes-medical text-primary"></i> Family Planning module (PF)</h4>
-              <div class="mb-2">
-                <button type="button" id="fp-refresh" class="btn btn-sm btn-outline-secondary"><i class="fas fa-sync-alt"></i> Refresh</button>
-                <button type="button" id="fp-backup" class="btn btn-sm btn-outline-primary"><i class="fas fa-database"></i> Back up now</button>
-                <a href="../fp/index.html" target="_blank" rel="noopener" class="btn btn-sm btn-primary"><i class="fas fa-external-link-alt"></i> Open FP module</a>
-              </div>
+          <!-- ================= 1. the runbook, in order ================= -->
+          <div class="card border-primary shadow rounded">
+            <div class="card-header bg-primary text-white">
+              <h3 class="mb-0"><i class="fas fa-notes-medical"></i> Family Planning &mdash; database</h3>
+              <small>The five steps, in the order the runbook gives them. Red buttons change the database and ask first.</small>
+              <div id="fp-status-line" class="mt-1">Reading the current state&hellip;</div>
             </div>
-            <div id="fp-banner" class="alert alert-secondary mb-3"><i class="fas fa-spinner fa-spin"></i> Checking the database&hellip;</div>
-
-            <div class="row">
-              <?php foreach ([
-                ['db', 'Database', 'fa-server'], ['tables', 'Tables', 'fa-table'], ['views', 'Views', 'fa-eye'],
-                ['migr', 'Migrations', 'fa-list-ol'], ['clients', 'FP clients', 'fa-user'], ['test', 'Health check', 'fa-stethoscope'],
-              ] as [$k, $label, $icon]): ?>
-                <div class="col-6 col-md-4 col-lg-2 mb-3">
-                  <div class="tile wait" data-tile="<?= $k ?>">
-                    <div class="lbl"><i class="fas <?= $icon ?>"></i> <?= $label ?></div>
-                    <div class="val">&hellip;</div>
-                    <div class="sub">&nbsp;</div>
+            <div class="card-body">
+              <div class="row">
+                <?php foreach ($FP_RUNBOOK as $b): ?>
+                  <div class="col-md-4 col-lg-2 mb-3">
+                    <a href="<?= $FP_DB . $b['url'] ?>" target="_blank" rel="noopener"
+                       class="btn <?= $b['class'] ?> w-100 fp-step d-flex flex-column justify-content-center p-3"
+                       data-step="<?= $b['key'] ?>"
+                       title="<?= htmlspecialchars($b['hint']) ?>"
+                       <?= $b['confirm'] ? 'onclick="return confirm(\'' . htmlspecialchars($b['confirm'], ENT_QUOTES) . '\')"' : '' ?>>
+                      <span class="fp-flag" data-flag="<?= $b['key'] ?>"></span>
+                      <span class="badge badge-light mb-2 align-self-center">STEP <?= $b['n'] ?></span>
+                      <i class="fas <?= $b['icon'] ?> fa-lg mb-2"></i>
+                      <strong><?= $b['label'] ?></strong>
+                    </a>
+                    <div class="fp-detail" data-detail="<?= $b['key'] ?>">checking&hellip;</div>
+                  </div>
+                <?php endforeach; ?>
+                <div class="col-md-4 col-lg-2 mb-3 d-flex">
+                  <div class="alert alert-light border w-100 mb-0 small">
+                    <strong>After every update</strong><br>
+                    Someone opens <em>Apply migrations</em>. New code often ships new
+                    migrations; if nobody runs it the module breaks in ways that look random.
                   </div>
                 </div>
-              <?php endforeach; ?>
-            </div>
-
-            <div id="fp-action" class="d-none"></div>
-            <pre id="fp-log" class="bg-light border rounded p-2 mt-2 mb-0 d-none"></pre>
-          </div>
-        </div>
-
-        <!-- ============ what to fix ============ -->
-        <div class="card shadow mb-3">
-          <div class="card-header bg-white"><h5 class="mb-0"><i class="fas fa-tools"></i> What to fix</h5></div>
-          <div class="card-body">
-            <ul id="fp-fixes" class="mb-0 pl-3">
-              <?php foreach ($FIXES as $r): ?>
-                <li class="mb-2">
-                  <span class="<?= $r['state'] ?>"><strong><?= $r['label'] ?>:</strong></span> <?= $r['detail'] ?>
-                  <?php if ($r['fix'] !== ''): ?>
-                    <div class="fix"><?= strpos($r['fix'], 'sudo ') === 0
-                        ? '<code class="cmd">' . $e($r['fix']) . '</code> <button type="button" class="btn btn-sm btn-link p-0 fp-copy">copy</button>'
-                        : $e($r['fix']) ?></div>
-                  <?php endif; ?>
-                </li>
-              <?php endforeach; ?>
-            </ul>
-            <p id="fp-nofix" class="text-success mb-0 <?= $FIXES ? 'd-none' : '' ?>"><i class="fas fa-check-circle"></i> Nothing to fix.</p>
-          </div>
-        </div>
-
-        <!-- ============ checklist ============ -->
-        <div class="card shadow mb-3">
-          <div class="card-header bg-white"><h5 class="mb-0"><i class="fas fa-clipboard-check"></i> Server checks</h5></div>
-          <div class="card-body p-0">
-            <table class="table table-sm checks mb-0"><tbody id="fp-checks">
-              <?php foreach ($CHECKS as $r): ?>
-                <tr><td><i class="fas <?= $ICON[$r['state']] ?>"></i> <?= $r['label'] ?></td><td><?= $r['detail'] ?></td></tr>
-              <?php endforeach; ?>
-            </tbody></table>
-          </div>
-        </div>
-
-        <!-- ============ advanced ============ -->
-        <div class="card shadow mb-3">
-          <div class="card-body adv">
-            <details>
-              <summary>Advanced tools (for technicians)</summary>
-              <p class="small text-muted mt-2 mb-2">Each opens in a new tab and answers only on this machine. Read-only:</p>
-              <?php foreach ($FP_CHECKS as [$u, $l]): ?>
-                <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" href="<?= $FP_DB . $u ?>"><?= $l ?></a>
-              <?php endforeach; ?>
-              <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" href="<?= $FP_DB ?>migrate.php">Migration status</a>
-              <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" href="<?= $FP_DB ?>selftest.php">Health check (full 36)</a>
-              <p class="small text-muted mt-2 mb-2">These <span class="text-danger">change the database</span> and ask first:</p>
-              <?php foreach ($FP_CHANGE as [$u, $l, $c]): ?>
-                <a class="btn btn-sm btn-outline-danger" target="_blank" rel="noopener" href="<?= $FP_DB . $u ?>" data-confirm="<?= $e($c) ?>"><?= $l ?></a>
-              <?php endforeach; ?>
-              <p class="small text-muted mt-2 mb-0">
-                Rebuilding the FP tables from scratch is deliberately not a button: it drops every <code>fp_</code> table.
-                Guides: <code>fp/db/MIGRATION-QUICKSTART.md</code> &middot; <code>fp/db/RUNBOOK.md</code>.
+              </div>
+              <p class="text-muted small mb-0">
+                These pages answer only on this machine, which is why they need no login.
+                Full instructions: <code>fp/db/MIGRATION-QUICKSTART.md</code> &middot;
+                troubleshooting: <code>fp/db/RUNBOOK.md</code>.
               </p>
-            </details>
+            </div>
           </div>
-        </div>
 
+          <!-- ================= 2. read-only checks ================= -->
+          <div class="card border-success shadow rounded my-4">
+            <div class="card-header bg-success text-white">
+              <h3 class="mb-0"><i class="fas fa-search"></i> Checks</h3>
+              <small>All read-only. They answer questions with real data and change nothing, so they are safe to open at any time.</small>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <?php foreach ($FP_CHECKS as $c): ?>
+                  <div class="col-md-4 col-lg-3 mb-3">
+                    <a href="<?= $FP_DB . $c['url'] ?>" target="_blank" rel="noopener"
+                       class="btn btn-outline-success w-100 text-left"
+                       title="<?= htmlspecialchars($c['hint']) ?>">
+                      <strong><?= $c['label'] ?></strong><br>
+                      <small class="text-muted"><?= htmlspecialchars($c['hint']) ?></small>
+                    </a>
+                  </div>
+                <?php endforeach; ?>
+              </div>
+            </div>
+          </div>
+
+          <!-- ================= 3. one-off setup ================= -->
+          <div class="card border-warning shadow rounded mb-4">
+            <div class="card-header bg-warning">
+              <h3 class="mb-0"><i class="fas fa-wrench"></i> Setup</h3>
+              <small>Only when the situation calls for it &mdash; a new centre, or postpartum figures reading zero.</small>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <?php foreach ($FP_SETUP as $s): ?>
+                  <div class="col-md-6 col-lg-3 mb-3">
+                    <a href="<?= $FP_DB . $s['url'] ?>" target="_blank" rel="noopener"
+                       class="btn <?= $s['class'] ?> w-100 text-left"
+                       title="<?= htmlspecialchars($s['hint']) ?>"
+                       <?= $s['confirm'] ? 'onclick="return confirm(\'' . htmlspecialchars($s['confirm'], ENT_QUOTES) . '\')"' : '' ?>>
+                      <strong><?= $s['label'] ?></strong><br>
+                      <small><?= htmlspecialchars($s['hint']) ?></small>
+                    </a>
+                  </div>
+                <?php endforeach; ?>
+              </div>
+              <p class="text-muted small mb-0">
+                Rebuilding the FP tables from scratch is deliberately not a button here.
+                It drops every <code>fp_</code> table, so it is a last resort you type
+                yourself &mdash; see <code>fp/db/RUNBOOK.md</code>.
+              </p>
+            </div>
+          </div>
+
+        </div>
       </div>
 
       <script>
+      /* Ask fp/db/status.php which steps are already done and mark them.
+         It is read-only and cheap - a few COUNTs and a look at the backup
+         folder - so it is safe to call on every page load and on Refresh.
+         If it cannot be reached the buttons simply stay as they are: a
+         dashboard that still works is better than one that shows a wrong tick. */
       (function () {
-        var DB = '<?= $FP_DB ?>';
-        var root = document.getElementById('fp');
-        var banner = document.getElementById('fp-banner');
-        var actionEl = document.getElementById('fp-action');
-        var logEl = document.getElementById('fp-log');
-        var fixesEl = document.getElementById('fp-fixes');
-        var checksEl = document.getElementById('fp-checks');
-        var autoDone = {}, busy = false, LOCAL = true;
+        var FLAG = { done: '\u2713 done', todo: '\u2192 to do', warn: '\u26A0 check', unknown: '' };
+        var line = document.getElementById('fp-status-line');
 
-        function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-        function getJSON(url) {
-          return fetch(DB + url, { cache: 'no-store', credentials: 'same-origin' }).then(function (r) {
-            if (r.status === 403) throw new Error('refused - open this page on the server itself, or sign in as admin / titulaire');
-            return r.text().then(function (t) { try { return JSON.parse(t); } catch (e) { throw new Error('HTTP ' + r.status + ' from ' + url.split('?')[0]); } });
+        function paint(data) {
+          var steps = (data && data.steps) || {};
+          Object.keys(steps).forEach(function (key) {
+            var st = steps[key].state || 'unknown';
+            var a = document.querySelector('#fp-db-tools a[data-step="' + key + '"]');
+            var flag = document.querySelector('#fp-db-tools [data-flag="' + key + '"]');
+            var det = document.querySelector('#fp-db-tools [data-detail="' + key + '"]');
+            if (a) { a.classList.remove('fp-done', 'fp-todo', 'fp-warn'); a.classList.add('fp-' + st); }
+            if (flag) flag.textContent = FLAG[st] || '';
+            if (det) { det.textContent = steps[key].detail || ''; det.className = 'fp-detail ' + st; }
           });
-        }
-        /* migrate.php / backup.php / selftest.php answer in a <pre> - read it as text */
-        function getText(url) {
-          return fetch(DB + url, { cache: 'no-store', credentials: 'same-origin' }).then(function (r) {
-            if (r.status === 403) throw new Error('these pages only answer on the server itself - open this page there');
-            if (!r.ok) throw new Error('HTTP ' + r.status + ' from ' + url.split('?')[0]);
-            return r.text();
-          }).then(function (h) { var d = document.createElement('div'); d.innerHTML = h; return d.textContent || ''; });
-        }
-        function log(t, cls) { logEl.classList.remove('d-none'); logEl.innerHTML += (cls ? '<span class="' + cls + '">' + esc(t) + '</span>' : esc(t)) + '\n'; logEl.scrollTop = logEl.scrollHeight; }
-        function setBanner(kind, html) { banner.className = 'alert alert-' + kind + ' mb-3'; banner.innerHTML = html; }
-        function tile(k, cls, val, sub) {
-          var t = root.querySelector('[data-tile="' + k + '"]');
-          t.className = 'tile ' + cls; t.querySelector('.val').innerHTML = val; t.querySelector('.sub').innerHTML = sub || '&nbsp;';
-        }
-        function addFix(html, cls, btn) {
-          var li = document.createElement('li'); li.className = 'mb-2 fp-js';
-          li.innerHTML = '<span class="' + (cls || 'todo') + '">' + html + '</span>' + (btn || '');
-          fixesEl.appendChild(li);
-          document.getElementById('fp-nofix').classList.add('d-none');
-        }
-        function addCheck(state, label, detail) {
-          var ic = { done: 'fa-check-circle text-success', warn: 'fa-exclamation-triangle text-warning', todo: 'fa-times-circle text-danger', info: 'fa-info-circle text-secondary' }[state];
-          var tr = document.createElement('tr'); tr.className = 'fp-js';
-          tr.innerHTML = '<td><i class="fas ' + ic + '"></i> ' + esc(label) + '</td><td>' + detail + '</td>';
-          checksEl.appendChild(tr);
-        }
-        function clearJs() {
-          root.querySelectorAll('.fp-js').forEach(function (n) { n.remove(); });
-          if (!fixesEl.children.length) document.getElementById('fp-nofix').classList.remove('d-none');
-        }
-        function list(a) { return a.slice(0, 6).join(', ') + (a.length > 6 ? ' +' + (a.length - 6) + ' more' : ''); }
-        function btn(run, label, cls) { return ' <button type="button" class="btn btn-sm ' + (cls || 'btn-outline-danger') + ' ml-1 py-0" data-run="' + run + '">' + label + '</button>'; }
-
-        /* ---------- show ---------- */
-        function render(s) {
-          LOCAL = !!s.local;
-          tile('db', 'ok', '<span style="font-size:16px">' + esc(s.database) + '</span>', 'MySQL ' + esc(String(s.mysql).split('-')[0]));
-          var t = s.tables, v = s.views, m = s.migrations;
-          tile('tables', t.missing.length ? (t.present ? 'mid' : 'bad') : 'ok', t.present + ' / ' + t.expected, t.missing.length ? t.missing.length + ' missing' : 'all created');
-          var vBad = v.missing.length + v.broken.length;
-          tile('views', vBad ? (v.present ? 'mid' : 'bad') : 'ok', v.present + ' / ' + v.expected, vBad ? vBad + ' missing or broken' : 'all working');
-          tile('migr', m.pending.length ? 'mid' : 'ok', m.applied + ' / ' + m.total, m.pending.length ? m.pending.length + ' waiting' : 'up to date');
-          if (s.counts && s.counts.clients != null) tile('clients', 'ok', String(s.counts.clients), (s.counts.consultations || 0) + ' consultations &middot; ' + (s.counts.appointments || 0) + ' appointments');
-          else tile('clients', 'wait', '&ndash;', 'after install');
-
-          clearJs();
-          if (t.missing.length) addFix('<strong>Tables missing:</strong> ' + esc(list(t.missing)));
-          if (vBad) addFix('<strong>Views missing or broken:</strong> ' + esc(list(v.missing.concat(v.broken))));
-
-          /* billing */
-          var b = s.billing || {};
-          if (b.rules === null || b.rules === undefined) { if (s.state === 'ready') addCheck('warn', 'Billing rules', 'unknown'); }
-          else if (b.rules === 0) { addCheck('todo', 'Billing rules', 'none - FP would bill nothing'); addFix('<strong>Billing rules:</strong> none yet - FP would bill nothing.', 'todo', btn('billing', 'Seed billing rules')); }
-          else if (b.orphans) { addCheck('warn', 'Billing rules', b.rules + ' rules, ' + b.orphans + ' point at an act this centre does not have'); addFix('<strong>Billing rules:</strong> ' + b.orphans + ' rule(s) point at an act missing from Tarification. Add the act, then re-seed.', 'warn', btn('billing', 'Seed billing rules', 'btn-outline-warning')); }
-          else addCheck('done', 'Billing rules', b.rules + ' rules, all resolving to acts in this tarification');
-
-          /* go/no-go */
-          if (s.state === 'ready' || s.state === 'heal') {
-            if (s.health && s.health.length) { addCheck('warn', 'Go / no-go checks', esc(s.health.join(' · '))); s.health.forEach(function (h) { addFix('<strong>Health:</strong> ' + esc(h), 'warn'); }); }
-            else addCheck('done', 'Go / no-go checks', 'PF service and insurance price columns are right');
-          }
-
-          /* maternity */
-          var mt = s.maternity || {};
-          if (mt.state === 'linked') addCheck('done', 'Maternity link', 'postpartum figures read ' + esc(mt.linked.join(' + ')));
-          else if (mt.state === 'not-linked') { addCheck('warn', 'Maternity link', 'fp_v_deliveries does not read ' + esc(mt.sources.filter(function (x) { return mt.linked.indexOf(x) < 0; }).join(', '))); addFix('<strong>Maternity link:</strong> postpartum (PPFP) figures will read zero.', 'warn', btn('maternity', 'Link maternity deliveries', 'btn-outline-warning')); }
-          else if (mt.state === 'n/a' && s.state === 'ready') addCheck('info', 'Maternity link', 'no maternity table on this database');
-
-          /* backup */
-          var bk = s.backup;
-          if (bk) addCheck(bk.age_h <= 24 ? 'done' : 'info', 'Last backup', esc(bk.file) + ' &middot; ' + bk.mb + ' MB &middot; ' + (bk.age_h < 1 ? 'less than 1 h' : Math.round(bk.age_h) + ' h') + ' ago &middot; in ' + esc(bk.folder));
-          else addCheck('info', 'Last backup', 'none yet - press <em>Back up now</em> before any update');
+          var when = new Date(data.generated || Date.now());
+          line.innerHTML = 'Database <strong>' + (data.database || '?') + '</strong> \u00B7 checked ' +
+            when.toLocaleTimeString() + ' \u00B7 <a href="#" id="fp-refresh" class="text-white"><u>refresh</u></a>';
+          document.getElementById('fp-refresh').addEventListener('click', function (e) { e.preventDefault(); load(); });
         }
 
-        /* ---------- decide ---------- */
-        function decide(s) {
-          actionEl.classList.add('d-none'); actionEl.innerHTML = '';
-          switch (s.state) {
-            case 'ready':
-              setBanner('success', '<i class="fas fa-check-circle"></i> <strong>Installed and up to date.</strong> All FP tables and views are in <strong>' + esc(s.database) + '</strong>.');
-              runHealth(); return;
-            case 'install':
-              return auto('install', 'No FP tables in this database yet - creating every table and view (first install)&hellip;',
-                [['creating tables and views', 'migrate.php?action=up', 'migrate']]);
-            case 'update':
-              return auto('update', 'A newer version of the FP database is waiting - backing up, then updating&hellip;',
-                [['backing up the database', 'backup.php?run=yes', 'backup'], ['applying ' + s.migrations.pending.join(', '), 'migrate.php?action=up', 'migrate']]);
-            case 'heal':
-              return auto('heal', 'Some FP tables or views are missing - re-creating only those (existing data is never touched)&hellip;',
-                [['re-creating what is missing', 'heal.php?run=yes', 'heal']]);
-            case 'adopt':
-              setBanner('warning', '<i class="fas fa-exclamation-triangle"></i> <strong>This database has FP tables that were installed before the migration runner.</strong> Adopt them once, so updates can run.');
-              actionEl.innerHTML = '<button type="button" class="btn btn-warning mb-2" data-run="adopt"><i class="fas fa-check"></i> Adopt existing tables</button>';
-              actionEl.classList.remove('d-none'); return;
-          }
-        }
-
-        function auto(key, text, steps) {
-          if (!LOCAL && key !== 'heal') {
-            setBanner('warning', '<i class="fas fa-exclamation-triangle"></i> ' + text.replace(/&hellip;$/, '.') + ' <strong>Open this page on the server itself</strong> (http://localhost/...) so it can run.');
-            return;
-          }
-          if (autoDone[key]) { setBanner('danger', '<i class="fas fa-times-circle"></i> <strong>The automatic step did not finish.</strong> See the log below.'); return; }
-          autoDone[key] = true;
-          setBanner('info', '<i class="fas fa-spinner fa-spin"></i> ' + text);
-          return runSteps(steps);
-        }
-
-        /* each step: [label, url, kind] ; kind = migrate | backup | heal | adopt | billing | maternity */
-        function runSteps(steps) {
-          busy = true; logEl.innerHTML = '';
-          var chain = Promise.resolve();
-          steps.forEach(function (st) {
-            chain = chain.then(function () {
-              log(st[0] + '\u2026');
-              if (st[2] === 'heal') {
-                return getJSON(st[1]).then(function (r) {
-                  if (!r.ok) throw new Error(r.error || 'heal failed');
-                  (r.created || []).forEach(function (x) { log('  created ' + x, 'done'); });
-                  (r.seeded || []).forEach(function (x) { log('  reference rows restored in ' + x, 'done'); });
-                  if (!(r.created || []).length) log('  nothing to re-create', 'done');
-                  if (r.maternity_relink) return getText('maternity-link.php?run=yes').then(function () { log('  fp_v_deliveries linked to maternity again', 'done'); });
-                });
-              }
-              return getText(st[1]).then(function (txt) {
-                var lines = txt.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
-                var bad = /(^|\s)(FAILED|STOPPED|REFUSED|FAIL:)/.test(txt);
-                lines.filter(function (l) { return /^(---|OK|FAILED|STOPPED|REFUSED|FAIL|\d+ migration|\d+ statement|Writing to|state present|STATE MISSING|Rules|rule)/i.test(l); })
-                     .slice(0, 40).forEach(function (l) { log('  ' + l, /FAIL|STOPPED|REFUSED|MISSING/.test(l) ? 'todo' : 'done'); });
-                if (bad) throw new Error('stopped - see the red line above');
-              });
-            });
-          });
-          return chain.then(function () { log('Done.', 'done'); })
-            .catch(function (e) { log('STOPPED: ' + e.message, 'todo'); })
-            .then(function () { busy = false; load(); });
-        }
-
-        function runHealth() {
-          if (!LOCAL) { tile('test', 'wait', '&ndash;', 'open on the server to run'); return; }
-          tile('test', 'wait', '<i class="fas fa-spinner fa-spin" style="font-size:18px"></i>', 'running&hellip;');
-          getText('selftest.php').then(function (txt) {
-            var m = txt.match(/SUMMARY:\s*(\d+) pass,\s*(\d+) warn,\s*(\d+) fail/);
-            if (!m) throw new Error('no summary');
-            var p = +m[1], w = +m[2], f = +m[3];
-            tile('test', f ? 'bad' : (w ? 'mid' : 'ok'), f ? f + ' problem' + (f > 1 ? 's' : '') : 'OK', p + ' checks passed' + (w ? ' &middot; ' + w + ' warning(s)' : ''));
-            txt.split('\n').forEach(function (l) {
-              var x = l.match(/^(FAIL|WARN)\s+(.+?)\s{2,}(.*)$/);
-              if (x) addFix('<strong>Health check:</strong> ' + esc(x[2]) + (x[3] ? ' &mdash; ' + esc(x[3]) : ''), x[1] === 'FAIL' ? 'todo' : 'warn');
-            });
-            if (f) setBanner('warning', '<i class="fas fa-exclamation-triangle"></i> <strong>Installed, but the health check found ' + f + ' problem(s)</strong> - see <em>What to fix</em> below.');
-          }).catch(function (e) { tile('test', 'mid', '?', esc(e.message)); });
+        function fail(msg) {
+          line.textContent = 'Step status unavailable (' + msg + ') - the buttons still work.';
+          document.querySelectorAll('#fp-db-tools .fp-detail').forEach(function (d) { d.textContent = ''; });
         }
 
         function load() {
-          if (busy) return;
-          getJSON('summary.php').then(function (s) {
-            if (!s.ok) throw new Error(s.error || 'summary failed');
-            render(s); decide(s);
-          }).catch(function (e) { setBanner('danger', '<i class="fas fa-times-circle"></i> <strong>Cannot read the database state:</strong> ' + esc(e.message)); });
+          line.textContent = 'Reading the current state\u2026';
+          fetch('<?= $FP_DB ?>status.php', { cache: 'no-store' })
+            .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(function (d) { d.error ? fail(d.error) : paint(d); })
+            .catch(function (e) { fail(e.message); });
         }
-
-        /* ---------- buttons ---------- */
-        root.addEventListener('click', function (ev) {
-          var a = ev.target.closest('a[data-confirm]');
-          if (a && !confirm(a.getAttribute('data-confirm'))) { ev.preventDefault(); return; }
-          var c = ev.target.closest('.fp-copy');
-          if (c) {
-            var txt = c.previousElementSibling.textContent;
-            (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
-              .then(function () { c.textContent = 'copied'; }).catch(function () { window.prompt('Copy this command:', txt); });
-            return;
-          }
-          var b = ev.target.closest('[data-run]');
-          if (!b || busy) return;
-          var what = b.getAttribute('data-run');
-          var jobs = {
-            adopt:     ['Record the FP tables this database already has, so updates can run?', [['adopting existing tables', 'migrate.php?action=adopt', 'adopt']]],
-            billing:   ['Seed the FP billing rules from this centre\'s tarification?', [['seeding billing rules', 'install-billing.php?action=install', 'billing']]],
-            maternity: ['Point the postpartum figures at this centre\'s maternity records?', [['linking maternity deliveries', 'maternity-link.php?run=yes', 'maternity']]]
-          }[what];
-          if (!jobs || !confirm(jobs[0])) return;
-          if (!LOCAL) { alert('This only works when the page is opened on the server itself (http://localhost/...).'); return; }
-          actionEl.classList.add('d-none');
-          setBanner('info', '<i class="fas fa-spinner fa-spin"></i> Working&hellip;');
-          runSteps(jobs[1]);
-        });
-        document.getElementById('fp-refresh').addEventListener('click', function () { autoDone = {}; logEl.classList.add('d-none'); load(); });
-        document.getElementById('fp-backup').addEventListener('click', function () {
-          if (busy) return;
-          if (!LOCAL) { alert('Backups only run when the page is opened on the server itself.'); return; }
-          if (!confirm('Take a full database backup now? It can take a minute.')) return;
-          runSteps([['backing up the database', 'backup.php?run=yes', 'backup']]);
-        });
-
         load();
       })();
       </script>
