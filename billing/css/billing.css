@@ -151,9 +151,8 @@
    Rapid Entry's legacy typeahead boxes and tabs must not be cut off */
 .hz-wl-panel.hz-bl-open { overflow: visible; padding: 0; }
 .hz-bl-pad { padding: 14px 16px; }
-.hz-bl-split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(220px, 1fr); gap: 14px; margin-bottom: 14px; }
-.hz-bl-split > .hz-wl-panel { margin-bottom: 0; min-width: 0; }
-.hz-bl-receipt { max-height: 580px; overflow-x: hidden; overflow-y: auto; }
+/* the Receipt is kept in the DOM (its inputs/nodes feed the totals JS) but never shown */
+.hz-bl-receipt[hidden] { display: none !important; }
 
 /* ---------- the patient, as one worklist row ---------- */
 .hz-bl-svc { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
@@ -208,6 +207,17 @@
 .hz-bl-open .nav-tabs .nav-link.border-info.active { border-bottom-color: #fff !important; }
 .hz-bl-open .card h5 span { font-size: 19px; font-weight: 800; color: var(--hz-navy) !important; font-variant-numeric: tabular-nums; }
 
+/* ---------- the four invoice summary cards (app/views/manage_invoice_details.php) ----------
+   Only the header band is recoloured; the cards keep their Bootstrap
+   col-md-3 row, size, spacing and neutral body. Muted tones, not neon:
+   total insured = salmon, insurer share = soft blue, TM = soft green, due = apple green. */
+.hz-bl-sum-total { --hz-bl-sum-bg: #F6C1B3; --hz-bl-sum-fg: #7A2E1F; }
+.hz-bl-sum-insu  { --hz-bl-sum-bg: #D2E3F5; --hz-bl-sum-fg: var(--hz-navy); }
+.hz-bl-sum-tm    { --hz-bl-sum-bg: #D4EDDA; --hz-bl-sum-fg: #1E5631; }
+.hz-bl-sum-due   { --hz-bl-sum-bg: #8CC152; --hz-bl-sum-fg: #1F3A0B; }
+.hz-bl-open .hz-bl-sum table.table thead tr[bgcolor] th {
+  background: var(--hz-bl-sum-bg); color: var(--hz-bl-sum-fg); border-bottom-color: var(--hz-bl-sum-bg); }
+
 /* ---------- the two dialogs (Search patients, Payment status) ----------
    Shown/hidden by detail/js/navbar.js through style.display = "block", so
    the root is a scrolling block backdrop and the box centres by margin. */
@@ -242,10 +252,6 @@
 .hz-wl-t.hz-bl-t-search thead th:nth-child(n), .hz-bl-t-search .hz-wl-r td:nth-child(n) { display: table-cell; }
 @media (max-width: 1050px) {
   .hz-wl-t.hz-bl-t-search thead th:nth-child(2), .hz-bl-t-search .hz-wl-r td:nth-child(2) { display: none; }
-}
-@media (max-width: 1100px) {
-  .hz-bl-split { grid-template-columns: 1fr; }
-  .hz-bl-receipt { max-height: 360px; }
 }
 /* patient.php hides NIDA below Bootstrap's md: the next fact then opens the line */
 @media (max-width: 767.98px) { .hz-bl-prow > div + div:nth-child(3)::before { content: none; } }
