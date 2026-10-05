@@ -42,6 +42,18 @@
         <i class="fas fa-money-bill-alt"></i> Billing
       </a>
     </li>
+    <?php
+    /* Settings: the existing settings/dashboard.php ("Medisoft Admin" on
+       applicationsx.php). Printed server-side for Admin only - never in the
+       markup for anyone else - and the page enforces the same check itself. */
+    require_once __DIR__ . '/../../settings/admin_guard.php';
+    if (medisoft_is_admin()): ?>
+    <li>
+      <a href="settings/dashboard.php">
+        <i class="fas fa-cog"></i> Settings
+      </a>
+    </li>
+    <?php endif; ?>
   </ul>
 
   <div class="hz-sidebar-foot">Medisoft &middot; Reception</div>
