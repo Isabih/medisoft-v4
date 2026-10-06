@@ -43,13 +43,13 @@
       </a>
     </li>
     <?php
-    /* Settings: the existing settings/dashboard.php ("Medisoft Admin" on
-       applicationsx.php). Printed server-side for Admin only - never in the
-       markup for anyone else - and the page enforces the same check itself. */
+    /* Settings: the Admin-only settings/ module (settings/index.php).
+       Printed server-side for Admin only - never in the markup for anyone
+       else - and every Settings page enforces the same check itself. */
     require_once __DIR__ . '/../../settings/admin_guard.php';
     if (medisoft_is_admin()): ?>
     <li>
-      <a href="settings/dashboard.php">
+      <a href="settings/">
         <i class="fas fa-cog"></i> Settings
       </a>
     </li>

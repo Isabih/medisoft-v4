@@ -3,9 +3,9 @@
  * settings/admin_guard.php - the one Admin definition for the Settings module.
  *
  * Used by BOTH the Settings menu entry (reception/sections/sidebar.php, to
- * decide whether to print it) and the Settings page itself
- * (settings/dashboard.php, to refuse anyone else), so the two can never
- * disagree.
+ * decide whether to print it) and every Settings page itself
+ * (settings/index.php, settings/insurance-coverage.php, to refuse anyone
+ * else), so the two can never disagree.
  *
  * Admin = the login role authentificating.php stores in $_SESSION['post'],
  * the same value it tests to set $_SESSION['adm'] = 'admin'. 'post' is used
