@@ -1,3 +1,9 @@
+<?php
+/* Settings is Admin-only: the menu entry is hidden from everyone else
+   (reception/sections/sidebar.php), and this refuses a typed-in URL. */
+require_once __DIR__ . '/admin_guard.php';
+medisoft_require_admin('../');
+?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 
