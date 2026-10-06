@@ -158,7 +158,6 @@ try {
                     <div id="hzWlReg"></div>
                 </div>
 
-
                 <div class="hz-wl-dlg" id="hzWlXfer" hidden>
                     <div class="hz-wl-dlg-box" role="dialog" aria-modal="true" aria-labelledby="hzXferTitle">
                         <div class="hz-wl-dlg-head">
@@ -213,6 +212,13 @@ try {
 
     <script>
     (function () {
+        var INSURANCE_FOSA = <?= json_encode((function () use ($dbh) {
+            try {
+                return (string) $dbh->query("SELECT fosaid FROM address WHERE address_id = 1 LIMIT 1")->fetchColumn();
+            } catch (Throwable $e) {
+                return '';
+            }
+        })(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
         var SERVICE = <?= (int) $service ?>;
         var WL = <?= json_encode($hz_wl, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
         var GROUP_LABEL = {};
@@ -235,6 +241,106 @@ try {
         var caption = document.getElementById('hzWlCaption');
         var search = document.getElementById('hzWlSearch');
 
+        var eligibility = {};
+        var checksRunning = 0;
+        var MAX_CHECKS = 2;
+
+        function eligibilityDetails(r) {
+            var scheme = String(r.insurance || '').toLowerCase();
+            var type = /cbhi|mutuelle|musa/.test(scheme) ? 'cbhi'
+                : /rama|rssb/.test(scheme) ? 'rama'
+                : /mmi/.test(scheme) ? 'mmi' : '';
+            var identifier = type === 'cbhi'
+                ? String(r.insurance_nida || r.insurance_code || '').trim()
+                : String(r.insurance_code || r.insurance_nida || '').trim();
+            return type && identifier ? { type: type, identifier: identifier } : null;
+        }
+        function eligibilityKey(r) {
+            var details = eligibilityDetails(r);
+            return dateEl.value + ':' + r.client_id + ':' +
+                (details ? details.type + ':' + details.identifier : '');
+        }
+        function eligibilityCell(r) {
+            var details = eligibilityDetails(r);
+            if (!details) return '<span title="No supported insurance type or identifier">—</span>';
+            if (!INSURANCE_FOSA) return '<span title="Facility FOSA ID is missing">Unconfigured</span>';
+            var value = eligibility[eligibilityKey(r)];
+            if (value === true) return '<span style="color:#137647;font-weight:600" title="RHIP confirmed eligibility">✓ Eligible</span>';
+            if (value === false) return '<span style="color:#b42332;font-weight:600" title="RHIP confirmed ineligible">✕ Not eligible</span>';
+            return '<span style="color:#64748b">' +
+                (value === 'loading' ? 'Checking…' : value === 'error' ? 'Check failed' :
+                 value === 'unknown' ? 'Unconfirmed' : 'Pending') + '</span>';
+        }
+        function parseEligibility(data, identifier) {
+            if (!data || typeof data !== 'object' || data.success === false ||
+                data.status === 'error' || data.error || data.raw) return 'error';
+            var expected = String(identifier).trim().toLowerCase();
+            var values = [];
+            var visited = new Set();
+            function scan(item, depth) {
+                if (!item || typeof item !== 'object' || depth > 7 || visited.has(item)) return;
+                visited.add(item);
+                if (Array.isArray(item)) {
+                    item.forEach(function (child) { scan(child, depth + 1); });
+                    return;
+                }
+                var keys = ['documentNumber', 'nid', 'identifier', 'cardNumber', 'patientId', 'patientID', 'id'];
+                var matches = keys.some(function (key) {
+                    return item[key] != null && String(item[key]).trim().toLowerCase() === expected;
+                });
+                if (matches) {
+                    if (item.isEligible === true || item.eligible === true) values.push(true);
+                    else if (item.isEligible === false || item.eligible === false) values.push(false);
+                }
+                Object.keys(item).forEach(function (key) { scan(item[key], depth + 1); });
+            }
+            scan(data, 0);
+            return values.length && values.every(function (v) { return v === values[0]; })
+                ? values[0] : 'unknown';
+        }
+        function scheduleEligibility() {
+            if (!INSURANCE_FOSA || checksRunning >= MAX_CHECKS) return;
+            var cells = body.querySelectorAll('td.hz-eligibility[data-cid]');
+            for (var i = 0; i < cells.length && checksRunning < MAX_CHECKS; i++) {
+                var cid = cells[i].dataset.cid;
+                var r = state.rows.find(function (row) { return String(row.client_id) === cid; });
+                if (!r) continue;
+                var details = eligibilityDetails(r);
+                if (!details) continue;
+                var key = eligibilityKey(r);
+                if (eligibility[key] !== undefined) continue;
+                eligibility[key] = 'loading';
+                cells[i].innerHTML = eligibilityCell(r);
+                checksRunning++;
+                (function (row, info, cacheKey) {
+                    var rssb = info.type === 'cbhi' || info.type === 'rama';
+                    var endpoint = rssb
+                        ? base_url + '../app/api/rssb_lookup.php'
+                        : base_url + '../app/api/insurance_eligibility.php';
+                    var payload = rssb
+                        ? { scheme: info.type, identifier: info.identifier }
+                        : { insuranceType: info.type, identifier: info.identifier,
+                            fosaid: INSURANCE_FOSA, sendOTP: false };
+                    fetch(endpoint, {
+                        method: 'POST', credentials: 'same-origin',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify(payload)
+                    }).then(function (response) {
+                        if (!response.ok) throw new Error('HTTP ' + response.status);
+                        return response.json();
+                    }).then(function (data) {
+                        eligibility[cacheKey] = parseEligibility(data, info.identifier);
+                    }).catch(function () {
+                        eligibility[cacheKey] = 'error';
+                    }).finally(function () {
+                        checksRunning--;
+                        var current = body.querySelector('td.hz-eligibility[data-cid="' + row.client_id + '"]');
+                        if (current && eligibilityKey(row) === cacheKey) current.innerHTML = eligibilityCell(row);
+                        scheduleEligibility();
+                    });
+                })(r, details, key);
+            }
+        }
         var state = { rows: [], counts: null, filter: 'all', q: '', terms: [], sort: 'triage', page: 1, per: 7, group: null };
 
         /* Search matching, identical to the report page's: lower-cased and
@@ -515,14 +621,14 @@ try {
             var prevRank = null;
             body.innerHTML = '<table class="hz-wl-t"><thead><tr>' +
                 '<th class="hz-wl-tok" title="Queue number: first in, first served, counted from reception or triage, whichever came first">#</th><th>Patient</th><th class="hz-wl-agec">Age</th>' +
-                '<th>Triage vitals</th><th>Needs attention</th><th>Labs</th><th class="hz-wl-waitc">Waiting</th><th></th>' +
+                '<th>Triage vitals</th><th>Needs attention</th><th>Labs</th><th>Insurance eligibility</th><th class="hz-wl-waitc">Waiting</th><th></th>' +
                 '</tr></thead><tbody>' + shown.map(function (r) {
                     var band = '';
                     if (state.sort === 'triage') {
                         var rk = rank(r);
                         if (rk !== prevRank) {
                             var titles = ['Emergency: see now', 'Priority', 'Awaiting triage', 'Waiting on labs', 'Routine', 'Completed'];
-                            band = '<tr class="hz-wl-band is-r' + rk + '"><td colspan="8">' + titles[rk] + '</td></tr>';
+                            band = '<tr class="hz-wl-band is-r' + rk + '"><td colspan="9">' + titles[rk] + '</td></tr>';
                             prevRank = rk;
                         }
                     }
@@ -536,6 +642,7 @@ try {
                         '<td>' + vitalsCell(r) + '</td>' +
                         '<td class="hz-wl-flags">' + flagsCell(r) + '</td>' +
                         '<td>' + labsCell(r) + '</td>' +
+                        '<td class="hz-eligibility" data-cid="' + esc(r.client_id) + '">' + eligibilityCell(r) + '</td>' +
                         '<td class="hz-wl-waitc" data-cid="' + r.client_id + '">' + waitCell(r) + '</td>' +
                         '<td class="hz-wl-go"><a class="hz-btn hz-btn-sm ' + (r.completed ? '' : 'hz-btn-primary') + '" href="' + WL.care + '?service=' +
                             SERVICE + '&client_id=' + r.client_id + '&date=' + encodeURIComponent(dateEl.value) + '">' +
@@ -547,6 +654,7 @@ try {
                         '</tr>';
                 }).join('') + '</tbody></table>';
             drawPager(total, start + 1, start + shown.length, pages);
+            scheduleEligibility();
         }
 
         /* Background refresh. The list keeps itself current without the nurse doing
@@ -683,7 +791,7 @@ try {
             var d = e.target.closest('.hz-wl-day'); if (!d) return;
             dateEl.value = d.dataset.d; load();
         });
-        
+
         var regBox = document.getElementById('hzWlReg');
         var clearBtn = document.getElementById('hzWlClear');
         var kbd = document.getElementById('hzWlKbd');
@@ -711,7 +819,7 @@ try {
 
         function drawRegister(q, d) {
             if (!q || !d || d.status !== 'success') { regBox.innerHTML = ''; return; }
-            
+
             var here = {};
             state.rows.forEach(function (r) { here[r.client_id] = 1; });
             var extra = d.rows.filter(function (r) { return !here[r.client_id]; });
@@ -806,7 +914,7 @@ try {
             }
             menu.innerHTML = items.join('');
             menu.hidden = false;
-            
+
             var b = btn.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
             menu.style.left = Math.max(8, Math.min(b.right - w, window.innerWidth - w - 8)) + 'px';
             menu.style.top = (b.bottom + 6 + h > window.innerHeight - 8 ? Math.max(8, b.top - h - 6) : b.bottom + 6) + 'px';
@@ -910,7 +1018,7 @@ try {
                 completed: '1', client_id: actRow.client_id,
                 date: dateEl.value, service: SERVICE
             });
-            
+
             fetch('../app/views/complete_token.php', {
                 method: 'POST', credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: fd
@@ -930,7 +1038,7 @@ try {
         search.addEventListener('input', onSearch);
         clearBtn.addEventListener('click', function () { search.value = ''; onSearch(); search.focus(); });
         search.addEventListener('keydown', function (e) { if (e.key === 'Escape') { search.value = ''; onSearch(); } });
-        
+
         document.addEventListener('keydown', function (e) {
             if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
             var t = e.target, tag = t && t.tagName;

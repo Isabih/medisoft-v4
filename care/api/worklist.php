@@ -25,14 +25,13 @@ try {
     $q = $dbh->prepare("
         SELECT c.client_id, c.token, c.time, c.token_start, c.token_end,
                TRIM(CONCAT(COALESCE(p.given_name, ''), ' ', COALESCE(p.family_name, ''))) AS name,
-               p.beneficiary, p.age AS dob, p.sex, p.tel, p.insurance_id,
+               p.beneficiary, p.age AS dob, p.sex, p.tel, p.insurance_id, p.nida, p.insurance_code,
                u.upid
         FROM clientts c
         LEFT JOIN patients p      ON p.patient_id = c.client_id
         LEFT JOIN upid_patients u ON u.patient_id = c.client_id
         WHERE c.service_id = :svc
           AND c.`date` = :d
-          AND (c.deleted IS NULL OR c.deleted = 0)
         ORDER BY c.token IS NULL, c.token ASC, c.`time` ASC
     ");
     $q->execute([':svc' => $service, ':d' => $date]);
@@ -225,6 +224,8 @@ try {
             'age_days'  => $days,
             'group'     => $group,
             'insurance' => $insu[(int) $r['insurance_id']] ?? null,
+            'insurance_nida' => trim((string) ($r['nida'] ?? '')),
+            'insurance_code' => trim((string) ($r['insurance_code'] ?? '')),
             'triaged'   => $triaged,
             'vitals'    => $triaged ? ['temp' => $v['temp'], 'spo2' => $v['spo2'], 'muac' => $v['muac'],
                                        'resp' => $v['resp'], 'weight' => $v['weight'], 'height' => $v['height'],
@@ -243,7 +244,7 @@ try {
         $rq = $dbh->prepare("
             SELECT DATE(`date`) AS d, COUNT(*) AS n
             FROM clientts
-            WHERE service_id = :svc AND `date` > '1970-01-01' AND (deleted IS NULL OR deleted = 0)
+            WHERE service_id = :svc AND `date` > '1970-01-01'
             GROUP BY DATE(`date`) ORDER BY d DESC LIMIT 10
         ");
         $rq->execute([':svc' => $service]);
@@ -254,6 +255,7 @@ try {
     echo json_encode(['status' => 'success', 'date' => $date, 'service' => $service,
                       'rows' => $out, 'counts' => $counts, 'recent_days' => $recent]);
 } catch (Throwable $e) {
+    error_log('Medisoft worklist API: ' . $e->getMessage());
     http_response_code(500);
     echo json_encode(['status' => 'error', 'message' => 'Query failed']);
 }
