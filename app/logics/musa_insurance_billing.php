@@ -11,6 +11,14 @@
  *
  * Only applies to MUSA patients (patients.insurance_id -> insurance_patients
  * rows 1-3) on orders with insured = 1; callers decide that, as before.
+ *
+ * The callers pass different order sets on purpose - same rule, different scope:
+ *   make_tot_invoice.php  every non-deleted order of the visit date (the
+ *                         invoice: what the insurer and patient owe for the visit)
+ *   make_receipt.php      only status = 'finished' orders (not yet paid: what
+ *                         PAYER collects now). Paying sets them to status = 1,
+ *                         so a later payment for orders added afterwards only
+ *                         charges those.
  */
 
 /** The orders types the Percentage rule covers - the insured types the Billing summary bills. */

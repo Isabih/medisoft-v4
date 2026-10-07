@@ -32,6 +32,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $response = $complete->deleteTm();
         $response['action'] = 'deleted';
     } else {
+        // In Percentage mode (address.percentage = 1, Settings > Insurance
+        // Billing) MUSA has no ticket to add - the configured patient share is
+        // billed instead - so refuse to create one.
+        if ($item === 'TM-MUSA') {
+            $mode = $db->query("SELECT percentage FROM address WHERE address_id = 1")->fetch(PDO::FETCH_ASSOC);
+            if ($mode && (int) $mode['percentage'] === 1) {
+                echo json_encode([
+                    'status' => 'error',
+                    'message' => 'The health center bills MUSA by percentage: Ticket Moderateur is not available.'
+                ]);
+                exit;
+            }
+        }
+
         // Does not exist → insert it
         $response = $complete->insertTm();
         $response['action'] = 'inserted';

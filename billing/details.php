@@ -220,7 +220,16 @@ $hz_billing_page = 'rapid-entry';
 								<input type="text" name="tm_item" value="TM-<?= $insu ?>" id="tm_item" hidden>
 
 								<?php
-								if ($cat == 1) {
+								/* The TM-MUSA ticket only exists in Ticket Moderateur mode. Read live from
+								   the same row Billing calculates from (address_id = 1, Settings >
+								   Insurance Billing), not the login-time $_SESSION['percentage'] copy. */
+								$hz_tm_res = mysqli_query($link, "SELECT percentage FROM address WHERE address_id = 1");
+								$hz_tm_row = $hz_tm_res ? mysqli_fetch_assoc($hz_tm_res) : null;
+								$hz_musa_percentage_mode = $hz_tm_row && (int) $hz_tm_row['percentage'] === 1;
+
+								if ($hz_musa_percentage_mode) {
+									// Percentage mode: no ticket to add - the configured patient share is billed instead.
+								} elseif ($cat == 1) {
 									echo '<button id="musaBtnTm" type="submit" name="tm-musa" class="hz-btn hz-btn-warning" disabled>TICKET MODERATEUR ( TM-MUSA )</button>';
 								} else {
 									echo '<button id="musaBtnTm" type="submit" name="tm-musa" class="hz-btn hz-btn-warning">TICKET MODERATEUR ( TM-MUSA )</button>';
