@@ -13,6 +13,17 @@ require __DIR__ . '/sections/session.php';
 
 $hz_settings_page  = 'overview';
 $hz_settings_crumb = 'Overview';
+
+/* Current insurance billing method, for the card's badge (read-only). */
+require_once __DIR__ . '/../link2.php';
+$hz_address = (new Database())->connect()->query("SELECT * FROM address WHERE address_id = 1")->fetch();
+if (!$hz_address) {
+  $hz_method_label = 'Not set';
+} elseif ((int) $hz_address['percentage'] === 1) {
+  $hz_method_label = 'Percentage' . (isset($hz_address['musa_patient_percentage']) ? ' · patient ' . (int) $hz_address['musa_patient_percentage'] . '%' : '');
+} else {
+  $hz_method_label = 'Ticket Modérateur';
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -35,11 +46,11 @@ $hz_settings_crumb = 'Overview';
           <section class="hz-st-card">
             <div class="hz-st-card-head">
               <span class="hz-st-card-icon"><i class="fas fa-shield-alt"></i></span>
-              <h3 class="hz-st-card-title">Insurance / Coverage</h3>
+              <h3 class="hz-st-card-title">Insurance Billing</h3>
             </div>
-            <p class="hz-st-card-text">Configure insurance percentages for medical acts, products and consumables.</p>
+            <p class="hz-st-card-text">Choose how insured MUSA orders are billed: a patient percentage or the Ticket Mod&eacute;rateur.</p>
             <div class="hz-st-card-foot">
-              <span class="hz-badge hz-badge-muted">Not configured yet</span>
+              <span class="hz-badge hz-badge-info"><?= htmlspecialchars($hz_method_label) ?></span>
               <a href="insurance-coverage.php" class="hz-btn hz-btn-primary hz-btn-sm">Open <i class="fas fa-arrow-right"></i></a>
             </div>
           </section>

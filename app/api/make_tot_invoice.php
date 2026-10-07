@@ -1,6 +1,7 @@
 <?php
 header('Content-Type: application/json');
 require_once  __DIR__ . '/../../link2.php';
+require_once __DIR__ . '/../logics/musa_insurance_billing.php';
 
 $database = new Database();
 $pdo = $database->connect();
@@ -22,7 +23,7 @@ if (!$client_id || !$date || !$insu) {
 
 try {
   //fecth percentage from address table
-  $stmtAddress = $pdo->prepare("SELECT percentage FROM address WHERE address_id = 1");
+  $stmtAddress = $pdo->prepare("SELECT * FROM address WHERE address_id = 1");
   $stmtAddress->execute();
   //assign percentage
   $address = $stmtAddress->fetch(PDO::FETCH_ASSOC);
@@ -30,6 +31,9 @@ try {
     throw new Exception("Address not found");
   }
   $percentage = $address['percentage'];
+  // MUSA Percentage mode: share of an insured order the patient pays, set in
+  // Settings > Insurance Billing (app/logics/musa_insurance_billing.php).
+  $musa_patient_percentage = musa_patient_percentage($address);
   // --- Insured Orders ---
   $stmtInsured = $pdo->prepare("SELECT 
         o.order_id,
@@ -129,12 +133,14 @@ try {
 
   $ordersInsured = $stmtInsured->fetchAll(PDO::FETCH_ASSOC);
   $total_insured = 0;
+  $total_insured_gross = 0; // full price of the insured orders, before any patient/insurer split
   foreach ($ordersInsured as &$order) {
     $lineTotal = $order['quantity'] * $order['unityp'];
+    $total_insured_gross += $lineTotal;
 
     if ($insu === 'MUSA') {
       if ($percentage == 1) {
-        $order['line_total_insured'] = round($lineTotal * 0.10, 2);
+        $order['line_total_insured'] = musa_patient_share($lineTotal, $musa_patient_percentage);
       } else {
         $order['line_total_insured'] = round($lineTotal, 2);
       }
@@ -203,7 +209,9 @@ try {
     "insu" => $insu,
     "ambulance_count" => $ambulance_count,
     "categorie" => $categorie,
-    "percentage" => $percentage
+    "percentage" => $percentage,
+    "musa_patient_percentage" => $musa_patient_percentage,
+    "total_insured_gross" => round($total_insured_gross, 2)
   ]);
 } catch (Exception $e) {
   echo json_encode([

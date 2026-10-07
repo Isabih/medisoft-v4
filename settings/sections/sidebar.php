@@ -5,7 +5,7 @@
  * a short list of top-level destinations, .active from the page identity.
  *
  * Expects $hz_settings_page (set by the including page) to be 'overview'
- * or 'insurance-coverage', used only to highlight the current item.
+ * or 'insurance-coverage' (Insurance Billing), used only to highlight the current item.
  */
 $hz_settings_page = $hz_settings_page ?? 'overview';
 ?>
@@ -28,7 +28,7 @@ $hz_settings_page = $hz_settings_page ?? 'overview';
   <ul class="hz-nav">
     <li>
       <a class="<?= $hz_settings_page === 'insurance-coverage' ? 'active' : '' ?>" href="insurance-coverage.php">
-        <i class="fas fa-shield-alt"></i> Insurance / Coverage
+        <i class="fas fa-shield-alt"></i> Insurance Billing
       </a>
     </li>
   </ul>
