@@ -18,15 +18,6 @@ json_ok([
     'professions'       => ['Farmer','Teacher','Trader','Health worker','Student','Civil servant','Other'],
     'maritalStatuses'   => ['Single','Married','Cohabiting','Separated','Divorced','Widowed'],
     'transportModes'    => ['Walking','Bicycle','Motorcycle','Car','Public transport'],
-    /* Zone codes as Medisoft's reception form sets them
-       (app/views/register_patient.php -> PatientController.php, written to
-       patients.department_aff with 'Z' as the default). This used to be a list
-       of Kigali sector names, which named no real catchment at any other
-       centre and could never match what the host already held for a patient. */
-    'catchmentAreas'    => [
-        ['value' => 'Z',  'label' => 'Z - Zone'],
-        ['value' => 'HZ', 'label' => 'HZ - Hors Zone'],
-        ['value' => 'HD', 'label' => 'HD - Hors District'],
-    ],
+    'catchmentAreas'    => ['Kinyinya','Kimironko','Bumbogo','Gatsata','Nduba','Remera','Jali','Ndera','Muhima','Kacyiru','Kanombe','Niboye'],
     'dischargeStatuses' => ['Phase out','Lost of support','Transferred Out'],
 ]);

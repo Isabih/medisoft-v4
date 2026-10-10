@@ -13,12 +13,8 @@ if (!$client_id || !$date || !$service) {
 	die("Missing parameters.");
 }
 
-// Host + app root derived from the request instead of hardcoded, so this
-// still resolves after the app is moved to a different vhost/directory.
-$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-$appRoot = rtrim(dirname(dirname(dirname(dirname($_SERVER['SCRIPT_NAME'])))), '/');
-$apiUrl = "{$isHttps}://{$host}{$appRoot}/app/api/forms/nurse_form_api.php?client_id={$client_id}&date={$date}&service={$service}";
+require_once __DIR__ . '/../../../config/app_paths.php';
+$apiUrl = app_local_url("app/api/forms/nurse_form_api.php?client_id={$client_id}&date={$date}&service={$service}");
 $response = file_get_contents($apiUrl);
 
 if ($response === false) {

@@ -1,21 +1,4 @@
 /* =============================================================================
-   TYPE SCALE
-   -----------------------------------------------------------------------------
-   Every font-size in this stylesheet set was multiplied by 1.15 on 2026-09-07
-   and rounded to the nearest 0.5px, with a floor of 11px - the 9px and 9.5px
-   labels the prototype used were below comfortable reading size for a clinic
-   screen, and rounding them up rather than scaling them was deliberate.
-
-   Sizes are literal px rather than rem because the module is embedded in
-   Medisoft, whose root font-size is not ours to depend on. To rescale again,
-   repeat the same multiply across assets/css/*.css - the values are the only
-   record of the scale, so keep this note in step with them.
-
-   base body 14px | field labels 14px | inputs 15px | small caps labels 12px
-   | client name 18.5px | page titles 23-39px
-   ============================================================================= */
-
-/* =============================================================================
    variables.css - Design tokens for the Family Planning module
    -----------------------------------------------------------------------------
    Aligned to the NCD module's palette so both modules share the same look &

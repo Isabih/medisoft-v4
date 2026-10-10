@@ -16,7 +16,6 @@ $paidCandidates = [
   __DIR__ . '/../php/manage_pointage.php',
   __DIR__ . '/../pharmacy/php/manage_pointage.php',
   __DIR__ . '/../../pharmacy/php/manage_pointage.php',
-  __DIR__ . '/../../../pharmacy/php/manage_pointage.php',
 ];
 
 foreach ($paidCandidates as $f) {

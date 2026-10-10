@@ -15,11 +15,9 @@
 
     $apiBaseUrl = $isHttps . '://' . $serverName;
 
-    // Base API root — derived from the request instead of hardcoded
-    // (cashier/analysis/ is two levels under the install root), so it still
-    // resolves after a move.
-    $appRoot = rtrim(dirname(dirname(dirname($_SERVER['SCRIPT_NAME']))), '/');
-    $apiRoot = $apiBaseUrl . $appRoot . '/app/api/';
+    // Base API root
+    require_once __DIR__ . '/../../config/app_paths.php';
+    $apiRoot = app_url('app/api/');
 
     // Cashier Analysis Base
     $cashierAnalysisBase = $apiRoot . 'cashier/analysis/';

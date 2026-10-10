@@ -564,7 +564,7 @@ function renderTodayVisitsTable() {
     tr.innerHTML =
       '<td><div class="pat"><div class="ava">' + initials(v.name) + '</div>' +
         '<div class="info"><div class="name">' + fpEsc(v.name) + ' <span class="age-chip">' + fpEsc(v.age) + '</span></div>' +
-        '<div class="id">' + fpPidTag(v.patientId) + fpEsc(v.upid) + ' · ' + fpEsc(v.contact) + '</div></div></div></td>' +
+        '<div class="id">' + fpEsc(v.upid) + ' · ' + fpEsc(v.contact) + '</div></div></div></td>' +
       '<td><div class="visit-cell">' + visitBadge +
         '<span class="time-status ' + statusCls + '">' + fpIcon('clock', 11) + ' ' + v.time + ' · ' + (v.serviceStatus || 'Waiting') + '</span></div></td>' +
       '<td>' + methodCell + '</td>' +

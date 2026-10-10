@@ -7,15 +7,8 @@ if (empty($_SESSION['valid_user'])) {
     header('Location: ../../login.php');
     exit;
 }
-// Pharmacy-wide schema self-heal: creates any missing pharmacy tables (and seeds a few
-// catalogue tables on a first-ever run) so a fresh install doesn't need the reference SQL
-// dump imported by hand. See pharmacy/setup_verification.php for exact scope. Independent
-// of, and redundant-safe alongside, the RMS/stock-count/dist-count bootstraps in api/*.php.
-require_once __DIR__ . '/../setup_verification.php';
-require_once __DIR__ . '/../../link.php';
-ensure_pharmacy_tables($dbh);
 $canManage = isset($_SESSION['levels']) && (string) $_SESSION['levels'] === '3';
-$v = '20260928-autosync1';
+$v = '20260915-rms2';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -48,8 +41,6 @@ $v = '20260928-autosync1';
   <a class="btn small" href="../../applications0x.php"><span class="h-icon" data-icon="home"></span> Pharmacy</a>
   <div class="spacer"></div>
   <span class="ctx-chip"><span class="h-icon" data-icon="home"></span><span id="currentFacility">Facility</span></span>
-  <a class="icon-btn ghost" href="../../homex.php" title="Home" aria-label="Home"><span class="h-icon" data-icon="home"></span></a>
-  <a class="icon-btn ghost" href="../../applicationsx.php" title="Applications" aria-label="Applications"><span class="h-icon" data-icon="dashboard"></span></a>
   <button class="icon-btn round" aria-label="Stock warnings" data-tip="Stock warnings" data-page-jump="Overview"><span class="h-icon" data-icon="bell"></span><span class="badge-dot hidden" id="alertCount">0</span></button>
   <div class="user-chip">
     <div class="avatar" id="currentUserInitials">--</div>
@@ -63,8 +54,6 @@ $v = '20260928-autosync1';
     <div class="nav-section">Stock</div>
     <div class="nav-item active" data-page="Overview"><span class="nav-icon" data-icon="dashboard"></span><span class="nav-label">Overview</span><span class="nav-count hot hidden" id="navAlerts">0</span></div>
     <div class="nav-item" data-page="Inventory"><span class="nav-icon" data-icon="list"></span><span class="nav-label">Inventory</span><span class="nav-count" id="navProducts">0</span></div>
-    <div class="nav-item" data-page="Count"><span class="nav-icon" data-icon="check"><span class="nav-alert-dot hidden" id="navCountDot"></span></span><span class="nav-label">Initial Stock count</span><span class="nav-count hidden" id="navCountPending">0</span></div>
-    <!-- <div class="nav-item" data-page="DistCount"><span class="nav-icon" data-icon="pill"><span class="nav-alert-dot hidden" id="navDistDot"></span></span><span class="nav-label">Distribution count</span><span class="nav-count hidden" id="navDistPending">0</span></div> -->
     <div class="nav-item" data-page="Movement"><span class="nav-icon" data-icon="activity"></span><span class="nav-label">Stock card</span></div>
     <div class="nav-section">Operations</div>
     <div class="nav-item" data-page="Receive"><span class="nav-icon" data-icon="download"></span><span class="nav-label">Receive stock</span></div>
@@ -182,100 +171,6 @@ $v = '20260928-autosync1';
           </table>
         </div>
         <div class="pagination" id="invPager"></div>
-      </div>
-    </section>
-
-    <section class="page hidden" id="page-Count">
-      <div class="page-header">
-        <div class="page-title"><h1>Stock count</h1><p>Physical count checklist, built from the RMS product catalogue for medicines already linked to a local product (RMS &gt; Consumption mapping). Enter what is actually on the shelf for each medicine - it autosaves as you go and will not touch live stock until you finalize. Count in any order, pause any time; nothing here blocks dispensing or receiving.</p></div>
-        <div class="page-actions">
-          <button class="btn" data-action="refresh-count"><span class="h-icon" data-icon="refresh"></span> Refresh</button>
-          <button class="btn btn-primary" data-action="finalize-count" data-need-manage><span class="h-icon" data-icon="check"></span> Finalize count</button>
-        </div>
-      </div>
-      <div class="alert-box warn hidden" id="cntNoAccess"><span class="h-icon" data-icon="lock"></span><div><b>Finalizing needs store-manager (level 3) access</b>Anyone logged in can enter counts below - only finalizing (writing them into live stock) is restricted.</div></div>
-      <div class="stats cols-4">
-        <div class="stat s1"><div class="icon-pill"><span class="h-icon" data-icon="pill"></span></div><div class="label">Products</div><div class="value" id="cntTotal">0</div></div>
-        <div class="stat s2"><div class="icon-pill"><span class="h-icon" data-icon="check"></span></div><div class="label">Counted</div><div class="value" id="cntCounted">0</div></div>
-        <div class="stat s4"><div class="icon-pill"><span class="h-icon" data-icon="clock"></span></div><div class="label">Pending</div><div class="value" id="cntPending">0</div></div>
-        <div class="stat s6"><div class="icon-pill"><span class="h-icon" data-icon="alert"></span></div><div class="label">Variance</div><div class="value" id="cntVariance">0</div><div class="stat-sub">counted differs from system balance</div></div>
-      </div>
-      <div class="panel">
-        <div class="panel-header"><h2>Products</h2>
-          <div class="status-tabs ml-auto" data-tabs="cntFilter" id="cntTabs">
-            <div class="status-tab" data-value="all">All <span class="pill-count" id="cntc-all">0</span></div>
-            <div class="status-tab active" data-value="pending">Pending <span class="pill-count" id="cntc-pending">0</span></div>
-            <div class="status-tab" data-value="counted">Counted <span class="pill-count" id="cntc-counted">0</span></div>
-            <div class="status-tab warning" data-value="variance">Variance <span class="pill-count" id="cntc-variance">0</span></div>
-          </div>
-        </div>
-        <div class="toolbar">
-          <div class="search"><span class="h-icon" data-icon="search"></span><input id="cntSearch" placeholder="Search by name or code  ( / )"><button class="clear" aria-label="Clear">×</button></div>
-          <div class="muted small ml-auto" id="cntSessionNote"></div>
-        </div>
-        <div class="table-wrap">
-          <table class="tbl" id="cntTable">
-            <thead><tr>
-              <th data-sort="description" class="sortable">Medicine <span class="h-icon" data-icon="sort"></span></th>
-              <th>RSSB NPC code</th>
-              <th>RMS NPC code</th>
-              <th data-sort="store_balance" class="sortable num">System balance <span class="h-icon" data-icon="sort"></span></th>
-              <th class="num">Counted qty</th>
-              <th class="num col-variance">Variance</th>
-              <th class="col-countedby">Counted by</th>
-              <th>Status</th>
-            </tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-        <div class="pagination" id="cntPager"></div>
-      </div>
-    </section>
-
-    <section class="page hidden" id="page-DistCount">
-      <div class="page-header">
-        <div class="page-title"><h1>Distribution count</h1><p>Physical count of what's already at the dispensing counter, separate from the store count - built from the same RMS-mapped medicine list, but counted against the counter's own quantity (<code>products.qtty</code>), not the store ledger. Enter what is actually at the counter for each medicine - it autosaves as you go and will not touch live figures until you finalize. Count in any order, pause any time; nothing here blocks dispensing or receiving.</p></div>
-        <div class="page-actions">
-          <button class="btn" data-action="refresh-distcount"><span class="h-icon" data-icon="refresh"></span> Refresh</button>
-          <button class="btn btn-primary" data-action="finalize-distcount" data-need-manage><span class="h-icon" data-icon="check"></span> Finalize count</button>
-        </div>
-      </div>
-      <div class="alert-box warn hidden" id="dcntNoAccess"><span class="h-icon" data-icon="lock"></span><div><b>Finalizing needs store-manager (level 3) access</b>Anyone logged in can enter counts below - only finalizing (writing them into the live counter quantity) is restricted.</div></div>
-      <div class="stats cols-4">
-        <div class="stat s1"><div class="icon-pill"><span class="h-icon" data-icon="pill"></span></div><div class="label">Products</div><div class="value" id="dcntTotal">0</div></div>
-        <div class="stat s2"><div class="icon-pill"><span class="h-icon" data-icon="check"></span></div><div class="label">Counted</div><div class="value" id="dcntCounted">0</div></div>
-        <div class="stat s4"><div class="icon-pill"><span class="h-icon" data-icon="clock"></span></div><div class="label">Pending</div><div class="value" id="dcntPending">0</div></div>
-        <div class="stat s6"><div class="icon-pill"><span class="h-icon" data-icon="alert"></span></div><div class="label">Variance</div><div class="value" id="dcntVariance">0</div><div class="stat-sub">counted differs from the counter's current quantity</div></div>
-      </div>
-      <div class="panel">
-        <div class="panel-header"><h2>Products</h2>
-          <div class="status-tabs ml-auto" data-tabs="dcntFilter" id="dcntTabs">
-            <div class="status-tab" data-value="all">All <span class="pill-count" id="dcntc-all">0</span></div>
-            <div class="status-tab active" data-value="pending">Pending <span class="pill-count" id="dcntc-pending">0</span></div>
-            <div class="status-tab" data-value="counted">Counted <span class="pill-count" id="dcntc-counted">0</span></div>
-            <div class="status-tab warning" data-value="variance">Variance <span class="pill-count" id="dcntc-variance">0</span></div>
-          </div>
-        </div>
-        <div class="toolbar">
-          <div class="search"><span class="h-icon" data-icon="search"></span><input id="dcntSearch" placeholder="Search by name or code  ( / )"><button class="clear" aria-label="Clear">×</button></div>
-          <div class="muted small ml-auto" id="dcntSessionNote"></div>
-        </div>
-        <div class="table-wrap">
-          <table class="tbl" id="dcntTable">
-            <thead><tr>
-              <th data-sort="description" class="sortable">Medicine <span class="h-icon" data-icon="sort"></span></th>
-              <th>RSSB NPC code</th>
-              <th>RMS NPC code</th>
-              <th data-sort="dist_qty" class="sortable num">Counter qty <span class="h-icon" data-icon="sort"></span></th>
-              <th class="num">Counted qty</th>
-              <th class="num col-variance">Variance</th>
-              <th class="col-countedby">Counted by</th>
-              <th>Status</th>
-            </tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-        <div class="pagination" id="dcntPager"></div>
       </div>
     </section>
 
@@ -567,60 +462,6 @@ $v = '20260928-autosync1';
       <div class="left"><button class="btn" data-action="print-req"><span class="h-icon" data-icon="print"></span> Print</button></div>
       <button class="btn" data-close>Close</button>
       <button class="btn btn-primary" id="rqConfirm" data-need-manage><span class="h-icon" data-icon="check"></span> Confirm &amp; move to counter</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-overlay" id="cntModal" role="dialog" aria-modal="true" aria-hidden="true" data-static>
-  <div class="modal lg">
-    <div class="modal-header plain">
-      <div class="ava-lg" style="background:var(--primary-light);color:var(--primary-dark)"><span class="h-icon" data-icon="pill" style="width:24px;height:24px"></span></div>
-      <div class="hd-body"><h2 id="cntmTitle">Count</h2><div class="pat-sub" id="cntmSub">-</div></div>
-      <button class="close-btn" data-close aria-label="Close"><span class="h-icon" data-icon="close"></span></button>
-    </div>
-    <div class="modal-body"><div class="modal-content">
-      <div class="stats auto" style="margin-bottom:16px">
-        <div class="stat s1"><div class="label">System balance</div><div class="value" id="cntmSystem">-</div></div>
-        <div class="stat s2"><div class="label">Counted total</div><div class="value" id="cntmTotal">-</div></div>
-      </div>
-      <table class="lab-table" id="cntmTable"><thead><tr><th>Batch</th><th>Expiry</th><th class="num">Qty</th><th>Counted by</th><th class="no-print"></th></tr></thead><tbody></tbody></table>
-      <div class="panel-header" style="padding:0;border:0;margin-top:18px"><h2 style="font-size:13px">Add a batch</h2></div>
-      <form id="cntmAddForm" class="form-grid cols-4">
-        <div class="field"><label>Batch</label><input name="batchno" placeholder="Batch / lot (optional)"></div>
-        <div class="field"><label>Expiry <span class="req">*</span></label><input type="date" name="expdate" required><div class="error"></div></div>
-        <div class="field"><label>Quantity <span class="req">*</span></label><input type="number" name="counted_qty" min="0" inputmode="numeric" required placeholder="0"><div class="error"></div></div>
-        <div class="field"><label>&nbsp;</label><button class="btn btn-primary" type="submit"><span class="h-icon" data-icon="plus"></span> Add batch</button></div>
-      </form>
-    </div></div>
-    <div class="modal-footer">
-      <button class="btn" data-close>Close</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-overlay" id="dcntModal" role="dialog" aria-modal="true" aria-hidden="true" data-static>
-  <div class="modal lg">
-    <div class="modal-header plain">
-      <div class="ava-lg" style="background:var(--primary-light);color:var(--primary-dark)"><span class="h-icon" data-icon="pill" style="width:24px;height:24px"></span></div>
-      <div class="hd-body"><h2 id="dcntmTitle">Count</h2><div class="pat-sub" id="dcntmSub">-</div></div>
-      <button class="close-btn" data-close aria-label="Close"><span class="h-icon" data-icon="close"></span></button>
-    </div>
-    <div class="modal-body"><div class="modal-content">
-      <div class="stats auto" style="margin-bottom:16px">
-        <div class="stat s1"><div class="label">Counter qty</div><div class="value" id="dcntmSystem">-</div></div>
-        <div class="stat s2"><div class="label">Counted total</div><div class="value" id="dcntmTotal">-</div></div>
-      </div>
-      <table class="lab-table" id="dcntmTable"><thead><tr><th>Batch</th><th>Expiry</th><th class="num">Qty</th><th>Counted by</th><th class="no-print"></th></tr></thead><tbody></tbody></table>
-      <div class="panel-header" style="padding:0;border:0;margin-top:18px"><h2 style="font-size:13px">Add a batch</h2></div>
-      <form id="dcntmAddForm" class="form-grid cols-4">
-        <div class="field"><label>Batch</label><input name="batchno" placeholder="Batch / lot (optional)"></div>
-        <div class="field"><label>Expiry <span class="req">*</span></label><input type="date" name="expdate" required><div class="error"></div></div>
-        <div class="field"><label>Quantity <span class="req">*</span></label><input type="number" name="counted_qty" min="0" inputmode="numeric" required placeholder="0"><div class="error"></div></div>
-        <div class="field"><label>&nbsp;</label><button class="btn btn-primary" type="submit"><span class="h-icon" data-icon="plus"></span> Add batch</button></div>
-      </form>
-    </div></div>
-    <div class="modal-footer">
-      <button class="btn" data-close>Close</button>
     </div>
   </div>
 </div>

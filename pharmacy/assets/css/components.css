@@ -209,9 +209,6 @@ table.tbl, .panel > table, .panel .table-wrap > table { width: 100%; border-coll
 .tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
 .tbl.compact th, .tbl.compact td { padding: 8px 10px; }
 .tbl tfoot td { padding: 10px 16px; font-weight: 600; background: var(--surface-alt); border-top: 1px solid var(--border); }
-/* Pending-only checklists (stock/distribution count): Variance and Counted-by are always
-   empty on an uncounted row, so hide both columns while the "Pending" tab is active. */
-.tbl.hide-pending-cols .col-variance, .tbl.hide-pending-cols .col-countedby { display: none; }
 
 /* Person cell: avatar + name + id */
 .pat { display: flex; align-items: center; gap: 10px; }

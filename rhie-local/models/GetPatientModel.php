@@ -2,7 +2,6 @@
 
 require_once __DIR__ . '/../lib/RhieReferralScope.php';
 require_once __DIR__ . '/../lib/RhieProcessingBaseline.php';
-require_once __DIR__ . '/../lib/RhieSyncPriority.php';
 require_once __DIR__ . '/../config/upid_filter.php';
 
 /**
@@ -36,7 +35,7 @@ final class GetPatientModel
                   AND p.age IS NOT NULL
                   AND p.age REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
                   " . RhieProcessingBaseline::andPatientHasBaselineActivity('up.patient_id') . "
-                " . RhieSyncPriority::sqlOrderByRecentReferral('up.patient_id', 'up.patient_id ASC');
+                ORDER BY up.patient_id ASC";
 
         if ($limit > 0) {
             $sql .= ' LIMIT ' . (int) $limit;
@@ -68,7 +67,7 @@ final class GetPatientModel
                   AND p.age IS NOT NULL
                   AND p.age REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
                   " . RhieProcessingBaseline::andPatientHasBaselineActivity('up.patient_id') . "
-                " . RhieSyncPriority::sqlOrderByRecentReferral('up.patient_id', 'up.upid ASC');
+                ORDER BY up.upid ASC";
 
         if ($limit > 0) {
             $sql .= ' LIMIT ' . (int) $limit;

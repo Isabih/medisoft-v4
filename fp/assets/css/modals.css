@@ -29,15 +29,15 @@
   width: 44px; height: 44px; border-radius: 50%;
   background: var(--primary); color: white;
   display: grid; place-items: center;
-  font-weight: 700; font-size: 16px;
+  font-weight: 700; font-size: 14px;
 }
-.modal-header .pat-name { font-weight: 700; font-size: 17px; }
-.modal-header .pat-sub  { color: var(--muted); font-size: 14px; margin-top: 1px; }
+.modal-header .pat-name { font-weight: 700; font-size: 15px; }
+.modal-header .pat-sub  { color: var(--muted); font-size: 12px; margin-top: 1px; }
 .modal-header .close-btn {
   margin-left: auto;
   width: 32px; height: 32px; border-radius: 50%;
   background: var(--gray-bg); border: none; cursor: pointer;
-  font-size: 18.5px; color: var(--muted);
+  font-size: 16px; color: var(--muted);
 }
 .modal-header .close-btn:hover { background: var(--danger-bg); color: var(--danger); }
 
@@ -49,7 +49,7 @@
 }
 .modal-tab {
   padding: 12px 16px; cursor: pointer;
-  font-size: 15px; color: var(--muted);
+  font-size: 13px; color: var(--muted);
   border-bottom: 3px solid transparent;
 }
 .modal-tab:hover { color: var(--text); }
@@ -73,7 +73,7 @@
 }
 
 .section-title {
-  font-size: 14px; font-weight: 700; text-transform: uppercase;
+  font-size: 12px; font-weight: 700; text-transform: uppercase;
   letter-spacing: 0.5px; color: var(--muted);
   margin: 16px 0 8px;
 }
@@ -89,15 +89,15 @@
   padding: 8px 10px;
 }
 .info-item .lbl {
-  font-size: 11.5px; color: var(--muted);
+  font-size: 10px; color: var(--muted);
   text-transform: uppercase; letter-spacing: 0.5px;
 }
-.info-item .val { font-size: 16px; font-weight: 700; }
+.info-item .val { font-size: 14px; font-weight: 700; }
 
 .timeline { display: flex; flex-direction: column; gap: 8px; }
 .timeline-item {
   display: grid; grid-template-columns: 120px 1fr;
-  gap: 8px; font-size: 14px;
+  gap: 8px; font-size: 12px;
   padding-bottom: 8px; border-bottom: 1px dashed var(--border);
 }
 .timeline-item:last-child { border-bottom: none; }
@@ -126,7 +126,7 @@
   display: inline-grid;
   place-items: center;
   background: rgba(255,255,255,0.22);
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 800;
 }
 .today-modal-icon {
@@ -136,7 +136,7 @@
   display: grid;
   place-items: center;
   background: #EAF2FF;
-  font-size: 23px;
+  font-size: 20px;
   flex: 0 0 auto;
 }
 .todays-visits-modal .modal-content {
@@ -155,13 +155,13 @@
   background: #F8FBFF;
 }
 .today-picker-summary-main {
-  font-size: 19.5px;
+  font-size: 17px;
   font-weight: 800;
   color: var(--text);
 }
 .today-picker-summary-sub {
   margin-top: 3px;
-  font-size: 14px;
+  font-size: 12px;
   color: var(--muted);
 }
 .today-picker-progress-wrap {
@@ -187,7 +187,7 @@
 .today-picker-progress-wrap b {
   min-width: 38px;
   text-align: right;
-  font-size: 15px;
+  font-size: 13px;
 }
 .today-picker-filters {
   display: flex;
@@ -205,7 +205,7 @@
   gap: 8px;
   cursor: pointer;
   font: inherit;
-  font-size: 15px;
+  font-size: 13px;
 }
 .today-picker-filter span {
   min-width: 20px;
@@ -215,7 +215,7 @@
   display: inline-grid;
   place-items: center;
   background: #EEF2F7;
-  font-size: 12.5px;
+  font-size: 11px;
   font-weight: 800;
 }
 .today-picker-filter.active {
@@ -263,15 +263,15 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 16px;
+  font-size: 14px;
 }
 .today-picker-client span {
   margin-top: 2px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 12px;
 }
 .today-picker-age {
-  font-size: 15px;
+  font-size: 13px;
   color: var(--text);
 }
 .today-picker-tag,
@@ -281,7 +281,7 @@
   min-height: 26px;
   border-radius: 999px;
   padding: 0 10px;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -307,7 +307,7 @@
   border-radius: 9px;
   background: var(--primary);
   color: #fff;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -362,7 +362,7 @@
   margin-top: 6px;
 }
 .fp-new-client-modal .field label {
-  font-size: 14px;
+  font-size: 12px;
 }
 .fp-new-client-modal .alert-box.info {
   margin-bottom: 0;
@@ -394,7 +394,7 @@
 .paper-form-body .fp-page { box-shadow: 0 6px 24px rgba(15, 23, 42, 0.28); margin-bottom: 18px; }
 .paper-form-body .fp-page:last-child { margin-bottom: 0; }
 .paper-form-footer { align-items: center; }
-.paper-form-footer .hint { flex: 1; font-size: 14px; color: var(--muted); }
+.paper-form-footer .hint { flex: 1; font-size: 12px; color: var(--muted); }
 @media (max-width: 900px) {
   .paper-form-body { padding: 10px 4px; }
   .paper-form-body .fp-sheet { transform: scale(0.72); transform-origin: top left; width: 210mm; }

@@ -1,0 +1,56 @@
+/* =============================================================================
+   weekly.css — Weekly IDSR report (page layer, after manager.css)
+   ============================================================================= */
+
+.stats.cols-4 { margin-bottom: 16px; }
+@media (max-width: 1180px) { .stats.cols-4 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px)  { .stats.cols-4 { gap: 8px; } .stat .icon-pill { display: none; } }
+
+.switch-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; }
+
+/* Report header facts */
+.report-meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--border); border-radius: var(--r-md); margin-bottom: 8px; }
+.report-meta > div { padding: 10px 14px; border-right: 1px solid var(--border); }
+.report-meta > div:last-child { border-right: 0; }
+.report-meta dt { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+.report-meta dd { font-weight: 600; margin-top: 2px; }
+@media (max-width: 900px) {
+  .report-meta { grid-template-columns: 1fr 1fr; }
+  .report-meta > div:nth-child(2) { border-right: 0; }
+  .report-meta > div:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
+}
+
+/* Disease tables — cells come from td_four() with inline widths; normalise them */
+.idsr-tbl { border: 1px solid var(--border); border-radius: var(--r-md); }
+.idsr-tbl th:first-child, .idsr-tbl td:first-child { width: 44px !important; color: var(--muted); }
+.idsr-tbl th.num, .idsr-tbl td:nth-child(3), .idsr-tbl td:nth-child(4) { width: 110px !important; text-align: right !important; font-variant-numeric: tabular-nums; }
+.idsr-tbl tbody tr.is-zero td { color: var(--muted); }
+.idsr-tbl tbody tr.is-zero strong { font-weight: 500; }
+.idsr-tbl tbody tr.has-cases td:nth-child(2) { font-weight: 600; }
+.idsr-tbl tbody tr.has-cases td:nth-child(3) strong { color: var(--primary-dark); }
+.idsr-tbl tbody tr.alarm { background: var(--danger-bg); }
+.idsr-tbl tbody tr.alarm td:nth-child(2), .idsr-tbl tbody tr.alarm strong { color: var(--danger); }
+.idsr-tbl tbody tr.alarm td:first-child { box-shadow: inset 3px 0 0 var(--danger); }
+.idsr-tbl td.nr { color: var(--muted-2) !important; cursor: help; }
+.idsr-tbl .badge { vertical-align: 1px; margin-left: 6px; }
+.alert-box.warn em { font-style: normal; font-weight: 700; }
+.alert-box > div b { margin-bottom: 2px; }
+body.hide-zero .idsr-tbl tbody tr.is-zero { display: none; }
+
+/* Signatures */
+.sign-grid { display: grid; gap: 10px; }
+.sign { display: grid; grid-template-columns: 240px 1fr 60px 180px; gap: 12px; align-items: end; font-size: 12px; color: var(--muted); }
+.sign i { border-bottom: 1px solid var(--muted-2); height: 22px; }
+@media (max-width: 640px) { .sign { grid-template-columns: 1fr 1fr; } }
+
+@media print {
+  body.hide-zero .idsr-tbl tbody tr.is-zero { display: table-row; }
+  .report { border: 0 !important; }
+  .report .panel-body { padding: 0; }
+  .idsr-tbl tbody tr.alarm { background: transparent; }
+  .idsr-tbl td.nr { color: transparent !important; } /* blank box to fill in by hand */
+  .idsr-tbl th, .idsr-tbl td { border: 1px solid #999 !important; padding: 4px 6px !important; }
+  .sign { grid-template-columns: 220px 1fr 50px 140px; color: #000; margin-top: 10px; }
+}
+
+@media (max-width: 640px) { .protocol-banner { grid-template-columns: auto 1fr; } .protocol-banner .badge { grid-column: 1 / -1; justify-self: start; } }

@@ -6,7 +6,7 @@ session_start();
 
 <head>
   <meta charset="utf-8">
-  <title>Pharmacy - Home</title>
+  <title>Pharmacy - Dashboard</title>
   <link rel="stylesheet" href="../../bootstrap/css/bootstrap.min.css">
   <script src="../../bootstrap/js/jquery.min.js"></script>
   <script src="../../bootstrap/js/bootstrap.min.js"></script>
@@ -71,16 +71,6 @@ session_start();
     table.dash-table {
       font-size: 13px;
     }
-
-    .kpi-card.alert-card {
-      background-color: #FFF6F6;
-      border-left: 4px solid #DC3545;
-    }
-
-    .kpi-card .kpi-unit {
-      font-size: 13px;
-      font-weight: normal;
-    }
   </style>
 </head>
 
@@ -110,8 +100,6 @@ session_start();
 
       $today        = date('Y-m-d');
       $firstOfMonth = date('Y-m-01');
-      $lowStockThreshold = 10;
-      $trendDays = 13; // plus today = 14 days total
 
       function dashScalar($link, $sql)
       {
@@ -127,18 +115,6 @@ session_start();
         return $value === null ? 0 : $value;
       }
 
-      function dashRows($link, $sql)
-      {
-        $rows = [];
-        $result = mysqli_query($link, $sql);
-        if ($result) {
-          while ($row = mysqli_fetch_assoc($result)) {
-            $rows[] = $row;
-          }
-        }
-        return $rows;
-      }
-
       // Medication stock (products table - same as inv_print.php)
       $medStockValue = dashScalar($link, "SELECT SUM(unit_price * qtty) AS val FROM products");
       $medStockCount = dashScalar($link, "SELECT COUNT(*) AS val FROM products");
@@ -146,156 +122,234 @@ session_start();
       // Non-medication consumables stock (same filter as inv_print_cons_rec.php)
       $consStockValue = dashScalar($link, "SELECT SUM(unit_price * qtty) AS val FROM consommables WHERE type='non-med'");
 
-      // Today's dispensing (orders type='med' - same filter used throughout this folder)
-      $todayDispensedCount = dashScalar($link, "SELECT COUNT(*) AS val FROM orders WHERE type='med' AND date='$today'");
+      // Medications dispensed today / this month (orders.type='med', same as functions.php / manage_consommables.php)
+      $dispensedToday = dashScalar($link, "SELECT SUM(quantity) AS val FROM orders WHERE type='med' AND date='$today'");
+      $dispensedMonth = dashScalar($link, "SELECT SUM(quantity) AS val FROM orders WHERE type='med' AND date BETWEEN '$firstOfMonth' AND '$today'");
 
-      // This month's dispensed value (quantity * unit price, same pattern as manage_consommables.php)
-      $monthDispensedValue = dashScalar($link, "SELECT SUM(quantity * unityp) AS val FROM orders WHERE type='med' AND date BETWEEN '$firstOfMonth' AND '$today'");
+      // Requisitions this month (req_code / req_code_consum_rec, same tables as req.php / cons-req-rec.php)
+      $reqTotal        = dashScalar($link, "SELECT COUNT(*) AS val FROM req_code WHERE date BETWEEN '$firstOfMonth' AND '$today'");
+      $reqConfirmed    = dashScalar($link, "SELECT COUNT(*) AS val FROM req_code WHERE confirmed=1 AND date BETWEEN '$firstOfMonth' AND '$today'");
+      $reqPending      = $reqTotal - $reqConfirmed;
+      $reqConsTotal    = dashScalar($link, "SELECT COUNT(*) AS val FROM req_code_consum_rec WHERE date BETWEEN '$firstOfMonth' AND '$today'");
 
-      // Requisitions awaiting distribution (req_code.confirm_dist set to 1 by req.php on confirm)
-      $pendingReq = dashScalar($link, "SELECT COUNT(*) AS val FROM req_code WHERE confirm_dist = 0 OR confirm_dist IS NULL");
+      // Losses this month (perte joined to products, same join as perte1.php)
+      $lossValue = dashScalar($link, "SELECT SUM(products.unit_price * perte.qtty) AS val FROM perte JOIN products ON perte.prod_id = products.prod_id WHERE perte.date BETWEEN '$firstOfMonth' AND '$today'");
+      $lossQty   = dashScalar($link, "SELECT SUM(perte.qtty) AS val FROM perte WHERE perte.date BETWEEN '$firstOfMonth' AND '$today'");
 
-      // Losses this month, valued at current unit price (perte - same tables as perte1.php)
-      $lossesValue = dashScalar($link, "SELECT SUM(perte.qtty * products.unit_price) AS val FROM perte JOIN products ON perte.prod_id = products.prod_id WHERE perte.date BETWEEN '$firstOfMonth' AND '$today'");
-
-      // Top dispensed drugs this month (same orders/products join used by manage_consommables.php)
-      $topDrugs = dashRows($link, "SELECT products.description AS description, SUM(orders.quantity) AS total_qty
+      // Top 10 dispensed medications this month
+      $topDrugs = array();
+      $topResult = mysqli_query($link, "
+        SELECT products.description AS description, SUM(orders.quantity) AS qty
         FROM orders JOIN products ON orders.item = products.prod_id
         WHERE orders.type='med' AND orders.date BETWEEN '$firstOfMonth' AND '$today'
         GROUP BY products.prod_id, products.description
-        ORDER BY total_qty DESC LIMIT 8");
-      $topDrugLabels = array_column($topDrugs, 'description');
-      $topDrugValues = array_map('intval', array_column($topDrugs, 'total_qty'));
-
-      // Daily dispensing trend, last 14 days (zero-fills missing days, same day-loop pattern as manage_daily.php)
-      $dailyRows = dashRows($link, "SELECT date, SUM(quantity) AS qty FROM orders
-        WHERE type='med' AND date BETWEEN DATE_SUB('$today', INTERVAL $trendDays DAY) AND '$today'
-        GROUP BY date");
-      $dailyByDate = [];
-      foreach ($dailyRows as $row) {
-        $dailyByDate[$row['date']] = (int) $row['qty'];
+        ORDER BY qty DESC LIMIT 10
+      ");
+      if ($topResult) {
+        while ($row = mysqli_fetch_assoc($topResult)) {
+          $topDrugs[] = $row;
+        }
       }
-      $trendLabels = [];
-      $trendValues = [];
-      for ($d = $trendDays; $d >= 0; $d--) {
-        $day = date('Y-m-d', strtotime("-$d day"));
-        $trendLabels[] = date('d/m', strtotime($day));
-        $trendValues[] = $dailyByDate[$day] ?? 0;
-      }
-      $dailyTrend = array_filter($trendValues);
 
-      // Low stock products (same products table, qtty at or below threshold)
-      $lowStock = dashRows($link, "SELECT description, qtty, unit_price FROM products WHERE qtty <= $lowStockThreshold ORDER BY qtty ASC LIMIT 8");
+      // Daily dispensing trend this month
+      $dailyTrend = array();
+      $trendResult = mysqli_query($link, "
+        SELECT orders.date AS d, SUM(orders.quantity) AS qty
+        FROM orders
+        WHERE orders.type='med' AND orders.date BETWEEN '$firstOfMonth' AND '$today'
+        GROUP BY orders.date ORDER BY orders.date ASC
+      ");
+      if ($trendResult) {
+        while ($row = mysqli_fetch_assoc($trendResult)) {
+          $dailyTrend[] = $row;
+        }
+      }
+
+      // Most recent losses (same query as perte1.php, limited to 5 rows)
+      $recentLosses = array();
+      $lossResult = mysqli_query($link, "
+        SELECT products.description, products.unit_price, perte.date, perte.comment, perte.qtty
+        FROM perte JOIN products ON perte.prod_id = products.prod_id
+        ORDER BY perte.time DESC LIMIT 5
+      ");
+      if ($lossResult) {
+        while ($row = mysqli_fetch_assoc($lossResult)) {
+          $recentLosses[] = $row;
+        }
+      }
+
+      // Lowest stock items (informational only - no reorder threshold exists in the schema, so this
+      // is a sorted list rather than a pass/fail alert)
+      $lowStock = array();
+      $lowStockResult = mysqli_query($link, "SELECT description, qtty, unit_price FROM products ORDER BY qtty ASC LIMIT 5");
+      if ($lowStockResult) {
+        while ($row = mysqli_fetch_assoc($lowStockResult)) {
+          $lowStock[] = $row;
+        }
+      }
+
+      $topDrugLabels = array();
+      $topDrugValues = array();
+      foreach ($topDrugs as $row) {
+        $topDrugLabels[] = $row['description'];
+        $topDrugValues[] = (float) $row['qty'];
+      }
+
+      $trendLabels = array();
+      $trendValues = array();
+      foreach ($dailyTrend as $row) {
+        $trendLabels[] = $row['d'];
+        $trendValues[] = (float) $row['qty'];
+      }
       ?>
 
-      <div class="row mt-3">
-        <div class="col-md-3 col-sm-6 mb-3">
+      <!-- KPI cards -->
+      <div class="row g-3 mt-1">
+        <div class="col-md-3 col-sm-6">
           <div class="kpi-card">
             <div class="kpi-label">Medication Stock Value</div>
-            <div class="kpi-value"><?php echo number_format($medStockValue, 0, ',', '.'); ?> <span class="kpi-unit">RWF</span></div>
-            <div class="kpi-sub"><?php echo number_format($medStockCount); ?> products</div>
+            <div class="kpi-value"><?php echo number_format($medStockValue, 0, ',', '.'); ?> RWF</div>
+            <div class="kpi-sub"><?php echo number_format($medStockCount, 0, ',', '.'); ?> products</div>
           </div>
         </div>
-        <div class="col-md-3 col-sm-6 mb-3">
+        <div class="col-md-3 col-sm-6">
           <div class="kpi-card">
             <div class="kpi-label">Consumables Stock Value</div>
-            <div class="kpi-value"><?php echo number_format($consStockValue, 0, ',', '.'); ?> <span class="kpi-unit">RWF</span></div>
-            <div class="kpi-sub">Non-medication items</div>
+            <div class="kpi-value"><?php echo number_format($consStockValue, 0, ',', '.'); ?> RWF</div>
+            <div class="kpi-sub">non-medical items</div>
           </div>
         </div>
-        <div class="col-md-3 col-sm-6 mb-3">
+        <div class="col-md-3 col-sm-6">
           <div class="kpi-card">
             <div class="kpi-label">Dispensed Today</div>
-            <div class="kpi-value"><?php echo number_format($todayDispensedCount); ?></div>
-            <div class="kpi-sub"><?php echo date('d M Y'); ?></div>
+            <div class="kpi-value"><?php echo number_format($dispensedToday, 0, ',', '.'); ?></div>
+            <div class="kpi-sub">units, <?php echo htmlspecialchars($today); ?></div>
           </div>
         </div>
-        <div class="col-md-3 col-sm-6 mb-3">
+        <div class="col-md-3 col-sm-6">
           <div class="kpi-card">
             <div class="kpi-label">Dispensed This Month</div>
-            <div class="kpi-value"><?php echo number_format($monthDispensedValue, 0, ',', '.'); ?> <span class="kpi-unit">RWF</span></div>
-            <div class="kpi-sub">Since <?php echo date('d M', strtotime($firstOfMonth)); ?></div>
+            <div class="kpi-value"><?php echo number_format($dispensedMonth, 0, ',', '.'); ?></div>
+            <div class="kpi-sub">units since <?php echo htmlspecialchars($firstOfMonth); ?></div>
           </div>
         </div>
       </div>
 
-      <div class="row">
-        <div class="col-md-3 col-sm-6 mb-3">
+      <div class="row g-3 mt-3">
+        <div class="col-md-3 col-sm-6">
           <div class="kpi-card">
-            <div class="kpi-label">Pending Requisitions</div>
-            <div class="kpi-value"><?php echo number_format($pendingReq); ?></div>
-            <div class="kpi-sub">Awaiting distribution</div>
+            <div class="kpi-label">Requisitions (Meds)</div>
+            <div class="kpi-value"><?php echo number_format($reqTotal, 0, ',', '.'); ?></div>
+            <div class="kpi-sub"><?php echo number_format($reqConfirmed, 0, ',', '.'); ?> confirmed, <?php echo number_format($reqPending, 0, ',', '.'); ?> pending</div>
           </div>
         </div>
-        <div class="col-md-3 col-sm-6 mb-3">
+        <div class="col-md-3 col-sm-6">
+          <div class="kpi-card">
+            <div class="kpi-label">Requisitions (Consumables)</div>
+            <div class="kpi-value"><?php echo number_format($reqConsTotal, 0, ',', '.'); ?></div>
+            <div class="kpi-sub">this month</div>
+          </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
           <div class="kpi-card">
             <div class="kpi-label">Losses This Month</div>
-            <div class="kpi-value" style="color:#DC3545;"><?php echo number_format($lossesValue, 0, ',', '.'); ?> <span class="kpi-unit">RWF</span></div>
-            <div class="kpi-sub">Perte / wastage</div>
+            <div class="kpi-value"><?php echo number_format($lossValue, 0, ',', '.'); ?> RWF</div>
+            <div class="kpi-sub"><?php echo number_format($lossQty, 0, ',', '.'); ?> units lost</div>
           </div>
         </div>
-        <div class="col-md-6 col-sm-12 mb-3">
-          <div class="kpi-card alert-card">
-            <div class="kpi-label">Low Stock Alert (&le; <?php echo $lowStockThreshold; ?> units)</div>
-            <div class="kpi-value"><?php echo count($lowStock); ?> <span class="kpi-unit">product<?php echo count($lowStock) == 1 ? '' : 's'; ?></span></div>
-            <div class="kpi-sub">See table below for details</div>
+        <div class="col-md-3 col-sm-6">
+          <div class="kpi-card">
+            <div class="kpi-label">Reporting Period</div>
+            <div class="kpi-value"><?php echo date('F Y'); ?></div>
+            <div class="kpi-sub">current month</div>
           </div>
         </div>
       </div>
 
-      <div class="row">
+      <!-- Charts -->
+      <div class="row g-3 mt-1">
         <div class="col-md-6">
           <div class="panel-box">
-            <h5>Top Dispensed Drugs (This Month)</h5>
-            <?php if (!empty($topDrugs)) : ?>
-              <canvas id="topDrugsChart" height="220"></canvas>
-            <?php else : ?>
+            <h5>Top 10 Dispensed Medications (This Month)</h5>
+            <?php if (empty($topDrugs)) : ?>
               <p class="text-muted mb-0">No dispensing recorded this month yet.</p>
+            <?php else : ?>
+              <canvas id="topDrugsChart" height="200"></canvas>
             <?php endif; ?>
           </div>
         </div>
         <div class="col-md-6">
           <div class="panel-box">
-            <h5>Daily Dispensing Trend (Last <?php echo $trendDays + 1; ?> Days)</h5>
-            <?php if (!empty($dailyTrend)) : ?>
-              <canvas id="trendChart" height="220"></canvas>
+            <h5>Daily Dispensing Trend (This Month)</h5>
+            <?php if (empty($dailyTrend)) : ?>
+              <p class="text-muted mb-0">No dispensing recorded this month yet.</p>
             <?php else : ?>
-              <p class="text-muted mb-0">No dispensing recorded in this period.</p>
+              <canvas id="trendChart" height="180"></canvas>
             <?php endif; ?>
           </div>
         </div>
       </div>
 
-      <div class="row">
-        <div class="col-md-12">
+      <!-- Tables -->
+      <div class="row g-3 mt-1 mb-4">
+        <div class="col-md-6">
           <div class="panel-box">
-            <h5>Low Stock Products</h5>
-            <?php if (!empty($lowStock)) : ?>
-              <table class="table table-sm table-bordered dash-table mb-0">
-                <thead class="thead-light">
+            <h5>Most Recent Losses</h5>
+            <?php if (empty($recentLosses)) : ?>
+              <p class="text-muted mb-0">No losses recorded.</p>
+            <?php else : ?>
+              <table class="table table-sm table-bordered dash-table">
+                <thead class="table-light">
                   <tr>
-                    <th>Designation</th>
-                    <th style="text-align:right;">Stock Qty</th>
-                    <th style="text-align:right;">Unit Price</th>
+                    <th>Product</th>
+                    <th>Date</th>
+                    <th>Qty</th>
+                    <th>Value (RWF)</th>
+                    <th>Comment</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <?php foreach ($recentLosses as $loss) : ?>
+                    <tr>
+                      <td><?php echo htmlspecialchars((string) $loss['description']); ?></td>
+                      <td><?php echo htmlspecialchars((string) $loss['date']); ?></td>
+                      <td><?php echo htmlspecialchars((string) $loss['qtty']); ?></td>
+                      <td><?php echo number_format($loss['unit_price'] * $loss['qtty'], 0, ',', '.'); ?></td>
+                      <td><?php echo htmlspecialchars((string) ($loss['comment'] ?? '')); ?></td>
+                    </tr>
+                  <?php endforeach; ?>
+                </tbody>
+              </table>
+            <?php endif; ?>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="panel-box">
+            <h5>Lowest Stock Items</h5>
+            <?php if (empty($lowStock)) : ?>
+              <p class="text-muted mb-0">No products found.</p>
+            <?php else : ?>
+              <table class="table table-sm table-bordered dash-table">
+                <thead class="table-light">
+                  <tr>
+                    <th>Product</th>
+                    <th>Stock Qty</th>
+                    <th>Unit Price (RWF)</th>
                   </tr>
                 </thead>
                 <tbody>
                   <?php foreach ($lowStock as $item) : ?>
                     <tr>
-                      <td><?php echo htmlspecialchars($item['description']); ?></td>
-                      <td style="text-align:right;color:#DC3545;"><strong><?php echo number_format($item['qtty']); ?></strong></td>
-                      <td style="text-align:right;"><?php echo number_format($item['unit_price'], 0, ',', '.'); ?></td>
+                      <td><?php echo htmlspecialchars((string) $item['description']); ?></td>
+                      <td><?php echo htmlspecialchars((string) $item['qtty']); ?></td>
+                      <td><?php echo number_format($item['unit_price'], 0, ',', '.'); ?></td>
                     </tr>
                   <?php endforeach; ?>
                 </tbody>
               </table>
-            <?php else : ?>
-              <p class="text-muted mb-0">All products are above the low-stock threshold.</p>
             <?php endif; ?>
           </div>
         </div>
-      </div>
-
       </div>
 
     </div>

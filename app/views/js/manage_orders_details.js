@@ -179,12 +179,8 @@ $(document).ready(function () {
         // }
         setText("not_insured", totalNotInsured.toFixed(2));
         setText("ambulance", totalAmbulance.toFixed(2));
-        // MUSA Percentage mode: totalInsured is already the patient's share
-        // (Settings > Insurance Billing); the full insured amount comes from
-        // the API instead of being rebuilt from a hardcoded 10%.
-        const totalInsuredGross = parseFloat(data.total_insured_gross) || 0;
         if (insurance === "MUSA" && percentage === 1) {
-          const tot = totalInsuredGross;
+          const tot = totalInsured / 0.1;
           setText("total_insured", tot.toFixed(2));
         } else {
           setText("total_insured", totalInsured.toFixed(2));
@@ -213,7 +209,7 @@ $(document).ready(function () {
           const assurance = totalInsured + totalAmbulance + totalNotInsured;
           setText("assurance", assurance.toFixed(2));
         } else if (insurance === "MUSA" && percentage === 1) {
-          const assurance = totalInsuredGross - totalInsured;
+          const assurance = totalInsured * 9;
 
           setText("assurance", assurance.toFixed(2));
         } else {

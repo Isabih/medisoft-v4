@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../../config/app_paths.php';
 
 if (!function_exists('renderInsuranceOverlaysAndScripts')) {
   function renderInsuranceOverlaysAndScripts()
@@ -202,8 +203,8 @@ if (!function_exists('renderInsuranceOverlaysAndScripts')) {
 
         // ✅ Ensure endpoints exist (fix: "OTP endpoint not found")
         window.API = window.API || {};
-        window.API.insuranceEligibility = window.API.insuranceEligibility || "/app/api/insurance_eligibility.php";
-        window.API.otpVerification     = window.API.otpVerification     || "/app/api/otp_verification.php";
+        window.API.insuranceEligibility = window.API.insuranceEligibility || <?= json_encode(app_href('app/api/insurance_eligibility.php')) ?>;
+        window.API.otpVerification     = window.API.otpVerification     || <?= json_encode(app_href('app/api/otp_verification.php')) ?>;
 
         const eligibilityModalEl = document.getElementById('insuranceEligibilityModal');
         const eligibilityModalBody = document.getElementById('eligibilityModalBody');

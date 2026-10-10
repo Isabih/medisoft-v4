@@ -3,15 +3,11 @@
 require_once __DIR__ . '/../lib/RhieReferralScope.php';
 require_once __DIR__ . '/../lib/RhieProcessingBaseline.php';
 require_once __DIR__ . '/../lib/RhieStatus.php';
-require_once __DIR__ . '/../lib/RhieTransferParent.php';
 require_once __DIR__ . '/../lib/RhieVitalSignLoincMapper.php';
-require_once __DIR__ . '/../lib/RhieSyncPriority.php';
 require_once __DIR__ . '/../config/upid_filter.php';
 
 /**
  * Phase 6 — Vital Sign Observation read model.
- *
- * Requires parent FULL_E_TRANSFER or legacy E_TRANSFER uploaded.
  */
 final class GetVitalSignObservationModel
 {
@@ -41,7 +37,7 @@ final class GetVitalSignObservationModel
                   AND TRIM(vs.value) != ''
                   AND vs.value REGEXP '^[0-9]+(\\\\.[0-9]+)?$'
                   " . RhieProcessingBaseline::onOrAfter('ep.date') . "
-                " . RhieSyncPriority::sqlOrderByDate('ep.date', 'ep.client_id ASC', 'vs.vital_id ASC');
+                ORDER BY ep.date ASC, ep.client_id ASC, vs.vital_id ASC";
 
         if ($limit > 0) {
             $sql .= ' LIMIT ' . (int) $limit;
@@ -75,7 +71,9 @@ final class GetVitalSignObservationModel
                 INNER JOIN encounter_main ve
                     ON ve.client_id = ep.client_id AND ve.date = ep.date
                    AND ve.type = 'VISIT_ENCOUNTER' AND ve.rhie_status = " . RhieStatus::UPLOADED . "
-                " . RhieTransferParent::joinUploaded('ep.client_id', 'ep.date', 'te') . "
+                INNER JOIN encounter_main te
+                    ON te.client_id = ep.client_id AND te.date = ep.date
+                   AND te.type = 'E_TRANSFER' AND te.rhie_status = " . RhieStatus::UPLOADED . "
                 INNER JOIN upid_patients up
                     ON up.patient_id = ep.client_id AND up.status = " . RhieStatus::UPID_UPLOADED . "
                 INNER JOIN vital_sign vs ON vs.vital_sign_id = ep.source_id
@@ -156,8 +154,10 @@ final class GetVitalSignObservationModel
 
         $missingTransfer = (int) $this->db->query(
             "SELECT COUNT(*) FROM encounter_patients ep
+             LEFT JOIN encounter_main te ON te.client_id = ep.client_id AND te.date = ep.date
+              AND te.type = 'E_TRANSFER' AND te.rhie_status = " . RhieStatus::UPLOADED . "
              WHERE ep.type = 'vital_sign' AND ep.rhie_status = " . RhieStatus::PENDING . "
-             AND NOT " . RhieTransferParent::existsUploaded('ep.client_id', 'ep.date')
+             AND te.encount_id IS NULL"
         )->fetchColumn();
 
         $missingPatient = (int) $this->db->query(
@@ -237,7 +237,9 @@ final class GetVitalSignObservationModel
                 INNER JOIN encounter_main ve
                     ON ve.client_id = ep.client_id AND ve.date = ep.date
                    AND ve.type = 'VISIT_ENCOUNTER' AND ve.rhie_status = " . RhieStatus::UPLOADED . "
-                " . RhieTransferParent::joinUploaded('ep.client_id', 'ep.date', 'te') . "
+                INNER JOIN encounter_main te
+                    ON te.client_id = ep.client_id AND te.date = ep.date
+                   AND te.type = 'E_TRANSFER' AND te.rhie_status = " . RhieStatus::UPLOADED . "
                 INNER JOIN upid_patients up
                     ON up.patient_id = ep.client_id AND up.status = " . RhieStatus::UPID_UPLOADED . "
                 INNER JOIN vital_sign vs

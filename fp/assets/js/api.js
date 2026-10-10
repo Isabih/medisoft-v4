@@ -21,66 +21,50 @@
 /* Per-copy storage namespace: the live module (/hie/...) and the standalone
    demo copy share the SAME localhost origin, so raw localStorage keys leak
    between them (a demo draft popping up in the live module and vice versa).
-   Every fp-* key goes through fpStoreKey() to keep the two copies apart. */
-var FP_STORE_PREFIX = (location.pathname.indexOf('/hie/') > -1) ? 'live:' : 'demo:';
+   Every fp-* key goes through fpStoreKey() to keep the two copies apart.
+   The live copy is marked by <meta name="medisoft-app" content="live"> in index.html (or
+   window.MEDISOFT_LIVE = true); a standalone demo copy has neither. This used to be guessed from a
+   "/hie/" URL prefix, which broke as soon as Medisoft was installed under another path. */
+var FP_IS_LIVE = window.MEDISOFT_LIVE === true || !!document.querySelector('meta[name="medisoft-app"][content="live"]');
+var FP_STORE_PREFIX = FP_IS_LIVE ? 'live:' : 'demo:';
 function fpStoreKey(key) { return FP_STORE_PREFIX + key; }
 window.fpStoreKey = fpStoreKey;
 
 var FP_API = {
   base: 'api',
   mode: (function () {
-    /* Inside Medisoft (/hie/...) the live backend is the default;
+    /* Inside Medisoft (FP_IS_LIVE) the live backend is the default;
        standalone demo copies stay static. localStorage always wins. */
-    var fallback = (location.pathname.indexOf('/hie/') > -1) ? 'php' : 'static';
+    var fallback = FP_IS_LIVE ? 'php' : 'static';
     try { return localStorage.getItem(FP_STORE_PREFIX + 'fp-api-mode') || fallback; }
     catch (e) { return fallback; }
   })(),
 
-  /* ---- transport ----
-     Every verb funnels through _send/_unwrap so the 401 handling and the
-     envelope check exist once.
-
-     _unwrap reads the body as TEXT and parses it itself, rather than calling
-     res.json(). A PHP notice, warning or fatal is printed as HTML in front of
-     the JSON, and res.json() then throws "Unexpected token '<', "<br /> <b>"...
-     is not valid JSON" - which is what the nurse saw, and which says nothing
-     about what went wrong. Parsing here means the real message (or at least the
-     HTTP status and the first line of the failure) reaches the UI instead. */
-  async _unwrap(res, path) {
+  /* ---- transport ---- */
+  async _get(path) {
+    const res = await fetch(this.base + '/' + path);
     if (res.status === 401) {
       if (typeof window.fpSessionExpired === 'function') fpSessionExpired();
       throw new Error('Medisoft session expired - sign in again');
     }
-    const text = await res.text();
-    let body;
-    try {
-      body = JSON.parse(text);
-    } catch (e) {
-      /* Not JSON: surface what the server actually said, tags stripped and
-         trimmed to something a person can read and repeat back. */
-      const plain = text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-      const detail = plain ? plain.slice(0, 180) + (plain.length > 180 ? '...' : '')
-                           : 'empty response';
-      throw new Error('api/' + path.split('?')[0] + ' returned an error page (HTTP ' +
-                      res.status + '): ' + detail);
-    }
+    const body = await res.json();
     if (!body.ok) throw new Error(body.error || 'API error');
     return body.data;
   },
-
-  async _send(path, method, payload) {
-    const opts = { method: method };
-    if (payload !== undefined) {
-      opts.headers = { 'Content-Type': 'application/json' };
-      opts.body = JSON.stringify(payload);
+  async _post(path, payload) {
+    const res = await fetch(this.base + '/' + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (res.status === 401) {
+      if (typeof window.fpSessionExpired === 'function') fpSessionExpired();
+      throw new Error('Medisoft session expired - sign in again');
     }
-    return this._unwrap(await fetch(this.base + '/' + path, opts), path);
+    const body = await res.json();
+    if (!body.ok) throw new Error(body.error || 'API error');
+    return body.data;
   },
-
-  async _get(path)           { return this._send(path, 'GET'); },
-  async _post(path, payload) { return this._send(path, 'POST', payload || {}); },
-  async _patch(path, payload){ return this._send(path, 'PATCH', payload || {}); },
-  async _delete(path)        { return this._send(path, 'DELETE'); },
 
   /* ---- reads (shapes identical to the static datasets) ---- */
   async getReference() {
@@ -121,40 +105,9 @@ var FP_API = {
     return this._get('worklist.php?view=stock');
   },
 
-  /* One patient as the HOST holds them - clients.php already resolves the
-     residence ids (patients.district / sector / cellule / village) through
-     districts_client / provinces / sectors_client / cells_client / villages
-     and returns them as `residence`. */
-  async getClient(patientId) {
-    if (this.mode === 'static') {
-      return (window.FP_CLIENTS || []).find(c => c.patientId === patientId) || null;
-    }
-    return this._get('clients.php?patient_id=' + encodeURIComponent(patientId));
-  },
-
-  /* `date` selects the DAY whose readings to return (vital_sign.date); the
-     endpoint defaults to today when it is omitted. The consultation passes the
-     date the nurse is working on, so a back-dated visit reads that day's
-     record rather than today's. */
-  async getTriageVitals(patientId, date) {
+  async getTriageVitals(patientId) {
     if (this.mode === 'static') return { hasVitals: false };
-    return this._get('vitals.php?patient_id=' + encodeURIComponent(patientId) +
-                     (date ? '&date=' + encodeURIComponent(date) : ''));
-  },
-
-  /* ---- Vitals & Trends stage (api/vitals.php, api/vitals-trends.php) ----
-     saveVitals writes to Medisoft's `vital_sign` under the PF service, so the
-     reading lands in the patient's Medisoft file, not only in this module.
-     getVitalsTrends returns { bp:[...], sugar:[...], meta:{...} }, newest
-     first; the chart reverses each series to plot oldest -> newest. */
-  async saveVitals(payload) {
-    if (this.mode === 'static') return { saved: 0, demo: true };
-    return this._post('vitals.php', payload);
-  },
-
-  async getVitalsTrends(patientId) {
-    if (this.mode === 'static') return { bp: [], sugar: [] };
-    return this._get('vitals-trends.php?patient_id=' + encodeURIComponent(patientId));
+    return this._get('vitals.php?patient_id=' + encodeURIComponent(patientId));
   },
 
   async getSession() {
@@ -239,12 +192,6 @@ var FP_API = {
     return this._post('billing.php', payload);
   },
 
-  /** Take one line back off today's invoice. Soft delete - see api/billing.php. */
-  async deleteBillingLine(payload) {
-    if (this.mode === 'static') return { removed: false, demo: true };
-    return this._post('billing.php', Object.assign({ action: 'delete' }, payload));
-  },
-
   async searchAllPatients(q) {
     /* Enroll flow: searches the WHOLE Medisoft register, not just FP */
     if (this.mode === 'static') return [];
@@ -255,156 +202,6 @@ var FP_API = {
   async createClient(client) {
     if (this.mode === 'static') return { id: Date.now(), upid: client.upid };
     return this._post('clients.php', client);
-  },
-
-  /* The client's standing details (education level, profession, marital status,
-     catchment). Until now these only reached fp_enrollments if the nurse
-     completed the whole consultation; filed here as soon as they are chosen so
-     an abandoned visit does not make the next one start blank again. Updates an
-     existing enrollment only - it never enrols anyone as a side effect. */
-  async updateClientDetails(patientId, details) {
-    if (this.mode === 'static') return { updated: 0 };
-    return this._patch('clients.php', Object.assign({ patientId: patientId }, details || {}));
-  },
-
-  /* ---- diagnoses (api/diagnoses.php -> Medisoft diags / diag_client) ---- */
-  async searchDiagnoses(q) {
-    if (this.mode === 'static') return { results: [] };
-    return this._get('diagnoses.php?q=' + encodeURIComponent(q));
-  },
-
-  async getDiagnoses(patientId, date) {
-    if (this.mode === 'static') return { rows: [] };
-    return this._get('diagnoses.php?patient_id=' + encodeURIComponent(patientId) +
-                     (date ? '&date=' + encodeURIComponent(date) : ''));
-  },
-
-  async recordDiagnosis(payload) {
-    if (this.mode === 'static') return { created: false, demo: true };
-    return this._post('diagnoses.php', payload);
-  },
-
-  async removeDiagnosis(id, patientId) {
-    if (this.mode === 'static') return { removed: 0 };
-    return this._delete('diagnoses.php?id=' + encodeURIComponent(id) +
-                        '&patient_id=' + encodeURIComponent(patientId));
-  },
-
-  /* ---- chief complaint (api/complaints.php -> Medisoft plaintes / vital_sign, vital_id 9) ---- */
-  async searchComplaints(q) {
-    if (this.mode === 'static') return { results: [] };
-    return this._get('complaints.php?q=' + encodeURIComponent(q));
-  },
-
-  async getComplaints(patientId, date) {
-    if (this.mode === 'static') return { rows: [] };
-    return this._get('complaints.php?patient_id=' + encodeURIComponent(patientId) +
-                     (date ? '&date=' + encodeURIComponent(date) : ''));
-  },
-
-  async recordComplaint(payload) {
-    if (this.mode === 'static') return { created: false, demo: true };
-    return this._post('complaints.php', payload);
-  },
-
-  async removeComplaint(id, patientId) {
-    if (this.mode === 'static') return { removed: 0 };
-    return this._delete('complaints.php?id=' + encodeURIComponent(id) +
-                        '&patient_id=' + encodeURIComponent(patientId));
-  },
-
-  /* Consultation history for one client, newest first. Each row carries both
-     the canonical family (chosenMethod: pill / iud / ...) and the exact matrix
-     choice with its product (matrixChosen + chosenLabel: "Copper IUD",
-     "Injectables - Depo-Provera"), so the Decision stage can show what was
-     actually decided and re-apply it without guessing which IUD was meant. */
-  async getConsultationHistory(patientId) {
-    if (this.mode === 'static') return [];
-    return this._get('consultations.php?patient_id=' + encodeURIComponent(patientId));
-  },
-
-  /* ---- reproductive / obstetric context (api/obstetric.php) ----
-     Saved by a button, as a whole block, into fp_obstetric_history - one row
-     per client. `ready:false` means migration 008 has not run. */
-  async getObstetric(patientId) {
-    if (this.mode === 'static') return { ready: false, fields: {} };
-    return this._get('obstetric.php?patient_id=' + encodeURIComponent(patientId));
-  },
-
-  async saveObstetric(patientId, fields) {
-    if (this.mode === 'static') return { ready: false, fields: {} };
-    return this._post('obstetric.php', { patientId: patientId, fields: fields || {} });
-  },
-
-  /* ---- clinical screening (api/clinical.php) ----
-     Examination, focused observations, risk screening, medical history and
-     counseling - five sections of the form, one row per client in
-     fp_clinical_screening. `ready:false` means migration 011 has not run. */
-  async getClinical(patientId) {
-    if (this.mode === 'static') return { ready: false, fields: {} };
-    return this._get('clinical.php?patient_id=' + encodeURIComponent(patientId));
-  },
-
-  async saveClinical(patientId, fields) {
-    if (this.mode === 'static') return { ready: false, fields: {} };
-    return this._post('clinical.php', { patientId: patientId, fields: fields || {} });
-  },
-
-  /* ---- this visit's lab request framing (api/lab-request.php) ----
-     Priority, sample type and notes, in fp_lab_requests - keyed by patient AND
-     DATE, because they describe one request rather than the client. */
-  /* ---- follow-up visits (api/followup-visit.php) ----
-     Saved when the nurse presses "Save follow-up", not when the consultation is
-     completed. Returns the row's id, which the completion payload carries so
-     the visit is LINKED rather than inserted a second time. */
-  /* ---- started but never completed (api/unfinished.php) ----
-     Clients with FP work saved against them and no completed consultation
-     since. They are deliberately absent from the register list, so they need
-     their own question asked. */
-  async getUnfinished() {
-    if (this.mode === 'static') return { clients: [], count: 0 };
-    return this._get('unfinished.php?limit=100');
-  },
-
-  async getFollowupVisits(patientId) {
-    if (this.mode === 'static') return { ready: false, visits: [] };
-    return this._get('followup-visit.php?patient_id=' + encodeURIComponent(patientId));
-  },
-
-  async saveFollowupVisit(patientId, id, fields) {
-    if (this.mode === 'static') return { ready: false, fields: {} };
-    return this._post('followup-visit.php',
-                      { patientId: patientId, id: id || 0, fields: fields || {} });
-  },
-
-  async getLabRequest(patientId, date) {
-    if (this.mode === 'static') return { ready: false, fields: {} };
-    if (!date) return { ready: true, fields: {} };
-    return this._get('lab-request.php?patient_id=' + encodeURIComponent(patientId) +
-                     '&date=' + encodeURIComponent(date));
-  },
-
-  /* ---- the WHO MEC matrix, autosaved (api/eligibility.php) ----
-     The working copy in fp_eligibility_working, keyed by patient AND date. The
-     WHOLE answer set is sent every time: an answer can be retracted, and a
-     dropped deletion would leave a phantom criterion in the record. */
-  async getEligibility(patientId, date) {
-    if (this.mode === 'static') return { ready: false, answers: {} };
-    if (!date) return { ready: true, answers: {} };
-    return this._get('eligibility.php?patient_id=' + encodeURIComponent(patientId) +
-                     '&date=' + encodeURIComponent(date));
-  },
-
-  async saveEligibility(patientId, date, answers) {
-    if (this.mode === 'static') return { ready: false, answers: {} };
-    return this._post('eligibility.php',
-                      { patientId: patientId, date: date, answers: answers || {} });
-  },
-
-  async saveLabRequest(patientId, date, fields) {
-    if (this.mode === 'static') return { ready: false, fields: {} };
-    return this._post('lab-request.php',
-                      { patientId: patientId, date: date, fields: fields || {} });
   },
 
   async saveConsultation(payload) {
@@ -453,14 +250,7 @@ var FP_API = {
 
     /* Full form snapshot: every identified control on the page */
     const fields = {};
-    /* The follow-up modal is a sibling of the consultation page, not a child, so
-       its controls were outside this snapshot entirely - nine of them, including
-       a REQUIRED practitioner field, answered by the nurse and kept nowhere.
-       Its "Save" builds a summary row for the follow-ups table (nine columns);
-       everything it does not put in that row used to end with the modal. */
-    document.querySelectorAll(
-        '#page-consultation input[id], #page-consultation select[id], #page-consultation textarea[id],' +
-        '#followupRowModal input[id], #followupRowModal select[id], #followupRowModal textarea[id]')
+    document.querySelectorAll('#page-consultation input[id], #page-consultation select[id], #page-consultation textarea[id]')
       .forEach(c => {
         if (c.type === 'checkbox' || c.type === 'radio') { fields[c.id] = c.checked; return; }
         if (String(c.value).trim() !== '') fields[c.id] = c.value;
@@ -510,28 +300,9 @@ var FP_API = {
         exam_result: readRows('exam-results-body'),
         lab:         (window.FP_LABS && typeof FP_LABS.snapshotRows === 'function') ? FP_LABS.snapshotRows() : []
       },
-      /* A follow-up row carries its saved record: `id` so consultations.php
-         LINKS the existing fp_followups row instead of inserting a second one,
-         and the named fields so nothing depends on re-parsing the display text
-         ("62 kg" back into a weight). A row with neither - an older draft - is
-         still sent as the nine text cells the server has always understood. */
-      followups: [...document.querySelectorAll('#fu-list-body tr:not(.no-data)')].map(tr => {
-        let saved = null;
-        try { saved = tr.dataset.fu ? JSON.parse(tr.dataset.fu) : null; } catch (e) { saved = null; }
-        const cells = [...tr.querySelectorAll('td')].slice(0, 9).map(td => td.textContent.trim());
-        if (!saved) return cells;
-        return {
-          id:           Number(tr.dataset.fuId || 0) || undefined,
-          visitDate:    saved['fu-visit-date'] || '',
-          practitioner: saved['fu-prac-name'] || '',
-          weight:       saved['fu-weight'] || '',
-          bp:           [saved['fu-bp-sys'], saved['fu-bp-dia']].filter(Boolean).join('/'),
-          gyn:          cells[5] || '',
-          observations: saved['fu-observations'] || '',
-          method:       saved['fu-method-prov'] || '',
-          next:         saved['fu-next-appt'] || ''
-        };
-      }),
+      followups: [...document.querySelectorAll('#fu-list-body tr:not(.no-data)')].map(tr =>
+        [...tr.querySelectorAll('td')].slice(0, 9).map(td => td.textContent.trim())
+      ),
       nextAppointment: val('first-appt-date') || null,
       savedAt: new Date().toISOString()
     };
