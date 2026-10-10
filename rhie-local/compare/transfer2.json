@@ -1,0 +1,783 @@
+{
+  "ts": "2026-08-03T14:52:05+02:00",
+  "level": "upload",
+  "channel": "full_transfer_encounter",
+  "event": "hie_request",
+  "encounter_uuid": "e6b6b2e2-5214-4955-8fbd-0376170e5878",
+  "parent_visit_uuid": "0e9cea9a-1035-4040-93b4-c06b4010494d",
+  "patient_upid": "260617-0023-3632",
+  "referral_id": 1502,
+  "client_id": 37749,
+  "endpoint": "https://devhie.moh.gov.rw:5000/shr/Encounter/transfer",
+  "method": "POST",
+  "request_json": {
+    "resourceType": "Encounter",
+    "id": "e6b6b2e2-5214-4955-8fbd-0376170e5878",
+    "meta": {
+      "tag": [
+        {
+          "system": "http://fhir.openmrs.org/ext/encounter-tag",
+          "code": "encounter",
+          "display": "Encounter"
+        }
+      ]
+    },
+    "status": "finished",
+    "class": {
+      "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+      "code": "AMB",
+      "display": "Routine"
+    },
+    "type": [
+      {
+        "coding": [
+          {
+            "display": "TRANSFER_ENCOUNTER"
+          }
+        ]
+      }
+    ],
+    "serviceType": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/service-type",
+          "display": "OPD ADULTS"
+        }
+      ]
+    },
+    "subject": {
+      "reference": "Patient/260617-0023-3632",
+      "type": "Patient",
+      "identifier": {
+        "type": {
+          "coding": [
+            {
+              "code": "UPID",
+              "display": "UPID"
+            }
+          ]
+        },
+        "value": "260617-0023-3632"
+      },
+      "display": "Rutanga Claude"
+    },
+    "participant": [
+      {
+        "individual": {
+          "reference": "Practitioner/MS-PRAC-0025-001",
+          "type": "Practitioner",
+          "identifier": {
+            "value": "MS-PRAC-0025-001"
+          },
+          "display": "RUTEBUKA Faustin"
+        },
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
+                "code": "REF",
+                "display": "Referrer"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "period": {
+      "start": "2026-08-03T15:49:00+02:00",
+      "end": "2026-09-02T15:49:00+02:00"
+    },
+    "hospitalization": {
+      "origin": {
+        "reference": "Location/23",
+        "identifier": {
+          "system": "http://fhir.openmrs.org/ext/fosa-code",
+          "value": "23"
+        },
+        "display": "REMERA MEDICALIZED"
+      },
+      "destination": {
+        "reference": "Location/0022",
+        "identifier": {
+          "system": "http://fhir.openmrs.org/ext/fosa-code",
+          "value": "0022"
+        },
+        "display": "Kibagabaga L2TH"
+      },
+      "admitSource": {
+        "coding": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/admit-source",
+            "code": "hosp-trans",
+            "display": "Hospital Transfer"
+          }
+        ]
+      },
+      "dischargeDisposition": {
+        "coding": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+            "code": "hosp",
+            "display": "Hospital"
+          }
+        ]
+      }
+    },
+    "location": [
+      {
+        "location": {
+          "reference": "Location/0022",
+          "display": "Kibagabaga L2TH"
+        },
+        "status": "completed",
+        "period": {
+          "start": "2026-08-03T15:49:00+02:00",
+          "end": "2026-09-02T15:49:00+02:00"
+        }
+      }
+    ],
+    "length": {
+      "value": 720,
+      "unit": "hours",
+      "system": "http://unitsofmeasure.org",
+      "code": "h"
+    },
+    "reasonCode": [
+      {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "261665006",
+            "display": "Unknown (qualifier)"
+          }
+        ],
+        "text": "Reason for Transfer: Indwara Zisaba Kwitabwaho mu Bitaro Birenze ubushobozi bw'Ikigo Nderabuzima"
+      }
+    ],
+    "diagnosis": [
+      {
+        "condition": {
+          "reference": "Condition/ef079816-b0e7-4ef9-8da1-9f7e8f1e340a",
+          "display": "Fracture of femur"
+        },
+        "use": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/diagnosis-role",
+              "code": "AD",
+              "display": "Admission diagnosis"
+            }
+          ]
+        }
+      }
+    ],
+    "extension": [
+      {
+        "url": "http://example.org/fhir/StructureDefinition/transfer-flow-type",
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://example.org/fhir/CodeSystem/transfer-flow-type",
+              "code": "transfer-out",
+              "display": "Transfer Out"
+            }
+          ]
+        }
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/transfer-type",
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://example.org/fhir/CodeSystem/transfer-type",
+              "code": "routine",
+              "display": "Routine"
+            }
+          ]
+        }
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/insurance-type",
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://example.org/fhir/CodeSystem/insurance-type",
+              "code": "musa",
+              "display": "MUSA"
+            }
+          ]
+        }
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/vital-signs",
+        "valueString": "Height: 167, Weight: 62, RR: 12, SBP: 124, DBP: 67, SpO2: 99, Mid upper arm circumference: 22 cm, T: 37, Pulse: 89"
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/transport-type",
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://example.org/fhir/CodeSystem/transport-type",
+              "code": "private-vehicle",
+              "display": "Private Vehicle"
+            }
+          ]
+        }
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/receiving-department",
+        "valueString": "OPD Consultation"
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/referring-department",
+        "valueString": "OPD ADULTS - REMERA MEDICALIZED"
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/clinical-presentation",
+        "extension": [
+          {
+            "url": "presentation",
+            "valueString": "Fracture of femur"
+          },
+          {
+            "url": "immediate-condition",
+            "valueString": "RIGHT LEG FRACTURE"
+          }
+        ]
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/extended-vitals",
+        "extension": [
+          {
+            "url": "weight",
+            "valueString": "62"
+          },
+          {
+            "url": "height",
+            "valueString": "167"
+          }
+        ]
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/patient-address",
+        "extension": [
+          {
+            "url": "province",
+            "valueString": "East"
+          },
+          {
+            "url": "district",
+            "valueString": "Rwamagana"
+          },
+          {
+            "url": "sector",
+            "valueString": "Kigabiro"
+          },
+          {
+            "url": "cell",
+            "valueString": "Cyanya"
+          },
+          {
+            "url": "village",
+            "valueString": "Rurembo"
+          }
+        ]
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/patient-demographics",
+        "extension": [
+          {
+            "url": "name",
+            "valueString": "Rutanga Claude"
+          },
+          {
+            "url": "dob",
+            "valueString": "1979-08-02"
+          },
+          {
+            "url": "gender",
+            "valueString": "Male"
+          },
+          {
+            "url": "phone",
+            "valueString": "0788541427"
+          },
+          {
+            "url": "serial-number",
+            "valueString": "260617-0023-3632"
+          }
+        ]
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/clinical-scores",
+        "extension": [
+          {
+            "url": "bmi",
+            "valueString": "22.2"
+          },
+          {
+            "url": "bmi-status",
+            "valueString": "Normal"
+          },
+          {
+            "url": "pain-score",
+            "valueString": "2"
+          }
+        ]
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/transfer-flags",
+        "extension": [
+          {
+            "url": "patient-disabled",
+            "valueString": "No"
+          },
+          {
+            "url": "transfer-destination",
+            "valueString": "In Country"
+          },
+          {
+            "url": "destination-country",
+            "valueString": "Rwanda"
+          },
+          {
+            "url": "contacted-at-receiving",
+            "valueString": "No"
+          },
+          {
+            "url": "transfer-categorization",
+            "valueString": "Routine Transfer"
+          },
+          {
+            "url": "consultation-motif",
+            "valueString": "RIGHT LEG FRACTURE"
+          },
+          {
+            "url": "admission-date",
+            "valueString": "2026-08-03"
+          }
+        ]
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/source-system",
+        "valueString": "Medisoft"
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/source-facility",
+        "valueString": "23"
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/receiving-clinician-contact",
+        "valueString": "Nurse"
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/caregiver-info",
+        "extension": [
+          {
+            "url": "name",
+            "valueString": "Prudente Mbabazi"
+          },
+          {
+            "url": "phone",
+            "valueString": "0783964120"
+          }
+        ]
+      }
+    ],
+    "partOf": {
+      "reference": "Encounter/0e9cea9a-1035-4040-93b4-c06b4010494d"
+    }
+  },
+  "response_json": {
+    "resourceType": "Encounter",
+    "id": "e6b6b2e2-5214-4955-8fbd-0376170e5878",
+    "meta": {
+      "tag": [
+        {
+          "system": "http://fhir.openmrs.org/ext/encounter-tag",
+          "code": "encounter",
+          "display": "Encounter"
+        }
+      ]
+    },
+    "extension": [
+      {
+        "url": "http://example.org/fhir/StructureDefinition/transfer-flow-type",
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://example.org/fhir/CodeSystem/transfer-flow-type",
+              "code": "transfer-out",
+              "display": "Transfer Out"
+            }
+          ]
+        }
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/transfer-type",
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://example.org/fhir/CodeSystem/transfer-type",
+              "code": "routine",
+              "display": "Routine"
+            }
+          ]
+        }
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/insurance-type",
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://example.org/fhir/CodeSystem/insurance-type",
+              "code": "musa",
+              "display": "MUSA"
+            }
+          ]
+        }
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/vital-signs",
+        "valueString": "Height: 167, Weight: 62, RR: 12, SBP: 124, DBP: 67, SpO2: 99, Mid upper arm circumference: 22 cm, T: 37, Pulse: 89"
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/transport-type",
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://example.org/fhir/CodeSystem/transport-type",
+              "code": "private-vehicle",
+              "display": "Private Vehicle"
+            }
+          ]
+        }
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/receiving-department",
+        "valueString": "OPD Consultation"
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/referring-department",
+        "valueString": "OPD ADULTS - REMERA MEDICALIZED"
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/clinical-presentation",
+        "extension": [
+          {
+            "url": "presentation",
+            "valueString": "Fracture of femur"
+          },
+          {
+            "url": "immediate-condition",
+            "valueString": "RIGHT LEG FRACTURE"
+          }
+        ]
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/extended-vitals",
+        "extension": [
+          {
+            "url": "weight",
+            "valueString": "62"
+          },
+          {
+            "url": "height",
+            "valueString": "167"
+          }
+        ]
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/patient-address",
+        "extension": [
+          {
+            "url": "province",
+            "valueString": "East"
+          },
+          {
+            "url": "district",
+            "valueString": "Rwamagana"
+          },
+          {
+            "url": "sector",
+            "valueString": "Kigabiro"
+          },
+          {
+            "url": "cell",
+            "valueString": "Cyanya"
+          },
+          {
+            "url": "village",
+            "valueString": "Rurembo"
+          }
+        ]
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/patient-demographics",
+        "extension": [
+          {
+            "url": "name",
+            "valueString": "Rutanga Claude"
+          },
+          {
+            "url": "dob",
+            "valueString": "1979-08-02"
+          },
+          {
+            "url": "gender",
+            "valueString": "Male"
+          },
+          {
+            "url": "phone",
+            "valueString": "0788541427"
+          },
+          {
+            "url": "serial-number",
+            "valueString": "260617-0023-3632"
+          }
+        ]
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/clinical-scores",
+        "extension": [
+          {
+            "url": "bmi",
+            "valueString": "22.2"
+          },
+          {
+            "url": "bmi-status",
+            "valueString": "Normal"
+          },
+          {
+            "url": "pain-score",
+            "valueString": "2"
+          }
+        ]
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/transfer-flags",
+        "extension": [
+          {
+            "url": "patient-disabled",
+            "valueString": "No"
+          },
+          {
+            "url": "transfer-destination",
+            "valueString": "In Country"
+          },
+          {
+            "url": "destination-country",
+            "valueString": "Rwanda"
+          },
+          {
+            "url": "contacted-at-receiving",
+            "valueString": "No"
+          },
+          {
+            "url": "transfer-categorization",
+            "valueString": "Routine Transfer"
+          },
+          {
+            "url": "consultation-motif",
+            "valueString": "RIGHT LEG FRACTURE"
+          },
+          {
+            "url": "admission-date",
+            "valueString": "2026-08-03"
+          }
+        ]
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/source-system",
+        "valueString": "Medisoft"
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/source-facility",
+        "valueString": "23"
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/receiving-clinician-contact",
+        "valueString": "Nurse"
+      },
+      {
+        "url": "http://example.org/fhir/StructureDefinition/caregiver-info",
+        "extension": [
+          {
+            "url": "name",
+            "valueString": "Prudente Mbabazi"
+          },
+          {
+            "url": "phone",
+            "valueString": "0783964120"
+          }
+        ]
+      }
+    ],
+    "status": "finished",
+    "class": {
+      "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+      "code": "AMB",
+      "display": "Routine"
+    },
+    "type": [
+      {
+        "coding": [
+          {
+            "display": "TRANSFER_ENCOUNTER"
+          }
+        ]
+      }
+    ],
+    "serviceType": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/service-type",
+          "display": "OPD ADULTS"
+        }
+      ]
+    },
+    "subject": {
+      "reference": "Patient/260617-0023-3632",
+      "type": "Patient",
+      "identifier": {
+        "type": {
+          "coding": [
+            {
+              "code": "UPID",
+              "display": "UPID"
+            }
+          ]
+        },
+        "value": "260617-0023-3632"
+      },
+      "display": "Rutanga Claude"
+    },
+    "participant": [
+      {
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
+                "code": "REF",
+                "display": "Referrer"
+              }
+            ]
+          }
+        ],
+        "individual": {
+          "reference": "Practitioner/MS-PRAC-0025-001",
+          "type": "Practitioner",
+          "identifier": {
+            "value": "MS-PRAC-0025-001"
+          },
+          "display": "RUTEBUKA Faustin"
+        }
+      }
+    ],
+    "period": {
+      "start": "2026-08-03T15:49:00+02:00",
+      "end": "2026-09-02T15:49:00+02:00"
+    },
+    "length": {
+      "value": 720,
+      "unit": "hours",
+      "system": "http://unitsofmeasure.org",
+      "code": "h"
+    },
+    "reasonCode": [
+      {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "261665006",
+            "display": "Unknown (qualifier)"
+          }
+        ],
+        "text": "Reason for Transfer: Indwara Zisaba Kwitabwaho mu Bitaro Birenze ubushobozi bw'Ikigo Nderabuzima"
+      }
+    ],
+    "diagnosis": [
+      {
+        "condition": {
+          "reference": "Condition/ef079816-b0e7-4ef9-8da1-9f7e8f1e340a",
+          "display": "Fracture of femur"
+        },
+        "use": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/diagnosis-role",
+              "code": "AD",
+              "display": "Admission diagnosis"
+            }
+          ]
+        }
+      }
+    ],
+    "hospitalization": {
+      "origin": {
+        "reference": "Location/23",
+        "identifier": {
+          "system": "http://fhir.openmrs.org/ext/fosa-code",
+          "value": "23"
+        },
+        "display": "REMERA MEDICALIZED"
+      },
+      "admitSource": {
+        "coding": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/admit-source",
+            "code": "hosp-trans",
+            "display": "Hospital Transfer"
+          }
+        ]
+      },
+      "destination": {
+        "reference": "Location/0022",
+        "identifier": {
+          "system": "http://fhir.openmrs.org/ext/fosa-code",
+          "value": "0022"
+        },
+        "display": "Kibagabaga L2TH"
+      },
+      "dischargeDisposition": {
+        "coding": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+            "code": "hosp",
+            "display": "Hospital"
+          }
+        ]
+      }
+    },
+    "location": [
+      {
+        "location": {
+          "reference": "Location/0022",
+          "display": "Kibagabaga L2TH"
+        },
+        "status": "completed",
+        "period": {
+          "start": "2026-08-03T15:49:00+02:00",
+          "end": "2026-09-02T15:49:00+02:00"
+        }
+      }
+    ],
+    "partOf": {
+      "reference": "Encounter/0e9cea9a-1035-4040-93b4-c06b4010494d"
+    }
+  },
+  "http_status": 201,
+  "processing_ms": 94.58,
+  "total_ms": 1386.46,
+  "status_before": 2,
+  "status_after": 1,
+  "status_change": "encounter_main.rhie_status → 1",
+  "success": true,
+  "errors": [],
+  "operation_outcome": {
+    "summary": "{\"resourceType\":\"Encounter\",\"id\":\"e6b6b2e2-5214-4955-8fbd-0376170e5878\",\"meta\":{\"tag\":[{\"system\":\"http://fhir.openmrs.org/ext/encounter-tag\",\"code\":\"encounter\",\"display\":\"Encounter\"}]},\"extension\":[{\"url\":\"http://example.org/fhir/StructureDefinition/transfer-flow-type\",\"valueCodeableConcept\":{\"coding\":[{\"system\":\"http://example.org/fhir/CodeSystem/transfer-flow-type\",\"code\":\"transfer-out\",\"display\":\"Transfer Out\"}]}},{\"url\":\"http://example.org/fhir/StructureDefinition/transfer-type\",\"valueCodeableConcept\":{\"coding\":[{\"system\":\"http://example.org/fhir/CodeSystem/transfer-type\",\"code\":\"routine\",\"display\":\"Routine\"}]}},{\"url\":\"http://example.org/fhir/StructureDefinition/insurance-type\",\"valueCodeableConcept\":{\"coding\":[{\"system\":\"http://example.org/fhir/CodeSystem/insurance-type\",\"code\":\"musa\",\"display\":\"MUSA\"}]}},{\"url\":\"http://example.org/fhir/StructureDefinition/vital-signs\",\"valueString\":\"Height: 167, Weight: 62, RR: 12, SBP: 124, DBP: 67, SpO2: 99, Mid upper arm circumference: 22 cm, T: 37, Pulse: 89\"},{\"url\":\"http://example.org/fhir/StructureDefinition/transport-type\",\"valueCodeableConcept\":{\"coding\":[{\"system\":\"http://example.org/fhir/CodeSystem/transport-type\",\"code\":\"private-vehicle\",\"display\":\"Private Vehicle\"}]}},{\"url\":\"http://example.org/fhir/StructureDefinition/receiving-department\",\"valueString\":\"OPD Consultation\"},{\"url\":\"http://example.org/fhir/StructureDefinition/referring-department\",\"valueString\":\"OPD ADULTS - REMERA MEDICALIZED\"},{\"url\":\"http://example.org/fhir/StructureDefinition/clinical-presentation\",\"extension\":[{\"url\":\"presentation\",\"valueString\":\"Fracture of femur\"},{\"url\":\"immediate-condition\",\"valueString\":\"RIGHT LEG FRACTURE\"}]},{\"url\":\"http://example.org/fhir/StructureDefinition/extended-vitals\",\"extension\":[{\"url\":\"weight\",\"valueString\":\"62\"},{\"url\":\"height\",\"valueString\":\"167\"}]},{\"url\":\"http://example.org/fhir/StructureDefinition/patient-address\",\"extension\":[{\"url\":\"province\",\"valueString\":\"East\"},{\"url\":\"district\",\"valueString\":\"Rwamagana\"},{\"url\":\"sector\",\"valueString\":\"Kigabiro\"},{\"url\":\"cell\",\"valueString\":\"Cyanya\"},{\"url\":\"village\",\"valueString\":\"Rurembo\"}]},{\"url\":\"http://example.org/fhir/StructureDefinition/patient-demographics\",\"extension\":[{\"url\":\"name\",\"valueString\":\"Rutanga Claude\"},{\"url\":\"dob\",\"valueString\":\"1979-08-02\"},{\"url\":\"gender\",\"valueString\":\"Male\"},{\"url\":\"phone\",\"valueString\":\"0788541427\"},{\"url\":\"serial-number\",\"valueString\":\"260617-0023-3632\"}]},{\"url\":\"http://example.org/fhir/StructureDefinition/clinical-scores\",\"extension\":[{\"url\":\"bmi\",\"valueString\":\"22.2\"},{\"url\":\"bmi-status\",\"valueString\":\"Normal\"},{\"url\":\"pain-score\",\"valueString\":\"2\"}]},{\"url\":\"http://example.org/fhir/StructureDefinition/transfer-flags\",\"extension\":[{\"url\":\"patient-disabled\",\"valueString\":\"No\"},{\"url\":\"transfer-destination\",\"valueString\":\"In Country\"},{\"url\":\"destination-country\",\"valueString\":\"Rwanda\"},{\"url\":\"contacted-at-receiving\",\"valueString\":\"No\"},{\"url\":\"transfer-categorization\",\"valueString\":\"Routine Transfer\"},{\"url\":\"consultation-motif\",\"valueString\":\"RIGHT LEG FRACTURE\"},{\"url\":\"admission-date\",\"valueString\":\"2026-08-03\"}]},{\"url\":\"http://example.org/fhir/StructureDefinition/source-system\",\"valueString\":\"Medisoft\"},{\"url\":\"http://example.org/fhir/StructureDefinition/source-facility\",\"valueString\":\"23\"},{\"url\":\"http://example.org/fhir/StructureDefinition/receiving-clinician-contact\",\"valueString\":\"Nurse\"},{\"url\":\"http://example.org/fhir/StructureDefinition/caregiver-info\",\"extension\":[{\"url\":\"name\",\"valueString\":\"Prudente Mbabazi\"},{\"url\":\"phone\",\"valueString\":\"0783964120\"}]}],\"status\":\"finished\",\"class\":{\"system\":\"http://terminology.hl7.org/CodeSystem/v3-ActCode\",\"code\":\"AMB\",\"display\":\"Routine\"},\"type\":[{\"coding\":[{\"display\":\"TRANSFER_ENCOUNTER\"}]}],\"serviceType\":{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/service-type\",\"display\":\"OPD ADULTS\"}]},\"subject\":{\"reference\":\"Patient/260617-0023-3632\",\"type\":\"Patient\",\"identifier\":{\"type\":{\"coding\":[{\"code\":\"UPID\",\"display\":\"UPID\"}]},\"value\":\"260617-0023-3632\"},\"display\":\"Rutanga Claude\"},\"participant\":[{\"type\":[{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/v3-ParticipationType\",\"code\":\"REF\",\"display\":\"Referrer\"}]}],\"individual\":{\"reference\":\"Practitioner/MS-PRAC-0025-001\",\"type\":\"Practitioner\",\"identifier\":{\"value\":\"MS-PRAC-0025-001\"},\"display\":\"RUTEBUKA Faustin\"}}],\"period\":{\"start\":\"2026-08-03T15:49:00+02:00\",\"end\":\"2026-09-02T15:49:00+02:00\"},\"length\":{\"value\":720,\"unit\":\"hours\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"h\"},\"reasonCode\":[{\"coding\":[{\"system\":\"http://snomed.info/sct\",\"code\":\"261665006\",\"display\":\"Unknown (qualifier)\"}],\"text\":\"Reason for Transfer: Indwara Zisaba Kwitabwaho mu Bitaro Birenze ubushobozi bw'Ikigo Nderabuzima\"}],\"diagnosis\":[{\"condition\":{\"reference\":\"Condition/ef079816-b0e7-4ef9-8da1-9f7e8f1e340a\",\"display\":\"Fracture of femur\"},\"use\":{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/diagnosis-role\",\"code\":\"AD\",\"display\":\"Admission diagnosis\"}]}}],\"hospitalization\":{\"origin\":{\"reference\":\"Location/23\",\"identifier\":{\"system\":\"http://fhir.openmrs.org/ext/fosa-code\",\"value\":\"23\"},\"display\":\"REMERA MEDICALIZED\"},\"admitSource\":{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/admit-source\",\"code\":\"hosp-trans\",\"display\":\"Hospital Transfer\"}]},\"destination\":{\"reference\":\"Location/0022\",\"identifier\":{\"system\":\"http://fhir.openmrs.org/ext/fosa-code\",\"value\":\"0022\"},\"display\":\"Kibagabaga L2TH\"},\"dischargeDisposition\":{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/discharge-disposition\",\"code\":\"hosp\",\"display\":\"Hospital\"}]}},\"location\":[{\"location\":{\"reference\":\"Location/0022\",\"display\":\"Kibagabaga L2TH\"},\"status\":\"completed\",\"period\":{\"start\":\"2026-08-03T15:49:00+02:00\",\"end\":\"2026-09-02T15:49:00+02:00\"}}],\"partOf\":{\"reference\":\"Encounter/0e9cea9a-1035-4040-93b4-c06b4010494d\"}}",
+    "issues": []
+  }
+}

@@ -1,0 +1,377 @@
+/* HEARTS360 launcher — styling for applications1x.php (Clinical Services).
+   Self-contained on purpose: pcmi/css/hearts.css is 130 KB and scoped to the
+   PCIME markup, so loading it here would be wasteful and would bleed rules into
+   a page it was never written for. The tokens below are the same values, so the
+   two surfaces stay visually one system.
+
+   v6 — service colour-coding. Each tile carries three custom properties set on
+   the element (--c solid, --c-bg tint, --c-bd ring), derived in PHP from one
+   colour per service. Every rule below falls back to the brand blue when those
+   are absent, so applicationsx.php (which shares this file) stays consistent.
+
+   v14 — square corners on the service TILES only. Buttons, fields, the summary
+   bar, the avatar and the pills keep their rounded corners; just the cards are
+   squared to 90 degrees. */
+
+:root {
+  --hzl-primary: #2C7BE5;
+  --hzl-primary-dark: #1F5FBF;
+  --hzl-primary-light: #E1ECF9;
+  --hzl-navy: #1B3B6F;
+  --hzl-navy-dark: #122C56;
+  --hzl-accent: #F39200;
+  --hzl-accent-bg: #FFF4E3;
+  --hzl-danger: #E63946;
+  --hzl-bg: #EEF1F6;
+  --hzl-surface: #FFFFFF;
+  --hzl-border: #DCE0E7;
+  --hzl-border-strong: #C6CCD6;
+  --hzl-text: #101828;
+  --hzl-muted: #5B6472;
+  --hzl-radius: 10px;
+  --hzl-shadow: 0 1px 1px rgba(16,24,40,.04);
+  --hzl-shadow-lift: 0 4px 12px -4px rgba(16,24,40,.14);
+}
+
+* { box-sizing: border-box; }
+
+.hzl-body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  background: var(--hzl-bg);
+  color: var(--hzl-text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- top bar ---------- */
+.hzl-topbar {
+  display: flex; align-items: center; gap: 14px;
+  padding: 0 22px; height: 60px;
+  background: var(--hzl-navy);
+  color: #fff;
+  border-bottom: 1px solid var(--hzl-navy-dark);
+}
+.hzl-brand { display: flex; align-items: center; flex: 0 0 auto; }
+.hzl-logo {
+  height: 34px; width: auto; display: block;
+  background: #fff; border-radius: 7px; padding: 3px 7px;
+}
+.hzl-head-text { padding-left: 4px; }
+.hzl-head-text h1 {
+  margin: 0; font-size: 16px; font-weight: 700; letter-spacing: .2px; color: #fff;
+}
+.hzl-head-text p { margin: 0; font-size: 11.5px; color: rgba(255,255,255,.62); }
+.hzl-spacer { flex: 1 1 auto; }
+
+.hzl-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 34px; padding: 0 14px; border-radius: 8px;
+  font-size: 13px; font-weight: 600; text-decoration: none;
+  color: #fff; background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.16);
+  transition: background .14s, border-color .14s;
+}
+.hzl-btn:hover { background: rgba(255,255,255,.24); color: #fff; }
+.hzl-btn-primary { background: var(--hzl-primary); border-color: transparent; }
+.hzl-btn-primary:hover { background: var(--hzl-primary-dark); }
+
+.hzl-icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border-radius: 8px;
+  color: #fff; text-decoration: none; font-size: 14px;
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.16);
+  transition: background .14s;
+}
+.hzl-icon-btn:hover { background: rgba(255,255,255,.24); color: #fff; }
+
+.hzl-user {
+  display: flex; align-items: center; gap: 9px;
+  padding: 3px 12px 3px 3px; border-radius: 999px;
+  text-decoration: none; color: #fff; background: rgba(255,255,255,.09);
+  border: 1px solid rgba(255,255,255,.12);
+}
+.hzl-user:hover { background: rgba(255,255,255,.18); color: #fff; }
+.hzl-avatar {
+  width: 28px; height: 28px; flex: 0 0 28px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--hzl-primary); font-size: 11.5px; font-weight: 700;
+}
+.hzl-user b { display: block; font-size: 12.5px; font-weight: 600; line-height: 1.2; }
+.hzl-user i { display: block; font-size: 11px; font-style: normal; color: rgba(255,255,255,.62); }
+
+/* ---------- page ---------- */
+/* The whole board is meant to sit on one screen: no scrolling to find a
+   service. Everything below is sized so 16 tiles, the summary and the top bar
+   fit inside a 1366x768 laptop viewport, the smallest machine in use at the
+   facility. Below that height the page scrolls rather than clipping -- content
+   you cannot reach is worse than content you have to scroll to. */
+.hzl-main { width: 100%; max-width: 1400px; margin: 0 auto; padding: 18px 22px 18px; flex: 1 0 auto; }
+
+/* ---------- summary strip ---------- */
+.hzl-summary {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 11px 16px; margin-bottom: 16px;
+  background: var(--hzl-surface); border: 1px solid var(--hzl-border);
+  border-radius: var(--hzl-radius); box-shadow: var(--hzl-shadow);
+}
+.hzl-sum-figure { display: flex; align-items: baseline; gap: 8px; flex: 0 0 auto; }
+.hzl-sum-figure b { font-size: 24px; font-weight: 800; line-height: 1; color: var(--hzl-navy); font-variant-numeric: tabular-nums; }
+.hzl-sum-figure span { font-size: 12.5px; color: var(--hzl-muted); }
+
+.hzl-sum-list {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  flex: 1 1 260px; padding-left: 16px; border-left: 1px solid var(--hzl-border);
+}
+.hzl-sum-chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 4px 6px 4px 11px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; text-decoration: none;
+  color: #8a5200; background: var(--hzl-accent-bg);
+  border: 1px solid rgba(243,146,0,.34);
+  transition: background .14s, border-color .14s;
+}
+.hzl-sum-chip:hover { background: #FFE9CC; border-color: var(--hzl-accent); color: #8a5200; }
+.hzl-sum-chip b {
+  min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--hzl-accent); color: #fff; font-size: 11px; font-weight: 700;
+}
+.hzl-sum-none { font-size: 12.5px; color: var(--hzl-muted); }
+
+.hzl-find { position: relative; display: flex; align-items: center; flex: 0 0 236px; }
+.hzl-find svg {
+  position: absolute; left: 11px; width: 15px; height: 15px;
+  fill: none; stroke: var(--hzl-muted); stroke-width: 1.7; stroke-linecap: round;
+}
+.hzl-find input {
+  width: 100%; height: 34px; padding: 0 34px 0 33px;
+  border: 1px solid var(--hzl-border); border-radius: 9px;
+  font-size: 13px; color: var(--hzl-text); background: var(--hzl-bg);
+  outline: none; transition: border-color .14s, box-shadow .14s, background .14s;
+}
+.hzl-find input:focus {
+  background: #fff; border-color: var(--hzl-primary);
+  box-shadow: 0 0 0 3px var(--hzl-primary-light);
+}
+.hzl-find input::-webkit-search-cancel-button { cursor: pointer; }
+.hzl-find kbd {
+  position: absolute; right: 10px; padding: 1px 6px; border-radius: 5px;
+  font-family: inherit; font-size: 11px; color: var(--hzl-muted);
+  background: #fff; border: 1px solid var(--hzl-border);
+}
+
+/* ---------- board ---------- */
+.hzl-board { display: flex; flex-direction: column; gap: 13px; }
+.hzl-group { margin: 0; }
+.hzl-group[hidden] { display: none; }
+.hzl-group-head {
+  display: flex; align-items: baseline; gap: 10px; margin: 0 2px 9px;
+}
+.hzl-group-head h2 {
+  margin: 0; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .9px; color: var(--hzl-muted);
+}
+.hzl-group-head span { font-size: 11.5px; color: #9aa3af; }
+
+/* Six fixed columns on a wide screen, so 12 clinical services are exactly two
+   rows and the remaining four are one more -- three rows, no fold. Narrower
+   screens fall back to as many columns as fit. */
+.hzl-grid {
+  display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+}
+@media (min-width: 1120px) {
+  .hzl-grid { grid-template-columns: repeat(6, 1fr); }
+}
+
+/* ---------- card ---------- */
+/* Colour comes from the per-tile custom properties (--c / --c-bg / --c-bd) set
+   in PHP; each falls back to the brand blue so a card without them still reads
+   correctly. The resting card is neutral -- the icon and the left rail carry the
+   colour -- and the service colour takes over the border on hover. */
+/* Flat, disciplined card with SQUARE (90-degree) corners -- the service tile is
+   the one element deliberately squared; everything else on the page stays
+   rounded. White surface, hairline border, no drop shadow at rest. */
+.hzl-card {
+  position: relative; display: block; text-decoration: none;
+  padding: 12px 13px 13px; border-radius: 0;
+  background: var(--hzl-surface); border: 1px solid var(--hzl-border);
+  box-shadow: var(--hzl-shadow);
+  transition: border-color .12s, box-shadow .12s, background .12s;
+}
+.hzl-card[hidden] { display: none; }
+/* A thin colour rail on the left keeps each service coded even though the card
+   itself is neutral. It runs from the top of the card down to the vertical
+   middle of the description line, not the full height. Square top to match the
+   squared card corner. */
+.hzl-card::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 32px; width: 3px;
+  border-radius: 0; background: var(--c, var(--hzl-primary));
+  opacity: .5;
+}
+.hzl-card:hover {
+  border-color: var(--c, var(--hzl-primary));
+  background: var(--c-bg, #fff);
+  box-shadow: var(--hzl-shadow-lift);
+}
+.hzl-card:focus-visible { outline: 2px solid var(--c, var(--hzl-primary)); outline-offset: 2px; }
+
+/* Icon and waiting pill share the top row, so a busy card is exactly as tall as
+   a quiet one and rows never stretch around dead space. */
+.hzl-card-top {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 6px; margin: 0 0 9px;
+}
+/* No filled tile: the icon itself carries the service colour, drawn larger so it
+   reads clearly on the white card. The left rail still codes the same colour. */
+.hzl-chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; flex: 0 0 28px;
+  color: var(--c, var(--hzl-primary));
+}
+.hzl-ico {
+  width: 27px; height: 27px; fill: none; stroke: currentColor;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+
+.hzl-name {
+  display: block; font-size: 13px; font-weight: 700; line-height: 1.25;
+  letter-spacing: .2px; color: var(--hzl-text);
+}
+/* Two lines, then an ellipsis: a long description must not make one card taller
+   than its neighbours and push the last row off the screen. The full text stays
+   in the title attribute. */
+.hzl-desc {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; margin-top: 3px; min-height: 2.4em;
+  font-size: 11px; line-height: 1.2; color: var(--hzl-muted);
+}
+
+.hzl-wait {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 8px 2px 6px; border-radius: 999px; white-space: nowrap;
+  font-size: 11px; font-weight: 700;
+  color: #8a5200; background: var(--hzl-accent-bg);
+  border: 1px solid rgba(243,146,0,.34);
+}
+.hzl-wait i {
+  width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%;
+  background: var(--hzl-accent);
+  box-shadow: 0 0 0 3px rgba(243,146,0,.18);
+}
+/* Waiting is a status, not a service, so a busy tile is edged in amber -- the
+   one colour the board reserves for "someone is here now" -- regardless of the
+   service's own colour. */
+.hzl-card.is-busy { border-color: var(--hzl-accent); }
+.hzl-card.is-busy:hover { border-color: var(--hzl-accent); box-shadow: var(--hzl-shadow-lift); }
+
+.hzl-nomatch {
+  margin: 4px 2px 0; font-size: 13px; color: var(--hzl-muted);
+}
+.hzl-nomatch[hidden] { display: none; }
+
+/* ---------- footer ---------- */
+/* Anchored to the bottom of the viewport by the flex column on .hzl-body, so on
+   a tall monitor the board is framed between top bar and footer rather than
+   floating in the upper third with dead space beneath it. */
+.hzl-foot {
+  flex: 0 0 auto;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  max-width: 1400px; width: 100%; margin: 0 auto; padding: 12px 24px 16px;
+  font-size: 11.5px; color: var(--hzl-muted);
+  border-top: 1px solid var(--hzl-border);
+}
+.hzl-foot-brand { font-weight: 700; color: #4b5563; letter-spacing: .2px; }
+.hzl-foot-meta b { color: var(--hzl-navy); font-weight: 800; font-variant-numeric: tabular-nums; }
+.hzl-foot-meta { padding-left: 12px; border-left: 1px solid var(--hzl-border); }
+.hzl-foot-note {
+  display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: #8a94a6;
+}
+.hzl-foot-note svg {
+  width: 13px; height: 13px; flex: 0 0 13px;
+  fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+}
+
+
+/* ---------- narrow ---------- */
+@media (max-width: 900px) {
+  .hzl-topbar { height: auto; flex-wrap: wrap; padding: 10px 14px; gap: 10px; }
+  .hzl-head-text { order: 3; width: 100%; }
+  .hzl-user b, .hzl-user i { display: none; }
+  .hzl-user { padding: 3px; }
+  .hzl-main { padding: 16px 14px 32px; }
+  .hzl-sum-list { padding-left: 0; border-left: 0; }
+  .hzl-find { flex: 1 1 100%; }
+}
+@media (max-width: 560px) {
+  .hzl-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .hzl-desc { min-height: 0; }
+}
+
+/* ---------- applicationsx.php additions ---------- */
+.hzl-role {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 10px;
+  border-radius: 999px; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .6px;
+  color: #fff; background: rgba(255,255,255,.16);
+  border: 1px solid rgba(255,255,255,.2);
+}
+.hzl-sum-more {
+  font-size: 12px; font-weight: 600; text-decoration: none; color: var(--hzl-primary);
+}
+.hzl-sum-more:hover { color: var(--hzl-primary-dark); text-decoration: underline; }
+
+/* ---------- a tile that opens instead of navigating ---------- */
+/* PHARMACY is two modules, not one screen, so its tile offers both rather than
+   sending you to a menu page that offers them. The tile itself keeps the exact
+   look of every other tile; a caret in the top row says it opens. */
+.hzl-tile[hidden] { display: none; }
+.hzl-cell { position: relative; }
+.hzl-cell > .hzl-card {
+  width: 100%; height: 100%; text-align: left; font: inherit; cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+}
+.hzl-caret {
+  width: 15px; height: 15px; flex: 0 0 15px; color: #9aa3af;
+  fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform .14s ease, color .14s;
+}
+.hzl-cell > .hzl-card:hover .hzl-caret { color: var(--c, var(--hzl-primary)); }
+.hzl-cell.open > .hzl-card {
+  border-color: var(--c, var(--hzl-primary));
+  background: var(--c-bg, #fff);
+  box-shadow: var(--hzl-shadow-lift);
+}
+.hzl-cell.open .hzl-caret { transform: rotate(180deg); color: var(--c, var(--hzl-primary)); }
+
+.hzl-sub {
+  position: absolute; z-index: 40; top: calc(100% + 5px); left: 0;
+  width: 274px; min-width: 100%; max-width: 88vw;
+  background: var(--hzl-surface); border: 1px solid var(--hzl-border);
+  box-shadow: 0 12px 30px rgba(16, 24, 40, .16);
+  padding: 5px;
+}
+.hzl-sub[hidden] { display: none; }
+.hzl-cell.flip .hzl-sub { left: auto; right: 0; }
+.hzl-sub > a {
+  display: grid; grid-template-columns: 24px 1fr; align-items: center; gap: 11px;
+  padding: 9px 10px; text-decoration: none; color: var(--hzl-text);
+  border-left: 3px solid transparent;
+  transition: background .12s, border-color .12s;
+}
+.hzl-sub > a:hover, .hzl-sub > a:focus-visible {
+  background: var(--c-bg, #f4f5f7);
+  border-left-color: var(--c, var(--hzl-primary));
+  outline: none;
+}
+.hzl-sub-ico { display: inline-flex; color: var(--c, var(--hzl-primary)); }
+.hzl-sub-ico .hzl-ico { width: 22px; height: 22px; }
+.hzl-sub b { display: block; font-size: 12.5px; font-weight: 700; letter-spacing: .2px; }
+.hzl-sub b + span { display: block; font-size: 11px; line-height: 1.25; color: var(--hzl-muted); margin-top: 1px; }
+@media (max-width: 720px) {
+  .hzl-sub { width: 100%; }
+}

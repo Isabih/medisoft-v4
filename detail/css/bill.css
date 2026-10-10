@@ -1,0 +1,105 @@
+.printme {
+  background-color: #ccc;
+}
+
+.payer-btn {
+  border: hidden;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: #096;
+  color: #ffffff;
+  text-align: center;
+  font-size: 10px;
+  padding: 10px;
+  width: auto;
+  transition: all 0.5s;
+  cursor: pointer;
+  margin: 2px;
+}
+
+.print-btn {
+  border: hidden;
+  display: inline-block;
+  background-color: rgb(22, 31, 100);
+  border-radius: 4px;
+  color: #ffffff;
+  text-align: center;
+  font-size: 10px;
+  padding: 10px;
+  width: auto;
+  transition: all 0.5s;
+  cursor: pointer;
+  margin: 2px;
+}
+
+.button span {
+  cursor: pointer;
+  display: inline-block;
+  position: relative;
+  transition: 0.5s;
+}
+
+.button span:after {
+  content: ">>";
+  position: absolute;
+  opacity: 0;
+  top: 0;
+  right: -20px;
+  transition: 0.5s;
+}
+
+.button:hover span {
+  padding-right: 25px;
+}
+
+.button1 {
+  border: hidden;
+  display: inline-block;
+  border-radius: 4px;
+  color: #ffffff;
+  text-align: center;
+  font-size: 16px;
+  padding: 3px;
+  width: auto;
+  transition: all 0.5s;
+  cursor: pointer;
+  margin: 2px;
+  background-image: url(../img/print-button.png);
+  background-repeat: no-repeat;
+}
+
+.button1 span {
+  cursor: pointer;
+  display: inline-block;
+  position: relative;
+  transition: 0.5s;
+}
+
+.button:hover span:after {
+  opacity: 1;
+  right: 0;
+}
+
+.test:hover {
+  background-color: #f4f4f4;
+}
+
+input,
+select {
+  border: 1px solid #069;
+  height: 17px;
+  padding-left: 30px;
+  font-size: 16px;
+}
+.rounded-bill {
+    background-color: #0a0909;
+    border: 2px solid rgb(14, 13, 13);
+    height: 185px;
+    /* box-shadow: 0 14px 18px rgba(17, 17, 17, 0.6); */
+    /* border-radius: 0.5rem; */
+  }
+#receipt-container {
+    max-height: 100%; /* Ensure content doesn't overflow */
+    overflow-y: auto; /* Enable scrolling for this container */
+    padding: 8px;
+}

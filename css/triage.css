@@ -1,0 +1,512 @@
+body {
+  margin: 0;
+  padding: 0;
+  background-image: url("../img/31.jpg");
+  background-size: cover;
+  background-attachment: fixed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  min-height: 100vh;
+}
+
+#mainContent {
+  background: white;
+  min-height: 100vh;
+  border-radius: 0 15px 15px 0;
+  padding: 30px;
+  display: none;
+  box-shadow: -5px 0 20px rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 768px) {
+  #mainContent {
+    padding: 15px;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .d-flex {
+    flex-direction: column;
+  }
+
+  .patient-header {
+    padding: 15px;
+    margin-bottom: 20px;
+  }
+
+  .nav-tabs .nav-link {
+    padding: 8px 15px;
+    font-size: 0.9rem;
+  }
+
+  .btn {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+  }
+
+  .vital-card {
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  .info-panel {
+    margin-top: 20px;
+  }
+}
+
+.patient-header {
+  background: linear-gradient(135deg, #87ceeb 0%, #4682b4 100%);
+  color: #2c3e50;
+  padding: 20px;
+  border-radius: 15px;
+  margin-bottom: 30px;
+  box-shadow: 0 8px 25px rgba(135, 206, 235, 0.3);
+}
+
+.nav-tabs {
+  border: none;
+  margin-bottom: 25px;
+}
+
+.nav-tabs .nav-link {
+  border: none;
+  border-radius: 5px;
+  margin-right: 10px;
+  padding: 12px 25px;
+  background: #f8f9fa;
+  color: #6c757d;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.nav-tabs .nav-link.active {
+  background: linear-gradient(135deg, #87ceeb 0%, #4682b4 100%);
+  color: #2c3e50;
+  box-shadow: 0 4px 15px rgba(135, 206, 235, 0.4);
+}
+
+.vital-card {
+  background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+  border: 1px solid #e9ecef;
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 15px;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.vital-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  border-color: #87ceeb;
+}
+
+.vital-card label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #495057;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.vital-card input {
+  text-align: center;
+  border: 2px solid #e9ecef;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+
+.vital-card input:focus {
+  border-color: #87ceeb;
+  box-shadow: 0 0 0 0.2rem rgba(135, 206, 235, 0.25);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #87ceeb 0%, #4682b4 100%);
+  border: none;
+  border-radius: 5px;
+  padding: 12px 30px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(135, 206, 235, 0.4);
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+  border: none;
+  border-radius: 5px;
+  padding: 12px 30px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  color: white;
+}
+
+.btn-success:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
+  color: white;
+}
+
+.btn-info {
+  background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+  border: none;
+  border-radius: 5px;
+  padding: 12px 30px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  color: white;
+}
+
+.btn-info:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(23, 162, 184, 0.4);
+  color: white;
+}
+
+.complaints-section {
+  background: #f8f9fa;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 20px;
+}
+
+.alert-success {
+  background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+  border: none;
+  border-radius: 12px;
+  color: #155724;
+}
+
+.welcome-message {
+  text-align: center;
+  padding: 60px 20px;
+  color: #6c757d;
+}
+
+.welcome-message i {
+  font-size: 4rem;
+  color: #87ceeb;
+  margin-bottom: 20px;
+}
+
+.info-panel {
+  background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  border: none;
+  overflow: hidden;
+}
+
+.info-panel-header {
+  background: linear-gradient(135deg, #87ceeb 0%, #4682b4 100%);
+  color: #2c3e50;
+  padding: 15px 20px;
+  border: none;
+}
+
+.info-section {
+  background: white;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 15px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  border-left: 4px solid #87ceeb;
+}
+
+.info-section:last-child {
+  margin-bottom: 0;
+}
+
+.info-title {
+  color: #4682b4;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+}
+
+.info-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #f1f3f4;
+  font-size: 0.85rem;
+}
+
+.info-item:last-child {
+  border-bottom: none;
+}
+
+.info-label {
+  font-weight: 500;
+  color: #495057;
+}
+
+.info-value {
+  color: #6c757d;
+  font-weight: 400;
+}
+
+.modern-badge {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  margin-left: 8px;
+}
+
+.sidebar {
+  width: 420px;
+  min-width: 420px;
+  max-width: 420px;
+  height: 128vh;
+  border-right: 1px solid #e9ecef;
+  background: linear-gradient(135deg, #87ceeb 0%, #4682b4 100%);
+  /* MODIFIED: removed "opacity: 0.7" that used to sit here.
+   *
+   * opacity applied to the whole .sidebar element fades EVERYTHING inside
+   * it - the header text, the table rows, the badges - not just the
+   * background, which made the patient queue harder to read than the
+   * vitals form next to it.
+   *
+   * There is no translucency left after this change - the gradient below
+   * now renders fully solid, which is what makes the text legible. If a
+   * frosted-glass look is wanted back, it has to be done differently: put
+   * the transparency on the background itself with an rgba() color (or a
+   * semi-transparent ::before layer behind the content), never on the
+   * .sidebar element's own opacity, so child text is unaffected.
+   */
+  color: #10243e;
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+  font-size: 22px;
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    width: 100%;
+    min-width: 100%;
+    max-width: 100%;
+    height: 100vh;
+    min-height: 100vh;
+    border-right: none;
+    border-bottom: 1px solid #e9ecef;
+  }
+
+  .sidebar .table {
+    font-size: 0.8rem;
+  }
+
+  .sidebar .table th,
+  .sidebar .table td {
+    padding: 0.5rem 0.25rem;
+  }
+
+  .search-box {
+    font-size: 0.9rem;
+  }
+}
+
+.sidebar h6 {
+  color: #2c3e50;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-bottom: 2px solid rgba(44, 62, 80, 0.2);
+  padding-bottom: 10px;
+}
+
+.sidebar .table {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.sidebar .table th {
+  background: rgba(44, 62, 80, 0.1);
+  color: #2c3e50;
+  border: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.sidebar .table td {
+  color: #2c3e50;
+  border: none;
+  font-size: 0.85rem;
+}
+
+.sidebar .btn-success {
+  background: linear-gradient(45deg, #28a745, #20c997);
+  border: none;
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 0.75rem;
+  transition: all 0.3s ease;
+}
+
+.sidebar .btn-success:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.table-responsive {
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+}
+
+.table-responsive::-webkit-scrollbar {
+  width: 6px;
+}
+
+.table-responsive::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 3px;
+}
+
+.search-box {
+  background: rgba(44, 62, 80, 0.1);
+  border: 1px solid rgba(44, 62, 80, 0.2);
+  border-radius: 25px;
+  color: #2c3e50;
+  padding: 8px 15px;
+  margin-bottom: 15px;
+}
+
+.search-box::placeholder {
+  color: rgba(44, 62, 80, 0.7);
+}
+
+.search-box:focus {
+  background: rgba(44, 62, 80, 0.15);
+  border-color: rgba(44, 62, 80, 0.4);
+  color: #2c3e50;
+  box-shadow: none;
+}
+.text {
+  font-size: 16px;
+}
+
+/* =============================================================================
+ * ADDED: the whole block below.
+ *
+ * Purpose: make the two-panel layout of the triage page self-explanatory -
+ * left panel is where you PICK a patient, right panel is where you RECORD
+ * their vitals - without the user having to work that out from context.
+ *
+ * Three pieces:
+ *   .step-banner          a small numbered label at the top of each panel
+ *   .panel-flow-divider   a thin connector between the panels with an arrow,
+ *                          reinforcing that the flow runs left -> right
+ *   the .sidebar text-color fix above, so the queue panel is as readable as
+ *   the entry panel next to it
+ * ========================================================================== */
+
+.step-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.step-banner .step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+/* Step 1 - the patient queue, in the sidebar */
+.step-banner-queue {
+  background: rgba(255, 255, 255, 0.35);
+  color: #10243e;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.step-banner-queue .step-number {
+  background: #10243e;
+  color: #fff;
+}
+
+/* Step 2 - the vitals entry form, in the main panel */
+.step-banner-entry {
+  background: linear-gradient(135deg, #e6f7f1 0%, #d3f0e6 100%);
+  color: #0f6848;
+  border: 1px solid #b7e4d4;
+}
+
+.step-banner-entry .step-number {
+  background: #17a673;
+  color: #fff;
+}
+
+/* The connector between the two panels. Sits between .sidebar and
+ * #mainContent / #welcomeMessage in the DOM - see triage-consult.php. */
+.panel-flow-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #4682b4 0%, #87ceeb 100%);
+}
+
+.panel-flow-divider i {
+  color: #fff;
+  font-size: 0.9rem;
+  background: rgba(0, 0, 0, 0.18);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 768px) {
+  /* On narrow screens .d-flex already stacks the panels vertically (see the
+   * existing media query above), so the divider is rotated to run
+   * horizontally, full width, between the stacked panels instead of
+   * standing as a slim vertical bar next to them. */
+  .panel-flow-divider {
+    width: 100%;
+    height: 26px;
+  }
+
+  .panel-flow-divider i {
+    transform: rotate(90deg);
+  }
+
+  .step-banner {
+    font-size: 0.72rem;
+    padding: 8px 12px;
+  }
+}
