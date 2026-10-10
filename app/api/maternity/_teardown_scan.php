@@ -1,1 +1,0 @@
-<?php http_response_code(410); header("Content-Type: application/json"); echo json_encode(["ok"=>false,"error"=>"Gone — channel-test teardown tool retired 6 Oct 2026 (Festus chose to keep the test visits)"]);
