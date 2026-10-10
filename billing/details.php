@@ -359,7 +359,7 @@ $hz_billing_page = 'rapid-entry';
 	<?php include __DIR__ . '/../reception/sections/waiting-list.php'; ?>
 </body>
 <script src="js/navbar.js"></script>
-<script src="../app/views/js/manage_orders_details.js"></script>
+<script src="../app/views/js/manage_orders_details.js?v=<?= @filemtime(__DIR__ . '/../app/views/js/manage_orders_details.js') ?: '1' ?>"></script>
 <script src="../app/views/js/manage_tot_insurance.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="js/detail_btns.js"></script>

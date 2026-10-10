@@ -9,7 +9,7 @@
  * from an older, never-finished settings screen.
  *
  * Expects $hz_settings_page (set by the including page) to be 'overview'
- * or 'insurance-coverage', used only to highlight the current item.
+ * or 'insurance-billing', used only to highlight the current item.
  * Links are relative to the page's <base> (the Medisoft root).
  */
 $hz_settings_page = $hz_settings_page ?? 'overview';
@@ -28,8 +28,8 @@ $hz_settings_page = $hz_settings_page ?? 'overview';
       </a>
     </li>
     <li>
-      <a class="<?= $hz_settings_page === 'insurance-coverage' ? 'active' : '' ?>" href="settings/insurance-coverage.php">
-        <i class="fas fa-shield-alt"></i> Insurance / Coverage
+      <a class="<?= $hz_settings_page === 'insurance-billing' ? 'active' : '' ?>" href="settings/insurance-billing.php">
+        <i class="fas fa-shield-alt"></i> Insurance Billing
       </a>
     </li>
   </ul>

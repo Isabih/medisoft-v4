@@ -22,7 +22,8 @@ if (!$client_id || !$date || !$insu) {
 
 try {
   //fecth percentage from address table
-  $stmtAddress = $pdo->prepare("SELECT percentage FROM address WHERE address_id = 1");
+  // (SELECT * so a facility DB without address.musa_patient_percentage still works)
+  $stmtAddress = $pdo->prepare("SELECT * FROM address WHERE address_id = 1");
   $stmtAddress->execute();
   //assign percentage
   $address = $stmtAddress->fetch(PDO::FETCH_ASSOC);
@@ -30,6 +31,13 @@ try {
     throw new Exception("Address not found");
   }
   $percentage = $address['percentage'];
+
+  /* Settings > Insurance Billing: Percentage vs Ticket Moderateur, the patient's share,
+     and who it applies to - shared with make_receipt.php (the PAYER side). */
+  require_once __DIR__ . '/../logics/musa_insurance_billing.php';
+  $musa_billing = musa_insurance_billing($pdo, $address, $client_id, $insu);
+  $musa_patient_share = $musa_billing['patient_share'];
+  $musa_percentage_mode = $musa_billing['percentage_mode'];
   // --- Insured Orders ---
   $stmtInsured = $pdo->prepare("SELECT 
         o.order_id,
@@ -129,12 +137,14 @@ try {
 
   $ordersInsured = $stmtInsured->fetchAll(PDO::FETCH_ASSOC);
   $total_insured = 0;
+  $total_insured_gross = 0; // full price of the insured lines, before any patient/insurer split
   foreach ($ordersInsured as &$order) {
     $lineTotal = $order['quantity'] * $order['unityp'];
+    $total_insured_gross += round($lineTotal, 2);
 
     if ($insu === 'MUSA') {
-      if ($percentage == 1) {
-        $order['line_total_insured'] = round($lineTotal * 0.10, 2);
+      if ($musa_percentage_mode) {
+        $order['line_total_insured'] = musa_patient_line_share($lineTotal, $musa_patient_share);
       } else {
         $order['line_total_insured'] = round($lineTotal, 2);
       }
@@ -173,7 +183,7 @@ try {
 
   if ($insu == 'PRIVE') {
     $tm = 0;
-  } elseif ($insu == 'MUSA' && $percentage == 1) {
+  } elseif ($musa_percentage_mode) {
     $tm = $total_insured;
   } elseif ($insu == 'MUSA') {
     $tm = $tmRow ? floatval($tmRow['unityp']) : 0;
@@ -186,7 +196,7 @@ try {
 
   if ($insu == 'PRIVE') {
     $total_to_be_paid = $total_insured + $total_not_insured + $tm_ambulance_amount;
-  } elseif ($insu == 'MUSA' && $percentage == 1) {
+  } elseif ($musa_percentage_mode) {
     $total_to_be_paid = $total_not_insured  + $tm_ambulance_amount + $total_insured;
   } else {
     $total_to_be_paid = $total_not_insured + $tm + $tm_ambulance_amount;
@@ -203,7 +213,10 @@ try {
     "insu" => $insu,
     "ambulance_count" => $ambulance_count,
     "categorie" => $categorie,
-    "percentage" => $percentage
+    "percentage" => $percentage,
+    "total_insured_gross" => round($total_insured_gross, 2),
+    "musa_percentage_mode" => $musa_percentage_mode,
+    "musa_patient_percentage" => $musa_patient_share
   ]);
 } catch (Exception $e) {
   echo json_encode([

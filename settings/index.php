@@ -12,10 +12,24 @@
  * -> no.php. Reception only prints the Settings menu link for admins, but
  * that is cosmetic; this check is what actually protects the URL.
  *
- * No database access: nothing on this page reads or writes data yet.
+ * Read-only: the Insurance Billing card shows the method currently stored
+ * (see insurance-billing.php); nothing is written here.
  */
 require_once __DIR__ . '/admin_guard.php';
 medisoft_require_admin();
+
+$hz_ib_badge = null;
+try {
+  require_once __DIR__ . '/../link2.php';
+  $hz_ib_row = (new Database())->connect()->query("SELECT * FROM address WHERE address_id = 1")->fetch(PDO::FETCH_ASSOC);
+  if ($hz_ib_row) {
+    $hz_ib_badge = (int) $hz_ib_row['percentage'] === 1
+      ? 'Percentage · ' . (100 - max(0, min(100, (int) ($hz_ib_row['musa_patient_percentage'] ?? 10)))) . '%'
+      : 'Ticket Modérateur';
+  }
+} catch (Throwable $e) {
+  $hz_ib_badge = null; // card still links to the page, which reports the problem
+}
 
 $hz_settings_page  = 'overview';
 $hz_settings_crumb = 'Overview';
@@ -56,11 +70,14 @@ $hz_settings_crumb = 'Overview';
           <section class="hz-set-card" aria-labelledby="hzSetInsuranceTitle">
             <div class="hz-set-card-head">
               <span class="hz-set-icon"><i class="fas fa-shield-alt"></i></span>
-              <h3 class="hz-set-card-title" id="hzSetInsuranceTitle">Insurance / Coverage</h3>
+              <h3 class="hz-set-card-title" id="hzSetInsuranceTitle">Insurance Billing</h3>
+              <?php if ($hz_ib_badge !== null): ?>
+                <span class="hz-badge hz-badge-info"><?= htmlspecialchars($hz_ib_badge) ?></span>
+              <?php endif; ?>
             </div>
-            <p class="hz-set-card-desc">Configure insurance percentages for medical acts, products and consumables.</p>
+            <p class="hz-set-card-desc">Choose how the insured part of the bill is handled: one insurance percentage, or Ticket Modérateur.</p>
             <div class="hz-set-card-foot">
-              <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/insurance-coverage.php">
+              <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/insurance-billing.php">
                 <i class="fas fa-arrow-right"></i> Open
               </a>
             </div>

@@ -116,7 +116,8 @@ if (!$client_id || !$date || !$insu) {
 }
 
 try {
-  $stmtAddress = $pdo->prepare("SELECT percentage FROM address WHERE address_id = 1");
+  // (SELECT * so a facility DB without address.musa_patient_percentage still works)
+  $stmtAddress = $pdo->prepare("SELECT * FROM address WHERE address_id = 1");
   $stmtAddress->execute();
   //assign percentage
   $address = $stmtAddress->fetch(PDO::FETCH_ASSOC);
@@ -124,6 +125,13 @@ try {
     throw new Exception("Address not found");
   }
   $percentage = $address['percentage'];
+
+  /* Settings > Insurance Billing - the same rule make_tot_invoice.php (the summary
+     cards) applies, so the TM shown here, which PAYER posts and saves as the
+     TM-MUSA order, is the patient share the summary shows. */
+  require_once __DIR__ . '/../logics/musa_insurance_billing.php';
+  $musa_billing = musa_insurance_billing($pdo, $address, $client_id, $insu);
+  $musa_patient_total = 0; // patient's share of the insured lines, Percentage mode only
   // Fetch insured orders
   $ordersNotInsured = fetchOrders($pdo, $client_id, $date, 0, 'finished');
   $ambulance = fetchAmbulance($pdo, $client_id, $date);
@@ -150,6 +158,10 @@ try {
     if ($order['type'] !== 'ambulance') {
       $order['line_total_insured'] = calculateLineTotal($order['quantity'], $order['unityp']);
       $total_insured += $order['line_total_insured'];
+      // same lines as the summary's insured total (it never counts TM rows)
+      if ($musa_billing['percentage_mode'] && $order['type'] !== 'TM') {
+        $musa_patient_total += musa_patient_line_share($order['line_total_insured'], $musa_billing['patient_share']);
+      }
     } else {
       $order['line_total_insured'] = calculateLineTotal($order['quantity'], $order['unityp']); // keep for display
     }
@@ -202,8 +214,8 @@ try {
     $tm_amount = $total_insured + $total_not_insured + $tm_ambulance_amount;
   } elseif ($insu === 'MUSA') {
 
-    if ($percentage == 1) {
-      $tm_amount = $total_insured;   // Patient pays insured part
+    if ($musa_billing['percentage_mode']) {
+      $tm_amount = $musa_patient_total;   // Patient pays the configured share of the insured part
     } else {
       $tm_amount = $tmOrder ? calculateLineTotal($tmOrder['quantity'], $tmOrder['unityp']) : 0;
     }
