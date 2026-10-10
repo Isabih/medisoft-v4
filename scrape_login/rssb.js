@@ -1,6 +1,20 @@
 const fs = require('fs');
 const puppeteer = require('puppeteer');
 require('dotenv').config({path:'.env_rssb'});
+// Base URL of this Medisoft install: MEDISOFT_URL if set, otherwise derived from where this folder sits
+// below the web root (nearest htdocs/www/html/public_html ancestor), as config/app_paths.php does for PHP CLI.
+const MEDISOFT_URL = (function () {
+  if (process.env.MEDISOFT_URL) return process.env.MEDISOFT_URL.replace(/\/?$/, '/');
+  const parts = require('path').resolve(__dirname, '..').split(/[\\/]+/).filter(Boolean);
+  for (let i = parts.length - 1; i >= 0; i--) {
+    if (['htdocs', 'www', 'html', 'public_html', 'wwwroot'].includes(parts[i].toLowerCase())) {
+      const rest = parts.slice(i + 1).join('/');
+      return 'http://localhost/' + (rest ? rest + '/' : '');
+    }
+  }
+  return 'http://localhost/';
+})();
+
 
 async function run(cid,id,age,name,telephone,nurse,date,diag,consu,conso,lab,med,ref,hosp,amb,act){
     // console.log(typeof(lab))
@@ -618,7 +632,7 @@ async function run(cid,id,age,name,telephone,nurse,date,diag,consu,conso,lab,med
       console.log('Voucher saved !');
     });
             ///      
-            const url = `http://localhost/hie/medisoft/scrape_login/sendingtest.php?client_id=${cid}&id=${id}&age=${age}&name=${encodeURIComponent(name)}&telephone=${encodeURIComponent(telephone)}&date=${date}&nurse=${encodeURIComponent(JSON.stringify(nurse))}&med=${encodeURIComponent(JSON.stringify(med))}&diag=${encodeURIComponent(JSON.stringify(diag))}&consu=${encodeURIComponent(JSON.stringify(consu))}&lab=${encodeURIComponent(JSON.stringify(lab))}&act=${encodeURIComponent(JSON.stringify(act))}&conso=${encodeURIComponent(JSON.stringify(conso))}&ref=${encodeURIComponent(JSON.stringify(ref))}&hosp=${encodeURIComponent(JSON.stringify(hosp))}&amb=${encodeURIComponent(JSON.stringify(amb))}&voucher=${voucher}`;      
+            const url = `${MEDISOFT_URL}scrape_login/sendingtest.php?client_id=${cid}&id=${id}&age=${age}&name=${encodeURIComponent(name)}&telephone=${encodeURIComponent(telephone)}&date=${date}&nurse=${encodeURIComponent(JSON.stringify(nurse))}&med=${encodeURIComponent(JSON.stringify(med))}&diag=${encodeURIComponent(JSON.stringify(diag))}&consu=${encodeURIComponent(JSON.stringify(consu))}&lab=${encodeURIComponent(JSON.stringify(lab))}&act=${encodeURIComponent(JSON.stringify(act))}&conso=${encodeURIComponent(JSON.stringify(conso))}&ref=${encodeURIComponent(JSON.stringify(ref))}&hosp=${encodeURIComponent(JSON.stringify(hosp))}&amb=${encodeURIComponent(JSON.stringify(amb))}&voucher=${voucher}`;      
 
             try {
               const response = await fetch(url);

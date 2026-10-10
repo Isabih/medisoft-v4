@@ -21,17 +21,21 @@
 /* Per-copy storage namespace: the live module (/hie/...) and the standalone
    demo copy share the SAME localhost origin, so raw localStorage keys leak
    between them (a demo draft popping up in the live module and vice versa).
-   Every fp-* key goes through fpStoreKey() to keep the two copies apart. */
-var FP_STORE_PREFIX = (location.pathname.indexOf('/hie/') > -1) ? 'live:' : 'demo:';
+   Every fp-* key goes through fpStoreKey() to keep the two copies apart.
+   The live copy is marked by <meta name="medisoft-app" content="live"> in index.html (or
+   window.MEDISOFT_LIVE = true); a standalone demo copy has neither. This used to be guessed from a
+   "/hie/" URL prefix, which broke as soon as Medisoft was installed under another path. */
+var FP_IS_LIVE = window.MEDISOFT_LIVE === true || !!document.querySelector('meta[name="medisoft-app"][content="live"]');
+var FP_STORE_PREFIX = FP_IS_LIVE ? 'live:' : 'demo:';
 function fpStoreKey(key) { return FP_STORE_PREFIX + key; }
 window.fpStoreKey = fpStoreKey;
 
 var FP_API = {
   base: 'api',
   mode: (function () {
-    /* Inside Medisoft (/hie/...) the live backend is the default;
+    /* Inside Medisoft (FP_IS_LIVE) the live backend is the default;
        standalone demo copies stay static. localStorage always wins. */
-    var fallback = (location.pathname.indexOf('/hie/') > -1) ? 'php' : 'static';
+    var fallback = FP_IS_LIVE ? 'php' : 'static';
     try { return localStorage.getItem(FP_STORE_PREFIX + 'fp-api-mode') || fallback; }
     catch (e) { return fallback; }
   })(),

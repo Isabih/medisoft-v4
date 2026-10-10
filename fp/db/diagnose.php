@@ -16,7 +16,7 @@ if (!in_array($ip, ['127.0.0.1', '::1'], true)) { http_response_code(403); exit(
 echo "<h2>FP module preflight (Phase 0 / T0.1)</h2><pre>";
 
 $linkFile = __DIR__ . '/../../link.php';
-if (!file_exists($linkFile)) { exit("FAIL: ../../link.php not found - is fp/ inside hie/medisoft/ ?"); }
+if (!file_exists($linkFile)) { exit("FAIL: ../../link.php not found - is fp/ inside the Medisoft project folder?"); }
 
 /* link.php echoes nothing and defines DB_* constants + $dbh (PDO) */
 require_once $linkFile;

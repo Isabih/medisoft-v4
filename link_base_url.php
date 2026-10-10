@@ -15,11 +15,14 @@
 
 
 
+// Location-independent project root (APP_ROOT, APP_BASE_PATH, APP_URL, APP_LOCAL_URL)
+require_once __DIR__ . '/config/app_paths.php';
+
 // Detect if running from CLI
 if (php_sapi_name() === 'cli') {
 
-    // CLI mode (batch scripts)
-    define('BASE_URL', 'http://localhost/hie/medisoft/');
+    // CLI mode (batch scripts): no request to look at, so use the detected project root URL
+    define('BASE_URL', APP_LOCAL_URL);
     define('BASE_URL_ONLINE', 'https://medisoft.rw/');
 
 } else {

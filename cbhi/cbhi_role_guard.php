@@ -76,15 +76,8 @@ function cbhi_is_officer_page_allowed($page = null)
 
 function cbhi_module_url($page = 'cbhi_dash.php')
 {
-    $documentRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
-    $appRoot = realpath(dirname(__DIR__));
-
-    if ($documentRoot && $appRoot && strpos($appRoot, $documentRoot) === 0) {
-        $base = str_replace(DIRECTORY_SEPARATOR, '/', substr($appRoot, strlen($documentRoot)));
-        return rtrim($base, '/') . '/cbhi/' . ltrim($page, '/');
-    }
-
-    return 'cbhi/' . ltrim($page, '/');
+    require_once dirname(__DIR__) . '/config/app_paths.php';
+    return app_href('cbhi/' . ltrim($page, '/'));
 }
 
 function cbhi_require_access($loginPath = '../login.php')

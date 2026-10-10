@@ -6,7 +6,7 @@ $logFile = __DIR__ . '/webhook.log';
 file_put_contents($logFile, "[" . date('Y-m-d H:i:s') . "] Webhook received.\n", FILE_APPEND);
 
 // Change to your project directory
-$projectDir = BASE_URL;  // update as needed
+$projectDir = __DIR__;  // project root = this file's folder (BASE_URL is a URL, not a directory)
 $branch = 'main'; // ← Your specific branch
 
 chdir($projectDir);

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/app_paths.php';
 // hmis/hmis_indicator(diags).php
 ?>
 <!DOCTYPE html>
@@ -166,7 +167,7 @@
     </div>
 
     <script>
-        const API_URL = "/hie/medisoft/app/api/hmis/hmis_indicator_api.php";
+        const API_URL = <?= json_encode(app_href('app/api/hmis/hmis_indicator_api.php')) ?>;
 
         const reportDate = document.getElementById("reportDate");
         const reportDateTo = document.getElementById("reportDateTo");

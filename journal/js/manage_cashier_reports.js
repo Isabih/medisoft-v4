@@ -1,3 +1,6 @@
+// Project root URL, resolved from this script's own location (journal/js/), so it works wherever Medisoft is installed.
+var CASHIER_REPORTS_APP_ROOT = (document.currentScript && document.currentScript.src) ? new URL('../../', document.currentScript.src).href : window.location.origin + '/';
+
 $(document).ready(function () {
   // ===== TOP TOTALS SECTION =====
 
@@ -173,8 +176,7 @@ function renderIncomeDetails(rows, musaTotal, totalEnCaisse) {
 
 function buildDetailsUrl(from, to) {
   const basePath =
-    window.location.origin +
-    "/hie/medisoft/app/views/journal/income_details.php";
+    CASHIER_REPORTS_APP_ROOT + "app/views/journal/income_details.php";
 
   return `${basePath}?p1=${from}&p2=${to}`;
 }

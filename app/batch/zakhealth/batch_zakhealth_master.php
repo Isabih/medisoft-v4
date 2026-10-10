@@ -18,7 +18,7 @@ echo "====================================\n";
 
 // Paths
 $php = '/usr/bin/php';
-$base = '/opt/lampp/htdocs/hie/medisoft/app/batch/zakhealth';
+$base = __DIR__;
 
 $ancBatch   = "$php $base/upload_anc_patients.php";
 $vitalBatch = "$php $base/sync_vital_sign_online.php";

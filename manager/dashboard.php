@@ -51,7 +51,8 @@ $metricsData = [
 $serverName = $_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? 'localhost';
 $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
 $apiBaseUrl = $isHttps . '://' . $serverName;
-$base_url = $apiBaseUrl . '/hie/medisoft/app/api/patients/';
+require_once __DIR__ . '/../config/app_paths.php';
+$base_url = app_url('app/api/patients/');
 $apiPatientMetricsUrl =  $base_url . '/patientMetrics.php';
 $apiServiceMetricsUrl = $base_url . '/serviceMetrics.php';
 ?>

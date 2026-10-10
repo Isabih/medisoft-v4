@@ -37,7 +37,7 @@
 
     $link = mysqli_connect(DB_HOST, DB_USER, DB_PASS) or die("Couldn't make connection." . mysqli_connect_error());
     $db = mysqli_select_db($link, DB_NAME) or die("Couldn't select database" . mysqli_error($link));
-    $file = 'C:xampp/htdocs/hie/medisoft/scrape_login/.env_rssb_test1';
+    $file = __DIR__ . '/../../scrape_login/.env_rssb_test1';
     file_put_contents($file, '');
     $date = date('Y-m-d');
     $i = 0;
@@ -216,15 +216,15 @@
 
         array_push($entries, $client);
         $jsonData = "client" . $i . "=" . json_encode($entries) . "\n";
-        $existingData = file_get_contents('C:xampp/htdocs/hie/medisoft/scrape_login/.env_rssb_test1');
+        $existingData = file_get_contents(__DIR__ . '/../../scrape_login/.env_rssb_test1');
         $updatedData = $existingData . "\n" . $jsonData;
-        $file = 'C:xampp/htdocs/hie/medisoft/scrape_login/.env_rssb_test1';
+        $file = __DIR__ . '/../../scrape_login/.env_rssb_test1';
         file_put_contents($file, $updatedData);
       }
     }
 
-    $srcfile = 'C:xampp/htdocs/hie/medisoft/scrape_login/.env_rssb_test1';
-    $destfile = 'C:xampp/htdocs/hie/medisoft/scrape_login/.env_rssb_test';
+    $srcfile = __DIR__ . '/../../scrape_login/.env_rssb_test1';
+    $destfile = __DIR__ . '/../../scrape_login/.env_rssb_test';
     if (copy($srcfile, $destfile)) {
       /**echo "File has been copied!";*/
     } else {
@@ -232,7 +232,7 @@
     }
   } else {
     echo "Unable to reach $urlToCheck.";
-    $file = 'C:xampp/htdocs/hie/medisoft/scrape_login/.env_rssb_test1';
+    $file = __DIR__ . '/../../scrape_login/.env_rssb_test1';
     file_put_contents($file, '');
   }
   ?>

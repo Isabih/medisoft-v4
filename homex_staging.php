@@ -64,16 +64,9 @@ include __DIR__ . '/app/views/components/insurance_component.php';
 include __DIR__ . '/app/views/components/insurance_modals_component.php';
 
 /* ===== robust BASE URL (same as live) ===== */
-$doc = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
-$dir = realpath(__DIR__);
-if ($doc && $dir && strpos($dir, $doc) === 0) {
-  $rel = str_replace(DIRECTORY_SEPARATOR, '/', substr($dir, strlen($doc)));
-  $PHP_BASE = rtrim($rel, '/') . '/';
-  if ($PHP_BASE === '//' || $PHP_BASE === '') $PHP_BASE = '/';
-} else {
-  $dirFromScript = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/\\');
-  $PHP_BASE = ($dirFromScript === '' || $dirFromScript === '.') ? '/' : $dirFromScript . '/';
-}
+/* URL path of the project root, detected by config/app_paths.php (works under any docroot or Alias) */
+require_once __DIR__ . '/config/app_paths.php';
+$PHP_BASE = APP_BASE_PATH;
 
 $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : ($_SERVER['REQUEST_SCHEME'] ?? 'http');
 $host   = $_SERVER['HTTP_HOST'] ?? 'localhost';

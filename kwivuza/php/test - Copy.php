@@ -36,7 +36,7 @@ define ("DB_NAME","kibungonew"); // set database name
 
 $link = mysqli_connect(DB_HOST, DB_USER, DB_PASS) or die("Couldn't make connection." . mysqli_connect_error());
 $db = mysqli_select_db($link,DB_NAME) or die("Couldn't select database" . mysqli_error($link));
- $file = 'C:xampp/htdocs/medisoft/scrape_login/.env_rssb_test';
+ $file = __DIR__ . '/../../scrape_login/.env_rssb_test';
  file_put_contents($file, '');
 //  $date=date('Y-m-d', strtotime("-1 day"));
 //  $date=date('Y-m-d');
@@ -198,9 +198,9 @@ $db = mysqli_select_db($link,DB_NAME) or die("Couldn't select database" . mysqli
 
  array_push($entries,$client);
  $jsonData = "client".$i."=".json_encode($entries)."\n";
- $existingData = file_get_contents('C:xampp/htdocs/medisoft/scrape_login/.env_rssb_test');
+ $existingData = file_get_contents(__DIR__ . '/../../scrape_login/.env_rssb_test');
  $updatedData = $existingData . "\n" . $jsonData;
- $file = 'C:xampp/htdocs/medisoft/scrape_login/.env_rssb_test';
+ $file = __DIR__ . '/../../scrape_login/.env_rssb_test';
  file_put_contents($file, $updatedData);
  }
  }
@@ -208,7 +208,7 @@ $db = mysqli_select_db($link,DB_NAME) or die("Couldn't select database" . mysqli
 //  }
 } else {
   echo "Unable to reach $urlToCheck.";
-  $file = 'C:xampp/htdocs/medisoft/scrape_login/.env_rssb_test';
+  $file = __DIR__ . '/../../scrape_login/.env_rssb_test';
  file_put_contents($file, '');
 }
 ?>

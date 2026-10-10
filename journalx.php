@@ -203,7 +203,7 @@ $v = '20260926b';
   var veil   = document.getElementById('frameVeil');
   var state  = document.getElementById('frameState');
   var $ = function (id) { return document.getElementById(id); };
-  var NS = (location.pathname.indexOf('/hie/') > -1 ? 'live:' : 'demo:');
+  var NS = 'live:'; // localStorage namespace of the live Medisoft copy (this page is always served by Medisoft PHP)
   var STORE = NS + 'journalx-last', COLLAPSE = NS + 'journalx-collapsed';
   var current = null, ro = null, veilTimer = null;
 

@@ -10,7 +10,8 @@ if (!$client_id) {
 }
 
 // Call the API
-$api_url = "http://localhost/hie/medisoft/app/api/fiches/fiche_display2_api.php?client_id=" . $client_id;
+require_once __DIR__ . '/config/app_paths.php';
+$api_url = app_local_url('app/api/fiches/fiche_display2_api.php?client_id=') . $client_id;
 $response = file_get_contents($api_url);
 if (!$response) {
     die("API call failed");

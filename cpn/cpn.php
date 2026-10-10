@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../config/app_paths.php'; ?>
 <!DOCTYPE html>
 <html lang="en">
 <?php
@@ -470,7 +471,7 @@ $date_opd   = $date;
                         style="background:#E63946;color:#fff;border:0;border-radius:6px;font-size:13px;font-weight:700;padding:7px 16px;cursor:pointer;margin-left:auto;">&#10005;&nbsp; Close</button>
                 </div>
                 <div class="modal-body p-0" style="height:calc(100% - 46px);">
-                    <iframe id="ancWorklistFrame" data-src="/hie/medisoft/anc_worklist/" title="ANC Worklists"
+                    <iframe id="ancWorklistFrame" data-src="<?= app_href('anc_worklist/') ?>" title="ANC Worklists"
                         style="width:100%;height:100%;border:0;display:block;"></iframe>
                 </div>
             </div>

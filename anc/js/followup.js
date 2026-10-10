@@ -1,3 +1,6 @@
+// Project root URL, resolved from this script's own location (anc/js/followup.js), so it works wherever Medisoft is installed.
+var ANC_FOLLOWUP_APP_ROOT = (document.currentScript && document.currentScript.src) ? new URL('../../', document.currentScript.src).href : '../';
+
 const visitType = document.getElementById("visit_type");
 const visitDiv = document.getElementById("visit_div");
 const healthConcernDiv = document.getElementById("health_concern_div");
@@ -745,7 +748,7 @@ document.addEventListener("DOMContentLoaded", function () {
       const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
       const period = monthNames[date.getMonth()] + '-' + date.getFullYear();
       
-      $.post('/hie/medisoft/anc/api/insert_order.php', {
+      $.post(ANC_FOLLOWUP_APP_ROOT + 'anc/api/insert_order.php', {
         client_id: pid,
         item: 37,
         type: 'soins',
@@ -763,7 +766,7 @@ document.addEventListener("DOMContentLoaded", function () {
     } else {
       ultrasoundSection.style.display = "none";
       if (this.value === "No") {
-        $.post('/hie/medisoft/anc/api/delete_order.php', {
+        $.post(ANC_FOLLOWUP_APP_ROOT + 'anc/api/delete_order.php', {
           client_id: pid,
           item: 37,
           date: followupDate

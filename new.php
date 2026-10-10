@@ -11,7 +11,8 @@ if (empty($_SESSION['valid_user']) || empty($_SESSION['name'])) {
 }
 
 $usr = $_SESSION['name'];
-$base_url = $apiBaseUrl . '/hie/medisoft/app/api/historic/';
+require_once __DIR__ . '/config/app_paths.php';
+$base_url = app_url('app/api/historic/');
 
 /* CLIENT ID */
 $code = $_GET['client_id'] ?? null;

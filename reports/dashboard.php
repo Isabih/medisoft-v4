@@ -9,7 +9,8 @@ $serverName = $_SERVER['SERVER_NAME'] ?? 'localhost';
 $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
 
 $apiBaseUrl = $isHttps . '://' . $serverName;
-$apiRoot = $apiBaseUrl . '/hie/medisoft/app/api/';
+require_once __DIR__ . '/../config/app_paths.php';
+$apiRoot = app_url('app/api/');
 $facturesBase = $apiRoot . 'invoice/';
 $invoicereporturl = $facturesBase . 'factures-data.php';
 

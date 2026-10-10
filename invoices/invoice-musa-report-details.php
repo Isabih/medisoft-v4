@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/app_paths.php';
 // invoice-musa-report-details.php — clean, production‑ready
 // -----------------------------------------------------------------------------
 // Shows detailed MUSA voucher data for a selected $period. Data are fetched via
@@ -77,7 +78,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     try {
         // ---------- Fetch - Fixed API path --------------------------------------------------
-        const res = await fetch(`/hie/medisoft/invoices/api/musa/getReportDetails.php?period=${encodeURIComponent(period)}`);
+        const res = await fetch(`<?= app_href('invoices/api/musa/getReportDetails.php') ?>?period=${encodeURIComponent(period)}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         const json = await res.json();

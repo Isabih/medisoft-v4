@@ -18,7 +18,10 @@
    ============================================================================= */
 (function (global) {
   'use strict';
-  var PREFIX = (location.pathname.indexOf('/hie/') > -1) ? 'live:' : 'demo:';
+  /* Live copy = the page asks for the PHP backend (window.API_MODE = 'php'), sets window.MEDISOFT_LIVE, or carries
+     <meta name="medisoft-app" content="live">. Previously guessed from a "/hie/" URL prefix, which depended on the install path. */
+  var LIVE = global.MEDISOFT_LIVE === true || global.API_MODE === 'php' || !!document.querySelector('meta[name="medisoft-app"][content="live"]');
+  var PREFIX = LIVE ? 'live:' : 'demo:';
   var BASE = global.API_BASE || 'api';
   var mode = global.API_MODE || (function () { try { return localStorage.getItem(PREFIX + 'api-mode'); } catch (e) { return null; } })() || (PREFIX === 'live:' ? 'php' : 'static');
 

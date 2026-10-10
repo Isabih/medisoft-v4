@@ -30,10 +30,11 @@ if (empty($client_id) || empty($service)) {
 }
 
 // $API = "/hie/rhie-medisoft/app/api/plaintes/plaintes_api.php";
-$API = "/hie/medisoft/app/api/plaintes/plaintes_api.php";
+require_once __DIR__ . '/../config/app_paths.php';
+$API = app_href('app/api/plaintes/plaintes_api.php');
 
 /* ---- Load initial saved items with CURL ---- */
-$initial_url = $API . "?mode=initial&client_id={$client_id}&date={$date}";
+$initial_url = app_local_url('app/api/plaintes/plaintes_api.php') . "?mode=initial&client_id={$client_id}&date={$date}";
 
 $ch = curl_init($initial_url);
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);

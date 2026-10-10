@@ -402,7 +402,7 @@ $v = '20260926q';
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var NS = (location.pathname.indexOf('/hie/') > -1 ? 'live:' : 'demo:');
+  var NS = 'live:'; // localStorage namespace of the live Medisoft copy (this page is always served by Medisoft PHP)
   var STORE = NS + 'pricingx-last', COLLAPSE = NS + 'pricingx-collapsed', PSIZE = NS + 'pricingx-psize2';
   function store(k, val) { try { localStorage.setItem(k, val); } catch (e) {} }
   function recall(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }

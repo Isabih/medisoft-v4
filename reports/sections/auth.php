@@ -17,7 +17,8 @@ if (empty($_SESSION['valid_user'])) {
         header('Content-Type: text/plain; charset=utf-8');
         echo 'Session expired. Please log in again.';
     } else {
-        header('Location: /hie/medisoft/login.php');
+        require_once __DIR__ . '/../../config/app_paths.php';
+        header('Location: ' . app_href('login.php'));
     }
     exit;
 }

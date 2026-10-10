@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/app_paths.php';
 // invoice-musa-report.php
 
 // Include authentication and authorization
@@ -82,7 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchInput = document.getElementById('searchInput');
 
     // Fetch the MUSA report data - Fixed API path
-    fetch(`/hie/medisoft/invoices/api/musa/getReport.php?period=${encodeURIComponent(period)}`)
+    fetch(`<?= app_href('invoices/api/musa/getReport.php') ?>?period=${encodeURIComponent(period)}`)
         .then(response => response.json())
         .then(json => {
             if (json.status !== 'success') {

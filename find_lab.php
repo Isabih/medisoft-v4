@@ -1,5 +1,5 @@
 <?php
-include(__DIR__ . '/../link.php');
+include(__DIR__ . '/link.php');
 if (isset($_REQUEST['product'])) {
 	$code = $_REQUEST['product'];
 	$id = $_REQUEST['id'];

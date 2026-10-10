@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 try {
     // Include database connection
-    include __DIR__ . '/../../link.php';
+    include __DIR__ . '/../link.php';
     
     if (!isset($link) || !($link instanceof mysqli)) {
         throw new Exception('Database connection not available');

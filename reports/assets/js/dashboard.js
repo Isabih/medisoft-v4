@@ -40,7 +40,7 @@
   function load() {
     $('errorBox').classList.add('hidden');
     fetch(window.INVOICE_REPORT_URL, { credentials: 'same-origin' })
-      .then(function (res) { if (res.status === 401) { location.href = '/hie/medisoft/login.php'; throw new Error('Session expired.'); } if (!res.ok) throw new Error('The server answered HTTP ' + res.status + '.'); return res.json().catch(function () { throw new Error('The server response is not valid JSON.'); }); })
+      .then(function (res) { if (res.status === 401) { location.href = '../login.php'; throw new Error('Session expired.'); } if (!res.ok) throw new Error('The server answered HTTP ' + res.status + '.'); return res.json().catch(function () { throw new Error('The server response is not valid JSON.'); }); })
       .then(function (json) {
         if (!json || json.status !== 'success' || !Array.isArray(json.data)) throw new Error('The report API returned an unexpected format.');
         prepare(json.data);
@@ -334,7 +334,7 @@
     invoicesLoading = true;
     var box = $('invoicesContent');
     fetch('factures.php?partial=1', { credentials: 'same-origin' })
-      .then(function (res) { if (res.status === 401) { location.href = '/hie/medisoft/login.php'; throw new Error('Session expired.'); } if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); })
+      .then(function (res) { if (res.status === 401) { location.href = '../login.php'; throw new Error('Session expired.'); } if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); })
       .then(function (html) { box.innerHTML = html; invoicesLoaded = true; invoicesLoading = false; hydrate(box); })
       .catch(function (err) {
         console.error('[invoices]', err);

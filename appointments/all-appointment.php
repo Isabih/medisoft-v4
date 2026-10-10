@@ -1,7 +1,7 @@
 <?php
 // appointments/all-appointment.php
 session_start();
-include '../../link.php';  // adjust path to your mysqli connection
+include __DIR__ . '/../link.php';  // adjust path to your mysqli connection
 
 // Determine the date to filter by (today if none passed)
 $filterDate = $_GET['filter_date'] ?? date('Y-m-d');

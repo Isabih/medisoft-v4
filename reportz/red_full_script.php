@@ -47,14 +47,14 @@ if ($query14->num_rows > 0) {
             $NC = '';
             $query3 = $link->query("SELECT value FROM evaluations_red WHERE pcmid=220 AND evaluations_red.date='$date' AND client_id=$code");
             if ($query3->num_rows > 0) {
-                $NC = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot64.png"/>';
+                $NC = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot64.png"/>';
             }
 
             //------------------AC----------------
             $AC = '';
             $query3 = $link->query("SELECT pcmid FROM evaluations_red WHERE pcmid=221 AND evaluations_red.date='$date' AND client_id=$code");
             if ($query3->num_rows > 0) {
-                $AC = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot64.png"/>';
+                $AC = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot64.png"/>';
             }
 
             //-------------Plaintes---------------
@@ -66,16 +66,16 @@ if ($query14->num_rows > 0) {
             //-------Signes Generaux de danger-----
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=223");
             if ($select->num_rows > 0) {
-                $pibmg223 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg223 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $pibmg223 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg223 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
             //============================================
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=224");
             if ($select->num_rows > 0) {
-                $pibmg224 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg224 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $pibmg224 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg224 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
             //============================================
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=225");
@@ -87,132 +87,132 @@ if ($query14->num_rows > 0) {
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=226");
 
             if ($select->num_rows > 0) {
-                $pibmg226 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg226 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $pibmg226 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg226 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //============================================
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=227");
 
             if ($select->num_rows > 0) {
-                $pibmg227 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg227 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $pibmg227 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg227 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
             //============================================
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=228");
 
             if ($select->num_rows > 0) {
-                $pibmg228 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg228 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $pibmg228 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg228 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
             //==================================================
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=229");
 
             if ($select->num_rows > 0) {
-                $pibmg229 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg229 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $pibmg229 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg229 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
             //==================================================     
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=230");
 
             if ($select->num_rows > 0) {
-                $pibmg230 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg230 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $pibmg230 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg230 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==================================================     
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=231");
 
             if ($select->num_rows > 0) {
-                $pibmg231 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg231 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $pibmg231 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg231 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==================================================     
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=232");
 
             if ($select->num_rows > 0) {
-                $pibmg232 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg232 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $pibmg232 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg232 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==================================================     
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=233");
 
             if ($select->num_rows > 0) {
-                $pibmg233 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg233 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $pibmg233 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg233 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==================================================     
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=234");
 
             if ($select->num_rows > 0) {
-                $pibmg234 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg234 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $pibmg234 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg234 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==================================================     
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=235");
 
             if ($select->num_rows > 0) {
-                $pibmg235 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg235 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $pibmg235 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg235 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==================================================     
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=236");
 
             if ($select->num_rows > 0) {
-                $pibmg236 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg236 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $pibmg236 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg236 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==================================================     
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=237");
 
             if ($select->num_rows > 0) {
-                $pibmg237 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg237 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $pibmg237 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg237 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==================================================     
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=238");
 
             if ($select->num_rows > 0) {
-                $pibmg238 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg238 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $pibmg238 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg238 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==================================================     
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=239");
 
             if ($select->num_rows > 0) {
-                $pibmg239 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg239 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $pibmg239 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pibmg239 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //--------------------Diarrhee-------------------------
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=240");
 
             if ($select->num_rows > 0) {
-                $diarhe240 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>&nbsp;Oui &nbsp;&nbsp;<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>&nbsp;No';
+                $diarhe240 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>&nbsp;Oui &nbsp;&nbsp;<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>&nbsp;No';
             } else {
-                $diarhe240 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>&nbsp;Oui &nbsp;&nbsp;<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>&nbsp;No';
+                $diarhe240 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>&nbsp;Oui &nbsp;&nbsp;<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>&nbsp;No';
             }
 
             //==========================================================    
@@ -226,117 +226,117 @@ if ($query14->num_rows > 0) {
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=242");
 
             if ($select->num_rows > 0) {
-                $diarhe242 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe242 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $diarhe242 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe242 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=243");
 
             if ($select->num_rows > 0) {
-                $diarhe243 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe243 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $diarhe243 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe243 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=244");
 
             if ($select->num_rows > 0) {
-                $diarhe244 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe244 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $diarhe244 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe244 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=245");
 
             if ($select->num_rows > 0) {
-                $diarhe245 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe245 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $diarhe245 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe245 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=246");
 
             if ($select->num_rows > 0) {
-                $diarhe246 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe246 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $diarhe246 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe246 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=247");
 
             if ($select->num_rows > 0) {
-                $diarhe247 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe247 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $diarhe247 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe247 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=248");
 
             if ($select->num_rows > 0) {
-                $diarhe248 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe248 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $diarhe248 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe248 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=249");
 
             if ($select->num_rows > 0) {
-                $diarhe249 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe249 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $diarhe249 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe249 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=250");
 
             if ($select->num_rows > 0) {
-                $diarhe250 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe250 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $diarhe250 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe250 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=251");
 
             if ($select->num_rows > 0) {
-                $diarhe251 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe251 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $diarhe251 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe251 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=252");
 
             if ($select->num_rows > 0) {
-                $diarhe252 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe252 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $diarhe252 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe252 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=253");
 
             if ($select->num_rows > 0) {
-                $diarhe253 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe253 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $diarhe253 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe253 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=254");
 
             if ($select->num_rows > 0) {
-                $diarhe254 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe254 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $diarhe254 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $diarhe254 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //--------------------PAIP---------------------------------    
@@ -351,297 +351,297 @@ if ($query14->num_rows > 0) {
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=256");
 
             if ($select->num_rows > 0) {
-                $paip256 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip256 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $paip256 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip256 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=257");
 
             if ($select->num_rows > 0) {
-                $paip257 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip257 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $paip257 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip257 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=258");
 
             if ($select->num_rows > 0) {
-                $paip258 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip258 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $paip258 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip258 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=259");
 
             if ($select->num_rows > 0) {
-                $paip259 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip259 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $paip259 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip259 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=260");
 
             if ($select->num_rows > 0) {
-                $paip260 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip260 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $paip260 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip260 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=261");
 
             if ($select->num_rows > 0) {
-                $paip261 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip261 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $paip261 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip261 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=262");
 
             if ($select->num_rows > 0) {
-                $paip262 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip262 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $paip262 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip262 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=263");
 
             if ($select->num_rows > 0) {
-                $paip263 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip263 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $paip263 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip263 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=264");
 
             if ($select->num_rows > 0) {
-                $paip264 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip264 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $paip264 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip264 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=265");
 
             if ($select->num_rows > 0) {
-                $paip265 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip265 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $paip265 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip265 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=266");
 
             if ($select->num_rows > 0) {
-                $paip266 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip266 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $paip266 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip266 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=267");
 
             if ($select->num_rows > 0) {
-                $paip267 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip267 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $paip267 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip267 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=268");
 
             if ($select->num_rows > 0) {
-                $paip268 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip268 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $paip268 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip268 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=269");
 
             if ($select->num_rows > 0) {
-                $paip269 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip269 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $paip269 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip269 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=270");
 
             if ($select->num_rows > 0) {
-                $paip270 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip270 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $paip270 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip270 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=271");
 
             if ($select->num_rows > 0) {
-                $paip271 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip271 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $paip271 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip271 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=272");
 
             if ($select->num_rows > 0) {
-                $paip272 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip272 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $paip272 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $paip272 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=273");
 
             if ($select->num_rows > 0) {
-                $vih273 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $vih273 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $vih273 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $vih273 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=274");
 
             if ($select->num_rows > 0) {
-                $vih274 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $vih274 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $vih274 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $vih274 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=275");
 
             if ($select->num_rows > 0) {
-                $vih275 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $vih275 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $vih275 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $vih275 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=276");
 
             if ($select->num_rows > 0) {
-                $vih276 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $vih276 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $vih276 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $vih276 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=277");
 
             if ($select->num_rows > 0) {
-                $vih277 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $vih277 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $vih277 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $vih277 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=278");
 
             if ($select->num_rows > 0) {
-                $vih278 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $vih278 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $vih278 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $vih278 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=279");
 
             if ($select->num_rows > 0) {
-                $vih279 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $vih279 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $vih279 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $vih279 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=280");
 
             if ($select->num_rows > 0) {
-                $vih280 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $vih280 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $vih280 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $vih280 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=281");
 
             if ($select->num_rows > 0) {
-                $vih281 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $vih281 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $vih281 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $vih281 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //---------------- EV -----------------------
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=282");
 
             if ($select->num_rows > 0) {
-                $bcg282 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $bcg282 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $bcg282 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $bcg282 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=283");
 
             if ($select->num_rows > 0) {
-                $po283 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $po283 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $po283 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $po283 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=284");
 
             if ($select->num_rows > 0) {
-                $po284 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $po284 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $po284 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $po284 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=285");
 
             if ($select->num_rows > 0) {
-                $ptv285 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $ptv285 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $ptv285 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $ptv285 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=286");
 
             if ($select->num_rows > 0) {
-                $pcv286 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pcv286 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $pcv286 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $pcv286 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=287");
 
             if ($select->num_rows > 0) {
-                $rtv287 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $rtv287 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $rtv287 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $rtv287 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=288");
 
             if ($select->num_rows > 0) {
-                $vpaj288 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $vpaj288 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $vpaj288 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $vpaj288 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //========================================================== 
@@ -656,18 +656,18 @@ if ($query14->num_rows > 0) {
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=290");
 
             if ($select->num_rows > 0) {
-                $cm290 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $cm290 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $cm290 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $cm290 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=291");
 
             if ($select->num_rows > 0) {
-                $cm291 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $cm291 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $cm291 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $cm291 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
 
@@ -675,72 +675,72 @@ if ($query14->num_rows > 0) {
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=292");
 
             if ($select->num_rows > 0) {
-                $cm292 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $cm292 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $cm292 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $cm292 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //------------------------------------------------------
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=396");
 
             if ($select->num_rows > 0) {
-                $cm396 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $cm396 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $cm396 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $cm396 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //========================== QRI =============================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=293");
 
             if ($select->num_rows > 0) {
-                $qri293 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $qri293 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $qri293 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $qri293 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=294");
 
             if ($select->num_rows > 0) {
-                $qri294 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $qri294 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $qri294 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $qri294 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=295");
 
             if ($select->num_rows > 0) {
-                $qri295 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $qri295 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $qri295 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $qri295 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=296");
 
             if ($select->num_rows > 0) {
-                $qri296 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $qri296 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $qri296 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $qri296 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=297");
 
             if ($select->num_rows > 0) {
-                $qri297 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $qri297 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $qri297 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $qri297 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=298");
 
             if ($select->num_rows > 0) {
-                $qri298 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $qri298 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $qri298 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $qri298 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //---------------Ref--------------------
@@ -769,45 +769,45 @@ if ($query14->num_rows > 0) {
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=302");
 
             if ($select->num_rows > 0) {
-                $suivi302 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $suivi302 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $suivi302 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $suivi302 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=303");
 
             if ($select->num_rows > 0) {
-                $suivi303 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $suivi303 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $suivi303 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $suivi303 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=304");
 
             if ($select->num_rows > 0) {
-                $suivi304 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $suivi304 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $suivi304 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $suivi304 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=305");
 
             if ($select->num_rows > 0) {
-                $suivi305 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $suivi305 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $suivi305 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $suivi305 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //==========================================================    
             $select = $link->query("SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=306");
 
             if ($select->num_rows > 0) {
-                $suivi306 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $suivi306 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             } else {
-                $suivi306 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="http://localhost/rugarama/img/screenshot631.png"/>';
+                $suivi306 = '<img width="12px;" height="12px;" style="mix-blend-mode:multiply;" src="../img/screenshot631.png"/>';
             }
 
             //=======================MEDICINES============================    

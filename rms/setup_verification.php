@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/app_paths.php';
 include(__DIR__ . '/../link.php');
 global $dbh;
 
@@ -232,7 +233,7 @@ foreach ($expectedPhpFiles as $expectedFile) {
 
 $configInfo = [
     'Base URL' => 'http://' . $_SERVER['HTTP_HOST'],
-    'RMS Path' => '/hie/medisoft/rms/',
+    'RMS Path' => app_href('rms/'),
     'Database' => DB_NAME ?? 'Unknown',
     'Database Host' => DB_HOST ?? 'Unknown',
     'Timezone' => date_default_timezone_get(),
@@ -241,7 +242,7 @@ $configInfo = [
     'Current Date' => date('Y-m-d')
 ];
 
-$sampleCronUrl = "http://" . $_SERVER['HTTP_HOST'] . "/hie/medisoft/rms/cron_daily_product_fetch.php?token=YOUR_JWT_TOKEN";
+$sampleCronUrl = app_url('rms/cron_daily_product_fetch.php?token=YOUR_JWT_TOKEN');
 $sampleCronCommand = "0 2 * * * curl -s \"" . $sampleCronUrl . "\" > /dev/null 2>&1";
 
 
