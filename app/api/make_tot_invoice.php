@@ -107,7 +107,7 @@ try {
           AND o.type = 'ambulance'
           AND o.client_id = :client_id 
           AND o.date = :date 
-          AND o.status = 'finished'
+          AND o.status IN ('finished', '1') -- whole visit, paid (1) or not, like every other line here
           AND o.deleted = 0
     ");
   $ambulanceStmt->execute(['client_id' => $client_id, 'date' => $date]);
