@@ -1,0 +1,102 @@
+/*
+ * reception/css/modal.css
+ *
+ * The .hz-modal overlay (large 90vw x 90vh popup, 5% from every edge),
+ * shared by every module that uses reception/js/reception-modals.js:
+ * Reception (reception/index.php, via the @import at the top of
+ * reception/css/reception.css) and Billing -> Rapid Entry (billing/details.php,
+ * for the Facture and Irembo popups). Moved here verbatim from
+ * reception.css on 2026-09-29 so both modules use one modal definition
+ * instead of two copies - nothing below changed.
+ */
+
+/* =========================================================================
+   Reception modals (.hz-modal)
+   -------------------------------------------------------------------------
+   Modeled directly on care's own .hz-acctmodal (care/css/hearts.css) -
+   fixed full-screen backdrop + centered box + navy head/close + scrollable
+   body - the SAME custom hidden-attribute pattern care/js/apps-modal.js and
+   care/js/account-modal.js use for their own overlays (see
+   docs/MEDISOFT_DESIGN_SYSTEM.md §3.17). This deliberately does NOT use
+   Bootstrap's modal component: this page loads two conflicting Bootstrap
+   JS versions (bootstrap/js/bootstrap.min.js is Bootstrap 4.4.1, loaded
+   early; the CDN bootstrap.bundle.min.js at the end of body is Bootstrap
+   5.3.0) - both watch the same .modal/.show/.modal-backdrop classes, which
+   is what made the popups unreliable. Reception's own modals now avoid
+   that conflict entirely; Bootstrap is untouched for the tabs that still
+   use it (Worklist/Billing switch, Existing/Paid/Not Paid switch), which
+   were not reported broken.
+   ========================================================================= */
+.hz-modal {
+  position: fixed; inset: 0; z-index: 1080;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(16, 28, 48, .55);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+}
+.hz-modal[hidden] { display: none !important; }
+body.hz-modal-open { overflow: hidden; }
+
+/* Every Reception popup uses this same large, full-screen-style layout:
+   a fixed 5% margin on all four sides (so the box is exactly 90vw x 90vh),
+   not a small centered dialog. .hz-modal has no padding of its own, so
+   centering a 90vw/90vh box inside the full-viewport backdrop places its
+   edges at exactly 5% from each edge of the viewport. Content taller than
+   90vh scrolls inside .hz-modal-body (below); the header/close button stay
+   fixed. Uniform across every Reception modal - no per-modal size variants. */
+.hz-modal-box {
+  width: 90vw;
+  height: 90vh;
+  display: flex; flex-direction: column;
+  background: var(--hz-bg);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(16, 28, 48, .34);
+}
+
+.hz-modal-head {
+  display: flex; align-items: center; gap: 16px; flex: 0 0 auto;
+  padding: 16px 20px; background: var(--hz-navy); color: #fff;
+}
+.hz-modal-head h2 { margin: 0; font-size: 15.5px; font-weight: 700; letter-spacing: .2px; color: #fff; }
+.hz-modal-x {
+  margin-left: auto; width: 30px; height: 30px; flex: 0 0 30px;
+  border: 0; border-radius: 50%; font-size: 20px; line-height: 1; cursor: pointer;
+  background: rgba(255,255,255,.16); color: #fff;
+}
+.hz-modal-x:hover { background: rgba(255,255,255,.3); }
+
+.hz-modal-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 18px 20px;
+  background: var(--hz-bg);
+}
+
+@media (max-width: 640px) {
+  /* A literal 12%-per-side margin leaves very little usable width on a
+     phone (76vw of ~375px is ~285px); expand closer to the full viewport
+     here, same adaptation hearts.css's own .hz-acctmodal makes at this
+     breakpoint - the 12%/76vw×76vh spec is the desktop-oriented "large
+     popup, not a small centered dialog" requirement this section exists
+     to satisfy. */
+  .hz-modal { padding: 10px; }
+  .hz-modal-box { width: 100%; height: min(94vh, 100%); }
+}
+
+/* ---------- stacking order on the pages that use .hz-modal ----------
+   One small ladder, lowest first:
+     1030  page topbar (hearts.css .hz-topbar)
+     1080  standard popup - every .hz-modal (above)
+     1100  Bootstrap dialog backdrop
+     1110  Bootstrap dialog (e.g. the client-signature modal in
+           app/views/manage_reception.php, the insurance / UPID dialogs)
+   A Bootstrap dialog is only ever opened on top of the page or of a popup,
+   so it and its backdrop sit above every .hz-modal.
+   Why it has to be stated here: care/css/hearts.css sets
+   ".hz-app .modal { z-index: 1065 }" for dialogs left inside the app shell
+   but "body > .modal-backdrop { z-index: 1070 }" - and Bootstrap always
+   appends the backdrop to <body> - so a dialog rendered in place (like the
+   signature modal) opened UNDER its own backdrop, and under any .hz-modal.
+   :root raises these just above both hearts.css rules (0,2,0 / 0,1,1). */
+:root body .modal-backdrop { z-index: 1100; }
+:root body .modal { z-index: 1110; }

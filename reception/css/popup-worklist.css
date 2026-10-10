@@ -1,0 +1,58 @@
+/*
+ * reception/css/popup-worklist.css
+ *
+ * A care/worklist.php worklist (.hz-wl-* from care/css/hearts.css) placed
+ * inside the shared .hz-modal popup (modal.css). Used by the shared Waiting
+ * List (reception/sections/waiting-list.php), which Reception (via the
+ * @import at the top of reception/css/reception.css) and Billing
+ * (billing/details.php) both include. The rules were moved here from
+ * reception.css's former ".hz-wait" block with the same values.
+ *
+ * Markup contract:
+ *   <div class="hz-modal-body hz-pwl-body">
+ *     <div class="hz-pwl">
+ *       <div class="hz-wl-head">          sub-line (+ .hz-wl-tools)
+ *       <div class="hz-pwl-filter">       <span class="hz-pwl-lbl">…</span>
+ *                                         <div class="hz-wl-bar hz-pwl-svcbar">
+ *       <div class="hz-wl-panel">         .hz-wl-listhead (caption + .hz-wl-searchwrap)
+ *         <div class="hz-pwl-scroll">     <table class="hz-wl-t …">
+ *         <div class="hz-wl-foot">        pager
+ *
+ * Which columns show at which width is per table (each list has its own
+ * columns), in reception.css / billing.css - not here.
+ */
+
+.hz-pwl .hz-wl-head { align-items: center; }
+.hz-pwl .hz-wl-sub { margin-top: 0; }
+.hz-pwl .hz-wl-listhead { flex-wrap: wrap; }
+.hz-pwl .hz-wl-searchwrap { width: 360px; }
+.hz-pwl .hz-wl-search { padding-right: 40px; }
+/* the header sticks to the top of the popup's scrolling body, not under the page topbar */
+.hz-pwl .hz-wl-t thead th { top: 0; }
+.hz-pwl .hz-wl-t td.hz-wl-msg { padding: 34px 20px; border: 0; }
+.hz-pwl .hz-wl-t .hz-badge { font-size: 12.5px; padding: 3px 10px; }
+.hz-pwl .hz-wl-go .hz-btn i { font-size: 11px; }
+
+/* a labelled filter row ("Service", "Payment status") - label above its chips */
+.hz-pwl-filter { margin-bottom: 14px; }
+.hz-pwl-filter > .hz-wl-bar { margin-bottom: 0; }
+.hz-pwl-filter:has(> .hz-wl-bar:empty) { display: none; }
+.hz-pwl-lbl { display: block; margin: 0 0 6px 2px; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .5px; color: var(--hz-muted); }
+/* the service chips wrap on wide screens rather than run off the edge */
+.hz-pwl-svcbar .hz-wl-fg { flex-wrap: wrap; }
+
+@media (max-width: 760px) {
+  .hz-pwl .hz-wl-searchwrap { width: 100%; max-width: none; }
+  .hz-pwl .hz-wl-tools { width: 100%; }
+  /* the service chips scroll sideways in one row on a phone */
+  .hz-pwl-svcbar { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+  .hz-pwl-svcbar .hz-wl-fg { flex: 0 0 auto; flex-wrap: nowrap; }
+  .hz-pwl-scroll { overflow-x: auto; }
+  /* keep # · Patient · status · action inside a phone-width popup, so the
+     row's action is never pushed behind a sideways scroll */
+  .hz-modal-body.hz-pwl-body { padding: 12px; }
+  .hz-pwl .hz-wl-t thead th, .hz-pwl .hz-wl-t .hz-wl-r td { padding-left: 6px; padding-right: 6px; }
+  .hz-pwl .hz-wl-t .hz-wl-tok { width: 34px; }
+  .hz-pwl .hz-wl-go .hz-btn i { display: none; }
+}
