@@ -1,0 +1,73 @@
+<?php
+/**
+ * settings/index.php — Admin-only System Settings, entry point.
+ *
+ * The overview of every system configuration area. Each area is one card
+ * (title, short description, Open) linking to its own page in this folder,
+ * sharing layout/sidebar.php + layout/topbar.php the way billing/'s pages
+ * share billing/sections/.
+ *
+ * Access: medisoft_require_admin() (settings/admin_guard.php) runs before
+ * any output - not logged in -> login.php, idle -> logout.php, not an admin
+ * -> no.php. Reception only prints the Settings menu link for admins, but
+ * that is cosmetic; this check is what actually protects the URL.
+ *
+ * No database access: nothing on this page reads or writes data yet.
+ */
+require_once __DIR__ . '/admin_guard.php';
+medisoft_require_admin();
+
+$hz_settings_page  = 'overview';
+$hz_settings_crumb = 'Overview';
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- every relative href/src below resolves against the Medisoft root,
+       whatever folder the app is installed in (config/app_paths.php) -->
+  <base href="<?= htmlspecialchars(app_href()) ?>">
+  <title>Settings &middot; Medisoft</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="care/css/hearts.css">
+  <link rel="stylesheet" href="settings/css/settings.css?v=<?= @filemtime(__DIR__ . '/css/settings.css') ?: '1' ?>">
+</head>
+<body class="hz-body hz-set-page">
+  <div class="hz-app">
+    <?php include __DIR__ . '/layout/sidebar.php'; ?>
+
+    <div class="hz-main">
+      <?php include __DIR__ . '/layout/topbar.php'; ?>
+
+      <main class="hz-content">
+        <div class="hz-rp-head">
+          <div class="hz-set-head-text">
+            <h1 class="hz-rp-h1">Settings</h1>
+            <p class="hz-set-sub">System-wide configuration. Visible to administrators only.</p>
+          </div>
+        </div>
+
+        <h2 class="hz-set-label">System Configuration</h2>
+
+        <div class="hz-set-grid">
+          <section class="hz-set-card" aria-labelledby="hzSetInsuranceTitle">
+            <div class="hz-set-card-head">
+              <span class="hz-set-icon"><i class="fas fa-shield-alt"></i></span>
+              <h3 class="hz-set-card-title" id="hzSetInsuranceTitle">Insurance / Coverage</h3>
+            </div>
+            <p class="hz-set-card-desc">Configure insurance percentages for medical acts, products and consumables.</p>
+            <div class="hz-set-card-foot">
+              <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/insurance-coverage.php">
+                <i class="fas fa-arrow-right"></i> Open
+              </a>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
