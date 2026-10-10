@@ -299,7 +299,7 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
   </style>
 </head>
 
-<body class="hz-body">
+<body class="hz-body hz-recp-page">
   <div class="hz-app">
     <?php include __DIR__ . '/sections/sidebar.php'; ?>
 
@@ -601,6 +601,8 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
     });
   </script>
 
+  <!-- Sidebar as a drawer below 992px (topbar menu button) - presentation only -->
+  <script src="reception/js/reception-nav.js?v=<?= @filemtime(__DIR__ . '/js/reception-nav.js') ?: '1' ?>"></script>
   <script src="app/views/js/locations.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 

@@ -17,6 +17,12 @@ if ($hz_init === '') { $hz_init = '--'; }
 $hz_facility = $section['fosaid'] ?? '';
 ?>
 <header class="hz-topbar">
+  <?php /* Opens the sidebar as a drawer below 992px, where hearts.css hides it
+     (reception/js/reception-nav.js; hidden on wider screens by reception.css). */ ?>
+  <button type="button" class="hz-icon-btn hz-recp-navbtn" id="hzRecpNavBtn"
+          aria-controls="hzRecpSidebar" aria-expanded="false" aria-label="Menu" title="Menu">
+    <i class="fas fa-bars"></i>
+  </button>
   <div class="hz-title">Reception <b id="hzReceptionCrumb">Worklist</b></div>
 
   <?php if ($hz_facility !== ''): ?>
@@ -31,9 +37,9 @@ $hz_facility = $section['fosaid'] ?? '';
 
   <div class="hz-user">
     <a href="userprofile.php?user=<?= urlencode($hz_name) ?>" class="hz-avatar" title="My profile"><?= htmlspecialchars($hz_init) ?></a>
-    <div>
-      <div style="font-weight:600;"><?= htmlspecialchars($hz_name !== '' ? $hz_name : 'User') ?></div>
-      <div style="font-size:11px;color:var(--hz-muted);"><?= htmlspecialchars($hz_role) ?></div>
+    <div class="hz-user-text">
+      <div class="hz-user-name"><?= htmlspecialchars($hz_name !== '' ? $hz_name : 'User') ?></div>
+      <div class="hz-user-role"><?= htmlspecialchars($hz_role) ?></div>
     </div>
   </div>
 
