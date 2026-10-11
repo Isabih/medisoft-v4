@@ -251,7 +251,9 @@ hzl_service_card('OPHTHALMOLOGY',    'care/worklist.php?service=3',           'c
 hzl_service_card('CPN',              'care/worklist.php?service=2',            'clinic');   // straight to the ANC worklist (13 Sep 2026)
 hzl_service_card('MATERNITY',        'care/worklist.php?service=5',           'clinic');   // straight to the maternity worklist (6 Oct 2026, module promoted)
 hzl_service_card('PCIME KIDS',       'care/worklist.php?service=7',           'clinic');
-hzl_service_card('ARV',              'vitals/triage-consult.php?service=6',   'clinic');
+// ARV triage card (old entry) replaced 2026-10-11 -- the ARV tile now opens the HIV Care module (hivcare/).
+// hzl_service_card('ARV',              'vitals/triage-consult.php?service=6',   'clinic');
+hzl_service_card('ARV',              'hivcare/sso_bridge.php',                'clinic');
 // PF triage card hidden 2026-09-05 — the FAMILY PLANNING tile below is the entry point.
 // hzl_service_card('PF',               'vitals/triage-consult.php?service=4',   'clinic');
 hzl_service_card('FAMILY PLANNING',  'fp/index.html',                         'clinic');

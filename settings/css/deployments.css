@@ -111,3 +111,35 @@
   .hz-dep .card-body { padding: 14px; }
   .hz-dep .checks td { padding: 8px 12px; }
 }
+
+/* ---------- HIV Care page extras (import tabs, forms, progress) ---------- */
+.hz-dep #hiv-fixes li { font-size: 13.5px; }
+.hz-dep pre#hiv-log {
+  white-space: pre-wrap; max-height: 320px; overflow: auto; font-size: 12px;
+  background: var(--hz-gray-bg) !important; border: 1px solid var(--hz-border) !important; border-radius: 8px !important; color: var(--hz-text);
+}
+.hz-dep .btn-success { background: var(--hz-success); border-color: var(--hz-success); color: #fff; }
+.hz-dep .btn-success:hover { filter: brightness(.94); color: #fff; }
+.hz-dep .btn-secondary { background: var(--hz-gray-bg); border-color: var(--hz-border); color: var(--hz-text); }
+.hz-dep .btn-secondary:hover { background: var(--hz-border); color: var(--hz-text); }
+.hz-dep .btn-outline-success { background: var(--hz-surface); border-color: var(--hz-success); color: var(--hz-success); }
+.hz-dep .nav-tabs { border-bottom: 1px solid var(--hz-border); }
+.hz-dep .nav-tabs .nav-link { border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--hz-muted); font-weight: 700; font-size: 13px; padding: 8px 14px; margin-bottom: -1px; cursor: pointer; }
+.hz-dep .nav-tabs .nav-link:hover { color: var(--hz-text); }
+.hz-dep .nav-tabs .nav-link.active { color: var(--hz-primary); background: transparent; border-bottom-color: var(--hz-primary); }
+.hz-dep .tab-content > .tab-pane { display: none; }
+.hz-dep .tab-content > .active { display: block; }
+.hz-dep .tab-pane.fade { opacity: 1; }
+.hz-dep .form-label, .hz-dep label { font-size: 12px; font-weight: 700; color: var(--hz-muted); margin-bottom: 4px; }
+.hz-dep .form-control {
+  height: 36px; font-size: 13px; color: var(--hz-text); background: var(--hz-surface);
+  border: 1px solid var(--hz-border); border-radius: 8px; padding: 6px 10px; box-shadow: none;
+}
+.hz-dep .form-control:focus { border-color: var(--hz-primary); box-shadow: 0 0 0 3px rgba(44,123,229,.15); }
+.hz-dep input[type="file"].form-control { height: auto; padding: 5px 8px; }
+.hz-dep h6 { font-size: 13px; font-weight: 800; color: var(--hz-text); }
+.hz-dep .progress { background: var(--hz-gray-bg); border-radius: 8px; height: 22px !important; overflow: hidden; }
+.hz-dep .progress-bar { background: var(--hz-primary); font-size: 12px; font-weight: 700; }
+.hz-dep .bg-light { background: var(--hz-gray-bg) !important; }
+.hz-dep .border { border: 1px solid var(--hz-border) !important; }
+.hz-dep .rounded { border-radius: 8px !important; }
