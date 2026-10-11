@@ -1,0 +1,21 @@
+# Line endings that work on both Windows and Ubuntu (2026-09-23).
+# Git on Windows (core.autocrlf=true) would otherwise check shell scripts out
+# with CRLF, and bash on Ubuntu then fails with "$'\r': command not found".
+*.sh    text eol=lf
+*.conf  text eol=lf
+# Windows batch files must keep CRLF or cmd.exe misreads labels and lines.
+*.bat   text eol=crlf
+# Everything else: stored LF, checked out in the platform's style - PHP, JS,
+# HTML, CSS and SQL read either way.
+*.php   text
+*.js    text
+*.html  text
+*.css   text
+*.md    text
+*.sql   text
+# never touch these
+*.docx  binary
+*.jfif  binary
+*.png   binary
+*.jpg   binary
+*.gz    binary

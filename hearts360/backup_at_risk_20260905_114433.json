@@ -1,0 +1,5 @@
+{
+  "note": "Backup contents removed 2026-09-05. The sync rewrite deleted nothing (verified: 18 table counts identical before and after), so this backup was never needed. The original file held identifiable patient data and sat in the webroot, so its contents were cleared rather than left exposed.",
+  "original_scope": "1 patient (local 38119) and 12 child rows across 9 tables",
+  "see": "claude/sync-destructive-delete-fix.md"
+}
