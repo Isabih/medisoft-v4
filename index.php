@@ -1,3 +1,11 @@
+<?php
+// localhost/medisoft/ goes straight to the login page (11 Oct 2026). The marketing page below is still
+// available at index.php?landing. Nothing is printed before the redirect, so the header always works.
+if (!isset($_GET['landing'])) {
+    header('Location: login.php', true, 302);
+    exit;
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>

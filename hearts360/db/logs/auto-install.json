@@ -1,5 +1,5 @@
 {
-    "nightly_kicked_at": 1790325145,
+    "nightly_kicked_at": 1791715804,
     "nightly_kick": "started",
     "owns": [
         "ncd_admin_units",
@@ -58,5 +58,5 @@
         "ncd_visit_checkins",
         "ncd_vitals"
     ],
-    "owns_of": "1790101052:91281"
+    "owns_of": "1791704524:92574"
 }
