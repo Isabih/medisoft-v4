@@ -1549,16 +1549,36 @@
         hzOpenCare();
         var b = document.getElementById(r.s); if (b) b.click();
     }
-    function hzDxBlocked(al) {
+    function hzDxBlocked(al, onReady) {
         al.classList.remove('alert-danger');
         /* The complaints list arrives by fetch, so the count is not final when this
            runs. Repaint on every change to it, and again when the step is opened --
            saying "no complaint has been saved" while one is on file would be worse
            than the host's own message. */
+        var unlock = function () {
+            al.innerHTML = '<b>Complaint saved \u2014 opening the diagnosis form\u2026</b><span>No reload needed, this takes a moment.</span>';
+            fetch(location.href, { credentials: 'same-origin', cache: 'no-store' })
+                .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+                .then(function (html) {
+                    var doc = new DOMParser().parseFromString(html, 'text/html');
+                    var fresh = doc.getElementById('orderDiagForm'), form = document.getElementById('orderDiagForm');
+                    if (!fresh || !form || fresh.querySelector('.alert-danger') || !fresh.querySelector('#searchDiag')) throw new Error('still locked');
+                    form.innerHTML = fresh.innerHTML;   /* the <form> itself stays, so manage_orders.js's submit handler is still bound to it */
+                    onReady();
+                    document.dispatchEvent(new CustomEvent('hz:dx-unlocked'));
+                })
+                .catch(function () { al.dataset.hzN = ''; paint(); });
+        };
         var paint = function () {
             var n = document.querySelectorAll('#plaintes-label .remove-item').length;
             if (al.dataset.hzN === String(n)) return;
             al.dataset.hzN = String(n);
+            /* 2026-10-11: no reload needed. The first time a complaint is on file, fetch the
+               page again in the background, lift the real diagnosis form out of it and put it
+               in place of this alert. The reload button below stays only as the fallback if
+               that fetch fails or the fresh page is still locked. Tried once per alert, so a
+               page that really stays locked cannot loop. */
+            if (n && onReady && !al.dataset.hzAuto) { al.dataset.hzAuto = '1'; unlock(); return; }
             al.innerHTML = n
                 ? '<b>This form was built when the page opened, before the complaint' + (n > 1 ? 's were' : ' was') + ' saved.</b>'
                   + '<span>The complaint' + (n > 1 ? 's are' : ' is') + ' on file. Load the page again and the diagnosis form opens — and with it the treatment step, which Medisoft keeps shut until a principal diagnosis exists.</span>'
@@ -1583,9 +1603,9 @@
         var pane = document.getElementById('nav-diag'); if (!pane || pane.querySelector('.hz-dx-done')) return;
         pane.classList.add('hz-dx-done');
         var cols = pane.querySelectorAll('.hz-diag-col'); if (cols.length < 2) return;
-        var setup = function (col, sub, formId, searchId, pickId, boxId, fnName, nameOf, btnLabel) {
+        var setup = function (col, sub, formId, searchId, pickId, boxId, fnName, nameOf, btnLabel, again) {
             var t = col.querySelector('.hz-diag-title');
-            if (t) t.insertAdjacentHTML('afterend', '<div class="hz-cs-sub">' + sub + '</div>');
+            if (t && !again) t.insertAdjacentHTML('afterend', '<div class="hz-cs-sub">' + sub + '</div>');
             var form = document.getElementById(formId);
             // manage_consult.php prints <form id="orderDiagForm"> (and the secondary
             // diagnosis form) UNCONDITIONALLY -- only what is INSIDE it depends on
@@ -1596,7 +1616,11 @@
             // alert directly, before anything else, so a blocked column is caught
             // regardless of whether its <form> tag exists.
             var blocked = col.querySelector('.alert-danger');
-            if (blocked) { blocked.classList.add('hz-dx-blocked'); hzDxBlocked(blocked); return; }
+            if (blocked) {
+                blocked.classList.add('hz-dx-blocked');
+                hzDxBlocked(blocked, function () { setup(col, sub, formId, searchId, pickId, boxId, fnName, nameOf, btnLabel, true); });   /* once the real form has been swapped in */
+                return;
+            }
             var pk = document.createElement('div'); pk.className = 'hz-cs-pick'; pk.id = pickId; pk.hidden = true;
             pk.innerHTML = '<span class="hz-cs-pick-l">Selected</span><b></b><span class="hz-cs-pick-p"></span>';
             if (form) {
@@ -1956,7 +1980,7 @@
         var act = document.createElement('div'); act.className = 'hz-rx-f hz-rx-act'; act.innerHTML = '<label>&nbsp;</label>'; act.appendChild(ok); grid.appendChild(act);
         flex.parentNode.insertBefore(grid, flex); flex.remove();
         // suggestions box follows the search field
-        var box = form.querySelector('#searchResultsDrugs'); if (box) { grid.querySelector('.hz-rx-search').appendChild(box); box.classList.add('suggestions-box'); }
+        var box = form.querySelector('#searchResultsDrugs'); if (box) { grid.querySelector('.hz-rx-search').appendChild(box); box.classList.add('suggestions-box'); box.className = box.className.replace(/\bcol-\d+\b|\bml-\d+\b/g, '').trim(); }   /* 2026-10-11: drop the stray Bootstrap grid classes so the list can use the field's full width */
         search.placeholder = 'Search medicine\u2026'; qty.placeholder = '0'; poso.placeholder = '1-0-1'; dur.placeholder = '5';
         ok.innerHTML = '<i class="fas fa-notes-medical"></i> Prescribe &amp; bill';
         var total = function () { var q = parseFloat(qty.value), p = parseFloat(form.querySelector('#pricedrug').value); var el = document.getElementById('hzRxTotal'); el.textContent = (q > 0 && p >= 0) ? hzFr(q * p) + ' Frw' : '\u2013'; };
@@ -1999,10 +2023,18 @@
                        ['2-2-2', '2-2-2 \u00b7 two, three times a day'], ['0.5-0-0.5', '\u00bd-0-\u00bd \u00b7 half, twice a day'], ['0.5-0.5-0.5', '\u00bd-\u00bd-\u00bd \u00b7 half, three times'],
                        ['__custom', 'Custom\u2026']];
         schemes.forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op); });
+        /* 2026-10-11: what is SAVED (and so shown in "Prescribed this visit", on prescriptions and in reports) is the
+           whole line the nurse picked -- "2-0-2 \u00b7 two, twice a day" -- not just "2-0-2". Wording is kept free of
+           extra digits (perDay() below adds up every number in this field) and within the 30 characters
+           posologies.posologie allows (db/migrations/2026_10_11_posologie_text.sql widens it to 100 as well). */
+        var posoText = { '1-0-0': 'once, morning', '0-0-1': 'once, evening', '1-0-1': 'twice a day', '1-1-1': 'three times a day',
+                         '1-1-1-1': 'four times a day', '2-0-2': 'two, twice a day', '2-2-2': 'two, three times a day',
+                         '0.5-0-0.5': 'half, twice a day', '0.5-0.5-0.5': 'half, thrice' };
+        var posoFull = function (v) { return posoText[v] ? v + ' \u00b7 ' + posoText[v] : v; };
         poso.parentNode.insertBefore(sel, poso); poso.hidden = true; poso.placeholder = 'e.g. 5ml-0-5ml';
         sel.addEventListener('change', function () {
             if (sel.value === '__custom') { poso.hidden = false; poso.value = ''; poso.focus(); }
-            else { poso.hidden = true; poso.value = sel.value; poso.dispatchEvent(new Event('input', { bubbles: true })); if (sel.value) (qty.value ? dur : qty).focus(); }
+            else { poso.hidden = true; poso.value = posoFull(sel.value); poso.dispatchEvent(new Event('input', { bubbles: true })); if (sel.value) (qty.value ? dur : qty).focus(); }
             recompute('poso');
         });
         var perDay = function () { return (poso.value.match(/\d+(?:\.\d+)?/g) || []).reduce(function (a, b) { return a + parseFloat(b); }, 0); };
@@ -2041,6 +2073,14 @@
         var checkGate = function () { gate.hidden = !!(dxList && dxList.children.length); };
         if (dxList) { new MutationObserver(checkGate).observe(dxList, { childList: true }); }
         checkGate(); setTimeout(checkGate, 1500); setTimeout(checkGate, 4000);
+        /* 2026-10-11: the diagnosis form was just opened in place (see hzDxBlocked), so this
+           step is no longer "locked until reload" -- it only needs a principal diagnosis. */
+        document.addEventListener('hz:dx-unlocked', function () {
+            gate.innerHTML = '<i class="fas fa-exclamation-triangle"></i> <b>No principal diagnosis recorded yet.</b> Medisoft will refuse the prescription until one is added. <button type="button" class="hz-btn hz-btn-sm" id="hzRxGoDx2">Go to Diagnosis</button>';
+            var go = document.getElementById('hzRxGoDx2');
+            if (go) go.addEventListener('click', function () { var b = document.getElementById('nav-diag-tab'); if (b) b.click(); });
+            checkGate();
+        });
         form.addEventListener('submit', function () { setTimeout(function () { typed.qty = typed.dur = false; sel.value = ''; poso.hidden = true; document.getElementById('hzRxAuto').textContent = ''; search.focus(); }, 600); });
     }
     

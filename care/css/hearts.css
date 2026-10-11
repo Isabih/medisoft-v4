@@ -89,31 +89,35 @@ html, body.hz-body {
 .hz-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .hz-topbar {
   height: var(--hz-topbar-h);
-  background: var(--hz-surface);
-  border-bottom: 1px solid var(--hz-border);
+  background: var(--hz-navy);                         /* 2026-10-11: navy, like the Applications header */
+  border-bottom: 1px solid var(--hz-navy-dark);
   display: flex; align-items: center; gap: 14px;
   padding: 0 24px;
   position: sticky; top: 0; z-index: 1030;
 }
-.hz-topbar .hz-title { font-size: 14px; color: var(--hz-muted); }
-.hz-topbar .hz-title b { color: var(--hz-text); font-weight: 600; }
+.hz-topbar .hz-title { font-size: 14px; color: rgba(255,255,255,.68); }
+.hz-topbar .hz-title b { color: #fff; font-weight: 600; }
 .hz-topbar .hz-chip {
-  border: 1px solid var(--hz-border); border-radius: 999px; padding: 3px 10px;
-  font-size: 12px; color: var(--hz-muted); background: var(--hz-gray-bg);
+  border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: 3px 10px;
+  font-size: 12px; color: rgba(255,255,255,.85); background: rgba(255,255,255,.12); cursor: default;
 }
 .hz-topbar .hz-spacer { flex: 1; }
-.hz-topbar .hz-user { display: flex; align-items: center; gap: 10px; }
+.hz-topbar .hz-user { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; }
 .hz-avatar {
   width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
   background: var(--hz-primary-light); color: var(--hz-primary-dark); font-weight: 700; font-size: 13px; flex: 0 0 auto;
 }
 .hz-user .hz-user-name { font-size: 13px; font-weight: 600; line-height: 1.1; }
 .hz-user .hz-user-role { font-size: 11px; color: var(--hz-muted); }
+.hz-topbar .hz-user-name { color: #fff; }
+.hz-topbar .hz-user-role { color: rgba(255,255,255,.62); }
+.hz-topbar .hz-avatar { background: var(--hz-primary); color: #fff; }
 .hz-topbar .hz-icon-btn {
-  width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--hz-border);
-  display: inline-flex; align-items: center; justify-content: center; color: var(--hz-muted); background: #fff;
+  width: 36px; height: 36px; border-radius: 8px; border: 1px solid rgba(255,255,255,.16);
+  display: inline-flex; align-items: center; justify-content: center; color: #fff; background: rgba(255,255,255,.12);
+  text-decoration: none; transition: background .14s;
 }
-.hz-topbar .hz-icon-btn:hover { color: var(--hz-primary); border-color: var(--hz-primary); }
+.hz-topbar .hz-icon-btn:hover { color: #fff; background: rgba(255,255,255,.24); border-color: rgba(255,255,255,.16); }
 
 .hz-content { padding: 20px 24px 40px; }
 
@@ -880,7 +884,7 @@ body > #vitalsModal .modal-body.border-bottom { border: 0 !important; padding: 8
 .hz-rx-total b { display: flex; align-items: center; height: 44px; padding: 0 12px; background: var(--hz-primary-light); color: var(--hz-navy); border-radius: 10px; font-size: 15px; white-space: nowrap; }
 .hz-rx-act button { height: 44px; border-radius: 10px; padding: 0 16px; margin: 0 !important; white-space: nowrap; background: var(--hz-primary); border-color: var(--hz-primary); }
 .hz-rx-act button:disabled { opacity: .5; }
-.hz-rx-search .suggestions-box { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; width: auto !important; margin: 4px 0 0 !important; }
+.hz-rx-search .suggestions-box { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; width: auto !important; max-width: none !important; margin: 4px 0 0 !important; }   /* 2026-10-11: max-width too - the drug box still carries Bootstrap 4's .col-5 (max-width 41.67%) */
 .hz-rx-search .list-group-item { border: 0; border-bottom: 1px solid var(--hz-border); padding: 7px 10px; display: flex; align-items: center; }
 .hz-rx-stock { font-weight: 700; border-radius: 999px; padding: 2px 9px; font-size: 12px; }
 .hz-rx-stock.is-ok { background: var(--hz-success-bg); color: #1e7d38; }

@@ -52,7 +52,7 @@ $reports = [
     'deleted'  => ['Audit',           'Deleted items',    'trash',     'journal/deleted_report.php',     'Invoice lines removed, with who and when'],
     'received' => ['Audit',           'Received clients', 'users',     'journal/receiveduser_report.php','Clients received per user'],
 ];
-$v = '20260926b';
+$v = '20261011a';
 ?>
 <!DOCTYPE html>
 <html lang="en">

@@ -122,7 +122,7 @@ foreach (preg_split('/\s+/', trim($userName)) as $part) {
 }
 if ($initials === '') $initials = '--';
 
-$v = '20260926q';
+$v = '20261011a';
 ?>
 <!DOCTYPE html>
 <html lang="en">

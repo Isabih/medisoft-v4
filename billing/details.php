@@ -117,7 +117,7 @@ $hz_b_root = '../';   // from this page's <base> (detail/) to the app root - sec
 
 	<!-- Medisoft design system: tokens + reusable components (care is the
 	     reference implementation), then Billing's own theming layer on top -->
-	<link rel="stylesheet" href="../care/css/hearts.css?v=114">
+	<link rel="stylesheet" href="../care/css/hearts.css?v=122">
 	<link rel="stylesheet" href="../reception/css/modal.css?v=4"> <!-- the shared .hz-modal popup (Facture / Irembo / Waiting List) -->
 	<link rel="stylesheet" href="../reception/css/popup-worklist.css?v=2"> <!-- the shared Waiting List: worklist-in-a-popup layout -->
 	<link rel="stylesheet" href="../reception/css/waiting-list.css?v=1"> <!-- the shared Waiting List: its columns -->

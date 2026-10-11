@@ -98,6 +98,8 @@ if ($select_query_run) {
     }
   </script>
   <style>
+    /* Navy topbar, same as the rest of Medisoft */
+    nav.navbar.bg-primary { background-color: #1B3B6F !important; border-bottom: 1px solid #122C56; }
     .blink {
       animation: blinkingText 1.2s infinite;
     }

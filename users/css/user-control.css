@@ -33,8 +33,9 @@ body.uc-standalone {
   right: 0;
   z-index: 1030;
   height: var(--uc-topbar-h);
-  background: linear-gradient(90deg, var(--uc-primary-dark), var(--uc-primary));
-  box-shadow: 0 4px 16px rgba(8, 66, 152, 0.25);
+  background: #1B3B6F;
+  border-bottom: 1px solid #122C56;
+  box-shadow: 0 4px 16px rgba(18, 44, 86, 0.30);
 }
 
 .uc-logo {

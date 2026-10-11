@@ -139,7 +139,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
     <link rel="stylesheet" href="css/accordion.css">
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="../care/css/hearts.css?v=120"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
+    <link rel="stylesheet" href="../care/css/hearts.css?v=122"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="js/pcmi.js"></script>
     <script src="../app/views/js/manage_consult.js"></script>

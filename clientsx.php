@@ -136,7 +136,7 @@ function rec_build($patient) {
           'visits' => count($groups), 'last' => $rows ? $rows[0]['date'] : ''];
 }
 
-$ver = '20260927a';
+$ver = '20261011a';
 $userName = (string) ($_SESSION['name'] ?? '');
 $userRole = (string) ($post ?? ($_SESSION['post'] ?? ''));
 ?>

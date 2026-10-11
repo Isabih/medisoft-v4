@@ -8,7 +8,7 @@ if (empty($_SESSION['valid_user'])) {
     exit;
 }
 $canManage = isset($_SESSION['levels']) && (string) $_SESSION['levels'] === '3';
-$v = '20260915-rms2';
+$v = '20261011a';
 ?>
 <!DOCTYPE html>
 <html lang="en">

@@ -43,7 +43,7 @@ if (!function_exists('rep_initials')) {
 if (!function_exists('reports_shell_ver')) {
     function reports_shell_ver()
     {
-        return '20260927e';
+        return '20261011a';
     }
 }
 

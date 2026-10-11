@@ -129,7 +129,7 @@ $date_opd     = $date;
     <link rel="stylesheet" href="../labour-guide/labour.css">
     <link rel="stylesheet" href="css/accordion.css">
     <link rel="stylesheet" href="../css/consultation.css">
-    <link rel="stylesheet" href="../care/css/hearts.css?v=106">
+    <link rel="stylesheet" href="../care/css/hearts.css?v=122">
     <!-- forms friendliness layer (shared with ANC), scoped to .anc-card; segmented
          controls also fire blur so the labour-guide autosave triggers -->
     <link rel="stylesheet" href="../anc/assets/css/anc.css?v=11">

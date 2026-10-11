@@ -62,7 +62,7 @@ $use_id = getNurseByDiagnosticID($client_id);
     <script src="../app/views/js/manage_consult.js"></script>
     <script src="js/pcmi.js"></script>
     <link rel="stylesheet" href="../css/consultation.css">
-    <link rel="stylesheet" href="../care/css/hearts.css?v=120"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
+    <link rel="stylesheet" href="../care/css/hearts.css?v=122"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
 
     <script src="../transfert/js/referral.js"></script>
     <title>Medisoft PCMI<?= $client['age_group'] ?></title>

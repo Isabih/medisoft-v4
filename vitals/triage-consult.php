@@ -69,7 +69,7 @@ elseif ($services == 2) {
     <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
     <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../css/triage.css">
-    <link rel="stylesheet" href="../care/css/hearts.css?v=114"> <!-- 2026-09-25: only for .hz-acctmodal-* (the My Account popup) - this page has no other HEARTS-shell styling -->
+    <link rel="stylesheet" href="../care/css/hearts.css?v=122"> <!-- 2026-09-25: only for .hz-acctmodal-* (the My Account popup) - this page has no other HEARTS-shell styling -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
     <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
 

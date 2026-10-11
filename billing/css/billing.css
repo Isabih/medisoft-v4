@@ -399,3 +399,13 @@
    instead of running off the screen. Layer: reception/css/modal.css puts
    Bootstrap dialogs (1110, backdrop 1100) above every popup (1080). */
 #signatureModal .modal-body > div:has(> #signatureCanvas) { overflow-x: auto; }
+
+/* ---------- 2026-10-11: top bar in navy, like the Applications header (css/hearts-launcher.css .hzl-topbar) ---------- */
+.hz-topbar { background: var(--hz-navy); border-bottom: 1px solid var(--hz-navy-dark); }
+.hz-topbar .hz-title { color: rgba(255,255,255,.68); }
+.hz-topbar .hz-title b { color: #fff; }
+.hz-topbar .hz-icon-btn { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.16); color: #fff; }
+.hz-topbar .hz-icon-btn:hover { background: rgba(255,255,255,.24); border-color: rgba(255,255,255,.16); color: #fff; }
+.hz-topbar .hz-avatar { background: var(--hz-primary); color: #fff; }
+.hz-topbar .hz-user-name { color: #fff; }
+.hz-topbar .hz-user-role { color: rgba(255,255,255,.62); }

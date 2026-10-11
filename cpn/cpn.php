@@ -120,7 +120,7 @@ $date_opd   = $date;
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/accordion.css">
     <link rel="stylesheet" href="../css/consultation.css">
-    <link rel="stylesheet" href="../care/css/hearts.css?v=120"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
+    <link rel="stylesheet" href="../care/css/hearts.css?v=122"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
     <!-- ANC forms' stylesheet, versioned here so a bump is made in one place
          (the ANC sections also link it; same file, later link wins) -->
     <link rel="stylesheet" href="../anc/assets/css/anc.css?v=12">

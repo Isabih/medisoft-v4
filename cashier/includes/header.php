@@ -8,5 +8,14 @@
     <link rel="icon" href="favicon.ico">
     <script defer src="assets/js/s.js"></script>
     <link href="assets/css/style.css" rel="stylesheet">
+    <style>
+        /* Navy topbar, same as the rest of Medisoft */
+        header.sticky.top-0 { background-color: #1B3B6F !important; border-color: #122C56 !important; }
+        header.sticky.top-0 div { border-color: rgba(255,255,255,.16) !important; }
+        header.sticky.top-0 #sidebarToggleButton,
+        header.sticky.top-0 #menuToggleButton { background: rgba(255,255,255,.12) !important; border-color: rgba(255,255,255,.16) !important; color: #fff !important; }
+        header.sticky.top-0 #dropdownToggleButton { color: #fff !important; }
+        header.sticky.top-0 #dropdownToggleButton svg { stroke: #fff !important; }
+    </style>
 </head>
 <body>

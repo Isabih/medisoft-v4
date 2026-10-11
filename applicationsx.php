@@ -218,7 +218,7 @@ if ($hzx_post == 'nurse' || $hzx_post == 'pharmacist' || $hzx_post == 'midwife' 
     hzx_card('PRICING',        'pricingx.php');
     hzx_card('CLIENT DIRECTORY',     'clientsx.php');
     hzx_card('REPORTS',        'applications-fichex.php');
-    hzx_card('Medisoft Admin', 'settings/dashboard.php');
+    hzx_card('Medisoft Admin', 'settings/index.php');
     hzx_card('USERS',          'usercontrolx.php');
     hzx_card('CONSUMABLES',    'consum-recx.php');
     hzx_card('CONSULTATION',   'applications1x.php');

@@ -16,7 +16,7 @@
      <script>page script</script></body></html>
    ============================================================================= */
 
-if (!defined('MS_ASSET_VER')) define('MS_ASSET_VER', '20260926e');
+if (!defined('MS_ASSET_VER')) define('MS_ASSET_VER', '20261011a');
 
 function ms_nav_items()
 {
