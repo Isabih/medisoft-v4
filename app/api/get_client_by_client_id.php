@@ -13,8 +13,8 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
   $searchTerm = "$code%"; // for LIKE search
 
   // Get pagination parameters
-  $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
-  $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 10;
+  $page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
+  $limit = isset($_GET['limit']) ? min(200, max(1, (int)$_GET['limit'])) : 10;   // 11 Oct 2026: clamped
   $offset = ($page - 1) * $limit;
 
   try {
@@ -58,7 +58,7 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
       LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
       LEFT JOIN insurances i ON ip.insu_id = i.id
       JOIN upid_patients u ON p.patient_id = u.patient_id
-      WHERE p.patient_id LIKE :any OR p.nida LIKE :any OR p.beneficiary LIKE :any OR u.upid LIKE :any
+      WHERE p.patient_id LIKE :any   -- 11 Oct 2026: same WHERE as the list above (it counted nida / name / upid matches the list never returned)
     ";
 
     $countStmt = $conn->prepare($countSql);

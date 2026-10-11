@@ -62,6 +62,9 @@
 .hz-recp-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 28px; margin-bottom: 14px; }
 .hz-recp-group { min-width: 0; max-width: 100%; }
 .hz-recp-group > .hz-recp-toolbar { margin-bottom: 0; }
+/* 2026-10-11: Billing - the label sits on the same line as its buttons (wraps under it only on narrow screens). */
+.hz-recp-group-inline { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.hz-recp-group-inline > .hz-pwl-lbl { margin: 0; white-space: nowrap; }
 
 /* ---------- action toolbar (Worklist) ---------- */
 .hz-recp-toolbar {
@@ -121,7 +124,7 @@
 
 /* ---------- the pre-existing "Kwivuza" quick-login strip (unchanged behavior) ---------- */
 .hz-kwivuza-strip {
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap;   /* 2026-10-11: moved to the right side */
   padding: 6px 24px; background: var(--hz-gray-bg); border-bottom: 1px solid var(--hz-border);
   font-size: 12px;
 }
@@ -379,3 +382,20 @@
   }
   .hz-recp-navback { position: fixed; inset: 0; z-index: 1065; background: rgba(16, 24, 40, .45); }
 }
+
+/* ---------- patient list pager (11 Oct 2026) ----------
+   The bar under Worklist > Existing Patients: "Showing a-b of N", page buttons, rows per page.
+   Drawn by app/views/js/list_patient.js (#patientsPager). Tokens only. */
+.hz-pg { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; padding: 12px 2px 2px; font-size: 13px; color: var(--hz-muted, #6B7280); }
+.hz-pg[hidden] { display: none; }
+.hz-pg-info b { color: var(--hz-text, #1F2A37); font-weight: 700; }
+.hz-pg-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.hz-pg-btn { min-width: 32px; height: 32px; padding: 0 9px; border: 1px solid var(--hz-border, #E4E7EC); border-radius: 8px; background: #fff; color: var(--hz-text, #1F2A37); font: inherit; font-weight: 600; line-height: 1; cursor: pointer; transition: background .12s, border-color .12s, color .12s; }
+.hz-pg-btn:hover:not(:disabled):not(.is-on) { background: var(--hz-primary-light, #E1ECF9); border-color: var(--hz-primary, #2C7BE5); color: var(--hz-primary-dark, #1B5DB8); }
+.hz-pg-btn:focus-visible { outline: 2px solid var(--hz-primary, #2C7BE5); outline-offset: 2px; }
+.hz-pg-btn.is-on { background: var(--hz-primary, #2C7BE5); border-color: var(--hz-primary, #2C7BE5); color: #fff; cursor: default; }
+.hz-pg-btn.is-off, .hz-pg-btn:disabled { opacity: .45; cursor: not-allowed; }
+.hz-pg-gap { min-width: 22px; text-align: center; color: var(--hz-muted, #6B7280); }
+.hz-pg-size { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; }
+.hz-pg-size select { height: 32px; padding: 0 26px 0 10px; border: 1px solid var(--hz-border, #E4E7EC); border-radius: 8px; background-color: #fff; color: var(--hz-text, #1F2A37); font: inherit; font-weight: 600; }
+@media (max-width: 640px) { .hz-pg { justify-content: center; } .hz-pg-info { width: 100%; text-align: center; } }

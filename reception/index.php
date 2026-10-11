@@ -327,8 +327,10 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
                               module's two pages (the same links its own
                               sidebar, billing/sections/sidebar.php, uses). -->
             <div class="hz-recp-actions">
-              <div class="hz-recp-group" role="group" aria-labelledby="hzRecpGrpWorklist">
+              <div class="hz-recp-group" role="group" aria-label="Worklist">
+                <!-- 2026-10-11: "Worklist" group label hidden on request. Restore by removing this comment wrapper:
                 <span class="hz-pwl-lbl" id="hzRecpGrpWorklist">Worklist</span>
+                -->
                 <div class="hz-recp-toolbar">
                   <button type="button" class="hz-btn hz-btn-primary" data-modal-open="#addPatientModal">
                     <i class="fas fa-plus"></i> Add New Patient
@@ -352,7 +354,7 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
                 </div>
               </div>
 
-              <div class="hz-recp-group" role="group" aria-labelledby="hzRecpGrpBilling">
+              <div class="hz-recp-group hz-recp-group-inline" role="group" aria-labelledby="hzRecpGrpBilling">
                 <span class="hz-pwl-lbl" id="hzRecpGrpBilling">Billing</span>
                 <div class="hz-recp-toolbar">
                   <?php $hz_wl_btn_class = 'hz-btn'; include __DIR__ . '/sections/waiting-list-button.php'; ?>

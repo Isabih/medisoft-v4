@@ -15,8 +15,8 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
   $any = trim($_GET['any']);
 
   // Get pagination parameters
-  $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
-  $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 30;
+  $page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
+  $limit = isset($_GET['limit']) ? min(200, max(1, (int)$_GET['limit'])) : 30;   // 11 Oct 2026: clamped (a limit of 0 divided by zero below)
   $offset = ($page - 1) * $limit; // Calculate offset for pagination
 
   try {
@@ -48,8 +48,7 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
     LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
     LEFT JOIN insurances i ON ip.insu_id = i.id
     JOIN upid_patients u ON p.patient_id = u.patient_id
-    WHERE u.upid LIKE :any OR p.nida LIKE :any OR p.beneficiary LIKE :any 
-    OR p.patient_id LIKE :any";
+    WHERE u.upid LIKE :any OR p.nida LIKE :any OR p.beneficiary LIKE :any";   // 11 Oct 2026: same WHERE as the list above (it also counted patient_id matches the list never returned, so the pager showed empty last pages)
     $countStmt = $conn->prepare($countSql);
     $countStmt->bindParam(':any', $searchTerm, PDO::PARAM_STR);
     $countStmt->execute();

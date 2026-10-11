@@ -46,6 +46,8 @@
   </table>
 
 </div>
+<!-- pager: drawn by app/views/js/list_patient.js (renderPatientPager) -->
+<div class="hz-pg" id="patientsPager" hidden></div>
 <script>
   function filterTable(colIndex) {
     const input = document.querySelectorAll("thead input")[colIndex];

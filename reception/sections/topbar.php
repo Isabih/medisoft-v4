@@ -23,7 +23,10 @@ $hz_facility = $section['fosaid'] ?? '';
           aria-controls="hzRecpSidebar" aria-expanded="false" aria-label="Menu" title="Menu">
     <i class="fas fa-bars"></i>
   </button>
+  <?php /* 2026-10-11: the "Worklist" crumb is hidden on request. Restore by removing this wrapper:
   <div class="hz-title">Reception <b id="hzReceptionCrumb">Worklist</b></div>
+  */ ?>
+  <div class="hz-title">Reception</div>
 
   <?php if ($hz_facility !== ''): ?>
     <span class="hz-chip"><i class="fas fa-hospital"></i> <?= htmlspecialchars($hz_facility) ?></span>
